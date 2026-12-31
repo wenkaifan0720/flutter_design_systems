@@ -50,10 +50,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: How far done, 0 to 1; null while it cannot say.
-- `size`: Its side.
-- `color`: The ticks' or the arc's colour; null: the theme's brass.
-- `semanticLabel`: What a screen reader hears; null: "Loading".
+- `value`: How far it is, from 0 to 1; null lets it turn.
+- `size`: The width and height.
+- `color`: Its colour; when null, the style's `sideColor`, or else `LacquerColors.accent`.
+- `semanticLabel`: The name for a screen reader; "Loading" in the app's language when null.
 
 API: [LacquerSpinner](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerSpinner-class.html)
 

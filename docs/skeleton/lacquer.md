@@ -66,8 +66,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `width`: Its width; null: as wide as it may.
-- `height`: Its height.
+- `width`: The width; null fills the space, or is 160 in a `Row`.
+- `height`: The height.
 
 API: [LacquerSkeleton](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerSkeleton-class.html)
 

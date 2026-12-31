@@ -55,13 +55,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: Candidate options.
-- `onSelected`: Called when an option is chosen.
-- `value`: Current selected value.
-- `displayStringForOption`: Formats an option as display text.
-- `labelText`: Optional label above the field.
-- `hintText`: Placeholder hint.
-- `style`: Overrides, over `CyberdeckThemeData.textFieldStyle`.
+- `options`: The options.
+- `onSelected`: Called with the option that is chosen.
+- `value`: The chosen option.
+- `displayStringForOption`: The text of an option.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty; null takes `RawWidgetsLocalizations.searchFieldLabel`, in the app's language.
+- `style`: The style of the field, over `CyberdeckThemeData.textFieldStyle`.
 
 API: [CyberdeckCombobox](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckCombobox-class.html)
 

@@ -56,11 +56,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Identifies the quantity being adjusted.
-- `min`: Smallest quantity allowed.
-- `max`: Largest quantity allowed.
-- `value`: Current number of copies.
-- `onChanged`: Keeps the field and the total in sync.
+- `semanticLabel`: The name for a screen reader; when null, the label of the form field around it.
+- `min`: The lowest number; no limit when null.
+- `max`: The highest number; no limit when null.
+- `value`: The number.
+- `onChanged`: Called with the new number; null disables the field.
 
 API: [Fluent2SpinButton](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2SpinButton-class.html)
 

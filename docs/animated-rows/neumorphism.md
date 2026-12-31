@@ -82,10 +82,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows as they are now, in order.
-- `keyOf`: What tells one row from another, when the items themselves do not.
-- `itemBuilder`: Builds a row.
-- `spacing`: Space between rows.
+- `items`: The items, in order.
+- `keyOf`: What identifies an item when the list changes; null uses the item itself.
+- `itemBuilder`: Builds an item's row.
+- `spacing`: The space between two rows.
 
 API: [NeumorphicAnimatedRows](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicAnimatedRows-class.html)
 

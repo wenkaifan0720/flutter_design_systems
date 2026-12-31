@@ -58,10 +58,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The widget the badge sits on.
-- `count`: Sets the count displayed by the badge.
+- `child`: What it marks; null shows the badge on its own.
+- `count`: The number; null shows a light.
 - `show`: Whether it shows.
-- `semanticLabel`: What a screen reader adds ("3 new").
+- `semanticLabel`: What a screen reader reads for it, as "3 new"; null reads the number.
 
 API: [StudioBadge](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioBadge-class.html)
 

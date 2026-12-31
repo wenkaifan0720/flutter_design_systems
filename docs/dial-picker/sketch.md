@@ -48,15 +48,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The temperature: 21.
-- `onChanged`: Called as a press, a drag or a key moves it.
-- `min, max`: The dial's ends: 10 and 30 °C.
-- `step`: The step it snaps to: half a degree.
-- `pageStep`: The step of Page Up and Page Down.
-- `label`: Its name, under the value: Thermostat.
-- `valueFormat`: How the value is written: suffix ' °C', one decimal.
-- `size`: The dial's width.
-- `dial`: A value picked round the gauge's pencilled arc, as `SketchGauge` reads one, the accent stroke up to the value and the needle with a pencilled disc at its tip.
+- `value`: The value it points to.
+- `onChanged`: Called with each new value; null disables it.
+- `min`: The smallest value.
+- `max`: The largest value.
+- `step`: The distance between two values it can have, from `min` on.
+- `pageStep`: How much Page Up and Page Down change it; null is a tenth of the scale.
+- `label`: What the number is, below the value.
+- `valueFormat`: Writes the value and the two ends of the scale, with their unit; null writes the number in the user's language.
+- `size`: The width and height.
 
 API: [SketchDialPicker](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchDialPicker-class.html)
 

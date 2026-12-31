@@ -50,13 +50,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: How many stars are filled; a part of one shows too, as in an average.
-- `onChanged`: Called with the new number; null: it only shows `value`.
-- `count`: How many stars there are.
-- `allowHalf`: Whether half a star can be given.
-- `size`: How large a star is.
-- `icon`: What stands in a star's place, such as a heart.
-- `semanticLabel`: Its name for a screen reader; "Rating" in the reader's language when null.
+- `value`: The number of filled stars.
+- `onChanged`: Called with the new number of stars; when null, it only shows the `value`.
+- `count`: The number of stars.
+- `allowHalf`: Whether half stars can be chosen.
+- `size`: The size of a star on a desktop.
+- `icon`: The icon, instead of a star, such as a heart.
+- `semanticLabel`: The name for a screen reader; "Rating" in the app's language when null.
 
 API: [AntRate](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntRate-class.html)
 

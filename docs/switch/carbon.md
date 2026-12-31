@@ -53,15 +53,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: On or off.
-- `onChanged`: Called with the next value; null turns it off.
-- `semanticLabel`: What a screen reader calls it.
-- `focusNode`: Its focus node.
-- `small`: Carbon's small toggle (32 × 16).
-- `labelText`: Carbon's `labelText`: what it turns, over it in `label-01`, 16 above, and its name to a screen reader.
-- `labelA`: Carbon's `labelA`: the text beside it while off (`body-01`, 8 after).
-- `labelB`: Carbon's `labelB`: the text beside it while on.
-- `style`: Overrides, over `CarbonThemeData.switchStyle` (then `CarbonThemeData.toggleStyle`), for its state (selected while on), as `CarbonSwitchIndicator.style` reads them; and its target (`RawStyle.tapTargetSize`) and pointer (`RawStyle.mouseCursor`).
+- `value`: Whether it is on.
+- `onChanged`: Called with the new value; null disables it.
+- `semanticLabel`: The name for a screen reader; null uses `labelText`.
+- `focusNode`: The focus node; null creates one.
+- `small`: Whether it is 32 by 16 in place of 48 by 24.
+- `labelText`: The label above it.
+- `labelA`: The text after it while it is off, such as "Off".
+- `labelB`: The text after it while it is on, such as "On".
+- `style`: Its style, over `CarbonThemeData.switchStyle` and `CarbonThemeData.toggleStyle`.
 
 API: [CarbonSwitch](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonSwitch-class.html)
 

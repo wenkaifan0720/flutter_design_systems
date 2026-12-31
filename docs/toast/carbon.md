@@ -49,15 +49,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: A context under the app’s `CarbonToaster` (`CarbonApp` installs one).
-- `message`: What the notice says.
-- `title`: A heading over the message.
-- `caption`: A small line under the message, such as the time.
-- `tone`: Carbon’s notification kind: info, success, warning or error (`CarbonTone`).
-- `lowContrast`: Carbon’s low-contrast notification: a light fill with a coloured edge.
-- `actionLabel`: The label on the notice’s one key.
-- `onAction`: Called when that key is pressed.
-- `duration`: How long the notice shows; null keeps it until it is closed. A notice with a key stays at least 10 s.
+- `context`: A context inside the app.
+- `message`: The text of the toast.
+- `title`: A title above the text.
+- `caption`: A small text below the message, such as the time.
+- `tone`: The kind of message, such as success or an error, which sets the colour and the icon.
+- `lowContrast`: Whether the toast has a light tint of its colour.
+- `actionLabel`: The label of the button, such as "Undo".
+- `onAction`: Called when the button is pressed.
+- `duration`: How long the toast stays: by default 4 seconds, and at least 10 with a button; null keeps it until it is closed.
 
 API: [showCarbonToast](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/showCarbonToast.html)
 

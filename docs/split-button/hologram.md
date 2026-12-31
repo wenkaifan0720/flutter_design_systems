@@ -62,12 +62,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The main key's words.
-- `onPressed`: The main key's press; null turns it off.
-- `actions`: The menu's commands: `HologramSplitAction`s, each with a label and a press.
-- `icon`: The main key's glyph.
-- `menuLabel`: What a screen reader calls the menu key.
-- `style`: Overrides, over `HologramThemeData.splitButtonStyle`.
+- `label`: The label.
+- `onPressed`: Called on a tap on the button with the label; null disables it.
+- `actions`: The actions in the menu.
+- `icon`: The icon of the button with the label.
+- `menuLabel`: The name of the menu button for a screen reader; null uses "More options" in the user's language.
+- `style`: Its style, over `HologramThemeData.splitButtonStyle`.
 
 API: [HologramSplitButton](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramSplitButton-class.html)
 

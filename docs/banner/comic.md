@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that names the condition.
-- `message`: Explanation of what the connection change means.
-- `tone`: Chooses the notice’s visual emphasis.
-- `onDismiss`: Handles the notice’s dismiss action.
+- `title`: A title above the message; null for none.
+- `message`: The message.
+- `tone`: What it means, which gives it its colour and its icon.
+- `onDismiss`: Called when its close button is pressed; null shows no button.
 
 API: [ComicBanner](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicBanner-class.html)
 

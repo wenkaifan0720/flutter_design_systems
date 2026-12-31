@@ -71,7 +71,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Owns the date limits, visible month and selected day.
+- `controller`: Holds what is chosen, the month and the limits, for a range or several days.
 
 API: [RetroDesktopCalendar](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopCalendar-class.html)
 

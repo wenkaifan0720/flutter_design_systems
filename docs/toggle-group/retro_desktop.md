@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the group.
-- `values`: List and Grid, in reading order.
-- `selected`: Current layout.
-- `onChanged`: Receives the new selection.
+- `semanticLabel`: The name for a screen reader.
+- `values`: The options.
+- `selected`: Those that are on.
+- `onChanged`: Called with the new set; null disables all.
 
 API: [RetroDesktopToggleGroup](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopToggleGroup-class.html)
 

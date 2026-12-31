@@ -1,17 +1,17 @@
 # Quiet, a preset of Pixel
 
-Keys keep their bands and bevels; windows are flat, with no light and no drop.
+Buttons keep their shading. Windows are flat, without light or shadow.
 
 - Design system: [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art.md)
 - Package: [`pixel_art_ui`](https://pub.dev/packages/pixel_art_ui), added with `flutter pub add pixel_art_ui`
 
 ## What it changes
 
-- Relief: bands and bevels → on keys only
+- Shading: bands and bevels → on buttons only
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `PixelApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `PixelApp` the settings that `main` gives it.
 
 ```dart
 // Quiet, a preset of Pixel.

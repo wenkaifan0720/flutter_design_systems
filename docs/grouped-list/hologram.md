@@ -62,10 +62,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The rows; rules run between them.
-- `header`: Words over the group.
-- `footer`: A note under it.
-- `style`: Overrides, over `HologramThemeData.listGroupStyle`.
+- `children`: The rows.
+- `header`: The heading above the group.
+- `footer`: A note below the group.
+- `style`: Its style, over `HologramThemeData.listGroupStyle`.
 
 API: [HologramListGroup](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramListGroup-class.html)
 

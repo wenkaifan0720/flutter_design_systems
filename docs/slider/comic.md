@@ -55,12 +55,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Current volume on the track.
-- `max`: Highest volume the thumb can reach.
-- `divisions`: Number of equal intervals on the track.
-- `label`: Names the volume control.
-- `valueLabel`: Formats a value; null: percent of the range.
-- `onChanged`: Receives the new volume.
+- `value`: The value.
+- `max`: The highest value.
+- `divisions`: The number of steps; when null, any value can be chosen.
+- `label`: The label above it, also the name for a screen reader.
+- `valueLabel`: Writes a value, such as "20 km", also for a screen reader; a percentage of the range when null.
+- `onChanged`: Called with the new value while it changes; null disables it.
 
 API: [ComicSlider](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicSlider-class.html)
 

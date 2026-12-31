@@ -57,17 +57,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The options, in order.
+- `options`: The options in their order.
 - `labelOf`: The label of an option.
 - `groupValue`: The chosen option.
-- `onChanged`: Called with the chosen option. Null disables the group.
-- `isEnabled`: Decides which options can be chosen.
-- `labelText`: The question above the options.
-- `helperText`: Help under the options.
-- `errorText`: An error message under the options.
-- `direction`: Whether the options are in a column, or in a row that wraps.
-- `semanticLabel`: The name of the group for a screen reader, when there is no `labelText`.
-- `itemBuilder`: Builds what stands beside a circle, instead of the words of `labelOf`.
+- `onChanged`: Called with the new option; null disables all of them.
+- `isEnabled`: Whether an option can be chosen; null allows all.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `direction`: Whether they are below each other or beside each other.
+- `semanticLabel`: The name for a screen reader; null reads the `labelText`.
+- `itemBuilder`: Builds an option in place of the text of `labelOf`.
 
 API: [NothingRadioGroup](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingRadioGroup-class.html)
 

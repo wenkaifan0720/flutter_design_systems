@@ -59,10 +59,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The words.
-- `icon`: A glyph before the words.
-- `tone`: A status the tag speaks in: info, success, warning or danger.
-- `onSelected`: Null for a tag: it is a reading, not a control.
+- `label`: The text.
+- `icon`: An icon before the text.
+- `tone`: The status whose colour the tag has.
+- `onSelected`: Called with the new value; null for a tag.
 
 API: [HologramChip](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramChip-class.html)
 

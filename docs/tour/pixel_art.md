@@ -84,11 +84,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The steps, `PixelTourStep`s in order: each a `target` (a GlobalKey on the part it points at), a `title`, a `body` and a `side`. The last has no target: its card stands in the middle of the screen.
-- `step`: The step showing, or null while the tour is off.
-- `onStepChanged`: Called with the next step, or null when the tour ends.
-- `onFinish, onSkip`: Called when Done finishes the tour, or Skip or Escape ends it.
-- `style`: Overrides for the card, over the theme's `tourStyle`.
+- `steps`: The steps, in order.
+- `step`: The index of the current step; null when the tour isn't running.
+- `onStepChanged`: Called with the index of the next step, and with null when the tour ends.
+- `onFinish`: Called when the user finishes the last step.
+- `onSkip`: Called when the user skips the rest or presses Escape.
+- `style`: The style of the card, over `PixelThemeData.tourStyle`, as `PixelPopoverWindow.style`.
 
 API: [PixelTour](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelTour-class.html)
 

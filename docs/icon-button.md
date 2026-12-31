@@ -50,14 +50,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: An icon beside them.
-- `semanticLabel`: What a screen reader says in place of the words.
-- `onPressed`: Called on a press; null turns the button off.
-- `type`: How much it stands out.
-- `shape`: Its outline.
-- `size`: How large it is.
-- `danger`: Whether it destroys something.
-- `loading`: Whether its work goes on.
+- `icon`: An icon beside the label.
+- `semanticLabel`: What a screen reader reads instead of the text.
+- `onPressed`: Called when pressed; null disables it.
+- `type`: The type.
+- `shape`: The shape.
+- `size`: The size.
+- `danger`: Whether the action is destructive, such as deleting.
+- `loading`: Whether it shows a spinner and can't be pressed.
 
 API: [AntButton.icon](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntButton/icon.html)
 

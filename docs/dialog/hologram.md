@@ -50,11 +50,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: Where it opens.
-- `builder`: Builds the dialog: usually a `HologramDialog` with a title, content and actions, the main one last.
-- `isAlert`: Whether it asks for a decision: no dismissal by a tap outside, and a screen reader hears it as an alert.
-- `barrierDismissible`: Whether a tap outside closes it.
-- `semanticLabel`: What a screen reader calls it.
+- `context`: A context inside the app, below its navigator.
+- `builder`: Builds the dialog.
+- `isAlert`: Whether the dialog needs an answer before the user can go on.
+- `barrierDismissible`: Whether a press outside closes the dialog. By default it does, unless `isAlert` is true.
+- `semanticLabel`: The name of the dialog for a screen reader.
 
 API: [showHologramDialog](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/showHologramDialog.html)
 

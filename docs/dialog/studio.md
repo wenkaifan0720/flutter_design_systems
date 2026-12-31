@@ -48,10 +48,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading on the panel.
-- `content`: Widget below the heading.
-- `actions`: Action keys at the foot of the panel.
-- `style`: Overrides the component’s themed appearance.
+- `title`: The title.
+- `content`: The content below the title.
+- `actions`: The buttons, the main one last.
+- `style`: Its style, over `StudioComponentThemes.dialog`.
 
 API: [StudioDialog](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioDialog-class.html)
 

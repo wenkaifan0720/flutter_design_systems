@@ -64,12 +64,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `status`: What it says.
-- `title`: Its title (a `Text` takes the title style).
-- `message`: More text under it.
-- `icon`: Its icon; null: the status's own (an `Icon` is redrawn with square caps).
-- `actions`: Buttons under it.
-- `style`: Overrides, over `CarbonThemeData.statusViewStyle`: the circle round its icon (its fill `RawStyle.backgroundColor`, its line `RawStyle.side` or `RawStyle.sideColor`, its outline `RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`, `RawStyle.shadows` and its size), the icon (`RawStyle.iconColor`, `RawStyle.iconSize`), the title's text (`RawStyle.foregroundColor`, `RawStyle.textStyle`) and the padding round it all (`RawStyle.padding`).
+- `status`: What it is about.
+- `title`: The title, usually a `Text`.
+- `message`: A longer text below the title.
+- `icon`: The icon; null uses the one of `status`.
+- `actions`: The buttons below the text.
+- `style`: Its style, over `CarbonThemeData.statusViewStyle`.
 
 API: [CarbonStatusView](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonStatusView-class.html)
 

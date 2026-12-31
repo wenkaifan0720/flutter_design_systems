@@ -62,13 +62,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The data, ui_core's RawChartSeries of RawChartPoint (cyberdeck_ui exports both, as its line and bar charts take), each series' points in order along x.
-- `semanticLabel`: Its name, said first: Age and weight.
-- `formatX, formatY, valueFormat`: How the axes and the readout write the values.
-- `height`: The plot's height, its axes' words included.
-- `interaction`: Which touches and clicks pick a point: dragOnly leaves a tap to a card.
-- `onShowTable`: Shows the points as a table ("Show data table").
-- `marks`: Each point a node in its series' ink, as the line chart marks its points, each series its own shape (square, diamond, hollow square), over dashed HUD rules with solid axes and bracketed corners; the picked node lights in the focus colour, bracketed.
+- `series`: The series, each with its points in the order of x.
+- `semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
+- `formatX`: Writes an x value.
+- `formatY`: Writes a y value.
+- `valueFormat`: Writes a value for a screen reader and for the chosen point, in place of `formatY`.
+- `height`: The height, with the texts of the axes.
+- `interaction`: Which touches and clicks choose a point.
+- `onShowTable`: Called to show the values as a table.
 
 API: [CyberdeckScatter](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckScatter-class.html)
 

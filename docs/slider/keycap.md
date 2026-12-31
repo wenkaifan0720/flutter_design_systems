@@ -56,12 +56,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Where the key is.
-- `max`: The most.
-- `divisions`: How many steps the track has; smooth when null.
-- `semanticLabel`: Its name, for a screen reader.
-- `onChanged`: Called as it moves; null turns the slider off.
-- `valueText`: The value as text, for a screen reader ("16 pt").
+- `value`: The value.
+- `max`: The largest value.
+- `divisions`: The number of steps; null moves freely.
+- `semanticLabel`: The name for a screen reader.
+- `onChanged`: Called as the value changes; null disables the slider.
+- `valueText`: Writes the value for a screen reader, such as "20 minutes"; null reads the number.
 
 API: [KeycapSlider](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapSlider-class.html)
 

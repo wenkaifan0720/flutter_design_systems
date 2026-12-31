@@ -40,11 +40,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The line's text.
-- `child`: What it folds.
-- `note`: The mono note at the line's end.
-- `initiallyOpen`: Whether it is open at first.
-- `onChanged`: Called as it opens (true) or folds.
+- `title`: The title.
+- `child`: What is inside.
+- `note`: A short text at the end of the title's row.
+- `initiallyOpen`: Whether it is open at first, without `open`.
+- `onChanged`: Called with whether it is open when it opens or closes.
 
 API: [LedgerDisclosure](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerDisclosure-class.html)
 

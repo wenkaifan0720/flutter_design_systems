@@ -74,17 +74,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The series: each a `StreamlineChartSeries` with a label and its points.
-- `semanticLabel`: What the chart shows, for a screen reader.
-- `xAxis`: How x runs: linear, by time, or in bands one per category.
-- `categories`: The names along the x axis, one per point.
-- `formatX`: How an x value is written on the axis and in the readout.
-- `formatY`: How a value is written on the axis and in the readout.
-- `yIncludesZero`: Whether the y axis always reaches zero.
-- `height`: The chart's height.
-- `semanticSummary`: A sentence a screen reader gives after the label.
-- `onActivePointChanged`: Receives the picked point as a pointer or the arrow keys move.
-- `emptyLabel`: What shows when there are no points.
+- `series`: The series.
+- `semanticLabel`: The name for a screen reader.
+- `xAxis`: What the x values are.
+- `categories`: The names of whole x values, as days or months.
+- `formatX`: Writes an x value.
+- `formatY`: Writes a y value.
+- `yIncludesZero`: Whether the y scale starts at zero.
+- `height`: The height of the chart.
+- `semanticSummary`: A sentence on what the data shows, for a screen reader; null makes one from the data.
+- `onActivePointChanged`: Called with the picked point, or with null when none is picked any more.
+- `emptyLabel`: The text in a chart without values; null says "No results" in the user's language.
 
 API: [StreamlineLineChart](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineLineChart-class.html)
 

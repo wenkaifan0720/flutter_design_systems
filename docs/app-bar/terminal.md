@@ -54,8 +54,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Identifies the current screen.
-- `actions`: Widgets at the action end of the bar.
+- `title`: The title.
+- `actions`: The buttons at its end.
 
 API: [TermTopBar](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermTopBar-class.html)
 

@@ -51,19 +51,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The values by row, then by column; null where one is missing.
+- `values`: The values, a list for each row; null for a missing one.
 - `rowLabels`: The names of the rows.
 - `columnLabels`: The names of the columns.
-- `semanticLabel`: The chart's name for a screen reader, which then says what the data shows.
-- `min`: The value of the faintest green; null, the least of the values.
-- `max`: The value of the strongest green; null, the greatest of the values.
-- `valueFormat`: How values are written.
-- `cellHeight`: How high a row is. The columns share the width.
-- `highlighted`: The cell that has the line while none is picked: this hour, today.
-- `semanticSummary`: What a screen reader hears of the data; null, a sentence made from it.
-- `interaction`: Which touches and clicks pick a cell. A pointer over it and the arrow keys always do.
-- `onActiveCellChanged`: Called with the picked cell, or null when it is let go.
-- `onShowTable`: Shows the data as a table: offered to a screen reader. Null, not offered.
+- `semanticLabel`: The name for a screen reader.
+- `min`: The value with the lightest colour; the lowest one when null.
+- `max`: The value with the strongest colour; the highest one when null.
+- `valueFormat`: How a value is written; as a plain number when null.
+- `cellHeight`: The height of a row.
+- `highlighted`: The cell with a border while none is picked, such as the current hour.
+- `semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.
+- `interaction`: Which gestures pick a cell.
+- `onActiveCellChanged`: Called with the picked cell, and with null when none is picked.
+- `onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
 
 API: [WeHeatmap](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeHeatmap-class.html)
 

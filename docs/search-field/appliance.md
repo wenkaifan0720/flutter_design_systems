@@ -63,8 +63,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `hintText`: Prompt shown before a query is entered.
-- `onChanged`: Filters the titles as the query changes.
+- `hintText`: Shown while it is empty.
+- `onChanged`: Called as the text changes.
 
 API: [ApplianceSearchField](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceSearchField-class.html)
 

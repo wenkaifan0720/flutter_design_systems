@@ -54,8 +54,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Identifies the current screen.
-- `actions`: Widgets at the action end of the bar.
+- `title`: The title: a `Text` or any widget, as a logo or a search field.
+- `actions`: The buttons at the end, as `ApplianceIconButton`s.
 
 API: [ApplianceAppBar](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceAppBar-class.html)
 

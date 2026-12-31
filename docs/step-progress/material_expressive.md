@@ -61,9 +61,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: Total number of steps.
-- `currentStep`: Zero-based index of the current step.
-- `labels`: Names shown alongside the step markers.
+- `count`: The number of steps.
+- `currentStep`: The active step, from 0 (`count` when every step is done).
+- `labels`: A label per step, or none; a step past the list's end has none.
 
 API: [ExpressiveStepProgress](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveStepProgress-class.html)
 

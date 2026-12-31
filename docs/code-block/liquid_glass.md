@@ -51,13 +51,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `lines`: The lines, each with its change and its number.
-- `label`: The name of the file.
-- `lineNumbers`: Shows the numbers.
+- `lines`: The lines, in order.
+- `label`: What the code is: its language, a file's name.
+- `lineNumbers`: Whether the lines are numbered.
 - `wrap`: Whether a long line goes on under itself rather than scroll.
-- `textDirection`: The direction of the lines. By default from left to right, as code runs.
+- `textDirection`: Which way the lines run; from left to right, as code does, when null.
 - `copyable`: Whether there is a button that copies the code.
-- `onCopy`: Called after the code was copied.
+- `onCopy`: Called once it has been copied.
 - `style`: The style of the code, with a font of your own.
 
 API: [GlassCodeBlock](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassCodeBlock-class.html)

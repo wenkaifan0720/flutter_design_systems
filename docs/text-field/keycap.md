@@ -189,9 +189,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The label above the field.
-- `onChanged`: Called when the text changes.
-- `suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `labelText`: The label above it.
+- `onChanged`: Called as the text changes.
+- `suggestion`: The whole text that the user is probably typing, or null.
 
 API: [KeycapTextField](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapTextField-class.html)
 

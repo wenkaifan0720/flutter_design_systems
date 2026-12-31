@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: How many pages there are.
-- `page`: The current page, from 1.
-- `onPageChanged`: A page chosen; null turns the keys off.
+- `pageCount`: The number of pages.
+- `page`: The current page; the first one is 1.
+- `onPageChanged`: Called with the page to show; null disables it.
 
 API: [ClayPagination](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayPagination-class.html)
 

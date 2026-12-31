@@ -52,8 +52,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the password even when the entry is concealed.
-- `onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
+- `labelText`: The label above it.
+- `onChanged`: Called when the text changes.
 
 API: [GlossPasswordField](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossPasswordField-class.html)
 

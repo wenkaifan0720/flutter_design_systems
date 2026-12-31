@@ -98,9 +98,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `colorOf`: The colour of a mention in the text.
-- `child`: The text field, with a RawMentionsController.
+- `triggers`: The signs that open a list, and what each list offers.
+- `colorOf`: The colour of a mention in the text; null takes the accent colour.
+- `child`: What holds the text field.
 
 API: [TermMentions](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermMentions-class.html)
 

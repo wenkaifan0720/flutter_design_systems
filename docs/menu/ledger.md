@@ -67,10 +67,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The one in force, marked in the list.
-- `items`: The menu rows, including their labels and callbacks.
-- `semanticLabel`: Names the list of commands.
-- `head`: Optional heading set above the rows.
+- `value`: The value of the chosen entry; null checks none.
+- `items`: The entries.
+- `semanticLabel`: The name for a screen reader.
+- `head`: The heading; it is shown in capitals.
 
 API: [LedgerMenu](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerMenu-class.html)
 

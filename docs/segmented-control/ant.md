@@ -58,12 +58,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `segments`: The choices, in order.
-- `value`: The one in use.
-- `onChanged`: Called with the choice made; null turns it off.
+- `segments`: The options, in order.
+- `value`: The selected value; null for none.
+- `onChanged`: Called with the new value; null disables it.
 - `block`: Whether they share the whole width.
-- `size`: How large it is on a computer.
-- `semanticLabel`: What a screen reader calls it.
+- `size`: The size on a desktop.
+- `semanticLabel`: The name for a screen reader.
 
 API: [AntSegmented](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntSegmented-class.html)
 

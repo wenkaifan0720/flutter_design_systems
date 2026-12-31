@@ -111,14 +111,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The reading.
-- `min`: The least it can be.
-- `max`: The most it can be.
-- `low`: Under this the reading is low.
-- `high`: Over this the reading is high.
-- `optimum`: The best reading: it says which end of the scale is the good one.
-- `semanticLabel`: Its name for a screen reader.
-- `semanticValue`: The reading for a screen reader; null, its share of the scale.
+- `value`: The value; outside `min` and `max` it is shown at the end.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `low`: Below this the value is low; null for no such limit.
+- `high`: Above this the value is high; null for no such limit.
+- `optimum`: The best value.
+- `semanticLabel`: The name for a screen reader.
+- `semanticValue`: The value for a screen reader; when null, a percentage of the scale.
 
 API: [WeMeter](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeMeter-class.html)
 

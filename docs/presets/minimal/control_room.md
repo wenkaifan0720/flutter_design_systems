@@ -1,22 +1,22 @@
 # Control room, a preset of Minimal
 
-Screens that are watched all day: a dark side, a grey page, white panels with small corners, and much on them.
+For screens that people watch all day: a dark side, white panels with small corners on grey, and a lot on each page.
 
 - Design system: [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md)
-- After: [Blueprint](https://blueprintjs.com), Apache-2.0
+- Based on: [Blueprint](https://blueprintjs.com), Apache-2.0
 - Package: [`minimal_ui`](https://pub.dev/packages/minimal_ui), added with `flutter pub add minimal_ui`
 
 ## What it changes
 
-- Corners: 8 px → 4 px
-- Controls: standard → compact
+- Corner radius: 8 px → 4 px
+- Control size: standard → compact
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `MinimalApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, `App` and `Home`, and give your `MinimalApp` the themes as they do.
 
 ```dart
-// Control room, a preset of Minimal after Blueprint (Apache-2.0).
+// Control room, a preset of Minimal based on Blueprint (Apache-2.0).
 // Add the package first: flutter pub add minimal_ui
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:minimal_ui/minimal_ui.dart';

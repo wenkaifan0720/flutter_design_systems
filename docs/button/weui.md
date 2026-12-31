@@ -55,15 +55,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: Called on a press; null turns the button off.
-- `child`: The words.
-- `icon`: An icon before them.
+- `onPressed`: Called when pressed; null disables it.
+- `child`: The text.
+- `icon`: An icon before the label.
 - `onLongPress`: Called on a long press.
-- `isDestructiveAction`: Whether it destroys something: red words, or a red ground for the main action.
-- `loading`: Whether its work goes on.
-- `semanticLabel`: What a screen reader says in place of the words.
-- `size`: How large it is.
-- `expand`: Whether it takes the whole width of its place.
+- `isDestructiveAction`: Whether it deletes something.
+- `loading`: Whether it is busy: it shows a spinner, and a press does nothing.
+- `semanticLabel`: The name for a screen reader; the label when null.
+- `size`: The size.
+- `expand`: Whether it takes all the width there is.
 
 API: [WeButton](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeButton-class.html)
 

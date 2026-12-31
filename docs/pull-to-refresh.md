@@ -74,11 +74,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: Reads the list again; it is busy until this completes.
-- `child`: The scrolling list.
-- `pullText`: What it says while it is pulled; "Refresh" in the reader's language when null.
-- `releaseText`: What it says once letting go refreshes the list; `pullText` when null.
-- `refreshLabel`: What a screen reader calls the action that refreshes it.
+- `onRefresh`: Loads the list again.
+- `child`: The list.
+- `pullText`: The text while it is pulled; "Refresh" in the app's language when null.
+- `releaseText`: The text once letting go refreshes the list; `pullText` when null.
+- `refreshLabel`: The name of the action for a screen reader; in the app's language when null.
 
 API: [AntRefreshIndicator](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntRefreshIndicator-class.html)
 

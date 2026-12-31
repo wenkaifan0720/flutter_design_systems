@@ -14,7 +14,6 @@ Package: [`polariscope_ui`](https://pub.dev/packages/polariscope_ui), added with
 ## Book a date range
 
 ```dart
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:polariscope_ui/polariscope_ui.dart';
 
 class BookDates extends StatefulWidget {
@@ -66,7 +65,6 @@ void main() => runApp(
 ## Choose a period by its name
 
 ```dart
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:polariscope_ui/polariscope_ui.dart';
 
 class NamedRanges extends StatefulWidget {
@@ -128,17 +126,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The chosen span.
-- `onChanged`: Called with the span chosen; null disables it.
-- `firstDate`: The first day it offers.
-- `lastDate`: The last day it offers.
-- `label`: The words over it.
-- `hintText`: Shown while no span is chosen.
-- `helperText`: Help under it.
-- `errorText`: An error under it.
-- `currentDate`: Today; the clock's day when null.
-- `focusNode`: Its focus.
-- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
+- `value`: The chosen range.
+- `onChanged`: Called with the chosen range; null disables it.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `label`: The label above it.
+- `hintText`: Shown while nothing is chosen.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `currentDate`: The day marked as today; the device's date when null.
+- `focusNode`: The focus node; null creates one.
+- `namedRanges`: Ranges to choose by name, such as "Last 7 days", beside or above the calendar.
 
 API: [PolariscopeDateRangePicker](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeDateRangePicker-class.html)
 

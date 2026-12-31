@@ -68,13 +68,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `extended`: Set to true to show the labels beside the icons.
-- `destinations`: The pages to switch between, each with an icon and a label.
-- `selectedIndex`: The index of the page shown.
-- `onDestinationSelected`: Called with the index of the chosen page.
-- `header`: The app's name, above the items.
-- `footer`: Content at the bottom of the drawer.
-- `style`: The feel for the destinations: `corners: 0` makes the background of the current one square, and `backgroundColor` for the selected state is its colour.
+- `extended`: Whether the labels are beside the icons, as in a sidebar.
+- `destinations`: The destinations in their order.
+- `selectedIndex`: The number of the open one.
+- `onDestinationSelected`: Called with the number of the one that is pressed; null disables it.
+- `header`: What is above the destinations.
+- `footer`: What is at the bottom.
+- `style`: Its style, over `HyperThemeData.navigationStyle`.
 
 API: [HyperNavigationRail](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperNavigationRail-class.html)
 

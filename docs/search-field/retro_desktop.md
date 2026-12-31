@@ -61,8 +61,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `hintText`: Prompt shown before a query is entered.
-- `onChanged`: Filters the titles as the query changes.
+- `hintText`: Shown while it is empty.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [RetroDesktopSearchField](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopSearchField-class.html)
 

@@ -90,10 +90,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the toolbar for assistive technology.
-- `children`: Bold, Italic and Underline toggles and Clear formatting, in reading order.
-- `direction`: Along a row, or down a column.
-- `overflowBuilder`: Builds a more key for the keys that do not fit; null: the row scrolls instead.
+- `semanticLabel`: The name for a screen reader.
+- `children`: The buttons.
+- `direction`: Whether the buttons are in a row or in a column.
+- `overflowBuilder`: Builds a menu for the buttons that don't fit, given their indexes in `children`.
 
 API: [PixelToolbar](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelToolbar-class.html)
 

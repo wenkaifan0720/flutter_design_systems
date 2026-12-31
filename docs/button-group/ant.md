@@ -62,7 +62,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The controls; one in an `Expanded` takes the room that is left.
+- `children`: The controls.
 
 API: [AntCompact](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntCompact-class.html)
 

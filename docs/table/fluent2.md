@@ -75,14 +75,14 @@ void main() => runApp(
 
 - `columns`: The columns, in order.
 - `rows`: The rows, in order.
-- `sortColumn`: The sorted column's index.
-- `sortDirection`: Which way the sorted column runs.
-- `onSort`: Asked to sort by the column pressed.
-- `selected`: Indicates whether the item is selected.
-- `onSelectionChanged`: Receives the updated row selection.
-- `size`: Selects the size of the component.
-- `selectionAppearance`: The fill a selected row wears.
-- `semanticLabel`: What a screen reader calls the table.
+- `sortColumn`: The index of the column by which the rows are sorted, marked with an arrow.
+- `sortDirection`: The direction of the arrow.
+- `onSort`: Called with the index of a `Fluent2TableColumn.sortable` column when its heading is pressed.
+- `selected`: The indexes of the selected rows.
+- `onSelectionChanged`: Called with the new selection; null disables the check boxes.
+- `size`: The height of the rows.
+- `selectionAppearance`: The colour of a selected row.
+- `semanticLabel`: The name for a screen reader.
 
 API: [Fluent2Table](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Table-class.html)
 

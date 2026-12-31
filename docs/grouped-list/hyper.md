@@ -68,11 +68,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The rows, usually `HyperListTile`s.
-- `header`: The title above the group.
-- `footer`: A note under the group.
-- `divided`: Whether to draw lines between the rows.
-- `style`: The feel for this card: `const HyperFeel(corners: 0.5).asStyle()` halves its corners.
+- `children`: The rows.
+- `header`: The title above the rows.
+- `footer`: The note below the rows.
+- `divided`: Whether there are lines between the rows, for rows of different heights.
+- `style`: Its style, over `HyperThemeData.listGroupStyle`: the card, the corners and the space around the rows.
 
 API: [HyperListGroup](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperListGroup-class.html)
 

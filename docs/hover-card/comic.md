@@ -51,10 +51,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The named link that anchors the preview.
-- `card`: Supplies the profile information shown on hover.
-- `width`: Maximum width of the preview.
-- `side`: Chooses the preferred side of the anchor.
+- `child`: The widget that the card is about.
+- `card`: The content of the card.
+- `width`: The width of the card.
+- `side`: The side of `child` where it opens, when there is space.
 
 API: [ComicHoverCard](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicHoverCard-class.html)
 

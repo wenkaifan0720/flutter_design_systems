@@ -53,15 +53,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The widget shown on the control.
-- `onPressed`: Runs the action. Pass null to disable it.
-- `isDestructiveAction`: Uses the destructive treatment for an irreversible action.
-- `style`: Overrides the themed button style.
-- `icon`: Adds an icon to the component.
-- `focusNode`: Supplies the FocusNode owned by the caller.
-- `autofocus`: Requests keyboard focus when the control first appears.
-- `onLongPress`: Runs an alternate action on a held press.
-- `busy`: Suppresses activation while the action is in progress.
+- `child`: The label: a `Text` or any widget.
+- `onPressed`: Called when it is pressed; null disables the button.
+- `isDestructiveAction`: Whether the action destroys something; it is then in the danger colour.
+- `style`: Its style, over that of its kind: `BrutalThemeData.framedButtonStyle`, `BrutalThemeData.filledButtonStyle` or `BrutalThemeData.textButtonStyle`.
+- `icon`: An icon before the label.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `onLongPress`: Called after a long press.
+- `busy`: Whether its action is running: a spinner is in the place of the label, and a press does nothing.
 
 API: [BrutalButton](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalButton-class.html)
 

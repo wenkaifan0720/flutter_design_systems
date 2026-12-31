@@ -65,10 +65,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labels`: A label for each position along the horizontal axis.
-- `series`: The series name and ordered measurements.
-- `semanticLabel`: Names the chart and period.
-- `height`: Sets the plot height.
+- `labels`: The labels along the bottom, one for each value.
+- `series`: The lines.
+- `semanticLabel`: What the chart shows, for a screen reader.
+- `height`: The height, with the labels but without the legend.
 
 API: [Fluent2LineChart](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2LineChart-class.html)
 

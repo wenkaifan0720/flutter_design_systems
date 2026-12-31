@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What stands on the key.
-- `semanticLabel`: Its name for a screen reader, where `label` is a sign.
+- `label`: The label.
+- `semanticLabel`: The name for a screen reader, when `label` is a symbol.
 
 API: [WeKbd](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeKbd-class.html)
 

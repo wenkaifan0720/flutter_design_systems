@@ -58,11 +58,11 @@ void main() => runApp(
 ## Parameters
 
 - `onPressed`: Called after a tap, Enter or Space.
-- `child`: Its words, usually a `Text` with no colour of its own.
+- `child`: The label, usually a `Text` with no colour of its own.
 - `style`: The style of its words, under the link's colour and line; the `DefaultTextStyle`'s when null.
 - `semanticLabel`: Where it goes, as a screen reader says it; its words when null.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [GlassLink](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassLink-class.html)
 

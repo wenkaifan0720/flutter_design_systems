@@ -62,11 +62,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: Supplies the content inside the component.
-- `leading`: The acts a drag toward the end shows, the first nearest the edge.
-- `trailing`: The acts a drag toward the start shows, the first nearest the edge.
-- `fullSwipe`: Whether a drag past 60% of the row does its edge's first act.
-- `initiallyOpen`: Starts the row with its actions revealed.
+- `child`: The row.
+- `leading`: The buttons at the start, the one at the edge first.
+- `trailing`: The buttons at the end, the one at the edge first.
+- `fullSwipe`: Whether a long swipe, over 60% of the row, calls the button at the edge right away.
+- `initiallyOpen`: Whether the buttons show at first, to hint that the row can be swiped.
 
 API: [Fluent2SwipeActions](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2SwipeActions-class.html)
 

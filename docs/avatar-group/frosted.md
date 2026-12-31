@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `names`: The people in display order.
-- `max`: The maximum number of people shown before the overflow count.
-- `total`: The total number of people represented by the group.
+- `names`: The names.
+- `max`: How many are shown at most.
+- `total`: How many people there are in all, when `names` has only some.
 
 API: [FrostedAvatarGroup](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedAvatarGroup-class.html)
 

@@ -62,8 +62,8 @@ void main() => runApp(
 ## Parameters
 
 - `child`: The row.
-- `startActions`: The actions a swipe from the start shows.
-- `endActions`: The actions a swipe from the end shows.
+- `startActions`: The actions at the start, which a swipe toward the end shows.
+- `endActions`: The actions at the end, which a swipe toward the start shows.
 
 API: [SketchSwipeRow](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchSwipeRow-class.html)
 

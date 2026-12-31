@@ -44,12 +44,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: Where the sheet is raised from.
-- `builder`: Builds what the sheet holds.
-- `title`: Names the sheet, as its heading.
-- `actions`: Buttons at the sheet’s foot.
-- `edge`: Which edge it comes from; the end is the reading direction’s.
-- `width`: Its width where there is room.
+- `context`: A context inside the app, below its navigator.
+- `builder`: Builds the content of the sheet.
+- `title`: The title of the sheet.
+- `actions`: The buttons at the bottom of the sheet.
+- `edge`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
+- `width`: The width of the sheet.
 
 API: [showCivicSideSheet](https://pub.dev/documentation/civic_ui/latest/civic_ui/showCivicSideSheet.html)
 

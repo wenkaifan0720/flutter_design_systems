@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: Total number of result pages.
-- `page`: Current page, counted from 1.
-- `onChanged`: Receives the requested page.
+- `pageCount`: How many pages there are.
+- `page`: The page that shows.
+- `onChanged`: Called with the page to show; null disables it.
 
 API: [StudioPagination](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioPagination-class.html)
 

@@ -55,13 +55,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: Called when the button is pressed. Null disables it.
-- `child`: The label, usually a `Text`.
-- `icon`: An icon before the label, usually a `HyperIcon`.
-- `onLongPress`: Called when the button is held down.
-- `isDestructiveAction`: Whether the action deletes or ends something. The label turns red.
-- `loading`: Whether the action is still running. A ring turns in the button, and presses are ignored.
-- `style`: The feel for this button: with `const HyperFeel(corners: 0.4).asStyle()` its corners are tighter, with `press: 2` it gets twice as dark under a finger.
+- `onPressed`: Called when pressed; null disables it.
+- `child`: The label.
+- `icon`: The icon before the label.
+- `onLongPress`: Called on a long press.
+- `isDestructiveAction`: Whether it deletes something: the label or, on a main button, the background is red.
+- `loading`: Whether the action is still running. Presses are then ignored.
+- `style`: Its style, over `HyperThemeData.buttonStyle`: the background, the outline, the text, the icon, the corners, the space inside, the smallest size and the mouse cursor.
 
 API: [HyperButton](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperButton-class.html)
 

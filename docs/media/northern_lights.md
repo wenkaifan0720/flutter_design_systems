@@ -204,10 +204,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The picture, usually an `Image` with `fit: BoxFit.cover`.
-- `aspectRatio`: The width divided by the height. By default the picture's own.
-- `caption`: The text under the picture.
-- `placeholderIcon`: The icon shown while there is no picture.
+- `child`: The picture; null shows the `placeholderIcon`.
+- `aspectRatio`: Its width divided by its height; null takes that of the picture.
+- `caption`: The caption.
+- `placeholderIcon`: The icon that is shown while there is no picture.
 - `semanticLabel`: What the picture shows, for a screen reader.
 
 API: [AuroraMedia](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraMedia-class.html)

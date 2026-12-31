@@ -69,12 +69,12 @@ void main() => runApp(
 - `onChangeEnd`: Called with the value when the knob is touched, and when it is let go.
 - `min`: The values at the two ends.
 - `max`: The values at the two ends.
-- `step`: How far the values the knob can rest on are apart; anywhere when null.
-- `ticks`: Marks under the line. Without a `step`, marks without a name are the only values, and marks with one catch the knob close by.
-- `neutralValue`: The value from which the line is coloured to the knob; from its start when null.
-- `showThumb`: Whether it has a knob; without one the line is pulled from anywhere.
-- `color`: The colour of the line up to the knob; a blue when null.
-- `semanticLabel`: What a screen reader calls it.
+- `step`: How far the values the knob can rest on are apart, from `min` on; it rests anywhere when null.
+- `ticks`: Marks under the line; none when null.
+- `neutralValue`: The value from which the line is coloured to the knob, on either side of it, such as 0 from -1 to 1; from the line's start when null.
+- `showThumb`: Whether it has a knob.
+- `color`: The colour of the line up to the knob; the page's accent when null.
+- `semanticLabel`: The name for a screen reader.
 - `semanticFormatterCallback`: How a screen reader says a value; as a share of the way in percent when null.
 
 API: [GlassSlider](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassSlider-class.html)

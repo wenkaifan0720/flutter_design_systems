@@ -40,10 +40,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `builder`: Builds the control that opens the popover.
-- `content`: Supplies the note inside the open panel.
-- `label`: Names the panel for assistive technology.
-- `position`: Places the popover relative to its anchor.
+- `builder`: Builds the button, which opens the popover with `popover.toggle`.
+- `content`: Builds the content.
+- `label`: The name for a screen reader.
+- `position`: Where the popover opens.
 
 API: [ExpressivePopover](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressivePopover-class.html)
 

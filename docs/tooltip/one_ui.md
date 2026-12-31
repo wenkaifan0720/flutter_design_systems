@@ -43,9 +43,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: The text of the tooltip.
-- `richMessage`: Text with styles of its own, instead of `message`.
-- `child`: The widget to explain. The tooltip shows when you point at it, give it the focus or press and hold it.
+- `message`: The text.
+- `richMessage`: What is shown in place of `message`, such as text with a shortcut.
+- `child`: What it explains.
 
 API: [OneTooltip](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneTooltip-class.html)
 

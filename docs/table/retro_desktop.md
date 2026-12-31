@@ -65,11 +65,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `style`: The enclosing frame's shape, rim, fill and spacing over its component theme.
-- `columns`: The columns displayed in order.
-- `rows`: The rows displayed in order.
-- `total`: The total value displayed after the items.
-- `due`: Shows the formatted amount due below a double rule.
+- `style`: Its style, over that of a `RetroDesktopWell`.
+- `columns`: The columns.
+- `rows`: The text of the cells, a list for each row.
+- `total`: The cells of the last row, such as a total.
+- `due`: The amount to pay, larger and below the table: its label and the amount as text.
 
 API: [RetroDesktopTable](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopTable-class.html)
 

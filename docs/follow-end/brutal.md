@@ -81,10 +81,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll controller of the list.
-- `newCount`: How many rows came while the reader was elsewhere.
-- `onFollowingChanged`: Receives whether the list follows its end.
-- `child`: The list.
+- `controller`: The scroll controller of `child`.
+- `newCount`: The number of new rows since the user scrolled away; 0 shows none.
+- `onFollowingChanged`: Called when the list stops following its end and when it starts again.
+- `child`: A vertical scroll view with this `controller`, with its newest row last.
 
 API: [BrutalFollowEnd](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalFollowEnd-class.html)
 

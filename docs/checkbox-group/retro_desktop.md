@@ -67,15 +67,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The legend: the question the boxes answer.
-- `helperText`: Says what to choose.
-- `errorText`: Says what to fix after the warning sign, in place of the note; every box is marked wrong.
-- `options`: Orders, Messages and Offers, in reading order.
-- `labelOf`: Each option's words.
-- `value`: The checked options.
-- `onChanged`: Called with the checked options after a press.
-- `selectAllLabel`: Adds a parent box that checks or clears them all, mixed while some are checked.
-- `direction`: Down a column, or along a row.
+- `labelText`: The title.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it; the checkboxes are then shown as wrong.
+- `options`: The options.
+- `labelOf`: Returns the label of an option.
+- `value`: The checked options, if you keep the state yourself; null lets it keep its own.
+- `onChanged`: Called with the checked options; null disables all of them.
+- `selectAllLabel`: The label of the checkbox that checks all or none, such as "Select all"; null shows none.
+- `direction`: Whether the checkboxes are below or beside each other.
 
 API: [RetroDesktopCheckboxGroup](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopCheckboxGroup-class.html)
 

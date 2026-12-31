@@ -1,5 +1,4 @@
 import 'package:lacquer_ui/lacquer_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 /// The hotels along the beach, each with its own paint in light mode and its own
 /// neon in dark mode.

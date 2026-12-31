@@ -61,9 +61,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: How far, 0 to 1.
-- `semanticLabel`: What it measures, for a screen reader.
-- `color`: The hatching's colour; the accent when null.
+- `value`: How much is done, from 0 to 1.
+- `semanticLabel`: The name for a screen reader.
+- `color`: The colour of the bar; null uses the style's `foregroundColor`, or else the accent colour.
 
 API: [SketchProgressBar](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchProgressBar-class.html)
 

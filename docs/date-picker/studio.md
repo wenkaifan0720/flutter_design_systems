@@ -16,7 +16,6 @@ Package: [`studio_ui`](https://pub.dev/packages/studio_ui), added with `flutter 
 
 ```dart
 import 'package:studio_ui/studio_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class SetDueDate extends StatefulWidget {
   const SetDueDate({super.key});
@@ -63,10 +62,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Selected due date.
-- `firstDate`: Earliest available date.
-- `lastDate`: Latest available date.
-- `onChanged`: Receives the chosen day.
+- `value`: The chosen day.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `onChanged`: Called with the day the user chose, or with null when the field is cleared; null disables it.
 
 API: [StudioDatePicker](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioDatePicker-class.html)
 

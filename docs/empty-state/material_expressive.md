@@ -61,12 +61,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: The icon (one of ExpressiveSymbols).
-- `title`: What is missing.
-- `body`: Supplies the explanation beneath the heading.
-- `actionLabel`: Sets the text of the empty state’s action.
-- `onAction`: What the call to action does.
-- `style`: Stateful visual overrides for the screen-state panel.
+- `icon`: The icon.
+- `title`: What is missing, such as "No habits yet".
+- `body`: What to do about it; null for none.
+- `actionLabel`: The label of the button; null shows no button.
+- `onAction`: Called by the button; null disables it.
+- `style`: Its style, over `ExpressiveThemeData.statusViewTheme`.
 
 API: [ExpressiveEmptyState](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveEmptyState-class.html)
 

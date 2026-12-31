@@ -56,7 +56,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Escape key shown beside the reset command.
+- `label`: What is on the key.
 
 API: [GlossKbd](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossKbd-class.html)
 

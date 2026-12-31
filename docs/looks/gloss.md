@@ -1,6 +1,6 @@
 # Gloss
 
-Skeuomorphic widgets for Flutter with glazed controls, recessed panels, accessible forms, navigation, and charts in coordinated light and dark themes.
+A skeuomorphic design system for Flutter: glossy buttons, recessed panels, and bars that look like glass tubes filled with colour. Buttons stand up from the page, and lists and fields are pressed into it. It suits an app with one main button on a page and a few values to show, such as a tracker, a player or a recipe book.
 
 Distinctive: for apps that want to stand out.
 
@@ -13,6 +13,8 @@ Distinctive: for apps that want to stand out.
 ```sh
 flutter pub add gloss_ui
 ```
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
@@ -32,7 +34,6 @@ void main() => runApp(
     home: GlossScreen(
       topBar: GlossTopBar(
         title: Text('Books'),
-        large: true,
       ),
       body: GlossWell(
         children: [
@@ -46,17 +47,77 @@ void main() => runApp(
 );
 ```
 
+## Build an app
+
+`GlossApp` takes the place of `MaterialApp`; for a router there is `GlossApp.router`. To keep your `MaterialApp`, put a `GlossHost` in its `builder:`.
+
+`GlossAppShell` is the frame of an app. It shows the main pages in a bar at the bottom of a phone, in a rail from 600 logical pixels wide and in a sidebar from 1024. Each of them keeps the pages that were opened from it; for go_router's `StatefulShellRoute` use `GlossAppShell.router`.
+
+Each page is a `GlossScreen`: a top bar, the content, at most 1080 wide, and a `footer` for its main action. Rows go in a `GlossWell`, one object goes in a `GlossCard`.
+
+A swipe on a `GlossSwipeRow` shows its actions, but nothing tells people with a mouse that it does. Give the row a `GlossMenu` with the same ones.
+
+## Change the colours
+
+Jade green is the default. `gel` is the accent colour, and `finish` tints the page and the panels as well. Success stays green whatever the accent colour is.
+
+```dart
+GlossApp(
+  theme: GlossThemeData.from(gel: const Color(0xFF7A3E8E)),
+  darkTheme: GlossThemeData.from(
+    gel: const Color(0xFF7A3E8E),
+    brightness: Brightness.dark,
+  ),
+  home: const HomePage(),
+)
+```
+
+## Change the surfaces
+
+`GlossThemeData.copyWith` takes these for the whole app:
+
+| Value | What it changes |
+| --- | --- |
+| `glaze` | How glossy buttons are: `GlossGlaze.glossy`, `candy`, `satin` or `matte`. |
+| `pageTexture` | The page: `GlossPageTexture.plain`, `brushed`, `linen`, `pinstripes()`, or a picture with `decoration()`. |
+| `wellDepth` | How deep lists and fields are pressed in. |
+| `shapeScheme` | How round the corners are. |
+| `density` | How tall controls are. |
+| `typeface`, `glyphs` | Your own typeface and icons. |
+| `motion` | The animations. `GlossMotion.none` turns them off. |
+
+A component's `style` changes only that component. In the theme, a style changes all components of its kind:
+
+```dart
+GlossButton(
+  style: GlossButton.styleFrom(depth: 0),
+  onPressed: save,
+  child: const Text('Save'),
+)
+```
+
+To change more, copy a component's source into your app. What it is drawn with is in `package:gloss_ui/gloss_parts.dart`.
+
+## Languages and accessibility
+
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- Give an icon button a `tooltip` and other controls without text a `semanticLabel`.
+- A focused control lights up instead of having an outline. F6 moves between the navigation and the page.
+- The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
+
+In a widget test that draws text, load the fonts first: `setUpAll(glossLoadFonts)`.
+
 ## Style presets
 
-Default is the package’s own. The others are Dart code to copy into the app: [`presets/porcelain.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss/code/presets/porcelain.dart), [`presets/grand_piano.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss/code/presets/grand_piano.dart). Each link leads to one of them.
+Default is how the package looks without a preset. The others are Dart code to copy into the app: [`presets/porcelain.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss/code/presets/porcelain.dart), [`presets/grand_piano.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss/code/presets/grand_piano.dart). Each link leads to one of them.
 
-- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/gloss/default.md): Skeuomorphic widgets for Flutter with glazed controls, recessed panels, accessible forms, navigation, and charts in coordinated light and dark themes.
-- [Parlour](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/gloss/parlour.md): A front parlour: plum on cream, smaller corners and a deeper relief.
-- [Toybox](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/gloss/toybox.md): A toy box: raspberry candy, the tallest and roundest keys, heavy words.
-- [Instrument](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/gloss/instrument.md): A measuring instrument: steel blue on brushed metal, low keys and tight corners.
-- [Tidepool](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/gloss/tidepool.md): A tide pool: clear blue candy with full corners on a pinstriped page.
-- [Matte](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/gloss/matte.md): Unglazed clay: a dull warm brown on linen, a low relief and lighter words.
-- [Grand piano](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/gloss/grand_piano.md): A concert grand: black lacquer and ivory keys, a narrow light on tight corners, brass, and red felt for what deletes.
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/gloss/default.md)
+- [Parlour](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/gloss/parlour.md): Plum on cream, with smaller corners and shapes that stand out more.
+- [Toybox](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/gloss/toybox.md): Raspberry red, with the tallest and roundest buttons and heavy text.
+- [Instrument](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/gloss/instrument.md): Steel blue on brushed metal, with low buttons and small corners.
+- [Tidepool](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/gloss/tidepool.md): Clear blue buttons with fully round corners, on a page with thin stripes.
+- [Matte](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/gloss/matte.md): Without gloss: a warm brown on linen, flatter shapes and lighter text.
+- [Grand piano](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/gloss/grand_piano.md): Like a grand piano: glossy black, ivory and brass, small corners, and red for what deletes.
 
 Parlour, as an example:
 
@@ -114,5 +175,5 @@ The text of each, with its code in Gloss, is at `https://wenkaifan0720.github.io
 
 ## More in Gloss
 
-- [GlossDialBead](https://pub.dev/documentation/gloss_ui/latest/gloss_parts/GlossDialBead-class.html): The pearl knob at the end of a field that opens a list.
-- [GlossWell](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossWell-class.html): Rows in a hollow pressed into the porcelain.
+- [GlossDialBead](https://pub.dev/documentation/gloss_ui/latest/gloss_parts/GlossDialBead-class.html): The round button with an arrow at the end of a select or a combobox, down while `pressed` or `open`.
+- [GlossWell](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossWell-class.html): A panel for the rows of a list, with a line between them, and a `header` above and a `footer` below.

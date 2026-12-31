@@ -60,8 +60,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: How much is done, from 0 to 1; null: under way, amount unknown.
-- `semanticLabel`: What is under way, for a screen reader.
+- `value`: How much is done, from 0 to 1; null when that isn't known.
+- `semanticLabel`: The name for a screen reader.
 
 API: [PolariscopeProgressBar](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeProgressBar-class.html)
 

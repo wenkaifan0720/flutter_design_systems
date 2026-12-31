@@ -81,11 +81,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: All the text so far.
-- `done`: Whether that is all of it.
-- `isNew`: Whether the words it starts with come in as well.
-- `textStyle`: The style of the text. By default the body text.
-- `span`: With `NothingArrivingText.rich`: the text so far, with its own styles.
+- `text`: The text so far.
+- `done`: Whether the text is complete.
+- `isNew`: Whether the text it starts with appears word by word too, as for the next paragraph of the same text.
+- `textStyle`: The style of the text, over the `DefaultTextStyle`.
+- `span`: The whole text so far.
 
 API: [NothingArrivingText](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingArrivingText-class.html)
 

@@ -1,21 +1,21 @@
 # Saturday adventure, a preset of Comic
 
-A fat marker, flat colour, a deep print straight down, rounder corners, jagged balloons and hand-lettered titles.
+Thick marker lines, flat colours, a deep shadow straight down, jagged balloons and hand-lettered titles.
 
 - Design system: [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic.md)
 - Package: [`comic_ui`](https://pub.dev/packages/comic_ui), added with `flutter pub add comic_ui`
 
 ## What it changes
 
-- Corners: square → 12 px
-- Lines: 2.5 px → 3.5 px
+- Corner radius: square → 16 px
+- Outline: 2.5 px → 3.5 px
 - Pen: technical → marker
 - Shadow: 100% → 140%
-- Titles: Bangers → Shantell Sans
+- Title typeface: Bangers → Shantell Sans
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `ComicApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `ComicApp` the settings that `main` gives it.
 
 ```dart
 // Saturday adventure, a preset of Comic.

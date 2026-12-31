@@ -56,12 +56,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `initials`: The initials shown when no usable image is available.
-- `image`: Supplies the photo when one is available. The component uses its fallback otherwise.
-- `size`: The avatar diameter in logical pixels.
-- `selected`: Whether this item is selected.
-- `name`: Names the person and supplies the fallback initials where supported.
-- `style`: Portrait frame and fallback text, over the avatar theme.
+- `initials`: The initials, shown without an image or if it can't be loaded.
+- `image`: The picture; null shows the initials.
+- `size`: The width and height.
+- `selected`: Whether it is selected.
+- `name`: The name for a screen reader; null reads the initials.
+- `style`: The style; it overrides `NeumorphicThemeData.avatarStyle`.
 
 API: [NeumorphicAvatar](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicAvatar-class.html)
 

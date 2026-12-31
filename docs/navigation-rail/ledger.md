@@ -63,15 +63,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The destinations in reading order.
-- `selectedIndex`: Zero-based index of the visible page.
-- `onDestinationSelected`: Receives the index of the chosen destination.
-- `extended`: Set to false for the compact rail.
+- `items`: The destinations.
+- `selectedIndex`: The index of the selected destination; null for none.
+- `onDestinationSelected`: Called with the index of the destination that is pressed.
+- `extended`: Whether it is the sidebar; false for a rail with icons only.
 
 API: [LedgerSideBar](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerSideBar-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** In most design systems the rail is one Tab stop: Up and Down go along it, and Enter or Space opens a place. In the others each place is a stop.
+- **Keyboard and focus.** In an app shell the rail is one Tab stop: Up and Down go along it, and Enter or Space opens a place. A rail on its own has a stop for each place in most design systems.
 - **Screen readers.** Each place is read with its label and whether it is open.
 - **Direction and type.** The rail stands at the reading start, on the right in right-to-left text.

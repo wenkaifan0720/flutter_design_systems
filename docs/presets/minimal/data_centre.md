@@ -1,28 +1,27 @@
 # Data centre, a preset of Minimal
 
-The console of a large computer service: a dark bar across the window, white panels with round corners, and pills drawn in blue.
+Like the console of a cloud service: a dark bar at the top, white panels with round corners, and blue buttons with round ends.
 
 - Design system: [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md)
-- After: [Cloudscape](https://cloudscape.design), Apache-2.0
+- Based on: [Cloudscape](https://cloudscape.design), Apache-2.0
 - Package: [`minimal_ui`](https://pub.dev/packages/minimal_ui), added with `flutter pub add minimal_ui`
 
 ## What it changes
 
-- Buttons: rounded → pills
-- Headings: Geist → Open Sans
-- Icon lines: 1.8 px → 2 px
+- Button shape: rounded → pills
+- Heading typeface: Geist → Open Sans
+- Icon line width: 1.8 px → 2 px
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `MinimalApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, `App` and `Home`, and give your `MinimalApp` the themes as they do.
 
 ```dart
-// Data centre, a preset of Minimal after Cloudscape (Apache-2.0).
+// Data centre, a preset of Minimal based on Cloudscape (Apache-2.0).
 // Add the package first: flutter pub add minimal_ui
 // It sets everything in Open Sans: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/assets/fonts/OpenSans.ttf
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 MinimalThemeData colorsFor(Brightness brightness) =>
     dataCentreColors(brightness);

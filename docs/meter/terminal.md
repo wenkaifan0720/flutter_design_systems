@@ -107,14 +107,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Occupied fraction between zero and one.
-- `label`: Names the measured quantity.
-- `reading`: Supplies a reading in people.
-- `parts`: The parts of a meter with several colours: a name and an amount each.
-- `total`: The whole the parts belong to.
-- `freeLabel`: Names what is left of the whole.
-- `formatValue`: Writes an amount in words.
-- `onActivePartChanged`: Receives the part people point at, tap or reach with the arrow keys.
+- `value`: How full it is, from 0 to 1.
+- `label`: What is measured.
+- `reading`: The text after the bar; null writes the percentage, and nothing for `parts`.
+- `parts`: The parts; null for a bar with one `value`.
+- `total`: The whole; null is the sum of the `parts`.
+- `freeLabel`: The name of what is left of `total`, such as "free", which can then be picked too; null for none.
+- `formatValue`: Writes a value with its unit; null writes only the number.
+- `onActivePartChanged`: Called with the index of the part that is picked, with the number of `parts` for what is left, or with null when none is.
 
 API: [TermMeter](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermMeter-class.html)
 

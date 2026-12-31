@@ -53,15 +53,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: What a press does; null, the button is off.
-- `onLongPress`: What a long press does.
-- `child`: Its text (a `Text` is set in tracked capitals).
+- `onPressed`: Called when pressed; null disables the button.
+- `onLongPress`: Called on a long press.
+- `child`: The label.
 - `icon`: An icon before the label.
-- `isDestructiveAction`: Whether it destroys something: vermilion.
-- `style`: Overrides, over the theme's button style.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
-- `semanticLabel`: The name a screen reader says, when not its text.
+- `isDestructiveAction`: Whether the action destroys something, such as deleting.
+- `style`: Its style, over the theme's for its kind of button.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `semanticLabel`: The name for a screen reader; the label when null.
 
 API: [LacquerButton](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerButton-class.html)
 

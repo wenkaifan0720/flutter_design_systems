@@ -144,9 +144,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Tracks the visible month, available dates and selected interval.
-- `months`: Number of months to display.
-- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
+- `controller`: The selected range, and the days that can be selected.
+- `months`: How many months are shown; when null, two where there is space for them, else one.
+- `namedRanges`: Ranges with a name, such as "Last 7 days", that the user selects with one press.
 
 API: [Fluent2DateRangePicker](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2DateRangePicker-class.html)
 

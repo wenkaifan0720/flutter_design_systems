@@ -1,6 +1,6 @@
 # Console, a preset of Minimal
 
-A terminal of a tool: cyan on slate, Geist Mono for every word, square corners, 28 px controls, 14 px checks and cards set into the page.
+Like a developer’s tool: cyan on blue-grey, the typeface Geist Mono, square corners and small controls.
 
 - Design system: [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md)
 - Package: [`minimal_ui`](https://pub.dev/packages/minimal_ui), added with `flutter pub add minimal_ui`
@@ -8,15 +8,15 @@ A terminal of a tool: cyan on slate, Geist Mono for every word, square corners, 
 ## What it changes
 
 - Cards: outlined → set in
-- Corners: 8 px → square
-- Type: Geist → Geist Mono
-- Headings: Geist → Geist Mono
-- Controls: standard → compact
-- Icon lines: 1.8 px → 1.5 px
+- Corner radius: 8 px → square
+- Typeface: Geist → Geist Mono
+- Heading typeface: Geist → Geist Mono
+- Control size: standard → compact
+- Icon line width: 1.8 px → 1.5 px
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `MinimalApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `MinimalApp` the settings that `main` gives it.
 
 ```dart
 // Console, a preset of Minimal.

@@ -52,19 +52,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The controller of the text. By default the field has its own.
-- `focusNode`: The focus node of the field.
-- `labelText`: The label above the field.
-- `hintText`: The hint in an empty field.
-- `helperText`: Help under the field.
-- `errorText`: An error message under the field. The outline turns red.
-- `onChanged`: Called with the text as it changes.
-- `onSubmitted`: Called when the keyboard's action key is pressed.
-- `enabled`: Whether the field can be used.
-- `autofocus`: Whether it takes the focus when it appears.
-- `hideOnBlur`: Whether to hide the password again when you leave the field.
-- `textInputAction`: The action key on a phone's keyboard.
-- `autofillHints`: What a password manager may fill in, such as `AutofillHints.newPassword`.
+- `controller`: The controller of the text; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `labelText`: The label.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `onChanged`: Called with the text when it changes.
+- `onSubmitted`: Called with the text when Enter is pressed.
+- `enabled`: Whether it can be used.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `hideOnBlur`: Whether the password is hidden again when the field loses the focus.
+- `textInputAction`: What the button for done on an on-screen keyboard says.
+- `autofillHints`: What a password manager can fill in.
 
 API: [SpectrumPasswordField](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumPasswordField-class.html)
 

@@ -129,23 +129,23 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The chosen span; null shows `hintText`.
-- `onChanged`: Called with the span chosen, or null when it is cleared (`clearable`); null turns the field off.
-- `firstDate`: The first day it offers.
-- `lastDate`: The last day it offers.
-- `labelText`: What it asks for, over it.
-- `label`: What the field is, drawn over it in place of `labelText`.
-- `hintText`: Text shown while no span is chosen.
-- `hint`: Shown while it is empty, in place of `hintText`.
-- `helperText`: Help under it.
-- `helper`: Help under it, in place of `helperText`.
-- `errorText`: What is wrong, under it.
-- `error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
-- `currentDate`: Today; null: the clock's.
-- `clearable`: Whether a Clear key shows under the calendar while a span is chosen, calling `onChanged` with null.
-- `style`: Overrides for the field, over `CarbonThemeData.datePickerStyle` (then `CarbonThemeData.textFieldStyle`), as `CarbonSelect.style` reads them.
-- `calendarStyle`: Overrides for the calendar it opens, over `CarbonThemeData.calendarStyle`, as `CarbonCalendar.style` reads them; the sheet it opens in takes `CarbonThemeData.popoverStyle`.
-- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
+- `value`: The chosen range; null shows `hintText`.
+- `onChanged`: Called with the range that is chosen, or with null when it is cleared; null disables the field.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `labelText`: The label above it.
+- `label`: The label above it, in place of `labelText`.
+- `hintText`: Shown while nothing is chosen.
+- `hint`: Shown while nothing is chosen, in place of `hintText`.
+- `helperText`: The help text under it.
+- `helper`: The help text under it, in place of `helperText`.
+- `errorText`: The error text under it.
+- `error`: The error text under it, in place of `errorText`.
+- `currentDate`: The day marked as today; null uses the device's date.
+- `clearable`: Whether there is a "Clear" button below the calendar.
+- `style`: The style of the field, over `CarbonThemeData.datePickerStyle` and `CarbonThemeData.textFieldStyle`, as `CarbonSelect.style`.
+- `calendarStyle`: The style of the calendar, over `CarbonThemeData.calendarStyle`, as `CarbonCalendar.style`.
+- `namedRanges`: Ranges to choose by name, such as "Last 7 days".
 
 API: [CarbonDateRangePicker](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonDateRangePicker-class.html)
 

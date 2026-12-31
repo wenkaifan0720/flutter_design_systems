@@ -60,12 +60,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The chosen day.
-- `firstDate`: The first day it offers.
-- `lastDate`: The last day it offers.
-- `onChanged`: A day chosen; null disables it.
-- `labelText`: The label above the field.
-- `currentDate`: Today; null: the clock's.
+- `value`: The chosen day; null for none.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `onChanged`: Called with the chosen day; null disables it.
+- `labelText`: The label above it.
+- `currentDate`: The day marked as today; null takes the device's date.
 
 API: [ClayDatePicker](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayDatePicker-class.html)
 

@@ -40,11 +40,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading at the top of the panel, beside its close key.
-- `builder`: Builds the content inside the sheet.
-- `footer`: Keys along the sheet's foot, the main one last.
-- `barrierDismissible`: Whether a press on the scrim closes it.
-- `maxWidth`: Its widest on a wide screen, in art pixels.
+- `title`: The title of the sheet.
+- `builder`: Builds the content of the sheet.
+- `footer`: The buttons at the bottom of the sheet.
+- `barrierDismissible`: Whether a press outside closes the sheet.
+- `maxWidth`: The largest width of the sheet on a wide screen, in art pixels.
 
 API: [showPixelBottomSheet](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/showPixelBottomSheet.html)
 

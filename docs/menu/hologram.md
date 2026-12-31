@@ -65,10 +65,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The rows: `RawMenuEntry`s, with `RawMenuEntry.divider()` for a rule and `children` for a submenu. `checked` marks the one in force.
-- `builder`: Builds the control that opens it, given its anchor: `anchor.toggle` opens and closes it.
-- `semanticLabel`: What a screen reader calls the menu.
-- `style`: Overrides, over `HologramThemeData.menuStyle`.
+- `entries`: The rows; `RawMenuEntry.divider()` is a line between them.
+- `builder`: Makes the button that opens the menu.
+- `semanticLabel`: The name for a screen reader.
+- `style`: The style of the menu and its rows, over `HologramThemeData.menuStyle`.
 
 API: [HologramMenu](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramMenu-class.html)
 

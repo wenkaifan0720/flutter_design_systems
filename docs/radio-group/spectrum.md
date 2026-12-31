@@ -59,14 +59,14 @@ void main() => runApp(
 
 - `options`: The options, in order.
 - `labelOf`: The label of an option.
-- `groupValue`: The chosen option.
-- `onChanged`: Called with the chosen option. Null disables the group.
-- `isEnabled`: Decides which options can be chosen.
-- `labelText`: The question above the options.
-- `helperText`: Help under the options.
-- `errorText`: An error message under the options.
-- `direction`: Whether the options are in a column, or in a row that wraps.
-- `semanticLabel`: The name of the group for a screen reader, when there is no `labelText`.
+- `groupValue`: The selected option; null for none.
+- `onChanged`: Called with the new value; null disables all of them.
+- `isEnabled`: Whether an option can be selected; all can when null.
+- `labelText`: The label.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `direction`: Whether the options are below each other or side by side.
+- `semanticLabel`: The name for a screen reader; `labelText` when null.
 
 API: [SpectrumRadioGroup](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumRadioGroup-class.html)
 

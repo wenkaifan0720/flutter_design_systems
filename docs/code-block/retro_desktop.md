@@ -46,9 +46,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `lines`: The lines, each with its change and its number.
-- `label`: The name of the file.
-- `lineNumbers`: Shows the numbers.
+- `lines`: The lines.
+- `label`: The name above it, such as the language or a file.
+- `lineNumbers`: Whether the lines have numbers.
 - `onCopy`: Called after the code was copied.
 
 API: [RetroDesktopCodeBlock](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopCodeBlock-class.html)

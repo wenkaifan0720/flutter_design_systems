@@ -57,9 +57,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Days available in order.
-- `value`: Currently selected day.
-- `onChanged`: Receives the day at the selected stop.
+- `items`: What it offers.
+- `value`: The chosen one.
+- `onChanged`: Called with the item chosen; null disables it.
 
 API: [GlossWheelPicker](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossWheelPicker-class.html)
 

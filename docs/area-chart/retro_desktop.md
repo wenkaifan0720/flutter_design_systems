@@ -66,11 +66,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `labels`: A label for each position along the horizontal axis.
-- `series`: The series name and ordered measurements.
-- `semanticLabel`: Names the chart and period.
-- `height`: Sets the plot height.
-- `format`: Formats numeric readings.
+- `labels`: The labels of the horizontal axis.
+- `series`: The series.
+- `semanticLabel`: The name for a screen reader.
+- `height`: Its height.
+- `format`: Writes a value with its unit; null writes only the number.
 
 API: [RetroDesktopAreaChart](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopAreaChart-class.html)
 

@@ -1,5 +1,4 @@
 import 'package:ant_design_ui/ant_design_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 /// A preset: a name, a line on what it is, and its theme in light and dark mode.
 /// Its main colour is its own unless an app gives one.

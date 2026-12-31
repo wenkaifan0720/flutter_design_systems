@@ -61,9 +61,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: Total number of steps.
-- `currentStep`: Zero-based index of the current step.
-- `name`: Accessible name for the sequence.
+- `count`: The number of steps.
+- `currentStep`: The index of the current step.
+- `name`: The name of the whole task, for a screen reader.
 
 API: [ComicStepProgress](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicStepProgress-class.html)
 

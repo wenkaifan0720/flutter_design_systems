@@ -59,9 +59,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: What it shows now. A new value changes what stands here.
-- `builder`: Builds what a value looks like.
-- `alignment`: Where the old and the new meet while the size changes.
+- `value`: What decides which one is shown.
+- `builder`: Builds the widget for a value.
+- `alignment`: Where the widgets are while the size changes; null keeps them where the old one was.
 
 API: [RetroDesktopSwap](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopSwap-class.html)
 

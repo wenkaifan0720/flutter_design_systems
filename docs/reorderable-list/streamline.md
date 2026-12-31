@@ -65,14 +65,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows' items, in order.
+- `items`: The items, in order.
 - `onReorder`: Called to move the item at `from` to `to`.
-- `labelOf`: An item's words, for its row and for the screen reader.
-- `itemBuilder`: A row's content; its `labelOf` in body text when null.
-- `keyOf`: An item's lasting key; the item itself when null.
-- `longPressToDrag`: Whether a long press anywhere on a row picks it up.
-- `shrinkWrap`: Whether the list is as tall as its rows (true) or fills and scrolls.
-- `controller`: Its scroll position.
+- `labelOf`: The name of an item, for its row and for a screen reader.
+- `itemBuilder`: Builds the content of a row; null shows its name.
+- `keyOf`: A key for each item; null uses the item itself.
+- `longPressToDrag`: Whether a long press anywhere on a row lifts it.
+- `shrinkWrap`: Whether the list is only as high as its rows.
+- `controller`: The scroll controller.
 
 API: [StreamlineReorderableList](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineReorderableList-class.html)
 

@@ -61,11 +61,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows, in order.
-- `onReorder`: Told a row's move, from and to.
-- `labelOf`: A row's name, for its handle and the announcement.
-- `itemBuilder`: A row's content.
-- `shrinkWrap`: Whether the list takes only the height its rows need.
+- `items`: The items, in order.
+- `onReorder`: Called when a row was moved: take the item out at `from` and insert it at `to` in your list.
+- `labelOf`: Returns the name of a row, for a screen reader.
+- `itemBuilder`: Builds the content of a row.
+- `shrinkWrap`: Whether the list is only as tall as its rows.
 
 API: [Fluent2ReorderableListView](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2ReorderableListView-class.html)
 

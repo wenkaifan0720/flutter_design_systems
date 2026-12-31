@@ -54,11 +54,11 @@ void main() => runApp(
 ## Parameters
 
 - `value`: Whether it is on.
-- `onChanged`: Called with the new value; null turns it off.
-- `semanticLabel`: What a screen reader calls it.
-- `style`: Overrides, over `CyberdeckThemeData.switchStyle`.
-- `focusNode`: Its focus node.
-- `autofocus`: Whether it takes focus when it first appears.
+- `onChanged`: Called with the new value; null disables it.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `CyberdeckThemeData.switchStyle`.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [CyberdeckSwitch](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckSwitch-class.html)
 

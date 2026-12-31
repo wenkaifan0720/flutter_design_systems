@@ -65,9 +65,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `avatars`: Visible avatars.
-- `overflowCount`: Remaining count shown as `+N`.
-- `size`: Diameter for the overflow tile.
+- `avatars`: The avatars.
+- `overflowCount`: How many more there are; 0 for none.
+- `size`: The size of the one that says how many more there are.
 
 API: [CyberdeckAvatarGroup](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckAvatarGroup-class.html)
 

@@ -53,13 +53,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The places: `HologramDestination`s, each a glyph and a name.
-- `selectedIndex`: The current place.
-- `onDestinationSelected`: Called with the place chosen.
-- `branches`: Each place's first page, with `HologramScaffold.branches`: each place keeps its own navigator.
-- `header`: The sidebar's header.
-- `action`: The main action: floated on a phone, at the head of the rail wider.
-- `modeForWidth`: How the places show for the shell's width: a bar, a rail or a sidebar.
+- `destinations`: The sections.
+- `selectedIndex`: The index of the current section.
+- `onDestinationSelected`: Called with the index of the chosen section.
+- `branches`: The first page of each section; null with a `body`.
+- `header`: What is at the top of the sidebar, such as the name of the app.
+- `action`: A button for the main action: above the sections in the rail, and on a phone at the bottom end of the page, as a `HologramFloatingButton`.
+- `modeForWidth`: Chooses the kind of navigation for a width.
 
 API: [HologramScaffold](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramScaffold-class.html)
 

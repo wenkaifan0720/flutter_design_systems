@@ -45,20 +45,20 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The row’s main text.
-- `subtitle`: A second line under the title.
-- `leading`: An icon or a picture at its start.
-- `trailing`: A control at its end.
-- `trailingText`: A value at its end, in the muted colour.
-- `onTap`: What a press does.
-- `selected`: Whether it is the row shown beside the list.
-- `showChevron`: Controls the directional indicator at the end of the row.
-- `isDestructiveAction`: Marks the row as a destructive action.
+- `title`: The title.
+- `subtitle`: A text below the title.
+- `leading`: An icon or a picture at the start.
+- `trailing`: A widget at the end, up to two thirds of the row wide.
+- `trailingText`: A value at the end, in a lighter colour.
+- `onTap`: Called when the row is pressed.
+- `selected`: Whether it is the selected row, as the one whose details show beside the list.
+- `showChevron`: Whether an arrow at the end shows that the row opens something.
+- `isDestructiveAction`: Whether a press destroys something; the title is then in the danger colour.
 - `enabled`: Whether it can be used.
-- `semanticLabel`: What a screen reader calls it, when not its title.
-- `style`: Its style, over StudioThemeData.listTileStyle.
-- `value`: A toggle row's value.
-- `onChanged`: Receives the updated value.
+- `semanticLabel`: The name for a screen reader; null uses the title.
+- `style`: Its style, over `StudioComponentThemes.listTile`.
+- `value`: Whether the switch is on or the checkbox checked.
+- `onChanged`: Called with the new value; null disables the switch or the checkbox.
 
 API: [StudioListTile](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioListTile-class.html)
 

@@ -116,33 +116,33 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What it asks for, such as “Slide to pay”.
-- `onConfirm`: The action. It shows that it is working while the Future runs, and goes back if that throws.
-- `workingLabel`: The words while the action runs.
-- `doneLabel`: The words once it is done.
-- `icon`: The sign at the end of the track. A tick by default.
-- `isDestructiveAction`: Draws it in red, for an action that destroys something.
-- `onError`: Hears what the action failed with.
-- `style`: The feel for this slide: `accent` colours its signs, and `corners: 0` makes it square. `backgroundColor` is the track.
+- `label`: The label, for what sliding does.
+- `onConfirm`: Called at the end; null disables it.
+- `workingLabel`: The label while `onConfirm` is running; null is "Working".
+- `doneLabel`: The label when it is done; null is "Done".
+- `icon`: The icon at the end, to which the knob is moved; null shows a check mark.
+- `isDestructiveAction`: Whether it deletes something: its icons are red.
+- `onError`: Called with the error if `onConfirm` fails; null reports it to Flutter.
+- `style`: Its style, over `HyperThemeData.confirmStyle`: the track (`HyperStyle.backgroundColor`), the arrows on the knob (`HyperStyle.iconColor`), the size of the icons, the text and the corners.
 
 API: [HyperSlideToConfirm](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperSlideToConfirm-class.html)
 
 ## Parameters of HyperHoldToConfirm
 
-- `label`: What it asks for, such as “Hold to delete”.
-- `onConfirm`: The action. It shows that it is working while the Future runs, and goes back if that throws.
-- `workingLabel`: The words while the action runs.
-- `doneLabel`: The words once it is done.
-- `isDestructiveAction`: Draws it in red, for an action that destroys something.
-- `onError`: Hears what the action failed with.
-- `duration`: How long to hold.
-- `style`: The feel for this button: `accent` is what it fills with, and `corners` is how round it is.
+- `label`: The label, for what holding does.
+- `onConfirm`: Called after `duration`; null disables it.
+- `workingLabel`: The label while `onConfirm` is running; null is "Working".
+- `doneLabel`: The label when it is done; null is "Done".
+- `isDestructiveAction`: Whether it deletes something: it is red.
+- `onError`: Called with the error if `onConfirm` fails; null reports it to Flutter.
+- `duration`: How long it must be held.
+- `style`: Its style, over `HyperThemeData.confirmStyle`: the background, the outline, the text, the icon, the corners, the space inside and the smallest size.
 
 API: [HyperHoldToConfirm](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperHoldToConfirm-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the knob and push it with the arrow keys. Hold Space or Enter on the button to fill it.
+- **Keyboard and focus.** Tab to the knob, push it to the end with the arrow keys and press Enter. For a button, hold Space or Enter until it is full.
 - **Without dragging.** Press the knob, then the place at the end of the track. A press beside the knob only shows where to take hold.
 - **Screen readers.** Activate either control twice within five seconds. It says what to do after the first time, and reads out when it is working and when it is done.
 - **Direction and type.** In right-to-left text the knob starts at the right and goes left. Long or large words wrap, and the track grows with them.

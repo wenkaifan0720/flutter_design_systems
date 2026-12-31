@@ -1,13 +1,13 @@
 # Pop sticker, a preset of Brutalism
 
-16 px corners and pill buttons and chips, a heavy hatched shadow, controls that lift.
+Round corners, buttons and chips with round ends, a heavy hatched shadow, and buttons that rise when pressed.
 
 - Design system: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md)
 - Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`
 
 ## What it changes
 
-- Corners: square → 16 px
+- Corner radius: square → 16 px
 - Shadow: 4 px → 6 px
 - Shadow fill: solid → hatched
 - Pressed: sinks → lifts
@@ -15,13 +15,12 @@
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `BrutalApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `BrutalApp` the settings that `main` gives it.
 
 ```dart
 // Pop sticker, a preset of Brutalism.
 // Add the package first: flutter pub add brutal_ui
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner, RawCorners;
 
 BrutalThemeData themeFor(Brightness brightness) =>
     stickerStyle(stickerColors(brightness));

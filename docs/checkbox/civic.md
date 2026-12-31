@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the choice.
-- `value`: Whether a receipt is requested.
-- `onChanged`: Updates the request when the checkbox changes.
+- `labelText`: The label; without one, name it with a `Semantics` widget.
+- `value`: Whether it is checked; null is partly checked, with `tristate`.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [CivicCheckbox](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicCheckbox-class.html)
 

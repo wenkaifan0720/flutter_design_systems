@@ -67,10 +67,10 @@ void main() => runApp(
 
 - `controller`: The controller of the scroll view in `child`.
 - `child`: The scroll view.
-- `axis`: Which way it scrolls.
-- `alwaysShown`: Whether the thumb shows at rest, not only while scrolling or hovered.
-- `focusable`: Whether the area takes focus, for the keyboard.
-- `semanticLabel`: What a screen reader calls it.
+- `axis`: The direction it scrolls in.
+- `alwaysShown`: Whether the bar is always shown, not only while it scrolls.
+- `focusable`: Whether it can get the keyboard's focus.
+- `semanticLabel`: The name for a screen reader.
 
 API: [PolariscopeScrollArea](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeScrollArea-class.html)
 

@@ -39,19 +39,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The header's main line.
-- `child`: What opens beneath the header.
-- `overline`: The header's overline.
-- `subtitle`: The header's supporting text.
-- `leading`: The header's leading content.
-- `expanded`: Controls whether the detail is expanded. Leave it unset for internal state.
-- `initiallyExpanded`: Whether it starts open, uncontrolled.
-- `onExpansionChanged`: Told the next open state on a tap.
-- `enabled`: Whether the header takes input.
-- `contentPadding`: Overrides the space around the row’s contents.
-- `style`: Stateful visual overrides for the header and expanded panel.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Whether the header takes focus when first built.
+- `title`: The title.
+- `child`: What it shows when it is open.
+- `overline`: A small text above the title.
+- `subtitle`: A text below the title.
+- `leading`: Something before the title, such as an icon.
+- `expanded`: Whether it is open, when you keep that yourself.
+- `initiallyExpanded`: Whether it is open at first, when it keeps that itself.
+- `onExpansionChanged`: Called with the new value when the user opens or closes it.
+- `enabled`: Whether it can be opened and closed.
+- `contentPadding`: The space around `child`; that of a row when null.
+- `style`: The style of the row and of what it opens, over `ExpressiveThemeData.listTileTheme`.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [ExpressiveDisclosure](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveDisclosure-class.html)
 

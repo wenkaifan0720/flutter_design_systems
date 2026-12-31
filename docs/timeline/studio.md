@@ -67,7 +67,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The events, first to last.
+- `entries`: The entries, in order.
 
 API: [StudioTimeline](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioTimeline-class.html)
 

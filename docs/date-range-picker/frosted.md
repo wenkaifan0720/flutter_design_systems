@@ -140,11 +140,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Selected arrival and departure dates.
-- `firstDate`: First available day.
-- `lastDate`: Last available day.
-- `onChanged`: Receives the chosen interval.
-- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
+- `value`: The selected range.
+- `firstDate`: The first day that can be selected.
+- `lastDate`: The last day that can be selected.
+- `onChanged`: Called with the range: first with the start only, then with both ends.
+- `namedRanges`: The ranges by name.
 
 API: [FrostedDateRangePicker](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedDateRangePicker-class.html)
 

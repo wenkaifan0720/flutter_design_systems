@@ -65,11 +65,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll view's controller.
+- `controller`: The controller of `child`.
 - `child`: The scroll view.
-- `axis`: Which way it scrolls.
-- `alwaysShown`: Whether the bar shows while nothing scrolls.
-- `semanticLabel`: Its name, for a screen reader.
+- `axis`: The direction it scrolls in.
+- `alwaysShown`: Whether the bar is always shown, not only while it scrolls.
+- `semanticLabel`: The name for a screen reader.
 
 API: [PixelScrollArea](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelScrollArea-class.html)
 

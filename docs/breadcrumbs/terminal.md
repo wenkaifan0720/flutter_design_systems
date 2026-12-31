@@ -64,7 +64,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `crumbs`: Each path segment has a label and an optional ancestor action.
+- `crumbs`: The steps, the first page first.
 
 API: [TermBreadcrumb](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermBreadcrumb-class.html)
 

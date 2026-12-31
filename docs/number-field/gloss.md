@@ -56,11 +56,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Identifies the quantity being adjusted.
-- `min`: Smallest quantity allowed.
-- `max`: Largest quantity allowed.
-- `value`: Current number of copies.
-- `onChanged`: Keeps the field and the total in sync.
+- `semanticLabel`: The name for a screen reader.
+- `min`: The least count.
+- `max`: The most count.
+- `value`: The count.
+- `onChanged`: Called with the next number; null disables the stepper.
 
 API: [GlossStepper](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossStepper-class.html)
 

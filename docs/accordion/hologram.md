@@ -54,13 +54,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The disclosures, each with a `value`, in reading order.
-- `multiple`: Whether several may be open at once.
-- `collapsible`: Whether the last open one may close.
-- `initiallyExpanded`: The values open at first, when it keeps them.
-- `expanded`: The values open, when the app keeps them; null keeps them here.
-- `framed`: Whether they stand in a plane.
-- `style`: Overrides, over `HologramThemeData.accordionStyle`.
+- `children`: The `HologramDisclosure`s.
+- `multiple`: Whether several can be open at once.
+- `collapsible`: Whether the last open one can be closed.
+- `initiallyExpanded`: The values that are open at first, when `expanded` is null.
+- `expanded`: The values that are open, when the app remembers them; null leaves it to the component.
+- `framed`: Whether there is a surface behind them.
+- `style`: Its style, over `HologramThemeData.accordionStyle`.
 
 API: [HologramAccordion](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramAccordion-class.html)
 

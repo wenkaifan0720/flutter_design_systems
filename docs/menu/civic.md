@@ -60,11 +60,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The choices, each with the value it returns and its text. `checked` marks the one in force.
-- `onSelected`: Receives the value chosen.
-- `builder`: Builds the button that opens the menu, given the menu’s anchor.
-- `semanticLabel`: Names the list of choices.
-- `align`: Which edge of the button the menu lines up with.
+- `items`: The rows, in order.
+- `onSelected`: Called with the value of the pressed row, after the menu has closed.
+- `builder`: Builds the button.
+- `semanticLabel`: The name of the menu for a screen reader.
+- `align`: Which side of the button it is aligned with; the start unless you set it.
 
 API: [CivicMenu](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicMenu-class.html)
 

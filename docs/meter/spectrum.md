@@ -109,21 +109,21 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The current amount.
-- `min`: The low end of the scale.
-- `max`: The high end of the scale.
-- `low`: Amounts below this count as low.
-- `high`: Amounts above this count as high.
-- `optimum`: The best amount. Further from it the bar turns amber, then red.
-- `semanticLabel`: What is measured, for a screen reader.
-- `valueText`: The amount in words, at the end of the line above the bar.
-- `parts`: The parts of a meter that is split: a name and an amount each.
-- `total`: The whole the parts belong to.
-- `freeLabel`: Names what is left of the whole.
-- `formatValue`: Writes an amount in words.
-- `onActivePartChanged`: Receives the part people point at, tap or reach with the arrow keys.
-- `labelText`: What is measured, above the bar.
-- `tone`: The colour of the bar where `low`, `high` and `optimum` do not set it.
+- `value`: The value; outside `min` and `max` it is shown at the end.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `low`: Below this the value is low; null for no such limit.
+- `high`: Above this the value is high; null for no such limit.
+- `optimum`: The best value.
+- `semanticLabel`: The name for a screen reader, when there is no `labelText`.
+- `valueText`: The value as text, shown beside the label; a percentage when null.
+- `parts`: The parts, in order, in a `SpectrumMeter.parts`.
+- `total`: The value of the whole.
+- `freeLabel`: The label for what is left of `total`, such as "Free"; null for none.
+- `formatValue`: Writes one of the values in `parts`, such as with a unit; as a plain number when null.
+- `onActivePartChanged`: Called with the index of the picked part, which is the length of `parts` for what is left, and with null when none is picked.
+- `labelText`: The label.
+- `tone`: The kind of a good value, which sets its colour.
 
 API: [SpectrumMeter](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumMeter-class.html)
 

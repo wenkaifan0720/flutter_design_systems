@@ -55,8 +55,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `indent`: How far in from the start it begins.
-- `endIndent`: How far in from the end it stops.
+- `indent`: The space before the line.
+- `endIndent`: The space after the line.
 
 API: [StudioGroove](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioGroove-class.html)
 

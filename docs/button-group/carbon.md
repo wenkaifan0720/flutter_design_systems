@@ -58,9 +58,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The keys, in order.
-- `iconsOnly`: Whether the keys show their icons alone (each item needs an icon).
-- `style`: Overrides, over `CarbonThemeData.buttonGroupStyle` (then `CarbonThemeData.buttonStyle`): the background (`RawStyle.backgroundColor`), its line and the rules between the keys (`RawStyle.side`, else `RawStyle.sideColor`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`) and `RawStyle.shadows`; each key, for its state: its overlay (`RawStyle.overlayColor`), its text (`RawStyle.foregroundColor`, `RawStyle.textStyle`) and icon (`RawStyle.iconColor`, `RawStyle.iconSize`), its padding (`RawStyle.padding`), its size (`RawStyle.minimumSize`, `RawStyle.maximumSize`, `RawStyle.fixedSize`), its target (`RawStyle.tapTargetSize`) and its pointer (`RawStyle.mouseCursor`).
+- `items`: The buttons.
+- `iconsOnly`: Whether buttons with an icon show only the icon.
+- `style`: Its style, over `CarbonThemeData.buttonGroupStyle` and `CarbonThemeData.buttonStyle`.
 
 API: [CarbonButtonGroup](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonButtonGroup-class.html)
 

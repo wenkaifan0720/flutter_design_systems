@@ -43,16 +43,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that names this route.
-- `message`: Text explaining the decision.
-- `confirmLabel`: Label on the confirming action.
-- `cancelLabel`: Adds a second action that returns false.
-- `destructive`: Applies the destructive treatment to the confirming action.
-- `onConfirm`: Runs when the reader confirms.
-- `onCancel`: Runs when the reader cancels.
-- `autofocus`: Requests focus for an inline dialog. The raised dialog focuses the safe action.
-- `elevated`: Controls the shadow below the dialog.
-- `style`: Overrides the component’s themed appearance.
+- `title`: The question.
+- `message`: What confirming does, in one or two sentences.
+- `confirmLabel`: The label of the confirm button; `MinimalLocalizations.ok` when null.
+- `cancelLabel`: The label of the cancel button; null leaves the button out.
+- `destructive`: Whether confirming deletes something: the confirm button is red, and an open dialog starts with the focus on the cancel button.
+- `onConfirm`: Called by the confirm button.
+- `onCancel`: Called by the cancel button.
+- `autofocus`: Whether a dialog in the page itself takes the focus when it first appears; Enter then confirms.
+- `elevated`: Whether it has a shadow; when null, only an open dialog has one.
+- `style`: Its style, over `MinimalComponentThemes.dialog`.
 
 API: [MinimalDialog](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalDialog-class.html)
 

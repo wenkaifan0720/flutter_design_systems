@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `card`: Builds the card's content.
-- `child`: What the card opens from: on hover, or when it takes focus.
-- `width`: The card's width.
+- `card`: Builds the content of the card.
+- `child`: What the card is about.
+- `width`: The largest width.
 
 API: [StreamlineHoverCard](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineHoverCard-class.html)
 

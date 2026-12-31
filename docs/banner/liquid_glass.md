@@ -64,12 +64,12 @@ void main() => runApp(
 ## Parameters
 
 - `visible`: Whether it is there.
-- `icon`: A picture before the message, 22 points in the accent.
-- `message`: What it says, in 15 points.
-- `actionLabel`: The words of its one action, after the message in the accent; no action when null.
+- `icon`: A picture before the message, 22 points in the accent (17 with a Mac's sizes).
+- `message`: The message.
+- `actionLabel`: The label of the one action, after the message; no action when null.
 - `onAction`: Called when its action is chosen.
 - `onClose`: Called by its close button; it has none when null.
-- `margin`: The room round it: 16 points at the sides, as the page's words have.
+- `margin`: The space around it.
 
 API: [GlassBanner](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassBanner-class.html)
 

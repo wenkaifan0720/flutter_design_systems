@@ -62,14 +62,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows, in their order.
-- `onReorder`: Told the row moved from one index to another.
-- `itemBuilder`: Draws a row's content.
-- `labelOf`: What a screen reader calls a row.
-- `keyOf`: A row's identity, when the item itself is not.
-- `shrinkWrap`: Whether the list is only as tall as its rows.
-- `controller`: The scroll position.
-- `padding`: Space around the rows.
+- `items`: The items, in their order.
+- `onReorder`: Called with the old and the new index of an item.
+- `itemBuilder`: Builds an item.
+- `labelOf`: The name of an item for a screen reader.
+- `keyOf`: The key of an item, when the item itself can't be one.
+- `shrinkWrap`: Whether it is as tall as its rows, for a page that scrolls.
+- `controller`: The scroll controller, when it scrolls itself.
+- `padding`: The space around the rows.
 
 API: [ComicReorderableListView](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicReorderableListView-class.html)
 

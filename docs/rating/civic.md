@@ -43,12 +43,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The rating; 0 is none yet.
-- `onChanged`: Receives the rating chosen.
-- `itemCount`: How many steps there are.
-- `labels`: Says each step as text, from the lowest.
-- `labelText`: Asks the question.
-- `readOnly`: Shows a rating that cannot be changed.
+- `value`: The score, from 0 for none to `itemCount`.
+- `onChanged`: Called with the new score; null disables it.
+- `itemCount`: The highest score.
+- `labels`: A word for each score, from 1 up, shown after the number; one for every score.
+- `labelText`: The label.
+- `readOnly`: Whether it only shows `value`.
 
 API: [CivicRating](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicRating-class.html)
 

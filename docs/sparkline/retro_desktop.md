@@ -70,10 +70,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Daily counts in chronological order.
-- `semanticLabel`: Names the series and period.
-- `width`: Sets the width of the small plot.
-- `height`: Sets the height of the small plot.
+- `values`: The values, the oldest first.
+- `semanticLabel`: The name for a screen reader.
+- `width`: Its width.
+- `height`: Its height.
 
 API: [RetroDesktopSparkline](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopSparkline-class.html)
 

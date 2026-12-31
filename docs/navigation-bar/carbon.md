@@ -55,14 +55,14 @@ void main() => runApp(
 ## Parameters
 
 - `destinations`: The destinations.
-- `selectedIndex`: The current place.
-- `onDestinationSelected`: Called with the place chosen.
-- `style`: Overrides, over `CarbonThemeData.navigationStyle`: the bar's background (`RawStyle.backgroundColor`), the hairline along it (`RawStyle.side`, else `RawStyle.sideColor`) and the padding round its destinations (`RawStyle.padding`, over the safe area at its foot); each destination, for its state (selected for the current one, hovered, pressed, focused): its overlay (`RawStyle.overlayColor`), its icon (`RawStyle.iconColor`, `RawStyle.iconSize`), its name (`RawStyle.foregroundColor`, `RawStyle.textStyle`), its height (`RawStyle.minimumSize`), its pointer (`RawStyle.mouseCursor`) and the mark round the current place: its line (`RawStyle.side`, else `RawStyle.sideColor`, for the selected state), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`) and `RawStyle.shadows`.
+- `selectedIndex`: The index of the current destination.
+- `onDestinationSelected`: Called with the index of the destination that is pressed.
+- `style`: The style of the bar and its destinations, over `CarbonThemeData.navigationStyle`.
 
 API: [CarbonNavigationBar](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonNavigationBar-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** In most design systems the bar is one Tab stop: the arrow keys go along it, and Enter or Space opens a place. In the others each place is a stop.
+- **Keyboard and focus.** In an app shell the bar is one Tab stop: the arrow keys go along it, and Enter or Space opens a place. A bar on its own has a stop for each place in most design systems.
 - **Screen readers.** Each place is read with its label and whether it is open.
 - **Direction and type.** The first place stands at the reading start. Keep labels to a word: at 200% text they share the width of a phone.

@@ -64,6 +64,10 @@ void main() => runApp(
 
 ## Parameters
 
+- `items`: The pages, the current one last.
+- `separator`: What is between two pages; null shows an arrow.
+- `style`: Its style, over `CyberdeckThemeData.breadcrumbStyle`: `padding` is around each page, and `iconSize` is for the arrow.
+
 API: [CyberdeckBreadcrumb](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckBreadcrumb-class.html)
 
 ## Shared behaviour

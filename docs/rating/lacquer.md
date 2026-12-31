@@ -49,14 +49,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: How many stars are given.
-- `onChanged`: Called with a new rating; null turns it off.
-- `itemCount`: How many stars there are.
-- `allowHalf`: Whether half a star can be given.
-- `readOnly`: Whether it only shows a rating.
-- `size`: A star's size; each sits in a finger-sized square.
-- `semanticLabel`: Its name to a screen reader; null: "Rating".
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
+- `value`: The number of filled stars.
+- `onChanged`: Called with the new rating; null disables it.
+- `itemCount`: The number of stars.
+- `allowHalf`: Whether half stars can be chosen.
+- `readOnly`: Whether it only shows `value`.
+- `size`: The size of a star.
+- `semanticLabel`: The name for a screen reader; "Rating" in the app's language when null.
+- `focusNode`: The focus node; null creates one.
 
 API: [LacquerRating](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerRating-class.html)
 

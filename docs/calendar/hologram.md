@@ -16,7 +16,6 @@ With the days focused, the arrows move the day, Home and End go to the week's en
 
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class PickDay extends StatefulWidget {
   const PickDay({super.key});
@@ -66,14 +65,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `firstDate`: The first day it offers.
-- `lastDate`: The last day it offers.
-- `onDateChanged`: Called with the day chosen; null turns it off.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `onDateChanged`: Called with the chosen day; null disables the calendar.
 - `selectedDate`: The chosen day.
-- `currentDate`: Today; null: the clock's.
-- `selectableDayPredicate`: Whether a day may be chosen; null: every day between the bounds.
-- `autofocus`: Whether it takes focus when it first appears.
-- `style`: Overrides, over `HologramThemeData.calendarStyle`, for each day's state (selected, hovered, pressed, focused, disabled): the light (`sideColor`), the figures (`foregroundColor`, `textStyle`) and the days' corners (`borderRadius`).
+- `currentDate`: The day to mark as today; null uses the date of the device.
+- `selectableDayPredicate`: Whether a day can be chosen; null allows all days from `firstDate` to `lastDate`.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `style`: The style of the days, over `HologramThemeData.calendarStyle`, with `WidgetState.selected` for a chosen day.
 
 API: [HologramCalendar](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramCalendar-class.html)
 

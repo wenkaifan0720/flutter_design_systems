@@ -51,8 +51,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `size`: The diameter of the ring.
-- `semanticLabel`: What is in progress, for a screen reader.
+- `size`: Its width.
+- `semanticLabel`: The name for a screen reader; null is "Loading" in the app's language.
 
 API: [NothingSpinner](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingSpinner-class.html)
 

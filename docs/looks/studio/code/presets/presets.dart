@@ -115,7 +115,7 @@ final StudioPreset broadcastDesk = (
     brightness,
     indicator: const Color(0xFFFFB347),
     finish: const Color(0xFF3A4A5E),
-    lightInk: const Color(0xFF8F5200),
+    lightInk: const Color(0xFF774300),
   ),
 );
 
@@ -143,7 +143,7 @@ final StudioPreset valveAmp = (
     brightness,
     indicator: const Color(0xFFE4572E),
     finish: const Color(0xFFD8C49A),
-    lightInk: const Color(0xFFA8361A),
+    lightInk: const Color(0xFF95290D),
   ),
 );
 
@@ -173,7 +173,7 @@ final StudioPreset synth = (
     brightness,
     indicator: const Color(0xFFFF4130),
     finish: const Color(0xFF34302E),
-    lightInk: const Color(0xFFB81E10),
+    lightInk: const Color(0xFFA30902),
   ),
 );
 
@@ -202,7 +202,7 @@ final StudioPreset labBench = (
     brightness,
     indicator: const Color(0xFF2FBF71),
     finish: const Color(0xFFC9BD9A),
-    lightInk: const Color(0xFF1B7444),
+    lightInk: const Color(0xFF045C30),
   ),
 );
 
@@ -230,7 +230,7 @@ final StudioPreset hiFi = (
   colors: (brightness) => _lit(
     brightness,
     indicator: const Color(0xFF4FD8E6),
-    lightInk: const Color(0xFF0B6F7A),
+    lightInk: const Color(0xFF005962),
   ),
 );
 
@@ -258,6 +258,6 @@ final StudioPreset fieldRecorder = (
     brightness,
     indicator: const Color(0xFFB38CFF),
     finish: const Color(0xFF26262A),
-    lightInk: const Color(0xFF5E36B8),
+    lightInk: const Color(0xFF5C33B6),
   ),
 );

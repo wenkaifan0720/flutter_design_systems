@@ -112,6 +112,6 @@ final StudioPreset labBench = (
     brightness,
     indicator: const Color(0xFF2FBF71),
     finish: const Color(0xFFC9BD9A),
-    lightInk: const Color(0xFF1B7444),
+    lightInk: const Color(0xFF045C30),
   ),
 );

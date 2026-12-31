@@ -89,11 +89,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The buttons, in reading order.
-- `semanticLabel`: The name of the toolbar, for a screen reader.
-- `direction`: Whether the buttons are in a row or in a column.
-- `overflowBuilder`: Builds a More button for the buttons that do not fit. Without it the row scrolls.
-- `framed`: Whether the toolbar has a background and an outline.
+- `children`: The tools.
+- `semanticLabel`: The name for a screen reader.
+- `direction`: Whether it is horizontal or vertical.
+- `overflowBuilder`: Builds the menu for the tools that don't fit, from their numbers in `children`.
+- `framed`: Whether it has a background.
 
 API: [OneToolbar](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneToolbar-class.html)
 

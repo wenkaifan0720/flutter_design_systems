@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The label above the field.
-- `onChanged`: Called when the text changes.
+- `labelText`: The label above it.
+- `onChanged`: Called as the text changes.
 - `keyboardType`: The keyboard to show.
-- `suffixText`: Text printed after it.
+- `suffixText`: A text after the field, such as "ml".
 
 API: [KeycapInputGroup](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapInputGroup-class.html)
 

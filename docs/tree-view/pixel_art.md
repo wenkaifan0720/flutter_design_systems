@@ -59,11 +59,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The rows and which are open and chosen.
-- `labelOf`: A row's label.
-- `iconOf`: A row's glyph.
-- `onActivate`: Opens a row.
-- `semanticLabel`: Its name, for a screen reader.
+- `controller`: The items, and which of them are open and selected.
+- `labelOf`: The label of an item.
+- `iconOf`: Builds the icon of an item, given whether it is open; null for none.
+- `onActivate`: Called when an item is opened with Enter, or when one with nothing inside is pressed.
+- `semanticLabel`: The name for a screen reader.
 
 API: [PixelTree](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelTree-class.html)
 

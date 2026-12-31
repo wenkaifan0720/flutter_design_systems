@@ -53,11 +53,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: On or off.
-- `onChanged`: Called with the next value; null turns it off.
-- `label`: Words beside it; a tap on them flips it too.
-- `semanticLabel`: What a screen reader says when there are no label words.
-- `style`: Overrides, over `HologramThemeData.switchStyle`.
+- `value`: Whether it is on.
+- `onChanged`: Called with the new value; null disables it.
+- `label`: The label beside it.
+- `semanticLabel`: The name for a screen reader, when there is no `label`.
+- `style`: Its style, over `HologramThemeData.switchStyle`.
 
 API: [HologramSwitch](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramSwitch-class.html)
 

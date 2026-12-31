@@ -60,20 +60,20 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The day; null while there is none.
-- `onChanged`: Called with the day chosen, or null when it is cleared; null turns the field off.
+- `value`: The selected day; null for none.
+- `onChanged`: Called with the selected day, or null when it is cleared; null disables it.
 - `firstDate`: The first day that can be chosen.
 - `lastDate`: The last day that can be chosen.
-- `labelText`: Its name, before the value.
-- `hintText`: Words in the empty field.
-- `helperText`: A line of help under it.
-- `errorText`: What is wrong, in place of `helperText`.
-- `currentDate`: The day marked as today; the device's when null.
+- `labelText`: The label.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `currentDate`: The day marked as today; the device's date when null.
 - `selectableDayPredicate`: Whether a day can be chosen; all can when null.
-- `clearable`: Whether the calendar has a button that takes the day away.
-- `focusNode`: Its focus; its own when null.
-- `required`: Whether it has to be filled in.
-- `calendarStyle`: The calendar's look over `WeThemeData.calendarStyle`.
+- `clearable`: Whether the calendar has a button to clear the day.
+- `focusNode`: The focus node; null creates one.
+- `required`: Whether it must be filled in.
+- `calendarStyle`: The style of the calendar, over `WeThemeData.calendarStyle`.
 
 API: [WeDatePicker](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeDatePicker-class.html)
 

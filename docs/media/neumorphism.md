@@ -205,14 +205,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `image`: The picture, such as an AssetImage or a NetworkImage. child takes precedence when both are given.
-- `child`: Custom picture content, using the same frame as a photo.
-- `glyph`: The piece's sign, drawn in place of a photograph.
-- `aspect`: The width divided by the height of the media or placeholder.
-- `semanticLabel`: The text identifying this item or control.
-- `fit`: How the image is fitted into its allotted area.
-- `alignment`: Which part of the image remains visible when cropped.
-- `width`: Sets the width of the media frame.
+- `image`: The picture, such as an `AssetImage` or a `NetworkImage`.
+- `child`: A picture of your own, such as an `Image`.
+- `glyph`: An icon in place of a picture.
+- `aspect`: The width divided by the height.
+- `semanticLabel`: What the picture shows, for a screen reader.
+- `fit`: How the picture fills the frame.
+- `alignment`: What stays in view when the picture is cropped.
+- `width`: The width, for a small picture in a row; null takes the width it is given.
 
 API: [NeumorphicMedia](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicMedia-class.html)
 

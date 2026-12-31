@@ -69,10 +69,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labels`: The labels along the foot, one per bar group.
-- `series`: The series.
-- `semanticLabel`: What it shows, for a screen reader.
-- `height`: Its height, the labels included.
+- `labels`: The labels of the horizontal axis, one for each value.
+- `series`: The series, drawn on the same scale.
+- `semanticLabel`: The name for a screen reader.
+- `height`: The height, with the labels.
 
 API: [KeycapBarChart](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapBarChart-class.html)
 

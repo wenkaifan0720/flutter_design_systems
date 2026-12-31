@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Score currently shown by the marks.
-- `semanticLabel`: Names what the reader is rating.
-- `onChanged`: Receives the new score.
+- `value`: The number of stars; one that only shows can have a part of a star.
+- `semanticLabel`: The name for a screen reader; null says "Rating" in the user's language.
+- `onChanged`: Called with the number of stars the user chose; null only shows the rating.
 
 API: [ApplianceRating](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceRating-class.html)
 

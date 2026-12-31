@@ -65,7 +65,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Path from the outermost folder to the current location.
+- `items`: The pages, from the first page of the service down.
 
 API: [CivicBreadcrumbs](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicBreadcrumbs-class.html)
 

@@ -53,11 +53,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Names the app beside its navigation on wider windows.
-- `destinations`: The destinations, each an icon and a label, in reading order.
-- `selectedIndex`: The place on screen.
-- `onDestinationSelected`: Receives the place the reader chooses.
-- `branches`: Builds each place’s first page; each place keeps its own pages, and choosing it again returns to its first.
+- `title`: The title of the side bar on a wide window.
+- `destinations`: The app's pages; without any there is no navigation bar.
+- `selectedIndex`: The open page.
+- `onDestinationSelected`: Called with the page that is chosen.
+- `branches`: Builds the first page of each destination; null with `body`.
 
 API: [TermScaffold](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermScaffold-class.html)
 

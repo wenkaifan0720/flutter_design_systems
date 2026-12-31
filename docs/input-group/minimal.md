@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the value and its unit.
-- `suffixText`: Fixed kilogram unit beside the editable value.
-- `onChanged`: Receives only the editable portion.
-- `keyboardType`: Requests a keyboard with decimal input.
+- `labelText`: The label above it.
+- `suffixText`: Fixed text after the field's text.
+- `onChanged`: Called as the text changes.
+- `keyboardType`: The keyboard to show.
 
 API: [MinimalInputGroup](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalInputGroup-class.html)
 

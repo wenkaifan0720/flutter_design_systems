@@ -60,11 +60,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `commands`: Searchable commands.
-- `onSelected`: Called when a command is selected.
-- `hintText`: Search input placeholder.
-- `maxHeight`: Maximum list height.
-- `autofocus`: Whether the search box takes focus immediately.
+- `commands`: The actions.
+- `onSelected`: Called with the action that is chosen.
+- `hintText`: Shown while the field is empty; null takes `RawWidgetsLocalizations.searchFieldLabel`, in the app's language.
+- `maxHeight`: The largest height of the list.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [CyberdeckCommandPalette](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckCommandPalette-class.html)
 

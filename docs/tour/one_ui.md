@@ -74,12 +74,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The steps. Each `OneTourStep` has a title, a text and the key of the widget it explains. Without a key it shows in the middle of the screen.
-- `step`: The current step. Null hides the tour.
-- `onStepChanged`: Called with the next step, or null when the tour ends.
-- `child`: The page the tour explains.
-- `onFinish`: Called after the last step.
-- `onSkip`: Called when someone skips the tour.
+- `steps`: The steps in their order.
+- `step`: The number of the current step; null while there is no tour.
+- `onStepChanged`: Called with the next step, or with null when the tour ends.
+- `child`: The page.
+- `onFinish`: Called when the last step is finished.
+- `onSkip`: Called when the tour is skipped.
 
 API: [OneTour](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneTour-class.html)
 

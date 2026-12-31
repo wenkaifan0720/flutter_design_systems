@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `glyph`: Plus symbol for extending the loan.
-- `semanticLabel`: Accessible name for the icon-only action.
-- `onPressed`: Adds one day to the current loan period.
+- `glyph`: Its icon: a `Text` of one character, or an `Icon`.
+- `semanticLabel`: What the button does, as its name for a screen reader.
+- `onPressed`: Called when pressed; null disables it.
 
 API: [TermIconButton](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermIconButton-class.html)
 

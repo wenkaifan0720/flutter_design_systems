@@ -53,11 +53,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: On or off.
-- `onChanged`: Called with the next value; null turns it off.
-- `semanticLabel`: What a screen reader calls it.
-- `focusNode`: Its focus node.
-- `style`: Overrides, over `SketchThemeData.toggleStyle`: `RawStyle.backgroundColor` and `RawStyle.sideColor` the pill's.
+- `value`: Whether it is on.
+- `onChanged`: Called with the new value; null disables it.
+- `semanticLabel`: The name for a screen reader.
+- `focusNode`: The focus node; null creates one.
+- `style`: The style; it overrides `SketchThemeData.switchStyle` and `SketchThemeData.toggleStyle`.
 
 API: [SketchSwitch](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchSwitch-class.html)
 

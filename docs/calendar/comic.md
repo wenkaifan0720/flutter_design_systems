@@ -64,8 +64,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Owns the date limits, visible month and selected day.
-- `onChanged`: Enables date selection and refreshes the summary when the controller selects a day.
+- `controller`: The controller, with the month, the chosen days and the limits.
+- `onChanged`: Called with a day when it was pressed; null disables the calendar.
 
 API: [ComicCalendar](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicCalendar-class.html)
 

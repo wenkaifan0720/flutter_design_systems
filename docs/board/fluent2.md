@@ -70,14 +70,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The columns with their cards.
-- `itemBuilder`: Builds what stands on a card.
-- `labelOf`: A card’s name for a screen reader.
-- `onMove`: Receives a card, where it was and where it goes. Your code moves it.
-- `canMove`: Whether a card may go to a place.
-- `keyOf`: Provides a stable identity for a card whose content changes.
-- `onActivate`: Runs when the reader opens a card.
-- `columnWidth`: A column’s width.
+- `columns`: The columns, in order.
+- `itemBuilder`: Builds the content of a card.
+- `labelOf`: Returns the name of a card, for a screen reader.
+- `onMove`: Called when the user has moved a card; null allows no moves.
+- `canMove`: Whether a card can go to a place; every place when null.
+- `keyOf`: Returns the key of a card, unique on the board; the item itself when null.
+- `onActivate`: Called when a card is pressed.
+- `columnWidth`: The width of a column when not all of them fit; when they fit, they share the board's width.
 
 API: [Fluent2Board](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Board-class.html)
 

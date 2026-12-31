@@ -1,7 +1,6 @@
 // Toybox, a preset of Gloss.
 // Add the package first: flutter pub add gloss_ui
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner, RawCorners;
 
 GlossThemeData themeFor(Brightness brightness) => toyboxEdition(brightness);
 

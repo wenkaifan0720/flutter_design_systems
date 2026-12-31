@@ -52,12 +52,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The sections, `CyberdeckDisclosure`s each with a `value`, in reading order.
-- `multiple`: Whether more than one section may stand open; false here.
-- `initiallyExpanded`: The values of the sections open at first.
-- `expanded`: The open sections' values, when the caller keeps them.
-- `onExpansionChanged`: Called with the open sections' values after a press.
-- `collapsible`: Whether the open section may be shut again.
+- `children`: The sections, each with a value.
+- `multiple`: Whether several can be open at once.
+- `initiallyExpanded`: The sections that are open at first, if you don't give `expanded`.
+- `expanded`: The open sections, if you keep the state yourself; null lets it keep its own.
+- `onExpansionChanged`: Called with the open sections when one opens or closes.
+- `collapsible`: Whether the open one can be closed, where only one can be open.
 
 API: [CyberdeckAccordion](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckAccordion-class.html)
 

@@ -1,13 +1,13 @@
-# Default, a preset of Sketch
+# Default, how Sketch looks without a preset
 
-Flutter controls drawn in pencil on calm paper: every line, circle and icon by hand, hand-lettered labels, a default blue ink, and your own colours in a few lines.
+A hand-drawn design system for Flutter: every line, circle and icon in pencil on calm paper, with hand lettering for titles and buttons.
 
 - Design system: [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch.md)
 - Package: [`sketch_ui`](https://pub.dev/packages/sketch_ui), added with `flutter pub add sketch_ui`
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `SketchApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `SketchApp` the settings that `main` gives it.
 
 ```dart
 // Sketch as it ships.

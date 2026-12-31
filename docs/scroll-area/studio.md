@@ -63,10 +63,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll it shows.
-- `child`: What scrolls.
-- `axis`: Which way it scrolls.
-- `semanticLabel`: What a screen reader calls the pane.
+- `controller`: The scroll controller of `child`.
+- `child`: The scrolling widget.
+- `axis`: The direction it scrolls in.
+- `semanticLabel`: The name for a screen reader.
 
 API: [StudioScrollArea](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioScrollArea-class.html)
 

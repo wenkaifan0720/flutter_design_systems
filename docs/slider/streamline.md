@@ -57,13 +57,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The current value.
-- `onChanged`: Receives the value as the knob moves; null turns it off.
-- `min`: The lowest value.
-- `max`: The highest value.
-- `divisions`: How many steps; null: any value.
-- `semanticLabel`: Names the slider for a screen reader.
-- `semanticFormatterCallback`: How a screen reader says the value.
+- `value`: The value.
+- `onChanged`: Called as the value changes; null disables the slider.
+- `min`: The least value.
+- `max`: The largest value.
+- `divisions`: How many steps it has; null moves freely.
+- `semanticLabel`: The name for a screen reader.
+- `semanticFormatterCallback`: The value as a screen reader says it.
 
 API: [StreamlineSlider](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineSlider-class.html)
 

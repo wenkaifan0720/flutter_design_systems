@@ -79,9 +79,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: All the text so far.
-- `done`: Whether that is all of it.
-- `isNew`: Whether the words it starts with come in as well.
+- `text`: The text so far.
+- `done`: Whether the text is complete.
+- `isNew`: Whether the first words fade in too, for a paragraph that follows another.
 
 API: [LacquerArrivingText](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerArrivingText-class.html)
 

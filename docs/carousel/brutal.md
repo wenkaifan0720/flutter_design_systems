@@ -69,13 +69,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `itemCount`: How many slides.
-- `itemBuilder`: Builds a slide.
-- `aspectRatio`: The frame's width over its height.
-- `semanticLabel`: What a screen reader calls it.
-- `onPageChanged`: Called with the slide it turns to.
-- `controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
-- `style`: Its style, over BrutalThemeData.carouselStyle.
+- `itemCount`: The number of pages.
+- `itemBuilder`: Builds a page.
+- `aspectRatio`: The width of the frame divided by its height.
+- `semanticLabel`: The name for a screen reader.
+- `onPageChanged`: Called with the index of each new page.
+- `controller`: Turns the carousel from outside and says which page is shown, as a `PageController` does for a `PageView`.
+- `style`: Its style, over `BrutalThemeData.carouselStyle`.
 
 API: [BrutalCarousel](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalCarousel-class.html)
 

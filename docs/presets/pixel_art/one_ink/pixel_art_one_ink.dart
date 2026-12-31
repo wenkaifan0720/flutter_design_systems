@@ -1,4 +1,4 @@
-// One ink, a preset of Pixel after dotgrain (MIT).
+// One ink, a preset of Pixel based on dotgrain (MIT).
 // Add the package first: flutter pub add pixel_art_ui
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 

@@ -89,8 +89,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the toolbar for assistive technology.
-- `items`: Bold, Italic and Underline glyph acts that stand on the tint while `selected` (`showLabel: false` keeps their names spoken), and Clear formatting.
+- `semanticLabel`: Its name for a screen reader.
+- `items`: The buttons.
 
 API: [FrostedButtonGroup](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedButtonGroup-class.html)
 

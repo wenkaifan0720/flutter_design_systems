@@ -1,28 +1,27 @@
 # Quiet ops, a preset of Cyberpunk
 
-A calm operations desk: small cuts, a faint dot grid, words as written.
+Calm: small cut corners, a faint grid of dots, and labels that aren’t in capitals.
 
 - Design system: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md)
 - Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`
 
 ## What it changes
 
-- Corner cuts: 10 px → 4 px
+- Corner cut: 10 px → 4 px
 - Grid: lines → dots
-- Chosen: filled → underlined
+- Selected: filled → underlined
 - Focus: pips → outline
 - Hazard stripes: on → off
-- Controls: standard → a little closer
+- Control size: standard → a little closer
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `CyberdeckApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `CyberdeckApp` the settings that `main` gives it.
 
 ```dart
 // Quiet ops, a preset of Cyberpunk.
 // Add the package first: flutter pub add cyberdeck_ui
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 CyberdeckThemeData themeFor(Brightness brightness) =>
     quietOpsStyle(quietOpsPalette(brightness));

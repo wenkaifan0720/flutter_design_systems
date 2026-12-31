@@ -61,15 +61,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The card's content.
-- `style`: Stateful visual overrides before the card theme and global knobs.
-- `variant`: The card's style.
-- `onPressed`: Handles activation when the component is interactive.
-- `onLongPress`: What a long press on the card does.
-- `padding`: Sets the space between the frame and its content.
-- `semanticLabel`: What a screen reader says for the card, over its content's own text.
-- `dragged`: Applies the visual treatment for a dragged item.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
+- `child`: The content.
+- `style`: Its style, over `ExpressiveThemeData.cardTheme`.
+- `variant`: The kind.
+- `onPressed`: Called when pressed; null for a card that can't be pressed.
+- `onLongPress`: Called on a long press.
+- `padding`: The space around `child`.
+- `semanticLabel`: The name for a screen reader, in place of the text in the card.
+- `dragged`: Whether it is being dragged.
+- `focusNode`: The focus node of a card that can be pressed; null creates one.
 
 API: [ExpressiveCard](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveCard-class.html)
 

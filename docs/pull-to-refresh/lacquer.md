@@ -71,8 +71,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: Fetches again.
-- `child`: The scrolling content.
+- `onRefresh`: Loads the list again.
+- `child`: The scroll view.
 
 API: [LacquerPullToRefresh](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerPullToRefresh-class.html)
 

@@ -59,7 +59,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `lines`: Number of placeholder text lines.
+- `lines`: How many lines of text it stands for.
 
 API: [MinimalSkeleton](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalSkeleton-class.html)
 

@@ -67,14 +67,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The question, the field's label.
-- `helperText`: Says how to answer, under the boxes.
-- `errorText`: Says what to fix, Fluent's error validation message; the boxes take the error stroke.
-- `options`: Orders, Messages and Offers, in reading order.
-- `labelOf`: Each option's words.
-- `value`: The checked options.
-- `onChanged`: Called with the checked options after a press.
-- `selectAllLabel`: Adds Fluent's parent checkbox over the options.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text; null when all is well.
+- `options`: The options, in order.
+- `labelOf`: Returns the label of an option.
+- `value`: The checked options; when null, the group keeps them itself.
+- `onChanged`: Called with the checked options; null disables the group.
+- `selectAllLabel`: The label of a box above the others that checks or unchecks them all; null shows none.
 
 API: [Fluent2CheckboxGroup](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2CheckboxGroup-class.html)
 

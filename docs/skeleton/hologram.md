@@ -69,11 +69,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `width`: Its width; null fills the room.
-- `height`: Its height; null for a line of body text.
-- `radius`: Its corners' radius; the theme's control radius when null.
+- `width`: The width; null makes it as wide as possible, or 160 in a `Row`.
+- `height`: The height; null is that of a line of text.
+- `radius`: The corner radius; null uses `HologramThemeData.controlRadius`.
 - `semanticLabel`: What a screen reader says for it; null says nothing.
-- `style`: Overrides, over `HologramThemeData.skeletonStyle`.
+- `style`: Its style, over `HologramThemeData.skeletonStyle`.
 
 API: [HologramSkeleton](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramSkeleton-class.html)
 

@@ -178,13 +178,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: The message, as a widget; semanticText is what a screen reader hears.
-- `side`: Incoming (at the start) or outgoing (at the end).
-- `position`: Its place in a run from one sender: single, first, middle or last.
-- `author`: The sender's name, over the first incoming message of a run.
-- `time`: When it was sent, under the last of a run.
-- `status`: What became of an outgoing message: sending, sent, read or failed.
-- `onRetry`: Adds Try again to a message that was not sent.
+- `text`: The message.
+- `side`: Who sent it.
+- `position`: Its place among several in a row from one person.
+- `author`: The name of the person who sent it, above the first of several in a row.
+- `time`: When it was sent.
+- `status`: Whether the user's own message was sent or read, below the last of several in a row.
+- `onRetry`: Called by a button that sends a failed message again; null shows no button.
 
 API: [ExpressiveMessageBubble](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveMessageBubble-class.html)
 

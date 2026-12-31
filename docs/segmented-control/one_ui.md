@@ -58,11 +58,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The chosen value.
-- `onChanged`: Called with the chosen value. Null disables the control.
-- `expand`: Whether the segments share the whole width.
-- `semanticLabel`: The name of the group, for a screen reader.
-- `segments`: The choices. Each `OneSegment` has a value and a label.
+- `value`: The chosen value; null for none.
+- `onChanged`: Called with the new value; null disables it.
+- `expand`: Whether it fills the width.
+- `semanticLabel`: The name for a screen reader.
+- `segments`: The segments in their order.
 
 API: [OneSegmentedButton](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneSegmentedButton-class.html)
 

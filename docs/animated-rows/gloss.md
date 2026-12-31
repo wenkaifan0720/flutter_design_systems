@@ -82,10 +82,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows as they are now, in order.
-- `keyOf`: What tells one row from another, when the items themselves do not.
-- `itemBuilder`: Builds a row.
-- `spacing`: Space between rows.
+- `items`: The items, in order.
+- `keyOf`: What identifies an item from one list to the next; the item itself when null.
+- `itemBuilder`: Builds an item's row.
+- `spacing`: The gap between rows.
 
 API: [GlossAnimatedRows](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossAnimatedRows-class.html)
 

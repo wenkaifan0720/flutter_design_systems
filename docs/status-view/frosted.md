@@ -60,9 +60,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that names the failure.
-- `message`: Explains the interruption.
-- `onRetry`: Gives the reader a way to retry.
+- `title`: What happened, in short, for an error or a success.
+- `message`: A sentence below the title, or the text below the loading ring.
+- `onRetry`: Called by the button "Try again" of an error; null leaves it out.
 
 API: [FrostedStatusView](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedStatusView-class.html)
 

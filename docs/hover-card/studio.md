@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The named link that anchors the preview.
-- `content`: Supplies the profile information shown on hover.
-- `width`: Maximum width of the preview.
+- `child`: The widget the pointer rests on.
+- `content`: Builds the content.
+- `width`: The largest width.
 
 API: [StudioHoverCard](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioHoverCard-class.html)
 

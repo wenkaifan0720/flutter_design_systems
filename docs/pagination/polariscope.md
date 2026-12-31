@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `page`: The current page, counted from 0.
+- `page`: The current page; the first is 0.
 - `count`: How many pages there are.
-- `onChanged`: Receives the chosen page; null turns the keys off.
-- `semanticLabel`: Names the pages for a screen reader.
+- `onChanged`: Called with the page to open; null disables it.
+- `semanticLabel`: The name for a screen reader.
 
 API: [PolariscopePagination](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopePagination-class.html)
 

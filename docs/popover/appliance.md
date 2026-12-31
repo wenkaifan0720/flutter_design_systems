@@ -41,10 +41,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `builder`: Builds the control that opens the popover.
-- `content`: Supplies the note inside the open panel.
-- `semanticLabel`: Names the panel for assistive technology.
-- `width`: Sets the preferred width of the open panel.
+- `builder`: Builds the button; `anchor.toggle` opens and closes the popover.
+- `content`: Builds the content; `close` closes the popover.
+- `semanticLabel`: The name for a screen reader.
+- `width`: The width.
 
 API: [AppliancePopover](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/AppliancePopover-class.html)
 

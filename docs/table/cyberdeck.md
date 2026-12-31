@@ -60,9 +60,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: Column header labels.
-- `rows`: Row cell strings matching `columns`.
-- `style`: Overrides, over `CyberdeckThemeData.cardStyle`.
+- `columns`: The titles of the columns.
+- `rows`: The rows, each with a cell for every column.
+- `style`: Its style, over `CyberdeckThemeData.tableStyle` and `CyberdeckThemeData.cardStyle`.
 
 API: [CyberdeckTable](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckTable-class.html)
 

@@ -66,13 +66,13 @@ void main() => runApp(
 ## Parameters
 
 - `child`: The row.
-- `startActions`: Actions behind the reading start, each a `HologramSwipeAction`.
-- `endActions`: Actions behind the reading end, each a `HologramSwipeAction`.
-- `actionExtent`: Each action's width.
-- `fullSwipe`: Whether a swipe past most of the row runs the outermost action.
-- `onOpenChanged`: Called as the row opens and closes.
-- `controller`: Opens and closes it from outside.
-- `style`: Overrides, over `HologramThemeData.swipeActionsStyle`, for each state: the keys' light (`sideColor`), their words (`foregroundColor`, `textStyle`) and corners (`borderRadius`).
+- `startActions`: The actions at the start.
+- `endActions`: The actions at the end.
+- `actionExtent`: The width of each button.
+- `fullSwipe`: Whether a long swipe runs the outermost action.
+- `onOpenChanged`: Called with true when the row opens and with false when it closes.
+- `controller`: Opens and closes the row from code.
+- `style`: The style of the buttons, over `HologramThemeData.swipeActionsStyle`.
 
 API: [HologramSwipeActions](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramSwipeActions-class.html)
 

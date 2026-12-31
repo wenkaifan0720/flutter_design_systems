@@ -60,9 +60,9 @@ void main() => runApp(
 ## Parameters
 
 - `avatars`: The avatars.
-- `max`: How many show before the rest are counted.
-- `size`: Each one's side; null: the style's size, else 36.
-- `style`: Overrides, over `CarbonThemeData.avatarStyle`, for each avatar (one's own style wins) and the count at the end: their fill, line, outline, shadows, text, padding and size, as `CarbonAvatar.style` reads them; the count's padding round its number (`RawStyle.padding`).
+- `max`: How many avatars show.
+- `size`: The width and height of each; null uses the style's size, or 32.
+- `style`: The style of the number at the end, and of each avatar without its own, over `CarbonThemeData.avatarStyle`.
 
 API: [CarbonAvatarGroup](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonAvatarGroup-class.html)
 

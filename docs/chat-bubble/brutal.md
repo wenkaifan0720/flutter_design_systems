@@ -243,14 +243,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `side`: Whose message: incoming at the start, outgoing (yours) at the end; mirrored right to left.
-- `text`: The words.
-- `position`: Where it stands in a run from one sender, from RawChatMessage.runPositionsOf: a run's messages sit close together.
-- `sender`: Who sent an incoming message, over the first of a run.
-- `time`: When it was sent, under the last of a run, in the reader's clock.
-- `status`: For yours: sending, sent, delivered, read or failed, drawn in words.
-- `onRetry`: Called by Try again on a message that failed.
-- `BrutalContextMenu`: Wraps a bubble: a long press, a right click, Shift+F10 or the Menu key opens its menu (Copy, Reply, Delete, Try again).
+- `side`: Who sent it.
+- `text`: The text.
+- `position`: Where it is among several from the same person.
+- `sender`: The name above the first of several that came in.
+- `time`: When it was sent, shown below the last of several.
+- `status`: What became of a message of the user, such as sent or read.
+- `onRetry`: Sends a failed message again; null shows no button.
+- `BrutalContextMenu`: A menu that opens at the pointer, on a right click, a long press, or Shift+F10 on `child`.
 
 API: [BrutalMessageBubble](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalMessageBubble-class.html)
 

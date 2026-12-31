@@ -74,12 +74,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `extended`: True: the rail as a sidebar, with labels beside the glyphs.
-- `destinations`: The places, each a glyph and a label.
-- `selectedIndex`: The place shown.
-- `onDestinationSelected`: Receives the chosen place's index.
-- `header`: Above the places: the app's name.
-- `footer`: At the foot of the sidebar.
+- `extended`: Whether the labels are beside the icons, as in a sidebar.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the pressed destination; null disables all of them.
+- `header`: Something above the destinations, such as the name of the app.
+- `footer`: Something at the bottom, such as an account.
 
 API: [PolariscopeNavigationRail](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeNavigationRail-class.html)
 

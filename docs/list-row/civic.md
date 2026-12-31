@@ -47,18 +47,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The row’s main text.
-- `subtitle`: What else to know, under the title.
-- `leading`: An icon before the label.
-- `trailing`: A status at the end.
-- `onTap`: Runs when the reader activates the component. Leave it unset for a read-only item.
-- `showRule`: Draws a separator below the row.
-- `showChevron`: Whether a row that goes somewhere ends in a chevron.
-- `endIcon`: Replaces the row’s trailing chevron.
-- `selected`: Whether its record is open beside the list.
-- `semanticLabel`: Names the component for a screen reader.
-- `style`: Overrides for this row's look.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
+- `title`: The title.
+- `subtitle`: A second line under the title.
+- `leading`: Something before the title, such as an icon, an avatar or a checkbox.
+- `trailing`: Something after the title, such as a `CivicTag`.
+- `onTap`: Called when pressed; null makes it no link.
+- `showRule`: Whether it has a line below it.
+- `showChevron`: Whether a row with `onTap` has an arrow or `endIcon` at its end.
+- `endIcon`: The icon at the end; an arrow when null.
+- `selected`: Whether its page is open beside the list.
+- `semanticLabel`: The name for a screen reader; all texts of the row when null.
+- `style`: Its style, over `CivicThemeData.listRowStyle`.
+- `focusNode`: The focus node; null creates one.
 
 API: [CivicListRow](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicListRow-class.html)
 

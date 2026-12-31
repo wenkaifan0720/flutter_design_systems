@@ -83,8 +83,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: Waiting, working, needs you, paused, done or failed.
-- `semanticLabel`: What a screen reader says in place of the state.
+- `state`: The state.
+- `semanticLabel`: The name for a screen reader; the state in the app's language when null.
 
 API: [PolariscopeWorkMark](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeWorkMark-class.html)
 

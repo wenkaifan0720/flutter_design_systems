@@ -56,7 +56,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `activator`: Escape key shown beside the reset command.
+- `activator`: The shortcut whose keys are shown, with `BrutalKbd.shortcut`.
 
 API: [BrutalKbd](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalKbd-class.html)
 

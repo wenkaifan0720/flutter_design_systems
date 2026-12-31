@@ -103,10 +103,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `levels`: How loud each moment is, from 0 to 1.
-- `position`: How far it has played.
-- `duration`: How long it is.
-- `onSeek`: Receives where the reader moves to.
+- `levels`: How loud it is over its whole length, each from 0 to 1.
+- `position`: Where it is played.
+- `duration`: The length.
+- `onSeek`: Called with the new position when the user moves it; null when it can't be moved.
 
 API: [CivicSoundBars](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicSoundBars-class.html)
 

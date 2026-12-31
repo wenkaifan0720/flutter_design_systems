@@ -64,9 +64,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: Defines the headings, column widths and alignment.
-- `rows`: The rows in reading order.
-- `semanticLabel`: Names the component for a screen reader.
+- `columns`: The columns.
+- `rows`: The rows, with a widget for each column.
+- `semanticLabel`: The name for a screen reader.
 
 API: [TermTable](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermTable-class.html)
 

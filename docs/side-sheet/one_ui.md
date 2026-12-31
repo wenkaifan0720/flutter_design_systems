@@ -42,10 +42,10 @@ void main() => runApp(
 
 - `context`: A context inside the app, below its navigator.
 - `builder`: Builds the content of the sheet.
-- `title`: The heading. What the sheet holds lines up with it.
-- `edge`: The side the sheet slides in from. By default the left, or the right in a right-to-left language.
+- `title`: The title of the sheet.
+- `edge`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
 - `width`: The width of the sheet.
-- `actions`: Buttons at the bottom of the sheet.
+- `actions`: The buttons at the bottom of the sheet.
 
 API: [showOneSideSheet](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/showOneSideSheet.html)
 

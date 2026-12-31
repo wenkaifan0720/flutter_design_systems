@@ -56,12 +56,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Current volume on the track.
-- `max`: Highest volume the thumb can reach.
-- `divisions`: Number of equal intervals on the track.
-- `semanticLabel`: Names the volume control.
-- `semanticFormatterCallback`: Announces the volume as a percentage.
-- `onChanged`: Receives the new volume.
+- `value`: The value.
+- `max`: The largest value.
+- `divisions`: The number of steps; null has none.
+- `semanticLabel`: The name for a screen reader.
+- `semanticFormatterCallback`: Writes the value for a screen reader, as "40%"; null reads the number.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [ApplianceSlider](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceSlider-class.html)
 

@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: Plus symbol for extending the loan.
-- `semanticLabel`: Accessible name for the icon-only action.
-- `onPressed`: Adds one day to the current loan period.
+- `icon`: The icon.
+- `semanticLabel`: Its name for a screen reader.
+- `onPressed`: Called when it is pressed; null disables it.
 
 API: [FrostedIconButton](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedIconButton-class.html)
 

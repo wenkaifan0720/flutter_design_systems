@@ -83,8 +83,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: Waiting, working, needs you, paused, done or failed.
-- `semanticLabel`: What a screen reader says in place of the state.
+- `state`: Where the work stands.
+- `semanticLabel`: The name for a screen reader; the state in words when null, nothing when empty.
 
 API: [GlossWorkMark](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossWorkMark-class.html)
 

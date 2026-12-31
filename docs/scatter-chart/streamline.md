@@ -58,14 +58,14 @@ void main() => runApp(
 ## Parameters
 
 - `series`: The series.
-- `semanticLabel`: What a screen reader calls the chart.
+- `semanticLabel`: The name for a screen reader.
 - `formatX`: Writes an x value.
 - `formatY`: Writes a y value.
-- `yIncludesZero`: Whether the y scale reaches zero.
-- `height`: The card's height.
-- `semanticSummary`: A sentence on what the data shows, for a screen reader; one from the data when null.
-- `onActivePointChanged`: Called with the picked point, or null.
-- `emptyLabel`: The words on an empty card; the reader's words for "No results" when null.
+- `yIncludesZero`: Whether the y scale starts at zero.
+- `height`: The height of the chart.
+- `semanticSummary`: A sentence on what the data shows, for a screen reader; null makes one from the data.
+- `onActivePointChanged`: Called with the picked point, or with null when none is picked any more.
+- `emptyLabel`: The text in a chart without values; null says "No results" in the user's language.
 
 API: [StreamlineScatterChart](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineScatterChart-class.html)
 

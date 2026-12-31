@@ -74,12 +74,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The rows, the columns and the table's view of them.
-- `cellBuilder`: Builds the widget for a row and column.
-- `caption`: What the table shows, over it.
-- `selectable`: Whether rows can be ticked.
-- `onActivate`: Handles activation of a row.
-- `style`: Overrides for this table's look.
+- `controller`: The rows and the columns, and how they are sorted, selected and split into pages.
+- `cellBuilder`: Builds a cell.
+- `caption`: The title above the table.
+- `selectable`: Whether rows can be selected.
+- `onActivate`: Called when a row is pressed.
+- `style`: Its style, over `CivicThemeData.tableStyle`.
 
 API: [CivicTable](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicTable-class.html)
 

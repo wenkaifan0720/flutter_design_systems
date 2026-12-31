@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the value and its unit.
-- `after`: Fixed kilogram unit beside the editable value.
-- `onChanged`: Receives only the editable portion.
-- `keyboardType`: Requests a keyboard with decimal input.
+- `labelText`: The label above the field.
+- `after`: The text after the input.
+- `onChanged`: Called on every change of the text.
+- `keyboardType`: The keyboard that is shown.
 
 API: [BrutalInputGroup](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalInputGroup-class.html)
 

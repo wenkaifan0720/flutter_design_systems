@@ -50,12 +50,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The field's name: Call starts.
-- `value`: The day and time, or null while none is set.
-- `onChanged`: Called with the new day and time: once a typed figure changes it, or once OK closes the calendar.
-- `firstDate, lastDate`: The first and last days that can be chosen.
-- `initialTime`: The time a day picked without one takes: 9:00.
-- `field`: A day and a time typed in one sunk box, the figure the keys are on in the highlight as a clock's spin box shows it; the calendar button opens the date dialog with the time under the month.
+- `labelText`: The label above it.
+- `value`: The day and the time; null while one of the numbers is empty.
+- `onChanged`: Called with the new day and time, or with null when a number is emptied; null disables it.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `initialTime`: The time that the calendar offers without a `value`; null leaves it empty.
 
 API: [RetroDesktopDateTimePicker](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopDateTimePicker-class.html)
 

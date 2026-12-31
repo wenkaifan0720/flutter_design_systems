@@ -207,14 +207,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `src`: The placeholder picture shown while the photo loads, if it fails, or when there is none; null shows a quiet abstract one.
-- `width`: Its width; null fills the available width.
-- `height`: Sets the height of the media frame.
-- `radius`: Sets the frame’s corner radius.
-- `shape`: Chooses the outline of the component.
-- `fit`: How a photograph sits in its frame. The placeholder always covers its box.
-- `semanticLabel`: What the image shows, for a screen reader. Null leaves the image decorative (silent).
-- `photo`: The photograph, in the photo form (MinimalMedia.photo).
+- `src`: The drawn picture; for a photo, the one that shows until it is loaded, or a plain one when null.
+- `width`: Its width; null uses the whole width.
+- `height`: Its height; null leaves it to the parent.
+- `radius`: The radius of its corners.
+- `shape`: Its shape; when null, `radius` or the style's.
+- `fit`: How a photo fills the space.
+- `semanticLabel`: What the picture shows, for a screen reader; null when it doesn't matter.
+- `photo`: The photo; null for a drawn picture.
 
 API: [MinimalMedia](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalMedia-class.html)
 

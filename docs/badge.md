@@ -54,27 +54,27 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: How many.
-- `overflowCount`: The most it says; more is this with a plus.
-- `showZero`: Whether it shows a 0.
-- `child`: What it stands on.
-- `hue`: Its colour in place of red, or of what `status` says.
-- `size`: How large the figure is: 14 high when small, else 20.
-- `semanticLabel`: What a screen reader says for the figure or the dot.
+- `count`: The number.
+- `overflowCount`: The highest number shown; for more, a plus follows it.
+- `showZero`: Whether 0 is shown.
+- `child`: The widget with the badge on its corner.
+- `hue`: The colour, instead of red or that of `status`.
+- `size`: The size of the number on a desktop: 14 high for `AntSize.small`, else 20.
+- `semanticLabel`: The name for a screen reader, instead of the number.
 
 API: [AntBadge](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntBadge-class.html)
 
 ## Parameters of AntBadge.dot
 
-- `shows`: Whether the dot shows.
-- `child`: What it stands on.
+- `shows`: Whether the dot is shown.
+- `child`: The widget with the badge on its corner.
 
 API: [AntBadge.dot](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntBadge/dot.html)
 
 ## Parameters of AntBadge.status
 
-- `status`: How something stands, for a dot with words.
-- `label`: The words beside that dot.
+- `status`: The status, for a dot with a label.
+- `label`: The label beside the dot.
 
 API: [AntBadge.status](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntBadge/status.html)
 

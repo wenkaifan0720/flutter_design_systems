@@ -62,10 +62,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the wheel.
-- `options`: Days available in order.
-- `value`: Currently selected day.
-- `onChanged`: Receives the day at the selected stop.
+- `semanticLabel`: Its name for a screen reader.
+- `options`: The options.
+- `value`: The selected value.
+- `onChanged`: Called with the value at which the wheel stops; null disables it.
 
 API: [FrostedWheelPicker](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedWheelPicker-class.html)
 

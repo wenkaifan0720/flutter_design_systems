@@ -59,9 +59,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: What it shows now. A new value changes what stands here.
-- `builder`: Builds what a value looks like.
-- `alignment`: Where the old and the new meet while the size changes.
+- `value`: What is shown; another value starts the change.
+- `builder`: Builds the widget for a value.
+- `alignment`: Where the widgets are while the size changes; null keeps the old one in its place.
 
 API: [NeumorphicSwap](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicSwap-class.html)
 

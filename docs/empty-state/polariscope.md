@@ -65,11 +65,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What happened, in a few words.
-- `message`: What to do about it.
-- `icon`: A glyph in the moulded disc; null: the tone's own.
-- `actions`: Keys under the message.
-- `compact`: A smaller disc and heading, for a panel.
+- `title`: What happened, in short, usually a `Text`.
+- `message`: More about it, and what to do.
+- `icon`: The icon; that of the `tone` when null.
+- `actions`: The buttons, in order.
+- `compact`: Whether it is smaller, such as for a card.
 
 API: [PolariscopeStatusView](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeStatusView-class.html)
 

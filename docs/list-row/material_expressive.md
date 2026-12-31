@@ -45,22 +45,22 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Supplies the main title.
-- `style`: Stateful visual overrides before the list-tile theme.
-- `overline`: A line above the headline.
-- `subtitle`: Adds a second line below the title.
-- `leading`: Places a widget before the main label.
-- `trailing`: Places a widget at the trailing edge.
-- `onTap`: Runs when the reader activates the component. Leave it unset for a read-only item.
-- `onLongPress`: What a long press does.
-- `enabled`: Controls whether the row accepts input.
-- `dragged`: Applies the visual treatment for a dragged item.
-- `expanded`: Reports the current expanded state.
-- `semanticLabel`: What a screen reader says, over the content's own text.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Whether to take focus when first built.
-- `selected`: Whether the item is selected (checked, for a toggleable one).
-- `onChanged`: Receives the updated value.
+- `title`: The title.
+- `style`: Its style, over `ExpressiveThemeData.listTileTheme`.
+- `overline`: A small text above the title.
+- `subtitle`: A text below the title.
+- `leading`: Something at the start, such as an icon or an avatar.
+- `trailing`: Something at the end, such as a short text, an icon or a switch.
+- `onTap`: Called when pressed; null for a row that can't be pressed.
+- `onLongPress`: Called on a long press.
+- `enabled`: Whether it can be used.
+- `dragged`: Whether it is being dragged.
+- `expanded`: Whether what it opens is shown; null when it opens nothing.
+- `semanticLabel`: The name for a screen reader, in place of the text in the row.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `selected`: Whether it is selected or on.
+- `onChanged`: Called with the new value of a row that is on or off.
 
 API: [ExpressiveListTile](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveListTile-class.html)
 

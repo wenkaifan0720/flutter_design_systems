@@ -64,10 +64,10 @@ void main() => runApp(
 - `groupValue`: The value chosen; null: none.
 - `onChanged`: Called with the value a radio button chooses.
 - `children`: The radio buttons.
-- `label`: What the group asks, before the buttons (after them, right to left), on the first one's line.
+- `label`: What the group asks, before the buttons (after them, right to left), on the first one's line; over them where there is no room for both.
 - `axis`: One under another, or side by side.
 - `size`: How large its buttons are drawn.
-- `GlassRadio`: One radio button: what it chooses and its words.
+- `GlassRadio`: One radio button: what it chooses and its label.
 
 API: [GlassRadioGroup](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassRadioGroup-class.html)
 

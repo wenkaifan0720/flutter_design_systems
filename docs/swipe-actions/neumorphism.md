@@ -60,10 +60,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The row.
-- `startActions`: Actions behind the row's start edge.
-- `endActions`: Actions behind its end edge.
-- `initiallyOpen`: Starts the row with its actions revealed.
+- `child`: The row, such as a `NeumorphicListTile`.
+- `startActions`: The actions that a swipe towards the end shows.
+- `endActions`: The actions that a swipe towards the start shows.
+- `initiallyOpen`: Whether the actions are visible at first, to show that the row can be swiped.
 
 API: [NeumorphicSwipeActions](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicSwipeActions-class.html)
 

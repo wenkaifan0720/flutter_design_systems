@@ -14,7 +14,7 @@ Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutte
 
 ## Pin a note
 
-Change a page that has glass on it at once, or slide it. Under a fade of your own (`FadeTransition`, `AnimatedSwitcher`, `Opacity`) the glass is a grey plate until the fade ends.
+Under a fade of your own, such as a `FadeTransition` or an `Opacity`, glass is thin and doesn’t blur what is behind it. Change a page that has glass on it at once, or slide it.
 
 ```dart
 import 'package:frosted_ui/frosted_ui.dart';
@@ -60,10 +60,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: Supplies the contents of the component.
-- `padding`: Sets the space inside the component.
-- `onPressed`: Runs when the reader activates the component.
-- `semanticLabel`: The label exposed to a screen reader.
+- `child`: The content.
+- `padding`: The padding; null uses the default.
+- `onPressed`: Called when it is pressed; null for a card without an action.
+- `semanticLabel`: Its name for a screen reader.
 
 API: [FrostedCard](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedCard-class.html)
 

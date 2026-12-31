@@ -1,24 +1,24 @@
 # Cushion, a preset of Claymorphism
 
-A stitched cushion: a crisp seam along the top and the bottom of every piece, a wide soft shadow under it, very round corners and pale colours with dark words.
+Like a stitched cushion: a seam at the top and the bottom of everything, a wide soft shadow, very round corners and pale colours.
 
 - Design system: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md)
-- After: [1st-Pouf](https://1st-pouf.worksonmy.dev), MIT
+- Based on: [1st-Pouf](https://1st-pouf.worksonmy.dev), MIT
 - Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`
 
 ## What it changes
 
-- Corners: 16 px → 22 px
-- Relief: 100% → 60%
+- Corner radius: 9 px → 12 px
+- Puffiness: 100% → 60%
 - Shadow: 100% → 80%
 - Light from: the corner → the top
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `ClayApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `ClayApp` the settings that `main` gives it.
 
 ```dart
-// Cushion, a preset of Claymorphism after 1st-Pouf (MIT).
+// Cushion, a preset of Claymorphism based on 1st-Pouf (MIT).
 // Add the package first: flutter pub add clay_ui
 import 'package:clay_ui/clay_ui.dart';
 

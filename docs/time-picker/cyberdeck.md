@@ -58,11 +58,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Current time of day, or null.
-- `onChanged`: Called when the time updates; null disables input.
-- `labelText`: Optional label above the field.
-- `style`: Overrides, over `CyberdeckThemeData.textFieldStyle`.
-- `alwaysUse24HourFormat`: Overrides 12/24-hour clock display.
+- `value`: The time; null for none.
+- `onChanged`: Called with the new time; null disables it.
+- `labelText`: The label above it.
+- `style`: Its style, over `CyberdeckThemeData.timePickerStyle` and `CyberdeckThemeData.textFieldStyle`.
+- `alwaysUse24HourFormat`: Whether it has 24 hours; null follows the platform.
 
 API: [CyberdeckTimePicker](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckTimePicker-class.html)
 

@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The widget shown on the control.
-- `onPressed`: Saves the current draft.
-- `actions`: Supplies the alternate save action.
-- `menuLabel`: Names the control that opens the alternate action.
+- `child`: The label of the main action.
+- `onPressed`: Called when the main action is pressed; null disables that half.
+- `actions`: The entries of the menu; when empty, the second half is disabled.
+- `menuLabel`: The name of the second half for a screen reader; when null, `Fluent2Localizations.moreOptionsFor` with the label.
 
 API: [Fluent2SplitButton](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2SplitButton-class.html)
 

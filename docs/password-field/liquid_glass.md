@@ -55,12 +55,12 @@ void main() => runApp(
 ## Parameters
 
 - `onChanged`: Called on every change of the password.
-- `onSubmitted`: Called by the keyboard's action key.
-- `hintText`: Words shown while it is empty.
-- `hideOnBlur`: Whether a password that shows hides again when the field is left.
-- `errorText`: What was wrong with the password: the field empties and says so under it until a character is typed.
-- `autofillHints`: What the platform's autofill may put in it.
-- `semanticLabel`: What a screen reader calls the field.
+- `onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
+- `hintText`: Shown while it is empty.
+- `hideOnBlur`: Whether a password that shows hides again when the user leaves the field.
+- `errorText`: What was wrong with the password, or null.
+- `autofillHints`: What the platform's autofill may put in it: a password, or `AutofillHints.newPassword` where one is made.
+- `semanticLabel`: The name for a screen reader.
 
 API: [GlassPasswordField](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassPasswordField-class.html)
 

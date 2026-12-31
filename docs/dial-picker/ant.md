@@ -48,15 +48,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The number it is turned to.
-- `onChanged`: Called with each number it is turned to; null turns it off.
-- `min`: The least number.
-- `max`: The greatest number.
-- `step`: The number from one stop to the next.
-- `tickCount`: How many marks stand inside its ring; none when 0.
-- `size`: How wide it is.
-- `format`: The words of a number, such as "21.5°".
-- `semanticLabel`: Its name for a screen reader.
+- `value`: The value, between `min` and `max`.
+- `onChanged`: Called with the new value while it changes; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `step`: How much one step changes the value.
+- `tickCount`: The number of marks inside the ring; 0 for none.
+- `size`: The width and height.
+- `format`: Writes a value, such as "21.5°", also for a screen reader; the number when null.
+- `semanticLabel`: The name for a screen reader.
 
 API: [AntDialPicker](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntDialPicker-class.html)
 

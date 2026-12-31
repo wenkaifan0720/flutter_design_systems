@@ -60,10 +60,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The commands available in the menu. `checked` marks the one in force.
-- `builder`: Builds the menu trigger.
-- `semanticLabel`: Names the open menu.
-- `alignEnd`: Aligns the menu to the trigger’s reading end.
+- `items`: The actions, in order.
+- `builder`: Builds the button that opens the menu, with a function to open and close it and whether it is open.
+- `semanticLabel`: The name of the menu for a screen reader.
+- `alignEnd`: Whether the menu stands at the end of the button instead of its start.
 
 API: [StudioMenu](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioMenu-class.html)
 

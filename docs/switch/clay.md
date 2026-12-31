@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: What a screen reader calls it, when no label beside it says.
+- `semanticLabel`: The name for a screen reader, if no text beside it says it.
 - `value`: Whether it is on.
-- `onChanged`: Called with the new value; null turns it off.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [ClaySwitch](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClaySwitch-class.html)
 

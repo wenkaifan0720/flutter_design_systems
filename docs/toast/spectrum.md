@@ -48,13 +48,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: A context below a `SpectrumToaster`. `SpectrumApp` already has one.
-- `message`: The text of the toast, usually a `Text`.
-- `actionLabel`: The text of the toast's button.
-- `onAction`: Called when that button is pressed.
-- `duration`: How long the toast stays.
-- `persist`: Whether the toast stays until someone closes it.
-- `variant`: Neutral, informative, positive or negative. It sets the icon and the colour.
+- `context`: A context inside the app.
+- `message`: The text of the toast.
+- `actionLabel`: The label of the button, such as "Undo".
+- `onAction`: Called when the button is pressed.
+- `duration`: How long the toast stays: by default 5 seconds, or with a button until it is closed.
+- `persist`: Whether the toast stays until it is closed.
+- `variant`: Neutral, informative, positive or negative, which sets the icon and the colour.
 
 API: [showSpectrumToast](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/showSpectrumToast.html)
 

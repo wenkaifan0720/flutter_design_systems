@@ -64,11 +64,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `status`: What it says.
-- `title`: Its title.
-- `message`: More text under it.
-- `icon`: Its icon; null: the status's own.
-- `actions`: Buttons under it.
+- `status`: What it shows.
+- `title`: The title, usually a `Text`.
+- `message`: A text below the title, such as the reason or what to do.
+- `icon`: The icon; null uses the one of `status`.
+- `actions`: Buttons below the text.
 
 API: [SketchStatusView](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchStatusView-class.html)
 

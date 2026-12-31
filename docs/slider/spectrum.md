@@ -55,17 +55,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The current value.
-- `onChanged`: Called with the new value as the knob moves. Null disables the slider.
+- `value`: The value.
+- `onChanged`: Called with the new value while it changes; null disables it.
 - `min`: The lowest value.
 - `max`: The highest value.
-- `divisions`: The number of steps. Null allows any value.
-- `semanticLabel`: The name of the slider, for a screen reader.
-- `semanticFormatterCallback`: How a screen reader says a value. By default as a percentage.
-- `valueText`: The value in words, at the end of that line.
-- `labelText`: The name of the value, above the slider.
-- `emphasized`: Whether the filled part is blue and not black.
-- `isThick`: Whether the track is thick.
+- `divisions`: The number of steps; when null, any value can be chosen.
+- `semanticLabel`: The name for a screen reader; `labelText` when null.
+- `semanticFormatterCallback`: Writes the value for a screen reader, such as "20 degrees"; as a percentage when null.
+- `valueText`: The value as text, shown beside the label; null for none.
+- `labelText`: The label.
+- `emphasized`: Whether the filled part has the accent colour instead of grey; when null, as in its form.
+- `isThick`: Whether the line is thick.
 
 API: [SpectrumSlider](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumSlider-class.html)
 

@@ -48,15 +48,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The temperature: 21.
-- `onChanged`: Called as a press, a drag or a key moves it.
-- `min, max`: The dial's ends: 10 and 30 °C.
-- `step`: The step it snaps to: half a degree.
-- `pageStep`: The step of Page Up and Page Down.
-- `label`: Its name, under the value: Thermostat.
-- `valueFormat`: How the value is written: suffix ' °C', one decimal.
-- `size`: The dial's width.
-- `dial`: A value picked round the gauge's gilt-edged band, as `LacquerGauge` reads one, the band in the tone up to the value and a gilt lozenge at the value.
+- `value`: The value, from `min` to `max`.
+- `onChanged`: Called with the new value while it changes; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `step`: How much one step changes the value.
+- `pageStep`: How much Page Up and Page Down change it; null is a tenth of the scale.
+- `label`: What the number is, below the value.
+- `valueFormat`: How the value and the two ends are written, such as with a unit; null writes only the number.
+- `size`: Its width and height.
 
 API: [LacquerDialPicker](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerDialPicker-class.html)
 

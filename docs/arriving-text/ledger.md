@@ -80,9 +80,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: All the text so far.
-- `done`: Whether that is all of it.
-- `isNew`: Whether the words it starts with come in as well.
+- `text`: The text so far.
+- `done`: Whether the text is complete.
+- `isNew`: Whether the text it starts with fades in too, as for a new paragraph.
 
 API: [LedgerArrivingText](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerArrivingText-class.html)
 

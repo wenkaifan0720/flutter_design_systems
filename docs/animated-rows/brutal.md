@@ -82,10 +82,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows as they are now, in order.
-- `keyOf`: What tells one row from another, when the items themselves do not.
-- `itemBuilder`: Builds a row.
-- `spacing`: Space between rows.
+- `items`: The items, in their order.
+- `keyOf`: The key of an item, which is the same in each list; null uses the item itself.
+- `itemBuilder`: Builds the row of an item.
+- `spacing`: The space between two rows.
 
 API: [BrutalAnimatedRows](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalAnimatedRows-class.html)
 

@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The tag's words.
-- `tone`: A dot of status ink before the words: neutral shows none.
-- `icon`: A glyph before the words.
-- `onDeleted`: Shows a remove key; called when it is pressed.
+- `label`: The label.
+- `tone`: Its colour.
+- `icon`: An icon in place of the dot of the `tone`.
+- `onDeleted`: Called when its remove button is pressed; null shows none.
 
 API: [PolariscopeTag](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeTag-class.html)
 

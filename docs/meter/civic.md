@@ -112,17 +112,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Says what is measured, over the meter.
-- `value`: The amount.
-- `max`: The most there can be.
-- `min`: The least there can be.
-- `high`: From where the amount is drawn as high.
-- `valueLabel`: Says the amount as text (“6 of 8 places taken”).
-- `parts`: The parts of a meter with several colours: a name and an amount each.
-- `total`: The whole the parts belong to.
-- `freeLabel`: Names what is left of the whole.
-- `formatValue`: Writes an amount in words.
-- `onActivePartChanged`: Receives the part people point at, tap or reach with the arrow keys.
+- `label`: The label.
+- `value`: The value.
+- `max`: The highest value.
+- `min`: The lowest value.
+- `high`: The value above which it is too high, marked on the bar; null for no such value.
+- `valueLabel`: The text for the value under the bar; when null, such as "38 of 60", and nothing with `parts`.
+- `parts`: The parts, in order; null for a bar with one value.
+- `total`: What the whole bar stands for; the sum of the `parts` when it is null or smaller than that.
+- `freeLabel`: The name of what is left of `total`, such as "Free".
+- `formatValue`: Writes the value of one of the `parts`, such as "84.2 GB"; a number in the app's language when null.
+- `onActivePartChanged`: Called with the index of the picked part, with the length of `parts` for what is left, and with null when none is picked.
 
 API: [CivicMeter](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicMeter-class.html)
 

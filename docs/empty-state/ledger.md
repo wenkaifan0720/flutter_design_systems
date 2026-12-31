@@ -61,14 +61,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What is not there, in the serif.
-- `titleItalic`: Text set in the italic after the title, a space between.
-- `body`: More of it, in the second colour.
-- `seal`: The stamp at the page's top end.
-- `actionLabel`: Sets the text of the empty state’s action.
-- `actionIcon`: The action's icon.
-- `onActionPressed`: Called when the action is pressed.
-- `actionKey`: The key set on the action.
+- `title`: What isn't there.
+- `titleItalic`: A word after `title`, in italics.
+- `body`: More about it.
+- `seal`: A stamp at the top.
+- `actionLabel`: The label of the button; null shows none.
+- `actionIcon`: The icon of the button.
+- `onActionPressed`: Called when the button is pressed.
+- `actionKey`: The key of the button.
 
 API: [LedgerEmptyState](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerEmptyState-class.html)
 

@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `minLines`: The smallest number of lines to show.
-- `maxLines`: The largest number of lines before the text scrolls. The default, 1, is a single line.
-- `labelText`: The label above the field.
-- `onChanged`: Called with the text as it changes.
+- `minLines`: The smallest number of lines.
+- `maxLines`: The greatest number of lines; null grows with the text.
+- `labelText`: The label above it.
+- `onChanged`: Called with the new text.
 
 API: [AuroraTextField](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraTextField-class.html)
 

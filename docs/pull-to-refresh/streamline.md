@@ -72,9 +72,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: Called when a pull past the mark is let go; the disc's lamps chase until it completes.
-- `child`: The scrollable to pull.
-- `refreshLabel`: What a screen reader calls the refresh action.
+- `onRefresh`: Refreshes the list.
+- `child`: The scrolling list.
+- `refreshLabel`: The name of the action to refresh, for a screen reader.
 
 API: [StreamlineRefreshIndicator](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineRefreshIndicator-class.html)
 

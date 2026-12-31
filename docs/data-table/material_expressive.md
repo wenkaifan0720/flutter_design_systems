@@ -125,12 +125,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The rows, columns, sort, filter, selection and page.
-- `cellBuilder`: Builds the widget for a row and column.
-- `selectable`: Whether rows are chosen, each with its checkbox.
-- `onActivate`: A row's Enter, or its press when rows are not chosen.
-- `columnFlex`: Sets the relative width of each named column.
-- `detailBuilder`: Builds what opens below a row.
+- `controller`: The rows and columns, with their sorting, selection and page.
+- `cellBuilder`: Builds a cell, usually a `Text`.
+- `selectable`: Whether rows can be selected.
+- `onActivate`: Called when the user opens a row with Enter, or with a press when the rows aren't `selectable`.
+- `columnFlex`: The share of the width for a column, by its id; 1 for a column that isn't in it.
+- `detailBuilder`: Builds what a row shows when it is opened; null for a row that can't be opened.
 
 API: [ExpressiveDataTable](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveDataTable-class.html)
 

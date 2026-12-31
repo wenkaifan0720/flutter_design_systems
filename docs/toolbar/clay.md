@@ -87,9 +87,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the toolbar for assistive technology.
-- `iconsOnly`: Keys show their glyphs only; their labels become the screen reader's names.
-- `items`: Bold, Italic and Underline keys that stay pressed into the slab while `selected`, and Clear formatting.
+- `semanticLabel`: The name for a screen reader.
+- `iconsOnly`: Whether the buttons show only their icons.
+- `items`: The buttons, in order.
 
 API: [ClayButtonGroup](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayButtonGroup-class.html)
 

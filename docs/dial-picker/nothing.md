@@ -48,17 +48,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The current value.
-- `onChanged`: Called with the new value as the knob moves. Null disables the dial.
-- `min`: The lowest value.
-- `max`: The highest value.
-- `step`: How far one press of an arrow key moves the value.
-- `tickCount`: How many numbers show along the arc.
-- `size`: The width and height of the dial.
-- `format`: How the value is written in the middle and read by a screen reader.
-- `semanticLabel`: The name of the dial, for a screen reader.
-- `focusNode`: The focus node of the dial.
-- `autofocus`: Whether it takes the focus when the page opens.
+- `value`: The number.
+- `onChanged`: Called with the new number while it changes; null disables it.
+- `min`: The lowest number.
+- `max`: The highest number.
+- `step`: The distance between two values.
+- `tickCount`: How many numbers are around it.
+- `size`: Its width.
+- `format`: Writes a number, such as "21.5°".
+- `semanticLabel`: The name for a screen reader.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 - `onChangeStart`: Called when a drag starts.
 - `onChangeEnd`: Called when a drag ends.
 

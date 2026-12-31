@@ -39,12 +39,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Its heading (a `Text` takes the label style).
-- `child`: What it holds.
-- `initiallyOpen`: Whether it starts open.
-- `onOpenChanged`: Called as it opens (true) or closes.
-- `semanticLabel`: Its heading's name to a screen reader; null: `title`'s text.
-- `style`: Overrides, over `CarbonThemeData.disclosureStyle`: the heading's overlay under a pointer or a press (`RawStyle.overlayColor`), its text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), its chevron (`RawStyle.iconColor`, `RawStyle.iconSize`), its padding (`RawStyle.padding`) and size, its cursor and the layers under and over it; the line at its foot (`RawStyle.side`, else `RawStyle.sideColor`) and the spring it opens on (`RawStyle.motion`).
+- `title`: The title, usually a `Text`.
+- `child`: What it shows when it is open.
+- `initiallyOpen`: Whether it is open at first.
+- `onOpenChanged`: Called with the new state when it opens or closes.
+- `semanticLabel`: The name for a screen reader; null uses the text of `title`.
+- `style`: Its style, over `CarbonThemeData.disclosureStyle`.
 
 API: [CarbonDisclosure](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonDisclosure-class.html)
 

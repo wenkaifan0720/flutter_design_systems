@@ -48,12 +48,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The value the dial points at: 21 °C. A press or a drag points it at the pointer; null turns it off.
-- `min, max, step`: The scale round the arc: 10 to 30 °C by half degrees.
-- `pageStep`: Page Up and Page Down's change; null: a tenth of the range.
-- `format`: How the value is written in the middle, at the arc's ends and to a screen reader: '21.5 °C'.
-- `label`: What it sets, under the value: Living room. A screen reader hears it as the name unless semanticLabel is given.
-- `size`: The dial's width and height. The slider bent round an arc: its well-edged track, the action-coloured fill to the value and its thumb standing across the track.
+- `value`: The value, between `min` and `max`.
+- `onChanged`: Called with the new value while it changes; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `step`: How much one step changes the value.
+- `pageStep`: How much Page Up and Page Down change the value; a tenth of the range when null.
+- `format`: Writes a value, such as "21 °C", also for a screen reader; the number when null.
+- `label`: The label under the value.
+- `size`: The width and height.
 
 API: [CivicDialPicker](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicDialPicker-class.html)
 

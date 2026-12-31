@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Score currently shown by the marks.
-- `semanticLabel`: Names what the reader is rating.
-- `onChanged`: Receives the new score.
+- `value`: How many stars are filled.
+- `semanticLabel`: The name for a screen reader.
+- `onChanged`: Called with the new rating; null only shows it.
 
 API: [GlossRating](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossRating-class.html)
 

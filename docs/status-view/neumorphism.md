@@ -59,10 +59,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that describes the failure.
-- `message`: Explains the failure.
-- `onAction`: Handles the retry action.
-- `actionLabel`: The label on the recovery action.
+- `title`: The title, usually a `Text`.
+- `message`: A text below the title, such as the reason or what to do.
+- `onAction`: Called by the button; null leaves the button out.
+- `actionLabel`: The label of the button.
 
 API: [NeumorphicStatusView](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicStatusView-class.html)
 

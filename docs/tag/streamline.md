@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The words printed on the lozenge.
-- `tone`: A pilot lamp in the tone's glass before the words: neutral shows none.
-- `icon`: An icon before the words, in the tone's ink, in place of the lamp.
-- `onDeleted`: Shows a close key; called when it is pressed.
+- `label`: Its text.
+- `tone`: The colour of its light; a neutral tag has none.
+- `icon`: An icon before the text in the colour of `tone`, in place of the light.
+- `onDeleted`: Called by the button that removes it; null shows no button.
 
 API: [StreamlineTag](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineTag-class.html)
 

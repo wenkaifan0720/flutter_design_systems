@@ -63,11 +63,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The drums.
-- `selection`: Each drum's chosen index.
-- `onChanged`: Called with each new choice; null disables it.
-- `semanticLabel`: What a screen reader calls it.
-- `visibleItemCount`: How many items each drum shows.
+- `columns`: The columns.
+- `selection`: The index of the chosen option in each column.
+- `onChanged`: Called with the new selection when a column stops; null disables it.
+- `semanticLabel`: The name for a screen reader.
+- `visibleItemCount`: How many options of a column are visible.
 
 API: [PolariscopeWheelPicker](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeWheelPicker-class.html)
 

@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: What a pointer rests on.
-- `card`: What the card says.
-- `width`: Its width, in art pixels.
+- `child`: The widget that the card is about.
+- `card`: Builds the content of the card.
+- `width`: The width of the card, in art pixels.
 
 API: [PixelHoverCard](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelHoverCard-class.html)
 

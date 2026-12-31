@@ -60,9 +60,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: Symbol on the floating action.
-- `label`: Text beside the plus.
-- `onPressed`: Creates a note and updates the count.
+- `icon`: The icon, such as an `Icon` with one of `ExpressiveSymbols`.
+- `label`: A label beside the icon; null for a button with only an icon.
+- `onPressed`: Called when pressed; null disables it.
 
 API: [ExpressiveFloatingActionButton](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveFloatingActionButton-class.html)
 

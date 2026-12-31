@@ -189,14 +189,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The label over the field.
-- `hintText`: Words shown while it is empty.
-- `helperText`: Help under it.
-- `errorText`: The error under it, in the danger light.
-- `onChanged`: Called on every change.
-- `controller`: The text's controller; the field keeps its own when null.
-- `style`: Overrides, over `HologramThemeData.textFieldStyle`.
-- `suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it; '' shows an error without a text.
+- `onChanged`: Called when the text changes.
+- `controller`: The controller for the text; null creates one.
+- `style`: Its style, over `HologramThemeData.textFieldStyle`.
+- `suggestion`: The whole text as it could go on.
 
 API: [HologramTextField](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramTextField-class.html)
 

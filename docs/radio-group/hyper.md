@@ -57,17 +57,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The options, in order.
+- `options`: The options in their order.
 - `labelOf`: The label of an option.
 - `groupValue`: The chosen option.
-- `onChanged`: Called with the chosen option. Null disables the group.
-- `isEnabled`: Decides which options can be chosen.
-- `labelText`: The question above the options.
-- `helperText`: Help under the options.
-- `errorText`: An error message under the options.
-- `direction`: Whether the options are in a column, or in a row that wraps.
-- `semanticLabel`: The name of the group for a screen reader, when there is no `labelText`.
-- `style`: The feel for the options: `accent` colours the chosen one and its tick.
+- `onChanged`: Called with the new option; null disables all of them.
+- `isEnabled`: Whether an option can be chosen; null allows all.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `direction`: Whether they are below each other or beside each other.
+- `semanticLabel`: The name for a screen reader; null reads the `labelText`.
+- `style`: The style of the radio buttons, over `HyperThemeData.radioStyle`.
 
 API: [HyperRadioGroup](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperRadioGroup-class.html)
 

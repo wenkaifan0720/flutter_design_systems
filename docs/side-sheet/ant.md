@@ -40,14 +40,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: The context of the page it opens over.
-- `builder`: Builds what is in it.
-- `title`: Its name, at the top.
-- `extra`: What stands at the end of the title: a button.
-- `footer`: What stands at its foot and does not scroll.
-- `edge`: The edge of the window it comes from.
-- `width`: How wide it is on a computer.
-- `barrierDismissible`: Whether a press outside closes it.
+- `context`: A context inside the app, below its navigator.
+- `builder`: Builds the content of the sheet.
+- `title`: The title of the sheet.
+- `extra`: A widget at the end of the title, such as a button.
+- `footer`: A widget at the bottom that doesn't scroll with the content.
+- `edge`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
+- `width`: The width of the sheet.
+- `barrierDismissible`: Whether a press outside closes the sheet.
 
 API: [showAntDrawer](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/showAntDrawer.html)
 

@@ -51,12 +51,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The day and time: 12 November 2026 at 9:00. OK in the popup, Enter in its time, or a field typed complete calls onChanged once; a cleared figure sends null. Carbon's date picker and time input on one floating plane, with Cancel and OK.
-- `firstDate, lastDate`: The days it offers: November and December 2026. A day typed outside them puts the field in error.
-- `labelText, helperText, errorText`: The field's label, its help, and what is wrong (here: no time chosen).
-- `currentDate`: Today, marked in the calendar.
-- `initialTime`: The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.
-- `alwaysUse24HourFormat`: Whether the time is written in 24 hours; null: as the platform says.
+- `value`: The date and time; null while a part of it is empty.
+- `onChanged`: Called with the new date and time, or with null while it isn't complete; null disables it.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `currentDate`: The day marked as today; null uses the device's date.
+- `initialTime`: The time the calendar offers while `value` is null; null leaves it empty.
+- `alwaysUse24HourFormat`: Whether it shows 24 hours instead of AM and PM; null follows the platform.
 
 API: [CarbonDateTimePicker](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonDateTimePicker-class.html)
 

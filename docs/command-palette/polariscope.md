@@ -62,9 +62,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: A context under the app's navigator.
-- `commands`: The commands: each a `PolariscopeCommand` with a label and `onPressed`, an optional group, keywords and shortcut.
-- `hintText`: The field's hint.
+- `context`: A context inside the app, below its navigator.
+- `commands`: The commands to search.
+- `hintText`: The hint in the empty search field.
 
 API: [showPolariscopeCommandPalette](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/showPolariscopeCommandPalette.html)
 

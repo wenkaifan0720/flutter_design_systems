@@ -103,10 +103,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `levels`: How loud each moment is, from 0 to 1.
-- `position`: How far it has played.
+- `levels`: How loud it is from start to end, each from 0 to 1.
+- `position`: How much of it was played.
 - `duration`: How long it is.
-- `onSeek`: Receives where the reader moves to.
+- `onSeek`: Called with where to play from; null doesn't let one move through it.
 
 API: [RetroDesktopSoundBars](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopSoundBars-class.html)
 

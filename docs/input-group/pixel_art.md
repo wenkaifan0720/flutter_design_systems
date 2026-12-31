@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The words over the well.
-- `suffixText`: Muted words after the text, inside the well (kg, .com).
-- `prefixText`: Muted words before the text, inside the well (https://, $).
-- `keyboardType`: The keyboard to show.
+- `labelText`: The label above it.
+- `suffixText`: A text after the user's text, such as a unit.
+- `prefixText`: A text before the user's text, such as "https://" or a currency.
+- `keyboardType`: The kind of keyboard to show, such as one for numbers.
 - `onChanged`: Called as the text changes.
 
 API: [PixelTextField](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelTextField-class.html)

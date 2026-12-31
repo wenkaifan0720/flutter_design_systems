@@ -59,12 +59,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The reading, held between min and max: 72.
-- `min, max`: The scale's ends: 0 and 100 GB. They are written under the arc's ends.
-- `low, high, optimum`: An HTML meter's zones: fine below 60, a warning to 85, full above it; optimum 0 says lower is better. Without zones the coil is the accent; with them the success green, the butter clay, then the danger red.
-- `label`: What it reads, under the reading: Storage. A screen reader hears it as the name.
-- `valueFormat`: How the reading and the scale's ends are written: suffix ' GB'.
-- `size`: The gauge's width. The arc is a groove pressed into the clay, the reading a coil of clay rolled along it, its ends round.
+- `value`: The value.
+- `min`: The smallest value.
+- `max`: The largest value.
+- `low`: Values below this are low; null has no low range.
+- `high`: Values above this are high; null has no high range.
+- `optimum`: The best value, which decides which range is good; null uses the middle of the scale.
+- `label`: What it measures, below the value.
+- `valueFormat`: Writes the value and the ends of the scale, with their unit; null writes the numbers in the user's language.
+- `size`: The width.
 
 API: [ClayGauge](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayGauge-class.html)
 

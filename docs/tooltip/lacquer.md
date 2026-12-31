@@ -45,7 +45,7 @@ void main() => runApp(
 ## Parameters
 
 - `message`: What it says.
-- `child`: What it is the tooltip of.
+- `child`: The control.
 
 API: [LacquerTooltip](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerTooltip-class.html)
 

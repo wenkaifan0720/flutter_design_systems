@@ -49,11 +49,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: The confirmation shown after a save.
-- `actionLabel`: Text for an optional action.
-- `onAction`: Handles that action.
-- `duration`: How long a confirmation remains visible.
-- `title`: Optional heading for the notice.
+- `message`: The text of the toast.
+- `actionLabel`: The label of the button, such as "Undo".
+- `onAction`: Called when the button is pressed.
+- `duration`: How long the toast stays: by default 4 seconds, and at least 10 with a button; null keeps it until it is closed.
+- `title`: A title above the text.
 
 API: [showStudioToast](https://pub.dev/documentation/studio_ui/latest/studio_ui/showStudioToast.html)
 

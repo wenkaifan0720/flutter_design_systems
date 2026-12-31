@@ -54,10 +54,10 @@ void main() => runApp(
 ## Parameters
 
 - `tabs`: The tabs, in order.
-- `selectedIndex`: Which is chosen.
-- `onChanged`: Called with the tab chosen; null turns them off.
-- `semanticLabel`: What a screen reader calls the row.
-- `expand`: Whether they share the page's width; else each is as wide as the widest.
+- `selectedIndex`: The index of the selected tab.
+- `onChanged`: Called with the index of the pressed tab; null disables all of them.
+- `semanticLabel`: The name for a screen reader.
+- `expand`: Whether they share the width; otherwise each is as wide as the widest.
 
 API: [WeTabBar](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeTabBar-class.html)
 

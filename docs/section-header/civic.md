@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The heading's text.
-- `action`: What sits at the heading's end.
-- `isLarge`: Whether it is the large heading.
+- `title`: The text.
+- `action`: A link or a button at the end, such as "View all".
+- `isLarge`: Whether it is larger, for the main sections of a page.
 
 API: [CivicSectionHeader](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicSectionHeader-class.html)
 

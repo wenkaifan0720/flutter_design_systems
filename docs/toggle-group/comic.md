@@ -53,10 +53,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the group.
-- `values`: List and Grid, in reading order.
-- `selected`: Current layout.
-- `onSelectionChanged`: Receives the new selection.
+- `semanticLabel`: The name for a screen reader.
+- `values`: All values, in order.
+- `selected`: The values that are on.
+- `onSelectionChanged`: Called with all the values that are on after a press; null disables it.
 
 API: [ComicToggleGroup](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicToggleGroup-class.html)
 

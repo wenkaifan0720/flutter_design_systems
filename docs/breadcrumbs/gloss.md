@@ -64,7 +64,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `crumbs`: Path from the outermost folder to the current location.
+- `crumbs`: The steps, from the top down.
 
 API: [GlossBreadcrumb](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossBreadcrumb-class.html)
 

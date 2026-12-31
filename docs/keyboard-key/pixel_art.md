@@ -59,7 +59,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The one key's legend.
+- `label`: What is on the key.
 
 API: [PixelKbd](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelKbd-class.html)
 

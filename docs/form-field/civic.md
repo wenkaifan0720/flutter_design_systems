@@ -49,9 +49,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Visible name for the entry.
-- `helperText`: Instruction displayed beside the entry.
-- `errorText`: Validation message for a one-letter project name.
+- `labelText`: The label.
+- `helperText`: The help text under the label.
+- `errorText`: The error text; null when there is no error.
 
 API: [CivicTextField](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicTextField-class.html)
 

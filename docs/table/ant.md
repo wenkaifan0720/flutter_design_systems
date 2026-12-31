@@ -67,10 +67,10 @@ void main() => runApp(
 ## Parameters
 
 - `columns`: The columns.
-- `rows`: The rows, each with a cell for every column.
-- `size`: How much room the cells leave; the most when null, and on a phone the middle one.
-- `bordered`: Whether lines stand between the columns and round it all.
-- `semanticLabel`: What a screen reader calls it.
+- `rows`: The rows.
+- `size`: The size of the cells.
+- `bordered`: Whether there are lines between the columns and around the table.
+- `semanticLabel`: The name for a screen reader.
 
 API: [AntTable](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntTable-class.html)
 

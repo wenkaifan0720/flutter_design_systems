@@ -59,12 +59,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The choices. Each `AuroraSelectItem` has a value and a label.
-- `value`: The chosen value.
-- `onChanged`: Called with the chosen value. Null disables the field.
-- `labelText`: The label above the field.
-- `hintText`: The hint shown until something is chosen.
-- `errorText`: An error message under the field. The outline turns red.
+- `items`: The options in their order.
+- `value`: The chosen value; null for none.
+- `onChanged`: Called with the new value; null disables it.
+- `labelText`: The label above it.
+- `hintText`: Shown while nothing is chosen.
+- `errorText`: The error text under it, in place of `helperText`.
 
 API: [AuroraSelect](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraSelect-class.html)
 

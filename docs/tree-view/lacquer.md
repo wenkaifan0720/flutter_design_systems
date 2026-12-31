@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The nodes and their state.
-- `labelOf`: A node's label.
-- `iconOf`: A node's icon.
-- `onActivate`: A node opened (Enter, or a tap on a leaf).
-- `semanticLabel`: What a screen reader calls it.
+- `controller`: The items, and which of them are open and selected.
+- `labelOf`: The text of an item.
+- `iconOf`: The icon of an item; null for none.
+- `onActivate`: Called with an item when the user presses Enter on it, or presses one without children.
+- `semanticLabel`: The name for a screen reader.
 
 API: [LacquerTree](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerTree-class.html)
 

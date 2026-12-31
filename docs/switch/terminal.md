@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Names the setting in both states.
-- `value`: Whether reminders are on.
-- `onChanged`: Applies the new setting immediately.
+- `label`: The text after it; null for only the switch.
+- `value`: Whether it is on.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [TermSwitch](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermSwitch-class.html)
 

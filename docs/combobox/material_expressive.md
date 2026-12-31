@@ -58,9 +58,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the field.
-- `options`: The three city suggestions.
-- `onSelected`: Commits the chosen city to the destination.
+- `labelText`: The label.
+- `options`: The options, in order.
+- `onSelected`: Called with the option the user chose.
 
 API: [ExpressiveCombobox](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveCombobox-class.html)
 

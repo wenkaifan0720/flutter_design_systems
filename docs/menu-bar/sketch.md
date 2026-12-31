@@ -66,7 +66,7 @@ void main() => runApp(
 ## Parameters
 
 - `menus`: The menus, in order.
-- `semanticLabel`: What a screen reader calls the bar.
+- `semanticLabel`: The name for a screen reader.
 
 API: [SketchMenuBar](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchMenuBar-class.html)
 

@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `name`: Whose it is.
-- `image`: Their picture; null shows their initials.
-- `size`: Its side.
+- `name`: The person's name, for the initials and for a screen reader.
+- `image`: The picture; null shows the initials.
+- `size`: The width and height; null uses the style's, or else 40.
 
 API: [SketchAvatar](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchAvatar-class.html)
 

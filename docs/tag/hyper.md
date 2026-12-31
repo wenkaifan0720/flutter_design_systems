@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The text of the tag.
-- `tone`: The kind of tag: neutral, `accent` for something going on now, success, warning or danger.
-- `icon`: An icon before the text.
-- `style`: The background, the text style, the icon, the corners and the padding of the tag.
+- `label`: The label.
+- `tone`: What it means; it decides the colour.
+- `icon`: What is before the label, such as an icon.
+- `style`: Its style, over `HyperThemeData.tagStyle`: the background, the text, the icon, the corners and the space inside.
 
 API: [HyperTag](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperTag-class.html)
 

@@ -40,8 +40,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading at the top of the panel.
-- `builder`: Builds the content inside the sheet.
+- `title`: The title of the sheet.
+- `builder`: Builds the content of the sheet.
 
 API: [showKeycapBottomSheet](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/showKeycapBottomSheet.html)
 

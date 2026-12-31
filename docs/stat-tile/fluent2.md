@@ -17,10 +17,12 @@ Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), adde
 ```dart
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
+// Side by side the tiles are equally high and their numbers have one size.
+// Where there is no room, they stand one under another.
 class ReadWeeklyFigures extends StatelessWidget {
   const ReadWeeklyFigures({super.key});
 
-  static const _tiles = [
+  static const _stats = [
     Fluent2Stat(
       label: Text('Revenue'),
       value: Text(r'$12,400'),
@@ -48,27 +50,23 @@ class ReadWeeklyFigures extends StatelessWidget {
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 720),
       child: LayoutBuilder(
-        // A row of tiles on one baseline where they fit, else one under another.
         builder: (context, box) => box.maxWidth < 520
-            ? Column(
+            ? const Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, tile) in _tiles.indexed) ...[
-                    if (i > 0) const SizedBox(height: 12),
-                    tile,
-                  ],
-                ],
+                spacing: 12,
+                children: _stats,
               )
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  for (final (i, tile) in _tiles.indexed) ...[
-                    if (i > 0) const SizedBox(width: 12),
-                    Expanded(child: tile),
-                  ],
-                ],
+            : RawStatGroup(
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      for (final stat in _stats) Expanded(child: stat),
+                    ],
+                  ),
+                ),
               ),
       ),
     ),
@@ -84,14 +82,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What the figure is: Revenue, Refunds, Focus time this week; a Text is what a screen reader names it.
-- `value`: The figure, written: $12,400. It shrinks to fit a narrow tile, its baseline with it.
-- `unit`: A unit after the figure, set smaller in body1: h, GB.
-- `delta`: The change: its words with their sign (+12%), up or down, and whether that is good (good: true for Refunds' fall). A tint badge in success's green or danger's red with its arrow; a screen reader hears up or down.
-- `caption`: A quiet line under the figure: vs last month, Goal 20 h.
-- `trend`: Recent values, drawn as a sparkline at the foot; the tile says the figure, not the trend.
-- `size`: medium (title1) for a tile in a row, large (largeTitle) for the one lead figure of a view.
-- `onPressed`: Opens what it counts: the card is a button that says the same sentence.
+- `label`: What the number is.
+- `value`: The number as text, such as "1,284".
+- `unit`: The unit after the number, such as "GB".
+- `delta`: How the number has changed.
+- `caption`: A small text under the number.
+- `trend`: The last values, for a small chart.
+- `size`: The size of the number.
+- `onPressed`: Called when the card is pressed; null makes it a plain card.
 
 API: [Fluent2Stat](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Stat-class.html)
 

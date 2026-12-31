@@ -49,13 +49,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The rating, 0 to `itemCount`.
-- `onChanged`: Called with the new rating; null shows it read-only.
-- `itemCount`: How many stars.
-- `allowHalf`: Whether it takes halves.
-- `size`: A star's side; null: the style's `RawStyle.iconSize`, else 24.
-- `semanticLabel`: What a screen reader calls it.
-- `style`: Overrides, over `CarbonThemeData.ratingStyle`, for each star's state (selected while it is filled, hovered, focused, disabled): the colour it fills with (`RawStyle.iconColor`; a preview in a lighter one), its side (`RawStyle.iconSize`, 24 of its own; `RawStyle.fixedSize`, at least `RawStyle.minimumSize`, at most `RawStyle.maximumSize`) and its rule (`RawStyle.side`, else `RawStyle.sideColor`).
+- `value`: The rating, from 0 to `itemCount`.
+- `onChanged`: Called with the new rating; null only shows it.
+- `itemCount`: How many stars there are.
+- `allowHalf`: Whether half stars can be given.
+- `size`: The width and height of a star; null uses the style's `iconSize`, or 24.
+- `semanticLabel`: The name for a screen reader.
+- `style`: The style of a star, over `CarbonThemeData.ratingStyle`.
 
 API: [CarbonRating](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonRating-class.html)
 

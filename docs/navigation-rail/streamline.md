@@ -66,18 +66,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The places, each a glyph and a label.
-- `selectedIndex`: The place shown.
-- `onDestinationSelected`: Receives the chosen place's index.
-- `extended`: Whether labels stand beside the glyphs: the sidebar.
-- `header`: Above the places.
-- `action`: A key above the places, such as a floating action button.
-- `footer`: At the foot of the rail.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the destination the user pressed; null disables them.
+- `extended`: Whether it is a sidebar, with the names beside the icons.
+- `header`: What stands above the destinations in a sidebar, as the app's name.
+- `action`: A button above the destinations, as a `StreamlineFloatingActionButton`.
+- `footer`: What stands at the bottom of a sidebar.
 
 API: [StreamlineNavigationRail](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineNavigationRail-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** In most design systems the rail is one Tab stop: Up and Down go along it, and Enter or Space opens a place. In the others each place is a stop.
+- **Keyboard and focus.** In an app shell the rail is one Tab stop: Up and Down go along it, and Enter or Space opens a place. A rail on its own has a stop for each place in most design systems.
 - **Screen readers.** Each place is read with its label and whether it is open.
 - **Direction and type.** The rail stands at the reading start, on the right in right-to-left text.

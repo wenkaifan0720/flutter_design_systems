@@ -71,7 +71,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: Returns a future that completes when the list has finished updating.
+- `onRefresh`: Refreshes the content; the ring turns until the Future completes.
 - `child`: The scroll view.
 
 API: [ApplianceRefresh](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceRefresh-class.html)

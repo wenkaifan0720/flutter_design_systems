@@ -1,13 +1,13 @@
-# Default, a preset of Brutalism
+# Default, how Brutalism looks without a preset
 
-Brutalism for Flutter, a neo-brutalist design system: heavy black rules, square corners, a hard shadow under what you can press and one flat colour block a screen.
+A neo-brutalist design system for Flutter: heavy black lines, square corners, large bold text and a hard shadow under what can be pressed.
 
 - Design system: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md)
 - Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `BrutalApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `BrutalApp` the settings that `main` gives it.
 
 ```dart
 // Brutalism as it ships.

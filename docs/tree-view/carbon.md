@@ -57,12 +57,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Its nodes.
-- `labelOf`: A node's label.
-- `iconOf`: A node's icon; null: none (an `Icon` is redrawn with square caps).
-- `onActivate`: Called when a node is opened.
-- `semanticLabel`: What a screen reader calls it.
-- `style`: Overrides, over `CarbonThemeData.treeStyle`, for each row's state (hovered, pressed, selected, focused): its overlay (`RawStyle.overlayColor`), its text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), its chevron and icon (`RawStyle.iconColor`, `RawStyle.iconSize`), its padding (`RawStyle.padding`) and size (`RawStyle.minimumSize` over 32 of its own), the chosen node's rule (`RawStyle.sideColor`) and the caret's cursor.
+- `controller`: Keeps the items, and which are open and selected.
+- `labelOf`: The label of an item.
+- `iconOf`: The icon of an item; null for none.
+- `onActivate`: Called with an item on Enter, or when one with nothing inside is pressed.
+- `semanticLabel`: The name for a screen reader.
+- `style`: The style of its rows, over `CarbonThemeData.treeStyle`.
 
 API: [CarbonTree](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonTree-class.html)
 

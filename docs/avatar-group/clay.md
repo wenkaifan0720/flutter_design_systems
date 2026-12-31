@@ -59,9 +59,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `avatars`: The people.
-- `max`: How many show before the count.
-- `size`: Each ball's side.
+- `avatars`: The avatars.
+- `max`: How many avatars show at most.
+- `size`: The width and height of an avatar.
 
 API: [ClayAvatarGroup](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayAvatarGroup-class.html)
 

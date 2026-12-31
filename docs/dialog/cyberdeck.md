@@ -48,11 +48,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What the dialog asks or says.
-- `content`: More: a sentence, a field.
-- `actions`: Its buttons, the main one last.
-- `isDestructiveAction`: Whether it confirms a loss: the hazard band and the line in the error colour.
-- `style`: Overrides, over `CyberdeckThemeData.dialogStyle`.
+- `title`: The question or the message.
+- `content`: A text, a field or anything else below the title.
+- `actions`: The buttons, the main one last.
+- `isDestructiveAction`: Whether it is about deleting something: it is red.
+- `style`: Its style, over `CyberdeckThemeData.dialogStyle`.
 
 API: [CyberdeckDialog](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckDialog-class.html)
 

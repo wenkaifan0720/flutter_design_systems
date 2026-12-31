@@ -64,8 +64,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `hintText`: Prompt shown before a query is entered.
-- `onChanged`: Filters the titles as the query changes.
+- `hintText`: Shown while it is empty.
+- `onChanged`: Called with the new text.
 
 API: [TermTextField](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermTextField-class.html)
 

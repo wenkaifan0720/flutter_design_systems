@@ -57,9 +57,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The main heading or row label.
-- `child`: Supplies the contents of the component.
-- `padding`: Sets the space inside the component.
+- `title`: The title, in the top of the frame.
+- `child`: What is inside.
+- `padding`: The space inside the frame; null takes that of the style, or else one cell at each side.
 
 API: [TermPane](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermPane-class.html)
 

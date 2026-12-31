@@ -65,7 +65,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `menus`: Top-level menus and their ordered commands.
+- `menus`: The menus.
 
 API: [MinimalMenuBar](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalMenuBar-class.html)
 

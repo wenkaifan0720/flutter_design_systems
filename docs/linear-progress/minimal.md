@@ -58,9 +58,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Completed files divided by the total.
-- `semanticLabel`: Names the task the bar measures.
-- `height`: Its track’s height.
+- `value`: How much is done, from 0 to 1; null when that isn't known.
+- `semanticLabel`: The name for a screen reader, such as "Upload".
+- `height`: Its height; null uses the style's size, or `thickness`.
 
 API: [MinimalLinearProgressIndicator](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalLinearProgressIndicator-class.html)
 

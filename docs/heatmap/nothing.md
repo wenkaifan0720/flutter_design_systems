@@ -51,18 +51,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The values, one list for each row. Null marks a missing value.
-- `rowLabels`: The labels of the rows.
-- `columnLabels`: The labels of the columns.
-- `semanticLabel`: What the chart shows, for a screen reader.
-- `min`: The low end of the scale. By default the smallest value.
-- `max`: The high end of the scale. By default the largest value.
-- `valueFormat`: How the value of the picked cell is written.
-- `cellHeight`: How high a row is. The columns share the width.
-- `highlighted`: The cell with a ring while no other is picked, for example the current hour.
-- `interaction`: Which presses pick a cell. A pointer over a cell and the arrow keys always do.
-- `semanticSummary`: What a screen reader reads for the whole chart.
-- `onShowTable`: Called when a screen reader asks for the data as a table.
+- `values`: The values by row and then by column; null for a missing one.
+- `rowLabels`: The names of the rows.
+- `columnLabels`: The names of the columns.
+- `semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
+- `min`: The value of the faintest colour; null takes the lowest one.
+- `max`: The value of the strongest colour; null takes the highest one.
+- `valueFormat`: How the values are written.
+- `cellHeight`: The height of a row.
+- `highlighted`: The cell that has a ring while no other is chosen, such as today.
+- `interaction`: Which touches and clicks choose a cell.
+- `semanticSummary`: The summary for a screen reader; null takes one made from the values.
+- `onShowTable`: Shows the values as a table.
 
 API: [NothingHeatmap](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingHeatmap-class.html)
 

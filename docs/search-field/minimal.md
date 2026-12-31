@@ -63,9 +63,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `hintText`: Prompt shown before a query is entered.
-- `onChanged`: Filters the titles as the query changes.
-- `clearable`: Includes the action that clears a nonempty query.
+- `hintText`: Shown while it is empty; `MinimalLocalizations.search` when null.
+- `onChanged`: Called as the text changes.
+- `clearable`: Whether it has a clear button while it holds text.
 
 API: [MinimalSearchField](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalSearchField-class.html)
 

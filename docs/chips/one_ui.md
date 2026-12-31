@@ -49,10 +49,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The text on the chip.
-- `selected`: Whether the chip is on. A chip that is on has the accent.
-- `onSelected`: Called with the new value when the chip is pressed.
-- `icon`: An icon before the text.
+- `label`: The label.
+- `selected`: Whether it is on.
+- `onSelected`: Called with the new value.
+- `icon`: What is before the label: an icon, or a round picture 20 wide.
 
 API: [OneChip](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneChip-class.html)
 

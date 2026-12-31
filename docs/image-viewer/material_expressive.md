@@ -101,11 +101,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `images`: The pictures the viewer turns through, from an ImageProvider or a builder.
-- `index`: Which of them this small picture shows.
-- `child`: Your own small picture, in place of the image’s.
-- `onPressed`: What a press does; null opens the viewer.
-- `semanticLabel`: What a screen reader says; null reads the picture’s title.
+- `images`: The images in the viewer.
+- `index`: The index of its image.
+- `child`: Shown instead of the image, such as a smaller file.
+- `onPressed`: Called when pressed; null opens the viewer.
+- `semanticLabel`: The name for a screen reader; the title of the image when null.
 
 API: [ExpressiveThumbnail](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveThumbnail-class.html)
 

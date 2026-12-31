@@ -65,11 +65,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `labels`: A label for each position along the horizontal axis.
-- `series`: The series name and ordered measurements.
-- `semanticLabel`: Names the chart and period.
-- `height`: Sets the plot height.
-- `format`: Formats numeric readings.
+- `labels`: The labels of the horizontal axis, one for each value.
+- `series`: The series, drawn on the same scale.
+- `semanticLabel`: The name for a screen reader.
+- `height`: The height of the chart without its labels.
+- `format`: Writes a value with its unit; null writes the number in the user's language.
 
 API: [NeumorphicLineChart](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicLineChart-class.html)
 

@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the collection of selected tags.
-- `options`: Labels available to attach.
-- `values`: Labels already on the draft.
-- `onChanged`: Receives the updated collection after an addition or removal.
+- `labelText`: The label above it.
+- `options`: Suggestions, filtered by the text.
+- `values`: The tags.
+- `onChanged`: Called with the new tags.
 
 API: [GlossTagInput](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossTagInput-class.html)
 

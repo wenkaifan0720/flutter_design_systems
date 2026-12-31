@@ -14,7 +14,6 @@ Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter 
 
 ```dart
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class PickDay extends StatefulWidget {
   const PickDay({super.key});
@@ -58,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `selectedDate`: Day marked on the grid.
-- `onDateChanged`: Receives the chosen day.
-- `firstDate`: First day available.
-- `lastDate`: Last day available.
+- `selectedDate`: The selected day.
+- `onDateChanged`: Called with the chosen day; null disables the calendar.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
 
 API: [BrutalCalendar](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalCalendar-class.html)
 

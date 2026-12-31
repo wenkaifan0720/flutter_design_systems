@@ -59,11 +59,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `properties`: The terms and values, in order.
-- `title`: Sets the heading above the label–value pairs.
-- `layout`: Each term beside its value, over it, or picked by the available width.
-- `dividers`: Whether a hairline shows between items.
-- `labelWidth`: The label column's width in the Fluent2DescriptionListLayout.columns layout.
+- `properties`: The labels and values, in order.
+- `title`: A heading above the list.
+- `layout`: Whether the labels are beside the values or above them.
+- `dividers`: Whether there are lines between them.
+- `labelWidth`: The width of the labels when they are beside the values.
 
 API: [Fluent2DescriptionList](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2DescriptionList-class.html)
 

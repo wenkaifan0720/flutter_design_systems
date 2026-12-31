@@ -60,8 +60,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The card's content.
-- `padding`: Space inside the plate.
+- `child`: The content.
+- `padding`: The space between its edge and `child`; that of its style when null, or else 16.
 
 API: [PolariscopeCard](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeCard-class.html)
 

@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `name`: Names the person and supplies the fallback initials where supported.
-- `image`: Supplies the photo when one is available. The component uses its fallback otherwise.
-- `size`: The side.
-- `style`: Its style, over BrutalThemeData.avatarStyle.
+- `name`: The name, for the initials and a screen reader.
+- `image`: The picture; null, or one that can't be loaded, shows the initials.
+- `size`: The width and height.
+- `style`: Its style, over `BrutalThemeData.avatarStyle`.
 
 API: [BrutalAvatar](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalAvatar-class.html)
 

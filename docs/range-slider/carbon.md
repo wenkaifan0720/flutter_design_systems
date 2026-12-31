@@ -144,20 +144,20 @@ void main() => runApp(
 ## Parameters
 
 - `values`: The two values.
-- `onChanged`: Called as a thumb moves; null turns it off.
-- `min`: The least value.
-- `max`: The most.
-- `divisions`: How many steps the line has; smooth when null.
-- `minGap`: The minimum space kept between the two values.
-- `labelText`: Its label over it, in label-01 (the screen reader's name for both thumbs and inputs unless `startLabel` and `endLabel` name them).
-- `showRange`: Whether `min` and `max` show as text either side of the track (through `valueText`) where there is room, as Carbon's.
-- `showInput`: Whether a number input shows at each end, the lower value's before the track and the upper's after it, where there is room, as Carbon's.
-- `startLabel`: The lower thumb's name for a screen reader.
-- `endLabel`: The upper thumb's name.
-- `valueText`: A value as text, for a screen reader.
-- `onChangeStart`: Called as a drag starts.
-- `onChangeEnd`: Called as it ends.
-- `style`: Overrides, over `CarbonThemeData.sliderStyle`: `RawStyle.backgroundColor` the colour of the stretch and the thumbs, `RawStyle.sideColor` the line, and the pointer over the slider (`RawStyle.mouseCursor`, resolved per state by ui_core's `RawRangeSlider`: the click cursor over the track, a grab over a thumb, grabbing for a whole drag, the arrow when off, of its own).
+- `onChanged`: Called with the new values while a thumb moves; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `divisions`: How many steps there are between `min` and `max`; null allows any value.
+- `minGap`: How far apart the two values stay at least.
+- `labelText`: The label above it.
+- `showRange`: Whether `min` and `max` show at the ends, where there is room.
+- `showInput`: Whether there is a field at each end to type the value, where there is room.
+- `startLabel`: The name of the lower thumb for a screen reader; null uses `labelText`.
+- `endLabel`: The name of the upper thumb for a screen reader; null uses `labelText`.
+- `valueText`: Writes a value with its unit, such as "20 minutes", for the ends and for a screen reader; null writes only the number.
+- `onChangeStart`: Called with the values when a drag starts.
+- `onChangeEnd`: Called with the values when a drag ends, such as to save them.
+- `style`: Its style, over `CarbonThemeData.sliderStyle`.
 
 API: [CarbonRangeSlider](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonRangeSlider-class.html)
 

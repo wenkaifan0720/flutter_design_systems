@@ -61,12 +61,12 @@ void main() => runApp(
 ## Parameters
 
 - `value`: The number; null when the field is empty.
-- `onChanged`: Called with the new number; null turns the field off.
-- `min`: The least it takes.
-- `max`: The most it takes.
-- `step`: One step of the arrow keys and the steppers.
-- `semanticLabel`: What a screen reader calls it.
-- `style`: Overrides, over `HologramThemeData.numberFieldStyle`.
+- `onChanged`: Called with the new number; null disables it.
+- `min`: The smallest number.
+- `max`: The largest number.
+- `step`: How much the buttons and the arrow keys change it.
+- `semanticLabel`: The name for a screen reader.
+- `style`: The style of the buttons, over `HologramThemeData.numberFieldStyle`.
 
 API: [HologramNumberField](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramNumberField-class.html)
 

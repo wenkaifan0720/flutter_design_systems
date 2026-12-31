@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: The confirmation announced after a save.
-- `actionLabel`: Text for an optional action.
-- `onActionPressed`: Handles that action.
+- `message`: The text of the toast.
+- `actionLabel`: The label of the button, such as "Undo".
+- `onActionPressed`: Called when the button is pressed.
 
 API: [LedgerToast.show](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerToast/show.html)
 

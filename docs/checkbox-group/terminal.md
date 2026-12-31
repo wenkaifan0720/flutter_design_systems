@@ -67,15 +67,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The legend: the question the boxes answer.
-- `helperText`: Says what to choose.
-- `errorText`: Says what to fix after a ✗ in the danger colour; every box shows its ✗.
-- `options`: Orders, Messages and Offers, in reading order.
-- `labelOf`: Each option's words.
-- `value`: The checked options.
-- `onChanged`: Called with the checked options after a press.
-- `selectAllLabel`: Adds a parent box that checks or clears them all, mixed while some are checked.
-- `direction`: Down a column, or along a row.
+- `labelText`: The label above them.
+- `helperText`: The help text under them.
+- `errorText`: The error text under them, in place of `helperText`.
+- `options`: The options.
+- `labelOf`: The label of an option.
+- `value`: The checked options, if you keep them yourself; null leaves that to the group.
+- `onChanged`: Called with the checked options; null disables them.
+- `selectAllLabel`: The label of a checkbox that checks all of them; null shows none.
+- `direction`: Whether they are below each other or side by side.
 
 API: [TermCheckboxGroup](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermCheckboxGroup-class.html)
 

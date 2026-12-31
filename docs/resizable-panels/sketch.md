@@ -42,14 +42,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `first`: The start (or top) pane.
+- `first`: The pane at the start, or at the top.
 - `second`: The other pane.
-- `axis`: Which way the panes are laid out.
-- `initialFraction`: Where the line starts, 0 to 1.
-- `minFirst`: The first pane's least size.
-- `minSecond`: The second pane's least size.
-- `onChanged`: Called as the line moves.
-- `semanticLabel`: What a screen reader calls the line; null: the app's localized text.
+- `axis`: Whether they are side by side (`Axis.horizontal`) or one above the other.
+- `initialFraction`: The share of the space that the first pane has at first, from 0 to 1.
+- `minFirst`: The smallest width of the first pane, or its smallest height.
+- `minSecond`: The smallest width of the second pane, or its smallest height.
+- `onChanged`: Called with the new share of the first pane while the line moves.
+- `semanticLabel`: The name of the line for a screen reader; null uses a text in the user's language.
 
 API: [SketchSplitView](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchSplitView-class.html)
 

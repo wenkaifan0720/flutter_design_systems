@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The label above the field.
-- `options`: What can be chosen.
-- `onSelected`: Called with the option taken.
-- `value`: The option chosen, ticked in the list.
+- `labelText`: The label above it.
+- `options`: The options, in order.
+- `onSelected`: Called with the option the user chose.
+- `value`: The chosen option.
 
 API: [KeycapCombobox](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapCombobox-class.html)
 

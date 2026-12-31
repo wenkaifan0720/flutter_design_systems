@@ -1,4 +1,4 @@
-# Color picker in Terminal
+# Colour picker in Terminal
 
 A colour picker takes a colour and shows its hex code.
 
@@ -14,7 +14,6 @@ Package: [`terminal_ui`](https://pub.dev/packages/terminal_ui), added with `flut
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class ChooseInk extends StatefulWidget {
   const ChooseInk({super.key});
@@ -60,13 +59,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Owns the selected colour and notifies listeners when it changes.
-- `lines`: Height of the colour selection area in text lines.
+- `controller`: The chosen colour.
+- `lines`: The height of the area, in lines of the grid.
 
 API: [TermColorPicker](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermColorPicker-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Each control is a Tab stop. The arrow keys move it by a step, with Shift by ten.
+- **Keyboard and focus.** In most design systems the area of shades is one Tab stop: Left and Right change the saturation, Up and Down the brightness, and with Shift they go ten steps at once. Each slider is another stop, and Page Up and Page Down move it by ten steps.
 - **Screen readers.** Each control is read with its name and its value.
 - **Direction and type.** The hexadecimal code is written from left to right in every language.

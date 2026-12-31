@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `card`: Builds the content of the card.
-- `child`: The widget that opens the card when you point at it or give it the focus.
-- `width`: The width of the card.
+- `card`: Builds the card.
+- `child`: What the card is for.
+- `width`: The greatest width of the card.
 
 API: [NothingHoverCard](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingHoverCard-class.html)
 

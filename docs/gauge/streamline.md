@@ -59,17 +59,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The reading.
-- `min`: The scale's least value.
-- `max`: The scale's greatest value.
-- `low`: Under this the reading is low.
-- `high`: Over this the reading is high.
-- `optimum`: The best reading; the middle when null.
-- `label`: What it measures, under the reading.
-- `size`: Its diameter. The reading is set inside the scale's ticks, smaller as the gauge is: from about 150 it is larger than the text round it.
-- `semanticLabel`: What a screen reader calls it.
-- `semanticValue`: What a screen reader says for the reading.
-- `valueFormat`: How the reading is written; null: as a whole percentage of the scale, as a screen reader says it.
+- `value`: The value.
+- `min`: The least value of the scale.
+- `max`: The largest value of the scale.
+- `low`: Below this the value is low.
+- `high`: Above this the value is high.
+- `optimum`: The best value; null is the middle of the scale.
+- `label`: A label under the value.
+- `size`: The width and height.
+- `semanticLabel`: The name for a screen reader.
+- `semanticValue`: The value for a screen reader; null reads what is shown.
+- `valueFormat`: How the value is written; null writes it as a percentage of the scale.
 
 API: [StreamlineGauge](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineGauge-class.html)
 

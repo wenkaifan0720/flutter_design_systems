@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `axis`: Across the page, or down a row.
-- `label`: Text in the middle of a horizontal rule.
-- `space`: The space on either side of the rule.
+- `axis`: Whether the line is horizontal or vertical.
+- `label`: The text in the middle of the line.
+- `space`: The height with the space around the line, or the width when it is vertical.
 
 API: [ComicDivider](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicDivider-class.html)
 

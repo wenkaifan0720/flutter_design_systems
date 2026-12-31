@@ -56,20 +56,20 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The choices. Typing filters them.
+- `options`: The options.
 - `displayStringForOption`: The text of an option.
-- `onSelected`: Called with the chosen option.
-- `value`: The chosen option, with a check in the list.
-- `labelText`: The label above the field.
-- `hintText`: The hint in an empty field.
-- `helperText`: Help under the field.
-- `errorText`: An error message under the field, which gets a red outline.
-- `enabled`: Whether the field can be used.
-- `requireSelection`: Whether only one of the options is accepted. Any other text is removed when you leave the field.
-- `isOptionEnabled`: Decides which options can be chosen.
-- `controller`: The controller of the text. By default the field has its own.
-- `focusNode`: The focus node of the field.
-- `style`: The feel for this field: `corners` is how round it is, and `accent` colours the line round it while you type. `menuStyle` is for the list that opens.
+- `onSelected`: Called with the chosen option; null disables it.
+- `value`: The chosen option.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `enabled`: Whether it can be used.
+- `requireSelection`: Whether a text that is no option is replaced by the last chosen one when the field loses the focus.
+- `isOptionEnabled`: Whether an option can be chosen; null allows all.
+- `controller`: The text controller; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `style`: Its style, over `HyperThemeData.textFieldStyle`: the background, the outline, the text, the corners, the space inside and the smallest size.
 
 API: [HyperCombobox](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperCombobox-class.html)
 

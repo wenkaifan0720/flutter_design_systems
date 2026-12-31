@@ -60,9 +60,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Selected date.
-- `presentation`: Shows the wheel.
-- `onChanged`: Receives the date after an adjustment.
+- `value`: The day and the time; null for none yet.
+- `presentation`: Its form.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [LedgerDatePicker](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerDatePicker-class.html)
 

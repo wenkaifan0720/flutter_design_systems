@@ -111,19 +111,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The measure.
-- `min`: The scale's low end.
-- `max`: The scale's high end.
-- `low`: Below it, the measure is low.
-- `high`: Above it, the measure is high: the fill turns warning.
-- `optimum`: The best measure, which decides which range is good.
-- `semanticLabel`: What is measured, for a screen reader.
-- `semanticValue`: How a screen reader says the measure.
-- `parts`: The parts of a meter with several colours: a name and an amount each.
-- `total`: The whole the parts belong to.
-- `freeLabel`: Names what is left of the whole.
-- `formatValue`: Writes an amount in words.
-- `onActivePartChanged`: Receives the part people point at, tap or reach with the arrow keys.
+- `value`: The value.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `low`: Below this the value is low; null for no such limit.
+- `high`: Above this the value is high; null for no such limit.
+- `optimum`: The best value.
+- `semanticLabel`: The name for a screen reader.
+- `semanticValue`: The value for a screen reader; a percentage when null.
+- `parts`: The parts; null for a meter with one `value`.
+- `total`: The value of the whole.
+- `freeLabel`: The label for what is left of `total`, such as "Free"; null for none.
+- `formatValue`: Writes one of the values in `parts`, such as with a unit; as a plain number when null.
+- `onActivePartChanged`: Called with the index of the picked part, which is the length of `parts` for what is left, and with null when none is picked.
 
 API: [PolariscopeMeter](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeMeter-class.html)
 

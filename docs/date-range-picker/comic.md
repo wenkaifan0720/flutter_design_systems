@@ -127,11 +127,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Selected arrival and departure dates.
-- `firstDate`: First available day.
-- `lastDate`: Last available day.
-- `onChanged`: Receives the chosen interval.
-- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
+- `value`: The chosen range; null for none.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `onChanged`: Called with the range when both ends are chosen; null disables it.
+- `namedRanges`: Ranges to choose by name, such as "Last 7 days".
 
 API: [ComicDateRangePicker](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicDateRangePicker-class.html)
 

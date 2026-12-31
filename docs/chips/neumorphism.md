@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Condition applied by the chip.
-- `selected`: Whether the saved-items filter is active.
-- `onPressed`: Updates the filter when the reader activates the chip.
+- `label`: The label, usually a `Text`, on one line.
+- `selected`: Whether it is selected.
+- `onPressed`: Called when it is pressed; null for a chip that can't be pressed.
 
 API: [NeumorphicChip](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicChip-class.html)
 

@@ -49,12 +49,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The rating, 0 to `itemCount`.
-- `onChanged`: Called with the new rating; null shows it read-only.
-- `itemCount`: How many stars.
-- `allowHalf`: Whether it takes halves.
-- `size`: A star's side.
-- `semanticLabel`: What a screen reader calls it.
+- `value`: The number of filled stars, from 0 to `itemCount`.
+- `onChanged`: Called with the new rating; null only shows it.
+- `itemCount`: How many stars there are.
+- `allowHalf`: Whether halves can be set.
+- `size`: The width and height of a star; null uses the style's, or else 24.
+- `semanticLabel`: The name for a screen reader.
 
 API: [SketchRating](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchRating-class.html)
 

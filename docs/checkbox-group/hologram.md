@@ -71,11 +71,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: Its checkboxes.
-- `legendText`: What the group is, over it; a screen reader says it with each checkbox.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it in place of the help.
-- `required`: Whether a choice is required.
+- `children`: The checkboxes.
+- `legendText`: The heading above the group.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, shown instead of `helperText`.
+- `required`: Whether a choice is needed.
 
 API: [HologramCheckboxGroup](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramCheckboxGroup-class.html)
 

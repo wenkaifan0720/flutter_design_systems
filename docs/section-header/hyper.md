@@ -58,9 +58,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The words of the heading. A screen reader reads them as a heading.
-- `trailing`: What stands at the other end, such as a button that shows everything.
-- `style`: The text style and the padding of the header.
+- `title`: The title.
+- `trailing`: What is at the end.
+- `style`: Its style, over `HyperThemeData.sectionHeaderStyle`: the text and the space around it.
 
 API: [HyperSectionHeader](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperSectionHeader-class.html)
 

@@ -86,9 +86,9 @@ void main() => runApp(
 ## Parameters
 
 - `items`: The items, in order.
-- `itemBuilder`: Builds an item's row.
-- `keyOf`: What tells an item from the others, the same from list to list; null: the item itself.
-- `spacing`: The room between two rows.
+- `itemBuilder`: Builds a row.
+- `keyOf`: The key of an item, the same in every list; the item itself when null.
+- `spacing`: The space between two rows.
 
 API: [WeAnimatedRows](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeAnimatedRows-class.html)
 

@@ -57,19 +57,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: What it holds.
-- `onChanged`: Called with what it holds as a tag comes or goes; null turns it off.
-- `options`: The choices.
-- `search`: Finds the choices for what is typed, in place of matching `options`. The list says that they are on their way, or that they did not come.
-- `debounceDuration`: How long typing has to rest before `search` runs; at every letter when null.
-- `displayStringForOption`: A choice's words; typing is matched with them.
-- `onCreate`: Makes a choice of what was typed, or null to refuse it; without it only `options` can be taken.
-- `maxCount`: The most it holds; any number when null.
-- `separators`: The letters that end a tag, besides Enter.
-- `labelText`: Its name, over it.
-- `hintText`: What stands in it while it is empty.
-- `helperText`: A line of help under it.
-- `errorText`: What is wrong, in place of `helperText`.
+- `values`: The values.
+- `onChanged`: Called with the new values when a tag is added or deleted; null disables it.
+- `options`: The options, in order.
+- `search`: Finds the options for the typed text, such as on a server, instead of `options`.
+- `debounceDuration`: How long it waits after a key before it calls `search`; null doesn't wait.
+- `displayStringForOption`: The label of an option.
+- `onCreate`: Makes a value from the typed text; null when the text isn't good.
+- `maxCount`: How many values it can have; null for no limit.
+- `separators`: The characters that end a tag, besides Enter.
+- `labelText`: The label.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
 
 API: [AntMultiSelect](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntMultiSelect-class.html)
 

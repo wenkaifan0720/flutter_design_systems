@@ -58,11 +58,11 @@ void main() => runApp(
 ## Parameters
 
 - `minLines`: The least lines it shows.
-- `maxLines`: The most lines it shows; null grows with the text.
-- `maxLength`: The most characters it takes.
-- `showCount`: Whether it shows how many characters are in it.
-- `labelText`: Its name, over it.
-- `onChanged`: Called with the text at each change.
+- `maxLines`: The most lines it shows before it scrolls; null grows with the text.
+- `maxLength`: The most characters; null for no limit.
+- `showCount`: Whether it shows the number of characters, and `maxLength` if it is set.
+- `labelText`: The label.
+- `onChanged`: Called with the text when it changes.
 
 API: [AntInput](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntInput-class.html)
 

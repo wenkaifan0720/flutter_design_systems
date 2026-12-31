@@ -71,9 +71,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: What a pull does; the circle turns until it completes.
-- `child`: A scroll view.
-- `style`: Overrides, over `CarbonThemeData.refreshIndicatorStyle`: the circle (its colour `RawStyle.foregroundColor`, its track `RawStyle.side` or `RawStyle.sideColor`, its size, as `CarbonSpinner.style` reads them) and the tick it leaves (`RawStyle.iconColor`, `RawStyle.iconSize`).
+- `onRefresh`: Called to refresh; a spinner shows until it completes.
+- `child`: The scroll view.
+- `style`: The spinner's style, over `CarbonThemeData.refreshIndicatorStyle`, as `CarbonSpinner.style`.
 
 API: [CarbonPullToRefresh](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonPullToRefresh-class.html)
 

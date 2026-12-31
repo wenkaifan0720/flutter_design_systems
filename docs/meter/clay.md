@@ -111,16 +111,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: How much.
-- `max`: The whole.
-- `label`: What it measures.
-- `high`: Past this it turns to the danger red.
-- `valueText`: The value as text; null: a percentage.
-- `parts`: The parts of a meter with several colours: a name and an amount each.
-- `total`: The whole the parts belong to.
-- `freeLabel`: Names what is left of the whole.
-- `formatValue`: Writes an amount in words.
-- `onActivePartChanged`: Receives the part people point at, tap or reach with the arrow keys.
+- `value`: The value.
+- `max`: The value of a full bar.
+- `label`: What it measures, above the bar; usually a `Text`.
+- `high`: The bar is red for a value above this; null for never.
+- `valueText`: A text for the value, at the end of the line of the `label`; null shows a percentage, or nothing for `ClayMeter.parts`.
+- `parts`: What the whole consists of, with `ClayMeter.parts`; null for a single value.
+- `total`: The whole that the `parts` belong to.
+- `freeLabel`: The name of what is left of `total`, such as "Free", which can then be picked too; null leaves it empty.
+- `formatValue`: Writes the value of one of the `parts`, such as "84.2 GB"; null writes the number in the user's language.
+- `onActivePartChanged`: Called with the index in `parts` of the one that is picked, with the length of `parts` for what is free, or with null for none.
 
 API: [ClayMeter](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayMeter-class.html)
 

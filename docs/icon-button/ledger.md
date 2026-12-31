@@ -52,9 +52,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: Plus symbol for extending the loan.
-- `semanticLabel`: Accessible name for the icon-only action.
-- `onPressed`: Adds one day to the current loan period.
+- `icon`: Its icon.
+- `semanticLabel`: What the button does, as its name for a screen reader.
+- `onPressed`: Called when pressed; null disables it.
 
 API: [LedgerIconButton](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerIconButton-class.html)
 

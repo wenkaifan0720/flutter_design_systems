@@ -54,17 +54,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: Called on a press; null turns the button off.
-- `child`: The words; null for one that holds an icon alone.
-- `icon`: An icon beside them.
-- `iconAtEnd`: Whether the icon stands after the words.
-- `type`: How much it stands out.
-- `danger`: Whether it destroys something.
-- `ghost`: Whether it has no ground of its own, for a picture or a coloured one.
-- `shape`: Its outline.
-- `size`: How large it is.
-- `loading`: Whether its work goes on.
-- `block`: Whether it is as wide as its place.
+- `onPressed`: Called when pressed; null disables it.
+- `child`: The label; null for a button that is only an icon.
+- `icon`: An icon beside the label.
+- `iconAtEnd`: Whether the icon is after the label.
+- `type`: The type.
+- `danger`: Whether the action is destructive, such as deleting.
+- `ghost`: Whether it has no background, such as on a picture or a coloured area.
+- `shape`: The shape.
+- `size`: The size.
+- `loading`: Whether it shows a spinner and can't be pressed.
+- `block`: Whether it fills the width.
 - `onLongPress`: Called on a long press.
 
 API: [AntButton](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntButton-class.html)

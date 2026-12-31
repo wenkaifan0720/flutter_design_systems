@@ -1,29 +1,28 @@
 # Wayfinding, a preset of Civic
 
-Airport signs: a yellow band with black words, square plates in black and yellow, solid tags, and the letters of road signs.
+Like the signs in an airport: black text on yellow, square black and yellow buttons, and the letters of road signs.
 
 - Design system: [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic.md)
 - Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pub add civic_ui`
 
 ## What it changes
 
-- Corners: 8 px → 2 px
+- Corner radius: 8 px → 2 px
 - Button edge: 4 px → none
-- Type: Atkinson Next → Overpass
+- Typeface: Atkinson Next → Overpass
 - Tabs: underlined → boxed
 - Tags: tinted → solid
 - Notice line: 4 px → 8 px
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `CivicApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `CivicApp` the settings that `main` gives it.
 
 ```dart
 // Wayfinding, a preset of Civic.
 // Add the package first: flutter pub add civic_ui
 // It sets its words in Overpass: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/code/assets/fonts/Overpass.ttf
 import 'package:civic_ui/civic_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 CivicThemeData themeFor(Brightness brightness) => wayfinding.theme(brightness);
 

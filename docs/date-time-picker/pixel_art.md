@@ -50,13 +50,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The field's name: Call starts.
-- `helperText`: Help under it: Calls last 30 minutes.
-- `value`: The day and time, or null while none is set.
-- `onChanged`: Called with the day and time once OK, or Enter in the time, closes the window.
-- `firstDate, lastDate`: The first and last days that can be chosen.
-- `currentDate`: Today, marked in the calendar.
-- `alwaysUse24HourFormat`: Whether the time is written in 24 hours; as the platform says when null.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `value`: The day and the time; null shows `hintText`.
+- `onChanged`: Called with the day and the time when the user presses OK; null disables it.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `currentDate`: The day marked as today; the device's date when null.
+- `alwaysUse24HourFormat`: Whether it shows 24 hours instead of AM and PM; null follows the platform.
 
 API: [PixelDateTimePicker](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelDateTimePicker-class.html)
 

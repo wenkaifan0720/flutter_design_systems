@@ -62,11 +62,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: The icon on the button.
-- `onPressed`: Called when the button is pressed. Null disables it.
-- `semanticLabel`: The name of the action for a screen reader, when there is no label.
-- `label`: The text beside the icon.
-- `style`: The feel for this button: `accent` is its colour, `lift` how strong its shadow is, `corners` how round it is, and `give: HyperGive.none` keeps it still under a finger.
+- `icon`: The icon.
+- `onPressed`: Called when pressed; null disables it.
+- `semanticLabel`: The name for a screen reader; null reads the `label`.
+- `label`: The label beside the icon.
+- `style`: Its style, over `HyperThemeData.floatingActionButtonStyle`: the background, the text, the icon and its size, the corners, the space inside and the mouse cursor.
 
 API: [HyperFloatingActionButton](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperFloatingActionButton-class.html)
 

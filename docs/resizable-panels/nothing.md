@@ -44,15 +44,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `first`: The first pane, at the start or at the top.
-- `second`: The second pane.
-- `axis`: Whether the panes are side by side or one above the other.
-- `fraction`: The first pane's share of the space, when your code keeps it.
-- `initialFraction`: The first pane's share at the beginning.
-- `onChanged`: Called with the first pane's new share as the divider moves.
-- `minFirst`: The smallest size of the first pane, in logical pixels.
-- `minSecond`: The smallest size of the second pane, in logical pixels.
-- `semanticLabel`: The name of the divider, for a screen reader.
+- `first`: The pane at the start, or at the top.
+- `second`: The other pane.
+- `axis`: Whether the panes are beside each other or below each other.
+- `fraction`: The share of the first pane, from 0 to 1; null lets it keep its own state.
+- `initialFraction`: The share of the first pane at first, if you don't give `fraction`.
+- `onChanged`: Called with the new share.
+- `minFirst`: The smallest size of the first pane.
+- `minSecond`: The smallest size of the second pane.
+- `semanticLabel`: The name of the line for a screen reader.
 
 API: [NothingSplitView](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingSplitView-class.html)
 

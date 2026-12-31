@@ -82,12 +82,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The stops: each a `PolariscopeTourStep` with a target key, a title and a body; a step without a target stands in the middle.
-- `step`: The step shown; null: no tour.
-- `onStepChanged`: Receives the next step, or null when the tour ends.
-- `child`: The page the tour runs over.
-- `onFinish`: Called after the last step.
-- `onSkip`: Called when the tour is skipped.
+- `steps`: The steps, in order.
+- `step`: The index of the current step; null shows no tour.
+- `onStepChanged`: Called with the index of the next step, and with null when the tour ends.
+- `child`: The page.
+- `onFinish`: Called when the user finishes the last step.
+- `onSkip`: Called when the user skips the rest.
 
 API: [PolariscopeTour](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeTour-class.html)
 

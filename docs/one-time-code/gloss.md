@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the single code entry.
-- `length`: Number of digits expected.
-- `onChanged`: Receives the whole value after each edit.
+- `semanticLabel`: The name for a screen reader; `RawWidgetsLocalizations.oneTimeCodeLabel` when null.
+- `length`: How many characters.
+- `onChanged`: Called when the code changes.
 
 API: [GlossOtpField](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossOtpField-class.html)
 

@@ -70,14 +70,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The columns with their cards.
-- `itemBuilder`: Builds what stands on a card.
-- `labelOf`: A card’s name for a screen reader.
-- `onMove`: Receives a card, where it was and where it goes. Your code moves it.
-- `canMove`: Whether a card may go to a place.
-- `keyOf`: Provides a stable identity for a card whose content changes.
-- `onActivate`: Runs when the reader opens a card.
-- `columnWidth`: A column’s width.
+- `columns`: The columns.
+- `itemBuilder`: Builds what is on a card.
+- `labelOf`: The name of a card for a screen reader.
+- `onMove`: Called with where a card was put; null: cards can't be moved.
+- `canMove`: Whether a card can go to a place; null allows all.
+- `keyOf`: What identifies a card, such as its id; null takes the card itself.
+- `onActivate`: Called when a card is pressed; null does nothing.
+- `columnWidth`: The width of a column where they don't all fit; otherwise they share the board's width.
 
 API: [RetroDesktopBoard](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopBoard-class.html)
 

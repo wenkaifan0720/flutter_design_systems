@@ -43,12 +43,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that names the decision.
-- `text`: Plain body text, as an alternative to the content widget.
-- `actions`: ExpressiveDialogAction entries with labels and results.
-- `style`: Overrides the component’s themed appearance.
-- `content`: Supplies a body widget in place of plain text.
-- `icon`: Adds an icon to the component.
+- `title`: The title.
+- `text`: The text below the title.
+- `actions`: The buttons, with the one that confirms last.
+- `style`: Its style, over `ExpressiveThemeData.dialogTheme`.
+- `content`: Other content in place of `text`.
+- `icon`: An icon above the title.
 
 API: [ExpressiveDialog](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveDialog-class.html)
 

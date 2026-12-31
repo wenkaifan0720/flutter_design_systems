@@ -49,16 +49,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Its first line.
-- `subtitle`: Its second line.
-- `leading`: What stands before the words.
-- `trailing`: What stands after them.
-- `onTap`: Called on a press; null for a row that is not pressed.
-- `selected`: Whether it is the one chosen.
+- `title`: The title.
+- `subtitle`: A second line below the title.
+- `leading`: What is before the title, such as an icon or a picture.
+- `trailing`: What is after the title.
+- `onTap`: Called when the row is pressed; null for one that can't be.
+- `selected`: Whether it is selected.
 - `enabled`: Whether it can be used.
 - `onLongPress`: Called on a long press.
-- `semanticLabel`: What a screen reader says in place of its words.
-- `showChevron`: Whether an arrow at its end says that it leads on.
+- `semanticLabel`: What a screen reader reads instead of the text.
+- `showChevron`: Whether it has an arrow at its end, for a row that opens a page.
 
 API: [WeListTile](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeListTile-class.html)
 

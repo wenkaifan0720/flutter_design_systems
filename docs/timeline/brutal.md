@@ -67,8 +67,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The stops.
-- `style`: Its style, over BrutalThemeData.timelineStyle.
+- `entries`: The entries.
+- `style`: Its style, over `BrutalThemeData.timelineStyle`.
 
 API: [BrutalTimeline](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalTimeline-class.html)
 

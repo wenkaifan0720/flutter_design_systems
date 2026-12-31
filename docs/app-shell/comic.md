@@ -56,11 +56,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `brand`: Names the app beside its navigation on wider windows.
-- `destinations`: The destinations, each an icon and a label, in reading order.
-- `selectedIndex`: The place on screen.
-- `onDestinationSelected`: Receives the place the reader chooses.
-- `branches`: Builds each place’s first page; each place keeps its own pages, and choosing it again returns to its first.
+- `brand`: The name of the app, at the start of the top bar on a desktop.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the pressed destination.
+- `branches`: Builds the first page of each destination; null with a `body`.
 
 API: [ComicAppShell](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicAppShell-class.html)
 

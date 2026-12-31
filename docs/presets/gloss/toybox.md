@@ -1,27 +1,26 @@
 # Toybox, a preset of Gloss
 
-A toy box: raspberry candy, the tallest and roundest keys, heavy words.
+Raspberry red, with the tallest and roundest buttons and heavy text.
 
 - Design system: [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss.md)
 - Package: [`gloss_ui`](https://pub.dev/packages/gloss_ui), added with `flutter pub add gloss_ui`
 
 ## What it changes
 
-- Corners: 16 px → 25 px
+- Corner radius: 12 px → 19 px
 - Button height: 48 px → 54 px
-- Glaze: glossy → candy
-- Relief: 100% → 145%
-- Words: semibold → heavy
+- Shine: glossy → candy
+- Depth: 100% → 145%
+- Text weight: semibold → heavy
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `GlossApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `GlossApp` the settings that `main` gives it.
 
 ```dart
 // Toybox, a preset of Gloss.
 // Add the package first: flutter pub add gloss_ui
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner, RawCorners;
 
 GlossThemeData themeFor(Brightness brightness) => toyboxEdition(brightness);
 

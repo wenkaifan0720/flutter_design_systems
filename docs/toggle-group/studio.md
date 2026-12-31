@@ -55,12 +55,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the group.
-- `options`: List and Grid, in reading order.
-- `selected`: Current layout.
-- `onSelectionChanged`: Receives the new selection.
-- `multiSelectionEnabled`: Allows a single layout when false.
-- `emptySelectionAllowed`: Keeps one layout selected when false.
+- `semanticLabel`: The name for a screen reader.
+- `options`: The values of the buttons, in order.
+- `selected`: The values that are on.
+- `onSelectionChanged`: Called with the new set; null disables all buttons.
+- `multiSelectionEnabled`: Whether several buttons can be on at once.
+- `emptySelectionAllowed`: Whether all buttons can be off.
 
 API: [StudioToggleBank](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioToggleBank-class.html)
 

@@ -61,15 +61,15 @@ void main() => runApp(
 ## Parameters
 
 - `destinations`: The destinations.
-- `selectedIndex`: The current place.
-- `onDestinationSelected`: Called with the place chosen.
-- `action`: A key over the places (a screen's main action).
-- `style`: Overrides, over `CarbonThemeData.navigationStyle`: the rail's fill (`RawStyle.backgroundColor`), the rule along it (`RawStyle.side`, else `RawStyle.sideColor`), its width (`RawStyle.fixedSize`, at most `RawStyle.maximumSize`; `width` of its own) and the padding round its destinations (`RawStyle.padding`, over the safe area); each destination, for its state (selected for the current one, hovered, pressed, focused): its overlay (`RawStyle.overlayColor`), its icon (`RawStyle.iconColor`, `RawStyle.iconSize`), its name (`RawStyle.foregroundColor`, `RawStyle.textStyle`), its height (`RawStyle.minimumSize`), its pointer (`RawStyle.mouseCursor`) and the mark round the current place: its line (`RawStyle.side`, else `RawStyle.sideColor`, for the selected state), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`) and `RawStyle.shadows`.
+- `selectedIndex`: The index of the current destination.
+- `onDestinationSelected`: Called with the index of the destination that is pressed.
+- `action`: A button above the destinations, for the app's main action.
+- `style`: The style of the rail and its destinations, over `CarbonThemeData.navigationStyle`.
 
 API: [CarbonNavigationRail](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonNavigationRail-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** In most design systems the rail is one Tab stop: Up and Down go along it, and Enter or Space opens a place. In the others each place is a stop.
+- **Keyboard and focus.** In an app shell the rail is one Tab stop: Up and Down go along it, and Enter or Space opens a place. A rail on its own has a stop for each place in most design systems.
 - **Screen readers.** Each place is read with its label and whether it is open.
 - **Direction and type.** The rail stands at the reading start, on the right in right-to-left text.

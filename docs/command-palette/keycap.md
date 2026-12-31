@@ -60,8 +60,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `commands`: What can be run.
-- `hintText`: What the empty field says; "Search" when null.
+- `commands`: The commands, in order.
+- `hintText`: Shown while the search field is empty; null says "Search" in the user's language.
 
 API: [KeycapCommandPalette](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapCommandPalette-class.html)
 

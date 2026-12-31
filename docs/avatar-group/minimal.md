@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `names`: Whose they are, in order.
-- `size`: Each circle's outer size, its ring included.
-- `max`: How many avatars show before the rest fold into +N.
+- `names`: The names of the people.
+- `size`: The width and height of an avatar with its ring; null uses the style's size, or 24.
+- `max`: How many avatars are shown.
 
 API: [MinimalAvatarGroup](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalAvatarGroup-class.html)
 

@@ -66,8 +66,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `redacted`: Whether the blocks stand in for `child`.
-- `child`: What it stands for.
+- `redacted`: Whether blocks are shown in place of `child`.
+- `child`: The content.
 - `semanticLabel`: What a screen reader says while `redacted`, such as 'Loading'.
 
 API: [GlassRedacted](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassRedacted-class.html)

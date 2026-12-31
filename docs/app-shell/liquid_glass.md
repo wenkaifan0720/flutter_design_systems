@@ -72,10 +72,10 @@ void main() => runApp(
 - `index`: The chosen tab.
 - `onChanged`: Called when a finger, a key or a screen reader chooses another tab.
 - `kind`: Regular or clear glass.
-- `color`: The colour of the chosen tab; blue when null.
-- `tint`: The colour of the glass; plain glass when null. On it the names are white, or black on a light colour.
-- `semanticLabel`: What a screen reader calls the bar.
-- `GlassTab`: One tab: its name and its icon.
+- `color`: The colour of the chosen tab: the page's accent when null, and on a `tint` of at least half its strength the names' colour.
+- `tint`: The colour of the glass; plain glass when null.
+- `semanticLabel`: The name for a screen reader.
+- `GlassTab`: One tab of a `GlassTabBar`.
 
 API: [GlassTabBar](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassTabBar-class.html)
 

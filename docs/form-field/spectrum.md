@@ -50,10 +50,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The label above the field.
-- `helperText`: Help under the field.
-- `errorText`: An error message under the field. The outline turns red.
-- `onChanged`: Called with the text as it changes.
+- `labelText`: The label.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `onChanged`: Called with the text when it changes.
 
 API: [SpectrumTextField](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumTextField-class.html)
 

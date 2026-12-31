@@ -60,9 +60,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: Symbol on the floating action.
-- `label`: Text beside the plus.
-- `onPressed`: Creates a note and updates the count.
+- `icon`: Its icon.
+- `label`: Its label, in `StudioFloatingKey.extended`.
+- `onPressed`: Called when pressed; null disables the button.
 
 API: [StudioFloatingKey](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioFloatingKey-class.html)
 

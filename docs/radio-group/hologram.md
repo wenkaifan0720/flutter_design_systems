@@ -69,12 +69,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The options: `HologramRadioOption`s, each a value and its words.
-- `groupValue`: The chosen value.
-- `onChanged`: Called with the value chosen; null turns them all off.
-- `semanticLabel`: The question, for a screen reader.
-- `direction`: Down a column or along a row.
-- `isError`: Whether the group is in error.
+- `options`: The options.
+- `groupValue`: The chosen value; null for none.
+- `onChanged`: Called with the new value; null disables the group.
+- `semanticLabel`: The name of the group for a screen reader.
+- `direction`: Whether the options are in a column or in a row.
+- `isError`: Whether the group shows an error.
 
 API: [HologramRadioGroup](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramRadioGroup-class.html)
 

@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: The count displayed by this part.
-- `semanticLabel`: The visible or accessible name of this part.
-- `child`: The widget displayed inside this part.
-- `style`: Overrides the component’s themed appearance for this instance.
+- `count`: The number.
+- `semanticLabel`: The name for a screen reader; null reads the number.
+- `child`: What it is beside; null shows the mark alone.
+- `style`: Its style, over the theme's.
 
 API: [RetroDesktopBadge](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopBadge-class.html)
 

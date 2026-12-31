@@ -60,8 +60,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `commands`: Searchable action names and callbacks.
-- `hintText`: Prompt in the search field.
+- `commands`: The commands, in the order they have before anything is typed.
+- `hintText`: Shown while nothing is typed; null takes `TermLocalizations.commandHint`.
 
 API: [TermCommandPalette](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermCommandPalette-class.html)
 

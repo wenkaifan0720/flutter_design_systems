@@ -79,9 +79,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: All the text so far.
-- `done`: Whether that is all of it.
-- `isNew`: Whether the words it starts with come in as well.
+- `text`: The text so far.
+- `done`: Whether the text is complete.
+- `isNew`: Whether the first words fade in too, as in the next paragraph of a text.
 
 API: [CarbonArrivingText](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonArrivingText-class.html)
 

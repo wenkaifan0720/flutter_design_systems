@@ -59,9 +59,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: What it shows now. A new value changes what stands here.
-- `builder`: Builds what a value looks like.
-- `alignment`: Where the old and the new meet while the size changes.
+- `value`: The value.
+- `builder`: Builds the content for a value.
+- `alignment`: Where the content is while its size changes; when null, where the old one was.
 
 API: [PolariscopeSwap](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeSwap-class.html)
 

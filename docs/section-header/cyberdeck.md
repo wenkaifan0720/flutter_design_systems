@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The section's name.
-- `index`: Optional short index or code (`01`, `02`, `SEC-A`) in a contrasting block.
-- `trailing`: An action at the rule's end.
-- `style`: Overrides, over `CyberdeckThemeData.sectionHeaderStyle`.
+- `title`: The title.
+- `index`: A short number or code before the title, such as `01`.
+- `trailing`: What is at the end, such as a text button.
+- `style`: Its style, over `CyberdeckThemeData.sectionHeaderStyle`: `backgroundColor` is behind the title and `foregroundColor` its text.
 
 API: [CyberdeckSectionHeader](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckSectionHeader-class.html)
 

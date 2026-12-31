@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The label over the field.
-- `minLines`: The least lines it shows.
-- `maxLines`: The most lines it shows before it scrolls; null to grow.
-- `maxLength`: The most characters it takes, counted under it.
-- `onChanged`: Called on every change.
+- `labelText`: The label above it.
+- `minLines`: The fewest lines to show.
+- `maxLines`: The most lines to show; null grows with the text.
+- `maxLength`: The most characters.
+- `onChanged`: Called when the text changes.
 
 API: [HologramTextField](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramTextField-class.html)
 

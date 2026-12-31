@@ -67,7 +67,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The events, from the top down. Each `SpectrumTimelineEntry` has a title, and can have a time, details, a status, and a mark of its own such as `SpectrumWorkMark`.
+- `entries`: The events, from top to bottom.
 
 API: [SpectrumTimeline](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumTimeline-class.html)
 

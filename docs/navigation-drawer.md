@@ -69,24 +69,24 @@ void main() => runApp(
 ## Parameters
 
 - `child`: The menu.
-- `collapsed`: Whether it is drawn in.
-- `onCollapsed`: Called with whether it is to be drawn in: a bar at its foot when given.
-- `width`: How wide it is.
-- `dark`: Whether its words are white, in a light app too. When null, its ground says it.
-- `header`: What stands over the menu and does not scroll: the app's sign.
-- `footer`: What stands under the menu and does not scroll.
+- `collapsed`: Whether it has the `collapsedWidth`.
+- `onCollapsed`: Called with the new value for `collapsed` when the button at the bottom is pressed; null shows no button.
+- `width`: The width.
+- `dark`: Whether it has white text on `AntColors.sider`, also in light mode, or with false dark text on `AntColors.container`.
+- `header`: What is above the menu and doesn't scroll, such as the logo.
+- `footer`: What is below the menu and doesn't scroll.
 
 API: [AntSider](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntSider-class.html)
 
 ## Parameters of AntMenu
 
-- `items`: The places, in order.
-- `value`: The one that shows; null for none.
-- `onChanged`: Called with the place chosen; null turns the menu off.
-- `mode`: How it lies.
-- `collapsed`: Whether only its icons show, in a column 80 wide. A name opens its places beside it then.
-- `dark`: Whether its words are white. When null, it goes with the `AntSider` round it.
-- `initiallyOpen`: The names whose places show at first; those over `value` when null.
+- `items`: The items, in order.
+- `value`: The value of the selected item; null for none.
+- `onChanged`: Called with the value of the pressed item; null disables the items.
+- `mode`: Whether it is at the side or at the top.
+- `collapsed`: Whether only the icons are shown, in a column 80 wide.
+- `dark`: Whether it has white text on a dark background.
+- `initiallyOpen`: The values of the submenus that are open at first; when null, those with `value` in them.
 
 API: [AntMenu](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntMenu-class.html)
 

@@ -43,12 +43,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `builder`: Builds what opens the popover, given its anchor.
-- `content`: What the popover says.
-- `title`: Names the popover, as its heading.
-- `semanticLabel`: Names it for a screen reader where there is no title.
-- `side`: Which side of the anchor it opens on.
-- `width`: Its width where there is room.
+- `builder`: Builds the button.
+- `content`: The content.
+- `title`: The title.
+- `semanticLabel`: The name for a screen reader; `title` when null.
+- `side`: The side of the button where it opens; the opposite one when there is no space.
+- `width`: The width; less on a narrow screen.
 
 API: [CivicPopover](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicPopover-class.html)
 

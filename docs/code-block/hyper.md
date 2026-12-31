@@ -51,14 +51,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `lines`: The lines, each with its number and whether it was added or removed.
-- `label`: The name of the file, above the code.
-- `lineNumbers`: Whether to show the numbers of the lines.
-- `wrap`: Whether long lines wrap. By default the block scrolls sideways, and a line fades out where it goes on.
-- `textDirection`: The direction of the lines. By default from left to right, as code runs.
-- `copyable`: Whether to show the copy button.
+- `lines`: The lines in their order.
+- `label`: What the code is, such as its language or the name of a file.
+- `lineNumbers`: Whether the lines have numbers.
+- `wrap`: Whether a long line wraps, in place of scrolling.
+- `textDirection`: The direction of the lines; null is from left to right.
+- `copyable`: Whether it has a copy button.
 - `onCopy`: Called after the code was copied.
-- `style`: The background, the corners and the padding of the block and the text style of the code. The `accent` of its feel colours the Copy button.
+- `style`: Its style, over `HyperThemeData.codeBlockStyle`.
 
 API: [HyperCodeBlock](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperCodeBlock-class.html)
 

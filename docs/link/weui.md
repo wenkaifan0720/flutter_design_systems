@@ -56,11 +56,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: Called on a press; null turns it off.
-- `child`: The words.
-- `focusNode`: Its focus; its own when null.
-- `autofocus`: Whether it takes the focus when the page opens.
-- `semanticLabel`: What a screen reader says in place of the words.
+- `onPressed`: Called when pressed; null disables it.
+- `child`: The text.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `semanticLabel`: The name for a screen reader; the text when null.
 
 API: [WeLink](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeLink-class.html)
 

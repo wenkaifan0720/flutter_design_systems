@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Identifies the attachment field.
-- `onBrowse`: Opens the browser’s file chooser.
-- `files`: Files already selected.
-- `onRemove`: Removes the chosen file from this example.
+- `title`: The title, which says what to drop or choose.
+- `onBrowse`: Called when pressed, to open a file picker; null disables it.
+- `files`: The files listed below it.
+- `onRemove`: Called with a file when its remove button is pressed; null leaves the buttons out.
 
 API: [MinimalFileUpload](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalFileUpload-class.html)
 

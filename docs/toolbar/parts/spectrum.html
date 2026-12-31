@@ -2,7 +2,7 @@
   <div class="section-title"><h2>Format a note</h2><a class="permalink" href="#format-note" aria-label="Link to Format a note">#</a></div>
   <p>Turn on Bold and Italic: the note below changes as you go. Clear formatting turns every style off.</p>
 
-  <p class="keyboard-note">Each toggle is a <code>SpectrumToggleButton.icon</code>.</p>
+  <p class="keyboard-note">Each toggle is a <code>SpectrumToggleButton<wbr>.icon</code>.</p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Format a note example">
       <button type="button" role="tab" id="format-note-preview-tab" aria-selected="true" aria-controls="format-note-preview">Preview</button>
@@ -96,5 +96,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;spectrum_ui&#47;latest&#47;spectrum_ui&#47;SpectrumToolbar-class.html">SpectrumToolbar API ↗</a></div>
-  <dl><div><dt><code>children</code></dt><dd>The buttons, in reading order.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name of the toolbar, for a screen reader.</dd></div><div><dt><code>direction</code></dt><dd>Whether the buttons are in a row or in a column.</dd></div><div><dt><code>overflow<wbr>Builder</code></dt><dd>Builds a More button for the buttons that do not fit. Without it the row scrolls.</dd></div><div><dt><code>framed</code></dt><dd>Whether the toolbar has a background and an outline.</dd></div></dl>
+  <dl><div><dt><code>children</code></dt><dd>The buttons and other controls, in order.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>direction</code></dt><dd>Whether the buttons are in a row or in a column.</dd></div><div><dt><code>overflow<wbr>Builder</code></dt><dd>Builds the menu for the buttons without space, given their indexes in <code>children</code>.</dd></div><div><dt><code>framed</code></dt><dd>Whether it has a background and a border.</dd></div></dl>
 </section>

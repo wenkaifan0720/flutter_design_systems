@@ -40,13 +40,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The heading's words.
-- `child`: What it opens to.
-- `leading`: A glyph before the title.
-- `initiallyExpanded`: Whether it starts open, when it keeps its own state.
-- `expanded`: Whether it is open, when the app keeps it; null keeps it here.
-- `onExpansionChanged`: Called with whether it is opening.
-- `style`: Overrides, over `HologramThemeData.disclosureStyle`.
+- `title`: The title.
+- `child`: The content.
+- `leading`: An icon before the title.
+- `initiallyExpanded`: Whether it is open at first, when `expanded` is null.
+- `expanded`: Whether it is open, when the app remembers it; null leaves it to the component.
+- `onExpansionChanged`: Called with whether it opens.
+- `style`: The style of the heading, over `HologramThemeData.disclosureStyle`, with `WidgetState.selected` while it is open.
 
 API: [HologramDisclosure](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramDisclosure-class.html)
 

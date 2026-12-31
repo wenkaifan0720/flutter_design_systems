@@ -45,11 +45,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: The context of the page it opens over.
-- `builder`: Builds what is in it.
-- `semanticLabel`: Its name for a screen reader.
-- `barrierDismissible`: Whether a tap outside or a drag down closes it.
-- `showCloseButton`: Whether a cross closes it.
+- `context`: A context inside the app, below its navigator.
+- `builder`: Builds the content of the sheet.
+- `semanticLabel`: The name of the sheet for a screen reader.
+- `barrierDismissible`: Whether a press outside closes the sheet.
+- `showCloseButton`: Whether the sheet has a close button.
 
 API: [showAntPopup](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/showAntPopup.html)
 

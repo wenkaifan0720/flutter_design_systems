@@ -65,8 +65,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `crumbs`: The trail from the top: `HologramCrumb`s, each a name and a way back; the page shown has none.
-- `style`: Overrides, over `HologramThemeData.breadcrumbStyle`.
+- `crumbs`: The steps, from the top.
+- `style`: Its style, over `HologramThemeData.breadcrumbStyle`.
 
 API: [HologramBreadcrumb](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramBreadcrumb-class.html)
 

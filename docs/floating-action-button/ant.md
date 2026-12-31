@@ -63,12 +63,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: Its icon.
-- `onPressed`: Called on a press; null turns it off.
-- `label`: Small words under the icon.
-- `primary`: Whether it is blue; on a phone it always is.
+- `icon`: The icon.
+- `onPressed`: Called when pressed; null disables it.
+- `label`: A short text below the icon.
+- `primary`: Whether it has the main colour, as it always has on a phone.
 - `square`: Whether it is a rounded square.
-- `semanticLabel`: What a screen reader calls it.
+- `semanticLabel`: The name for a screen reader.
 
 API: [AntFloatButton](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntFloatButton-class.html)
 

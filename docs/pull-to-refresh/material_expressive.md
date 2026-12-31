@@ -71,10 +71,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: Returns a future that completes when the list has finished updating.
-- `child`: The scrollable content.
-- `semanticLabel`: What a screen reader announces while refreshing (the strings' refreshing when null).
-- `style`: Visual overrides for both phases of the loading indicator.
+- `onRefresh`: Loads the list again.
+- `child`: The list.
+- `semanticLabel`: Read while it loads; "Refreshing" in the app's language when null.
+- `style`: The style of the indicator, over `ExpressiveThemeData.loadingIndicatorTheme`.
 
 API: [ExpressiveRefreshIndicator](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveRefreshIndicator-class.html)
 

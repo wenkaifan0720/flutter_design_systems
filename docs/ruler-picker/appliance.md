@@ -49,11 +49,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The value under the indicator: 68 kg. A drag or a fling calls onChanged at each step it crosses; null turns the picker off.
-- `min, max, step`: The scale: 30 to 200 kg by whole kilograms. A fling settles on a step and stops at the ends.
-- `majorEvery`: How many steps from one labelled tick to the next: 10.
-- `format`: How the value is written over the scale, under its long ticks and to a screen reader: '68 kg'.
-- `semanticLabel`: What a screen reader calls the slider: Weight. A radio's tuning scale: the ticks slide in a moulded well under a 2 px needle in the signal colour.
+- `value`: The value, from `min` to `max`.
+- `onChanged`: Called with the new value; null disables it.
+- `min`: The least value.
+- `max`: The largest value.
+- `step`: The distance between two lines of the scale, at which a drag stops.
+- `majorEvery`: The number of steps from one line with a number to the next.
+- `format`: Writes the value above the scale, the numbers on it and the value for a screen reader; null writes only the number.
+- `semanticLabel`: The name for a screen reader.
 
 API: [ApplianceRulerPicker](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceRulerPicker-class.html)
 

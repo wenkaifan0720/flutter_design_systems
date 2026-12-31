@@ -52,10 +52,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Identifies the attachment field.
-- `onPressed`: Opens the browser’s file chooser.
-- `files`: Files already selected.
-- `onRemove`: Removes the chosen file from this example.
+- `title`: The title; null says "Drop files here" in the user's language, or nothing without `acceptsDrops`.
+- `onPressed`: Called when the button is pressed, to open a file picker; null disables it.
+- `files`: The names of the chosen files.
+- `onRemove`: Called with the index in `files` of the one to remove; null shows no buttons for it.
 
 API: [NeumorphicFileUpload](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicFileUpload-class.html)
 

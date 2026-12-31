@@ -53,11 +53,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: The tabs, in order.
-- `value`: The chosen tab's value.
-- `onChanged`: Called with a newly chosen tab's value; null turns the row off.
-- `semanticLabel`: What a screen reader calls the row.
-- `style`: Overrides, over `CarbonThemeData.tabStyle`, for each tab's state (selected for the chosen one): its text (`RawStyle.foregroundColor`, `RawStyle.textStyle`) and icon (`RawStyle.iconColor`, `RawStyle.iconSize`), the rule under the chosen one (`RawStyle.side`, else `RawStyle.sideColor`; the side's width its weight), its overlay (`RawStyle.overlayColor`), its padding (`RawStyle.padding`), its size (`RawStyle.minimumSize`, `RawStyle.maximumSize`, `RawStyle.fixedSize`) and the spring the rule comes on with (`RawStyle.motion`).
+- `tabs`: The tabs, at least two.
+- `value`: The value of the selected tab.
+- `onChanged`: Called with the value of the tab that is chosen; null disables the tabs.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `CarbonThemeData.tabStyle`.
 
 API: [CarbonTabBar](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonTabBar-class.html)
 

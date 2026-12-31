@@ -64,15 +64,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The text; the field keeps its own when null.
-- `focusNode`: Its focus node.
-- `label`: Its name, above it.
-- `hintText`: What shows while it is empty.
-- `semanticLabel`: What a screen reader calls it; "Search" when there is no `label`.
-- `onChanged`: Called as the text changes (with '' when cleared).
-- `onSubmitted`: Called on the keyboard's search key.
-- `enabled`: Whether it takes input.
-- `autofocus`: Whether it takes focus when it appears.
+- `controller`: The controller of the text; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `label`: The label above it.
+- `hintText`: Shown while it is empty.
+- `semanticLabel`: The name for a screen reader; `label` when null, or "Search" in the app's language without one.
+- `onChanged`: Called as the text changes, also when it is cleared.
+- `onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
+- `enabled`: Whether it can be used.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [PolariscopeSearchField](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeSearchField-class.html)
 

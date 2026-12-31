@@ -87,8 +87,8 @@ void main() => runApp(
 - `includesZero`: Whether the value axis reaches 0.
 - `showSymbols`: Whether each value is marked, each series with its own symbol.
 - `showArea`: Whether the area under the line is filled, as AreaMark fills it.
-- `valueFormat`: How the values are written; null: the reader's numbers.
-- `formatX`: How x's numbers are written; null: the reader's numbers, or the categories.
+- `valueFormat`: How the values are written; null: as the user's language writes numbers.
+- `formatX`: How the numbers of x are written; null: as the user's language writes them, or the categories.
 - `onSelected`: Called with the value picked (its place in its series), or null when the pick goes.
 - `calloutBuilder`: What the callout over a picked value shows; null: a `GlassChartCallout` of its x and value.
 

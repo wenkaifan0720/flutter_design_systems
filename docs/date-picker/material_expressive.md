@@ -59,10 +59,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `selected`: Selected due date.
-- `firstDate`: Earliest available date.
-- `lastDate`: Latest available date.
-- `onChanged`: Receives the chosen day.
+- `selected`: The chosen day, or null.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `onChanged`: Called with the day the user chose; null disables it.
 
 API: [ExpressiveDatePicker](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveDatePicker-class.html)
 

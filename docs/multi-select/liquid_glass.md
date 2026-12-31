@@ -60,13 +60,13 @@ void main() => runApp(
 ## Parameters
 
 - `values`: The values chosen, in order.
-- `onChanged`: Called with the new list when a tag is added or removed.
-- `options`: What typing suggests, less what is chosen.
-- `onCreate`: Makes a value of words typed that no suggestion is; when null only suggestions are taken.
-- `labelOf`: A value's words, on its tag and in the list; its `toString` when null.
+- `onChanged`: Called with the new list when a tag is added or removed; null: it can't be used, and is faint.
+- `options`: What typing suggests, less what is chosen: those whose words contain what is typed.
+- `onCreate`: Makes a value of words typed that no suggestion is, or null to refuse them; when null only suggestions are taken.
+- `labelOf`: A value's words, on its tag and in the list.
 - `hintText`: Words shown while there are no tags and nothing is typed.
-- `maxTags`: The most tags it takes.
-- `semanticLabel`: What a screen reader calls the field.
+- `maxTags`: The most tags it takes; null for no limit.
+- `semanticLabel`: The name for a screen reader.
 
 API: [GlassTagInput](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassTagInput-class.html)
 

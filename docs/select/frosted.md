@@ -59,10 +59,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Visible name of the selection field.
-- `options`: Paper sizes in menu order.
-- `value`: Currently committed paper size.
-- `onChanged`: Runs when the reader chooses a paper size.
+- `labelText`: The label above the field.
+- `options`: The options.
+- `value`: The selected value; null shows the hint.
+- `onChanged`: Called with the selected value; null disables it.
 
 API: [FrostedSelect](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedSelect-class.html)
 

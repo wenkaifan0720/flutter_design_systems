@@ -57,34 +57,34 @@ void main() => runApp(
 ## Parameters
 
 - `minLines`: The least lines it shows.
-- `maxLines`: The most lines it shows; null grows with the text.
-- `labelText`: Its name, before the text.
-- `onChanged`: Called with the text at each change.
-- `helperText`: A line of help under it.
-- `errorText`: What is wrong, in place of `helperText`.
-- `maxLength`: The most characters it takes.
-- `controller`: Its text; its own when null.
-- `hintText`: What stands in it while it is empty.
+- `maxLines`: The most lines it shows before it scrolls; null grows with the text.
+- `labelText`: The label.
+- `onChanged`: Called with the text when it changes.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `maxLength`: The most characters; null for no limit.
+- `controller`: The controller of the text; null creates one.
+- `hintText`: Shown while it is empty.
 - `leading`: An icon before the text.
-- `trailing`: An icon or a small button after it; in a field for several lines a `WeFieldButton` stands on the last.
-- `prefixText`: Words before the text that are not part of it, such as a currency.
-- `suffixText`: Words after the text that are not part of it, such as a unit.
-- `onSubmitted`: Called with the text when the reader is done with it.
-- `onEditingComplete`: Called as `onSubmitted`, in place of moving the focus on.
-- `keyboardType`: The keyboard a phone shows.
-- `textInputAction`: The keyboard's action key.
-- `textCapitalization`: What the keyboard capitalises.
-- `obscureText`: Whether the text is hidden, as a password's.
-- `autofillHints`: What the platform can fill in.
-- `inputFormatters`: What may be typed.
+- `trailing`: An icon or a `WeFieldButton` after the text.
+- `prefixText`: A text before the user's text, such as a currency.
+- `suffixText`: A text after the user's text, such as a unit.
+- `onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
+- `onEditingComplete`: Called when the user presses Enter, or the button for done on an on-screen keyboard.
+- `keyboardType`: The type of the on-screen keyboard, such as one for numbers.
+- `textInputAction`: What the button for done on an on-screen keyboard says.
+- `textCapitalization`: Which letters the on-screen keyboard writes as capitals.
+- `obscureText`: Whether the text is hidden, for a password.
+- `autofillHints`: What the device can fill in, such as an e-mail address.
+- `inputFormatters`: Change or limit the text while it is typed.
 - `enabled`: Whether it can be used.
-- `readOnly`: Whether it can be read and copied but not changed.
-- `suggestion`: How the text could go on, whole, from its first letter: while the caret is at the end, what it adds stands after it, fainter. Tab takes it all, Alt (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the same letters goes on with it. On a phone a small button beside it takes it. Null: none.
-- `contextMenuBuilder`: The menu over a selection.
-- `validator`: Says what is wrong with the text, or null, in a `Form`.
+- `readOnly`: Whether the text can only be read and copied.
+- `suggestion`: A whole text that starts with what the user typed.
+- `contextMenuBuilder`: Builds the menu for selected text, with actions such as copy and paste.
+- `validator`: Checks the text in a Flutter `Form` and returns the error, or null when it is good.
 - `onSaved`: Called with the text when the `Form` is saved.
-- `autovalidateMode`: When `validator` runs by itself.
-- `required`: Whether it has to be filled in.
+- `autovalidateMode`: When `validator` checks the text without being asked.
+- `required`: Whether it must be filled in.
 
 API: [WeTextField](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeTextField-class.html)
 

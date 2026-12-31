@@ -63,8 +63,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The child widgets in reading order.
-- `spacing`: Space between adjacent items in logical pixels.
+- `children`: The pictures.
+- `spacing`: The space between them.
 
 API: [RetroDesktopAvatarGroup](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopAvatarGroup-class.html)
 

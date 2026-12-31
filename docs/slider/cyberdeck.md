@@ -56,18 +56,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Where the thumb is.
-- `onChanged`: Called as it moves; null turns the slider off.
-- `min`: The least value.
-- `max`: The most.
-- `divisions`: How many steps it moves in; null for any value.
-- `semanticLabel`: What a screen reader calls it.
-- `valueText`: The value as a screen reader says it.
+- `value`: The value, from `min` to `max`.
+- `onChanged`: Called with the new value; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `divisions`: How many steps there are; null allows every value.
+- `semanticLabel`: The name for a screen reader.
+- `valueText`: The value for a screen reader.
 - `onChangeStart`: Called when a drag starts.
 - `onChangeEnd`: Called when a drag ends.
-- `focusNode`: Its focus node.
-- `autofocus`: Whether it takes focus when it first appears.
-- `style`: Overrides, over `CyberdeckThemeData.sliderStyle`.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `style`: Its style, over `CyberdeckThemeData.sliderStyle`: `backgroundColor` is for the handle and the line up to it, `sideColor` or `side` for the rest of the line, and `textStyle` for the `label`.
 
 API: [CyberdeckSlider](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckSlider-class.html)
 

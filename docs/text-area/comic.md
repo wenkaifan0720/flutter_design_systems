@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Name that stays with the note.
-- `onChanged`: Recounts the lines when the note changes.
-- `minLines`: Height of the empty editing area, in lines.
-- `maxLines`: Maximum visible lines before the text scrolls.
+- `labelText`: The label above it.
+- `onChanged`: Called when the text changes.
+- `minLines`: The fewest lines it shows; `maxLines` when null.
+- `maxLines`: The most lines it shows before it scrolls.
 
 API: [ComicTextArea](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicTextArea-class.html)
 

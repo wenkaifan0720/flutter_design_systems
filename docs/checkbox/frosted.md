@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the choice.
-- `value`: Whether a receipt is requested.
-- `onChanged`: Updates the request when the checkbox changes.
+- `semanticLabel`: Its name for a screen reader.
+- `value`: Whether it is checked; null for partly, as for a checkbox that selects several others.
+- `onChanged`: Called with the next value; null disables it.
 
 API: [FrostedCheckbox](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedCheckbox-class.html)
 

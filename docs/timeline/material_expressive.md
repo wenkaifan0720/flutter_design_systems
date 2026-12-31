@@ -65,8 +65,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: What happened, in the order it is read.
-- `currentStep`: The index of the entry that is current, if any.
+- `entries`: The events, in order.
+- `currentStep`: The index of the event where things are now, whose mark stands out.
 
 API: [ExpressiveTimeline](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveTimeline-class.html)
 

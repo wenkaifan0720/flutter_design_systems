@@ -63,14 +63,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The section's heading.
-- `rows`: The rows (Fluent2ListItems), all of one kind.
-- `aside`: A count or a note after the title.
-- `action`: The head's act (a Fluent2SectionHeader.link).
-- `selector`: What picks the set of rows shown (tabs), under the head.
-- `footer`: A quiet line under the rows.
-- `asCard`: Whether the rows sit on a card.
-- `dividers`: Whether a hairline shows between rows.
+- `title`: The heading.
+- `rows`: The rows, in order.
+- `aside`: A count or a short note after the title.
+- `action`: A button or a link at the end of the title, such as `Fluent2SectionHeader.link`.
+- `selector`: Shown between the heading and the rows, such as tabs.
+- `footer`: A small text below the rows.
+- `asCard`: Whether the rows are on a card.
+- `dividers`: Whether there are lines between the rows.
 
 API: [Fluent2ListSection](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2ListSection-class.html)
 

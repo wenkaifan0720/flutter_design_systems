@@ -43,9 +43,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: The text of the tooltip.
-- `richMessage`: Text with styles of its own, instead of `message`.
-- `child`: The widget to explain. The tooltip shows when you point at it, give it the focus or press and hold it.
+- `message`: The text, which a screen reader says too.
+- `richMessage`: Shown instead of `message`.
+- `child`: The control.
 
 API: [SpectrumTooltip](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumTooltip-class.html)
 

@@ -82,10 +82,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows as they are now, in order.
-- `keyOf`: What tells one row from another, when the items themselves do not.
-- `itemBuilder`: Builds a row.
-- `spacing`: Space between rows.
+- `items`: The items.
+- `keyOf`: What an item is recognised by when the list changes; null uses the item itself.
+- `itemBuilder`: Builds the row of an item.
+- `spacing`: The space between two rows.
 
 API: [FrostedAnimatedRows](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedAnimatedRows-class.html)
 

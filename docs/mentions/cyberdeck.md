@@ -99,9 +99,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `colorOf`: The colour of a mention in the text.
-- `child`: The text field, with a RawMentionsController.
+- `triggers`: The signs, and what each suggests.
+- `colorOf`: The colour of a mention; null takes `CyberdeckColors.line`.
+- `child`: The widget with the text field.
 
 API: [CyberdeckMentions](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckMentions-class.html)
 

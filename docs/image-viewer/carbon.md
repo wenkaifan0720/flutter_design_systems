@@ -101,11 +101,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `images`: The pictures the viewer turns through, from an ImageProvider or a builder.
-- `index`: Which of them this small picture shows.
-- `child`: Your own small picture, in place of the image’s.
-- `onPressed`: What a press does; null opens the viewer.
-- `semanticLabel`: What a screen reader says; null reads the picture’s title.
+- `images`: All the images that the viewer shows.
+- `index`: Which of the `images` this is.
+- `child`: A small picture of your own, in place of the image itself.
+- `onPressed`: Called when pressed; null opens the viewer.
+- `semanticLabel`: The name for a screen reader; null uses the image's title.
 
 API: [CarbonThumbnail](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonThumbnail-class.html)
 

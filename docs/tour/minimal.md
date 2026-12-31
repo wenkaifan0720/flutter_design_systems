@@ -83,12 +83,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The steps, `MinimalTourStep`s in order: each a `target` (a GlobalKey on the part it points at; none for a card of its own), a `title`, a `description` and a `side`.
-- `step`: The step showing, or null while the tour is off.
-- `onStepChanged`: Called with the next step, or null when the tour ends.
-- `onFinish, onSkip`: Called when Done finishes the tour, or Skip or Escape ends it.
-- `width`: The card's greatest width.
-- `card`: The design system's panel, with Next as its primary button.
+- `steps`: The steps.
+- `step`: The index of the step that shows; null for no tour.
+- `onStepChanged`: Called with the index of the step to show next, and with null at the end of the tour.
+- `onFinish`: Called when the reader is done with the last step.
+- `onSkip`: Called when the reader leaves the tour early, with its button or Escape.
+- `width`: The most the width of the card can be.
 
 API: [MinimalTour](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalTour-class.html)
 

@@ -48,14 +48,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The modal's heading (Carbon's `modalHeading`), in `heading-03`.
-- `label`: Carbon's `modalLabel`: a few words over the heading in `label-01`.
-- `content`: What it says; longer than the modal, it scrolls between the heading and the foot. A `Text` keeps off the last fifth, as Carbon's text does.
-- `actions`: Its keys, the main one last; they share the 64-high foot.
-- `size`: Carbon's size.
-- `onClose`: Called by the close key; null: the key closes the route.
-- `showClose`: Whether the close key shows.
-- `style`: Overrides, over `CarbonThemeData.dialogStyle`: its fill (`RawStyle.backgroundColor`), its frame (`RawStyle.side`, else `RawStyle.sideColor`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`), `RawStyle.shadows`, the heading's text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), its size (`RawStyle.minimumSize`, `RawStyle.maximumSize`, `RawStyle.fixedSize`) and the layers under and over it (`RawStyle.backgroundBuilder`, `RawStyle.foregroundBuilder`); the theme's `RawStyle.motion` is the spring `showCarbonDialog` lays it down on.
+- `title`: The title, usually a `Text`.
+- `label`: A small text above the title, such as the name of the item.
+- `content`: The content; it scrolls when it is too high.
+- `actions`: The buttons at the bottom, the main action last.
+- `size`: How wide it is.
+- `onClose`: Called by the close button; null closes the dialog.
+- `showClose`: Whether it has a close button.
+- `style`: Its style, over `CarbonThemeData.dialogStyle`.
 
 API: [CarbonDialog](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonDialog-class.html)
 

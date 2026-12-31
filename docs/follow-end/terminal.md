@@ -81,10 +81,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll controller of the list.
-- `newCount`: How many rows came while the reader was elsewhere.
-- `onFollowingChanged`: Receives whether the list follows its end.
-- `child`: The list.
+- `controller`: The scroll controller of `child`.
+- `newCount`: How many rows are new since the reader scrolled away; 0 shows no number.
+- `onFollowingChanged`: Called with whether the list follows its end when that changes.
+- `child`: A vertical scroll view with `controller`, its newest row last.
 
 API: [TermFollowEnd](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermFollowEnd-class.html)
 

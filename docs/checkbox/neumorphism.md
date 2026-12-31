@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the choice.
-- `value`: Whether a receipt is requested.
-- `onChanged`: Updates the request when the checkbox changes.
+- `semanticLabel`: The name for a screen reader; null for a round one in a row that has the name.
+- `value`: Whether it is checked; null for partly checked, with `tristate`.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [NeumorphicCheckbox](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicCheckbox-class.html)
 

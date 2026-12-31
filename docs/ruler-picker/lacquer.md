@@ -49,14 +49,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The weight: 68.
-- `onChanged`: Called as the scale moves, with each step it reaches.
-- `min, max`: The scale's ends: 30 and 150 kg.
-- `step`: The step the scale settles on: 1 kg.
-- `majorEvery`: How many steps between numbered ticks: 10.
-- `label`: Its name, over the scale: Weight.
-- `valueFormat`: How the value is written: suffix ' kg'.
-- `ruler`: A value picked on a ruler, gilt ticks where a number stands and inlaid hairlines between, the value over the scale and a slim lacquer bar edged in gilt over the middle.
+- `value`: The value.
+- `onChanged`: Called with the new value while it changes; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `step`: How much one step changes the value.
+- `majorEvery`: How many steps there are from one number on the ruler to the next.
+- `label`: What the number is, above the value.
+- `valueFormat`: How the value is written, such as with a unit; null writes only the number.
 
 API: [LacquerRulerPicker](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerRulerPicker-class.html)
 

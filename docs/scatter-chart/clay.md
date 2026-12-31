@@ -62,13 +62,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The data, ClayChartSeries of ClayChartPoint, each series' points in order along x.
-- `semanticLabel`: Its name, said first: Age and weight.
-- `formatX, formatY, valueFormat`: How the axes and the readout write the values.
-- `height`: The plot's height, its axes' words included.
-- `interaction`: Which touches and clicks pick a point: dragOnly leaves a tap to a card.
-- `onShowTable`: Shows the points as a table ("Show data table").
-- `marks`: Each point a small ball of clay in its series' colour, each series its own shape (a ball, a pillow, a diamond), over pressed grid grooves; the picked one rises.
+- `series`: The series, each with its points in the order of x.
+- `semanticLabel`: The name for a screen reader.
+- `formatX`: Writes an x value; null writes the number in the user's language.
+- `formatY`: Writes a y value; null writes the number in the user's language.
+- `valueFormat`: How a y value is written beside a picked point and for a screen reader, in place of `formatY`.
+- `height`: The height, with the labels of the axes.
+- `interaction`: What a press does.
+- `onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
 
 API: [ClayScatter](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayScatter-class.html)
 

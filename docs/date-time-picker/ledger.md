@@ -49,12 +49,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The field's name: Call starts.
-- `value`: The day and time, or null while none is set.
-- `onChanged`: Called with the new day and time: once a typed figure changes it, or once OK closes the calendar.
-- `firstDate, lastDate`: The first and last days that can be chosen.
-- `initialTime`: The time a day picked without one takes: 9:00.
-- `field`: A day and a time written on one ruled line, the figure the keys are on struck on the text colour, the rule doubling while the keys are in it; the calendar act at the line's end raises the month and the time in a sheet, where Done sets both.
+- `labelText`: The label above it.
+- `value`: The day and the time; null while it isn't complete.
+- `onChanged`: Called with the new value, or with null while it isn't complete; null disables it.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `initialTime`: The time to begin with in the sheet; null leaves it empty.
 
 API: [LedgerDateTimePicker](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerDateTimePicker-class.html)
 

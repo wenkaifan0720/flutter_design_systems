@@ -56,7 +56,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: Zoom commands in reading order.
+- `children`: The buttons.
 
 API: [LedgerButtonRow](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerButtonRow-class.html)
 

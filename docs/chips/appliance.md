@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Condition applied by the chip.
-- `selected`: Whether the saved-items filter is active.
-- `onSelected`: Updates the filter when the reader activates the chip.
+- `label`: The label: a `Text` or any widget.
+- `selected`: Whether it is selected.
+- `onSelected`: Called with the new state when it is pressed.
 
 API: [ApplianceChip](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceChip-class.html)
 

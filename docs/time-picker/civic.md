@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The time; null while it is not given.
-- `onChanged`: Receives the time typed.
-- `labelText`: Asks for the time.
-- `helperText`: Gives an example (“For example, 9:30 AM”).
-- `alwaysUse24HourFormat`: Asks for the hour from 0 to 23, with no AM or PM.
+- `value`: The time; null for none.
+- `onChanged`: Called with the time when it is complete, and with null when a part of it is deleted.
+- `labelText`: The label.
+- `helperText`: The help text under the label, such as an example.
+- `alwaysUse24HourFormat`: Whether it uses 24 hours; as the device or the language does when null.
 
 API: [CivicTimeInput](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicTimeInput-class.html)
 

@@ -68,9 +68,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: Placeholder items arranged like the arriving content.
-- `animation`: Selects the shimmer or pulse treatment.
-- `semanticLabel`: Supplies a description of the loading state.
+- `child`: The shapes.
+- `animation`: How it moves.
+- `semanticLabel`: The name for a screen reader; "Loading" in the app's language when null.
 
 API: [Fluent2Skeleton](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Skeleton-class.html)
 

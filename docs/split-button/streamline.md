@@ -58,11 +58,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The main action's words.
-- `onPressed`: The main action; null turns the main key off.
-- `actions`: The menu's actions.
-- `icon`: An icon before the words.
-- `menuLabel`: What a screen reader hears for the menu key.
+- `label`: The label of the first button.
+- `onPressed`: Called when the first button is pressed; null disables it.
+- `actions`: The actions in the menu.
+- `icon`: An icon before the label.
+- `menuLabel`: The name of the menu's button for a screen reader.
 
 API: [StreamlineSplitButton](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineSplitButton-class.html)
 

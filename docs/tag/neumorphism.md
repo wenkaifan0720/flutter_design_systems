@@ -52,8 +52,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The text to display.
-- `style`: Chip background and text, over the chip component theme.
+- `label`: The text, usually a `Text`.
+- `style`: The style; it overrides `NeumorphicThemeData.chipStyle`.
 
 API: [NeumorphicTag](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicTag-class.html)
 

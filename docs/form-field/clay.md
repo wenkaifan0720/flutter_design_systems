@@ -51,10 +51,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The text above it.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it.
-- `child`: The control.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `child`: The control, such as a select or a group of checkboxes.
 
 API: [ClayFormField](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayFormField-class.html)
 

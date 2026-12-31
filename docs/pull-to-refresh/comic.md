@@ -71,8 +71,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: Runs the refresh.
-- `child`: The scrolling list.
+- `onRefresh`: Loads the list again.
+- `child`: The list.
 
 API: [ComicRefreshIndicator](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicRefreshIndicator-class.html)
 

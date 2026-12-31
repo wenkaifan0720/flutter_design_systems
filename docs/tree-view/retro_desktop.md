@@ -59,11 +59,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Holds the tree’s nodes, expanded branches and selection.
-- `labelOf`: A node's label.
-- `iconOf`: A node's icon, if any.
-- `onActivate`: Called when a node is opened (Enter, or a double press).
-- `semanticLabel`: The tree's name for a screen reader.
+- `controller`: Holds the tree, what is open and what is selected.
+- `labelOf`: Returns the text of a row.
+- `iconOf`: Returns the icon of a row; null for none.
+- `onActivate`: Called with an item on Enter, or when one with nothing inside is pressed.
+- `semanticLabel`: The name for a screen reader.
 
 API: [RetroDesktopTreeView](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopTreeView-class.html)
 

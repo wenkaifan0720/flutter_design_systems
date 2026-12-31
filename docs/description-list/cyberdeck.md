@@ -65,8 +65,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: Ordered key-value rows.
-- `style`: Overrides, over `CyberdeckThemeData.cardStyle`.
+- `entries`: The lines in their order.
+- `style`: Its style, over `CyberdeckThemeData.descriptionListStyle` and `CyberdeckThemeData.cardStyle`.
 
 API: [CyberdeckDescriptionList](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckDescriptionList-class.html)
 

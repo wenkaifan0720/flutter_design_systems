@@ -76,9 +76,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: Reads the list again; it is busy until this completes.
-- `child`: The scrolling list.
-- `refreshLabel`: What a screen reader calls the action that refreshes it.
+- `onRefresh`: Loads the list again.
+- `child`: The list.
+- `refreshLabel`: The name of the action for a screen reader; in the app's language when null.
 
 API: [WeRefreshIndicator](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeRefreshIndicator-class.html)
 

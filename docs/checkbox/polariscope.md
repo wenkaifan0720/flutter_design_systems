@@ -53,12 +53,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Whether it is checked; null is mixed, with `tristate`.
-- `onChanged`: Receives the next value; null turns it off.
-- `label`: Words beside the box, one target with it.
-- `semanticLabel`: Names the box for a screen reader when it has no label.
-- `tristate`: Whether it cycles through mixed.
-- `isError`: Whether it shows an error: a notch of stress in its rim.
+- `value`: Whether it is checked; null when it is partly checked.
+- `onChanged`: Called with the new value; null disables it.
+- `label`: The label beside it.
+- `semanticLabel`: The name for a screen reader.
+- `tristate`: Whether a press can also make it partly checked, with the value null.
+- `isError`: Whether it has an error, such as a required box that isn't checked.
 
 API: [PolariscopeCheckbox](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeCheckbox-class.html)
 

@@ -51,10 +51,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: What the control is.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it.
-- `child`: The control.
+- `labelText`: The label above it, which is also the name for a screen reader.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `child`: The control, such as a select or a group of checkboxes.
 
 API: [KeycapField](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapField-class.html)
 

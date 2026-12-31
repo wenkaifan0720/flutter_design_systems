@@ -61,8 +61,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: How far along, 0 to 1; null while unknown.
-- `semanticLabel`: What it measures, for a screen reader.
+- `value`: How far it is, from 0 to 1; null when that isn't known.
+- `semanticLabel`: The name for a screen reader.
 
 API: [LacquerProgressBar](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerProgressBar-class.html)
 

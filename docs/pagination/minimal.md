@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: Total number of result pages.
-- `page`: Current page, counted from 0.
-- `onPageChanged`: Receives the requested page.
+- `pageCount`: How many pages there are.
+- `page`: The current page, counted from 0.
+- `onPageChanged`: Called with the page that is pressed, counted from 0; null disables it.
 
 API: [MinimalPagination](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalPagination-class.html)
 

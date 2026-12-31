@@ -56,7 +56,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `shortcut`: Escape key shown beside the reset command.
+- `shortcut`: The shortcut of `ComicKbd.shortcut`; null when there are `keys`.
 
 API: [ComicKbd](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicKbd-class.html)
 

@@ -2,7 +2,6 @@
 // with yellow words in light mode and yellow with black words in dark mode, square plates without an edge under them,
 // solid status tags, a heavy bar beside a notice, and Overpass, drawn after the letters of road signs.
 import 'package:civic_ui/civic_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 import 'preset.dart';
 

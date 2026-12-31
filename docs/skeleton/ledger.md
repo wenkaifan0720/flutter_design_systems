@@ -60,7 +60,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `lines`: Number of placeholder text lines.
+- `lines`: How many lines there are.
 
 API: [LedgerSkeleton](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerSkeleton-class.html)
 

@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `page`: The current page, from 1.
-- `pageCount`: How many pages there are.
-- `onPageChanged`: A page chosen; null turns the keys off.
+- `page`: The current page.
+- `pageCount`: The number of pages.
+- `onPageChanged`: Called with the number of the page that is chosen; null disables it.
 
 API: [LacquerPagination](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerPagination-class.html)
 

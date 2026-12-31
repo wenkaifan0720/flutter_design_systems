@@ -2,7 +2,7 @@
   <div class="section-title"><h2>Save a draft</h2><a class="permalink" href="#save-draft" aria-label="Link to Save a draft">#</a></div>
   <p>Save the draft, then reset the example to try the action again.</p>
 
-  <p class="keyboard-note"><code>StreamlineButton.primary</code> is a catalin key in the accent; <code>.chrome</code> a mirror chrome key; <code>.text</code> a flush plate. A press travels the key into its bezel.</p>
+  <p class="keyboard-note"><code>StreamlineButton<wbr>.primary</code> is a catalin key in the accent; <code>.chrome</code> a mirror chrome key; <code>.text</code> a flush plate. A press travels the key into its bezel.</p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Save a draft example">
       <button type="button" role="tab" id="save-draft-preview-tab" aria-selected="true" aria-controls="save-draft-preview">Preview</button>
@@ -61,5 +61,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;streamline_ui&#47;latest&#47;streamline_ui&#47;StreamlineButton-class.html">StreamlineButton API ↗</a></div>
-  <dl><div><dt><code>on<wbr>Pressed</code></dt><dd>Called when the key is pressed; null turns it off.</dd></div><div><dt><code>child</code></dt><dd>The legend: usually a <code>Text</code>.</dd></div><div><dt><code>icon</code></dt><dd>A glyph before the legend: usually a <code>StreamlineIcon</code>.</dd></div><div><dt><code>on<wbr>Long<wbr>Press</code></dt><dd>Called when the key is held.</dd></div><div><dt><code>is<wbr>Destructive<wbr>Action</code></dt><dd>Whether the action destroys something: the key&#39;s legend in the stop red.</dd></div><div><dt><code>small</code></dt><dd>The compact size, for rows and bars.</dd></div></dl>
+  <dl><div><dt><code>on<wbr>Pressed</code></dt><dd>Called when pressed; null disables the button.</dd></div><div><dt><code>child</code></dt><dd>The label, usually a <code>Text</code>, shown in capitals.</dd></div><div><dt><code>icon</code></dt><dd>An icon before the label.</dd></div><div><dt><code>on<wbr>Long<wbr>Press</code></dt><dd>Called on a long press.</dd></div><div><dt><code>is<wbr>Destructive<wbr>Action</code></dt><dd>Whether the action destroys something.</dd></div><div><dt><code>small</code></dt><dd>Whether the button is lower, 36 instead of 46, for toolbars and dense rows.</dd></div></dl>
 </section>

@@ -59,8 +59,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Zoom commands in reading order.
-- `semanticLabel`: Names the group for assistive technology.
+- `items`: The buttons, in order.
+- `semanticLabel`: The name for a screen reader.
 
 API: [NeumorphicButtonGroup](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicButtonGroup-class.html)
 

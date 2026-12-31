@@ -84,8 +84,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The number it goes to.
-- `format`: Writes the number, with a currency or a unit.
+- `value`: The number.
+- `format`: Writes the number, as with a currency; null writes it as Dart does.
 
 API: [ApplianceCounter](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceCounter-class.html)
 
@@ -93,5 +93,5 @@ API: [ApplianceCounter](https://pub.dev/documentation/appliance_ui/latest/applia
 
 - **Keyboard and focus.** A counter is a readout and takes no focus.
 - **Screen readers.** The new number is there at once and is read once, never the digits on their way.
-- **Motion.** With Reduce Motion the new number is there at once.
+- **Motion.** With Reduce Motion the digits fade and don’t roll.
 - **Direction and type.** A number with units stands as it does in a sentence of the reader's language, and `format` writes it with that language's digits.

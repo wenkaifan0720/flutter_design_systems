@@ -1,7 +1,6 @@
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:stint_core/stint_core.dart'
     show LookSettings, LookSlider, LookSwitch, cornersAt;
-import 'package:ui_core/ui_core.dart' show RawCorner, RawCornerScale;
 
 /// What the documentation lets a reader change in Minimal.
 final siteSettings = LookSettings<MinimalThemeData>([

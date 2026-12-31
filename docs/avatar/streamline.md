@@ -58,10 +58,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `initials`: One or two letters (or a count such as `+12`), enamelled on a cream plate; the plate grows with larger text, up to 1.6 times.
-- `child`: A portrait, usually an Image, behind a round glass porthole in the chrome ring, in place of the initials.
-- `size`: Its diameter.
-- `semanticLabel`: Who it is, for a screen reader.
+- `initials`: One or two letters, shown when there is no `child`.
+- `child`: The picture, usually an `Image`, cut to a circle.
+- `size`: The width and height.
+- `semanticLabel`: The person's name, for a screen reader.
 
 API: [StreamlineAvatar](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineAvatar-class.html)
 

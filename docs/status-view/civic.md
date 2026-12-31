@@ -64,10 +64,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that describes the failure.
-- `children`: Explanation below the heading.
-- `actions`: Recovery actions offered to the reader.
-- `announce`: Announces changes to the status region.
+- `title`: The message, in a sentence.
+- `children`: What it means and what to try.
+- `actions`: Buttons and links for what the user can do.
+- `announce`: Whether a screen reader says `title` when it appears, such as when a search finds nothing.
 
 API: [CivicEmptyState](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicEmptyState-class.html)
 

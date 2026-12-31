@@ -62,10 +62,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What will be here.
-- `message`: How it gets here.
-- `icon`: The icon; an empty tray when null.
-- `action`: The one thing to do: a key.
+- `title`: The title.
+- `message`: The text below the title.
+- `icon`: The icon; null shows an empty tray.
+- `action`: A button below the text.
 
 API: [KeycapEmptyState](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapEmptyState-class.html)
 

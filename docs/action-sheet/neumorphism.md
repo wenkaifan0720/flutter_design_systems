@@ -59,11 +59,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Names the item or set of actions.
-- `actions`: Lists the choices in reading order.
-- `message`: Optional explanation above the choices.
-- `useRootNavigator`: Presents the sheet on the root navigator.
-- `cancelLabel`: The label on the cancel action.
+- `title`: A title above the actions.
+- `actions`: The actions to choose from.
+- `message`: A text below the title.
+- `useRootNavigator`: Whether the sheet is over the whole app, not only inside the nearest navigator.
+- `cancelLabel`: The label of the cancel button.
 
 API: [showNeumorphicActionSheet](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/showNeumorphicActionSheet.html)
 

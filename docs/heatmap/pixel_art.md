@@ -50,15 +50,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: A list of values per row; null is a cell with no data, passed over.
-- `rowLabels`: The rows' names, at their start.
-- `columnLabels`: The columns' names, under the grid.
-- `semanticLabel`: What a screen reader calls the grid.
-- `valueFormat`: Writes each value with its unit.
-- `cell`: A cell's side, in art pixels.
-- `min`: The value of the palest shade; the least value when null.
-- `max`: The value of the deepest shade; the greatest when null.
-- `interaction`: What a tap or a drag does; tapOnly leaves drags to a list that scrolls.
+- `values`: The values, a list for each row; null for a missing one.
+- `rowLabels`: The names of the rows.
+- `columnLabels`: The names of the columns.
+- `semanticLabel`: The name for a screen reader.
+- `valueFormat`: How a value is written; as a plain number when null.
+- `cell`: The size of a cell in art pixels.
+- `min`: The value of the lightest cell; null uses the lowest value.
+- `max`: The value of the strongest colour; the highest value when null.
+- `interaction`: Which touches and clicks pick a cell.
 
 API: [PixelHeatmap](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelHeatmap-class.html)
 

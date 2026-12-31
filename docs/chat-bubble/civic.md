@@ -244,14 +244,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `side`: Whose message: incoming at the start, outgoing (yours) at the end; mirrored right to left.
-- `text`: The words.
-- `position`: Where it stands in a run from one sender, from RawChatMessage.runPositionsOf: a run's messages sit close together.
-- `sender`: Who sent an incoming message, over the first of a run.
-- `time`: When it was sent, under the last of a run, in the reader's clock.
-- `status`: For yours: sending, sent, delivered, read or failed, drawn in words.
-- `onRetry`: Called by Try again on a message that failed.
-- `CivicContextMenu`: Wraps a bubble: a long press, a right click, Shift+F10 or the Menu key opens its RawMenuEntry rows (Copy, Reply, Delete, Try again).
+- `side`: Whether the user or somebody else wrote it; `RawChatSide.outgoing` is the user.
+- `text`: The text, also for a screen reader.
+- `position`: Its place among the messages of one person in a row.
+- `sender`: The name of the other person, above the first message in a row.
+- `time`: The time, below the last message in a row.
+- `status`: Whether the user's message was sent, delivered or read, or has failed.
+- `onRetry`: Called to send a failed message again; null shows no link for it.
+- `CivicContextMenu`: A menu for `child` that opens with a right click, a long press or the menu key.
 
 API: [CivicMessageBubble](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicMessageBubble-class.html)
 

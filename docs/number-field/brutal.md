@@ -56,11 +56,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Identifies the quantity being adjusted.
-- `min`: Smallest quantity allowed.
-- `max`: Largest quantity allowed.
-- `value`: Current number of copies.
-- `onChanged`: Keeps the field and the total in sync.
+- `semanticLabel`: The name for a screen reader, such as "Standing tickets".
+- `min`: The least number.
+- `max`: The greatest number.
+- `value`: The number.
+- `onChanged`: Called with the new number; null disables it.
 
 API: [BrutalStepper](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalStepper-class.html)
 

@@ -67,8 +67,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The section's name.
-- `trailing`: What stands at its end.
+- `title`: The title.
+- `trailing`: Something at the end, or below the title when there is no space.
 
 API: [WeSectionHeader](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeSectionHeader-class.html)
 

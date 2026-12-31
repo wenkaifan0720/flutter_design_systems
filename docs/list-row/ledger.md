@@ -46,20 +46,20 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The row's text, joined to its value by the dot leader.
-- `leading`: A mark before the label (an icon, a monogram).
-- `value`: The value at the line's end, on the leader (a LedgerAmount).
-- `subtitle`: The second line's start text.
-- `trailingSubtitle`: The second line's end text.
-- `subtitleMonospace`: The start text in the monospace type (an account's kind and mask).
-- `subtitleTone`: The colour of the second line's start text.
-- `trailingSubtitleTone`: The colour of the second line's end text.
-- `tag`: A tag after the title (Pending).
-- `trailing`: A mark at the row's end (a chevron, a switch).
-- `onTap`: Makes the whole row one link.
-- `semanticLabel`: What a screen reader says when the row's text says too little.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
+- `title`: The title.
+- `leading`: What is at its start, usually a `LedgerGlyph` or a `LedgerMonogram`.
+- `value`: The value at its end, usually a `LedgerAmount`.
+- `subtitle`: The text below the title.
+- `trailingSubtitle`: The text below the value.
+- `subtitleMonospace`: Whether `subtitle` has the monospace font, as for the number of an account.
+- `subtitleTone`: The colour of `subtitle`.
+- `trailingSubtitleTone`: The colour of `trailingSubtitle`.
+- `tag`: A tag after the title, usually a `LedgerTag`.
+- `trailing`: What is after the value, such as a chevron.
+- `onTap`: Called when pressed; null makes it only text.
+- `semanticLabel`: The name for a screen reader; null reads the row's text.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [LedgerRow](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerRow-class.html)
 

@@ -63,13 +63,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll view's controller.
-- `child`: The scroll view.
-- `axis`: The way it scrolls.
-- `semanticLabel`: What a screen reader calls the region.
-- `thumbVisibility`: Whether the bar always shows.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Whether the region takes focus when it first shows.
+- `controller`: The scroll controller.
+- `child`: The scrolling widget.
+- `axis`: Which way it scrolls.
+- `semanticLabel`: The name for a screen reader.
+- `thumbVisibility`: Whether the scroll bar always shows.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [NeumorphicScrollArea](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicScrollArea-class.html)
 

@@ -111,14 +111,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Occupied fraction between zero and one.
-- `label`: Names the measured quantity.
-- `high`: Sets the threshold for a high reading.
-- `parts`: The parts of a meter with several colours: a name and an amount each.
-- `total`: The whole the parts belong to.
-- `freeLabel`: Names what is left of the whole.
-- `formatValue`: Writes an amount in words.
-- `onActivePartChanged`: Receives the part people point at, tap or reach with the arrow keys.
+- `value`: The value, from 0 to 1.
+- `label`: The label: a `Text` or any widget.
+- `high`: Where the red end of the scale begins, from 0 to 1.
+- `parts`: The parts, in order; null for a gauge with one `value`.
+- `total`: The whole; null, or less than the sum of `parts`, uses that sum.
+- `freeLabel`: The name of what is left of `total`, as "Free", which can then be picked too; null leaves it empty.
+- `formatValue`: Writes the value of each, as "84.2 GB"; null writes the number in the user's language.
+- `onActivePartChanged`: Called with the index of the picked part, with the length of `parts` for what is left, and with null for none.
 
 API: [ApplianceMeter](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceMeter-class.html)
 

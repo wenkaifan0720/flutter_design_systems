@@ -68,9 +68,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `menus`: The menus: `HologramMenuBarMenu`s, each a name and its `HologramMenuBarItem`s.
-- `semanticLabel`: What a screen reader calls the bar.
-- `style`: Overrides, over `HologramThemeData.menuBarStyle`.
+- `menus`: The menus.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `HologramThemeData.menuBarStyle`.
 
 API: [HologramMenuBar](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramMenuBar-class.html)
 

@@ -54,9 +54,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: Total number of result pages.
-- `page`: Current page, counted from 1.
-- `onChanged`: Receives the requested page.
+- `pageCount`: How many pages there are.
+- `page`: The current page, from 1.
+- `onChanged`: Called with the page that is pressed; null disables it.
 
 API: [LedgerPagination](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerPagination-class.html)
 

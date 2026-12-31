@@ -62,9 +62,9 @@ void main() => runApp(
 ## Parameters
 
 - `child`: The row.
-- `startActions`: The actions a swipe from the start shows.
-- `endActions`: The actions a swipe from the end shows.
-- `style`: Overrides, over `CarbonThemeData.swipeActionsStyle`: each action's fill (`RawStyle.backgroundColor`; a destructive one keeps the error colour) and its overlay when pressed (`RawStyle.overlayColor`), its text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), its icon (`RawStyle.iconColor`, `RawStyle.iconSize`), its width (`RawStyle.fixedSize`), the padding inside it (`RawStyle.padding`), the spring the row slides on (`RawStyle.motion`) and the row's size.
+- `startActions`: The actions at the start of the row.
+- `endActions`: The actions at the end of the row.
+- `style`: The style of an action, over `CarbonThemeData.swipeActionsStyle`.
 
 API: [CarbonSwipeRow](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonSwipeRow-class.html)
 

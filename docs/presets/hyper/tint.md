@@ -1,17 +1,17 @@
 # Tint, a preset of HyperOS
 
-The page in the accent’s own colour, under white cards with rounder corners.
+A page in a tint of the accent colour, under white cards with rounder corners.
 
 - Design system: [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hyper.md)
 - Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added with `flutter pub add hyper_design_ui`
 
 ## What it changes
 
-- Corners: 100% → 130%
+- Corner radius: 100% → 130%
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `HyperApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `HyperApp` the settings that `main` gives it.
 
 ```dart
 // Tint, a preset of HyperOS.

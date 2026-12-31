@@ -74,8 +74,8 @@ void main() => runApp(
 
 - `values`: The values in order.
 - `semanticLabel`: What it shows, said by a screen reader.
-- `color`: Its colour; null: the page's accent, blue.
-- `showArea`: Whether a fade of its colour lies under it.
+- `color`: Its colour; null: the page's accent (`GlassScope.accentOf`).
+- `showArea`: Whether the area under the line is filled.
 
 API: [GlassSparkline](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassSparkline-class.html)
 

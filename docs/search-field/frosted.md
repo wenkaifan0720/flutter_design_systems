@@ -63,8 +63,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `hintText`: Prompt shown before a query is entered.
-- `onChanged`: Filters the titles as the query changes.
+- `hintText`: The hint in the empty field; null uses `RawWidgetsLocalizations.searchFieldLabel`, "Search".
+- `onChanged`: Called when the text changes.
 
 API: [FrostedSearchField](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedSearchField-class.html)
 

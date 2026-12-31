@@ -57,9 +57,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Days available in order.
-- `value`: Currently selected day.
-- `onChanged`: Receives the day at the selected stop.
+- `items`: The items, in order.
+- `value`: The chosen item.
+- `onChanged`: Called with the item when the wheel stops; null disables it.
 
 API: [StudioWheelPicker](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioWheelPicker-class.html)
 

@@ -48,12 +48,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The field's name: Call starts.
-- `value`: The day and time, or null while none is set.
-- `onChanged`: Called with the new day and time: once a typed figure changes it, or once OK closes the calendar.
-- `firstDate, lastDate`: The first and last days that can be chosen.
-- `initialTime`: The time a day picked without one takes: 9:00.
-- `field`: A day and a time typed in one outlined field (M3's date input and time input in one frame), the figure the keys are on in `primaryContainer`; the calendar button docks the month and the time under the field.
+- `label`: The label; "Date" when null.
+- `value`: The date and time; null while a part of it is empty.
+- `onChanged`: Called with the new date and time, or with null while a part of it is empty; null disables it.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `initialTime`: The time that the calendar offers while `value` is null; null leaves it empty.
 
 API: [ExpressiveDateTimePicker](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveDateTimePicker-class.html)
 

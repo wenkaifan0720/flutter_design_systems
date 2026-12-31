@@ -54,9 +54,9 @@ void main() => runApp(
 ## Parameters
 
 - `value`: Whether it is on.
-- `onChanged`: Called with the value a press asks for; null turns it off.
-- `label`: Words beside it, part of what is pressed.
-- `semanticLabel`: What a screen reader says in place of the words.
+- `onChanged`: Called with the new value; null disables it.
+- `label`: The label.
+- `semanticLabel`: The name for a screen reader; the label when null.
 
 API: [WeSwitch](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeSwitch-class.html)
 

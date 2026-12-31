@@ -1,7 +1,6 @@
 // Glossy candy, a preset of Claymorphism.
 // Add the package first: flutter pub add clay_ui
 import 'package:clay_ui/clay_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 ClayThemeData themeFor(Brightness brightness) =>
     candyStyle(candyColors(brightness));

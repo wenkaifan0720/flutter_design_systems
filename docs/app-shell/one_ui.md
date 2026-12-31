@@ -47,19 +47,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The pages to switch between, each with an icon and a label, and `selectedIcon` for the page that is open.
-- `selectedIndex`: The index of the page shown.
-- `onDestinationSelected`: Called with the index of the chosen page.
-- `floatingAction`: The app's main action, beside a phone's bar.
-- `sideActions`: Buttons at the top of the list at the side.
-- `sideChildren`: What stands under the pages in that list, such as the app's projects.
-- `showNavigation`: Whether a phone's bar shows; it goes away while a page is open over the place.
-- `bar`: Whether a phone's bar floats or stands at the foot.
-- `body`: The content of the chosen page.
-- `branches`: With `OneScaffold.branches`: the first page of each place. Each place keeps the pages opened in it while another shows. A press on the open place goes back to its first page.
-- `navigatorKeys`: With `OneScaffold.branches`: a key for the navigator of each place, to open a page in one from outside.
-- `backBehavior`: With `OneScaffold.branches`: what going back does on the first page of a place. By default it goes to the first place.
-- `hideBarOnPush`: With `OneScaffold.branches`: whether the bar of a phone hides while a place has a second page open.
+- `destinations`: The destinations in their order.
+- `selectedIndex`: The number of the open one.
+- `onDestinationSelected`: Called with the number of the chosen one.
+- `floatingAction`: The main button of the app beside the bar of a phone, a `OneFloatingActionButton`.
+- `sideActions`: Buttons at the top of the sidebar, while it shows its labels.
+- `sideChildren`: What is below the destinations in the sidebar, such as projects or folders.
+- `showNavigation`: Whether the bar of a phone is shown.
+- `bar`: Whether the bar of a phone is above the page or fixed at the bottom; null takes `OneThemeData.bar`.
+- `body`: The open page.
+- `branches`: The first page of each destination.
+- `navigatorKeys`: The keys of the navigators, for opening a page from outside.
+- `backBehavior`: What going back does on the first page of a destination.
+- `hideBarOnPush`: Whether the bar of a phone is hidden while a destination has another page open over its first one.
 
 API: [OneScaffold](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneScaffold-class.html)
 

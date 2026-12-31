@@ -49,11 +49,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The value under the indicator: 68 kg. A drag or a fling calls onChanged at each step it crosses; null turns the picker off.
-- `min, max, step`: The scale: 30 to 200 kg by whole kilograms. A fling settles on a step and stops at the ends.
-- `majorEvery`: How many steps from one labelled tick to the next: 10.
-- `format`: How the value is written over the scale, under its long ticks and to a screen reader: '68 kg'.
-- `semanticLabel`: What a screen reader calls the slider: Weight. Carbon has no ruler: the scale's hairline ticks slide in a field under a 2 px mark in the slider's ink.
+- `value`: The value, from `min` to `max`.
+- `onChanged`: Called with each new value; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `step`: The distance between two values.
+- `majorEvery`: How many steps there are from one long mark to the next.
+- `format`: The text of a value, such as with a unit; null writes only the number.
+- `semanticLabel`: The name for a screen reader.
 
 API: [CarbonRulerPicker](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonRulerPicker-class.html)
 

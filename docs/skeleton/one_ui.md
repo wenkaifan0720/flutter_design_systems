@@ -65,9 +65,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `width`: The width of the bar. Null fills the row.
-- `height`: The height of the bar. `OneSkeleton.circle` makes a round one.
-- `semanticLabel`: What is loading, for a screen reader.
+- `width`: The width; null fills the width there is.
+- `height`: The height.
+- `semanticLabel`: The name for a screen reader; null leaves it out.
 
 API: [OneSkeleton](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneSkeleton-class.html)
 

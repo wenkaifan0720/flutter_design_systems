@@ -60,7 +60,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The entries, oldest first.
+- `entries`: The entries, the oldest first.
 
 API: [LedgerTimeline](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerTimeline-class.html)
 

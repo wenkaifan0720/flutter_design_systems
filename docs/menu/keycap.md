@@ -62,9 +62,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `builder`: Draws the key that opens it.
-- `semanticLabel`: The menu's name, for a screen reader.
-- `entries`: The rows. `checked` marks the one in force.
+- `builder`: Builds the button, which opens the menu with the anchor it gets.
+- `semanticLabel`: The name for a screen reader.
+- `entries`: The rows, in order.
 
 API: [KeycapMenu](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapMenu-class.html)
 

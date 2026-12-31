@@ -39,12 +39,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Supplies the main title.
-- `child`: The help.
-- `initiallyExpanded`: Whether it opens unfolded.
-- `onExpansionChanged`: Called with whether it is open as it opens or closes.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `style`: Overrides for this fold's look.
+- `title`: The line, such as "Help with proof of address".
+- `child`: The content, shown while it is open.
+- `initiallyExpanded`: Whether it is open at first.
+- `onExpansionChanged`: Called with whether it is open, when that changes.
+- `focusNode`: The focus node; null creates one.
+- `style`: Its style, over `CivicThemeData.detailsStyle`.
 
 API: [CivicDetails](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicDetails-class.html)
 

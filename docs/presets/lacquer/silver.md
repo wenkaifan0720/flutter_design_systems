@@ -1,13 +1,13 @@
 # Silver, a preset of Art Deco
 
-Silver laid in for brass; in light mode a cool paper, the main button in black and red only for what stops or deletes.
+Silver in place of brass. In light mode the paper is cool and the main button black, and red is only for what stops or deletes.
 
 - Design system: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md)
 - Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `LacquerApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `LacquerApp` the settings that `main` gives it.
 
 ```dart
 // Silver, a preset of Art Deco.

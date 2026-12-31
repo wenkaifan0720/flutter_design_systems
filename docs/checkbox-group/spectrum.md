@@ -68,14 +68,14 @@ void main() => runApp(
 - `options`: The options, in order.
 - `labelOf`: The label of an option.
 - `value`: The checked options.
-- `onChanged`: Called with the checked options after a press. Null disables the group.
-- `isEnabled`: Decides which options can be checked.
-- `labelText`: The question above the boxes.
-- `helperText`: Help under the boxes.
-- `errorText`: An error message under the boxes.
-- `required`: Whether at least one option must be checked. A screen reader says so.
-- `selectAllLabel`: The label of a box that checks every option. Null leaves that box out.
-- `direction`: Whether the boxes are in a column, or in a row that wraps.
+- `onChanged`: Called with the checked options; null disables all of them.
+- `isEnabled`: Whether an option can be selected; all can when null.
+- `labelText`: The label.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `required`: Whether at least one must be checked.
+- `selectAllLabel`: The label of a checkbox above the options that checks all of them; null shows none.
+- `direction`: Whether the options are below each other or side by side.
 
 API: [SpectrumCheckboxGroup](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumCheckboxGroup-class.html)
 

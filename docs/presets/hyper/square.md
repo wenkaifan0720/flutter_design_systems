@@ -1,20 +1,20 @@
 # Square, a preset of HyperOS
 
-Black and white with no corner rounded, solid bars and no glass.
+Black and white, with square corners, solid bars and no glass.
 
 - Design system: [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hyper.md)
 - Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added with `flutter pub add hyper_design_ui`
 
 ## What it changes
 
-- Corners: 100% → 0%
-- Bar: floating → fixed
+- Corner radius: 100% → 0%
+- Navigation bar: floating → fixed
 - Glass: clear → solid
-- Pressed: gives way → stays
+- Pressed: sinks and tilts → stays
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `HyperApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `HyperApp` the settings that `main` gives it.
 
 ```dart
 // Square, a preset of HyperOS.

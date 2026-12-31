@@ -54,12 +54,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The answers chosen, in order.
-- `onChanged`: Receives the answers after one is added or removed.
-- `options`: The answers offered; typing narrows them.
-- `labelText`: Asks the question.
-- `helperText`: Says more under the question.
-- `deleteLabel`: Says the button that removes an answer.
+- `values`: The selected options, in order.
+- `onChanged`: Called with the selected options when one is added or removed.
+- `options`: The options, in order.
+- `labelText`: The label.
+- `helperText`: The help text under the label.
+- `deleteLabel`: What a screen reader says for removing an option; "Remove" in the app's language when null.
 
 API: [CivicMultiSelect](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicMultiSelect-class.html)
 

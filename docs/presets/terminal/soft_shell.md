@@ -1,6 +1,6 @@
 # Soft shell, a preset of Terminal
 
-A friendly shell: rounded frames, round brackets, a bar cursor, airy lines and two-line controls.
+Rounded frames, round brackets, a cursor like a bar and more space between lines.
 
 - Design system: [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal.md)
 - Package: [`terminal_ui`](https://pub.dev/packages/terminal_ui), added with `flutter pub add terminal_ui`
@@ -13,7 +13,7 @@ A friendly shell: rounded frames, round brackets, a bar cursor, airy lines and t
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `TermApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `TermApp` the settings that `main` gives it.
 
 ```dart
 // Soft shell, a preset of Terminal.

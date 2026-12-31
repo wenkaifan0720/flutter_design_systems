@@ -54,17 +54,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Action in the button’s own type.
-- `onPressed`: Runs the action. Pass null to disable it.
-- `size`: Selects a button size.
-- `iconAfter`: Places the icon after its label.
-- `icon`: Adds an icon to the component.
-- `expand`: Allows the control to fill the available width.
-- `isDestructiveAction`: Applies the destructive action treatment.
-- `semanticLabel`: Supplies an accessible name.
-- `focusNode`: Supplies the FocusNode owned by the caller.
-- `autofocus`: Requests keyboard focus when the control first appears.
-- `style`: Overrides the component’s themed appearance.
+- `label`: Its label.
+- `onPressed`: Called when pressed; null disables it.
+- `size`: Its height.
+- `iconAfter`: Whether the icon is after the label.
+- `icon`: Its icon.
+- `expand`: Whether it fills the width.
+- `isDestructiveAction`: Whether it deletes something: it is red.
+- `semanticLabel`: The name for a screen reader; null reads the `label`.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `style`: Its style, over that of its kind, such as `LedgerComponentThemes.filledButton`, and over `LedgerComponentThemes.button`.
 
 API: [LedgerButton](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerButton-class.html)
 

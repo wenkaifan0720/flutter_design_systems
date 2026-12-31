@@ -1,19 +1,19 @@
 # Pebble, a preset of Neumorphism
 
-Smooth stones: round domed checks and radios, tall domed keys, convex chips, a deep relief.
+Like smooth stones: round checkboxes, tall rounded buttons and deep shadows.
 
 - Design system: [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism.md)
 - Package: [`neumorphism_ui`](https://pub.dev/packages/neumorphism_ui), added with `flutter pub add neumorphism_ui`
 
 ## What it changes
 
-- Corners: 12 px → 22 px
-- Relief: 100% → 140%
+- Corner radius: 12 px → 22 px
+- Depth: 100% → 140%
 - Shadow strength: 100% → 110%
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `NeumorphicApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `NeumorphicApp` the settings that `main` gives it.
 
 ```dart
 // Pebble, a preset of Neumorphism.

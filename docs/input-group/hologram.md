@@ -53,11 +53,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `leading`: What stands before the words: a glyph or a unit.
-- `trailing`: What stands after them: a unit or a key.
-- `labelText`: Its label, over it.
-- `onChanged`: Called as the words change.
-- `style`: Overrides, over `HologramThemeData.inputGroupStyle`.
+- `leading`: What is before the text, such as an icon or "https://".
+- `trailing`: What is after the text, such as a unit or a button.
+- `labelText`: The label above it.
+- `onChanged`: Called when the text changes.
+- `style`: Its style, over `HologramThemeData.inputGroupStyle` and then `HologramThemeData.textFieldStyle`.
 
 API: [HologramInputGroup](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramInputGroup-class.html)
 

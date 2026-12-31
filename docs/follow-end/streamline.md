@@ -81,10 +81,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll controller of the list.
-- `newCount`: How many rows came while the reader was elsewhere.
-- `onFollowingChanged`: Receives whether the list follows its end.
-- `child`: The list.
+- `controller`: The scroll controller of `child`.
+- `newCount`: The number of rows that came since the list let go of its end (`onFollowingChanged`); 0 shows no number.
+- `onFollowingChanged`: Called when the list lets go of its end, and when it follows it again.
+- `child`: A vertical scroll view with `controller`, its newest row last.
 
 API: [StreamlineFollowEnd](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineFollowEnd-class.html)
 

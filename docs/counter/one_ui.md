@@ -81,9 +81,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The number to show. The digits roll when it changes.
-- `format`: Writes the number, with a currency or a unit.
-- `textStyle`: The style of the number.
+- `value`: The number.
+- `format`: Writes the number, for example with a currency; null writes it as Dart does.
+- `textStyle`: The style of the digits, over the `DefaultTextStyle`.
 
 API: [OneCounter](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneCounter-class.html)
 
@@ -91,5 +91,5 @@ API: [OneCounter](https://pub.dev/documentation/one_design_ui/latest/one_design_
 
 - **Keyboard and focus.** A counter is a readout and takes no focus.
 - **Screen readers.** The new number is there at once and is read once, never the digits on their way.
-- **Motion.** With Reduce Motion the new number is there at once.
+- **Motion.** With Reduce Motion the digits fade and don’t roll.
 - **Direction and type.** A number with units stands as it does in a sentence of the reader's language, and `format` writes it with that language's digits.

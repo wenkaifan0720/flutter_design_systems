@@ -59,11 +59,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: Sets the count displayed by the badge.
+- `count`: The number; 0 hides the badge.
 - `child`: What it sits on.
 - `maxCount`: The most it shows.
-- `semanticLabel`: Names what the badge counts for a screen reader.
-- `style`: Its own style, over GlossThemeData.badgeStyle.
+- `semanticLabel`: What a screen reader reads; the count when null.
+- `style`: Its style, over `GlossThemeData.badgeStyle`.
 
 API: [GlossBadge](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossBadge-class.html)
 

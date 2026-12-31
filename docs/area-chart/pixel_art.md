@@ -66,13 +66,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `labels`: The labels along the foot, one per value.
-- `series`: The series: each a name and its values, a null value a gap.
-- `semanticLabel`: What it shows, for a screen reader.
-- `height`: Its height in art pixels, the labels included.
-- `valueFormat`: Writes the values with their unit.
-- `interaction`: What a tap or a drag does; tapOnly leaves drags to a list that scrolls.
-- `onActivePointChanged`: Called with the point picked, or null.
+- `labels`: The labels along the axis, one for each value.
+- `series`: The series.
+- `semanticLabel`: The name for a screen reader, such as "Hours per day".
+- `height`: The height in art pixels, with the labels but without the names of the series.
+- `valueFormat`: How values are written, such as with a unit; null writes only the number.
+- `interaction`: Which touches and clicks pick a point.
+- `onActivePointChanged`: Called with the picked point, or with null when none is picked any more.
 
 API: [PixelAreaChart](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelAreaChart-class.html)
 

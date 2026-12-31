@@ -153,14 +153,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The range chosen, from and to.
-- `onChanged`: Receives the range typed or chosen.
+- `value`: The range; null for none.
+- `onChanged`: Called with the range when both dates are complete, and with null when one of them is deleted.
 - `firstDate`: The first day that can be chosen.
 - `lastDate`: The last day that can be chosen.
-- `labelText`: Asks for the range.
-- `startLabel`: Names the first date’s boxes.
-- `endLabel`: Names the last date’s boxes.
-- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
+- `labelText`: The label.
+- `startLabel`: The label of the first date; "From" in the app's language when null.
+- `endLabel`: The label of the second date; "To" in the app's language when null.
+- `namedRanges`: Ranges to choose by name, such as "Last 7 days", beside or above the calendar.
 
 API: [CivicDateRangePicker](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicDateRangePicker-class.html)
 

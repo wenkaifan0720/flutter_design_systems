@@ -56,7 +56,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What is printed on the cap.
+- `label`: The text on the key.
 
 API: [ClayKbd](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayKbd-class.html)
 

@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Holds the tree, its expanded branches and its selection.
-- `labelOf`: Returns a readable name for an item.
-- `leadingOf`: Supplies the leading icon or widget for a tree node.
-- `onActivate`: Runs when the reader opens a row or node.
-- `semanticLabel`: The label exposed to a screen reader.
+- `controller`: The nodes, which of them are open, and which is selected.
+- `labelOf`: The label of a node.
+- `leadingOf`: The icon of a node, before its label.
+- `onActivate`: Called with a node at Enter, and also at a press on a node without children.
+- `semanticLabel`: Its name for a screen reader.
 
 API: [FrostedTreeView](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedTreeView-class.html)
 

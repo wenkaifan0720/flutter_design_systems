@@ -39,10 +39,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The main heading or row label.
-- `child`: Supplies the contents of the component.
-- `initiallyExpanded`: Sets the initial open state for an uncontrolled disclosure.
-- `onExpansionChanged`: Receives the updated open state.
+- `title`: Its title.
+- `child`: What is shown while it is open.
+- `initiallyExpanded`: Whether it begins open.
+- `onExpansionChanged`: Called with whether it is open when that changes.
 
 API: [TermDisclosure](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermDisclosure-class.html)
 

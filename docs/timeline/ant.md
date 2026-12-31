@@ -66,7 +66,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: What happens, from the top.
+- `items`: The events, from top to bottom.
 
 API: [AntTimeline](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntTimeline-class.html)
 

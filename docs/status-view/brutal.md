@@ -64,9 +64,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that describes the failure.
-- `state`: Chooses the error presentation.
-- `actions`: Controls offered below the explanation.
+- `title`: What it is, as a short title.
+- `state`: The state.
+- `actions`: Buttons below the text.
 
 API: [BrutalStateView](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalStateView-class.html)
 

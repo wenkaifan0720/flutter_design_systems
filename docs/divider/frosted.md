@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `height`: The vertical space reserved for the component.
-- `thickness`: Sets the thickness of the line.
-- `indent`: Insets the line at its reading start.
-- `endIndent`: Insets the line at its reading end.
+- `height`: The space round the line, across its direction.
+- `thickness`: The width of the line; null uses the theme's thin line.
+- `indent`: The space before the line starts.
+- `endIndent`: The space after the line ends.
 
 API: [FrostedDivider](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedDivider-class.html)
 

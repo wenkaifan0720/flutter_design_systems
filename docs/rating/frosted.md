@@ -49,9 +49,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Score currently shown by the marks.
-- `semanticLabel`: Names what the reader is rating.
-- `onChanged`: Receives the new score.
+- `value`: The number of stars.
+- `semanticLabel`: Its name for a screen reader.
+- `onChanged`: Called with the new rating; null only shows it.
 
 API: [FrostedRating](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedRating-class.html)
 

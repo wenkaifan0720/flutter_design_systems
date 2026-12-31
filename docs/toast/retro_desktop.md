@@ -47,10 +47,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: Text in the notice window.
-- `duration`: How long the notice stays open.
-- `onAction`: Handles an optional notice action.
-- `title`: Optional heading for the notice.
+- `message`: The text of the toast.
+- `duration`: How long the toast stays: by default 5 seconds, or 10 with a button.
+- `onAction`: Called when the button is pressed.
+- `title`: A title above the text.
 
 API: [showRetroDesktopSnackBar](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/showRetroDesktopSnackBar.html)
 

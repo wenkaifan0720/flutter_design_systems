@@ -59,12 +59,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Its headline.
-- `message`: The text under it.
-- `tone`: What kind of news it is: info, success, warning or danger.
-- `icon`: A glyph in place of the tone's own.
-- `actions`: Keys under the message.
-- `onDismiss`: Shows a close key and is called on its press.
+- `title`: The title.
+- `message`: The text.
+- `tone`: What it means, which gives it its colour and its icon.
+- `icon`: The icon; the tone's when null.
+- `actions`: Buttons at the end, or below the text when there is little space.
+- `onDismiss`: Called when its close button is pressed; null shows no button.
 
 API: [PixelBanner](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelBanner-class.html)
 

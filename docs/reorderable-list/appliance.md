@@ -70,11 +70,11 @@ void main() => runApp(
 ## Parameters
 
 - `items`: The items, in order.
-- `onReorder`: Moves the item at the first index to the second.
-- `labelOf`: An item's name for a screen reader.
-- `title`: A row's label.
-- `subtitle`: A row's second line.
-- `shrinkWrap`: Whether it is as tall as its rows (inside another scroll view).
+- `onReorder`: Called with the index a row had and its new one.
+- `labelOf`: The name of an item for a screen reader.
+- `title`: The title of a row; `itemBuilder` comes before it.
+- `subtitle`: A second line under the title; null for none.
+- `shrinkWrap`: Whether it is as high as its rows, as in another scroll view.
 
 API: [ApplianceReorderableList](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceReorderableList-class.html)
 

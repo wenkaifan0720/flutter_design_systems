@@ -59,9 +59,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The names of the steps, in order.
-- `currentStep`: The current step, counted from 0. Pass the number of steps when all are finished.
-- `style`: The feel for the steps: `accent` colours the ones up to the current step, and `corners: 0` makes them square.
+- `steps`: The names of the steps.
+- `currentStep`: The current step, from 0.
+- `style`: Its style, over `HyperThemeData.stepProgressStyle`: the background, the icon and the text.
 
 API: [HyperStepProgress](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperStepProgress-class.html)
 

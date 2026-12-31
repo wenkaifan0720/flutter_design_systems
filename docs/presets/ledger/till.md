@@ -1,28 +1,27 @@
 # Till roll, a preset of Ledger
 
-A shop receipt: thermal paper in mono throughout, dash leaders, pinked tear lines, a worn square-set stamp, compact square buttons 36 tall, choices 16, flat slips.
+Like a shop receipt: a monospaced typeface, dashes in place of dots, torn edges and compact square buttons.
 
 - Design system: [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md)
 - Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter pub add ledger_ui`
 
 ## What it changes
 
-- Corners: 6 px → 2 px
-- Type: Inter Tight → Plex Mono
-- Headings: Instrument Serif → Plex Mono
+- Corner radius: 6 px → 2 px
+- Typeface: Inter Tight → Plex Mono
+- Heading typeface: Instrument Serif → Plex Mono
 - Slip edge: perforated → pinked
 - Leaders: dots → dashes
-- Controls: standard → compact
+- Control size: standard → compact
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `LedgerApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `LedgerApp` the settings that `main` gives it.
 
 ```dart
 // Till roll, a preset of Ledger.
 // Add the package first: flutter pub add ledger_ui
 import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 LedgerThemeData themeFor(Brightness brightness) =>
     tillRollStyle(tillRollColors(brightness));

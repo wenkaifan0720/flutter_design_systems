@@ -99,10 +99,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `colorOf`: The colour of a mention’s words.
-- `style`: The style of the list: its `backgroundColor`, `borderRadius` and words.
-- `child`: The text field, with a RawMentionsController.
+- `triggers`: The signs, and what is offered after each.
+- `colorOf`: The colour of a mention's text; null takes that of the other text.
+- `style`: The style of the list, over `NothingThemeData.mentionsStyle` and `NothingThemeData.menuStyle`: the background, the text and the icons.
+- `child`: What has the text field in it.
 
 API: [NothingMentions](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingMentions-class.html)
 

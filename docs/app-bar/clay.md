@@ -54,8 +54,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The place's name.
-- `actions`: Keys at the bar's end (icon buttons).
+- `title`: The title.
+- `actions`: Buttons at the end, usually `ClayIconButton`s.
 
 API: [ClayTopBar](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayTopBar-class.html)
 

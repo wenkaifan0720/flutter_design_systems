@@ -51,19 +51,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The pages to switch between, each with an icon and a label.
-- `selectedIndex`: The index of the page shown.
-- `onDestinationSelected`: Called with the index of the chosen page.
-- `header`: The app's name, above the rail or the sidebar.
-- `modeForWidth`: Which navigation shows at a given width: a bar on a phone, then a rail, then a sidebar.
-- `body`: The content of the chosen page.
-- `branches`: With `NothingScaffold.branches`: the first page of each place. Each place keeps the pages opened in it while another shows.
-- `backBehavior`: With `NothingScaffold.branches`: what going back does on the first page of a place. By default it goes to the first place.
-- `hideBarOnPush`: With `NothingScaffold.branches`: whether the bar of a phone hides while a place has a second page open.
-- `action`: The round button beside the bar of a phone, for the main action of a page. A wide window does not show it.
-- `footer`: What stands at the foot of the sidebar, for example who is signed in.
-- `showNavigation`: Whether the bar of a phone shows. It slides out of the window when this turns false.
-- `navigatorKeys`: With `NothingScaffold.branches`: a key for the navigator of each place, to open a page in one from outside.
+- `destinations`: The destinations in their order.
+- `selectedIndex`: The number of the open one.
+- `onDestinationSelected`: Called with the number of the chosen one.
+- `header`: What is above the destinations in the sidebar, such as the app's name.
+- `modeForWidth`: Decides which navigation is shown at a width.
+- `body`: The open page.
+- `branches`: The first page of each destination.
+- `backBehavior`: What going back does on the first page of a destination.
+- `hideBarOnPush`: Whether the bar of a phone is hidden while a destination has another page open over its first one.
+- `action`: The button beside the bar of a phone.
+- `footer`: What is at the bottom of the sidebar, such as the account.
+- `showNavigation`: Whether the bar of a phone is shown.
+- `navigatorKeys`: The keys of the navigators, for opening a page from outside.
 
 API: [NothingScaffold](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingScaffold-class.html)
 

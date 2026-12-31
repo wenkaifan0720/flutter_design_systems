@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Hour and minute of the reminder.
-- `onChanged`: Receives the updated reminder time.
+- `value`: The chosen time.
+- `onChanged`: Called with the time chosen; null disables it.
 
 API: [GlossTimePicker](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossTimePicker-class.html)
 

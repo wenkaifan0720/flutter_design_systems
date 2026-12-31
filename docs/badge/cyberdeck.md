@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: Numeric count to display.
-- `label`: Optional custom short text overriding `count`.
-- `tone`: Semantic color tone.
-- `style`: Overrides, over `CyberdeckThemeData.tagStyle`.
+- `count`: The number.
+- `label`: What is shown in place of `count`.
+- `tone`: What it means; it decides the colour.
+- `style`: Its style, over `CyberdeckThemeData.badgeStyle` and `CyberdeckThemeData.tagStyle`.
 
 API: [CyberdeckBadge](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckBadge-class.html)
 

@@ -42,15 +42,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `first`: The start (or top) pane.
-- `second`: The end (or bottom) pane.
-- `axis`: Which way the panes lie.
-- `initialFraction`: The first pane's share at first.
-- `minFirst`: The first pane's least extent.
-- `minSecond`: The second pane's least extent.
-- `onChanged`: The first pane's share as it moves.
-- `semanticLabel`: What a screen reader calls the groove.
-- `style`: This view's own style, over ClayThemeData.splitViewStyle: `backgroundColor` the grip.
+- `first`: The pane at the start, or at the top.
+- `second`: The other pane.
+- `axis`: Whether they are side by side (`Axis.horizontal`) or one above the other.
+- `initialFraction`: The share of the space that the first pane has at first, from 0 to 1.
+- `minFirst`: The smallest width of the first pane, or its smallest height.
+- `minSecond`: The smallest width of the second pane, or its smallest height.
+- `onChanged`: Called with the new share of the first pane while the line moves.
+- `semanticLabel`: The name of the line for a screen reader; null uses a text in the user's language.
+- `style`: The style; it overrides `ClayThemeData.splitViewStyle`.
 
 API: [ClaySplitView](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClaySplitView-class.html)
 

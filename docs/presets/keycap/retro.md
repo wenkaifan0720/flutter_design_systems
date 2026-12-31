@@ -1,28 +1,27 @@
 # Retro, a preset of Keycap
 
-An early computer's board: beige keys in a putty case, tall round-topped caps, words at the top.
+Like an early computer: tall beige keys with round tops in a grey-beige case, and labels at the top of a key.
 
 - Design system: [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap.md)
 - Package: [`keycap_ui`](https://pub.dev/packages/keycap_ui), added with `flutter pub add keycap_ui`
 
 ## What it changes
 
-- Corners: 12 px → 6 px
-- Key tops: hollow → dished
-- Light: round the key → off
-- Letters: in the middle → in the corner
+- Corner radius: 8 px → 4 px
+- Top of the keys: hollow → dished
+- Light: around the key → off
+- Label position: centred → in the corner
 - Grain: 0% → 60%
-- Controls: standard → roomy
+- Control size: standard → roomy
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `KeycapApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `KeycapApp` the settings that `main` gives it.
 
 ```dart
 // Retro, a preset of Keycap.
 // Add the package first: flutter pub add keycap_ui
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 KeycapThemeData themeFor(Brightness brightness) =>
     retroStyle(retroPalette(brightness), brightness);

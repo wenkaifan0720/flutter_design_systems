@@ -54,8 +54,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Identifies the current screen.
-- `actions`: Widgets at the action end of the bar.
+- `title`: The title of the page.
+- `actions`: The buttons at the end.
 
 API: [ComicAppBar](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicAppBar-class.html)
 

@@ -59,12 +59,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The reading, held between min and max: 72.
-- `min, max`: The scale's ends: 0 and 100 GB. They are written under the arc's ends.
-- `low, high, optimum`: An HTML meter's zones: fine below 60, a warning to 85, full above it; optimum 0 says lower is better. Without zones the fill is the brand; with them Fluent's status colours: success in the good zone, warning a step from it, danger two steps from it.
-- `label`: What it reads, under the reading: Storage. A screen reader hears it as the name.
-- `valueFormat`: How the reading and the scale's ends are written: suffix ' GB'.
-- `size`: The gauge's width. Drawn as Fluent's gauge chart and progress bar: a flat track in the neutral background and the fill over it, the reading in figures of one width.
+- `value`: The number.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `low`: Values below this are low; null for no low part.
+- `high`: Values above this are high; null for no high part.
+- `optimum`: The best value, which decides whether the low, the middle or the high part is the good one.
+- `label`: A text under the number, such as "Speed".
+- `valueFormat`: How the numbers are written.
+- `size`: The width.
 
 API: [Fluent2Gauge](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Gauge-class.html)
 

@@ -189,9 +189,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Visible name of the editable field.
-- `onChanged`: Updates the draft heading after each edit.
-- `suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `labelText`: The label above it.
+- `onChanged`: Called with the new text after every change.
+- `suggestion`: How the text could go on: the whole text, from its first letter.
 
 API: [BrutalTextField](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalTextField-class.html)
 

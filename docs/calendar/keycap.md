@@ -69,7 +69,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: What is chosen, and which month shows.
+- `controller`: Holds the chosen days, the month and the limits.
 
 API: [KeycapCalendar](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapCalendar-class.html)
 

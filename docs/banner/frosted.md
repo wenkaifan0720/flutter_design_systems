@@ -58,9 +58,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: Mark beside the notice.
-- `title`: Names the condition.
-- `body`: Explains what will happen to the edits.
+- `icon`: The icon.
+- `title`: The title.
+- `body`: The text.
 
 API: [FrostedBanner](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedBanner-class.html)
 

@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The named link that anchors the preview.
-- `card`: Supplies the profile information shown on hover.
-- `width`: Maximum width of the preview.
+- `child`: The widget that it is about.
+- `card`: Builds the content of the card.
+- `width`: The width of the card.
 
 API: [ApplianceHoverCard](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceHoverCard-class.html)
 

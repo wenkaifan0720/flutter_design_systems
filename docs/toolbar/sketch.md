@@ -70,7 +70,7 @@ class _FormatNoteState extends State<FormatNote> {
             selected: underline,
             onPressed: () => setState(() => underline = !underline),
           ),
-          SketchButton(
+          SketchButton.text(
             onPressed: () => setState(() => bold = italic = underline = false),
             child: const Text('Clear formatting'),
           ),
@@ -98,9 +98,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the toolbar for assistive technology.
-- `children`: Bold, Italic and Underline toggles and Clear formatting, in reading order.
-- `direction`: Along a row, or down a column.
+- `semanticLabel`: The name for a screen reader, such as "Text formatting".
+- `children`: The controls, in order.
+- `direction`: Whether the controls are side by side or one above the other.
 
 API: [SketchToolbar](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchToolbar-class.html)
 

@@ -15,7 +15,6 @@ Package: [`pixel_art_ui`](https://pub.dev/packages/pixel_art_ui), added with `fl
 ## Set a due date
 
 ```dart
-import 'package:pixel_art_ui/pixel_art_parts.dart' show RawWidgetsLocalizations;
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 
 class SetDueDate extends StatefulWidget {
@@ -61,13 +60,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The day chosen; null shows hintText.
-- `onChanged`: Called with the day chosen, or null when it is cleared; null turns the field off.
+- `value`: The chosen day; null shows `hintText`.
+- `onChanged`: Called with the selected day, or null when it is cleared; null disables it.
 - `firstDate`: The first day that can be chosen.
-- `lastDate`: The last.
-- `labelText`: What it asks for, over it.
-- `currentDate`: Today; the clock's when null.
-- `clearable`: Whether a Clear key stands under the calendar while a day is chosen.
+- `lastDate`: The last day that can be chosen.
+- `labelText`: The label.
+- `currentDate`: The day marked as today; the device's date when null.
+- `clearable`: Whether the calendar has a button that clears the day.
 
 API: [PixelDatePicker](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelDatePicker-class.html)
 

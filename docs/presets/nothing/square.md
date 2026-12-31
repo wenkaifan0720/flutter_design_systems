@@ -1,20 +1,20 @@
 # Square, a preset of Nothing OS
 
-Corners of 4 px on every part, the buttons too.
+Small corners everywhere, also on buttons.
 
 - Design system: [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/nothing.md)
 - Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui), added with `flutter pub add nothing_ui`
 
 ## What it changes
 
-- Buttons: round → 4 px
-- Cards: 24 px → 4 px
-- Fields: 11 px → 4 px
-- Dialogs: 28 px → 4 px
+- Button corners: round → 4 px
+- Card corners: 24 px → 4 px
+- Field corners: 11 px → 4 px
+- Dialog corners: 28 px → 4 px
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `NothingApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `NothingApp` the settings that `main` gives it.
 
 ```dart
 // Square, a preset of Nothing OS.

@@ -71,8 +71,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: Returns a future that finishes when the new content is ready.
-- `child`: Supplies the contents of the component.
+- `onRefresh`: Loads the list; the line above it is shown until it is done.
+- `child`: The scroll view.
 
 API: [TermPullToRefresh](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermPullToRefresh-class.html)
 

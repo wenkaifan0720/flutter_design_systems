@@ -57,14 +57,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The toggles, in reading order. Up to five show grooves between them.
+- `options`: The options, in order.
 - `selected`: The values that are on.
-- `onSelectionChanged`: Called with the values on after a press; null turns the group off.
-- `multiSelectionEnabled`: Whether more than one can be on.
-- `emptySelectionAllowed`: Whether all can be off.
-- `iconsOnly`: Whether the toggles show only their icons (each heard by its label).
-- `expanded`: Whether it fills the width it is given, the toggles sharing it.
-- `semanticLabel`: What a screen reader calls the group.
+- `onSelectionChanged`: Called with all the values that are on after a press; null disables it.
+- `multiSelectionEnabled`: Whether several can be on; false allows one.
+- `emptySelectionAllowed`: Whether all of them can be off.
+- `iconsOnly`: Whether options with an icon show only the icon.
+- `expanded`: Whether it fills the available width; when false, every button is as wide as the longest label needs.
+- `semanticLabel`: The name for a screen reader.
 
 API: [PolariscopeToggleGroup](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeToggleGroup-class.html)
 

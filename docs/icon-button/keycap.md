@@ -52,8 +52,8 @@ void main() => runApp(
 ## Parameters
 
 - `icon`: The icon.
-- `onPressed`: Called when the key is pressed; null turns it off.
-- `semanticLabel`: What the key does, for a screen reader (and its tooltip's text).
+- `onPressed`: Called when it is pressed; null disables it.
+- `semanticLabel`: The name for a screen reader.
 
 API: [KeycapIconButton](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapIconButton-class.html)
 

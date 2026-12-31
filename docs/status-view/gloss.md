@@ -66,9 +66,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that describes the failure.
-- `state`: Chooses the error presentation.
-- `actions`: Controls offered below the explanation.
+- `title`: What it means.
+- `state`: The state.
+- `actions`: Buttons, the main one first.
 
 API: [GlossStateView](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossStateView-class.html)
 

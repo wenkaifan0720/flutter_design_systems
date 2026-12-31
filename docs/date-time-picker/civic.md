@@ -51,12 +51,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The day and time: 12 November 2026 at 9:00. OK in the popup, Enter in its time, or a field typed complete calls onChanged once; a cleared figure sends null. The date picker's well and its Choose date and time button; the surface holds the calendar, an Enter time field, OK and Cancel.
-- `firstDate, lastDate`: The days it offers: November and December 2026. A day typed outside them puts the field in error.
-- `labelText, helperText, errorText`: The field's label, its help, and what is wrong (here: no time chosen).
-- `currentDate`: Today, marked in the calendar.
-- `initialTime`: The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.
-- `alwaysUse24HourFormat`: Whether the time is written in 24 hours; null: as the platform says.
+- `value`: The day and the time; null for none.
+- `onChanged`: Called with the day and the time when both are complete, and with null when one of them is deleted.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `labelText`: The label.
+- `helperText`: The help text under the label, such as an example.
+- `errorText`: The error text; null when there is no error.
+- `currentDate`: The day marked as today; the device's date when null.
+- `initialTime`: The time in the opened calendar while `value` is null, 9:00 unless you set it.
+- `alwaysUse24HourFormat`: Whether it uses 24 hours; as the device or the language does when null.
 
 API: [CivicDateTimePicker](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicDateTimePicker-class.html)
 

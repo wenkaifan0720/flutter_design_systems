@@ -63,11 +63,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Its scroll position; the caller makes it and disposes it.
-- `child`: What scrolls: a scroll view on `controller`.
-- `axis`: Which way it scrolls.
-- `semanticLabel`: What a screen reader calls it.
-- `style`: Overrides, over `CarbonThemeData.scrollAreaStyle`: the thumb's colour (`RawStyle.foregroundColor`, for its state: dragged, hovered), the box's fill (`RawStyle.backgroundColor`), its line (`RawStyle.side`, else `RawStyle.sideColor`, for its state: focused), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`), `RawStyle.shadows`, the padding inside its line (`RawStyle.padding`) and its size.
+- `controller`: The scroll controller of `child`.
+- `child`: The scroll view, with `controller` as its controller.
+- `axis`: The direction it scrolls in.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `CarbonThemeData.scrollAreaStyle`.
 
 API: [CarbonScrollArea](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonScrollArea-class.html)
 

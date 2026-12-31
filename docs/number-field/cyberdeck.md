@@ -58,15 +58,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Current numeric value.
-- `onChanged`: Called with the updated number; null disables the field.
-- `min`: Optional lower bound.
-- `max`: Optional upper bound.
-- `step`: Step delta per button press or arrow key.
-- `fractionDigits`: Decimal digits to display.
-- `labelText`: Optional label above the stepper.
-- `semanticLabel`: Screen-reader label.
-- `style`: Overrides, over `CyberdeckThemeData.textFieldStyle`.
+- `value`: The number; null for none.
+- `onChanged`: Called with the new number; null disables it.
+- `min`: The lowest number.
+- `max`: The highest number.
+- `step`: The step of the buttons and the arrow keys.
+- `fractionDigits`: How many digits there are after the decimal point.
+- `labelText`: The label above it.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `CyberdeckThemeData.numberFieldStyle` and `CyberdeckThemeData.textFieldStyle`.
 
 API: [CyberdeckNumberField](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckNumberField-class.html)
 

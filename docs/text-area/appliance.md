@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Name that stays with the note.
-- `onChanged`: Recounts the lines when the note changes.
-- `minLines`: Height of the empty editing area, in lines.
-- `maxLines`: Maximum visible lines before the text scrolls.
+- `labelText`: The label above it.
+- `onChanged`: Called as the text changes.
+- `minLines`: The least number of lines.
+- `maxLines`: The largest number of lines; null has no limit.
 
 API: [ApplianceTextField](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceTextField-class.html)
 

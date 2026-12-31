@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: The number displayed by the badge.
-- `max`: The largest count shown before a plus sign is used.
-- `label`: The label exposed to a screen reader.
-- `child`: Supplies the contents of the component.
+- `count`: The number; null for the dot.
+- `max`: The highest number that is written.
+- `label`: What a screen reader reads with the child; null reads the number.
+- `child`: What it is on; null for a badge on its own.
 
 API: [FrostedBadge](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedBadge-class.html)
 

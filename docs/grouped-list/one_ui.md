@@ -66,9 +66,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The rows, usually `OneListTile`s.
-- `header`: The title above the group.
-- `footer`: A note under the group.
+- `children`: The rows.
+- `header`: The title above the rows.
+- `footer`: The note below the rows.
 
 API: [OneListGroup](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneListGroup-class.html)
 

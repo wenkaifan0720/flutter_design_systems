@@ -56,12 +56,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The words.
-- `onPressed`: Called on a press on the words; null turns them off.
-- `actions`: What the arrow opens.
-- `icon`: An icon before the words.
-- `menuLabel`: What a screen reader says for the arrow.
-- `menuStyle`: The menu's look over `WeThemeData.menuStyle`.
+- `label`: The label.
+- `onPressed`: Called when the label is pressed; null disables it.
+- `actions`: The actions in the menu.
+- `icon`: An icon before the label.
+- `menuLabel`: The name of the arrow for a screen reader.
+- `menuStyle`: The style of the menu, over `WeThemeData.menuStyle`.
 
 API: [WeSplitButton](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeSplitButton-class.html)
 

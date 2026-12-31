@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Name of the primary action.
-- `onPressed`: Saves the current draft.
-- `actions`: Supplies the alternate save action.
-- `menuLabel`: Names the control that opens the alternate action.
+- `label`: The label of the button.
+- `onPressed`: Called when the button is pressed; null disables it, but not the menu.
+- `actions`: The items of the menu.
+- `menuLabel`: The name of the menu's button for a screen reader; `MinimalLocalizations.moreActions` when null.
 
 API: [MinimalSplitButton](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalSplitButton-class.html)
 

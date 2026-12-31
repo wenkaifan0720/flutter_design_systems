@@ -17,50 +17,62 @@ Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive
 ```dart
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
-// Three tiles on one baseline: a row lines the figures up even where a name
-// wraps.
+// Side by side the tiles are equally high and their numbers have one size.
+// Where there is no room, they stand one under another.
 class ReadWeeklyFigures extends StatelessWidget {
   const ReadWeeklyFigures({super.key});
 
+  static final _stats = [
+    ExpressiveStat(
+      label: const Text('Revenue'),
+      value: 12400,
+      format: (_) => r'$12,400',
+      change: '12%',
+      trend: ExpressiveTrend.up,
+      supporting: const Text('vs last month'),
+    ),
+    ExpressiveStat(
+      label: const Text('Refunds'),
+      value: 310,
+      format: (_) => r'$310',
+      change: '25%',
+      trend: ExpressiveTrend.down,
+      increaseIsPositive: false,
+      supporting: const Text('vs last month'),
+    ),
+    ExpressiveStat(
+      label: const Text('Focus time'),
+      value: 15.5,
+      fractionDigits: 1,
+      unit: ' h',
+      supporting: const Text('this week'),
+    ),
+  ];
+
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 640),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
-      spacing: 16,
-      children: [
-        Expanded(
-          child: ExpressiveStat(
-            label: Text('Revenue'),
-            value: 12400,
-            format: (_) => r'$12,400',
-            change: '12%',
-            trend: ExpressiveTrend.up,
-            supporting: Text('vs last month'),
-          ),
-        ),
-        Expanded(
-          child: ExpressiveStat(
-            label: Text('Refunds'),
-            value: 310,
-            format: (_) => r'$310',
-            change: '25%',
-            trend: ExpressiveTrend.down,
-            increaseIsPositive: false,
-            supporting: Text('vs last month'),
-          ),
-        ),
-        Expanded(
-          child: ExpressiveStat(
-            label: Text('Focus time'),
-            value: 15.5,
-            fractionDigits: 1,
-            unit: ' h',
-            supporting: Text('this week'),
-          ),
-        ),
-      ],
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 720),
+      child: LayoutBuilder(
+        builder: (context, box) => box.maxWidth < 520
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
+                children: _stats,
+              )
+            : RawStatGroup(
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      for (final stat in _stats) Expanded(child: stat),
+                    ],
+                  ),
+                ),
+              ),
+      ),
     ),
   );
 }
@@ -74,16 +86,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What the figure is, as a widget.
-- `value`: The figure, as a number.
-- `format`: Writes the figure ("$12,400"); null, the number in the reader's digits.
-- `unit`: A unit set smaller after the figure (" h").
-- `change`: How much it moved, without a sign ("12%").
-- `trend`: Which way it moved: up, down or flat.
-- `increaseIsPositive`: Whether a rise is good; false where lower is better (refunds, errors).
-- `supporting`: What it is measured against ("vs last month").
-- `footnote`: A line under it ("Updated 5 min ago").
-- `history`: Earlier values, drawn as a sparkline and heard as historySummary.
+- `label`: What the number is.
+- `value`: The number.
+- `format`: Writes the number; in the user's language when null.
+- `unit`: The unit after the number, with its space, such as `' h'`.
+- `change`: How much it changed, without a sign, such as `'12%'`.
+- `trend`: Whether it went up, went down or stayed the same.
+- `increaseIsPositive`: Whether more is good; false for costs or errors.
+- `supporting`: A line below the number, such as what it is compared with.
+- `footnote`: A note below it.
+- `history`: The earlier values, with the oldest first, for a small chart.
 
 API: [ExpressiveStat](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveStat-class.html)
 

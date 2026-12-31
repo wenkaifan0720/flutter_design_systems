@@ -45,7 +45,6 @@ class ReadWeeklyFigures extends StatelessWidget {
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 640),
       child: LayoutBuilder(
-        // Side by side where the figures fit, on one baseline even where a name wraps; else one under another.
         builder: (context, box) => box.maxWidth < 520
             ? const Column(
                 mainAxisSize: MainAxisSize.min,
@@ -53,11 +52,16 @@ class ReadWeeklyFigures extends StatelessWidget {
                 spacing: 16,
                 children: _tiles,
               )
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                spacing: 16,
-                children: [for (final tile in _tiles) Expanded(child: tile)],
+            : RawStatGroup(
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 16,
+                    children: [
+                      for (final tile in _tiles) Expanded(child: tile),
+                    ],
+                  ),
+                ),
               ),
       ),
     ),
@@ -80,7 +84,7 @@ void main() => runApp(
 - `increaseIsPositive`: Whether a rise is good news, a green arrow; false for a figure where less is better.
 - `comparison`: What it is measured against, after `change` ("more than last week").
 - `history`: Its recent values, oldest first and now last, drawn as a thin line at the end; null: none.
-- `historySummary`: The line of `history` in a few words, for a screen reader ("rising all week"); null: the line is not read.
+- `historySummary`: What `history` shows, in text for a screen reader, such as "rising all week".
 - `footnote`: A line under the rest ("Updated 5 min ago"); null: none.
 - `onPressed`: Called after a tap, Enter or Space; the stat is a button when it is set.
 

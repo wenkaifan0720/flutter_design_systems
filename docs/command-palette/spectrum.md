@@ -63,8 +63,8 @@ void main() => runApp(
 ## Parameters
 
 - `context`: A context inside the app, below its navigator.
-- `commands`: The commands. Each `SpectrumCommand` has a label and `onPressed`, and can have a group, keywords and a shortcut.
-- `hintText`: The hint in the search field.
+- `commands`: The commands to search.
+- `hintText`: The hint in the empty search field.
 
 API: [showSpectrumCommandPalette](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/showSpectrumCommandPalette.html)
 

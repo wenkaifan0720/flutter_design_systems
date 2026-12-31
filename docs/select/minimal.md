@@ -59,10 +59,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Visible name of the selection field.
-- `options`: Paper sizes in menu order.
-- `value`: Currently committed paper size.
-- `onChanged`: Runs when the reader chooses a paper size.
+- `labelText`: The label, also the title of the sheet.
+- `options`: The options.
+- `value`: The selected value; null shows `hintText`.
+- `onChanged`: Called with the value that is selected; null disables it, and so does an empty `options`.
 
 API: [MinimalSelect](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalSelect-class.html)
 

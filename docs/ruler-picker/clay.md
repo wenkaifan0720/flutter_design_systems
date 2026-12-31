@@ -49,11 +49,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The value under the indicator: 68 kg. A drag or a fling calls onChanged at each step it crosses; null turns the picker off.
-- `min, max, step`: The scale: 30 to 200 kg by whole kilograms. A fling settles on a step and stops at the ends.
-- `majorEvery`: How many steps from one labelled tick to the next: 10.
-- `format`: How the value is written over the scale, under its long ticks and to a screen reader: '68 kg'.
-- `semanticLabel`: What a screen reader calls the slider: Weight. The scale slides along a well pressed into the clay under a coral peg.
+- `value`: The value.
+- `onChanged`: Called with the new value; null disables it.
+- `min`: The smallest value.
+- `max`: The largest value.
+- `step`: The distance from one step to the next.
+- `majorEvery`: How many steps there are from one number on the ruler to the next.
+- `format`: Writes the value above the ruler, the numbers on it and the value for a screen reader, with their unit; null writes the number in the user's language.
+- `semanticLabel`: The name for a screen reader.
 
 API: [ClayRulerPicker](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayRulerPicker-class.html)
 

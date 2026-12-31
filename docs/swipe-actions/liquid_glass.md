@@ -87,7 +87,7 @@ void main() => runApp(
 - `fullSwipe`: Whether a swipe across three quarters of the row runs the action at its edge, as SwiftUI's `allowsFullSwipe`.
 - `controller`: Opens and closes it from outside.
 - `onOpenChanged`: Called when a side opens and when the row closes.
-- `GlassSwipeAction`: An action behind the row: its label, its symbol, its colour and what it does.
+- `GlassSwipeAction`: An action behind the row: its label, its icon, its colour and what it does.
 
 API: [GlassSwipeRow](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassSwipeRow-class.html)
 

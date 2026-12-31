@@ -65,12 +65,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: Which state it reports.
-- `title`: A short heading for the empty state.
+- `state`: The state.
+- `title`: What it is, as a short title.
 - `message`: Why, and what to do next.
-- `icon`: An icon in place of the state's own (not shown while loading).
-- `actions`: Supplies the actions in reading order.
-- `style`: Its style, over BrutalThemeData.stateViewStyle.
+- `icon`: An icon instead of that of the `state`; not shown while loading.
+- `actions`: Buttons below the text.
+- `style`: Its style, over `BrutalThemeData.stateViewStyle`.
 
 API: [BrutalStateView](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalStateView-class.html)
 

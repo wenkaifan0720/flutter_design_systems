@@ -59,8 +59,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The steps' names.
-- `currentStep`: The step under way; the first is 0. As many as there are steps: all are done.
+- `steps`: The names of the steps, in order.
+- `currentStep`: The index of the current step; the number of steps when all are done.
 
 API: [WeStepProgress](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeStepProgress-class.html)
 

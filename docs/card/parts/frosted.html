@@ -2,7 +2,7 @@
   <div class="section-title"><h2>Pin a note</h2><a class="permalink" href="#pin-note" aria-label="Link to Pin a note">#</a></div>
   <p>Pin the route note. Its action changes to Unpin so you can remove the pin again.</p>
 
-  <p class="keyboard-note">Change a page that has glass on it at once, or slide it. Under a fade of your own (<code>FadeTransition</code>, <code>AnimatedSwitcher</code>, <code>Opacity</code>) the glass is a grey plate until the fade ends.</p>
+  <p class="keyboard-note">Under a fade of your own, such as a <code>FadeTransition</code> or an <code>Opacity</code>, glass is thin and doesn’t blur what is behind it. Change a page that has glass on it at once, or slide it.</p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Pin a note example">
       <button type="button" role="tab" id="pin-note-preview-tab" aria-selected="true" aria-controls="pin-note-preview">Preview</button>
@@ -66,5 +66,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;latest&#47;frosted_ui&#47;FrostedCard-class.html">FrostedCard API ↗</a></div>
-  <dl><div><dt><code>child</code></dt><dd>Supplies the contents of the component.</dd></div><div><dt><code>padding</code></dt><dd>Sets the space inside the component.</dd></div><div><dt><code>on<wbr>Pressed</code></dt><dd>Runs when the reader activates the component.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The label exposed to a screen reader.</dd></div></dl>
+  <dl><div><dt><code>child</code></dt><dd>The content.</dd></div><div><dt><code>padding</code></dt><dd>The padding; null uses the default.</dd></div><div><dt><code>on<wbr>Pressed</code></dt><dd>Called when it is pressed; null for a card without an action.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>Its name for a screen reader.</dd></div></dl>
 </section>

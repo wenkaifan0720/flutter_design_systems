@@ -57,9 +57,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What it says first.
-- `message`: More.
-- `tone`: Its tint and icon.
+- `title`: The title.
+- `message`: The text.
+- `tone`: What the message means, which decides its colour and its icon.
 
 API: [ClayBanner](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayBanner-class.html)
 

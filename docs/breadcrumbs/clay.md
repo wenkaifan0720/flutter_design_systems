@@ -64,7 +64,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `crumbs`: The pages, outermost first.
+- `crumbs`: The pages, from the first to this one.
 
 API: [ClayBreadcrumb](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayBreadcrumb-class.html)
 

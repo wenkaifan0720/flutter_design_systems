@@ -58,10 +58,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Name that stays with the note.
-- `onChanged`: Recounts the lines when the note changes.
-- `minLines`: Height of the empty editing area, in lines.
-- `maxLines`: Maximum visible lines before the text scrolls.
+- `labelText`: The label above it.
+- `onChanged`: Called with the new text.
+- `minLines`: The least number of lines.
+- `maxLines`: The number of lines it grows to before it scrolls; null for no limit.
 
 API: [LedgerTextArea](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerTextArea-class.html)
 

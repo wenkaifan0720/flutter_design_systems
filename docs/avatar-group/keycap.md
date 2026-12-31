@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `max`: The most tiles shown before the count.
-- `size`: A tile's side.
-- `names`: The people.
+- `max`: How many avatars show at most.
+- `size`: The width and height of an avatar.
+- `names`: The names of the people, in order.
 
 API: [KeycapAvatarGroup](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapAvatarGroup-class.html)
 

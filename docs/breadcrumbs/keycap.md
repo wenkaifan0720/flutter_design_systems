@@ -64,7 +64,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `crumbs`: The pages, first to current.
+- `crumbs`: The pages, from the first to this one.
 
 API: [KeycapBreadcrumb](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapBreadcrumb-class.html)
 

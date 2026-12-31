@@ -56,7 +56,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `shortcut`: Escape key shown beside the reset command.
+- `shortcut`: The shortcut; null for a single key.
 
 API: [ApplianceKbd](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceKbd-class.html)
 

@@ -59,8 +59,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `lines`: Number of placeholder text lines.
-- `semanticLabel`: Supplies a description of the loading state.
+- `lines`: The number of lines.
+- `semanticLabel`: The name for a screen reader; null says "Loading" in the user's language.
 
 API: [NeumorphicSkeleton](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicSkeleton-class.html)
 

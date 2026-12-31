@@ -13,7 +13,6 @@ Package: [`pixel_art_ui`](https://pub.dev/packages/pixel_art_ui), added with `fl
 ## Choose a day on the calendar
 
 ```dart
-import 'package:pixel_art_ui/pixel_art_parts.dart' show RawWidgetsLocalizations;
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 
 class PickDay extends StatefulWidget {
@@ -58,12 +57,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `firstDate`: The first day it offers.
-- `lastDate`: The last day it offers.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
 - `selectedDate`: The chosen day.
-- `onDateChanged`: Called with the day chosen; null turns it off.
-- `currentDate`: Today; the clock's when null.
-- `selectableDayPredicate`: Whether a day may be chosen; every day between the bounds when null.
+- `onDateChanged`: Called with the day that is chosen; null disables it.
+- `currentDate`: The day marked as today; the device's date when null.
+- `selectableDayPredicate`: Whether a day can be chosen, such as only weekdays; null allows them all.
 
 API: [PixelCalendar](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelCalendar-class.html)
 

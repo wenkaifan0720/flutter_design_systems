@@ -62,13 +62,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The data, ui_core's RawChartSeries of RawChartPoint (fluent2_design_ui exports both), each series' points in order along x.
-- `semanticLabel`: Its name, said first: Age and weight.
-- `formatX, formatY, valueFormat`: How the axes and the readout write the values.
-- `height`: The plot's height, its axes' words included.
-- `interaction`: Which touches and clicks pick a point: dragOnly leaves a tap to a card.
-- `onShowTable`: Shows the points as a table ("Show data table").
-- `marks`: Each point a marker in its series' data hue ringed in the surface, each series its own shape (circle, square, diamond), over the recessive grid; the picked one grows and Fluent's card reads it.
+- `series`: The series, each with its points in the order of x.
+- `semanticLabel`: Its name, said first ("Steps by sleep").
+- `formatX`: Writes an x value as text.
+- `formatY`: Writes a y value as text.
+- `valueFormat`: Writes a y value as text, instead of `formatY`.
+- `height`: The height, with the axes but without the legend.
+- `interaction`: Whether a tap, a drag or both pick a point.
+- `onShowTable`: Called when a screen reader's user asks for the values as a table; null doesn't offer it.
 
 API: [Fluent2Scatter](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Scatter-class.html)
 

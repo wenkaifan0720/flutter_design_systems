@@ -61,10 +61,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The action controls in the group.
-- `spacing`: Horizontal and vertical gap between controls.
-- `framed`: Whether to wrap the strip in a flat cut tray.
-- `style`: Overrides for the optional tray, over `CyberdeckThemeData.cardStyle`.
+- `children`: The buttons.
+- `spacing`: The space between them, also between two rows.
+- `framed`: Whether there is a panel around them.
+- `style`: The style of the panel, over `CyberdeckThemeData.buttonGroupStyle` and `CyberdeckThemeData.cardStyle`.
 
 API: [CyberdeckButtonGroup](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckButtonGroup-class.html)
 

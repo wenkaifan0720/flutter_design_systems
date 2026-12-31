@@ -54,9 +54,9 @@ void main() => runApp(
 ## Parameters
 
 - `value`: Whether it is on.
-- `onChanged`: Receives the next value; null turns it off.
-- `label`: Words beside the switch, one target with it.
-- `semanticLabel`: Names the switch for a screen reader when it has no label.
+- `onChanged`: Called with the new value; null disables it.
+- `label`: The label before it.
+- `semanticLabel`: The name for a screen reader.
 
 API: [PolariscopeSwitch](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeSwitch-class.html)
 

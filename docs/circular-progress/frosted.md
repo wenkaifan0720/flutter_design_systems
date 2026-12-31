@@ -51,10 +51,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Names the operation while it is running.
-- `size`: Sets the spinner size.
-- `value`: Sets determinate progress when a fraction is known.
-- `strokeWidth`: Width of the progress ring.
+- `label`: Its name for a screen reader; null reads "Loading".
+- `size`: The width of the ring.
+- `value`: How much is done, from 0 to 1; null when it isn't known.
+- `strokeWidth`: The width of its line.
 
 API: [FrostedCircularProgressIndicator](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedCircularProgressIndicator-class.html)
 

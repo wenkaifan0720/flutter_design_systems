@@ -55,7 +55,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `indent`: How far it stands in from both ends.
+- `indent`: The space before and after the line.
 
 API: [WeDivider](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeDivider-class.html)
 

@@ -57,9 +57,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that names the condition.
-- `message`: Explanation of what the connection change means.
-- `tone`: Chooses the notice’s visual emphasis.
+- `title`: What happened.
+- `message`: What it means and what to do.
+- `tone`: What it is about, which gives it its colour and icon.
 
 API: [BrutalNotice](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalNotice-class.html)
 

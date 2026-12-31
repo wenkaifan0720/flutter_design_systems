@@ -51,8 +51,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `size`: The diameter of the ring.
-- `semanticLabel`: What is in progress, for a screen reader.
+- `size`: Its width.
+- `semanticLabel`: The name for a screen reader; null is "Loading" in the app's language.
 
 API: [AuroraSpinner](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraSpinner-class.html)
 

@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `name`: Whose it is.
-- `image`: Their picture; null shows their initials.
-- `size`: Its side; null: the style's size, else 32.
-- `style`: Overrides, over `CarbonThemeData.avatarStyle`: its background (`RawStyle.backgroundColor`), a frame (`RawStyle.side`, else `RawStyle.sideColor`), its outline (square unless `RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners` give another; the picture is cut to it), `RawStyle.shadows`, the initials' text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the padding round the picture (`RawStyle.padding`) and its size.
+- `name`: The person's name, which a screen reader reads.
+- `image`: The picture; null shows the initials.
+- `size`: Its width and height; null uses the style's size, or 32.
+- `style`: Its style, over `CarbonThemeData.avatarStyle`.
 
 API: [CarbonAvatar](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonAvatar-class.html)
 

@@ -116,27 +116,27 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The words on the track: what sliding does.
-- `onConfirm`: Called at the end; null turns it off. While the Future it returns runs, it can't be slid again.
-- `workingLabel`: The words while `onConfirm`'s Future runs; null: "Working".
-- `doneLabel`: The words once it is done; null: "Done".
-- `icon`: The icon on the knob; null: an arrow.
-- `isDestructiveAction`: Whether it destroys something: it is red.
-- `onError`: Hears what `onConfirm` failed with; null: Flutter's error report does.
+- `label`: The label, which says what sliding does.
+- `onConfirm`: Called at the end; null disables it.
+- `workingLabel`: The label while `onConfirm` runs; "Working" in the app's language when null.
+- `doneLabel`: The label when it is done; "Done" in the app's language when null.
+- `icon`: The icon on the handle; an arrow when null.
+- `isDestructiveAction`: Whether the action is destructive, such as deleting.
+- `onError`: Called with the error when `onConfirm` fails; when null, Flutter reports it.
 
 API: [AntSlideToConfirm](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntSlideToConfirm-class.html)
 
 ## Parameters of AntHoldToConfirm
 
-- `label`: The words on the button: what holding does.
-- `onConfirm`: Called at the end of `duration`; null turns it off. While the Future it returns runs, it can't be held again.
-- `duration`: How long it is held.
+- `label`: The label, which says what holding does.
+- `onConfirm`: Called when it was held long enough; null disables it.
+- `duration`: How long it must be held.
 
 API: [AntHoldToConfirm](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntHoldToConfirm-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the knob and push it with the arrow keys. Hold Space or Enter on the button to fill it.
+- **Keyboard and focus.** Tab to the knob, push it to the end with the arrow keys and press Enter. For a button, hold Space or Enter until it is full.
 - **Without dragging.** Press the knob, then the place at the end of the track. A press beside the knob only shows where to take hold.
 - **Screen readers.** Activate either control twice within five seconds. It says what to do after the first time, and reads out when it is working and when it is done.
 - **Direction and type.** In right-to-left text the knob starts at the right and goes left. Long or large words wrap, and the track grows with them.

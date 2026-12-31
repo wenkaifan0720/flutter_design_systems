@@ -97,9 +97,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `colorOf`: The colour of a mention in the text.
-- `child`: The text field, with a RawMentionsController.
+- `triggers`: The characters, and what each offers.
+- `colorOf`: A piece's colour, adjusted so that it can be read; the accent colour when null.
+- `child`: Holds the field.
 
 API: [GlossMentions](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossMentions-class.html)
 

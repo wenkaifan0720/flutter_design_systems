@@ -69,10 +69,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Daily counts in chronological order.
-- `semanticLabel`: Names the series and period.
-- `width`: Sets the width of the small plot.
-- `height`: Sets the height of the small plot.
+- `values`: The values, the oldest first.
+- `semanticLabel`: The name for a screen reader, as what the line shows and whether it rises or falls.
+- `width`: The width.
+- `height`: The height.
 
 API: [ApplianceSparkline](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceSparkline-class.html)
 

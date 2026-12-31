@@ -77,13 +77,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The data: each point's x its category's index.
-- `categories`: The categories' names, in order.
-- `semanticLabel`: The chart's name, said first.
-- `formatY`: The values as text; null: the reader's numbers.
-- `height`: The chart's height.
-- `semanticSummary`: What a screen reader hears of the data; null: a sentence built from it.
-- `onActivePointChanged`: The picked bar changed (null: none).
+- `series`: The series.
+- `categories`: The names of the categories, in order.
+- `semanticLabel`: The name for a screen reader.
+- `formatY`: Writes a value; when null, a number in the app's language.
+- `height`: Its height.
+- `semanticSummary`: What a screen reader reads about the data; null builds a sentence from it.
+- `onActivePointChanged`: Called with the picked bar, or with null when none is picked any more.
 
 API: [LacquerBarChart](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerBarChart-class.html)
 

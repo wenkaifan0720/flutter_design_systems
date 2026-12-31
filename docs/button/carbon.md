@@ -53,16 +53,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: Called on a press; null turns the button off.
-- `child`: Its text.
-- `icon`: An icon 16 from its end (16 px; `CarbonIcon` draws Carbon's 16 px drawing). On a ghost button it follows the label, 8 after it.
-- `isDestructiveAction`: Whether it confirms a loss: Carbon's danger kind.
-- `small`: Carbon's `sm` button (32 high, a 40 target) for a row, a toolbar or a tile's foot.
-- `expand`: Whether it takes the width it is given, as a button in a fluid button set.
-- `focusNode`: Its focus node.
+- `onPressed`: Called when pressed; null disables the button.
+- `child`: The label, usually a `Text`.
+- `icon`: An icon at its end, usually a `CarbonIcon`; on `CarbonButton.text` right after the label.
+- `isDestructiveAction`: Whether it deletes something: it is red.
+- `small`: Whether it is 32 high in place of 48.
+- `expand`: Whether it fills the width.
+- `focusNode`: The focus node; null creates one.
 - `autofocus`: Whether it takes the focus when it first appears.
-- `semanticLabel`: Its name for a screen reader, when its text is not.
-- `style`: Overrides, over the theme's style for its kind (`CarbonThemeData.buttonStyle` for secondary and tertiary, `CarbonThemeData.primaryButtonStyle`, `CarbonThemeData.textButtonStyle` for ghost), for its state: its fill (`RawStyle.backgroundColor`), a frame (`RawStyle.side`, else `RawStyle.sideColor`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`), `RawStyle.shadows`, an overlay (`RawStyle.overlayColor`), its text (`RawStyle.foregroundColor`, `RawStyle.textStyle`) and icon (`RawStyle.iconColor`, `RawStyle.iconSize`), its padding (`RawStyle.padding`), its size (`RawStyle.minimumSize`, `RawStyle.maximumSize`, `RawStyle.fixedSize`), where its content sits (`RawStyle.alignment`), its target (`RawStyle.tapTargetSize`, never under a finger's), its pointer (`RawStyle.mouseCursor`), its motion (`RawStyle.motion`) and the layers under and over it (`RawStyle.backgroundBuilder`, `RawStyle.foregroundBuilder`).
+- `semanticLabel`: The name for a screen reader; null uses the label.
+- `style`: Its style, over the theme's for its kind: `CarbonThemeData.primaryButtonStyle`, `CarbonThemeData.textButtonStyle`, or `CarbonThemeData.buttonStyle` for a secondary and a tertiary one.
 
 API: [CarbonButton](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonButton-class.html)
 

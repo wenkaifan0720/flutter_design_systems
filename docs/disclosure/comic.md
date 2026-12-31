@@ -39,13 +39,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The header and accessible name.
-- `child`: Content shown while expanded.
-- `initiallyExpanded`: Initial state when uncontrolled.
-- `expanded`: A controlled state, or null to maintain state internally.
-- `onExpansionChanged`: Reports a requested state change once.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
+- `title`: The title.
+- `child`: What it shows when it is open.
+- `initiallyExpanded`: Whether it is open at first, when `expanded` is null.
+- `expanded`: Whether it is open; when null, it keeps this itself.
+- `onExpansionChanged`: Called with the new state when the user opens or closes it.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [ComicDisclosure](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicDisclosure-class.html)
 

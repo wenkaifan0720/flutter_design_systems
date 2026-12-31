@@ -58,11 +58,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the quantity being adjusted.
-- `min`: Smallest quantity allowed.
-- `max`: Largest quantity allowed.
-- `value`: Current number of copies.
-- `onChanged`: Keeps the field and the total in sync.
+- `labelText`: The label above it.
+- `min`: The least number.
+- `max`: The greatest number.
+- `value`: The number.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [RetroDesktopNumberField](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopNumberField-class.html)
 

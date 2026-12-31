@@ -103,10 +103,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `levels`: How loud each moment is, from 0 to 1.
-- `position`: How far it has played.
-- `duration`: How long it is.
-- `onSeek`: Receives where the reader moves to.
+- `levels`: How loud it is over its length, each 0 to 1.
+- `position`: Where the player stands.
+- `duration`: The whole length.
+- `onSeek`: Called with the place to play from; null doesn't allow moving through it.
 
 API: [GlossSoundBars](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossSoundBars-class.html)
 

@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the group.
-- `toggles`: List and Grid, in reading order.
-- `selected`: Current layout.
-- `onSelectionChanged`: Receives the new selection.
+- `semanticLabel`: The name for a screen reader.
+- `toggles`: The toggles, in order.
+- `selected`: The values that are on.
+- `onSelectionChanged`: Called with the new set of values; null disables the group.
 
 API: [GlossToggleGroup](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossToggleGroup-class.html)
 

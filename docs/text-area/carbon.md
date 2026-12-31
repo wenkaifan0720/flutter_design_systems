@@ -57,37 +57,37 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Controls the text; the field keeps its own when null.
-- `focusNode`: The field's focus node.
-- `labelText`: The label above the field.
-- `label`: What the field is, drawn over it in place of `labelText`.
-- `hintText`: The hint shown while the field is empty.
+- `controller`: The text controller; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `labelText`: The label above it.
+- `label`: The label above it, in place of `labelText`.
+- `hintText`: Shown while it is empty.
 - `hint`: Shown while it is empty, in place of `hintText`.
-- `helperText`: Help under the field.
-- `helper`: Help under it, in place of `helperText`.
-- `errorText`: What is wrong, under the field.
-- `error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
-- `semanticLabel`: The field's name for a screen reader, when there is no `labelText`.
-- `leading`: An icon at the field's start (a search field's).
-- `trailing`: An icon or a short word at the field's end, 16 in; a `CarbonIconButton` sits flush at the end, as Carbon's password toggle.
-- `onChanged`: Called when the text changes.
-- `onSubmitted`: Called when the reader submits.
-- `validator`: Checks the text in a `RawForm`; the error it returns shows under the field.
-- `onSaved`: Called with the text when the form saves.
-- `autovalidateMode`: When the `validator` runs by itself.
+- `helperText`: The help text under it.
+- `helper`: The help text under it, in place of `helperText`.
+- `errorText`: The error text under it.
+- `error`: The error text under it, in place of `errorText`.
+- `semanticLabel`: The name for a screen reader, when there is no `labelText`.
+- `leading`: Something at the start, such as an icon.
+- `trailing`: Something at the end: an icon, a short text or a `CarbonIconButton`.
+- `onChanged`: Called with the new text.
+- `onSubmitted`: Called when the keyboard's action button is pressed.
+- `validator`: Checks the text in a `RawForm`: it returns the error text, or null when all is well.
+- `onSaved`: Called with the text when the form is saved.
+- `autovalidateMode`: When the `validator` runs by itself; null leaves it to the form.
 - `keyboardType`: The keyboard to show.
-- `textInputAction`: The keyboard's action key.
-- `textCapitalization`: How the keyboard capitalises.
-- `obscureText`: Whether the text is hidden (a password).
-- `autofillHints`: What autofill may offer.
-- `inputFormatters`: Rules for what may be entered.
-- `enabled`: Whether the field is on.
+- `textInputAction`: The keyboard's action button.
+- `textCapitalization`: How text is capitalised while typing.
+- `obscureText`: Whether the text is hidden, as a password is.
+- `autofillHints`: What autofill can offer.
+- `inputFormatters`: Rules for what can be typed.
+- `enabled`: Whether it can be used.
 - `readOnly`: Whether the text can be selected but not changed.
-- `autofocus`: Whether the field takes focus when it first appears.
-- `maxLines`: The most lines the field grows to; null for no limit.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `maxLines`: The most lines it grows to before it scrolls; null for no limit.
 - `minLines`: The fewest lines it shows.
-- `maxLength`: The most characters it takes (as `TextField.maxLength`): given, the field takes no more and Carbon's counter ("12/100") sits at the end of its label row; a screen reader hears the count from the field.
-- `style`: Overrides, over `CarbonThemeData.textFieldStyle`, for its state (disabled, focused, hovered, error): the background inside (`RawStyle.backgroundColor`) and its overlay (`RawStyle.overlayColor`), the line (`RawStyle.side`, else `RawStyle.sideColor`), its outline (`RawStyle.shape`, `RawStyle.borderRadius`, or `RawStyle.corners`, one step per corner), `RawStyle.shadows`, the text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the icons at its ends (`RawStyle.iconColor`, `RawStyle.iconSize`), the padding round the text (`RawStyle.padding`), its size (`RawStyle.minimumSize` its height), its cursor, the spring its line moves on and the layers under and over it.
+- `maxLength`: The most characters it takes; the label's line then shows a count, such as "12/100".
+- `style`: Its style, over `CarbonThemeData.textFieldStyle`.
 
 API: [CarbonTextField](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonTextField-class.html)
 

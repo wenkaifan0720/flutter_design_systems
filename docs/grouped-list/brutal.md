@@ -63,10 +63,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The rows, usually BrutalListTiles.
-- `header`: A caption over the frame, as BrutalSectionHeader draws it.
-- `footer`: Help under the frame.
-- `style`: Its style, over BrutalThemeData.listGroupStyle.
+- `children`: The rows, usually `BrutalListTile`s.
+- `header`: A heading over the frame, as a `BrutalSectionHeader`.
+- `footer`: A help text below the frame.
+- `style`: Its style, over `BrutalThemeData.listGroupStyle`.
 
 API: [BrutalListGroup](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalListGroup-class.html)
 

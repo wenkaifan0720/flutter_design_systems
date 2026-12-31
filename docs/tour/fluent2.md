@@ -88,12 +88,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The steps in order, each a Fluent2TourStep: the key of the part it points at (none: a card in the middle of the screen, as the last word here), its title and its words, and a picture over the title if it has one.
-- `step, onStepChanged`: The step shown, held by the page: null for no tour. Next, Back, Skip and Escape call onStepChanged with the step to show, null when the tour ends.
-- `onFinish, onSkip`: Called when Done ends the tour on its last step, and when Skip or Escape ends it early.
-- `Fluent2TourStep.side`: The side of the part the card stands on: below by default. It flips to the other side when that one lacks room.
-- `Fluent2TourStep.targetInteractive`: Whether the part takes taps through the spotlight: off here, so a tap on the dim does nothing.
-- `(look)`: fluent2
+- `steps`: The steps, in order.
+- `step`: The index of the step to show, from 0; null shows no tour.
+- `onStepChanged`: Called with the next step to show, or null when the tour ends.
+- `onFinish`: Called when the user finishes the last step.
+- `onSkip`: Called when the user ends the tour early, with Skip or Escape.
+- `Fluent2TourStep.side`: The side of the target to open on; the other side when there is no room.
+- `Fluent2TourStep.targetInteractive`: Whether the target can be pressed during the step.
 
 API: [Fluent2Tour](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Tour-class.html)
 

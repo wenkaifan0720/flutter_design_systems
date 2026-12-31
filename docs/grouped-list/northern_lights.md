@@ -66,10 +66,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The rows, usually `AuroraListTile`s.
-- `header`: The title above the group.
-- `footer`: A note under the group.
-- `divided`: Whether to draw lines between the rows.
+- `children`: The rows.
+- `header`: The title above the panel.
+- `footer`: The note below the panel.
+- `divided`: Whether there are lines between the rows.
 
 API: [AuroraListGroup](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraListGroup-class.html)
 

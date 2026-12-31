@@ -57,9 +57,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: Pickup and Courier in reading order.
-- `value`: The single chosen delivery method.
-- `onChanged`: Updates the confirmation when another method is chosen.
+- `options`: The options.
+- `value`: The value of the chosen option; null when there is none.
+- `onChanged`: Called with the value that is chosen; null only shows the choice.
 
 API: [MinimalRadioGroup](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalRadioGroup-class.html)
 

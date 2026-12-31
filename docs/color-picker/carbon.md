@@ -1,4 +1,4 @@
-# Color picker in IBM Carbon
+# Colour picker in IBM Carbon
 
 A colour picker takes a colour and shows its hex code.
 
@@ -47,14 +47,14 @@ void main() => runApp(
 ## Parameters
 
 - `value`: The colour.
-- `onChanged`: Called with the new colour.
-- `showAlpha`: Whether it offers the colour's alpha.
-- `style`: Overrides, over `CarbonThemeData.colorPickerStyle`: the rule round the field, the strips and the swatch (`RawStyle.side`, else `RawStyle.sideColor`), the swatch's outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`) and `RawStyle.shadows`, the overlay on a thumb for its state (`RawStyle.overlayColor`), the hex code (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the padding round it all (`RawStyle.padding`) and its size (360 wide at most of its own).
+- `onChanged`: Called with the new colour, also while dragging.
+- `showAlpha`: Whether the opacity can be chosen too.
+- `style`: Its style, over `CarbonThemeData.colorPickerStyle`.
 
 API: [CarbonColorPicker](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonColorPicker-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Each control is a Tab stop. The arrow keys move it by a step, with Shift by ten.
+- **Keyboard and focus.** In most design systems the area of shades is one Tab stop: Left and Right change the saturation, Up and Down the brightness, and with Shift they go ten steps at once. Each slider is another stop, and Page Up and Page Down move it by ten steps.
 - **Screen readers.** Each control is read with its name and its value.
 - **Direction and type.** The hexadecimal code is written from left to right in every language.

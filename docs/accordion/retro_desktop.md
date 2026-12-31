@@ -54,12 +54,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The sections, `RetroDesktopDisclosure`s in reading order; each one's `value` makes it a section the accordion keeps.
-- `multiple`: Whether several sections may be open at once; false opens one at a time.
-- `initiallyExpanded`: The values of the sections open at first.
-- `expanded`: The open sections' values, when the caller keeps them.
-- `onExpansionChanged`: Called with the open sections' values after a press.
-- `collapsible`: Whether the open section of a one-open accordion shuts on its own press.
+- `children`: The sections.
+- `multiple`: Whether several can be open at once.
+- `initiallyExpanded`: The values of the sections that are open at first.
+- `expanded`: The values of the open sections, if you keep the state yourself; null lets it keep its own.
+- `onExpansionChanged`: Called with the open sections when one opens or closes.
+- `collapsible`: Whether the open one can be closed, where only one can be open.
 
 API: [RetroDesktopAccordion](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopAccordion-class.html)
 

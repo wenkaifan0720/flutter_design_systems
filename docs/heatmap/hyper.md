@@ -51,14 +51,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The values, one list for each row. Null marks a missing value.
-- `rowLabels`: The labels of the rows.
-- `columnLabels`: The labels of the columns.
-- `semanticLabel`: What the chart shows, for a screen reader.
-- `min`: The low end of the scale. By default the smallest value.
-- `max`: The high end of the scale. By default the largest value.
-- `valueFormat`: How the value of the picked cell is written.
-- `style`: The feel for this chart: the cells are shades of `accent`.
+- `values`: The values by row and then by column; null for a missing one.
+- `rowLabels`: The names of the rows.
+- `columnLabels`: The names of the columns.
+- `semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
+- `min`: The value of the faintest colour; null takes the lowest one.
+- `max`: The value of the strongest colour; null takes the highest one.
+- `valueFormat`: How the values are written.
+- `style`: Its style, over `HyperThemeData.chartStyle`: the colour of the cells (`HyperStyle.backgroundColor`) and the text around them.
 
 API: [HyperHeatmap](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperHeatmap-class.html)
 

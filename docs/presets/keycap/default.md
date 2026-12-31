@@ -1,13 +1,13 @@
-# Default, a preset of Keycap
+# Default, how Keycap looks without a preset
 
-Flutter widgets that look and press like the keys of a mechanical keyboard, in light and dark mode, with ready-made colour sets or your own colours.
+A design system for Flutter that looks like a mechanical keyboard: keys that go down when pressed, in a case with recesses for lists and fields.
 
 - Design system: [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap.md)
 - Package: [`keycap_ui`](https://pub.dev/packages/keycap_ui), added with `flutter pub add keycap_ui`
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `KeycapApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `KeycapApp` the settings that `main` gives it.
 
 ```dart
 // Keycap as it ships.

@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Names the choice.
-- `value`: Whether a receipt is requested.
-- `onChanged`: Updates the request when the checkbox changes.
+- `label`: The label beside the box.
+- `value`: Whether it is checked; null when only some of what it stands for is.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [Fluent2Checkbox](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Checkbox-class.html)
 

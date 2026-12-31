@@ -48,15 +48,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The temperature: 21.
-- `onChanged`: Called as a press, a drag or a key moves it.
-- `min, max`: The dial's ends: 10 and 30 °C.
-- `step`: The step it snaps to: half a degree.
-- `pageStep`: The step of Page Up and Page Down.
-- `label`: Its name, under the value: Thermostat.
-- `valueFormat`: How the value is written: suffix ' °C', one decimal.
-- `size`: The dial's width.
-- `dial`: A value picked round the gauge's hairline arc, as `MinimalGauge` reads one, the arc heavier up to the value and a slider's thumb at the value.
+- `value`: The value, from `min` to `max`.
+- `onChanged`: Called with each new value; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `step`: The distance between two values.
+- `pageStep`: How far Page Up and Page Down move it; null is a tenth of the range.
+- `label`: The label below the value, also the name for a screen reader.
+- `valueFormat`: How the value and the two ends are written, such as with a unit; null writes only the number.
+- `size`: Its width and height.
 
 API: [MinimalDialPicker](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalDialPicker-class.html)
 

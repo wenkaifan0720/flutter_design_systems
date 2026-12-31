@@ -56,21 +56,21 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The choices. Typing filters them.
-- `search`: Finds the choices for the typed text itself, for example on a server. The list says while they load, and offers "Try again" if they do not come.
-- `debounceDuration`: How long typing pauses before `search` runs. By default it runs at every letter.
+- `options`: The options.
+- `search`: Finds the options for what is typed, such as on a server, in place of `options`.
+- `debounceDuration`: How long to wait after the last letter before `search` is called; null calls it at every letter.
 - `displayStringForOption`: The text of an option.
-- `onSelected`: Called with the chosen option.
-- `value`: The chosen option, with a check in the list.
-- `labelText`: The label above the field.
-- `hintText`: The hint in an empty field.
-- `helperText`: Help under the field.
-- `errorText`: An error message under the field. The edge turns red.
-- `enabled`: Whether the field can be used.
-- `requireSelection`: Whether only one of the options is accepted. Any other text is removed when you leave the field.
-- `isOptionEnabled`: Decides which options can be chosen.
-- `controller`: The controller of the text. By default the field has its own.
-- `focusNode`: The focus node of the field.
+- `onSelected`: Called with the chosen option; null disables it.
+- `value`: The chosen option.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `enabled`: Whether it can be used.
+- `requireSelection`: Whether a text that is no option is replaced by the last chosen one when the field loses the focus.
+- `isOptionEnabled`: Whether an option can be chosen; null allows all.
+- `controller`: The text controller; null creates one.
+- `focusNode`: The focus node; null creates one.
 
 API: [NothingCombobox](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingCombobox-class.html)
 

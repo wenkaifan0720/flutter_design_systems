@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: Total number of result pages.
-- `page`: Current page, counted from 0.
-- `onChanged`: Receives the requested page.
+- `count`: How many pages there are.
+- `page`: The open page; the first is 0.
+- `onChanged`: Called with the page that is pressed; null disables it.
 
 API: [RetroDesktopPagination](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopPagination-class.html)
 

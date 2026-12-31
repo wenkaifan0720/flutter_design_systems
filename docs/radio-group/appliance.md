@@ -82,9 +82,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Spoken name of this option.
-- `value`: The value this radio represents; the enclosing RadioGroup holds the chosen one.
-- `enabled`: Whether this radio can be chosen, in a group that takes presses.
+- `semanticLabel`: The name for a screen reader.
+- `value`: The value it stands for.
+- `enabled`: Whether it can be used.
 
 API: [ApplianceRadio](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceRadio-class.html)
 

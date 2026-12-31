@@ -128,13 +128,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The rows, the columns and the view of them.
-- `cell`: Supplies the display value for a row and column.
-- `selectable`: Whether a press and Space select rows.
-- `onActivate`: A row's Enter, or its press when the table does not select.
-- `emptyText`: What it says when no row matches.
-- `style`: Its style, over BrutalThemeData.dataTableStyle.
-- `detailBuilder`: Builds what opens below a row.
+- `controller`: The rows, the columns and what is shown of them.
+- `cell`: The text of a cell, for a row and the id of a column.
+- `selectable`: Whether rows can be selected with a tap or Space.
+- `onActivate`: Called for a row on Enter, or on a tap when rows can't be selected.
+- `emptyText`: The text when there are no rows; null uses "No results" in the user's language.
+- `style`: Its style, over `BrutalThemeData.dataTableStyle`.
+- `detailBuilder`: Builds what a row shows when it is open; null for a row that can't open.
 
 API: [BrutalDataTable](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalDataTable-class.html)
 

@@ -61,9 +61,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: Total number of steps.
-- `currentStep`: Zero-based index of the current step.
-- `name`: Accessible name for the sequence.
+- `count`: The number of steps.
+- `currentStep`: The index of the current step.
+- `name`: The name of the current step.
 
 API: [Fluent2StepProgress](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2StepProgress-class.html)
 

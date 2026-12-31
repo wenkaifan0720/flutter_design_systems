@@ -43,9 +43,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: The tip's words.
-- `richMessage`: A tip with styled content, in place of `message`.
-- `child`: What the tip explains: on hover, focus or a long press.
+- `message`: The text.
+- `richMessage`: A widget in place of `message`.
+- `child`: The control.
 
 API: [PolariscopeTooltip](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeTooltip-class.html)
 

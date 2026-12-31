@@ -68,11 +68,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: Its day groups and month rules, or its rows (showDay).
-- `columns`: Which of the desktop's columns show.
-- `heads`: The desktop's column heads, in order.
-- `searchResults`: Uses the register’s search-result column layout.
-- `showDay`: Whether each row carries its day, the first column widened (no day groups).
+- `children`: The days, or the rows if `showDay` is true.
+- `columns`: The columns on a desktop.
+- `heads`: The headings of the columns on a desktop; null shows none.
+- `searchResults`: Whether it shows what a search found; its columns are narrower then.
+- `showDay`: Whether each row says its day, for a list without `LedgerDayGroup`s.
 
 API: [LedgerRegister](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerRegister-class.html)
 

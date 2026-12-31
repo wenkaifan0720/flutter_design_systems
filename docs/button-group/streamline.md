@@ -62,10 +62,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The keys, in reading order, set side by side in one bezel.
-- `iconsOnly`: Whether the keys show only their icons (each heard by its label).
-- `expanded`: Whether it fills the width it is given, the keys sharing it.
-- `semanticLabel`: What a screen reader calls the group.
+- `items`: The buttons, in the reading direction.
+- `iconsOnly`: Whether the buttons show only their icons.
+- `expanded`: Whether it fills the available width.
+- `semanticLabel`: The name for a screen reader.
 
 API: [StreamlineButtonGroup](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineButtonGroup-class.html)
 

@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: Total number of pages.
-- `page`: Zero-based position of the current page.
-- `onChanged`: Receives the position requested by a dot.
+- `pageCount`: How many pages there are.
+- `page`: The current page, from 0.
+- `onChanged`: Called with the page that is pressed; null makes them only marks.
 
 API: [LedgerPageDots](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerPageDots-class.html)
 

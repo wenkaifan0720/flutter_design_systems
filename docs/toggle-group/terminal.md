@@ -53,10 +53,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the group.
-- `options`: List and Grid, in reading order.
-- `selected`: Current layout.
-- `onSelectionChanged`: Receives the new selection.
+- `semanticLabel`: The name for a screen reader.
+- `options`: The options.
+- `selected`: The chosen options.
+- `onSelectionChanged`: Called with the new choice; null disables them.
 
 API: [TermToggleGroup](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermToggleGroup-class.html)
 

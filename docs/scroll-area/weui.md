@@ -65,12 +65,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: What `child` scrolls on; give it the same one.
+- `controller`: The controller of `child`.
 - `child`: The scroll view.
-- `axis`: Which way it scrolls.
-- `alwaysShown`: Whether the bar shows at rest too.
-- `focusable`: Whether the keyboard reaches the area itself.
-- `semanticLabel`: What a screen reader calls it.
+- `axis`: Whether it scrolls up and down or sideways.
+- `alwaysShown`: Whether the bar is always shown, not only while it scrolls.
+- `focusable`: Whether it can get the keyboard's focus.
+- `semanticLabel`: The name for a screen reader.
 
 API: [WeScrollArea](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeScrollArea-class.html)
 

@@ -63,8 +63,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `hintText`: Prompt shown before a query is entered.
-- `onChanged`: Filters the titles as the query changes.
+- `hintText`: The text in the empty field; null uses "Search" in the user's language.
+- `onChanged`: Called on every change of the text, also when it is cleared.
 
 API: [BrutalSearchField](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalSearchField-class.html)
 

@@ -205,8 +205,8 @@ void main() => runApp(
 ## Parameters
 
 - `semanticLabel`: What the picture shows, for a screen reader.
-- `aspectRatio`: Its width over its height.
-- `image`: The picture; the placeholder shows while it loads, if it fails and when there is none.
+- `aspectRatio`: The width divided by the height.
+- `image`: The picture.
 
 API: [KeycapMedia](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapMedia-class.html)
 

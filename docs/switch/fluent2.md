@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Names the setting in both states.
-- `value`: Whether reminders are on.
-- `onChanged`: Applies the new setting immediately.
+- `label`: The label beside it.
+- `value`: Whether it is on.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [Fluent2Switch](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Switch-class.html)
 

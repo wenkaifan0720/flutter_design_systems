@@ -55,12 +55,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The words over it.
-- `buttonLabel`: The box's words: what the app's chooser does.
-- `onPressed`: Opens the app's file chooser; null turns the box off.
-- `files`: The files chosen, by name, each in a well under the box.
-- `onRemoved`: Called with the index of a file to take away; null shows no keys.
-- `message`: What to attach, and how big, over the box.
+- `labelText`: The label.
+- `buttonLabel`: The label of the button.
+- `onPressed`: Called when pressed, to open a file chooser; null disables it.
+- `files`: The names of the chosen files.
+- `onRemoved`: Called with the index of the file to remove; null leaves the buttons out.
+- `message`: A text above the box, such as what to attach and how large it can be.
 
 API: [PixelFileUpload](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelFileUpload-class.html)
 

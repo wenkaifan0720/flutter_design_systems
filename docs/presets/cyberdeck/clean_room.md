@@ -1,22 +1,22 @@
 # Clean room, a preset of Cyberpunk
 
-A lab console: square corners, a heavier line, no HUD layers.
+Square corners, thicker lines and no patterns over the page.
 
 - Design system: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md)
 - Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`
 
 ## What it changes
 
-- Corner cuts: 10 px → square
+- Corner cut: 10 px → square
 - Grid: lines → none
-- Line weight: 1 px → 1.5 px
-- Chosen: filled → in brackets
+- Outline width: 1 px → 1.5 px
+- Selected: filled → in brackets
 - Focus: pips → outline
 - Hazard stripes: on → off
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `CyberdeckApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `CyberdeckApp` the settings that `main` gives it.
 
 ```dart
 // Clean room, a preset of Cyberpunk.

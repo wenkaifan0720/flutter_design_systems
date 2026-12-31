@@ -39,10 +39,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Its heading.
-- `child`: What it holds.
-- `initiallyOpen`: Whether it starts open.
-- `onOpenChanged`: Called as it opens (true) or closes.
+- `title`: The title, usually a `Text`.
+- `child`: The content shown while it is open.
+- `initiallyOpen`: Whether it is open at first.
+- `onOpenChanged`: Called with the new state when it opens or closes.
 
 API: [SketchDisclosure](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchDisclosure-class.html)
 

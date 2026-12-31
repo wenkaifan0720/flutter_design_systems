@@ -175,13 +175,13 @@ void main() => runApp(
 ## Parameters
 
 - `side`: Whose message it is.
-- `text`: The message.
-- `position`: Where it falls in a run from one sender.
-- `sender`: Who sent it, over the first of their run.
-- `time`: When it was sent, under the last of a run.
-- `status`: Where a message you sent stands.
+- `text`: The text.
+- `position`: Its place among the messages of one person in a row.
+- `sender`: The name of the other person, above the first message in a row.
+- `time`: The time, below the last message in a row.
+- `status`: The state of the user's own message.
 - `onRetry`: Sends a failed message again.
-- `alwaysUse24HourFormat`: Whether times read 24-hour; the platform's way when null.
+- `alwaysUse24HourFormat`: Whether the time uses 24 hours; as the device does when null.
 
 API: [PolariscopeChatBubble](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeChatBubble-class.html)
 

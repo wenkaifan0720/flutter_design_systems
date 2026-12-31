@@ -57,9 +57,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `segments`: Available reporting periods in reading order.
-- `value`: Period currently selected.
-- `onChanged`: Receives the chosen period.
+- `segments`: The choices, in their order.
+- `value`: The selected value.
+- `onChanged`: Called with the selected value; null disables the control.
 
 API: [BrutalSegmentedButton](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalSegmentedButton-class.html)
 

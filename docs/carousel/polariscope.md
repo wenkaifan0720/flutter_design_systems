@@ -70,17 +70,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `itemCount`: How many slides.
-- `itemBuilder`: A slide.
-- `controller`: Turns the slides from outside.
-- `initialPage`: The slide it opens on.
-- `viewportFraction`: How much of the width a slide takes; under 1 the next one peeks in.
-- `loop`: Whether the last slide leads on to the first.
-- `autoplayInterval`: How often it turns by itself; null for never. It stops while it is hovered or focused, and under Reduce Motion.
-- `onPageChanged`: Called with the slide it turns to.
-- `semanticLabel`: What a screen reader calls it.
-- `showControls`: Whether the keys and dots show under it.
-- `height`: The frame's height; null fills the height it is given, or takes 240 where that is unbounded.
+- `itemCount`: The number of pages.
+- `itemBuilder`: Builds a page.
+- `controller`: Turns the pages from outside.
+- `initialPage`: The index of the page shown at first.
+- `viewportFraction`: The width of a page, as a fraction of the carousel; below 1 the next pages are partly visible.
+- `loop`: Whether the first page follows the last.
+- `autoplayInterval`: The time after which it turns by itself; null for never.
+- `onPageChanged`: Called with the index of the page when it changes.
+- `semanticLabel`: The name for a screen reader.
+- `showControls`: Whether the buttons and dots are shown below it.
+- `height`: The height of a page; when null, the available height, or 240 where that has no limit.
 
 API: [PolariscopeCarousel](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeCarousel-class.html)
 

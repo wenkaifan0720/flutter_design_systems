@@ -58,8 +58,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The name of the section.
-- `trailing`: What stands at the end of the line: a number, a small button.
+- `title`: The title.
+- `trailing`: What is at the end.
 
 API: [NothingSectionHeader](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingSectionHeader-class.html)
 

@@ -62,13 +62,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The data, FrostedChartSeries of FrostedChartPoint, each series' points in order along x.
-- `semanticLabel`: Its name, said first: Age and weight.
-- `formatX, formatY, valueFormat`: How the axes and the readout write the values.
-- `height`: The plot's height, its axes' words included.
-- `interaction`: Which touches and clicks pick a point: dragOnly leaves a tap to a card.
-- `onShowTable`: Shows the points as a table ("Show data table").
-- `marks`: Luminous dots in the category hues in a soft halo over a grid barely there; the picked point takes the end dot of Frosted Glass's lines over a dashed rule.
+- `series`: The series, each with its points in the order of x.
+- `semanticLabel`: Its name for a screen reader.
+- `formatX`: Writes an x value.
+- `formatY`: Writes a y value.
+- `valueFormat`: Writes a value for a screen reader and for the selected point, instead of `formatY`.
+- `height`: The height, with the labels of its axes.
+- `interaction`: Which touches and presses select a point.
+- `onShowTable`: Called to show the values as a table; null when there is none.
 
 API: [FrostedScatter](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedScatter-class.html)
 

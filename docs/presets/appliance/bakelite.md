@@ -1,25 +1,25 @@
 # Bakelite, a preset of Appliance
 
-A 1940s radio: polished butterscotch in light mode and walnut in dark mode, an ivory dial plate, brass fittings, round shoulders and an amber dial.
+Like a radio of the 1940s: polished plastic, golden brown in light mode and dark brown in dark mode, with brass and round corners.
 
 - Design system: [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md)
-- After: [Bevel](https://bevel-ui.vercel.app), MIT
+- Based on: [Bevel](https://bevel-ui.vercel.app), MIT
 - Package: [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`
 
 ## What it changes
 
-- Corners: 12 px → 17 px
-- Plastic: grain → smooth
+- Corner radius: 10 px → 14 px
+- Surface: grain → smooth
 - Lamps: dot → pill
 - Display: LCD → fluorescent
 - Knobs: knurled → smooth
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `ApplianceApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `ApplianceApp` the settings that `main` gives it.
 
 ```dart
-// Bakelite, a preset of Appliance after Bevel (MIT).
+// Bakelite, a preset of Appliance based on Bevel (MIT).
 // Add the package first: flutter pub add appliance_ui
 import 'package:appliance_ui/appliance_ui.dart';
 

@@ -65,11 +65,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What to do.
-- `hint`: More about it, in grey.
-- `icon`: A sign over the words.
-- `onPressed`: Opens the files; null turns it off.
-- `isDropTarget`: Whether files are held over it.
+- `title`: The title, which says what to do.
+- `hint`: A text below the title.
+- `icon`: The icon above the title.
+- `onPressed`: Called when it is pressed, such as to open a file picker; null disables it.
+- `isDropTarget`: Whether files are being dragged over it.
 
 API: [AntUploadZone](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntUploadZone-class.html)
 
@@ -82,9 +82,9 @@ API: [AntUploadList](https://pub.dev/documentation/ant_design_ui/latest/ant_desi
 ## Parameters of AntUploadPictures
 
 - `files`: The pictures.
-- `onAdd`: Opens the files for one more; there is no plus when null.
-- `addLabel`: What the plus says: under it on a computer, to a screen reader on a phone.
-- `maxCount`: How many there can be: the plus goes with the last.
+- `onAdd`: Called when the button to add a picture is pressed; null shows no button.
+- `addLabel`: The label of the button to add a picture.
+- `maxCount`: The largest number of pictures.
 
 API: [AntUploadPictures](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntUploadPictures-class.html)
 

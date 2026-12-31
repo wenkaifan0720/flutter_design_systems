@@ -74,8 +74,8 @@ void main() => runApp(
 
 - `value`: The chosen day and time.
 - `onChanged`: Called with the day or time chosen, the other part of `value` kept; null: it can't be used.
-- `firstDate`: The earliest day the calendar offers.
-- `lastDate`: The latest day the calendar offers.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
 - `mode`: A day (`GlassDatePickerMode.date`), a time, or a day and a time.
 - `currentDate`: Today, its number in the accent colour on a faint disc of it in the calendar; null: the device's today.
 - `selectableDayPredicate`: Which days the calendar lets be chosen, beside the bounds; null for all.

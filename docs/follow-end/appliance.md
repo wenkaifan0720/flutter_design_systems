@@ -81,10 +81,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll controller of the list.
-- `newCount`: How many rows came while the reader was elsewhere.
-- `onFollowingChanged`: Receives whether the list follows its end.
-- `child`: The list.
+- `controller`: The controller of `child`.
+- `newCount`: How many rows have come since the user scrolled away, which you count with `onFollowingChanged`; 0 shows no number.
+- `onFollowingChanged`: Called with false when the user scrolls away from the end, and with true when the list follows it again.
+- `child`: A vertical scroll view with `controller`, and its newest row last.
 
 API: [ApplianceFollowEnd](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceFollowEnd-class.html)
 

@@ -60,11 +60,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows, in order.
-- `onReorder`: A row moved: its index `from`, and the index it now sits before, `to`.
-- `itemBuilder`: A row's content, after its grip.
-- `labelOf`: What a screen reader calls a row.
-- `shrinkWrap`: Whether it sizes to its rows (inside another scroll).
+- `items`: The values of the rows.
+- `onReorder`: Called to move the item at `from` to before the item at `to`.
+- `itemBuilder`: Builds the content of a row.
+- `labelOf`: The name of a row for a screen reader.
+- `shrinkWrap`: Whether the list is only as high as its rows.
 
 API: [ClayReorderableList](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayReorderableList-class.html)
 

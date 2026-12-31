@@ -202,11 +202,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `image`: The picture; null (not chosen or not loaded yet) shows a picture icon in the frame, named `semanticLabel` all the same.
-- `semanticLabel`: What it shows, for a screen reader.
-- `aspectRatio`: Its width over its height.
+- `image`: The picture; null while there is none.
+- `semanticLabel`: What the picture shows, for a screen reader.
+- `aspectRatio`: Its width divided by its height.
 - `fit`: How the picture fills the frame.
-- `style`: Overrides, over `CarbonThemeData.mediaStyle`: its fill (`RawStyle.backgroundColor`), its frame's line (`RawStyle.side`, else `RawStyle.sideColor`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`; the picture is cut to it, its corners less the space between), `RawStyle.shadows`, the padding round the picture (`RawStyle.padding`), the icon shown with no picture (`RawStyle.iconColor`, `RawStyle.iconSize`) and its size.
+- `style`: The style of the frame, over `CarbonThemeData.mediaStyle`.
 
 API: [CarbonMedia](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonMedia-class.html)
 

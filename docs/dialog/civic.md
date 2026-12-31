@@ -47,10 +47,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that names the dialog.
-- `content`: Widget beneath the heading.
-- `actions`: Buttons below the message.
-- `style`: Overrides the component’s themed appearance.
+- `title`: The title, such as a question.
+- `content`: The content.
+- `actions`: The buttons, the most important first.
+- `style`: Its style, over `CivicThemeData.dialogStyle`.
 
 API: [CivicDialog](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicDialog-class.html)
 

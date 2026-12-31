@@ -99,9 +99,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `colorOf`: The colour of a mention in the text.
-- `child`: The text field, with a RawMentionsController.
+- `triggers`: The signs, with what each one offers.
+- `colorOf`: The colour of a mention; null uses the accent colour.
+- `child`: The widget that contains the text field.
 
 API: [KeycapMentions](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapMentions-class.html)
 

@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Condition applied by the chip.
-- `selected`: Whether the saved-items filter is active.
-- `onSelected`: Updates the filter when the reader activates the chip.
+- `label`: The label, also the name for a screen reader.
+- `selected`: Whether it is selected.
+- `onSelected`: Called with the new value of a `ComicChip.filter`; null disables it.
 
 API: [ComicChip](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicChip-class.html)
 

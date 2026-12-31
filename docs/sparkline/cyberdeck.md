@@ -69,11 +69,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Sequential numeric values.
-- `semanticLabel`: Screen-reader summary label.
-- `width`: Width in logical pixels.
-- `height`: Height in logical pixels.
-- `color`: Optional stroke color override.
+- `values`: The values, the oldest first.
+- `semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
+- `width`: The width.
+- `height`: The height.
+- `color`: The colour of the line; null takes that of the style.
 
 API: [CyberdeckSparkline](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckSparkline-class.html)
 

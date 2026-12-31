@@ -62,13 +62,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The data, ApplianceChartSeries of ApplianceChartPoint, each series' points in order along x.
-- `semanticLabel`: Its name, said first: Age and weight.
-- `formatX, formatY, valueFormat`: How the axes and the readout write the values.
-- `height`: The plot's height, its axes' words included.
-- `interaction`: Which touches and clicks pick a point: dragOnly leaves a tap to a card.
-- `onShowTable`: Shows the points as a table ("Show data table").
-- `marks`: Behind a display window's glass: the first series lit in the figure colour, the second in the ready lamp's green, further ones as rings; the picked point ringed in the display's signal on its cursor rule.
+- `series`: The series, each with its points in the order of x.
+- `semanticLabel`: The name for a screen reader, as "Steps by sleep".
+- `formatX`: Writes an x value; null writes the number in the user's language.
+- `formatY`: Writes a y value; null writes the number in the user's language.
+- `valueFormat`: How a y value is written beside a picked point and for a screen reader, in place of `formatY`.
+- `height`: The height, with the text at the axes.
+- `interaction`: Which touches and clicks pick a point.
+- `onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
 
 API: [ApplianceScatter](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceScatter-class.html)
 

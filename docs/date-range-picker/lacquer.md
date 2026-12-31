@@ -15,7 +15,6 @@ Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutte
 
 ```dart
 import 'package:lacquer_ui/lacquer_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class BookDates extends StatefulWidget {
   const BookDates({super.key});
@@ -69,7 +68,6 @@ void main() => runApp(
 
 ```dart
 import 'package:lacquer_ui/lacquer_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class NamedRanges extends StatefulWidget {
   const NamedRanges({super.key});
@@ -131,17 +129,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The chosen span; null shows `hintText`.
-- `onChanged`: Called with the span chosen; null turns the field off.
-- `firstDate`: The first day it offers.
-- `lastDate`: The last day it offers.
-- `labelText`: What it asks for, over it.
-- `hintText`: Text shown while no span is chosen.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it.
-- `currentDate`: Today; null: the clock's.
-- `style`: Overrides, over `LacquerThemeData.selectStyle`.
-- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
+- `value`: The chosen range; null shows `hintText`.
+- `onChanged`: Called with the range once both its ends are chosen; null disables it.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `labelText`: The label above it.
+- `hintText`: Shown while nothing is chosen.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `currentDate`: The day marked as today; the device's date when null.
+- `style`: Its style, over `LacquerThemeData.selectStyle`.
+- `namedRanges`: Ranges to choose by name, such as "Last 7 days", beside or above the calendar.
 
 API: [LacquerDateRangePicker](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerDateRangePicker-class.html)
 

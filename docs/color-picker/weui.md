@@ -1,4 +1,4 @@
-# Color picker in WeUI
+# Colour picker in WeUI
 
 A colour picker takes a colour and shows its hex code.
 
@@ -46,14 +46,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The colour picked.
-- `onChanged`: Called with the colour as it changes.
-- `showAlpha`: Whether a second strip sets how clear the colour is.
+- `value`: The selected colour.
+- `onChanged`: Called with the new colour while it changes.
+- `showAlpha`: Whether the opacity can be set too.
 
 API: [WeColorPicker](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeColorPicker-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Each control is a Tab stop. The arrow keys move it by a step, with Shift by ten.
+- **Keyboard and focus.** In most design systems the area of shades is one Tab stop: Left and Right change the saturation, Up and Down the brightness, and with Shift they go ten steps at once. Each slider is another stop, and Page Up and Page Down move it by ten steps.
 - **Screen readers.** Each control is read with its name and its value.
 - **Direction and type.** The hexadecimal code is written from left to right in every language.

@@ -53,10 +53,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Whether the switch is on.
-- `onChanged`: Called with the new value. Null disables the switch.
-- `label`: The text beside the switch. Pressing it turns the switch as well.
-- `semanticLabel`: The name of the switch for a screen reader, when there is no label.
+- `value`: Whether it is on.
+- `onChanged`: Called with the new value; null disables it.
+- `label`: The label beside it, which can be pressed too.
+- `semanticLabel`: The name for a screen reader; null reads the `label`.
 
 API: [OneSwitch](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneSwitch-class.html)
 

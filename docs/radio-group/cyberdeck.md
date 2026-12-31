@@ -61,14 +61,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The choices.
-- `groupValue`: The chosen one.
-- `labelOf`: A choice's label.
-- `onChanged`: Called with a new choice; null turns the group off.
-- `isEnabled`: Whether a choice can be chosen.
-- `direction`: A column of choices, or a row that wraps.
-- `semanticLabel`: The group's name, for a screen reader.
-- `style`: Overrides for the radios, over `CyberdeckThemeData.radioStyle`.
+- `options`: The options in their order.
+- `groupValue`: The chosen option.
+- `labelOf`: The label of an option.
+- `onChanged`: Called with the new option; null disables all of them.
+- `isEnabled`: Whether an option can be chosen; null allows all.
+- `direction`: Whether they are below each other or beside each other.
+- `semanticLabel`: The name for a screen reader.
+- `style`: The style of the radio buttons, over `CyberdeckThemeData.radioStyle`.
 
 API: [CyberdeckRadioGroup](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckRadioGroup-class.html)
 

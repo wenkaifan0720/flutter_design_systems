@@ -58,10 +58,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: Pickup and Courier in reading order.
-- `value`: The single chosen delivery method.
-- `onChanged`: Updates the confirmation when another method is chosen.
-- `semanticLabel`: Names the choice the group represents.
+- `options`: The options.
+- `value`: The value of the selected option; when no option has it, none is selected.
+- `onChanged`: Called with the value of the option that the user selects; null disables the group.
+- `semanticLabel`: The name for a screen reader.
 
 API: [ExpressiveRadioGroup](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveRadioGroup-class.html)
 

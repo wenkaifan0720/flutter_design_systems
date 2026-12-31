@@ -143,16 +143,16 @@ void main() => runApp(
 ## Parameters
 
 - `values`: The range.
-- `onChanged`: Called with each new range; null disables it.
+- `onChanged`: Called with the new range while it changes; null disables it.
 - `min`: The lowest value.
 - `max`: The highest value.
-- `divisions`: How many steps the range snaps to; null for none.
-- `minGap`: The least room between the pins.
-- `onChangeStart`: Called when a drag starts.
-- `onChangeEnd`: Called when a drag ends.
-- `startLabel`: What a screen reader calls the start pin.
-- `endLabel`: What a screen reader calls the end pin.
-- `semanticFormatterCallback`: How a screen reader says a value.
+- `divisions`: The number of steps; when null, any value can be chosen.
+- `minGap`: The least distance between the two values.
+- `onChangeStart`: Called with the range when the user starts to change it.
+- `onChangeEnd`: Called with the range when the user is done.
+- `startLabel`: The name of the lower handle for a screen reader.
+- `endLabel`: The name of the upper handle for a screen reader.
+- `semanticFormatterCallback`: Writes a value for a screen reader.
 
 API: [PolariscopeRangeSlider](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeRangeSlider-class.html)
 

@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: Plus symbol for extending the loan.
-- `semanticLabel`: Accessible name for the icon-only action.
-- `onPressed`: Adds one day to the current loan period.
+- `icon`: The icon.
+- `semanticLabel`: The name for a screen reader.
+- `onPressed`: Called when pressed; null disables it.
 
 API: [Fluent2IconButton](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2IconButton-class.html)
 

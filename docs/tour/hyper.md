@@ -78,13 +78,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The steps. Each `HyperTourStep` has a title, a text and the key of the widget it explains. Without a key it shows in the middle of the screen.
-- `step`: The current step. Null hides the tour.
-- `onStepChanged`: Called with the next step, or null when the tour ends.
-- `child`: The page the tour explains.
-- `onFinish`: Called after the last step.
-- `onSkip`: Called when someone skips the tour.
-- `style`: The feel for its card: `corners` is how round it is, and `lift` how strong its shadow is.
+- `steps`: The steps in their order.
+- `step`: The number of the current step; null while there is no tour.
+- `onStepChanged`: Called with the next step, or with null when the tour ends.
+- `child`: The page.
+- `onFinish`: Called when the last step is finished.
+- `onSkip`: Called when the tour is skipped.
+- `style`: Its style, over `HyperThemeData.popoverStyle`: the background, the text, the corners and the space inside of the card.
 
 API: [HyperTour](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperTour-class.html)
 

@@ -62,10 +62,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The keys, in reading order. Up to five show grooves between them.
-- `iconsOnly`: Whether the keys show only their icons (each heard by its label).
-- `expanded`: Whether it fills the width it is given, the keys sharing it.
-- `semanticLabel`: What a screen reader calls the group.
+- `items`: The buttons, in order.
+- `iconsOnly`: Whether buttons with an icon show only the icon.
+- `expanded`: Whether it fills the available width; when false, every button is as wide as the longest label needs.
+- `semanticLabel`: The name for a screen reader.
 
 API: [PolariscopeButtonGroup](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeButtonGroup-class.html)
 

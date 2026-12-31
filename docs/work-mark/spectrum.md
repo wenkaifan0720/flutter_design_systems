@@ -89,9 +89,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: Waiting, working, needs you, paused, done or failed.
-- `size`: The width and height of the mark.
-- `semanticLabel`: What a screen reader says instead of the state.
+- `state`: The state.
+- `size`: The width and height.
+- `semanticLabel`: The name for a screen reader; the state in the app's language when null.
 
 API: [SpectrumWorkMark](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumWorkMark-class.html)
 

@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Names the group.
-- `segments`: List and Grid, in reading order.
-- `value`: Current layout.
-- `onChanged`: Receives the new selection.
+- `label`: The name for a screen reader.
+- `segments`: The options, in order.
+- `value`: The selected value.
+- `onChanged`: Called with the new value.
 
 API: [ExpressiveToggleGroup](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveToggleGroup-class.html)
 

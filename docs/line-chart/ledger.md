@@ -74,14 +74,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Closing balance on each recorded day.
-- `start`: Opening balance on day zero.
-- `days`: Number of days in the month.
-- `low`: Lower bound of the vertical scale.
-- `high`: Upper bound of the vertical scale.
-- `grid`: Values and labels for the horizontal rules.
-- `semanticLabel`: Spoken summary of the series.
-- `height`: Sets the plot height.
+- `values`: The balance at the end of each day, up to today.
+- `start`: The balance at the start of the month.
+- `days`: How many days the month has.
+- `low`: The value at the bottom of the chart.
+- `high`: The value at the top of the chart.
+- `grid`: The dotted lines across, with their values.
+- `semanticLabel`: The name for a screen reader.
+- `height`: The height on a phone; null follows the width.
 
 API: [LedgerMonthLine](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerMonthLine-class.html)
 

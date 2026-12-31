@@ -2,7 +2,7 @@
   <div class="section-title"><h2>Choose a delivery method</h2><a class="permalink" href="#choose-delivery" aria-label="Link to Choose a delivery method">#</a></div>
   <p>Choose Pickup or Courier. Only one delivery method is current, and the confirmation repeats it.</p>
 
-  <p class="keyboard-note">Tab to Pickup or Courier and press Space to select it.</p>
+  <p class="keyboard-note" hidden></p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Choose a delivery method example">
       <button type="button" role="tab" id="choose-delivery-preview-tab" aria-selected="true" aria-controls="choose-delivery-preview">Preview</button>
@@ -32,7 +32,7 @@
 }
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_ChooseDeliveryState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">ChooseDelivery</span>&gt; </span>{
-  <span class="hljs-built_in">String</span>? delivery = <span class="hljs-string">'Pickup'</span>;
+  <span class="hljs-built_in">String</span> delivery = <span class="hljs-string">'Pickup'</span>;
 
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
@@ -45,18 +45,19 @@
           children: [
             <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Delivery method'</span>),
             <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> name <span class="hljs-keyword">in</span> <span class="hljs-keyword">const</span> [<span class="hljs-string">'Pickup'</span>, <span class="hljs-string">'Courier'</span>])
-                  TermRadio&lt;<span class="hljs-built_in">String</span>&gt;(
-                    value: name,
-                    groupValue: delivery,
-                    label: Text(name),
-                    onChanged: (value) =&gt; setState(() =&gt; delivery = value),
-                  ),
-              ],
+            RadioGroup&lt;<span class="hljs-built_in">String</span>&gt;(
+              groupValue: delivery,
+              onChanged: (value) =&gt; setState(() =&gt; delivery = value!),
+              child: RawRadioGroupTraversal&lt;<span class="hljs-built_in">String</span>&gt;(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> name <span class="hljs-keyword">in</span> <span class="hljs-keyword">const</span> [<span class="hljs-string">'Pickup'</span>, <span class="hljs-string">'Courier'</span>])
+                      TermRadio&lt;<span class="hljs-built_in">String</span>&gt;(value: name, label: Text(name)),
+                  ],
+                ),
+              ),
             ),
           ],
         ),
@@ -77,5 +78,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;latest&#47;terminal_ui&#47;TermRadio-class.html">TermRadio API ↗</a></div>
-  <dl><div><dt><code>label</code></dt><dd>Spoken name of this option.</dd></div><div><dt><code>value</code></dt><dd>Value represented by this radio.</dd></div><div><dt><code>group<wbr>Value</code></dt><dd>Value currently shared by the group.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Updates the current delivery method.</dd></div></dl>
+  <dl><div><dt><code>label</code></dt><dd>The text after it; null for only the button.</dd></div><div><dt><code>value</code></dt><dd>The value it stands for.</dd></div><div><dt><code>enabled</code></dt><dd>Whether it can be chosen; null: it can in a <code>RadioGroup</code>, or if it has an <code>onChanged</code>.</dd></div></dl>
 </section>

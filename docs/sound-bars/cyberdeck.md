@@ -103,10 +103,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `levels`: How loud each moment is, from 0 to 1.
-- `position`: How far it has played.
+- `levels`: How loud the sound is along its length, from 0 to 1.
+- `position`: How far it has been played.
 - `duration`: How long it is.
-- `onSeek`: Receives where the reader moves to.
+- `onSeek`: Called with the place somebody chose; null: it can't be moved.
 
 API: [CyberdeckSoundBars](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckSoundBars-class.html)
 

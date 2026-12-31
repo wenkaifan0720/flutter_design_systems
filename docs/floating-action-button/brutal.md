@@ -62,10 +62,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: Symbol on the floating action.
-- `label`: Text beside the plus.
-- `onPressed`: Creates a note and updates the count.
-- `tooltip`: Names the action on hover or a held press.
+- `icon`: The icon.
+- `label`: The label beside the icon: a `Text` or any widget.
+- `onPressed`: Called when it is pressed; null disables the button.
+- `tooltip`: Its name when it has no `label`, shown in a `BrutalTooltip` and read by a screen reader.
 
 API: [BrutalFloatingButton](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalFloatingButton-class.html)
 

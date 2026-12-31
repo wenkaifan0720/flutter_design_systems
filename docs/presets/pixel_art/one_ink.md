@@ -1,23 +1,23 @@
 # One ink, a preset of Pixel
 
-A receipt printer: one ink on bare paper. What is chosen is printed solid, everything else is an outline.
+Like a receipt: one colour on plain paper. What is selected is filled, and everything else is an outline.
 
 - Design system: [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art.md)
-- After: [dotgrain](https://dotgrain.space), MIT
+- Based on: [dotgrain](https://dotgrain.space), MIT
 - Package: [`pixel_art_ui`](https://pub.dev/packages/pixel_art_ui), added with `flutter pub add pixel_art_ui`
 
 ## What it changes
 
-- Relief: bands and bevels → on keys only
-- Page: #efe6cf → #f2efe6
+- Shading: bands and bevels → on buttons only
+- Page colour: #efe6cf → #f2efe6
 - Main colour: #4660e6 → #0a0a0a
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `PixelApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `PixelApp` the settings that `main` gives it.
 
 ```dart
-// One ink, a preset of Pixel after dotgrain (MIT).
+// One ink, a preset of Pixel based on dotgrain (MIT).
 // Add the package first: flutter pub add pixel_art_ui
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 

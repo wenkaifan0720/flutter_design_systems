@@ -172,14 +172,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `side`: Whose message it is.
-- `text`: The message.
-- `position`: Where it falls among those of its sender.
-- `sender`: Who sent it, over the first of theirs.
-- `time`: When, under the last of theirs.
-- `status`: What became of a message of yours.
-- `onRetry`: Sends it again, when it was not sent.
-- `alwaysUse24HourFormat`: Whether the time counts 24 hours; as the device does when null.
+- `side`: Whether the user or somebody else wrote it; `WeBubbleSide.outgoing` is the user.
+- `text`: The text.
+- `position`: Its place among the messages of one person in a row.
+- `sender`: The name of the other person, above the first message in a row.
+- `time`: The time, below the last message in a row.
+- `status`: Whether the user's message was sent, delivered or read, or has failed.
+- `onRetry`: Called to send a failed message again; null shows no link for it.
+- `alwaysUse24HourFormat`: Whether the time uses 24 hours; as the device does when null.
 
 API: [WeBubble](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeBubble-class.html)
 

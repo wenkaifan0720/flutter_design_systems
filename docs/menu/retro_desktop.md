@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Typed values and visible names. `selected` marks the one in force.
-- `builder`: Builds the trigger around the supplied open callback.
-- `onSelected`: Receives the chosen sort order.
+- `items`: The items.
+- `builder`: Builds the button; call the function you are given to open the menu.
+- `onSelected`: Called with the value of the chosen item; null disables it.
 
 API: [RetroDesktopMenuAnchor](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopMenuAnchor-class.html)
 

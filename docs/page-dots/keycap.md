@@ -51,8 +51,8 @@ void main() => runApp(
 ## Parameters
 
 - `pageCount`: How many pages.
-- `page`: The page showing, from 0.
-- `onPageChanged`: Goes to a page; the dots only show when null.
+- `page`: The index of the current page, from 0.
+- `onPageChanged`: Called with the index of the page to show; null only shows the dots.
 
 API: [KeycapPageDots](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapPageDots-class.html)
 

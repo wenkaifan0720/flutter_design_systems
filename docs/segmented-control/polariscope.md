@@ -58,11 +58,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The choices: each a `PolariscopeToggleOption` with a value and a label.
+- `options`: The options, in order.
 - `value`: The chosen value.
-- `onChanged`: Receives the chosen value; null turns it off.
-- `expanded`: Whether the segments share the whole width.
-- `semanticLabel`: Names the group for a screen reader.
+- `onChanged`: Called with the value the user chose; null disables it.
+- `expanded`: Whether it fills the width, with all options equally wide.
+- `semanticLabel`: The name for a screen reader.
 
 API: [PolariscopeSegmentedButton](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeSegmentedButton-class.html)
 

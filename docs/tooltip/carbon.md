@@ -44,10 +44,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: What it says: what a screen reader hears, and what the note shows unless `content` is given.
-- `child`: What it is the tooltip of.
-- `content`: What the note shows instead of `message` (a `Text` takes the small body text style): rich text, or a label with a keyboard shortcut beside it.
-- `style`: Overrides, over `CarbonThemeData.tooltipStyle`: the note's fill (`RawStyle.backgroundColor`), its line (`RawStyle.side`, else `RawStyle.sideColor`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`), `RawStyle.shadows`, its padding (`RawStyle.padding`), its size (288 wide at most of its own, as Carbon's) and its text (`RawStyle.foregroundColor`, `RawStyle.textStyle`).
+- `message`: The text.
+- `child`: What the tooltip is about.
+- `content`: What it shows in place of `message`, such as a text with a shortcut.
+- `style`: Its style, over `CarbonThemeData.tooltipStyle`.
 
 API: [CarbonTooltip](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonTooltip-class.html)
 

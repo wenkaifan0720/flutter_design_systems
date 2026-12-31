@@ -59,10 +59,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Visible name of the selection field.
-- `options`: Paper sizes in menu order.
-- `value`: Currently committed paper size.
-- `onChanged`: Runs when the reader chooses a paper size.
+- `labelText`: The label.
+- `options`: The options, in order.
+- `value`: The value of the chosen option; null for none.
+- `onChanged`: Called with the value the user chose; null disables it.
 
 API: [ExpressiveSelect](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveSelect-class.html)
 

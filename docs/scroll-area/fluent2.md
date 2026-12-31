@@ -63,13 +63,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
-- `controller`: The scroll position, also given to child.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `controller`: The scroll controller.
 - `child`: The scroll view.
-- `axis`: The way it scrolls.
-- `semanticLabel`: The region's name.
-- `thumbVisibility`: Keeps the scrollbar thumb visible while the content can scroll.
+- `axis`: The direction in which it scrolls.
+- `semanticLabel`: The name for a screen reader.
+- `thumbVisibility`: Whether the bar is always shown.
 
 API: [Fluent2ScrollArea](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2ScrollArea-class.html)
 

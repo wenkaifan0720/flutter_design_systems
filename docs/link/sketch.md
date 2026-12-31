@@ -56,11 +56,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The label text.
-- `onPressed`: What a press does; null turns it off.
-- `focusNode`: Its focus node.
+- `label`: The text, usually a `Text`.
+- `onPressed`: Called when it is pressed; null disables it.
+- `focusNode`: The focus node; null creates one.
 - `autofocus`: Whether it takes the focus when it first appears.
-- `style`: Overrides, over `SketchThemeData.textButtonStyle`: `RawStyle.foregroundColor` the text, `RawStyle.textStyle` their style.
+- `style`: The style; it overrides `SketchThemeData.linkStyle` and `SketchThemeData.textButtonStyle`.
 
 API: [SketchLink](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchLink-class.html)
 

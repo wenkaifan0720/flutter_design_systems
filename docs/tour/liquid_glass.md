@@ -94,10 +94,10 @@ void main() => runApp(
 - `onChanged`: Called with the step asked for; null as the tour ends.
 - `onFinish`: Called when Done on the last step ends the tour.
 - `onSkip`: Called when Escape ends the tour before its last step.
-- `nextLabel`: The words that go on; "Next" in the reader's language when null.
-- `doneLabel`: The words on the last step; "Done" when null.
+- `nextLabel`: The label of the button that goes on; "Next" in the user's language when null.
+- `doneLabel`: The label of the button on the last step; "Done" when null.
 - `child`: The screen the tour walks over.
-- `GlassTourStep`: One tip: the part it points at, its title and its message.
+- `GlassTourStep`: One step of a `GlassTour`: the part it points at, and what it says about it.
 
 API: [GlassTour](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassTour-class.html)
 

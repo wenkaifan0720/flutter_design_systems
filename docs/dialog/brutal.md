@@ -49,11 +49,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that names the dialog.
-- `content`: Widget below the title.
-- `actions`: Footer cells, with the primary BrutalDialogAction last.
-- `icon`: Adds an icon to the component.
-- `style`: Overrides the component’s themed appearance.
+- `title`: The title, a heading.
+- `content`: The text below the title.
+- `actions`: The actions, usually `BrutalDialogAction`s, with the main one last.
+- `icon`: An icon above the title.
+- `style`: Its style, over `BrutalThemeData.dialogStyle`.
 
 API: [BrutalDialog](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalDialog-class.html)
 

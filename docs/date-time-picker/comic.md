@@ -51,12 +51,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The day and time: 12 November 2026 at 9:00. OK in the popup, Enter in its time, or a field typed complete calls onChanged once; a cleared figure sends null. The text field's inked slot with a calendar button at its end; the button opens a dialog, as the date field's does, with the month, an Enter time field, Cancel and Choose.
-- `firstDate, lastDate`: The days it offers: November and December 2026. A day typed outside them puts the field in error.
-- `labelText, helperText, errorText`: The field's label, its help, and what is wrong (here: no time chosen).
-- `currentDate`: Today, marked in the calendar.
-- `initialTime`: The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.
-- `alwaysUse24HourFormat`: Whether the time is written in 24 hours; null: as the platform says.
+- `value`: The day and time; null while a part of it is empty.
+- `onChanged`: Called with the day and time once both are complete, and with null when a part is deleted; null disables the field.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `labelText`: The label above it, also the title of the dialog.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `currentDate`: The day marked as today; the device's date when null.
+- `initialTime`: The time the dialog offers while `value` is null; null leaves it empty.
+- `alwaysUse24HourFormat`: Whether it uses a 24-hour clock; null follows the platform.
 
 API: [ComicDateTimePicker](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicDateTimePicker-class.html)
 

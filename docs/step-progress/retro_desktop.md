@@ -63,9 +63,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: Total number of steps.
-- `currentStep`: Zero-based index of the current step.
-- `name`: Accessible name for the sequence.
+- `count`: How many steps there are.
+- `currentStep`: The current step; the first is 0.
+- `name`: The name of the current step.
 
 API: [RetroDesktopStepProgress](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopStepProgress-class.html)
 

@@ -79,9 +79,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: All the text so far.
-- `done`: Whether that is all of it.
-- `isNew`: Whether the words it starts with come in as well.
+- `text`: The text so far.
+- `done`: Whether no more text will come.
+- `isNew`: Whether the text it starts with fades in too, such as for the next paragraph of an answer.
 
 API: [KeycapArrivingText](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapArrivingText-class.html)
 

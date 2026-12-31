@@ -55,8 +55,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Identifies the current screen.
-- `actions`: Widgets at the action end of the bar.
+- `title`: The name of the service or the page.
+- `actions`: Buttons at the end.
 
 API: [CivicTopBar](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicTopBar-class.html)
 

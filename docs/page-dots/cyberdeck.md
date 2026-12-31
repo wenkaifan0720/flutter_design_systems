@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: Total page count.
-- `selectedIndex`: Active zero-based index.
-- `onChanged`: Optional tap callback to jump directly to a page.
+- `count`: How many pages there are.
+- `selectedIndex`: The index of the current page.
+- `onChanged`: Called with the index of a pressed dot; null: they can't be pressed.
 
 API: [CyberdeckPageDots](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckPageDots-class.html)
 

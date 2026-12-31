@@ -1,6 +1,6 @@
 # Lab bench, a preset of Studio
 
-Bead-blasted metal, a grey-green LCD, skirted knobs with a scale, membrane keys, ring lamps, comfortable with large choice keys; its own colours are beige metal under a green light.
+Like a measuring instrument: beige metal, a grey-green display, knobs with a scale and a green light.
 
 - Design system: [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio.md)
 - Package: [`studio_ui`](https://pub.dev/packages/studio_ui), added with `flutter pub add studio_ui`
@@ -10,13 +10,13 @@ Bead-blasted metal, a grey-green LCD, skirted knobs with a scale, membrane keys,
 - Panel: brushed → stippled
 - Lamps: round → ring
 - Knob mark: line → notch
-- Figures: typeset → in segments
-- Key travel: 100% → 30%
-- Controls: standard → a little closer
+- Numbers: typeset → in segments
+- Button travel: 100% → 30%
+- Control size: standard → a little closer
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `StudioApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `StudioApp` the settings that `main` gives it.
 
 ```dart
 // Lab bench, a preset of Studio.
@@ -133,7 +133,7 @@ final StudioPreset labBench = (
     brightness,
     indicator: const Color(0xFF2FBF71),
     finish: const Color(0xFFC9BD9A),
-    lightInk: const Color(0xFF1B7444),
+    lightInk: const Color(0xFF045C30),
   ),
 );
 ```

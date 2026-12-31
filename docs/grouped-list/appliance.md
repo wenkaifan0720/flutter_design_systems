@@ -63,11 +63,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The rows.
-- `header`: The caps legend over the plate.
-- `headerTrailing`: What sits at the legend's end.
-- `footer`: A note under the plate.
-- `style`: The plate's style, over ApplianceThemeData.panelStyle.
+- `children`: The rows, as `ApplianceListTile`s.
+- `header`: The heading above the panel, as in an `ApplianceSectionHeader`.
+- `headerTrailing`: A widget at the end of the heading.
+- `footer`: A note below the panel: a `Text` or any widget.
+- `style`: The style of the panel, over `ApplianceThemeData.panelStyle`.
 
 API: [ApplianceListGroup](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceListGroup-class.html)
 

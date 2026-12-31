@@ -65,7 +65,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The entries, first to last.
+- `entries`: The entries, in order.
 
 API: [KeycapTimeline](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapTimeline-class.html)
 

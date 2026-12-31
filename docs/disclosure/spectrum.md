@@ -40,18 +40,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The heading, usually a `Text`.
-- `child`: The content that shows when it is open.
-- `trailing`: A count or a status after the heading.
-- `value`: Identifies the section inside a `SpectrumAccordion`.
-- `expanded`: Whether it is open, when your code keeps that. Null lets the disclosure keep it.
-- `initiallyExpanded`: Whether it is open at first.
-- `onExpansionChanged`: Called with true when it opens and false when it closes.
-- `enabled`: Whether the heading can be pressed.
-- `maintainState`: Whether the content keeps its state while it is closed.
-- `headingLevel`: The level of the heading for a screen reader, from 1 to 6.
-- `quiet`: Whether there are no lines above and below.
-- `density`: How much room the heading has.
+- `title`: The title.
+- `child`: The content.
+- `trailing`: A button at the end of the title, which has its own press.
+- `value`: The value it stands for in the `SpectrumAccordion.expanded` of its group.
+- `expanded`: Whether it is open; when null, it keeps this itself.
+- `initiallyExpanded`: Whether it is open at first, when `expanded` is null.
+- `onExpansionChanged`: Called with the new value when the title is pressed.
+- `enabled`: Whether it can be opened and closed.
+- `maintainState`: Whether `child` keeps its state while it is hidden.
+- `headingLevel`: The level of the title as a heading for a screen reader, from 1 to 6.
+- `quiet`: Whether it has no lines above and below; when null, as in its accordion.
+- `density`: The height of the title; when null, that of its accordion.
 
 API: [SpectrumDisclosure](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumDisclosure-class.html)
 

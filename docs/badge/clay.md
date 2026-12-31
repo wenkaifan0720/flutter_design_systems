@@ -60,10 +60,10 @@ void main() => runApp(
 ## Parameters
 
 - `count`: The number.
-- `child`: What it sits on.
-- `maxCount`: The most it shows before "+".
-- `semanticLabel`: What a screen reader says; null: "count new".
-- `style`: This badge's own style, over ClayThemeData.badgeStyle: `backgroundColor` the pill.
+- `child`: What it marks; null shows the badge on its own.
+- `maxCount`: The largest number shown.
+- `semanticLabel`: What a screen reader reads for it, such as "3 new"; null reads what the badge shows.
+- `style`: The style; it overrides `ClayThemeData.badgeStyle`.
 
 API: [ClayBadge](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayBadge-class.html)
 

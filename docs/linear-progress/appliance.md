@@ -61,9 +61,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Completed files divided by the total.
-- `semanticLabel`: Names the task the bar measures.
-- `height`: Sets the height of the progress track.
+- `value`: How far it is, from 0 to 1; null when that isn't known.
+- `semanticLabel`: The name for a screen reader, as what is going on.
+- `height`: The height.
 
 API: [ApplianceProgressBar](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceProgressBar-class.html)
 

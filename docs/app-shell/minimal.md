@@ -58,11 +58,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `header`: Names the app beside its navigation on wider windows.
-- `destinations`: The destinations, each an icon and a label, in reading order.
-- `selectedIndex`: The place on screen.
-- `onDestinationSelected`: Receives the place the reader chooses.
-- `branches`: Builds each place’s first page; each place keeps its own pages, and choosing it again returns to its first.
+- `header`: Something at the top of the sidebar, such as the app's name.
+- `destinations`: The pages.
+- `selectedIndex`: The index of the current page.
+- `onDestinationSelected`: Called with the index of the page that is pressed, also for the current one; null disables them.
+- `branches`: The first screen of each page; null with `body`.
 
 API: [MinimalAppShell](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalAppShell-class.html)
 

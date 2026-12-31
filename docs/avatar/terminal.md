@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `name`: The person identified by this avatar.
-- `lines`: The height in terminal text lines.
+- `name`: The person's name.
+- `lines`: Its height, in lines of the grid.
 
 API: [TermAvatar](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermAvatar-class.html)
 

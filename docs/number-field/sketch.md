@@ -58,17 +58,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The number; null is empty.
-- `onChanged`: Called with the new number; null turns it off.
-- `min`: The least it may be.
-- `max`: The most it may be.
-- `step`: How far a key steps it.
-- `fractionDigits`: How many figures after the point it shows.
+- `value`: The number; null if it is empty.
+- `onChanged`: Called with the new number, or with null when it is cleared; null disables the field.
+- `min`: The smallest number.
+- `max`: The largest number.
+- `step`: How much a button or an arrow key changes it.
+- `fractionDigits`: The number of decimals; null shows as many as `step` needs.
 - `labelText`: The label above it.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it.
-- `semanticLabel`: What a screen reader calls it when there is no `labelText`.
-- `focusNode`: Its focus node.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `semanticLabel`: The name for a screen reader; null uses `labelText`.
+- `focusNode`: The focus node; null creates one.
 
 API: [SketchNumberField](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchNumberField-class.html)
 

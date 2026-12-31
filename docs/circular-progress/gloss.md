@@ -50,8 +50,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the operation while it is running.
-- `size`: Sets the spinner size.
+- `semanticLabel`: The name for a screen reader; "Loading" in the app's language when null.
+- `size`: Its width and height.
 
 API: [GlossSpinner](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossSpinner-class.html)
 

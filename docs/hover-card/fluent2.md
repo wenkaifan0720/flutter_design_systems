@@ -53,10 +53,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `trigger`: Builds the link under the pointer.
-- `openOnHover`: Shows the flyout on pointer entry.
-- `content`: Profile preview inside the flyout.
-- `side`: Chooses the preferred side of the anchor.
+- `trigger`: Builds the button.
+- `openOnHover`: Whether it opens by hovering, by keyboard focus or by a long press, instead of a press.
+- `content`: The content.
+- `side`: The side of the button it opens on; the other side when there is no space.
 
 API: [Fluent2Popover](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Popover-class.html)
 

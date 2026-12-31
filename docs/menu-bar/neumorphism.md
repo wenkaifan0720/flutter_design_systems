@@ -65,7 +65,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `menus`: Top-level menus and their ordered commands.
+- `menus`: The menus, in order.
 
 API: [NeumorphicMenuBar](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicMenuBar-class.html)
 

@@ -65,7 +65,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `menus`: Top-level menus and their ordered commands.
+- `menus`: The menus, in order.
 
 API: [ComicMenuBar](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicMenuBar-class.html)
 

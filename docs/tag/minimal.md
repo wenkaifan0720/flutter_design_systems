@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What it says.
-- `tone`: Its tint, a MinimalTone: neutral, primary, success, warning, destructive.
-- `icon`: A 12 px icon before the label, in the tone's colour.
-- `dot`: Sets the tone of the dot beside the label.
+- `label`: The label.
+- `tone`: What it means, which gives it its colour.
+- `icon`: An icon before the label.
+- `dot`: The colour of a dot before the label; the tag itself is then grey, and `tone` and `icon` are ignored.
 
 API: [MinimalTag](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalTag-class.html)
 

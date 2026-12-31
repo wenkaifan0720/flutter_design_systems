@@ -1,19 +1,19 @@
 # Compact, a preset of One UI
 
-Smaller corners, titles without the room over them, and a bar that stays in its place.
+Smaller corners, no empty space above the titles, and a bar that is fixed to the bottom edge.
 
 - Design system: [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/one_ui.md)
 - Package: [`one_design_ui`](https://pub.dev/packages/one_design_ui), added with `flutter pub add one_design_ui`
 
 ## What it changes
 
-- Corners: 100% → 60%
-- Room over a title: 100% → 0%
-- Bar: floating → fixed
+- Corner radius: 100% → 60%
+- Space above a title: 100% → 0%
+- Navigation bar: floating → fixed
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `OneApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `OneApp` the settings that `main` gives it.
 
 ```dart
 // Compact, a preset of One UI.

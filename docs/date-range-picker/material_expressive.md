@@ -139,10 +139,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `start`: First day of the stay.
-- `end`: Last day of the stay.
-- `onChanged`: Receives the endpoints as they are chosen.
-- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
+- `start`: The first day of the range, or null.
+- `end`: The last day of the range, or null.
+- `onChanged`: Called with the range while the user chooses; the end is null until it is chosen.
+- `namedRanges`: Ranges to choose by name, such as "Last 7 days", beside or above the calendar.
 
 API: [ExpressiveDateRangePicker](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveDateRangePicker-class.html)
 

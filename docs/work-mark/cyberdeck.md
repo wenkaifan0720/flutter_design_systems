@@ -83,8 +83,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: Waiting, working, needs you, paused, done or failed.
-- `semanticLabel`: What a screen reader says in place of the state.
+- `state`: How the work is going.
+- `semanticLabel`: The name for a screen reader; null reads the state, and an empty one nothing.
 
 API: [CyberdeckWorkMark](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckWorkMark-class.html)
 

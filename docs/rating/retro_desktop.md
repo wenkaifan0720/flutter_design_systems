@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Score currently shown by the marks.
-- `semanticLabel`: Names what the reader is rating.
-- `onChanged`: Receives the new score.
+- `value`: How many stars are filled; a part of one is possible in a rating to read.
+- `semanticLabel`: The name for a screen reader.
+- `onChanged`: Called with the chosen number of stars; null makes it a rating to read.
 
 API: [RetroDesktopRating](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopRating-class.html)
 

@@ -64,9 +64,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `crumbs`: The pages, outermost first.
-- `trailingSlash`: Whether a slash follows the last place too (Carbon's, unless `noTrailingSlash`).
-- `style`: Overrides, over `CarbonThemeData.breadcrumbStyle`: the current page's text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the slashes' colour (`RawStyle.sideColor`) and the trail's padding (`RawStyle.padding`). The pages above are links, as `CarbonThemeData.linkStyle` draws them.
+- `crumbs`: The pages, the topmost first.
+- `trailingSlash`: Whether there is a slash after the last page too.
+- `style`: Its style, over `CarbonThemeData.breadcrumbStyle`.
 
 API: [CarbonBreadcrumb](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonBreadcrumb-class.html)
 

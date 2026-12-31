@@ -57,7 +57,7 @@ void main() => runApp(
 - `allowHalf`: Whether a value can end in a half star.
 - `readOnly`: Whether it only shows `value`: no input and no tab stop, and a screen reader hears a value, not something that can't be used.
 - `labels`: What each value is called, from one star up, shown under the stars; none when null.
-- `size`: How large a star is.
+- `size`: How large a star is, 24 when null and 16 with a Mac's sizes (`GlassSizes`).
 - `color`: The colour of the stars chosen; the page's accent (`GlassScope.accentOf`) when null.
 - `semanticLabel`: What a screen reader calls it; "Rating" when null.
 

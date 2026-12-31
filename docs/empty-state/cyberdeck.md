@@ -62,11 +62,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Short heading.
-- `message`: Supporting explanation.
-- `icon`: Schematic icon above the title.
-- `action`: Optional call-to-action button.
-- `style`: Overrides, over `CyberdeckThemeData.cardStyle`.
+- `title`: What is missing.
+- `message`: What somebody can do about it.
+- `icon`: The icon above the title.
+- `action`: A button, such as "Add".
+- `style`: Its style, over `CyberdeckThemeData.emptyStateStyle` and `CyberdeckThemeData.cardStyle`.
 
 API: [CyberdeckEmptyState](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckEmptyState-class.html)
 

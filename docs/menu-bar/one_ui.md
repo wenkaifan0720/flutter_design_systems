@@ -67,8 +67,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `menus`: The menus. Each is an `OneMenuEntry` whose `children` are its items; an item can have a `shortcut` or `isDestructiveAction`.
-- `semanticLabel`: The name of the bar, for a screen reader.
+- `menus`: The menus, each with its entries.
+- `semanticLabel`: The name for a screen reader.
 
 API: [OneMenuBar](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneMenuBar-class.html)
 

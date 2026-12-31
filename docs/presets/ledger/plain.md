@@ -1,26 +1,25 @@
 # Plain finance, a preset of Ledger
 
-A finance tool: white paper, one sans face, no leaders or rules over totals, straight tear lines, a square-set stamp, taller rounded buttons, rounded segments, fields and links, choices 22 across, squared tags.
+For a finance app without the account book: white, a sans-serif typeface, no dots from name to amount, and taller round buttons.
 
 - Design system: [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md)
 - Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter pub add ledger_ui`
 
 ## What it changes
 
-- Corners: 6 px → 10 px
-- Headings: Instrument Serif → Inter Tight
+- Corner radius: 6 px → 10 px
+- Heading typeface: Instrument Serif → Inter Tight
 - Slip edge: perforated → straight
 - Leaders: dots → none
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `LedgerApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `LedgerApp` the settings that `main` gives it.
 
 ```dart
 // Plain finance, a preset of Ledger.
 // Add the package first: flutter pub add ledger_ui
 import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 LedgerThemeData themeFor(Brightness brightness) =>
     plainStyle(plainColors(brightness));

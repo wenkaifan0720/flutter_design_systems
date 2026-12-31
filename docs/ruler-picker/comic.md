@@ -49,11 +49,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The value under the indicator: 68 kg. A drag or a fling calls onChanged at each step it crosses; null turns the picker off.
-- `min, max, step`: The scale: 30 to 200 kg by whole kilograms. A fling settles on a step and stops at the ends.
-- `majorEvery`: How many steps from one labelled tick to the next: 10.
-- `format`: How the value is written over the scale, under its long ticks and to a screen reader: '68 kg'.
-- `semanticLabel`: What a screen reader calls the slider: Weight. An inked strip holds the scale's ticks under the slider's inked pointer; their numbers are lettered under it, as a printed ruler's are, and the value over it in the display lettering.
+- `value`: The value, between `min` and `max`.
+- `onChanged`: Called with the new value while it changes; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `step`: How much one step changes the value.
+- `majorEvery`: How many steps are between two numbers on the ruler.
+- `format`: Writes a value, such as "62.5 kg", also for a screen reader; the number when null.
+- `semanticLabel`: The name for a screen reader.
 
 API: [ComicRulerPicker](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicRulerPicker-class.html)
 

@@ -58,10 +58,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: Pickup and Courier in reading order.
-- `value`: The single chosen delivery method.
-- `onChanged`: Updates the confirmation when another method is chosen.
-- `label`: Names the choice the group represents.
+- `options`: The options, in order.
+- `value`: The value of the selected option; null when none is.
+- `onChanged`: Called with the value of the selected option; null disables the group.
+- `label`: The label above the options; when null, the one of the form field around it.
 
 API: [Fluent2RadioGroup](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2RadioGroup-class.html)
 

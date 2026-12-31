@@ -1,10 +1,10 @@
 # Liquid Glass
 
-A glass surface for Flutter that bends, scatters and lights the page behind it.
+A design system for Flutter in the style of Apple's Liquid Glass: controls of glass that bend and blur the page under them. Only the controls are glass, not the page. It suits an app that should feel at home on a new iPhone.
 
 General: for apps that follow an established design language.
 
-An independent package, not affiliated with or endorsed by Apple.
+Not affiliated with or endorsed by Apple.
 
 - Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design_ui)
 - Source: [packages/liquid_glass_design_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/liquid_glass_design_ui)
@@ -15,6 +15,8 @@ An independent package, not affiliated with or endorsed by Apple.
 ```sh
 flutter pub add liquid_glass_design_ui
 ```
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, macOS and the web. It is untested on Windows and Linux.
 
 The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
@@ -27,43 +29,333 @@ If your app has no folder for your agent yet, add `--agent` with its name: `clau
 ## First app
 
 ```dart
-import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
-void main() =>
-    runApp(const GlassApp(home: Home()));
+void main() => runApp(
+  const GlassApp(
+    home: Column(
+      children: [
+        GlassNavigationBar(
+          title: Text('Books'),
+        ),
+        GlassListSection(
+          children: [
+            GlassListRow(
+              title: Text('Middlemarch'),
+            ),
+          ],
+        ),
+      ],
+    ),
+  ),
+);
+```
 
-class Home extends StatelessWidget {
-  const Home({super.key});
+## Build an app
+
+`GlassApp` takes the place of `MaterialApp`; for a router there is `GlassApp.router`, with a `GlassPage` for each page. To keep your `MaterialApp`, put a `GlassHost` in its `builder:`. Both load the shaders that draw the glass. An app that has a `GlassScope` alone calls `await loadGlass()` before `runApp`.
+
+Each page has a `GlassNavigationBar` at the top. A `GlassTabBar` over the page switches between the main pages of an app:
+
+```dart
+Stack(
+  children: [
+    pages[tab],
+    Positioned(
+      left: 21,
+      right: 21,
+      bottom: 21,
+      child: GlassTabBar(
+        index: tab,
+        onChanged: (index) => setState(() => tab = index),
+        tabs: const [
+          GlassTab(label: 'Today', icon: Icon(Symbols.home)),
+          GlassTab(label: 'Search', icon: Icon(Symbols.search)),
+        ],
+      ),
+    ),
+  ],
+)
+```
+
+In a wide window use `GlassTabBar.strip` at the top or `GlassTabBar.rail` at the side. `Symbols` in these examples is from the package `material_symbols_icons`; any other icons work too.
+
+## On the web
+
+Build with WebAssembly. Without it glass is a plain colour in a browser, as it would be too slow:
+
+```sh
+flutter run -d chrome --wasm
+flutter build web --wasm
+```
+
+Safari uses that build only if the app allows it, in `web/flutter_bootstrap.js`:
+
+```js
+{{flutter_js}}
+{{flutter_build_config}}
+
+_flutter.loader.load({
+  config: { wasmAllowList: { webkit: true, gecko: true } },
+});
+```
+
+With this line in the `<head>` of `web/index.html` the page doesn't turn grey for a moment at every tap in a phone's browser:
+
+```html
+<style>html{-webkit-tap-highlight-color:transparent}</style>
+```
+
+The first visit takes up to two seconds longer, while the browser prepares the glass.
+
+These headers make Firefox up to twice as fast. Use them with Flutter 3.50 or later. The page can then only show pictures from other sites that allow it:
+
+```
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Embedder-Policy: require-corp
+```
+
+## Change the colours
+
+The accent colour is for what is chosen, the line of a slider and the focus ring. It is blue at first:
+
+```dart
+GlassApp(accent: GlassAccent.from(const Color(0xFF6155F5)), home: const Home())
+```
+
+Choose one that stands out against white and, in dark mode, against black. `tint` colours one component, the most important one on a page. Its text is white, so on a bright colour give it a dark `color`:
+
+```dart
+GlassButton(
+  tint: const Color(0xFFFFCC00),
+  color: const Color(0xFF000000),
+  onPressed: () {},
+  child: const Text('Add to trip'),
+)
+```
+
+## Change the glass
+
+`GlassStyle.standard`, the default, looks like Apple's. `GlassStyle.ice` is milky and doesn't move when it is pressed, and `GlassStyle.soapBubble` is thin and clear, with colours along its edge while it is pressed:
+
+```dart
+GlassApp(style: GlassStyle.ice, home: const Home())
+```
+
+For a style of your own, `GlassOptics` says how the glass blurs and bends the page, and `GlassFeel` how it moves when it is pressed. Every value is 1 at first; `frost` goes from 0 to 2, `thickness` from 0 to 3, and `bounciness` 0 doesn't bounce:
+
+```dart
+const lens = GlassStyle(
+  optics: GlassOptics(frost: .4, thickness: 2),
+  feel: GlassFeel(bounciness: 0),
+);
+```
+
+`tintAmount`, which has nothing to do with `tint`, makes all glass clearer or milkier, from -1 to 1, as the slider in Apple's settings does. An app can't read that slider, so give people one in your app:
+
+```dart
+GlassApp(tintAmount: -.5, home: const Home())
+```
+
+`GlassSettings` sets the `style` or the `tintAmount` for a part of the app, or turns its glass off:
+
+```dart
+GlassSettings(glass: false, child: GlassTabBar(index: tab, onChanged: choose, tabs: tabs))
+```
+
+## Sizes for touch and for a mouse
+
+On a phone and a tablet controls have the sizes for touch. On macOS, Windows and Linux, and in a browser there, they have a Mac's sizes and menus. `GlassSizes.touch` and `GlassSizes.desktop` choose for the app or a part of it:
+
+```dart
+// The sizes for touch everywhere, such as for a touch screen in a shop.
+GlassSizes.touch(child: GlassApp(home: const Home()))
+```
+
+`GlassSizes.isDesktopOf(context)` tells your own widgets which it is.
+
+## Ask a question
+
+`showGlassSheet`, `showGlassAlert` and `showGlassMenu` open from code. An alert returns the `value` of the action that was pressed, and a sheet what it was closed with:
+
+```dart
+final delete = await showGlassAlert(
+  context,
+  title: 'Delete this walk?',
+  actions: [
+    GlassAlertAction(label: 'Cancel', cancel: true, onPressed: () {}),
+    GlassAlertAction(label: 'Delete', isDestructiveAction: true, value: true, onPressed: () {}),
+  ],
+);
+if (delete == true) walks.remove(walk);
+```
+
+## Glass for your own widgets
+
+- `Glass` is one piece of glass: regular or clear, a capsule or a rounded rectangle. With `touch: const GlassTouch()` it moves when it is pressed.
+- In a `GlassGroup` pieces of glass flow together, like drops, when they come close. Pieces with the same `union` are always one.
+- `GlassUnfold` is a button of glass that opens into content of your own. For a list of actions use a `GlassMenu`.
+- `DefaultGlassTextTone` sets how strong text on glass is: `GlassTextTone.primary`, `secondary` or `tertiary`.
+
+Glass shows what was painted before it, so there has to be something opaque under it. `GlassApp` paints a page colour; give a page another one with `GlassPageRoute(pageColor:)` or `GlassPage`.
+
+A new piece of glass can grow out of another one. Set its `from` to the key of the first piece; `shown` says which of the two is there:
+
+```dart
+GlassGroup(
+  child: Stack(
+    children: [
+      GlassButton.round(
+        key: const ValueKey('new list'),
+        shown: !composing,
+        semanticLabel: 'New list',
+        icon: const Icon(Symbols.edit),
+        onPressed: () => setState(() => composing = true),
+      ),
+      Glass(
+        from: const ValueKey('new list'),
+        shown: composing,
+        shape: const GlassShape.rounded(24),
+        child: NewList(onDone: () => setState(() => composing = false)),
+      ),
+    ],
+  ),
+)
+```
+
+Glass is light or dark as the device is, whatever the app's own theme says. If an app is always dark or lets people choose, set `brightness` on `GlassApp` or `GlassHost`.
+
+## Corners that follow a card
+
+`GlassShape.concentric` gives glass, a button or a card corners that run along those of the card it is in, and `GlassConcentricClip` cuts a picture to them:
+
+```dart
+GlassCard(
+  padding: const EdgeInsets.all(8),
+  child: Column(
+    spacing: 8,
+    children: [
+      GlassConcentricClip(child: Image.asset('assets/ridge.jpg')),
+      GlassButton(
+        shape: const GlassShape.concentric(minimum: 8),
+        onPressed: () {},
+        child: const Text('Directions'),
+      ),
+    ],
+  ),
+)
+```
+
+`GlassContainerShape` lets them follow a box of your own.
+
+## Speed
+
+An iPhone Air draws 119 to 120 frames a second in everything we tried, and a Pixel 10 102 to 117. When the page is painted again, all glass over it blurs again. So:
+
+- Give the colour of your pages to `GlassApp.pageColor`. A filled `GlassTextField` is much cheaper then.
+- Take the glass off a search field that scrolls with the page, with `GlassSettings(glass: false)`.
+- Put what repaints often, such as a counter, in a `RepaintBoundary`.
+- Move things with a `Transform` rather than changing their size.
+- Don't put glass on the rows of a list.
+- For a list of more than about 200 rows use a `GlassSliverListSection` in place of a `GlassListSection`.
+
+## What it can't do
+
+- Glass doesn't see a map, a web view or another native view, and is opaque over them.
+- Glass over a video doesn't see its new frames. Paint the video again in every frame while it plays:
+
+```dart
+// _frames is an AnimationController of a second: repeat() it while the video plays, stop() it when the video does.
+RepaintBoundary(
+  child: CustomPaint(painter: EveryFrame(_frames), child: VideoPlayer(video)),
+)
+
+class EveryFrame extends CustomPainter {
+  const EveryFrame(Listenable frames) : super(repaint: frames);
 
   @override
-  Widget build(BuildContext context) =>
-      DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              Color(0xFF3478F6),
-              Color(0xFFFFB35C),
-            ],
-          ),
-        ),
-        child: Center(
-          child: GlassButton(
-            onPressed: () {},
-            child: const Text('Save'),
-          ),
-        ),
-      );
+  void paint(Canvas canvas, Size size) {}
+
+  @override
+  bool shouldRepaint(EveryFrame old) => false;
 }
 ```
 
+- Clear glass doesn't get darker under white text. Over a bright picture put a dark layer between them, black at 35 percent.
+- Glass shows the page behind it, but not other glass.
+- A `FadeTransition` around text on glass makes it plain grey for as long as it runs. Fade it with `DefaultGlassTextTone.opacity`.
+
+## The round corners of an iPhone's screen
+
+This is optional. While a page moves in or out, it can have the round corners of the screen, as in Apple's apps. On Android that works by itself. On an iPhone, from iOS 26, the app has to ask the system for them; without this code the corners of the page are square. At the end of `didInitializeImplicitFlutterEngine` in `ios/Runner/AppDelegate.swift`:
+
+```swift
+FlutterMethodChannel(
+  name: "screen", binaryMessenger: engineBridge.applicationRegistrar.messenger()
+).setMethodCallHandler { _, result in result(screenCorners()) }
+```
+
+Outside the class:
+
+```swift
+/// The radius of the screen's corners; 0 before iOS 26.
+func screenCorners() -> Double {
+  guard #available(iOS 26, *),
+    let window = UIApplication.shared.connectedScenes
+      .compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first
+  else { return 0 }
+  let view = UIView(frame: window.bounds)
+  view.cornerConfiguration = .corners(radius: .containerConcentric())
+  window.addSubview(view)
+  window.layoutIfNeeded()
+  defer { view.removeFromSuperview() }
+  return Double(view.effectiveRadius(corner: .topLeft))
+}
+```
+
+In `main.dart`:
+
+```dart
+final corners = ValueNotifier<double>(0);
+
+void main() {
+  runApp(
+    ValueListenableBuilder(
+      valueListenable: corners,
+      builder: (context, radius, _) => GlassApp(
+        builder: (context, child) => radius == 0
+            ? child!
+            : MediaQuery(
+                data: MediaQuery.of(context).applyDisplayCornerRadii(BorderRadius.circular(radius)),
+                child: child!,
+              ),
+        home: const Home(),
+      ),
+    ),
+  );
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) askForCorners();
+}
+
+Future<void> askForCorners() async {
+  await WidgetsBinding.instance.waitUntilFirstFrameRasterized;
+  corners.value = await const MethodChannel('screen').invokeMethod<double>('corners') ?? 0;
+}
+```
+
+## Languages and accessibility
+
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. `RawWidgetsLocalizations` comes with the package.
+- Give every control without text a `semanticLabel`, and set `tabs: true` on a `GlassSegmentedControl` that switches between pages.
+- On iOS and macOS the glass follows Reduce Transparency, Increase Contrast and Reduce Motion. Your own widgets can read these settings with `GlassScope.reduceTransparencyOf` and `GlassScope.highContrastOf`. Android has no setting for transparency.
+- In dark mode keep what is under the glass dark, or text on it is hard to read.
+
 ## Style presets
 
-Default is the package’s own.
+Default is how the package looks without a preset.
 
-- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/liquid_glass/default.md): A glass surface for Flutter that bends, scatters and lights the page behind it. An independent package, not affiliated with or endorsed by Apple.
-- [Ice](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/liquid_glass/ice.md): Milky and matt, so that nothing behind the glass keeps an edge.
-- [Soap bubble](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/liquid_glass/soap.md): Thin and clear, with a film’s colours along the rim while it is pressed.
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/liquid_glass/default.md)
+- [Ice](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/liquid_glass/ice.md): Milky glass: nothing behind it has a sharp edge.
+- [Soap bubble](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/liquid_glass/soap.md): Thin, clear glass, with the colours of a soap bubble along its edge while it is pressed.
 
 Ice, as an example:
 
@@ -119,5 +411,5 @@ The text of each, with its code in Liquid Glass, is at `https://wenkaifan0720.gi
 
 ## More in Liquid Glass
 
-- [Glass](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/Glass-class.html): One pane of glass under its child.
-- [GlassGroup](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassGroup-class.html): Lets the glass inside it flow together where it comes close.
+- [Glass](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/Glass-class.html): A pane of glass under its `child`.
+- [GlassGroup](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassGroup-class.html): Lets the glass inside it flow together where it comes close, like drops.

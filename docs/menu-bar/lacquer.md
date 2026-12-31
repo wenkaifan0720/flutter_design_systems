@@ -66,7 +66,7 @@ void main() => runApp(
 ## Parameters
 
 - `menus`: The menus, in order.
-- `semanticLabel`: What a screen reader calls the bar.
+- `semanticLabel`: The name for a screen reader.
 
 API: [LacquerMenuBar](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerMenuBar-class.html)
 

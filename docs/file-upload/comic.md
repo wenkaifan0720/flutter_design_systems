@@ -52,10 +52,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the attachment field.
-- `onChoose`: Opens the browser’s file chooser.
-- `files`: Files already selected.
-- `onRemove`: Removes the chosen file from this example.
+- `labelText`: The label above it.
+- `onChoose`: Called when the button is pressed, to open your file picker; null disables it.
+- `files`: The chosen files.
+- `onRemove`: Called with the index of a file when its remove button is pressed; null leaves the buttons out.
 
 API: [ComicFileUpload](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicFileUpload-class.html)
 

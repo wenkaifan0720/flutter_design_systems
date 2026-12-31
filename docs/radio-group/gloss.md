@@ -32,35 +32,17 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
     constraints: const BoxConstraints(maxWidth: 360),
     child: Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('Delivery method'),
-            const SizedBox(height: 12),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final name in const ['Pickup', 'Courier'])
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    children: [
-                      GlossRadio<String>(
-                        value: name,
-                        groupValue: delivery,
-                        semanticLabel: name,
-                        onChanged: (value) => setState(() => delivery = value),
-                      ),
-                      // The radio already announces this visible label.
-                      ExcludeSemantics(child: Text(name)),
-                    ],
-                  ),
-              ],
-            ),
-          ],
+        // The group already announces its name.
+        const ExcludeSemantics(child: Text('Delivery method')),
+        const SizedBox(height: 12),
+        GlossRadioGroup<String>(
+          semanticLabel: 'Delivery method',
+          options: const ['Pickup', 'Courier'],
+          groupValue: delivery,
+          labelOf: (name) => name,
+          onChanged: (value) => setState(() => delivery = value),
         ),
         const SizedBox(height: 12),
         Text('Delivery: $delivery'),
@@ -78,12 +60,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Spoken name of this option.
-- `value`: Value represented by this radio.
-- `groupValue`: Value currently shared by the group.
-- `onChanged`: Updates the current delivery method.
+- `semanticLabel`: The name for a screen reader.
+- `groupValue`: The chosen option; null for none.
+- `onChanged`: Called with the option chosen; null disables the group.
+- `options`: The choices, in order.
+- `labelOf`: The label of an option.
 
-API: [GlossRadio](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossRadio-class.html)
+API: [GlossRadioGroup](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossRadioGroup-class.html)
 
 ## Shared behaviour
 

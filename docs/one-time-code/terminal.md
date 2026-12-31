@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the single code entry.
-- `length`: Number of digits expected.
-- `onChanged`: Receives the whole value after each edit.
+- `semanticLabel`: The name for a screen reader; null takes `TermLocalizations.oneTimeCodeLabel`.
+- `length`: How many characters the code has.
+- `onChanged`: Called with the new code.
 
 API: [TermOtpField](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermOtpField-class.html)
 

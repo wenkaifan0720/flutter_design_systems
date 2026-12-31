@@ -59,12 +59,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The choices. Each `OneSelectItem` has a value and a label.
-- `value`: The chosen value.
-- `onChanged`: Called with the chosen value. Null disables the field.
-- `labelText`: The label above the field.
-- `hintText`: The hint shown until something is chosen.
-- `errorText`: An error message under the field. The line under the field turns red.
+- `items`: The options in their order.
+- `value`: The chosen value; null for none.
+- `onChanged`: Called with the new value; null disables it.
+- `labelText`: The label above it.
+- `hintText`: Shown while nothing is chosen.
+- `errorText`: The error text under it, in place of `helperText`.
 
 API: [OneSelect](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneSelect-class.html)
 

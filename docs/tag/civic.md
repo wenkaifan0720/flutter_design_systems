@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The label text.
-- `tone`: The tone.
-- `style`: Overrides for this tag's look.
+- `label`: The label.
+- `tone`: What the colour means.
+- `style`: Its style, over `CivicThemeData.tagStyle`.
 
 API: [CivicTag](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicTag-class.html)
 

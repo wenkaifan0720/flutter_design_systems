@@ -53,11 +53,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: The tabs. Each `HyperTab` has a label.
-- `selectedIndex`: The index of the chosen tab.
-- `onChanged`: Called with the index of the chosen tab.
-- `semanticLabel`: The name of the tabs, for a screen reader.
-- `style`: The feel for the tabs: `corners` is how round they are. `backgroundColor` for the selected state is the colour of the current one.
+- `tabs`: The tabs in their order.
+- `selectedIndex`: The number of the chosen tab.
+- `onChanged`: Called with the number of the new tab; null disables all of them.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Their style, over `HyperThemeData.tabStyle`: the text, the icons, the space inside and the mouse cursor.
 
 API: [HyperTabBar](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperTabBar-class.html)
 

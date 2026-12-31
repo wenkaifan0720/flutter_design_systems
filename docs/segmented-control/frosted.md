@@ -59,9 +59,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `segments`: Available reporting periods in reading order.
-- `value`: Period currently selected.
-- `onChanged`: Receives the chosen period.
+- `segments`: The segments.
+- `value`: The value of the selected segment.
+- `onChanged`: Called with the value of the pressed segment; null disables it.
 
 API: [FrostedSegmentedButton](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedSegmentedButton-class.html)
 

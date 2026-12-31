@@ -17,10 +17,12 @@ Package: [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `fl
 ```dart
 import 'package:appliance_ui/appliance_ui.dart';
 
+// Side by side the tiles are equally high and their numbers have one size.
+// Where there is no room, they stand one under another.
 class ReadWeeklyFigures extends StatelessWidget {
   const ReadWeeklyFigures({super.key});
 
-  static const _tiles = [
+  static const _stats = [
     ApplianceStat(
       label: 'Revenue',
       value: r'$12,400',
@@ -56,27 +58,23 @@ class ReadWeeklyFigures extends StatelessWidget {
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 720),
       child: LayoutBuilder(
-        // A row of tiles on one baseline where they fit, else one under another.
         builder: (context, box) => box.maxWidth < 520
-            ? Column(
+            ? const Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, tile) in _tiles.indexed) ...[
-                    if (i > 0) const SizedBox(height: 12),
-                    tile,
-                  ],
-                ],
+                spacing: 12,
+                children: _stats,
               )
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  for (final (i, tile) in _tiles.indexed) ...[
-                    if (i > 0) const SizedBox(width: 12),
-                    Expanded(child: tile),
-                  ],
-                ],
+            : RawStatGroup(
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      for (final stat in _stats) Expanded(child: stat),
+                    ],
+                  ),
+                ),
               ),
       ),
     ),
@@ -92,15 +90,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What the figure is: Revenue, Refunds, Focus time this week.
-- `value`: The figure, written: $12,400.
-- `change`: How much it moved, without a sign: 12%. The tile draws the sign and an arrow.
-- `trend`: Which way it moved: up, down or flat.
-- `increaseIsPositive`: Whether a rise is good; false for Refunds, so its fall shows as good.
-- `comparison`: The period it is compared with: vs last month.
-- `valueParts`: The figure as runs, its units set smaller on the same baseline: 15h 45m.
-- `history`: Recent values, drawn small under the figure; the tile says the figure, not the history.
-- `historySummary`: The history's gist for a screen reader: Rising over six months.
+- `label`: The label, as "Revenue".
+- `value`: The number as text, as "\$12,400".
+- `change`: How much it changed, without a sign, as "12%"; null shows no change.
+- `trend`: Whether it rose, fell or stayed; needed with `change`.
+- `increaseIsPositive`: Whether it is good when the number rises; false for one that should be low, as delays.
+- `comparison`: What the change is compared with, as "vs last month".
+- `valueParts`: `value` in parts, whose units are smaller, as "15", "h", "45", "m"; null shows `value`.
+- `history`: The last values for a small chart, the oldest first; null shows none.
+- `historySummary`: The chart as text for a screen reader, as "rising for 6 weeks".
 
 API: [ApplianceStat](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceStat-class.html)
 

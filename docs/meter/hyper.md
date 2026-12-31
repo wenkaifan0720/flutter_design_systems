@@ -111,20 +111,20 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The current amount.
-- `min`: The low end of the scale.
-- `max`: The high end of the scale.
-- `low`: Amounts below this count as low.
-- `high`: Amounts above this count as high.
-- `optimum`: The best amount. Further from it the bar turns amber, then red.
-- `semanticLabel`: What is measured, for a screen reader.
-- `semanticValue`: How a screen reader reads the amount.
-- `parts`: The parts of a meter that is split: a name and an amount each.
-- `total`: The whole the parts belong to.
-- `freeLabel`: Names what is left of the whole.
-- `formatValue`: Writes an amount in words.
-- `onActivePartChanged`: Receives the part people point at, tap or reach with the arrow keys.
-- `style`: The feel for this bar: `accent` colours the value, and `corners: 0` gives it square ends. The height of `minimumSize` is how thick it is.
+- `value`: The value.
+- `min`: The lowest value of the scale.
+- `max`: The highest value of the scale.
+- `low`: A value below this is low.
+- `high`: A value above this is high.
+- `optimum`: The best value.
+- `semanticLabel`: The name for a screen reader.
+- `semanticValue`: The value for a screen reader; null reads it in percent.
+- `parts`: The shares, in their order; null for one value (`HyperMeter.parts`).
+- `total`: The whole; null, or less than the sum of the `parts`, takes that sum.
+- `freeLabel`: The name of what is left of `total`, such as "Free", which can then be chosen too; null leaves it empty.
+- `formatValue`: Writes a value, such as "84.2 GB"; null writes only the number.
+- `onActivePartChanged`: Called with the number of the chosen share, or null for none.
+- `style`: Its style, over `HyperThemeData.meterStyle`: the bar (`HyperStyle.backgroundColor`), the text, and the height of the bar as the smallest size.
 
 API: [HyperMeter](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperMeter-class.html)
 

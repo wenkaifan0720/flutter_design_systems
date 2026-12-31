@@ -54,12 +54,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The places, each a glyph and a label.
-- `selectedIndex`: The place shown.
-- `onDestinationSelected`: Receives the chosen place's index.
-- `header`: The app's name over the rail or sidebar.
-- `action`: A key over the places.
-- `modeForWidth`: Which navigation a width gets: a bar under 600 px, a rail under 1024 px, then a sidebar.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the destination the user pressed.
+- `header`: The app's name, at the top of the sidebar.
+- `action`: The app's main action, above the destinations in the rail and the sidebar.
+- `modeForWidth`: Chooses a bar, a rail or a sidebar for a width.
 
 API: [StreamlineScaffold](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineScaffold-class.html)
 

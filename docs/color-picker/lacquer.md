@@ -1,4 +1,4 @@
-# Color picker in Art Deco
+# Colour picker in Art Deco
 
 A colour picker takes a colour and shows its hex code.
 
@@ -47,13 +47,13 @@ void main() => runApp(
 ## Parameters
 
 - `value`: The colour.
-- `onChanged`: Called with the colour chosen.
-- `showAlpha`: Whether the opacity can change.
+- `onChanged`: Called with the new colour while it changes.
+- `showAlpha`: Whether the opacity can be chosen too.
 
 API: [LacquerColorPicker](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerColorPicker-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Each control is a Tab stop. The arrow keys move it by a step, with Shift by ten.
+- **Keyboard and focus.** In most design systems the area of shades is one Tab stop: Left and Right change the saturation, Up and Down the brightness, and with Shift they go ten steps at once. Each slider is another stop, and Page Up and Page Down move it by ten steps.
 - **Screen readers.** Each control is read with its name and its value.
 - **Direction and type.** The hexadecimal code is written from left to right in every language.

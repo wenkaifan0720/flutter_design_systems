@@ -60,8 +60,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: Step labels in the order they are completed.
-- `current`: Zero-based index of the current step.
+- `steps`: The names of the steps, in order: `Text`s or any widgets.
+- `current`: The index of the current step.
 
 API: [ApplianceStepProgress](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceStepProgress-class.html)
 

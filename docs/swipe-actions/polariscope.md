@@ -64,11 +64,11 @@ void main() => runApp(
 ## Parameters
 
 - `child`: The row.
-- `startActions`: The actions a swipe towards the end shows, at the start.
-- `endActions`: The actions a swipe towards the start shows, at the end.
+- `startActions`: The actions at the start of the row, with the outermost first.
+- `endActions`: The actions at the end of the row, with the outermost first.
 - `fullSwipe`: Whether a long swipe runs the outermost action.
-- `controller`: Opens and closes it from outside.
-- `onOpenChanged`: Called when it opens or closes.
+- `controller`: Opens and closes it from outside; null creates one.
+- `onOpenChanged`: Called with true when it opens and false when it closes.
 
 API: [PolariscopeSwipeActions](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeSwipeActions-class.html)
 

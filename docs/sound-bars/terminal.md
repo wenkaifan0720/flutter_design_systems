@@ -101,10 +101,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `levels`: How loud each moment is, from 0 to 1.
-- `position`: How far it has played.
-- `duration`: How long it is.
-- `onSeek`: Receives where the reader moves to.
+- `levels`: How loud the sound is from its start to its end, each from 0 to 1.
+- `position`: Where the player is.
+- `duration`: How long the sound is.
+- `onSeek`: Called with where to play from; null: one can't move in it.
 
 API: [TermSoundBars](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermSoundBars-class.html)
 

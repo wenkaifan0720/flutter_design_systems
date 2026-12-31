@@ -61,9 +61,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The destinations in reading order.
-- `selectedIndex`: Zero-based index of the visible page.
-- `onDestinationSelected`: Receives the index of the chosen destination.
+- `items`: The destinations, in order.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the pressed destination.
 
 API: [Fluent2NavigationDrawer](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2NavigationDrawer-class.html)
 

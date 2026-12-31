@@ -102,10 +102,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `levels`: How loud each moment is, from 0 to 1.
-- `position`: How far it has played.
-- `duration`: How long it is.
-- `onSeek`: Receives where the reader moves to.
+- `levels`: How loud the sound is from start to end, each from 0 to 1.
+- `position`: How far it has been played.
+- `duration`: How long the sound is.
+- `onSeek`: Called with the new position when the user moves it; null doesn't allow that.
 
 API: [Fluent2SoundBars](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2SoundBars-class.html)
 

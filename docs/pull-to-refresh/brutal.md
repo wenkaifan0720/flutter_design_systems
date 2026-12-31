@@ -71,9 +71,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: Returns a future that completes when the list has finished updating.
+- `onRefresh`: Loads the content again.
 - `child`: The scroll view.
-- `style`: Its style, over BrutalThemeData.pullToRefreshStyle.
+- `style`: The style of the square, over `BrutalThemeData.pullToRefreshStyle`.
 
 API: [BrutalPullToRefresh](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalPullToRefresh-class.html)
 

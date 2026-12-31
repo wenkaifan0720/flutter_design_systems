@@ -67,13 +67,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll controller of the content.
-- `child`: The scrolling content, such as a `ListView`.
-- `axis`: The direction it scrolls in.
-- `alwaysShown`: Whether the scroll bar is always visible. Otherwise it shows while you scroll or point at it.
-- `focusable`: Whether the area can take the focus, to scroll with the keyboard.
-- `semanticLabel`: The name of the area, for a screen reader.
-- `style`: `backgroundColor` is the colour of the scroll bar.
+- `controller`: The scroll controller of `child`.
+- `child`: The scroll view.
+- `axis`: Whether it scrolls down or sideways.
+- `alwaysShown`: Whether the scroll bar is always visible.
+- `focusable`: Whether the area can have the keyboard focus.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `HyperThemeData.scrollAreaStyle`: the colour of the bar, and the corners of the line around the area while it has the focus.
 
 API: [HyperScrollArea](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperScrollArea-class.html)
 

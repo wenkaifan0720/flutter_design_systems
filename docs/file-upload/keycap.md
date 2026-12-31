@@ -54,8 +54,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What goes in it.
-- `onPressed`: Opens a file picker; null turns it off.
+- `label`: What the area takes, usually a `Text`.
+- `onPressed`: Called by the button to choose a file; null disables it.
 
 API: [KeycapDropZone](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapDropZone-class.html)
 

@@ -71,8 +71,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: Returns a future that finishes when the new content is ready.
-- `child`: Supplies the contents of the component.
+- `onRefresh`: Loads the list again.
+- `child`: The scroll view.
 
 API: [FrostedRefreshIndicator](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedRefreshIndicator-class.html)
 

@@ -58,11 +58,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: What a press does; null turns it off.
-- `child`: The words, usually a `Text`.
-- `focusNode`: Its focus node.
-- `autofocus`: Whether it takes focus when it appears.
-- `semanticLabel`: What a screen reader hears in place of the words.
+- `onPressed`: Called when pressed; null disables the link.
+- `child`: The text, usually a `Text`.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `semanticLabel`: The name for a screen reader, in place of the text.
 
 API: [StreamlineLink](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineLink-class.html)
 

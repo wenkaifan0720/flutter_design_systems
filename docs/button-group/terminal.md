@@ -59,8 +59,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: Zoom commands in reading order.
-- `semanticLabel`: Names the group for assistive technology.
+- `children`: The buttons.
+- `semanticLabel`: The name for a screen reader.
 
 API: [TermButtonGroup](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermButtonGroup-class.html)
 

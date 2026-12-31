@@ -51,16 +51,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The destinations.
-- `selectedIndex`: The current place.
-- `onDestinationSelected`: Called with the place chosen.
-- `body`: The app's own pages (`SketchScaffold`); null for `SketchScaffold.branches`.
-- `header`: The side column's header (from 1024): the app's name.
-- `action`: A key over the rail's destinations (600 to 1024): the main action.
-- `wideAction`: The same action as a button with a label, under the side column's header.
-- `sideFooter`: The side column's foot.
-- `showNavigation`: Whether the navigation bar shows on a phone.
-- `modeForWidth`: How the destinations show at the shell's width: `modeFor` by default.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the pressed destination.
+- `body`: The content; null with `SketchScaffold.branches`.
+- `header`: The app's name or logo at the top of the side navigation, on one line, such as `Text('Shelf')`.
+- `action`: A button for the app's main action, above the destinations in the rail and the side navigation.
+- `wideAction`: The same button for the side navigation, where there is space for a label; null uses `action`.
+- `sideFooter`: A widget at the bottom of the side navigation, such as the user's account.
+- `showNavigation`: Whether the bar of a phone shows.
+- `modeForWidth`: Chooses a bar, a rail or a side navigation for a width; `modeFor` by default.
 
 API: [SketchScaffold](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchScaffold-class.html)
 

@@ -69,14 +69,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `slices`: The parts, the greatest first where their order is free.
-- `semanticLabel`: The chart's name for a screen reader, which then says what the data shows.
-- `innerRadius`: How much of the radius stays open in the middle, from 0 to 1.
-- `center`: What stands in the open middle: a total.
-- `size`: How wide it is.
-- `legend`: Whether the names of the slices stand over it.
-- `valueFormat`: How the amounts are written.
-- `onActiveSliceChanged`: Called with the picked slice's place, or null when it is let go.
+- `slices`: The slices, in order.
+- `semanticLabel`: The name for a screen reader.
+- `innerRadius`: The radius of the hole in the middle, as a fraction of the whole radius from 0 to 1.
+- `center`: What is in the hole, such as the total.
+- `size`: The width and the height.
+- `legend`: Whether the names of the slices are listed above it.
+- `valueFormat`: How a value is written; as a plain number when null.
+- `onActiveSliceChanged`: Called with the index of the picked slice, and with null when none is picked.
 
 API: [AntPieChart](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntPieChart-class.html)
 

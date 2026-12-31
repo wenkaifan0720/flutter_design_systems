@@ -52,11 +52,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `trailing`: The unit after the number, inside the window: here `kg`.
-- `leading`: A glyph or words before the text in the window.
-- `label`: The field's name, over its window.
-- `keyboardType`: The keyboard a phone shows: numbers with a decimal point.
-- `onChanged`: Called with the text as it changes.
+- `trailing`: Something after the text, such as a button to clear it or a unit.
+- `leading`: An icon before the text.
+- `label`: The label above it.
+- `keyboardType`: The kind of keyboard to show, such as one for numbers.
+- `onChanged`: Called as the text changes.
 
 API: [PolariscopeTextField](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeTextField-class.html)
 

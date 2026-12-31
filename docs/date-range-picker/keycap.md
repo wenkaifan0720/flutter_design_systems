@@ -131,14 +131,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The days chosen.
+- `value`: The chosen range; null for none.
 - `firstDate`: The first day that can be chosen.
-- `lastDate`: The last.
-- `onChanged`: Called with a whole range; null turns it off.
-- `labelText`: The label above the key.
-- `currentDate`: Today; the clock's when null.
-- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
-- `well`: Whether it lies in a well, as a form's text fields do, not on a key.
+- `lastDate`: The last day that can be chosen.
+- `onChanged`: Called with the range when its last day is chosen; null disables it.
+- `labelText`: The label above it.
+- `currentDate`: The day marked as today; null takes the device's date.
+- `namedRanges`: Ranges to choose by name, such as "Last 7 days", beside the calendar or in a row above it.
+- `well`: Whether it looks like a text field and not like a button, for a form with text fields.
 
 API: [KeycapDateRangePicker](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapDateRangePicker-class.html)
 

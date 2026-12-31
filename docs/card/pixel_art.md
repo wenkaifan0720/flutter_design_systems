@@ -60,12 +60,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: What the card holds.
-- `onTap`: Called when the card is pressed; a pressable card sinks onto its drop.
-- `selected`: Whether it is the chosen one: its frame doubles in the fill colour.
-- `padding`: The room inside, in art pixels.
-- `semanticLabel`: What a screen reader says for a pressable card.
-- `style`: Overrides, over PixelThemeData.cardStyle.
+- `child`: The content.
+- `onTap`: Called when pressed; null for a card that can't be pressed.
+- `selected`: Whether it is the selected one of several.
+- `padding`: The padding on every side, in art pixels.
+- `semanticLabel`: What a screen reader reads for a card that can be pressed.
+- `style`: Its style, over `PixelThemeData.cardStyle`.
 
 API: [PixelCard](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelCard-class.html)
 

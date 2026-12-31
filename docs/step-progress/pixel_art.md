@@ -58,8 +58,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: Each step's name.
-- `currentStep`: The step under way (from 0); steps' length once all are done.
+- `steps`: The names of the steps, in order.
+- `currentStep`: The index of the current step; the number of steps when all are done.
 
 API: [PixelStepProgress](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelStepProgress-class.html)
 

@@ -55,12 +55,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: Called when the button is pressed. Null disables it.
-- `child`: The label, usually a `Text`.
-- `icon`: An icon before the label, usually an `OneIcon`.
-- `onLongPress`: Called when the button is held down.
-- `isDestructiveAction`: Whether the action deletes or ends something. The label turns red.
-- `loading`: Whether the action is still running. Dots go round in the button, and presses are ignored.
+- `onPressed`: Called when pressed; null disables it.
+- `child`: The label.
+- `icon`: The icon before the label.
+- `onLongPress`: Called on a long press.
+- `isDestructiveAction`: Whether it deletes something: the label or, on a main button, the background is red.
+- `loading`: Whether the action is still running. Presses are then ignored.
 
 API: [OneButton](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneButton-class.html)
 

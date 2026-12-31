@@ -76,16 +76,16 @@ void main() => runApp(
 ## Parameters
 
 - `series`: The series.
-- `semanticLabel`: The chart's name, for a screen reader.
-- `xAxis`: How x reads.
-- `categories`: The categories' names, with `RawChartXAxis.band`.
-- `formatX`: An x value as text.
-- `formatY`: A y value as text.
-- `yIncludesZero`: Whether the y axis starts at 0.
-- `height`: Its height.
-- `semanticSummary`: What it shows, in a sentence, for a screen reader.
-- `onActivePointChanged`: Called as a point is picked (null when none is).
-- `style`: Overrides, over `CarbonThemeData.chartStyle`: the background behind it (`RawStyle.backgroundColor`), the axis line (`RawStyle.side`, else `RawStyle.sideColor`), the text on the axes and in the legend (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the first series' colour (`RawStyle.iconColor`; the others the theme's tones), the overlay behind a bar chart's picked category (`RawStyle.overlayColor`, hovered), the padding round the plot (`RawStyle.padding`), its size and the spring a pick moves on (`RawStyle.motion`).
+- `semanticLabel`: The name for a screen reader.
+- `xAxis`: What the x of the points is.
+- `categories`: The names of the categories, for `RawChartXAxis.band`.
+- `formatX`: The text of an x value; null writes it as `xAxis` says.
+- `formatY`: The text of a y value; null writes the plain number.
+- `yIncludesZero`: Whether the y axis starts at zero; otherwise it fits the values.
+- `height`: The height of the chart with its labels, but without the legend.
+- `semanticSummary`: What a screen reader reads about the data; null builds a sentence from it.
+- `onActivePointChanged`: Called with the point that is picked, or with null when none is.
+- `style`: Its style, over `CarbonThemeData.chartStyle`: `side` and `sideColor` are the line of the x axis, `foregroundColor` and `textStyle` the texts, `iconColor` the first series, `padding` the room around the lines.
 
 API: [CarbonLineChart](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonLineChart-class.html)
 

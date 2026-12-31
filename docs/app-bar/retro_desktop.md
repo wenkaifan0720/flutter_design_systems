@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Identifies the current screen.
-- `actions`: Widgets at the action end of the bar.
+- `title`: The title.
+- `actions`: The buttons at the end.
 
 API: [RetroDesktopAppBar](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopAppBar-class.html)
 

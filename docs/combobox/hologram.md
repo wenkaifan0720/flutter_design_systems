@@ -55,13 +55,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: What it offers.
-- `onSelected`: Called with the option taken.
-- `value`: The option taken.
-- `displayStringForOption`: An option's words.
-- `labelText`: Its label, over it.
-- `requireSelection`: Whether words that match no option go back to the option taken when the field loses focus.
-- `menuStyle`: Overrides for the panel and its rows, as `HologramMenu.style`.
+- `options`: The options.
+- `onSelected`: Called with the chosen option.
+- `value`: The chosen option.
+- `displayStringForOption`: The text of an option.
+- `labelText`: The label above it.
+- `requireSelection`: Whether a text that matches no option changes back to the chosen one when the field loses the focus.
+- `menuStyle`: The style of the list and its rows, as `HologramMenu.style`.
 
 API: [HologramCombobox](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramCombobox-class.html)
 

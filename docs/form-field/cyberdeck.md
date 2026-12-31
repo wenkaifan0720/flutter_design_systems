@@ -51,12 +51,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The wrapped input control.
-- `labelText`: Label displayed above `child`.
-- `helperText`: Helper copy displayed below `child`.
-- `errorText`: Validation error displayed below `child` in the error colour.
-- `required`: Whether the field is required.
-- `enabled`: Whether the field is enabled.
+- `child`: The control.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `required`: Whether it has to be filled in.
+- `enabled`: Whether it can be used.
 
 API: [CyberdeckFormField](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckFormField-class.html)
 

@@ -52,10 +52,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the attachment field.
-- `onBrowse`: Opens the browser’s file chooser.
-- `files`: Files already selected.
-- `onRemoved`: Removes the chosen file from this example.
+- `labelText`: The label, in the top of the frame.
+- `onBrowse`: Called when its button is pressed; null disables it.
+- `files`: The names of the files.
+- `onRemoved`: Called with the index of the file whose remove button is pressed; null shows none.
 
 API: [TermFileField](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermFileField-class.html)
 

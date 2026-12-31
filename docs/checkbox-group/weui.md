@@ -66,17 +66,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The choices.
-- `labelOf`: The words of a choice.
-- `value`: What is on.
-- `onChanged`: Called with what is on after a press; null turns the group off.
-- `isEnabled`: Whether a choice can be used; all can when null.
-- `labelText`: The group's name.
-- `helperText`: A line of help under it.
-- `errorText`: What is wrong, in place of `helperText`.
-- `required`: Whether at least one has to be on.
-- `selectAllLabel`: The words of a checkbox over the others that turns all on or off.
-- `direction`: Under each other, or in lines.
+- `options`: The options, in order.
+- `labelOf`: The label of an option.
+- `value`: The checked options.
+- `onChanged`: Called with the checked options; null disables all of them.
+- `isEnabled`: Whether an option can be selected; all can when null.
+- `labelText`: The label.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `required`: Whether at least one must be checked.
+- `selectAllLabel`: The label of a checkbox above the options that checks all of them; null shows none.
+- `direction`: Whether the options are below each other or side by side.
 
 API: [WeCheckboxGroup](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeCheckboxGroup-class.html)
 

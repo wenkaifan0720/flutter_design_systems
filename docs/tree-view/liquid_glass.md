@@ -71,11 +71,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Holds the nodes, which are open and which are chosen.
-- `labelOf`: A node's words, which a screen reader says too.
-- `iconOf`: A node's picture before its words.
+- `controller`: The nodes, which are open and which are chosen.
+- `labelOf`: The text of a node, which a screen reader reads too.
+- `iconOf`: A node's picture before its words, mostly an `Icon`; none when null or where it gives null.
 - `onActivate`: Called with a node with nothing under it that is tapped, clicked or given Enter.
-- `semanticLabel`: What a screen reader calls the tree.
+- `semanticLabel`: The name for a screen reader.
 
 API: [GlassTree](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassTree-class.html)
 

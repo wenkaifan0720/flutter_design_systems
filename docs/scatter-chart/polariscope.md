@@ -57,12 +57,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The groups: each a `PolariscopeChartSeries` of points at x and y.
-- `semanticLabel`: What the chart shows, for a screen reader.
-- `formatX`: How an x value is written.
-- `formatY`: How a value is written on the axis and in the readout.
-- `height`: The chart's height.
-- `onActivePointChanged`: Receives the picked point as a pointer or the arrow keys move.
+- `series`: The series.
+- `semanticLabel`: The name for a screen reader.
+- `formatX`: Writes an x value.
+- `formatY`: Writes a y value.
+- `height`: Its height.
+- `onActivePointChanged`: Called with the picked point, or with null when none is picked any more.
 
 API: [PolariscopeScatterChart](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeScatterChart-class.html)
 

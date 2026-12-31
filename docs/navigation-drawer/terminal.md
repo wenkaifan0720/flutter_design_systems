@@ -61,9 +61,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The destinations in reading order.
-- `selectedIndex`: Zero-based index of the visible page.
-- `onDestinationSelected`: Receives the index of the chosen destination.
+- `destinations`: The pages.
+- `selectedIndex`: The open page.
+- `onDestinationSelected`: Called with the page that is pressed.
 
 API: [TermSideBar](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermSideBar-class.html)
 

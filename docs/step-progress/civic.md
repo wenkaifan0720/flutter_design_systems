@@ -54,9 +54,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The steps’ names, in order.
-- `currentStep`: The step the reader is on, from 0.
-- `countLabel`: Says where the reader is; null says “Step 2 of 3”.
+- `steps`: The names of the steps, in order.
+- `currentStep`: The index of the current step.
+- `countLabel`: Writes the number of the step, which starts at 1, and the number of steps; `CivicLocalizations.stepOf` when null.
 
 API: [CivicStepIndicator](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicStepIndicator-class.html)
 

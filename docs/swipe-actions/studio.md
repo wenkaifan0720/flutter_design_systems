@@ -62,8 +62,8 @@ void main() => runApp(
 ## Parameters
 
 - `child`: The row.
-- `startActions`: What a drag toward the end shows, at the start.
-- `endActions`: What a drag toward the start shows, at the end.
+- `startActions`: The actions that a swipe toward the end shows.
+- `endActions`: The actions that a swipe toward the start shows.
 
 API: [StudioSwipeRow](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioSwipeRow-class.html)
 

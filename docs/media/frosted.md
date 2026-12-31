@@ -202,11 +202,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `image`: The image to show when available.
-- `seed`: A stable value for the fallback image treatment.
-- `aspect`: The ratio of width to height.
-- `fit`: Controls how the image fills the available space.
-- `label`: Describes the media to a screen reader.
+- `image`: The picture; null shows only the background.
+- `seed`: The text from which the background is made.
+- `aspect`: The width divided by the height; null uses the height that there is.
+- `fit`: How the picture fills the space.
+- `label`: What a screen reader reads; null for nothing.
 
 API: [FrostedMedia](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedMedia-class.html)
 

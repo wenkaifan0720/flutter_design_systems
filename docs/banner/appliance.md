@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that names the condition.
-- `message`: Explanation of what the connection change means.
-- `tone`: Chooses the notice’s visual emphasis.
-- `onClose`: Handles the notice’s close action.
+- `title`: The title: a `Text` or any widget.
+- `message`: A text below the title.
+- `tone`: What it says, which sets its light.
+- `onClose`: Called by the close button; null shows no close button.
 
 API: [ApplianceBanner](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceBanner-class.html)
 

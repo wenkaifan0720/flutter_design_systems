@@ -101,11 +101,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `images`: The pictures the viewer turns through, from an ImageProvider or a builder.
-- `index`: Which of them this small picture shows.
-- `child`: Your own small picture, in place of the image’s.
-- `onPressed`: What a press does; null opens the viewer.
-- `semanticLabel`: What a screen reader says; null reads the picture’s title.
+- `images`: The images of the viewer.
+- `index`: Which of `images` this is.
+- `child`: A small picture of your own, instead of the image.
+- `onPressed`: Called on a tap; null opens the viewer.
+- `semanticLabel`: The name for a screen reader; null uses the title of the image.
 
 API: [BrutalThumbnail](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalThumbnail-class.html)
 

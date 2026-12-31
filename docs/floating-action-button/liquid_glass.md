@@ -68,15 +68,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: What lies on the button.
+- `icon`: The icon on the button.
 - `semanticLabel`: What a screen reader says for the button.
-- `actions`: What it parts into, nearest first.
-- `openIcon`: What lies on the button while it is open, in place of `icon`.
+- `actions`: The actions it opens, the nearest first.
+- `openIcon`: The icon while the button is open, in place of `icon`.
 - `open`: Whether it is open, when the app holds it.
 - `onOpenChanged`: Asked to open or close.
-- `direction`: Where the actions lie: above it (up), or along a bar (left, right).
+- `direction`: Where the actions are: above the button, or beside it.
 - `tint`: The button's colour; the page's accent when null.
-- `color`: The colour of the `icon`; white when null.
+- `color`: The colour of the `icon`; white when null, as on a `GlassButton` with a tint.
 - `kind`: Regular or clear glass.
 
 API: [GlassFab](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassFab-class.html)

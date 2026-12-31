@@ -59,9 +59,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: What it shows now. A new value changes what stands here.
-- `builder`: Builds what a value looks like.
-- `alignment`: Where the old and the new meet while the size changes.
+- `value`: The value shown.
+- `builder`: Builds the content for a value.
+- `alignment`: Where the content stands while the size changes; null keeps the old one where it is.
 
 API: [StreamlineSwap](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineSwap-class.html)
 

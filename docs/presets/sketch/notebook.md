@@ -1,6 +1,6 @@
 # Notebook, a preset of Sketch
 
-A school notebook: ruled lines and a margin, ballpoint, steep hachures, cards that cast a hatched shadow.
+Like a school notebook: lined paper with a margin, ballpoint, and cards with a hatched shadow.
 
 - Design system: [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch.md)
 - Package: [`sketch_ui`](https://pub.dev/packages/sketch_ui), added with `flutter pub add sketch_ui`
@@ -13,7 +13,7 @@ A school notebook: ruled lines and a margin, ballpoint, steep hachures, cards th
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `SketchApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `SketchApp` the settings that `main` gives it.
 
 ```dart
 // Notebook, a preset of Sketch.

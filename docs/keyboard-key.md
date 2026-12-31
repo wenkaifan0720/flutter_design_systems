@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What is on the key.
-- `semanticLabel`: What a screen reader says in its place.
+- `label`: The name of the key.
+- `semanticLabel`: The name for a screen reader, such as "Command" for "⌘".
 
 API: [AntKbd](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntKbd-class.html)
 

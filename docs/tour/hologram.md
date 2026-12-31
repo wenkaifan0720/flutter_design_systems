@@ -91,12 +91,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The steps: `HologramTourStep`s, each with a target's key, a title and words; no target centres the card.
-- `step`: The step shown; null when the tour is not on.
-- `onStepChanged`: Called with the step to show, or null to end the tour.
-- `child`: The page the tour walks.
-- `onFinish`: Called when the last step's Done is pressed.
-- `style`: Overrides, over `HologramThemeData.tourStyle`.
+- `steps`: The steps.
+- `step`: The index of the step to show; null for none.
+- `onStepChanged`: Called with the step to show next, or null when the tour ends.
+- `child`: The page.
+- `onFinish`: Called when the button of the last step is pressed.
+- `style`: Its style, over `HologramThemeData.tourStyle`.
 
 API: [HologramTour](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramTour-class.html)
 

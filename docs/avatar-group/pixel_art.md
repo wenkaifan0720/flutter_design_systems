@@ -69,11 +69,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The people: PixelAvatars.
-- `max`: The most tiles shown before the count.
-- `size`: A tile's side, in art pixels.
-- `overlap`: How far each tile sits over the one before, in art pixels.
-- `semanticLabel`: The group's name, for a screen reader.
+- `children`: The avatars.
+- `max`: How many are shown; the rest are counted.
+- `size`: The size of the avatars in art pixels.
+- `overlap`: How many art pixels of each are covered by the one before it.
+- `semanticLabel`: The name for a screen reader.
 
 API: [PixelAvatarGroup](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelAvatarGroup-class.html)
 

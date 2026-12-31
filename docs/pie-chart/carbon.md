@@ -70,15 +70,15 @@ void main() => runApp(
 ## Parameters
 
 - `slices`: The slices.
-- `semanticLabel`: The chart's name, for a screen reader.
-- `formatValue`: A value as text.
-- `centerLabel`: Text in the middle while nothing is picked (a total; a `Text` takes the figure text style).
-- `centerCaption`: Smaller text under `centerLabel`.
-- `size`: Its side.
-- `holeRadius`: The hole's share of the radius; 0 is a full pie.
-- `semanticSummary`: What it shows, in a sentence, for a screen reader.
-- `onActiveSliceChanged`: Called as a slice is picked (null when none is).
-- `style`: Overrides, over `CarbonThemeData.chartStyle`: the background under each slice and in its seams (`RawStyle.backgroundColor`), the first slice's colour (`RawStyle.iconColor`; the others the theme's tones), the text in the middle and in the legend (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the padding round the pie (`RawStyle.padding`), its size and the spring a pick moves on (`RawStyle.motion`).
+- `semanticLabel`: The name for a screen reader.
+- `formatValue`: The text of a value; null writes the plain number.
+- `centerLabel`: The text in the middle while no slice is picked, such as a total.
+- `centerCaption`: A smaller text under `centerLabel`.
+- `size`: The width and height of the ring.
+- `holeRadius`: The size of the hole, from 0 for none to just under 1.
+- `semanticSummary`: What a screen reader reads about the data; null builds a sentence from it.
+- `onActiveSliceChanged`: Called with the index of the slice that is picked, or with null when none is.
+- `style`: Its style, over `CarbonThemeData.chartStyle`: `iconColor` is the first slice, `backgroundColor` the gaps between the slices, `foregroundColor` and `textStyle` the texts, the size that of the ring.
 
 API: [CarbonPieChart](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonPieChart-class.html)
 

@@ -145,13 +145,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Holds the rows, the columns, the sorting, the current page and the selection.
-- `cellBuilder`: Builds the content of a cell.
+- `controller`: The rows and the columns.
+- `cellBuilder`: Builds a cell.
 - `selectable`: Whether rows can be selected.
-- `onActivate`: Called when a row is opened with Enter or a double tap.
-- `flexOf`: The share of the width a column gets. By default 1.
-- `selectAllLabel`: The name of the box that selects the whole page, for a screen reader.
-- `detailBuilder`: Builds what opens below a row.
+- `onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
+- `flexOf`: The share of the width of a column; the same for all when null.
+- `selectAllLabel`: The name of the checkbox for all rows, for a screen reader; "Select all" in the app's language when null.
+- `detailBuilder`: Builds what a row shows when it is open; null for a row that can't be opened.
 
 API: [SpectrumDataTable](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumDataTable-class.html)
 

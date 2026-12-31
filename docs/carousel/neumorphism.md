@@ -68,14 +68,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: The accessible name of the strip and its dots.
-- `children`: The items, one to a page.
-- `height`: The items' height.
-- `initialPage`: Selects the page shown initially.
-- `onChanged`: Reports the item that settled in view.
-- `controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Whether the strip takes focus when it first shows.
+- `semanticLabel`: The name for a screen reader.
+- `children`: The slides.
+- `height`: The height of the slides.
+- `initialPage`: The index of the first slide.
+- `onChanged`: Called with the index of the slide that has come to a stop.
+- `controller`: Turns the slides from elsewhere, as a `PageController` does for a `PageView`.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [NeumorphicCarouselView](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicCarouselView-class.html)
 

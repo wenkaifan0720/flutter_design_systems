@@ -69,7 +69,7 @@ void main() => runApp(
 - `onChanged`: Called with the option chosen.
 - `labelOf`: An option's words, on the button and in the menu; its `toString` when null.
 - `semanticLabel`: What a screen reader calls it, before the value.
-- `glass`: Whether the button is glass, as in a toolbar or over a photo; off, as in a page's content, it is accent words on the page.
+- `glass`: Whether the button is made of glass, as in a toolbar or over a photo.
 - `kind`: Regular or clear glass for the button, with `glass`.
 
 API: [GlassMenuPicker](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassMenuPicker-class.html)

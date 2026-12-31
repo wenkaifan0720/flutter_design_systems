@@ -64,11 +64,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Its label, over it.
-- `hintText`: Its hint, in it while it is empty.
-- `onChanged`: Called as the words change, and with '' when they are cleared.
-- `onSubmitted`: Called with the words on the keyboard's Search.
-- `semanticLabel`: What a screen reader calls it without a label.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `onChanged`: Called when the text changes, also when it is cleared.
+- `onSubmitted`: Called with the text when the user presses the keyboard's Search key.
+- `semanticLabel`: The name for a screen reader; null uses the label, or "Search" in the user's language.
 
 API: [HologramSearchField](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramSearchField-class.html)
 

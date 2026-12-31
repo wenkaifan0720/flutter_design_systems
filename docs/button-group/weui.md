@@ -63,9 +63,9 @@ void main() => runApp(
 ## Parameters
 
 - `items`: The buttons.
-- `iconsOnly`: Whether an item with an icon shows that alone.
+- `iconsOnly`: Whether buttons with an icon show only the icon.
 - `expand`: Whether they share the whole width.
-- `semanticLabel`: The group's name for a screen reader.
+- `semanticLabel`: The name for a screen reader.
 
 API: [WeButtonGroup](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeButtonGroup-class.html)
 

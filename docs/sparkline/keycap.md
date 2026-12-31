@@ -69,10 +69,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The values, oldest first.
-- `semanticLabel`: What it shows and which way it goes, for a screen reader.
-- `width`: Its width.
-- `height`: Its height.
+- `values`: The values, the oldest first.
+- `semanticLabel`: The name for a screen reader.
+- `width`: The width.
+- `height`: The height.
 
 API: [KeycapSparkline](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapSparkline-class.html)
 

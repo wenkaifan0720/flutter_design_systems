@@ -64,9 +64,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `hintText`: Prompt shown before a query is entered.
-- `onChanged`: Filters the titles as the query changes.
-- `onSubmitted`: Applies the current query from Enter or the search button.
+- `hintText`: Shown while it is empty.
+- `onChanged`: Called with the text while it changes.
+- `onSubmitted`: Called with the text to search for; null disables the button.
 
 API: [CivicSearchField](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicSearchField-class.html)
 

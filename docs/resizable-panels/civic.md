@@ -43,12 +43,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `first`: The pane at the start.
-- `second`: The pane at the end.
-- `initialFraction`: The share of the width the first pane starts with.
-- `minFirst`: The first pane’s least width.
-- `minSecond`: The second pane’s least width.
-- `semanticLabel`: Names the divider for a screen reader.
+- `first`: The pane at the start or at the top.
+- `second`: The pane at the end or at the bottom.
+- `initialFraction`: The size of `first` at the beginning, when `fraction` is null.
+- `minFirst`: The least width of `first`, or its height.
+- `minSecond`: The least width of `second`, or its height.
+- `semanticLabel`: The name of the line for a screen reader; "Resize panes" in the app's language when null.
 
 API: [CivicSplitView](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicSplitView-class.html)
 

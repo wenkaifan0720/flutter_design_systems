@@ -189,17 +189,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Its name, over it.
-- `hintText`: What stands in it while it is empty.
-- `controller`: Its text; its own when null.
-- `helperText`: A line of help under it.
-- `errorText`: What is wrong, in place of `helperText`.
-- `allowClear`: Whether a cross empties it once there is something in it.
-- `suggestion`: How the text could read: what it has beyond the text typed stands after the cursor in grey. Tab takes it, or the small button behind it.
-- `variant`: How its box looks; as its form says when null.
-- `size`: How large it is; its form's size when null, and the middle one outside one. A phone's field has one size.
-- `onChanged`: Called with the text at each change.
-- `onSubmitted`: Called with the text when the reader is done with it.
+- `labelText`: The label.
+- `hintText`: Shown while it is empty.
+- `controller`: The controller of the text; null creates one.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `allowClear`: Whether a button that deletes the text is shown when there is some.
+- `suggestion`: A whole text that starts with what the user typed.
+- `variant`: How the field looks; when null, as in its form.
+- `size`: The size on a desktop; when null, that of its form, or `AntSize.middle` without one.
+- `onChanged`: Called with the text when it changes.
+- `onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
 
 API: [AntInput](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntInput-class.html)
 

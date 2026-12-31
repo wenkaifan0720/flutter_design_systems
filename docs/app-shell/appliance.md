@@ -60,11 +60,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `header`: Names the app beside its navigation on wider windows.
-- `destinations`: The destinations, each an icon and a label, in reading order.
-- `selectedIndex`: The place on screen.
-- `onSelected`: Receives the place the reader chooses.
-- `branches`: Builds each place’s first page; each place keeps its own pages, and choosing it again returns to its first.
+- `header`: A widget at the top of the side navigation, as a logo.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the selected destination.
+- `onSelected`: Called with the index of the destination the user pressed.
+- `branches`: The first page of each destination; null with `body`.
 
 API: [ApplianceScaffold](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceScaffold-class.html)
 

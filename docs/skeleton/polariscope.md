@@ -65,9 +65,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `width`: The bar's width; null fills the row.
-- `height`: The bar's height; `PolariscopeSkeleton.circle` gives a disc.
-- `semanticLabel`: What is loading, for a screen reader.
+- `width`: The width; null fills the space, or is 160 in a `Row`.
+- `height`: The height.
+- `semanticLabel`: The name for a screen reader; "Loading" in the app's language when null.
 
 API: [PolariscopeSkeleton](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeSkeleton-class.html)
 

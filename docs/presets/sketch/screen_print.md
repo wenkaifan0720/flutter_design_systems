@@ -1,14 +1,14 @@
 # Screen print, a preset of Sketch
 
-A poster pulled in three inks: cobalt lines and words, flat yellow keys and mint tags, and a solid shadow a little out of register.
+Like a poster in three colours: blue lines and text, yellow buttons, mint tags, and a solid shadow slightly out of place.
 
 - Design system: [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch.md)
-- After: [PlopUI](https://plopui.com), MIT
+- Based on: [PlopUI](https://plopui.com), MIT
 - Package: [`sketch_ui`](https://pub.dev/packages/sketch_ui), added with `flutter pub add sketch_ui`
 
 ## What it changes
 
-- Corners: square → 14 px
+- Corner radius: square → 14 px
 - Line thickness: 100% → 180%
 - Line wobble: 100% → 50%
 - Fill: hatched → flat
@@ -16,13 +16,12 @@ A poster pulled in three inks: cobalt lines and words, flat yellow keys and mint
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `SketchApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `SketchApp` the settings that `main` gives it.
 
 ```dart
-// Screen print, a preset of Sketch after PlopUI (MIT).
+// Screen print, a preset of Sketch based on PlopUI (MIT).
 // Add the package first: flutter pub add sketch_ui
 import 'package:sketch_ui/sketch_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 SketchThemeData themeFor(Brightness brightness) =>
     screenPrintStyle(screenPrintPalette(brightness));

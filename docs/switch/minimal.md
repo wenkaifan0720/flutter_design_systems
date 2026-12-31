@@ -54,9 +54,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Names the setting in both states.
-- `value`: Whether reminders are on.
-- `onChanged`: Applies the new setting immediately.
+- `label`: What it switches, as a `Text`: the name for a screen reader, and shown with `showLabel`.
+- `value`: Whether it is on.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [MinimalSwitch](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalSwitch-class.html)
 

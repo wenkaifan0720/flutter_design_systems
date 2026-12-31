@@ -50,10 +50,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Names the operation while it is running.
-- `size`: Sets the spinner size.
-- `below`: Places the label beside or below the spinner.
-- `value`: Sets determinate progress when a fraction is known.
+- `label`: The text next to the ring; when null, a screen reader says "Loading" in the app's language.
+- `size`: Fluent's `size`: how large it turns.
+- `below`: Whether the label is below the ring; false puts it after the ring.
+- `value`: How far it is, from 0 to 1; null lets it turn.
 
 API: [Fluent2Spinner](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Spinner-class.html)
 

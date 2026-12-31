@@ -65,8 +65,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The entries.
-- `style`: Overrides the component’s themed appearance for this instance.
+- `entries`: The entries, in order.
+- `style`: Its style, over `ApplianceThemeData.listTileStyle`.
 
 API: [ApplianceTimeline](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceTimeline-class.html)
 

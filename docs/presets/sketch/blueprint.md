@@ -1,6 +1,6 @@
 # Blueprint, a preset of Sketch
 
-A whiteprint in light mode, chalk on a blueprint in dark mode: a grid, long runs past the corners, dashed fills.
+Like a building plan: on white in light mode and on blue in dark mode, with a grid and lines that run past the corners.
 
 - Design system: [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch.md)
 - Package: [`sketch_ui`](https://pub.dev/packages/sketch_ui), added with `flutter pub add sketch_ui`
@@ -15,7 +15,7 @@ A whiteprint in light mode, chalk on a blueprint in dark mode: a grid, long runs
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `SketchApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `SketchApp` the settings that `main` gives it.
 
 ```dart
 // Blueprint, a preset of Sketch.

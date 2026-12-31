@@ -39,12 +39,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Its heading.
-- `child`: What it holds.
-- `subtitle`: A line under the heading.
+- `title`: The title.
+- `child`: What it shows when it is open.
+- `subtitle`: A second line below the title.
 - `expanded`: Whether it is open, when the caller keeps it; null: it keeps its own.
-- `initiallyExpanded`: Whether it starts open when it keeps its own.
-- `onExpansionChanged`: It opened (true) or closed.
+- `initiallyExpanded`: Whether it is open at first, when `expanded` is null.
+- `onExpansionChanged`: Called with true when it opens, and with false when it closes.
 
 API: [LacquerDisclosure](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerDisclosure-class.html)
 

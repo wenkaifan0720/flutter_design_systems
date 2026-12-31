@@ -66,9 +66,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `crumbs`: The path from the top level to the current page. Each `SpectrumCrumb` has a label; a parent also has `onPressed`.
-- `semanticLabel`: The name of the path, for a screen reader.
-- `size`: Medium or large.
+- `crumbs`: The pages, from the first page down to the current one.
+- `semanticLabel`: The name for a screen reader.
+- `size`: The size of the text.
 
 API: [SpectrumBreadcrumbs](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumBreadcrumbs-class.html)
 

@@ -55,11 +55,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `page`: The page shown, from 0.
-- `pageCount`: How many pages there are.
-- `onPageChanged`: Called with the page chosen; null turns the keys off.
+- `page`: The index of the current page, from 0.
+- `pageCount`: The number of pages.
+- `onPageChanged`: Called with the index of the chosen page; null disables it.
 - `semanticLabel`: What a screen reader calls the pages.
-- `style`: Overrides, over `HologramThemeData.paginationStyle`.
+- `style`: Its style, over `HologramThemeData.paginationStyle`.
 
 API: [HologramPagination](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramPagination-class.html)
 

@@ -69,13 +69,13 @@ void main() => runApp(
 ## Parameters
 
 - `children`: The rows, usually `AntListItem`s.
-- `header`: What stands over them.
-- `footer`: What stands under them.
-- `bordered`: Whether a line is round them on a computer.
-- `inset`: Whether they stand on a card of their own on a phone.
+- `header`: What is above the rows, such as a title.
+- `footer`: What is below the rows.
+- `bordered`: Whether it has a border on a desktop.
+- `inset`: Whether it is a card with space around it on a phone.
 - `split`: Whether a line is between two rows.
-- `size`: How much room the rows leave on a computer.
-- `semanticLabel`: What a screen reader calls it.
+- `size`: The size of the rows on a desktop.
+- `semanticLabel`: The name for a screen reader.
 
 API: [AntList](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntList-class.html)
 

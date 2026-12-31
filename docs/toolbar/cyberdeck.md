@@ -87,9 +87,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the toolbar for assistive technology.
-- `framed`: Sets the controls on a quiet cut bar.
-- `children`: Bold, Italic and Underline icon buttons that invert while `isSelected`, and Clear formatting.
+- `semanticLabel`: The name for a screen reader.
+- `framed`: Whether there is a panel around them.
+- `children`: The buttons.
 
 API: [CyberdeckButtonGroup](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckButtonGroup-class.html)
 

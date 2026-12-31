@@ -1,27 +1,26 @@
 # Arcade, a preset of Keycap
 
-A gaming board, dark in light mode too: a magenta key and a magenta light through the legends.
+Like a gaming keyboard: dark, also in light mode, with a magenta key and magenta light through the labels.
 
 - Design system: [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap.md)
 - Package: [`keycap_ui`](https://pub.dev/packages/keycap_ui), added with `flutter pub add keycap_ui`
 
 ## What it changes
 
-- Corners: 12 px → 16 px
-- Key tops: hollow → dished
-- Light: round the key → through the letters
+- Corner radius: 8 px → 12 px
+- Top of the keys: hollow → dished
+- Light: around the key → through the letters
 - Sheen: 0% → 70%
-- Controls: standard → a little closer
+- Control size: standard → a little closer
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `KeycapApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `KeycapApp` the settings that `main` gives it.
 
 ```dart
 // Arcade, a preset of Keycap.
 // Add the package first: flutter pub add keycap_ui
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 KeycapThemeData themeFor(Brightness brightness) =>
     arcadeStyle(arcadePalette(brightness), brightness);

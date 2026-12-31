@@ -1,21 +1,21 @@
 # Brand house, a preset of Art Deco
 
-A brand's own typefaces and green, a setback fret, a wider main button.
+Dark green lacquer and gold, with other typefaces, another pattern along the edges and a wider main button.
 
 - Design system: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md)
 - Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`
 
 ## What it changes
 
-- Headings: Marcellus → Playfair Display
-- Type: Jost → Inter
+- Heading typeface: Marcellus → Playfair Display
+- Typeface: Jost → Inter
 - Button height: 44 px → 48 px
 - Frame: ribbed → stepped
-- Checkboxes: 22 px → 24 px
+- Checkbox size: 22 px → 24 px
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `LacquerApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `LacquerApp` the settings that `main` gives it.
 
 ```dart
 // Brand house, a preset of Art Deco.

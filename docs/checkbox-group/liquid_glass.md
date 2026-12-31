@@ -91,7 +91,7 @@ void main() => runApp(
 - `value`: Checked (true), clear (false) or mixed (null, with `tristate`).
 - `onChanged`: Called with the new value when it is tapped: true for a clear or a mixed box, false for a checked one.
 - `tristate`: Whether `value` may be null, drawn mixed.
-- `label`: Its words, after the box (before it, right to left).
+- `label`: The label, after the box.
 
 API: [GlassCheckbox](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassCheckbox-class.html)
 

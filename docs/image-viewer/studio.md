@@ -101,11 +101,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `images`: The pictures the viewer turns through, from an ImageProvider or a builder.
-- `index`: Which of them this small picture shows.
-- `child`: Your own small picture, in place of the image’s.
-- `onPressed`: What a press does; null opens the viewer.
-- `semanticLabel`: What a screen reader says; null reads the picture’s title.
+- `images`: All images that the viewer shows.
+- `index`: Which of the `images` this one is.
+- `child`: A widget in place of the small picture.
+- `onPressed`: Called when pressed; null opens the viewer.
+- `semanticLabel`: The name for a screen reader; null uses the title of the image.
 
 API: [StudioThumbnail](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioThumbnail-class.html)
 

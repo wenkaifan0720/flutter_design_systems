@@ -56,12 +56,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: Called when the link is pressed. Null disables it.
-- `child`: The text of the link, usually a `Text`.
-- `focusNode`: The focus node of the link.
-- `autofocus`: Whether it takes the focus when it appears.
-- `semanticLabel`: What a screen reader reads instead of the text.
-- `style`: The feel for this link: `accent` is its colour, and `press` how dark its background gets under a finger.
+- `onPressed`: Called when pressed; null disables it.
+- `child`: The text.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `semanticLabel`: The name for a screen reader; null reads the text.
+- `style`: Its style, over `HyperThemeData.linkStyle`: the text, the space around it and the mouse cursor.
 
 API: [HyperLink](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperLink-class.html)
 

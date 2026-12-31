@@ -67,7 +67,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The events, from the top down. Each `NothingTimelineEntry` has a title, and can have a time, details, a status, and a mark of its own such as `NothingWorkMark`.
+- `entries`: The events, from the top.
 
 API: [NothingTimeline](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingTimeline-class.html)
 

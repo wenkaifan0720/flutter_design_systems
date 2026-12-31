@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The label above the field.
-- `options`: Suggestions, filtered by the text typed.
-- `values`: The tags.
-- `onChanged`: The new tags; a disabled input ignores it.
+- `labelText`: The label above it.
+- `options`: The options to suggest.
+- `values`: The values, in order.
+- `onChanged`: Called with the new values.
 
 API: [ClayTagInput](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayTagInput-class.html)
 

@@ -67,9 +67,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `width`: Its width, in art pixels; the room it is given when null.
-- `height`: Its height, in art pixels.
-- `semanticLabel`: What a screen reader says is loading.
+- `width`: The width in art pixels; null fills the space, or is 80 in a `Row`.
+- `height`: The height in art pixels.
+- `semanticLabel`: The name for a screen reader, such as "Loading tasks"; null for none.
 
 API: [PixelSkeleton](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelSkeleton-class.html)
 

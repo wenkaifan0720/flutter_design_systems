@@ -43,8 +43,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `builder`: Builds the contents of the sheet.
-- `barrierDismissible`: Allows a press outside the sheet to close it.
+- `builder`: Builds the content of the sheet.
+- `barrierDismissible`: Whether a press outside closes the sheet.
 
 API: [showBrutalSheet](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/showBrutalSheet.html)
 

@@ -89,9 +89,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: Where the work stands.
-- `size`: Its side, at the reader's normal text size; it grows with the text.
-- `semanticLabel`: What a screen reader hears; null: the state in words; empty: nothing.
+- `state`: The state.
+- `size`: The width and height.
+- `semanticLabel`: The name for a screen reader; the state in the app's language when null.
 
 API: [AntWorkMark](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntWorkMark-class.html)
 

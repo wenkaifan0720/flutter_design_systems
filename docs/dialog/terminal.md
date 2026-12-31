@@ -48,11 +48,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that identifies the dialog.
-- `content`: Widget inside the box-drawn pane.
-- `actions`: Action buttons in reading order.
-- `footer`: Key hints in the bottom line.
-- `cols`: Maximum width in character cells.
+- `title`: Its title.
+- `content`: What it says.
+- `actions`: Its buttons, the main one last.
+- `footer`: The text in the bottom of the frame, such as "esc cancel".
+- `cols`: Its greatest width, in cells.
 
 API: [TermDialog](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermDialog-class.html)
 

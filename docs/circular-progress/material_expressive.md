@@ -53,10 +53,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the operation while it is running.
-- `wavy`: Selects a wavy animated track.
-- `value`: Sets determinate progress when a fraction is known.
-- `color`: Overrides the spinner's colour.
+- `semanticLabel`: The name for a screen reader.
+- `wavy`: Whether it is a wave.
+- `value`: How much is done, from 0 to 1; null when that isn't known.
+- `color`: The colour; the theme's when null.
 
 API: [ExpressiveCircularProgressIndicator](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveCircularProgressIndicator-class.html)
 

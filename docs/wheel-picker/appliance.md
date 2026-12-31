@@ -62,9 +62,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: Days available in order.
-- `value`: Currently selected day.
-- `onChanged`: Receives the day at the selected stop.
+- `options`: The options, in the order of the clock.
+- `value`: The value of the chosen option.
+- `onChanged`: Called with the value the user chose; null disables it.
 
 API: [ApplianceKnob](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceKnob-class.html)
 

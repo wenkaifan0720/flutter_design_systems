@@ -70,13 +70,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `itemCount`: How many slides.
-- `itemBuilder`: Builds slide index.
-- `semanticLabel`: What a screen reader calls it.
-- `height`: The slides' height.
-- `viewportFraction`: Each slide's share of the width.
-- `onPageChanged`: Called as the slide shown changes.
-- `controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
+- `itemCount`: How many slides there are.
+- `itemBuilder`: Builds the slide at an index.
+- `semanticLabel`: The name for a screen reader.
+- `height`: The height of a slide at the normal text size.
+- `viewportFraction`: How much of the width a slide takes; below 1, the next ones can be seen.
+- `onPageChanged`: Called when another slide is shown.
+- `controller`: Turns the slides from your code, and tells which one is shown; null creates one.
 
 API: [LedgerCarousel](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerCarousel-class.html)
 

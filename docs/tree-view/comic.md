@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The nodes, what is open and what is picked.
-- `labelOf`: A node's label.
-- `onActivate`: Told when a leaf is pressed, or a row gets Enter.
-- `semanticLabel`: What a screen reader calls the tree.
+- `controller`: The items, and which of them are open and selected.
+- `labelOf`: The label of an item.
+- `onActivate`: Called with an item on Enter, or when one with nothing inside is pressed.
+- `semanticLabel`: The name for a screen reader.
 
 API: [ComicTreeView](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicTreeView-class.html)
 

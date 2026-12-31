@@ -57,8 +57,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `indent`: Art pixels in from the start.
-- `style`: Overrides, over PixelThemeData.dividerStyle: the dots' colour (sideColor).
+- `indent`: The space before the line, in art pixels.
+- `style`: Its style, over `PixelThemeData.dividerStyle`.
 
 API: [PixelDivider](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelDivider-class.html)
 

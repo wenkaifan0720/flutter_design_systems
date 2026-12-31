@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The text the rule breaks for.
-- `strong`: Whether it is the strong rule.
-- `total`: Whether it is the double rule over a sum.
-- `vertical`: Whether it is vertical, between columns.
+- `label`: The text in the line; it is shown in capitals.
+- `strong`: Whether it is dark.
+- `total`: Whether it is double, as above a total.
+- `vertical`: Whether it is vertical.
 
 API: [LedgerDivider](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerDivider-class.html)
 

@@ -68,11 +68,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The values, oldest first. Null leaves a gap.
-- `semanticLabel`: What the line shows, for a screen reader, such as its trend.
-- `width`: The width of the line.
-- `height`: The height of the line.
-- `style`: The feel for this line: `accent` is its colour.
+- `values`: The values, the oldest first.
+- `semanticLabel`: The name for a screen reader; null leaves it out, for a line whose text beside it says the same.
+- `width`: The width; null fills the width there is.
+- `height`: The height.
+- `style`: Its style, over `HyperThemeData.chartStyle`: the line (`HyperStyle.foregroundColor`).
 
 API: [HyperSparkline](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperSparkline-class.html)
 

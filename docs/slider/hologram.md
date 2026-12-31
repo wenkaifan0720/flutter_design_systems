@@ -59,12 +59,12 @@ void main() => runApp(
 ## Parameters
 
 - `value`: The value.
-- `onChanged`: Called as it moves; null turns it off.
-- `min`: The least value.
-- `max`: The most value.
-- `divisions`: How many steps the range has; null for any value.
-- `semanticLabel`: What a screen reader calls it.
-- `style`: Overrides, over `HologramThemeData.sliderStyle`.
+- `onChanged`: Called with the new value while it moves; null disables it.
+- `min`: The smallest value.
+- `max`: The largest value.
+- `divisions`: The number of steps; null allows any value.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `HologramThemeData.sliderStyle`.
 
 API: [HologramSlider](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramSlider-class.html)
 

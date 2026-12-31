@@ -51,12 +51,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Current rating value.
-- `onChanged`: Called when the rating changes; null disables interaction.
-- `itemCount`: Total number of diamond marks.
-- `allowHalf`: Whether half-step ratings are allowed.
-- `readOnly`: Whether the control is display-only.
-- `semanticLabel`: Screen-reader label.
+- `value`: The rating.
+- `onChanged`: Called with the new rating; null disables it.
+- `itemCount`: How many marks there are.
+- `allowHalf`: Whether a half is possible.
+- `readOnly`: Whether it only shows a rating.
+- `semanticLabel`: The name for a screen reader; null takes `RawWidgetsLocalizations.ratingLabel`, in the app's language.
 
 API: [CyberdeckRating](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckRating-class.html)
 

@@ -142,11 +142,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Selected arrival and departure dates.
-- `firstDate`: First available day.
-- `lastDate`: Last available day.
-- `onChanged`: Receives the chosen interval.
-- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
+- `value`: The range; its end is null while only its first day is chosen.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `onChanged`: Called with the range as each of its days is chosen; null disables it.
+- `namedRanges`: Ranges to choose by name, such as "Last 7 days".
 
 API: [LedgerDateRangePicker](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerDateRangePicker-class.html)
 

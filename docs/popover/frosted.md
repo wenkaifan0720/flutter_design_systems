@@ -41,9 +41,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `builder`: Builds the trigger with the overlay controller.
-- `content`: The note displayed in the popover.
-- `semanticLabel`: Names the panel.
+- `builder`: Builds the control.
+- `content`: What is in the panel.
+- `semanticLabel`: The name of the panel for a screen reader.
 
 API: [FrostedPopover](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedPopover-class.html)
 

@@ -128,14 +128,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Its rows and columns.
-- `cell`: A cell's text for a row and a column's id.
-- `selectable`: Whether rows can be chosen.
-- `onActivate`: Called when a row is opened (Enter, a double press).
-- `emptyText`: What it says with no rows; null: the app's "No results".
-- `cellBuilder`: What a cell shows, in place of `cell`'s text, for a row and a column's id.
-- `style`: Overrides, over `CarbonThemeData.dataTableStyle`: the overlay on a heading or a row under a pointer, a press or a choice (`RawStyle.overlayColor`), the cells' text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the sort arrow (`RawStyle.iconColor`, `RawStyle.iconSize`), the lines (`RawStyle.side`, else `RawStyle.sideColor`), each cell's padding (`RawStyle.padding`) and its size.
-- `detailBuilder`: Builds what opens below a row.
+- `controller`: Keeps the rows, the columns and what is selected.
+- `cell`: The text of a row in the column with the given id.
+- `selectable`: Whether rows can be selected.
+- `onActivate`: Called with the row on Enter, or on a press when it isn't `selectable`.
+- `emptyText`: Shown when there are no rows; "No results" in the reader's language when null.
+- `cellBuilder`: Builds a cell in place of the text of `cell`.
+- `style`: Its style, over `CarbonThemeData.dataTableStyle`.
+- `detailBuilder`: Builds what opens below a row with the arrow at its start; return null for a row that doesn't open.
 
 API: [CarbonDataTable](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonDataTable-class.html)
 

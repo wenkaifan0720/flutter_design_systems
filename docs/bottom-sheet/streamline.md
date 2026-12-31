@@ -42,13 +42,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: A context under the app's navigator.
-- `builder`: Builds the sheet's content.
-- `title`: The sheet's heading, with a close key beside it.
-- `footer`: Keys at the foot of the sheet.
-- `snapSizes`: Heights the sheet rests at, as fractions of the screen.
-- `barrierDismissible`: Whether a tap outside closes it.
-- `maxWidth`: The widest the sheet grows on a large screen.
+- `context`: A context inside the app, below its navigator.
+- `builder`: Builds the content of the sheet.
+- `title`: The title of the sheet.
+- `footer`: The buttons at the bottom of the sheet.
+- `snapSizes`: The heights the sheet can stop at, as fractions of the screen's height.
+- `barrierDismissible`: Whether a press outside closes the sheet.
+- `maxWidth`: The largest width of the sheet, on a wide screen.
 
 API: [showStreamlineBottomSheet](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/showStreamlineBottomSheet.html)
 

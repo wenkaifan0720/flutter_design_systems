@@ -143,11 +143,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Lower and upper prices on the track.
-- `max`: Largest allowed price.
-- `valueLabel`: Formats the selected price in dollars.
-- `label`: Names the price range.
-- `onChanged`: Receives the updated bounds.
+- `values`: The two values.
+- `max`: The smallest and the largest value.
+- `valueLabel`: Writes a value, also for a screen reader; null writes the number in the user's language.
+- `label`: A widget in place of `labelText`.
+- `onChanged`: Called when a knob moves; null disables the slider.
 
 API: [NeumorphicRangeSlider](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicRangeSlider-class.html)
 

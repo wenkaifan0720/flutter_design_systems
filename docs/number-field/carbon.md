@@ -58,21 +58,21 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The number; null is empty.
-- `onChanged`: Called with the new number; null turns it off.
-- `min`: The least it may be.
-- `max`: The most it may be.
-- `step`: How far a key steps it.
-- `fractionDigits`: How many figures after the point it shows.
+- `value`: The number; null while the field is empty.
+- `onChanged`: Called with the new number; null disables it.
+- `min`: The lowest number; null for no limit.
+- `max`: The highest number; null for no limit.
+- `step`: How much a button changes the number.
+- `fractionDigits`: How many digits it shows after the decimal point.
 - `labelText`: The label above it.
-- `label`: What the field is, drawn over it in place of `labelText`.
-- `helperText`: Help under it.
-- `helper`: Help under it, in place of `helperText`.
-- `errorText`: What is wrong, under it.
-- `error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
-- `semanticLabel`: What a screen reader calls it when there is no `labelText`.
-- `focusNode`: Its focus node.
-- `style`: Overrides, over `CarbonThemeData.numberFieldStyle` (then `CarbonThemeData.textFieldStyle`), for its state: the box's fill, overlay, line, outline, shadows, padding and size, as `CarbonTextField.style` reads them; the figure's text (`RawStyle.foregroundColor`, `RawStyle.textStyle`); the minus and plus keys' icons (`RawStyle.iconColor`, `RawStyle.iconSize`), their overlay (`RawStyle.overlayColor`, for each key's state) and their size (40 by 40 of their own, `RawStyle.fixedSize`).
+- `label`: The label above it, in place of `labelText`.
+- `helperText`: The help text under it.
+- `helper`: The help text under it, in place of `helperText`.
+- `errorText`: The error text under it.
+- `error`: The error text under it, in place of `errorText`.
+- `semanticLabel`: The name for a screen reader, when there is no `labelText`.
+- `focusNode`: The focus node; null creates one.
+- `style`: Its style, over `CarbonThemeData.numberFieldStyle` and `CarbonThemeData.textFieldStyle`, as `CarbonTextField.style`.
 
 API: [CarbonNumberField](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonNumberField-class.html)
 

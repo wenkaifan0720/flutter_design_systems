@@ -73,20 +73,20 @@ void main() => runApp(
 
 ## Parameters
 
-- `slices`: The shares, each a `HologramChartSlice`.
-- `semanticLabel`: What it shows, said first by a screen reader.
-- `size`: The ring's width and height at the reader's usual text size; larger text grows it, as it grows the words in its middle.
-- `thickness`: The ring's thickness.
-- `centerLabel`: The words under the total in its middle ("Hours").
-- `valueFormat`: How its values are written, with their unit.
-- `semanticSummary`: The data in a sentence for a screen reader, in place of its own.
-- `interaction`: What touches and clicks do.
-- `emptyLabel`: What its middle says with nothing to show.
-- `legend`: Whether the shares are listed: beside the ring where the room holds them, under it where it does not.
-- `onActiveSliceChanged`: Called when the picked share changes.
-- `focusNode`: Its focus, to move it from outside.
-- `autofocus`: Whether it takes the focus when it first shows.
-- `style`: Overrides, over `HologramThemeData.donutChartStyle`: its words (`foregroundColor`, `textStyle`).
+- `slices`: The slices.
+- `semanticLabel`: The name for a screen reader.
+- `size`: The width and height with a normal text size.
+- `thickness`: The width of the ring.
+- `centerLabel`: The text below the total in the middle, such as "Hours".
+- `valueFormat`: How the values are written.
+- `semanticSummary`: What a screen reader says about the values; null describes them.
+- `interaction`: How it reacts to the pointer and to touch.
+- `emptyLabel`: The text in the middle when there are no values; null uses "No results" in the user's language.
+- `legend`: Whether there is a legend, beside the ring or below it when there is no room.
+- `onActiveSliceChanged`: Called with the index of the highlighted slice, or with null when there is none.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `style`: Its style, over `HologramThemeData.donutChartStyle`.
 
 API: [HologramDonutChart](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramDonutChart-class.html)
 

@@ -76,9 +76,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: Called when the list is pulled down far enough and let go. Light moves round the mark until the returned `Future` completes.
-- `child`: The list to pull down.
-- `refreshLabel`: The name of the refresh action, for a screen reader.
+- `onRefresh`: Called to refresh the list.
+- `child`: The scroll view.
+- `refreshLabel`: The name of the refresh action for a screen reader.
 
 API: [AuroraRefreshIndicator](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraRefreshIndicator-class.html)
 

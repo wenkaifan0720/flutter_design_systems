@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The rows and which are open and chosen.
-- `labelOf`: A row's label.
-- `iconOf`: A row's icon.
-- `onActivate`: Opens a row.
-- `semanticLabel`: Its name, for a screen reader.
+- `controller`: The rows, and which are open and selected.
+- `labelOf`: Returns the text of a row.
+- `iconOf`: The icon of a row.
+- `onActivate`: Called with a row on Enter, or when a row with nothing inside is pressed.
+- `semanticLabel`: The name for a screen reader.
 
 API: [KeycapTree](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapTree-class.html)
 

@@ -55,8 +55,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The label exposed to a screen reader.
-- `style`: Overrides the component’s themed appearance.
+- `label`: The text at its start.
+- `style`: Its style, over `TermComponentThemes.divider`.
 
 API: [TermDivider](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermDivider-class.html)
 

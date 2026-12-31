@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `segments`: The choices.
-- `value`: The current value.
-- `onChanged`: Called with a new choice; null turns it off.
-- `semanticLabel`: The group's name, for a screen reader.
-- `expand`: Whether the segments share the whole width.
+- `segments`: The options, in order.
+- `value`: The chosen one.
+- `onChanged`: Called with the value the user chose; null disables it.
+- `semanticLabel`: The name for a screen reader.
+- `expand`: Whether it fills the available width.
 
 API: [LacquerSegmentedButton](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerSegmentedButton-class.html)
 

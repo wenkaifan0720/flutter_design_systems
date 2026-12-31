@@ -68,11 +68,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The avatars.
-- `max`: How many avatars show before a `+n`. Null shows them all.
-- `size`: The diameter of each avatar.
-- `overlap`: How far each avatar covers the next one.
-- `semanticLabel`: What a screen reader says for the group, such as "4 people".
+- `children`: The avatars, each `size` wide.
+- `max`: How many are shown; a last one says how many more there are.
+- `size`: The width of each.
+- `overlap`: How much of each is covered by the one before it.
+- `semanticLabel`: The name for a screen reader; null reads each of them.
 
 API: [OneAvatarGroup](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneAvatarGroup-class.html)
 

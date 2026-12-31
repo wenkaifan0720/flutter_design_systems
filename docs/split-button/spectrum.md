@@ -56,11 +56,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The text of the main button.
-- `onPressed`: Called when the main button is pressed. Null disables it.
-- `actions`: The other actions, shown in the menu.
-- `icon`: An icon before the text.
-- `menuLabel`: The name of the menu button, for a screen reader.
+- `label`: The label.
+- `onPressed`: Called when the label is pressed; null disables the label, but not the menu.
+- `actions`: The actions in the menu, in order.
+- `icon`: An icon before the label.
+- `menuLabel`: The name of the arrow for a screen reader; in the app's language when null.
 
 API: [SpectrumSplitButton](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumSplitButton-class.html)
 

@@ -2,7 +2,7 @@ import 'package:frosted_ui/frosted_ui.dart';
 import 'package:stint_core/stint_core.dart'
     show LookChoice, LookSettings, LookSlider, cornersAt;
 import 'package:ui_core/ui_core.dart'
-    show RawBand, RawCorner, RawCornerScale, RawShapeRanges;
+    show RawLinearGradient, RawBand, RawCorner, RawCornerScale, RawShapeRanges;
 
 /// What the documentation lets a reader change in Frosted Glass.
 final siteSettings = LookSettings<FrostedThemeData>([
@@ -85,7 +85,7 @@ FrostedBackdrop _backdrop(FrostedThemeData theme, String value) =>
       ),
       'wash' => FrostedBackdrop.decoration(
         BoxDecoration(
-          gradient: LinearGradient(
+          gradient: RawLinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [

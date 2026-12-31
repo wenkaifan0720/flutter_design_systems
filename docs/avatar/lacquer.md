@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `name`: Their name: said aloud, and its initials shown with no `image`.
+- `name`: The person's name, for the initials and for a screen reader.
 - `image`: Their picture.
-- `size`: Its width and height.
+- `size`: The width and height.
 
 API: [LacquerAvatar](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerAvatar-class.html)
 

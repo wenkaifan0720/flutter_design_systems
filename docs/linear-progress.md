@@ -60,14 +60,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: How far it has come, 0 to 1; null when nobody knows.
-- `success`: The share of the whole that is done for good, 0 to 1: green, from the start.
-- `status`: How it stands; `AntProgressStatus.success` once it is full when null.
-- `showInfo`: Whether the share stands beside it, or in it; on a computer when null.
-- `steps`: How many pieces a bar is cut in.
-- `thickness`: How thick the line is; by its size when null.
-- `size`: How large it is.
-- `semanticLabel`: What a screen reader calls it; the localized "Loading" when null.
+- `value`: How much is done, from 0 to 1; null when that isn't known.
+- `success`: The share that is already complete, from 0 to 1, in green.
+- `status`: The state.
+- `showInfo`: Whether the percentage is shown; only on a desktop when null.
+- `steps`: How many blocks the bar is divided into; null for one line.
+- `thickness`: The thickness; by the size when null.
+- `size`: The size, on a desktop.
+- `semanticLabel`: The name for a screen reader; "Loading" in the app's language when null.
 
 API: [AntProgress](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntProgress-class.html)
 

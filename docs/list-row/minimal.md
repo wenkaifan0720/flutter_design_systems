@@ -45,27 +45,27 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What the row is.
-- `subtitle`: One caption line under the title.
-- `below`: Places secondary content beneath the row’s title and subtitle.
-- `icon`: The row's 18 px icon, in the quiet colour unless iconColor says otherwise.
-- `iconColor`: Overrides the leading icon’s colour.
-- `leading`: Places a widget before the main label.
-- `leadingWidth`: Reserves space for the leading content.
-- `trailing`: Places a widget at the trailing edge.
-- `meta`: Displays a short secondary value beside the title.
-- `metaWidth`: Reserves room for the secondary value.
-- `metaLabel`: Supplies the accessible name for the secondary value.
-- `onTap`: Runs when the reader activates the component. Leave it unset for a read-only item.
-- `chevron`: Show a chevron affordance (the row pushes a page).
-- `destructive`: Applies the destructive treatment to the row.
-- `selected`: Indicates whether the item is selected.
-- `muted`: Uses the muted text treatment for this row.
-- `dense`: Uses tighter row spacing.
-- `enabled`: Controls whether the row accepts input.
-- `padding`: Sets the space between the frame and its content.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
+- `title`: The title.
+- `subtitle`: A second line.
+- `below`: Widgets below the title and `subtitle`, such as an id and tags.
+- `icon`: An icon at the start.
+- `iconColor`: The icon's colour; null uses the style's `iconColor`, or grey.
+- `leading`: Something at the start in place of `icon`, such as a `MinimalIconTile` or a `MinimalAvatar`.
+- `leadingWidth`: The least width of `icon` or `leading`.
+- `trailing`: Something before `meta`, such as a tag, a switch or a menu button.
+- `meta`: A value at the end in grey Geist Mono, such as `12d` or `09:30`.
+- `metaWidth`: The width of `meta`, so that what stands before it lines up from row to row; null uses its own.
+- `metaLabel`: What a screen reader reads for `meta`, such as `12-day streak` for `12d`.
+- `onTap`: Called when pressed; null for a row that can't be pressed.
+- `chevron`: Whether it has an arrow at the end, for a row that opens a page.
+- `destructive`: Whether it does something destructive: the title and the icon are red.
+- `selected`: Whether it is the selected row; null when rows can't be selected.
+- `muted`: Whether the title is grey, for something that is done or archived.
+- `dense`: Whether it is lower than usual, for a long list.
+- `enabled`: Whether it can be used.
+- `padding`: The side padding; null uses the style's, or that of the list or the card it is in.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [MinimalListTile](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalListTile-class.html)
 

@@ -65,10 +65,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labels`: A label for each position along the horizontal axis.
-- `series`: The series name and ordered measurements.
-- `semanticLabel`: Names the chart and period.
-- `height`: Sets the plot height.
+- `labels`: The x labels.
+- `series`: The lines.
+- `semanticLabel`: What the chart shows, for a screen reader, which also reads the values.
+- `height`: Its height.
 
 API: [GlossLineChart](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossLineChart-class.html)
 

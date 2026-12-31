@@ -59,9 +59,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: What it shows now. A new value changes what stands here.
-- `builder`: Builds what a value looks like.
-- `alignment`: Where the old and the new meet while the size changes.
+- `value`: What is shown; another value starts the change.
+- `builder`: Builds the widget for a value.
+- `alignment`: Where the widgets are while the size changes; null leaves the old one where it is.
 
 API: [HologramSwap](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramSwap-class.html)
 

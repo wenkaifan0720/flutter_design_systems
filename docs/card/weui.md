@@ -58,10 +58,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: What stands on it.
-- `onTap`: Called on a press on the card; null for one that is not pressed.
-- `semanticLabel`: What a screen reader says in place of what is on it.
-- `inset`: Whether it is a block with round corners rather than white from edge to edge; when null, by the window's width.
+- `child`: The content.
+- `onTap`: Called when the card is pressed; null for one that can't be.
+- `semanticLabel`: The name for a screen reader, instead of the content.
+- `inset`: Whether it has space around it and round corners.
 
 API: [WeCard](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeCard-class.html)
 

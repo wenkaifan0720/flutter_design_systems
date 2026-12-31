@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: Plus symbol for extending the loan.
-- `tooltip`: Accessible name for the icon-only action.
-- `onPressed`: Adds one day to the current loan period.
+- `icon`: The icon.
+- `tooltip`: Its name, shown in a `BrutalTooltip` and read by a screen reader.
+- `onPressed`: Called when it is pressed; null disables the button.
 
 API: [BrutalIconButton](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalIconButton-class.html)
 

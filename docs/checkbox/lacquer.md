@@ -55,12 +55,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Checked, unchecked, or (with `tristate`) null: mixed.
-- `onChanged`: Called with the next value; null turns it off.
-- `tristate`: Whether null (mixed) is a value.
-- `semanticLabel`: Its name, for a screen reader.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `style`: Overrides, over `LacquerThemeData.toggleStyle`.
+- `value`: Whether it is checked.
+- `onChanged`: Called with the new value; null disables it.
+- `tristate`: Whether it can be partly checked too, with the value null.
+- `semanticLabel`: The name for a screen reader.
+- `focusNode`: The focus node; null creates one.
+- `style`: Its style, over `LacquerThemeData.checkboxStyle`, then `LacquerThemeData.toggleStyle`.
 
 API: [LacquerCheckbox](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerCheckbox-class.html)
 

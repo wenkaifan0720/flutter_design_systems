@@ -1,4 +1,4 @@
-// Bakelite, a preset of Appliance after Bevel (MIT).
+// Bakelite, a preset of Appliance based on Bevel (MIT).
 // Add the package first: flutter pub add appliance_ui
 import 'package:appliance_ui/appliance_ui.dart';
 

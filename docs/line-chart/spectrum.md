@@ -74,12 +74,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The data. Each `SpectrumChartSeries` has a label and its points.
-- `categories`: The labels along the horizontal axis, one for each point.
-- `semanticLabel`: What the chart shows, for a screen reader.
-- `valueFormat`: How values are written on the axis and next to the picked point.
-- `height`: The height of the chart.
-- `onActivePointChanged`: Called with the picked point as the pointer or the arrow keys move.
+- `series`: The series.
+- `categories`: The categories below the chart.
+- `semanticLabel`: The name for a screen reader.
+- `valueFormat`: How values are written; as plain numbers when null.
+- `height`: The height without the legend; when null, 300, or as much as the rows of a horizontal bar chart need.
+- `onActivePointChanged`: Called with the picked point, and with null when none is picked.
 
 API: [SpectrumLineChart](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumLineChart-class.html)
 

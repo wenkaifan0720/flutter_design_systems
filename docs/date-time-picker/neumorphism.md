@@ -48,12 +48,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The field's name: Call starts.
-- `value`: The day and time, or null while none is set.
-- `onChanged`: Called with the new day and time: once a typed figure changes it, or once OK closes the calendar.
-- `firstDate, lastDate`: The first and last days that can be chosen.
-- `initialTime`: The time a day picked without one takes: 9:00.
-- `field`: A day and a time typed in a field's groove, the figure the keys are on lifted in the quiet tint; the calendar key at the groove's end raises the month and the time in a sheet, where the filled OK sets both.
+- `labelText`: The label above it.
+- `value`: The date and time; null while something in it is missing.
+- `onChanged`: Called with the new date and time, or with null when something in it is cleared; null disables it.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `initialTime`: The time the calendar begins with while `value` is null; null leaves it to be typed.
 
 API: [NeumorphicDateTimePicker](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicDateTimePicker-class.html)
 

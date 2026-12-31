@@ -51,12 +51,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The day and time: 12 November 2026 at 9:00. OK in the popup, Enter in its time, or a field typed complete calls onChanged once; a cleared figure sends null. The time picker's cut well with a calendar key at its end; the key opens a panel with the month, an Enter time well, Cancel and OK.
-- `firstDate, lastDate`: The days it offers: November and December 2026. A day typed outside them puts the field in error.
-- `labelText, helperText, errorText`: The field's label, its help, and what is wrong (here: no time chosen).
-- `currentDate`: Today, marked in the calendar.
-- `initialTime`: The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.
-- `alwaysUse24HourFormat`: Whether the time is written in 24 hours; null: as the platform says.
+- `value`: The day and the time; null for none.
+- `onChanged`: Called with the new day and time, or with null when a part of it is deleted; null disables the field.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `currentDate`: The day that is marked as today; null takes the device's.
+- `initialTime`: The time the panel has at first, if there is no `value`; null leaves it empty.
+- `alwaysUse24HourFormat`: Whether the time has 24 hours; null follows the platform.
 
 API: [CyberdeckDateTimePicker](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckDateTimePicker-class.html)
 

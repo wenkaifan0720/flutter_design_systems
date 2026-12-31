@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Its text.
-- `selected`: Whether a filter chip is on.
-- `onSelected`: Called with the new state of a filter chip; null with onPressed null turns it off.
+- `label`: The label.
+- `selected`: Whether a filter is on.
+- `onSelected`: Called with the new value of a filter.
 
 API: [ClayChip](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayChip-class.html)
 

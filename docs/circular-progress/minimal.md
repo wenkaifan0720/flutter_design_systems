@@ -51,10 +51,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the operation while it is running.
-- `size`: Sets the spinner size.
-- `strokeWidth`: Sets the ring’s stroke width.
-- `value`: Sets determinate progress when a fraction is known.
+- `semanticLabel`: The name for a screen reader; `MinimalLocalizations.loading` when null.
+- `size`: Its width and height; null uses the style's size, or 16.
+- `strokeWidth`: How thick the ring is.
+- `value`: How much is done, from 0 to 1; null when that isn't known.
 
 API: [MinimalCircularProgressIndicator](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalCircularProgressIndicator-class.html)
 

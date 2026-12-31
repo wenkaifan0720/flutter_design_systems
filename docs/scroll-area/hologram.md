@@ -64,12 +64,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The controller its scroll view scrolls with.
+- `controller`: The controller of the scroll view in `child`.
 - `child`: The scroll view.
-- `axis`: Which way it scrolls.
-- `alwaysShown`: Whether the bar shows at rest; otherwise while it scrolls and under a pointer.
-- `semanticLabel`: What a screen reader calls the area.
-- `style`: Overrides, over `HologramThemeData.scrollAreaStyle`.
+- `axis`: The direction it scrolls in.
+- `alwaysShown`: Whether the scrollbar is always shown, or only while it scrolls and under the pointer.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `HologramThemeData.scrollAreaStyle`.
 
 API: [HologramScrollArea](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramScrollArea-class.html)
 

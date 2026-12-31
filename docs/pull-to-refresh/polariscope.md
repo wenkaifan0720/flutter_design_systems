@@ -72,9 +72,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: Called when a pull past the mark is let go; the disc spins until it completes.
-- `child`: The scrollable to pull.
-- `refreshLabel`: What a screen reader calls the refresh action.
+- `onRefresh`: Loads the list again.
+- `child`: The list.
+- `refreshLabel`: The name of the action for a screen reader.
 
 API: [PolariscopeRefreshIndicator](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeRefreshIndicator-class.html)
 

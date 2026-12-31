@@ -1,6 +1,6 @@
 # Quiet, a preset of Northern Lights
 
-A hazy night: half the light, no curtains and little drift.
+The coloured light on the edges is half as strong and moves less.
 
 - Design system: [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/northern_lights.md)
 - Package: [`northern_lights_ui`](https://pub.dev/packages/northern_lights_ui), added with `flutter pub add northern_lights_ui`
@@ -11,11 +11,11 @@ A hazy night: half the light, no curtains and little drift.
 - Reach: 100% → 70%
 - Height: 100% → 70%
 - Curtains: 100% → 0%
-- Drift: 100% → 50%
+- Movement: 100% → 50%
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `AuroraApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `AuroraApp` the settings that `main` gives it.
 
 ```dart
 // Quiet, a preset of Northern Lights.

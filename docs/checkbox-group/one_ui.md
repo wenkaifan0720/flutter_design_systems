@@ -77,17 +77,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The options, in order.
+- `options`: The options.
 - `labelOf`: The label of an option.
-- `value`: The checked options.
-- `onChanged`: Called with the checked options after a press. Null disables the group.
-- `isEnabled`: Decides which options can be checked.
-- `labelText`: The question above the boxes.
-- `helperText`: Help under the boxes.
-- `errorText`: An error message under the boxes.
-- `required`: Whether at least one option must be checked. A screen reader says so.
-- `selectAllLabel`: The label of a box that checks every option. Null leaves that box out.
-- `direction`: Whether the boxes are in a column, or in a row that wraps.
+- `value`: The options that are on.
+- `onChanged`: Called with the options that are on; null disables all of them.
+- `isEnabled`: Whether an option can be used; null allows all.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `required`: Whether at least one must be on.
+- `selectAllLabel`: The label of a checkbox that turns all on or off; null shows none.
+- `direction`: Whether they are below each other or beside each other.
 
 API: [OneCheckboxGroup](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneCheckboxGroup-class.html)
 

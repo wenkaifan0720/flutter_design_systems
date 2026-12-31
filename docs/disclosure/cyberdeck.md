@@ -39,10 +39,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Header label.
-- `child`: Body revealed while expanded.
-- `initiallyExpanded`: Whether the disclosure starts open.
-- `style`: Overrides, over `CyberdeckThemeData.cardStyle`.
+- `title`: The title.
+- `child`: What it opens.
+- `initiallyExpanded`: Whether it is open at first, if you don't give `expanded`.
+- `style`: Its style, over `CyberdeckThemeData.disclosureStyle` and `CyberdeckThemeData.cardStyle`.
 
 API: [CyberdeckDisclosure](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckDisclosure-class.html)
 

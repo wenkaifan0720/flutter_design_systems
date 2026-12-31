@@ -1,22 +1,22 @@
 # Building blocks, a preset of Brutalism
 
-A box of toy bricks: pieces with small round corners and a short black shadow on a pale coloured page.
+Like toy bricks: small round corners and a short black shadow, on a page in a pale colour.
 
 - Design system: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md)
-- After: [Neobrutalism components](https://www.neobrutalism.dev), MIT
+- Based on: [Neobrutalism components](https://www.neobrutalism.dev), MIT
 - Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`
 
 ## What it changes
 
-- Corners: square → 5 px
+- Corner radius: square → 5 px
 - Lettering: capitals → as written
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `BrutalApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `BrutalApp` the settings that `main` gives it.
 
 ```dart
-// Building blocks, a preset of Brutalism after Neobrutalism components (MIT).
+// Building blocks, a preset of Brutalism based on Neobrutalism components (MIT).
 // Add the package first: flutter pub add brutal_ui
 import 'package:brutal_ui/brutal_ui.dart';
 

@@ -53,12 +53,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The widget shown on the control.
-- `onPressed`: Runs the action. Pass null to disable it.
-- `expand`: Stretches the button across its available row.
-- `icon`: Adds an icon beside the label.
-- `semanticLabel`: Supplies an accessible name for the action.
-- `size`: Selects the button size.
+- `child`: The label.
+- `onPressed`: Called when it is pressed; null disables it.
+- `expand`: Whether it is as wide as the space, and a little higher.
+- `icon`: The icon before the label.
+- `semanticLabel`: What a screen reader reads when the label alone isn't clear, as "Edit budget"; null reads the label.
+- `size`: Its size.
 
 API: [FrostedButton](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedButton-class.html)
 

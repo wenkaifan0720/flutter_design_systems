@@ -58,11 +58,11 @@ void main() => runApp(
 ## Parameters
 
 - `controller`: Its nodes and state.
-- `labelOf`: A node's label.
-- `iconOf`: A node's icon.
-- `onActivate`: A node opened (Enter, a press).
-- `semanticLabel`: What a screen reader calls it.
-- `style`: Its own style, over GlossThemeData.treeStyle.
+- `labelOf`: A node's text.
+- `iconOf`: A node's icon; an `Icon` takes the row's size and colour.
+- `onActivate`: Called when a node is opened with Enter or a press.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `GlossThemeData.treeStyle`.
 
 API: [GlossTree](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossTree-class.html)
 

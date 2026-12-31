@@ -60,9 +60,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The main heading or row label.
-- `children`: The rows given to TermPane.list in reading order.
-- `footer`: Places a short note on the bottom line of the pane.
+- `title`: The title, in the top of the frame.
+- `children`: The rows, for `TermPane.list`.
+- `footer`: A text in the bottom of the frame.
 
 API: [TermPane](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermPane-class.html)
 

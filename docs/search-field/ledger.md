@@ -74,8 +74,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `hintText`: Prompt on the search entry.
-- `onTap`: Opens the editor and puts focus in it.
+- `hintText`: Shown while it is empty; null says "Search" in the app's language.
+- `onTap`: Called when pressed.
 
 API: [LedgerSearchField](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerSearchField-class.html)
 

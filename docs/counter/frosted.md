@@ -78,8 +78,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `amount`: The number it goes to.
-- `format`: Writes the number, with a currency or a unit.
+- `amount`: The number.
+- `format`: Writes a plain number, as with a unit.
 
 API: [FrostedCounter.number](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedCounter/number.html)
 
@@ -87,5 +87,5 @@ API: [FrostedCounter.number](https://pub.dev/documentation/frosted_ui/latest/fro
 
 - **Keyboard and focus.** A counter is a readout and takes no focus.
 - **Screen readers.** The new number is there at once and is read once, never the digits on their way.
-- **Motion.** With Reduce Motion the new number is there at once.
+- **Motion.** With Reduce Motion the digits fade and don’t roll.
 - **Direction and type.** A number with units stands as it does in a sentence of the reader's language, and `format` writes it with that language's digits.

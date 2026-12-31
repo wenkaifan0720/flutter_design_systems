@@ -1,14 +1,73 @@
 # HyperOS
 
-Flutter controls in white groups on pale grey, with one blue, large quiet titles and cards that give way under a finger. A button grows into its menu, and on a page with a picture cards and bars turn to glass by themselves. It suits an app that people open many times a day, such as weather, music or notes, on phones, tablets and desktops.
+A design system for Flutter based on HyperOS 4: white groups on pale grey, one blue, and large titles that shrink into the bar. A button grows into its menu, and over a picture cards and bars turn to clear glass. It suits an app that people open many times a day, such as weather, music or notes.
 
 General: for apps that follow an established design language.
 
-An independent Flutter design system after HyperOS 4, not affiliated with or endorsed by Xiaomi.
+Not affiliated with or endorsed by Xiaomi.
+
+- Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui)
+- Source: [packages/hyper_design_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/hyper_design_ui)
+- A whole app in it, a team planner: [site/study/hyper_design_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/site/study/hyper_design_ui)
+
+## Add the package
+
+```sh
+flutter pub add hyper_design_ui
+```
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
+
+The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
+
+```sh
+dart run skills@ get --skill hyper-design-ui-screens
+```
+
+If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
+
+## First app
+
+```dart
+import 'package:hyper_design_ui/hyper_design_ui.dart';
+
+void main() => runApp(
+  const HyperApp(
+    home: Column(
+      children: [
+        HyperAppBar(title: Text('Books')),
+        HyperListGroup(
+          children: [
+            HyperListTile(
+              title: Text('Middlemarch'),
+            ),
+          ],
+        ),
+      ],
+    ),
+  ),
+);
+```
+
+## Build an app
+
+`HyperApp` takes the place of `MaterialApp`; for a router there is `HyperApp.router`. To keep your `MaterialApp`, put a `HyperHost` in its `builder:`.
+
+`HyperScaffold` is the frame of an app. It shows the main pages in a floating bar at the bottom of a phone, with a round button for the main action beside it, if you give one, and in a list at the side from 760 logical pixels wide. With `HyperScaffold.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+For a bar as wide as the window, at its bottom edge, set it in the `theme` and the `darkTheme` of `HyperApp`:
+
+```dart
+HyperThemeData.light(
+  bar: HyperBarPlace.fixed,
+)
+```
+
+A `HyperListTile` has no background. Put rows in a `HyperListGroup`, also a single one, and use a `HyperSliverListGroup` for a long list. `HyperTextField` takes part in Flutter's `Form`: give it a `validator`.
 
 ## A page with a large title
 
-`HyperSliverAppBar` is the first sliver of a page that scrolls. A search field under the title folds away first, then the title shrinks into the bar. `HyperSliverPage` holds what comes after it: it keeps 12 at the sides on a phone, and is at most 1200 wide in a large window.
+`HyperSliverAppBar` is the first sliver of a page that scrolls. As the page scrolls, the search field goes first, then the title shrinks into the bar. In a window at least 760 wide the title is small from the start. Put the content in a `HyperSliverPage`, which has the margins of a page and is at most 1200 wide.
 
 ```dart
 CustomScrollView(
@@ -30,25 +89,13 @@ CustomScrollView(
 )
 ```
 
-## A bar that floats
+## Menus
 
-`HyperScaffold` puts the main pages of an app in a bar that floats over the page, with room for one round button beside it. A finger can drag the pill from one to another. From 760 wide they stand in a list at the side.
-
-For a bar as wide as the window, at its foot, set it for the whole app:
-
-```dart
-HyperThemeData.light(
-  bar: HyperBarPlace.fixed,
-)
-```
-
-## Menus that grow out of what opens them
-
-The button of a `HyperMenu` turns into the menu, and back when it closes. A `HyperListTile.choice` shows what is chosen at its end and opens the choice over itself.
+The button of a `HyperMenu` grows into the menu, and back when it closes. A `HyperListTile.choice` is a row that opens a menu of options and shows the chosen one at its end.
 
 ## Glass over a picture
 
-Give a page a picture with `HyperScene`, or the `backdrop` of `HyperScaffold`. Cards, buttons, fields and bars on it are glass, and the edge of a card bends the picture behind it. On a plain page the same parts are solid, so there is nothing to change in them.
+Give a page a picture with `HyperScene`, or the `backdrop` of `HyperScaffold`. Cards, buttons, fields and bars on it turn to glass by themselves. On a plain page cards, buttons and fields are solid.
 
 ```dart
 HyperScene(
@@ -63,16 +110,17 @@ HyperScene(
 )
 ```
 
-With a `shade`, a deep colour out of the picture, everything is glass of that colour and words are white. Without one the page keeps its light or dark look over the picture, as in a gallery.
+`shade` is a dark colour from the picture: the glass takes that colour, and text is white. Without a `shade` the page stays in light or dark mode.
 
-## Turn it up or down
+## Change colours, corners and glass
 
-`HyperFeel` holds the feel of the parts. Set it for the whole app, for one kind of part or for one part. The nearest one wins, value by value.
+`HyperFeel` holds the values below. Set it for the whole app, for one kind of component or for one component. `asStyle()` makes a component's `style` of it. The nearest value wins.
 
 ```dart
-// The whole app.
-HyperThemeData.light(
+// The whole app, in light and dark mode.
+HyperApp(
   feel: const HyperFeel(corners: 0.5),
+  home: const HomePage(),
 )
 
 // Every card.
@@ -94,30 +142,28 @@ HyperCard(
 
 | Value | What it changes |
 | --- | --- |
-| `accent`, `onAccent` | The colour of what is on, what is chosen and the main action, and the words on it. |
+| `accent`, `onAccent` | The colour of the main button, of what is on and of what is chosen, and the text on it. |
 | `corners` | How round the corners are: 1 as designed, 0.5 half as round, 0 square. |
 | `smooth` | How softly a corner runs into the sides: 1 as designed, 0 a plain quarter circle. |
-| `give` | What a card does under a finger: `both` sinks and tilts towards it, `sink` and `tilt` do one of them, `none` only gets darker. |
-| `press` | How much darker a part gets under a finger or a pointer: 2 is twice as much, 0 not at all. |
-| `lift` | How strong the shadow is under what floats: 0 has none. |
-| `glass` | The glass of bars, menus, dialogs and of cards over a picture. |
+| `give` | What a card does when it is pressed: `both` sinks and tilts, `sink` and `tilt` do one of them, `none` only gets darker. |
+| `press` | How much darker something gets when it is pressed or under the mouse: 2 is twice as much, 0 not at all. |
+| `lift` | How strong the shadow of floating components is: 0 has none. |
+| `glass` | The glass of bars, menus and dialogs, and of cards over a picture. |
 
-`HyperGlass` has three ready sets. `full` is what an app starts with, `quiet` is milkier with a flat edge, and `off` is solid. A set of your own changes only the values it gives:
+`HyperGlass.full` is the default, `quiet` is milkier with a flat edge, and `off` is solid. For your own glass, `HyperGlass(blur: 0.5)` changes only the values that you give. In both tables a number is a factor: 1 is the default, 2 twice as much.
 
 | Value | What it changes |
 | --- | --- |
 | `color` | The colour the glass is tinted with. |
-| `tint` | How much of that colour covers what is behind: 0 is clear, from about 2 nothing shows through. |
+| `tint` | How much of that colour there is: 0 is clear, and from about 2 nothing shows through. |
 | `blur` | How far what is behind is blurred. |
 | `vividness` | How strong the colours behind come through: at 0 they are grey. |
-| `rim` | How bright the thin line round the glass is. |
-| `light` | How bright the light is that wells up under a finger. |
+| `rim` | How bright the thin line around the glass is. |
+| `light` | How bright the light is where you press. |
 | `bend` | How far the edge of a card bends the picture behind it: 0 is a flat edge. |
 | `bendDepth` | How wide that edge is. |
 
-Every number except those of the colours is a multiple: 1 is as designed.
-
-The theme also takes a `density`, which makes rows and controls lower, and a `typeface` of your own. For other greys, change the colours and give the words the same ones:
+The theme also takes a `density`, which makes rows and controls lower, and a `typeface` of your own. For other greys, change the colours and give the text the same ones:
 
 ```dart
 final colors = HyperColors.light.copyWith(
@@ -131,71 +177,27 @@ HyperThemeData.light().copyWith(
 )
 ```
 
-People who ask their system for more contrast get solid parts with an outline, whatever the app sets. Flutter does not pass on a system's wish for less transparency, so an app that offers that choice sets `glass: HyperGlass.off` for it. With Reduce Motion nothing grows, tilts or shines.
+People who ask their system for more contrast get solid cards and buttons with an outline, whatever the app sets. With Reduce Motion nothing grows, tilts or shines. HyperOS doesn't follow iOS's Reduce Transparency by itself: offer a setting of your own, and set `glass: HyperGlass.off` for it.
 
-## Rows belong on a card
+The glass of every bar, menu and floating button is blurred by itself, which takes time. One or two such buttons on a page are enough.
 
-A `HyperListTile` has no ground of its own. Put rows in a `HyperListGroup`, also when there is only one, and use `HyperSliverListGroup` for a long list.
+## Languages and accessibility
 
-## Fingers and pointers
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- Give every control without text a `semanticLabel`.
+- A ring around the control shows the focus.
+- The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
 
-Under a finger a row gets darker and a card sinks. With a mouse rows and buttons get a little darker as you point at them. In a window at least 760 wide titles are small from the start, and from 600 dialogs stand in the middle instead of at the lower edge.
-
-- Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui)
-- Source: [packages/hyper_design_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/hyper_design_ui)
-- A whole app in it, a team planner: [site/study/hyper_design_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/site/study/hyper_design_ui)
-
-## Add the package
-
-```sh
-flutter pub add hyper_design_ui
-```
-
-The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
-
-```sh
-dart run skills@ get --skill hyper-design-ui-screens
-```
-
-If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
-
-## First app
-
-```dart
-import 'package:hyper_design_ui/hyper_design_ui.dart';
-
-void main() => runApp(
-  HyperApp(
-    title: 'Hello',
-    home: CustomScrollView(
-      slivers: [
-        const HyperSliverAppBar(
-          title: Text('Today'),
-        ),
-        HyperSliverPage(
-          sliver: SliverToBoxAdapter(
-            child: HyperCard(
-              onTap: () {},
-              child: const Text(
-                'Proof the studio map',
-              ),
-            ),
-          ),
-        ),
-      ],
-    ),
-  ),
-);
-```
+In a widget test that draws text, load the fonts first: `setUpAll(hyperLoadFonts)`.
 
 ## Style presets
 
-Default is the package’s own. The others are Dart code to copy into the app: [`presets/hyper_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hyper/code/presets/hyper_presets.dart). Each link leads to one of them.
+Default is how the package looks without a preset. The others are Dart code to copy into the app: [`presets/hyper_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hyper/code/presets/hyper_presets.dart). Each link leads to one of them.
 
-- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/hyper/default.md): Flutter controls in white groups on pale grey, with one blue, large quiet titles and cards that give way under a finger.
-- [Compact](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/hyper/compact.md): Corners half as round, compact controls and a bar that stays in its place.
-- [Square](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/hyper/square.md): Black and white with no corner rounded, solid bars and no glass.
-- [Tint](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/hyper/tint.md): The page in the accent’s own colour, under white cards with rounder corners.
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/hyper/default.md)
+- [Compact](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/hyper/compact.md): Corners half as round, lower controls and a bar that is fixed to the bottom edge.
+- [Square](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/hyper/square.md): Black and white, with square corners, solid bars and no glass.
+- [Tint](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/hyper/tint.md): A page in a tint of the accent colour, under white cards with rounder corners.
 
 Compact, as an example:
 

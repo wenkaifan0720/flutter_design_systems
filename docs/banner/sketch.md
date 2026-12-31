@@ -57,12 +57,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What it says first.
-- `message`: More text under it.
-- `tone`: Its tone.
-- `icon`: Its icon; null: the tone's own.
-- `actions`: Buttons at its foot.
-- `live`: Whether a screen reader says it as it arrives.
+- `title`: The title, usually a `Text`.
+- `message`: A text below the title.
+- `tone`: What the message means, which decides its colour and icon.
+- `icon`: The icon; null uses the one of `tone`.
+- `actions`: Buttons below the text.
+- `live`: Whether a screen reader reads it as soon as it appears.
 
 API: [SketchBanner](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchBanner-class.html)
 

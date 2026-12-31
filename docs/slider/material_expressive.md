@@ -55,12 +55,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Current volume on the track.
-- `max`: Highest volume the thumb can reach.
-- `steps`: Number of intermediate stops between the endpoints.
-- `semanticLabel`: Names the volume control.
-- `valueLabel`: The value as the indicator and a screen reader show it; no indicator when null.
-- `onChanged`: Receives the new volume.
+- `value`: The value.
+- `max`: The value at the end.
+- `steps`: How many fixed values there are between `min` and `max`, without these two; 0 allows every value.
+- `semanticLabel`: The name for a screen reader.
+- `valueLabel`: Writes the value, for a screen reader and above the handle while it moves.
+- `onChanged`: Called with the new value while it changes; null disables it.
 
 API: [ExpressiveSlider](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveSlider-class.html)
 

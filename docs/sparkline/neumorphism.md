@@ -68,10 +68,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Daily counts in chronological order.
-- `semanticLabel`: Names the series and period.
-- `width`: Sets the width of the small plot.
-- `height`: Sets the height of the small plot.
+- `values`: The values, oldest first.
+- `semanticLabel`: The name for a screen reader.
+- `width`: The width.
+- `height`: The height.
 
 API: [NeumorphicSparkline](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicSparkline-class.html)
 

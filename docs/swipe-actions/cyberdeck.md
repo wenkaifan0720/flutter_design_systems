@@ -61,9 +61,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: Row content.
-- `startActions`: Actions revealed from the reading start.
-- `endActions`: Actions revealed from the reading end.
+- `child`: The row.
+- `startActions`: The actions at the start.
+- `endActions`: The actions at the end.
 
 API: [CyberdeckSwipeActions](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckSwipeActions-class.html)
 

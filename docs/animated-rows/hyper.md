@@ -86,11 +86,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows as they are now, in order.
-- `itemBuilder`: Builds a row.
-- `keyOf`: What identifies a row, when the items themselves do not.
-- `spacing`: The space between rows.
-- `style`: Only its `motion` counts: how rows come, go and change places.
+- `items`: The items in their order.
+- `itemBuilder`: Builds the row of an item.
+- `keyOf`: What identifies an item; null takes the item itself.
+- `spacing`: The space between two rows.
+- `style`: Its style, over `HyperThemeData.animatedRowsStyle`.
 
 API: [HyperAnimatedRows](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperAnimatedRows-class.html)
 

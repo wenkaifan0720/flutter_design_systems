@@ -40,16 +40,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The heading, usually a `Text`.
-- `child`: What it shows when open.
-- `leading`: Before the heading: an icon.
-- `trailing`: After the heading: a count, a status.
-- `value`: Its value inside a `PolariscopeAccordion`.
-- `expanded`: Whether it is open, for a caller that keeps it; null: it keeps its own.
-- `initiallyExpanded`: Whether it starts open, when it keeps its own.
-- `onExpansionChanged`: Called with whether it is open after a press.
-- `enabled`: Whether the header takes presses.
-- `maintainState`: Whether the body stays built while closed.
+- `title`: The title.
+- `child`: What it shows when it is open.
+- `leading`: What is before the title, such as an icon.
+- `trailing`: Something at the end of the title, such as a count or a status.
+- `value`: Its value in a `PolariscopeAccordion`, different for each row.
+- `expanded`: Whether it is open; when null, it keeps this itself.
+- `initiallyExpanded`: Whether it is open at first, when `expanded` is null.
+- `onExpansionChanged`: Called when it opens or closes.
+- `enabled`: Whether it can be opened and closed.
+- `maintainState`: Whether `child` keeps its state while it is hidden.
 
 API: [PolariscopeDisclosure](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeDisclosure-class.html)
 

@@ -52,18 +52,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Text controller.
-- `revealController`: Optional reveal state controller.
-- `focusNode`: Optional focus node.
-- `labelText`: Field label.
-- `hintText`: Placeholder hint.
-- `helperText`: Optional helper copy.
-- `errorText`: Optional validation error message.
-- `onChanged`: Called when text changes.
-- `onSubmitted`: Called when submitted.
-- `enabled`: Whether input is enabled.
-- `autofocus`: Whether to take focus immediately.
-- `style`: Overrides, over `CyberdeckThemeData.textFieldStyle`.
+- `controller`: The text controller; null creates one.
+- `revealController`: Shows and hides the password from outside.
+- `focusNode`: The focus node; null creates one.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `onChanged`: Called when the text changes.
+- `onSubmitted`: Called on Enter.
+- `enabled`: Whether it can be used.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `style`: Its style, over `CyberdeckThemeData.textFieldStyle`.
 
 API: [CyberdeckPasswordField](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckPasswordField-class.html)
 

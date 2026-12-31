@@ -81,12 +81,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The steps, `LacquerTourStep`s in order: each a `target` (a GlobalKey on the part it points at; none for a card of its own), a `title`, a `description` and a `side`.
-- `step`: The step showing, or null while the tour is off.
-- `onStepChanged`: Called with the next step, or null when the tour ends.
-- `onFinish, onSkip`: Called when Done finishes the tour, or Skip or Escape ends it.
-- `width`: The card's greatest width.
-- `card`: A lacquer panel, Next the primary button.
+- `steps`: The steps, in order.
+- `step`: The current step; null shows no tour.
+- `onStepChanged`: Called with the index of the next step, and with null when the tour ends.
+- `onFinish`: Called when the user finishes the last step.
+- `onSkip`: Called when the user skips the rest, also with Escape.
+- `width`: The largest width of a step.
 
 API: [LacquerTour](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerTour-class.html)
 

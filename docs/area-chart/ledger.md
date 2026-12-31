@@ -73,13 +73,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `cumulative`: Running total for each recorded day.
-- `budget`: Limit shown by the budget rule.
-- `days`: Number of days available in the month.
-- `high`: Upper bound of the plot.
-- `grid`: Values and labels for the ruler.
-- `semanticLabel`: Spoken summary of the totals.
-- `height`: Sets the plot height.
+- `cumulative`: What was spent by the end of each day, up to today.
+- `budget`: The budget of the month.
+- `days`: How many days the month has.
+- `high`: The value at the top of the chart.
+- `grid`: The dotted lines across, with their values.
+- `semanticLabel`: The name for a screen reader.
+- `height`: The height; null follows the width.
 
 API: [LedgerCumulativeChart](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerCumulativeChart-class.html)
 

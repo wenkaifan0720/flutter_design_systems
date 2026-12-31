@@ -51,14 +51,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The weight: 68.
-- `onChanged`: Called as the scale moves, with each step it reaches.
-- `min, max`: The scale's ends: 30 and 150 kg.
-- `step`: The step the scale settles on: 1 kg.
-- `majorEvery`: How many steps between numbered ticks: 10.
-- `label`: Its name, over the scale: Weight.
-- `valueFormat`: How the value is written: suffix ' kg'.
-- `ruler`: A value picked on a ruler, 1 px ticks, the value over the scale and a platinum slider grip over the middle.
+- `value`: The number.
+- `onChanged`: Called with each step it is moved to; null disables it.
+- `min`: The least number.
+- `max`: The greatest number.
+- `step`: How much a step is.
+- `majorEvery`: How many steps are between two marks that have a number.
+- `label`: The label above the number.
+- `valueFormat`: How the numbers are written, such as with a unit; null writes the number.
 
 API: [RetroDesktopRulerPicker](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopRulerPicker-class.html)
 

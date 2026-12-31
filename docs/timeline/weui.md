@@ -68,7 +68,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: What happens, from the top.
+- `entries`: The events, from top to bottom.
 
 API: [WeTimeline](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeTimeline-class.html)
 

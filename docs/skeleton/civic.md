@@ -62,8 +62,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The shapes standing in for what is loading (CivicSkeletonBlock, CivicSkeletonText).
-- `semanticLabel`: Says what is loading, to a screen reader.
+- `child`: The shapes, in the layout of the content.
+- `semanticLabel`: The name for a screen reader; "Loading" in the app's language when null.
 
 API: [CivicSkeleton](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicSkeleton-class.html)
 

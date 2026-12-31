@@ -40,10 +40,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading at the top of the panel.
-- `builder`: Builds the content inside the sheet.
-- `edge`: Chooses the reading start or end.
-- `width`: Requested panel width.
+- `title`: The title.
+- `builder`: Builds the content of the sheet.
+- `edge`: The side it is on.
+- `width`: The width of the sheet.
 
 API: [ExpressiveSheet.show](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveSheet/show.html)
 

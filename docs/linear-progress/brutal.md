@@ -61,9 +61,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Completed files divided by the total.
-- `semanticLabel`: Names the task the bar measures.
-- `height`: Sets the height of the progress track.
+- `value`: How far it has got, 0 to 1; null when it isn't known.
+- `semanticLabel`: The name for a screen reader.
+- `height`: The height with the border; null uses that of the style, or 16.
 
 API: [BrutalProgressBar](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalProgressBar-class.html)
 

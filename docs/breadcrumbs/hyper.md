@@ -64,9 +64,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `crumbs`: The path from the top level to the current page. Each `HyperCrumb` has a label; a parent also has `onPressed`.
-- `semanticLabel`: The name of the path, for a screen reader.
-- `style`: The text style and the padding of the links.
+- `crumbs`: The steps, the current page last.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `HyperThemeData.linkStyle`: the text, the space around it and the mouse cursor.
 
 API: [HyperBreadcrumb](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperBreadcrumb-class.html)
 

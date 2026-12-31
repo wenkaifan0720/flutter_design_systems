@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: Total number of result pages.
-- `page`: Current page, counted from 1.
-- `onPageChanged`: Receives the requested page.
+- `pageCount`: The number of pages.
+- `page`: The current page, counted from 1.
+- `onPageChanged`: Called with the chosen page; null disables the buttons.
 
 API: [BrutalPagination](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalPagination-class.html)
 

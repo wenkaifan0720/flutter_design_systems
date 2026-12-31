@@ -105,11 +105,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `levels`: How loud each moment is, from 0 to 1.
-- `position`: How much has played.
-- `duration`: The length of the recording.
-- `onSeek`: Called with the new position when someone presses or drags along the bars.
-- `semanticLabel`: The name of the recording, for a screen reader.
+- `levels`: How loud the sound is, from its start to its end, each from 0 to 1.
+- `position`: The current position of the player.
+- `duration`: The length of the sound.
+- `onSeek`: Called with the new position; null means it can't be changed.
+- `semanticLabel`: The name for a screen reader; "Voice message" or "Recording" in the app's language when null.
 
 API: [SpectrumSoundBars](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumSoundBars-class.html)
 

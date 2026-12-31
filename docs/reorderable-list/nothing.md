@@ -69,14 +69,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The items, in order.
-- `onReorder`: Called with the old and the new position when an item is moved.
-- `labelOf`: The text of an item. A screen reader reads it too.
-- `itemBuilder`: Builds the content of a row. By default it shows the item's text.
-- `keyOf`: A key that stays the same for an item. By default the item itself.
-- `longPressToDrag`: Whether you can press and hold anywhere on a row to pick it up.
-- `shrinkWrap`: Whether the list is only as tall as its rows. When false it fills the space and scrolls.
-- `controller`: The scroll controller of the list.
+- `items`: The items in their order.
+- `onReorder`: Called to move the item at `from` to `to`, which counts without that item.
+- `labelOf`: The text of an item, for its row and for a screen reader.
+- `itemBuilder`: Builds what is in a row; null shows the `labelOf` text.
+- `keyOf`: What identifies an item; null takes the item itself.
+- `longPressToDrag`: Whether a long press on a row picks it up.
+- `shrinkWrap`: Whether the list is as high as its rows, and doesn't scroll by itself.
+- `controller`: The scroll controller.
 
 API: [NothingReorderableList](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingReorderableList-class.html)
 

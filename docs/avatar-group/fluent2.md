@@ -60,12 +60,12 @@ void main() => runApp(
 ## Parameters
 
 - `people`: The people, in order.
-- `max`: Limits the number of visible avatars before the overflow count.
-- `size`: Each avatar's side, in pixels.
-- `layout`: Stacked or spread.
-- `onPressed`: Handles activation when the component is interactive.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
+- `max`: The most avatars to show.
+- `size`: The size of each avatar.
+- `layout`: Whether the avatars overlap.
+- `onPressed`: Called when pressed, to list everyone for example; without it the group is only a picture.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [Fluent2AvatarGroup](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2AvatarGroup-class.html)
 

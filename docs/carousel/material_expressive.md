@@ -87,17 +87,17 @@ void main() => runApp(
 ## Parameters
 
 - `itemCount`: How many items there are.
-- `itemBuilder`: Builds item index's content, laid out at the focal size and masked.
-- `height`: Sets the height of the media frame.
-- `itemSpacing`: The gap between items.
-- `padding`: Insets before the first and after the last item (main axis), and above and below the items (cross axis).
-- `itemCorner`: The corner every item's mask is rounded by.
-- `controller`: Drives the carousel and reports its current item.
-- `onItemTap`: Receives the index of the tapped slide.
-- `style`: Overrides the component’s themed appearance for this instance.
-- `semanticLabel`: What a screen reader calls the carousel.
-- `minSmallItemWidth`: The smallest a small item may be (Compose's MinSmallItemSize).
-- `maxSmallItemWidth`: The largest a small item may be (Compose's MaxSmallItemSize).
+- `itemBuilder`: Builds the content of the item with this index.
+- `height`: The height; when null, that of the place it is in, or else the width of a large item.
+- `itemSpacing`: The space between two items.
+- `padding`: The space around the items.
+- `itemCorner`: The corners of the items.
+- `controller`: Scrolls it from elsewhere, and tells you the current item.
+- `onItemTap`: Called with the index of a pressed item; null for items that can't be pressed.
+- `style`: The style of the items, over `ExpressiveThemeData.carouselTheme`.
+- `semanticLabel`: The name for a screen reader.
+- `minSmallItemWidth`: The least width of a small item.
+- `maxSmallItemWidth`: The greatest width of a small item.
 
 API: [ExpressiveCarouselView](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveCarouselView-class.html)
 

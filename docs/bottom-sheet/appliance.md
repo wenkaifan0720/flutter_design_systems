@@ -40,9 +40,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading at the top of the panel.
-- `builder`: Builds the content inside the sheet.
-- `barrierDismissible`: Allows a press outside the sheet to dismiss it.
+- `title`: The title of the sheet.
+- `builder`: Builds the content of the sheet.
+- `barrierDismissible`: Whether a press outside closes the sheet.
 
 API: [showApplianceBottomSheet](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/showApplianceBottomSheet.html)
 

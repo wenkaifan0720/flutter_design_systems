@@ -118,18 +118,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `fraction`: Occupied fraction between zero and one.
-- `hue`: Colour sampled for the filled portion.
-- `label`: Names the meter.
+- `fraction`: How much is filled, from 0 to 1.
+- `hue`: The colour.
+- `label`: What a screen reader reads; null reads the percentage.
 
 API: [FrostedMeter](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedMeter-class.html)
 
 ## Parameters of FrostedTrack
 
-- `bands`: The parts: a size, a hue and a name each. The last one may be what is left.
-- `legend`: Shows the names and sizes below, and lets people pick a part.
-- `formatValue`: Writes a size in words.
-- `onActiveBandChanged`: Receives the part people point at, tap or reach with the arrow keys.
+- `bands`: The segments, from the start.
+- `legend`: Whether the names and values are below the bar.
+- `formatValue`: Writes the value of a segment, as "84.2 GB", for the legend and a screen reader; null uses its share.
+- `onActiveBandChanged`: Called with the index of the highlighted segment, or null for none, as to show its value elsewhere.
 
 API: [FrostedTrack](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedTrack-class.html)
 

@@ -79,9 +79,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: All the text so far.
-- `done`: Whether that is all of it.
-- `isNew`: Whether the words it starts with come in as well.
+- `text`: The text so far.
+- `done`: Whether the text is complete.
+- `isNew`: Whether the first words appear one after another too, for a paragraph that follows another.
 
 API: [ComicArrivingText](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicArrivingText-class.html)
 

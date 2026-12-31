@@ -61,11 +61,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The reading, between min and max.
-- `max`: The scale's greatest value.
-- `figure`: The reading as written in the middle ("72 GB").
-- `name`: What it measures; a screen reader hears it as the name.
-- `note`: A line under the figure ("Running low"), heard after the figure.
+- `value`: The value.
+- `max`: The largest value of the scale.
+- `figure`: The value as a text, in the middle.
+- `name`: The name below the dial.
+- `note`: A second text below the name.
 
 API: [NeumorphicGauge](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicGauge-class.html)
 

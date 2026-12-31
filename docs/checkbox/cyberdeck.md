@@ -55,14 +55,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Whether it is checked; null for a mixed value when `tristate`.
-- `onChanged`: Called with the next value; null turns it off.
-- `tristate`: Whether a press passes through a mixed value.
-- `isError`: Whether it is in error: its line in the error colour.
-- `semanticLabel`: What a screen reader calls it.
-- `style`: Overrides, over `CyberdeckThemeData.checkboxStyle`.
-- `focusNode`: Its focus node.
-- `autofocus`: Whether it takes focus when it first appears.
+- `value`: Whether it is on; null is the third value of `tristate`.
+- `onChanged`: Called with the new value; null disables it.
+- `tristate`: Whether it can be null.
+- `isError`: Whether it is marked as an error.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `CyberdeckThemeData.checkboxStyle`.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [CyberdeckCheckbox](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckCheckbox-class.html)
 

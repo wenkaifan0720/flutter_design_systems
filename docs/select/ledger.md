@@ -60,10 +60,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Visible name of the selection field.
-- `items`: Paper sizes in menu order.
-- `value`: Currently committed paper size.
-- `onChanged`: Runs when the reader chooses a paper size.
+- `labelText`: The label above it.
+- `items`: The options.
+- `value`: The chosen value; null for none.
+- `onChanged`: Called with the value that is chosen; null disables it.
 
 API: [LedgerSelect](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerSelect-class.html)
 

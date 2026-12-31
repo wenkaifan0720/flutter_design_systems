@@ -59,13 +59,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The options: `HologramSelectItem`s, each a value and its words.
-- `value`: The chosen value.
-- `onChanged`: Called with the value chosen; null turns it off.
-- `labelText`: The label over it.
-- `hintText`: Words shown while nothing is chosen.
-- `style`: Overrides for the control, over `HologramThemeData.selectStyle`.
-- `menuStyle`: Overrides for the list, over `HologramThemeData.menuStyle`.
+- `items`: The options.
+- `value`: The chosen value; null for none.
+- `onChanged`: Called with the new value; null disables it.
+- `labelText`: The label above it.
+- `hintText`: Shown while nothing is chosen.
+- `style`: The style of the field, over `HologramThemeData.selectStyle`.
+- `menuStyle`: The style of the list, as `HologramMenu.style`.
 
 API: [HologramSelect](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramSelect-class.html)
 

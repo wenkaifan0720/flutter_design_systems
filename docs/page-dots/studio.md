@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: Total number of pages.
-- `index`: Zero-based position of the current page.
-- `onChanged`: Receives the position requested by a dot.
+- `count`: How many pages there are.
+- `index`: The index of the current page.
+- `onChanged`: Called with the index of the page the user pressed; null only shows where the user is.
 
 API: [StudioPageDots](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioPageDots-class.html)
 

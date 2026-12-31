@@ -52,11 +52,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `suffix`: The unit after the number, here `kg`.
-- `prefix`: An icon or text before the input.
-- `labelText`: The label above the field.
-- `keyboardType`: The keyboard a phone shows, here numbers with a decimal point.
-- `onChanged`: Called with the text as it changes.
+- `suffix`: Something after the text, such as a unit, an icon or a `SpectrumFieldButton`.
+- `prefix`: Something before the text, such as an icon or a currency.
+- `labelText`: The label.
+- `keyboardType`: The type of the on-screen keyboard, such as one for numbers.
+- `onChanged`: Called with the text when it changes.
 
 API: [SpectrumTextField](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumTextField-class.html)
 

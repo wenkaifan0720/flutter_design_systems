@@ -1,6 +1,6 @@
 # Plain, a preset of Nothing OS
 
-One plain typeface for the titles and the figures too.
+Titles and numbers in one plain typeface, without dots.
 
 - Design system: [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/nothing.md)
 - Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui), added with `flutter pub add nothing_ui`
@@ -8,11 +8,11 @@ One plain typeface for the titles and the figures too.
 ## What it changes
 
 - Titles: slab serif → plain
-- Figures: in dots → plain
+- Numbers: in dots → plain
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `NothingApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `NothingApp` the settings that `main` gives it.
 
 ```dart
 // Plain, a preset of Nothing OS.

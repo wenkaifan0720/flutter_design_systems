@@ -49,9 +49,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that identifies the dialog.
-- `content`: Widget between the title and the keys.
-- `actions`: GlossDialogAction entries in reading order. Use primary for the confirming key.
+- `title`: What it asks.
+- `content`: What it says.
+- `actions`: The buttons, in reading order, the confirming one last.
 
 API: [GlossDialog](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossDialog-class.html)
 

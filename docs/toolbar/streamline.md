@@ -117,11 +117,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The bar's keys and groups, in reading order.
-- `semanticLabel`: Names the toolbar for assistive technology.
-- `direction`: Along a row, or down a column.
-- `overflowBuilder`: Builds a more key for the keys that do not fit; null: the row scrolls instead.
-- `framed`: Whether the keys sit on an enamel plate.
+- `children`: The buttons, with a `StreamlineToolbarDivider` between groups.
+- `semanticLabel`: The name for a screen reader.
+- `direction`: Whether it is a row or a column.
+- `overflowBuilder`: Builds the button that holds what doesn't fit.
+- `framed`: Whether the toolbar has a surface of its own.
 
 API: [StreamlineToolbar](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineToolbar-class.html)
 

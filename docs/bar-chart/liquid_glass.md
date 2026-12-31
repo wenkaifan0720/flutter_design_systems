@@ -86,7 +86,7 @@ void main() => runApp(
 - `categories`: The categories along x, one bar each.
 - `series`: The values; more than one series stack.
 - `semanticLabel`: What the chart shows ("Steps this week"), said first by a screen reader.
-- `valueFormat`: How the values are written, on the axis, in the callout and to a screen reader; null: the reader's numbers.
+- `valueFormat`: How the values are written, on the axis, in the callout and for a screen reader; null: as the user's language writes numbers.
 - `visibleCount`: How many categories are in view at once; fewer than all, and the bars scroll sideways.
 - `onSelected`: Called with the category picked, or null when the pick goes.
 - `calloutBuilder`: What the callout over a picked bar shows; null: a `GlassChartCallout` of its category and value.

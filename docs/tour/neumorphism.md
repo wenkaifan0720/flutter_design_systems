@@ -81,12 +81,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The steps, `NeumorphicTourStep`s in order: each a `target` (a GlobalKey on the part it points at; none for a card of its own), a `title`, a `description` and a `side`.
-- `step`: The step showing, or null while the tour is off.
-- `onStepChanged`: Called with the next step, or null when the tour ends.
-- `onFinish, onSkip`: Called when Done finishes the tour, or Skip or Escape ends it.
-- `width`: The card's greatest width.
-- `card`: A raised panel on the veiled page, Next the filled button.
+- `steps`: The steps, in order.
+- `step`: The index of the step that shows; null shows no tour.
+- `onStepChanged`: Called with the index of the step to show, or with null when the tour ends.
+- `onFinish`: Called when the tour ends with "Done" on the last step.
+- `onSkip`: Called when the tour ends with "Skip" or Escape.
+- `width`: The largest width of a step.
 
 API: [NeumorphicTour](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicTour-class.html)
 

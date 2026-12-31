@@ -59,10 +59,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `avatars`: The people.
-- `max`: How many show before the count.
-- `size`: Each square's side.
-- `style`: The count square's style, over BrutalThemeData.avatarStyle.
+- `avatars`: The avatars.
+- `max`: How many are shown.
+- `size`: The width and height of each.
+- `style`: The style of the square with the number, over `BrutalThemeData.avatarStyle`.
 
 API: [BrutalAvatarGroup](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalAvatarGroup-class.html)
 

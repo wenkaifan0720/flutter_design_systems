@@ -67,8 +67,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The events, from the top down. Each `HyperTimelineEntry` has a title, and can have a time, details, a status, and a mark of its own such as `HyperWorkMark`.
-- `style`: The feel for the marks: `accent` colours the finished ones, and `corners: 0` makes them square.
+- `entries`: The events, from the top.
+- `style`: Its style, over `HyperThemeData.timelineStyle`: the text of the titles.
 
 API: [HyperTimeline](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperTimeline-class.html)
 

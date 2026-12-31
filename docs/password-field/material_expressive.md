@@ -52,8 +52,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the password even when the entry is concealed.
-- `onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
+- `labelText`: The label.
+- `onChanged`: Called with the new text.
 
 API: [ExpressivePasswordField](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressivePasswordField-class.html)
 

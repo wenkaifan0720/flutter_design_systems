@@ -58,10 +58,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Hour and minute of the reminder.
-- `onChanged`: Receives the time chosen in the clock dialog; null turns the field off.
-- `labelText`: The label above the field, and its spoken name.
-- `use24Hour`: Whether the field and its dialog run to 24 hours; null follows the device.
+- `value`: The chosen time; null shows `hintText`.
+- `onChanged`: Called with the chosen time; null disables it.
+- `labelText`: The label above it.
+- `use24Hour`: Whether the time is written with 24 hours; null follows the device and the language.
 
 API: [RetroDesktopTimeField](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopTimeField-class.html)
 

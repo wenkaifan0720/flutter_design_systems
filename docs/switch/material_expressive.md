@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the setting in both states.
-- `value`: Whether reminders are on.
-- `onChanged`: Applies the new setting immediately.
+- `semanticLabel`: The name for a screen reader.
+- `value`: Whether it is on.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [ExpressiveSwitch](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveSwitch-class.html)
 

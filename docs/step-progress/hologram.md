@@ -58,9 +58,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The steps' names, in order.
-- `currentStep`: The step under way, from 0; the steps' length when all are done.
-- `style`: Overrides, over `HologramThemeData.stepProgressStyle`.
+- `steps`: The names of the steps.
+- `currentStep`: The index of the current step, from 0; the number of `steps` when all are done.
+- `style`: Its style, over `HologramThemeData.stepProgressStyle`.
 
 API: [HologramStepProgress](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramStepProgress-class.html)
 

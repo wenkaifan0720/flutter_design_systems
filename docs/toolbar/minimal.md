@@ -102,10 +102,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the toolbar for assistive technology.
-- `children`: Bold, Italic and Underline toggles and Clear formatting, in reading order.
-- `direction`: Along a row, or down a column.
-- `overflowBuilder`: Builds a More control for the commands that do not fit; null: the strip scrolls instead.
+- `semanticLabel`: The name for a screen reader, such as "Text formatting".
+- `children`: The buttons.
+- `direction`: Whether the buttons stand beside or below each other.
+- `overflowBuilder`: Builds a button for those that don't fit, such as one with a menu, from their indexes in `children`.
 
 API: [MinimalToolbar](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalToolbar-class.html)
 

@@ -60,8 +60,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The card's content.
-- `padding`: Space inside the plate.
+- `child`: The content.
+- `padding`: The space between the card's edge and `child`.
 
 API: [StreamlineCard](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineCard-class.html)
 

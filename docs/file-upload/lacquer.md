@@ -53,15 +53,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `onChoose`: Called when the plate is pressed: open the picker.
-- `files`: The names of the files chosen.
-- `onRemove`: Called with a file's place in `files` when its key is pressed; null: the files show no key.
-- `labelText`: What it asks for, over it.
-- `hintText`: What it takes (kinds, sizes), inside the field.
-- `chooseLabel`: The button's label.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it.
-- `icon`: The icon in the field.
+- `onChoose`: Called when the button is pressed, to open your app's file picker; null disables it.
+- `files`: The names of the chosen files.
+- `onRemove`: Called with the index of a file to remove; null leaves out the button.
+- `labelText`: The label above it.
+- `hintText`: What it says inside, such as the kinds of files it takes.
+- `chooseLabel`: The label of the button.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `icon`: The icon; one for uploading when null.
 
 API: [LacquerFileDrop](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerFileDrop-class.html)
 

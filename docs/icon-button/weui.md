@@ -53,10 +53,10 @@ void main() => runApp(
 ## Parameters
 
 - `icon`: The icon.
-- `semanticLabel`: What it does, for a screen reader.
-- `onPressed`: Called on a press; null turns it off.
-- `isSelected`: Whether it is on, for one that toggles; null for one that acts.
-- `loading`: Whether its work goes on.
+- `semanticLabel`: The name for a screen reader.
+- `onPressed`: Called when pressed; null disables it.
+- `isSelected`: Whether it is on, for a button that is on or off; null for another one.
+- `loading`: Whether it is busy: it shows a spinner, and a press does nothing.
 
 API: [WeIconButton](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeIconButton-class.html)
 

@@ -67,7 +67,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The events, from the top down. Each `AuroraTimelineEntry` has a title, and can have a time, details, a status, and a mark of its own such as `AuroraWorkMark`.
+- `entries`: The events, from the top.
 
 API: [AuroraTimeline](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraTimeline-class.html)
 

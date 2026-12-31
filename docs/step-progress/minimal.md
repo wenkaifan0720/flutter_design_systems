@@ -57,8 +57,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: Step labels in the order they are completed.
-- `current`: Zero-based index of the current step.
+- `steps`: The names of the steps.
+- `current`: The index of the current step; the length of `steps` when all are done.
 
 API: [MinimalStepProgress](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalStepProgress-class.html)
 

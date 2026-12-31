@@ -115,14 +115,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Current number of occupants.
-- `max`: The maximum value.
-- `label`: Names the measured quantity.
-- `parts`: The parts of a meter with several colours: a name and an amount each.
-- `total`: The whole the parts belong to.
-- `freeLabel`: Names what is left of the whole.
-- `formatValue`: Writes an amount in words.
-- `onActivePartChanged`: Receives the part people point at, tap or reach with the arrow keys.
+- `value`: The value.
+- `max`: The greatest value.
+- `label`: The label above it.
+- `parts`: The values of a `RetroDesktopMeter.parts`.
+- `total`: What the values are a share of; null takes their sum.
+- `freeLabel`: The name for what is left of `total`, such as "Free"; null doesn't name it.
+- `formatValue`: Writes a value, such as "84.2 GB"; null writes the number.
+- `onActivePartChanged`: Called with the place in `parts` of the one that is chosen, with the length of `parts` for what is left, or with null.
 
 API: [RetroDesktopMeter](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopMeter-class.html)
 

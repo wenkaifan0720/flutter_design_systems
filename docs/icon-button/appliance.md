@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: Plus symbol for extending the loan.
-- `semanticLabel`: Accessible name for the icon-only action.
-- `onPressed`: Adds one day to the current loan period.
+- `icon`: The icon.
+- `semanticLabel`: What it does, for a screen reader.
+- `onPressed`: Called when pressed; null disables it.
 
 API: [ApplianceIconButton](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceIconButton-class.html)
 

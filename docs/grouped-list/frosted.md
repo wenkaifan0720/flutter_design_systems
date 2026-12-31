@@ -60,9 +60,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `rows`: The tiles grouped beneath the section heading.
-- `title`: The main heading or row label.
-- `label`: The label exposed to a screen reader.
+- `rows`: The rows.
+- `title`: The title; null for a card without a header.
+- `label`: Its name for a screen reader; null for none.
 
 API: [FrostedListSection](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedListSection-class.html)
 

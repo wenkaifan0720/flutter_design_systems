@@ -54,18 +54,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `length`: The number of characters in the code.
-- `controller`: The controller of the code. By default the field has its own.
-- `focusNode`: The focus node of the field.
-- `onChanged`: Called with the code as it changes.
-- `onCompleted`: Called with the code when every place is filled.
-- `labelText`: The label above the field.
-- `helperText`: Help under the field.
-- `errorText`: An error message under the field. The outline turns red.
-- `obscureText`: Whether to hide the characters.
-- `enabled`: Whether the field can be used.
-- `autofocus`: Whether it takes the focus when it appears.
-- `semanticLabel`: The name of the field, for a screen reader. By default the label.
+- `length`: The number of characters.
+- `controller`: The controller of the code; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `onChanged`: Called with the code so far when it changes.
+- `onCompleted`: Called with the code when it is complete.
+- `labelText`: The label.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `obscureText`: Whether the characters are shown as dots.
+- `enabled`: Whether it can be used.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `semanticLabel`: The name for a screen reader; `labelText` when null.
 
 API: [SpectrumOtpField](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumOtpField-class.html)
 

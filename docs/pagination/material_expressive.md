@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: Total number of result pages.
-- `page`: Current page, counted from 1.
-- `onChanged`: Receives the requested page.
+- `pageCount`: The number of pages.
+- `page`: The current page, counted from 1.
+- `onChanged`: Called with the page to open.
 
 API: [ExpressivePagination](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressivePagination-class.html)
 

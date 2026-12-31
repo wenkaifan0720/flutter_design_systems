@@ -64,10 +64,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the budget and plan.
-- `labels`: Category names in the same order as the amounts.
-- `series`: The budget amounts used to size the slices.
-- `height`: Sets the plot height.
+- `semanticLabel`: The name for a screen reader.
+- `labels`: The labels of the segments.
+- `series`: One series, with a value for each segment.
+- `height`: Its height.
 
 API: [RetroDesktopPieChart](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopPieChart-class.html)
 

@@ -133,12 +133,12 @@ void main() => runApp(
 ## Parameters
 
 - `range`: The chosen stretch of days (`GlassCalendar.range`).
-- `onRangeChanged`: Called with the stretch a tap or a key made (`GlassCalendar.range`): a first day alone, then the whole; null: it can't be used.
-- `firstDate`: The earliest day it offers.
-- `lastDate`: The latest day it offers.
+- `onRangeChanged`: Called with the range the user makes: the first day alone, then the whole range. Null: it can't be used.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
 - `currentDate`: Today, its number in the accent colour on a faint disc of it; null: the device's today.
 - `selectableDayPredicate`: Which days can be chosen, beside the bounds; null for all.
-- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
+- `namedRanges`: Ranges to choose by their names, such as "Last 7 days".
 
 API: [GlassCalendar.range](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassCalendar/GlassCalendar.range.html)
 

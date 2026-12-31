@@ -50,15 +50,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: How many stars are filled; a part of one shows too, as in an average.
-- `onChanged`: Called with the new number; null turns it off.
-- `count`: How many stars there are.
-- `allowHalf`: Whether half a star can be given.
-- `readOnly`: Whether it only shows `value`, as an average does.
-- `size`: How wide a star is.
-- `semanticLabel`: Its name for a screen reader; "Rating" in the reader's language when null.
-- `focusNode`: Its focus; its own when null.
-- `autofocus`: Whether it takes the focus when the page opens.
+- `value`: The number of filled stars.
+- `onChanged`: Called with the new value; null disables it.
+- `count`: The number of stars.
+- `allowHalf`: Whether half stars can be chosen.
+- `readOnly`: Whether it only shows `value`.
+- `size`: The width of a star.
+- `semanticLabel`: The name for a screen reader; "Rating" in the app's language when null.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [WeRating](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeRating-class.html)
 

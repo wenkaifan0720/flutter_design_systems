@@ -56,12 +56,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Visible link text.
-- `onPressed`: Called when activated; null disables the link.
-- `icon`: Optional trailing icon.
-- `style`: Overrides, over `CyberdeckThemeData.textButtonStyle`.
-- `focusNode`: Optional focus node.
-- `autofocus`: Whether to take focus when mounted.
+- `label`: The label.
+- `onPressed`: Called when pressed; null disables it.
+- `icon`: The icon after the label.
+- `style`: Its style, over `CyberdeckThemeData.linkStyle` and `CyberdeckThemeData.textButtonStyle`.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [CyberdeckLink](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckLink-class.html)
 

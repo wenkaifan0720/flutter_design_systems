@@ -59,17 +59,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The choices, in order.
-- `value`: The one chosen; null for none yet.
-- `onChanged`: Called with the choice made; null turns it off.
-- `labelText`: Its name, over it.
-- `hintText`: What stands in it while nothing is chosen.
-- `helperText`: A line of help under it.
-- `errorText`: What is wrong, in place of `helperText`.
-- `prefix`: What stands before the choice: an icon, a word.
-- `popupMatchesWidth`: Whether the list is as wide as the field; as wide as its longest row otherwise.
-- `size`: How large it is; its form's size when null, and the middle one outside one.
-- `variant`: How its box looks; as its form says when null.
+- `options`: The options, in order.
+- `value`: The selected value; null for none.
+- `onChanged`: Called with the new value; null disables it.
+- `labelText`: The label.
+- `hintText`: Shown while nothing is selected.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `prefix`: What is before the selected option, such as an icon.
+- `popupMatchesWidth`: Whether the list is as wide as the field; when false, it is as wide as its longest option.
+- `size`: The size; when null, that of its form, or `AntSize.middle` without one.
+- `variant`: How the field looks; when null, as in its form.
 
 API: [AntSelect](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntSelect-class.html)
 

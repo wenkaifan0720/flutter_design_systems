@@ -56,7 +56,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Escape key shown beside the reset command.
+- `label`: The key, such as Esc or ⌘.
 
 API: [FrostedKbd](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedKbd-class.html)
 

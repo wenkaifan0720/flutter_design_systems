@@ -141,12 +141,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Lower and upper prices on the track.
-- `max`: Largest allowed price.
-- `semanticFormatterCallback`: Formats the selected price in dollars.
-- `startLabel`: Names the lower price.
-- `endLabel`: Names the upper price.
-- `onChanged`: Receives the updated bounds.
+- `values`: The range.
+- `max`: The highest value.
+- `semanticFormatterCallback`: The value as a screen reader reads it.
+- `startLabel`: The lower thumb's name for a screen reader.
+- `endLabel`: The upper thumb's name for a screen reader.
+- `onChanged`: Called with the new range; null disables it.
 
 API: [GlossRangeSlider](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossRangeSlider-class.html)
 

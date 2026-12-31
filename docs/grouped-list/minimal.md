@@ -71,11 +71,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: Its rows.
-- `dividers`: Hairlines between the rows.
-- `gutter`: Applies the list’s horizontal gutter.
-- `inset`: Put the group in its own card rather than full bleed on the page.
-- `style`: Overrides the component’s themed appearance for this instance.
+- `children`: The rows.
+- `dividers`: What stands between the rows, lines or a gap; `MinimalThemeData.dividers` when null.
+- `gutter`: Whether the rows get the side padding of the page or the card.
+- `inset`: Whether it stands in a card.
+- `style`: The style of its card, over `MinimalComponentThemes.listSection` and `MinimalComponentThemes.card`.
 
 API: [MinimalListSection](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalListSection-class.html)
 

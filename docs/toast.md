@@ -48,13 +48,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: The context of the page it shows over.
-- `message`: The words, usually a `Text`.
-- `type`: What its sign says: something to know, done, a warning, an error, or still under way.
-- `actionLabel`: The words of a button in it, such as Undo.
-- `onAction`: Called when that button is pressed.
-- `duration`: How long it stays.
-- `persist`: Whether it stays until it is closed.
+- `context`: A context inside the app.
+- `message`: The text of the toast.
+- `type`: The kind of message, which sets the icon.
+- `actionLabel`: The label of the button, such as "Undo".
+- `onAction`: Called when the button is pressed.
+- `duration`: How long the message stays: by default 3 seconds, or with a button until that is pressed.
+- `persist`: Whether the toast stays until it is closed.
 
 API: [showAntMessage](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/showAntMessage.html)
 

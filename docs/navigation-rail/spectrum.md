@@ -66,17 +66,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The pages to switch between, each with an icon and a label.
-- `selectedIndex`: The index of the page shown.
-- `onDestinationSelected`: Called with the index of the chosen page.
-- `header`: Content above the items.
-- `footer`: Content at the bottom of the rail.
-- `isCollapsed`: Set to true to show only the icons.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the current destination.
+- `onDestinationSelected`: Called with the index of the pressed destination; null disables all of them.
+- `header`: Something above the destinations, such as the name of the app; not shown while it `isCollapsed`.
+- `footer`: Something at the bottom, such as an account; not shown while it `isCollapsed`.
+- `isCollapsed`: Whether only the icons are shown.
 
 API: [SpectrumSideNavigation](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumSideNavigation-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** In most design systems the rail is one Tab stop: Up and Down go along it, and Enter or Space opens a place. In the others each place is a stop.
+- **Keyboard and focus.** In an app shell the rail is one Tab stop: Up and Down go along it, and Enter or Space opens a place. A rail on its own has a stop for each place in most design systems.
 - **Screen readers.** Each place is read with its label and whether it is open.
 - **Direction and type.** The rail stands at the reading start, on the right in right-to-left text.

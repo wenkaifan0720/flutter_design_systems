@@ -53,12 +53,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: ApplianceSegment entries with a value and label.
-- `value`: Value of the selected segment.
-- `onChanged`: Receives the chosen value.
-- `expand`: Controls how the tabs fill their row.
-- `semanticLabel`: Supplies an accessible name.
-- `style`: Overrides the component’s themed appearance.
+- `tabs`: The tabs, in order.
+- `value`: The value of the selected tab.
+- `onChanged`: Called with the value of the tab the user chose; null disables it.
+- `expand`: Whether it fills the available width; null does so in a window under 600 wide.
+- `semanticLabel`: What a screen reader calls the tabs.
+- `style`: Its style, over `ApplianceThemeData.tabBarStyle` and `ApplianceThemeData.selectorStyle`.
 
 API: [ApplianceTabBar](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceTabBar-class.html)
 

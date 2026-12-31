@@ -55,12 +55,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Current volume on the track.
-- `max`: Highest volume the thumb can reach.
-- `divisions`: Number of equal intervals on the track.
-- `semanticLabel`: Names the volume control.
-- `semanticFormatterCallback`: How a screen reader says a value ((v) => '${v.round()} km').
-- `onChanged`: Receives the new volume.
+- `value`: The value.
+- `max`: The greatest value.
+- `divisions`: The number of steps; null for any value.
+- `semanticLabel`: The name for a screen reader.
+- `semanticFormatterCallback`: Writes a value for a screen reader.
+- `onChanged`: Called with each new value; null disables the slider.
 
 API: [BrutalSlider](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalSlider-class.html)
 

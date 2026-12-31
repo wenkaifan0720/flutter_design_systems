@@ -54,13 +54,13 @@ void main() => runApp(
 ## Parameters
 
 - `tabs`: The tabs, in order.
-- `selectedIndex`: Which one shows.
-- `onChanged`: Called with the tab chosen; null turns them off.
-- `type`: How they look.
-- `size`: How large they are.
-- `centered`: Whether they stand in the middle of the row.
-- `extra`: What stands at the row's end.
-- `semanticLabel`: What a screen reader calls them.
+- `selectedIndex`: The index of the selected tab.
+- `onChanged`: Called with the index of the pressed tab; null disables all of them.
+- `type`: How they look on a desktop.
+- `size`: The size on a desktop.
+- `centered`: Whether they are in the middle of the row instead of at the start.
+- `extra`: What is at the end of the row, such as a button.
+- `semanticLabel`: The name for a screen reader.
 
 API: [AntTabs](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntTabs-class.html)
 

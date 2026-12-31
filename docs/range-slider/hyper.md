@@ -142,18 +142,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The current start and end.
-- `onChanged`: Called with the new range as a knob moves. Null disables the slider.
+- `values`: The chosen range.
+- `onChanged`: Called with the new range while a knob moves; null disables it.
 - `min`: The lowest value.
 - `max`: The highest value.
-- `divisions`: The number of steps. Null allows any value.
-- `minGap`: The smallest distance between the two knobs.
+- `divisions`: How many steps it has; null for none.
+- `minGap`: The smallest distance between the two values.
 - `onChangeStart`: Called when a drag starts.
 - `onChangeEnd`: Called when a drag ends.
-- `startLabel`: The name of the first knob, for a screen reader.
-- `endLabel`: The name of the second knob, for a screen reader.
-- `semanticFormatterCallback`: How a screen reader reads a value.
-- `style`: The feel for this slider: `accent` colours the track between the knobs, and `corners: 0` makes track and knobs square.
+- `startLabel`: The name of the first knob for a screen reader.
+- `endLabel`: The name of the second knob for a screen reader.
+- `semanticFormatterCallback`: What a screen reader reads for a value.
+- `style`: Its style, over `HyperThemeData.sliderStyle`: the colours of the bar and the knobs.
 
 API: [HyperRangeSlider](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperRangeSlider-class.html)
 

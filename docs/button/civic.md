@@ -54,15 +54,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: Widget that labels the action.
-- `onPressed`: Runs the action. Pass null to disable it.
-- `isDestructiveAction`: Uses the destructive treatment.
-- `expand`: Controls whether the button fills its row.
-- `icon`: Places an icon after the label.
-- `style`: Overrides the component’s themed appearance.
-- `focusNode`: Supplies the FocusNode owned by the caller.
-- `autofocus`: Requests keyboard focus when the control first appears.
-- `statesController`: Observes or updates the control’s widget states.
+- `child`: The label.
+- `onPressed`: Called when pressed; null disables it.
+- `isDestructiveAction`: Whether the action is destructive, such as deleting.
+- `expand`: Whether it fills the available width; when null, only in a window below 600 wide.
+- `icon`: An icon after the label.
+- `style`: Its style, over the theme's for its kind, such as `CivicThemeData.primaryButtonStyle`.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `statesController`: The states it shows, such as `WidgetState.focused`; null creates a controller.
 
 API: [CivicButton](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicButton-class.html)
 

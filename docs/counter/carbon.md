@@ -81,8 +81,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The number it goes to.
-- `format`: Writes the number, with a currency or a unit.
+- `value`: The number.
+- `format`: Makes the text for the number, such as with a unit; null shows only the number.
 
 API: [CarbonCounter](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonCounter-class.html)
 
@@ -90,5 +90,5 @@ API: [CarbonCounter](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/Ca
 
 - **Keyboard and focus.** A counter is a readout and takes no focus.
 - **Screen readers.** The new number is there at once and is read once, never the digits on their way.
-- **Motion.** With Reduce Motion the new number is there at once.
+- **Motion.** With Reduce Motion the digits fade and don’t roll.
 - **Direction and type.** A number with units stands as it does in a sentence of the reader's language, and `format` writes it with that language's digits.

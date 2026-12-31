@@ -57,18 +57,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The picked value.
-- `onChanged`: Called with the value as it moves; null turns it off.
-- `min`: The least value.
-- `max`: The greatest value.
-- `step`: The step it settles on.
-- `tickCount`: How many ticks the arc carries.
-- `size`: Its width and height at 100% text; it grows with the text.
-- `format`: How a value is written; null: the locale's decimal.
-- `semanticLabel`: What a screen reader calls it.
+- `value`: The value.
+- `onChanged`: Called with the value while it moves; null disables it.
+- `min`: The smallest value.
+- `max`: The largest value.
+- `step`: The distance between two values.
+- `tickCount`: The number of lines round the dial.
+- `size`: The width and height with a normal text size.
+- `format`: The text for a value; null uses the number format of the user's language.
+- `semanticLabel`: The name for a screen reader.
 - `onChangeStart`: Called when a drag starts.
 - `onChangeEnd`: Called when a drag ends.
-- `style`: Overrides, over `HologramThemeData.dialPickerStyle`, for each state: the arc's and the knob's light (`sideColor`) and the value (`foregroundColor`, `textStyle`).
+- `style`: Its style, over `HologramThemeData.dialPickerStyle`.
 
 API: [HologramDialPicker](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramDialPicker-class.html)
 

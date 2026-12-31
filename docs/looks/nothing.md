@@ -1,10 +1,10 @@
 # Nothing OS
 
-Flutter controls in black, white and grey: pills and discs, figures made of dots, page names in a slab serif that shrink into the bar, for phones and desktops.
+A design system for Flutter based on Nothing OS 5: black, white and grey, round buttons and numbers made of dots. One accent colour marks the most important thing on a page. It suits an app with little text and large numbers, such as a clock, a recorder or the weather.
 
 General: for apps that follow an established design language.
 
-An independent Flutter design system after Nothing OS 5, not affiliated with or endorsed by Nothing Technology.
+Not affiliated with or endorsed by Nothing Technology.
 
 - Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui)
 - Source: [packages/nothing_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/nothing_ui)
@@ -15,6 +15,8 @@ An independent Flutter design system after Nothing OS 5, not affiliated with or 
 ```sh
 flutter pub add nothing_ui
 ```
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
@@ -30,32 +32,88 @@ If your app has no folder for your agent yet, add `--agent` with its name: `clau
 import 'package:nothing_ui/nothing_ui.dart';
 
 void main() => runApp(
-  NothingApp(
-    title: 'Hello',
-    theme: NothingThemeData.light(),
-    darkTheme: NothingThemeData.dark(),
-    home: Builder(
-      builder: (context) => Center(
-        child: NothingButton.primary(
-          onPressed: () => showNothingToast(
-            context,
-            const Text('Saved'),
-          ),
-          child: const Text('Save'),
+  const NothingApp(
+    home: Column(
+      children: [
+        NothingAppBar(title: Text('Books')),
+        NothingListGroup(
+          children: [
+            NothingListTile(
+              title: Text('Middlemarch'),
+            ),
+          ],
         ),
-      ),
+      ],
     ),
   ),
 );
 ```
 
+## Build an app
+
+`NothingApp` takes the place of `MaterialApp`; for a router there is `NothingApp.router`. To keep your `MaterialApp`, put a `NothingHost` in its `builder:`.
+
+`NothingScaffold` is the frame of an app. It shows the main pages in a floating bar at the bottom of a phone, in a rail from 600 logical pixels wide and in a sidebar from 1024. With `NothingScaffold.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+A page that scrolls is a `CustomScrollView` with a `NothingSliverAppBar` and a `NothingSliverPage`. Its content is at most 1200 wide; give both `maxWidth: 760` for a form or a page of settings.
+
+Give a page one `NothingButton.primary`. `NothingTextField` takes part in Flutter's `Form`.
+
+## Use dots for numbers
+
+`textTheme.figure` draws numbers with dots: hours, days, counts. Don't set words in it, as dots are slow to read.
+
+## Change the colours and the rest
+
+```dart
+NothingThemeData.dark(
+  accent: const Color(0xFFD71921),
+  // Titles in the typeface of the text.
+  titles: NothingTitles.plain,
+  // Numbers without dots.
+  figures: NothingFigures.plain,
+  corners: const NothingCorners.all(8),
+  density: NothingDensity.compact,
+  typeface: const RawTypeface(family: 'Inter'),
+)
+```
+
+Without a `density`, controls are lower on a desktop than on a phone. A component's `style` changes only that component. In the theme, a style changes all components of its kind:
+
+```dart
+// Every card.
+NothingThemeData.light(
+  cardStyle: NothingStyle.from(
+    borderRadius: BorderRadius.circular(12),
+  ),
+)
+
+// One card.
+NothingCard(
+  style: NothingStyle.from(
+    backgroundColor: const Color(0xFFFFFFFF),
+  ),
+  child: const Text('Studio B'),
+)
+```
+
+## Languages and accessibility
+
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- Give every control without text a `semanticLabel`.
+- An outline shows the focus.
+- Pages work up to a text size of 200 %: controls get taller.
+- The area that takes a tap is at least 40 by 36; `RawTapTargetScope` makes it larger.
+
+In a widget test that draws text, load the fonts first: `setUpAll(nothingLoadFonts)`.
+
 ## Style presets
 
-Dots and slab is the package’s own.
+Dots and slab is how the package looks without a preset.
 
-- [Dots and slab](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/nothing/default.md): Flutter controls in black, white and grey: pills and discs, figures made of dots, page names in a slab serif that shrink into the bar, for phones and desktops.
-- [Plain](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/nothing/plain.md): One plain typeface for the titles and the figures too.
-- [Square](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/nothing/square.md): Corners of 4 px on every part, the buttons too.
+- [Dots and slab](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/nothing/default.md)
+- [Plain](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/nothing/plain.md): Titles and numbers in one plain typeface, without dots.
+- [Square](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/nothing/square.md): Small corners everywhere, also on buttons.
 
 Plain, as an example:
 
@@ -110,6 +168,6 @@ The text of each, with its code in Nothing OS, is at `https://wenkaifan0720.gith
 ## More in Nothing OS
 
 - [NothingDotPicture](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingDotPicture-class.html): A small picture made of dots, for an empty page.
-- [NothingSliverAppBar](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingSliverAppBar-class.html): A page’s large name, which shrinks into the bar as the page scrolls.
-- [NothingSliverPage](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingSliverPage-class.html): What a page holds under that bar, in a column in the middle.
-- [NothingStyle](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingStyle-class.html): How one part looks: its fill, corners, padding and text, state by state.
+- [NothingSliverAppBar](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingSliverAppBar-class.html): The bar at the top of a page that scrolls.
+- [NothingSliverPage](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingSliverPage-class.html): The content of a page below its `NothingSliverAppBar`: a column in the middle, with the page's margins and space at the bottom.
+- [NothingStyle](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingStyle-class.html): The style of a component: Nothing OS's name for ui_core's `RawStyle`.

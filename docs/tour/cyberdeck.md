@@ -87,12 +87,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The steps in order, each a CyberdeckTourStep: the key of the part it points at (none: a card in the middle of the screen, as the last word here), its title and its words, and a picture over the title if it has one.
-- `step, onStepChanged`: The step shown, held by the page: null for no tour. Next, Back, Skip and Escape call onStepChanged with the step to show, null when the tour ends.
-- `onFinish, onSkip`: Called when Done ends the tour on its last step, and when Skip or Escape ends it early.
-- `CyberdeckTourStep.side`: The side of the part the card stands on: below by default. It flips to the other side when that one lacks room.
-- `CyberdeckTourStep.targetInteractive`: Whether the part takes taps through the spotlight: off here, so a tap on the dim does nothing.
-- `(look)`: The popover's cut panel, raised on its edge, beside the part, the part cut out of the dim in a spotlight with a panel's cut corners and edged as a panel is: the step's place in the muted caption, its title and words, and Skip as a text button, Back as a button and Next or Done as the primary button, which takes the first focus.
+- `steps`: The steps in their order.
+- `step`: The index of the current step; null shows no tour.
+- `onStepChanged`: Called with the index of the new step, or with null at the end.
+- `onFinish`: Called when the last step is finished.
+- `onSkip`: Called when somebody skips the tour.
+- `CyberdeckTourStep.side`: The side of `target` the card is on, if there is space.
+- `CyberdeckTourStep.targetInteractive`: Whether `target` can be used during the step.
 
 API: [CyberdeckTour](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckTour-class.html)
 

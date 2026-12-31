@@ -43,11 +43,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: The words; a screen reader says them too.
-- `richMessage`: Other content, in place of the words.
-- `placement`: Where it stands; across the control where there is no room.
-- `hue`: Its colour; nearly black when null.
-- `wait`: How long a pointer has to rest on the control.
+- `message`: The text, which a screen reader says too.
+- `richMessage`: Shown instead of `message`.
+- `placement`: The side of the control where it opens, or the other side without space there.
+- `hue`: The colour; dark when null.
+- `wait`: How long the pointer must stay on the control.
 - `child`: The control.
 
 API: [AntTooltip](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntTooltip-class.html)

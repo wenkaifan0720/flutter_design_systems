@@ -62,10 +62,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: The glyph on the key.
-- `onPressed`: Called when the key is pressed; null turns it off.
-- `semanticLabel`: Names the action for a screen reader, when there is no label.
-- `label`: Words beside the glyph: the extended key.
+- `icon`: The icon.
+- `onPressed`: What it does; null disables it.
+- `semanticLabel`: The name for a screen reader; null uses the text of `label`.
+- `label`: A label beside the icon, which makes the button wide.
 
 API: [PolariscopeFloatingActionButton](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeFloatingActionButton-class.html)
 

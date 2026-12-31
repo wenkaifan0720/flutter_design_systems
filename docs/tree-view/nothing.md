@@ -59,11 +59,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Holds the items and which of them are open.
-- `labelOf`: The text of an item.
-- `iconOf`: The icon of an item. Null shows none.
-- `onActivate`: Called when an item is opened with Enter, or when an item without children is tapped.
-- `semanticLabel`: The name of the tree, for a screen reader.
+- `controller`: The rows.
+- `labelOf`: The label of a row.
+- `iconOf`: Builds what is before the label of a row.
+- `onActivate`: Called when a row is opened with Enter, or when one without rows inside is pressed.
+- `semanticLabel`: The name for a screen reader.
 
 API: [NothingTree](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingTree-class.html)
 

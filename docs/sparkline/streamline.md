@@ -69,9 +69,9 @@ void main() => runApp(
 ## Parameters
 
 - `values`: The values, in order; null where one is missing.
-- `semanticLabel`: What a screen reader says for it.
-- `width`: Its width.
-- `height`: Its height.
+- `semanticLabel`: The name for a screen reader.
+- `width`: The width.
+- `height`: The height.
 
 API: [StreamlineSparkline](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineSparkline-class.html)
 

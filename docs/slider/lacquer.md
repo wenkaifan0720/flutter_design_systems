@@ -55,16 +55,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Where the knob is.
-- `onChanged`: Called as it moves; null turns it off.
-- `min`: The least value.
-- `max`: The most.
-- `divisions`: How many steps; smooth when null.
-- `semanticLabel`: Its name, for a screen reader.
-- `valueText`: The value as text, for a screen reader.
-- `onChangeStart`: Called as a drag starts.
-- `onChangeEnd`: Called as it ends.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
+- `value`: The value.
+- `onChanged`: Called with the new value while it changes; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `divisions`: The number of steps; when null, any value can be chosen.
+- `semanticLabel`: The name for a screen reader.
+- `valueText`: Writes the value for a screen reader; as a percentage when null.
+- `onChangeStart`: Called with the value when the user starts to change it.
+- `onChangeEnd`: Called with the value when a drag ends, such as to save it.
+- `focusNode`: The focus node; null creates one.
 
 API: [LacquerSlider](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerSlider-class.html)
 

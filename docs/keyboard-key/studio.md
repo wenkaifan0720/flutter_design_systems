@@ -56,7 +56,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `shortcut`: Escape key shown beside the reset command.
+- `shortcut`: The shortcut; null with `keys`.
 
 API: [StudioKbd](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioKbd-class.html)
 

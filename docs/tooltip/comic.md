@@ -44,9 +44,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: Hint for the button in its current state.
-- `child`: The control that owns the hint.
-- `waitDuration`: Delay before a resting pointer opens the hint.
+- `message`: The text.
+- `child`: The control.
+- `waitDuration`: How long the pointer rests on `child` before the tooltip appears.
 
 API: [ComicTooltip](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicTooltip-class.html)
 

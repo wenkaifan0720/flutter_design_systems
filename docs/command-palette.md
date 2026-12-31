@@ -62,9 +62,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: The context of the page it opens over.
-- `commands`: What can be found and run, each an `AntCommand`.
-- `hintText`: Words in the empty field.
+- `context`: A context inside the app, below its navigator.
+- `commands`: The commands to search.
+- `hintText`: The hint in the empty search field.
 
 API: [showAntCommandPalette](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/showAntCommandPalette.html)
 

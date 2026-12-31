@@ -83,12 +83,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The steps in order, each a BrutalTourStep: the key of the part it points at (none: a card in the middle of the screen, as the last word here), its title and its words, and a picture over the title if it has one.
-- `step, onStepChanged`: The step shown, held by the page: null for no tour. Next, Back, Skip and Escape call onStepChanged with the step to show, null when the tour ends.
-- `onFinish, onSkip`: Called when Done ends the tour on its last step, and when Skip or Escape ends it early.
-- `BrutalTourStep.side`: The side of the part the card stands on: below by default. It flips to the other side when that one lacks room.
-- `BrutalTourStep.targetInteractive`: Whether the part takes taps through the spotlight: off here, so a tap on the dim does nothing.
-- `(look)`: The popover's raised box, its rule and hard shadow, beside the part, the part cut out of the dim in a square spotlight ruled round as every box is: the step's place in the muted caption, its title and words, and Skip as a text button, Back as a button and Next or Done as the filled button, which takes the first focus.
+- `steps`: The steps, in their order.
+- `step`: The index of the step shown; null for no tour.
+- `onStepChanged`: Called with the index of the next step, or with null when the tour ends.
+- `onFinish`: Called when the user finishes the last step.
+- `onSkip`: Called when the user skips the tour or presses Escape.
+- `BrutalTourStep.side`: The side of the target where the box stands.
+- `BrutalTourStep.targetInteractive`: Whether the target can be used during the step.
 
 API: [BrutalTour](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalTour-class.html)
 

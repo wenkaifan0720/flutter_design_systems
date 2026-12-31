@@ -17,7 +17,6 @@ Up and Down step the segment the keys are on, Left and Right move to the segment
 
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class SetReminder extends StatefulWidget {
   const SetReminder({super.key});
@@ -63,15 +62,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The time, a `HologramTime`; null is empty.
-- `onChanged`: Called with the new time; null turns it off.
-- `labelText`: What it asks for, over it.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it, in place of `helperText`.
-- `required`: Whether a time is required: a star after the label, and said.
-- `alwaysUse24HourFormat`: Whether the clock runs to 24; null follows the platform.
-- `semanticLabel`: What a screen reader calls it when there is no `labelText`.
-- `style`: Overrides, over `HologramThemeData.timeFieldStyle`: the light (`sideColor`), the figures (`foregroundColor`, `textStyle`), the room and height (`padding`, `minimumSize`) and the corners (`borderRadius`).
+- `value`: The time; null for an empty field.
+- `onChanged`: Called with the new time; null disables the field.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, shown instead of `helperText`.
+- `required`: Whether it has to be filled in.
+- `alwaysUse24HourFormat`: Whether it has 24 hours; null follows the platform.
+- `semanticLabel`: The name for a screen reader, for a field without a label.
+- `style`: Its style, over `HologramThemeData.timeFieldStyle`.
 
 API: [HologramTimeField](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramTimeField-class.html)
 

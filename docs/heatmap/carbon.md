@@ -47,15 +47,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: A list per row, in column order; null is a cell with no value, which the keys pass over.
-- `rowLabels, columnLabels`: The rows' and columns' names: Mon to Fri, 9 AM to 5 PM. The columns are thinned to those that fit.
-- `semanticLabel`: Its name, said first: Commits.
-- `min, max`: The colour scale's ends; by default the data's.
-- `valueFormat`: How a value is written in the readout, the legend and for a screen reader.
-- `showLegend`: Whether the steps from min to max stand under the grid.
-- `interaction`: Which touches and clicks pick a cell: dragOnly leaves a tap to a card that holds the heatmap.
-- `onShowTable`: Shows the values as a table ("Show data table").
-- `cells`: Square cells a hairline apart in steps of the first categorical colour from the layer, as Carbon Charts' heatmap; the picked cell takes a 2-pixel outline and Carbon's tooltip reads it.
+- `values`: The values, a list for each row; null for an empty cell.
+- `rowLabels`: The names of the rows.
+- `columnLabels`: The names of the columns.
+- `semanticLabel`: The name for a screen reader.
+- `min`: The value of the lightest cell; null uses the lowest value.
+- `max`: The value of the strongest cell; null uses the highest value.
+- `valueFormat`: How a value is written, such as with a unit; null writes only the number.
+- `showLegend`: Whether the colours are explained below it.
+- `interaction`: Which touches pick a cell.
+- `onShowTable`: Called when somebody asks a screen reader for the values as a table; null doesn't offer it.
 
 API: [CarbonHeatmap](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonHeatmap-class.html)
 

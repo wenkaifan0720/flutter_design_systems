@@ -16,7 +16,6 @@ Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutte
 
 ```dart
 import 'package:lacquer_ui/lacquer_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class SetDueDate extends StatefulWidget {
   const SetDueDate({super.key});
@@ -62,16 +61,16 @@ void main() => runApp(
 ## Parameters
 
 - `value`: The chosen day; null shows `hintText`.
-- `onChanged`: Called with the day chosen; null turns the field off.
-- `firstDate`: The first day it offers.
-- `lastDate`: The last day it offers.
-- `labelText`: What it asks for, over it.
-- `hintText`: Text shown while no day is chosen.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it.
-- `currentDate`: Today; null: the clock's.
-- `selectableDayPredicate`: Whether a day may be chosen; null: all between the bounds.
-- `style`: Overrides, over `LacquerThemeData.selectStyle`: `backgroundColor` the field, `foregroundColor` the date, `corners` its outline.
+- `onChanged`: Called with the chosen day; null disables it.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `labelText`: The label above it.
+- `hintText`: Shown while nothing is chosen.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `currentDate`: The day marked as today; the device's date when null.
+- `selectableDayPredicate`: Whether a day can be chosen; null means that all can.
+- `style`: Its style, over `LacquerThemeData.selectStyle`.
 
 API: [LacquerDatePicker](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerDatePicker-class.html)
 

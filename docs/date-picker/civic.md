@@ -46,10 +46,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the whole date.
-- `dayLabel`: Label on the day entry.
-- `monthLabel`: Label on the month entry.
-- `yearLabel`: Label on the year entry.
+- `labelText`: The label.
+- `dayLabel`: The label of the day, in the app's language.
+- `monthLabel`: The label of the month.
+- `yearLabel`: The label of the year.
 
 API: [CivicDateInput](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicDateInput-class.html)
 

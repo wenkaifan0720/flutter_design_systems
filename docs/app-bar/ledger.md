@@ -57,8 +57,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Identifies the current screen.
-- `actions`: Widgets at the action end of the bar.
+- `title`: The title of the page.
+- `actions`: The page's own buttons, two at most.
 
 API: [LedgerTopBar](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerTopBar-class.html)
 

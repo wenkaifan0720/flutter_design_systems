@@ -1,7 +1,6 @@
 // Thick glass, a preset of Frosted Glass.
 // Add the package first: flutter pub add frosted_ui
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 FrostedThemeData themeFor(Brightness brightness) =>
     thickGlassStyle(jadePalette(brightness));

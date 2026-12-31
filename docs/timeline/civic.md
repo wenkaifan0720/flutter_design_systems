@@ -59,8 +59,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The events, newest first.
-- `style`: Overrides for this timeline's look.
+- `entries`: The events, from top to bottom, usually with the newest one first.
+- `style`: Its style, over `CivicThemeData.timelineStyle`.
 
 API: [CivicTimeline](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicTimeline-class.html)
 

@@ -58,7 +58,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: Zoom commands in reading order.
+- `children`: The buttons, in order.
 
 API: [ExpressiveButtonGroup](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveButtonGroup-class.html)
 

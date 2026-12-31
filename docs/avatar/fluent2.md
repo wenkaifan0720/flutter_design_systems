@@ -56,20 +56,20 @@ void main() => runApp(
 
 ## Parameters
 
-- `name`: Names the person and supplies the fallback initials where supported.
-- `initials`: Sets the letters shown when a photo is unavailable.
-- `image`: Supplies the photo when one is available. The component uses its fallback otherwise.
-- `size`: The side, in pixels (Fluent's 16, 20, 24, 28, 32, 36, 40, 48, 56, 64, 72, 96, 120 or 128).
-- `shape`: Chooses the outline of the component.
-- `color`: Overrides the component’s colour.
-- `presence`: Adds a presence indicator to the avatar.
-- `selected`: The brand ring of a person who is active (speaking, sharing).
-- `onPressed`: Handles activation when the component is interactive.
-- `semanticLabel`: Supplies the accessible name for the avatar or its action.
-- `icon`: Supplies the component’s icon.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
-- `style`: Overrides the component’s themed appearance for this instance.
+- `name`: The person's or the group's name, for the initials and for a screen reader.
+- `initials`: The letters to show; taken from `name` when null.
+- `image`: The picture; when null, or if it can't be loaded, the initials.
+- `size`: The width and height.
+- `shape`: The shape: a circle for a person, a square for a group or an app.
+- `color`: The colour behind the initials.
+- `presence`: The person's availability, as a small badge; null shows none.
+- `selected`: Whether it has a ring in the brand colour, as for someone who is speaking.
+- `onPressed`: Called when pressed; without it the avatar is only a picture.
+- `semanticLabel`: The name for a screen reader when it can be pressed; when null, `name` and `presence`.
+- `icon`: The icon when there is neither a picture nor a name; a person when null, or several for a square avatar.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `style`: Its style, over `Fluent2ThemeData.avatarTheme`.
 
 API: [Fluent2Avatar](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Avatar-class.html)
 

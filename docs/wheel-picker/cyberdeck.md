@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Display labels for each wheel row.
-- `selectedIndex`: Currently selected index.
-- `onChanged`: Called when the selection settles; null disables interaction.
-- `semanticLabel`: Screen-reader name.
-- `style`: Overrides, over `CyberdeckThemeData.cardStyle`.
+- `items`: The rows in their order.
+- `selectedIndex`: The index of the chosen row.
+- `onChanged`: Called with the index when the wheel stops; null disables it.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `CyberdeckThemeData.wheelPickerStyle` and `CyberdeckThemeData.cardStyle`.
 
 API: [CyberdeckWheelPicker](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckWheelPicker-class.html)
 

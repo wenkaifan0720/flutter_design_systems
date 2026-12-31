@@ -65,8 +65,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `rows`: The answers.
-- `style`: Overrides for this list's look.
+- `rows`: The rows, in order.
+- `style`: Its style, over `CivicThemeData.summaryListStyle`.
 
 API: [CivicSummaryList](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicSummaryList-class.html)
 

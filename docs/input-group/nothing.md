@@ -52,11 +52,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `trailing`: The unit after the number, here `kg`.
-- `leading`: An icon or text before the input.
-- `labelText`: The label above the field.
-- `keyboardType`: The keyboard a phone shows, here numbers with a decimal point.
-- `onChanged`: Called with the text as it changes.
+- `trailing`: What is after the text, such as an icon or a `NothingFieldButton`.
+- `leading`: What is before the text, such as an icon.
+- `labelText`: The label above it.
+- `keyboardType`: The kind of keyboard.
+- `onChanged`: Called with the new text.
 
 API: [NothingTextField](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingTextField-class.html)
 

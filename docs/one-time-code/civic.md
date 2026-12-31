@@ -43,12 +43,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `length`: How many characters the code has.
-- `labelText`: Asks for the code.
-- `helperText`: Says where the code was sent.
-- `onChanged`: Receives the code as it is typed.
-- `onCompleted`: Receives the code once every place is filled.
-- `errorText`: Says what is wrong with the code.
+- `length`: The number of characters.
+- `labelText`: The label.
+- `helperText`: The help text under the label.
+- `onChanged`: Called with the code while it changes.
+- `onCompleted`: Called with the code when it is complete.
+- `errorText`: The error text; null when there is no error.
 
 API: [CivicCodeField](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicCodeField-class.html)
 

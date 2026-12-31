@@ -50,11 +50,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The share done, 0 to 1; null while it is not known.
-- `size`: Its side; null: the style's size, else 28.
-- `color`: Its colour; null: `RawStyle.foregroundColor`, else the theme's accent.
-- `semanticLabel`: What a screen reader hears; null: the app's "Loading".
-- `style`: Overrides, over `CarbonThemeData.spinnerStyle`: its colour (`RawStyle.foregroundColor`), its track (`RawStyle.side`, else `RawStyle.sideColor`; the side's width is the stroke's) and its side (its size). `backgroundColor`, `shape`, `borderRadius`, `corners`, `depth` and `shadows` don't apply: a spinner is a ring, not a box.
+- `value`: How much is done, from 0 to 1; null when that isn't known.
+- `size`: Its width and height; null uses the style's size, or 88.
+- `color`: Its colour; null uses the style's `foregroundColor`, or the accent colour.
+- `semanticLabel`: The name for a screen reader; "Loading" when null.
+- `style`: Its style, over `CarbonThemeData.spinnerStyle`.
 
 API: [CarbonSpinner](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonSpinner-class.html)
 

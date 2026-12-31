@@ -116,33 +116,33 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What it asks for, such as “Slide to pay”.
-- `onConfirm`: The action. It shows that it is working while the Future runs, and goes back if that throws.
-- `workingLabel`: The words while the action runs.
-- `doneLabel`: The words once it is done.
-- `icon`: The sign on the disc. An arrow by default.
-- `isDestructiveAction`: Draws it in red, for an action that destroys something.
-- `onError`: Hears what the action failed with.
-- `style`: The style of this slide: `backgroundColor` is the disc and its pill, `iconColor` what stands on them, and `borderRadius` how round it is.
+- `label`: The label, for what sliding does.
+- `onConfirm`: Called at the end; null disables it.
+- `workingLabel`: The label while `onConfirm` is running; null is "Working".
+- `doneLabel`: The label when it is done; null is "Done".
+- `icon`: The icon on the knob; null shows an arrow.
+- `isDestructiveAction`: Whether it deletes something: it is red.
+- `onError`: Called with the error if `onConfirm` fails; null reports it to Flutter.
+- `style`: Its style, over `NothingThemeData.confirmStyle`: the knob (`NothingStyle.backgroundColor`), its icon (`NothingStyle.iconColor`), the text, the corners and the smallest height.
 
 API: [NothingSlideToConfirm](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingSlideToConfirm-class.html)
 
 ## Parameters of NothingHoldToConfirm
 
-- `label`: What it asks for, such as “Hold to delete”.
-- `onConfirm`: The action. It shows that it is working while the Future runs, and goes back if that throws.
-- `workingLabel`: The words while the action runs.
-- `doneLabel`: The words once it is done.
-- `isDestructiveAction`: Draws it in red, for an action that destroys something.
-- `onError`: Hears what the action failed with.
-- `duration`: How long to hold.
-- `style`: The style of this button: `backgroundColor` is what it fills with, `side` its edge, and `borderRadius` how round it is.
+- `label`: The label, for what holding does.
+- `onConfirm`: Called after `duration`; null disables it.
+- `workingLabel`: The label while `onConfirm` is running; null is "Working".
+- `doneLabel`: The label when it is done; null is "Done".
+- `isDestructiveAction`: Whether it deletes something: it is red.
+- `onError`: Called with the error if `onConfirm` fails; null reports it to Flutter.
+- `duration`: How long it must be held.
+- `style`: Its style, over `NothingThemeData.confirmStyle`: what fills it (`NothingStyle.backgroundColor`) and what is on that (`NothingStyle.iconColor`), the outline, the text, the corners, the space inside and the smallest size.
 
 API: [NothingHoldToConfirm](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingHoldToConfirm-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the knob and push it with the arrow keys. Hold Space or Enter on the button to fill it.
+- **Keyboard and focus.** Tab to the knob, push it to the end with the arrow keys and press Enter. For a button, hold Space or Enter until it is full.
 - **Without dragging.** Press the knob, then the place at the end of the track. A press beside the knob only shows where to take hold.
 - **Screen readers.** Activate either control twice within five seconds. It says what to do after the first time, and reads out when it is working and when it is done.
 - **Direction and type.** In right-to-left text the knob starts at the right and goes left. Long or large words wrap, and the track grows with them.

@@ -38,9 +38,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `anchorBuilder`: Builds the trigger for the panel.
-- `builder`: Builds the note inside the panel.
-- `title`: Heading of the anchored pane.
+- `anchorBuilder`: Builds the button that opens it; call the anchor's `toggle` when it is pressed.
+- `builder`: Builds what is in the frame.
+- `title`: The title in the frame.
 
 API: [TermPopover](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermPopover-class.html)
 

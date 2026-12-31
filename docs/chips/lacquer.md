@@ -50,11 +50,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Its text.
-- `selected`: Whether it is chosen.
-- `onSelected`: Called with the next value; null turns it off.
+- `label`: The label.
+- `selected`: Whether it is on.
+- `onSelected`: Called with the new value; null disables it.
 - `icon`: An icon before the label.
-- `style`: Overrides, over `LacquerThemeData.chipStyle`.
+- `style`: Its style, over `LacquerThemeData.chipStyle`.
 
 API: [LacquerChip](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerChip-class.html)
 

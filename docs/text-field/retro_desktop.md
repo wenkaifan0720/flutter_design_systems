@@ -195,9 +195,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Visible name of the editable field.
-- `onChanged`: Updates the draft heading after each edit.
-- `suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `labelText`: The label above it.
+- `onChanged`: Called with the new value; null disables it.
+- `suggestion`: The whole text as it could go on; what is still missing is shown after the caret, in grey.
 
 API: [RetroDesktopTextField](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopTextField-class.html)
 

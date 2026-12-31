@@ -45,18 +45,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The row's text.
-- `subtitle`: A second line under title.
-- `leading`: An icon at the start, 24 px.
-- `trailing`: Places a widget at the trailing edge.
-- `trailingText`: A value at the end, in the muted colour.
-- `onTap`: Runs when the reader activates the component. Leave it unset for a read-only item.
-- `selected`: Whether the row is selected, filled with the foreground colour.
-- `showChevron`: Controls the directional indicator at the end of the row.
-- `isDestructiveAction`: Applies the destructive treatment to the row.
-- `enabled`: Controls whether the row accepts input.
-- `semanticLabel`: What a screen reader calls it when title is not the right name.
-- `style`: Its style, over BrutalThemeData.listTileStyle.
+- `title`: The title.
+- `subtitle`: A second line below the `title`.
+- `leading`: An icon, an avatar or a small picture at the start, in a square of `leadingSize`.
+- `trailing`: A component at the end, such as a switch or a tag.
+- `trailingText`: A text at the end, in the colour of secondary text.
+- `onTap`: Called on a tap; null for a row that can't be tapped.
+- `selected`: Whether the row is selected.
+- `showChevron`: Whether there is an arrow at the end; null shows one with `onTap` and without `trailing`.
+- `isDestructiveAction`: Whether the row destroys something.
+- `enabled`: Whether the row is enabled.
+- `semanticLabel`: The name for a screen reader; null uses the texts.
+- `style`: Its style, over `BrutalThemeData.listTileStyle`.
 
 API: [BrutalListTile](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalListTile-class.html)
 

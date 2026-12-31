@@ -54,18 +54,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `length`: How many characters the code has.
-- `controller`: Its text; its own when null.
-- `focusNode`: Its focus; its own when null.
-- `onChanged`: Called with the code so far as it changes.
-- `onCompleted`: Called with the code once it is whole.
-- `labelText`: Its name, over it.
-- `helperText`: A line of help under it.
-- `errorText`: What is wrong, in place of `helperText`.
-- `obscureText`: Whether dots stand for the characters.
+- `length`: The number of characters.
+- `controller`: The controller of the code; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `onChanged`: Called with the code so far when it changes.
+- `onCompleted`: Called with the code when it is complete.
+- `labelText`: The label.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `obscureText`: Whether the characters are shown as dots.
 - `enabled`: Whether it can be used.
-- `autofocus`: Whether it takes the focus when the page opens.
-- `semanticLabel`: Its name for a screen reader, where no `labelText` shows one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `semanticLabel`: The name for a screen reader; `labelText` when null.
 
 API: [WeOtpField](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeOtpField-class.html)
 

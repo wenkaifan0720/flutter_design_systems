@@ -56,13 +56,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The group's name, printed upper-cased.
-- `count`: A mono figure at the end (2/3, 12, 71 / 84).
-- `trailing`: Places a widget at the trailing edge.
-- `leading`: A mark before the label (a status icon for a status group).
-- `expanded`: Reports the current expanded state.
-- `onExpansionChanged`: Receives the new expanded state.
-- `padding`: Space round the header.
+- `label`: The heading, shown in capitals.
+- `count`: A number at the end, such as `2/3`.
+- `trailing`: Something else at the end, such as a small button or a menu.
+- `leading`: Something before the text: an icon or a status.
+- `expanded`: Whether the group is open.
+- `onExpansionChanged`: Called with whether the group should be open; your app shows or hides the rows.
+- `padding`: The padding; null uses the style's, or `inset`.
 
 API: [MinimalSectionHeader](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalSectionHeader-class.html)
 

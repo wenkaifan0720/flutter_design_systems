@@ -63,13 +63,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll view's controller.
+- `controller`: The controller of `child`.
 - `child`: The scroll view.
-- `axis`: Which way it scrolls.
-- `visibility`: When the bar shows.
-- `semanticLabel`: What a screen reader calls the region.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
+- `axis`: The direction it scrolls in.
+- `visibility`: When the scroll bar shows.
+- `semanticLabel`: The name for a screen reader.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [ComicScrollArea](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicScrollArea-class.html)
 

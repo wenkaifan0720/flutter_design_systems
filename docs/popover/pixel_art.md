@@ -41,11 +41,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `builder`: Draws the key that opens it.
-- `content`: What it holds; `close` puts it away.
-- `semanticLabel`: Its name, for a screen reader.
-- `width`: Its width, in art pixels; a narrow screen takes it in.
-- `style`: Overrides for the window, over the theme's `popoverStyle`.
+- `builder`: Builds the button.
+- `content`: Builds the content.
+- `semanticLabel`: The name for a screen reader.
+- `width`: The width in art pixels; less in a narrow window.
+- `style`: Its style, as `PixelPopoverWindow.style`.
 
 API: [PixelPopover](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelPopover-class.html)
 

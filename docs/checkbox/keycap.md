@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: What it checks, for a screen reader.
-- `value`: Checked, unchecked, or (with tristate) null for mixed.
-- `onChanged`: Called with the next value; null turns the checkbox off.
+- `semanticLabel`: The name for a screen reader.
+- `value`: Whether it is checked; null for partly checked, with `tristate`.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [KeycapCheckbox](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapCheckbox-class.html)
 

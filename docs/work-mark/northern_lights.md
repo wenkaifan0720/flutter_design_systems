@@ -89,9 +89,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: Waiting, working, needs you, paused, done or failed.
-- `size`: The width and height of the mark.
-- `semanticLabel`: What a screen reader says instead of the state.
+- `state`: The state.
+- `size`: Its size with the normal text size.
+- `semanticLabel`: The name for a screen reader; null reads the state, and an empty text reads nothing.
 
 API: [AuroraWorkMark](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraWorkMark-class.html)
 

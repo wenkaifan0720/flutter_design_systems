@@ -86,10 +86,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows as they are now, in order.
+- `items`: The items, in order.
 - `itemBuilder`: Builds a row.
-- `keyOf`: What identifies a row, when the items themselves do not.
-- `spacing`: The space between rows.
+- `keyOf`: The key of an item, the same in every list; the item itself when null.
+- `spacing`: The space between two rows.
 
 API: [SpectrumAnimatedRows](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumAnimatedRows-class.html)
 

@@ -55,8 +55,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `indent`: Space before it.
-- `endIndent`: Space after it.
+- `indent`: The space before the line.
+- `endIndent`: The space after the line.
 
 API: [KeycapDivider](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapDivider-class.html)
 

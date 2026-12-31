@@ -67,14 +67,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The question, over the boxes.
-- `helperText`: Says how to answer.
-- `errorText`: Says what to fix in the over ink; each check prints its mark in it and says it is invalid.
-- `options`: Orders, Messages and Offers, in reading order.
-- `labelOf`: Each option's words.
-- `value`: The checked options.
-- `onChanged`: Called with the checked options after a press.
-- `selectAllLabel`: Adds a box over the options that checks or clears them all.
+- `labelText`: The label above the checkboxes.
+- `helperText`: The help text below them.
+- `errorText`: The error message below them; null for none.
+- `options`: The options.
+- `labelOf`: The label of an option.
+- `value`: The selected options; null leaves them to the widget, which starts with `initialValue`.
+- `onChanged`: Called with the selected options; null disables the group.
+- `selectAllLabel`: The label of a checkbox that selects all or none; null for none.
 
 API: [FrostedCheckboxGroup](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedCheckboxGroup-class.html)
 

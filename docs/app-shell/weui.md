@@ -50,14 +50,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The places, in order.
-- `selectedIndex`: Which is open.
-- `onDestinationSelected`: Called with the place chosen.
-- `header`: What stands over the places in the bar at the side, such as the reader's picture.
-- `modeForWidth`: Which navigation a width gets.
-- `body`: The open page. It ends over a phone's bar, and over its keyboard, which covers the bar.
-- `footer`: What stands at the foot of the bar at the side, such as a button for the settings.
-- `showNavigation`: Whether the bar shows on a phone; it goes where a page is open over the place.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the pressed destination.
+- `header`: What is above the destinations at the side, such as the user's picture.
+- `modeForWidth`: Chooses the navigation for the width of the window.
+- `body`: The current page.
+- `footer`: What is at the bottom of the navigation at the side, such as a button for the settings.
+- `showNavigation`: Whether the bar at the bottom of a phone is shown.
 
 API: [WeScaffold](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeScaffold-class.html)
 

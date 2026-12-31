@@ -78,9 +78,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `done`: Whether nothing more will come.
-- `isNew`: Whether the words it starts with come in as well: the next paragraph of a text that is still being written.
-- `textStyle`: The text's own style, over the `DefaultTextStyle`.
+- `done`: Whether the text is complete.
+- `isNew`: Whether the first words fade in too, for a paragraph that follows another.
+- `textStyle`: The text style, over the `DefaultTextStyle`.
 
 API: [WeArrivingText](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeArrivingText-class.html)
 

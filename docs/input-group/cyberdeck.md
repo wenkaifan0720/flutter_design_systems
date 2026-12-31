@@ -53,17 +53,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `prefix`: Optional leading add-on widget.
-- `suffix`: Optional trailing add-on widget.
-- `controller`: Optional editing controller.
-- `focusNode`: Optional focus node.
-- `labelText`: Optional label above the group.
-- `hintText`: Hint text inside the input field.
-- `helperText`: Optional helper copy.
-- `errorText`: Optional error message.
-- `onChanged`: Called as the text changes.
-- `enabled`: Whether input is enabled.
-- `style`: Overrides, over `CyberdeckThemeData.textFieldStyle`.
+- `prefix`: What is before the text.
+- `suffix`: What is after the text.
+- `controller`: The text controller; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `onChanged`: Called when the text changes.
+- `enabled`: Whether it can be used.
+- `style`: Its style, over `CyberdeckThemeData.inputGroupStyle` and `CyberdeckThemeData.textFieldStyle`.
 
 API: [CyberdeckInputGroup](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckInputGroup-class.html)
 

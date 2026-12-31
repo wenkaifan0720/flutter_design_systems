@@ -59,12 +59,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The reading, held between min and max: 72.
-- `min, max`: The scale's ends: 0 and 100 GB. They are written under the arc's ends.
-- `low, high, optimum`: An HTML meter's zones: fine below 60, a warning to 85, full above it; optimum 0 says lower is better. Without zones the fill is iris; with them it takes the zone's hue: mint in the good zone, apricot a step from it, coral two steps from it.
-- `label`: What it reads, under the reading: Storage. A screen reader hears it as the name.
-- `valueFormat`: How the reading and the scale's ends are written: suffix ' GB'.
-- `size`: The gauge's width. A glass tube bent round: its track the glass's well in a hairline ring, round at its ends, filled to the reading with a luminous hue under the tube's sheen.
+- `value`: The value, between `min` and `max`.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `low`: Where the low zone ends; null for none.
+- `high`: Where the high zone begins; null for none.
+- `optimum`: The best value, whose zone is the good one; null for the middle.
+- `label`: The text below the value.
+- `valueFormat`: How the value and the ends of the scale are written.
+- `size`: Its width.
 
 API: [FrostedGauge](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedGauge-class.html)
 

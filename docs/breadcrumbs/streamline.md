@@ -64,8 +64,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `crumbs`: The path, from the top to the current page: each a `StreamlineCrumb` with a label and, for a parent, `onPressed`.
-- `semanticLabel`: Names the trail for a screen reader.
+- `crumbs`: The pages, from the top one to the current one.
+- `semanticLabel`: The name for a screen reader.
 
 API: [StreamlineBreadcrumb](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineBreadcrumb-class.html)
 

@@ -199,12 +199,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `image`: The picture, such as an AssetImage or a NetworkImage; null shows the placeholder alone.
+- `image`: The picture; null shows the `placeholder`.
 - `aspect`: The width divided by the height of the picture.
-- `semanticLabel`: Describes the picture to a screen reader.
-- `fit`: How the image or drawing fits its allocated bounds.
-- `width`: Sets the width of the media frame.
-- `bare`: Draws the image without its usual frame.
+- `semanticLabel`: What the picture shows, for a screen reader.
+- `fit`: How the picture fills the frame.
+- `width`: The width, for a small picture in a row; null fills the space.
+- `bare`: Whether it has only a line below, for a picture at the top of a panel.
 
 API: [ComicMedia](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicMedia-class.html)
 

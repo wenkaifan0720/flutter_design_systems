@@ -115,15 +115,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Current number of occupants.
-- `limit`: The maximum value.
-- `label`: Names the measured quantity.
-- `note`: Adds explanatory text below the meter.
-- `parts`: The parts of a meter with several colours: a name and an amount each.
-- `total`: The whole the parts belong to.
-- `freeLabel`: Names what is left of the whole.
-- `format`: Writes an amount in words.
-- `onActivePartChanged`: Receives the part people point at, tap or reach with the arrow keys.
+- `value`: The value.
+- `limit`: The highest value.
+- `label`: What it measures.
+- `note`: A text below the bar; null for none.
+- `parts`: The parts; null for a meter with one `value`.
+- `total`: The value of the whole.
+- `freeLabel`: The label for what is left of `total`, such as "Free"; null for none.
+- `format`: Writes a value, such as with a unit; as a whole number when null.
+- `onActivePartChanged`: Called with the index of the picked part, which is the length of `parts` for what is left, and with null when none is picked.
 
 API: [ExpressiveMeter](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveMeter-class.html)
 

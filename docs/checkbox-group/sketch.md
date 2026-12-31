@@ -67,15 +67,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The legend: the question the boxes answer.
-- `helperText`: Says what to choose.
-- `errorText`: Says what to fix after the pencil's warning mark, in the danger colour; every box is drawn wrong, twice.
-- `options`: Orders, Messages and Offers, in reading order.
-- `labelOf`: Each option's words.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `options`: The options, in order.
+- `labelOf`: The label of an option.
 - `value`: The checked options.
-- `onChanged`: Called with the checked options after a press.
-- `selectAllLabel`: Adds a parent box that checks or clears them all, mixed while some are checked.
-- `direction`: Down a column, or along a row.
+- `onChanged`: Called with the checked options, in their order; null disables all.
+- `selectAllLabel`: The label of a checkbox for all options, such as "Select all"; null shows none.
+- `direction`: Whether the options are in a column or in a row that wraps.
 
 API: [SketchCheckboxGroup](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchCheckboxGroup-class.html)
 

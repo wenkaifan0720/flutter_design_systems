@@ -56,21 +56,21 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The choices. Typing filters them.
-- `search`: Finds the choices for the typed text itself, for example on a server. The list says while they load, and offers "Try again" if they do not come.
-- `debounceDuration`: How long typing pauses before `search` runs. By default it runs at every letter.
-- `displayStringForOption`: The text of an option.
-- `onSelected`: Called with the chosen option.
-- `value`: The chosen option, with a check in the list.
-- `labelText`: The label above the field.
-- `hintText`: The hint in an empty field.
-- `helperText`: Help under the field.
-- `errorText`: An error message under the field. The outline turns red.
-- `enabled`: Whether the field can be used.
-- `requireSelection`: Whether only one of the options is accepted. Any other text is removed when you leave the field.
-- `isOptionEnabled`: Decides which options can be chosen.
-- `controller`: The controller of the text. By default the field has its own.
-- `focusNode`: The focus node of the field.
+- `options`: The options, in order.
+- `search`: Finds the options for the typed text, such as on a server, instead of `options`.
+- `debounceDuration`: How long it waits after a key before it calls `search`; null doesn't wait.
+- `displayStringForOption`: The label of an option.
+- `onSelected`: Called with the selected option.
+- `value`: The selected option; null for none.
+- `labelText`: The label.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `enabled`: Whether it can be used.
+- `requireSelection`: Whether the field goes back to the selected option when it loses the focus and its text is no option.
+- `isOptionEnabled`: Whether an option can be selected; all can when null.
+- `controller`: The controller of the text; null creates one.
+- `focusNode`: The focus node; null creates one.
 
 API: [SpectrumComboBox](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumComboBox-class.html)
 

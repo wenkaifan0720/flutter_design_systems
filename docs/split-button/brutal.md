@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The widget shown on the control.
-- `onPressed`: Saves the current draft.
-- `actions`: Supplies the alternate save action.
-- `menuLabel`: Names the control that opens the alternate action.
+- `child`: The label of the main action: a `Text` or any widget.
+- `onPressed`: Called when the main action is pressed; null disables it.
+- `actions`: The items of the menu.
+- `menuLabel`: The label of the second button for a screen reader; null uses "More options" in the reader's language.
 
 API: [BrutalSplitButton](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalSplitButton-class.html)
 

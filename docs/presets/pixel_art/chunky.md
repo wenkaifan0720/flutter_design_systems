@@ -1,17 +1,17 @@
 # Chunky, a preset of Pixel
 
-Pixels half as large again: lines, letters, icons and gaps all grow with them.
+Larger pixels: lines, letters, icons and gaps are 1.5 times as large.
 
 - Design system: [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art.md)
 - Package: [`pixel_art_ui`](https://pub.dev/packages/pixel_art_ui), added with `flutter pub add pixel_art_ui`
 
 ## What it changes
 
-- Pixel: 2 px → 3 px
+- Pixel size: 2 px → 3 px
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `PixelApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `PixelApp` the settings that `main` gives it.
 
 ```dart
 // Chunky, a preset of Pixel.

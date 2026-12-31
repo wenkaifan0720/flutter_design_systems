@@ -54,9 +54,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The label above the field.
-- `suffixText`: Text at the field's end, behind a groove (ml, minutes).
-- `onChanged`: Each change.
+- `labelText`: The label above it.
+- `suffixText`: A text after the field, such as "ml".
+- `onChanged`: Called as the text changes.
 - `keyboardType`: The keyboard to show.
 
 API: [ClayInputGroup](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayInputGroup-class.html)

@@ -64,9 +64,9 @@ void main() => runApp(
 ## Parameters
 
 - `children`: The rows.
-- `header`: A head above the field.
-- `footer`: A note under the field.
-- `dividerIndent`: Sets where dividers begin inside the group.
+- `header`: A heading above the panel.
+- `footer`: A note below the panel.
+- `dividerIndent`: Where the lines between rows start; at the rows' text when null.
 
 API: [GlossWell](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossWell-class.html)
 

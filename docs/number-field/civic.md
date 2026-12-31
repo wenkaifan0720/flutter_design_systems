@@ -55,13 +55,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The number; null while the box is empty.
-- `onChanged`: Receives the number typed or stepped.
-- `min`: The least it can be.
-- `max`: The most it can be.
-- `step`: How far the buttons and the arrow keys move it.
-- `labelText`: Asks for the number.
-- `widthInCharacters`: Sizes the box for the number.
+- `value`: The number; null for none.
+- `onChanged`: Called with the new number, or null when the field is emptied; null disables it.
+- `min`: The lowest number; no limit when null.
+- `max`: The highest number; no limit when null.
+- `step`: How much a button or an arrow key changes the number.
+- `labelText`: The label.
+- `widthInCharacters`: The width of the field, in digits.
 
 API: [CivicNumberField](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicNumberField-class.html)
 

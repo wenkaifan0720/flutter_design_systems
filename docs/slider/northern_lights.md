@@ -57,14 +57,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The current value.
-- `onChanged`: Called with the new value as the knob moves. Null disables the slider.
+- `value`: The value.
+- `onChanged`: Called with the new value while it changes; null disables it.
 - `min`: The lowest value.
 - `max`: The highest value.
-- `divisions`: The number of steps. Null allows any value.
-- `semanticLabel`: The name of the slider, for a screen reader.
-- `semanticFormatterCallback`: How a screen reader says a value. By default as a percentage.
-- `label`: The value as text. It shows above the knob while you drag, and a screen reader reads it.
+- `divisions`: How many steps it has; null for none.
+- `semanticLabel`: The name for a screen reader.
+- `semanticFormatterCallback`: What a screen reader reads for a value; null reads it in percent.
+- `label`: The text above the knob while it moves, such as the value.
 
 API: [AuroraSlider](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraSlider-class.html)
 

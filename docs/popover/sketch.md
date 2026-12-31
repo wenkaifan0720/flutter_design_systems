@@ -39,11 +39,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `builder`: The key that opens it: given the toggle and whether it is open.
-- `content`: What it holds, given a way to close it.
-- `side`: Which side of the key it floats on.
-- `width`: Its width.
-- `semanticLabel`: What a screen reader calls it.
+- `builder`: Builds the button, with a function that opens and closes the panel and whether it is open.
+- `content`: Builds the content, with a function that closes the panel.
+- `side`: The side of the button where it opens; the opposite one when there is no space.
+- `width`: The width; null uses the style's, or else 280.
+- `semanticLabel`: The name for a screen reader.
 
 API: [SketchPopover](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchPopover-class.html)
 

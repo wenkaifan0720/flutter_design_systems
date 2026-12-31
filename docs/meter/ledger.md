@@ -114,20 +114,20 @@ void main() => runApp(
 
 ## Parameters
 
-- `ratio`: Occupied places as a fraction of capacity.
-- `startLabel`: Text at the empty end of the gauge.
-- `endLabel`: Text at the full end.
-- `semanticLabel`: Names the reading.
+- `ratio`: What is spent as a share of the budget: 1 is all of it, and more is over it.
+- `startLabel`: The text below the start.
+- `endLabel`: The text below the end.
+- `semanticLabel`: The name for a screen reader, which adds the share; null takes `LedgerLocalizations.spent`.
 
 API: [LedgerGauge](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerGauge-class.html)
 
 ## Parameters of LedgerStackBar
 
-- `parts`: The parts of a meter with several colours: a name and an amount each.
-- `total`: The whole the parts belong to.
-- `freeLabel`: Names what is left of the whole.
-- `formatValue`: Writes an amount in words.
-- `onActivePartChanged`: Receives the part people point at, tap or reach with the arrow keys.
+- `parts`: The shares: all with a name, or none.
+- `total`: The whole; null is the sum of the `parts`.
+- `freeLabel`: The name of what is left of `total`, such as "Free", which can then be picked too; null for none.
+- `formatValue`: Writes a value with its unit, such as "84.2 GB"; null writes only the number.
+- `onActivePartChanged`: Called with the index of the share that is picked, with the number of `parts` for what is left, or with null when none is.
 
 API: [LedgerStackBar](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerStackBar-class.html)
 

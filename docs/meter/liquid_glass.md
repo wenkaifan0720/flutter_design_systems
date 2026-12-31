@@ -119,7 +119,7 @@ void main() => runApp(
 - `warningValue`: Where it turns yellow; never when null.
 - `criticalValue`: Where it turns red; never when null.
 - `label`: What it measures, above the bar at the start, in semibold.
-- `valueLabel`: The level in words, above the bar at the end, smaller and grey.
+- `valueLabel`: The level as text, above the bar at the end, smaller and grey.
 - `caption`: What the level means, under the bar, smaller and grey: "Plenty of room", "Almost full".
 - `semanticLabel`: What a screen reader says for it, before the words.
 - `semanticValue`: What a screen reader hears as its level; the share of the scale when null.
@@ -128,15 +128,15 @@ API: [GlassMeter](https://pub.dev/documentation/liquid_glass_design_ui/latest/li
 
 ## Parameters of GlassMeter.parts
 
-- `parts`: The parts of a meter with several colours: a name and an amount each.
-- `total`: The whole the parts belong to.
-- `freeLabel`: Names what is left of the whole.
-- `formatValue`: Writes an amount in words.
-- `legend`: What stands under the bar: the names, the names with their amounts, or nothing.
-- `onActivePartChanged`: Receives the part people point at, tap or reach with the arrow keys.
-- `label`: What it measures, above the bar at the start.
-- `valueLabel`: The level in words, above the bar at the end.
-- `semanticLabel`: What a screen reader calls it.
+- `parts`: The parts of the meter, each with a name and an amount.
+- `total`: The whole that the parts belong to.
+- `freeLabel`: The name of what is left of the whole.
+- `formatValue`: Writes an amount as text.
+- `legend`: What is below the bar: the names, the names with their amounts, or nothing.
+- `onActivePartChanged`: Called with the part the user points at, taps or reaches with the arrow keys.
+- `label`: What it measures, above the bar at the start, in semibold.
+- `valueLabel`: The level as text, above the bar at the end, smaller and grey.
+- `semanticLabel`: What a screen reader says for it, before the words.
 
 API: [GlassMeter.parts](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassMeter/GlassMeter.parts.html)
 

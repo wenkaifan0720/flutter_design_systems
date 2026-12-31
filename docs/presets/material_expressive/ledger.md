@@ -1,19 +1,19 @@
 # Ledger, a preset of Material 3 Expressive
 
-A quiet working tool: small corners, hairline outlines on cards and list rows, closer rows, calm standard motion and semibold titles.
+For work: small corners, thin outlines on cards and rows, less space between rows and calm animations.
 
 - Design system: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md)
 - Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`
 
 ## What it changes
 
-- Corners: 12 px → 8 px
-- Controls: standard → a little closer
+- Corner radius: 12 px → 8 px
+- Control size: standard → a little closer
 - Motion: expressive → standard
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `ExpressiveApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `ExpressiveApp` the settings that `main` gives it.
 
 ```dart
 // Ledger, a preset of Material 3 Expressive.

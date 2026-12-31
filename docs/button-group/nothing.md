@@ -62,10 +62,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The buttons, in reading order.
-- `iconsOnly`: Whether to show only the icons. A screen reader still reads the labels.
-- `expand`: Whether the buttons share the whole width.
-- `semanticLabel`: The name of the group, for a screen reader.
+- `items`: The buttons.
+- `iconsOnly`: Whether only the icons are shown, where a button has one.
+- `expand`: Whether they fill the width.
+- `semanticLabel`: The name for a screen reader.
 
 API: [NothingButtonGroup](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingButtonGroup-class.html)
 

@@ -116,30 +116,30 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What it asks for, such as “Slide to pay”.
-- `onConfirm`: The action. It shows that it is working while the Future runs, and goes back if that throws.
-- `workingLabel`: The words while the action runs.
-- `doneLabel`: The words once it is done.
-- `isDestructiveAction`: Draws it in the colour of danger.
-- `onError`: Hears what the action failed with.
+- `label`: The text in it, which says what sliding does.
+- `onConfirm`: Called at the end; null disables it.
+- `workingLabel`: The text while the Future of `onConfirm` runs; null says "Working" in the user's language.
+- `doneLabel`: The text when it is done; null says "Done" in the user's language.
+- `isDestructiveAction`: Whether the action destroys something; the control is then in the danger colour.
+- `onError`: Called with the error when `onConfirm` fails; null reports it to Flutter.
 
 API: [ApplianceSlideToConfirm](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceSlideToConfirm-class.html)
 
 ## Parameters of ApplianceHoldToConfirm
 
-- `label`: What it asks for, such as “Hold to delete”.
-- `onConfirm`: The action. It shows that it is working while the Future runs, and goes back if that throws.
-- `workingLabel`: The words while the action runs.
-- `doneLabel`: The words once it is done.
-- `isDestructiveAction`: Draws it in the colour of danger.
-- `onError`: Hears what the action failed with.
-- `duration`: How long to hold.
+- `label`: The label, which says what holding does.
+- `onConfirm`: Called when it was held long enough; null disables it.
+- `workingLabel`: The label while the Future of `onConfirm` runs; null says "Working" in the user's language.
+- `doneLabel`: The label when it is done; null says "Done" in the user's language.
+- `isDestructiveAction`: Whether the action destroys something; the label and the lights are then in the danger colour.
+- `onError`: Called with the error when `onConfirm` fails; null reports it to Flutter.
+- `duration`: How long it must be held.
 
 API: [ApplianceHoldToConfirm](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceHoldToConfirm-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the knob and push it with the arrow keys. Hold Space or Enter on the button to fill it.
+- **Keyboard and focus.** Tab to the knob, push it to the end with the arrow keys and press Enter. For a button, hold Space or Enter until it is full.
 - **Without dragging.** Press the knob, then the place at the end of the track. A press beside the knob only shows where to take hold.
 - **Screen readers.** Activate either control twice within five seconds. It says what to do after the first time, and reads out when it is working and when it is done.
 - **Direction and type.** In right-to-left text the knob starts at the right and goes left. Long or large words wrap, and the track grows with them.

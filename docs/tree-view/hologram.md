@@ -66,13 +66,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The nodes, the open branches and the choice: a `HologramTreeController`.
-- `labelOf`: A node's words.
-- `leading`: A glyph before a node's words; null for none.
-- `onActivate`: Called when a node is chosen (Enter, or a press).
-- `levelHint`: What a screen reader hears of a row's level and place.
-- `semanticLabel`: What a screen reader calls it.
-- `style`: Overrides, over `HologramThemeData.treeViewStyle`, for each state: the rows' and the guides' light (`sideColor`), the words (`foregroundColor`, `textStyle`) and the corners (`borderRadius`).
+- `controller`: Holds the nodes, and which are open and selected.
+- `labelOf`: The text of a node.
+- `leading`: An icon before the text of a node.
+- `onActivate`: Called with a node on Enter, or on a tap when it has no others inside.
+- `levelHint`: What a screen reader says for the level of a row and its position.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `HologramThemeData.treeViewStyle`.
 
 API: [HologramTreeView](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramTreeView-class.html)
 

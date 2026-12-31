@@ -56,7 +56,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `shortcut`: Escape key shown beside the reset command.
+- `shortcut`: The shortcut to write; null with the plain constructor.
 
 API: [Fluent2Kbd](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Kbd-class.html)
 

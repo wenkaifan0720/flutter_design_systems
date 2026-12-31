@@ -57,9 +57,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Days available in order.
-- `value`: Currently selected day.
-- `onChanged`: Receives the day at the selected stop.
+- `values`: The values, in order.
+- `value`: The chosen value, which must be one of `values`.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [ComicWheelPicker](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicWheelPicker-class.html)
 

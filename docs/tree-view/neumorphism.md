@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The roots, the children, and which are open and chosen.
-- `labelOf`: A row's label.
-- `onActivate`: Called by Enter or a press on a row.
-- `iconOf`: A row's icon.
-- `semanticLabel`: What a screen reader calls the tree.
+- `controller`: Holds the tree, what is open and what is selected.
+- `labelOf`: Returns the text of a row.
+- `onActivate`: Called when a row without children is pressed, such as to open a file, and on Enter for any row.
+- `iconOf`: The icon of a row.
+- `semanticLabel`: The name for a screen reader.
 
 API: [NeumorphicTreeView](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicTreeView-class.html)
 

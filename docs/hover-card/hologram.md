@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `card`: Builds what the card shows.
-- `child`: What it is about: a link or a name.
-- `width`: Its widest.
-- `style`: Overrides, as `HologramPopover.style`.
+- `card`: Builds what is in the panel.
+- `child`: The widget it is about.
+- `width`: Its greatest width.
+- `style`: Its style, as in `HologramPopover.style`.
 
 API: [HologramHoverCard](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramHoverCard-class.html)
 

@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The label text.
-- `onPressed`: What it does; null disables it.
+- `label`: The text, usually a `Text`.
+- `onPressed`: Called when it is pressed; null disables it.
 
 API: [ClayLink](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayLink-class.html)
 

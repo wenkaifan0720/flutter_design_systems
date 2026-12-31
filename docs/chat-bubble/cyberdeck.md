@@ -243,14 +243,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `side`: Whose message: incoming at the start, outgoing (yours) at the end; mirrored right to left.
-- `text`: The words.
-- `position`: Where it stands in a run from one sender, from RawChatMessage.runPositionsOf: a run's messages sit close together.
-- `sender`: Who sent an incoming message, over the first of a run.
-- `time`: When it was sent, under the last of a run, in the reader's clock.
-- `status`: For yours: sending, sent, delivered, read or failed, drawn in words.
-- `onRetry`: Called by Try again on a message that failed.
-- `CyberdeckContextMenu`: Wraps a bubble: a long press, a right click, Shift+F10 or the Menu key opens its RawMenuEntry rows (Copy, Reply, Delete, Try again).
+- `side`: Who sent it: `RawChatSide.outgoing` is the person who uses the app.
+- `text`: The text of the message, which a screen reader reads.
+- `position`: Where it is among several messages of one person.
+- `sender`: The name of the sender, above the first of several messages.
+- `time`: When it was sent, below the last of several messages.
+- `status`: Whether a message of your own was sent, delivered or read, or failed.
+- `onRetry`: Called to send it again, if it failed.
+- `CyberdeckContextMenu`: A menu that opens on a right click or a long press.
 
 API: [CyberdeckMessageBubble](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckMessageBubble-class.html)
 

@@ -43,9 +43,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading inside the sheet.
-- `child`: Details shown below the heading.
-- `onClose`: Handles the close button.
+- `title`: The title.
+- `child`: The content.
+- `onClose`: Called when the close button is pressed; null closes the sheet.
 
 API: [NeumorphicBottomSheet](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicBottomSheet-class.html)
 

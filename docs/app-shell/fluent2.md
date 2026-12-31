@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `header`: Names the app beside its navigation on wider windows.
-- `destinations`: The destinations, each an icon and a label, in reading order.
-- `selectedIndex`: The place on screen.
-- `onDestinationSelected`: Receives the place the reader chooses.
-- `branches`: Builds each place’s first page; each place keeps its own pages, and choosing it again returns to its first.
+- `header`: Shown at the top of the pane, such as the app's name.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the current destination.
+- `onDestinationSelected`: Called with the index of the pressed destination, also when it is the current one.
+- `branches`: The first page of each destination; null with `body`.
 
 API: [Fluent2AppShell](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2AppShell-class.html)
 

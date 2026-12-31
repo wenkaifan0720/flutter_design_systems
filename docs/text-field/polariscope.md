@@ -193,13 +193,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The field's name, over its window.
-- `hintText`: Words in an empty window.
-- `onChanged`: Called with the text as it changes.
-- `controller`: The text; null keeps its own.
-- `helperText`: Help under the field.
-- `errorText`: An error under the field; the window's rim takes a notch of stress where the label sits.
-- `suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `label`: The label above it.
+- `hintText`: Shown while it is empty.
+- `onChanged`: Called as the text changes.
+- `controller`: The controller of the text; null creates one.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it; null when there is no error.
+- `suggestion`: How the text could go on: the whole text, with what is typed at its beginning.
 
 API: [PolariscopeTextField](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeTextField-class.html)
 

@@ -60,11 +60,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that describes the failure.
-- `message`: Explains the failure.
-- `onRetry`: Handles the retry action.
-- `actionLabel`: The label on the recovery action.
-- `retryLabel`: The label on the retry action.
+- `title`: The title; null while it is loading.
+- `message`: The text below the title, or what is loading.
+- `onRetry`: Called by the button to try again; null shows no button.
+- `actionLabel`: The label of the button when something is done; null shows no button.
+- `retryLabel`: The label of that button; "Try again" in the app's language when null.
 
 API: [ExpressiveStatusView](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveStatusView-class.html)
 

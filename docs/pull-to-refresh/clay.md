@@ -71,8 +71,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: Fetches again.
-- `child`: The scrolling content.
+- `onRefresh`: Refreshes the list.
+- `child`: The scrolling list.
 
 API: [ClayPullToRefresh](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayPullToRefresh-class.html)
 

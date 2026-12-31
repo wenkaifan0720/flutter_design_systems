@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What is printed on the cap (a `Text` takes the small body text style with tabular figures).
-- `semanticLabel`: What a screen reader says for it; null, `label`.
-- `style`: Overrides, over `CarbonThemeData.kbdStyle`: the cap's fill (`RawStyle.backgroundColor`), its line (`RawStyle.side`, else `RawStyle.sideColor`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`), `RawStyle.shadows`, its padding (`RawStyle.padding`), its size (26 square at least of its own) and its figure (`RawStyle.foregroundColor`, `RawStyle.textStyle`).
+- `label`: The key, usually a `Text`.
+- `semanticLabel`: The name for a screen reader; null uses `label`.
+- `style`: Its style, over `CarbonThemeData.kbdStyle`.
 
 API: [CarbonKbd](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonKbd-class.html)
 

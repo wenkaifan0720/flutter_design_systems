@@ -1,8 +1,7 @@
-// Picture book, a preset of Ant Design after Ant Design’s Illustration theme (MIT).
+// Picture book, a preset of Ant Design based on Ant Design’s Illustration theme (MIT).
 // Add the package first: flutter pub add ant_design_ui
 // It sets its words in Nunito: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant/code/assets/fonts/Nunito.ttf
 import 'package:ant_design_ui/ant_design_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 AntThemeData themeFor(Brightness brightness) => pictureBook(brightness);
 

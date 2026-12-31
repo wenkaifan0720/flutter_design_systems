@@ -101,11 +101,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `images`: The pictures the viewer turns through, from an ImageProvider or a builder.
-- `index`: Which of them this small picture shows.
-- `child`: Your own small picture, in place of the image’s.
-- `onPressed`: What a press does; null opens the viewer.
-- `semanticLabel`: What a screen reader says; null reads the picture’s title.
+- `images`: The pictures of the viewer.
+- `index`: Which of them it shows.
+- `child`: A widget in place of the small picture.
+- `onPressed`: Called when pressed; null opens the viewer.
+- `semanticLabel`: The name for a screen reader; null reads the title of the picture.
 
 API: [RetroDesktopThumbnail](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopThumbnail-class.html)
 

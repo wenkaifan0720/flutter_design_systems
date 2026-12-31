@@ -129,11 +129,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Selected arrival and departure dates.
-- `firstDate`: First available day.
-- `lastDate`: Last available day.
-- `onChanged`: Receives the chosen interval.
-- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
+- `value`: The chosen range; null shows `hintText`.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `onChanged`: Called with the range when its end is chosen; null disables it.
+- `namedRanges`: Ranges that can be chosen by name, such as "Last 7 days".
 
 API: [MinimalDateRangePicker](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalDateRangePicker-class.html)
 

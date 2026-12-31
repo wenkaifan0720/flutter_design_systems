@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: Destination name shown to the reader.
-- `onPressed`: Opens the guide or returns to the library.
+- `text`: The text.
+- `onPressed`: Called when pressed; null disables it.
 
 API: [ExpressiveLink](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveLink-class.html)
 

@@ -87,12 +87,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The steps in order, each a ApplianceTourStep: the key of the part it points at (none: a card in the middle of the screen, as the last word here), its title and its words, and a picture over the title if it has one.
-- `step, onStepChanged`: The step shown, held by the page: null for no tour. Next, Back, Skip and Escape call onStepChanged with the step to show, null when the tour ends.
-- `onFinish, onSkip`: Called when Done ends the tour on its last step, and when Skip or Escape ends it early.
-- `ApplianceTourStep.side`: The side of the part the card stands on: below by default. It flips to the other side when that one lacks room.
-- `ApplianceTourStep.targetInteractive`: Whether the part takes taps through the spotlight: off here, so a tap on the dim does nothing.
-- `(look)`: The popover's raised plate beside the part, the part lifted out of the housing's dim in a spotlight with a trough's corners: the step's place in the quiet legend, its title and words, and Skip as a text key, Back as a key and Next or Done as the signal key, which takes the first focus.
+- `steps`: The steps, in order.
+- `step`: The index of the current step; null shows no tour.
+- `onStepChanged`: Called with the index of the step to show, or null when the tour ends.
+- `onFinish`: Called when the user ends the tour at its last step.
+- `onSkip`: Called when the user ends the tour early.
+- `ApplianceTourStep.side`: The side of the widget where the step stands; it takes the other side when there is no room.
+- `ApplianceTourStep.targetInteractive`: Whether the widget can be used during the step.
 
 API: [ApplianceTour](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceTour-class.html)
 

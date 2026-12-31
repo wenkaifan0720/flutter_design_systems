@@ -59,7 +59,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The entries.
+- `entries`: The terms and values, in order.
 
 API: [SketchDescriptionList](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchDescriptionList-class.html)
 

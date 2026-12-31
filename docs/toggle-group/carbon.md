@@ -57,14 +57,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `segments`: The segments, in order.
-- `selected`: The chosen values.
-- `onSelectionChanged`: Called with the new choice; null turns the row off.
-- `multiSelectionEnabled`: Whether several can be chosen.
-- `emptySelectionAllowed`: Whether none may be.
-- `expand`: Whether the segments share the width they are given; when their text don't fit side by side they stack whatever this says.
-- `semanticLabel`: What a screen reader calls the row.
-- `style`: Overrides, over `CarbonThemeData.segmentedStyle`.
+- `segments`: The segments, at least two.
+- `selected`: The values of the selected segments.
+- `onSelectionChanged`: Called with the values selected after a press; null disables it.
+- `multiSelectionEnabled`: Whether more than one can be selected.
+- `emptySelectionAllowed`: Whether the last one can be deselected.
+- `expand`: Whether it fills the width; otherwise it is as wide as its labels.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `CarbonThemeData.segmentedStyle`.
 
 API: [CarbonSegmentedButton](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonSegmentedButton-class.html)
 

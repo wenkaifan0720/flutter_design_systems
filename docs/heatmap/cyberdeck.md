@@ -47,15 +47,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: A list per row, in column order; null is a cell with no value, which the keys pass over.
-- `rowLabels, columnLabels`: The rows' and columns' names: Mon to Fri, 9 AM to 5 PM. The columns are thinned to those that fit.
-- `semanticLabel`: Its name, said first: Commits.
-- `min, max`: The colour scale's ends; by default the data's.
-- `valueFormat`: How a value is written in the readout, the legend and for a screen reader.
-- `showLegend`: Whether the steps from min to max stand under the grid.
-- `interaction`: Which touches and clicks pick a cell: dragOnly leaves a tap to a card that holds the heatmap.
-- `onShowTable`: Shows the values as a table ("Show data table").
-- `cells`: Flat square cells in steps of the first series' ink from the well, edged in a fine line, on a HUD panel; an empty cell an empty slot. The picked cell lights in the focus colour with an inner frame, bracketed, and a block of the focus colour reads it; the keys' cell is bracketed too.
+- `values`: The values, a list for each row; null for a cell without one.
+- `rowLabels`: The names of the rows.
+- `columnLabels`: The names of the columns.
+- `semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
+- `min`: The lowest value of the colours; null takes the lowest of `values`.
+- `max`: The highest value of the colours; null takes the highest of `values`.
+- `valueFormat`: Writes a value.
+- `showLegend`: Whether there is a legend below the grid.
+- `interaction`: Which touches and clicks choose a cell.
+- `onShowTable`: Called to show the values as a table.
 
 API: [CyberdeckHeatmap](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckHeatmap-class.html)
 

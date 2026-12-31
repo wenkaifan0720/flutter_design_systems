@@ -13,7 +13,6 @@ Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `
 ## Choose a day on the calendar
 
 ```dart
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:streamline_ui/streamline_ui.dart';
 
 class PickDay extends StatefulWidget {
@@ -58,13 +57,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `firstDate`: The first day it offers.
-- `lastDate`: The last day it offers.
-- `onDateChanged`: Called with the day chosen; null disables the calendar.
-- `selectedDate`: The chosen day, a key latched into its seat.
-- `currentDate`: Today, with a lamp under its number; the clock's day when null.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `onDateChanged`: Called with the chosen day; null disables the calendar.
+- `selectedDate`: The chosen day.
+- `currentDate`: The day marked as today; null uses the device's date.
 - `selectableDayPredicate`: Whether a day can be chosen.
-- `autofocus`: Whether it takes focus when it appears.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [StreamlineCalendar](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineCalendar-class.html)
 

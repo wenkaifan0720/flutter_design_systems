@@ -51,10 +51,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The named link that anchors the preview.
-- `content`: Supplies the profile information shown on hover.
-- `width`: Maximum width of the preview.
-- `openDelay`: Sets how long the pointer rests before the card opens.
+- `child`: The widget that opens it.
+- `content`: The content of the panel.
+- `width`: The width.
+- `openDelay`: How long the mouse has to be over `child` before the panel opens.
 
 API: [NeumorphicHoverCard](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicHoverCard-class.html)
 

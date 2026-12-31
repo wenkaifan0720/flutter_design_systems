@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the choice.
-- `value`: Whether a receipt is requested.
-- `onChanged`: Updates the request when the checkbox changes.
+- `semanticLabel`: The name for a screen reader.
+- `value`: Whether it is checked; null, with `tristate`, shows a dash.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [ApplianceCheckbox](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceCheckbox-class.html)
 

@@ -61,10 +61,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Selected due date.
-- `firstDate`: Earliest available date.
-- `lastDate`: Latest available date.
-- `onChanged`: Receives the chosen day.
+- `value`: The day; null for none yet.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `onChanged`: Called with the new day; null disables it.
 
 API: [LedgerDateField](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerDateField-class.html)
 

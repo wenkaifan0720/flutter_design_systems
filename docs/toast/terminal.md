@@ -52,8 +52,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: The confirmation announced after a save.
-- `tone`: Selects the notice colour.
+- `message`: The text of the toast.
+- `tone`: The tone, which sets the colour.
 
 API: [showTermToast](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/showTermToast.html)
 

@@ -55,14 +55,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The destinations.
-- `selectedIndex`: The current place.
-- `onDestinationSelected`: Called with the place chosen.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the pressed destination.
 
 API: [ClayNavigationBar](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayNavigationBar-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** In most design systems the bar is one Tab stop: the arrow keys go along it, and Enter or Space opens a place. In the others each place is a stop.
+- **Keyboard and focus.** In an app shell the bar is one Tab stop: the arrow keys go along it, and Enter or Space opens a place. A bar on its own has a stop for each place in most design systems.
 - **Screen readers.** Each place is read with its label and whether it is open.
 - **Direction and type.** The first place stands at the reading start. Keep labels to a word: at 200% text they share the width of a phone.

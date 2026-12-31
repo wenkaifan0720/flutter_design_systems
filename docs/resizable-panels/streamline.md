@@ -44,15 +44,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `first`: The first pane: the start one, or the top one.
-- `second`: The second pane.
-- `axis`: The way the panes lie.
-- `fraction`: The first pane's share, when the caller holds it.
-- `initialFraction`: The first pane's share to begin with.
-- `onChanged`: Called with each new share.
-- `minFirst`: The least the first pane keeps, in logical pixels.
-- `minSecond`: The least the second pane keeps.
-- `semanticLabel`: What a screen reader calls the divider.
+- `first`: The pane at the start, or at the top.
+- `second`: The pane at the end, or at the bottom.
+- `axis`: Whether they are side by side (`Axis.horizontal`) or one above the other.
+- `fraction`: The part of the space the first pane has, from 0 to 1; null keeps it inside.
+- `initialFraction`: How much of the space the first pane has at first, when `fraction` is null.
+- `onChanged`: Called with the new part as the handle moves.
+- `minFirst`: The least width of the first pane, or its least height.
+- `minSecond`: The least width of the second pane, or its least height.
+- `semanticLabel`: The name of the handle for a screen reader.
 
 API: [StreamlineSplitView](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineSplitView-class.html)
 

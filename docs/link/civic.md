@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: Destination name shown to the reader.
-- `onPressed`: Opens the guide or returns to the library.
+- `child`: The text.
+- `onPressed`: Called when pressed.
 
 API: [CivicLink](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicLink-class.html)
 

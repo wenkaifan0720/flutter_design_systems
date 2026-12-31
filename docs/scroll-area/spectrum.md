@@ -65,12 +65,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll controller of the content.
-- `child`: The scrolling content, such as a `ListView`.
-- `axis`: The direction it scrolls in.
-- `alwaysShown`: Whether the scroll bar is always visible. Otherwise it shows while you scroll or point at it.
-- `focusable`: Whether the area can take the focus, to scroll with the keyboard.
-- `semanticLabel`: The name of the area, for a screen reader.
+- `controller`: The controller of `child`.
+- `child`: The scroll view.
+- `axis`: Whether it scrolls up and down or sideways.
+- `alwaysShown`: Whether the bar is always shown, not only while it scrolls.
+- `focusable`: Whether it can get the keyboard's focus.
+- `semanticLabel`: The name for a screen reader.
 
 API: [SpectrumScrollArea](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumScrollArea-class.html)
 

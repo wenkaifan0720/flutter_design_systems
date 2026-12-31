@@ -70,11 +70,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The columns. Each `HyperTableColumn` has a label.
-- `rows`: The rows, with one widget for each column.
-- `striped`: Whether every second row has a background of its own.
-- `semanticLabel`: The name of the table, for a screen reader.
-- `style`: The text style and the padding of the cells.
+- `columns`: The columns in their order.
+- `rows`: The rows, each with a cell for every column.
+- `striped`: Whether every second row has a grey background, for a wide table.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `HyperThemeData.tableStyle`: the text of the cells and the space around it.
 
 API: [HyperTable](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperTable-class.html)
 

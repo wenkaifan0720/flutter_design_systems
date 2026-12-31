@@ -43,10 +43,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: The confirmation shown after a save.
-- `actionLabel`: Text for an optional action.
-- `onAction`: Handles that action.
-- `duration`: How long a confirmation remains visible.
+- `message`: The text of the toast.
+- `actionLabel`: The label of the button, such as "Undo".
+- `onAction`: Called when the button is pressed.
+- `duration`: How long the message stays: by default 4 seconds, or with a button until it is closed.
 
 API: [showExpressiveSnackBar](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/showExpressiveSnackBar.html)
 

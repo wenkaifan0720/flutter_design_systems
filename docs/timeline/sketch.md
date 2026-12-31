@@ -59,7 +59,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: Its entries.
+- `entries`: The entries, in order.
 
 API: [SketchTimeline](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchTimeline-class.html)
 

@@ -59,14 +59,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The choices. Each `NothingSelectItem` has a value and a label.
-- `value`: The chosen value.
-- `onChanged`: Called with the chosen value. Null disables the field.
-- `labelText`: The label above the field.
-- `hintText`: The hint shown until something is chosen.
-- `errorText`: An error message under the field. The edge turns red.
-- `helperText`: A line of help under the field.
-- `required`: Whether a choice has to be made. The name gets a star.
+- `items`: The options in their order.
+- `value`: The chosen value; null for none.
+- `onChanged`: Called with the new value; null disables it.
+- `labelText`: The label above it.
+- `hintText`: Shown while nothing is chosen.
+- `errorText`: The error text under it, in place of `helperText`.
+- `helperText`: The help text under it.
+- `required`: Whether it has to be filled in.
 
 API: [NothingSelect](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingSelect-class.html)
 

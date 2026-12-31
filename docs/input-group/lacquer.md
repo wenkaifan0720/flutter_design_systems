@@ -54,24 +54,24 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Its text; the field makes its own when null.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `labelText`: What it asks for, over it.
-- `hintText`: Text shown while it is empty.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it.
-- `prefixText`: Text at the field's start, behind a hairline (https://).
-- `suffixText`: Text at the field's end, behind a hairline (pages, min).
-- `leading`: An icon at the start, inside the field.
-- `trailing`: An icon or a key at the end, inside the field.
-- `keyboardType`: The keyboard it asks for.
-- `inputFormatters`: What its input passes through.
-- `onChanged`: Called as its text change.
-- `onSubmitted`: Called on the keyboard's action key.
-- `validator`: In a `RawForm`: what is wrong with its text, or null.
-- `onSaved`: In a `RawForm`: called with its text when the form saves.
-- `enabled`: Whether it takes input.
-- `style`: Overrides, over `LacquerThemeData.textFieldStyle`.
+- `controller`: The text; null creates a controller.
+- `focusNode`: The focus node; null creates one.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `prefixText`: A fixed text at the start.
+- `suffixText`: A fixed text at the end.
+- `leading`: An icon at the start.
+- `trailing`: Something at the end, such as an icon or a button.
+- `keyboardType`: The on-screen keyboard to show.
+- `inputFormatters`: Rules for what can be typed.
+- `onChanged`: Called when the text changes.
+- `onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
+- `validator`: Checks the text in a `RawForm`: it returns the error text, or null when all is well.
+- `onSaved`: Called with the text when the form is saved.
+- `enabled`: Whether it can be used.
+- `style`: Its style, over `LacquerThemeData.textFieldStyle`.
 
 API: [LacquerInputGroup](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerInputGroup-class.html)
 

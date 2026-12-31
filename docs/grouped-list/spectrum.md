@@ -69,14 +69,14 @@ void main() => runApp(
 ## Parameters
 
 - `children`: The rows, usually `SpectrumListTile`s.
-- `quiet`: Whether there is no frame round the rows.
-- `semanticLabel`: The name of the list, for a screen reader.
+- `quiet`: Whether it has no background and no border.
+- `semanticLabel`: The name for a screen reader.
 
 API: [SpectrumList](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumList-class.html)
 
 ## Parameters of SpectrumSectionHeader
 
-- `title`: The title above the list.
+- `title`: The title.
 
 API: [SpectrumSectionHeader](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumSectionHeader-class.html)
 

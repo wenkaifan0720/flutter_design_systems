@@ -68,15 +68,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: The carousel's accessible name.
+- `semanticLabel`: The name for a screen reader.
 - `children`: The items, in order.
-- `height`: The items' height.
-- `itemWidth`: Sets the width of a carousel item.
-- `initialIndex`: The item shown first.
-- `onChanged`: Reports the item that settles in view.
-- `controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
+- `height`: The height of the slides.
+- `itemWidth`: The width of a slide; when null, 86% of the width on a phone and 40% on a desktop.
+- `initialIndex`: The index of the slide that shows first.
+- `onChanged`: Called with the index of the new slide.
+- `controller`: Turns the slides from elsewhere, as a `PageController` does for a `PageView`.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [ComicCarouselView](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicCarouselView-class.html)
 

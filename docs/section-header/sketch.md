@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The section's name.
-- `trailing`: A key at its end ("See all").
+- `title`: The heading, usually a `Text`.
+- `trailing`: A widget at the end, such as a "See all" button.
 
 API: [SketchSectionHeader](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchSectionHeader-class.html)
 

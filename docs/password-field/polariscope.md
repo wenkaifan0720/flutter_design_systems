@@ -52,19 +52,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The text; the field keeps its own when null.
-- `focusNode`: Its focus node.
-- `label`: Its name, above it.
-- `hintText`: What shows while it is empty.
-- `helperText`: A line of help under it.
-- `errorText`: What is wrong, under it; puts it in error.
+- `controller`: The controller of the text; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `label`: The label above it.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it; null when there is no error.
 - `onChanged`: Called as the text changes.
-- `onSubmitted`: Called on the keyboard's action.
-- `enabled`: Whether it takes input.
-- `autofocus`: Whether it takes focus when it appears.
-- `hideOnBlur`: Whether a shown password hides when focus leaves the field.
-- `textInputAction`: The keyboard's action key.
-- `autofillHints`: What autofill may put in it (`AutofillHints.newPassword` for a new one).
+- `onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
+- `enabled`: Whether it can be used.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `hideOnBlur`: Whether the password is hidden again when the field loses the focus.
+- `textInputAction`: What the button for done on an on-screen keyboard says.
+- `autofillHints`: What a password manager can fill in.
 
 API: [PolariscopePasswordField](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopePasswordField-class.html)
 

@@ -58,7 +58,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `keys`: Escape key shown beside the reset command.
+- `keys`: The keys, as text.
 
 API: [RetroDesktopKbd](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopKbd-class.html)
 

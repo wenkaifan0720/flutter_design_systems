@@ -53,17 +53,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `length`: How many characters.
-- `controller`: The code, for a caller that reads or sets it.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `onChanged`: Called as the code changes.
-- `onCompleted`: Called with the whole code once every box is filled.
-- `enabled`: Whether it takes input.
-- `error`: Marks the entered code as invalid.
+- `length`: The number of characters.
+- `controller`: The code; null creates a controller.
+- `focusNode`: The focus node; null creates one.
+- `onChanged`: Called when the code changes.
+- `onCompleted`: Called with the code when it is complete.
+- `enabled`: Whether it can be used.
+- `error`: Whether the code was wrong; it then has a red mark at its end.
 - `obscureText`: Whether the characters are hidden.
-- `autofocus`: Requests focus when the control first appears.
-- `semanticLabel`: Its name to a screen reader; null: "One-time code".
-- `style`: Overrides, over `LacquerThemeData.textFieldStyle`: `backgroundColor` the wells, `textStyle` the characters.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `semanticLabel`: The name for a screen reader; `RawWidgetsLocalizations.oneTimeCodeLabel` when null.
+- `style`: Its style, over `LacquerThemeData.textFieldStyle`.
 
 API: [LacquerOtpField](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerOtpField-class.html)
 

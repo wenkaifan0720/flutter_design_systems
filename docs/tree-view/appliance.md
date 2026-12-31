@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Holds the tree’s nodes, expanded branches and selection.
-- `labelOf`: A node's label.
-- `onActivate`: Opens a node (Enter, a press).
-- `semanticLabel`: Its name for a screen reader.
-- `style`: Overrides the component’s themed appearance for this instance.
+- `controller`: The nodes, with which ones are open and selected.
+- `labelOf`: The text of a node, which a screen reader reads also when `itemBuilder` draws the row.
+- `onActivate`: Called when the user opens a node: with Enter, or with a press on one without children.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `ApplianceThemeData.treeStyle` and `ApplianceThemeData.tableStyle`.
 
 API: [ApplianceTree](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceTree-class.html)
 

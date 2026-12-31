@@ -59,12 +59,12 @@ void main() => runApp(
 
 - `toggles`: The toggles, in order.
 - `selected`: The values that are on.
-- `onSelectionChanged`: Called with the new set of values on; null turns the group off.
-- `multiSelectionEnabled`: Whether any number may be on; false makes it one choice of several.
-- `emptySelectionAllowed`: Whether every toggle may be off at once.
-- `iconsOnly`: Whether the toggles show their icons alone.
-- `semanticLabel`: The group's name, for a screen reader.
-- `style`: Overrides, over `LacquerThemeData.toggleStyle`: `foregroundColor` the text, `corners` (one step on all four, square to medium) its rim.
+- `onSelectionChanged`: Called with all the values that are on after a press; null disables it.
+- `multiSelectionEnabled`: Whether several can be on; false allows one.
+- `emptySelectionAllowed`: Whether all can be off.
+- `iconsOnly`: Whether toggles with an icon show only the icon.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `LacquerThemeData.toggleStyle`.
 
 API: [LacquerToggleGroup](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerToggleGroup-class.html)
 

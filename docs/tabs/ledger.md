@@ -53,11 +53,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: Section names in reading order.
-- `selectedIndex`: Index of the current section.
-- `onSelected`: Receives the chosen index.
-- `counts`: Optional figures alongside the tab labels.
-- `padding`: Insets the tab bar.
+- `tabs`: The labels of the tabs.
+- `selectedIndex`: The open tab.
+- `onSelected`: Called with the tab that is pressed; null disables them.
+- `counts`: A number after the label of each tab, null for a tab without one.
+- `padding`: The space around the labels.
 
 API: [LedgerTabs](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerTabs-class.html)
 

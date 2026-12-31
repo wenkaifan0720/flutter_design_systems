@@ -17,7 +17,6 @@ Enter or Space opens the calendar with the keys on its days: the arrows move the
 
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class BookDates extends StatefulWidget {
   const BookDates({super.key});
@@ -71,7 +70,6 @@ Enter or Space opens the calendar with the keys on its days: the arrows move the
 
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class NamedRanges extends StatefulWidget {
   const NamedRanges({super.key});
@@ -133,21 +131,21 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The chosen span, a `HologramDateRange`; null shows `hintText`.
-- `onChanged`: Called with the span chosen, or null when it is cleared; null turns the field off.
-- `firstDate`: The first day it offers.
-- `lastDate`: The last day it offers.
-- `labelText`: What it asks for, over it.
-- `hintText`: Words shown while no span is chosen.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it, in place of `helperText`.
-- `required`: Whether a span is required: a star after the label, and said.
-- `currentDate`: Today; null: the clock's.
-- `clearable`: Whether a Clear key stands under the calendar while a span is chosen.
-- `focusNode`: Its focus; null: its own.
-- `style`: Overrides for the field, as `HologramDatePicker.style` reads them, over `HologramThemeData.datePickerStyle`.
-- `calendarStyle`: Overrides for the calendar it opens, as `HologramCalendar.style` reads them.
-- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
+- `value`: The chosen range; null shows `hintText`.
+- `onChanged`: Called with the chosen range, or with null when it is removed; null disables the field.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `labelText`: The label above it.
+- `hintText`: Shown while nothing is chosen.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, shown instead of `helperText`.
+- `required`: Whether it has to be filled in.
+- `currentDate`: The day to mark as today; null uses the date of the device.
+- `clearable`: Whether there is a button below the calendar to remove the range.
+- `focusNode`: The focus node; null creates one.
+- `style`: The style of the field, as `HologramDatePicker.style`.
+- `calendarStyle`: The style of the calendar, as `HologramCalendar.style`.
+- `namedRanges`: Ranges with a name, such as "Last 7 days", beside the calendar or above it.
 
 API: [HologramDateRangePicker](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramDateRangePicker-class.html)
 

@@ -99,9 +99,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the toolbar for assistive technology.
-- `children`: Bold, Italic and Underline toggles and Clear formatting, in reading order.
-- `direction`: Along a row, or down a column.
+- `semanticLabel`: The name for a screen reader, such as "Text formatting".
+- `children`: The controls, in order.
 
 API: [KeycapToolbar](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapToolbar-class.html)
 

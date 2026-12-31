@@ -55,12 +55,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: What it checks, for a screen reader.
-- `value`: Checked, unchecked, or (with tristate) null for mixed.
-- `onChanged`: Called with the next value; null turns the checkbox off.
-- `tristate`: Whether a press passes through mixed.
-- `isError`: Whether it is in error: its edge, or its key, turns the danger colour.
-- `label`: Its words beside the box; the row is then the target, and the words its name.
+- `semanticLabel`: The name for a screen reader.
+- `value`: Whether it is checked; null is partly checked, with `tristate`.
+- `onChanged`: Called with the new value; null disables it.
+- `tristate`: Whether it can be partly checked too, with the value null.
+- `isError`: Whether it has an error.
+- `label`: The label.
 
 API: [PixelCheckbox](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelCheckbox-class.html)
 

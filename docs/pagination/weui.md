@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `page`: The open page; the first is 0.
-- `pageCount`: How many pages there are.
-- `onChanged`: Called with the page to open; null turns the row off.
-- `semanticLabel`: Its name for a screen reader.
+- `page`: The current page; the first is 0.
+- `pageCount`: The number of pages.
+- `onChanged`: Called with the page to open; null disables it.
+- `semanticLabel`: The name for a screen reader.
 
 API: [WePagination](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WePagination-class.html)
 

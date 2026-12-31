@@ -126,18 +126,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The chosen first and last day.
-- `onChanged`: Called with the chosen range. Null disables the field.
-- `firstDate`: The earliest day that can be chosen.
-- `lastDate`: The latest day that can be chosen.
-- `labelText`: The label above the field.
-- `hintText`: The hint shown until a range is chosen.
-- `helperText`: Help under the field.
-- `errorText`: An error message under the field. The edge turns red.
-- `currentDate`: The day marked as today. Null uses the device's date.
-- `focusNode`: The focus node of the field.
-- `selectableDayPredicate`: Whether a day can be chosen. The others are faint.
-- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
+- `value`: The chosen days; null for none.
+- `onChanged`: Called with the new range when both ends are chosen; null disables it.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `currentDate`: The day marked as today; null takes that of the device.
+- `focusNode`: The focus node; null creates one.
+- `selectableDayPredicate`: Whether a day can be chosen; null allows all.
+- `namedRanges`: Ranges that can be chosen by a name, such as "Last 7 days".
 
 API: [NothingDateRangePicker](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingDateRangePicker-class.html)
 

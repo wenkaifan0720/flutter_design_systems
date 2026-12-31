@@ -58,10 +58,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The heading displayed above the content.
-- `subtitle`: Supporting text shown with the main content.
-- `trailing`: Optional content after the main content in reading order.
-- `leading`: Places a widget before the main label.
+- `title`: The title.
+- `subtitle`: The text below the title.
+- `trailing`: What is at the end, such as a button.
+- `leading`: What is before the title, about 40 wide and high, such as a `RetroDesktopDeskArt`.
 
 API: [RetroDesktopSectionHeader](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopSectionHeader-class.html)
 

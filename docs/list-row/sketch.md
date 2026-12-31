@@ -45,16 +45,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What the row is.
-- `subtitle`: A line under it.
-- `leading`: An icon (or a small picture) at its start.
-- `trailing`: A widget at its end.
-- `value`: Text at its end, before the chevron ("Daily").
-- `onTap`: Called on a press; the row is a key when given.
-- `selected`: Whether it is the chosen row.
-- `enabled`: Whether it takes presses.
-- `showChevron`: Whether a chevron sits at its end; a row that opens a page shows one by default.
-- `style`: Overrides, over `SketchThemeData.listTileStyle`: `RawStyle.foregroundColor` the title's colour, `RawStyle.padding`, `RawStyle.minimumSize`.
+- `title`: The title, usually a `Text`.
+- `subtitle`: A second line below the title.
+- `leading`: An icon or a small picture at the start.
+- `trailing`: A widget at the end.
+- `value`: A short text at the end, such as "Daily".
+- `onTap`: Called when the row is pressed; null for a row that isn't a button.
+- `selected`: Whether it is the selected row, such as the one whose details are beside the list.
+- `enabled`: Whether it can be used.
+- `showChevron`: Whether an arrow at the end shows that the row opens something.
+- `style`: The style; it overrides `SketchThemeData.listTileStyle`.
 
 API: [SketchListTile](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchListTile-class.html)
 

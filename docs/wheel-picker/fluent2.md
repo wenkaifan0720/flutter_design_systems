@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Days available in order.
-- `value`: Currently selected day.
-- `onChanged`: Receives the day at the selected stop.
+- `items`: The options, in order.
+- `value`: The selected option.
+- `onChanged`: Called with the option the wheel stops at; null disables it.
 
 API: [Fluent2WheelPicker](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2WheelPicker-class.html)
 

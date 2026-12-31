@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: Plus symbol for extending the loan.
-- `semanticLabel`: Accessible name for the icon-only action.
-- `onPressed`: Adds one day to the current loan period.
+- `icon`: The icon.
+- `semanticLabel`: What the button does, as its name for a screen reader.
+- `onPressed`: Called when pressed; null disables the button.
 
 API: [MinimalIconButton](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalIconButton-class.html)
 

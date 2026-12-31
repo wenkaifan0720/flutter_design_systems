@@ -57,12 +57,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: Body text explaining the status.
-- `title`: Short heading above `message`.
-- `tone`: Semantic status tone.
-- `action`: Optional inline action control.
-- `onDismiss`: Called when the close button is pressed; null omits the button.
-- `style`: Overrides, over `CyberdeckThemeData.cardStyle`.
+- `message`: The message.
+- `title`: A short title above the message.
+- `tone`: What it means; it decides the colour.
+- `action`: A button in the message.
+- `onDismiss`: Called when the close button is pressed; null shows none.
+- `style`: Its style, over `CyberdeckThemeData.bannerStyle` and `CyberdeckThemeData.cardStyle`.
 
 API: [CyberdeckBanner](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckBanner-class.html)
 

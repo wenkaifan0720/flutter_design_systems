@@ -67,8 +67,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `menus`: The bar's menus: each a `PolariscopeMenuEntry` whose `children` are its items.
-- `semanticLabel`: Names the bar for a screen reader.
+- `menus`: The menus, in order.
+- `semanticLabel`: The name for a screen reader.
 
 API: [PolariscopeMenuBar](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeMenuBar-class.html)
 

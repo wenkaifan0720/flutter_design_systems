@@ -51,12 +51,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `content`: Builds what is on it; `close` closes it.
-- `child`: What the pointer rests on, for `AntPopover.hover`.
-- `title`: A short name at its top.
-- `placement`: Where it stands; across the button where there is no room.
-- `width`: How wide it is at most.
-- `arrow`: Whether an arrow points at the button.
+- `content`: Builds the content.
+- `child`: The widget it opens from, for `AntPopover.hover`.
+- `title`: The title.
+- `placement`: The side of the button where it opens, or the other side without space there.
+- `width`: The largest width.
+- `arrow`: Whether it has an arrow to the button.
 
 API: [AntPopover.hover](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntPopover/hover.html)
 

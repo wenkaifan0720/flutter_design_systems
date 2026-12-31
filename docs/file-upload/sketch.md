@@ -58,14 +58,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: Opens the app's file chooser; null turns the box off.
-- `files`: The files chosen, by name.
-- `onRemoved`: Called with the index of a file to take away; null shows no keys.
+- `onPressed`: Called when the button is pressed, to open a file picker; null disables it.
+- `files`: The names of the chosen files.
+- `onRemoved`: Called with the index of the file to remove; null shows no buttons to remove files.
 - `labelText`: The label above it.
-- `message`: The text in the box; "Attach a file to this entry" when null.
-- `buttonLabel`: The button's label; "Choose a file" when null.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it.
+- `message`: A text above the button, such as which files it takes.
+- `buttonLabel`: The label of the button.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
 
 API: [SketchFileUpload](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchFileUpload-class.html)
 

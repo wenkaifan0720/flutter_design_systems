@@ -71,8 +71,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: Async refresh callback.
-- `child`: Scrollable child.
+- `onRefresh`: Called to refresh the list.
+- `child`: The scroll view.
 
 API: [CyberdeckRefreshIndicator](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckRefreshIndicator-class.html)
 

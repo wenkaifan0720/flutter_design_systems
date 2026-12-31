@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the field.
-- `options`: The three city suggestions.
-- `onSelected`: Commits the chosen city to the destination.
+- `labelText`: The label above it.
+- `options`: The options, filtered by the text.
+- `onSelected`: Called with the option the user chose.
 
 API: [GlossCombobox](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossCombobox-class.html)
 

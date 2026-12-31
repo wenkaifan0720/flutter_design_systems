@@ -44,9 +44,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: Hint for the button in its current state.
-- `child`: The control that owns the hint.
-- `waitDuration`: Delay before a resting pointer opens the hint.
+- `message`: The text.
+- `child`: What it explains.
+- `waitDuration`: How long the mouse rests on `child` before it shows.
 
 API: [MinimalTooltip](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalTooltip-class.html)
 

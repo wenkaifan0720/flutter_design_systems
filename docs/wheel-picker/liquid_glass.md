@@ -61,9 +61,9 @@ void main() => runApp(
 
 - `items`: What it offers.
 - `value`: The index of the chosen item.
-- `onChanged`: Called with the index of the item the wheel comes to rest on; null: it can't be used (it looks the same, as Apple's does, but takes no touch or key and a screen reader hears it as not enabled).
+- `onChanged`: Called with the index of the item the wheel stops at; null: it can't be used.
 - `looping`: Whether the last item is followed by the first again.
-- `semanticLabel`: What a screen reader calls it.
+- `semanticLabel`: The name for a screen reader.
 
 API: [GlassPicker](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassPicker-class.html)
 

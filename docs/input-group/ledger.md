@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the value and its unit.
-- `after`: Fixed kilogram unit beside the editable value.
-- `onChanged`: Receives only the editable portion.
-- `keyboardType`: Requests a keyboard with decimal input.
+- `labelText`: The label above it.
+- `after`: What is after the text.
+- `onChanged`: Called with the new text.
+- `keyboardType`: The kind of keyboard.
 
 API: [LedgerInputGroup](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerInputGroup-class.html)
 

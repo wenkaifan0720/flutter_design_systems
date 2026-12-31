@@ -101,11 +101,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `images`: The pictures the viewer turns through, from an ImageProvider or a builder.
-- `index`: Which of them this small picture shows.
-- `child`: Your own small picture, in place of the image’s.
-- `onPressed`: What a press does; null opens the viewer.
-- `semanticLabel`: What a screen reader says; null reads the picture’s title.
+- `images`: The images in the viewer.
+- `index`: Which of them this is.
+- `child`: A picture of your own in place of the image's.
+- `onPressed`: Called when pressed; null opens the viewer.
+- `semanticLabel`: The name for a screen reader; the image's title when null.
 
 API: [GlossThumbnail](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossThumbnail-class.html)
 

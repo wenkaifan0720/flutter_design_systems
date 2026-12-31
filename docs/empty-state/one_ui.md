@@ -65,11 +65,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What happened, in a few words.
-- `message`: What to do next.
-- `icon`: The icon above the title. By default it follows the tone.
-- `actions`: Buttons under the message.
-- `compact`: Whether to use a smaller icon and title, for a small panel.
+- `title`: What happened, in a short sentence.
+- `message`: More text below the title.
+- `icon`: The icon above the title; null takes that of the `tone`, which is none for a neutral one.
+- `actions`: The buttons, the main one first.
+- `compact`: Whether it is smaller, for a card or a list.
 
 API: [OneStatusView](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneStatusView-class.html)
 

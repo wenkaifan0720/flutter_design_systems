@@ -57,9 +57,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Optional spoken name. The surrounding Fluent2FormField supplies the visible and spoken label here.
-- `onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
-- `password`: Conceals the value and adds a keyboard-accessible reveal button.
+- `semanticLabel`: The name for a screen reader; when null, the label of the form field around it, or the hint.
+- `onChanged`: Called with the new value; null disables it.
+- `password`: Whether the text is hidden, with a button to show it.
 
 API: [Fluent2TextField](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2TextField-class.html)
 

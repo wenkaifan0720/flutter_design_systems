@@ -63,11 +63,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Controls the scroll position. Give the child scroll view the same controller.
+- `controller`: The scroll controller, which `child`'s scroll view uses too.
 - `child`: What scrolls.
 - `axis`: Which way it scrolls.
-- `semanticLabel`: What a screen reader calls it.
-- `style`: Its own style, over GlossThemeData.scrollAreaStyle.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `GlossThemeData.scrollAreaStyle`.
 
 API: [GlossScrollArea](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossScrollArea-class.html)
 

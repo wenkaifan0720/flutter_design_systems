@@ -1,19 +1,19 @@
 # Monochrome, a preset of Material 3 Expressive
 
-Ink on paper, its identity in its colours (greys only): square small corners, a Jost display, chosen parts filled in ink.
+Only black, white and greys, with small square corners, headings in Jost and black for what is selected.
 
 - Design system: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md)
 - Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`
 
 ## What it changes
 
-- Corners: 12 px → 8 px
+- Corner radius: 12 px → 8 px
 - Motion: expressive → standard
-- Headings: Roboto Flex → Jost
+- Heading typeface: Roboto Flex → Jost
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `ExpressiveApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `ExpressiveApp` the settings that `main` gives it.
 
 ```dart
 // Monochrome, a preset of Material 3 Expressive.

@@ -44,9 +44,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: Hint for the button in its current state.
-- `child`: The control that owns the hint.
-- `waitDuration`: Delay before a resting pointer opens the hint.
+- `message`: The text.
+- `child`: What it is about.
+- `waitDuration`: How long the pointer has to be over the child.
 
 API: [FrostedTooltip](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedTooltip-class.html)
 

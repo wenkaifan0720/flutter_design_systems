@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the attachment field.
-- `onChoose`: Opens the browser’s file chooser.
-- `files`: Files already selected.
-- `onRemove`: Removes the chosen file from this example.
+- `labelText`: The label above the box.
+- `onChoose`: Called on a tap, to choose files; null disables the box.
+- `files`: The files.
+- `onRemove`: Called with a file that the user removes; null shows no button.
 
 API: [BrutalFileDrop](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalFileDrop-class.html)
 

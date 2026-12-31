@@ -82,10 +82,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows as they are now, in order.
-- `keyOf`: What tells one row from another, when the items themselves do not.
-- `itemBuilder`: Builds a row.
-- `spacing`: Space between rows.
+- `items`: The items, in order.
+- `keyOf`: What identifies an item from one list to the next; null uses the item itself.
+- `itemBuilder`: Builds the row for an item.
+- `spacing`: The distance between two rows.
 
 API: [HologramAnimatedRows](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramAnimatedRows-class.html)
 

@@ -65,8 +65,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `stops`: The stops, in order.
-- `semanticLabel`: What a screen reader calls the whole.
+- `stops`: The events, in order.
+- `semanticLabel`: The name for a screen reader.
 
 API: [NeumorphicTimeline](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicTimeline-class.html)
 

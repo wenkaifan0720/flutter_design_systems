@@ -59,9 +59,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: What it shows now. A new value changes what stands here.
-- `builder`: Builds what a value looks like.
-- `alignment`: Where the old and the new meet while the size changes.
+- `value`: What is shown; changing it plays the transition.
+- `builder`: Builds the widget for a value.
+- `alignment`: Where both stand while the size changes; where the old one stood when null.
 
 API: [GlossSwap](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossSwap-class.html)
 

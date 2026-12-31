@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Tree hierarchy, expansion, and selection controller.
-- `labelOf`: Formats a node's display label.
-- `onActivate`: Called when a node is activated.
-- `semanticLabel`: Screen-reader label.
+- `controller`: The rows, with those that are open or chosen.
+- `labelOf`: The label of a row, which a screen reader reads too.
+- `onActivate`: Called when a row is opened with Enter, or when one without rows inside is pressed.
+- `semanticLabel`: The name for a screen reader.
 
 API: [CyberdeckTreeView](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckTreeView-class.html)
 

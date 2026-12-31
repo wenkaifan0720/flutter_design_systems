@@ -53,11 +53,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `page`: The open page; the first is 0.
-- `pageCount`: How many pages there are.
-- `onChanged`: Called with the page to open; null turns the row off.
-- `size`: How large the numbers' boxes are.
-- `semanticLabel`: Its name for a screen reader.
+- `page`: The current page; the first is 0.
+- `pageCount`: The number of pages.
+- `onChanged`: Called with the page to open; null disables it.
+- `size`: The size of the buttons.
+- `semanticLabel`: The name for a screen reader.
 
 API: [AntPagination](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntPagination-class.html)
 

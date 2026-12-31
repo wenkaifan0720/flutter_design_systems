@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: What it counts.
-- `child`: What it sits on; null: the pill on its own.
-- `maxCount`: The largest count shown in full.
-- `semanticLabel`: What a screen reader hears; null: the count.
+- `count`: The number.
+- `child`: What the badge is on; null shows the badge alone.
+- `maxCount`: The largest number it shows.
+- `semanticLabel`: What a screen reader reads; the number when null.
 
 API: [LacquerBadge](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerBadge-class.html)
 

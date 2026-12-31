@@ -70,14 +70,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `itemCount`: How many slides.
+- `itemCount`: The number of slides.
 - `itemBuilder`: Builds a slide.
-- `semanticLabel`: Its name, for a screen reader.
-- `onPageChanged`: Called with each new slide.
-- `controller`: Turns the carousel from your own keys and reads the slide in view, as a PageController does for a PageView.
-- `aspectRatio`: The frame's width over its height.
-- `loop`: Whether the last slide turns to the first.
-- `showControls`: Whether the arrow keys and pips show under it.
+- `semanticLabel`: The name for a screen reader.
+- `onPageChanged`: Called with the index of the page when it changes.
+- `controller`: Turns the pages from outside; null creates one.
+- `aspectRatio`: The width divided by the height.
+- `loop`: Whether the first page follows the last.
+- `showControls`: Whether the buttons and dots are shown below it.
 
 API: [PixelCarousel](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelCarousel-class.html)
 

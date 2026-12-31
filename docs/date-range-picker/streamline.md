@@ -14,7 +14,6 @@ Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `
 ## Book a date range
 
 ```dart
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:streamline_ui/streamline_ui.dart';
 
 class BookDates extends StatefulWidget {
@@ -66,7 +65,6 @@ void main() => runApp(
 ## Choose a period by its name
 
 ```dart
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:streamline_ui/streamline_ui.dart';
 
 class NamedRanges extends StatefulWidget {
@@ -128,18 +126,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The chosen span.
-- `onChanged`: Called with the span chosen; null turns it off.
-- `firstDate`: The first day it offers.
-- `lastDate`: The last day it offers.
-- `label`: The words above the window.
-- `hintText`: Shown while no span is chosen.
-- `helperText`: Help below the window.
-- `errorText`: An error below the window, in place of `helperText`.
-- `currentDate`: Today; the clock's day when null.
+- `value`: The chosen range.
+- `onChanged`: Called with the chosen range; null disables the field.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `label`: The label above it.
+- `hintText`: Shown while no range is chosen.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, shown instead of `helperText`.
+- `currentDate`: The day marked as today; null uses the device's date.
 - `selectableDayPredicate`: Whether a day can be chosen.
-- `focusNode`: The focus node.
-- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
+- `focusNode`: The focus node; null creates one.
+- `namedRanges`: Ranges to choose by name, as "Last 7 days".
 
 API: [StreamlineDateRangePicker](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineDateRangePicker-class.html)
 

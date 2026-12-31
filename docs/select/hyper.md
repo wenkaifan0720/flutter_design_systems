@@ -59,13 +59,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The choices. Each `HyperSelectItem` has a value and a label.
-- `value`: The chosen value.
-- `onChanged`: Called with the chosen value. Null disables the field.
-- `labelText`: The label above the field.
-- `hintText`: The hint shown until something is chosen.
-- `errorText`: An error message under the field, which gets a red outline.
-- `style`: The feel for this field: `corners` is how round it is, and `press` how dark it gets under a finger. `menuStyle` is for the list that opens.
+- `items`: The options in their order.
+- `value`: The chosen value; null for none.
+- `onChanged`: Called with the new value; null disables it.
+- `labelText`: The label above it.
+- `hintText`: Shown while nothing is chosen.
+- `errorText`: The error text under it, in place of `helperText`.
+- `style`: The style of the field, over `HyperThemeData.selectStyle`: the background, the outline, the text, the arrow, the corners, the space inside, the smallest size and the mouse cursor.
 
 API: [HyperSelect](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperSelect-class.html)
 

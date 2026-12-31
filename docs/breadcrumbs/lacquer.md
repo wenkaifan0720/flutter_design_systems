@@ -64,7 +64,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `crumbs`: The pages, outermost first.
+- `crumbs`: The pages, the topmost first.
 
 API: [LacquerBreadcrumb](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerBreadcrumb-class.html)
 

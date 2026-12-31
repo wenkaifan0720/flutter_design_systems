@@ -61,8 +61,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `lines`: Number of placeholder text lines.
-- `semanticLabel`: Supplies a description of the loading state.
+- `lines`: The number of bars.
+- `semanticLabel`: The name for a screen reader; null says "Loading" in the app's language.
 
 API: [RetroDesktopSkeleton](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopSkeleton-class.html)
 

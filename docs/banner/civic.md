@@ -57,9 +57,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that names the condition.
-- `child`: Explanation of what the connection change means.
-- `tone`: Chooses the notice’s visual emphasis.
+- `title`: The title, such as "Important" or "Success".
+- `child`: The message.
+- `tone`: The kind of message, which sets the colour.
 
 API: [CivicNotificationBanner](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicNotificationBanner-class.html)
 

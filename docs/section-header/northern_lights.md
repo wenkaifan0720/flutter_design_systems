@@ -58,6 +58,10 @@ void main() => runApp(
 
 ## Parameters
 
+- `title`: The title.
+- `trailing`: What is at the end.
+- `style`: Its style, over `AuroraThemeData.sectionHeaderStyle`: the text and the space around it.
+
 API: [AuroraSectionHeader](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraSectionHeader-class.html)
 
 ## Shared behaviour

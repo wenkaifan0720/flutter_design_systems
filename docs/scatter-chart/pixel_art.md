@@ -59,12 +59,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The series (PixelScatterSeries), each a name and a list of (x, y) points.
-- `semanticLabel`: What a screen reader calls the chart.
-- `valueFormat`: Writes the y values with their unit (" kg").
-- `height`: The chart's height, in art pixels.
-- `interaction`: What a tap or a drag does; tapOnly leaves drags to a list that scrolls.
-- `onActivePointChanged`: Called with the point picked, or null.
+- `series`: The series.
+- `semanticLabel`: The name for a screen reader.
+- `valueFormat`: How `y` values are written, such as with a unit; null writes only the number.
+- `height`: The height in art pixels, with the labels but without the names of the series.
+- `interaction`: Which touches and clicks pick a point.
+- `onActivePointChanged`: Called with the picked point, or with null when none is picked any more.
 
 API: [PixelScatterChart](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelScatterChart-class.html)
 

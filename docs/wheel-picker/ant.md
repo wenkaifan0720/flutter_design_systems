@@ -63,20 +63,20 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The wheels.
-- `selection`: The row each wheel is turned to.
-- `onChanged`: Called with the rows as a wheel comes to rest; null turns them off.
-- `visibleItemCount`: How many rows a wheel shows.
-- `semanticLabel`: Its name for a screen reader.
+- `columns`: The columns.
+- `selection`: The index of the selected row in each column.
+- `onChanged`: Called with the new selection when a column stops; null disables it.
+- `visibleItemCount`: How many rows are visible.
+- `semanticLabel`: The name for a screen reader.
 
 API: [AntPicker](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntPicker-class.html)
 
 ## Parameters of showAntPicker
 
-- `context`: The context of the page it opens over.
-- `columns`: The wheels.
-- `selection`: The row each wheel starts on.
-- `title`: What is chosen, between Cancel and OK.
+- `context`: A context inside the app, below its navigator.
+- `columns`: The columns to choose from.
+- `selection`: The row that is selected in each column at first.
+- `title`: The title, between Cancel and OK.
 
 API: [showAntPicker](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/showAntPicker.html)
 

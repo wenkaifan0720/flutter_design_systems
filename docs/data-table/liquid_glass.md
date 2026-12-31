@@ -219,9 +219,9 @@ void main() => runApp(
 - `sortColumnIndex`: The column the rows are sorted by, which shows a chevron; none when null.
 - `sortAscending`: Whether the rows go up (the chevron points up) or down.
 - `enabled`: Whether titles and rows take taps.
-- `background`: Whether it paints its page, white or black, under the rows.
-- `GlassTableColumn`: A column: its title and what a tap on the title sorts.
-- `GlassTableRow`: A row: its cells, whether it is chosen, what choosing it does, and the `detail` that opens below it.
+- `background`: Whether it paints its page under the rows, white or black, dark grey with a Mac's sizes (`GlassSizes`).
+- `GlassTableColumn`: A column of a `GlassTable`: its title in the header and what a tap on the title does.
+- `GlassTableRow`: A row of a `GlassTable`: a cell for each column.
 
 API: [GlassTable](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassTable-class.html)
 

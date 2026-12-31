@@ -52,10 +52,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The visible tag text.
-- `tone`: Sets the semantic colour treatment.
-- `variant`: Selects the tag’s visual treatment.
-- `icon`: Adds an icon to the tag.
+- `label`: The label.
+- `tone`: What it means, which gives the colour.
+- `variant`: Its surface.
+- `icon`: The icon before the label; null for none.
 
 API: [FrostedTag](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedTag-class.html)
 

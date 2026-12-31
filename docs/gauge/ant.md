@@ -59,15 +59,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The reading.
-- `min`: The least it can be.
-- `max`: The most it can be.
-- `low`: Under this the reading is low.
-- `high`: Over this the reading is high.
-- `optimum`: The best reading: it says which end of the scale is the good one.
-- `label`: Words under the figure.
-- `valueFormat`: How the value is written; its share of the scale when null.
-- `size`: Its width.
+- `value`: The value; outside `min` and `max` it is shown at the end.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `low`: Below this the value is low; null for no such limit.
+- `high`: Above this the value is high; null for no such limit.
+- `optimum`: The best value.
+- `label`: The label under the value.
+- `valueFormat`: How the value is written; as a percentage of the scale when null.
+- `size`: The width.
 
 API: [AntGauge](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntGauge-class.html)
 

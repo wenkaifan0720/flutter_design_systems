@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Its word.
-- `tone`: What it says.
-- `style`: Overrides, over `CyberdeckThemeData.tagStyle`.
+- `label`: The text.
+- `tone`: What it means.
+- `style`: Its style, over `CyberdeckThemeData.tagStyle`.
 
 API: [CyberdeckTag](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckTag-class.html)
 

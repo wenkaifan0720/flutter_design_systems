@@ -61,8 +61,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: How far it has gone, 0 to 1; null while unknown.
-- `semanticLabel`: What the progress is for, for a screen reader.
+- `value`: How much is done, from 0 to 1; null if that isn't known.
+- `semanticLabel`: The name for a screen reader.
 
 API: [KeycapProgressBar](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapProgressBar-class.html)
 

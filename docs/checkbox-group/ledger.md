@@ -68,15 +68,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The legend: the question the boxes answer.
-- `helperText`: Says what to choose.
-- `errorText`: Says what to fix in the danger ink, in the note's place; every box is ruled in the danger ink.
-- `options`: Orders, Messages and Offers, in reading order.
-- `labelOf`: Each option's words.
-- `value`: The checked options.
-- `onChanged`: Called with the checked options after a press.
-- `selectAllLabel`: Adds a parent box that checks or clears them all, mixed while some are checked.
-- `direction`: Down a column, or along a row.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `options`: The options.
+- `labelOf`: The label of an option.
+- `value`: The checked options; change them in `onChanged`.
+- `onChanged`: Called with the checked options; null disables it.
+- `selectAllLabel`: The label of a checkbox that checks them all; null shows none.
+- `direction`: Whether the checkboxes are below each other or side by side.
 
 API: [LedgerCheckboxGroup](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerCheckboxGroup-class.html)
 

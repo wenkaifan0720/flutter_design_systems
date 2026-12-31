@@ -1,22 +1,22 @@
 # Linen, a preset of Neumorphism
 
-Quiet print, calm and roomy: tall controls, small corners, a low relief in soft light, slim checks and switch.
+Calm and roomy: tall controls, small corners, low soft shadows, and slim checkboxes and switches.
 
 - Design system: [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism.md)
 - Package: [`neumorphism_ui`](https://pub.dev/packages/neumorphism_ui), added with `flutter pub add neumorphism_ui`
 
 ## What it changes
 
-- Corners: 12 px → 8 px
-- Controls: standard → large
-- Relief: 100% → 60%
-- Faces: as each part has it → flat
-- Shadow blur: 100% → 120%
+- Corner radius: 12 px → 8 px
+- Control size: standard → large
+- Depth: 100% → 60%
+- Surface: as each component has it → flat
+- Softness: 100% → 120%
 - Shadow strength: 100% → 70%
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `NeumorphicApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `NeumorphicApp` the settings that `main` gives it.
 
 ```dart
 // Linen, a preset of Neumorphism.

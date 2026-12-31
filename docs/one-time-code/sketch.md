@@ -53,16 +53,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `length`: How many figures.
-- `controller`: Holds the figures; the field keeps its own when null.
-- `focusNode`: Its focus node.
-- `onChanged`: Called as the figures change.
-- `onCompleted`: Called once every box holds a figure.
-- `error`: The error widget to display for an invalid code.
-- `obscureText`: Whether the figures show as dots.
-- `enabled`: Whether it takes input.
-- `autofocus`: Whether it takes focus when it first appears.
-- `semanticLabel`: What a screen reader calls it; "One-time code" when null.
+- `length`: The number of digits.
+- `controller`: The code; null creates a controller.
+- `focusNode`: The focus node; null creates one.
+- `onChanged`: Called when the code changes.
+- `onCompleted`: Called with the complete code.
+- `error`: A widget in place of `errorText`.
+- `obscureText`: Whether the digits show as dots.
+- `enabled`: Whether it can be used.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `semanticLabel`: The name for a screen reader; null says "One-time code" in the user's language.
 
 API: [SketchOtpField](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchOtpField-class.html)
 

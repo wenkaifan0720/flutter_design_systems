@@ -59,9 +59,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading above the commands.
-- `actions`: Commands with typed return values.
-- `cancelLabel`: The label on the dismissal action.
+- `title`: A title above the actions.
+- `actions`: The actions to choose from.
+- `cancelLabel`: The label of the cancel button.
 
 API: [showTermActionSheet](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/showTermActionSheet.html)
 

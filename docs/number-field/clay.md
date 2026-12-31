@@ -58,11 +58,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: What a screen reader calls it.
-- `min`: The least it may be.
-- `max`: The most it may be.
-- `value`: The number; null for none yet.
-- `onChanged`: The new number; null turns the field off.
+- `semanticLabel`: The name for a screen reader.
+- `min`: The smallest number; null sets no limit.
+- `max`: The largest number; null sets no limit.
+- `value`: The number; null if it is empty.
+- `onChanged`: Called with the new number, or with null when it is cleared; null disables the field.
 
 API: [ClayNumberField](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayNumberField-class.html)
 

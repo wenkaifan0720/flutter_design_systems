@@ -55,12 +55,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: Called when the button is pressed. Null disables it.
-- `child`: The label, usually a `Text`.
-- `icon`: An icon before the label, usually an `AuroraIcon`.
-- `onLongPress`: Called when the button is held down.
-- `isDestructiveAction`: Whether the action deletes or ends something. The label turns red.
-- `loading`: Whether the action is still running. Light moves round the button's edge, and presses are ignored.
+- `onPressed`: Called when pressed; null disables it.
+- `child`: The label.
+- `icon`: The icon before the label.
+- `onLongPress`: Called on a long press.
+- `isDestructiveAction`: Whether it deletes something: the label or, on a main button, the light is red.
+- `loading`: Whether the action is still running. Presses are then ignored.
 
 API: [AuroraButton](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraButton-class.html)
 

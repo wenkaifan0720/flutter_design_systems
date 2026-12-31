@@ -57,14 +57,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Selected tag values.
-- `onChanged`: Called when tags are added or removed.
-- `options`: Available autocomplete suggestions.
-- `displayStringForOption`: Formats a tag as text.
-- `onCreate`: Optional factory for creating new tags from typed text.
-- `labelText`: Optional field label.
-- `hintText`: Placeholder text.
-- `style`: Overrides, over `CyberdeckThemeData.textFieldStyle`.
+- `values`: The chosen values.
+- `onChanged`: Called with the values when one is added or removed.
+- `options`: The options it suggests.
+- `displayStringForOption`: The text of a value.
+- `onCreate`: Makes a new value from a typed text; null: only `options` can be chosen.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `style`: The style of the values, over `CyberdeckThemeData.tagInputStyle`, and of the field, over `CyberdeckThemeData.textFieldStyle`.
 
 API: [CyberdeckTagInput](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckTagInput-class.html)
 

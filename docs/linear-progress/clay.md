@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: How full it is, 0 to 1.
-- `semanticLabel`: What a screen reader calls it.
-- `height`: Its thickness.
+- `value`: How much is done, from 0 to 1.
+- `semanticLabel`: The name for a screen reader.
+- `height`: The height.
 
 API: [ClayProgressBar](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayProgressBar-class.html)
 

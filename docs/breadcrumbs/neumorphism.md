@@ -64,7 +64,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `crumbs`: Path from the outermost folder to the current location.
+- `crumbs`: The pages, from the first to this one.
 
 API: [NeumorphicBreadcrumb](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicBreadcrumb-class.html)
 

@@ -68,10 +68,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Daily counts in chronological order.
-- `semanticLabel`: Names the series and period.
-- `width`: Sets the width of the small plot.
-- `height`: Sets the height of the small plot.
+- `values`: The values, the oldest first.
+- `semanticLabel`: What the chart shows, for a screen reader.
+- `width`: The width; as wide as the parent when null.
+- `height`: The height.
 
 API: [Fluent2Sparkline](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Sparkline-class.html)
 

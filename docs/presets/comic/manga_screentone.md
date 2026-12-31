@@ -1,6 +1,6 @@
 # Manga screentone, a preset of Comic
 
-Black ink on white paper (its colours are its identity), fine dots, a brush line, square panels and oval balloons.
+Like manga: black on white, fine dots, brush lines, square panels and oval balloons.
 
 - Design system: [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic.md)
 - Package: [`comic_ui`](https://pub.dev/packages/comic_ui), added with `flutter pub add comic_ui`
@@ -8,12 +8,12 @@ Black ink on white paper (its colours are its identity), fine dots, a brush line
 ## What it changes
 
 - Pen: technical → brush
-- Dots apart: 9 px → 5 px
+- Dot spacing: 9 px → 5 px
 - Shadow: 100% → 50%
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `ComicApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `ComicApp` the settings that `main` gives it.
 
 ```dart
 // Manga screentone, a preset of Comic.

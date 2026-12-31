@@ -61,12 +61,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `members`: The members, in order; the first at the start.
-- `total`: Sets the total number of people, including those without a visible avatar.
-- `max`: How many avatars show before the count.
-- `size`: The avatars' size.
-- `semanticLabel`: What a screen reader says for the pile.
-- `style`: Stateful visual overrides for every avatar and the remaining count.
+- `members`: The people, in order.
+- `total`: The number of all people; when null, the number of `members`.
+- `max`: How many are shown before the others are counted.
+- `size`: The size of an avatar.
+- `semanticLabel`: The name for a screen reader; when null, it reads the names.
+- `style`: The style of each avatar, over `ExpressiveThemeData.avatarTheme`.
 
 API: [ExpressiveAvatarGroup](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveAvatarGroup-class.html)
 

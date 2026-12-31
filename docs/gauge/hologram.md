@@ -60,19 +60,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The reading.
-- `min`: The least it can be.
-- `max`: The most it can be.
-- `low`: Below this the value is in the low band.
-- `high`: Above this the value is in the high band.
-- `optimum`: The best value: its band is the good one.
-- `size`: Its width at the reader's usual text size; larger text grows it, as it grows the words in its middle.
-- `thickness`: The arc's thickness.
-- `label`: The words under its figure ("Focus").
-- `valueFormat`: How its value is written, with its unit.
-- `semanticLabel`: What it measures, for a screen reader.
-- `semanticValue`: Its value as said, in place of the written one.
-- `style`: Overrides, over `HologramThemeData.gaugeStyle`: the run's light (`sideColor`) and its words (`foregroundColor`, `textStyle`).
+- `value`: The value.
+- `min`: The smallest value.
+- `max`: The largest value.
+- `low`: Values below this are low.
+- `high`: Values above this are high.
+- `optimum`: The best value.
+- `size`: The width with a normal text size.
+- `thickness`: The width of the arc.
+- `label`: The text below the number, such as "Focus".
+- `valueFormat`: How the value is written.
+- `semanticLabel`: The name for a screen reader.
+- `semanticValue`: What a screen reader says for the value; null uses the one that is shown.
+- `style`: Its style, over `HologramThemeData.gaugeStyle`.
 
 API: [HologramGauge](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramGauge-class.html)
 

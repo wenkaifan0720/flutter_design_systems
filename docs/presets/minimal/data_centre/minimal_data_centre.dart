@@ -1,9 +1,8 @@
-// Data centre, a preset of Minimal after Cloudscape (Apache-2.0).
+// Data centre, a preset of Minimal based on Cloudscape (Apache-2.0).
 // Add the package first: flutter pub add minimal_ui
 // It sets everything in Open Sans: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/assets/fonts/OpenSans.ttf
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 MinimalThemeData colorsFor(Brightness brightness) =>
     dataCentreColors(brightness);

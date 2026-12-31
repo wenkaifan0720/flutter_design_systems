@@ -64,9 +64,9 @@ void main() => runApp(
 ## Parameters
 
 - `columns`: The columns.
-- `rows`: The rows, a string per column.
+- `rows`: The rows, each with a string for every column.
 - `minColumnWidth`: The narrowest a column gets before the table scrolls.
-- `style`: Its own style, over GlossThemeData.tableStyle.
+- `style`: Its style, over `GlossThemeData.tableStyle`.
 
 API: [GlossTable](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossTable-class.html)
 

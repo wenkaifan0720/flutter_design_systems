@@ -168,12 +168,12 @@ void main() => runApp(
 ## Parameters
 
 - `text`: The message.
-- `outgoing`: Whether it is yours: at the end of the line, in your colour.
-- `position`: Its place in a run from one sender (RawChatRunPosition): single, first, middle or last.
-- `sender`: The sender's name, over the first incoming message of a run.
-- `time`: When it was sent, under the last of a run.
-- `status`: What became of yours (RawChatStatus): sending, sent, delivered, read or failed.
-- `onRetry`: Adds Try again to a message that was not sent.
+- `outgoing`: Whether the user sent it.
+- `position`: Whether it is the first, a middle or the last of several from the same person.
+- `sender`: Who sent it, above the message; not for one that the user sent.
+- `time`: When it was sent.
+- `status`: Whether it was sent, delivered or read; only for one that the user sent.
+- `onRetry`: Called when "Try again" is pressed on a message that failed.
 
 API: [RetroDesktopMessageBubble](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopMessageBubble-class.html)
 

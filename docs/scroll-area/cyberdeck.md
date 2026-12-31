@@ -62,9 +62,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: Scrollable content.
-- `controller`: Optional external scroll controller.
-- `visibility`: Scrollbar visibility policy.
+- `child`: The scroll view.
+- `controller`: The scroll controller; null creates one.
+- `visibility`: When the scroll bar is visible.
 
 API: [CyberdeckScrollArea](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckScrollArea-class.html)
 

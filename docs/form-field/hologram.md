@@ -57,12 +57,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The control.
-- `labelText`: The label over it.
-- `helperText`: Help under it.
-- `errorText`: The error under it, in place of the help.
-- `required`: Whether a value is required: a star after the label.
-- `mergeSemantics`: Whether the label and the control are one node to a screen reader.
+- `child`: The field.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, shown instead of the help text; '' shows an error without a text.
+- `required`: Whether it has to be filled in.
+- `mergeSemantics`: Whether a screen reader reads the label and `child` as one, as for a single control.
 
 API: [HologramField](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramField-class.html)
 

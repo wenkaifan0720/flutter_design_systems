@@ -55,16 +55,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: Opens the chooser; null turns it off.
-- `buttonLabel`: The words beside the square.
-- `files`: The names of the files chosen.
-- `onRemoved`: Called with the place of a file whose cross is pressed; null: they stay.
-- `labelText`: Its name, over it.
-- `message`: More words under them.
-- `helperText`: A line of help under it.
-- `errorText`: What is wrong, in place of `helperText`.
-- `required`: Whether it has to be filled in.
-- `dragging`: Whether a file is held over it.
+- `onPressed`: Called when the button is pressed, to open a file picker; null disables it.
+- `buttonLabel`: The label of the button.
+- `files`: The names of the chosen files.
+- `onRemoved`: Called with the index of a file whose delete button is pressed; null shows no such button.
+- `labelText`: The label.
+- `message`: A text below the label of the button.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `required`: Whether it must be filled in.
+- `dragging`: Whether files are being dragged over it.
 
 API: [WeFileUpload](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeFileUpload-class.html)
 

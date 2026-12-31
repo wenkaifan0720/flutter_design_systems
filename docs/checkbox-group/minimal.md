@@ -67,15 +67,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The legend: the question the boxes answer.
-- `helperText`: Says what to choose.
-- `errorText`: Says what to fix; every box's edge turns the destructive colour.
-- `options`: Orders, Messages and Offers, in reading order.
-- `labelOf`: Each option's words.
-- `value`: The checked options.
-- `onChanged`: Called with the checked options after a press.
-- `selectAllLabel`: Adds a parent box that checks or clears them all, mixed while some are checked.
-- `direction`: Down a column, or along a row.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `options`: The options.
+- `labelOf`: The label of an option.
+- `value`: The checked options; null keeps them inside, starting with `initialValue`.
+- `onChanged`: Called with the checked options; null disables all of them.
+- `selectAllLabel`: The label of a checkbox above the options that checks or clears all; null for none.
+- `direction`: Whether the checkboxes stand below each other or in a row, which continues on the next line when it is full.
 
 API: [MinimalCheckboxGroup](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalCheckboxGroup-class.html)
 

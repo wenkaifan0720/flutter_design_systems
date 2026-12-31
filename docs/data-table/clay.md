@@ -124,13 +124,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The rows and their state.
-- `cell`: A cell's text: the row and the column's id.
-- `selectable`: Whether rows can be chosen.
-- `onActivate`: A row opened (Enter, or a double tap).
-- `emptyText`: What it says when no row matches.
-- `style`: This table's own style, over ClayThemeData.dataTableStyle: `backgroundColor` the card, a chosen row's dent under `selected`.
-- `detailBuilder`: Builds what opens below a row.
+- `controller`: The rows and columns, with their sorting, selection and page.
+- `cell`: The text of a cell, for a row and the id of a column.
+- `selectable`: Whether rows can be selected.
+- `onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
+- `emptyText`: The text when no row matches.
+- `style`: The style; it overrides `ClayThemeData.dataTableStyle`.
+- `detailBuilder`: Builds what shows below a row when it is open; null for a row that can't be opened.
 
 API: [ClayDataTable](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayDataTable-class.html)
 

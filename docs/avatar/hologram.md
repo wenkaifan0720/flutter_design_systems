@@ -62,11 +62,11 @@ void main() => runApp(
 ## Parameters
 
 - `initials`: One or two letters.
-- `child`: A picture, cut to the disc.
-- `size`: Its diameter.
-- `color`: Its light; the palette's when null.
-- `semanticLabel`: What a screen reader hears: the person's name.
-- `style`: Overrides, over `HologramThemeData.avatarStyle`.
+- `child`: A picture, cut to a circle.
+- `size`: The width.
+- `color`: The colour; null uses that of the style, or the accent colour.
+- `semanticLabel`: The name of the person for a screen reader; null uses the initials.
+- `style`: Its style, over `HologramThemeData.avatarStyle`.
 
 API: [HologramAvatar](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramAvatar-class.html)
 

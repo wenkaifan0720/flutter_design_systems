@@ -56,11 +56,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The figure or word; none for a pip.
-- `child`: What the badge sits on the corner of.
-- `tone`: What it says: danger for a count that wants attention, or fill, neutral, success, warning, info.
-- `semanticLabel`: What a screen reader hears; the label when null.
-- `style`: Overrides, over PixelThemeData.badgeStyle: backgroundColor the tab, foregroundColor the figure.
+- `label`: The label; null for a dot.
+- `child`: What it is at the corner of; null for a badge by itself.
+- `tone`: The colour.
+- `semanticLabel`: The name for a screen reader; null uses `label`.
+- `style`: Its style, over `PixelThemeData.badgeStyle`.
 
 API: [PixelBadge](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelBadge-class.html)
 

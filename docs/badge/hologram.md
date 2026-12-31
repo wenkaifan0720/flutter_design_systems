@@ -71,12 +71,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Its words or count; null for a dot.
-- `child`: What it is pinned to, at its top end corner.
-- `tone`: Its light; null for the palette's own.
-- `icon`: A glyph before the words.
-- `semanticLabel`: What a screen reader hears; the label when null.
-- `style`: Overrides, over `HologramThemeData.badgeStyle`.
+- `label`: The text; null shows a dot.
+- `child`: What it is on, such as an icon.
+- `tone`: The status whose colour it has: danger by default.
+- `icon`: An icon before the text.
+- `semanticLabel`: What a screen reader says; null uses `label`.
+- `style`: Its style, over `HologramThemeData.badgeStyle`.
 
 API: [HologramBadge](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramBadge-class.html)
 

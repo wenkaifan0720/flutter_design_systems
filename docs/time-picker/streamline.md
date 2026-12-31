@@ -61,14 +61,14 @@ void main() => runApp(
 ## Parameters
 
 - `value`: The chosen time.
-- `onChanged`: Called with the time chosen; null turns it off.
-- `label`: The words above the window.
+- `onChanged`: Called with the chosen time; null disables the field.
+- `label`: The label above it.
 - `hintText`: Shown while no time is chosen.
-- `helperText`: Help below the window.
-- `errorText`: An error below the window, in place of `helperText`.
-- `minuteStep`: The minutes between two rows of the minutes' drum; it divides 60.
-- `alwaysUse24HourFormat`: Whether it keeps a 24-hour clock; the system's choice when null.
-- `focusNode`: The focus node.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, shown instead of `helperText`.
+- `minuteStep`: The steps of the minutes, a number that divides 60.
+- `alwaysUse24HourFormat`: Whether it uses a 24-hour clock; null follows the platform.
+- `focusNode`: The focus node; null creates one.
 
 API: [StreamlineTimePicker](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineTimePicker-class.html)
 

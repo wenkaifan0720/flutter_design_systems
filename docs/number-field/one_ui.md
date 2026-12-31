@@ -58,22 +58,22 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The current number. Null means the field is empty.
-- `onChanged`: Called with the new number, or null when the field is cleared.
-- `min`: The lowest number allowed.
-- `max`: The highest number allowed.
-- `step`: How far an arrow key or a button moves the number.
-- `pageStep`: How far Page Up and Page Down move the number. By default ten steps.
-- `fractionDigits`: The number of decimal places.
-- `controller`: The controller of the text. By default the field has its own.
-- `focusNode`: The focus node of the field.
-- `autofocus`: Whether it takes the focus when it appears.
-- `labelText`: The label above the field.
-- `hintText`: The hint in an empty field.
-- `helperText`: Help under the field.
-- `errorText`: An error message under the field. The line under the field turns red.
-- `semanticLabel`: The name of the field, for a screen reader. By default the label.
-- `semanticFormatterCallback`: How a screen reader reads a number.
+- `value`: The number; null while the field is empty.
+- `onChanged`: Called with the new number; null disables it.
+- `min`: The lowest number.
+- `max`: The highest number.
+- `step`: How much a button or an arrow key changes it.
+- `pageStep`: How much Page Up and Page Down change it; null is ten `step`s.
+- `fractionDigits`: The number of decimals; null takes as many as `step` has.
+- `controller`: The text controller; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `semanticLabel`: The name for a screen reader, if there is no `labelText`.
+- `semanticFormatterCallback`: What a screen reader reads for a number, such as "3 copies".
 
 API: [OneNumberField](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneNumberField-class.html)
 

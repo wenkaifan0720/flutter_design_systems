@@ -76,9 +76,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: Called when the list is pulled down far enough and let go. Dots run in the round mark until the returned `Future` completes.
-- `child`: The list to pull down.
-- `refreshLabel`: The name of the refresh action, for a screen reader.
+- `onRefresh`: Called to refresh the list.
+- `child`: The scroll view.
+- `refreshLabel`: The name of the refresh action for a screen reader.
 
 API: [NothingRefreshIndicator](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingRefreshIndicator-class.html)
 

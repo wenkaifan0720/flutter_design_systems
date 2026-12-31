@@ -40,9 +40,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading in the side sheet.
-- `builder`: Builds the list of file details.
-- `width`: Preferred width for the sheet.
+- `title`: The title.
+- `builder`: Builds the content of the sheet.
+- `width`: The width of the sheet.
 
 API: [FrostedSheet.showSide](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedSheet/showSide.html)
 

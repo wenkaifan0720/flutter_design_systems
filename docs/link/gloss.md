@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Destination name shown to the reader.
-- `onPressed`: Opens the guide or returns to the library.
+- `label`: The text.
+- `onPressed`: Called when pressed; null disables the link.
 
 API: [GlossLink](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossLink-class.html)
 

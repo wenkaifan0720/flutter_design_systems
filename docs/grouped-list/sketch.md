@@ -61,8 +61,8 @@ void main() => runApp(
 ## Parameters
 
 - `children`: The rows.
-- `header`: The group's name, as a section head over it.
-- `footer`: A note under it.
+- `header`: The heading above the group, usually a `Text`.
+- `footer`: A note below the group.
 
 API: [SketchListGroup](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchListGroup-class.html)
 

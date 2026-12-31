@@ -1,7 +1,6 @@
 // Toy radio, a preset of Appliance.
 // Add the package first: flutter pub add appliance_ui
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 ApplianceThemeData themeFor(Brightness brightness) =>
     toyStyle(toyColors(brightness));

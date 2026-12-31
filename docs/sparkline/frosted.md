@@ -69,8 +69,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Daily request counts in order.
-- `label`: Names the series.
+- `values`: The values.
+- `label`: Its name for a screen reader.
 
 API: [FrostedSparkline](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedSparkline-class.html)
 

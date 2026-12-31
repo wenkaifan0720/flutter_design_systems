@@ -111,6 +111,6 @@ final StudioPreset fieldRecorder = (
     brightness,
     indicator: const Color(0xFFB38CFF),
     finish: const Color(0xFF26262A),
-    lightInk: const Color(0xFF5E36B8),
+    lightInk: const Color(0xFF5C33B6),
   ),
 );

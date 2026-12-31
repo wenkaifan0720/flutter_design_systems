@@ -193,14 +193,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The label above the field.
-- `hintText`: The hint in an empty field.
-- `onChanged`: Called with the text as it changes.
-- `controller`: The controller of the text. By default the field has its own.
-- `helperText`: Help under the field.
-- `errorText`: An error message under the field, which gets a red outline.
-- `suggestion`: The whole text as it could go on. The part after the caret shows fainter.
-- `style`: The feel for this field: `corners` is how round it is, and `accent` colours the line round it while you type.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `onChanged`: Called with the new text.
+- `controller`: The text controller; null creates one.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `suggestion`: A suggestion for the whole text, from its first letter.
+- `style`: Its style, over `HyperThemeData.textFieldStyle`: the background, the outline, the text, the icons, the corners, the space inside and the smallest size.
 
 API: [HyperTextField](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperTextField-class.html)
 

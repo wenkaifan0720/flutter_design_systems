@@ -50,11 +50,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: The icon, usually a `NothingIcon`.
-- `semanticLabel`: What the button does, for a screen reader.
-- `onPressed`: Called when the button is pressed. Null disables it.
-- `isSelected`: Whether a toggle is on. A toggle that is on is filled. Null makes it a plain button.
-- `loading`: Whether the action is still running. Dots take the icon's place, and presses are ignored.
+- `icon`: The icon.
+- `semanticLabel`: The name for a screen reader.
+- `onPressed`: Called when pressed; null disables it.
+- `isSelected`: Whether it is on; null for a button that is never on or off.
+- `loading`: Whether it is working.
 
 API: [NothingIconButton](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingIconButton-class.html)
 

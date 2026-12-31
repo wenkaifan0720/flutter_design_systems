@@ -51,13 +51,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The day and time: 12 November 2026 at 9:00. OK in the popup, Enter in its time, or a field typed complete calls onChanged once; a cleared figure sends null.
-- `firstDate, lastDate`: The days it offers: November and December 2026. A day typed outside them puts the field in error.
-- `labelText, helperText, errorText`: The field's label, its help, and what is wrong (here: no time chosen).
-- `currentDate`: Today, marked in the calendar.
-- `initialTime`: The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.
-- `alwaysUse24HourFormat`: Whether the time is written in 24 hours; null: as the platform says.
-- `(look)`: A field's recessed glass holds the day's and the time's figures, each typed in its place, the one the keys hold on the selection's tint; the round glass calendar button at its end raises the date picker's card with the month, the time in a glass of its own, and Cancel and OK.
+- `value`: The day with the time; null for none.
+- `onChanged`: Called with the day and the time when both are complete, and with null when one is cleared.
+- `firstDate`: The first day that can be selected.
+- `lastDate`: The last day that can be selected.
+- `labelText`: The label above the field, which is also the title of the calendar.
+- `helperText`: The help text below it.
+- `errorText`: The error message below it, instead of `helperText`.
+- `currentDate`: Today; null uses the clock.
+- `initialTime`: The time in the calendar while `value` is null; null leaves it empty, and OK needs one.
+- `alwaysUse24HourFormat`: Whether the time has 24 hours; null uses the setting of the platform.
 
 API: [FrostedDateTimePicker](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedDateTimePicker-class.html)
 

@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: What it offers.
+- `items`: The values, in order.
 - `value`: The chosen one.
-- `onChanged`: One chosen; null disables it.
-- `semanticLabel`: What a screen reader calls it.
-- `labelOf`: An item's label.
+- `onChanged`: Called with the value at which the wheel stops; null disables it.
+- `semanticLabel`: The name for a screen reader.
+- `labelOf`: The text of a value.
 
 API: [ClayWheelPicker](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayWheelPicker-class.html)
 

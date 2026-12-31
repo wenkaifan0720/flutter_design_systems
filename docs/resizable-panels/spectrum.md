@@ -44,15 +44,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `first`: The first pane, at the start or at the top.
-- `second`: The second pane.
-- `axis`: Whether the panes are side by side or one above the other.
-- `fraction`: The first pane's share of the space, when your code keeps it.
-- `initialFraction`: The first pane's share at the beginning.
-- `onChanged`: Called with the first pane's new share as the divider moves.
-- `minFirst`: The smallest size of the first pane, in logical pixels.
-- `minSecond`: The smallest size of the second pane, in logical pixels.
-- `semanticLabel`: The name of the divider, for a screen reader.
+- `first`: The pane at the start or at the top.
+- `second`: The other pane.
+- `axis`: Whether the panes are side by side or below each other.
+- `fraction`: The share of the first pane, from 0 to 1; when null, the widget keeps it itself.
+- `initialFraction`: The share of the first pane at the beginning, when `fraction` is null.
+- `onChanged`: Called with the new share while the line is moved.
+- `minFirst`: The least width or height of the first pane.
+- `minSecond`: The least width or height of the second pane.
+- `semanticLabel`: The name of the line for a screen reader.
 
 API: [SpectrumSplitView](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumSplitView-class.html)
 

@@ -57,14 +57,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `segments`: The segments, in order.
-- `selected`: The chosen values.
-- `onSelectionChanged`: Called with the new choice; null turns the row off.
-- `multiSelectionEnabled`: Whether several can be chosen.
-- `emptySelectionAllowed`: Whether none may be.
-- `expand`: Whether the segments share the width they are given; when their text don't fit side by side they stack whatever this says.
-- `semanticLabel`: What a screen reader calls the row.
-- `style`: Overrides, over `SketchThemeData.segmentedStyle`, for the chosen segment's box and every segment's text; `RawStyle.corners` gives the row's box and each segment's corners their steps (one per corner).
+- `segments`: The options, in order.
+- `selected`: The values of the chosen options.
+- `onSelectionChanged`: Called with the chosen values after a press; null disables it.
+- `multiSelectionEnabled`: Whether several options can be chosen.
+- `emptySelectionAllowed`: Whether the last chosen option can be deselected.
+- `expand`: Whether it fills the available width.
+- `semanticLabel`: The name for a screen reader.
+- `style`: The style; it overrides `SketchThemeData.segmentedStyle`.
 
 API: [SketchSegmentedButton](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchSegmentedButton-class.html)
 

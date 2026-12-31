@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The count or word; null shows a dot.
-- `child`: What the badge sits on, at its top end corner.
-- `tone`: The ink: danger by default, or neutral, info, success or warning.
-- `semanticLabel`: What the badge says to a screen reader.
+- `label`: The text, such as a count; null shows a dot.
+- `child`: What it is on; null shows the badge alone.
+- `tone`: What it means, which gives it its colour.
+- `semanticLabel`: The name for a screen reader; null uses `label`.
 
 API: [PolariscopeBadge](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeBadge-class.html)
 

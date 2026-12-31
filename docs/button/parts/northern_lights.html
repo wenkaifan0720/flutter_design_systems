@@ -2,7 +2,7 @@
   <div class="section-title"><h2>Save a draft</h2><a class="permalink" href="#save-draft" aria-label="Link to Save a draft">#</a></div>
   <p>Save the draft, then reset the example to try the action again.</p>
 
-  <p class="keyboard-note"><code>AuroraButton.primary</code> is for the main action and has coloured light along its lower edge. <code>AuroraButton.text</code> has no background until you point at it.</p>
+  <p class="keyboard-note"><code>AuroraButton<wbr>.primary</code> is for the main action and has coloured light along its lower edge. <code>AuroraButton<wbr>.text</code> has no background until you point at it.</p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Save a draft example">
       <button type="button" role="tab" id="save-draft-preview-tab" aria-selected="true" aria-controls="save-draft-preview">Preview</button>
@@ -61,5 +61,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;northern_lights_ui&#47;latest&#47;northern_lights_ui&#47;AuroraButton-class.html">AuroraButton API ↗</a></div>
-  <dl><div><dt><code>on<wbr>Pressed</code></dt><dd>Called when the button is pressed. Null disables it.</dd></div><div><dt><code>child</code></dt><dd>The label, usually a <code>Text</code>.</dd></div><div><dt><code>icon</code></dt><dd>An icon before the label, usually an <code>AuroraIcon</code>.</dd></div><div><dt><code>on<wbr>Long<wbr>Press</code></dt><dd>Called when the button is held down.</dd></div><div><dt><code>is<wbr>Destructive<wbr>Action</code></dt><dd>Whether the action deletes or ends something. The label turns red.</dd></div><div><dt><code>loading</code></dt><dd>Whether the action is still running. Light moves round the button&#39;s edge, and presses are ignored.</dd></div></dl>
+  <dl><div><dt><code>on<wbr>Pressed</code></dt><dd>Called when pressed; null disables it.</dd></div><div><dt><code>child</code></dt><dd>The label.</dd></div><div><dt><code>icon</code></dt><dd>The icon before the label.</dd></div><div><dt><code>on<wbr>Long<wbr>Press</code></dt><dd>Called on a long press.</dd></div><div><dt><code>is<wbr>Destructive<wbr>Action</code></dt><dd>Whether it deletes something: the label or, on a main button, the light is red.</dd></div><div><dt><code>loading</code></dt><dd>Whether the action is still running. Presses are then ignored.</dd></div></dl>
 </section>

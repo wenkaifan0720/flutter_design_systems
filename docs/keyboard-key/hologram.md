@@ -61,9 +61,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The key's words.
-- `semanticLabel`: What a screen reader says in place of the label.
-- `style`: Overrides, over `HologramThemeData.kbdStyle`.
+- `label`: The name of the key.
+- `semanticLabel`: What a screen reader says instead of the label.
+- `style`: Its style, over `HologramThemeData.kbdStyle`.
 
 API: [HologramKbd](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramKbd-class.html)
 

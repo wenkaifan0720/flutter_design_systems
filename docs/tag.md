@@ -55,13 +55,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The word.
-- `status`: What it says about something, where it has no `hue`.
-- `hue`: Its colour.
-- `variant`: How it is coloured.
-- `icon`: An icon before the word.
-- `onClose`: Takes it away: a cross at its end when given.
-- `closeLabel`: What a screen reader calls the cross; the reader's word for removing it when null.
+- `child`: The text.
+- `status`: The status, which sets the colour when there is no `hue`.
+- `hue`: The colour; null for that of the `status`.
+- `variant`: How it looks.
+- `icon`: An icon before the text.
+- `onClose`: Called when its close button is pressed; null shows no button.
+- `closeLabel`: The name of the close button for a screen reader; "Close" in the app's language when null.
 
 API: [AntTag](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntTag-class.html)
 

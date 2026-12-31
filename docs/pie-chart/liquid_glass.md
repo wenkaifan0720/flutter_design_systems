@@ -79,8 +79,8 @@ void main() => runApp(
 - `cornerRadius`: The radius of the slices' corners, in points.
 - `centerBuilder`: What shows in the middle (the hole of a donut), as Apple's sample charts put the picked slice's name there; null: nothing.
 - `onSelected`: Called with the slice picked, or null when the pick goes.
-- `valueFormat`: How the values are written for a screen reader; null: the reader's numbers.
-- `GlassPieSlice`: One slice: its label, its value and, if given, its colour.
+- `valueFormat`: How the values are written for a screen reader; null: as the user's language writes numbers.
+- `GlassPieSlice`: A slice of a `GlassPieChart`: its name, its value and, if it has one, its own colour.
 
 API: [GlassPieChart](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassPieChart-class.html)
 

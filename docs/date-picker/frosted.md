@@ -61,10 +61,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Selected due date.
-- `firstDate`: Earliest available date.
-- `lastDate`: Latest available date.
-- `onChanged`: Receives the chosen day.
+- `value`: The selected day.
+- `firstDate`: The first day that can be selected; null for no limit.
+- `lastDate`: The last day that can be selected; null for no limit.
+- `onChanged`: Called with the pressed day; null disables it.
 
 API: [FrostedDatePicker](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedDatePicker-class.html)
 

@@ -104,9 +104,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the toolbar for assistive technology.
-- `children`: Bold, Italic and Underline toggles and Clear formatting, in reading order.
-- `direction`: Along a row, or down a column.
+- `semanticLabel`: The name for a screen reader, such as "Text formatting".
+- `children`: The controls, in order.
+- `direction`: Whether the controls are side by side or one above the other.
 
 API: [NeumorphicToolbar](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicToolbar-class.html)
 

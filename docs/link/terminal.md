@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Destination name shown to the reader.
-- `onPressed`: Opens the guide or returns to the library.
+- `label`: Its text.
+- `onPressed`: Called when pressed; null disables it.
 
 API: [TermLink](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermLink-class.html)
 

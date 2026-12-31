@@ -66,18 +66,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The places, each a glyph and a label.
-- `selectedIndex`: The place shown.
-- `onDestinationSelected`: Receives the chosen place's index.
-- `extended`: Whether labels stand beside the glyphs: the sidebar.
-- `header`: Above the places.
-- `action`: A key above the places, such as a floating action button.
-- `footer`: At the foot of the rail.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the pressed destination; null disables all of them.
+- `extended`: Whether the labels are beside the icons, as in a sidebar.
+- `header`: Something above the destinations, such as the name of the app.
+- `action`: Something between `header` and the destinations, such as a button for the app's main action.
+- `footer`: Something at the bottom, such as an account.
 
 API: [PolariscopeNavigationRail](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeNavigationRail-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** In most design systems the rail is one Tab stop: Up and Down go along it, and Enter or Space opens a place. In the others each place is a stop.
+- **Keyboard and focus.** In an app shell the rail is one Tab stop: Up and Down go along it, and Enter or Space opens a place. A rail on its own has a stop for each place in most design systems.
 - **Screen readers.** Each place is read with its label and whether it is open.
 - **Direction and type.** The rail stands at the reading start, on the right in right-to-left text.

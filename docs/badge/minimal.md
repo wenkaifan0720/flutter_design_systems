@@ -59,12 +59,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: Sets the count displayed by the badge.
-- `child`: Supplies the content inside the component.
-- `max`: Above this the badge reads "max+".
-- `tone`: Selects the colour treatment for the status.
-- `semanticLabel`: Names what the badge counts for a screen reader.
-- `style`: This badge's style, over components.badge.
+- `count`: The number; null shows a dot.
+- `child`: What it stands on; null shows only the badge.
+- `max`: The largest number; above it the badge says "99+".
+- `tone`: What it means, which gives it its colour.
+- `semanticLabel`: What a screen reader reads, such as "3 unread".
+- `style`: Its style, over `MinimalComponentThemes.badge`.
 
 API: [MinimalBadge](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalBadge-class.html)
 

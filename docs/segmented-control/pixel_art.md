@@ -58,10 +58,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The segments.
-- `value`: The one chosen.
-- `semanticLabel`: The row's name, for a screen reader.
-- `onChanged`: Called with the new choice; null turns the row off.
+- `options`: The options, in order.
+- `value`: The chosen value.
+- `semanticLabel`: The name for a screen reader.
+- `onChanged`: Called with the value the user chose; null disables it.
 
 API: [PixelSegmentedButton](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelSegmentedButton-class.html)
 

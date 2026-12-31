@@ -62,7 +62,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The terms and what they say.
+- `entries`: The terms with their details.
 
 API: [LacquerDescriptionList](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerDescriptionList-class.html)
 

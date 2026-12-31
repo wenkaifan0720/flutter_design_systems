@@ -1,7 +1,6 @@
 // Compact, a preset of HyperOS.
 // Add the package first: flutter pub add hyper_design_ui
 import 'package:hyper_design_ui/hyper_design_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 void main() => runApp(
   HyperApp(

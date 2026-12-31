@@ -45,10 +45,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The main heading or row label.
-- `meta`: Shows secondary information beside the title.
-- `onPressed`: Runs when the reader activates the component.
-- `selected`: Marks the row as selected.
+- `title`: The title.
+- `meta`: The text below the title.
+- `onPressed`: Called when it is pressed; null for no action.
+- `selected`: Whether it is the current row.
 
 API: [FrostedListTile](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedListTile-class.html)
 

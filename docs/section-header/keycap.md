@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: The header's text (printed in capitals).
-- `trailing`: A text key or a count at its end.
+- `text`: The heading, usually a `Text`, which is shown in capital letters.
+- `trailing`: A widget at the end, such as a button or a number.
 
 API: [KeycapSectionHeader](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapSectionHeader-class.html)
 

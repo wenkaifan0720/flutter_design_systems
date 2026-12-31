@@ -66,14 +66,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The series (RawChartSeries), each a list of RawChartPoint(x, y).
-- `semanticLabel`: What a screen reader calls the chart.
-- `formatX`: Writes an x value ("4 y").
-- `formatY`: Writes a y value; or valueFormat.
-- `valueFormat`: Writes the y values with their unit (" kg").
-- `height`: The chart's height.
-- `onShowTable`: Adds "Show data table" for a screen reader.
-- `interaction`: What a tap or a drag does; hoverOnly lets a tap reach a card that holds it.
+- `series`: The series, each with its points in any order.
+- `semanticLabel`: The name for a screen reader.
+- `formatX`: The text of an `x` value; null writes only the number.
+- `formatY`: The text of a `y` value, in place of `valueFormat`.
+- `valueFormat`: How `y` values are written, such as with a unit; null writes only the number.
+- `height`: The height with the labels, but without the legend that more than one series gets.
+- `onShowTable`: Called when somebody asks a screen reader for the values as a table; null doesn't offer it.
+- `interaction`: Which touches pick a point.
 
 API: [MinimalScatterChart](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalScatterChart-class.html)
 

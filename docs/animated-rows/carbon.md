@@ -81,10 +81,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows as they are now, in order.
-- `keyOf`: What tells one row from another, when the items themselves do not.
-- `itemBuilder`: Builds a row.
-- `spacing`: Space between rows.
+- `items`: The items.
+- `keyOf`: What tells the items apart, such as an id; null uses the item itself.
+- `itemBuilder`: Builds the row of an item.
+- `spacing`: The gap between two rows.
 
 API: [CarbonAnimatedRows](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonAnimatedRows-class.html)
 

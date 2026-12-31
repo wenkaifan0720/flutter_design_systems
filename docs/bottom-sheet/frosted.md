@@ -43,9 +43,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading inside the sheet.
-- `child`: Details shown below the heading.
-- `onClose`: Handles the close button.
+- `title`: The title; null shows only the close button.
+- `child`: The content.
+- `onClose`: Called by the close button; null closes the sheet.
 
 API: [FrostedBottomSheet](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedBottomSheet-class.html)
 

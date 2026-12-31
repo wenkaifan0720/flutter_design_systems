@@ -83,12 +83,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The steps in order, each a ClayTourStep: the key of the part it points at (none: a card in the middle of the screen, as the last word here), its title and its words, and a picture over the title if it has one.
-- `step, onStepChanged`: The step shown, held by the page: null for no tour. Next, Back, Skip and Escape call onStepChanged with the step to show, null when the tour ends.
-- `onFinish, onSkip`: Called when Done ends the tour on its last step, and when Skip or Escape ends it early.
-- `ClayTourStep.side`: The side of the part the card stands on: below by default. It flips to the other side when that one lacks room.
-- `ClayTourStep.targetInteractive`: Whether the part takes taps through the spotlight: off here, so a tap on the dim does nothing.
-- `(look)`: The popover's slab of clay beside the part, the part lifted out of the dim in a spotlight with a slab's round corners: the step's place in the quiet caption, its title and words, and Skip as a text button, Back as a button and Next or Done as the filled button, which takes the first focus.
+- `steps`: The steps, in order.
+- `step`: The index of the step that shows; null shows no tour.
+- `onStepChanged`: Called with the index of the step to show, or with null when the tour ends.
+- `onFinish`: Called when the tour ends with "Done" on the last step.
+- `onSkip`: Called when the tour ends with "Skip" or Escape.
+- `ClayTourStep.side`: The side of the target where the step is; the opposite one when there is no space.
+- `ClayTourStep.targetInteractive`: Whether the target can be pressed while the step shows.
 
 API: [ClayTour](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayTour-class.html)
 

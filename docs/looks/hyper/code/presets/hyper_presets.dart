@@ -2,7 +2,6 @@
 // settings only. Copy the one nearest your app and change what you like; none
 // is part of the package's API.
 import 'package:hyper_design_ui/hyper_design_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 /// More on a screen, for an app of lists and tables: small corners, lower rows
 /// and controls, and a bar that stands at the foot from side to side.

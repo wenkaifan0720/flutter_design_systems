@@ -198,12 +198,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The picture; a projected placeholder while it is null or loading.
-- `aspectRatio`: Its width over its height; the child's own when null.
-- `caption`: Words under it.
-- `placeholderIcon`: The placeholder's glyph.
-- `semanticLabel`: What a screen reader hears of the picture.
-- `style`: Overrides, over `HologramThemeData.mediaStyle`.
+- `child`: The picture.
+- `aspectRatio`: The width divided by the height; null uses that of the picture.
+- `caption`: The text below it.
+- `placeholderIcon`: The icon while there is no picture; null uses that of a picture.
+- `semanticLabel`: What a screen reader says for the picture.
+- `style`: Its style, over `HologramThemeData.mediaStyle`.
 
 API: [HologramMedia](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramMedia-class.html)
 

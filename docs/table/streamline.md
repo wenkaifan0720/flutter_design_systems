@@ -67,8 +67,8 @@ void main() => runApp(
 ## Parameters
 
 - `columns`: The columns.
-- `rows`: The rows, a widget for each column, usually a `Text`.
-- `semanticLabel`: What a screen reader calls the table.
+- `rows`: The rows, each with a widget for every column, usually a `Text`.
+- `semanticLabel`: The name for a screen reader.
 
 API: [StreamlineTable](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineTable-class.html)
 

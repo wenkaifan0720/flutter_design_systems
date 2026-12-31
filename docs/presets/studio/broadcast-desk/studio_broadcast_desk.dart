@@ -113,6 +113,6 @@ final StudioPreset broadcastDesk = (
     brightness,
     indicator: const Color(0xFFFFB347),
     finish: const Color(0xFF3A4A5E),
-    lightInk: const Color(0xFF8F5200),
+    lightInk: const Color(0xFF774300),
   ),
 );

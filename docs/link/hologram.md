@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The words.
-- `onPressed`: Called on a tap or Enter; null turns the link off.
-- `semanticLabel`: What a screen reader says in place of the words.
-- `style`: Overrides, over `HologramThemeData.linkStyle`.
+- `child`: The text.
+- `onPressed`: Called on a tap or Enter; null disables the link.
+- `semanticLabel`: What a screen reader says instead of the text.
+- `style`: Its style, over `HologramThemeData.linkStyle`.
 
 API: [HologramLink](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramLink-class.html)
 

@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `name`: Who it is: said to a screen reader, and their initials.
-- `image`: Their picture.
-- `size`: Its side.
-- `style`: This avatar's own style, over ClayThemeData.avatarStyle: `backgroundColor` the ball.
+- `name`: The name, for the initials and for a screen reader.
+- `image`: The picture; null shows the initials.
+- `size`: The width and height.
+- `style`: The style; it overrides `ClayThemeData.avatarStyle`.
 
 API: [ClayAvatar](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayAvatar-class.html)
 

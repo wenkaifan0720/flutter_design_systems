@@ -102,10 +102,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `levels`: How loud each moment is, from 0 to 1.
-- `position`: How far it has played.
-- `duration`: How long it is.
-- `onSeek`: Receives where the reader moves to.
+- `levels`: How loud the sound is over its length, each from 0 to 1.
+- `position`: The position of the player.
+- `duration`: The length of the sound.
+- `onSeek`: Called with the position to play from; null doesn't let the user move it.
 
 API: [ApplianceSoundBars](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceSoundBars-class.html)
 

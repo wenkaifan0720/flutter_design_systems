@@ -143,11 +143,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Selected arrival and departure dates.
-- `firstDate`: First available day.
-- `lastDate`: Last available day.
-- `onChanged`: Receives the chosen interval.
-- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
+- `value`: The days that are chosen at first.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `onChanged`: Called when the chosen days change; null disables it.
+- `namedRanges`: Ranges with a name, such as "Last 7 days", to choose beside the calendar.
 
 API: [RetroDesktopDateRangePicker](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopDateRangePicker-class.html)
 

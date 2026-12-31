@@ -83,14 +83,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll controller of the list.
-- `keepInView`: The key of a row to keep in view, such as the last question of a chat, so that a long answer is read from its start.
-- `alignment`: The place of the button over the list. By default in the middle of its foot.
-- `newCount`: How many rows came while you were reading elsewhere.
-- `onFollowingChanged`: Called with whether the list follows its end.
-- `child`: The list.
-- `newLabel`: The words on the button for a number of new rows.
-- `semanticLabel`: The name of the button, for a screen reader.
+- `controller`: The scroll controller of `child`.
+- `keepInView`: The key of a row that stays visible, such as the last question of a chat.
+- `alignment`: Where the button is over the list.
+- `newCount`: How many rows were added since the list stopped following its end; 0 shows no number.
+- `onFollowingChanged`: Called when the list stops following its end, and when it follows it again.
+- `child`: A vertical scroll view with the newest row last.
+- `newLabel`: The label of the button for a number of new rows; null takes `RawWidgetsLocalizations.newCountLabel`.
+- `semanticLabel`: The name of the button for a screen reader; null takes `RawWidgetsLocalizations.followEndLabel`, in the app's language.
 
 API: [NothingFollowEnd](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingFollowEnd-class.html)
 

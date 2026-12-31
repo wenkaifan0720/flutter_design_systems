@@ -71,10 +71,10 @@ void main() => runApp(
 
 - `itemCount`: How many slides.
 - `itemBuilder`: Builds a slide.
-- `aspectRatio`: The frame's width over its height.
-- `semanticLabel`: What a screen reader calls it.
-- `onPageChanged`: The slide now showing.
-- `controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
+- `aspectRatio`: The width divided by the height.
+- `semanticLabel`: The name for a screen reader.
+- `onPageChanged`: Called with the index of the slide now shown.
+- `controller`: Turns the carousel from outside, as a `PageController` does a `PageView`.
 
 API: [GlossCarousel](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossCarousel-class.html)
 

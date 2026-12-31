@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Condition applied by the chip.
-- `selected`: Whether the saved-items filter is active.
-- `onPressed`: Updates the filter when the reader activates the chip.
+- `label`: The label.
+- `selected`: Whether it is selected; null when it can't be selected.
+- `onPressed`: Called when pressed.
 
 API: [Fluent2InteractionTag](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2InteractionTag-class.html)
 

@@ -48,12 +48,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The value the dial points at: 21 °C. A press or a drag points it at the pointer; null turns it off.
-- `min, max, step`: The scale round the arc: 10 to 30 °C by half degrees.
-- `pageStep`: Page Up and Page Down's change; null: a tenth of the range.
-- `format`: How the value is written in the middle, at the arc's ends and to a screen reader: '21.5 °C'.
-- `label`: What it sets, under the value: Living room. A screen reader hears it as the name unless semanticLabel is given.
-- `size`: The dial's width and height. The slider's inked rail bent round, filled to its round knob, which pops off a print of itself under the keyboard.
+- `value`: The value, between `min` and `max`.
+- `onChanged`: Called with the new value while it changes; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `step`: How much one step changes the value.
+- `pageStep`: How far Page Up and Page Down move it; null is a tenth of the range.
+- `format`: Writes a value, such as "21.5°", also for a screen reader; the number when null.
+- `label`: The label under the value.
+- `size`: The width and height.
 
 API: [ComicDialPicker](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicDialPicker-class.html)
 

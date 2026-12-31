@@ -69,9 +69,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `slices`: Names each category and its share of the total.
-- `semanticLabel`: Names the budget and plan.
-- `size`: Sets the diameter of the chart.
+- `slices`: The slices.
+- `semanticLabel`: What the chart shows, for a screen reader.
+- `size`: Its width and height.
 
 API: [GlossPieChart](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossPieChart-class.html)
 

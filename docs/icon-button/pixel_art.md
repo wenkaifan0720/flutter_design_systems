@@ -50,11 +50,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: The glyph: usually a `PixelIcon`.
-- `onPressed`: Called when the key is pressed; null turns it off.
-- `semanticLabel`: What the key does, for a screen reader.
-- `isSelected`: Whether a toggle is on: the key stays latched half down. Null when it is no toggle.
-- `flat`: Whether it shows no key at rest, as a bar's quiet action.
+- `icon`: The icon, usually a `PixelIcon`.
+- `onPressed`: Called when pressed; null disables it.
+- `semanticLabel`: The name for a screen reader.
+- `isSelected`: Whether it is on, for a button that switches something on and off; null for any other.
+- `flat`: Whether it has no surface of its own until the pointer is on it or it is pressed, such as in a bar.
 
 API: [PixelIconButton](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelIconButton-class.html)
 

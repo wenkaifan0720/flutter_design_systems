@@ -39,35 +39,17 @@
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">360</span>),
     child: Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Delivery method'</span>),
-            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> name <span class="hljs-keyword">in</span> <span class="hljs-keyword">const</span> [<span class="hljs-string">'Pickup'</span>, <span class="hljs-string">'Courier'</span>])
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: <span class="hljs-number">8</span>,
-                    children: [
-                      StudioRadio&lt;<span class="hljs-built_in">String</span>&gt;(
-                        value: name,
-                        groupValue: delivery,
-                        semanticLabel: name,
-                        onChanged: (value) =&gt; setState(() =&gt; delivery = value),
-                      ),
-                      <span class="hljs-comment">// The radio already announces this visible label.</span>
-                      ExcludeSemantics(child: Text(name)),
-                    ],
-                  ),
-              ],
-            ),
-          ],
+        <span class="hljs-comment">// The group already announces its name.</span>
+        <span class="hljs-keyword">const</span> ExcludeSemantics(child: Text(<span class="hljs-string">'Delivery method'</span>)),
+        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+        StudioRadioGroup&lt;<span class="hljs-built_in">String</span>&gt;(
+          semanticLabel: <span class="hljs-string">'Delivery method'</span>,
+          options: <span class="hljs-keyword">const</span> [<span class="hljs-string">'Pickup'</span>, <span class="hljs-string">'Courier'</span>],
+          value: delivery,
+          labelOf: (name) =&gt; name,
+          onChanged: (value) =&gt; setState(() =&gt; delivery = value),
         ),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         Text(<span class="hljs-string">'Delivery: <span class="hljs-subst">$delivery</span>'</span>),
@@ -85,6 +67,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;studio_ui&#47;latest&#47;studio_ui&#47;StudioRadio-class.html">StudioRadio API ↗</a></div>
-  <dl><div><dt><code>semantic<wbr>Label</code></dt><dd>Spoken name of this option.</dd></div><div><dt><code>value</code></dt><dd>Value represented by this radio.</dd></div><div><dt><code>group<wbr>Value</code></dt><dd>Value currently shared by the group.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Updates the current delivery method.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;studio_ui&#47;latest&#47;studio_ui&#47;StudioRadioGroup-class.html">StudioRadioGroup API ↗</a></div>
+  <dl><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>value</code></dt><dd>The chosen option; null when none is.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the option the user chose; null disables the group.</dd></div><div><dt><code>options</code></dt><dd>The options, in order.</dd></div><div><dt><code>label<wbr>Of</code></dt><dd>The label of an option.</dd></div></dl>
 </section>

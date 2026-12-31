@@ -65,13 +65,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The choices, each a `StreamlineSelectItem`.
+- `items`: The options, in order.
 - `values`: The chosen values.
-- `onChanged`: Called with the values chosen after a row flips; null turns it off.
-- `label`: The engraved label above it.
+- `onChanged`: Called with the new set of values; null disables the select.
+- `label`: The label above it.
 - `hintText`: Shown while nothing is chosen.
-- `helperText`: Help below it.
-- `errorText`: What is wrong, below it; the red jewel lights.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, shown instead of `helperText`.
 
 API: [StreamlineMultiSelect](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineMultiSelect-class.html)
 

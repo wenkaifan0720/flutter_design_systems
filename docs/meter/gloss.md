@@ -111,16 +111,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Current number of occupants.
-- `max`: The maximum value.
-- `label`: Names the measured quantity.
-- `high`: Sets the threshold for a high reading.
-- `valueText`: Supplies the text used to describe the amount.
-- `parts`: The parts of a meter with several colours: a name and an amount each.
-- `total`: The whole the parts belong to.
-- `freeLabel`: Names what is left of the whole.
-- `formatValue`: Writes an amount in words.
-- `onActivePartChanged`: Receives the part people point at, tap or reach with the arrow keys.
+- `value`: How full the bar is, up to `max`.
+- `max`: The value of a full bar.
+- `label`: What it measures.
+- `high`: The value past which it turns red; null for never.
+- `valueText`: The value as text; a percentage when null.
+- `parts`: The parts, in order (`GlossMeter.parts`).
+- `total`: The whole; the sum of the `parts` when null or smaller.
+- `freeLabel`: A label for what is left of `total`, such as "Free"; null leaves it empty.
+- `formatValue`: How a value is written ("84.2 GB"); null shows the number.
+- `onActivePartChanged`: Called with the index of the highlighted part, `parts`' length for what is free, or null.
 
 API: [GlossMeter](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossMeter-class.html)
 

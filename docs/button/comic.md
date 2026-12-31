@@ -53,18 +53,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The widget shown on the control.
-- `onPressed`: Runs the action. Pass null to disable it.
-- `size`: Selects a small, medium or large button.
+- `child`: The label.
+- `onPressed`: Called when the button is pressed; null disables it.
+- `size`: The size.
 - `expand`: Whether the button fills the width it is given.
-- `icon`: Adds an icon to the component.
-- `leading`: Places a widget before the label.
-- `busy`: Suppresses activation while the action is in progress.
-- `showBusy`: Overrides whether the busy indicator is visible.
-- `focusNode`: Supplies the FocusNode owned by the caller.
-- `autofocus`: Requests keyboard focus when the control first appears.
-- `style`: Overrides the component’s themed appearance.
-- `isDestructiveAction`: Applies the destructive action treatment.
+- `icon`: An icon before the text; null for none.
+- `leading`: A widget before the label, in place of `icon`.
+- `busy`: Whether its action is running: it shows a spinner and can't be pressed.
+- `showBusy`: Whether the spinner shows; as `busy` when null.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `style`: Its style, over the theme's for this component.
+- `isDestructiveAction`: Whether the action destroys something, such as deleting.
 
 API: [ComicButton](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicButton-class.html)
 

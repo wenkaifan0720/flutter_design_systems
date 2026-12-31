@@ -111,19 +111,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Current number of occupants.
-- `max`: The maximum value.
-- `label`: Names the measured quantity.
+- `value`: The value.
+- `max`: The highest value.
+- `label`: What it measures.
 
 API: [ComicMeter](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicMeter-class.html)
 
 ## Parameters of ComicShares
 
-- `parts`: The parts of a meter with several colours: a name and an amount each.
-- `total`: The whole the parts belong to.
-- `freeLabel`: Names what is left of the whole.
-- `formatValue`: Writes an amount in words.
-- `onActivePartChanged`: Receives the part people point at, tap or reach with the arrow keys.
+- `parts`: The shares, in order.
+- `total`: The whole; the sum of `parts` when null.
+- `freeLabel`: The name of what is left over, for the legend; null leaves it out.
+- `formatValue`: Writes an amount whose part has no `ComicShare.figure`; as a plain number when null.
+- `onActivePartChanged`: Called with the index of the picked share, or null.
 
 API: [ComicShares](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicShares-class.html)
 

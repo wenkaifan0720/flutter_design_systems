@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The words over the well.
-- `options`: What typing suggests.
-- `values`: The choices made, as tags in the well.
-- `onChanged`: Called with the choices after a change.
-- `onCreate`: Makes a value of typed words; null takes only the options.
+- `labelText`: The label above it.
+- `options`: The options it suggests while the user types.
+- `values`: The values, in order.
+- `onChanged`: Called with the new tags.
+- `onCreate`: Makes a value from the typed text, or returns null to refuse it.
 
 API: [PixelTagInput](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelTagInput-class.html)
 

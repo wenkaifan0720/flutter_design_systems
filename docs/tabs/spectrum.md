@@ -53,12 +53,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: The tabs. Each `SpectrumTab` has a label.
-- `selectedIndex`: The index of the chosen tab.
-- `onChanged`: Called with the index of the chosen tab.
-- `semanticLabel`: The name of the tabs, for a screen reader.
-- `density`: Whether the tabs stand closer together.
-- `direction`: In a row, or in a column at the side.
+- `tabs`: The tabs, in order.
+- `selectedIndex`: The index of the selected tab.
+- `onChanged`: Called with the index of the pressed tab; null disables all of them.
+- `semanticLabel`: The name for a screen reader.
+- `density`: The height of the tabs.
+- `direction`: Whether the tabs are in a row or in a column.
 
 API: [SpectrumTabs](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumTabs-class.html)
 

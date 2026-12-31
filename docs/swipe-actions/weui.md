@@ -68,11 +68,11 @@ void main() => runApp(
 ## Parameters
 
 - `child`: The row.
-- `startActions`: The actions a swipe towards the reading end shows, from the row's edge.
-- `endActions`: The actions a swipe towards the reading start shows, from the row's edge.
+- `startActions`: The actions at the start of the row, with the outermost first.
+- `endActions`: The actions at the end of the row, with the outermost first.
 - `fullSwipe`: Whether a long swipe runs the outermost action.
-- `controller`: Opens and closes it from outside.
-- `onOpenChanged`: Called when it opens or closes.
+- `controller`: Opens and closes it from your code; null creates one.
+- `onOpenChanged`: Called with true when it opens and false when it closes.
 
 API: [WeSwipeActions](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeSwipeActions-class.html)
 

@@ -50,19 +50,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The chosen moment.
-- `onChanged`: Called with the moment chosen; null turns it off.
-- `firstDate`: The first day it offers.
-- `lastDate`: The last day it offers.
-- `label`: The words above the window.
-- `hintText`: Shown while no moment is chosen.
-- `helperText`: Help below the window.
-- `errorText`: An error below the window, in place of `helperText`.
-- `currentDate`: Today; the clock's day when null.
+- `value`: The chosen day and time.
+- `onChanged`: Called with the chosen day and time; null disables the field.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `label`: The label above it.
+- `hintText`: Shown while nothing is chosen.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, shown instead of `helperText`.
+- `currentDate`: The day marked as today; null uses the device's date.
 - `selectableDayPredicate`: Whether a day can be chosen.
-- `minuteStep`: The minutes between two rows of the minutes' drum; it divides 60.
-- `alwaysUse24HourFormat`: Whether it keeps a 24-hour clock; the system's choice when null.
-- `focusNode`: The focus node.
+- `minuteStep`: The steps of the minutes, a number that divides 60.
+- `alwaysUse24HourFormat`: Whether it uses a 24-hour clock; null follows the platform.
+- `focusNode`: The focus node; null creates one.
 
 API: [StreamlineDateTimePicker](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineDateTimePicker-class.html)
 

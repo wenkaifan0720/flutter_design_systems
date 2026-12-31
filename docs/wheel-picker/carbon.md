@@ -63,12 +63,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: Its columns, for the current `selection`.
-- `selection`: The chosen row of each column.
-- `onChanged`: Called with the new rows; null turns it off.
-- `semanticLabel`: What a screen reader calls it.
-- `visibleItemCount`: How many rows show.
-- `style`: Overrides, over `CarbonThemeData.wheelPickerStyle`: the chosen row's text (`RawStyle.foregroundColor`, `RawStyle.textStyle`; the others take the style in the muted colour), each row's minimum height (`RawStyle.minimumSize`, 40 of its own), the band's lines (`RawStyle.side`, else `RawStyle.sideColor`, for a column's state: focused), the spring a column settles on (`RawStyle.motion`) and the wheel's size.
+- `columns`: The columns.
+- `selection`: The index of the chosen value in each column.
+- `onChanged`: Called with the new indexes; null disables it.
+- `semanticLabel`: The name for a screen reader.
+- `visibleItemCount`: How many values of a column show at once.
+- `style`: Its style, over `CarbonThemeData.wheelPickerStyle`.
 
 API: [CarbonWheelPicker](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonWheelPicker-class.html)
 

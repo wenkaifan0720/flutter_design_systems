@@ -14,7 +14,6 @@ Package: [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `fl
 
 ```dart
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class PickDay extends StatefulWidget {
   const PickDay({super.key});
@@ -70,7 +69,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Owns the date limits, visible month and selected day.
+- `controller`: The month and the chosen days.
 
 API: [ApplianceCalendar](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceCalendar-class.html)
 

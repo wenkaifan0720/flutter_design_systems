@@ -52,16 +52,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: How many stars are lit: 0 to `count`.
-- `onChanged`: Called with the new value; null turns it off.
-- `count`: How many stars.
-- `allowHalf`: Whether a star's first half sets a half.
+- `value`: The number of stars, from 0 to `count`.
+- `onChanged`: Called with the new value; null disables it.
+- `count`: The most stars.
+- `allowHalf`: Whether half stars can be chosen.
 - `readOnly`: Whether it only shows a value.
-- `size`: A star's box; a target is never smaller than 40 square.
-- `semanticLabel`: What a screen reader calls it.
-- `focusNode`: Its focus node.
-- `autofocus`: Whether it takes focus when it first appears.
-- `style`: Overrides, over `HologramThemeData.ratingStyle`, for each state: the lit stars' light (`sideColor`) and the unlit stars' outline (`iconColor`).
+- `size`: The size of a star.
+- `semanticLabel`: The name for a screen reader.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `style`: Its style, over `HologramThemeData.ratingStyle`.
 
 API: [HologramRating](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramRating-class.html)
 

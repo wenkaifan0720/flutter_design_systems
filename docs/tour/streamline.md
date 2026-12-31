@@ -82,12 +82,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The stops: each a `StreamlineTourStep` with a target key, a title and a body; a step without a target stands in the middle.
-- `step`: The step shown; null: no tour.
-- `onStepChanged`: Receives the next step, or null when the tour ends.
-- `child`: The page the tour runs over.
-- `onFinish`: Called after the last step.
-- `onSkip`: Called when the tour is skipped.
+- `steps`: The steps, in order.
+- `step`: The index of the current step; null closes the tour.
+- `onStepChanged`: Called with the step to go to, or with null to close the tour.
+- `child`: The page the tour is about.
+- `onFinish`: Called when the user finishes the last step.
+- `onSkip`: Called when the user skips the rest.
 
 API: [StreamlineTour](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineTour-class.html)
 

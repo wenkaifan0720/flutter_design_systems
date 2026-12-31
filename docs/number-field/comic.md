@@ -56,11 +56,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `unit`: Identifies the quantity being adjusted.
-- `min`: Smallest quantity allowed.
-- `max`: Largest quantity allowed.
-- `value`: Current number of copies.
-- `onChanged`: Keeps the field and the total in sync.
+- `unit`: The unit after the number.
+- `min`: The lowest number; null for no limit.
+- `max`: The highest number; null for no limit.
+- `value`: The number.
+- `onChanged`: Called with the new number; null disables it.
 
 API: [ComicNumberField](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicNumberField-class.html)
 

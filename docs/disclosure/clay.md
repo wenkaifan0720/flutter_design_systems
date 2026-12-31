@@ -39,13 +39,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Its title.
-- `child`: What it holds.
-- `subtitle`: A line under the title.
-- `expanded`: Whether it is open, when the caller keeps it; null: it keeps its own.
-- `initiallyExpanded`: Whether it starts open, when it keeps its own.
-- `onExpansionChanged`: It opened (true) or closed.
-- `style`: This disclosure's own style, over ClayThemeData.disclosureStyle: `backgroundColor` the card.
+- `title`: The title, usually a `Text`.
+- `child`: The content shown while it is open.
+- `subtitle`: A second text below the title.
+- `expanded`: Whether it is open, if you keep the state yourself; null lets it keep its own.
+- `initiallyExpanded`: Whether it is open at first, if you don't give `expanded`.
+- `onExpansionChanged`: Called when it opens or closes.
+- `style`: The style; it overrides `ClayThemeData.disclosureStyle`.
 
 API: [ClayDisclosure](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayDisclosure-class.html)
 

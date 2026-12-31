@@ -1,21 +1,21 @@
 # Broadcast desk, a preset of Studio
 
-Anodised metal, a vacuum-fluorescent display, small encoders, mechanical keys with engraved legends, square lamps, compact with small choice keys; its own colours are slate metal under an amber light.
+Like a desk in a radio station: blue-grey metal, amber light, a glowing display, small knobs and compact buttons.
 
 - Design system: [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio.md)
 - Package: [`studio_ui`](https://pub.dev/packages/studio_ui), added with `flutter pub add studio_ui`
 
 ## What it changes
 
-- Legends: printed → engraved
+- Labels: printed → engraved
 - Lamps: round → square
 - Knob mark: line → dot
-- Key travel: 100% → 130%
-- Controls: standard → compact
+- Button travel: 100% → 130%
+- Control size: standard → compact
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `StudioApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `StudioApp` the settings that `main` gives it.
 
 ```dart
 // Broadcast desk, a preset of Studio.
@@ -133,7 +133,7 @@ final StudioPreset broadcastDesk = (
     brightness,
     indicator: const Color(0xFFFFB347),
     finish: const Color(0xFF3A4A5E),
-    lightInk: const Color(0xFF8F5200),
+    lightInk: const Color(0xFF774300),
   ),
 );
 ```

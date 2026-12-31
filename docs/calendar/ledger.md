@@ -59,11 +59,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Day marked on the grid.
-- `onChanged`: Receives the chosen day.
-- `firstDate`: First day available.
-- `lastDate`: Last day available.
-- `presentation`: Keeps the date picker open inline.
+- `value`: The day and the time; null for none yet.
+- `onChanged`: Called with the new value; null disables it.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `presentation`: Its form.
 
 API: [LedgerDatePicker](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerDatePicker-class.html)
 

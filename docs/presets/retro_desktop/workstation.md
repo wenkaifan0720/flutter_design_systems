@@ -1,9 +1,9 @@
 # Workstation, a preset of Retro Desktop
 
-A Unix workstation of the nineties: warm clay plates with a hard two-pixel bevel that sinks when pressed, wells of darker clay, an orange frame and an orange title bar on the window in use, teal keys, a woven teal desk, square corners and a bold sans in place of the pixel face.
+Like a Unix workstation of the 1990s: clay-coloured panels with a hard bevel, orange around the active window and a teal desktop.
 
 - Design system: [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop.md)
-- After: [CDE](https://sourceforge.net/projects/cdesktopenv/), LGPL-2.0
+- Based on: [CDE](https://sourceforge.net/projects/cdesktopenv/), LGPL-2.0
 - Package: [`retro_desktop_ui`](https://pub.dev/packages/retro_desktop_ui), added with `flutter pub add retro_desktop_ui`
 
 ## What it changes
@@ -15,10 +15,10 @@ A Unix workstation of the nineties: warm clay plates with a hard two-pixel bevel
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `RetroDesktopApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `RetroDesktopApp` the settings that `main` gives it.
 
 ```dart
-// Workstation, a preset of Retro Desktop after CDE (LGPL-2.0).
+// Workstation, a preset of Retro Desktop based on CDE (LGPL-2.0).
 // Add the package first: flutter pub add retro_desktop_ui
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 

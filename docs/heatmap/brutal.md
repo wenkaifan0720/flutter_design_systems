@@ -47,15 +47,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: A list per row, in column order; null is a cell with no value, which the keys pass over.
-- `rowLabels, columnLabels`: The rows' and columns' names: Mon to Fri, 9 AM to 5 PM. The columns are thinned to those that fit.
-- `semanticLabel`: Its name, said first: Commits.
-- `min, max`: The colour scale's ends; by default the data's.
-- `valueFormat`: How a value is written in the readout, the legend and for a screen reader.
-- `showLegend`: Whether the steps from min to max stand under the grid.
-- `interaction`: Which touches and clicks pick a cell: dragOnly leaves a tap to a card that holds the heatmap.
-- `onShowTable`: Shows the values as a table ("Show data table").
-- `cells`: Square cells sharing the text colour's rules, the grid on the hard shadow, each cell one of five steps of the blue block; the picked cell turns to the signal and lifts on its own shadow.
+- `values`: The values, a list for each row; null for a cell without one.
+- `rowLabels`: The names of the rows.
+- `columnLabels`: The names of the columns.
+- `semanticLabel`: The name for a screen reader, such as "Glasses by hour".
+- `min`: The value with the palest colour; null uses the least one.
+- `max`: The value with the strongest colour; null uses the greatest one.
+- `valueFormat`: How a value is written.
+- `showLegend`: Whether the five colours are explained below the grid.
+- `interaction`: Which taps and drags select a cell.
+- `onShowTable`: Shows the values as a table, for a screen reader; null doesn't offer it.
 
 API: [BrutalHeatmap](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalHeatmap-class.html)
 

@@ -83,8 +83,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: Waiting, working, needs you, paused, done or failed.
-- `semanticLabel`: What a screen reader says in place of the state.
+- `state`: The state.
+- `semanticLabel`: The name for a screen reader; the state in words when null, nothing when empty.
 
 API: [PixelWorkMark](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelWorkMark-class.html)
 

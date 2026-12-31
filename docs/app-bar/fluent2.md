@@ -54,8 +54,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Identifies the current screen.
-- `actions`: Widgets at the action end of the bar.
+- `title`: The title.
+- `actions`: Buttons at the end, at most three, usually `Fluent2IconButton`s.
 
 API: [Fluent2AppBar](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2AppBar-class.html)
 

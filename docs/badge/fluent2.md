@@ -54,15 +54,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: What it counts.
-- `semanticLabel`: Names what the badge counts for a screen reader.
-- `child`: Supplies the content inside the component.
-- `overflowCount`: The largest count shown before it reads N+.
-- `showZero`: Draw a zero count instead of nothing.
-- `color`: Fluent's color.
-- `appearance`: Selects the component’s visual treatment.
-- `size`: Selects the size of the component.
-- `shape`: Chooses the outline of the component.
+- `count`: The number.
+- `semanticLabel`: The name for a screen reader, such as "3 unread messages"; when null the number, or "New" for a dot.
+- `child`: What the badge is on; null shows the badge alone.
+- `overflowCount`: The largest number shown.
+- `showZero`: Whether it is shown for 0.
+- `color`: The colour.
+- `appearance`: Whether it is `Fluent2BadgeAppearance.filled` or `Fluent2BadgeAppearance.ghost`.
+- `size`: The size.
+- `shape`: The corners.
 
 API: [Fluent2Badge](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Badge-class.html)
 

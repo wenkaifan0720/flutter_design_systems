@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: How many stars are filled.
-- `semanticLabel`: Its name, for a screen reader.
-- `onChanged`: Called with the new value; null turns it off.
+- `value`: The number of filled stars.
+- `semanticLabel`: The name for a screen reader.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [KeycapRating](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapRating-class.html)
 

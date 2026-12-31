@@ -62,11 +62,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: Its icon.
-- `title`: What is empty.
-- `body`: What fills it.
-- `actionLabel`: What its button says.
-- `onAction`: Runs the empty state’s action.
+- `icon`: The icon.
+- `title`: What is missing, such as "No habits yet".
+- `body`: More text under the title, such as how something gets here.
+- `actionLabel`: The label of the button; null leaves the button out.
+- `onAction`: Called by the button; null disables it.
 
 API: [MinimalEmptyState](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalEmptyState-class.html)
 

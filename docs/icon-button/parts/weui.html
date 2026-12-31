@@ -2,7 +2,7 @@
   <div class="section-title"><h2>Add a day</h2><a class="permalink" href="#add-a-day" aria-label="Link to Add a day">#</a></div>
   <p>Activate the plus to extend a loan by one day. The number below it shows the new loan period.</p>
 
-  <p class="keyboard-note"><code>WeIconButton.filled</code> stands on grey, <code>WeIconButton.primary</code> on green.</p>
+  <p class="keyboard-note"><code>WeIconButton<wbr>.filled</code> stands on grey, <code>WeIconButton<wbr>.primary</code> on green.</p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Add a day example">
       <button type="button" role="tab" id="add-a-day-preview-tab" aria-selected="true" aria-controls="add-a-day-preview">Preview</button>
@@ -59,5 +59,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;we_design_ui&#47;latest&#47;we_design_ui&#47;WeIconButton-class.html">WeIconButton API ↗</a></div>
-  <dl><div><dt><code>icon</code></dt><dd>The icon.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>What it does, for a screen reader.</dd></div><div><dt><code>on<wbr>Pressed</code></dt><dd>Called on a press; null turns it off.</dd></div><div><dt><code>is<wbr>Selected</code></dt><dd>Whether it is on, for one that toggles; null for one that acts.</dd></div><div><dt><code>loading</code></dt><dd>Whether its work goes on.</dd></div></dl>
+  <dl><div><dt><code>icon</code></dt><dd>The icon.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>on<wbr>Pressed</code></dt><dd>Called when pressed; null disables it.</dd></div><div><dt><code>is<wbr>Selected</code></dt><dd>Whether it is on, for a button that is on or off; null for another one.</dd></div><div><dt><code>loading</code></dt><dd>Whether it is busy: it shows a spinner, and a press does nothing.</dd></div></dl>
 </section>

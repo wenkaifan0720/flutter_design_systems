@@ -83,8 +83,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: Waiting, working, needs you, paused, done or failed.
-- `semanticLabel`: What a screen reader says in place of the state.
+- `state`: The state of the work.
+- `semanticLabel`: The name for a screen reader; null says the state in the user's language, and an empty one says nothing.
 
 API: [ApplianceWorkMark](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceWorkMark-class.html)
 

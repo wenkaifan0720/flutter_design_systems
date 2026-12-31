@@ -62,11 +62,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `itemCount`: How many items.
-- `itemBuilder`: Builds the content for each item.
-- `onReorder`: Reports the old index and the new index after removal.
-- `segmented`: Whether the items are segments.
-- `containerColor`: The items' container colour at rest.
+- `itemCount`: How many rows there are.
+- `itemBuilder`: Builds the row with this index.
+- `onReorder`: Called with the old and the new index of the moved row.
+- `segmented`: Whether the rows have a small space between them and round outer corners.
+- `containerColor`: The background of the rows; the theme's when null.
 
 API: [ExpressiveReorderableListView](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveReorderableListView-class.html)
 

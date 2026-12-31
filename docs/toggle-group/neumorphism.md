@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the group.
-- `items`: List and Grid, in reading order.
-- `selected`: Current layout.
-- `onChanged`: Receives the new selection.
+- `semanticLabel`: The name for a screen reader.
+- `items`: The options, in order.
+- `selected`: The values that are on.
+- `onChanged`: Called with the values that are now on; null disables all.
 
 API: [NeumorphicToggleGroup](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicToggleGroup-class.html)
 

@@ -13,7 +13,6 @@ Package: [`polariscope_ui`](https://pub.dev/packages/polariscope_ui), added with
 ## Choose a day on the calendar
 
 ```dart
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:polariscope_ui/polariscope_ui.dart';
 
 class PickDay extends StatefulWidget {
@@ -58,13 +57,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `firstDate`: The first day it offers.
-- `lastDate`: The last day it offers.
-- `onDateChanged`: Called with the day chosen; null disables the calendar.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `onDateChanged`: Called with the chosen day; null disables the calendar.
 - `selectedDate`: The chosen day.
-- `currentDate`: Today; the clock's day when null.
+- `currentDate`: The day marked as today; the device's date when null.
 - `selectableDayPredicate`: Whether a day can be chosen.
-- `autofocus`: Whether it takes focus when it appears.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [PolariscopeCalendar](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeCalendar-class.html)
 

@@ -61,16 +61,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The places, each a glyph and a name.
-- `selectedIndex`: The current place.
-- `onDestinationSelected`: Called with the place chosen.
-- `extended`: Whether the places are rows, each glyph beside its name.
-- `action`: A key over the places: the app's main action.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the destination the user pressed.
+- `extended`: Whether the labels are beside the icons, as in a sidebar.
+- `action`: A button above the destinations, for the app's main action.
 
 API: [PixelNavigationRail](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelNavigationRail-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** In most design systems the rail is one Tab stop: Up and Down go along it, and Enter or Space opens a place. In the others each place is a stop.
+- **Keyboard and focus.** In an app shell the rail is one Tab stop: Up and Down go along it, and Enter or Space opens a place. A rail on its own has a stop for each place in most design systems.
 - **Screen readers.** Each place is read with its label and whether it is open.
 - **Direction and type.** The rail stands at the reading start, on the right in right-to-left text.

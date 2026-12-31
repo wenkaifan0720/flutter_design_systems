@@ -54,16 +54,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The widget shown on the control.
-- `onPressed`: Runs the action. Pass null to disable it.
-- `variant`: Primary, secondary, ghost or destructive.
-- `size`: Selects the small, medium or large size.
-- `icon`: Adds an icon to the component.
-- `expand`: Allows the control to fill the available width.
-- `busy`: Suppresses activation while the action is in progress.
-- `style`: Overrides the component’s themed appearance.
-- `focusNode`: Supplies the FocusNode owned by the caller.
-- `autofocus`: Requests keyboard focus when the control first appears.
+- `child`: The label, usually a `Text`.
+- `onPressed`: Called when pressed; null disables the button.
+- `variant`: What the button is for.
+- `size`: Its height.
+- `icon`: An icon before the label.
+- `expand`: Whether it fills the width, up to `MinimalLayout.controlMax` on a window wider than a phone.
+- `busy`: Whether its action is running: it shows a spinner and can't be pressed.
+- `style`: Its style, over the theme's for its `variant`, such as `MinimalComponentThemes.primaryButton`.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [MinimalButton](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalButton-class.html)
 

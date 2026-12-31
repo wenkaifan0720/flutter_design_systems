@@ -58,8 +58,8 @@ void main() => runApp(
 - `series`: The points: each series' `GlassChartSeries.x` and values.
 - `semanticLabel`: What the chart shows ("Height and stride"), said first by a screen reader.
 - `includesZero`: Whether both scales reach 0.
-- `valueFormat`: How the values are written; null: the reader's numbers.
-- `formatX`: How x's numbers are written; null: the reader's numbers.
+- `valueFormat`: How the values are written; null: as the user's language writes numbers.
+- `formatX`: How the numbers of x are written; null: as the user's language writes them.
 - `onSelected`: Called with the point picked (its series and its place in it), or null when the pick goes.
 - `calloutBuilder`: What the callout over a picked point shows; null: a `GlassChartCallout` of its x and value.
 

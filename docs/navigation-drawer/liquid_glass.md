@@ -91,11 +91,11 @@ void main() => runApp(
 - `value`: The place chosen; none when null.
 - `onChanged`: Called with the place a finger or a key chooses; nothing can be chosen when null.
 - `title`: Its title, in the middle of its head.
-- `actions`: Buttons at the end of its head, on one capsule of glass; a `GlassSplitView` adds the one that hides the sidebar.
+- `actions`: Buttons at the end of the head of the sidebar.
 - `semanticLabel`: What a screen reader calls the list of places.
-- `GlassSplitView`: Puts the sidebar beside the page on a wide window, and before it on a narrow one.
-- `GlassSplitPage`: The page of a place with a list of its own, such as Mail's: the list, and beside it what is chosen there. Both come and go with their place, as one page.
-- `GlassSidebarItem`: A place: what choosing it chooses, its icon, its name and, if you like, a count at its end.
+- `GlassSplitView`: Puts the sidebar beside the page in a wide window, and in front of it in a narrow one.
+- `GlassSplitPage`: A page with a list of its own, as in Mail: the list, and beside it what is chosen there.
+- `GlassSidebarItem`: One place in a `GlassSidebar`: its icon and its name.
 
 API: [GlassSidebar](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassSidebar-class.html)
 

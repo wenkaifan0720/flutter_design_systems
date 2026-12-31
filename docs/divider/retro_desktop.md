@@ -57,9 +57,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `indent`: Space before the divider in reading order.
-- `endIndent`: Space after the divider in reading order.
-- `style`: Overrides the component’s themed appearance for this instance.
+- `indent`: The space before the line.
+- `endIndent`: The space after the line.
+- `style`: Its style, over the theme's.
 
 API: [RetroDesktopDivider](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopDivider-class.html)
 

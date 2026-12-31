@@ -59,9 +59,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: What it shows now. A new value changes what stands here.
-- `builder`: Builds what a value looks like.
-- `alignment`: Where the old and the new meet while the size changes.
+- `value`: What it shows.
+- `builder`: Builds the content for a value.
+- `alignment`: How the old and the new content line up while the size changes; null keeps the place of the old one.
 
 API: [MinimalSwap](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalSwap-class.html)
 

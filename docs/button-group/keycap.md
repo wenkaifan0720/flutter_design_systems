@@ -62,8 +62,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: The cluster's name, for a screen reader.
-- `children`: The keys.
+- `semanticLabel`: The name for a screen reader, such as "Text formatting".
+- `children`: The controls, in order.
 
 API: [KeycapToolbar](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapToolbar-class.html)
 

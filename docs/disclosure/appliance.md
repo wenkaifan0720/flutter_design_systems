@@ -39,13 +39,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The row's text.
-- `child`: What the lid covers.
+- `title`: The title of the row.
+- `child`: What shows when it is open.
 - `subtitle`: A second line under the title.
-- `open`: Whether it is open, when you hold it.
-- `onChanged`: Called with its new state.
-- `initiallyOpen`: Whether it starts open, when it holds its own.
-- `style`: The row's style, over ApplianceThemeData.listTileStyle.
+- `open`: Whether it is open; null keeps the state inside.
+- `onChanged`: Called with true when it opens and false when it closes.
+- `initiallyOpen`: Whether it is open at first, when `open` is null.
+- `style`: The style of the row, over `ApplianceThemeData.listTileStyle`.
 
 API: [ApplianceDisclosure](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceDisclosure-class.html)
 

@@ -71,12 +71,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `slices`: The shares: a label and a value each.
-- `semanticLabel`: What it shows, for a screen reader.
-- `size`: The ring's size, in art pixels.
-- `centerLabel`: A word under the total in the ring.
-- `legend`: Whether the shares are named under the ring.
-- `valueFormat`: Writes the values with their unit.
+- `slices`: The slices, in order.
+- `semanticLabel`: The name for a screen reader.
+- `size`: The width in art pixels.
+- `centerLabel`: The label under the total in the middle.
+- `legend`: Whether the names and values of the slices are below the ring.
+- `valueFormat`: How a value is written; as a plain number when null.
 
 API: [PixelDonutChart](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelDonutChart-class.html)
 

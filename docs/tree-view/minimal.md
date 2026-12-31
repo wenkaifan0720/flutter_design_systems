@@ -43,14 +43,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `roots`: The top nodes.
-- `childrenOf`: Returns a node’s children. An empty list marks a leaf.
-- `labelOf`: A node's label.
-- `iconBuilder`: Builds the icon shown beside a tree node.
-- `initiallyExpanded`: The nodes open at first.
-- `onSelected`: Called with the node selected (a press, or Space).
-- `onActivate`: A node's Enter, or a press on a leaf.
-- `semanticLabel`: What a screen reader calls the tree.
+- `roots`: The items at the top.
+- `childrenOf`: The items inside an item; an empty list when there are none.
+- `labelOf`: The label of an item.
+- `iconBuilder`: The icon of an item, which can be another one while it is open; null for none.
+- `initiallyExpanded`: The items that are open at first.
+- `onSelected`: Called with the item that is selected.
+- `onActivate`: Called with an item on Enter, or when one with nothing inside is pressed.
+- `semanticLabel`: The name for a screen reader.
 
 API: [MinimalTreeView](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalTreeView-class.html)
 

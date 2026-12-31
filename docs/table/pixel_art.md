@@ -66,11 +66,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The columns.
-- `rows`: The rows, a cell per column.
-- `striped`: Whether every other row is shaded.
-- `semanticLabel`: The table's name, for a screen reader.
-- `style`: Overrides, over PixelThemeData.tableStyle.
+- `columns`: The columns, in order.
+- `rows`: The rows.
+- `striped`: Whether every second row has a background.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `PixelThemeData.tableStyle`.
 
 API: [PixelTable](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelTable-class.html)
 

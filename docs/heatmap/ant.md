@@ -51,14 +51,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The values by row, then by column; null where one is missing.
+- `values`: The values, a list for each row; null for a missing one.
 - `rowLabels`: The names of the rows.
 - `columnLabels`: The names of the columns.
-- `semanticLabel`: The chart's name for a screen reader, which then says what the data shows.
-- `min`: The value of the palest colour; null, the least of the values.
-- `max`: The value of the darkest colour; null, the greatest of the values.
-- `valueFormat`: How values are written.
-- `showLegend`: Whether a strip over it says what the colours stand for.
+- `semanticLabel`: The name for a screen reader.
+- `min`: The value of the palest colour; the lowest of the `values` when null.
+- `max`: The value of the darkest colour; the highest of the `values` when null.
+- `valueFormat`: How a value is written; as a plain number when null.
+- `showLegend`: Whether a legend above it shows what the colours stand for.
 
 API: [AntHeatmap](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntHeatmap-class.html)
 

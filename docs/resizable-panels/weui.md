@@ -44,15 +44,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `first`: The pane at the reading start, or at the top.
+- `first`: The pane at the start or at the top.
 - `second`: The other pane.
-- `axis`: Which way the panes lie.
-- `fraction`: The first pane's share, from 0 to 1; its own state when null.
-- `initialFraction`: The first pane's share at first, while it keeps its own state.
-- `onChanged`: Called with each new share.
-- `minFirst`: The least room of the first pane.
-- `minSecond`: The least room of the second.
-- `semanticLabel`: What a screen reader calls the line between them.
+- `axis`: Whether the panes are side by side or below each other.
+- `fraction`: The share of the first pane, from 0 to 1; when null, the widget keeps it itself.
+- `initialFraction`: The share of the first pane at the beginning, when `fraction` is null.
+- `onChanged`: Called with the new share while the line is moved.
+- `minFirst`: The least width or height of the first pane.
+- `minSecond`: The least width or height of the second pane.
+- `semanticLabel`: The name of the line for a screen reader.
 
 API: [WeSplitView](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeSplitView-class.html)
 

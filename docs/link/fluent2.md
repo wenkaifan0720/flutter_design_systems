@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: Destination name shown to the reader.
-- `onPressed`: Opens the guide or returns to the library.
+- `text`: The text.
+- `onPressed`: Called when pressed; null disables the link.
 
 API: [Fluent2Link](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Link-class.html)
 

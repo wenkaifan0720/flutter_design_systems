@@ -69,9 +69,9 @@ void main() => runApp(
 - `mode`: A day (`GlassDatePickerMode.date`), a time, or a day and a time.
 - `value`: The chosen day and time.
 - `onChanged`: Called with the day or time chosen, the other part of `value` kept; null: it can't be used.
-- `alwaysUse24HourFormat`: A 24-hour clock; null: the platform's choice.
+- `alwaysUse24HourFormat`: A 24-hour clock; null: as the device's settings or else the language say.
 - `semanticLabel`: What a screen reader calls it, as the label beside it reads.
-- `GlassDateWheel`: The time’s wheels on the page, for a time chosen in place.
+- `GlassDateWheel`: Wheels on the page to choose a date or a time.
 
 API: [GlassDatePicker](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassDatePicker-class.html)
 

@@ -65,11 +65,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: Which state.
-- `title`: What it says first.
-- `message`: More.
-- `icon`: Its icon; null: its state's.
-- `actions`: Keys to move on.
+- `state`: The state.
+- `title`: The title.
+- `message`: More about it.
+- `icon`: The icon; null uses the one of `state`.
+- `actions`: Buttons to go on.
 
 API: [ClayStateView](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayStateView-class.html)
 

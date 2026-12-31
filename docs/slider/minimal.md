@@ -55,14 +55,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Current volume on the track.
-- `min`: The least value the thumb reaches (0 by default).
-- `max`: Highest volume the thumb can reach.
-- `divisions`: Number of equal intervals on the track.
-- `format`: How each figure prints ((v) => '${(v * 100).round()}%'), on the line and to a screen reader. Figures and symbols only.
-- `unit`: The word after the figure ("pages", "min"), announced with every value.
-- `label`: Names the volume control.
-- `onChanged`: Receives the new volume.
+- `value`: The value, from `min` to `max`.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `divisions`: The number of steps between `min` and `max`; null for any value.
+- `format`: The text of a value, such as `20` or `70%`.
+- `unit`: The unit after the value, such as `pages`.
+- `label`: The label above it, also the name for a screen reader.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [MinimalSlider](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalSlider-class.html)
 

@@ -62,11 +62,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The heading.
-- `message`: What goes here.
-- `action`: The key that puts something here.
-- `reading`: What the window reads.
-- `style`: Overrides the component’s themed appearance for this instance.
+- `title`: The title: a `Text` or any widget.
+- `message`: A text below the title, as what will stand here.
+- `action`: A button below, as to add the first item.
+- `reading`: What the display shows.
+- `style`: Its style, over `ApplianceThemeData.displayStyle`; `foregroundColor` and `textStyle` are for the title.
 
 API: [ApplianceEmptyState](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceEmptyState-class.html)
 

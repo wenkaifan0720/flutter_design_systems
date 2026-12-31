@@ -61,8 +61,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: Zoom commands in reading order.
-- `semanticLabel`: Names the group for assistive technology.
+- `children`: The buttons, in order.
+- `semanticLabel`: The name for a screen reader.
 
 API: [ApplianceToolbar](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceToolbar-class.html)
 

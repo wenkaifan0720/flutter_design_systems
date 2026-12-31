@@ -59,7 +59,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `lines`: Number of placeholder text lines.
+- `lines`: How many lines of text it is for.
 
 API: [FrostedSkeleton](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedSkeleton-class.html)
 

@@ -196,9 +196,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Optional spoken name. The surrounding Fluent2FormField supplies the visible and spoken label here.
-- `onChanged`: Updates the draft heading after each edit.
-- `suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `semanticLabel`: The name for a screen reader; when null, the label of the form field around it, or the hint.
+- `onChanged`: Called with the new value; null disables it.
+- `suggestion`: The whole text as it could go on, starting with what is already typed.
 
 API: [Fluent2TextField](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2TextField-class.html)
 

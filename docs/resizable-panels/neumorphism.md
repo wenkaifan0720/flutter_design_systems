@@ -42,15 +42,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `first`: The panel at the start (or the top).
-- `second`: The panel at the end (or the bottom).
-- `axis`: Side by side, or one over the other.
-- `initialFraction`: The first panel's share at the start.
-- `minSecond`: The minimum extent of the second pane.
-- `onChanged`: Called with the first panel's share as it moves.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Whether the knob takes focus when it first shows.
-- `minFirst`: The minimum extent of the first pane.
+- `first`: The pane at the start, or at the top.
+- `second`: The pane at the end, or at the bottom.
+- `axis`: Whether the panes are beside or below each other.
+- `initialFraction`: How much of the space `first` has at the start, from 0 to 1.
+- `minSecond`: The smallest width of `first` and of `second`, or their smallest heights.
+- `onChanged`: Called with how much of the space `first` has.
+- `focusNode`: The focus node of the knob; null creates one.
+- `autofocus`: Whether the knob takes the focus when it first appears.
+- `minFirst`: The smallest width of `first` and of `second`, or their smallest heights.
 
 API: [NeumorphicResizable](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicResizable-class.html)
 

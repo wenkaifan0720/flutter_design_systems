@@ -1,13 +1,13 @@
-# Default, a preset of Polariscope
+# Default, how Polariscope looks without a preset
 
-Flutter controls moulded in clear plastic and seen between polarisers: stress shows as interference colours under each press, on a dark field or a light one.
+A design system for Flutter that looks like clear plastic with bands of rainbow colour in it, which bend and grow when it is pressed.
 
 - Design system: [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope.md)
 - Package: [`polariscope_ui`](https://pub.dev/packages/polariscope_ui), added with `flutter pub add polariscope_ui`
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `PolariscopeApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `PolariscopeApp` the settings that `main` gives it.
 
 ```dart
 // Polariscope as it ships.

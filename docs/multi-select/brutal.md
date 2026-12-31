@@ -58,10 +58,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the collection of selected tags.
-- `options`: Labels available to attach.
-- `values`: Labels already on the draft.
-- `onChanged`: Receives the updated collection after an addition or removal.
+- `labelText`: The label above the field.
+- `options`: The options, when there is no `search`.
+- `values`: The values.
+- `onChanged`: Called with the new values.
 
 API: [BrutalTagInput](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalTagInput-class.html)
 

@@ -60,15 +60,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The value under the fixed place, and what is called as the scale slides; null turns the ruler off.
-- `min, max`: The values at the two ends: 30 and 200 kg.
-- `interval`: How far apart two marks are: one kilogram.
-- `majorEvery`: Every how many marks one is darker: ten.
+- `value`: The value under the fixed place, from `min` to `max`.
+- `onChanged`: Called as the scale slides, by a finger, a mouse, a wheel or a throw, and for keys and screen readers.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `interval`: How far apart two marks are, in the ruler's values; a fortieth of the way when null, as the 41 marks of Photos' scale.
+- `majorEvery`: Every how many marks one is darker, counted from `min`.
 - `step`: How far an arrow key or a screen reader goes at once; `interval` when null.
-- `origin`: A value marked with a dot beside the scale, as Photos marks no turn at all.
+- `origin`: A value marked with a dot beside the scale, as Photos marks no turn at all; shown while the lit mark is another.
 - `axis`: Which way the scale runs.
-- `semanticLabel`: What a screen reader calls it.
-- `semanticFormatterCallback`: What a screen reader hears for a value.
+- `semanticLabel`: The name for a screen reader.
+- `semanticFormatterCallback`: What a screen reader hears for a value; the last `step` passed, written with as many decimals as `step` has, when null.
 
 API: [GlassRulerPicker](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassRulerPicker-class.html)
 

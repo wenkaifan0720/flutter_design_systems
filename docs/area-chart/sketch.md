@@ -73,15 +73,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: Series to plot.
-- `semanticLabel`: Screen-reader summary label.
-- `xAxis`: The labels along the horizontal axis.
-- `categories`: Optional category labels along the x-axis.
-- `formatX`: Writes a point’s horizontal value for its readout.
-- `formatY`: Writes a point’s value for its readout and the axis.
-- `height`: Chart canvas height in logical pixels.
-- `semanticSummary`: What a screen reader hears of the whole chart; null, a summary from the data.
-- `onActivePointChanged`: Called with the point a pointer, a finger or the arrow keys pick; null when none.
+- `series`: The series.
+- `semanticLabel`: The name for a screen reader.
+- `xAxis`: What the x values are.
+- `categories`: The names of whole x values, such as days or months.
+- `formatX`: Writes an x value; null writes the category, the date or the number in the user's language.
+- `formatY`: Writes a y value; null writes the number in the user's language.
+- `height`: Its height.
+- `semanticSummary`: A sentence on what the data shows, for a screen reader; null makes one from the data.
+- `onActivePointChanged`: Called with the picked point, or with null when none is picked any more.
 
 API: [SketchAreaChart](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchAreaChart-class.html)
 

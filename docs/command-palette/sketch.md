@@ -60,11 +60,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `commands`: The commands it searches.
-- `onSelected`: A command run (after its own `SketchCommand.onPressed`).
-- `hintText`: What the empty box says; null: the app's word for search.
-- `emptyText`: What it says when nothing matches; null: the app's "No results".
-- `autofocus`: Whether the box takes the focus once built.
+- `commands`: The commands, in order.
+- `onSelected`: Called with the command the user chose, after its `SketchCommand.onPressed`.
+- `hintText`: Shown while the search field is empty; null says "Search" in the user's language.
+- `emptyText`: The text of the list when nothing matches; null says "No results" in the user's language.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [SketchCommandPalette](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchCommandPalette-class.html)
 

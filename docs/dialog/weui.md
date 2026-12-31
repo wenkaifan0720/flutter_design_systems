@@ -50,11 +50,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: A context under the app's navigator.
-- `builder`: Builds the dialog: usually a `WeDialog` with a title, content and actions.
-- `barrierDismissible`: Whether a tap outside closes it; null: yes, unless `isAlert`.
-- `isAlert`: Whether it is an alert a person must answer.
-- `semanticLabel`: Names the dialog for a screen reader.
+- `context`: A context inside the app, below its navigator.
+- `builder`: Builds the dialog.
+- `barrierDismissible`: Whether a press outside closes the dialog. By default it does, unless `isAlert` is true.
+- `isAlert`: Whether the dialog needs an answer before the user can go on.
+- `semanticLabel`: The name of the dialog for a screen reader.
 
 API: [showWeDialog](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/showWeDialog.html)
 

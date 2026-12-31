@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: Plus symbol for extending the loan.
-- `semanticLabel`: Accessible name for the icon-only action.
-- `onPressed`: Adds one day to the current loan period.
+- `icon`: The icon.
+- `semanticLabel`: The name for a screen reader.
+- `onPressed`: Called when pressed; null disables it.
 
 API: [CivicIconButton](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicIconButton-class.html)
 

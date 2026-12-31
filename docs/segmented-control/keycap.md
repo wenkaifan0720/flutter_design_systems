@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `segments`: The keys.
-- `selected`: What is chosen.
-- `semanticLabel`: The row's name, for a screen reader.
-- `onSelectionChanged`: Called with the new choice; null turns the row off.
-- `tray`: Whether the choices lie in one tray, the chosen one a key and the others plain words; the theme's tabTray when null.
+- `segments`: The options, in order.
+- `selected`: The values of the chosen options.
+- `semanticLabel`: The name for a screen reader.
+- `onSelectionChanged`: Called with the chosen values after a press; null disables it.
+- `tray`: Whether all options are on one recessed surface, where only the chosen one looks like a button; null uses `KeycapThemeData.tabTray`.
 
 API: [KeycapSegmentedButton](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapSegmentedButton-class.html)
 

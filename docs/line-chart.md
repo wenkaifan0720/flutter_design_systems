@@ -74,13 +74,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The data, each series in order along x.
-- `categories`: The names of the x values, where these are categories: a point's x is then its category's place, from 0.
-- `semanticLabel`: The chart's name for a screen reader, which then says what the data shows.
-- `valueFormat`: How values are written, on the axis, over a picked point and for a screen reader.
-- `yIncludesZero`: Whether the scale of the values begins at 0.
-- `height`: How high it is, without its legend.
-- `onActivePointChanged`: Called with the picked point, or null when it is let go.
+- `series`: The series.
+- `categories`: The categories below the chart.
+- `semanticLabel`: The name for a screen reader.
+- `valueFormat`: How values are written; as plain numbers when null.
+- `yIncludesZero`: Whether the values start at 0.
+- `height`: The height without the legend; when null, 300, or as much as the rows of a horizontal bar chart need.
+- `onActivePointChanged`: Called with the picked point, and with null when none is picked.
 
 API: [AntLineChart](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntLineChart-class.html)
 

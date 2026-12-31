@@ -61,9 +61,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The items. Each `OneMenuEntry` has a label and `onPressed`, and can have an icon, a shortcut or `children` for a submenu. `checked` marks the one in force.
-- `builder`: Builds the button that opens the menu. It is given a `RawOverlayAnchor` to open and close the menu with.
-- `semanticLabel`: The name of the menu, for a screen reader.
+- `entries`: The entries in their order.
+- `builder`: Builds the button.
+- `semanticLabel`: The name for a screen reader.
 
 API: [OneMenu](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneMenu-class.html)
 

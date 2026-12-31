@@ -104,11 +104,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `levels`: How loud it is through its length, 0 to 1, as many as there are.
-- `position`: Where the player stands.
-- `duration`: The whole length.
-- `onSeek`: Told where to play from; null: it can't be moved through.
-- `semanticLabel`: What a screen reader calls it; null: a voice message or a recording, in the reader's language.
+- `levels`: How loud the sound is, from its start to its end, each from 0 to 1.
+- `position`: The current position of the player.
+- `duration`: The length of the sound.
+- `onSeek`: Called with the new position; null means it can't be changed.
+- `semanticLabel`: The name for a screen reader; "Voice message" or "Recording" in the app's language when null.
 
 API: [WeSoundBars](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeSoundBars-class.html)
 

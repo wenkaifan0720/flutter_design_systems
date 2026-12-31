@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the quantity being adjusted.
-- `min`: Smallest quantity allowed.
-- `max`: Largest quantity allowed.
-- `value`: Current number of copies.
-- `onChanged`: Keeps the field and the total in sync.
+- `labelText`: Its name for a screen reader.
+- `min`: The lowest number.
+- `max`: The highest number; null for no limit.
+- `value`: The number.
+- `onChanged`: Called with the new number; null disables it.
 
 API: [FrostedNumberField](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedNumberField-class.html)
 

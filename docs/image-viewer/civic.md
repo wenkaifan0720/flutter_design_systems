@@ -101,11 +101,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `images`: The pictures the viewer turns through, from an ImageProvider or a builder.
-- `index`: Which of them this small picture shows.
-- `child`: Your own small picture, in place of the image’s.
-- `onPressed`: What a press does; null opens the viewer.
-- `semanticLabel`: What a screen reader says; null reads the picture’s title.
+- `images`: The images that can be opened.
+- `index`: The index of its image.
+- `child`: Shown instead of the image, such as a smaller file.
+- `onPressed`: Called when pressed; when null, a press opens the images.
+- `semanticLabel`: The name for a screen reader; the title of the image when null.
 
 API: [CivicThumbnail](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicThumbnail-class.html)
 

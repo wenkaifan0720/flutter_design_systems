@@ -245,14 +245,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `side`: Whose it is: `HologramChatSide.incoming` or `outgoing`.
-- `text`: Its words.
-- `position`: Where it stands in its sender's run; `RawChatMessage.runPositionsOf` works them out.
-- `sender`: Who sent it, over the first of their run.
-- `time`: When it was sent, under the last of the run.
-- `status`: How far it got: sent, delivered, read or failed.
-- `onRetry`: Called by a failed message's try-again key.
-- `style`: Overrides, over `HologramThemeData.chatBubbleStyle`.
+- `side`: Whether it was sent or received.
+- `text`: The text.
+- `position`: Its position among several messages of the same person.
+- `sender`: The name of the person, shown above the first of several received messages.
+- `time`: When it was sent.
+- `status`: The status of a sent message.
+- `onRetry`: Called by the button to try again, for a message that failed.
+- `style`: Its style, over `HologramThemeData.chatBubbleStyle`, with `WidgetState.selected` for a sent message.
 
 API: [HologramChatBubble](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramChatBubble-class.html)
 

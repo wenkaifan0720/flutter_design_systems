@@ -43,9 +43,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: Text in the confirmation.
-- `actionLabel`: Text for an optional action.
-- `onAction`: Handles the action.
+- `message`: The text of the toast.
+- `actionLabel`: The label of the button, such as "Undo".
+- `onAction`: Called when the button is pressed.
 
 API: [showFrostedSnackBar](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/showFrostedSnackBar.html)
 

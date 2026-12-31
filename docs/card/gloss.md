@@ -59,10 +59,10 @@ void main() => runApp(
 ## Parameters
 
 - `child`: What it holds.
-- `onTap`: Runs when the reader activates the component. Leave it unset for a read-only item.
-- `padding`: The padding inside its rim.
-- `semanticLabel`: What a screen reader says for a pressable card.
-- `style`: This card's own style, over GlossThemeData.cardStyle.
+- `onTap`: Called when pressed; null for a card that opens nothing.
+- `padding`: The padding inside its border.
+- `semanticLabel`: What a screen reader reads for a card that can be pressed.
+- `style`: Its style, over `GlossThemeData.cardStyle`.
 
 API: [GlossCard](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossCard-class.html)
 

@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `names`: The people in display order.
-- `max`: The maximum number of people shown before the overflow count.
+- `names`: The names.
+- `max`: The most avatars that are shown.
 
 API: [TermAvatarGroup](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermAvatarGroup-class.html)
 

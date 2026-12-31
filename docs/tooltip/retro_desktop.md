@@ -46,9 +46,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: Hint for the button in its current state.
-- `child`: The control that owns the hint.
-- `waitDuration`: Delay before the hint appears on hover.
+- `message`: The text.
+- `child`: What it is about.
+- `waitDuration`: How long the mouse must be over `child`.
 
 API: [RetroDesktopTooltip](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopTooltip-class.html)
 

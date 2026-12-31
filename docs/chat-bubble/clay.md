@@ -243,14 +243,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `side`: Whose message: incoming at the start, outgoing (yours) at the end; mirrored right to left.
-- `text`: The words.
-- `position`: Where it stands in a run from one sender, from RawChatMessage.runPositionsOf: a run's messages sit close together.
-- `sender`: Who sent an incoming message, over the first of a run.
-- `time`: When it was sent, under the last of a run, in the reader's clock.
-- `status`: For yours: sending, sent, delivered, read or failed, drawn in words.
-- `onRetry`: Called by Try again on a message that failed.
-- `ClayContextMenu`: Wraps a bubble: a long press, a right click, Shift+F10 or the Menu key opens its ClayMenuItem rows (Copy, Reply, Delete, Try again).
+- `side`: Who sent it: `RawChatSide.outgoing` is the user.
+- `text`: The message.
+- `position`: Its place in a run of messages from one sender.
+- `sender`: Who sent it, shown above the first message of a run from someone else.
+- `time`: When it was sent, shown below the last message of a run.
+- `status`: Whether a sent message is on its way, delivered, read or failed.
+- `onRetry`: Called by the button to send a failed message again; null shows no button.
+- `ClayContextMenu`: A menu for `child`, opened at the pointer by a right click, a long press or the menu key.
 
 API: [ClayMessageBubble](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayMessageBubble-class.html)
 

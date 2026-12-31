@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The text above the tray.
-- `onChoose`: Opens the platform's picker; null turns the tray off.
+- `labelText`: The label above it.
+- `onChoose`: Opens your app's file picker; null disables it.
 - `files`: The files chosen.
-- `onRemove`: Takes a file out; null: files stay.
+- `onRemove`: Removes a file; null leaves out the button.
 
 API: [ClayFileDrop](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayFileDrop-class.html)
 

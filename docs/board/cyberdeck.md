@@ -71,13 +71,13 @@ void main() => runApp(
 ## Parameters
 
 - `columns`: The columns with their cards.
-- `itemBuilder`: Builds what stands on a card.
-- `labelOf`: A card’s name for a screen reader.
-- `onMove`: Receives a card, where it was and where it goes. Your code moves it.
-- `canMove`: Whether a card may go to a place.
-- `keyOf`: Provides a stable identity for a card whose content changes.
-- `onActivate`: Runs when the reader opens a card.
-- `columnWidth`: A column’s width.
+- `itemBuilder`: Builds what is on a card.
+- `labelOf`: The name of a card, for a screen reader.
+- `onMove`: Called with the card, the column and the place it was moved to; null: cards can't be moved.
+- `canMove`: Whether a card may be moved to a place; null allows all.
+- `keyOf`: What identifies a card; null takes the item itself.
+- `onActivate`: Called when a card is pressed; null: a press does nothing.
+- `columnWidth`: The width of a column where they don't all fit.
 
 API: [CyberdeckBoard](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckBoard-class.html)
 

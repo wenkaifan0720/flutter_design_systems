@@ -50,10 +50,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The share done, 0 to 1; null while it is not known.
-- `size`: Its side.
-- `color`: Its colour; null: the theme's accent.
-- `semanticLabel`: What a screen reader hears; null: the app's "Loading".
+- `value`: How much is done, from 0 to 1; null if that isn't known.
+- `size`: The width and height; null uses the style's, or else 28.
+- `color`: The colour; null uses the style's `foregroundColor`, or else the accent colour.
+- `semanticLabel`: The name for a screen reader; null says "Loading" in the user's language.
 
 API: [SketchSpinner](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchSpinner-class.html)
 

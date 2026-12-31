@@ -94,9 +94,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the toolbar for assistive technology.
-- `children`: Bold, Italic and Underline toggles and Clear formatting, in reading order.
-- `direction`: Along a row, or down a column.
+- `semanticLabel`: The name for a screen reader, such as "Formatting"; null for none.
+- `children`: The controls.
 
 API: [RetroDesktopToolbar](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopToolbar-class.html)
 

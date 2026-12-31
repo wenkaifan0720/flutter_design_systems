@@ -50,14 +50,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Its name.
-- `extra`: What stands at the end of the title's line.
-- `cover`: A picture over its whole width.
-- `actions`: What can be done with it, across its foot.
-- `child`: What belongs to it.
-- `size`: How much room it leaves: `AntSize.small` for one among many.
-- `bordered`: Whether a line is round it; a faint shadow otherwise, for one on a grey page.
-- `onPressed`: Called on a press; null for a card that is not pressed.
+- `title`: The title.
+- `extra`: What is at the end of the title's line, such as a link.
+- `cover`: A picture over the whole width.
+- `actions`: The actions at the bottom.
+- `child`: The content.
+- `size`: The size; on a desktop, `AntSize.small` has less space inside.
+- `bordered`: Whether it has a border on a desktop; without one, it has a faint shadow, for a card on a grey page.
+- `onPressed`: Called when pressed; null when the card can't be opened.
 
 API: [AntCard](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntCard-class.html)
 

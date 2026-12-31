@@ -54,8 +54,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The page's name.
-- `actions`: Keys at the bar's end.
+- `title`: The title of the page.
+- `actions`: Buttons at the end.
 
 API: [KeycapAppBar](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapAppBar-class.html)
 

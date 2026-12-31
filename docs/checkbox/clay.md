@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: What a screen reader calls it, when no label beside it says.
-- `value`: Whether it is checked; null is mixed, with tristate.
-- `onChanged`: Called with the next value; null turns it off.
+- `semanticLabel`: The name for a screen reader, if no text beside it says it.
+- `value`: Whether it is checked; null for partly checked, with `tristate`.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [ClayCheckbox](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayCheckbox-class.html)
 

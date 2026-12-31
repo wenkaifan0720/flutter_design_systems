@@ -49,9 +49,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: The confirmation shown after a save.
-- `actionLabel`: Text for an optional action.
-- `onAction`: Handles that action.
+- `message`: The text of the toast.
+- `actionLabel`: The label of the button, such as "Undo".
+- `onAction`: Called when the button is pressed.
 
 API: [showMinimalSnackBar](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/showMinimalSnackBar.html)
 

@@ -132,13 +132,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The range, from its start to its end.
-- `onChanged`: Receives the range as either end moves.
-- `min`: The track’s start.
-- `max`: The track’s end.
-- `divisions`: How many steps the track has.
-- `labelText`: Asks for the range.
-- `valueLabel`: Says a value as text, at each end and to a screen reader.
+- `values`: The range.
+- `onChanged`: Called with the new range while it changes; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `divisions`: How many steps there are; null for none.
+- `labelText`: The label.
+- `valueLabel`: Writes a value, such as "£20", also for a screen reader; a number when null.
 
 API: [CivicRangeSlider](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicRangeSlider-class.html)
 

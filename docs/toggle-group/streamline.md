@@ -57,13 +57,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The toggles, in reading order: piano keys in one bank.
-- `selected`: The values that are on: their keys latch down.
-- `onSelectionChanged`: Called with the values on after a press; null turns the group off.
-- `multiSelectionEnabled`: Whether more than one can be on.
-- `emptySelectionAllowed`: Whether all can be off.
-- `expanded`: Whether it fills the width it is given, the keys sharing it.
-- `semanticLabel`: What a screen reader calls the group.
+- `options`: The options, in order.
+- `selected`: The values that are down.
+- `onSelectionChanged`: Called with the new set; null disables the group.
+- `multiSelectionEnabled`: Whether several can be down.
+- `emptySelectionAllowed`: Whether all can be up.
+- `expanded`: Whether it fills the available width.
+- `semanticLabel`: The name for a screen reader.
 
 API: [StreamlineToggleGroup](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineToggleGroup-class.html)
 

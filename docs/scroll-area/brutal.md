@@ -63,11 +63,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll view's controller.
+- `controller`: The controller of the scroll view.
 - `child`: The scroll view.
-- `axis`: Which way it scrolls.
-- `semanticLabel`: What a screen reader calls it.
-- `style`: Its style, over BrutalThemeData.scrollAreaStyle.
+- `axis`: The direction in which it scrolls.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `BrutalThemeData.scrollAreaStyle`.
 
 API: [BrutalScrollArea](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalScrollArea-class.html)
 

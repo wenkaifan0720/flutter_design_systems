@@ -49,15 +49,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: A list of values per row; null is a cell with no data, passed over.
-- `rowLabels`: The rows' names, at their start.
-- `columnLabels`: The columns' names, under the grid.
-- `semanticLabel`: What a screen reader calls the grid.
-- `valueFormat`: Writes each value with its unit.
-- `highlight`: The app's own cell (now), marked as the picked one is.
-- `legend`: Whether the scale's key stands under the grid.
-- `onShowTable`: Adds "Show data table" for a screen reader.
-- `interaction`: What a tap or a drag does; hoverOnly lets a tap reach a card that holds it.
+- `values`: The values, with a list for each row; null leaves a cell empty.
+- `rowLabels`: The names of the rows.
+- `columnLabels`: The names of the columns; those that don't fit are left out.
+- `semanticLabel`: The name for a screen reader.
+- `valueFormat`: How a value is written, with its unit.
+- `highlight`: A cell that is marked, such as today's.
+- `legend`: Whether there is a legend below it.
+- `onShowTable`: Called when a screen reader asks for the values as a table; show them in one yourself.
+- `interaction`: Whether a finger picks a cell by a tap, by dragging or not at all.
 
 API: [TermHeatmap](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermHeatmap-class.html)
 

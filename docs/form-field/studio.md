@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Visible name for the entry.
-- `helperText`: Instruction displayed beside the entry.
-- `errorText`: Validation message for a one-letter project name.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, shown instead of `helperText`.
 
 API: [StudioFormField](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioFormField-class.html)
 

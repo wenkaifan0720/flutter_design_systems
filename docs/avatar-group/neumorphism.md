@@ -64,15 +64,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `faces`: The people, in display order.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Whether the control takes focus when it first appears.
-- `most`: The maximum number of individual avatars displayed.
-- `total`: The complete count when only some portraits have been loaded.
-- `size`: The diameter of each avatar in logical pixels.
-- `semanticLabel`: The text identifying this item or control.
-- `onPressed`: Opens the people behind the group. Null shows the group without a press.
-- `style`: Overrides the component’s themed appearance for this instance.
+- `faces`: The people, in order.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `most`: The most avatars that it shows.
+- `total`: How many people there are, if that is more than in `faces`.
+- `size`: The width and height of an avatar.
+- `semanticLabel`: The name for a screen reader; null reads the names of the people.
+- `onPressed`: Called when it is pressed, such as to show all people; null for a group that can't be pressed.
+- `style`: The style; it overrides `NeumorphicThemeData.avatarStyle`.
 
 API: [NeumorphicAvatarGroup](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicAvatarGroup-class.html)
 

@@ -62,10 +62,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Names the item or set of actions.
-- `actions`: Lists the choices in reading order: each a `PixelSheetAction` with its label, a glyph if it has one, and the danger colour for one that destroys.
-- `message`: Optional explanation above the choices.
-- `cancelLabel`: The words on the Cancel key under the window; the locale's Cancel by default.
+- `title`: A title above the actions.
+- `actions`: The actions to choose from.
+- `message`: A text below the title.
+- `cancelLabel`: The label of the cancel button.
 
 API: [showPixelActionSheet](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/showPixelActionSheet.html)
 

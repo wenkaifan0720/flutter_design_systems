@@ -53,19 +53,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: Runs the action. Pass null to disable it.
-- `shape`: Selects the button shape.
-- `size`: Selects the button’s size class.
-- `style`: Overrides the component’s themed appearance.
-- `busy`: Suppresses activation while the action is in progress.
-- `icon`: Adds an icon to the component.
-- `leading`: Places a widget before the label.
-- `trailingIcon`: Adds an icon after the label.
-- `child`: Replaces the default button contents.
-- `expand`: Allows the control to fill the available width.
-- `semanticLabel`: Supplies an accessible name.
-- `focusNode`: Supplies the FocusNode owned by the caller.
-- `autofocus`: Requests keyboard focus when the control first appears.
+- `onPressed`: Called when pressed; null disables the button.
+- `shape`: The corners.
+- `size`: The size.
+- `style`: Its style, over the theme's for its kind.
+- `busy`: Whether its action is going on.
+- `icon`: An icon before the label.
+- `leading`: Another widget before the label, in place of `icon`.
+- `trailingIcon`: An icon after the label.
+- `child`: The label.
+- `expand`: Whether it fills the available width.
+- `semanticLabel`: The name for a screen reader; the label when null.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [ExpressiveFilledButton](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveFilledButton-class.html)
 

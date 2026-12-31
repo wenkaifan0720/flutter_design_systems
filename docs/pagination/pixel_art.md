@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: How many pages.
+- `pageCount`: The number of pages.
 - `page`: The current page, from 0.
-- `onPageChanged`: Called with the page to go to; null turns it off.
-- `semanticLabel`: The row's name, for a screen reader.
+- `onPageChanged`: Called with the page to go to; null disables it.
+- `semanticLabel`: The name for a screen reader.
 
 API: [PixelPagination](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelPagination-class.html)
 

@@ -68,12 +68,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `slices`: The parts: each a `PolariscopePieSlice` with a label and a value.
-- `semanticLabel`: What the chart shows, for a screen reader.
-- `center`: What stands in the hole.
-- `size`: The ring's diameter.
-- `formatValue`: How a value is written in the readout.
-- `onActiveSliceChanged`: Receives the picked slice.
+- `slices`: The slices.
+- `semanticLabel`: The name for a screen reader.
+- `center`: Shown in the middle while no slice is picked, such as the total.
+- `size`: The diameter.
+- `formatValue`: Writes a value.
+- `onActiveSliceChanged`: Called with the index of the picked slice, or with null when none is picked any more.
 
 API: [PolariscopeDonutChart](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeDonutChart-class.html)
 

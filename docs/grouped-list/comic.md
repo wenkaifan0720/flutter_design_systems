@@ -71,8 +71,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: Rows in reading order.
-- `semanticLabel`: Optional accessible group name.
+- `children`: The rows.
+- `semanticLabel`: The name for a screen reader.
 
 API: [ComicListSection](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicListSection-class.html)
 

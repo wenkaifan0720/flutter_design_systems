@@ -50,11 +50,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: Tab labels in reading order.
-- `selectedIndex`: Index of the visible section.
-- `onTap`: Receives the chosen index.
-- `expand`: Controls whether tabs share the available width.
-- `style`: Overrides the component’s themed appearance.
+- `tabs`: The names of the tabs.
+- `selectedIndex`: The index of the selected tab.
+- `onTap`: Called with the index of a tab when it is chosen.
+- `expand`: Whether the tabs fill the width; null does so in a window below 600.
+- `style`: Its style, over `BrutalThemeData.tabBarStyle`.
 
 API: [BrutalTabBar](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalTabBar-class.html)
 

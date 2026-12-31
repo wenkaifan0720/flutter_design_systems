@@ -59,9 +59,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: What it shows now. A new value changes what stands here.
-- `builder`: Builds what a value looks like.
-- `alignment`: Where the old and the new meet while the size changes.
+- `value`: The value; it moves when this changes.
+- `builder`: Builds what is shown for a value.
+- `alignment`: Where the old and the new one are while the size changes; null keeps the place of the old one.
 
 API: [CyberdeckSwap](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckSwap-class.html)
 

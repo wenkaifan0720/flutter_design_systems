@@ -68,10 +68,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The values, the oldest first.
-- `semanticLabel`: What the line says, for a screen reader; null, nothing: where words beside it say it already.
-- `width`: How wide it is; null fills the room.
-- `height`: How high it is.
+- `values`: The values, with the oldest first.
+- `semanticLabel`: The name for a screen reader; null when a text beside it says the same.
+- `width`: The width; all the available space when null.
+- `height`: The height.
 
 API: [WeSparkline](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeSparkline-class.html)
 

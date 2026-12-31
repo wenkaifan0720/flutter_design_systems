@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Condition applied by the chip.
-- `selected`: Whether the saved-items filter is active.
-- `onSelected`: Updates the filter when the reader activates the chip.
+- `label`: The label.
+- `selected`: Whether it is selected.
+- `onSelected`: Called with the new state; null for a chip that can't be selected.
 
 API: [StudioChip](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioChip-class.html)
 

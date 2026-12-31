@@ -52,12 +52,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The sections, `GlossDisclosure`s each with a `value`, in reading order.
-- `multiple`: Whether more than one section may stand open; false here.
-- `initiallyExpanded`: The values of the sections open at first.
-- `expanded`: The open sections' values, when the caller keeps them.
-- `onExpansionChanged`: Called with the open sections' values after a press.
-- `collapsible`: Whether the open section may be shut again.
+- `children`: The disclosures, each with a value.
+- `multiple`: Whether several can be open.
+- `initiallyExpanded`: The values of those open at first.
+- `expanded`: The values of the open ones; null keeps them inside, from `initiallyExpanded`.
+- `onExpansionChanged`: Called with the values of the open ones.
+- `collapsible`: Whether the last open one can be closed.
 
 API: [GlossAccordion](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossAccordion-class.html)
 

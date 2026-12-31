@@ -64,15 +64,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Its text; its own when null.
-- `hintText`: Words in the empty field.
-- `labelText`: Its name, over it.
-- `semanticLabel`: Its name for a screen reader, where no `labelText` shows one; "Search" in the reader's language when null.
-- `allowClear`: Whether a cross empties it.
-- `showButton`: Whether a computer's has a button at its end; without one a glass stands before the words.
-- `enterButton`: Whether that button is filled with the main colour.
-- `onChanged`: Called with the text as it changes.
-- `onSubmitted`: Called with the text on Enter and by the button.
+- `controller`: The controller of the text; null creates one.
+- `hintText`: Shown while it is empty.
+- `labelText`: The label.
+- `semanticLabel`: The name for a screen reader, when there is no `labelText`; "Search" in the app's language when null.
+- `allowClear`: Whether a button that deletes the text is shown when there is some.
+- `showButton`: Whether it has a button at its end on a desktop.
+- `enterButton`: Whether that button is in the main colour.
+- `onChanged`: Called with the text when it changes.
+- `onSubmitted`: Called with the text when Enter or the button is pressed.
 - `enabled`: Whether it can be used.
 
 API: [AntSearch](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntSearch-class.html)

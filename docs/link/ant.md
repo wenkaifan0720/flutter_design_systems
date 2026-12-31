@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: Called on a press; null turns it off.
-- `child`: The words.
-- `danger`: Whether it leads to something that can't be taken back: red.
-- `semanticLabel`: What a screen reader says in place of its words.
+- `onPressed`: Called when pressed; null disables it.
+- `child`: The text.
+- `danger`: Whether it leads to something destructive, such as deleting.
+- `semanticLabel`: The name for a screen reader; the text when null.
 
 API: [AntLink](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntLink-class.html)
 

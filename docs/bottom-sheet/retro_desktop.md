@@ -44,9 +44,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading inside the sheet.
-- `child`: Details shown below the heading.
-- `onClose`: Handles the close button.
+- `title`: The title.
+- `child`: What is in it.
+- `onClose`: Called when the close button is pressed; null closes the sheet, if it has a `title`.
 
 API: [RetroDesktopBottomSheet](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopBottomSheet-class.html)
 

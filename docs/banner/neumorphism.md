@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that names the condition.
-- `message`: Explanation of what the connection change means.
-- `tone`: Chooses the notice’s visual emphasis.
-- `onDismiss`: Handles the notice’s dismiss action.
+- `title`: The title; null shows one for the `tone`, such as "Warning".
+- `message`: The text.
+- `tone`: What the message means, which decides its icon.
+- `onDismiss`: Called by the close button; null shows no button.
 
 API: [NeumorphicBanner](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicBanner-class.html)
 

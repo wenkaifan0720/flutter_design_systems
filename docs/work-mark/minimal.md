@@ -83,8 +83,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: Waiting, working, needs you, paused, done or failed.
-- `semanticLabel`: What a screen reader says in place of the state.
+- `work`: How far the work is; null for the icon of a `status`.
+- `semanticLabel`: The name for a screen reader; null says the status.
 
 API: [MinimalStatusIcon](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalStatusIcon-class.html)
 

@@ -39,16 +39,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What it holds.
-- `child`: What opens under the row.
-- `subtitle`: A line under the title.
+- `title`: The title.
+- `child`: What it shows when it is open.
+- `subtitle`: A second line under the title.
 - `icon`: An icon before the title.
-- `initiallyExpanded`: Open on first build, when the page does not hold the state.
-- `expanded`: The open state, when the page holds it.
-- `onExpansionChanged`: Receives the new expanded state.
-- `padding`: The air around child under the row.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
+- `initiallyExpanded`: Whether it is open at first, when `expanded` is null.
+- `expanded`: Whether it is open; null keeps it inside.
+- `onExpansionChanged`: Called with the new state when it is pressed.
+- `padding`: The padding around `child`.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [MinimalDisclosure](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalDisclosure-class.html)
 

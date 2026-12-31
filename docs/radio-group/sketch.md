@@ -57,12 +57,12 @@ void main() => runApp(
 ## Parameters
 
 - `options`: The options, in order.
-- `groupValue`: The chosen one, or null.
-- `labelOf`: Each option's label.
-- `onChanged`: Called with a new choice; null turns the group off.
-- `isEnabled`: Whether one option can be chosen; all can when null.
-- `direction`: Down the page or along a row.
-- `semanticLabel`: What a screen reader calls the group.
+- `groupValue`: The chosen option; null for none.
+- `labelOf`: Returns the label of an option.
+- `onChanged`: Called with the option that the user chose; null disables the group.
+- `isEnabled`: Returns whether an option can be chosen; null allows all.
+- `direction`: Whether it is a column or a row.
+- `semanticLabel`: The name for a screen reader.
 
 API: [SketchRadioGroup](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchRadioGroup-class.html)
 

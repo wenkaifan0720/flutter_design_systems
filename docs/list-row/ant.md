@@ -45,14 +45,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Its first line.
-- `description`: Its second line, quiet.
-- `leading`: What stands before the words: an icon, a picture, a check box.
-- `extra`: What stands at its end: quiet words, a switch, buttons.
-- `arrow`: Whether an arrow at its end says that it leads on; on a phone, a row that can be pressed has one when null.
-- `onPressed`: Called on a press; null for a row that is not pressed.
+- `title`: The title.
+- `description`: A second line below the title.
+- `leading`: What is before the text, such as an icon, a picture or a checkbox.
+- `extra`: What is at the end, such as a short text, a switch or a button.
+- `arrow`: Whether it has an arrow at the end, for a row that opens a page.
+- `onPressed`: Called when pressed; null for a row that only shows something.
 - `onLongPress`: Called on a long press.
-- `isSelected`: Whether it is the one that shows beside the list.
+- `isSelected`: Whether it is the item shown beside the list.
 - `enabled`: Whether it can be used.
 
 API: [AntListItem](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntListItem-class.html)

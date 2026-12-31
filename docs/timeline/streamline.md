@@ -61,7 +61,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The entries.
+- `entries`: The entries, in order.
 
 API: [StreamlineTimeline](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineTimeline-class.html)
 

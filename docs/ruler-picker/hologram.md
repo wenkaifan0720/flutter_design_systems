@@ -51,17 +51,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The picked value.
-- `onChanged`: Called with the value as it moves; null turns it off.
-- `min`: The least value.
-- `max`: The greatest value.
-- `step`: The step between ticks.
-- `majorEvery`: How many steps between long ticks.
-- `format`: How a value is written; null: the locale's decimal.
-- `semanticLabel`: What a screen reader calls it.
+- `value`: The value.
+- `onChanged`: Called with the value while it moves; null disables it.
+- `min`: The smallest value.
+- `max`: The largest value.
+- `step`: The distance between two lines.
+- `majorEvery`: The number of steps between two long lines.
+- `format`: The text for a value; null uses the number format of the user's language.
+- `semanticLabel`: The name for a screen reader.
 - `onChangeStart`: Called when a drag starts.
 - `onChangeEnd`: Called when a drag ends.
-- `style`: Overrides, over `HologramThemeData.rulerPickerStyle`, for each state: the field's and the beam's light (`sideColor`), the ticks (`iconColor`), the value (`foregroundColor`, `textStyle`) and the corners (`borderRadius`).
+- `style`: Its style, over `HologramThemeData.rulerPickerStyle`.
 
 API: [HologramRulerPicker](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramRulerPicker-class.html)
 

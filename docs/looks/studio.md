@@ -1,6 +1,6 @@
 # Studio
 
-Flutter controls for audio and media apps, with brushed studio panels, dimmable readouts, faders, transport keys, and coordinated light and dark themes.
+A design system for Flutter that looks like recording gear: brushed metal, lit buttons, faders, knobs, level meters and numbers behind glass. Controls are on the metal, what people read is behind glass, and one lamp colour says what is live. It suits an app for sound or film, such as a recorder, a mixer or a player.
 
 Themed: for apps with a creative or fun theme.
 
@@ -13,6 +13,8 @@ Themed: for apps with a creative or fun theme.
 ```sh
 flutter pub add studio_ui
 ```
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
@@ -31,12 +33,12 @@ void main() => runApp(
   const StudioApp(
     home: StudioScreen(
       topBar: StudioAppBar(
-        title: Text('Episodes'),
+        title: Text('Books'),
       ),
       body: StudioListGroup(
         children: [
           StudioListTile(
-            title: Text('Room tone'),
+            title: Text('Middlemarch'),
           ),
         ],
       ),
@@ -45,17 +47,93 @@ void main() => runApp(
 );
 ```
 
+## Build an app
+
+`StudioApp` takes the place of `MaterialApp`; for a router there is `StudioApp.router`. To keep your `MaterialApp`, put a `StudioHost` in its `builder:`.
+
+`StudioAppShell` is the frame of an app. It shows the main pages in a row of buttons at the bottom of a phone, in a rail from 600 logical pixels wide and in a panel at the side from 1024. With `StudioAppShell.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+Each page is a `StudioScreen`: a top bar, the content, at most 1200 wide, and a `footer` for the button of a form. Its body scrolls by itself; give a form `maxWidth: 760`.
+
+In a `StudioForm`, `StudioForm.submit(context)` checks every `StudioTextFormField`, shows each error under its field and moves the focus to the first.
+
+## Change the colours
+
+The lamps are amber, and the metal is silver in light mode and dark grey in dark mode. `indicator` changes the lamps and `finish` the metal:
+
+```dart
+StudioApp(
+  theme: StudioThemeData.from(
+    indicator: const Color(0xFF2CD4C0),
+    finish: const Color(0xFF7FA8AC),
+    brightness: Brightness.light,
+  ),
+  darkTheme: StudioThemeData.from(
+    indicator: const Color(0xFF2CD4C0),
+    finish: const Color(0xFF7FA8AC),
+    brightness: Brightness.dark,
+  ),
+  home: const HomePage(),
+)
+```
+
+## Change the rest
+
+`StudioThemeData.copyWith` takes these for the whole app:
+
+| Value | What it changes |
+| --- | --- |
+| `textureStrength` | How brushed the metal is: 0 smooth, 1 as designed. |
+| `shapeScheme` | How round the corners are. |
+| `typeface` | Your own typeface. |
+| `density` | How tall controls and rows are. |
+| `glyphs` | Your own icons. |
+| `motion` | How fast and how far things move. |
+
+A component's `style` changes only that component. In the theme, a style changes all components of its kind:
+
+```dart
+// Every checkbox.
+StudioThemeData.light().copyWith(
+  checkboxStyle: StudioStyle.from(
+    fixedSize: const Size.square(28),
+  ),
+)
+
+// One knob.
+StudioKnob(
+  value: gain,
+  onChanged: setGain,
+  semanticLabel: 'Gain',
+  style: StudioStyle.from(
+    fixedSize: const Size.square(64),
+  ),
+)
+```
+
+To change more, copy a component's source into your app. What it is drawn with is in `package:studio_ui/studio_parts.dart`.
+
+## Languages and accessibility
+
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- An icon button's `tooltip` is also its name for a screen reader. Give other controls without text a `semanticLabel`.
+- The focused control's own light, or its edge, lights up.
+- The few texts that only Studio has are in English. Extend `DefaultStudioLocalizations` for another language.
+- The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
+
+In a widget test that draws text, load the fonts first: `setUpAll(studioLoadFonts)`.
+
 ## Style presets
 
-Default is the package’s own. The others are Dart code to copy into the app: [`presets/presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio/code/presets/presets.dart). Each link leads to one of them.
+Default is how the package looks without a preset. The others are Dart code to copy into the app: [`presets/presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio/code/presets/presets.dart). Each link leads to one of them.
 
-- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/studio/default.md): Flutter controls for audio and media apps, with brushed studio panels, dimmable readouts, faders, transport keys, and coordinated light and dark themes.
-- [Broadcast desk](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/studio/broadcast-desk.md): Anodised metal, a vacuum-fluorescent display, small encoders, mechanical keys with engraved legends, square lamps, compact with small choice keys; its own colours are slate metal under an amber light.
-- [Valve amp](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/studio/valve-amp.md): Powder coat between walnut cheeks, big chicken-head knobs, large toggles, a jewel pilot lamp; its own colours are cream metal under a warm red light.
-- [Synth](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/studio/synth.md): Matte plastic, LED segment figures, small knurled knobs, big rubber pads with legends lit from behind, bar lamps; its own colours are dark plastic under a red light.
-- [Lab bench](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/studio/lab-bench.md): Bead-blasted metal, a grey-green LCD, skirted knobs with a scale, membrane keys, ring lamps, comfortable with large choice keys; its own colours are beige metal under a green light.
-- [Hi-fi](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/studio/hi-fi.md): Brushed metal between teak cheeks, a vacuum-fluorescent display, a big fluted volume knob, slim toggles, small keys with engraved legends; its own colours are the silver under a cyan light.
-- [Field recorder](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/studio/field-recorder.md): Anodised metal, an OLED panel, small smooth knobs, rubber pads with backlit legends, small choice keys; its own colours are black metal under a violet light.
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/studio/default.md)
+- [Broadcast desk](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/studio/broadcast-desk.md): Like a desk in a radio station: blue-grey metal, amber light, a glowing display, small knobs and compact buttons.
+- [Valve amp](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/studio/valve-amp.md): Like a valve amplifier: cream metal between wooden sides, large knobs and switches, and a warm red lamp.
+- [Synth](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/studio/synth.md): Like a synthesizer: dark plastic, red digits, small knobs and large rubber buttons with lit labels.
+- [Lab bench](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/studio/lab-bench.md): Like a measuring instrument: beige metal, a grey-green display, knobs with a scale and a green light.
+- [Hi-fi](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/studio/hi-fi.md): Like a hi-fi system: brushed silver metal between wooden sides, a cyan display, a large volume knob and small buttons.
+- [Field recorder](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/studio/field-recorder.md): Like a portable recorder: black metal, violet light, small smooth knobs and rubber buttons with lit labels.
 
 Broadcast desk, as an example:
 
@@ -114,7 +192,7 @@ The text of each, with its code in Studio, is at `https://wenkaifan0720.github.i
 
 ## More in Studio
 
-- [StudioKnob](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioKnob-class.html): A knurled knob for a level, with ticks round it.
-- [StudioTransportKey](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioTransportKey-class.html): A large round key to play, pause or record.
-- [StudioDisplay](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioDisplay-class.html): A pane of glass set into the metal, to read content on.
-- [StudioControlLamp](https://pub.dev/documentation/studio_ui/latest/studio_parts/StudioControlLamp-class.html): A small lamp that says whether something is on.
+- [StudioKnob](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioKnob-class.html): A knob with marks round it.
+- [StudioTransportKey](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioTransportKey-class.html): A large round button to play, pause or record.
+- [StudioDisplay](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioDisplay-class.html): A card for content to read.
+- [StudioControlLamp](https://pub.dev/documentation/studio_ui/latest/studio_parts/StudioControlLamp-class.html): The light of a component, which gets brighter with the keyboard focus.

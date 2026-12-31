@@ -65,8 +65,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The terms and values, in order.
-- `dividers`: Whether hairlines show between the rows.
+- `items`: The labels and values, in order.
+- `dividers`: Whether there are lines between the rows.
 
 API: [ExpressiveDescriptionList](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveDescriptionList-class.html)
 

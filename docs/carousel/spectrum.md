@@ -70,17 +70,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `itemCount`: The number of slides.
-- `itemBuilder`: Builds a slide.
-- `controller`: Turns the slides from your own buttons.
-- `initialPage`: The first slide to show.
-- `viewportFraction`: How much of the width one slide takes. Below 1, part of the next slide shows.
-- `loop`: Whether the first slide follows the last.
-- `autoplayInterval`: The time between automatic turns. Null turns them off. They pause under the pointer, with the focus and under Reduce Motion.
-- `onPageChanged`: Called with the index of the new slide.
-- `semanticLabel`: The name of the carousel, for a screen reader.
-- `showControls`: Whether to show the buttons and dots under the slides.
-- `height`: The height of the slides. Null fills the height available, or uses 240 where there is no limit.
+- `itemCount`: The number of pages.
+- `itemBuilder`: Builds a page.
+- `controller`: Turns the pages from outside; null creates one.
+- `initialPage`: The index of the page shown at first.
+- `viewportFraction`: The width of a page, as a fraction of the carousel; below 1 the next pages are partly visible.
+- `loop`: Whether the first page follows the last.
+- `autoplayInterval`: The time after which it turns by itself; null for never.
+- `onPageChanged`: Called with the index of the page when it changes.
+- `semanticLabel`: The name for a screen reader.
+- `showControls`: Whether the buttons and dots are shown below it.
+- `height`: The height of a page; when null, the available height, or 220 where that has no limit.
 
 API: [SpectrumCarousel](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumCarousel-class.html)
 

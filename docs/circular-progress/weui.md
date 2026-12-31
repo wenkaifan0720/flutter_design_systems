@@ -49,8 +49,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `size`: How wide it is.
-- `semanticLabel`: What a screen reader says; the localized "Loading" when null.
+- `size`: The width.
+- `semanticLabel`: The name for a screen reader; "Loading" in the app's language when null.
 
 API: [WeSpinner](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeSpinner-class.html)
 

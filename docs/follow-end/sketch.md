@@ -81,10 +81,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll controller of the list.
-- `newCount`: How many rows came while the reader was elsewhere.
-- `onFollowingChanged`: Receives whether the list follows its end.
-- `child`: The list.
+- `controller`: The scroll controller of `child`.
+- `newCount`: How many rows came since the user scrolled away; 0 shows no number.
+- `onFollowingChanged`: Called with false when the user scrolls away from the end, and with true when the list follows it again.
+- `child`: The list, with the newest row last.
 
 API: [SketchFollowEnd](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchFollowEnd-class.html)
 

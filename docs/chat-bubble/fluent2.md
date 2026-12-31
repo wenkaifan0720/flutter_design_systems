@@ -243,14 +243,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `side`: Whose message: incoming at the start, outgoing (yours) at the end; mirrored right to left.
-- `text`: The words.
-- `position`: Where it stands in a run from one sender, from RawChatMessage.runPositionsOf: a run's messages sit close together.
-- `sender`: Who sent an incoming message, over the first of a run.
-- `time`: When it was sent, under the last of a run, in the reader's clock.
-- `status`: For yours: sending, sent, delivered, read or failed, drawn in words.
-- `onRetry`: Called by Try again on a message that failed.
-- `Fluent2ContextMenu`: Wraps a bubble: a long press, a right click, Shift+F10 or the Menu key opens its RawMenuEntry rows (Copy, Reply, Delete, Try again) on Fluent's menu surface.
+- `side`: Who sent it: `RawChatSide.outgoing` for the user of the app.
+- `text`: The text.
+- `position`: Whether it is the first or the last of several from the same sender.
+- `sender`: The name of the sender, shown above the first of their messages.
+- `time`: When it was sent, shown under the last message of a sender.
+- `status`: Whether it is being sent, was sent, was read or failed.
+- `onRetry`: Called by a "Try again" button under a message that failed; null shows none.
+- `Fluent2ContextMenu`: A menu for `child` that opens at the pointer on a right click or a long press, and with Shift+F10 or the Menu key.
 
 API: [Fluent2MessageBubble](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2MessageBubble-class.html)
 

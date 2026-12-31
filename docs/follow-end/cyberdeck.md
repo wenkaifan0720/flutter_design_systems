@@ -81,10 +81,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll controller of the list.
-- `newCount`: How many rows came while the reader was elsewhere.
-- `onFollowingChanged`: Receives whether the list follows its end.
-- `child`: The list.
+- `controller`: The scroll controller of `child`.
+- `newCount`: How many rows were added since the list stopped following; 0 shows no number.
+- `onFollowingChanged`: Called when the list stops or starts following its end.
+- `child`: A vertical scroll view with its newest row at the end.
 
 API: [CyberdeckFollowEnd](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckFollowEnd-class.html)
 

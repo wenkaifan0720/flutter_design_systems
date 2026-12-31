@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Condition applied by the chip.
-- `selected`: Whether the saved-items filter is active.
-- `onSelected`: Updates the filter when the reader activates the chip.
+- `label`: Its text.
+- `selected`: Whether it is chosen.
+- `onSelected`: Called with the new value; null disables it.
 
 API: [TermChip](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermChip-class.html)
 

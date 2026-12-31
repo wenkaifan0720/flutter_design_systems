@@ -1,6 +1,6 @@
 # Minimal
 
-A precise, quiet design system for Flutter: hairlines, dense rows, mono tabular figures and one primary colour, in light and dark mode, in its own palette or yours.
+A quiet design system for Flutter in the style of shadcn/ui: neutral greys, thin lines in place of boxes, small text and one accent colour. It suits an app that people work in for hours, with lists, tables and forms. Order and weight show what matters most, not frames or colours.
 
 General: for apps that follow an established design language.
 
@@ -13,6 +13,8 @@ General: for apps that follow an established design language.
 ```sh
 flutter pub add minimal_ui
 ```
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
@@ -29,7 +31,6 @@ import 'package:minimal_ui/minimal_ui.dart';
 
 void main() => runApp(
   const MinimalApp(
-    title: 'Books',
     home: MinimalScaffold(
       topBar: MinimalAppBar(title: 'Books'),
       body: MinimalListTile(
@@ -40,24 +41,100 @@ void main() => runApp(
 );
 ```
 
+## Build an app
+
+`MinimalApp` takes the place of `MaterialApp`; for a router there is `MinimalApp.router`. To keep your `MaterialApp`, put a `MinimalHost` in its `builder:`.
+
+`MinimalAppShell` is the frame of an app. It shows the main pages in a bar at the bottom of a phone, in a rail from 600 logical pixels wide and in a sidebar from 960. With `branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+Each page is a `MinimalScaffold`: a top bar, the content and a `footer` for its main action. Give the content of a wide window the width of `MinimalLayout.contentWidth(context)`, and a form that of `MinimalLayout.formWidth(context)`.
+
+In a `MinimalForm`, `MinimalForm.submit(context)` checks every `MinimalTextFormField`, shows each error under its field and moves the focus to the first.
+
+## Change the colours
+
+The accent is blue. For your own, make a theme for light and one for dark mode:
+
+```dart
+MinimalApp(
+  light: MinimalThemeData.from(
+    primary: const Color(0xFF2F7D5B),
+  ),
+  dark: MinimalThemeData.from(
+    primary: const Color(0xFF5FB98E),
+    brightness: Brightness.dark,
+  ),
+  home: const HomePage(),
+)
+```
+
+## Change the rest
+
+`MinimalThemeData.copyWith` takes these for the whole app:
+
+| Value | What it changes |
+| --- | --- |
+| `density` | How tall controls and rows are: `MinimalDensity.standard`, `comfortable` or `compact`, the default on a desktop. |
+| `shapeScheme` | The corners, such as `MinimalShapes(radius: 12).scheme`. |
+| `cardTreatment` | Cards: `MinimalCardTreatment.outlined`, `flat`, `inset`, `raised` or `tinted`. |
+| `hairline`, `borderWidth`, `focusWidth` | How thick the lines, the borders and the focus ring are. |
+| `elevation` | The shadow under menus, dialogs and toasts. `MinimalElevation.none` has none. |
+| `typeface`, `glyphs` | Your own typefaces and icons. |
+| `motion` | The animations. `MinimalMotion.off` turns them off. |
+
+A component's `style` changes only that component. In the theme, a style changes all components of its kind:
+
+```dart
+const round = MinimalStyle(
+  borderRadius: WidgetStatePropertyAll(
+    BorderRadius.all(Radius.circular(20)),
+  ),
+);
+
+// One button.
+MinimalButton(
+  style: round,
+  onPressed: save,
+  child: const Text('Save'),
+)
+
+// Every main button.
+MinimalThemeData.standard().copyWith(
+  components: const MinimalComponentThemes(
+    primaryButton: round,
+  ),
+)
+```
+
+To change more, copy a component's source into your app. What it is drawn with is in `package:minimal_ui/minimal_parts.dart`.
+
+## Languages and accessibility
+
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- Give a button that only has an icon, and any other control without text, a `semanticLabel`.
+- A ring in the accent colour shows the focus.
+- The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
+
+In a widget test that draws text, load the fonts first: `setUpAll(minimalLoadFonts)`.
+
 ## Style presets
 
-Default is the package’s own. The others are Dart code to copy into the app: [`presets/minimal_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/presets/minimal_presets.dart). Each link leads to one of them.
+Default is how the package looks without a preset. The others are Dart code to copy into the app: [`presets/minimal_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/presets/minimal_presets.dart). Each link leads to one of them.
 
-- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/default.md): A precise, quiet design system for Flutter: hairlines, dense rows, mono tabular figures and one primary colour, in light and dark mode, in its own palette or yours.
-- [Console](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/console.md): A terminal of a tool: cyan on slate, Geist Mono for every word, square corners, 28 px controls, 14 px checks and cards set into the page.
-- [Paper](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/paper.md): A sheet of warm paper: a cream page, terracotta, 12 px corners, roomy 44 px controls, 22 px choices and rows apart by space.
-- [Bento](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/bento.md): A lunch box: no lines, white boxes on a grey tray, every group of rows in its own box, and buttons as pills.
-- [Magazine](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/magazine.md): A printed page: large headings in Bodoni Moda, square corners, wide air, black ink, and fields that are a line to write on.
-- [Flip phone](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/flip_phone.md): A phone menu from 2003: square white boxes in thin dark outlines on lavender, with lime for the second button.
-- [Dairy](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/dairy.md): A milk carton: one ink prints every heading, label and button in round Outfit on butter.
-- [Merge](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/merge.md): A code review: lists in framed boxes under a grey head row, an orange line under the chosen tab, blue links, and green for the one button that finishes it.
-- [Swiss poster](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/swiss_poster.md): A concert poster from Zürich: one heavy grotesque set very large, a whole side printed in one red, and a thick rule where others draw a box.
-- [Metro map](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/metro_map.md): The map in the station: one thick coloured line runs past every page, what stands on it is outlined in its colour, and a choice is a stop.
-- [Pinboard](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/pinboard.md): A board of pins: soft boxes the colour of sand on white, no line anywhere, black where you are, and a single red.
-- [Control room](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/control_room.md): Screens that are watched all day: a dark side, a grey page, white panels with small corners, and much on them.
-- [Data centre](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/data_centre.md): The console of a large computer service: a dark bar across the window, white panels with round corners, and pills drawn in blue.
-- [E-reader](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/e_reader.md): A screen of paper and ink: a book typeface, firm outlines, no shadow and no motion, and what is chosen printed in reverse.
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/default.md)
+- [Console](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/console.md): Like a developer’s tool: cyan on blue-grey, the typeface Geist Mono, square corners and small controls.
+- [Paper](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/paper.md): A cream page with terracotta as the accent, round corners, tall controls, and space in place of lines between rows.
+- [Bento](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/bento.md): White boxes on a grey page, one for each group of rows, without lines, and buttons with round ends.
+- [Magazine](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/magazine.md): Like a printed page: large headings in Bodoni Moda, square corners, a lot of space, and fields that are only a line.
+- [Flip phone](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/flip_phone.md): Like a phone’s menu from 2003: white square boxes with thin dark outlines on lavender, and lime for the second button.
+- [Dairy](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/dairy.md): Like a milk carton: headings, labels and buttons in blue on butter yellow, or in butter yellow on dark brown in dark mode.
+- [Merge](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/merge.md): Like a code review: lists in boxes with a grey header, an orange line under the selected tab, blue links and one green button.
+- [Swiss poster](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/swiss_poster.md): Like a concert poster: very large, heavy letters, the navigation at the side on solid red, and thick lines in place of boxes.
+- [Metro map](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/metro_map.md): Like a map of the metro: a thick coloured line runs along every page, and an option looks like a stop on it.
+- [Pinboard](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/pinboard.md): Soft boxes the colour of sand on white, without lines, black for the page you are on and a single red.
+- [Control room](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/control_room.md): For screens that people watch all day: a dark side, white panels with small corners on grey, and a lot on each page.
+- [Data centre](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/data_centre.md): Like the console of a cloud service: a dark bar at the top, white panels with round corners, and blue buttons with round ends.
+- [E-reader](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/e_reader.md): Like an e-reader: a book typeface, dark outlines, no shadows, no animation, and light on dark for what is selected.
 
 Console, as an example:
 
@@ -84,15 +161,15 @@ void main() => runApp(
 );
 ```
 
-- Bento, after [HeroUI](https://heroui.com) (Apache-2.0)
-- Magazine, after [shadcn/ui’s Sera](https://ui.shadcn.com) (MIT)
-- Flip phone, after [Astryx’s Y2K theme](https://astryx.atmeta.com) (MIT)
-- Dairy, after [Astryx’s Butter theme](https://astryx.atmeta.com) (MIT)
-- Merge, after [GitHub Primer](https://primer.style) (MIT)
-- Metro map, after [Grommet](https://grommet.io) (Apache-2.0)
-- Pinboard, after [Gestalt](https://gestalt.pinterest.systems) (Apache-2.0)
-- Control room, after [Blueprint](https://blueprintjs.com) (Apache-2.0)
-- Data centre, after [Cloudscape](https://cloudscape.design) (Apache-2.0)
+- Bento, based on [HeroUI](https://heroui.com) (Apache-2.0)
+- Magazine, based on [shadcn/ui’s Sera](https://ui.shadcn.com) (MIT)
+- Flip phone, based on [Astryx’s Y2K theme](https://astryx.atmeta.com) (MIT)
+- Dairy, based on [Astryx’s Butter theme](https://astryx.atmeta.com) (MIT)
+- Merge, based on [GitHub Primer](https://primer.style) (MIT)
+- Metro map, based on [Grommet](https://grommet.io) (Apache-2.0)
+- Pinboard, based on [Gestalt](https://gestalt.pinterest.systems) (Apache-2.0)
+- Control room, based on [Blueprint](https://blueprintjs.com) (Apache-2.0)
+- Data centre, based on [Cloudscape](https://cloudscape.design) (Apache-2.0)
 
 - Magazine sets its headings in Bodoni Moda: [the font](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/assets/fonts/BodoniModa.ttf), listed under `fonts:` in the app’s `pubspec.yaml` ([licence](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/assets/fonts/BodoniModa-OFL.txt)).
 - Dairy sets its headings in Outfit: [the font](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/assets/fonts/Outfit.ttf), listed under `fonts:` in the app’s `pubspec.yaml` ([licence](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/assets/fonts/Outfit-OFL.txt)).
@@ -137,5 +214,5 @@ The text of each, with its code in Minimal, is at `https://wenkaifan0720.github.
 
 ## More in Minimal
 
-- [MinimalKitPanel](https://pub.dev/documentation/minimal_ui/latest/minimal_parts/MinimalKitPanel-class.html): The floating panel that menus and popovers stand on.
+- [MinimalKitPanel](https://pub.dev/documentation/minimal_ui/latest/minimal_parts/MinimalKitPanel-class.html): The panel of a menu, a popover or a list of options.
 - [MinimalCodeBlock](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalCodeBlock-class.html): A block of code, a command or a key, with a button that copies it.

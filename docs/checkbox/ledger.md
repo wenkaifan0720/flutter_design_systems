@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Names the choice.
-- `value`: Whether a receipt is requested.
-- `onChanged`: Updates the request when the checkbox changes.
+- `label`: The text beside it.
+- `value`: Whether it is checked; null is partly checked, with `tristate`.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [LedgerCheckbox](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerCheckbox-class.html)
 

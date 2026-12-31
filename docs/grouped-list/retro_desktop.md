@@ -63,10 +63,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The heading displayed above the content.
-- `footer`: Optional content below the main items.
-- `style`: Overrides the component’s themed appearance for this instance.
-- `children`: The child widgets in reading order.
+- `title`: The title above the panel.
+- `footer`: The text below the panel.
+- `style`: Its style, over the theme's.
+- `children`: The rows.
 
 API: [RetroDesktopListSection](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopListSection-class.html)
 

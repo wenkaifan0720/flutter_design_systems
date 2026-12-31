@@ -61,11 +61,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: Its glyph.
-- `semanticLabel`: What a screen reader hears for a glyph alone.
-- `onPressed`: Called on a press; null turns it off.
-- `label`: Its words beside the glyph, with `HologramFloatingButton.extended`.
-- `style`: Overrides, over `HologramThemeData.fabStyle`.
+- `icon`: The icon.
+- `semanticLabel`: The name for a screen reader, for a button without a label.
+- `onPressed`: Called on a tap; null disables the button.
+- `label`: The label beside the icon.
+- `style`: Its style, over `HologramThemeData.fabStyle`.
 
 API: [HologramFloatingButton](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramFloatingButton-class.html)
 

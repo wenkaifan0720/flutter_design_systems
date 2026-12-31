@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What the cap reads, as written.
-- `semanticLabel`: What a screen reader hears ("Control" for "Ctrl").
+- `label`: The label, shown as given.
+- `semanticLabel`: The name for a screen reader, as "Control"; null uses `label`.
 
 API: [StreamlineKbd](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineKbd-class.html)
 

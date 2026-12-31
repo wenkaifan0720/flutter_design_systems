@@ -78,16 +78,16 @@ void main() => runApp(
 ## Parameters
 
 - `options`: The options, in order.
-- `labelOf`: An option's words.
-- `value`: The options checked.
-- `onChanged`: Called with the options checked after a press; null turns the group off.
-- `isEnabled`: Whether an option takes a press.
-- `legendText`: The question, above the boxes.
-- `helperText`: A line of help under them.
-- `errorText`: What is wrong, under them.
-- `required`: Whether one must be checked (the legend says so to a screen reader).
-- `selectAllLabel`: The words of a parent box that checks them all; none when null.
-- `direction`: Whether the boxes stand in a column or wrap along a row.
+- `labelOf`: Returns the label of an option.
+- `value`: The checked options.
+- `onChanged`: Called with the checked options; null disables all of them.
+- `isEnabled`: Whether an option can be checked; null for all.
+- `legendText`: The question above the options.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `required`: Whether at least one must be checked.
+- `selectAllLabel`: The label of a checkbox above the options that checks all of them; null shows none.
+- `direction`: Whether the options are below each other or side by side.
 
 API: [PolariscopeCheckboxGroup](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeCheckboxGroup-class.html)
 

@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the setting in both states.
-- `value`: Whether reminders are on.
-- `onChanged`: Applies the new setting immediately.
+- `semanticLabel`: The name for a screen reader, when no label beside it says it.
+- `value`: Whether it is on.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [BrutalSwitch](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalSwitch-class.html)
 

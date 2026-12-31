@@ -64,11 +64,11 @@ void main() => runApp(
 ## Parameters
 
 - `child`: The row.
-- `startActions`: The actions a swipe towards the reading end shows, in reading order.
-- `endActions`: The actions a swipe towards the reading start shows, in reading order: the last stands at the edge.
+- `startActions`: The actions at the start of the row, in order.
+- `endActions`: The actions at the end of the row, in order.
 - `fullSwipe`: Whether a long swipe runs the outermost action.
-- `controller`: Opens and closes it from outside.
-- `onOpenChanged`: Called when it opens or closes.
+- `controller`: The controller that opens and closes it; null creates one.
+- `onOpenChanged`: Called with true when it opens and false when it closes.
 
 API: [AntSwipeAction](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntSwipeAction-class.html)
 

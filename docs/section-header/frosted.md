@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The main heading or row label.
-- `aside`: Places supporting text alongside the heading.
-- `trailing`: Places content at the reading end.
+- `title`: The title.
+- `aside`: The text at the end.
+- `trailing`: What is at the end, after `aside`.
 
 API: [FrostedSectionHeader](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedSectionHeader-class.html)
 

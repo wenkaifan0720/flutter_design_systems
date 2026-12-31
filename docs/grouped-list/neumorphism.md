@@ -62,10 +62,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `style`: Frame styling before the shared card component theme.
-- `label`: The text identifying this item or control.
-- `footer`: Optional text beneath the grouped rows.
-- `children`: The content widgets, in reading order.
+- `style`: The style; it overrides `NeumorphicThemeData.cardStyle`.
+- `label`: The title.
+- `footer`: The text below the rows.
+- `children`: The rows.
 
 API: [NeumorphicListSection](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicListSection-class.html)
 

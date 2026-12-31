@@ -66,9 +66,9 @@ void main() => runApp(
 ## Parameters
 
 - `menus`: The menus, in order.
-- `semanticLabel`: What a screen reader calls the bar.
-- `style`: Overrides, over `CarbonThemeData.menuBarStyle`: the strip's fill (`RawStyle.backgroundColor`) and the rule under it (`RawStyle.side`, else `RawStyle.sideColor`); each menu's name on it, for its state (selected while its menu is open, hovered, pressed, focused): its overlay (`RawStyle.overlayColor`) and corners (`RawStyle.borderRadius`), its text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), its padding (`RawStyle.padding`), its height (`RawStyle.minimumSize`; never under a finger's) and its pointer (`RawStyle.mouseCursor`).
-- `menuStyle`: Overrides for the menus it opens, over `CarbonThemeData.menuStyle`, as `CarbonMenu.style` reads them.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `CarbonThemeData.menuBarStyle`.
+- `menuStyle`: The style of the menus, over `CarbonThemeData.menuStyle`, as `CarbonMenu.style`.
 
 API: [CarbonMenuBar](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonMenuBar-class.html)
 

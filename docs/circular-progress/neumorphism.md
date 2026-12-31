@@ -53,10 +53,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the operation while it is running.
-- `size`: Sets the spinner size.
-- `value`: Sets determinate progress when a fraction is known.
-- `color`: Overrides the spinner's colour.
+- `semanticLabel`: The name for a screen reader; null says "Loading" in the user's language.
+- `size`: The width and height.
+- `value`: How far it is, from 0 to 1; null if it isn't known.
+- `color`: The colour; null uses the style's `backgroundColor`, or else the accent colour.
 
 API: [NeumorphicCircularProgressIndicator](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicCircularProgressIndicator-class.html)
 

@@ -1,18 +1,18 @@
 # Plain, a preset of Polariscope
 
-Stress as greys of the first order: no interference colours; outlines and touches still show.
+Greys in place of the rainbow colours. Outlines and a press still show.
 
 - Design system: [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope.md)
 - Package: [`polariscope_ui`](https://pub.dev/packages/polariscope_ui), added with `flutter pub add polariscope_ui`
 
 ## What it changes
 
-- Bands: 60% → 0%
-- Orders of colour: 2.4 → 0.4
+- Colour: 60% → 0%
+- Rainbows when pressed: 2.4 → 0.4
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `PolariscopeApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `PolariscopeApp` the settings that `main` gives it.
 
 ```dart
 // Plain, a preset of Polariscope.

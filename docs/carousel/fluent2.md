@@ -68,16 +68,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 - `children`: The slides.
-- `semanticLabel`: What a screen reader calls it.
-- `initialItem`: The first slide shown.
-- `looping`: Whether it runs past its ends.
-- `autoplay`: How long each slide stays, when it turns by itself.
-- `onChanged`: Told the slide it settles on.
-- `controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
-- `aspect`: The viewport's width over its height.
+- `semanticLabel`: The name for a screen reader.
+- `initialItem`: The index of the first slide shown.
+- `looping`: Whether the first slide follows the last.
+- `autoplay`: The time until the next slide comes by itself, with a button to pause; null doesn't move by itself.
+- `onChanged`: Called with the index of the new slide.
+- `controller`: Shows another slide from your code, and tells which one is shown.
+- `aspect`: The width of a slide divided by its height.
 
 API: [Fluent2CarouselView](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2CarouselView-class.html)
 

@@ -83,8 +83,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: Waiting, working, needs you, paused, done or failed.
-- `semanticLabel`: What a screen reader says in place of the state.
+- `state`: The state.
+- `semanticLabel`: What a screen reader reads; null reads the state in the user's language, and an empty one nothing.
 
 API: [BrutalWorkMark](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalWorkMark-class.html)
 

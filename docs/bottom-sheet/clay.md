@@ -40,8 +40,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading at the top of the panel.
-- `builder`: Builds the content inside the sheet.
+- `title`: The title of the sheet.
+- `builder`: Builds the content of the sheet.
 
 API: [showClayBottomSheet](https://pub.dev/documentation/clay_ui/latest/clay_ui/showClayBottomSheet.html)
 

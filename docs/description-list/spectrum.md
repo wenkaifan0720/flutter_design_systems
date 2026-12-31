@@ -71,9 +71,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The name of the value.
-- `child`: The value, usually a `Text`.
-- `size`: How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`.
+- `labelText`: The label.
+- `child`: The value.
+- `size`: The size of the text; when null, that of its form, or medium without one.
 
 API: [SpectrumLabeledValue](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumLabeledValue-class.html)
 

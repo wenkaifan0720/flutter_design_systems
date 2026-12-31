@@ -54,18 +54,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Controls the text; the field keeps its own when null.
-- `focusNode`: Its focus node.
-- `labelText`: The label above the field.
-- `hintText`: The hint shown while the field is empty.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it.
-- `prefixText`: The add-on before the label.
-- `suffixText`: The add-on after the text.
+- `controller`: The text; null creates a controller.
+- `focusNode`: The focus node; null creates one.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `prefixText`: The text before the field.
+- `suffixText`: The text after the field.
 - `keyboardType`: The keyboard to show.
-- `inputFormatters`: Rules for what may be entered.
-- `onChanged`: Called when the text changes.
-- `enabled`: Whether it takes input.
+- `inputFormatters`: What can be typed.
+- `onChanged`: Called as the text changes.
+- `enabled`: Whether it can be used.
 
 API: [SketchInputGroup](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchInputGroup-class.html)
 

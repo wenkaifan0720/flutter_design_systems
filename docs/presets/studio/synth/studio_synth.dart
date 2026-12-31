@@ -113,6 +113,6 @@ final StudioPreset synth = (
     brightness,
     indicator: const Color(0xFFFF4130),
     finish: const Color(0xFF34302E),
-    lightInk: const Color(0xFFB81E10),
+    lightInk: const Color(0xFFA30902),
   ),
 );

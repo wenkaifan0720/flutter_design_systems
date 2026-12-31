@@ -1,18 +1,18 @@
 # Vivid, a preset of Material 3 Expressive
 
-Colour first (full orange): rounder corners, heavy tight headings, a cookie button and avatars.
+Strong orange, rounder corners, heavy headings, and buttons and avatars in the shape of a cookie.
 
 - Design system: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md)
 - Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`
 
 ## What it changes
 
-- Corners: 12 px → 14 px
+- Corner radius: 12 px → 14 px
 - Avatars: round → shaped
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `ExpressiveApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `ExpressiveApp` the settings that `main` gives it.
 
 ```dart
 // Vivid, a preset of Material 3 Expressive.

@@ -129,12 +129,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The rows and their state.
-- `cellBuilder`: Builds the widget for a row and column.
-- `selectable`: Whether rows can be chosen.
-- `onActivate`: A row opened (Enter, or a double tap).
-- `empty`: The widget shown when there are no results.
-- `detailBuilder`: Builds what opens below a row.
+- `controller`: The rows and columns, with their sorting, selection and page.
+- `cellBuilder`: Builds a cell.
+- `selectable`: Whether rows can be selected.
+- `onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
+- `empty`: Shown when there is no row; "No results" in the app's language when null.
+- `detailBuilder`: Builds what a row shows below it when it is opened; null for a row that can't be opened.
 
 API: [LacquerDataTable](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerDataTable-class.html)
 

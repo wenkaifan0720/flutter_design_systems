@@ -63,8 +63,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The columns.
-- `rows`: Each row's text, one per column.
+- `columns`: The columns, in order.
+- `rows`: The rows, each with a text for every column.
 
 API: [StudioTable](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioTable-class.html)
 

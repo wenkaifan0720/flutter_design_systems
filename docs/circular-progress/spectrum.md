@@ -52,9 +52,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: How much is done, from 0 to 1. Null while that is not known: the ring turns.
-- `size`: Small, medium or large.
-- `semanticLabel`: What is in progress, for a screen reader.
+- `value`: How much is done, from 0 to 1; null when that isn't known.
+- `size`: The size: small is 16 wide, medium 32 and large 64; a quarter more for touch.
+- `semanticLabel`: The name for a screen reader; "Loading" in the app's language when null.
 
 API: [SpectrumProgressCircle](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumProgressCircle-class.html)
 

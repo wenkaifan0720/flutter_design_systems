@@ -1,13 +1,13 @@
-# Default, a preset of Hologram
+# Default, how Hologram looks without a preset
 
-Flutter controls drawn as projected light: one hue rising from emitter lines, lit edges over faint planes, a fine scan raster and crisp solid words, in dark or light mode.
+A design system for Flutter drawn as light in a dark room: glowing panes with bright edges, fine scan lines and sharp text, all in one colour.
 
 - Design system: [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram.md)
 - Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flutter pub add hologram_ui`
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `HologramApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `HologramApp` the settings that `main` gives it.
 
 ```dart
 // Hologram as it ships.

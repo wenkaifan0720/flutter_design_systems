@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the collection of selected tags.
-- `options`: Labels available to attach.
-- `values`: Labels already on the draft.
-- `onChanged`: Receives the updated collection after an addition or removal.
+- `labelText`: The label.
+- `options`: The options that the list suggests.
+- `values`: The chosen values, in order.
+- `onChanged`: Called with the new list when a value was added or removed.
 
 API: [ComicMultiSelect](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicMultiSelect-class.html)
 

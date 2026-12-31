@@ -1,14 +1,14 @@
 # Paper cut, a preset of Claymorphism
 
-Layers of card: a thin relief with crisp dark shadows, light from the top, small corners, a hairline round every piece, keys that stay put.
+Like layers of card: thin shapes with sharp dark shadows, light from above, small corners and a thin line around everything.
 
 - Design system: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md)
 - Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`
 
 ## What it changes
 
-- Corners: 16 px → 6 px
-- Relief: 100% → 40%
+- Corner radius: 9 px → 6 px
+- Puffiness: 100% → 40%
 - Shadow: 100% → 160%
 - Surface: satin → matte
 - Pressed: sinks → stays
@@ -16,7 +16,7 @@ Layers of card: a thin relief with crisp dark shadows, light from the top, small
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `ClayApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `ClayApp` the settings that `main` gives it.
 
 ```dart
 // Paper cut, a preset of Claymorphism.

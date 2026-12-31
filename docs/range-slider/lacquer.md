@@ -143,17 +143,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The range's two ends.
-- `onChanged`: Called with the new range as a thumb moves; null turns it off.
-- `min`: The least value.
-- `max`: The most.
-- `divisions`: How many steps; smooth when null.
-- `minGap`: How near the two ends may come.
-- `onChangeStart`: Called as a drag starts.
-- `onChangeEnd`: Called as it ends.
-- `valueText`: How a screen reader says each end; by default a whole percentage of the range.
-- `startLabel`: The lower thumb's name to a screen reader; null: the text's own.
-- `endLabel`: The upper thumb's name to a screen reader.
+- `values`: The start and the end of the range.
+- `onChanged`: Called with the new range while it changes; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `divisions`: The number of steps; when null, any value can be chosen.
+- `minGap`: The least distance between the two values.
+- `onChangeStart`: Called with the range when the user starts to change it.
+- `onChangeEnd`: Called with the range when a drag ends, such as to save it.
+- `valueText`: Writes a value for a screen reader; as a percentage of the range when null.
+- `startLabel`: The name of the lower knob for a screen reader; one in the app's language when null.
+- `endLabel`: The name of the upper knob for a screen reader; one in the app's language when null.
 
 API: [LacquerRangeSlider](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerRangeSlider-class.html)
 

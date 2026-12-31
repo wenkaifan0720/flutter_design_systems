@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: What it shows now. A new value changes what stands here.
-- `builder`: Builds what a value looks like.
-- `style`: How it changes: words cross in place, and icons shrink and grow into each other.
-- `alignment`: Where the old and the new meet while the size changes.
+- `value`: What is shown; a value unlike the last is a change.
+- `builder`: Builds what is shown for a value.
+- `style`: How it changes.
+- `alignment`: Where the old and the new stand while the width changes; null: where the old one stood, so that a word in the middle of a button stays there.
 
 API: [GlassSwap](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassSwap-class.html)
 

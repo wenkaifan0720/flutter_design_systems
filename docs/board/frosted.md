@@ -70,14 +70,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The columns with their cards.
-- `itemBuilder`: Builds what stands on a card.
-- `labelOf`: A card’s name for a screen reader.
-- `onMove`: Receives a card, where it was and where it goes. Your code moves it.
-- `canMove`: Whether a card may go to a place.
-- `keyOf`: Provides a stable identity for a card whose content changes.
-- `onActivate`: Runs when the reader opens a card.
-- `columnWidth`: A column’s width.
+- `columns`: The columns, from the start.
+- `itemBuilder`: Builds the content of a card.
+- `labelOf`: The name of a card for a screen reader.
+- `onMove`: Called when a card is moved; null keeps the cards in place.
+- `canMove`: Whether a card can go to a place; null allows all.
+- `keyOf`: The key of a card, which no other has; null uses the item itself.
+- `onActivate`: Called when a card is pressed, or with Enter; null for no action.
+- `columnWidth`: The width of a column when they don't all fit.
 
 API: [FrostedBoard](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedBoard-class.html)
 

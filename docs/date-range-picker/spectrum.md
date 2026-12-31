@@ -130,16 +130,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The chosen first and last day.
-- `onChanged`: Called with the chosen range. Null disables the field.
-- `firstDate`: The earliest day that can be chosen.
-- `lastDate`: The latest day that can be chosen.
-- `labelText`: The label above the field.
-- `helperText`: Help under the field.
-- `errorText`: An error message under the field. The outline turns red.
-- `currentDate`: The day marked as today. Null uses the device's date.
-- `months`: How many months the calendar shows beside each other.
-- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
+- `value`: The selected dates; null for none.
+- `onChanged`: Called when both dates are complete; null disables it.
+- `firstDate`: The first date that can be chosen.
+- `lastDate`: The last date that can be chosen.
+- `labelText`: The label.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `currentDate`: The day marked as today; the device's date when null.
+- `months`: How many months are side by side in the calendar.
+- `namedRanges`: Ranges to choose by name, such as "Last 7 days", beside or above the calendar.
 
 API: [SpectrumDateRangePicker](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumDateRangePicker-class.html)
 

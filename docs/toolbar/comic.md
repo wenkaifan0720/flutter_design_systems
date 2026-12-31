@@ -89,8 +89,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the toolbar for assistive technology.
-- `items`: Bold, Italic and Underline actions that take the chosen fill while `selected`, and Clear formatting.
+- `semanticLabel`: The name for a screen reader.
+- `items`: The buttons.
 
 API: [ComicButtonGroup](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicButtonGroup-class.html)
 

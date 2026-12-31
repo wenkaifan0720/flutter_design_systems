@@ -56,12 +56,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The groups. Each `OneChartSeries` has a label and points with an x and a y.
-- `semanticLabel`: What the chart shows, for a screen reader.
-- `formatX`: How values are written on the horizontal axis.
-- `valueFormat`: How values are written on the axis and next to the picked point.
-- `height`: The height of the chart.
-- `onActivePointChanged`: Called with the picked point as the pointer or the arrow keys move.
+- `series`: The series, each with its points in the order of x.
+- `semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
+- `formatX`: Writes an x value; null writes numbers in the app's language.
+- `valueFormat`: How the values are written.
+- `height`: The height, without the names of the series below; null is 200, or what the rows of a `OneBarChart` need.
+- `onActivePointChanged`: Called with the chosen point, or null when none is chosen any more.
 
 API: [OneScatterChart](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneScatterChart-class.html)
 

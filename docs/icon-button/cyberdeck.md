@@ -52,13 +52,13 @@ void main() => runApp(
 ## Parameters
 
 - `icon`: The icon.
-- `semanticLabel`: What the button does, for a screen reader.
-- `onPressed`: Called when it is pressed; null turns it off.
-- `isSelected`: Whether it is latched on; null for a button that does not latch.
-- `outlined`: Whether it is outlined in the line colour, as `CyberdeckButton` is.
-- `style`: Overrides for this button, over `CyberdeckThemeData.iconButtonStyle`.
-- `focusNode`: The button's focus node.
-- `autofocus`: Whether it takes focus when it first appears.
+- `semanticLabel`: The name for a screen reader.
+- `onPressed`: Called when pressed; null disables it.
+- `isSelected`: Whether it is on; null for a button that is never on or off.
+- `outlined`: Whether it has an outline, as a `CyberdeckButton`.
+- `style`: Its style, over `CyberdeckThemeData.iconButtonStyle`.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [CyberdeckIconButton](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckIconButton-class.html)
 

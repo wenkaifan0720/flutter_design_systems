@@ -82,10 +82,10 @@ void main() => runApp(
 ## Parameters
 
 - `text`: All the text so far.
-- `done`: Whether that is all of it.
-- `isNew`: Whether the words it starts with come in as well.
-- `style`: The style of the words, over that of the text around it.
-- `textAlign`: How the lines stand.
+- `done`: Whether the text is complete.
+- `isNew`: Whether the text there from the start comes in too.
+- `style`: The style of the words, over the `DefaultTextStyle`.
+- `textAlign`: How the lines stand; as the `DefaultTextStyle` says when null.
 
 API: [GlassArrivingText](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassArrivingText-class.html)
 

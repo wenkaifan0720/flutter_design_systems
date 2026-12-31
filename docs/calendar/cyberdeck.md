@@ -14,7 +14,6 @@ Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `fl
 
 ```dart
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class PickDay extends StatefulWidget {
   const PickDay({super.key});
@@ -74,15 +73,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `firstDate`: Earliest selectable date.
-- `lastDate`: Latest selectable date.
-- `selectedDate`: Initially selected single date.
-- `selectedRange`: Initially selected date range (when `mode` is `RawCalendarMode.range`).
-- `mode`: Selection mode (`single`, `range`, or `multi`).
-- `controller`: Optional external calendar controller.
-- `onChanged`: Called when a single day is selected.
-- `onRangeChanged`: Called when the selected range updates.
-- `style`: Overrides, over `CyberdeckThemeData.cardStyle`.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `selectedDate`: The day that is chosen at first.
+- `selectedRange`: The range that is chosen at first, with `RawCalendarMode.range`.
+- `mode`: Whether one day, a range or several days can be chosen.
+- `controller`: Reads and sets the chosen days and the month from outside.
+- `onChanged`: Called with the chosen day.
+- `onRangeChanged`: Called with the chosen range.
+- `style`: Its style, over `CyberdeckThemeData.calendarStyle` and `CyberdeckThemeData.cardStyle`.
 
 API: [CyberdeckCalendar](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckCalendar-class.html)
 

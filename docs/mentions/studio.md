@@ -99,9 +99,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `colorOf`: The colour of a mention in the text.
-- `child`: The text field, with a RawMentionsController.
+- `triggers`: The signs, with what each one offers.
+- `colorOf`: The colour of a piece; null uses the accent colour.
+- `child`: The text field, or a widget with it inside.
 
 API: [StudioMentions](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioMentions-class.html)
 

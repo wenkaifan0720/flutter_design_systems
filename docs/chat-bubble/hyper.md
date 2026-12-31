@@ -172,15 +172,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `side`: Whether the message was received or sent.
+- `side`: Who sent it.
 - `text`: The text of the message.
-- `position`: The message's place among several from one sender: single, first, middle or last.
-- `sender`: The sender's name, above their first message.
-- `time`: When it was sent, under the last message.
-- `status`: Whether your message is being sent, has arrived, was read or has failed.
-- `onRetry`: Called when someone presses Try again on a failed message.
-- `alwaysUse24HourFormat`: Whether to use the 24-hour format. Null follows the device.
-- `style`: The feel for this bubble: `corners` is how round it is, and `accent` colours your own messages.
+- `position`: Where it is among several messages of one person.
+- `sender`: The name of the sender, above the first of several messages.
+- `time`: When it was sent, below the last of several messages.
+- `status`: Whether a message of your own was sent, delivered or read, or failed.
+- `onRetry`: Called to send it again, if it failed.
+- `alwaysUse24HourFormat`: Whether the time is written with 24 hours; null follows the device.
+- `style`: Its style, over `HyperThemeData.chatBubbleStyle`: the background, the text, the corners and the space inside.
 
 API: [HyperChatBubble](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperChatBubble-class.html)
 

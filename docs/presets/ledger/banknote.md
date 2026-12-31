@@ -1,21 +1,21 @@
 # Banknote, a preset of Ledger
 
-An engraved note: laid paper, waved guilloche, an oval stamp, deckled tear lines, the roundest corners, roomy controls and choices 24 across, deeper shadows.
+Like a banknote: fine wave patterns, an oval stamp, the roundest corners, tall controls and deeper shadows.
 
 - Design system: [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md)
 - Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter pub add ledger_ui`
 
 ## What it changes
 
-- Corners: 6 px → 12 px
+- Corner radius: 6 px → 12 px
 - Paper: plain → laid
 - Slip edge: perforated → deckle
 - Stamp: round → oval
-- Controls: standard → roomy
+- Control size: standard → roomy
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `LedgerApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `LedgerApp` the settings that `main` gives it.
 
 ```dart
 // Banknote, a preset of Ledger.
@@ -23,7 +23,6 @@ It runs as it is; in an app of your own, give the same settings to `LedgerApp`.
 import 'dart:math' as math;
 
 import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 LedgerThemeData themeFor(Brightness brightness) =>
     banknoteStyle(banknoteColors(brightness));

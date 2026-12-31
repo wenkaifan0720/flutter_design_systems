@@ -64,16 +64,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The text; the field keeps its own when null.
-- `focusNode`: Its focus node.
-- `label`: Its name, above it.
-- `hintText`: What shows while it is empty.
-- `semanticLabel`: What a screen reader calls it; "Search" when there is no `label`.
-- `onChanged`: Called as the text changes (with '' when cleared).
-- `onEditingComplete`: Called on the keyboard's search key, before `onSubmitted`; given, the field keeps the focus.
-- `onSubmitted`: Called on the keyboard's search key.
-- `enabled`: Whether it takes input.
-- `autofocus`: Whether it takes focus when it appears.
+- `controller`: The text; null creates a controller.
+- `focusNode`: The focus node; null creates one.
+- `label`: The label above it.
+- `hintText`: Shown while it is empty.
+- `semanticLabel`: The name for a screen reader.
+- `onChanged`: Called when the text changes.
+- `onEditingComplete`: Called with Enter, before `onSubmitted`.
+- `onSubmitted`: Called with Enter.
+- `enabled`: Whether it can be used.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [StreamlineSearchField](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineSearchField-class.html)
 

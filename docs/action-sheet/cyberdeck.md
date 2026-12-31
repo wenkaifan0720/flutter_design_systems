@@ -62,9 +62,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: The context the sheet opens over.
-- `title`: Names the item or set of actions.
-- `actions`: The choices in reading order: `CyberdeckActionSheetItem`s, a loss marked `isDestructive`.
+- `context`: A context inside the app, below its navigator.
+- `title`: A title above the actions.
+- `actions`: The actions to choose from.
 
 API: [showCyberdeckActionSheet](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/showCyberdeckActionSheet.html)
 

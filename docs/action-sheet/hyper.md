@@ -64,11 +64,11 @@ void main() => runApp(
 ## Parameters
 
 - `context`: A context inside the app, below its navigator.
-- `actions`: The choices. Each `HyperSheetAction` has a label and `onPressed`, and can have an icon or `isDestructiveAction`.
-- `title`: A heading above the choices.
-- `message`: A line of text under the heading.
-- `cancelLabel`: The text of the Cancel button.
-- `style`: The feel for this sheet: `corners` is how round it is, and `accent` colours Cancel.
+- `actions`: The actions to choose from.
+- `title`: A title above the actions.
+- `message`: A text below the title.
+- `cancelLabel`: The label of the cancel button.
+- `style`: The style of this sheet, over the theme's.
 
 API: [showHyperActionSheet](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/showHyperActionSheet.html)
 

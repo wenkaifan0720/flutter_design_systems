@@ -52,10 +52,10 @@ void main() => runApp(
 ## Parameters
 
 - `checked`: Whether it is on.
-- `onChanged`: Called with whether it is on; null turns it off for good.
-- `child`: The word.
-- `icon`: An icon before the word.
-- `semanticLabel`: What a screen reader says in place of the word.
+- `onChanged`: Called with the new value; null disables it.
+- `child`: The text.
+- `icon`: An icon before the text.
+- `semanticLabel`: The name for a screen reader, instead of the text.
 
 API: [AntCheckableTag](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntCheckableTag-class.html)
 

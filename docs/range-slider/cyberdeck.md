@@ -139,14 +139,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Current start and end values.
-- `onChanged`: Called as either thumb moves; null disables the range slider.
-- `min`: Minimum bound.
-- `max`: Maximum bound.
-- `divisions`: Optional discrete step count.
-- `startLabel`: Semantic label for the start thumb.
-- `endLabel`: Semantic label for the end thumb.
-- `style`: Overrides, over `CyberdeckThemeData.sliderStyle`.
+- `values`: The start and the end of the range.
+- `onChanged`: Called with the new range; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `divisions`: How many steps there are; null allows every value.
+- `startLabel`: The name of the first handle for a screen reader.
+- `endLabel`: The name of the second handle for a screen reader.
+- `style`: Its style, over `CyberdeckThemeData.sliderStyle`: `backgroundColor` is for the handles and the line between them, `sideColor` or `side` for the rest of the line.
 
 API: [CyberdeckRangeSlider](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckRangeSlider-class.html)
 

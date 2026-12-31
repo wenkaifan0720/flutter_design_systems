@@ -56,10 +56,10 @@ void main() => runApp(
 
 - `value`: Whether it is on.
 - `onChanged`: Called when it is turned, by a finger, a key or a screen reader.
-- `color`: The colour of the track where it is on; a green when null.
-- `semanticLabel`: What a screen reader calls it.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
+- `color`: The colour of the track where it is on; when null, a green, and on a Mac the page's accent, as a Mac's switch is.
+- `semanticLabel`: The name for a screen reader.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [GlassSwitch](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassSwitch-class.html)
 

@@ -58,10 +58,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `initials`: Up to three characters (two letters, or a count such as `+12`), shown when there is no `child`.
-- `child`: A picture, usually an `Image`: shown inside the disc's rim.
-- `size`: Its diameter.
-- `semanticLabel`: Who it is, for a screen reader.
+- `initials`: Up to three letters, or a number such as "+12", shown when there is no `child`.
+- `child`: The picture, which fills the circle.
+- `size`: The diameter.
+- `semanticLabel`: The person's name, for a screen reader.
 
 API: [PolariscopeAvatar](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeAvatar-class.html)
 

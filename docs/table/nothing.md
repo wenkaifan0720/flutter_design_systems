@@ -70,10 +70,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The columns. Each `NothingTableColumn` has a label.
-- `rows`: The rows, with one widget for each column.
-- `striped`: Whether every second row has a background of its own.
-- `semanticLabel`: The name of the table, for a screen reader.
+- `columns`: The columns in their order.
+- `rows`: The rows, each with a cell for every column.
+- `striped`: Whether every second row has a grey background, in place of lines.
+- `semanticLabel`: The name for a screen reader.
 
 API: [NothingTable](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingTable-class.html)
 

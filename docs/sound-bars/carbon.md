@@ -102,10 +102,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `levels`: How loud each moment is, from 0 to 1.
-- `position`: How far it has played.
-- `duration`: How long it is.
-- `onSeek`: Receives where the reader moves to.
+- `levels`: How loud it is from start to end, each from 0 to 1.
+- `position`: How far it was heard.
+- `duration`: The whole length.
+- `onSeek`: Called with the place to play from; null for bars that can't be moved through.
 
 API: [CarbonSoundBars](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonSoundBars-class.html)
 

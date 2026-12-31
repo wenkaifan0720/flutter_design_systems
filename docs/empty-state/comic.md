@@ -62,10 +62,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The primary heading.
-- `body`: The main content of the page or section.
-- `art`: A ComicMark or a ComicThought, for what is missing.
-- `action`: The optional action beside this content.
+- `title`: What is missing, such as "No plans yet".
+- `body`: More text under the title, such as how something gets here.
+- `art`: Something above the title, such as an icon or a `ComicThought`.
+- `action`: A button below, as to add the first item.
 
 API: [ComicEmptyState](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicEmptyState-class.html)
 

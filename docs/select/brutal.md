@@ -59,10 +59,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Visible name of the selection field.
-- `items`: Paper sizes in menu order.
-- `value`: Currently committed paper size.
-- `onChanged`: Runs when the reader chooses a paper size.
+- `labelText`: The label above the field.
+- `items`: The choices.
+- `value`: The selected value; null shows `hintText`.
+- `onChanged`: Called with the chosen value; null disables the field.
 
 API: [BrutalSelect](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalSelect-class.html)
 

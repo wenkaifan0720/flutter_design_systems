@@ -52,20 +52,20 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Its text; the field makes its own when null.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `labelText`: What it asks for, over it.
-- `hintText`: Text shown while it is empty.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it.
-- `onChanged`: Called as the password changes.
-- `onSubmitted`: Called on the keyboard's action key.
-- `validator`: In a `RawForm`: what is wrong with the password, or null.
-- `onSaved`: In a `RawForm`: called with the password when the form saves.
-- `enabled`: Whether it takes input.
-- `autofillHints`: What autofill may offer: a password by default; give `AutofillHints.newPassword` where one is made.
-- `hideOnBlur`: Whether a shown password hides again when the focus leaves it.
-- `style`: Overrides, over `LacquerThemeData.textFieldStyle`.
+- `controller`: The controller of the text; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `onChanged`: Called when the text changes.
+- `onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
+- `validator`: Checks the text in a `RawForm`: it returns the error text, or null when all is well.
+- `onSaved`: Called with the text when the form is saved.
+- `enabled`: Whether it can be used.
+- `autofillHints`: What autofill can offer: a saved password by default.
+- `hideOnBlur`: Whether the password is hidden again when the field loses the focus.
+- `style`: Its style, over `LacquerThemeData.textFieldStyle`.
 
 API: [LacquerPasswordField](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerPasswordField-class.html)
 

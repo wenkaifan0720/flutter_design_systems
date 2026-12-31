@@ -53,18 +53,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `length`: How many characters the code has.
-- `controller`: The code, when the caller holds it.
-- `focusNode`: Its focus.
-- `onChanged`: Called with the code as it changes.
-- `onCompleted`: Called with the code once every cell holds a character.
-- `label`: The words over it.
-- `helperText`: Help under it.
-- `errorText`: An error under it.
-- `obscureText`: Whether the characters are hidden.
-- `enabled`: Whether it takes a code.
-- `autofocus`: Whether it takes focus when it appears.
-- `semanticLabel`: What a screen reader calls it; `label` when null.
+- `length`: The number of digits.
+- `controller`: The code; null creates a controller.
+- `focusNode`: The focus node; null creates one.
+- `onChanged`: Called when the code changes.
+- `onCompleted`: Called with the complete code.
+- `label`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, shown instead of `helperText`.
+- `obscureText`: Whether the digits show as dots.
+- `enabled`: Whether it can be used.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `semanticLabel`: The name for a screen reader; null uses `label`.
 
 API: [StreamlineOtpField](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineOtpField-class.html)
 

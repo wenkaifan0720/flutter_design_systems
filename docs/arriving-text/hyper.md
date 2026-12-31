@@ -81,11 +81,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: All the text so far.
-- `done`: Whether that is all of it.
-- `isNew`: Whether the words it starts with come in as well.
-- `textStyle`: The style of the text. By default the body text.
-- `style`: Only its `motion` counts: how the words come in.
+- `text`: The text so far.
+- `done`: Whether the text is complete.
+- `isNew`: Whether the text it starts with appears word by word too, as for the next paragraph of the same text.
+- `textStyle`: The style of the text, over the `DefaultTextStyle`.
+- `style`: Its style, over `HyperThemeData.arrivingTextStyle`.
 
 API: [HyperArrivingText](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperArrivingText-class.html)
 

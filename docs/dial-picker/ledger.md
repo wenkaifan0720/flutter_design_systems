@@ -49,15 +49,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The temperature: 21.
-- `onChanged`: Called as a press, a drag or a key moves it.
-- `min, max`: The dial's ends: 10 and 30 °C.
-- `step`: The step it snaps to: half a degree.
-- `pageStep`: The step of Page Up and Page Down.
-- `label`: Its name, under the value: Thermostat.
-- `valueFormat`: How the value is written: suffix ' °C', one decimal.
-- `size`: The dial's width.
-- `dial`: A value picked on a printed instrument dial, a fine-ruled scale round two thirds of a turn with its figures inside the rules, a band hatched from the least value to the picked one and a hairline needle; the value stands in the scale's open foot, a double rule under it while the keyboard's focus is on it. It grows with the text.
+- `value`: The number that is picked.
+- `onChanged`: Called with the new value; null disables it.
+- `min`: The least value.
+- `max`: The greatest value.
+- `step`: The step from one value to the next.
+- `pageStep`: How far Page Up and Page Down change it; null takes a tenth of the range.
+- `label`: The label below the value.
+- `valueFormat`: How the value is written, such as with a unit; null writes only the number.
+- `size`: Its size at the normal text size; it grows with the text and shrinks to fit.
 
 API: [LedgerDialPicker](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerDialPicker-class.html)
 

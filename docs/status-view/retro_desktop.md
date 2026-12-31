@@ -61,10 +61,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `status`: Selects the error presentation.
-- `title`: Heading that names the failure.
-- `message`: Explains the interruption.
-- `onRetry`: Handles the retry action.
+- `status`: What it shows.
+- `title`: The title; without one, a view that is loading says so in the app's language.
+- `message`: The text below the title.
+- `onRetry`: Called when "Try again" is pressed; null shows no such button.
 
 API: [RetroDesktopStatusView](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopStatusView-class.html)
 

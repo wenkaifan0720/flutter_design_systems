@@ -59,10 +59,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Visible name of the selection field.
-- `items`: Paper sizes in menu order.
-- `value`: Currently committed paper size.
-- `onChanged`: Runs when the reader chooses a paper size.
+- `labelText`: The label above it.
+- `items`: The choices.
+- `value`: The chosen value; null shows `hintText`.
+- `onChanged`: Called with the value chosen; null disables the select.
 
 API: [GlossSelect](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossSelect-class.html)
 

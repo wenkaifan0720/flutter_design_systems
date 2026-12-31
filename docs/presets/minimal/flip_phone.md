@@ -1,27 +1,26 @@
 # Flip phone, a preset of Minimal
 
-A phone menu from 2003: square white boxes in thin dark outlines on lavender, with lime for the second button.
+Like a phone’s menu from 2003: white square boxes with thin dark outlines on lavender, and lime for the second button.
 
 - Design system: [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md)
-- After: [Astryx’s Y2K theme](https://astryx.atmeta.com), MIT
+- Based on: [Astryx’s Y2K theme](https://astryx.atmeta.com), MIT
 - Package: [`minimal_ui`](https://pub.dev/packages/minimal_ui), added with `flutter pub add minimal_ui`
 
 ## What it changes
 
-- Lines: 1 px → 0.5 px
-- Corners: 8 px → square
-- Labels: rounded → pills
-- Icon lines: 1.8 px → 2 px
+- Border thickness: 1 px → 0.5 px
+- Corner radius: 8 px → square
+- Tag shape: rounded → pills
+- Icon line width: 1.8 px → 2 px
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `MinimalApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `MinimalApp` the settings that `main` gives it.
 
 ```dart
-// Flip phone, a preset of Minimal after Astryx’s Y2K theme (MIT).
+// Flip phone, a preset of Minimal based on Astryx’s Y2K theme (MIT).
 // Add the package first: flutter pub add minimal_ui
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 MinimalThemeData themeFor(Brightness brightness) =>
     flipPhoneStyle(flipPhoneColors(brightness));

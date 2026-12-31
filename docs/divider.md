@@ -53,11 +53,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The words in it.
-- `align`: Where `child` stands.
+- `child`: The text in it.
+- `align`: Where `child` is.
 - `dashed`: Whether the line is dashed.
-- `plain`: Whether `child` looks like running text and not like a heading.
-- `size`: How much room it has over and under it: 8, 16 or 24.
+- `plain`: Whether `child` looks like normal text instead of a small heading, on a desktop.
+- `size`: The size, which sets the space above and below it on a desktop.
 
 API: [AntDivider](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntDivider-class.html)
 

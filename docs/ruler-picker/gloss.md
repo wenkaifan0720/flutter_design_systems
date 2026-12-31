@@ -49,12 +49,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The value under the indicator: 68 kg. A drag or a fling calls onChanged at each step it crosses; null turns the picker off.
-- `min, max, step`: The scale: 30 to 200 kg by whole kilograms. A fling settles on a step and stops at the ends.
-- `majorEvery`: How many steps from one labelled tick to the next: 10.
-- `format`: How the value is written over the scale, under its long ticks and to a screen reader: '68 kg'.
-- `semanticLabel`: What a screen reader calls the slider: Weight.
-- `(look)`: Drawn from the slider: the scale runs in its pressed well, fine ticks cut into the floor and a figure under each long one, under a mark of the slider's jade gel; the value stands over the well in the headline's figures. Held by the keys the well lights jade from inside, as a field's does; in error it takes the danger edge, the mark turns ruby and the value takes the danger ink.
+- `value`: The value, between `min` and `max`.
+- `onChanged`: Called with each new value; null disables the ruler.
+- `min`: The scale's lowest value.
+- `max`: The scale's highest value.
+- `step`: The step between two marks.
+- `majorEvery`: How many steps there are between two numbers.
+- `format`: The value as text, on the ruler and for a screen reader; null shows the number.
+- `semanticLabel`: The name for a screen reader.
 
 API: [GlossRulerPicker](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossRulerPicker-class.html)
 

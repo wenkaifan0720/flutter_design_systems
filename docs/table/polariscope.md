@@ -67,9 +67,9 @@ void main() => runApp(
 ## Parameters
 
 - `columns`: The columns.
-- `rows`: The rows, a widget for each column.
-- `striped`: Whether every other row is tinted.
-- `semanticLabel`: What a screen reader calls the table.
+- `rows`: The rows.
+- `striped`: Whether every second row has a light background.
+- `semanticLabel`: The name for a screen reader.
 
 API: [PolariscopeTable](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeTable-class.html)
 

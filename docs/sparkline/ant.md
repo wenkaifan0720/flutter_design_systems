@@ -68,11 +68,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The values, the oldest first.
-- `semanticLabel`: What the line says, for a screen reader; null, nothing: where words beside it say it already.
-- `width`: How wide it is; null fills the room.
-- `height`: How high it is.
-- `filled`: Whether the field under the line is full.
+- `values`: The values, with the oldest first.
+- `semanticLabel`: The name for a screen reader; null when a text beside it says the same.
+- `width`: The width; all the available space when null.
+- `height`: The height.
+- `filled`: Whether the area below the line is filled.
 
 API: [AntSparkline](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntSparkline-class.html)
 

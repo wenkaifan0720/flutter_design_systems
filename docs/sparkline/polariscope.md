@@ -68,11 +68,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The values, oldest first; null: a gap.
-- `semanticLabel`: What the line shows, for a screen reader: say the trend.
-- `color`: The line's ink; null: the key ink.
-- `width`: The line's width.
-- `height`: The line's height.
+- `values`: The values, in order; null where one is missing.
+- `semanticLabel`: The name for a screen reader.
+- `color`: The colour of the line; that of main buttons when null.
+- `width`: The width.
+- `height`: The height.
 
 API: [PolariscopeSparkline](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeSparkline-class.html)
 

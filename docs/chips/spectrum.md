@@ -51,14 +51,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The text of the tag.
-- `selected`: Whether the tag is on.
-- `onSelected`: Called with the new value when the tag is pressed.
-- `onPressed`: Called when the tag is pressed, for one that does something instead of being on or off.
-- `onRemoved`: Shows a cross at the end of the tag. Called when the cross is pressed.
-- `removeLabel`: The name of the cross, for a screen reader. By default "Delete" and the text of the tag.
-- `icon`: An icon before the text.
-- `emphasized`: Whether a tag that is on is blue and not black.
+- `label`: The label.
+- `selected`: Whether it is selected.
+- `onSelected`: Called with the new value when pressed; null means it can't be selected.
+- `onPressed`: Called when pressed, for a tag that does something else than being selected.
+- `onRemoved`: Called when its remove button is pressed; null shows no button.
+- `removeLabel`: The name of the remove button for a screen reader; "Delete" and the label when null.
+- `icon`: An icon or a small avatar before the label.
+- `emphasized`: Whether it has the accent colour while it is selected, instead of black.
 
 API: [SpectrumTag](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumTag-class.html)
 

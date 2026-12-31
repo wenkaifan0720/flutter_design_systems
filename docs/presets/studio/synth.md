@@ -1,6 +1,6 @@
 # Synth, a preset of Studio
 
-Matte plastic, LED segment figures, small knurled knobs, big rubber pads with legends lit from behind, bar lamps; its own colours are dark plastic under a red light.
+Like a synthesizer: dark plastic, red digits, small knobs and large rubber buttons with lit labels.
 
 - Design system: [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio.md)
 - Package: [`studio_ui`](https://pub.dev/packages/studio_ui), added with `flutter pub add studio_ui`
@@ -8,14 +8,14 @@ Matte plastic, LED segment figures, small knurled knobs, big rubber pads with le
 ## What it changes
 
 - Panel: brushed → smooth
-- Legends: printed → backlit
+- Labels: printed → backlit
 - Lamps: round → bar
-- Figures: typeset → in segments
-- Key travel: 100% → 160%
+- Numbers: typeset → in segments
+- Button travel: 100% → 160%
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `StudioApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `StudioApp` the settings that `main` gives it.
 
 ```dart
 // Synth, a preset of Studio.
@@ -133,7 +133,7 @@ final StudioPreset synth = (
     brightness,
     indicator: const Color(0xFFFF4130),
     finish: const Color(0xFF34302E),
-    lightInk: const Color(0xFFB81E10),
+    lightInk: const Color(0xFFA30902),
   ),
 );
 ```

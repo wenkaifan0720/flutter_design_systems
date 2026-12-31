@@ -1,19 +1,19 @@
 # Phosphor, a preset of Terminal
 
-One glowing colour on a black tube in dark mode, the printer's paper with green bars in light mode: heavy frames, bigger letters, a steady block cursor and no second hue anywhere.
+Like an old monitor: one glowing colour on black in dark mode, and printer paper with green stripes in light mode.
 
 - Design system: [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal.md)
 - Package: [`terminal_ui`](https://pub.dev/packages/terminal_ui), added with `flutter pub add terminal_ui`
 
 ## What it changes
 
-- Frame weight: 1 px → 2 px
-- Letters: 15 px → 16 px
+- Line width: 1 px → 2 px
+- Text size: 15 px → 16 px
 - Glow: 0% → 20%
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `TermApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `TermApp` the settings that `main` gives it.
 
 ```dart
 // Phosphor, a preset of Terminal.

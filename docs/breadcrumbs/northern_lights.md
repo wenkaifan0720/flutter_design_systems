@@ -64,8 +64,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `crumbs`: The path from the top level to the current page. Each `AuroraCrumb` has a label; a parent also has `onPressed`.
-- `semanticLabel`: The name of the path, for a screen reader.
+- `crumbs`: The steps, the current page last.
+- `semanticLabel`: The name for a screen reader.
 
 API: [AuroraBreadcrumb](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraBreadcrumb-class.html)
 

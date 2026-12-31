@@ -58,9 +58,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: What sits on it.
-- `padding`: Sets the space between the frame and its content.
-- `style`: Its style, over StudioThemeData.panelStyle.
+- `child`: The content.
+- `padding`: The space round `child`; null is 16 on all sides.
+- `style`: Its style, over `StudioComponentThemes.panel`.
 
 API: [StudioPanel](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioPanel-class.html)
 

@@ -58,10 +58,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: Pickup and Courier in reading order.
-- `value`: The single chosen delivery method.
-- `onChanged`: Updates the confirmation when another method is chosen.
-- `labelText`: Names the choice the group represents.
+- `options`: The options.
+- `value`: The selected value; null for none.
+- `onChanged`: Called with the selected value; null disables the group.
+- `labelText`: The label above the group.
 
 API: [FrostedRadioGroup](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedRadioGroup-class.html)
 

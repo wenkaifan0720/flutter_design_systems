@@ -1,19 +1,19 @@
 # Noir pulp, a preset of Comic
 
-Crosshatch, a heavy brush and a print thrown toward the start, off register, on aged paper.
+Like an old crime comic: crossed lines for shade, heavy brush lines and deep shadows, on aged paper.
 
 - Design system: [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic.md)
 - Package: [`comic_ui`](https://pub.dev/packages/comic_ui), added with `flutter pub add comic_ui`
 
 ## What it changes
 
-- Corners: square → 2 px
+- Corner radius: square → 2 px
 - Pen: technical → brush
-- Dots apart: 9 px → 7 px
+- Dot spacing: 9 px → 7 px
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `ComicApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `ComicApp` the settings that `main` gives it.
 
 ```dart
 // Noir pulp, a preset of Comic.

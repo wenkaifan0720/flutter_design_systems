@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `selectedDate`: Day marked on the grid.
-- `onDateChanged`: Receives the chosen day.
-- `firstDate`: First day available.
-- `lastDate`: Last day available.
+- `selectedDate`: The chosen day.
+- `onDateChanged`: Called with the day chosen; null disables it.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
 
 API: [GlossCalendar](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossCalendar-class.html)
 

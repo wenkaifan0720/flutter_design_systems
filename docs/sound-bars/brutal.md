@@ -103,10 +103,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `levels`: How loud each moment is, from 0 to 1.
-- `position`: How far it has played.
-- `duration`: How long it is.
-- `onSeek`: Receives where the reader moves to.
+- `levels`: The loudness from the start to the end, 0 to 1, with as many values as you like.
+- `position`: The position of the player.
+- `duration`: The length.
+- `onSeek`: Called with a new position; null when it can't be changed.
 
 API: [BrutalSoundBars](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalSoundBars-class.html)
 

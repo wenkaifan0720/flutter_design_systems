@@ -64,9 +64,9 @@ void main() => runApp(
 ## Parameters
 
 - `columns`: The columns.
-- `rows`: The rows, a string per column.
-- `minColumnWidth`: The width under which a column stops shrinking and the table scrolls.
-- `style`: Its style, over BrutalThemeData.dataTableStyle.
+- `rows`: The rows, with a text for each column.
+- `minColumnWidth`: The least width of a column.
+- `style`: Its style, over `BrutalThemeData.dataTableStyle`.
 
 API: [BrutalTable](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalTable-class.html)
 

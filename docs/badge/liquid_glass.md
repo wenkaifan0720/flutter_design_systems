@@ -64,7 +64,7 @@ void main() => runApp(
 
 - `count`: The number shown; none at 0.
 - `label`: A short word shown in place of a count.
-- `place`: Where it stands on `child`.
+- `place`: Where it is on `child`.
 - `child`: What it marks.
 
 API: [GlassBadge](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassBadge-class.html)

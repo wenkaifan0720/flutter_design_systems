@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Its nodes.
-- `labelOf`: A node's label.
-- `iconOf`: A node's icon; null: none.
-- `onActivate`: Called when a node is opened.
-- `semanticLabel`: What a screen reader calls it.
+- `controller`: The nodes, and which are open and selected.
+- `labelOf`: A node's text.
+- `iconOf`: The icon of a node; null for none.
+- `onActivate`: Called with a node on Enter, or on a press on a node with nothing inside; null makes Enter open and close it.
+- `semanticLabel`: The name for a screen reader.
 
 API: [SketchTree](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchTree-class.html)
 

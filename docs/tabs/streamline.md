@@ -53,10 +53,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: The sections, each a `StreamlineTab` with a label.
-- `selectedIndex`: The section shown.
-- `onChanged`: Receives the chosen section's index.
-- `semanticLabel`: Names the tab list for a screen reader.
+- `tabs`: The tabs, in order.
+- `selectedIndex`: The index of the open tab.
+- `onChanged`: Called with the index of the tab the user chose.
+- `semanticLabel`: The name for a screen reader.
 
 API: [StreamlineTabBar](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineTabBar-class.html)
 

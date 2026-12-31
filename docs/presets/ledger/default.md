@@ -1,13 +1,13 @@
-# Default, a preset of Ledger
+# Default, how Ledger looks without a preset
 
-A Flutter design system kept in ink: warm paper, ink rules where other design systems draw boxes, dot leaders, engraved figures and mono amounts, in light and dark mode.
+A design system for Flutter that looks like an account book: warm paper, thin lines in place of boxes, serif headings and amounts in columns.
 
 - Design system: [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md)
 - Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter pub add ledger_ui`
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `LedgerApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `LedgerApp` the settings that `main` gives it.
 
 ```dart
 // Ledger as it ships.

@@ -58,12 +58,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the attachment field.
-- `onPick`: Opens the browser’s file chooser.
-- `files`: Files already selected.
-- `onRemove`: Removes the chosen file from this example.
-- `hintText`: Text on the picker button.
-- `note`: Optional size or format guidance below the button.
+- `labelText`: The label above it.
+- `onPick`: Called when pressed; null disables it.
+- `files`: The attached files.
+- `onRemove`: Called by a file's remove button; null shows none.
+- `hintText`: The text in the box; null takes `LedgerLocalizations.attachHint`.
+- `note`: A short text below `hintText`, such as the greatest size of a file.
 
 API: [LedgerFileUpload](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerFileUpload-class.html)
 

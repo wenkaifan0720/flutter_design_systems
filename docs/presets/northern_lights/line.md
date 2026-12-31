@@ -1,6 +1,6 @@
 # Line, a preset of Northern Lights
 
-Light in the line alone, with nothing rising from it.
+Only the thin bright line on the edges, without the colours that rise from it.
 
 - Design system: [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/northern_lights.md)
 - Package: [`northern_lights_ui`](https://pub.dev/packages/northern_lights_ui), added with `flutter pub add northern_lights_ui`
@@ -13,7 +13,7 @@ Light in the line alone, with nothing rising from it.
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `AuroraApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `AuroraApp` the settings that `main` gives it.
 
 ```dart
 // Line, a preset of Northern Lights.

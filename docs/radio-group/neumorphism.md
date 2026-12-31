@@ -58,10 +58,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: Pickup and Courier in reading order.
-- `value`: The single chosen delivery method.
-- `onChanged`: Updates the confirmation when another method is chosen.
-- `semanticLabel`: Names the choice the group represents.
+- `options`: The options, in order.
+- `value`: The value of the chosen option; null for none.
+- `onChanged`: Called with the value of the chosen option; null disables the group.
+- `semanticLabel`: The name for a screen reader.
 
 API: [NeumorphicRadioGroup](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicRadioGroup-class.html)
 

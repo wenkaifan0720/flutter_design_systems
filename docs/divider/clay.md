@@ -55,8 +55,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `indent`: Where it starts.
-- `endIndent`: How far before the end it stops.
+- `indent`: The space before the line.
+- `endIndent`: The space after the line.
 
 API: [ClayGroove](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayGroove-class.html)
 

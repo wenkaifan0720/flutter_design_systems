@@ -20,10 +20,12 @@ import 'package:carbon_ui/carbon_ui.dart';
 // Units set smaller than the figure, on its baseline.
 const _unit = TextStyle(fontSize: 20);
 
+// Side by side the tiles are equally high and their numbers have one size.
+// Where there is no room, they stand one under another.
 class ReadWeeklyFigures extends StatelessWidget {
   const ReadWeeklyFigures({super.key});
 
-  static const _tiles = [
+  static const _stats = [
     CarbonStat(
       label: Text('Revenue'),
       value: Text(r'$12,400'),
@@ -62,27 +64,23 @@ class ReadWeeklyFigures extends StatelessWidget {
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 720),
       child: LayoutBuilder(
-        // A row of tiles on one baseline where they fit, else one under another.
         builder: (context, box) => box.maxWidth < 520
-            ? Column(
+            ? const Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, tile) in _tiles.indexed) ...[
-                    if (i > 0) const SizedBox(height: 12),
-                    tile,
-                  ],
-                ],
+                spacing: 12,
+                children: _stats,
               )
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  for (final (i, tile) in _tiles.indexed) ...[
-                    if (i > 0) const SizedBox(width: 12),
-                    Expanded(child: tile),
-                  ],
-                ],
+            : RawStatGroup(
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      for (final stat in _stats) Expanded(child: stat),
+                    ],
+                  ),
+                ),
               ),
       ),
     ),
@@ -98,18 +96,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What the figure is: a Text (Revenue, Refunds, Focus time this week).
-- `value`: The figure: a Text ($12,400); units smaller in a Text.rich (15h 45m).
-- `change`: How much it moved, without a sign: 12%. The card draws the sign and Carbon's arrow.
-- `trend`: Which way it moved: up, down or flat.
-- `increaseIsPositive`: Whether a rise is good; false for Refunds, so its fall shows in support-success.
-- `comparison`: The period it is compared with: vs last month.
-- `history`: Recent values, drawn as a sparkline under the change; the card says the figure, not the history.
-- `historySummary`: The history's gist for a screen reader: Rising over six months.
-- `note`: A line under all.
-- `semanticLabel`: The name a screen reader hears when label is not a Text.
-- `semanticValue`: The figure a screen reader hears when value is not a Text.
-- `onPressed`: Makes the card a clickable tile.
+- `label`: What the number is, usually a `Text`.
+- `value`: The number, usually a `Text`.
+- `change`: How much it changed, without a sign, such as "12%".
+- `trend`: Whether it went up, down or stayed the same.
+- `increaseIsPositive`: Whether going up is good.
+- `comparison`: What it is compared to, such as "vs last month".
+- `history`: Earlier values for a small chart, the oldest first; null for no chart.
+- `historySummary`: What a screen reader reads for the chart, such as "rising for 6 weeks".
+- `note`: A line below everything, such as "4 more than last year".
+- `semanticLabel`: The name for a screen reader; null uses the text of `label`.
+- `semanticValue`: The number for a screen reader; null uses the text of `value`.
+- `onPressed`: Called when pressed; null for a card that isn't a button.
 
 API: [CarbonStat](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonStat-class.html)
 

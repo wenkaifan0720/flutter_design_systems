@@ -49,16 +49,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The number under the line.
-- `onChanged`: Called with each number the line passes; null turns it off.
-- `min`: The least number.
-- `max`: The greatest number.
-- `step`: The number from one mark to the next.
-- `majorEvery`: Every how many marks one is long and has its number.
-- `format`: The words of a number, such as "62.5 kg".
-- `semanticLabel`: Its name for a screen reader.
-- `onChangeStart`: Called as a drag begins.
-- `onChangeEnd`: Called as a drag ends.
+- `value`: The value, between `min` and `max`.
+- `onChanged`: Called with the new value while it changes; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `step`: How much one step changes the value.
+- `majorEvery`: How many steps are between two numbers on the ruler.
+- `format`: Writes a value, such as "62.5 kg", also for a screen reader; the number when null.
+- `semanticLabel`: The name for a screen reader.
+- `onChangeStart`: Called with the value when a drag starts.
+- `onChangeEnd`: Called with the value when a drag ends.
 
 API: [WeRulerPicker](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeRulerPicker-class.html)
 

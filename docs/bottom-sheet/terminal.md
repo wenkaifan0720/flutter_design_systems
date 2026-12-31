@@ -48,9 +48,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading inside the terminal panel.
-- `child`: Contents of the panel.
-- `footer`: Keyboard hint along the lower edge.
+- `title`: Its title.
+- `child`: Its content.
+- `footer`: The text in the bottom of the frame; it says "esc close" in the app's language if you give none.
 
 API: [TermSheet](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermSheet-class.html)
 

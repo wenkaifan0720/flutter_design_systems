@@ -193,13 +193,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The field's name, over its window.
-- `hintText`: Words in an empty window.
-- `onChanged`: Called with the text as it changes.
-- `controller`: The text; null keeps its own.
-- `helperText`: Help under the field.
-- `errorText`: An error under the field; the red jewel at the window's end lights.
-- `suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `label`: The label above it.
+- `hintText`: Printed on the dial while the field is empty.
+- `onChanged`: Called when the text changes.
+- `controller`: The text; null creates a controller.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, shown instead of `helperText`.
+- `suggestion`: How the text could go on: the whole text, with what is typed at its beginning.
 
 API: [StreamlineTextField](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineTextField-class.html)
 

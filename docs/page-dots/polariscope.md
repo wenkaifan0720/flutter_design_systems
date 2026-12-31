@@ -51,10 +51,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: How many pages.
-- `page`: The current page, from 0.
-- `onPageChanged`: Called with the page a dot goes to; null leaves the dots to show the page alone.
-- `pageLabel`: What a screen reader calls a page's dot ('Slide 2 of 5' by default).
+- `pageCount`: The number of pages.
+- `page`: The current page, counted from 0.
+- `onPageChanged`: Called with the page of the pressed dot; when null, the dots only show the page.
+- `pageLabel`: The name of a dot for a screen reader; such as "Slide 2 of 5" in the app's language when null.
 
 API: [PolariscopePageDots](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopePageDots-class.html)
 

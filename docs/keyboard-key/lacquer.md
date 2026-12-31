@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What is printed on the cap.
-- `semanticLabel`: What a screen reader says for it; null, `label`.
+- `label`: What is on the key.
+- `semanticLabel`: The name for a screen reader; null uses `label`.
 
 API: [LacquerKbd](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerKbd-class.html)
 

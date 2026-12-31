@@ -57,9 +57,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that names the condition.
-- `message`: Explanation of what the connection change means.
-- `onClose`: Handles the notice’s close action.
+- `title`: A bold text before the message.
+- `message`: The message.
+- `onClose`: Called when the button to close is pressed; null has no such button.
 
 API: [StudioBanner](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioBanner-class.html)
 

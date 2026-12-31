@@ -50,15 +50,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: A list of values per row; null is a cell with no data, passed over.
-- `rowLabels`: The rows' names, at their start.
-- `columnLabels`: The columns' names, under the grid.
-- `semanticLabel`: What a screen reader calls the grid.
-- `valueFormat`: Writes each value with its unit.
-- `highlight`: The app's own cell (now), marked as the picked one is.
-- `legend`: Whether the scale's key stands under the grid.
-- `onShowTable`: Adds "Show data table" for a screen reader.
-- `interaction`: What a tap or a drag does; hoverOnly lets a tap reach a card that holds it.
+- `values`: The values of each row; null is an empty cell.
+- `rowLabels`: The names of the rows.
+- `columnLabels`: The names of the columns; those that don't fit are left out.
+- `semanticLabel`: The name for a screen reader.
+- `valueFormat`: How the values are written, such as with a unit; null writes only the number.
+- `highlight`: A cell with a border of its own, such as today.
+- `legend`: Whether the pattern is explained below the grid.
+- `onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
+- `interaction`: Whether a tap and a drag pick a cell, or go to what is around the grid.
 
 API: [LedgerHeatmap](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerHeatmap-class.html)
 

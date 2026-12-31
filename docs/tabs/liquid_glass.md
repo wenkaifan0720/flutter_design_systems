@@ -60,11 +60,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The chosen one, a key of `children`.
+- `value`: The chosen segment, a key of `children`.
 - `onChanged`: Called when a finger, a key or a screen reader chooses another one.
 - `children`: What there is to choose from, in this order, and how it looks: a word or a small icon.
-- `semanticLabel`: What a screen reader calls it.
-- `tabs`: Whether it changes what the page shows, rather than set a value: a screen reader then hears tabs.
+- `semanticLabel`: The name for a screen reader.
+- `tabs`: Whether it changes what the page shows, such as its sections, rather than set a value.
 
 API: [GlassSegmentedControl](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassSegmentedControl-class.html)
 

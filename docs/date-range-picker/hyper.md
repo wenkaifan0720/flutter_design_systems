@@ -126,18 +126,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The chosen first and last day.
-- `onChanged`: Called with the chosen range. Null disables the field.
-- `firstDate`: The earliest day that can be chosen.
-- `lastDate`: The latest day that can be chosen.
-- `labelText`: The label above the field.
-- `hintText`: The hint shown until a range is chosen.
-- `helperText`: Help under the field.
-- `errorText`: An error message under the field, which gets a red outline.
-- `currentDate`: The day marked as today. Null uses the device's date.
-- `focusNode`: The focus node of the field.
-- `style`: The feel for this field: `corners` is how round it is, and `press` how dark it gets under a finger. `calendarStyle` is for the calendar that opens.
-- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
+- `value`: The chosen days; null for none.
+- `onChanged`: Called with the new range when both ends are chosen; null disables it.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `currentDate`: The day marked as today; null takes that of the device.
+- `focusNode`: The focus node; null creates one.
+- `style`: Its style, over `HyperThemeData.selectStyle`.
+- `namedRanges`: Ranges that can be chosen by a name, such as "Last 7 days".
 
 API: [HyperDateRangePicker](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperDateRangePicker-class.html)
 

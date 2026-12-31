@@ -54,11 +54,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: The number represented by the badge.
-- `semanticLabel`: An optional accessible description of the count.
-- `max`: Sets the highest count displayed before the overflow marker.
-- `child`: Optional content carrying the badge.
-- `style`: Count plate and type before the badge theme.
+- `count`: The number.
+- `semanticLabel`: What a screen reader reads for it, such as "3 new"; null reads what the badge shows.
+- `max`: The largest number that it shows; a larger one becomes this number with a plus sign.
+- `child`: What it marks; null shows the badge on its own.
+- `style`: The style; it overrides `NeumorphicThemeData.badgeStyle`.
 
 API: [NeumorphicBadge](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicBadge-class.html)
 

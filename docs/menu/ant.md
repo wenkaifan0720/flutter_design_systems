@@ -61,17 +61,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows, in order. `checked` marks the one in force.
-- `builder`: Draws what opens it.
-- `alignEnd`: Whether its end stands under the end of what opened it, for a button at the end of a row.
-- `semanticLabel`: What a screen reader calls the list.
+- `items`: The entries, in order.
+- `builder`: Builds the button.
+- `alignEnd`: Whether the end of the menu is at the end of the button, for a button at the end of a row.
+- `semanticLabel`: The name for a screen reader.
 
 API: [AntDropdown](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntDropdown-class.html)
 
 ## Parameters of AntContextMenu
 
-- `items`: What can be done.
-- `child`: What it is about.
+- `items`: The entries, in order.
+- `child`: The widget that has the menu.
 
 API: [AntContextMenu](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntContextMenu-class.html)
 

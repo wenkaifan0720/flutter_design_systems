@@ -69,9 +69,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The columns, in reading order.
-- `rows`: The rows, from the top, each with a cell for every column.
-- `semanticLabel`: What a screen reader calls it.
+- `columns`: The columns, in order.
+- `rows`: The rows, each with a cell for every column.
+- `semanticLabel`: The name for a screen reader.
 
 API: [WeTable](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeTable-class.html)
 

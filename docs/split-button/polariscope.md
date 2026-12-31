@@ -56,11 +56,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The main action's words.
-- `onPressed`: The main action; null turns the main key off.
-- `actions`: The menu's actions.
-- `icon`: An icon before the words.
-- `menuLabel`: What a screen reader hears for the menu key.
+- `label`: The label.
+- `onPressed`: Called when the button is pressed; null disables it, but not the menu.
+- `actions`: The actions in the menu.
+- `icon`: An icon before the label.
+- `menuLabel`: The name of the menu button for a screen reader.
 
 API: [PolariscopeSplitButton](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeSplitButton-class.html)
 

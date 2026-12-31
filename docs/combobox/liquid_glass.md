@@ -58,13 +58,13 @@ void main() => runApp(
 ## Parameters
 
 - `options`: What the list offers.
-- `value`: The option chosen; its words stand in the field while nothing else is typed.
-- `onSelected`: Called with the option taken.
-- `labelOf`: An option's words, in the field and in the list; its `toString` when null.
-- `iconOf`: A small mark before an option's words in the list.
-- `hintText`: Words shown while the field is empty.
-- `requireSelection`: Whether only an option can stand in the field: other words go back to the chosen option's when the field is left.
-- `semanticLabel`: What a screen reader calls the field.
+- `value`: The chosen option.
+- `onSelected`: Called with the option taken; null: it can't be used, and is faint.
+- `labelOf`: An option's words, in the field and in the list.
+- `iconOf`: A small mark before an option's words in the list; null: none.
+- `hintText`: Shown while it is empty.
+- `requireSelection`: Whether only an option can be in the field: another text goes back to the chosen option when the user leaves the field.
+- `semanticLabel`: The name for a screen reader.
 
 API: [GlassComboBox](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassComboBox-class.html)
 

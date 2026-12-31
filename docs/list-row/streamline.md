@@ -45,13 +45,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The row's first line.
-- `subtitle`: A second line, softer.
-- `leading`: A glyph or avatar before the words.
-- `trailing`: A value, glyph or control at the end.
-- `onTap`: Makes the row a target; null: a plain row.
+- `title`: The main text of the row.
+- `subtitle`: A line under the title.
+- `leading`: A widget before the text, as a `StreamlineSocket`.
+- `trailing`: A widget after the text, as a value or a switch.
+- `onTap`: Called when the row is pressed; null for a row that can't be.
 - `selected`: Whether the row is the chosen one.
-- `enabled`: Whether the row takes a touch.
+- `enabled`: Whether it can be used.
 
 API: [StreamlineListTile](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineListTile-class.html)
 

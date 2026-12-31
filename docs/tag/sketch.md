@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Its text.
-- `tone`: What it says about its thing.
-- `style`: Overrides, over `SketchThemeData.tagStyle`: `RawStyle.backgroundColor`, `RawStyle.sideColor`, `RawStyle.foregroundColor`.
+- `label`: The text, on one line.
+- `tone`: What it means, which decides its colour and mark.
+- `style`: The style; it overrides `SketchThemeData.tagStyle`.
 
 API: [SketchTag](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchTag-class.html)
 

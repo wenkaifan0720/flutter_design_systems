@@ -139,12 +139,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The columns, rows, sort and selection.
-- `selectable`: Whether rows can be chosen.
-- `onActivate`: Opens a row.
-- `style`: Overrides, over KeycapThemeData.tableStyle.
-- `cellText`: A cell's text.
-- `detailBuilder`: Builds what opens below a row.
+- `controller`: The rows and columns, with their sorting, selection and page.
+- `selectable`: Whether rows can be selected.
+- `onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
+- `style`: The style; it overrides `KeycapThemeData.tableStyle`.
+- `cellText`: Returns the text of a cell.
+- `detailBuilder`: Builds more content for a row, which an arrow at its start opens below it.
 
 API: [KeycapDataTable](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapDataTable-class.html)
 

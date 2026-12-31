@@ -59,11 +59,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows, in order.
-- `onReorder`: Moves the row at `from` to `to`.
-- `labelOf`: What a screen reader calls a row.
-- `itemBuilder`: Builds the content for each item.
-- `shrinkWrap`: Whether the list takes only its rows' height.
+- `items`: The values of the rows.
+- `onReorder`: Called when a row was moved.
+- `labelOf`: The name of a row for a screen reader.
+- `itemBuilder`: The content of a row.
+- `shrinkWrap`: Whether it is only as high as its rows, and doesn't scroll.
 
 API: [NeumorphicReorderableListView](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicReorderableListView-class.html)
 

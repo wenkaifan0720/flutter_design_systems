@@ -65,11 +65,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `labels`: A label for each position along the horizontal axis.
-- `series`: The series name and ordered measurements.
-- `semanticLabel`: Names the chart and period.
-- `height`: Sets the plot height.
-- `valueFormat`: How the readings are written: a RawChartValueFormat (suffix, decimals), in the reader's digits.
+- `labels`: The labels below the chart, one for each value.
+- `series`: The series.
+- `semanticLabel`: The name for a screen reader.
+- `height`: The height of the chart, without the labels and the legend.
+- `valueFormat`: How a value is written, with a unit if you like (`RawChartValueFormat(suffix: ' h')`); as a whole number when null.
 
 API: [ComicLineChart](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicLineChart-class.html)
 

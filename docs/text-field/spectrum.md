@@ -188,13 +188,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The label above the field.
-- `hintText`: The hint in an empty field.
-- `onChanged`: Called with the text as it changes.
-- `controller`: The controller of the text. By default the field has its own.
-- `helperText`: Help under the field.
-- `errorText`: An error message under the field. The outline turns red.
-- `suggestion`: The whole text as it could go on. The part after the caret shows fainter.
+- `labelText`: The label.
+- `hintText`: Shown while it is empty.
+- `onChanged`: Called with the text when it changes.
+- `controller`: The controller of the text; null creates one.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `suggestion`: The whole text as it could go on, starting with what is already typed.
 
 API: [SpectrumTextField](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumTextField-class.html)
 

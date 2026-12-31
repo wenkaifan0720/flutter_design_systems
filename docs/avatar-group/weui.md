@@ -68,11 +68,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The avatars, each `size` wide.
-- `max`: The most that are shown; the rest are counted in one more. All when null.
-- `size`: How wide each is.
-- `overlap`: How much of each lies under the one before it. When null a seventh of `size`, and less for all of them where that would cover the initials of a `WeAvatar`.
-- `semanticLabel`: Who they are, for a screen reader; each says its own when null.
+- `children`: The avatars.
+- `max`: The most that are shown.
+- `size`: The width and height of an avatar.
+- `overlap`: How much of each avatar is under the one before it.
+- `semanticLabel`: Who they are, for a screen reader; when null, it reads the name of each.
 
 API: [WeAvatarGroup](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeAvatarGroup-class.html)
 

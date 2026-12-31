@@ -99,9 +99,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `colorOf`: The colour of a mention in the text.
-- `child`: The text field, with a RawMentionsController.
+- `triggers`: The signs that open a list, and what each list offers.
+- `colorOf`: The colour of an inserted name; that of a link when null.
+- `child`: The widget with the text field.
 
 API: [PixelMentions](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelMentions-class.html)
 

@@ -42,14 +42,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `first`: The first pane.
-- `second`: The second.
-- `axis`: Side by side (horizontal) or stacked.
-- `initialFraction`: Its share to start.
-- `minFirst`: The first pane's least extent.
-- `minSecond`: The second's.
-- `onChanged`: Called with the new share.
-- `semanticLabel`: The seam's name, for a screen reader.
+- `first`: The pane at the start, or at the top.
+- `second`: The other pane.
+- `axis`: Whether they are side by side (`Axis.horizontal`) or one above the other.
+- `initialFraction`: The share of the space that the first pane has at first, from 0 to 1.
+- `minFirst`: The smallest width of the first pane, or its smallest height.
+- `minSecond`: The smallest width of the second pane, or its smallest height.
+- `onChanged`: Called with the new share of the first pane while the line moves.
+- `semanticLabel`: The name of the line for a screen reader; null uses a text in the user's language.
 
 API: [KeycapSplitView](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapSplitView-class.html)
 

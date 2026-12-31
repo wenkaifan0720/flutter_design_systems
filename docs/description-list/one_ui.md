@@ -67,8 +67,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The names and their values.
-- `stacked`: Whether each value goes below its name. By default it does on a narrow width and with large text.
+- `items`: The lines in their order.
+- `stacked`: Whether the value is always below its name.
 
 API: [OneDescriptionList](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneDescriptionList-class.html)
 

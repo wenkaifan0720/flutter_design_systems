@@ -65,7 +65,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The moments.
+- `entries`: The events, the earliest first.
 
 API: [LacquerTimeline](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerTimeline-class.html)
 

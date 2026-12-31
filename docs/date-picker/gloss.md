@@ -60,10 +60,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Selected due date.
-- `firstDate`: Earliest available date.
-- `lastDate`: Latest available date.
-- `onChanged`: Receives the chosen day.
+- `value`: The chosen day.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `onChanged`: Called with the day chosen; null disables the field.
 
 API: [GlossDatePicker](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossDatePicker-class.html)
 

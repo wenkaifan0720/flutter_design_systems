@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: Total number of result pages.
-- `page`: Current page, counted from 0.
-- `onChanged`: Receives the requested page.
+- `count`: The number of pages.
+- `page`: The index of the current page, from 0.
+- `onChanged`: Called with the index of the page to show; null disables it.
 
 API: [NeumorphicPagination](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicPagination-class.html)
 

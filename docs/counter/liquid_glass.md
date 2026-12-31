@@ -77,10 +77,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The number it goes to.
-- `format`: Writes the number, with a currency or a unit.
-- `style`: The style of the digits, over that of the text around it.
-- `stagger`: How much later than the one before it each digit sets out.
+- `value`: The number.
+- `format`: Writes the number: with a unit, or without marks where it is no count, as a year or a code.
+- `style`: The style of the digits, over the `DefaultTextStyle`.
+- `stagger`: How much later than the one before it each digit that changes sets out; with `Duration.zero` all go together.
 
 API: [GlassCounter](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassCounter-class.html)
 
@@ -88,5 +88,5 @@ API: [GlassCounter](https://pub.dev/documentation/liquid_glass_design_ui/latest/
 
 - **Keyboard and focus.** A counter is a readout and takes no focus.
 - **Screen readers.** The new number is there at once and is read once, never the digits on their way.
-- **Motion.** With Reduce Motion the new number is there at once.
+- **Motion.** With Reduce Motion the digits fade and don’t roll.
 - **Direction and type.** A number with units stands as it does in a sentence of the reader's language, and `format` writes it with that language's digits.

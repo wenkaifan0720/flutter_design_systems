@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The count, in the reader's digits; null for a dot.
-- `child`: What it stands on the corner of.
-- `tone`: Its colour: red for what is new, `WeTone.neutral` for a grey one that only counts.
-- `semanticLabel`: What a screen reader hears in place of `label`. A dot says nothing without it.
+- `label`: The count, as text in the user's language; null for a dot.
+- `child`: The widget that has the badge at its corner.
+- `tone`: The kind, which sets the colour.
+- `semanticLabel`: What a screen reader says instead of the `label`.
 
 API: [WeBadge](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeBadge-class.html)
 

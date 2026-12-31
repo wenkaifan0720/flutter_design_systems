@@ -53,13 +53,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The widget shown on the control.
-- `onPressed`: Runs the action. Pass null to disable it.
-- `icon`: Adds an icon beside the legend.
-- `style`: Overrides the key.
-- `isDestructiveAction`: Applies the destructive action treatment.
-- `focusNode`: Supplies the FocusNode owned by the caller.
-- `autofocus`: Requests keyboard focus when the control first appears.
+- `child`: The label: a `Text`, which can take two lines, or any widget.
+- `onPressed`: Called when pressed; null disables the button.
+- `icon`: An icon before the label.
+- `style`: Its style, over `ApplianceThemeData.buttonStyle`, `ApplianceThemeData.filledButtonStyle` or `ApplianceThemeData.textButtonStyle`.
+- `isDestructiveAction`: Whether the action destroys something, as deleting; the button is then in the danger colour.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [ApplianceButton](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceButton-class.html)
 

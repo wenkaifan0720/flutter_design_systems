@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the single code entry.
-- `length`: Number of digits expected.
-- `onChanged`: Receives the whole value after each edit.
+- `labelText`: The label above the boxes.
+- `length`: How many characters the code has.
+- `onChanged`: Called when the code changes.
 
 API: [FrostedInputOtp](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedInputOtp-class.html)
 

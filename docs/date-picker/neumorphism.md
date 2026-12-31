@@ -59,10 +59,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Selected due date.
-- `firstDate`: Earliest available date.
-- `lastDate`: Latest available date.
-- `onChanged`: Receives the chosen day.
+- `value`: The chosen day; null for none.
+- `firstDate`: The first day that can be chosen; null uses 1 January 1900.
+- `lastDate`: The last day that can be chosen; null uses 31 December 2100.
+- `onChanged`: Called with the chosen day; null disables it.
 
 API: [NeumorphicDatePicker](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicDatePicker-class.html)
 

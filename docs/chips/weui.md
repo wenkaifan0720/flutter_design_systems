@@ -49,15 +49,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Its words.
-- `selected`: Whether it is on.
-- `onSelected`: Called with the value a press asks for. Without it and `onPressed` the chip only says something.
-- `icon`: An icon before the words.
+- `label`: The label.
+- `selected`: Whether it is selected.
+- `onSelected`: Called with the new value when pressed.
+- `icon`: An icon before the label; null for none.
 - `enabled`: Whether it can be used.
-- `count`: How many it finds, small after its words.
-- `onPressed`: Called on a press, for a chip that acts.
-- `onDeleted`: Called by the cross at its end; without it there is no cross.
-- `deleteLabel`: What a screen reader says for the cross; the localized "Delete" and the chip's words when null.
+- `count`: A number after the label, such as how many results a filter has.
+- `onPressed`: Called when pressed, for a chip that isn't on or off.
+- `onDeleted`: Called when its delete button is pressed; null shows no button.
+- `deleteLabel`: The name of the delete button for a screen reader; "Delete" and the label in the app's language when null.
 
 API: [WeChip](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeChip-class.html)
 

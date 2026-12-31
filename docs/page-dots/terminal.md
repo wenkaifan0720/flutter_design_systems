@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: Total number of pages.
-- `index`: Zero-based position of the current page.
-- `onChanged`: Receives the position requested by a dot.
+- `count`: How many pages there are.
+- `index`: The open page, from 0.
+- `onChanged`: Called with the page whose dot is pressed; null makes the dots only a mark.
 
 API: [TermPageDots](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermPageDots-class.html)
 

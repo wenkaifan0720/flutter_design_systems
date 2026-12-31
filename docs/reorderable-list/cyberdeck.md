@@ -66,10 +66,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Ordered items.
-- `onReorder`: Called when an item moves from index `from` to `to`.
-- `labelOf`: Display text for each item.
-- `shrinkWrap`: Whether to shrink-wrap to content height.
+- `items`: The items in their order.
+- `onReorder`: Called to move the item at `from` to `to`.
+- `labelOf`: The text of an item, for its row and for a screen reader.
+- `shrinkWrap`: Whether the list is as high as its rows, and doesn't scroll by itself.
 
 API: [CyberdeckReorderableList](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckReorderableList-class.html)
 

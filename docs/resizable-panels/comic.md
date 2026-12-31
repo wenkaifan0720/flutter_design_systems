@@ -42,17 +42,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `first`: The pane before the rule.
-- `second`: The pane after the rule.
-- `axis`: Chooses the horizontal or vertical axis.
-- `fraction`: first's share, when the caller holds it.
-- `initialFraction`: first's share to begin with, when the widget holds it.
-- `onChanged`: Told the new share as the rule moves.
-- `minSecond`: The minimum extent of the second pane.
-- `semanticLabel`: What a screen reader calls the rule.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
-- `minFirst`: The minimum extent of the first pane.
+- `first`: The first pane, at the start or at the top.
+- `second`: The second pane.
+- `axis`: Whether the panes stand side by side or below each other.
+- `fraction`: The first pane's share of the size, from 0 to 1; null keeps it inside, starting with `initialFraction`.
+- `initialFraction`: The first pane's share at first, when `fraction` is null.
+- `onChanged`: Called with the first pane's new share.
+- `minSecond`: The least size of the second pane.
+- `semanticLabel`: The divider's name for a screen reader; "Resize" in the app's language when null.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `minFirst`: The least size of the first pane.
 
 API: [ComicResizable](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicResizable-class.html)
 

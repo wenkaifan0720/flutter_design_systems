@@ -1,9 +1,8 @@
-// Merge, a preset of Minimal after GitHub Primer (MIT).
+// Merge, a preset of Minimal based on GitHub Primer (MIT).
 // Stint adds the grey head rows, the pills round its counts and the green New button.
 // Add the package first: flutter pub add minimal_ui
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 MinimalThemeData colorsFor(Brightness brightness) => mergeColors(brightness);
 

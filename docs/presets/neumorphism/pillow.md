@@ -1,22 +1,22 @@
 # Pillow, a preset of Neumorphism
 
-Soft and round: capsule keys, chips and fields, swelling faces, a wider blur, roomy controls and an unhurried press.
+Soft and round: buttons, chips and fields with round ends, wide soft shadows, tall controls and slow animations.
 
 - Design system: [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism.md)
 - Package: [`neumorphism_ui`](https://pub.dev/packages/neumorphism_ui), added with `flutter pub add neumorphism_ui`
 
 ## What it changes
 
-- Corners: 12 px → 18 px
-- Controls: standard → roomy
-- Relief: 100% → 110%
-- Faces: as each part has it → convex
-- Shadow blur: 100% → 140%
+- Corner radius: 12 px → 18 px
+- Control size: standard → roomy
+- Depth: 100% → 110%
+- Surface: as each component has it → convex
+- Softness: 100% → 140%
 - Shadow strength: 100% → 90%
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `NeumorphicApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `NeumorphicApp` the settings that `main` gives it.
 
 ```dart
 // Pillow, a preset of Neumorphism.

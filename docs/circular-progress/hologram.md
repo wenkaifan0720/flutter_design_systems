@@ -51,11 +51,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The amount done, 0 to 1; null while it is not known.
-- `size`: Its size; 20, grown with the text, when null.
-- `tone`: A status its light speaks in.
-- `semanticLabel`: What a screen reader calls it.
-- `style`: Overrides, over `HologramThemeData.spinnerStyle`.
+- `value`: How much is done, 0 to 1; null while it isn't known.
+- `size`: The width; null uses 20, or more with a larger text size of the user.
+- `tone`: The status whose colour it has.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `HologramThemeData.spinnerStyle`.
 
 API: [HologramSpinner](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramSpinner-class.html)
 

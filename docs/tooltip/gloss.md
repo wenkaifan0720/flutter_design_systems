@@ -44,8 +44,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: Hint for the button in its current state.
-- `child`: The control that owns the hint.
+- `message`: What it says.
+- `child`: What it explains.
 
 API: [GlossTooltip](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossTooltip-class.html)
 

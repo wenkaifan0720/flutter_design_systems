@@ -1,4 +1,4 @@
-# Color picker in Appliance
+# Colour picker in Appliance
 
 A colour picker takes a colour and shows its hex code.
 
@@ -59,13 +59,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Owns the selected colour and notifies listeners when it changes.
-- `showAlpha`: Includes a control for opacity.
+- `controller`: The controller for the colour, which you create and dispose; null creates one that begins with black.
+- `showAlpha`: Whether there is a slider for the opacity.
 
 API: [ApplianceColorPicker](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceColorPicker-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Each control is a Tab stop. The arrow keys move it by a step, with Shift by ten.
+- **Keyboard and focus.** In most design systems the area of shades is one Tab stop: Left and Right change the saturation, Up and Down the brightness, and with Shift they go ten steps at once. Each slider is another stop, and Page Up and Page Down move it by ten steps.
 - **Screen readers.** Each control is read with its name and its value.
 - **Direction and type.** The hexadecimal code is written from left to right in every language.

@@ -49,14 +49,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The weight: 68.
-- `onChanged`: Called as the scale moves, with each step it reaches.
-- `min, max`: The scale's ends: 30 and 150 kg.
-- `step`: The step the scale settles on: 1 kg.
-- `majorEvery`: How many steps between numbered ticks: 10.
-- `label`: Its name, over the scale: Weight.
-- `valueFormat`: How the value is written: suffix ' kg'.
-- `ruler`: A value picked on a ruler set on the grid, a 1 px rule a cell, a whole line tall where a number stands, the value over the scale and the block cursor over the middle.
+- `value`: The value.
+- `onChanged`: Called with the new value at every step; null disables it.
+- `min`: The least value.
+- `max`: The greatest value.
+- `step`: The distance from one value to the next.
+- `majorEvery`: How many steps there are between two numbers of the scale.
+- `label`: The label above the value.
+- `valueFormat`: How numbers are written, with their unit; null writes them in the app's language.
 
 API: [TermRulerPicker](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermRulerPicker-class.html)
 

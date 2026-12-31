@@ -49,15 +49,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: A list of values per row; null is a cell with no data, passed over.
-- `rowLabels`: The rows' names, at their start.
-- `columnLabels`: The columns' names, under the grid.
-- `semanticLabel`: What a screen reader calls the grid.
-- `valueFormat`: Writes each value with its unit.
-- `highlight`: The app's own cell (now), marked as the picked one is.
-- `legend`: Whether the scale's key stands under the grid.
-- `onShowTable`: Adds "Show data table" for a screen reader.
-- `interaction`: What a tap or a drag does; hoverOnly lets a tap reach a card that holds it.
+- `values`: The values of `MinimalHeatmap.grid`, a list for each row; null for an empty cell.
+- `rowLabels`: The names of the rows.
+- `columnLabels`: The names of the columns.
+- `semanticLabel`: The name for a screen reader; when null, how many days have something, such as "71 of 81 days kept".
+- `valueFormat`: How a value is written, such as with a unit; null writes only the number.
+- `highlight`: A cell with a ring around it, such as today's.
+- `legend`: Whether the colours are explained below it.
+- `onShowTable`: Called when somebody asks a screen reader for the values as a table; null doesn't offer it.
+- `interaction`: Which touches pick a cell.
 
 API: [MinimalHeatmap.grid](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalHeatmap/MinimalHeatmap.grid.html)
 

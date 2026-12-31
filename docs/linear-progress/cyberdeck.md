@@ -62,9 +62,9 @@ void main() => runApp(
 ## Parameters
 
 - `value`: How much is done, from 0 to 1.
-- `semanticLabel`: What a screen reader calls it.
-- `color`: The done segments' colour, in place of the fill colour (a status's).
-- `style`: Overrides, over `CyberdeckThemeData.progressStyle`.
+- `semanticLabel`: The name for a screen reader.
+- `color`: The colour of what is done; null takes that of the style.
+- `style`: Its style, over `CyberdeckThemeData.progressStyle`: `backgroundColor` is for what is done, `sideColor` for the rest and `side` for the frame.
 
 API: [CyberdeckProgressBar](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckProgressBar-class.html)
 

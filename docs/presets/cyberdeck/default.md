@@ -1,13 +1,13 @@
-# Default, a preset of Cyberpunk
+# Default, how Cyberpunk looks without a preset
 
-Cyberpunk for Flutter: flat boxes with corners cut at 45°, narrow capitals and small marks at the corners of what has the focus, dark at first, in its colours or yours.
+A cyberpunk design system for Flutter: flat boxes with their corners cut off, thin cyan lines, narrow capitals and one block of yellow.
 
 - Design system: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md)
 - Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `CyberdeckApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `CyberdeckApp` the settings that `main` gives it.
 
 ```dart
 // Cyberpunk as it ships.

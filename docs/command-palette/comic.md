@@ -60,8 +60,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `commands`: Searchable action names and callbacks.
-- `hintText`: Prompt in the search field.
+- `commands`: The commands, in the order they have before a search.
+- `hintText`: The hint in the field; `ComicLocalizations.searchCommands` when null.
 
 API: [ComicCommand](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicCommand-class.html)
 

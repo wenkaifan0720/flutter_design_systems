@@ -1,19 +1,19 @@
 # Billboard, a preset of Brutalism
 
-Louder than the default: capitals tracked wide, a 4 px rule, a 10 px striped shadow.
+Louder than the default: wide capital letters, thicker lines and a large striped shadow.
 
 - Design system: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md)
 - Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`
 
 ## What it changes
 
-- Lines: 2 px → 4 px
+- Outline: 2 px → 4 px
 - Shadow: 4 px → 10 px
 - Shadow fill: solid → striped
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `BrutalApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `BrutalApp` the settings that `main` gives it.
 
 ```dart
 // Billboard, a preset of Brutalism.

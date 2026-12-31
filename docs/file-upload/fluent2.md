@@ -54,8 +54,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Identifies the attachment field.
-- `onPressed`: Opens the browser’s file chooser.
+- `label`: The title; "Drag files here" in the app's language when null.
+- `onPressed`: Called when pressed; null disables it.
 
 API: [Fluent2FileUpload](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2FileUpload-class.html)
 

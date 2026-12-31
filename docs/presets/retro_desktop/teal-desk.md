@@ -1,6 +1,6 @@
 # Teal desk, a preset of Retro Desktop
 
-The chiselled appearance on a teal dither: the title in a band at the start with buttons at the end, arrows at both ends of a scroll bar, the compact density and the PC's 13-point checks and radios.
+Like a PC of the 1990s: square buttons with a double bevel on a teal desktop, and compact controls.
 
 - Design system: [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop.md)
 - Package: [`retro_desktop_ui`](https://pub.dev/packages/retro_desktop_ui), added with `flutter pub add retro_desktop_ui`
@@ -8,14 +8,14 @@ The chiselled appearance on a teal dither: the title in a band at the start with
 ## What it changes
 
 - Title bar: pinstripes → band
-- Title: in the middle → at the start
+- Title position: centred → at the start
 - Window buttons: boxes → buttons
 - Bevel: soft → hard
 - Scroll arrows: none → split
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `RetroDesktopApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `RetroDesktopApp` the settings that `main` gives it.
 
 ```dart
 // Teal desk, a preset of Retro Desktop.

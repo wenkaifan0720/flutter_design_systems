@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the value and its unit.
-- `suffixText`: Fixed kilogram unit beside the editable value.
-- `onChanged`: Receives only the editable portion.
-- `keyboardType`: Requests a keyboard with decimal input.
+- `labelText`: The label above it.
+- `suffixText`: Text at the end, such as kg.
+- `onChanged`: Called with the text when it changes.
+- `keyboardType`: The keyboard to show.
 
 API: [GlossInputGroup](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossInputGroup-class.html)
 

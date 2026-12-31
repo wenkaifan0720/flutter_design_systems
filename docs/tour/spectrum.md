@@ -85,12 +85,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The steps. Each `SpectrumTourStep` has a title, a text and the key of the widget it explains. Without a key it shows in the middle of the screen.
-- `step`: The current step. Null hides the tour.
-- `onStepChanged`: Called with the next step, or null when the tour ends.
-- `child`: The page the tour explains.
-- `onFinish`: Called after the last step.
-- `onSkip`: Called when someone skips the tour.
+- `steps`: The steps, in order.
+- `step`: The index of the current step; null when the tour isn't running.
+- `onStepChanged`: Called with the index of the next step, and with null when the tour ends.
+- `child`: The page.
+- `onFinish`: Called when the user finishes the last step.
+- `onSkip`: Called when the user skips the rest.
 
 API: [SpectrumTour](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumTour-class.html)
 

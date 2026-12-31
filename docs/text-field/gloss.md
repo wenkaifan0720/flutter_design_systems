@@ -189,9 +189,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Visible name of the editable field.
-- `onChanged`: Updates the draft heading after each edit.
-- `suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `labelText`: The label above it.
+- `onChanged`: Called as the text changes.
+- `suggestion`: How the text could go on: the whole text, from its first letter.
 
 API: [GlossTextField](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossTextField-class.html)
 

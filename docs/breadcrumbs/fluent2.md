@@ -64,7 +64,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Path from the outermost folder to the current location.
+- `items`: The pages, the current one last.
 
 API: [Fluent2Breadcrumb](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Breadcrumb-class.html)
 

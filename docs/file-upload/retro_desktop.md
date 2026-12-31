@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Identifies the attachment field.
-- `onChoose`: Opens the browser’s file chooser.
-- `files`: Files already selected.
-- `onRemove`: Removes the chosen file from this example.
+- `semanticLabel`: The name for a screen reader, such as what the files are for.
+- `onChoose`: Called when the button is pressed; null shows no button.
+- `files`: The names of the chosen files.
+- `onRemove`: Called with the place in `files` of the one to remove; null shows no buttons for it.
 
 API: [RetroDesktopFileUpload](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopFileUpload-class.html)
 

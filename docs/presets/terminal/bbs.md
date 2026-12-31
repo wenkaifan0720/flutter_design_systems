@@ -1,6 +1,6 @@
 # BBS, a preset of Terminal
 
-A dial-up board: ASCII frames and glyphs, angle brackets, a line spinner, # bars and bigger letters.
+Drawn with plain keyboard characters (ASCII): angle brackets, bars made of # and larger letters.
 
 - Design system: [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal.md)
 - Package: [`terminal_ui`](https://pub.dev/packages/terminal_ui), added with `flutter pub add terminal_ui`
@@ -8,13 +8,13 @@ A dial-up board: ASCII frames and glyphs, angle brackets, a line spinner, # bars
 ## What it changes
 
 - Cursor: block → underline
-- Letters: 15 px → 16 px
+- Text size: 15 px → 16 px
 - Line height: 24 px → 22 px
-- Drawn with: lines → +
+- Box characters: lines → +
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `TermApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `TermApp` the settings that `main` gives it.
 
 ```dart
 // BBS, a preset of Terminal.

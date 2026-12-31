@@ -58,12 +58,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `initials`: The letters displayed when an image is unavailable.
-- `image`: The image to display, with the component's fallback when unavailable.
-- `size`: Selects the size of the component.
-- `selected`: Whether the part represents the current selection.
-- `name`: The name identifying this item.
-- `style`: Overrides the component’s themed appearance for this instance.
+- `initials`: The initials, shown without an image or if it can't be loaded.
+- `image`: The image; null shows the `initials`.
+- `size`: Its width and height.
+- `selected`: Whether it is selected.
+- `name`: The name for a screen reader; null reads the `initials`.
+- `style`: Its style, over the theme's.
 
 API: [RetroDesktopAvatar](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopAvatar-class.html)
 

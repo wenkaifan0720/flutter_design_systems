@@ -1,20 +1,20 @@
 # Puffy toy, a preset of Claymorphism
 
-A toy box: the roundest, deepest clay, a strong light and a soft shadow, keys that squash under a finger.
+The roundest and thickest clay, with strong light, a soft shadow and buttons that are squashed when pressed.
 
 - Design system: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md)
 - Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`
 
 ## What it changes
 
-- Corners: 16 px → 24 px
-- Relief: 100% → 160%
+- Corner radius: 9 px → 14 px
+- Puffiness: 100% → 160%
 - Shadow: 100% → 120%
 - Pressed: sinks → squashes
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `ClayApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `ClayApp` the settings that `main` gives it.
 
 ```dart
 // Puffy toy, a preset of Claymorphism.

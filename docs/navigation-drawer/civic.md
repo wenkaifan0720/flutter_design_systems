@@ -62,9 +62,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The destinations in reading order.
-- `selectedIndex`: Zero-based index of the visible page.
-- `onDestinationSelected`: Receives the index of the chosen destination.
+- `destinations`: The items, in order.
+- `selectedIndex`: The index of the current item.
+- `onDestinationSelected`: Called with the index of the pressed item; null disables them.
 
 API: [CivicSideNavigation](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicSideNavigation-class.html)
 

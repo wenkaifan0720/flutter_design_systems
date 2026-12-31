@@ -1,4 +1,4 @@
-// Control room, a preset of Minimal after Blueprint (Apache-2.0).
+// Control room, a preset of Minimal based on Blueprint (Apache-2.0).
 // Add the package first: flutter pub add minimal_ui
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:minimal_ui/minimal_ui.dart';

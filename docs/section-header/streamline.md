@@ -58,8 +58,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The section's name, engraved in small capitals (a screen reader hears it as written).
-- `trailing`: An action at its end, such as a `StreamlineLink`.
+- `title`: The heading.
+- `trailing`: A widget at its end, as a `StreamlineLink`.
 
 API: [StreamlineSectionHeader](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineSectionHeader-class.html)
 

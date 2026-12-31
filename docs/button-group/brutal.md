@@ -59,8 +59,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Zoom commands in reading order.
-- `semanticLabel`: Names the group for assistive technology.
+- `items`: The buttons, from the start to the end.
+- `semanticLabel`: The name for a screen reader.
 
 API: [BrutalButtonGroup](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalButtonGroup-class.html)
 

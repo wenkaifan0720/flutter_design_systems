@@ -59,18 +59,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Controls the text; the field keeps its own when null.
-- `focusNode`: Its focus node.
-- `hintText`: The hint shown while the field is empty.
+- `controller`: The text controller; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `hintText`: Shown while it is empty.
 - `hint`: Shown while it is empty, in place of `hintText`.
-- `labelText`: The label above the field.
-- `label`: What the field is, drawn over it in place of `labelText`.
-- `semanticLabel`: Its name for a screen reader when there is no `labelText`; the localized "Search" when both are null.
-- `onChanged`: Called when the text changes (with an empty string when cleared).
-- `onSubmitted`: Called when the reader submits.
-- `enabled`: Whether it takes input.
-- `autofocus`: Whether it takes focus when it first appears.
-- `style`: Overrides, over `CarbonThemeData.textFieldStyle`, as `CarbonTextField.style` reads them: the magnifier and the clear key take its icon colour and size.
+- `labelText`: The label above it.
+- `label`: The label above it, in place of `labelText`.
+- `semanticLabel`: The name for a screen reader; "Search" when this and `labelText` are null.
+- `onChanged`: Called with the new text; an empty one when it is cleared.
+- `onSubmitted`: Called when the keyboard's action button is pressed.
+- `enabled`: Whether it can be used.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `style`: Its style, over `CarbonThemeData.textFieldStyle`, as `CarbonTextField.style`.
 
 API: [CarbonSearchField](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonSearchField-class.html)
 

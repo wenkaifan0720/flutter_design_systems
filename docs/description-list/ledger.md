@@ -60,9 +60,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `facts`: The facts, in order.
-- `columns`: How the entries are laid out.
-- `ruled`: Whether a coloured rule shows above the rows (when no heading does).
+- `facts`: The facts.
+- `columns`: How many are side by side.
+- `ruled`: Whether there is a dark line above them, for facts without a `LedgerHead`.
 
 API: [LedgerFacts](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerFacts-class.html)
 

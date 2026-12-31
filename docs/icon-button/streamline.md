@@ -50,12 +50,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: The glyph: usually a `StreamlineIcon`.
-- `semanticLabel`: What the key does, for a screen reader.
-- `onPressed`: Called when the key is pressed; null turns it off.
-- `primary`: Whether it is a catalin key in the accent.
-- `flat`: Whether it shows no key at rest, as a bar's quiet action.
-- `small`: The compact size.
+- `icon`: The icon, usually a `StreamlineIcon`.
+- `semanticLabel`: The name for a screen reader.
+- `onPressed`: Called when pressed; null disables the button.
+- `primary`: Whether it has the accent colour.
+- `flat`: Whether it has no surface of its own.
+- `small`: Whether it is 36 instead of 44 across.
 
 API: [StreamlineIconButton](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineIconButton-class.html)
 

@@ -47,12 +47,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that identifies the dialog.
-- `message`: Explanatory text below the heading.
-- `actions`: Controls at the foot of the window.
-- `content`: Additional widgets below the message.
-- `tone`: Selects the alert illustration.
-- `style`: Overrides the appearance of the dialog window.
+- `title`: The title.
+- `message`: The text below the title.
+- `actions`: The buttons, the main one last.
+- `content`: What is below the text, such as fields.
+- `tone`: Which icon it has: information, a warning or an error.
+- `style`: Its style, over the theme's.
 
 API: [RetroDesktopDialog](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopDialog-class.html)
 

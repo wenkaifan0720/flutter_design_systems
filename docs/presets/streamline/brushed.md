@@ -1,6 +1,6 @@
 # Brushed, a preset of Streamline
 
-Brushed aluminium: grey satin panels, small corners, no ornament and one signal colour.
+Brushed aluminium: grey panels, small corners, no ornament and one accent colour.
 
 - Design system: [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/streamline.md)
 - Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `flutter pub add streamline_ui`
@@ -9,13 +9,13 @@ Brushed aluminium: grey satin panels, small corners, no ornament and one signal 
 
 - Chrome: mirror → satin
 - Reflection: 50% → 0%
-- Lamp: 100% → 40%
+- Lamp glow: 100% → 40%
 - Ornament: on → off
 - Main colour: #ae2529 → #c63f0a
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `StreamlineApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `StreamlineApp` the settings that `main` gives it.
 
 ```dart
 // Brushed, a preset of Streamline.

@@ -55,12 +55,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The word, usually a `Text`.
-- `tone`: What kind of message it is: neutral, informative, positive, notice or negative.
-- `hue`: One of Spectrum’s colours instead of the tone’s, for a label that is only a kind.
-- `fillStyle`: Filled, pale, or with an outline.
-- `icon`: An icon before the word.
-- `size`: How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`.
+- `child`: The label.
+- `tone`: The status, which sets the colour.
+- `hue`: A colour for a category, instead of `tone`.
+- `fillStyle`: How it shows its colour.
+- `icon`: An icon before the label.
+- `size`: The size.
 
 API: [SpectrumBadge](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumBadge-class.html)
 

@@ -51,12 +51,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The words.
-- `icon`: A glyph before the words.
-- `selected`: Whether a filter chip is on.
-- `onSelected`: Called with the next value; null for a tag.
-- `tone`: A status a tag speaks in.
-- `style`: Overrides, over `HologramThemeData.chipStyle`.
+- `label`: The text.
+- `icon`: An icon before the text.
+- `selected`: Whether the filter is on.
+- `onSelected`: Called with the new value; null for a tag.
+- `tone`: The status whose colour the tag has.
+- `style`: Its style, over `HologramThemeData.chipStyle`.
 
 API: [HologramChip](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramChip-class.html)
 

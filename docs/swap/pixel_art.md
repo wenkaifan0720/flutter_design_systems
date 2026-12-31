@@ -59,9 +59,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: What it shows now. A new value changes what stands here.
-- `builder`: Builds what a value looks like.
-- `alignment`: Where the old and the new meet while the size changes.
+- `value`: The value.
+- `builder`: Builds the content for a value.
+- `alignment`: Where the content stands while the size changes; null keeps the old one where it is.
 
 API: [PixelSwap](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelSwap-class.html)
 

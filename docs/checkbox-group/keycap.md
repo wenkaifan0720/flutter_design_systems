@@ -67,15 +67,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The legend: the question the boxes answer.
-- `helperText`: Says what to choose.
-- `errorText`: Says what to fix in the danger text colour; every key is ringed in the danger colour.
-- `options`: Orders, Messages and Offers, in reading order.
-- `labelOf`: Each option's words.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `options`: The options, in order.
+- `labelOf`: Returns the label of an option.
 - `value`: The checked options.
-- `onChanged`: Called with the checked options after a press.
-- `selectAllLabel`: Adds a parent box that checks or clears them all, mixed while some are checked.
-- `direction`: Down a column, or along a row.
+- `onChanged`: Called with the checked options, in their order; null disables all.
+- `selectAllLabel`: The label of a checkbox for all options, such as "Select all"; null shows none.
+- `direction`: Whether the controls are in a column or in a row that wraps.
 
 API: [KeycapCheckboxGroup](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapCheckboxGroup-class.html)
 

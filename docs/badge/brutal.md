@@ -59,11 +59,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: The count.
-- `child`: Supplies the content inside the component.
-- `maxCount`: The highest count it shows.
-- `semanticLabel`: Names what the badge counts for a screen reader.
-- `style`: Its style, over BrutalThemeData.badgeStyle.
+- `count`: The number.
+- `child`: What the badge is on; null shows the badge alone.
+- `maxCount`: The greatest number that is shown.
+- `semanticLabel`: The name for a screen reader, such as "3 new"; null reads the number.
+- `style`: Its style, over `BrutalThemeData.badgeStyle`.
 
 API: [BrutalBadge](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalBadge-class.html)
 

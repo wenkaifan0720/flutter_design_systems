@@ -79,9 +79,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: All the text so far.
-- `done`: Whether that is all of it.
-- `isNew`: Whether the words it starts with come in as well.
+- `text`: The text so far.
+- `done`: Whether the text is complete.
+- `isNew`: Whether the text it starts with appears as new, as in the next paragraph of an answer still being written.
 
 API: [GlossArrivingText](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossArrivingText-class.html)
 

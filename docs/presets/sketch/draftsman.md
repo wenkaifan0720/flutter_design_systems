@@ -1,6 +1,6 @@
 # Draftsman, a preset of Sketch
 
-A fine pen on squared paper: a steady hand, square corners met exactly, cross-hatching, compact parts.
+Like a technical drawing: thin steady lines on squared paper, square corners, crossed lines for shade and compact controls.
 
 - Design system: [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch.md)
 - Package: [`sketch_ui`](https://pub.dev/packages/sketch_ui), added with `flutter pub add sketch_ui`
@@ -16,7 +16,7 @@ A fine pen on squared paper: a steady hand, square corners met exactly, cross-ha
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `SketchApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `SketchApp` the settings that `main` gives it.
 
 ```dart
 // Draftsman, a preset of Sketch.

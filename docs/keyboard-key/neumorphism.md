@@ -59,7 +59,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `keys`: Escape key shown beside the reset command.
+- `keys`: The keys, as text, such as "Ctrl" or "⌘".
 
 API: [NeumorphicKbd](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicKbd-class.html)
 

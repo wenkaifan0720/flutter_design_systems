@@ -23,7 +23,6 @@
     <div class="source" role="tabpanel" id="pick-day-code" aria-labelledby="pick-day-code-tab" hidden>
       <div class="source-head"><span class="filename"><span>components&#47;calendar&#47;studio&#47;</span>pick_day.dart</span><button type="button" class="copy">Copy code</button></div>
       <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:studio_ui/studio_ui.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ui_core/ui_core.dart'</span> <span class="hljs-keyword">show</span> RawWidgetsLocalizations;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">PickDay</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> PickDay({<span class="hljs-keyword">super</span>.key});
@@ -68,5 +67,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;studio_ui&#47;latest&#47;studio_ui&#47;StudioCalendar-class.html">StudioCalendar API ↗</a></div>
-  <dl><div><dt><code>selected<wbr>Date</code></dt><dd>Day marked on the grid.</dd></div><div><dt><code>on<wbr>Date<wbr>Changed</code></dt><dd>Receives the chosen day.</dd></div><div><dt><code>first<wbr>Date</code></dt><dd>First day available.</dd></div><div><dt><code>last<wbr>Date</code></dt><dd>Last day available.</dd></div></dl>
+  <dl><div><dt><code>selected<wbr>Date</code></dt><dd>The chosen day.</dd></div><div><dt><code>on<wbr>Date<wbr>Changed</code></dt><dd>Called with the day the user chose; null disables it.</dd></div><div><dt><code>first<wbr>Date</code></dt><dd>The first day that can be chosen.</dd></div><div><dt><code>last<wbr>Date</code></dt><dd>The last day that can be chosen.</dd></div></dl>
 </section>

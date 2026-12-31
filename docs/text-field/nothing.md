@@ -193,19 +193,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The label above the field.
-- `hintText`: The hint in an empty field.
-- `onChanged`: Called with the text as it changes.
-- `controller`: The controller of the text. By default the field has its own.
-- `helperText`: Help under the field.
-- `errorText`: An error message under the field. The edge turns red.
-- `leading`: An icon before the text.
-- `trailing`: An icon or a `NothingFieldButton` after the text.
-- `prefixText`: Words before the text that are not part of it, for example a currency.
-- `suffixText`: Words after the text that are not part of it, for example a unit.
-- `required`: Whether it has to be filled in. The name gets a star.
-- `readOnly`: Whether the text can be read and copied but not changed.
-- `suggestion`: The whole text as it could go on. The part after the caret shows fainter.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `onChanged`: Called with the new text.
+- `controller`: The text controller; null creates one.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `leading`: What is before the text, such as an icon.
+- `trailing`: What is after the text, such as an icon or a `NothingFieldButton`.
+- `prefixText`: Text before the value that isn't part of it, such as a currency.
+- `suffixText`: Text after the value that isn't part of it, such as a unit.
+- `required`: Whether it has to be filled in.
+- `readOnly`: Whether the text can be read and copied, but not changed.
+- `suggestion`: A suggestion for the whole text, from its first letter.
 
 API: [NothingTextField](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingTextField-class.html)
 

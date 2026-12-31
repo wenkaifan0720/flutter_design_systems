@@ -45,16 +45,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What the row is.
-- `subtitle`: A line under it.
-- `leading`: An icon (or a small picture) at its start.
-- `trailing`: A widget at its end.
-- `value`: Text at its end, before the chevron ("Daily").
-- `onTap`: Called on a press; the row is a key when given.
-- `selected`: Whether it is the chosen row.
-- `enabled`: Whether it takes presses.
-- `showChevron`: Whether a chevron sits at its end; a row that opens a page shows one by default.
-- `style`: Overrides, over `CarbonThemeData.listTileStyle`: the row's fill (`RawStyle.backgroundColor`) and its overlay under a pointer, a press or a choice (`RawStyle.overlayColor`), the title's text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the leading icon and the chevron (`RawStyle.iconColor`, `RawStyle.iconSize`), the padding inside it, its size, its cursor and the layers under and over it.
+- `title`: The title, usually a `Text`.
+- `subtitle`: A second line below the title.
+- `leading`: Something at the start, such as an icon or an avatar.
+- `trailing`: Something at the end, such as a button.
+- `value`: A short text at the end, such as "Daily"; below the title when there is little room.
+- `onTap`: Called when pressed; null for a row that isn't a button.
+- `selected`: Whether it is the selected row.
+- `enabled`: Whether it is enabled.
+- `showChevron`: Whether there is an arrow at the end; null shows one when it has `onTap` and no `trailing`.
+- `style`: Its style, over `CarbonThemeData.listTileStyle`.
 
 API: [CarbonListTile](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonListTile-class.html)
 

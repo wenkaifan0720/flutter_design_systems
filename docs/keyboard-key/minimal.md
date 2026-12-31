@@ -56,7 +56,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `keyLabel`: Escape key shown beside the reset command.
+- `keyLabel`: The key.
 
 API: [MinimalKbd](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalKbd-class.html)
 

@@ -69,12 +69,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `slices`: The parts. Each `AuroraPieSlice` has a label and a value.
-- `semanticLabel`: What the chart shows, for a screen reader.
-- `center`: The content in the middle of the ring.
-- `size`: The diameter of the ring.
-- `valueFormat`: How the value of the picked part is written.
-- `onActiveSliceChanged`: Called with the picked part.
+- `slices`: The slices.
+- `semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
+- `center`: What is in the middle while no slice is chosen, such as the total.
+- `size`: The width of the ring.
+- `valueFormat`: How the values are written.
+- `onActiveSliceChanged`: Called with the number of the chosen slice, or null when none is chosen any more.
 
 API: [AuroraDonutChart](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraDonutChart-class.html)
 

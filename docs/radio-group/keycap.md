@@ -61,11 +61,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: The group's name, for a screen reader.
+- `semanticLabel`: The name for a screen reader.
 - `groupValue`: The chosen one.
-- `onChanged`: Called with a new choice; null turns the group off.
-- `options`: The choices.
-- `labelOf`: A choice's label.
+- `onChanged`: Called with the value of the chosen option; null disables the group.
+- `options`: The options, in order.
+- `labelOf`: Returns the label of an option.
 
 API: [KeycapRadioGroup](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapRadioGroup-class.html)
 

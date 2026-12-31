@@ -64,7 +64,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `crumbs`: Path from the outermost folder to the current location.
+- `crumbs`: The pages, from the top.
 
 API: [BrutalBreadcrumb](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalBreadcrumb-class.html)
 

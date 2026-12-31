@@ -51,8 +51,8 @@ void main() => runApp(
 ## Parameters
 
 - `pageCount`: How many pages.
-- `page`: The current page, from 0.
-- `onPageChanged`: A page chosen; null: the dots only show.
+- `page`: The index of the current page, from 0.
+- `onPageChanged`: Called with the index of the pressed page; null only shows the dots.
 
 API: [ClayPageDots](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayPageDots-class.html)
 

@@ -94,7 +94,7 @@ void main() => runApp(
 - `initiallyExpanded`: Whether it starts open, while `controller` is null.
 - `onExpansionChanged`: Called with the new state when a person opens or shuts it.
 - `enabled`: Whether it can be used.
-- `GlassListSection`: The card of rows the disclosures lie in.
+- `GlassListSection`: A group of rows on a card of the page, as iOS's inset grouped list draws a section: a header above the card, words under it.
 
 API: [GlassDisclosure](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassDisclosure-class.html)
 

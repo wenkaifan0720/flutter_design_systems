@@ -101,12 +101,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `images`: The pictures the viewer turns through.
-- `index`: Which of them this is.
-- `child`: Your own small picture, in place of the image's.
-- `coverText`: A word beside the eye.
-- `onPressed`: What a press does; it opens the viewer when null.
-- `semanticLabel`: What a screen reader says; the picture's title when null.
+- `images`: The images to turn through when it is open.
+- `index`: The index of its image.
+- `child`: Shown instead of the image, such as a smaller file.
+- `coverText`: A text beside the icon that covers it while it is hovered or focused.
+- `onPressed`: Called when pressed; null opens the image large.
+- `semanticLabel`: The name for a screen reader; the title of the image when null.
 
 API: [AntImage](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntImage-class.html)
 

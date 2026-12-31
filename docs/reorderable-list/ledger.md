@@ -61,11 +61,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The items, in order.
-- `onReorder`: Moves the item at `from` to `to`, both counted before the move.
-- `labelOf`: What a screen reader calls an item.
-- `itemBuilder`: A line's content, beside its grip.
-- `keyOf`: Returns a stable identity for each item as its position changes.
+- `items`: The items.
+- `onReorder`: Called when the item at `from` was moved to `to`; both are counted before the move.
+- `labelOf`: The name of an item for a screen reader.
+- `itemBuilder`: Builds the row of an item.
+- `keyOf`: What tells one item from the others; null takes the item itself.
 
 API: [LedgerReorderableList](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerReorderableList-class.html)
 

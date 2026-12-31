@@ -65,12 +65,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll controller of the content.
-- `child`: The scrolling content, such as a `ListView`.
-- `axis`: The direction it scrolls in.
-- `alwaysShown`: Whether the scroll bar is always visible. Otherwise it shows while you scroll or point at it.
-- `focusable`: Whether the area can take the focus, to scroll with the keyboard.
-- `semanticLabel`: The name of the area, for a screen reader.
+- `controller`: The scroll controller of `child`.
+- `child`: The scroll view.
+- `axis`: Whether it scrolls down or sideways.
+- `alwaysShown`: Whether the scroll bar is always visible.
+- `focusable`: Whether the area can have the keyboard focus.
+- `semanticLabel`: The name for a screen reader.
 
 API: [OneScrollArea](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneScrollArea-class.html)
 

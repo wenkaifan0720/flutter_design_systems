@@ -54,15 +54,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The pages to switch between, each with an icon and a label.
-- `selectedIndex`: The index of the page shown.
-- `onDestinationSelected`: Called with the index of the chosen page.
-- `header`: The app's name, above the rail or the sidebar.
-- `modeForWidth`: Which navigation shows at a given width: a bar on a phone, then a rail, then a sidebar.
-- `body`: The content of the chosen page.
-- `branches`: With `SpectrumScaffold.branches`: the first page of each place. Each place keeps the pages opened in it while another shows.
-- `backBehavior`: With `SpectrumScaffold.branches`: what going back does on the first page of a place. By default it goes to the first place.
-- `hideBarOnPush`: With `SpectrumScaffold.branches`: whether the bar of a phone hides while a place has a second page open.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the current destination.
+- `onDestinationSelected`: Called with the index of the pressed destination.
+- `header`: Something above the destinations, such as the name of the app.
+- `modeForWidth`: Where the destinations are for a width of the window; `modeFor` unless you set it.
+- `body`: The current page.
+- `branches`: Builds the first page of each destination.
+- `backBehavior`: What the back button does on the first page of a destination.
+- `hideBarOnPush`: Whether the bar at the bottom is hidden while a page is open over the first one of a destination.
 
 API: [SpectrumScaffold](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumScaffold-class.html)
 

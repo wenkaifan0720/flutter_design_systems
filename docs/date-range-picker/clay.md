@@ -131,13 +131,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The chosen span.
-- `firstDate`: The first day it offers.
-- `lastDate`: The last day it offers.
-- `onChanged`: A span chosen; null disables it.
-- `labelText`: The label above the field.
-- `currentDate`: Today; null: the clock's.
-- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
+- `value`: The chosen range; null shows `hintText`.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `onChanged`: Called with the range when its last day is chosen; null disables it.
+- `labelText`: The label above it.
+- `currentDate`: The day marked as today; null takes the device's date.
+- `namedRanges`: Ranges to choose by name, such as "Last 7 days", beside the calendar or in a row above it.
 
 API: [ClayDateRangePicker](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayDateRangePicker-class.html)
 

@@ -65,12 +65,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What happened, in a few words.
-- `message`: What to do next.
-- `icon`: The icon above the title. By default it follows the tone.
-- `actions`: Buttons under the message.
-- `compact`: Whether to use a smaller icon and title, for a small panel.
-- `style`: The colour of the icon, the text style of the title and the padding.
+- `title`: What happened, in a short sentence.
+- `message`: More text below the title.
+- `icon`: The icon above the title; null takes that of the `tone`, which is none for a neutral one.
+- `actions`: The buttons, the main one first.
+- `compact`: Whether it is smaller, for a card or a list.
+- `style`: Its style, over `HyperThemeData.statusViewStyle`: the colour and the size of the icon, the text of the title and the space inside.
 
 API: [HyperStatusView](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperStatusView-class.html)
 

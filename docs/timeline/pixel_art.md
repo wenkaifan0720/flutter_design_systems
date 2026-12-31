@@ -61,7 +61,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The events, first to last: each a title, a time and whether it is done, current or to come.
+- `entries`: The entries, in order.
 
 API: [PixelTimeline](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelTimeline-class.html)
 

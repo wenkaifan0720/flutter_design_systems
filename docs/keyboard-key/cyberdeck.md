@@ -59,6 +59,9 @@ void main() => runApp(
 
 ## Parameters
 
+- `keys`: The names of the keys, such as `['Ctrl', 'K']`.
+- `style`: Its style, over `CyberdeckThemeData.kbdStyle` and `CyberdeckThemeData.tagStyle`.
+
 API: [CyberdeckKbd](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckKbd-class.html)
 
 ## Shared behaviour

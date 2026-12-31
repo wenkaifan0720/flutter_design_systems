@@ -44,8 +44,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: What it says.
-- `child`: What it is the tooltip of.
+- `message`: The text.
+- `child`: The widget it explains.
 
 API: [ClayTooltip](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayTooltip-class.html)
 

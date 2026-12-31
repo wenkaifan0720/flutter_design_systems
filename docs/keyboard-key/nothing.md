@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What stands on the key.
-- `semanticLabel`: The name of the key for a screen reader, when the label is a sign such as ⌘.
+- `label`: What is on the key.
+- `semanticLabel`: The name for a screen reader, if `label` is a symbol.
 
 API: [NothingKbd](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingKbd-class.html)
 

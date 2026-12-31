@@ -1,49 +1,10 @@
 # Adobe Spectrum
 
-Flutter controls after Adobe's Spectrum 2: grey frames round white panels, black headings, pills that decide and boxes that work. A pill decides something, such as Save or Publish, a square box is a tool, such as Bold or Filter, and colour is for what people make and for the one button a page is for. It suits an app that people create or manage things in, such as an editor or a library of pictures.
+A design system for Flutter based on Adobe's Spectrum 2: a grey frame round white panels, black headings and rounded buttons. Only the main button and what people make have colour. It suits an app in which people create or manage things, such as an editor or a library of pictures.
 
 General: for apps that follow an established design language.
 
 Not affiliated with or endorsed by Adobe.
-
-## Two sizes
-
-Spectrum draws every part for a pointer, and a quarter larger for a finger. A phone and a tablet get the larger size, a desktop the smaller one. You can set it for the whole app:
-
-```dart
-SpectrumThemeData.light(scale: SpectrumScale.large)
-```
-
-Many parts also have a `size` from `SpectrumSize.xs` to `SpectrumSize.xl`. Use small ones in a panel and large ones where a page has little else.
-
-## Choose the accent
-
-The accent is blue at first. Take one of the eighteen hues, or a colour of your own:
-
-```dart
-SpectrumThemeData.light(accent: SpectrumHue.indigo)
-
-SpectrumThemeData.light(accentColor: const Color(0xFF7A3FF2))
-```
-
-Checkboxes, switches and sliders are black when they are on, so that they don't compete with the work. Set `emphasized: true` on the ones that matter most, and they take the accent.
-
-## Work with an agent
-
-`SpectrumPromptField` is where people write to an agent. Soft colours lie in it, and they move while the agent works. They leave while someone writes.
-
-```dart
-SpectrumPromptField(
-  hintText: 'Ask about the film',
-  sendLabel: 'Send',
-  onSubmitted: ask,
-  isGenerating: working,
-  stopLabel: 'Stop',
-  onStop: stop,
-)
-```
-
-`SpectrumPixelLoader` shows what an agent is doing with small pictures made of squares.
 
 - Package: [`spectrum_ui`](https://pub.dev/packages/spectrum_ui)
 - Source: [packages/spectrum_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/spectrum_ui)
@@ -54,6 +15,8 @@ SpectrumPromptField(
 ```sh
 flutter pub add spectrum_ui
 ```
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
@@ -69,37 +32,108 @@ If your app has no folder for your agent yet, add `--agent` with its name: `clau
 import 'package:spectrum_ui/spectrum_ui.dart';
 
 void main() => runApp(
-  SpectrumApp(
-    title: 'Hello',
-    theme: SpectrumThemeData.light(),
-    darkTheme: SpectrumThemeData.dark(),
-    home: Builder(
-      builder: (context) => Center(
-        child: SpectrumButton(
-          variant:
-              SpectrumButtonVariant.accent,
-          onPressed: () =>
-              showSpectrumToast(
-                context,
-                const Text('Saved'),
-                variant:
-                    SpectrumToastVariant
-                        .positive,
-              ),
-          child: const Text('Save'),
+  const SpectrumApp(
+    home: Column(
+      children: [
+        SpectrumAppBar(
+          title: Text('Books'),
         ),
-      ),
+        SpectrumListTile(
+          title: Text('Middlemarch'),
+        ),
+      ],
     ),
   ),
 );
 ```
 
+## Build an app
+
+`SpectrumApp` takes the place of `MaterialApp`; for a router there is `SpectrumApp.router`. To keep your `MaterialApp`, put a `SpectrumHost` in its `builder:`.
+
+`SpectrumScaffold` is the frame of an app. It shows the main pages in a bar at the bottom of a phone, in a column of icons from 600 logical pixels wide and with their names from 1000. With `SpectrumScaffold.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+Put a page's content in a `SpectrumSliverPage`. It is at most 1200 wide; give a form or a page of settings `maxWidth: 760`. A `SpectrumForm` lays out fields below each other; to check them, put Flutter's `Form` around it.
+
+## Choose the button
+
+A `SpectrumButton` has round ends and decides something, such as Save or Publish. Give the main one on a page `SpectrumButtonVariant.accent`. A `SpectrumActionButton` is square and is a tool, such as Bold or Filter.
+
+Checkboxes, switches and sliders are black when they are on, so that they don't compete with the work. With `emphasized: true` the ones that matter most take the accent colour.
+
+## Change the colours
+
+The accent is blue. Take one of the eighteen hues, or a colour of your own, for the `theme` and the `darkTheme` of `SpectrumApp`:
+
+```dart
+SpectrumThemeData.light(accent: SpectrumHue.indigo)
+
+SpectrumThemeData.light(accentColor: const Color(0xFF7A3FF2))
+```
+
+## Two sizes
+
+Everything is a quarter larger on a phone and a tablet than on a desktop. You can set one size for the whole app:
+
+```dart
+SpectrumThemeData.light(scale: SpectrumScale.large)
+```
+
+Many components also have a `size` from `SpectrumSize.xs` to `SpectrumSize.xl`. Use small ones in a panel and large ones where a page has little else.
+
+## Change the rest
+
+`corners` and `typeface` change the whole app, and a component's `style` changes only that component. In the theme, a style changes all components of its kind:
+
+```dart
+// Every card.
+SpectrumThemeData.light(
+  corners: const SpectrumCorners.all(4),
+  cardStyle: SpectrumStyle.from(
+    borderRadius: BorderRadius.circular(4),
+  ),
+)
+
+// One card.
+SpectrumCard(
+  style: SpectrumStyle.from(
+    backgroundColor: const Color(0xFFF3F3F3),
+  ),
+  title: const Text('Harbour film'),
+)
+```
+
+## Work with an agent
+
+`SpectrumPromptField` is where people write to an agent. Its soft colours move while the agent works, and disappear while somebody types.
+
+```dart
+SpectrumPromptField(
+  hintText: 'Ask about the film',
+  sendLabel: 'Send',
+  onSubmitted: ask,
+  isGenerating: working,
+  stopLabel: 'Stop',
+  onStop: stop,
+)
+```
+
+`SpectrumPixelLoader` shows what an agent is doing with small pictures made of squares.
+
+## Languages and accessibility
+
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. `RawWidgetsLocalizations` comes with the package.
+- Give a button that only has an icon a `semanticLabel`.
+- A blue ring shows the focus.
+
+In a widget test that draws text, load the fonts first: `setUpAll(spectrumLoadFonts)`.
+
 ## Style presets
 
-Default is the package’s own. The others are Dart code to copy into the app: [`presets/spectrum_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/spectrum/code/presets/spectrum_presets.dart). Each link leads to one of them.
+Default is how the package looks without a preset. The others are Dart code to copy into the app: [`presets/spectrum_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/spectrum/code/presets/spectrum_presets.dart). Each link leads to one of them.
 
-- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/spectrum/default.md): Flutter controls after Adobe's Spectrum 2: grey frames round white panels, black headings, pills that decide and boxes that work. Not affiliated with or endorsed by Adobe.
-- [Editing suite](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/spectrum/editing_suite.md): After the first Spectrum: the grey rooms of a picture editor, square panels with gutters between them, sunken lists and a dark plate on the chosen tool.
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/spectrum/default.md)
+- [Editing suite](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/spectrum/editing_suite.md): For an app that edits pictures: grey square panels with gaps between them, sunken lists and a dark background on the selected tool.
 
 Editing suite, as an example:
 
@@ -124,7 +158,7 @@ void main() => runApp(
 );
 ```
 
-- Editing suite, after [the first Spectrum](https://github.com/adobe/spectrum-css) (Apache-2.0)
+- Editing suite, based on [the first Spectrum](https://github.com/adobe/spectrum-css) (Apache-2.0)
 
 ## Palettes
 
@@ -156,12 +190,12 @@ The text of each, with its code in Adobe Spectrum, is at `https://wenkaifan0720.
 
 ## More in Adobe Spectrum
 
-- [SpectrumActionBar](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumActionBar-class.html): A bar over the foot of a table that says how many rows are chosen and what can be done with them.
-- [SpectrumContextualHelp](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumContextualHelp-class.html): A small sign beside a name that opens a few words about it.
-- [SpectrumIllustratedMessage](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumIllustratedMessage-class.html): A picture, a title and a line, for a page with nothing on it yet.
-- [SpectrumPixelLoader](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumPixelLoader-class.html): A small picture of squares that says something is thinking or writing.
-- [SpectrumPromptField](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumPromptField-class.html): Where people write to an agent.
-- [SpectrumSelectBoxes](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumSelectBoxes-class.html): Large boxes with a picture, to choose one or several of a few things.
-- [SpectrumSliverPage](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumSliverPage-class.html): What a page holds under its large name, in a column in the middle.
-- [SpectrumStatusLight](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumStatusLight-class.html): A coloured dot before a word that says how something stands.
-- [SpectrumStyle](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumStyle-class.html): How one part looks: its fill, corners, padding and text, state by state.
+- [SpectrumActionBar](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumActionBar-class.html): A bar at the bottom of a table or a list with actions for its selected rows.
+- [SpectrumContextualHelp](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumContextualHelp-class.html): A small button beside something that opens an explanation of it.
+- [SpectrumIllustratedMessage](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumIllustratedMessage-class.html): A picture, a title and a text for an empty page, such as a search without results or something that couldn't be loaded.
+- [SpectrumPixelLoader](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumPixelLoader-class.html): A small moving picture of squares that shows that something is running, such as an answer that is being written.
+- [SpectrumPromptField](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumPromptField-class.html): A text field for a message to an AI, with a button to send it.
+- [SpectrumSelectBoxes](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumSelectBoxes-class.html): Large boxes with a picture and a label, to select one option or several.
+- [SpectrumSliverPage](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumSliverPage-class.html): The content of a page below a `SpectrumSliverAppBar`.
+- [SpectrumStatusLight](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumStatusLight-class.html): A coloured dot with a text, for a status.
+- [SpectrumStyle](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumStyle-class.html): The style of a component, for its `style` or, for all of its kind, for the theme, such as `SpectrumThemeData.buttonStyle`.

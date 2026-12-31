@@ -58,15 +58,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: Its content.
-- `padding`: Sets the space between the frame and its content.
-- `onPressed`: Makes the whole card one control. Null is a static card.
-- `treatment`: Selects the card’s surface treatment, such as flat, raised or tinted.
-- `selected`: Indicates whether the item is selected.
-- `semanticLabel`: What a screen reader announces for a tappable card whose content has no text.
-- `style`: This card's style, over components.card.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
+- `child`: What it holds.
+- `padding`: The padding inside its border; when null, the style's, or `inset`.
+- `onPressed`: Called when pressed; null for a card that can't be pressed.
+- `treatment`: How it stands out from the page; `MinimalThemeData.cardTreatment` when null.
+- `selected`: Whether it is the chosen one of several, with a border in the text colour; null when it isn't one of several.
+- `semanticLabel`: What a screen reader reads for a card that can be pressed and has no text.
+- `style`: Its style, over `MinimalComponentThemes.card`.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [MinimalCard](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalCard-class.html)
 

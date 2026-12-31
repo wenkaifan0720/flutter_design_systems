@@ -65,9 +65,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `menus`: Top-level menu definitions.
-- `semanticLabel`: Semantic label for the bar.
-- `style`: Overrides, over `CyberdeckThemeData.menuStyle`.
+- `menus`: The menus.
+- `semanticLabel`: The name for a screen reader.
+- `style`: The style of the bar and its titles, over `CyberdeckThemeData.menuBarStyle`: `sideColor` or `side` is the line below it; `overlayColor`, `shape`, `corners` and `textStyle` are for a title.
 
 API: [CyberdeckMenuBar](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckMenuBar-class.html)
 

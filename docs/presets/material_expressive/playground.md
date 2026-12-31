@@ -1,21 +1,21 @@
 # Playground, a preset of Material 3 Expressive
 
-Louder than the default: the largest corners, looser rows, Jost throughout, a sunny button and clover avatars.
+The largest corners, more space between rows, the typeface Jost, and avatars in the shape of a clover.
 
 - Design system: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md)
 - Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`
 
 ## What it changes
 
-- Corners: 12 px → 16 px
-- Controls: standard → roomy
-- Headings: Roboto Flex → Jost
-- Type: Roboto Flex → Jost
+- Corner radius: 12 px → 16 px
+- Control size: standard → roomy
+- Heading typeface: Roboto Flex → Jost
+- Typeface: Roboto Flex → Jost
 - Avatars: round → shaped
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `ExpressiveApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `ExpressiveApp` the settings that `main` gives it.
 
 ```dart
 // Playground, a preset of Material 3 Expressive.

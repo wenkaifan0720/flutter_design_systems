@@ -52,13 +52,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Its words.
+- `label`: The label.
 - `icon`: Comes before the `label`.
 - `selected`: Whether it is chosen.
 - `onSelected`: Called with the other of `selected` after a tap, Enter or Space.
 - `tint`: The colour of the glass when it is chosen; the page's accent (`GlassScope.accentOf`) when null.
-- `color`: The colour of its words when it is chosen; white when null. Give a dark one on yellow, mint and cyan.
-- `GlassChips`: Lays chips out in rows that wrap, with room for a finger round each.
+- `color`: The colour of the `label` and the `icon` when it is chosen; when null, white, or black where a `tint` that lets light through leaves the glass too light for it.
+- `GlassChips`: Chips in rows that wrap, 8 points apart, each with room for a finger.
 
 API: [GlassChip](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassChip-class.html)
 

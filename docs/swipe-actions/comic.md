@@ -63,12 +63,12 @@ void main() => runApp(
 ## Parameters
 
 - `child`: The row.
-- `startActions`: The commands behind its start edge.
-- `endActions`: The commands behind its end edge.
-- `actionExtent`: Each command's width.
-- `fullSwipe`: Whether a slide all the way runs the first command.
-- `onOpenChanged`: Told when the commands show and hide.
-- `initiallyOpen`: Whether the end commands show from the start.
+- `startActions`: The actions at the start of the row, with the outermost first.
+- `endActions`: The actions at the end of the row, with the outermost first.
+- `actionExtent`: The least width of an action, in logical pixels.
+- `fullSwipe`: Whether a long swipe runs the outermost action.
+- `onOpenChanged`: Called with true when it opens and false when it closes.
+- `initiallyOpen`: Whether the actions show at first, as a hint that the row can be swiped.
 
 API: [ComicSwipeActions](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicSwipeActions-class.html)
 

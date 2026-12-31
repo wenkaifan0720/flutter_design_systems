@@ -1,21 +1,21 @@
 # Matte stone, a preset of Claymorphism
 
-A calm tool: chalky matte pieces in a low relief with grey shadows, tighter corners, compact controls.
+Calm and matt: flatter shapes with grey shadows, smaller corners and compact controls.
 
 - Design system: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md)
 - Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`
 
 ## What it changes
 
-- Corners: 16 px → 13 px
-- Relief: 100% → 60%
+- Corner radius: 9 px → 7 px
+- Puffiness: 100% → 60%
 - Shadow: 100% → 70%
 - Surface: satin → matte
-- Controls: standard → compact
+- Control size: standard → compact
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `ClayApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `ClayApp` the settings that `main` gives it.
 
 ```dart
 // Matte stone, a preset of Claymorphism.

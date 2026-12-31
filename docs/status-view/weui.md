@@ -65,13 +65,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `tone`: What it says has happened.
-- `title`: What happened, in a few words. A screen reader hears it as a heading.
-- `message`: More about it.
-- `actions`: What can be done, the main one first.
-- `icon`: The icon over it; the `tone`'s own when null, none for a neutral one.
-- `compact`: Whether it stands in a small place: a card, a list.
-- `picture`: A picture in place of the icon.
+- `tone`: Whether it is a success, an error or something else.
+- `title`: The title.
+- `message`: A text below the title.
+- `actions`: The buttons, in order.
+- `icon`: The icon; that of the `tone` when null.
+- `compact`: Whether it is smaller, such as for a card.
+- `picture`: A picture instead of the icon.
 
 API: [WeStatusView](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeStatusView-class.html)
 

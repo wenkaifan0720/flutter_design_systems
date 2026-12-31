@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Days available in order.
-- `value`: Currently selected day.
-- `onChanged`: Receives the day at the selected stop.
+- `items`: The values, in order.
+- `value`: The chosen one.
+- `onChanged`: Called with the value at which the wheel stops; null disables it.
 
 API: [NeumorphicWheelPicker](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicWheelPicker-class.html)
 

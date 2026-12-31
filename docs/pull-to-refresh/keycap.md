@@ -71,8 +71,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: Refreshes; the key turns until it completes.
-- `child`: The scroll view.
+- `onRefresh`: Refreshes the content; the ring turns until the Future completes.
+- `child`: The scrolling widget.
 
 API: [KeycapRefresh](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapRefresh-class.html)
 

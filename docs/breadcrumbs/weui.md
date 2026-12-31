@@ -64,8 +64,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `crumbs`: The steps, the first page first.
-- `semanticLabel`: Its name for a screen reader.
+- `crumbs`: The pages, from the first page down to the current one.
+- `semanticLabel`: The name for a screen reader.
 
 API: [WeBreadcrumb](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeBreadcrumb-class.html)
 

@@ -58,11 +58,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Its name, for a screen reader.
-- `min`: The least it may be.
-- `max`: The most it may be.
-- `value`: The number; null when empty.
-- `onChanged`: Called with the new number; null turns the stepper off.
+- `semanticLabel`: The name for a screen reader.
+- `min`: The smallest number; null sets no limit.
+- `max`: The largest number; null sets no limit.
+- `value`: The number; null if it is empty.
+- `onChanged`: Called with the new number; null disables it.
 
 API: [KeycapStepper](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapStepper-class.html)
 

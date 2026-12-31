@@ -59,11 +59,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Holds the items and which of them are open.
-- `labelOf`: The text of an item.
-- `iconOf`: The icon of an item. Null shows none.
-- `onActivate`: Called when an item is opened with Enter, or when an item without children is tapped.
-- `semanticLabel`: The name of the tree, for a screen reader.
+- `controller`: The items, and which of them are open and selected.
+- `labelOf`: The label of an item.
+- `iconOf`: The icon of an item; null for none.
+- `onActivate`: Called when an item without items inside it is pressed, and for any item with Enter.
+- `semanticLabel`: The name for a screen reader.
 
 API: [SpectrumTree](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumTree-class.html)
 

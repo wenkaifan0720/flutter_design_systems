@@ -61,9 +61,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Commands and their return values. `checked` marks the one in force.
-- `semanticLabel`: Accessible name for the menu.
-- `title`: Optional heading above the commands.
+- `items`: The entries, in order.
+- `semanticLabel`: The name for a screen reader; `title` when null.
+- `title`: A heading above the entries.
 
 API: [Fluent2Menu](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Menu-class.html)
 

@@ -1,6 +1,6 @@
 # Charcoal, a preset of Sketch
 
-Charcoal on toned paper, white chalk on black paper in dark mode: soft broad lines and an open hatch.
+Charcoal on tinted paper, or white chalk on black in dark mode, with soft broad lines.
 
 - Design system: [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch.md)
 - Package: [`sketch_ui`](https://pub.dev/packages/sketch_ui), added with `flutter pub add sketch_ui`
@@ -13,7 +13,7 @@ Charcoal on toned paper, white chalk on black paper in dark mode: soft broad lin
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `SketchApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `SketchApp` the settings that `main` gives it.
 
 ```dart
 // Charcoal, a preset of Sketch.

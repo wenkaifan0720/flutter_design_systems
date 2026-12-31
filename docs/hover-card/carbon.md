@@ -51,11 +51,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The widget that opens the card on hover or focus.
-- `content`: What it holds.
-- `width`: Its width; null: the style's `RawStyle.fixedSize` width, else as wide as what it holds, up to Carbon's 368.
-- `semanticLabel`: What a screen reader calls it.
-- `style`: Overrides, over `CarbonThemeData.popoverStyle`: the sheet's fill (`RawStyle.backgroundColor`), its line (`RawStyle.side`, else `RawStyle.sideColor`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`), `RawStyle.shadows`, its padding (`RawStyle.padding`), its size, the text in it (`RawStyle.foregroundColor`, `RawStyle.textStyle`) and the spring it floats in on (`RawStyle.motion`).
+- `child`: What the panel is about.
+- `content`: Builds the content.
+- `width`: Its width; null uses the style's, or as much as the content needs, up to 368.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `CarbonThemeData.popoverStyle`, as `CarbonPopover.style`.
 
 API: [CarbonHoverCard](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonHoverCard-class.html)
 

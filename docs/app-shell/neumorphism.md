@@ -63,11 +63,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `header`: Names the app beside its navigation on wider windows.
-- `destinations`: The destinations, each an icon and a label, in reading order.
-- `selectedIndex`: The place on screen.
-- `onDestinationSelected`: Receives the place the reader chooses.
-- `branches`: Builds each place’s first page; each place keeps its own pages, and choosing it again returns to its first.
+- `header`: What is at the top of the sidebar, usually a `NeumorphicBrandRow`.
+- `destinations`: The app's destinations, from two to five.
+- `selectedIndex`: The index of the selected destination; null lets the shell keep it itself.
+- `onDestinationSelected`: Called with the index of the chosen destination.
+- `branches`: The first page of each destination, in the order of `destinations`.
 
 API: [NeumorphicAppShell](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicAppShell-class.html)
 

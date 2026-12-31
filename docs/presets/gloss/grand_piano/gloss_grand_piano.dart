@@ -2,7 +2,6 @@
 // Add the package first: flutter pub add gloss_ui
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner, RawCorners;
 
 void main() => runApp(
   GlossApp(

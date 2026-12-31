@@ -63,11 +63,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The wheels, each with its items.
-- `selection`: The index of the chosen item on each wheel.
-- `onChanged`: Called with the new choice. Null disables the picker.
-- `semanticLabel`: The name of the picker, for a screen reader.
-- `visibleItemCount`: How many items each wheel shows at once.
+- `columns`: The columns.
+- `selection`: The index of the selected row in each column.
+- `onChanged`: Called with the new selection when a column stops; null disables it.
+- `semanticLabel`: The name for a screen reader.
+- `visibleItemCount`: How many rows are visible.
 
 API: [SpectrumWheelPicker](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumWheelPicker-class.html)
 

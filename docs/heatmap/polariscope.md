@@ -51,13 +51,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The grid of values, a row at a time; null: no value.
-- `rowLabels`: The rows' names.
-- `columnLabels`: The columns' names.
-- `semanticLabel`: What the chart shows, for a screen reader.
-- `min`: The scale's low end; null: the smallest value.
-- `max`: The scale's high end; null: the largest value.
-- `formatValue`: How a value is written in the readout.
+- `values`: The values, a list for each row; null for a missing one.
+- `rowLabels`: The names of the rows.
+- `columnLabels`: The names of the columns.
+- `semanticLabel`: The name for a screen reader.
+- `min`: The value of the lightest cell; null uses the lowest value.
+- `max`: The value of the strongest colour; the highest value when null.
+- `formatValue`: Writes a value.
 
 API: [PolariscopeHeatmap](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeHeatmap-class.html)
 

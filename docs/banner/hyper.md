@@ -57,13 +57,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: The text of the banner.
-- `title`: A heading above the text.
-- `tone`: The kind of message: neutral, success, warning or danger. It sets the icon and its colour, and the ground is tinted with it.
-- `icon`: An icon to show instead of the tone's own.
-- `actions`: Buttons under the text.
-- `onDismiss`: Called when the close button is pressed. Null hides the button.
-- `style`: The background, the text style, the icon, the corners and the padding of the banner.
+- `message`: The message.
+- `title`: The title above it.
+- `tone`: What kind of message it is.
+- `icon`: An icon in place of that of the `tone`.
+- `actions`: Buttons below the text.
+- `onDismiss`: Called by the close button; null shows none.
+- `style`: Its style, over `HyperThemeData.bannerStyle`: the background, the text, the icon and its size, the corners and the space inside.
 
 API: [HyperBanner](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperBanner-class.html)
 

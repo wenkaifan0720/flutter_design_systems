@@ -59,12 +59,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The reading, held between min and max: 72.
-- `min, max`: The scale's ends: 0 and 100 GB. They are written under the arc's ends.
-- `low, high, optimum`: An HTML meter's zones: fine below 60, a warning to 85, full above it; optimum 0 says lower is better. Without zones the lit part is the display's figure colour; with them it takes the zone's light: the figure colour in the good zone, the display's signal a step from it, the danger red two steps from it.
-- `label`: What it reads, under the reading: Storage. A screen reader hears it as the name.
-- `valueFormat`: How the reading and the scale's ends are written: suffix ' GB'.
-- `size`: The gauge's width. Behind a display window's glass (a pale LCD in light mode, smoked glass in dark mode): the arc a recessed slot lit to the reading.
+- `value`: The value, which is kept between `min` and `max`.
+- `min`: The least value.
+- `max`: The largest value.
+- `low`: Where the low part of the scale ends; null for none.
+- `high`: Where the high part of the scale begins; null for none.
+- `optimum`: The best value, which sets the good part of the scale; null is the middle.
+- `label`: The label under the value, as "Speed".
+- `valueFormat`: How the value and the ends of the scale are written.
+- `size`: The width.
 
 API: [ApplianceGauge](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceGauge-class.html)
 

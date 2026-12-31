@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `axis`: Which way it runs.
-- `indent`: The space before it.
-- `endIndent`: The space after it.
-- `ornament`: Whether it is the brass rule with a lozenge.
+- `axis`: Its direction.
+- `indent`: The space before the line.
+- `endIndent`: The space after the line.
+- `ornament`: Whether it is a metal line with a diamond in the middle.
 
 API: [LacquerDivider](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerDivider-class.html)
 

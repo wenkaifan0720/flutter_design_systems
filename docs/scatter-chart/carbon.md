@@ -62,13 +62,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The data, CarbonChartSeries of CarbonChartPoint, each series' points in order along x.
-- `semanticLabel`: Its name, said first: Age and weight.
-- `formatX, formatY, valueFormat`: How the axes and the readout write the values.
-- `height`: The plot's height, its axes' words included.
-- `interaction`: Which touches and clicks pick a point: dragOnly leaves a tap to a card.
-- `onShowTable`: Shows the points as a table ("Show data table").
-- `marks`: Filled dots in Carbon's categorical palette on the hairline grid; the picked dot grows on a ruler down to the x axis, the other series fade to 30% and Carbon's tooltip reads it.
+- `series`: The series, the points of each in the order of their x.
+- `semanticLabel`: The name for a screen reader.
+- `formatX`: The text of an x value; null writes the plain number.
+- `formatY`: The text of a y value; null writes the plain number.
+- `valueFormat`: How a y value is written, such as with a unit, in place of `formatY`.
+- `height`: The height of the chart with its labels, but without the legend.
+- `interaction`: Which touches pick a point.
+- `onShowTable`: Called when somebody asks a screen reader for the values as a table; null doesn't offer it.
 
 API: [CarbonScatter](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonScatter-class.html)
 

@@ -52,19 +52,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The tag's label.
-- `secondary`: A second line under the label (the medium size only).
+- `label`: The label.
+- `secondary`: A second line under the label, only at `Fluent2TagSize.medium`.
 - `icon`: An icon before the label.
-- `avatar`: Places an avatar alongside the tag’s label.
-- `appearance`: Selects the component’s visual treatment.
-- `size`: Selects the size of the component.
-- `shape`: Chooses the outline of the component.
-- `onDeleted`: Runs when the reader removes the tag.
-- `enabled`: False draws the disabled style (a dismissible tag goes inert).
-- `deleteLabel`: Names the remove action for assistive technology.
-- `style`: Overrides the component’s themed appearance for this instance.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
+- `avatar`: A person's name, to show their avatar before the label.
+- `appearance`: How strongly it stands out.
+- `size`: The size.
+- `shape`: The corners.
+- `onDeleted`: Called when the tag is pressed to remove it; null shows no remove mark.
+- `enabled`: Whether it can be used; false shows it as disabled.
+- `deleteLabel`: The name of the remove action for a screen reader; when null, made from the label.
+- `style`: Its style, over `Fluent2ThemeData.tagTheme`.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [Fluent2Tag](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Tag-class.html)
 

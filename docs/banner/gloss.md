@@ -57,9 +57,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that names the condition.
-- `message`: Explanation of what the connection change means.
-- `tone`: Chooses the notice’s visual emphasis.
+- `title`: The news.
+- `message`: More about it.
+- `tone`: What kind of news.
 
 API: [GlossBanner](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossBanner-class.html)
 

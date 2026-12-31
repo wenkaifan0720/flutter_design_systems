@@ -42,12 +42,12 @@ void main() => runApp(
 ## Parameters
 
 - `builder`: Builds the button.
-- `content`: Builds what is on it; `close` closes it.
-- `title`: A short name at its top.
-- `placement`: Where it stands; across the button where there is no room.
-- `width`: How wide it is at most.
-- `arrow`: Whether an arrow points at the button.
-- `semanticLabel`: Its name for a screen reader, where the `title` is not enough.
+- `content`: Builds the content.
+- `title`: The title.
+- `placement`: The side of the button where it opens, or the other side without space there.
+- `width`: The largest width.
+- `arrow`: Whether it has an arrow to the button.
+- `semanticLabel`: The name for a screen reader, when the `title` isn't enough.
 
 API: [AntPopover](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntPopover-class.html)
 

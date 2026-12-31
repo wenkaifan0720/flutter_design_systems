@@ -51,21 +51,21 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Its name, over it.
-- `helperText`: A line of help under it.
-- `errorText`: What is wrong, in place of `helperText`.
-- `required`: Whether it has to be filled in.
-- `onChanged`: Called with the text at each change.
+- `labelText`: The label.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `required`: Whether it must be filled in.
+- `onChanged`: Called with the text when it changes.
 
 API: [AntInput](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntInput-class.html)
 
 ## Parameters of AntForm
 
-- `children`: The fields, and what stands between them.
-- `size`: How large they are.
-- `variant`: How their boxes look.
-- `labelPosition`: Where their names stand.
-- `labelWidth`: How wide the names are where they stand beside their fields.
+- `children`: The fields, and anything between them.
+- `size`: The size of the fields.
+- `variant`: How the fields look on a desktop.
+- `labelPosition`: Where the labels are.
+- `labelWidth`: The width of the labels when they are before the fields.
 
 API: [AntForm](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntForm-class.html)
 

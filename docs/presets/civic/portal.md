@@ -1,27 +1,26 @@
 # Portal, a preset of Civic
 
-An account portal for repeat visits: compact 40-point controls, small checks and radios, hairline cards and a light header.
+For people who come back often: compact controls, small checkboxes, thin lines around cards and a light header.
 
 - Design system: [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic.md)
 - Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pub add civic_ui`
 
 ## What it changes
 
-- Corners: 8 px → 12 px
-- Controls: standard → compact
+- Corner radius: 8 px → 12 px
+- Control size: standard → compact
 - Button edge: 4 px → 2 px
 - Link underline: 1.2 px → 1 px
 - Text width: 640 px → 600 px
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `CivicApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `CivicApp` the settings that `main` gives it.
 
 ```dart
 // Portal, a preset of Civic.
 // Add the package first: flutter pub add civic_ui
 import 'package:civic_ui/civic_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 CivicThemeData themeFor(Brightness brightness) => portal.theme(brightness);
 

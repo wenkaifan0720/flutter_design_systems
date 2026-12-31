@@ -58,9 +58,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the time entry.
-- `value`: Selected reminder time.
-- `onChanged`: Receives the parsed time, or null for an incomplete value.
+- `labelText`: The label above it.
+- `value`: The time; null for none.
+- `onChanged`: Called with every correct time; null disables it.
 
 API: [TermTimeField](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermTimeField-class.html)
 

@@ -57,8 +57,8 @@ void main() => runApp(
 ## Parameters
 
 - `value`: The chosen time.
-- `onChanged`: A time chosen; null disables it.
-- `semanticLabel`: What a screen reader calls it.
+- `onChanged`: Called with the new time; null disables it.
+- `semanticLabel`: The name for a screen reader.
 
 API: [ClayTimePicker](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayTimePicker-class.html)
 

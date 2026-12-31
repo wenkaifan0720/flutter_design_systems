@@ -50,10 +50,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: Ordered list of tab labels.
-- `selectedIndex`: Index of the current section.
-- `onChanged`: Receives the chosen index.
-- `style`: Overrides the tab bar’s themed finish.
+- `tabs`: The labels, in order: each a `Text` or any widget.
+- `selectedIndex`: The index of the selected tab.
+- `onChanged`: Called with the index of the tab the user pressed.
+- `style`: Its style, over `StudioComponentThemes.tabBar`.
 
 API: [StudioTabBar](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioTabBar-class.html)
 

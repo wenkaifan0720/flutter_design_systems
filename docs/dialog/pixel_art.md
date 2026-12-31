@@ -48,11 +48,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The dialog's question or name.
-- `content`: What it says.
-- `actions`: Its keys, the main one last.
-- `semanticLabel`: What a screen reader calls it, when the title is not enough.
-- `style`: Overrides for the window, over the theme's `dialogStyle`.
+- `title`: The title.
+- `content`: What it says, or a form.
+- `actions`: The buttons, with the main one last.
+- `semanticLabel`: The name for a screen reader; `title` when null.
+- `style`: Its style, over `PixelThemeData.dialogStyle`.
 
 API: [PixelDialog](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelDialog-class.html)
 

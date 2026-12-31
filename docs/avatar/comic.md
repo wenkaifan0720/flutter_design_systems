@@ -56,12 +56,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `initials`: Letters shown when no portrait is supplied.
-- `style`: Initials visible until a photo is available. Appearance above the avatar component theme.
-- `image`: Optional photo provider.
-- `name`: Names the person and supplies the fallback initials where supported.
-- `size`: Preferred frame size. Component styles can supply a larger minimum.
-- `selected`: Emphasizes the frame with the caption colour.
+- `initials`: The initials, usually two letters.
+- `style`: Its style, over `ComicComponentThemes.avatarStyle`.
+- `image`: The picture; null shows the initials.
+- `name`: The person's name for a screen reader; `initials` when null.
+- `size`: The width and height, unless the style sets them.
+- `selected`: Whether it is selected, which gives it the yellow of captions.
 
 API: [ComicAvatar](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicAvatar-class.html)
 

@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Identifies the value and its unit.
-- `suffix`: Fixed kilogram unit beside the editable value.
-- `onChanged`: Receives only the editable portion.
+- `semanticLabel`: The name for a screen reader.
+- `suffix`: A fixed text after the typed text.
+- `onChanged`: Called with the new text.
 
 API: [Fluent2InputGroup](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2InputGroup-class.html)
 

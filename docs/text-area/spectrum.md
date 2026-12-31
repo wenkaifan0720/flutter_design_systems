@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `minLines`: The smallest number of lines to show.
-- `maxLines`: The largest number of lines before the text scrolls. The default, 1, is a single line.
-- `labelText`: The label above the field.
-- `onChanged`: Called with the text as it changes.
+- `minLines`: The least lines it shows.
+- `maxLines`: The most lines it shows before it scrolls; null grows with the text.
+- `labelText`: The label.
+- `onChanged`: Called with the text when it changes.
 
 API: [SpectrumTextField](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumTextField-class.html)
 

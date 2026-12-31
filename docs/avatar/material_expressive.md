@@ -56,13 +56,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `name`: Names the person and supplies the fallback initials where supported.
-- `image`: Their photo, as Image.image takes it; the initials show while it loads and when it fails.
-- `icon`: An icon in place of the initials (an entity, an unknown person).
-- `size`: The avatar's size.
-- `tone`: Selects the colour treatment for the avatar.
-- `shape`: A library shape mask in place of the circle (a hero moment).
-- `style`: Stateful visual overrides before the avatar theme.
+- `name`: The person's name, for the initials, the colour and a screen reader.
+- `image`: The picture.
+- `icon`: An icon in place of the initials.
+- `size`: The size.
+- `tone`: The colour; when null, it comes from `name`.
+- `shape`: One of Material's shapes; a circle when null.
+- `style`: Its style, over `ExpressiveThemeData.avatarTheme`.
 
 API: [ExpressiveAvatar](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveAvatar-class.html)
 

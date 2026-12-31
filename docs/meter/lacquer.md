@@ -107,16 +107,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The reading, from 0 to `max`.
+- `value`: The value, from 0 to `max`.
 - `label`: What it measures.
-- `max`: The top of the scale.
-- `high`: Past this, the reading turns to the danger red; null: never.
-- `valueText`: The reading as text; null: a percentage.
-- `parts`: The parts of a meter with several colours: a name and an amount each.
-- `total`: The whole the parts belong to.
-- `freeLabel`: Names what is left of the whole.
-- `formatValue`: Writes an amount in words.
-- `onActivePartChanged`: Receives the part people point at, tap or reach with the arrow keys.
+- `max`: The highest value.
+- `high`: Above this the meter has the colour of errors; null for no such limit.
+- `valueText`: The value as text.
+- `parts`: The parts; null for a meter with one `value`.
+- `total`: The value of the whole.
+- `freeLabel`: The label for what is left of `total`, such as "Free"; null for none.
+- `formatValue`: Writes one of the values in `parts`, such as with a unit; as a plain number when null.
+- `onActivePartChanged`: Called with the index of the picked part, which is the length of `parts` for what is left, and with null when none is picked.
 
 API: [LacquerMeter](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerMeter-class.html)
 

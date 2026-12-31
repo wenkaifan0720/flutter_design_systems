@@ -189,9 +189,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The words over the well.
+- `labelText`: The label above it.
 - `onChanged`: Called as the text changes.
-- `suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `suggestion`: How the text could go on: the whole text, with what is typed at its beginning.
 
 API: [PixelTextField](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelTextField-class.html)
 

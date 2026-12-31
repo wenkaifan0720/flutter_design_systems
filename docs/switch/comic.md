@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the setting in both states.
-- `value`: Whether reminders are on.
-- `onChanged`: Applies the new setting immediately.
+- `semanticLabel`: The name for a screen reader.
+- `value`: Whether it is on.
+- `onChanged`: Reports a new value; null disables changes.
 
 API: [ComicSwitch](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicSwitch-class.html)
 

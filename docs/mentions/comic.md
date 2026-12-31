@@ -97,9 +97,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `colorOf`: The colour of a mention in the text.
-- `child`: The text field, with a RawMentionsController.
+- `triggers`: The signs that open a list, and what each list offers.
+- `colorOf`: The background colour of a mention; the yellow of captions when null.
+- `child`: The widget with the text field.
 
 API: [ComicMentions](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicMentions-class.html)
 

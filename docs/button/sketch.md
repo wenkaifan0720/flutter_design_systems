@@ -53,16 +53,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: Called on a press; null turns the key off.
-- `child`: Its text.
-- `icon`: An icon before its text; the bin by default with `isDestructiveAction`.
-- `isDestructiveAction`: Whether it confirms a loss: in the error colour, the bin before its text.
-- `small`: A small key (36 high) for a row or a card's foot.
-- `expand`: Whether it takes the width it is given.
-- `focusNode`: Its focus node.
+- `onPressed`: Called when it is pressed; null disables it.
+- `child`: The label, usually a `Text`.
+- `icon`: An icon before the label; a bin by default with `isDestructiveAction`.
+- `isDestructiveAction`: Whether the action destroys something, such as deleting; the button then has the danger colour.
+- `small`: Whether the button is lower, 36 instead of 44, for a row or a card.
+- `expand`: Whether it fills the available width.
+- `focusNode`: The focus node; null creates one.
 - `autofocus`: Whether it takes the focus when it first appears.
-- `semanticLabel`: Its name for a screen reader, when its text is not.
-- `style`: Overrides, over the theme's style for its kind: `RawStyle.backgroundColor` the background inside, `RawStyle.sideColor` the line, `RawStyle.foregroundColor` the text, `RawStyle.padding`, `RawStyle.minimumSize`, `RawStyle.textStyle`, `RawStyle.corners` each corner's step (one per corner).
+- `semanticLabel`: The name for a screen reader, if the label isn't enough.
+- `style`: The style; it overrides `SketchThemeData.buttonStyle`, `SketchThemeData.primaryButtonStyle` and `SketchThemeData.textButtonStyle`.
 
 API: [SketchButton](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchButton-class.html)
 

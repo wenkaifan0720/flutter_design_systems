@@ -52,9 +52,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Visible name for the entry.
-- `helperText`: Instruction displayed beside the entry.
-- `validationMessage`: Validation message for a one-letter project name.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `validationMessage`: The message under the control, usually what is wrong.
 
 API: [Fluent2FormField](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2FormField-class.html)
 

@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Destination name shown to the reader.
-- `onPressed`: Opens the guide or returns to the library.
+- `label`: The text.
+- `onPressed`: Called when pressed; null disables the link.
 
 API: [MinimalLink](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalLink-class.html)
 

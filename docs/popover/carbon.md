@@ -39,12 +39,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `builder`: The key that opens it: given the toggle and whether it is open.
-- `content`: What it holds, given a way to close it.
-- `side`: Which side of the key it floats on.
-- `width`: Its width; null: the style's `RawStyle.fixedSize` width, else as wide as what it holds, up to Carbon's 368.
-- `semanticLabel`: What a screen reader calls it.
-- `style`: Overrides, over `CarbonThemeData.popoverStyle`: the sheet's fill (`RawStyle.backgroundColor`), its line (`RawStyle.side`, else `RawStyle.sideColor`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`), `RawStyle.shadows`, its padding (`RawStyle.padding`), its size, the text in it (`RawStyle.foregroundColor`, `RawStyle.textStyle`) and the spring it opens on (`RawStyle.motion`).
+- `builder`: Builds the button.
+- `content`: Builds the content.
+- `side`: The side of the button it opens on, when there is room.
+- `width`: Its width; null uses the style's, or as much as the content needs, up to 368.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `CarbonThemeData.popoverStyle`.
 
 API: [CarbonPopover](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonPopover-class.html)
 

@@ -17,45 +17,58 @@ Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `
 ```dart
 import 'package:streamline_ui/streamline_ui.dart';
 
-// Three tiles in a row: a figure too wide for its tile's window is set
-// smaller to fit.
+// Side by side the tiles are equally high and their numbers have one size.
+// Where there is no room, they stand one under another.
 class ReadWeeklyFigures extends StatelessWidget {
   const ReadWeeklyFigures({super.key});
 
+  static const _stats = [
+    StreamlineStat(
+      label: 'Revenue',
+      value: r'$12,400',
+      change: '12%',
+      trend: StreamlineStatTrend.up,
+      comparison: 'vs last month',
+    ),
+    StreamlineStat(
+      label: 'Refunds',
+      value: r'$310',
+      change: '25%',
+      trend: StreamlineStatTrend.down,
+      increaseIsPositive: false,
+      comparison: 'vs last month',
+    ),
+    StreamlineStat(
+      label: 'Focus time',
+      value: '15h 45m',
+      comparison: 'this week',
+    ),
+  ];
+
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 640),
-    child: const Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 16,
-      children: [
-        Expanded(
-          child: StreamlineStat(
-            label: 'Revenue',
-            value: r'$12,400',
-            change: '12%',
-            trend: StreamlineStatTrend.up,
-            comparison: 'vs last month',
-          ),
-        ),
-        Expanded(
-          child: StreamlineStat(
-            label: 'Refunds',
-            value: r'$310',
-            change: '25%',
-            trend: StreamlineStatTrend.down,
-            increaseIsPositive: false,
-            comparison: 'vs last month',
-          ),
-        ),
-        Expanded(
-          child: StreamlineStat(
-            label: 'Focus time',
-            value: '15h 45m',
-            comparison: 'this week',
-          ),
-        ),
-      ],
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 720),
+      child: LayoutBuilder(
+        builder: (context, box) => box.maxWidth < 520
+            ? const Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
+                children: _stats,
+              )
+            : StreamlineStatGroup(
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      for (final stat in _stats) Expanded(child: stat),
+                    ],
+                  ),
+                ),
+              ),
+      ),
     ),
   );
 }
@@ -69,15 +82,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What it counts, printed above in capitals.
-- `value`: The figure, lit behind an instrument's glass; a unit after it is set smaller. Too wide for its tile, it steps down to fit.
-- `change`: How much it moved, unsigned.
-- `trend`: Which way it moved: up, down or flat; up and down bring an arrow.
-- `increaseIsPositive`: Whether a rise is good news: it picks the change's ink, jade for good and red for bad.
-- `comparison`: What it moved against ("vs last week").
-- `footnote`: A note under it.
-- `history`: Its recent values, oldest first, traced in ink under it.
-- `historySummary`: What the trace says, for a screen reader.
+- `label`: The label.
+- `value`: The number, as text.
+- `change`: How much it changed, as text without a sign.
+- `trend`: Whether it went up, went down or stayed.
+- `increaseIsPositive`: Whether a rise is good, as for seats sold, or bad, as for minutes late.
+- `comparison`: What the change is compared with, as "vs last week".
+- `footnote`: A note below it.
+- `history`: The past values, the oldest first, drawn as a line below it.
+- `historySummary`: What the line shows, for a screen reader.
 
 API: [StreamlineStat](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineStat-class.html)
 

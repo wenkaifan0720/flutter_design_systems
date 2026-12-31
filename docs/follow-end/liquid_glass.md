@@ -84,11 +84,11 @@ void main() => runApp(
 ## Parameters
 
 - `controller`: The scroll controller of the list.
-- `newCount`: How many rows came while the reader was elsewhere.
-- `onFollowingChanged`: Receives whether the list follows its end.
-- `keepInView`: The key of a row that new rows don’t push out of view, such as the last question of a chat.
-- `alignment`: Where the button stands over the list.
-- `margin`: How far the button keeps from the edges of the list.
+- `newCount`: How many rows came while the user was elsewhere in the list.
+- `onFollowingChanged`: Called when the list lets go of its end, and when it follows again.
+- `keepInView`: The key of a row that new rows don't push out of the view, such as the last question of a chat; null: the end is always followed.
+- `alignment`: Where the button is over the list.
+- `margin`: How far the button is from the edges of the list.
 - `child`: The list.
 
 API: [GlassFollowEnd](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassFollowEnd-class.html)

@@ -66,10 +66,10 @@ void main() => runApp(
 ## Parameters
 
 - `icon`: The icon.
-- `onPressed`: Called on a press; null turns it off.
-- `semanticLabel`: What a screen reader says for it.
-- `label`: Words beside it.
-- `accent`: Whether it is green: the one thing that matters.
+- `onPressed`: Called when pressed; null disables it.
+- `semanticLabel`: The name for a screen reader; the `label` when null.
+- `label`: A text beside the icon.
+- `accent`: Whether it is green, for the most important action.
 
 API: [WeFloatingActionButton](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeFloatingActionButton-class.html)
 

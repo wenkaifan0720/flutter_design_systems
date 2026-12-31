@@ -68,12 +68,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Its values, oldest first.
-- `width`: Its width.
-- `height`: Its height at the reader's usual text size; larger text grows it, as it grows the words beside it.
-- `color`: Its light; the theme's when null.
-- `area`: Whether a plane of light fills under the line.
-- `semanticLabel`: What a screen reader says for it; nothing when null.
+- `values`: The values, the oldest first.
+- `width`: The width.
+- `height`: The height with a normal text size.
+- `color`: The colour; null uses the accent colour.
+- `area`: Whether the area below the line is filled.
+- `semanticLabel`: What a screen reader says for it; null says nothing.
 
 API: [HologramSparkline](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramSparkline-class.html)
 

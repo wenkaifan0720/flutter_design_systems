@@ -82,10 +82,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows as they are now, in order.
-- `keyOf`: What tells one row from another, when the items themselves do not.
-- `itemBuilder`: Builds a row.
-- `spacing`: Space between rows.
+- `items`: The items, in order.
+- `keyOf`: What identifies an item from one list to the next; null uses the item itself.
+- `itemBuilder`: Builds the row of an item.
+- `spacing`: The space between two rows.
 
 API: [StreamlineAnimatedRows](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineAnimatedRows-class.html)
 

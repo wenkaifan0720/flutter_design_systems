@@ -169,12 +169,12 @@ void main() => runApp(
 ## Parameters
 
 - `text`: The message.
-- `outgoing`: Whether it is yours: at the end of the line, in your colour.
-- `position`: Its place in a run from one sender (RawChatRunPosition): single, first, middle or last.
-- `sender`: The sender's name, over the first incoming message of a run.
-- `time`: When it was sent, under the last of a run.
-- `status`: What became of yours (RawChatStatus): sending, sent, delivered, read or failed.
-- `onRetry`: Adds Try again to a message that was not sent.
+- `outgoing`: Whether it is yours.
+- `position`: Its place among several in a row from one person.
+- `sender`: Who sent it, shown above the first of several in a row; not for your own.
+- `time`: When it was sent, shown below the last of several in a row.
+- `status`: What became of your own message, such as sent or read, shown below the last of several in a row.
+- `onRetry`: Called by a button that sends a failed message again; null shows no button.
 
 API: [LacquerMessageBubble](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerMessageBubble-class.html)
 

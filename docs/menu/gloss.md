@@ -60,10 +60,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The commands available in the menu. `checked` marks the one in force.
-- `builder`: Builds the menu trigger.
-- `semanticLabel`: Names the open menu.
-- `alignEnd`: Aligns the menu to the trigger’s reading end.
+- `items`: The rows.
+- `builder`: Builds the button that opens it: call `toggle` when it is pressed.
+- `semanticLabel`: The name for a screen reader.
+- `alignEnd`: Whether it lines up with the button's end, as for one at the end of a bar.
 
 API: [GlossMenu](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossMenu-class.html)
 

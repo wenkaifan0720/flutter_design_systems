@@ -50,11 +50,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: Ordered list of tab labels.
-- `selectedIndex`: Index of the current tab.
-- `onChanged`: Receives the chosen index.
-- `counts`: Optional count alongside each label.
-- `padding`: Insets the tab bar.
+- `tabs`: The labels of the tabs.
+- `selectedIndex`: The index of the selected tab, when there is no `controller`.
+- `onChanged`: Called with the index of the tab that is chosen.
+- `counts`: A number after the label of each tab; null for a tab without one.
+- `padding`: The space around the tabs, but not around the line below them; null uses the style's, or none.
 
 API: [MinimalTabBar](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalTabBar-class.html)
 

@@ -16,7 +16,6 @@ The day grid takes one tab stop. Move by a day with the arrows, select with Ente
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class PickDay extends StatefulWidget {
   const PickDay({super.key});
@@ -72,7 +71,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Owns the date limits, visible month and selected day.
+- `controller`: The month that is shown and what is chosen.
 
 API: [TermCalendar](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermCalendar-class.html)
 

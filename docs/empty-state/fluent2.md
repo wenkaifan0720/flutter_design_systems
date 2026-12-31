@@ -60,13 +60,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What is empty, in a line.
-- `body`: Supplies the explanation beneath the heading.
-- `icon`: The icon over title.
-- `actionLabel`: Sets the text of the empty state’s action.
-- `actionIcon`: Places an icon alongside the empty state’s action.
-- `onAction`: Runs the empty state’s action.
-- `actionKey`: The action button's key, for tests and tours.
+- `title`: What is empty, in one line.
+- `body`: What the user can do about it.
+- `icon`: The icon above the title.
+- `actionLabel`: The label of the button; null shows none.
+- `actionIcon`: The icon of the button.
+- `onAction`: Called when the button is pressed; null disables it.
+- `actionKey`: The key of the button, as for a test.
 
 API: [Fluent2EmptyState](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2EmptyState-class.html)
 

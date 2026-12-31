@@ -50,11 +50,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: The tabs' names, two or more.
-- `selectedIndex`: The current tab.
-- `onTap`: Called with the tab chosen.
-- `expand`: Whether they fill their row; null: below 600 px of window.
-- `style`: The tabs' own style, over ClayThemeData.tabBarStyle: `backgroundColor` the pill, `foregroundColor` the current name.
+- `tabs`: The labels of the tabs, two or more.
+- `selectedIndex`: The index of the selected tab.
+- `onTap`: Called with the index of the pressed tab.
+- `expand`: Whether it fills the available width; null does so in a window under 600 wide.
+- `style`: The style; it overrides `ClayThemeData.tabBarStyle`.
 
 API: [ClayTabBar](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayTabBar-class.html)
 

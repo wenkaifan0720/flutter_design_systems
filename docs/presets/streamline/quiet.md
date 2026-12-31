@@ -9,11 +9,11 @@ Satin chrome with soft reflections.
 
 - Chrome: mirror → satin
 - Reflection: 50% → 30%
-- Lamp: 100% → 60%
+- Lamp glow: 100% → 60%
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `StreamlineApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `StreamlineApp` the settings that `main` gives it.
 
 ```dart
 // Quiet, a preset of Streamline.

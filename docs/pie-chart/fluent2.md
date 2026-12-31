@@ -67,10 +67,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `slices`: Names each category and its share of the total.
-- `semanticLabel`: Names the budget and plan.
-- `size`: Sets the diameter of the chart.
-- `thickness`: Sets the ring thickness.
+- `slices`: The slices.
+- `semanticLabel`: What the chart shows, for a screen reader.
+- `size`: The width and height of the ring.
+- `thickness`: The thickness of the ring.
 
 API: [Fluent2PieChart](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2PieChart-class.html)
 

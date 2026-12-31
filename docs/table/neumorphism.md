@@ -63,11 +63,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `style`: Frame styling before the shared card component theme.
-- `columns`: The column descriptions, in display order.
-- `rows`: The table records, in display order.
-- `semanticLabel`: The text identifying this item or control.
-- `stackBelow`: The width below which rows become labelled vertical records.
+- `style`: The style; it overrides `NeumorphicThemeData.cardStyle`.
+- `columns`: The columns, in order.
+- `rows`: The rows, in order.
+- `semanticLabel`: The name for a screen reader.
+- `stackBelow`: The width below which each row becomes a card, with the label of the column beside each value.
 
 API: [NeumorphicTable](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicTable-class.html)
 

@@ -55,14 +55,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The day and time: 12 November 2026 at 9:00. OK in the popup, Enter in its time, or a field typed complete calls onChanged once; a cleared figure sends null.
-- `firstDate, lastDate`: The days it offers: November and December 2026. A day typed outside them puts the field in error.
-- `(in a Fluent2FormField)`: The form field gives it its label, its help, and what is wrong (here: no time chosen); the field's error gives the input the danger stroke.
-- `invalid`: Whether the value is wrong, drawn as the input's error, outside a form field.
-- `today`: Today, marked in the calendar.
-- `initialTime`: The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.
-- `alwaysUse24HourFormat`: Whether the time is written in 24 hours; null: as the platform says.
-- `(look)`: Fluent's input holds the day's and the time's figures, each typed in its place, a focused figure marked in the selection colour and the input under its brand underline; the calendar button at its end opens the date picker's popover (a sheet under a finger on a phone) with the month, the time in an input of its own, and Cancel and OK.
+- `value`: The day and the time; null while there is none.
+- `onChanged`: Called with the new value once both the day and the time are complete; null disables it.
+- `firstDate`: The first day that can be picked.
+- `lastDate`: The last day that can be picked.
+- `invalid`: Whether it has a red border for an error.
+- `today`: The day marked as today; the current day when null.
+- `initialTime`: The time that the popover starts with while `value` is null; empty when null.
+- `alwaysUse24HourFormat`: Whether the time has 24 hours; as the device is set when null.
 
 API: [Fluent2DateTimePicker](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2DateTimePicker-class.html)
 

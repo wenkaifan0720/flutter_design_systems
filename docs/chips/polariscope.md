@@ -49,11 +49,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The chip's words.
-- `selected`: Whether a filter chip is on: its face is printed. Null for a plain chip.
-- `onSelected`: Receives the next value of a filter chip.
-- `onDeleted`: Shows a remove key; called when it is pressed.
-- `icon`: A glyph before the label.
+- `label`: The label.
+- `selected`: Whether it is on; null for a chip that isn't a filter.
+- `onSelected`: Called with the new value; null disables it.
+- `onDeleted`: Called when its remove button is pressed; null shows none.
+- `icon`: An icon before the label.
 
 API: [PolariscopeChip](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeChip-class.html)
 

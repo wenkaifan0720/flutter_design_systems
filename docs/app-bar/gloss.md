@@ -54,8 +54,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Identifies the current screen.
-- `actions`: Widgets at the action end of the bar.
+- `title`: The page's name.
+- `actions`: Buttons at the end, usually `GlossIconButton.plain` and at most one `GlossButton.filled`.
 
 API: [GlossTopBar](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossTopBar-class.html)
 

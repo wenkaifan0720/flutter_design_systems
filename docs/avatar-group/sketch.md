@@ -60,8 +60,8 @@ void main() => runApp(
 ## Parameters
 
 - `avatars`: The avatars.
-- `max`: How many show before the rest are counted.
-- `size`: Each one's side.
+- `max`: How many avatars show at most.
+- `size`: The width and height of an avatar; null uses the style's, or else 36.
 
 API: [SketchAvatarGroup](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchAvatarGroup-class.html)
 

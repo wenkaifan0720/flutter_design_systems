@@ -145,18 +145,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Where the knobs are, a `HologramRangeValues`.
-- `onChanged`: Called as a knob moves; null turns it off.
-- `min`: The least value.
-- `max`: The most value.
-- `divisions`: How many steps; null for any value.
-- `minGap`: The least distance between the knobs.
+- `values`: The two values.
+- `onChanged`: Called with the new values while a knob moves; null disables it.
+- `min`: The smallest value.
+- `max`: The largest value.
+- `divisions`: The number of steps; null allows any value.
+- `minGap`: The smallest distance between the two values.
 - `onChangeStart`: Called when a drag starts.
 - `onChangeEnd`: Called when a drag ends.
-- `startLabel`: What a screen reader calls the lower knob.
-- `endLabel`: What a screen reader calls the upper knob.
-- `semanticFormatterCallback`: A value's words for a screen reader.
-- `style`: Overrides, over `HologramThemeData.rangeSliderStyle`, for each state: the light (`sideColor`).
+- `startLabel`: The name of the lower knob for a screen reader.
+- `endLabel`: The name of the upper knob for a screen reader.
+- `semanticFormatterCallback`: What a screen reader says for a value.
+- `style`: Its style, over `HologramThemeData.rangeSliderStyle`.
 
 API: [HologramRangeSlider](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramRangeSlider-class.html)
 

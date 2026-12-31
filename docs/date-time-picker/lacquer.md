@@ -48,12 +48,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The field's name: Call starts.
-- `value`: The day and time, or null while none is set.
-- `onChanged`: Called with the new day and time: once a typed figure changes it, or once OK closes the calendar.
-- `firstDate, lastDate`: The first and last days that can be chosen.
-- `initialTime`: The time a day picked without one takes: 9:00.
-- `field`: A day and a time typed in one lacquer well, each figure on a plaque as the keys reach it, a calendar button at its end that opens the month and the time in a lacquer panel.
+- `labelText`: The label above it.
+- `value`: The date and time; null while a part of it is missing.
+- `onChanged`: Called with the new date and time, or with null when a part of it is cleared; null disables it.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `initialTime`: The time the calendar offers while `value` is null; null leaves it empty.
 
 API: [LacquerDateTimePicker](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerDateTimePicker-class.html)
 

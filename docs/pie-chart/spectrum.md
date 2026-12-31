@@ -69,12 +69,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `slices`: The parts. Each `SpectrumPieSlice` has a label and a value.
-- `semanticLabel`: What the chart shows, for a screen reader.
-- `center`: The content in the middle of the ring.
-- `size`: The diameter of the ring.
-- `valueFormat`: How the value of the picked part is written.
-- `onActiveSliceChanged`: Called with the picked part.
+- `slices`: The slices, in order.
+- `semanticLabel`: The name for a screen reader.
+- `center`: Shown in the middle while no slice is picked, such as the total.
+- `size`: The width of the ring.
+- `valueFormat`: How a value is written; as a plain number when null.
+- `onActiveSliceChanged`: Called with the index of the picked slice, and with null when none is picked.
 
 API: [SpectrumDonutChart](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumDonutChart-class.html)
 

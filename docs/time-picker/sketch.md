@@ -56,13 +56,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The time; null is empty.
-- `onChanged`: Called with the new time; null turns it off.
+- `value`: The time; null if it is empty.
+- `onChanged`: Called with each new time, or with null when it is cleared; null disables the field.
 - `labelText`: The label above it.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it.
-- `alwaysUse24HourFormat`: Whether the clock runs to 24; null follows the platform.
-- `semanticLabel`: What a screen reader calls it when there is no `labelText`.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `alwaysUse24HourFormat`: Whether it uses a 24-hour clock; null follows the platform.
+- `semanticLabel`: The name for a screen reader, if there is no `labelText`.
 
 API: [SketchTimeField](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchTimeField-class.html)
 

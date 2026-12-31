@@ -48,12 +48,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The field's name: Call starts.
-- `value`: The day and time, or null while none is set.
-- `onChanged`: Called with the new day and time: once a typed figure changes it, or once OK closes the calendar.
-- `firstDate, lastDate`: The first and last days that can be chosen.
-- `initialTime`: The time a day picked without one takes: 9:00.
-- `field`: A day and a time typed as a terminal takes them (`2026-12-14 09:30` in the reader's order), the figure the keys are on in the cursor's block; a `[▾]` at the line's end opens the month as `cal` prints it and the time under the field.
+- `labelText`: The label above it.
+- `value`: The day with its time; null until both are complete.
+- `onChanged`: Called with the new value, or with null when something is removed; null disables it.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `initialTime`: The time the calendar begins with while there is no `value`; null leaves it empty.
 
 API: [TermDateTimePicker](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermDateTimePicker-class.html)
 

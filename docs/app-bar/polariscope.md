@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The page's name.
-- `leading`: A key before the title; null shows Back when the route can pop.
-- `actions`: Keys at the end of the bar.
-- `automaticallyImplyLeading`: Whether a Back key shows when the route can pop.
+- `title`: The title of the page.
+- `leading`: Something before the title, in place of the back button.
+- `actions`: The buttons at the end.
+- `automaticallyImplyLeading`: Whether it has a back button when there is a page to go back to.
 
 API: [PolariscopeAppBar](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeAppBar-class.html)
 

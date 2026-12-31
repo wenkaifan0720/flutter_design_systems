@@ -60,8 +60,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the editable secret.
-- `controller`: Reads the local entry without repeating it in the confirmation.
+- `labelText`: The label, in the top of the frame.
+- `controller`: The text controller; null creates one.
 
 API: [TermPasswordField](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermPasswordField-class.html)
 

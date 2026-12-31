@@ -46,9 +46,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: Hint for the button in its current state.
-- `child`: The control that owns the hint.
-- `position`: Preferred position relative to the control.
+- `message`: The text of a plain tooltip.
+- `child`: The control.
+- `position`: Where it opens.
 
 API: [ExpressiveTooltip](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveTooltip-class.html)
 

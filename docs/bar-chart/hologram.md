@@ -72,19 +72,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `labels`: The labels along the foot, one for each value.
-- `series`: The series, each a `HologramChartSeries`; with more than one, a legend stands under the plot.
-- `semanticLabel`: What it shows, said first by a screen reader.
-- `horizontal`: Whether the bars lie as rows, the values running across from the reading start: for long names, or many of them.
-- `height`: Its height, the labels included.
-- `valueFormat`: How its values are written, with their unit; the reader's numbers alone when null.
-- `semanticSummary`: The data in a sentence for a screen reader, in place of its own.
-- `interaction`: What touches and clicks do: `HologramChartInteraction.tapOnly` in a list that scrolls, `HologramChartInteraction.hoverOnly` on a card that opens.
-- `emptyLabel`: What the plot says with nothing to show; "No results" in the reader's language when null.
-- `onActivePointChanged`: Called when the picked point changes.
-- `focusNode`: Its focus, to move it from outside.
-- `autofocus`: Whether it takes the focus when it first shows.
-- `style`: Overrides, over `HologramThemeData.chartStyle`: the scale's words (`foregroundColor`, `textStyle`).
+- `labels`: The labels at the bottom, one for each value.
+- `series`: The series.
+- `semanticLabel`: The name for a screen reader, such as "Hours of each day".
+- `horizontal`: Whether the bars are horizontal, for long labels or many of them.
+- `height`: The height, with the labels.
+- `valueFormat`: How the values are written; null writes only the number, as in the user's language.
+- `semanticSummary`: What a screen reader says about the values; null describes them.
+- `interaction`: How it reacts to the pointer and to touch.
+- `emptyLabel`: The text when there are no values; null uses "No results" in the user's language.
+- `onActivePointChanged`: Called with the highlighted point, or with null when there is none.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `style`: Its style, over `HologramThemeData.chartStyle`.
 
 API: [HologramBarChart](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramBarChart-class.html)
 

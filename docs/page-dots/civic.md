@@ -50,10 +50,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: How many pages there are.
-- `selectedIndex`: The page shown, from 0.
-- `onPageChanged`: Receives the page chosen.
-- `pageLabel`: Says a page for a screen reader; null says “Page 2 of 3”.
+- `pageCount`: The number of pages.
+- `selectedIndex`: The index of the current page.
+- `onPageChanged`: Called with the index of a pressed mark; null makes the marks no buttons.
+- `pageLabel`: The name of a mark for a screen reader, from its number and the number of pages; "Page 2 of 5" in the app's language when null.
 
 API: [CivicPageDots](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicPageDots-class.html)
 

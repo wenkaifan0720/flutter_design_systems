@@ -73,15 +73,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: Series to plot.
-- `semanticLabel`: Screen-reader summary label.
-- `xAxis`: The labels along the horizontal axis.
-- `categories`: Optional category labels along the x-axis.
-- `formatX`: Writes a point’s horizontal value for its readout.
-- `formatY`: Writes a point’s value for its readout and the axis.
-- `height`: Chart canvas height in logical pixels.
-- `semanticSummary`: What a screen reader hears of the whole chart; null, a summary from the data.
-- `onActivePointChanged`: Called with the point a pointer, a finger or the arrow keys pick; null when none.
+- `series`: The series.
+- `semanticLabel`: The name for a screen reader.
+- `xAxis`: What the x values are.
+- `categories`: The names of the whole x values, such as days or months.
+- `formatX`: Writes a value of x; when null, a number or a date in the app's language.
+- `formatY`: Writes a value of y; when null, a number in the app's language.
+- `height`: Its height.
+- `semanticSummary`: What a screen reader reads about the data; null builds a sentence from it.
+- `onActivePointChanged`: Called with the picked point, or with null when none is picked any more.
 
 API: [LacquerAreaChart](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerAreaChart-class.html)
 

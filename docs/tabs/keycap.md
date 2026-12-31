@@ -53,11 +53,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: The tabs.
-- `style`: Overrides for the keys, over KeycapThemeData.keyRowStyle.
-- `value`: The current tab's value.
-- `onChanged`: Called with the tab chosen.
-- `tray`: Whether the tabs lie in one tray, the current one a key and the others plain words; the theme's tabTray when null.
+- `tabs`: The tabs, in order; at least two.
+- `style`: The style; it overrides `KeycapThemeData.keyRowStyle`.
+- `value`: The value of the selected tab.
+- `onChanged`: Called with the value of the pressed tab; null disables the tabs.
+- `tray`: Whether all tabs are on one recessed surface, where only the selected one looks like a button; null uses `KeycapThemeData.tabTray`.
 
 API: [KeycapTabBar](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapTabBar-class.html)
 

@@ -60,11 +60,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll view’s controller, which the scrollbar follows.
-- `child`: The scroll view.
-- `axis`: Which way it scrolls.
-- `focusable`: Lets the keys scroll it where nothing inside takes the focus.
-- `semanticLabel`: Names the region for a screen reader.
+- `controller`: The controller of the scroll view in `child`.
+- `child`: The scroll view, with `controller`.
+- `axis`: The direction in which it scrolls.
+- `focusable`: Whether it takes the focus, to scroll it with the keyboard.
+- `semanticLabel`: The name for a screen reader.
 
 API: [CivicScrollArea](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicScrollArea-class.html)
 

@@ -40,12 +40,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: The context the sheet opens over.
-- `builder`: Builds the content inside the sheet.
-- `title`: Heading at the top of the sheet.
-- `footer`: Keys along the sheet’s foot, the main one last.
-- `barrierDismissible`: Allows a press outside the sheet to dismiss it.
-- `dialogOnDesk`: Whether it shows as Carbon’s dialog from 1024 px wide (`carbonDeskWidth`); false keeps it a sheet there too.
+- `context`: A context inside the app, below its navigator.
+- `builder`: Builds the content of the sheet.
+- `title`: The title of the sheet.
+- `footer`: The buttons at the bottom of the sheet.
+- `barrierDismissible`: Whether a press outside closes the sheet.
+- `dialogFrom`: The width of the window from which the sheet is a dialog in the middle; null keeps it at the bottom.
 
 API: [showCarbonBottomSheet](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/showCarbonBottomSheet.html)
 

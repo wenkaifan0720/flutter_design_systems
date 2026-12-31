@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `color`: Overrides the component’s colour.
-- `vertical`: Whether it is vertical.
-- `style`: Its style, over BrutalThemeData.ruleStyle.
+- `color`: The colour; null uses that of the style, or of the theme's borders.
+- `vertical`: Whether the line is vertical.
+- `style`: Its style, over `BrutalThemeData.ruleStyle`.
 
 API: [BrutalRule](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalRule-class.html)
 

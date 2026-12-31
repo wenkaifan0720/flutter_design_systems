@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the choice.
-- `value`: Whether a receipt is requested.
-- `onChanged`: Updates the request when the checkbox changes.
+- `semanticLabel`: The name for a screen reader.
+- `value`: Whether it is checked.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [MinimalCheckbox](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalCheckbox-class.html)
 

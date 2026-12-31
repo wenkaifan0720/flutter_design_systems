@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `page`: Current 1-based page number.
-- `pageCount`: Total number of pages.
-- `onPageChanged`: Called with the newly selected 1-based page.
+- `page`: The current page; the first is 1.
+- `pageCount`: How many pages there are.
+- `onPageChanged`: Called with the new page; null disables it.
 
 API: [CyberdeckPagination](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckPagination-class.html)
 

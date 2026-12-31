@@ -1,28 +1,27 @@
 # Wallpaper, a preset of Frosted Glass
 
-Glass over a picture: the thickest frost and a coarse grain, the light from the upper left, roomy controls 56 tall with large choices, Bricolage throughout, rounder corners.
+The thickest glass over a picture, with tall controls, rounder corners and the typeface Bricolage.
 
 - Design system: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md)
 - Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`
 
 ## What it changes
 
-- Corners: 12 px → 15 px
+- Corner radius: 10 px → 13 px
 - Glass: regular → thickest
-- Behind it: light → a picture
-- Controls: standard → roomy
-- Type: DM Sans → Bricolage Grotesque
+- Background: light → a picture
+- Control size: standard → roomy
+- Typeface: DM Sans → Bricolage Grotesque
 - Grain: 0% → 10%
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `FrostedApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `FrostedApp` the settings that `main` gives it.
 
 ```dart
 // Wallpaper, a preset of Frosted Glass.
 // Add the package first: flutter pub add frosted_ui
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 FrostedThemeData themeFor(Brightness brightness) =>
     wallpaperStyle(garnetPalette(brightness));

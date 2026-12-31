@@ -54,12 +54,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The sections. Each is an `AuroraDisclosure` with its own `value`.
-- `expanded`: The values of the open sections, when your code keeps them. Null lets the accordion keep them.
-- `initiallyExpanded`: The sections that are open at first.
-- `onExpansionChanged`: Called with the values of the open sections after a press.
-- `multiple`: Whether several sections can be open at once.
-- `collapsible`: Whether the last open section can be closed.
+- `children`: The sections.
+- `expanded`: The open sections, if you keep the state yourself; null lets it keep its own.
+- `initiallyExpanded`: The sections that are open at first, if you don't give `expanded`.
+- `onExpansionChanged`: Called with the open sections when one opens or closes.
+- `multiple`: Whether several can be open at once.
+- `collapsible`: Whether the open one can be closed, where only one can be open.
 
 API: [AuroraAccordion](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraAccordion-class.html)
 

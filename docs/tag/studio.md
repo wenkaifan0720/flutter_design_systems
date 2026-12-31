@@ -53,8 +53,8 @@ void main() => runApp(
 ## Parameters
 
 - `label`: Its text.
-- `tone`: How it reads.
-- `style`: Its style, over StudioThemeData.tagStyle.
+- `tone`: What it means, which gives it its colour and light.
+- `style`: Its style, over `StudioComponentThemes.tag`.
 
 API: [StudioTag](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioTag-class.html)
 

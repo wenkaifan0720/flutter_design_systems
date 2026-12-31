@@ -58,9 +58,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Commands shown inside the menu. `checked` marks the one in force.
-- `anchorBuilder`: Builds the open button.
-- `semanticLabel`: Names the menu.
+- `items`: The entries.
+- `anchorBuilder`: Builds the button that opens it; call the anchor's `toggle` when it is pressed.
+- `semanticLabel`: The name for a screen reader.
 
 API: [TermMenu](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermMenu-class.html)
 

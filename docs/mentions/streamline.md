@@ -99,9 +99,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `colorOf`: The colour of a mention in the text.
-- `child`: The text field, with a RawMentionsController.
+- `triggers`: The characters that open a list, and what each offers.
+- `colorOf`: The colour of a piece; null uses the accent.
+- `child`: What holds the text field.
 
 API: [StreamlineMentions](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineMentions-class.html)
 

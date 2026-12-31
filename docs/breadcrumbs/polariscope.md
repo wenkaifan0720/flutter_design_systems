@@ -64,8 +64,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `crumbs`: The path, from the top to the current page: each a `PolariscopeCrumb` with a label and, for a parent, `onPressed`.
-- `semanticLabel`: Names the trail for a screen reader.
+- `crumbs`: The pages, from the top one to the current one.
+- `semanticLabel`: The name for a screen reader.
 
 API: [PolariscopeBreadcrumb](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeBreadcrumb-class.html)
 

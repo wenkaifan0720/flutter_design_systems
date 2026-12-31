@@ -51,30 +51,30 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: The context of the page it opens over.
-- `builder`: Builds the `AntModal`.
-- `barrierDismissible`: Whether a press outside closes it.
-- `semanticLabel`: Its name for a screen reader, where it has no title.
+- `context`: A context inside the app, below its navigator.
+- `builder`: Builds the dialog.
+- `barrierDismissible`: Whether a press outside closes the dialog. By default it does.
+- `semanticLabel`: The name of the dialog for a screen reader.
 
 API: [showAntModal](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/showAntModal.html)
 
 ## Parameters of AntModal
 
-- `title`: What it is about.
-- `child`: What it says, or the form.
-- `actions`: Its buttons, the main one last.
-- `width`: How wide it is on a computer.
-- `closable`: Whether a cross closes it.
+- `title`: The title.
+- `child`: The content.
+- `actions`: The buttons, with the main one last.
+- `width`: The largest width on a desktop.
+- `closable`: Whether it has a close button.
 
 API: [AntModal](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntModal-class.html)
 
 ## Parameters of showAntConfirm
 
 - `title`: The question.
-- `content`: More about it.
-- `okLabel`: The words of the button that agrees.
-- `cancelLabel`: The words of the button that does not.
-- `danger`: Whether agreeing destroys something: that button is red.
+- `content`: A text below the question.
+- `okLabel`: The label of the main button.
+- `cancelLabel`: The label of the other button.
+- `danger`: Whether the main button destroys something. It is then red.
 
 API: [showAntConfirm](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/showAntConfirm.html)
 

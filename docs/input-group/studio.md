@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the value and its unit.
-- `trailing`: Fixed kilogram unit beside the editable value.
-- `onChanged`: Receives only the editable portion.
-- `keyboardType`: Requests a keyboard with decimal input.
+- `labelText`: The label above it.
+- `trailing`: A widget after the text.
+- `onChanged`: Called as the text changes.
+- `keyboardType`: The keyboard it opens on a phone.
 
 API: [StudioInputGroup](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioInputGroup-class.html)
 

@@ -55,11 +55,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The page's name, on one line.
-- `leading`: What stands at the start, in place of the back key.
-- `actions`: The page's keys, at the end.
-- `automaticallyImplyLeading`: Whether a pushed page gets a back key when `leading` is null.
-- `style`: Overrides, over `HologramThemeData.appBarStyle`.
+- `title`: The title of the page, on one line.
+- `leading`: What is at the start instead of the back button.
+- `actions`: The buttons at the end.
+- `automaticallyImplyLeading`: Whether there is a back button when the page can be closed and `leading` is null.
+- `style`: Its style, over `HologramThemeData.appBarStyle`.
 
 API: [HologramAppBar](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramAppBar-class.html)
 

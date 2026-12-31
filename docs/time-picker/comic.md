@@ -55,8 +55,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Hour and minute of the reminder.
-- `onChanged`: Receives the updated reminder time.
+- `value`: The chosen time.
+- `onChanged`: Called with the time chosen; null disables it.
 
 API: [ComicTimePicker](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicTimePicker-class.html)
 

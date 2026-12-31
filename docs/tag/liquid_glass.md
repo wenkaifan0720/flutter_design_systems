@@ -58,10 +58,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Its words, usually a `Text` with no colour of its own.
+- `label`: The label, usually a `Text` with no colour of its own.
 - `color`: The colour of its tint; the page's accent (`GlassScope.accentOf`) when null.
 - `onDeleted`: Called after a tap on its cross, or Enter, Space, Delete or Backspace while the cross has the keyboard; it has no cross when null.
-- `deleteLabel`: What a screen reader calls the cross.
+- `deleteLabel`: What a screen reader calls the cross; the word of the app's language when null.
 - `enabled`: Whether it can be used: at half its strength when not, and its cross takes no press.
 
 API: [GlassTag](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassTag-class.html)

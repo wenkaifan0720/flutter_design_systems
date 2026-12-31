@@ -74,16 +74,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The data.
-- `semanticLabel`: The chart's name, said first.
+- `series`: The series.
+- `semanticLabel`: The name for a screen reader.
 - `xAxis`: What the x values are.
-- `categories`: A band axis's category names.
-- `formatX`: The x values as text; null: the reader's numbers or dates.
-- `formatY`: The y values as text; null: the reader's numbers.
-- `yIncludesZero`: Whether the y scale reaches 0.
-- `height`: The chart's height.
-- `semanticSummary`: What a screen reader hears of the data; null: a sentence built from it.
-- `onActivePointChanged`: The picked point changed (null: none).
+- `categories`: The names of the whole x values, such as days or months.
+- `formatX`: Writes a value of x; when null, a number or a date in the app's language.
+- `formatY`: Writes a value of y; when null, a number in the app's language.
+- `yIncludesZero`: Whether the y axis always includes 0.
+- `height`: Its height.
+- `semanticSummary`: What a screen reader reads about the data; null builds a sentence from it.
+- `onActivePointChanged`: Called with the picked point, or with null when none is picked any more.
 
 API: [LacquerLineChart](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerLineChart-class.html)
 

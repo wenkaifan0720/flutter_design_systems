@@ -149,13 +149,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The rows, columns, sorting, page and choice.
-- `cellBuilder`: A cell's content.
-- `selectable`: Whether rows can be chosen.
-- `onActivate`: Called when a row is opened (Enter, or a double tap).
-- `flexOf`: A column's share of the width; 1 when null.
-- `selectAllLabel`: What a screen reader calls the box that chooses the page.
-- `detailBuilder`: Builds what opens below a row.
+- `controller`: The rows, the columns, the sorting, the page and the chosen rows.
+- `cellBuilder`: Builds a cell.
+- `selectable`: Whether rows can be selected.
+- `onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
+- `flexOf`: A column's share of the width; null gives each one share.
+- `selectAllLabel`: The name of the checkbox for all rows, for a screen reader.
+- `detailBuilder`: Builds what a row shows below it when it is opened; null for a row that can't be opened.
 
 API: [PolariscopeDataTable](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeDataTable-class.html)
 

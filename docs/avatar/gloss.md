@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `name`: Names the person and supplies the fallback initials where supported.
+- `name`: The person's name, for the initials and a screen reader.
 - `image`: Their picture.
 - `size`: Its width and height.
-- `style`: Its own style, over GlossThemeData.avatarStyle.
+- `style`: Its style, over `GlossThemeData.avatarStyle`.
 
 API: [GlossAvatar](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossAvatar-class.html)
 

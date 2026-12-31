@@ -69,8 +69,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `size`: How wide the place is they go round in.
-- `semanticLabel`: What is in progress, for a screen reader.
+- `size`: The width of the circle on which they turn.
+- `semanticLabel`: The name for a screen reader; null is "Loading" in the app's language.
 
 API: [OneSpinner](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneSpinner-class.html)
 

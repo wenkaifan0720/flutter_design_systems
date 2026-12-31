@@ -54,8 +54,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Identifies the current screen.
-- `actions`: Widgets at the action end of the bar.
+- `title`: The title.
+- `actions`: Buttons at the end.
 
 API: [MinimalAppBar](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalAppBar-class.html)
 

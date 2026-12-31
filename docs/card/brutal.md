@@ -58,13 +58,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: What it holds.
-- `onTap`: Runs when the reader activates the component. Leave it unset for a read-only item.
-- `lead`: Whether it is the screen's lead block, raised on the hard shadow.
-- `color`: Overrides the component’s colour.
-- `padding`: Sets the space between the frame and its content.
-- `semanticLabel`: What a screen reader calls it when it is a button.
-- `style`: Its style, over BrutalThemeData.blockStyle.
+- `child`: The content.
+- `onTap`: Called on a tap; null for a card that can't be tapped.
+- `lead`: Whether it has the hard shadow although it can't be tapped, as the most important card of a page.
+- `color`: The colour of the card; null uses that of the style, or `BrutalColors.surface`.
+- `padding`: The space round `child`; null uses that of the style, or 16.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `BrutalThemeData.blockStyle`.
 
 API: [BrutalBlock](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalBlock-class.html)
 

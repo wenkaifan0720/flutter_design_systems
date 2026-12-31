@@ -53,15 +53,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: A context under a `WeToaster` (`WeApp` puts one over the app).
-- `message`: What the toast says: usually a `Text`.
-- `title`: A heading over the message.
-- `actionLabel`: The words on the toast's one button.
-- `onAction`: Called when that button is pressed.
-- `duration`: How long it shows.
-- `persist`: Whether it stays until it is closed.
-- `semanticLabel`: What a screen reader hears in place of the words.
-- `icon`: A sign over its words, such as `WeIcon(WeIcons.doneFilled)`.
+- `context`: A context inside the app.
+- `message`: The text of the toast.
+- `title`: A title above the text.
+- `actionLabel`: The label of the button, such as "Undo".
+- `onAction`: Called when the button is pressed.
+- `duration`: How long the toast stays: by default 3 seconds, 2 with an icon, or 10 with a button.
+- `persist`: Whether the toast stays until it is closed.
+- `semanticLabel`: What a screen reader reads instead of the text.
+- `icon`: An icon above the text, such as `WeIcon(WeIcons.doneFilled)`.
 
 API: [showWeToast](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/showWeToast.html)
 

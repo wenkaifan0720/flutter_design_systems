@@ -50,10 +50,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: Labels in reading order.
-- `selectedIndex`: Index of the selected tab.
-- `onTap`: Receives the chosen index.
-- `semanticLabel`: Accessible name for the tab bar.
+- `tabs`: The tabs, in order.
+- `selectedIndex`: The index of the selected tab.
+- `onTap`: Called with the index of the pressed tab; null disables all of them.
+- `semanticLabel`: The name for a screen reader.
 
 API: [ComicTabBar](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicTabBar-class.html)
 

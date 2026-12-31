@@ -54,8 +54,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Identifies the current screen.
-- `actions`: Widgets at the action end of the bar.
+- `title`: The title of the page.
+- `actions`: The buttons of the page, before the bell and the avatar: two at most.
 
 API: [FrostedAppBar](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedAppBar-class.html)
 

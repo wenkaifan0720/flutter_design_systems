@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Condition applied by the chip.
-- `selected`: Whether the saved-items filter is active.
-- `onSelected`: Updates the filter when the reader activates the chip.
+- `label`: Its text.
+- `selected`: Whether it is on.
+- `onSelected`: Called with the next state; null disables the chip.
 
 API: [GlossChip](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossChip-class.html)
 

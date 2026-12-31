@@ -1,7 +1,6 @@
 // Paper, a preset of Minimal.
 // Add the package first: flutter pub add minimal_ui
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 MinimalThemeData themeFor(Brightness brightness) =>
     paperStyle(paperColors(brightness));

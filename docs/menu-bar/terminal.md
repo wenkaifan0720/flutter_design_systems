@@ -65,7 +65,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `menus`: Top-level menus and their ordered commands.
+- `menus`: The menus, each with its entries as children.
 
 API: [TermMenuBar](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermMenuBar-class.html)
 

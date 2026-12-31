@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Name that stays with the note.
-- `onChanged`: Recounts the lines when the note changes.
-- `minLines`: Height of the empty editing area, in lines.
-- `maxLines`: Maximum visible lines before the text scrolls.
+- `labelText`: The label above it.
+- `onChanged`: Called as the text changes.
+- `minLines`: The fewest lines it shows.
+- `maxLines`: The most lines it grows to; then it scrolls.
 
 API: [MinimalTextArea](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalTextArea-class.html)
 

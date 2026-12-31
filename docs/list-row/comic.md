@@ -48,20 +48,20 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The primary heading.
-- `note`: Adds a short secondary note.
-- `leading`: Places a widget before the main label.
-- `trailing`: A figure or a ComicTag beside the title, or below when it needs more room.
-- `action`: Places a secondary action beside the row’s contents.
-- `onTap`: The whole row opens something.
-- `isFirst`: Applies the treatment for the first row in a group.
-- `semanticLabel`: Overrides the spoken row name.
-- `isDestructiveAction`: Selection and destructive emphasis.
-- `enabled`: Controls whether the row accepts input.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
-- `selected`: Marks the row as selected.
-- `subtitle`: Adds a second line below the title.
+- `title`: The title.
+- `note`: A quieter text below the subtitle.
+- `leading`: Something before the title, such as an icon or an avatar.
+- `trailing`: Something at the end, such as a number, a `ComicTag` or a small control.
+- `action`: A button at the end, such as a `ComicButton` with one or two words.
+- `onTap`: Called when pressed; null for a row that opens nothing.
+- `isFirst`: Whether it is the first of a list and has no line above it.
+- `semanticLabel`: The name for a screen reader, in place of the title, the subtitle and the text at the end.
+- `isDestructiveAction`: Whether the action is destructive, such as deleting.
+- `enabled`: Whether it can be used.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `selected`: Whether the row is the one shown beside its list.
+- `subtitle`: A second line.
 
 API: [ComicListTile](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicListTile-class.html)
 

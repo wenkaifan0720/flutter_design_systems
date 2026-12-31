@@ -57,14 +57,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `firstDate`: The first day it offers.
-- `lastDate`: The last day it offers.
-- `onDateChanged`: Called with the day chosen; null turns it off.
-- `selectedDate`: The chosen day.
-- `currentDate`: Today; null: the clock's.
-- `selectableDayPredicate`: Whether a day may be chosen; null: every day between the bounds.
-- `autofocus`: Whether it takes focus when it first appears.
-- `style`: Overrides, over `CarbonThemeData.calendarStyle`, for each day's state (selected for a chosen day or a span's end, hovered, pressed, focused, disabled): its fill (`RawStyle.backgroundColor`; the colour on a chosen day of its own), its figure (`RawStyle.foregroundColor`, `RawStyle.textStyle`), its line (`RawStyle.side`, else `RawStyle.sideColor`), its outline (a circle unless `RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners` give another), `RawStyle.shadows`, its overlay (`RawStyle.overlayColor`) and its size; the month keys' icons (`RawStyle.iconColor`, `RawStyle.iconSize`) and the padding round it all (`RawStyle.padding`).
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `onDateChanged`: Called with the day that is chosen; null disables it.
+- `selectedDate`: The chosen day; null when there is none.
+- `currentDate`: The day marked as today; null uses the device's date.
+- `selectableDayPredicate`: Whether a day can be chosen, such as only weekdays; null allows them all.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `style`: Its style, over `CarbonThemeData.calendarStyle`.
 
 API: [CarbonCalendar](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonCalendar-class.html)
 

@@ -60,10 +60,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Names the item or set of actions.
-- `actions`: Lists the choices in reading order.
-- `message`: Optional explanation above the choices.
-- `cancelLabel`: The label on the cancel action.
+- `title`: A title above the actions.
+- `actions`: The actions.
+- `message`: The text above the actions.
+- `cancelLabel`: The label of the cancel button.
 
 API: [LedgerActionSheet.show](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerActionSheet/show.html)
 

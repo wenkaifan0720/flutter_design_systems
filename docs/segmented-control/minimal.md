@@ -57,9 +57,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `segments`: Available reporting periods in reading order.
-- `value`: Period currently selected.
-- `onChanged`: Receives the chosen period.
+- `segments`: The segments, two to four.
+- `value`: The value of the selected segment.
+- `onChanged`: Called with the value of the segment pressed; null disables it.
 
 API: [MinimalSegmentedButton](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalSegmentedButton-class.html)
 

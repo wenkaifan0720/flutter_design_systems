@@ -45,10 +45,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The main heading or row label.
-- `subtitle`: Adds supporting text to the row.
-- `onTap`: Runs when the reader activates the row.
-- `semanticLabel`: Names the component for a screen reader.
+- `title`: The title.
+- `subtitle`: The second text, beside or below the title.
+- `onTap`: Called when pressed; null makes the row only text.
+- `semanticLabel`: The name for a screen reader; null reads the row's text.
 
 API: [TermListTile](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermListTile-class.html)
 

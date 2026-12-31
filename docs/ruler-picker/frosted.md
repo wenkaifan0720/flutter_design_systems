@@ -49,12 +49,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The value under the indicator: 68 kg. A drag or a fling calls onChanged at each step it crosses; null turns the picker off.
-- `min, max, step`: The scale: 30 to 200 kg by whole kilograms. A fling settles on a step and stops at the ends.
-- `majorEvery`: How many steps from one labelled tick to the next: 10.
-- `format`: How the value is written over the scale, under its long ticks and to a screen reader: '68 kg'.
-- `semanticLabel`: What a screen reader calls the slider: Weight.
-- `(look)`: The scale runs in a field's recessed glass, marked as a rule is along both its edges with hairline ticks and a figure between each two long ones, under a notch of the slider's accent at each edge; the value stands over the glass in the stat figures. Held by the keys the glass's frost clears, as a field's does, and a little under a resting pointer; in error the glass takes the danger's tint and the notches and the value the over text colour.
+- `value`: The value, between `min` and `max`.
+- `onChanged`: Called with each new value; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `step`: The step between two values, each with a mark.
+- `majorEvery`: How many steps there are between two numbers.
+- `format`: Writes the value, above the scale, on it and for a screen reader; null writes only the number.
+- `semanticLabel`: Its name for a screen reader.
 
 API: [FrostedRulerPicker](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedRulerPicker-class.html)
 

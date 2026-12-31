@@ -50,15 +50,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The current rating.
-- `onChanged`: Called with the new rating. Null disables it.
-- `count`: The number of stars.
-- `allowHalf`: Whether half stars can be chosen.
-- `readOnly`: Whether the rating can only be read.
-- `size`: The size of a star.
-- `semanticLabel`: The name of the rating, for a screen reader.
-- `focusNode`: The focus node of the rating.
-- `autofocus`: Whether it takes the focus when it appears.
+- `value`: How many stars are filled.
+- `onChanged`: Called with the new rating; null disables it.
+- `count`: How many stars there are.
+- `allowHalf`: Whether half a star can be chosen.
+- `readOnly`: Whether it only shows the `value`.
+- `size`: The width of a star.
+- `semanticLabel`: The name for a screen reader; null is "Rating" in the app's language.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [NothingRating](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingRating-class.html)
 

@@ -58,7 +58,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Zoom commands in reading order.
+- `items`: The buttons, in order.
 
 API: [GlossButtonGroup](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossButtonGroup-class.html)
 

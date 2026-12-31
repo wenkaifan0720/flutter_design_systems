@@ -1,29 +1,28 @@
 # Metro map, a preset of Minimal
 
-The map in the station: one thick coloured line runs past every page, what stands on it is outlined in its colour, and a choice is a stop.
+Like a map of the metro: a thick coloured line runs along every page, and an option looks like a stop on it.
 
 - Design system: [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md)
-- After: [Grommet](https://grommet.io), Apache-2.0
+- Based on: [Grommet](https://grommet.io), Apache-2.0
 - Package: [`minimal_ui`](https://pub.dev/packages/minimal_ui), added with `flutter pub add minimal_ui`
 
 ## What it changes
 
-- Corners: 8 px → 20 px
-- Buttons: rounded → pills
-- Labels: rounded → pills
-- Headings: Geist → Cabin
-- Icon lines: 1.8 px → 2 px
+- Corner radius: 8 px → 20 px
+- Button shape: rounded → pills
+- Tag shape: rounded → pills
+- Heading typeface: Geist → Cabin
+- Icon line width: 1.8 px → 2 px
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `MinimalApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `MinimalApp` the settings that `main` gives it.
 
 ```dart
-// Metro map, a preset of Minimal after Grommet (Apache-2.0).
+// Metro map, a preset of Minimal based on Grommet (Apache-2.0).
 // Add the package first: flutter pub add minimal_ui
 // It sets everything in Cabin: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/assets/fonts/Cabin.ttf
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 MinimalThemeData themeFor(Brightness brightness) =>
     metroMapStyle(metroMapColors(brightness));

@@ -52,8 +52,8 @@ void main() => runApp(
 ## Parameters
 
 - `icon`: The icon.
-- `tooltip`: What the ball does, for a screen reader.
-- `onPressed`: Called on a press; null turns the ball off.
+- `tooltip`: What the button does, shown in a `ClayTooltip`.
+- `onPressed`: Called when it is pressed; null disables it.
 
 API: [ClayIconButton](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayIconButton-class.html)
 

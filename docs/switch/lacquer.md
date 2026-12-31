@@ -53,10 +53,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: On or off.
-- `onChanged`: Called with the next value; null turns it off.
-- `semanticLabel`: Its name, for a screen reader.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
+- `value`: Whether it is on.
+- `onChanged`: Called with the new value; null disables it.
+- `semanticLabel`: The name for a screen reader.
+- `focusNode`: The focus node; null creates one.
 
 API: [LacquerSwitch](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerSwitch-class.html)
 

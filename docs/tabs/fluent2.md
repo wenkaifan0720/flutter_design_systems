@@ -50,14 +50,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: Labels in reading order.
-- `selectedIndex`: Index of the selected tab.
-- `onChanged`: Receives the chosen index.
-- `vertical`: Lays tabs out in a column.
-- `appearance`: Selects the visual appearance of the tabs.
-- `size`: Selects the component’s size.
-- `semanticLabel`: Provides an accessible name for the tab list.
-- `style`: Overrides the component’s themed appearance.
+- `tabs`: The labels.
+- `selectedIndex`: The index of the selected tab.
+- `onChanged`: Called with the index of the pressed tab; null disables all of them.
+- `vertical`: Whether the tabs are one below the other.
+- `appearance`: How the tabs are drawn.
+- `size`: The size of the tabs.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `Fluent2ThemeData.tabListTheme`.
 
 API: [Fluent2TabList](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2TabList-class.html)
 

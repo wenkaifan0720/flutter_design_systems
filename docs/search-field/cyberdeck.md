@@ -63,15 +63,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Optional external editing controller.
-- `focusNode`: Optional external focus node.
-- `labelText`: Optional label above the field.
-- `hintText`: Placeholder text; defaults to localized search hint.
-- `onChanged`: Called as the query changes.
-- `onSubmitted`: Called when the user submits.
-- `enabled`: Whether input is enabled.
-- `autofocus`: Whether to take focus immediately.
-- `style`: Overrides, over `CyberdeckThemeData.textFieldStyle`.
+- `controller`: The text controller; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty; null says "Search" in the app's language.
+- `onChanged`: Called when the text changes.
+- `onSubmitted`: Called on Enter.
+- `enabled`: Whether it can be used.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `style`: Its style, over `CyberdeckThemeData.textFieldStyle`.
 
 API: [CyberdeckSearchField](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckSearchField-class.html)
 

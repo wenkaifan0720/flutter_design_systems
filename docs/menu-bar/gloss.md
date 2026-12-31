@@ -62,7 +62,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `menus`: Top-level menus and their ordered commands.
+- `menus`: The menus.
 
 API: [GlossMenuBar](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossMenuBar-class.html)
 

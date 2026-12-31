@@ -68,12 +68,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `extended`: Whether the names stand beside the icons, as in a sidebar.
-- `destinations`: The places.
-- `selectedIndex`: The open one.
-- `onDestinationSelected`: Called with the place that is pressed; null turns the rail off.
-- `header`: What stands over the places.
-- `footer`: What stands at the rail's foot.
+- `extended`: Whether the labels are beside the icons, as in a sidebar.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the pressed destination; null disables all of them.
+- `header`: What is above the destinations.
+- `footer`: What is at the bottom.
 
 API: [WeNavigationRail](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeNavigationRail-class.html)
 

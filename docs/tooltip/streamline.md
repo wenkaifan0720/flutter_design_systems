@@ -43,9 +43,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: The tip's words.
-- `richMessage`: A tip with styled content, in place of `message`.
-- `child`: What the tip explains: on hover, focus or a long press.
+- `message`: The note as plain text.
+- `richMessage`: The note as a widget, for styled text.
+- `child`: What the note is about.
 
 API: [StreamlineTooltip](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineTooltip-class.html)
 

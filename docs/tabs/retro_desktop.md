@@ -46,13 +46,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: Section names in reading order.
-- `selectedIndex`: Index of the visible section.
-- `onChanged`: Receives the chosen index.
-- `child`: Content in the panel joined to the open folder tab.
-- `counts`: Optional figures beside the labels.
-- `semanticLabel`: Accessible name for the strip.
-- `style`: Overrides the appearance of the tabs.
+- `tabs`: The labels of the tabs.
+- `selectedIndex`: The open tab.
+- `onChanged`: Called with the new value; null disables it.
+- `child`: What the open tab shows.
+- `counts`: The number after each tab; null for none.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over the theme's.
 
 API: [RetroDesktopTabBar](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopTabBar-class.html)
 

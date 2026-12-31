@@ -55,12 +55,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `length`: How many figures.
-- `onChanged`: Called as the code changes.
-- `onCompleted`: Called with the code when every cell is full.
-- `semanticLabel`: What a screen reader calls it.
-- `obscureText`: Whether the figures show as points.
-- `style`: Overrides, over `HologramThemeData.otpFieldStyle`.
+- `length`: The number of digits.
+- `onChanged`: Called when the code changes.
+- `onCompleted`: Called with the code when all boxes are filled.
+- `semanticLabel`: The name for a screen reader.
+- `obscureText`: Whether dots are shown instead of the digits.
+- `style`: Its style, over `HologramThemeData.otpFieldStyle` and then `HologramThemeData.textFieldStyle`.
 
 API: [HologramOtpField](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramOtpField-class.html)
 

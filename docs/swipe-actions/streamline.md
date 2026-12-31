@@ -64,11 +64,11 @@ void main() => runApp(
 ## Parameters
 
 - `child`: The row.
-- `startActions`: The actions a swipe towards the end shows, at the start.
-- `endActions`: The actions a swipe towards the start shows, at the end.
-- `fullSwipe`: Whether a long swipe runs the outermost action.
-- `controller`: Opens and closes it from outside.
-- `onOpenChanged`: Called when it opens or closes.
+- `startActions`: The actions that a swipe toward the end shows.
+- `endActions`: The actions that a swipe toward the start shows.
+- `fullSwipe`: Whether a swipe all the way does the outermost action.
+- `controller`: Opens and closes it.
+- `onOpenChanged`: Called when the actions show or hide.
 
 API: [StreamlineSwipeActions](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineSwipeActions-class.html)
 

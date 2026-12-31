@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Its words.
-- `tone`: What it says about its words, and its colour.
-- `icon`: What stands before them.
+- `label`: The label.
+- `tone`: The meaning, which sets the colour.
+- `icon`: An icon before the label.
 
 API: [WeTag](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeTag-class.html)
 

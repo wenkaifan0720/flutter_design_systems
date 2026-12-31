@@ -202,11 +202,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `image`: The picture; null shows its place with missingLabel.
-- `description`: Says what the picture shows, for a screen reader.
-- `caption`: Text under the picture.
-- `aspectRatio`: The frame’s width over its height.
-- `missingLabel`: Said where the picture is missing.
+- `image`: The picture; null shows the text for a missing one.
+- `description`: What the picture shows, for a screen reader.
+- `caption`: The text below the picture.
+- `aspectRatio`: The width divided by the height.
+- `missingLabel`: The text for a missing picture; `CivicLocalizations.pictureMissingLabel` when null.
 
 API: [CivicImage](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicImage-class.html)
 

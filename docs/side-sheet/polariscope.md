@@ -40,12 +40,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: A context under the app's navigator.
-- `builder`: Builds the sheet's content.
-- `title`: The sheet's heading, with a close key beside it.
-- `footer`: Keys at the foot of the sheet.
-- `edge`: The edge it slides from: the end of the reading direction by default.
-- `width`: The sheet's width.
+- `context`: A context inside the app, below its navigator.
+- `builder`: Builds the content of the sheet.
+- `title`: The title of the sheet.
+- `footer`: The buttons at the bottom of the sheet.
+- `edge`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
+- `width`: The width of the sheet.
 
 API: [showPolariscopeSideSheet](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/showPolariscopeSideSheet.html)
 

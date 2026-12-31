@@ -51,16 +51,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The values, by row, then column; null where one is missing.
-- `rowLabels`: The rows' names.
-- `columnLabels`: The columns' names; where they stand too close, every other is printed, or every third.
-- `semanticLabel`: What a screen reader calls the chart.
-- `min`: The value of the palest glass; the least of `values` when null.
-- `max`: The value of the strongest glass; the greatest of `values` when null.
+- `values`: The values, by row and then by column; null where one is missing.
+- `rowLabels`: The names of the rows.
+- `columnLabels`: The names of the columns.
+- `semanticLabel`: The name for a screen reader.
+- `min`: The value of the faintest step; null uses the least of `values`.
+- `max`: The value of the strongest step; null uses the largest of `values`.
 - `formatValue`: Writes a value.
-- `semanticSummary`: A sentence on what the data shows, for a screen reader; one from the data when null.
-- `onActiveCellChanged`: Called with the picked cell, or null.
-- `emptyLabel`: The words on a card with no values; the reader's words for "No results" when null.
+- `semanticSummary`: A sentence on what the data shows, for a screen reader; null makes one from the data.
+- `onActiveCellChanged`: Called with the picked cell, or with null when none is picked any more.
+- `emptyLabel`: The text in a heatmap without values; null says "No results" in the user's language.
 
 API: [StreamlineHeatmap](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineHeatmap-class.html)
 

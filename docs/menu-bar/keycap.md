@@ -65,7 +65,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `menus`: The menus, each with its rows as children.
+- `menus`: The menus, in order, each with its rows as `children`.
 
 API: [KeycapMenuBar](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapMenuBar-class.html)
 

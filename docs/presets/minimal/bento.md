@@ -1,29 +1,28 @@
 # Bento, a preset of Minimal
 
-A lunch box: no lines, white boxes on a grey tray, every group of rows in its own box, and buttons as pills.
+White boxes on a grey page, one for each group of rows, without lines, and buttons with round ends.
 
 - Design system: [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md)
-- After: [HeroUI](https://heroui.com), Apache-2.0
+- Based on: [HeroUI](https://heroui.com), Apache-2.0
 - Package: [`minimal_ui`](https://pub.dev/packages/minimal_ui), added with `flutter pub add minimal_ui`
 
 ## What it changes
 
-- Lines: 1 px → none
+- Border thickness: 1 px → none
 - Cards: outlined → raised
-- Corners: 8 px → 12 px
-- Buttons: rounded → pills
-- Labels: rounded → pills
+- Corner radius: 8 px → 12 px
+- Button shape: rounded → pills
+- Tag shape: rounded → pills
 - Between rows: a line → space
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `MinimalApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `MinimalApp` the settings that `main` gives it.
 
 ```dart
-// Bento, a preset of Minimal after HeroUI (Apache-2.0).
+// Bento, a preset of Minimal based on HeroUI (Apache-2.0).
 // Add the package first: flutter pub add minimal_ui
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 MinimalThemeData themeFor(Brightness brightness) =>
     bentoStyle(bentoColors(brightness));

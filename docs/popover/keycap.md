@@ -41,10 +41,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `builder`: Draws the key that opens it.
-- `content`: What it holds; `close` puts it away.
-- `semanticLabel`: Its name, for a screen reader.
-- `width`: Its width.
+- `builder`: Builds the button, which opens the panel with the anchor it gets.
+- `content`: Builds the content, with a function that closes the panel.
+- `semanticLabel`: The name for a screen reader.
+- `width`: The width.
 
 API: [KeycapPopover](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapPopover-class.html)
 

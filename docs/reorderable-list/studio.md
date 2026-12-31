@@ -61,10 +61,10 @@ void main() => runApp(
 ## Parameters
 
 - `items`: The items, in order.
-- `onReorder`: Moves the item at `from` to `to`.
-- `itemBuilder`: An item's row content.
-- `labelOf`: An item's label, for a screen reader.
-- `shrinkWrap`: Whether it takes only its rows' height.
+- `onReorder`: Called to move the item at `from` to `to`.
+- `itemBuilder`: Builds the content of a row.
+- `labelOf`: The name of an item, for a screen reader.
+- `shrinkWrap`: Whether the list is only as high as its rows.
 
 API: [StudioReorderableList](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioReorderableList-class.html)
 

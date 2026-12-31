@@ -1,14 +1,14 @@
 # Kiosk, a preset of Civic
 
-A touch screen in a public hall: big words, 56-point controls, 48-point checks and radios, heavy field edges and 48-point targets.
+For a touch screen in a public place: large text, very large controls and checkboxes, and thick borders around fields.
 
 - Design system: [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic.md)
 - Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pub add civic_ui`
 
 ## What it changes
 
-- Corners: 8 px → 10 px
-- Controls: standard → large
+- Corner radius: 8 px → 10 px
+- Control size: standard → large
 - Button edge: 4 px → 6 px
 - Link underline: 1.2 px → 2 px
 - Notice line: 4 px → 8 px
@@ -16,13 +16,12 @@ A touch screen in a public hall: big words, 56-point controls, 48-point checks a
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `CivicApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `CivicApp` the settings that `main` gives it.
 
 ```dart
 // Kiosk, a preset of Civic.
 // Add the package first: flutter pub add civic_ui
 import 'package:civic_ui/civic_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 CivicThemeData themeFor(Brightness brightness) => kiosk.theme(brightness);
 

@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The primary heading.
-- `subtitle`: Secondary information displayed beside the heading.
-- `trailing`: A widget in the meta's place.
-- `style`: Overrides the component’s themed appearance for this instance.
+- `title`: The heading, usually a `Text`.
+- `subtitle`: A second text at the end of the line, or below the title if there is no space.
+- `trailing`: A widget at the end, such as a "See all" button, in place of the `subtitle`.
+- `style`: The style; it overrides `NeumorphicThemeData.headingStyle`.
 
 API: [NeumorphicSectionHeader](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicSectionHeader-class.html)
 

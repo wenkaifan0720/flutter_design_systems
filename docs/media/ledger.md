@@ -202,11 +202,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `image`: Supplies the photo when one is available. The component uses its fallback otherwise.
-- `aspectRatio`: Its width over its height.
-- `alignment`: Which part of the picture stays in view when it is cropped.
-- `caption`: The text under it.
-- `semanticLabel`: Describes the picture independently of its fallback.
+- `image`: The picture; null shows the pattern.
+- `aspectRatio`: Its width divided by its height; the picture is cropped to it.
+- `alignment`: What stays in view when the picture is cropped.
+- `caption`: The text below it; it is shown in capitals.
+- `semanticLabel`: The name for a screen reader; null: it skips the picture.
 
 API: [LedgerMedia](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerMedia-class.html)
 

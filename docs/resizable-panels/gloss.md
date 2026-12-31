@@ -42,15 +42,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `first`: The first pane (the start, or the top).
+- `first`: The first pane: at the start, or on top.
 - `second`: The second pane.
-- `axis`: Side by side (horizontal) or stacked.
-- `initialFraction`: The first pane's share to begin with.
-- `minFirst`: The minimum extent of the first pane.
-- `minSecond`: The minimum extent of the second pane.
-- `onChanged`: The first pane's new share.
-- `semanticLabel`: Names the component for a screen reader.
-- `style`: Its own style, over GlossThemeData.splitViewStyle.
+- `axis`: Horizontal for side by side, vertical for one above the other.
+- `initialFraction`: The first pane's share at first.
+- `minFirst`: The least size of the first pane.
+- `minSecond`: The least size of the second pane.
+- `onChanged`: Called with the first pane's new share.
+- `semanticLabel`: The name of the divider for a screen reader.
+- `style`: Its style, over `GlossThemeData.splitViewStyle`.
 
 API: [GlossSplitView](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossSplitView-class.html)
 

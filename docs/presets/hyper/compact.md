@@ -1,26 +1,25 @@
 # Compact, a preset of HyperOS
 
-Corners half as round, compact controls and a bar that stays in its place.
+Corners half as round, lower controls and a bar that is fixed to the bottom edge.
 
 - Design system: [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hyper.md)
 - Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added with `flutter pub add hyper_design_ui`
 
 ## What it changes
 
-- Corners: 100% → 50%
-- Controls: standard → compact
-- Bar: floating → fixed
-- Pressed: gives way → stays
+- Corner radius: 100% → 50%
+- Control size: standard → compact
+- Navigation bar: floating → fixed
+- Pressed: sinks and tilts → stays
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `HyperApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `HyperApp` the settings that `main` gives it.
 
 ```dart
 // Compact, a preset of HyperOS.
 // Add the package first: flutter pub add hyper_design_ui
 import 'package:hyper_design_ui/hyper_design_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 void main() => runApp(
   HyperApp(

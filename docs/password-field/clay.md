@@ -52,8 +52,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The label above the field.
-- `onChanged`: Each change of the password.
+- `labelText`: The label above it.
+- `onChanged`: Called as the text changes.
 
 API: [ClayPasswordField](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayPasswordField-class.html)
 

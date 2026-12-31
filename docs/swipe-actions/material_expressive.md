@@ -81,9 +81,9 @@ void main() => runApp(
 ## Parameters
 
 - `child`: The row.
-- `leading`: Actions at the start edge, outermost first.
-- `trailing`: Actions at the end edge, outermost first.
-- `allowsFullSwipe`: Whether a swipe across the whole row runs the outermost action.
+- `leading`: The actions at the start of the row, the outermost first.
+- `trailing`: The actions at the end of the row, the outermost first.
+- `allowsFullSwipe`: Whether a swipe across the whole row calls the outermost action at once.
 
 API: [ExpressiveSwipeActions](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveSwipeActions-class.html)
 

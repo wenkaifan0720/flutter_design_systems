@@ -49,13 +49,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The weight: 68.
-- `onChanged`: Called as the scale moves, with each step it reaches; null turns it off.
-- `min, max`: The scale's ends: 30 and 150 kg.
-- `step`: The step between ticks: 1 kg.
-- `majorEvery`: How many steps between numbered ticks: 10.
-- `format`: How the value is written over the scale and under its numbered ticks: '68 kg'.
-- `semanticLabel`: Its name, for a screen reader: Weight.
+- `value`: The value, between `min` and `max`.
+- `onChanged`: Called with the new value while it changes; null disables it.
+- `min`: The least value.
+- `max`: The largest value.
+- `step`: How much one step changes the value.
+- `majorEvery`: How many steps are between two long marks.
+- `format`: Writes a value, such as "62.5 kg", also for a screen reader; the number when null.
+- `semanticLabel`: The name for a screen reader.
 
 API: [PixelRulerPicker](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelRulerPicker-class.html)
 

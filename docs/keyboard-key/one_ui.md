@@ -56,6 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
+- `label`: What is on the key.
+- `semanticLabel`: The name for a screen reader, if `label` is a symbol.
+
 API: [OneKbd](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneKbd-class.html)
 
 ## Shared behaviour

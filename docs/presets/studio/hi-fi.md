@@ -1,17 +1,17 @@
 # Hi-fi, a preset of Studio
 
-Brushed metal between teak cheeks, a vacuum-fluorescent display, a big fluted volume knob, slim toggles, small keys with engraved legends; its own colours are the silver under a cyan light.
+Like a hi-fi system: brushed silver metal between wooden sides, a cyan display, a large volume knob and small buttons.
 
 - Design system: [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio.md)
 - Package: [`studio_ui`](https://pub.dev/packages/studio_ui), added with `flutter pub add studio_ui`
 
 ## What it changes
 
-- Legends: printed → engraved
+- Labels: printed → engraved
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `StudioApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `StudioApp` the settings that `main` gives it.
 
 ```dart
 // Hi-fi, a preset of Studio.
@@ -127,7 +127,7 @@ final StudioPreset hiFi = (
   colors: (brightness) => _lit(
     brightness,
     indicator: const Color(0xFF4FD8E6),
-    lightInk: const Color(0xFF0B6F7A),
+    lightInk: const Color(0xFF005962),
   ),
 );
 ```

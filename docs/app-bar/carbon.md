@@ -54,12 +54,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The page's name on one line (a `Text` takes the strong 16).
-- `onBack`: Called by the back key; shows one when given.
-- `leading`: A key at the bar's start, when there is no back key.
-- `actions`: Keys at the bar's end.
-- `bottom`: A row under the bar (tabs, a search field).
-- `style`: Overrides, over `CarbonThemeData.appBarStyle`: its background (`RawStyle.backgroundColor`), the hairline along its foot (`RawStyle.side`, else `RawStyle.sideColor`), the title's text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the bar's padding (`RawStyle.padding`), its size (`RawStyle.minimumSize`, `RawStyle.maximumSize`, `RawStyle.fixedSize`; `height` high at least of its own) and the layers under and over it (`RawStyle.backgroundBuilder`, `RawStyle.foregroundBuilder`).
+- `title`: The title, usually a `Text`, on one line.
+- `onBack`: Called by the back button; null for a bar without one.
+- `leading`: Something at the start, when there is no `onBack`.
+- `actions`: Buttons at the end.
+- `bottom`: Something below the bar, such as tabs or a search field.
+- `style`: Its style, over `CarbonThemeData.appBarStyle`.
 
 API: [CarbonAppBar](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonAppBar-class.html)
 

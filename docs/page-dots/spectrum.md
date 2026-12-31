@@ -52,9 +52,9 @@ void main() => runApp(
 ## Parameters
 
 - `pageCount`: The number of pages.
-- `page`: The current page, counted from 0.
-- `onPageChanged`: Called with the page when its dot is pressed. Without it the dots only show the current page.
-- `pageLabel`: What a screen reader reads for a dot, such as "Slide 2 of 5".
+- `page`: The current page; the first is 0.
+- `onPageChanged`: Called with the page of the pressed dot; when null, the dots only show the page.
+- `pageLabel`: The name of a dot for a screen reader; such as "Page 2 of 5" in the app's language when null.
 
 API: [SpectrumPageDots](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumPageDots-class.html)
 

@@ -117,21 +117,21 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The reading.
-- `min`: The least it can be.
-- `max`: The most it can be.
-- `low`: Under this the reading is low.
-- `high`: Over this the reading is high.
-- `optimum`: Where the reading is best; the middle of the range when null.
-- `height`: Its height.
-- `semanticLabel`: What a screen reader calls it.
-- `semanticValue`: The reading's words for a screen reader; its percentage when null.
-- `style`: Overrides, over `HologramThemeData.meterStyle`: the lit cells' light (`sideColor`, over the tone of how good the value is).
-- `parts`: The parts of a meter with several colours: a name and an amount each.
-- `total`: The whole the parts belong to.
-- `freeLabel`: Names what is left of the whole.
-- `formatValue`: Writes an amount in words.
-- `onActivePartChanged`: Receives the part people point at, tap or reach with the arrow keys.
+- `value`: The value.
+- `min`: The smallest value.
+- `max`: The largest value.
+- `low`: Values below this are low.
+- `high`: Values above this are high.
+- `optimum`: The best value; null uses the middle of the range.
+- `height`: The height.
+- `semanticLabel`: The name for a screen reader.
+- `semanticValue`: What a screen reader says for the value; null uses the percentage.
+- `style`: Its style, over `HologramThemeData.meterStyle`.
+- `parts`: The parts, in order, for `HologramMeter.parts`; null for a single value.
+- `total`: The whole; null uses the sum of the `parts`, and so does a smaller number.
+- `freeLabel`: The name for the rest of `total`, such as "Free", which can be highlighted then too.
+- `formatValue`: The text for the value of one of the `parts`, such as "84.2 GB"; null shows the number.
+- `onActivePartChanged`: Called with the index of the highlighted part, with the number of `parts` for the rest, or with null for none.
 
 API: [HologramMeter](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramMeter-class.html)
 

@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `name`: The person's name: its initials are printed, and a screen reader hears it.
-- `size`: Its side.
-- `style`: Overrides, over KeycapThemeData.avatarStyle: RawStyle.backgroundColor the tile, RawStyle.foregroundColor the initials.
+- `name`: The person's name, for the initials and for a screen reader.
+- `size`: The width and height.
+- `style`: The style; it overrides `KeycapThemeData.avatarStyle`.
 
 API: [KeycapAvatar](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapAvatar-class.html)
 

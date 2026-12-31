@@ -53,12 +53,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Whether the box is checked. Null shows a dash, with `tristate`.
-- `onChanged`: Called with the new value. Null disables the box.
-- `label`: The text beside the box. Pressing it checks the box as well.
-- `semanticLabel`: The name of the box for a screen reader, when there is no label.
-- `tristate`: Whether the box can also be mixed.
-- `isError`: Whether to show an error. The outline turns red.
+- `value`: Whether it is checked; null is partly checked, with `tristate`.
+- `onChanged`: Called with the new value; null disables it.
+- `label`: The label.
+- `semanticLabel`: The name for a screen reader; the label when null.
+- `tristate`: Whether it can be partly checked too, with the value null.
+- `isError`: Whether it has an error, which makes it red.
 
 API: [SpectrumCheckbox](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumCheckbox-class.html)
 

@@ -142,17 +142,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Where the two knobs stand.
-- `onChanged`: Called with both as one moves; null turns the slider off.
-- `min`: The least value.
-- `max`: The greatest value.
-- `divisions`: How many steps it has; null: none.
-- `minGap`: The least room between the two.
-- `onChangeStart`: Called as a drag begins.
-- `onChangeEnd`: Called as a drag ends.
-- `startLabel`: The first knob's name for a screen reader.
-- `endLabel`: The second knob's name for a screen reader.
-- `semanticFormatterCallback`: What a screen reader says for a value.
+- `values`: The start and the end of the range.
+- `onChanged`: Called with the new range while a handle moves; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `divisions`: The number of steps; null for none.
+- `minGap`: The least distance between the two values.
+- `onChangeStart`: Called with the value when a drag starts.
+- `onChangeEnd`: Called with the value when a drag ends.
+- `startLabel`: The name of the first handle for a screen reader.
+- `endLabel`: The name of the second handle for a screen reader.
+- `semanticFormatterCallback`: Returns what a screen reader says for a value.
 
 API: [WeRangeSlider](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeRangeSlider-class.html)
 

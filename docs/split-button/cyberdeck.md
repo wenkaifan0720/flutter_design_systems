@@ -56,12 +56,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Primary action label.
-- `onPressed`: Called when the primary half is pressed; null disables it.
-- `actions`: Secondary menu actions opened by the chevron half.
-- `menuLabel`: Semantic label for the menu button.
-- `controller`: Optional controller for opening/closing the menu programmatically.
-- `style`: Overrides, over `CyberdeckThemeData.primaryButtonStyle`.
+- `label`: The label.
+- `onPressed`: Called when the label is pressed; null disables that side.
+- `actions`: The actions in the menu.
+- `menuLabel`: The name of the arrow for a screen reader.
+- `controller`: Opens and closes the menu from outside.
+- `style`: Its style, over `CyberdeckThemeData.splitButtonStyle` and `CyberdeckThemeData.primaryButtonStyle`.
 
 API: [CyberdeckSplitButton](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckSplitButton-class.html)
 

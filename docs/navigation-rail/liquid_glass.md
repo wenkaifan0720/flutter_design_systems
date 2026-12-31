@@ -93,19 +93,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: The places, each a name with an icon above it.
-- `index`: The place chosen.
-- `onChanged`: Called with the place a finger, a key or a screen reader chooses; nothing can be chosen when null.
-- `leading`: What lies on the rail above its tabs, as an app’s mark.
-- `trailing`: What lies at its foot, as a button or a picture of the person.
-- `tint`: The colour of its glass; plain glass when null. The names are white or black, whichever reads better on it.
-- `shape`: Its outline. When null, its ends are round about its first and last tab; with something at both ends and up to three tabs it is a capsule, and in a place that makes it higher it has a card’s corners.
-- `semanticLabel`: What a screen reader calls it.
+- `tabs`: The tabs, at least two.
+- `index`: The chosen tab.
+- `onChanged`: Called when a finger, a key or a screen reader chooses another tab.
+- `leading`: What is above the tabs, such as the app's logo.
+- `trailing`: What is at the bottom, such as a button or a picture of the user.
+- `tint`: The colour of the glass; plain glass when null.
+- `shape`: The outline of the rail.
+- `semanticLabel`: The name for a screen reader.
 
 API: [GlassTabBar.rail](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassTabBar/GlassTabBar.rail.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** In most design systems the rail is one Tab stop: Up and Down go along it, and Enter or Space opens a place. In the others each place is a stop.
+- **Keyboard and focus.** In an app shell the rail is one Tab stop: Up and Down go along it, and Enter or Space opens a place. A rail on its own has a stop for each place in most design systems.
 - **Screen readers.** Each place is read with its label and whether it is open.
 - **Direction and type.** The rail stands at the reading start, on the right in right-to-left text.

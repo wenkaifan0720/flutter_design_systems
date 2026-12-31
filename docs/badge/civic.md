@@ -66,12 +66,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: How many there are; none shows no count.
-- `noun`: What one of them is, said with the count (“3 messages”).
-- `nouns`: The plural where adding an s is wrong.
-- `child`: What the count belongs to.
-- `needsAction`: Draws the count in the warning colour, for something to do.
-- `maxCount`: The largest count drawn; more reads as “99+”.
+- `count`: The number.
+- `noun`: What is counted, for a screen reader and the number 1, such as "update".
+- `nouns`: What is counted, for a screen reader and any other number, such as "updates".
+- `child`: The text before the number; null shows the number alone.
+- `needsAction`: Whether the user has to do something.
+- `maxCount`: The largest number shown; above it, "99+".
 
 API: [CivicBadge](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicBadge-class.html)
 

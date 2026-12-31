@@ -69,15 +69,15 @@ void main() => runApp(
 ## Parameters
 
 - `items`: The items, in order.
-- `onReorder`: Called when an item moves from `from` to `to` (indices before the move).
-- `labelOf`: An item's words, and what a screen reader hears of it.
-- `itemBuilder`: An item's content; null for its words.
-- `keyOf`: An item's identity across moves; null for the item itself.
-- `longPressToDrag`: Whether a long press anywhere on an item lifts it.
-- `shrinkWrap`: Whether the list is as tall as its items, in a scroll view of the app's.
-- `controller`: Its scroll controller.
-- `padding`: Room round the items.
-- `style`: Overrides, over `HologramThemeData.reorderableListStyle`, for each state: the items' light (`sideColor`), the words (`foregroundColor`, `textStyle`) and the corners (`borderRadius`).
+- `onReorder`: Called when an item was moved, with its old and its new index, both counted before the move.
+- `labelOf`: The text of an item, also for a screen reader.
+- `itemBuilder`: Builds the content of an item; null shows its text.
+- `keyOf`: What identifies an item while it moves; null uses the item itself.
+- `longPressToDrag`: Whether holding an item and dragging moves it too.
+- `shrinkWrap`: Whether the list is as high as its items, to use it inside another scroll view.
+- `controller`: The scroll controller; null creates one.
+- `padding`: The space round the items.
+- `style`: Its style, over `HologramThemeData.reorderableListStyle`.
 
 API: [HologramReorderableList](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramReorderableList-class.html)
 

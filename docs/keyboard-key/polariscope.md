@@ -56,6 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
+- `label`: The name of the key.
+- `semanticLabel`: The name for a screen reader, as "Control"; null uses `label`.
+- `style`: Its style, over `PolariscopeThemeData.kbdStyle`.
+
 API: [PolariscopeKbd](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeKbd-class.html)
 
 ## Shared behaviour

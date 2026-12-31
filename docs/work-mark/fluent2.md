@@ -84,8 +84,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: Waiting, working, needs you, paused, done or failed.
-- `semanticLabel`: What a screen reader says in place of the state.
+- `work`: The state of the work; null when it shows `status`.
+- `semanticLabel`: The name for a screen reader; when null `label`, or else the state.
 
 API: [Fluent2StatusGlyph](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2StatusGlyph-class.html)
 

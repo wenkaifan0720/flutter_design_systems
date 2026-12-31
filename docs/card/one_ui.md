@@ -58,8 +58,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The content of the card.
-- `onTap`: Called when the card is tapped. Without it the card is not a button.
+- `child`: What is on it.
+- `onTap`: Called when it is pressed; null: it can't be pressed.
 
 API: [OneCard](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneCard-class.html)
 

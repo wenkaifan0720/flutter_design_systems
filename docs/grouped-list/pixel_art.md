@@ -67,9 +67,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The rows: usually PixelListTiles.
-- `header`: The group's name, over it.
-- `footer`: A note under the group.
+- `children`: The rows, in order.
+- `header`: The title above the rows.
+- `footer`: A small text below the rows.
 
 API: [PixelListGroup](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelListGroup-class.html)
 

@@ -57,16 +57,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The choices, in order.
-- `labelOf`: Each choice's words.
-- `groupValue`: The one chosen.
-- `onChanged`: Called with the choice made; null turns the group off.
-- `isEnabled`: Whether a choice can be made; all can when null.
-- `direction`: Along the page, or down it.
-- `labelText`: The group's name over it.
-- `helperText`: A line under it.
-- `errorText`: What is wrong, under it in place of `helperText`.
-- `semanticLabel`: What a screen reader calls it; `labelText` when null.
+- `options`: The options, in order.
+- `labelOf`: The label of an option.
+- `groupValue`: The selected option; null for none.
+- `onChanged`: Called with the new value; null disables all of them.
+- `isEnabled`: Whether an option can be selected; all can when null.
+- `direction`: Whether the radio buttons are in a row or below each other.
+- `labelText`: The label.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `semanticLabel`: The name for a screen reader; `labelText` when null.
 
 API: [AntRadioGroup](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntRadioGroup-class.html)
 

@@ -62,10 +62,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `description`: The line under the picture; the localized "No results" when null.
-- `image`: Which picture stands there.
-- `picture`: A picture of the app's own, in place of `image`.
-- `child`: What to do about it, under the words: a button.
+- `description`: The text below the picture; "No results" in the app's language when null.
+- `image`: Which picture is shown.
+- `picture`: A picture of your own, instead of `image`.
+- `child`: A widget below the text, such as a button.
 
 API: [AntEmpty](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntEmpty-class.html)
 

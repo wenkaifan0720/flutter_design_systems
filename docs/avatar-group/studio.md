@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `names`: The people.
-- `max`: The most portholes shown.
-- `size`: A porthole's diameter.
+- `names`: The people's names.
+- `max`: How many avatars show at most.
+- `size`: The diameter of an avatar.
 
 API: [StudioAvatarGroup](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioAvatarGroup-class.html)
 

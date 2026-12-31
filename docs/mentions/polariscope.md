@@ -99,9 +99,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `colorOf`: The colour of a mention in the text.
-- `child`: The text field, with a RawMentionsController.
+- `triggers`: The signs that open a list, and what each list offers.
+- `colorOf`: The colour of an inserted name; that of information in the theme when null.
+- `child`: The widget with the text field.
 
 API: [PolariscopeMentions](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeMentions-class.html)
 

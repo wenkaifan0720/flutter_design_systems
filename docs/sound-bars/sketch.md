@@ -103,10 +103,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `levels`: How loud each moment is, from 0 to 1.
-- `position`: How far it has played.
-- `duration`: How long it is.
-- `onSeek`: Receives where the reader moves to.
+- `levels`: How loud it is over its length, from 0 to 1, in as many steps as you have.
+- `position`: Where the player stands.
+- `duration`: The whole length.
+- `onSeek`: Called with the position to play from; null doesn't let the user move through it.
 
 API: [SketchSoundBars](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchSoundBars-class.html)
 

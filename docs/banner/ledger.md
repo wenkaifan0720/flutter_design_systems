@@ -58,10 +58,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that names the condition.
-- `text`: Explanation of what the connection change means.
-- `tone`: Chooses the notice’s visual emphasis.
-- `onDismiss`: Handles the notice’s dismiss action.
+- `title`: What happened.
+- `text`: More about it, below the title.
+- `tone`: What it is about, which sets its colour and its icon.
+- `onDismiss`: Called by the close button; null shows none.
 
 API: [LedgerBanner](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerBanner-class.html)
 

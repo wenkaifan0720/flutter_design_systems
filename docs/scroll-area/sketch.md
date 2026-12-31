@@ -63,10 +63,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Its scroll position; the caller makes it and disposes it.
-- `child`: What scrolls: a scroll view on `controller`.
+- `controller`: The scroll controller of `child`.
+- `child`: The scrolling widget.
 - `axis`: Which way it scrolls.
-- `semanticLabel`: What a screen reader calls it.
+- `semanticLabel`: The name for a screen reader.
 
 API: [SketchScrollArea](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchScrollArea-class.html)
 

@@ -64,7 +64,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `crumbs`: Path from the outermost folder to the current location.
+- `crumbs`: The pages, from the first to this one.
 
 API: [StudioBreadcrumb](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioBreadcrumb-class.html)
 

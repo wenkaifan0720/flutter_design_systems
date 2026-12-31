@@ -55,14 +55,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Ticked, not, or (with `tristate`) null for mixed.
-- `onChanged`: Called with the next value; null turns it off.
-- `tristate`: Whether null (mixed) is one of its values.
-- `isError`: Whether its value is wrong.
-- `label`: Its text, beside the box at its end; the row is the target and a screen reader reads them as its name.
-- `semanticLabel`: What a screen reader calls it; `label`'s text when null.
-- `focusNode`: Its focus node.
-- `style`: Overrides, over `SketchThemeData.toggleStyle`: `RawStyle.backgroundColor` and `RawStyle.sideColor` the box's, `RawStyle.corners` its corners' steps.
+- `value`: Whether it is checked; null for partly checked, with `tristate`.
+- `onChanged`: Called with the new value; null disables it.
+- `tristate`: Whether a press on a checked one sets it to null before it is unchecked.
+- `isError`: Whether it shows an error.
+- `label`: The label beside it, which can be pressed too.
+- `semanticLabel`: The name for a screen reader; null uses the text of `label`.
+- `focusNode`: The focus node; null creates one.
+- `style`: The style; it overrides `SketchThemeData.checkboxStyle` and `SketchThemeData.toggleStyle`.
 
 API: [SketchCheckbox](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchCheckbox-class.html)
 

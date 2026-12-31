@@ -38,11 +38,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `trigger`: Builds the control that opens the popover.
-- `content`: Supplies the note inside the open panel.
-- `semanticLabel`: Names the panel for assistive technology.
-- `width`: Sets the preferred width of the open panel.
-- `align`: Aligns the panel with its anchor.
+- `trigger`: Builds the button.
+- `content`: The content.
+- `semanticLabel`: The name of the panel for a screen reader.
+- `width`: The width; less in a narrow window.
+- `align`: Which edges line up with the button.
 
 API: [Fluent2Popover](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Popover-class.html)
 

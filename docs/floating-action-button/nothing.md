@@ -62,11 +62,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: The icon on the button.
-- `onPressed`: Called when the button is pressed. Null disables it.
-- `semanticLabel`: The name of the action for a screen reader, when there is no label.
-- `label`: The text beside the icon.
-- `accent`: Whether the button has the accent colour instead of black, or white on a dark page.
+- `icon`: The icon.
+- `onPressed`: Called when pressed; null disables it.
+- `semanticLabel`: The name for a screen reader; null reads the `label`.
+- `label`: The label beside the icon.
+- `accent`: Whether it has the accent colour.
 
 API: [NothingFloatingActionButton](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingFloatingActionButton-class.html)
 

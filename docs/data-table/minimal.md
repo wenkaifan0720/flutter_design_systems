@@ -95,16 +95,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `rows`: Every row, unsorted.
-- `columns`: The columns, in order.
-- `rowKey`: Tells rows apart when rows is replaced (the row itself unstated).
-- `pageSize`: Limits the number of rows on each page.
-- `query`: Supplies the text used to filter rows.
-- `filter`: Decides whether a row matches the current query.
+- `rows`: All rows, in the order they have when nothing is sorted.
+- `columns`: The columns.
+- `rowKey`: What tells the rows apart when `rows` changes, such as an id; null uses the row itself.
+- `pageSize`: How many rows a page has; null shows all rows.
+- `query`: The text the rows are filtered by; empty shows all rows.
+- `filter`: Whether a row matches `query`; null looks for it in the text of every column.
 - `selectable`: Whether rows can be selected.
-- `onSelectionChanged`: Called with the selected rows as the selection changes.
-- `onRowActivated`: A row's Enter, or its press when the table does not select.
-- `detailBuilder`: Builds what opens below a row.
+- `onSelectionChanged`: Called with the selected rows when they change, also because one of them is no longer in `rows`.
+- `onRowActivated`: Called with the row on Enter, or on a press when it isn't `selectable`.
+- `detailBuilder`: Builds what opens below a row with the arrow at its start; return null for a row that doesn't open.
 
 API: [MinimalDataTable](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalDataTable-class.html)
 

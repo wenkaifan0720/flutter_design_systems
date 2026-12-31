@@ -200,9 +200,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `image`: The picture; null shows the empty frame.
-- `semanticLabel`: What it shows, for a screen reader.
-- `aspectRatio`: Its shape.
+- `image`: The picture; null shows an icon.
+- `semanticLabel`: What the picture shows, for a screen reader.
+- `aspectRatio`: The width divided by the height.
 - `fit`: How the picture fills the frame.
 
 API: [LacquerMedia](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerMedia-class.html)

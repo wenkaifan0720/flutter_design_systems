@@ -66,8 +66,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `menus`: The menus, each a title and its commands.
-- `semanticLabel`: The bar's name, for a screen reader.
+- `menus`: The menus.
+- `semanticLabel`: The name for a screen reader.
 
 API: [PixelMenuBar](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelMenuBar-class.html)
 

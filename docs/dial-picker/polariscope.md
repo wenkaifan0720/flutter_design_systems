@@ -48,17 +48,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The value the knob points to.
-- `onChanged`: Called with each new value; null disables it.
+- `value`: The value, between `min` and `max`.
+- `onChanged`: Called with the new value while it changes; null disables it.
 - `min`: The lowest value.
 - `max`: The highest value.
-- `step`: How far a key steps it.
-- `tickCount`: How many numbered marks the arc carries.
-- `size`: The dial's width and height.
-- `format`: How a value reads, in the middle and to a screen reader.
-- `semanticLabel`: What a screen reader calls it.
-- `onChangeStart`: Called when a drag starts.
-- `onChangeEnd`: Called when a drag ends.
+- `step`: How much one step changes the value.
+- `tickCount`: How many numbers are around the dial, with both ends.
+- `size`: The width and height.
+- `format`: Writes a value, such as "21.5°", also for a screen reader; the number when null.
+- `semanticLabel`: The name for a screen reader.
+- `onChangeStart`: Called with the value when the user starts to change it.
+- `onChangeEnd`: Called with the value when the user is done.
 
 API: [PolariscopeDialPicker](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeDialPicker-class.html)
 

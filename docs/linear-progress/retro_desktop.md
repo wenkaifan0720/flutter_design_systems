@@ -60,9 +60,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Completed files divided by the total.
-- `label`: Names the task the bar measures.
-- `quiet`: Selects a quieter progress treatment.
+- `value`: How far it is, from 0 to 1; null moves without an end.
+- `label`: The label beside it.
+- `quiet`: Whether only the bar is shown; a screen reader still reads the `label`.
 
 API: [RetroDesktopLinearProgressIndicator](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopLinearProgressIndicator-class.html)
 

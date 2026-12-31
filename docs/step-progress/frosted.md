@@ -61,9 +61,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: Total number of steps.
-- `currentStep`: Zero-based index of the current step.
-- `name`: Accessible name for the sequence.
+- `count`: How many steps there are.
+- `currentStep`: The index of the current step, from 0.
+- `name`: The name of the step.
 
 API: [FrostedStepProgress](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedStepProgress-class.html)
 

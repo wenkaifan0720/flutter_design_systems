@@ -57,14 +57,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The chosen time.
-- `onChanged`: Called with the new time, or null when it is cleared. Null disables the field.
-- `labelText`: The label above the field.
-- `helperText`: Help under the field.
-- `errorText`: An error message under the field. The edge turns red.
-- `showSeconds`: Whether to show seconds as well.
-- `alwaysUse24HourFormat`: Whether to use the 24-hour format. Null follows the device.
-- `semanticLabel`: The name of the field, for a screen reader. By default the label.
+- `value`: The time; null while it isn't complete.
+- `onChanged`: Called with the new time, or with null while it isn't complete; null disables it.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `showSeconds`: Whether it has seconds.
+- `alwaysUse24HourFormat`: Whether it has 24 hours; null follows the device.
+- `semanticLabel`: The name for a screen reader, if there is no `labelText`.
 
 API: [NothingTimeField](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingTimeField-class.html)
 

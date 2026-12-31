@@ -1,8 +1,7 @@
-// Pinboard, a preset of Minimal after Gestalt (Apache-2.0).
+// Pinboard, a preset of Minimal based on Gestalt (Apache-2.0).
 // Add the package first: flutter pub add minimal_ui
 // It sets everything in Plus Jakarta Sans: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/assets/fonts/PlusJakartaSans.ttf
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 MinimalThemeData themeFor(Brightness brightness) =>
     pinboardStyle(pinboardColors(brightness));

@@ -56,13 +56,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: Called on a tap or Enter; null turns the button off.
-- `child`: The words: usually a `Text`.
-- `icon`: A glyph before the words.
-- `isDestructiveAction`: Whether the action destroys something: the danger light.
+- `onPressed`: Called on a tap or Enter; null disables the button.
+- `child`: The label.
+- `icon`: An icon before the label.
+- `isDestructiveAction`: Whether the action destroys something.
 - `onLongPress`: Called on a long press.
-- `semanticLabel`: What a screen reader says in place of the words.
-- `style`: Overrides, over `HologramThemeData.buttonStyle`.
+- `semanticLabel`: What a screen reader says instead of the label.
+- `style`: Its style, over `HologramThemeData.buttonStyle`, `HologramThemeData.primaryButtonStyle` or `HologramThemeData.textButtonStyle`.
 
 API: [HologramButton](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramButton-class.html)
 

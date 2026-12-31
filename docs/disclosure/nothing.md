@@ -40,17 +40,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The heading, usually a `Text`.
-- `child`: The content that shows when it is open.
-- `leading`: An icon before the heading.
-- `trailing`: A count or a status after the heading.
-- `value`: Identifies the section inside a `NothingAccordion`.
-- `expanded`: Whether it is open, when your code keeps that. Null lets the disclosure keep it.
-- `initiallyExpanded`: Whether it is open at first.
-- `onExpansionChanged`: Called with true when it opens and false when it closes.
-- `enabled`: Whether the heading can be pressed.
-- `maintainState`: Whether the content keeps its state while it is closed.
-- `headingLevel`: The level of the heading for a screen reader, from 1 to 6.
+- `title`: The title.
+- `child`: What it opens.
+- `leading`: What is before the title.
+- `trailing`: What is after the title, before the arrow.
+- `value`: What identifies it in an accordion.
+- `expanded`: Whether it is open, if you keep the state yourself; null lets it keep its own.
+- `initiallyExpanded`: Whether it is open at first, if you don't give `expanded`.
+- `onExpansionChanged`: Called with whether it is open now.
+- `enabled`: Whether it can be used.
+- `maintainState`: Whether what it opens keeps its state while it is closed.
+- `headingLevel`: The level of its heading for a screen reader, from 1 to 6; null for none.
 
 API: [NothingDisclosure](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingDisclosure-class.html)
 

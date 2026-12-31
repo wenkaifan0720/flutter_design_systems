@@ -53,12 +53,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Whether it is checked; null is mixed, with `tristate`.
-- `onChanged`: Receives the next value; null turns it off.
-- `label`: Words beside the box, one target with it.
-- `semanticLabel`: Names the box for a screen reader when it has no label.
-- `tristate`: Whether it cycles through mixed.
-- `isError`: Whether the choice is in error: an error mark stands after the label.
+- `value`: Whether it is checked; null is neither, with `tristate`.
+- `onChanged`: Called with the next value when pressed; null disables it.
+- `label`: The label beside it, which can be pressed too.
+- `semanticLabel`: The name for a screen reader; null uses the text of `label`.
+- `tristate`: Whether a press on a checked one makes it null before it is unchecked.
+- `isError`: Whether it shows an error, with a mark after the label.
 
 API: [StreamlineCheckbox](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineCheckbox-class.html)
 

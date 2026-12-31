@@ -61,12 +61,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The items, in order.
-- `onReorder`: Called with an item's old place and its new one.
-- `itemBuilder`: Builds an item's row.
-- `labelOf`: An item's name, for a screen reader.
-- `shrinkWrap`: Whether the list sizes itself to its rows.
-- `style`: Overrides, over `CarbonThemeData.reorderableListStyle`: the rows' text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), each row's padding (`RawStyle.padding`) and least size (`RawStyle.minimumSize`), the grip (`RawStyle.iconColor`, `RawStyle.iconSize`) and its cursor (`RawStyle.mouseCursor`), the lines between rows (`RawStyle.side`, else `RawStyle.sideColor`), and the row lifted in a drag (its fill `RawStyle.backgroundColor`, its outline `RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`, and `RawStyle.shadows`).
+- `items`: The items, in their order.
+- `onReorder`: Called with the old and the new index of an item.
+- `itemBuilder`: Builds a row, after its grip.
+- `labelOf`: The name of an item for a screen reader.
+- `shrinkWrap`: Whether it is as tall as its rows, for a page that scrolls.
+- `style`: Its style, over `CarbonThemeData.reorderableListStyle`.
 
 API: [CarbonReorderableList](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonReorderableList-class.html)
 

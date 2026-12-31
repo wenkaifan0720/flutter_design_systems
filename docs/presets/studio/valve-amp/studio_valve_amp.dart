@@ -111,6 +111,6 @@ final StudioPreset valveAmp = (
     brightness,
     indicator: const Color(0xFFE4572E),
     finish: const Color(0xFFD8C49A),
-    lightInk: const Color(0xFFA8361A),
+    lightInk: const Color(0xFF95290D),
   ),
 );

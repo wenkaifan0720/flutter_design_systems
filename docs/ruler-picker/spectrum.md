@@ -49,18 +49,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The current value.
-- `onChanged`: Called with the new value as the ruler moves. Null disables it.
+- `value`: The value, between `min` and `max`.
+- `onChanged`: Called with the new value while it changes; null disables it.
 - `min`: The lowest value.
 - `max`: The highest value.
-- `step`: The value between two marks.
-- `majorEvery`: How many marks there are from one numbered mark to the next.
-- `format`: How the value is written above the ruler and read by a screen reader.
-- `semanticLabel`: The name of the ruler, for a screen reader.
-- `focusNode`: The focus node of the ruler.
-- `autofocus`: Whether it takes the focus when the page opens.
-- `onChangeStart`: Called when a drag starts.
-- `onChangeEnd`: Called when a drag ends.
+- `step`: How much one step changes the value.
+- `majorEvery`: How many steps are between two numbers on the ruler.
+- `format`: Writes a value, such as "62.5 kg", also for a screen reader; the number when null.
+- `semanticLabel`: The name for a screen reader.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `onChangeStart`: Called with the value when the user starts to change it.
+- `onChangeEnd`: Called with the value when the user is done.
 
 API: [SpectrumRulerPicker](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumRulerPicker-class.html)
 

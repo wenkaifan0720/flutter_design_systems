@@ -59,7 +59,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The pairs.
+- `items`: The terms with their values, in order.
 
 API: [KeycapDescriptionList](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapDescriptionList-class.html)
 

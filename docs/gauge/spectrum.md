@@ -59,15 +59,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The current reading.
-- `min`: The low end of the scale.
-- `max`: The high end of the scale.
-- `low`: Readings below this count as low.
-- `high`: Readings above this count as high.
-- `optimum`: The best reading. Further from it the arc turns amber, then red.
-- `label`: The text under the reading.
-- `valueFormat`: How the reading is written. By default as a percentage.
-- `size`: The diameter of the gauge.
+- `value`: The value; outside `min` and `max` it is shown at the end.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `low`: Below this the value is low; null for no such limit.
+- `high`: Above this the value is high; null for no such limit.
+- `optimum`: The best value.
+- `label`: The label under the value.
+- `valueFormat`: How the value is written; as a percentage of the scale when null.
+- `size`: The width.
 
 API: [SpectrumGauge](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumGauge-class.html)
 

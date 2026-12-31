@@ -17,7 +17,6 @@ TermPagination counts pages from one. This example converts its page number to t
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class SortStock extends StatefulWidget {
   const SortStock({super.key});
@@ -85,7 +84,6 @@ void main() => runApp(
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class OpenOrder extends StatefulWidget {
   const OpenOrder({super.key});
@@ -145,12 +143,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Holds the records, columns, sort order, selection and current page.
-- `cellBuilder`: Builds a cell from its row and column.
-- `widths`: Sets each column’s width in terminal cells, keyed by column ID.
-- `selectable`: Allows readers to select rows.
-- `onActivate`: Runs when the reader opens a row or node.
-- `detailBuilder`: Builds what opens below a row.
+- `controller`: The rows and the columns, and how they are sorted, filtered and paged.
+- `cellBuilder`: Builds a cell.
+- `widths`: The width of a column in cells, by its id; the others share what is left.
+- `selectable`: Whether rows can be selected.
+- `onActivate`: Called with a row when Enter is pressed on it, or when it is pressed and `selectable` is false.
+- `detailBuilder`: Builds what is shown below a row when it is opened; null for a row that can't be opened.
 
 API: [TermDataTable](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermDataTable-class.html)
 

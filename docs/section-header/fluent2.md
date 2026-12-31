@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The header's text.
-- `aside`: A count or a note after the title.
-- `action`: Supplies an action alongside the content.
+- `title`: The text.
+- `aside`: A count or a short note after the text.
+- `action`: Shown at the end, such as a `link` or a small button.
 
 API: [Fluent2SectionHeader](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2SectionHeader-class.html)
 

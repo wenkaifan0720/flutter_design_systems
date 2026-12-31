@@ -1,13 +1,13 @@
-# Default, a preset of Art Deco
+# Default, how Art Deco looks without a preset
 
-Art Deco for Flutter: controls in black lacquer inlaid with brass, stepped cards, inlaid focus lines and lacquers of your own, in light and dark mode.
+An Art Deco design system for Flutter: black lacquer, thin brass lines, stepped corners and letters like those over a grand hotel.
 
 - Design system: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md)
 - Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `LacquerApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `LacquerApp` the settings that `main` gives it.
 
 ```dart
 // Art Deco as it ships.

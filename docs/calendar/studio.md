@@ -14,7 +14,6 @@ Package: [`studio_ui`](https://pub.dev/packages/studio_ui), added with `flutter 
 
 ```dart
 import 'package:studio_ui/studio_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class PickDay extends StatefulWidget {
   const PickDay({super.key});
@@ -58,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `selectedDate`: Day marked on the grid.
-- `onDateChanged`: Receives the chosen day.
-- `firstDate`: First day available.
-- `lastDate`: Last day available.
+- `selectedDate`: The chosen day.
+- `onDateChanged`: Called with the day the user chose; null disables it.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
 
 API: [StudioCalendar](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioCalendar-class.html)
 

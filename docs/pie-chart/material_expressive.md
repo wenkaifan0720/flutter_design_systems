@@ -67,9 +67,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `points`: Names each category and its share of the total.
-- `semanticLabel`: Overrides the spoken description that the chart builds from its labelled values.
-- `aspectRatio`: Controls the width relative to the plot height.
+- `points`: The points, in order.
+- `semanticLabel`: The name for a screen reader; when null, it reads all values.
+- `aspectRatio`: The width of the chart divided by its height.
 
 API: [ExpressivePieChart](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressivePieChart-class.html)
 

@@ -62,13 +62,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The data, ui_core's RawChartSeries of RawChartPoint (comic_ui exports both), each series' points in order along x.
-- `semanticLabel`: Its name, said first: Age and weight.
-- `formatX, formatY, valueFormat`: How the axes and the readout write the values.
-- `height`: The plot's height, its axes' words included.
-- `interaction`: Which touches and clicks pick a point: dragOnly leaves a tap to a card.
-- `onShowTable`: Shows the points as a table ("Show data table").
-- `marks`: Each point a small mark in its series' colour, as the line chart marks its points, a square, a diamond or a dot per series, rimmed in ink where the colour is faint on the page; dashed guides over a 2-pixel ink baseline. The picked mark pops off its print, flat in the primary colour, and a plate reads it.
+- `series`: The series, each with its points in the order of x.
+- `semanticLabel`: The name for a screen reader.
+- `formatX`: How x values are written.
+- `formatY`: How y values are written.
+- `valueFormat`: How a value is written in the readout and for a screen reader, in place of `formatY`.
+- `height`: Its height, with the labels.
+- `interaction`: Which touches and clicks pick a point.
+- `onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
 
 API: [ComicScatter](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicScatter-class.html)
 

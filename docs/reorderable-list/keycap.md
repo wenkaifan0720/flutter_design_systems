@@ -66,9 +66,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows.
-- `onReorder`: Called to move a row from one place to another.
-- `title`: A row's label.
+- `items`: The rows, in order.
+- `onReorder`: Called with the old and the new index of a row that was moved.
+- `title`: Returns the text of a row.
 
 API: [KeycapReorderableList](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapReorderableList-class.html)
 

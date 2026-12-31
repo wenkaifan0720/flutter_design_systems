@@ -50,15 +50,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The temperature: 21.
-- `onChanged`: Called as a press, a drag or a key moves it.
-- `min, max`: The dial's ends: 10 and 30 °C.
-- `step`: The step it snaps to: half a degree.
-- `pageStep`: The step of Page Up and Page Down.
-- `label`: Its name, under the value: Thermostat.
-- `valueFormat`: How the value is written: suffix ' °C', one decimal.
-- `size`: The dial's width.
-- `dial`: A value picked round the gauge's paper dial, as `RetroDesktopGauge` reads one, the needle to the value with a platinum grip at its tip, its bevel turned in while held.
+- `value`: The number.
+- `onChanged`: Called with each step it is turned to; null disables it.
+- `min`: The least number.
+- `max`: The greatest number.
+- `step`: How much a step is.
+- `pageStep`: How much Page Up and Page Down change it; null is a tenth of the scale.
+- `label`: The label below the number.
+- `valueFormat`: How the numbers are written, such as with a unit; null writes the number.
+- `size`: Its width and height.
 
 API: [RetroDesktopDialPicker](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopDialPicker-class.html)
 

@@ -67,14 +67,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The question, over the boxes.
-- `helperText`: Says how to answer.
-- `errorText`: Says what to fix in ruby; each socket's border turns ruby.
-- `options`: Orders, Messages and Offers, in reading order.
-- `labelOf`: Each option's words.
-- `value`: The checked options.
-- `onChanged`: Called with the checked options after a press.
-- `selectAllLabel`: Adds a box over the options that checks or clears them all.
+- `labelText`: The label above the checkboxes.
+- `helperText`: The help text under it.
+- `errorText`: The error text below the checkboxes.
+- `options`: The options, in order.
+- `labelOf`: The label of an option.
+- `value`: The checked options; null keeps them inside, from `initialValue`.
+- `onChanged`: Called with the checked options; null disables the group.
+- `selectAllLabel`: The label of a checkbox for all options; null leaves it out.
 
 API: [GlossCheckboxGroup](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossCheckboxGroup-class.html)
 

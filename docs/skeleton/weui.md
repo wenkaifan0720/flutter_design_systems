@@ -65,9 +65,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `width`: How wide it is; null fills the room, and is 160 in a `Row`, which gives none.
-- `height`: How high it is.
-- `semanticLabel`: What a screen reader says for it; null, nothing.
+- `width`: The width; all the available space when null, or 160 in a `Row`.
+- `height`: The height.
+- `semanticLabel`: The name for a screen reader; null when it reads nothing.
 
 API: [WeSkeleton](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeSkeleton-class.html)
 

@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the collection of selected tags.
-- `options`: Labels available to attach.
-- `values`: Labels already on the draft.
-- `onChanged`: Receives the updated collection after an addition or removal.
+- `labelText`: The label, in the top of the frame.
+- `options`: The options, for a field without `search`.
+- `values`: The values.
+- `onChanged`: Called with the new values.
 
 API: [TermTagInput](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermTagInput-class.html)
 

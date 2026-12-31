@@ -58,9 +58,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: The header's text.
-- `trailing`: A text key or a count at its end.
-- `ruled`: Whether a dotted rule runs under it.
+- `text`: The heading, such as a `Text`.
+- `trailing`: Something at the end, such as a count or a button.
+- `ruled`: Whether it has a dotted line under it.
 
 API: [PixelSectionHeader](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelSectionHeader-class.html)
 

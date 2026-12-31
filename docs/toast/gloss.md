@@ -49,11 +49,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: The confirmation shown after a save.
-- `actionLabel`: Text for an optional action.
-- `onAction`: Handles that action.
-- `duration`: How long a confirmation remains visible.
-- `title`: Optional heading for the notice.
+- `message`: The text of the toast.
+- `actionLabel`: The label of the button, such as "Undo".
+- `onAction`: Called when the button is pressed.
+- `duration`: How long the toast stays: by default 4 seconds, or 10 with a button.
+- `title`: A title above the text.
 
 API: [showGlossToast](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/showGlossToast.html)
 

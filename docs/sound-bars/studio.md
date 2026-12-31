@@ -102,10 +102,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `levels`: How loud each moment is, from 0 to 1.
-- `position`: How far it has played.
-- `duration`: How long it is.
-- `onSeek`: Receives where the reader moves to.
+- `levels`: How loud it is over its length, from 0 to 1, in as many steps as you have.
+- `position`: How far it has been played.
+- `duration`: The whole length.
+- `onSeek`: Called with the position to play from; null doesn't let the user move through it.
 
 API: [StudioSoundBars](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioSoundBars-class.html)
 

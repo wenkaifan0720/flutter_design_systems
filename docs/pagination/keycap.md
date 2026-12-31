@@ -54,8 +54,8 @@ void main() => runApp(
 ## Parameters
 
 - `pageCount`: How many pages.
-- `page`: The current page, from 1.
-- `onPageChanged`: Called with the page to go to; null turns it off.
+- `page`: The current page; the first one is 1.
+- `onPageChanged`: Called with the page to show; null disables it.
 
 API: [KeycapPagination](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapPagination-class.html)
 

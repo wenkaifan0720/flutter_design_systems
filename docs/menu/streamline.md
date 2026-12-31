@@ -61,9 +61,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The items: each a `StreamlineMenuEntry` with a label and `onPressed`, an optional icon, shortcut and `children` for a submenu. `checked` marks the one in force.
-- `builder`: Builds the anchor; its `RawOverlayAnchor` opens, closes and toggles the menu.
-- `semanticLabel`: Names the menu for a screen reader.
+- `entries`: The entries, in order.
+- `builder`: Builds the button that opens it.
+- `semanticLabel`: The name for a screen reader.
 
 API: [StreamlineMenu](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineMenu-class.html)
 

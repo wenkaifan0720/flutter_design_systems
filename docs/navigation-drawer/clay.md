@@ -62,9 +62,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The destinations.
-- `selectedIndex`: The current place.
-- `onDestinationSelected`: Called with the place chosen.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the pressed destination.
 
 API: [ClaySidebar](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClaySidebar-class.html)
 

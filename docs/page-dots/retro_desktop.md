@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: Total number of pages.
-- `selectedIndex`: Zero-based position of the current page.
-- `onChanged`: Receives the position requested by a dot.
+- `count`: How many pages there are.
+- `selectedIndex`: The open page.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [RetroDesktopPageDots](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopPageDots-class.html)
 

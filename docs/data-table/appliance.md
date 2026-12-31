@@ -143,13 +143,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Holds the rows, columns, sorting, selection and current page.
-- `cellText`: A cell's text.
-- `selectable`: Whether rows are selected (a box at each row's start).
-- `onActivate`: Opens a row (Enter, or a press when it does not select).
-- `rowLabel`: A row's name for its box, for a screen reader.
-- `style`: Its style, over ApplianceThemeData.tableStyle.
-- `detailBuilder`: Builds what opens below a row.
+- `controller`: The rows, columns, order, selection and page.
+- `cellText`: The text of a cell, which a screen reader reads also when `cellBuilder` draws the cell.
+- `selectable`: Whether rows can be selected, with a checkbox in each.
+- `onActivate`: Called when the user opens a row: with Enter, or with a press when rows can't be selected.
+- `rowLabel`: The name of a row for a screen reader, read at its checkbox.
+- `style`: Its style, over `ApplianceThemeData.tableStyle`.
+- `detailBuilder`: Builds what shows below a row when it is opened, by the arrow at its start or the arrow keys; null for a row without more.
 
 API: [ApplianceDataTable](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceDataTable-class.html)
 

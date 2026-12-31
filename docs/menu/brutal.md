@@ -58,10 +58,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The commands available in the menu. `checked` marks the one in force.
-- `builder`: Builds the menu trigger.
-- `semanticLabel`: Names the open menu.
-- `alignEnd`: Aligns the menu to the trigger’s reading end.
+- `items`: The items, from the top.
+- `builder`: Builds the button, with a function that opens and closes the menu and whether it is open.
+- `semanticLabel`: The name for a screen reader.
+- `alignEnd`: Whether the menu lines up with the end of the button instead of its start.
 
 API: [BrutalMenu](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalMenu-class.html)
 

@@ -105,11 +105,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `levels`: How loud each moment is, from 0 to 1.
-- `position`: How much has played.
-- `duration`: The length of the recording.
-- `onSeek`: Called with the new position when someone presses or drags along the bars.
-- `semanticLabel`: The name of the recording, for a screen reader.
+- `levels`: How loud the sound is over its length, from 0 to 1.
+- `position`: How much has been played.
+- `duration`: How long the sound is.
+- `onSeek`: Called with the place to play from; null: it can't be changed.
+- `semanticLabel`: The name for a screen reader; null says that it is a voice message or a recording, in the app's language.
 
 API: [AuroraSoundBars](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraSoundBars-class.html)
 

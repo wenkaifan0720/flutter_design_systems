@@ -1,19 +1,19 @@
 # Moonstone, a preset of Neumorphism
 
-Dark-first: keys, fields and round icon keys dished into the stone, under a cool blue accent.
+Made for dark mode first: buttons and fields that curve inwards, with a cool blue accent.
 
 - Design system: [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism.md)
 - Package: [`neumorphism_ui`](https://pub.dev/packages/neumorphism_ui), added with `flutter pub add neumorphism_ui`
 
 ## What it changes
 
-- Corners: 12 px → 16 px
-- Faces: as each part has it → concave
+- Corner radius: 12 px → 16 px
+- Surface: as each component has it → concave
 - Shadow strength: 100% → 110%
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `NeumorphicApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `NeumorphicApp` the settings that `main` gives it.
 
 ```dart
 // Moonstone, a preset of Neumorphism.

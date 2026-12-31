@@ -1,4 +1,4 @@
-// High contrast, a preset of Fluent after Fluent’s high-contrast theme (MIT).
+// High contrast, a preset of Fluent based on Fluent’s high-contrast theme (MIT).
 // Add the package first: flutter pub add fluent2_design_ui
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 

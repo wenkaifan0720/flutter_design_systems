@@ -53,13 +53,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Whether the box is checked. Null shows a dash, with `tristate`.
-- `onChanged`: Called with the new value. Null disables the box.
-- `label`: The text beside the box. Pressing it checks the box as well.
-- `semanticLabel`: The name of the box for a screen reader, when there is no label.
-- `tristate`: Whether the box can also be mixed.
-- `isError`: Whether to show an error: a red outline round the empty box, a red box with a tick.
-- `style`: The feel for this checkbox: `accent` colours it when it is on, `corners: 0` makes it square, and `give: HyperGive.none` keeps it still under a finger.
+- `value`: Whether it is on; null is the third value of `tristate`.
+- `onChanged`: Called with the new value; null disables it.
+- `label`: The label beside it, which can be pressed too.
+- `semanticLabel`: The name for a screen reader; null reads the `label`.
+- `tristate`: Whether it can be null.
+- `isError`: Whether it is marked as an error.
+- `style`: Its style, over `HyperThemeData.checkboxStyle`: the box, the check mark (`HyperStyle.iconColor`), the text, the corners and the mouse cursor.
 
 API: [HyperCheckbox](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperCheckbox-class.html)
 

@@ -14,8 +14,6 @@ Package: [`terminal_ui`](https://pub.dev/packages/terminal_ui), added with `flut
 
 ## Choose a delivery method
 
-Tab to Pickup or Courier and press Space to select it.
-
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';
 
@@ -27,7 +25,7 @@ class ChooseDelivery extends StatefulWidget {
 }
 
 class _ChooseDeliveryState extends State<ChooseDelivery> {
-  String? delivery = 'Pickup';
+  String delivery = 'Pickup';
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
@@ -40,18 +38,19 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
           children: [
             const Text('Delivery method'),
             const SizedBox(height: 12),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final name in const ['Pickup', 'Courier'])
-                  TermRadio<String>(
-                    value: name,
-                    groupValue: delivery,
-                    label: Text(name),
-                    onChanged: (value) => setState(() => delivery = value),
-                  ),
-              ],
+            RadioGroup<String>(
+              groupValue: delivery,
+              onChanged: (value) => setState(() => delivery = value!),
+              child: RawRadioGroupTraversal<String>(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final name in const ['Pickup', 'Courier'])
+                      TermRadio<String>(value: name, label: Text(name)),
+                  ],
+                ),
+              ),
             ),
           ],
         ),
@@ -71,10 +70,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Spoken name of this option.
-- `value`: Value represented by this radio.
-- `groupValue`: Value currently shared by the group.
-- `onChanged`: Updates the current delivery method.
+- `label`: The text after it; null for only the button.
+- `value`: The value it stands for.
+- `enabled`: Whether it can be chosen; null: it can in a `RadioGroup`, or if it has an `onChanged`.
 
 API: [TermRadio](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermRadio-class.html)
 

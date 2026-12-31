@@ -88,9 +88,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: Where the work stands.
-- `size`: Its side, at the reader's normal text size; it grows with the text.
-- `semanticLabel`: What a screen reader hears; null: the state in words; empty: nothing.
+- `state`: The state.
+- `size`: The width and height.
+- `semanticLabel`: The name for a screen reader; the state in the app's language when null.
 
 API: [WeTaskMark](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeTaskMark-class.html)
 

@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the attachment field.
-- `onPressed`: Opens the browser’s file chooser.
-- `files`: Files already selected.
-- `onRemoved`: Removes the chosen file from this example.
+- `labelText`: The label above the field.
+- `onPressed`: Called by the button to choose a file; null disables it.
+- `files`: The files so far.
+- `onRemoved`: Called with a file to remove; null leaves the remove buttons out.
 
 API: [FrostedFileUpload](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedFileUpload-class.html)
 

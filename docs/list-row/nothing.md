@@ -47,17 +47,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The first line of the row.
-- `subtitle`: A second line in a softer grey.
-- `leading`: An icon or avatar before the text.
-- `trailing`: A value, icon or control at the end of the row.
-- `onTap`: Called when the row is tapped. Without it the row is not a button.
-- `selected`: Whether this is the chosen row.
-- `enabled`: Whether the row can be used.
-- `onLongPress`: Called when the row is held down.
-- `value`: With `NothingListTile.toggle`: whether its switch is on.
-- `onChanged`: With `NothingListTile.toggle`: called with the new value of the switch.
-- `isMain`: With `NothingListTile.toggle`: whether it is the main switch of a page. The row is then a card in a colour of its own.
+- `title`: The title.
+- `subtitle`: The second line.
+- `leading`: What is before the title, such as an icon or a picture.
+- `trailing`: What is at the end, such as a switch or a value.
+- `onTap`: Called when pressed; null: it can't be pressed.
+- `selected`: Whether it is the chosen one.
+- `enabled`: Whether it can be used.
+- `onLongPress`: Called on a long press.
+- `value`: Whether its switch is on; null for a row without a switch.
+- `onChanged`: Called with the new value of its switch; null disables the switch.
+- `isMain`: Whether it is the switch that the page is about.
 
 API: [NothingListTile](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingListTile-class.html)
 

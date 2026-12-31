@@ -55,13 +55,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: ExpressiveTab entries with a label, icon or both.
-- `selectedIndex`: Index of the current section.
-- `onChanged`: Receives the chosen index.
-- `scrollable`: Lets tabs scroll horizontally.
-- `variant`: Selects the primary or secondary tab bar treatment.
-- `edgePadding`: Insets both ends of a scrollable tab row.
-- `style`: Overrides the component’s themed appearance.
+- `tabs`: The tabs, in order.
+- `selectedIndex`: The index of the selected tab.
+- `onChanged`: Called with the index of the pressed tab.
+- `scrollable`: Whether the tabs scroll to the side.
+- `variant`: The kind.
+- `edgePadding`: The space before the first and after the last tab when they scroll.
+- `style`: Its style, over `ExpressiveThemeData.tabBarTheme`.
 
 API: [ExpressiveTabBar](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveTabBar-class.html)
 

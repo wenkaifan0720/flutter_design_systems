@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Score currently shown by the marks.
-- `semanticLabel`: Names the read-only rating. The interactive stars use their individual labels.
-- `onChanged`: Receives the new score.
+- `value`: The number of stars, rounded to halves.
+- `semanticLabel`: The name for a screen reader.
+- `onChanged`: Called with the number of the star that is pressed; null only shows the rating.
 
 API: [ExpressiveRating](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveRating-class.html)
 

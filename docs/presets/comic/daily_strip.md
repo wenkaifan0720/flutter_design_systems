@@ -1,22 +1,22 @@
 # Daily strip, a preset of Comic
 
-A fine nib, line shading, a shallow print and a ring for focus, compact and small-cornered.
+Thin lines, shade drawn with lines, a small shadow, small corners and compact controls.
 
 - Design system: [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic.md)
 - Package: [`comic_ui`](https://pub.dev/packages/comic_ui), added with `flutter pub add comic_ui`
 
 ## What it changes
 
-- Corners: square → 3 px
-- Lines: 2.5 px → 2 px
+- Corner radius: square → 4 px
+- Outline: 2.5 px → 2 px
 - Pen: technical → nib
-- Dots apart: 9 px → 5 px
+- Dot spacing: 9 px → 5 px
 - Shadow: 100% → 60%
 - Focus: pop → ring
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `ComicApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `ComicApp` the settings that `main` gives it.
 
 ```dart
 // Daily strip, a preset of Comic.

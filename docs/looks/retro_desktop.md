@@ -1,6 +1,6 @@
 # Retro Desktop
 
-Retro Desktop for Flutter: the pixel-era desktop of square windows, one-pixel bevels and striped title bars, in two appearances, in light and dark mode, in your colours.
+A design system for Flutter that looks like a desktop of the late 1990s: grey windows, striped title bars, thin bevels and a pixel typeface. The pixel typeface is for titles and buttons, and a clear one is for what people read. It suits a tool with several things open side by side, or an app that remembers old computers.
 
 Themed: for apps with a creative or fun theme.
 
@@ -13,6 +13,8 @@ Themed: for apps with a creative or fun theme.
 ```sh
 flutter pub add retro_desktop_ui
 ```
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
@@ -34,23 +36,84 @@ void main() => runApp(
         title: Text('Books'),
       ),
       body: RetroDesktopListTile(
-        title: Text('Stoner'),
+        title: Text('Middlemarch'),
       ),
     ),
   ),
 );
 ```
 
+## Build an app
+
+`RetroDesktopApp` takes the place of `MaterialApp`; for a router there is `RetroDesktopApp.router`. To keep your `MaterialApp`, put a `RetroDesktopHost` in its `builder:`.
+
+`RetroDesktopAppShell` is the frame of an app. It shows the main pages in a bar at the bottom of a phone and in the menu bar across the top from 1024 logical pixels wide. With `RetroDesktopAppShell.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+Each page is a `RetroDesktopScaffold`. With a `RetroDesktopDesktop` as its body the page is made of windows: side by side on 12 columns from 1024 wide, one under the other on a phone. Name the most important window in `active`; only that one has a striped title bar.
+
+A window's commands go in its `toolbar` and its counts in its `status`. Put fields in a `RawForm`. Its `submit()` checks them and shows each error under its field.
+
+## Two old systems
+
+`RetroDesktopAppearance.platinum`, the default, has round buttons, striped title bars and a watch while the app is busy. `RetroDesktopAppearance.chisel` has square buttons with a double bevel, solid title bars and an hourglass.
+
+## Change the colours
+
+The windows are grey on an indigo desktop. For a highlight of your own make a theme for light and one for dark mode:
+
+```dart
+RetroDesktopApp(
+  theme: RetroDesktopThemeData.from(
+    primary: const Color(0xFF00626F),
+    brightness: Brightness.light,
+  ),
+  darkTheme: RetroDesktopThemeData.from(
+    primary: const Color(0xFF5FD3E0),
+    brightness: Brightness.dark,
+  ),
+  home: const HomePage(),
+)
+```
+
+## Change the rest
+
+`RetroDesktopThemeData.copyWith` takes these for the whole app:
+
+| Value | What it changes |
+| --- | --- |
+| `desktop` | The pattern behind the windows: `RetroDesktopPattern.dither`, `solid()`, `checker`, `bricks`, `weave` or a picture. |
+| `titleBar` | Title bars: stripes, a band, a gradient, dots or plain. |
+| `bevel` | The edges: how deep, and hard or soft. |
+| `busy` | The watch or the hourglass. |
+| `scrollArrows` | Where the arrows of a scroll bar are. |
+| `strokes` | How thick the lines are. |
+| `focus` | How the focus shows. |
+| `shapes` | How round the corners are. |
+| `typeface` | Your own typefaces. |
+
+A component's `style` changes only that component. In the theme, a style changes all components of its kind.
+
+To change more, copy a component's source into your app. What it is drawn with is in `package:retro_desktop_ui/retro_desktop_parts.dart`.
+
+## Languages and accessibility
+
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- Give every control without text a `semanticLabel`.
+- A ring, or a dotted frame in Chisel, shows the focus.
+- The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
+
+In a widget test that draws text, load the fonts first: `setUpAll(retroDesktopLoadFonts)`.
+
 ## Style presets
 
-Default is the package’s own. The others are Dart code to copy into the app: [`presets/presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop/code/presets/presets.dart). Each link leads to one of them.
+Default is how the package looks without a preset. The others are Dart code to copy into the app: [`presets/presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop/code/presets/presets.dart). Each link leads to one of them.
 
-- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/retro_desktop/default.md): Retro Desktop for Flutter: the pixel-era desktop of square windows, one-pixel bevels and striped title bars, in two appearances, in light and dark mode, in your colours.
-- [Teal desk](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/retro_desktop/teal-desk.md): The chiselled appearance on a teal dither: the title in a band at the start with buttons at the end, arrows at both ends of a scroll bar, the compact density and the PC's 13-point checks and radios.
-- [Graphite](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/retro_desktop/graphite.md): Greys with no hue anywhere, built fine: a hairline bevel, sharper buttons under heavier rings, 14-point checks and radios, the compact density, capsule tags, a wide focus ring, a pencil hatch on the desk, dithered title bars and the scroll arrows together at the end.
-- [One-bit](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/retro_desktop/one-bit.md): Its colours are the point: black and white only, every edge in ink. Its style: square corners on a checkered desk, solid title bars, heavy rings, 12-point checks and radios and a dotted focus rectangle inside the part. An app with a pixel typeface of its own puts it in RetroDesktopTypeface.chrome.
-- [Workstation](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/retro_desktop/workstation.md): A Unix workstation of the nineties: warm clay plates with a hard two-pixel bevel that sinks when pressed, wells of darker clay, an orange frame and an orange title bar on the window in use, teal keys, a woven teal desk, square corners and a bold sans in place of the pixel face.
-- [Paper](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/retro_desktop/paper.md): Rounder corners, a deeper soft bevel, a plain title bar, one reading typeface for every word and figure, the comfortable density, 20-point checks and radios and controls at least 40 high, on a woven desk; its own colours are warm paper and a terracotta accent.
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/retro_desktop/default.md)
+- [Teal desk](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/retro_desktop/teal-desk.md): Like a PC of the 1990s: square buttons with a double bevel on a teal desktop, and compact controls.
+- [Graphite](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/retro_desktop/graphite.md): Only greys, with thin bevels, sharper buttons, compact controls and a hatched desktop.
+- [One-bit](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/retro_desktop/one-bit.md): Only black and white: square corners on a checkered desktop, solid title bars, thick outlines and a dotted frame for the focus.
+- [Workstation](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/retro_desktop/workstation.md): Like a Unix workstation of the 1990s: clay-coloured panels with a hard bevel, orange around the active window and a teal desktop.
+- [Paper](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/retro_desktop/paper.md): Softer: warm paper colours with terracotta, rounder corners, plain title bars, one typeface for everything and taller controls.
 
 Teal desk, as an example:
 
@@ -77,7 +140,7 @@ void main() => runApp(
 );
 ```
 
-- Workstation, after [CDE](https://sourceforge.net/projects/cdesktopenv/) (LGPL-2.0)
+- Workstation, based on [CDE](https://sourceforge.net/projects/cdesktopenv/) (LGPL-2.0)
 
 ## Palettes
 
@@ -111,5 +174,5 @@ The text of each, with its code in Retro Desktop, is at `https://wenkaifan0720.g
 
 ## More in Retro Desktop
 
-- [RetroDesktopWindow](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopWindow-class.html): A window with a title bar: every section of a page is one.
-- [RetroDesktopDesktop](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopDesktop-class.html): The desktop behind the windows; it says which one is in use.
+- [RetroDesktopWindow](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopWindow-class.html): A window with a title bar: what a page is made of.
+- [RetroDesktopDesktop](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopDesktop-class.html): A page of windows.

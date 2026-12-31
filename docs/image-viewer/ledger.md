@@ -102,11 +102,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `images`: The pictures the viewer turns through, from an ImageProvider or a builder.
-- `index`: Which of them this small picture shows.
-- `child`: Your own small picture, in place of the image’s.
-- `onPressed`: What a press does; null opens the viewer.
-- `semanticLabel`: What a screen reader says; null reads the picture’s title.
+- `images`: The pictures the viewer shows.
+- `index`: The index of this picture.
+- `child`: What is shown in place of the picture.
+- `onPressed`: Called when pressed; null opens the viewer.
+- `semanticLabel`: The name for a screen reader; null reads the picture's title.
 
 API: [LedgerThumbnail](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerThumbnail-class.html)
 

@@ -52,9 +52,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The card's heading.
-- `children`: Content in reading order.
-- `style`: Frame style above the card component theme.
+- `title`: The title.
+- `children`: The content, below each other.
+- `style`: Its style, over `ComicComponentThemes.panelStyle`, then `ComicComponentThemes.cardStyle`.
 
 API: [ComicCard](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicCard-class.html)
 

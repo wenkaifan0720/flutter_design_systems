@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that names the condition.
-- `message`: Explanation of what the connection change means.
-- `tone`: Chooses the notice’s visual emphasis.
-- `action`: Optional control beside the notice.
+- `title`: A bold word before the message.
+- `message`: What it says.
+- `tone`: What it means, which sets its colour and its character.
+- `action`: A button at its end, usually a `TermButton`.
 
 API: [TermBanner](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermBanner-class.html)
 

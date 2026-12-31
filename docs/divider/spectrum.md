@@ -55,8 +55,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `size`: How thick it is: small, medium or large.
-- `direction`: Across, or upright between things in a row.
+- `size`: How wide and strong it is.
+- `direction`: Whether it is horizontal or vertical.
 
 API: [SpectrumDivider](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumDivider-class.html)
 

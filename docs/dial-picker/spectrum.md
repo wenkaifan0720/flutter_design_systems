@@ -48,19 +48,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The current value.
-- `onChanged`: Called with the new value as the knob moves. Null disables the dial.
+- `value`: The value, between `min` and `max`.
+- `onChanged`: Called with the new value while it changes; null disables it.
 - `min`: The lowest value.
 - `max`: The highest value.
-- `step`: How far one press of an arrow key moves the value.
-- `tickCount`: How many numbers show along the arc.
-- `size`: The width and height of the dial.
-- `format`: How the value is written in the middle and read by a screen reader.
-- `semanticLabel`: The name of the dial, for a screen reader.
-- `focusNode`: The focus node of the dial.
-- `autofocus`: Whether it takes the focus when the page opens.
-- `onChangeStart`: Called when a drag starts.
-- `onChangeEnd`: Called when a drag ends.
+- `step`: How much one step changes the value.
+- `tickCount`: How many long lines are around it.
+- `size`: The width and height.
+- `format`: Writes a value, such as "21.5°", also for a screen reader; the number when null.
+- `semanticLabel`: The name for a screen reader.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `onChangeStart`: Called with the value when the user starts to change it.
+- `onChangeEnd`: Called with the value when the user is done.
 
 API: [SpectrumDialPicker](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumDialPicker-class.html)
 

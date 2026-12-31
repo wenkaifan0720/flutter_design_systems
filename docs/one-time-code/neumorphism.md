@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the single code entry.
-- `length`: Number of digits expected.
-- `onChanged`: Receives the whole value after each edit.
+- `labelText`: The label above it.
+- `length`: How many characters the code has.
+- `onChanged`: Called when the code changes.
 
 API: [NeumorphicInputOtp](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicInputOtp-class.html)
 

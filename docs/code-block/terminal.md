@@ -46,9 +46,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `lines`: The lines, each with its change and its number.
-- `label`: The name of the file.
-- `lineNumbers`: Shows the numbers.
+- `lines`: The lines.
+- `label`: The title, such as the name of the file.
+- `lineNumbers`: Whether the lines have numbers.
 - `onCopy`: Called after the code was copied.
 
 API: [TermCodeBlock](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermCodeBlock-class.html)

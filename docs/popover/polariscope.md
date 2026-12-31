@@ -41,10 +41,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `builder`: Builds the anchor; its `RawOverlayAnchor` opens, closes and toggles the popover.
-- `content`: Builds the popover's content, given a callback that closes it.
-- `semanticLabel`: Names the popover for a screen reader.
-- `width`: The plate's width.
+- `builder`: Builds the button.
+- `content`: Builds the content.
+- `semanticLabel`: The name for a screen reader.
+- `width`: The greatest width.
 
 API: [PolariscopePopover](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopePopover-class.html)
 

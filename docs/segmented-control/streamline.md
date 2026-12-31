@@ -58,11 +58,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The choices: each a `StreamlineToggleOption` with a value and a label.
-- `value`: The chosen value.
-- `onChanged`: Receives the chosen value; null turns it off.
-- `expanded`: Whether the segments share the whole width.
-- `semanticLabel`: Names the group for a screen reader.
+- `options`: The options, in order.
+- `value`: The chosen value; null when none is.
+- `onChanged`: Called with the value the user chose; null disables the control.
+- `expanded`: Whether it fills the available width.
+- `semanticLabel`: The name for a screen reader.
 
 API: [StreamlineSegmentedButton](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineSegmentedButton-class.html)
 

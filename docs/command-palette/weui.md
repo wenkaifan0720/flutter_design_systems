@@ -62,9 +62,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: A context under the app's navigator.
-- `commands`: The commands: each a `WeCommand` with a label and `onPressed`, an optional group, keywords and shortcut.
-- `hintText`: The field's hint.
+- `context`: A context inside the app, below its navigator.
+- `commands`: The commands to search.
+- `hintText`: The hint in the empty search field.
 
 API: [showWeCommandPalette](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/showWeCommandPalette.html)
 

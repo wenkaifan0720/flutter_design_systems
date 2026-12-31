@@ -83,12 +83,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The steps in order, each a ComicTourStep: the key of the part it points at (none: a card in the middle of the screen, as the last word here), its title and its words, and a picture over the title if it has one.
-- `step, onStepChanged`: The step shown, held by the page: null for no tour. Next, Back, Skip and Escape call onStepChanged with the step to show, null when the tour ends.
-- `onFinish, onSkip`: Called when Done ends the tour on its last step, and when Skip or Escape ends it early.
-- `ComicTourStep.side`: The side of the part the card stands on: below by default. It flips to the other side when that one lacks room.
-- `ComicTourStep.targetInteractive`: Whether the part takes taps through the spotlight: off here, so a tap on the dim does nothing.
-- `(look)`: The popover's raised panel, inked and dropped on its shadow, beside the part, the part lifted out of the screen in a spotlight inked round as a panel is: the step's place in the meta type, its title lettered, its words, and Skip as a text button, Back as a button and Next or Done as the filled button, which takes the first focus.
+- `steps`: The steps, in order.
+- `step`: The index of the current step; null when the tour isn't running.
+- `onStepChanged`: Called with the index of the next step, and with null when the tour ends.
+- `onFinish`: Called when the user finishes the last step.
+- `onSkip`: Called when the user skips the rest.
+- `ComicTourStep.side`: The side of the target the card stands on, where it has room.
+- `ComicTourStep.targetInteractive`: Whether the target can be used during the step.
 
 API: [ComicTour](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicTour-class.html)
 

@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Names the operation while it is running.
-- `size`: Sets the spinner size.
-- `value`: Sets determinate progress when a fraction is known.
+- `label`: What is going on; it is read by a screen reader and isn't shown.
+- `size`: Its size.
+- `value`: How far it is, from 0 to 1; null when that isn't known.
 
 API: [LedgerProgressRing](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerProgressRing-class.html)
 

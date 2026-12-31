@@ -111,16 +111,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Current number of occupants.
-- `max`: The maximum value.
-- `label`: Names the measured quantity.
-- `high`: Sets the threshold for a high reading.
-- `valueText`: Supplies the text used to describe the amount.
-- `parts`: The parts of a meter with several colours: a name and an amount each.
-- `total`: The whole the parts belong to.
-- `freeLabel`: Names what is left of the whole.
-- `formatValue`: Writes an amount in words.
-- `onActivePartChanged`: Receives the part people point at, tap or reach with the arrow keys.
+- `value`: The value.
+- `max`: The greatest value.
+- `label`: What is measured.
+- `high`: From this value on, the cells have the danger colour; null for never.
+- `valueText`: The value as text; null shows a percentage, or nothing with `parts`.
+- `parts`: The parts of `BrutalMeter.parts`, in their order; null for a single value.
+- `total`: What the `parts` are a part of; null, or less than their sum, uses their sum.
+- `freeLabel`: The label for what is left of `total`, such as "Free", which can then be selected too; null shows only the empty space.
+- `formatValue`: Writes the value for each of the `parts`, such as "84.2 GB"; null writes the number alone.
+- `onActivePartChanged`: Called with the index of the selected part, or with the number of `parts` for what is left, or with null for none.
 
 API: [BrutalMeter](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalMeter-class.html)
 

@@ -52,12 +52,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The sections, `BrutalDisclosure`s each with a `value`, in reading order.
-- `multiple`: Whether more than one section may stand open; false here.
-- `initiallyExpanded`: The values of the sections open at first.
-- `expanded`: The open sections' values, when the caller keeps them.
-- `onExpansionChanged`: Called with the open sections' values after a press.
-- `collapsible`: Whether the open section may be shut again.
+- `children`: The disclosures, from the top, each with a value.
+- `multiple`: Whether several can be open.
+- `initiallyExpanded`: The values of those that are open at first.
+- `expanded`: The values of the open ones; null keeps its own state.
+- `onExpansionChanged`: Called with the values of the open ones on a tap.
+- `collapsible`: Whether the open one can be closed, so that none is open.
 
 API: [BrutalAccordion](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalAccordion-class.html)
 

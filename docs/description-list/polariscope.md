@@ -61,10 +61,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The terms and descriptions.
-- `stacked`: Whether each description goes under its term; by the width when null (under it below 360 wide or at large text).
-- `termFlex`: The term column's share of the width, side by side.
-- `detailsFlex`: The description column's share of the width, side by side.
+- `items`: The entries, in order.
+- `stacked`: Whether the details are below their terms; when null, only in a narrow space or with large text.
+- `termFlex`: The terms' share of the width, when side by side.
+- `detailsFlex`: The details' share of the width, when side by side.
 
 API: [PolariscopeDescriptionList](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeDescriptionList-class.html)
 

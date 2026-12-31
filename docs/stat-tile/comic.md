@@ -17,10 +17,12 @@ Package: [`comic_ui`](https://pub.dev/packages/comic_ui), added with `flutter pu
 ```dart
 import 'package:comic_ui/comic_ui.dart';
 
+// Side by side the tiles are equally high and their numbers have one size.
+// Where there is no room, they stand one under another.
 class ReadWeeklyFigures extends StatelessWidget {
   const ReadWeeklyFigures({super.key});
 
-  static const _tiles = [
+  static const _stats = [
     ComicStat(
       label: 'Revenue',
       value: r'$12,400',
@@ -39,7 +41,7 @@ class ReadWeeklyFigures extends StatelessWidget {
       comparison: 'vs last month',
     ),
     ComicStat(
-      label: 'Focus time this week',
+      label: 'Focus time',
       value: '15h 45m',
       valueParts: [
         RawStatValuePart('15'),
@@ -47,7 +49,7 @@ class ReadWeeklyFigures extends StatelessWidget {
         RawStatValuePart(' 45'),
         RawStatValuePart.unit('m'),
       ],
-      comparison: 'Goal 20h',
+      comparison: 'this week',
     ),
   ];
 
@@ -56,27 +58,23 @@ class ReadWeeklyFigures extends StatelessWidget {
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 720),
       child: LayoutBuilder(
-        // A row of tiles on one baseline where they fit, else one under another.
         builder: (context, box) => box.maxWidth < 520
-            ? Column(
+            ? const Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, tile) in _tiles.indexed) ...[
-                    if (i > 0) const SizedBox(height: 12),
-                    tile,
-                  ],
-                ],
+                spacing: 12,
+                children: _stats,
               )
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  for (final (i, tile) in _tiles.indexed) ...[
-                    if (i > 0) const SizedBox(width: 12),
-                    Expanded(child: tile),
-                  ],
-                ],
+            : RawStatGroup(
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      for (final stat in _stats) Expanded(child: stat),
+                    ],
+                  ),
+                ),
               ),
       ),
     ),
@@ -92,16 +90,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What the figure is: Revenue, Refunds, Focus time this week.
-- `value`: The figure, written: $12,400.
-- `change`: How much it moved, without a sign: 12%. The tile draws the sign and an arrow.
-- `trend`: Which way it moved: up, down or flat.
-- `increaseIsPositive`: Whether a rise is good; false for Refunds, so its fall shows as good.
-- `comparison`: The period it is compared with: vs last month.
-- `valueParts`: The figure as runs, its units set smaller on the same baseline: 15h 45m.
-- `history`: Recent values, drawn small under the figure; the tile says the figure, not the history.
-- `historySummary`: The history's gist for a screen reader: Rising over six months.
-- `captionTone`: Who speaks the caption: the narrator's yellow box by default.
+- `label`: What it counts: "Revenue".
+- `value`: The number as text.
+- `change`: How much it changed, without a sign.
+- `trend`: Whether it went up, went down or stayed the same.
+- `increaseIsPositive`: Whether more is good; false for costs or errors.
+- `comparison`: What the `change` is compared with, such as "than last week".
+- `valueParts`: The number in parts, with smaller units ("15" "h" " 45" "m"); null shows `value` as it is.
+- `history`: The earlier values, with the oldest first, for a small chart.
+- `historySummary`: A sentence about the `history`, for a screen reader.
+- `captionTone`: The colour of the label's box.
 
 API: [ComicStat](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicStat-class.html)
 

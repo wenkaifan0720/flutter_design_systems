@@ -60,13 +60,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `commands`: The commands it searches.
-- `onSelected`: A command run (after its own `CarbonCommand.onPressed`).
-- `hintText`: What the empty box says; null: the app's word for search.
-- `emptyText`: What it says when nothing matches; null: the app's "No results".
-- `autofocus`: Whether the box takes the focus once built.
-- `style`: Overrides, over `CarbonThemeData.commandPaletteStyle`: the sheet's fill (`RawStyle.backgroundColor`), its line (`RawStyle.side`, else `RawStyle.sideColor`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`), `RawStyle.shadows`, its padding (`RawStyle.padding`) and its size (560 wide at most of its own); and each command's row, for its state (disabled, focused, hovered): its overlay (`RawStyle.overlayColor`) and corners (`RawStyle.borderRadius`), its text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), its icons (`RawStyle.iconColor`, `RawStyle.iconSize`), its height (`RawStyle.minimumSize`) and its pointer (`RawStyle.mouseCursor`).
-- `fieldStyle`: Overrides for the search box, over `CarbonThemeData.textFieldStyle`: its fill, overlay, line, outline, shadows, padding and size, as a text field reads them; the typed text (`RawStyle.foregroundColor`, `RawStyle.textStyle`) and the icon (`RawStyle.iconColor`, `RawStyle.iconSize`).
+- `commands`: The commands to search in.
+- `onSelected`: Called with the command that is chosen, after its own `CarbonCommand.onPressed`.
+- `hintText`: Shown while the field is empty; "Search" when null.
+- `emptyText`: Shown when nothing is found; "No results" when null.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `style`: The style of the panel and its commands, over `CarbonThemeData.commandPaletteStyle`.
+- `fieldStyle`: The style of the field, over `CarbonThemeData.textFieldStyle`, as `CarbonTextField.style`.
 
 API: [CarbonCommandPalette](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonCommandPalette-class.html)
 

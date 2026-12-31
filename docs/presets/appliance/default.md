@@ -1,13 +1,13 @@
-# Default, a preset of Appliance
+# Default, how Appliance looks without a preset
 
-Flutter controls inspired by household appliances, with moulded keys, indicator lights, recessed displays and responsive navigation in light and dark themes.
+A design system for Flutter that looks like a household appliance: warm plastic, buttons that go down, small lamps and displays behind glass.
 
 - Design system: [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md)
 - Package: [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `ApplianceApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `ApplianceApp` the settings that `main` gives it.
 
 ```dart
 // Appliance as it ships.

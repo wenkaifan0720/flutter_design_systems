@@ -63,11 +63,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The nodes.
-- `labelOf`: A node's words.
-- `iconOf`: What stands before a node's words.
-- `onActivate`: Called with a node that is opened: by Enter, or a press on one that has no others in it.
-- `semanticLabel`: What a screen reader calls the tree.
+- `controller`: The items, and which of them are open and selected.
+- `labelOf`: The label of an item.
+- `iconOf`: Returns the icon of an item, such as an open folder when it is `expanded`; null for none.
+- `onActivate`: Called when an item is opened: with Enter, or with a press on one without rows in it.
+- `semanticLabel`: The name for a screen reader.
 
 API: [WeTree](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeTree-class.html)
 

@@ -54,23 +54,23 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Controls the text; the field keeps its own when null.
-- `focusNode`: Its focus node.
-- `labelText`: The label above the field.
-- `label`: What the field is, drawn over it in place of `labelText`.
-- `hintText`: The hint shown while the field is empty.
+- `controller`: The text controller; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `labelText`: The label above it.
+- `label`: The label above it, in place of `labelText`.
+- `hintText`: Shown while it is empty.
 - `hint`: Shown while it is empty, in place of `hintText`.
-- `helperText`: Help under it.
-- `helper`: Help under it, in place of `helperText`.
-- `errorText`: What is wrong, under it.
-- `error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
-- `prefixText`: The add-on before the label.
-- `suffixText`: The add-on after the text.
+- `helperText`: The help text under it.
+- `helper`: The help text under it, in place of `helperText`.
+- `errorText`: The error text under it.
+- `error`: The error text under it, in place of `errorText`.
+- `prefixText`: The text before the field.
+- `suffixText`: The text after the field.
 - `keyboardType`: The keyboard to show.
-- `inputFormatters`: Rules for what may be entered.
-- `onChanged`: Called when the text changes.
-- `enabled`: Whether it takes input.
-- `style`: Overrides, over `CarbonThemeData.inputGroupStyle` (then `CarbonThemeData.textFieldStyle`), for its state: the box's fill, overlay, line (and the rules beside the add-ons: `RawStyle.side`, else `RawStyle.sideColor`), outline, shadows, padding and size, as `CarbonTextField.style` reads them; the text (`RawStyle.foregroundColor`, `RawStyle.textStyle`; the add-ons take the style, in the muted colour) and the layers under and over it.
+- `inputFormatters`: Rules for what can be typed.
+- `onChanged`: Called with the new text.
+- `enabled`: Whether it can be used.
+- `style`: Its style, over `CarbonThemeData.inputGroupStyle` and `CarbonThemeData.textFieldStyle`, as `CarbonTextField.style`.
 
 API: [CarbonInputGroup](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonInputGroup-class.html)
 

@@ -71,14 +71,14 @@ void main() => runApp(
 ## Parameters
 
 - `columns`: The columns with their cards.
-- `itemBuilder`: Builds what stands on a card.
-- `labelOf`: A card’s name for a screen reader.
-- `onMove`: Receives a card, where it was and where it goes. Your code moves it.
-- `canMove`: Whether a card may go to a place.
-- `keyOf`: Provides a stable identity for a card whose content changes.
-- `onActivate`: Runs when the reader opens a card.
-- `columnWidth`: A column’s width.
-- `style`: The feel for the cards of this board: `corners` is how round they are.
+- `itemBuilder`: Builds what is on a card.
+- `labelOf`: The name of a card, for a screen reader.
+- `onMove`: Called with the card, the column and the place it was moved to; null: cards can't be moved.
+- `canMove`: Whether a card may be moved to a place; null allows all.
+- `keyOf`: What identifies a card; null takes the item itself.
+- `onActivate`: Called when a card is pressed; null: a press does nothing.
+- `columnWidth`: The width of a column where they don't all fit.
+- `style`: The style of a card, over `OneThemeData.boardStyle`: the background, the text, the corners and the space inside.
 
 API: [OneBoard](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneBoard-class.html)
 

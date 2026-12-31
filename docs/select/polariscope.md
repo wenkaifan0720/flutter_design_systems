@@ -59,12 +59,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The choices: each a `PolariscopeSelectItem` with a value and a label.
+- `items`: The options, in order.
 - `value`: The chosen value.
-- `onChanged`: Receives the chosen value; null turns the field off.
-- `label`: The field's name, over its window.
-- `hintText`: Words in the window while nothing is chosen.
-- `errorText`: An error under the field; the window's rim takes a notch of stress where the label sits.
+- `onChanged`: Called with the new value; null disables it.
+- `label`: The label above it.
+- `hintText`: Shown while nothing is selected.
+- `errorText`: The error text under it.
 
 API: [PolariscopeSelect](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeSelect-class.html)
 

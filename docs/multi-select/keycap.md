@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The label above the field.
-- `options`: What can be chosen.
-- `values`: The choices made.
-- `onChanged`: Called with the choices after a change.
+- `labelText`: The label above it.
+- `options`: The options to suggest.
+- `values`: The values, in order.
+- `onChanged`: Called with the new values.
 
 API: [KeycapTagInput](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapTagInput-class.html)
 

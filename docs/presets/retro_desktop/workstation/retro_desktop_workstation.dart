@@ -1,4 +1,4 @@
-// Workstation, a preset of Retro Desktop after CDE (LGPL-2.0).
+// Workstation, a preset of Retro Desktop based on CDE (LGPL-2.0).
 // Add the package first: flutter pub add retro_desktop_ui
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 

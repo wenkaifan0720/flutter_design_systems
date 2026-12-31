@@ -69,11 +69,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `itemCount`: Number of slides.
-- `itemBuilder`: Builds each slide.
-- `height`: Viewport height.
-- `semanticLabel`: Screen-reader label.
-- `controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
+- `itemCount`: How many slides there are.
+- `itemBuilder`: Builds a slide.
+- `height`: The height of a slide.
+- `semanticLabel`: The name for a screen reader; null takes `RawWidgetsLocalizations.carouselLabel`, in the app's language.
+- `controller`: Changes the slide from outside, and says which one is shown.
 
 API: [CyberdeckCarousel](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckCarousel-class.html)
 

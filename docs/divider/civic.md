@@ -55,7 +55,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `size`: The space on either side.
+- `size`: The space above and below it.
 
 API: [CivicSectionBreak](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicSectionBreak-class.html)
 

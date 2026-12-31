@@ -63,11 +63,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll it follows; child's scroll view must take it too.
-- `child`: The scrolling content.
+- `controller`: The scroll controller.
+- `child`: The scrolling widget.
 - `axis`: Which way it scrolls.
-- `semanticLabel`: What a screen reader calls it.
-- `style`: This area's own style, over ClayThemeData.scrollAreaStyle: `backgroundColor` the thumb.
+- `semanticLabel`: The name for a screen reader.
+- `style`: The style; it overrides `ClayThemeData.scrollAreaStyle`.
 
 API: [ClayScrollArea](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayScrollArea-class.html)
 

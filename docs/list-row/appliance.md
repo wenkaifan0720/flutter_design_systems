@@ -45,17 +45,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The row's text.
-- `subtitle`: A supporting line under the title.
-- `leading`: An icon at the start, 20 px.
-- `trailing`: A control at the end (a switch, a checkbox).
-- `onTap`: Runs when the reader activates the component. Leave it unset for a read-only item.
-- `selected`: Whether the row is latched down as the current choice.
-- `showChevron`: Controls the directional indicator at the end of the row.
-- `isDestructiveAction`: Applies the destructive treatment to the row.
-- `enabled`: Whether it can be pressed.
-- `semanticLabel`: The row's name for a screen reader, in place of its text.
-- `style`: Its style, over ApplianceThemeData.listTileStyle.
+- `title`: The title: a `Text` or any widget.
+- `subtitle`: A second line under the title.
+- `leading`: A widget at the start: an icon or an `ApplianceAvatar`.
+- `trailing`: A widget at the end: a `Text` for a value, an `ApplianceTag`, or a control, as an `ApplianceSwitch`.
+- `onTap`: Called when the row is pressed; null for a row that can't be pressed.
+- `selected`: Whether the row is the current one, which stays down.
+- `showChevron`: Whether an arrow shows at the end; null shows it when the row has an `onTap` and no `trailing`.
+- `isDestructiveAction`: Whether the action destroys something; the row is then in the danger colour.
+- `enabled`: Whether it can be used.
+- `semanticLabel`: The name for a screen reader, in place of the text.
+- `style`: Its style, over `ApplianceThemeData.listTileStyle`.
 
 API: [ApplianceListTile](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceListTile-class.html)
 

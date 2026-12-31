@@ -52,9 +52,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Supplies the displayed text.
-- `tone`: How it reads.
-- `style`: Its style, over BrutalThemeData.tagStyle.
+- `label`: The text, shown in capitals.
+- `tone`: The colours.
+- `style`: Its style, over `BrutalThemeData.tagStyle`.
 
 API: [BrutalTag](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalTag-class.html)
 

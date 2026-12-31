@@ -58,22 +58,22 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The current number. Null means the field is empty.
-- `onChanged`: Called with the new number, or null when the field is cleared.
-- `min`: The lowest number allowed.
-- `max`: The highest number allowed.
-- `step`: How far an arrow key or a button moves the number.
-- `pageStep`: How far Page Up and Page Down move the number. By default ten steps.
-- `fractionDigits`: The number of decimal places.
-- `controller`: The controller of the text. By default the field has its own.
-- `focusNode`: The focus node of the field.
-- `autofocus`: Whether it takes the focus when it appears.
-- `labelText`: The label above the field.
-- `hintText`: The hint in an empty field.
-- `helperText`: Help under the field.
-- `errorText`: An error message under the field. The outline turns red.
-- `semanticLabel`: The name of the field, for a screen reader. By default the label.
-- `semanticFormatterCallback`: How a screen reader reads a number.
+- `value`: The number; null for an empty field.
+- `onChanged`: Called with the new number, and with null when the field is emptied; null disables it.
+- `min`: The lowest number.
+- `max`: The highest number.
+- `step`: How much a button or an arrow key changes it.
+- `pageStep`: How much Page Up and Page Down change it; ten times `step` when null.
+- `fractionDigits`: How many decimals it shows; as many as `step` has when null.
+- `controller`: The controller of the text; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `labelText`: The label.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `semanticLabel`: The name for a screen reader; `labelText` when null.
+- `semanticFormatterCallback`: Writes the number for a screen reader, such as "12 hours".
 
 API: [SpectrumNumberField](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumNumberField-class.html)
 

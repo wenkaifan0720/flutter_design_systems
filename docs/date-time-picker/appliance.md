@@ -51,12 +51,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The day and time: 12 November 2026 at 9:00. OK in the popup, Enter in its time, or a field typed complete calls onChanged once; a cleared figure sends null. The text field's well with a small key at its end; the plate (a sheet on a phone) holds the month, an Enter time well, Cancel and OK.
-- `firstDate, lastDate`: The days it offers: November and December 2026. A day typed outside them puts the field in error.
-- `labelText, helperText, errorText`: The field's label, its help, and what is wrong (here: no time chosen).
-- `currentDate`: Today, marked in the calendar.
-- `initialTime`: The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.
-- `alwaysUse24HourFormat`: Whether the time is written in 24 hours; null: as the platform says.
+- `value`: The day and time; null when there is none.
+- `onChanged`: Called with the new day and time, or null when some of it was deleted; null disables the field.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `currentDate`: The day marked as today; null uses today.
+- `initialTime`: The time that the panel shows when `value` is null; with null it is empty, and OK waits until one is typed.
+- `alwaysUse24HourFormat`: Whether the time has 24 hours; null follows the platform.
 
 API: [ApplianceDateTimePicker](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceDateTimePicker-class.html)
 

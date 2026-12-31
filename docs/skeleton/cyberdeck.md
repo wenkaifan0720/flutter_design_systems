@@ -66,9 +66,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `width`: Block width; null fills available width.
-- `height`: Block height in logical pixels.
-- `style`: Overrides, over `CyberdeckThemeData.cardStyle`.
+- `width`: Its width; null fills the space, or is 160 in a `Row`.
+- `height`: Its height.
+- `style`: Its style, over `CyberdeckThemeData.skeletonStyle` and `CyberdeckThemeData.cardStyle`.
 
 API: [CyberdeckSkeleton](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckSkeleton-class.html)
 

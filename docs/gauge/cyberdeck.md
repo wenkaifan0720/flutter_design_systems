@@ -59,12 +59,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The reading, held between min and max: 72.
-- `min, max`: The scale's ends: 0 and 100 GB. They are written under the arc's ends.
-- `low, high, optimum`: An HTML meter's zones: fine below 60, a warning to 85, full above it; optimum 0 says lower is better. Without zones the lit segments are the fill; with them the status colours: success in the good zone, warning a step from it, danger two steps from it.
-- `label`: What it reads, under the reading: Storage. A screen reader hears it as the name.
-- `valueFormat`: How the reading and the scale's ends are written: suffix ' GB'.
-- `size`: The gauge's width. A ring of 24 flat, square-ended segments, each a slot of the well edged in the rule; those up to the reading lit and edged in the fill's edge.
+- `value`: The value.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `low`: Where the low range ends; null for none.
+- `high`: Where the high range starts; null for none.
+- `optimum`: The best value, which decides which range is good; null is the middle.
+- `label`: The label below the value.
+- `valueFormat`: Writes the value and the ends of the scale.
+- `size`: Its width.
 
 API: [CyberdeckGauge](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckGauge-class.html)
 

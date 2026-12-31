@@ -46,10 +46,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `lines`: The lines, each with its change and its number.
-- `label`: The name of the file.
-- `lineNumbers`: Shows the numbers.
-- `onCopy`: Called after the code was copied.
+- `lines`: The lines, in order.
+- `label`: What the code is, as its language or the name of a file.
+- `lineNumbers`: Whether the lines are numbered.
+- `onCopy`: Called after the code is copied.
 
 API: [StreamlineCodeBlock](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineCodeBlock-class.html)
 

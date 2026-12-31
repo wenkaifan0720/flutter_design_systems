@@ -40,11 +40,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading at the top of the panel, beside its close key.
-- `builder`: Builds the content inside the sheet.
-- `footer`: Keys along the panel's foot, the main one last.
-- `width`: Requested width of the open panel, in art pixels.
-- `edge`: Places the panel at the reading start or end (`PixelSheetEdge`).
+- `title`: The title of the sheet.
+- `builder`: Builds the content of the sheet.
+- `footer`: The buttons at the bottom of the sheet.
+- `width`: The width of the sheet, in art pixels.
+- `edge`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
 
 API: [showPixelSideSheet](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/showPixelSideSheet.html)
 

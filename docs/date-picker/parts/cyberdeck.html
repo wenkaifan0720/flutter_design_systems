@@ -23,7 +23,6 @@
     <div class="source" role="tabpanel" id="set-due-date-code" aria-labelledby="set-due-date-code-tab" hidden>
       <div class="source-head"><span class="filename"><span>components&#47;date-picker&#47;cyberdeck&#47;</span>set_due_date.dart</span><button type="button" class="copy">Copy code</button></div>
       <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ui_core/ui_core.dart'</span> <span class="hljs-keyword">show</span> RawWidgetsLocalizations;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SetDueDate</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SetDueDate({<span class="hljs-keyword">super</span>.key});
@@ -70,5 +69,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;latest&#47;cyberdeck_ui&#47;CyberdeckDatePicker-class.html">CyberdeckDatePicker API ↗</a></div>
-  <dl><div><dt><code>value</code></dt><dd>Currently chosen date, or null.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called when a date is chosen; null disables the picker.</dd></div><div><dt><code>first<wbr>Date</code></dt><dd>Earliest selectable date.</dd></div><div><dt><code>last<wbr>Date</code></dt><dd>Latest selectable date.</dd></div><div><dt><code>label<wbr>Text</code></dt><dd>Optional label above the field.</dd></div><div><dt><code>hint<wbr>Text</code></dt><dd>Placeholder text when <code>value</code> is null.</dd></div><div><dt><code>error<wbr>Text</code></dt><dd>Optional validation error message.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>CyberdeckThemeData.selectStyle</code>.</dd></div></dl>
+  <dl><div><dt><code>value</code></dt><dd>The chosen day; null for none.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the new day; null disables it.</dd></div><div><dt><code>first<wbr>Date</code></dt><dd>The first day that can be chosen.</dd></div><div><dt><code>last<wbr>Date</code></dt><dd>The last day that can be chosen.</dd></div><div><dt><code>label<wbr>Text</code></dt><dd>The label above it.</dd></div><div><dt><code>hint<wbr>Text</code></dt><dd>Shown while there is no <code>value</code>; null takes <code>RawPickerWords<wbr>.datePickerHelpText</code>, in the app&#39;s language.</dd></div><div><dt><code>error<wbr>Text</code></dt><dd>The error text under it.</dd></div><div><dt><code>style</code></dt><dd>The style of the field, over <code>CyberdeckThemeData<wbr>.selectStyle</code>, as <code>CyberdeckSelect<wbr>.style</code>.</dd></div></dl>
 </section>

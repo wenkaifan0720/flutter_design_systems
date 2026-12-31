@@ -143,12 +143,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Lower and upper prices on the track.
-- `max`: Largest allowed price.
-- `semanticFormatterCallback`: Formats the selected price in dollars.
-- `startLabel`: Names the lower price.
-- `endLabel`: Names the upper price.
-- `onChanged`: Receives the updated bounds.
+- `values`: The range.
+- `max`: The highest value.
+- `semanticFormatterCallback`: Writes a value for a screen reader, as in Flutter's `RangeSlider`.
+- `startLabel`: The name of the lower knob for a screen reader; null uses `RawWidgetsLocalizations.rangeSliderStartLabel`, "Minimum".
+- `endLabel`: The name of the upper knob for a screen reader; null uses `RawWidgetsLocalizations.rangeSliderEndLabel`, "Maximum".
+- `onChanged`: Called when a knob moves; null disables it.
 
 API: [FrostedRangeSlider](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedRangeSlider-class.html)
 

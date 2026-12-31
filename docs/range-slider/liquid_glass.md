@@ -155,10 +155,10 @@ void main() => runApp(
 - `min`: The values at the two ends.
 - `max`: The values at the two ends.
 - `minGap`: How close the two values may come.
-- `step`: How far the values a knob can rest on are apart; anywhere when null.
-- `ticks`: Marks under the line, as a slider's.
-- `startLabel`: What a screen reader calls the lower and the upper knob; the words of `RawWidgetsLocalizations` when null.
-- `endLabel`: What a screen reader calls the lower and the upper knob; the words of `RawWidgetsLocalizations` when null.
+- `step`: How far the values a knob can rest on are apart, and how far an arrow key or a screen reader goes at once, as `GlassSlider.step`.
+- `ticks`: Marks under the line, as `GlassSlider.ticks`; none when null.
+- `startLabel`: What a screen reader calls the lower knob.
+- `endLabel`: What a screen reader calls the upper knob.
 - `semanticFormatterCallback`: How a screen reader says a value; as a share of the way in percent when null.
 - `spanLabel`: Words above the span while a knob is pulled, such as "3 nights"; none when null.
 

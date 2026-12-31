@@ -50,20 +50,20 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The chosen date and time.
-- `onChanged`: Called with the chosen date and time, or null when they are cleared. Null disables the field.
-- `firstDate`: The earliest day that can be chosen.
-- `lastDate`: The latest day that can be chosen.
-- `labelText`: The label above the field.
-- `hintText`: The hint shown until a date and time are chosen.
-- `helperText`: Help under the field.
-- `errorText`: An error message under the field, which gets a red outline.
-- `currentDate`: The day marked as today. Null uses the device's date.
-- `selectableDayPredicate`: Decides which days can be chosen.
-- `alwaysUse24HourFormat`: Whether to use the 24-hour format. Null follows the device.
-- `clearable`: Whether the calendar has a button to clear the date and time.
-- `focusNode`: The focus node of the field.
-- `style`: The feel for this field: `corners` is how round it is, and `press` how dark it gets under a finger. `calendarStyle` is for the calendar that opens.
+- `value`: The chosen day and time; null for none.
+- `onChanged`: Called with the new day and time, or with null when they are cleared; null disables it.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `currentDate`: The day marked as today; null takes that of the device.
+- `selectableDayPredicate`: Whether a day can be chosen; null allows all.
+- `alwaysUse24HourFormat`: Whether it has 24 hours; null follows the device.
+- `clearable`: Whether the calendar has a button that clears the day and the time.
+- `focusNode`: The focus node; null creates one.
+- `style`: Its style, over `HyperThemeData.selectStyle`.
 
 API: [HyperDateTimePicker](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperDateTimePicker-class.html)
 

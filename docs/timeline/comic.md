@@ -59,7 +59,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The events, oldest first.
+- `entries`: The entries, in order.
 
 API: [ComicTimeline](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicTimeline-class.html)
 

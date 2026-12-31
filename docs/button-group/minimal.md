@@ -58,7 +58,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Zoom commands in reading order.
+- `items`: The buttons.
 
 API: [MinimalButtonGroup](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalButtonGroup-class.html)
 

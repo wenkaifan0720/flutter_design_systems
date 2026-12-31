@@ -56,23 +56,23 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The choices.
-- `displayStringForOption`: The words of a choice; typing is matched with them.
-- `onSelected`: Called with the choice made; null turns the list off.
-- `value`: The choice that holds.
-- `labelText`: Its name, before what is in it.
-- `hintText`: Words in the empty field.
-- `helperText`: A line of help under it.
-- `errorText`: What is wrong, in place of `helperText`.
+- `options`: The options, in order.
+- `displayStringForOption`: The label of a value, which is also what the typed text is compared with.
+- `onSelected`: Called with the selected option; when null, none can be selected.
+- `value`: The selected option; null for none.
+- `labelText`: The label.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `enabled`: Whether it can be used.
-- `requireSelection`: Whether text that is no choice goes back to the last one when the field loses the focus.
-- `isOptionEnabled`: Whether a choice can be made; all can when null.
-- `controller`: Its text; its own when null.
-- `focusNode`: Its focus; its own when null.
-- `required`: Whether it has to be filled in.
-- `search`: Finds the choices for what is typed, in place of matching `options`. The list says that they are on their way, or that they did not come.
-- `debounceDuration`: How long typing has to rest before `search` runs; at every letter when null.
-- `menuStyle`: The list's look over `WeThemeData.menuStyle`.
+- `requireSelection`: Whether a text that isn't an option is replaced by the last selected one when the field loses the focus.
+- `isOptionEnabled`: Whether an option can be selected; all can when null.
+- `controller`: The controller of the text; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `required`: Whether it must be filled in.
+- `search`: Finds the options for the typed text, such as on a server, instead of `options`.
+- `debounceDuration`: How long it waits after a key before it calls `search`; null doesn't wait.
+- `menuStyle`: The style of the list, over `WeThemeData.menuStyle`.
 
 API: [WeCombobox](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeCombobox-class.html)
 

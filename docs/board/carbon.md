@@ -70,14 +70,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The columns with their cards.
-- `itemBuilder`: Builds what stands on a card.
-- `labelOf`: A card’s name for a screen reader.
-- `onMove`: Receives a card, where it was and where it goes. Your code moves it.
-- `canMove`: Whether a card may go to a place.
-- `keyOf`: Provides a stable identity for a card whose content changes.
-- `onActivate`: Runs when the reader opens a card.
-- `columnWidth`: A column’s width.
+- `columns`: The columns.
+- `itemBuilder`: Builds the content of a card.
+- `labelOf`: The name of a card for a screen reader.
+- `onMove`: Called with the move that was made; null for cards that can't be moved.
+- `canMove`: Whether a card can go to a place; null for everywhere.
+- `keyOf`: What tells the cards of the board apart, such as an id; null uses the item itself.
+- `onActivate`: Called when a card is pressed; null for cards that can't be pressed.
+- `columnWidth`: The width of a column when they don't all fit.
 
 API: [CarbonBoard](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonBoard-class.html)
 

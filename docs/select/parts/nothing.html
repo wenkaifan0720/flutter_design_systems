@@ -2,7 +2,7 @@
   <div class="section-title"><h2>Choose a paper size</h2><a class="permalink" href="#choose-paper" aria-label="Link to Choose a paper size">#</a></div>
   <p>Open Paper size and choose A5 or Letter. The print summary reflects the committed choice.</p>
 
-  <p class="keyboard-note"><code>NothingSelect.pill</code> is a button instead of a field, for what a list shows or how it is sorted. The chosen item is a pill with a tick before its words.</p>
+  <p class="keyboard-note"><code>NothingSelect<wbr>.pill</code> is a button instead of a field, for what a list shows or how it is sorted. The chosen item is a pill with a tick before its words.</p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Choose a paper size example">
       <button type="button" role="tab" id="choose-paper-preview-tab" aria-selected="true" aria-controls="choose-paper-preview">Preview</button>
@@ -65,5 +65,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;nothing_ui&#47;latest&#47;nothing_ui&#47;NothingSelect-class.html">NothingSelect API ↗</a></div>
-  <dl><div><dt><code>items</code></dt><dd>The choices. Each <code>NothingSelectItem</code> has a value and a label.</dd></div><div><dt><code>value</code></dt><dd>The chosen value.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the chosen value. Null disables the field.</dd></div><div><dt><code>label<wbr>Text</code></dt><dd>The label above the field.</dd></div><div><dt><code>hint<wbr>Text</code></dt><dd>The hint shown until something is chosen.</dd></div><div><dt><code>error<wbr>Text</code></dt><dd>An error message under the field. The edge turns red.</dd></div><div><dt><code>helper<wbr>Text</code></dt><dd>A line of help under the field.</dd></div><div><dt><code>required</code></dt><dd>Whether a choice has to be made. The name gets a star.</dd></div></dl>
+  <dl><div><dt><code>items</code></dt><dd>The options in their order.</dd></div><div><dt><code>value</code></dt><dd>The chosen value; null for none.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the new value; null disables it.</dd></div><div><dt><code>label<wbr>Text</code></dt><dd>The label above it.</dd></div><div><dt><code>hint<wbr>Text</code></dt><dd>Shown while nothing is chosen.</dd></div><div><dt><code>error<wbr>Text</code></dt><dd>The error text under it, in place of <code>helperText</code>.</dd></div><div><dt><code>helper<wbr>Text</code></dt><dd>The help text under it.</dd></div><div><dt><code>required</code></dt><dd>Whether it has to be filled in.</dd></div></dl>
 </section>

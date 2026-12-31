@@ -44,10 +44,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading in the panel’s title bar.
-- `builder`: Builds the file details.
-- `edge`: Reading edge from which the panel opens.
-- `width`: Preferred panel width.
+- `title`: The title of the sheet.
+- `builder`: Builds the content of the sheet.
+- `edge`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
+- `width`: The width of the sheet.
 
 API: [showRetroDesktopSheet](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/showRetroDesktopSheet.html)
 

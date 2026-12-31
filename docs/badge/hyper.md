@@ -54,11 +54,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The number or word to show. Null shows a small dot.
-- `child`: The widget the badge sits on, at its top corner.
-- `tone`: The kind of message: `accent` for something new, success, warning or danger. A neutral badge is red.
-- `semanticLabel`: What a screen reader says for the badge.
-- `style`: The background, the text style and the corners of the badge.
+- `label`: The number, as text; null shows a dot.
+- `child`: What it is at the corner of; null shows the badge alone.
+- `tone`: What it means; it decides the colour.
+- `semanticLabel`: The name for a screen reader; null reads the `label`.
+- `style`: Its style, over `HyperThemeData.badgeStyle`: the background, the text and the space inside.
 
 API: [HyperBadge](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperBadge-class.html)
 

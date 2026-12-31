@@ -71,8 +71,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Holds the selected hour and minute.
-- `layout`: Chooses the dial layout.
+- `controller`: The time.
+- `layout`: How it is laid out; when null, by the shape of the window.
 
 API: [ExpressiveTimePicker](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveTimePicker-class.html)
 

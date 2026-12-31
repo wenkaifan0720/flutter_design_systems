@@ -56,17 +56,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The choices, in order.
-- `labelOf`: Each choice's words.
-- `groupValue`: The one chosen.
-- `onChanged`: Called with the choice made; null turns the group off.
-- `isEnabled`: Whether a choice can be made; all can when null.
-- `labelText`: The group's name over it.
-- `helperText`: A line under it.
-- `errorText`: What is wrong, under it in place of `helperText`.
-- `direction`: Down the page, or along it.
-- `semanticLabel`: What a screen reader calls it; `labelText` when null.
-- `itemBuilder`: Draws a choice's words in place of `labelOf`'s.
+- `options`: The options, in order.
+- `labelOf`: The label of an option.
+- `groupValue`: The selected option; null for none.
+- `onChanged`: Called with the new value; null disables all of them.
+- `isEnabled`: Whether an option can be selected; all can when null.
+- `labelText`: The label.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `direction`: Whether the options are below each other or side by side.
+- `semanticLabel`: The name for a screen reader; `labelText` when null.
+- `itemBuilder`: Builds the label of an option, instead of `labelOf`.
 
 API: [WeRadioGroup](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeRadioGroup-class.html)
 

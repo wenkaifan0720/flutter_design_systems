@@ -57,9 +57,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `segments`: Available reporting periods in reading order.
-- `value`: Period currently selected.
-- `onChanged`: Receives the chosen period.
+- `segments`: The buttons, in order.
+- `value`: The chosen value.
+- `onChanged`: Called with the value the user chose; null disables it.
 
 API: [StudioSegmentedButton](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioSegmentedButton-class.html)
 

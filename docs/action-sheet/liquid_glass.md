@@ -71,12 +71,12 @@ void main() => runApp(
 ## Parameters
 
 - `open`: Whether it is there.
-- `onOpenChanged`: Asks to open or close it: an answer, a tap beside it, Escape or the system's back close it.
-- `title`: What it asks, in bold.
+- `onOpenChanged`: Asks to open or close it; an answer, a tap beside it, Escape or the system's back close it.
+- `title`: What it asks, in bold; none when null.
 - `message`: More about it, in grey.
 - `actions`: Its answers, from the top.
 - `child`: What it comes out of: the button that asked.
-- `GlassAlertAction`: An answer: its words, what it does, and whether it destroys something. One that cancels is not shown; it runs when the dialog is put away without an answer.
+- `GlassAlertAction`: An answer: its label, what it does, and whether it destroys something.
 
 API: [GlassConfirmationDialog](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassConfirmationDialog-class.html)
 

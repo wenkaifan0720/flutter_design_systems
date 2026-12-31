@@ -52,11 +52,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `header`: Names the app beside its navigation on wider windows.
-- `destinations`: The places, each a glyph and a name, in reading order.
-- `selectedIndex`: The place on screen.
-- `onDestinationSelected`: Receives the place the reader chooses.
-- `branches`: Builds each place’s first page; each place keeps its own pages, and choosing it again returns to its first.
+- `header`: Something above the destinations in the sidebar, such as the name of the app.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the destination the user pressed.
+- `branches`: Builds the first page of each destination; null with a `body`.
 
 API: [PixelScaffold](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelScaffold-class.html)
 

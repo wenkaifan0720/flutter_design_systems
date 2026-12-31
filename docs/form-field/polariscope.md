@@ -50,10 +50,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The field's name, over its window.
-- `helperText`: Help under the field.
-- `errorText`: An error under the field; the window's rim takes a notch of stress where the label sits.
-- `onChanged`: Called with the text as it changes.
+- `label`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it; null when there is no error.
+- `onChanged`: Called as the text changes.
 
 API: [PolariscopeTextField](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeTextField-class.html)
 

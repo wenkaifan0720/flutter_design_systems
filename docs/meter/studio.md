@@ -107,14 +107,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `level`: Lights segments up to this fraction.
-- `semanticLabel`: Names the quantity being shown.
-- `peak`: Marks the peak level alongside the present level.
-- `parts`: The parts of a meter with several colours: a name and an amount each.
-- `total`: The whole the parts belong to.
-- `freeLabel`: Names what is left of the whole.
-- `formatValue`: Writes an amount in words.
-- `onActivePartChanged`: Receives the part people point at, tap or reach with the arrow keys.
+- `level`: The value, from 0 to 1.
+- `semanticLabel`: The name for a screen reader.
+- `peak`: The light that stays on, from 0 to 1, as for the highest level so far; null for none.
+- `parts`: The parts, in order, for `StudioMeter.parts`; null for a meter of one value.
+- `total`: The whole that the `parts` belong to.
+- `freeLabel`: The name of what is left of `total`, as "Free", which can then be picked too; null leaves it empty.
+- `formatValue`: Writes the value of one of the `parts`, as "84.2 GB"; null writes the number in the user's language.
+- `onActivePartChanged`: Called with the index of the part that is picked, with the length of `parts` for what is free, or with null for none.
 
 API: [StudioMeter](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioMeter-class.html)
 

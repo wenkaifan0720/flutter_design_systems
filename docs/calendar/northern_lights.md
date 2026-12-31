@@ -57,13 +57,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `firstDate`: The earliest day that can be chosen.
-- `lastDate`: The latest day that can be chosen.
-- `onDateChanged`: Called with the chosen day. Null disables the calendar.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `onDateChanged`: Called with the new day; null disables it.
 - `selectedDate`: The chosen day.
-- `currentDate`: The day marked as today. Null uses the device's date.
-- `selectableDayPredicate`: Decides which days can be chosen.
-- `autofocus`: Whether the calendar takes the focus when it appears.
+- `currentDate`: The day marked as today; null takes that of the device.
+- `selectableDayPredicate`: Whether a day can be chosen; null allows all.
+- `autofocus`: Whether a day takes the focus when it first appears.
 
 API: [AuroraCalendar](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraCalendar-class.html)
 

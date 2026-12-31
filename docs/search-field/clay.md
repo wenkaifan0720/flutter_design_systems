@@ -63,9 +63,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `hintText`: What the empty field says; null: "Search".
-- `onChanged`: Each change of the query, and '' when it is cleared.
-- `semanticLabel`: What a screen reader calls it; null: hint.
+- `hintText`: Shown while it is empty; null says "Search" in the user's language.
+- `onChanged`: Called as the text changes, also when it is cleared.
+- `semanticLabel`: The name for a screen reader; null uses `hintText`.
 
 API: [ClaySearchField](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClaySearchField-class.html)
 

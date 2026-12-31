@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Its word.
-- `tone`: Its colour; neutral is the quiet key colour.
-- `icon`: A glyph before the word.
-- `child`: What it pins to, as a count; null for a tag alone.
-- `style`: Overrides, over PixelThemeData.badgeStyle: backgroundColor its face, foregroundColor its word, sideColor its outline.
+- `label`: The label; null for a dot.
+- `tone`: The colour.
+- `icon`: An icon before the label.
+- `child`: What it is at the corner of; null for a badge by itself.
+- `style`: Its style, over `PixelThemeData.badgeStyle`.
 
 API: [PixelBadge](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelBadge-class.html)
 

@@ -143,11 +143,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Lower and upper prices on the track.
-- `max`: Largest allowed price.
-- `valueLabel`: Formats the selected price in dollars.
-- `label`: Names the price range.
-- `onChanged`: Receives the updated bounds.
+- `values`: The two ends of the range.
+- `max`: The highest value.
+- `valueLabel`: The text of a value; a whole number when null.
+- `label`: The label.
+- `onChanged`: Called with the new range; null disables it.
 
 API: [ComicRangeSlider](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicRangeSlider-class.html)
 

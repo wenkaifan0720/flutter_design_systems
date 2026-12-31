@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Day marked on the grid.
-- `onChanged`: Receives the chosen day.
-- `firstDate`: First day available.
-- `lastDate`: Last day available.
+- `value`: The selected day.
+- `onChanged`: Called with the day the user presses.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
 
 API: [ExpressiveCalendar](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveCalendar-class.html)
 

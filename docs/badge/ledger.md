@@ -59,11 +59,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The control marked.
-- `count`: Sets the count displayed by the badge.
-- `urgent`: Whether the mark is the vermilion.
-- `semanticLabel`: What the count counts, spoken after it ("3 unread").
-- `style`: Overrides the component’s themed appearance for this instance.
+- `child`: What has the badge.
+- `count`: The number; null shows a dot, 0 nothing.
+- `urgent`: Whether it is red.
+- `semanticLabel`: What is counted, for a screen reader.
+- `style`: Its style, over `LedgerComponentThemes.badge`.
 
 API: [LedgerBadge](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerBadge-class.html)
 

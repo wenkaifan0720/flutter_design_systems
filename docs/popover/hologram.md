@@ -42,11 +42,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `builder`: Builds the control that opens it, given its anchor: `anchor.toggle` opens and closes it.
-- `content`: What it holds, given a way to close it.
-- `semanticLabel`: What a screen reader calls it.
-- `width`: Its widest; a narrow window takes it in.
-- `style`: Overrides, over `HologramThemeData.popoverStyle`.
+- `builder`: Builds the button that opens it.
+- `content`: Builds what is in it.
+- `semanticLabel`: Its label for a screen reader.
+- `width`: Its greatest width.
+- `style`: Its style, over `HologramThemeData.popoverStyle`.
 
 API: [HologramPopover](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramPopover-class.html)
 

@@ -125,12 +125,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The rows, columns, sort, selection and page.
-- `cell`: A cell's text.
-- `selectable`: Whether the rows have checks.
-- `onActivate`: Called by Enter or a double press on a row.
-- `semanticLabel`: What a screen reader calls the table.
-- `detailBuilder`: Builds what opens below a row.
+- `controller`: The rows and columns, with their sorting, selection and page.
+- `cell`: The text of a cell.
+- `selectable`: Whether rows can be selected, with a checkbox in each.
+- `onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
+- `semanticLabel`: The name for a screen reader.
+- `detailBuilder`: What shows below a row when it is open; null for a row that can't be opened.
 
 API: [NeumorphicDataTable](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicDataTable-class.html)
 

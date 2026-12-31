@@ -64,9 +64,9 @@ void main() => runApp(
 ## Parameters
 
 - `child`: The row.
-- `startActions`: The actions under its start edge.
-- `endActions`: The actions under its end edge.
-- `fullSwipe`: Whether a full swipe runs the outer action.
+- `startActions`: The actions at the start of the row, with the outermost first.
+- `endActions`: The actions at the end of the row, with the outermost first.
+- `fullSwipe`: Whether a long swipe runs the outermost action.
 
 API: [PixelSwipeActions](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelSwipeActions-class.html)
 

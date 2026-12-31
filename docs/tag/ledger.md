@@ -53,8 +53,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: The tag's label, set in capitals.
-- `tone`: How it is ringed.
+- `text`: Its text; it is shown in capitals.
+- `tone`: Its colour.
 
 API: [LedgerTag](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerTag-class.html)
 

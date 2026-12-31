@@ -58,9 +58,9 @@ void main() => runApp(
 ## Parameters
 
 - `value`: The chosen time.
-- `onChanged`: Called with the time chosen; null turns it off.
-- `minuteInterval`: The minutes it steps by.
-- `semanticLabel`: Its name to a screen reader.
+- `onChanged`: Called with the chosen time; null disables the field.
+- `minuteInterval`: The step between minutes.
+- `semanticLabel`: The name for a screen reader.
 
 API: [LacquerTimePicker](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerTimePicker-class.html)
 

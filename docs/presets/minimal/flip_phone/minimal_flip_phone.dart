@@ -1,7 +1,6 @@
-// Flip phone, a preset of Minimal after Astryx’s Y2K theme (MIT).
+// Flip phone, a preset of Minimal based on Astryx’s Y2K theme (MIT).
 // Add the package first: flutter pub add minimal_ui
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 MinimalThemeData themeFor(Brightness brightness) =>
     flipPhoneStyle(flipPhoneColors(brightness));

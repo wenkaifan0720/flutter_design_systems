@@ -70,9 +70,9 @@ void main() => runApp(
 ## Parameters
 
 - `values`: The values, in order.
-- `semanticLabel`: Its name, said first.
-- `width`: Its width; null spans its parent.
-- `height`: Its height.
+- `semanticLabel`: The name for a screen reader.
+- `width`: The width; null fills the width.
+- `height`: The height.
 
 API: [ClaySparkline](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClaySparkline-class.html)
 

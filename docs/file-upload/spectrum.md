@@ -80,10 +80,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: What stands in the zone, usually a `SpectrumIllustratedMessage` with a button.
-- `isDropTarget`: Whether files are held over it now. The zone turns blue.
-- `replaceMessage`: Words over a full zone while files are held over it, such as "Drop to replace".
-- `semanticLabel`: The name of the zone, for a screen reader.
+- `child`: The content, usually a `SpectrumIllustratedMessage`.
+- `isDropTarget`: Whether files are over it.
+- `replaceMessage`: A text over `child` while files are over it, such as that they replace the old ones.
+- `semanticLabel`: The name for a screen reader.
 
 API: [SpectrumDropZone](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumDropZone-class.html)
 

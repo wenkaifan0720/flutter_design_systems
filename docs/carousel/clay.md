@@ -71,10 +71,10 @@ void main() => runApp(
 
 - `itemCount`: How many slides.
 - `itemBuilder`: Builds a slide.
-- `aspectRatio`: The frame's shape.
-- `semanticLabel`: What a screen reader calls it.
-- `onPageChanged`: A slide turned to.
-- `controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
+- `aspectRatio`: The width of a slide divided by its height.
+- `semanticLabel`: The name for a screen reader.
+- `onPageChanged`: Called with the index of the slide that comes into view.
+- `controller`: Moves the carousel from outside, as a `PageController` does with a `PageView`, and tells which slide is shown.
 
 API: [ClayCarousel](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayCarousel-class.html)
 

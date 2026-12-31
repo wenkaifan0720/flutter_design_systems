@@ -1,28 +1,27 @@
 # Ocean Drive, a preset of Art Deco
 
-The hotels at the beach of Miami: pastel walls and awnings in light mode, their stepped lines in neon in dark mode.
+Like the hotels at Miami Beach: pastel colours in light mode and neon lines in dark mode.
 
 - Design system: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md)
 - Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`
 
 ## What it changes
 
-- Corners: 12 px → 18 px
-- Headings: Marcellus → Poiret One
+- Corner size: 12 px → 18 px
+- Heading typeface: Marcellus → Poiret One
 - Frame: ribbed → three strips
-- Lines: 1 px → 2 px
+- Line width: 1 px → 2 px
 - Polish: 100% → 0%
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `LacquerApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `LacquerApp` the settings that `main` gives it.
 
 ```dart
 // Ocean Drive, a preset of Art Deco.
 // Add the package first: flutter pub add lacquer_ui
 // It sets its titles and figures in Poiret One: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/assets/fonts/PoiretOne.ttf
 import 'package:lacquer_ui/lacquer_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 LacquerThemeData themeFor(Brightness brightness) => oceanDrive(brightness);
 

@@ -69,10 +69,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Daily counts in chronological order.
-- `label`: Names the series and period.
-- `width`: Sets the width of the small plot.
-- `height`: Sets the height of the small plot.
+- `values`: The values, the oldest first; at least two.
+- `label`: What it shows, as the name for a screen reader.
+- `width`: Its width.
+- `height`: Its height.
 
 API: [LedgerSparkline](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerSparkline-class.html)
 

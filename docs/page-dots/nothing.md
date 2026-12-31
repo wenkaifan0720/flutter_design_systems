@@ -51,10 +51,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: The number of pages.
-- `page`: The current page, counted from 0.
-- `onPageChanged`: Called with the page when its dot is pressed. Without it the dots only show the current page.
-- `pageLabel`: What a screen reader reads for a dot, such as "Slide 2 of 5".
+- `pageCount`: How many pages there are.
+- `page`: The open page, from 0.
+- `onPageChanged`: Called with the page of the dot that is pressed; null: they can't be pressed.
+- `pageLabel`: What a screen reader reads for a dot, from its page and the number of pages.
 
 API: [NothingPageDots](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingPageDots-class.html)
 

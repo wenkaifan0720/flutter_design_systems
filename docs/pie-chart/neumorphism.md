@@ -67,9 +67,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `slices`: Names each category and its share of the total.
-- `semanticLabel`: Names the budget and plan.
-- `size`: Sets the diameter of the chart.
+- `slices`: The slices, at most six.
+- `semanticLabel`: The name for a screen reader.
+- `size`: The width and height.
 
 API: [NeumorphicPieChart](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicPieChart-class.html)
 

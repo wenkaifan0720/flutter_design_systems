@@ -57,13 +57,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `firstDate`: The earliest day that can be chosen.
-- `lastDate`: The latest day that can be chosen.
-- `onDateChanged`: Called with the chosen day. Null disables the calendar.
-- `selectedDate`: The chosen day.
-- `currentDate`: The day marked as today. Null uses the device's date.
-- `selectableDayPredicate`: Decides which days can be chosen.
-- `autofocus`: Whether the calendar takes the focus when it appears.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `onDateChanged`: Called with the selected day; null disables it.
+- `selectedDate`: The selected day; null for none.
+- `currentDate`: The day marked as today; the device's date when null.
+- `selectableDayPredicate`: Whether a day can be chosen; all can when null.
+- `autofocus`: Whether a day takes the focus when it first appears.
 
 API: [SpectrumCalendar](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumCalendar-class.html)
 

@@ -48,13 +48,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The value the dial points at: 21 °C. A press or a drag points it at the pointer; null turns it off.
-- `min, max, step`: The scale round the arc: 10 to 30 °C by half degrees.
-- `pageStep`: Page Up and Page Down's change; null: a tenth of the range.
-- `format`: How the value is written in the middle, at the arc's ends and to a screen reader: '21.5 °C'.
-- `label`: What it sets, under the value: Living room. A screen reader hears it as the name unless semanticLabel is given.
-- `size`: The dial's width and height.
-- `(look)`: The slider's pressed groove bent into the gauge's open arc, its jade gel filling to the value and its pearl bead riding the groove; the value in the middle in the headline's figures, the label under it. Held by the keys the bead takes the jade reflection; in error the gel turns ruby and the value takes the danger ink.
+- `value`: The value, between `min` and `max`.
+- `onChanged`: Called with each new value; null disables the dial.
+- `min`: The scale's lowest value.
+- `max`: The scale's highest value.
+- `step`: The step for the arrow keys and dragging.
+- `pageStep`: The step for Page Up and Page Down; a tenth of the scale when null.
+- `format`: The value as text, shown in the middle and read by a screen reader; null shows the number.
+- `label`: The label under the value.
+- `size`: The dial's side.
 
 API: [GlossDialPicker](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossDialPicker-class.html)
 

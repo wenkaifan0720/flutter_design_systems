@@ -69,9 +69,9 @@ void main() => runApp(
 ## Parameters
 
 - `children`: The avatars.
-- `max`: How many avatars show before a `+n`. Null shows them all.
-- `size`: The diameter of each avatar.
-- `semanticLabel`: What a screen reader says for the group, such as "4 people".
+- `max`: The most avatars to show; null shows all.
+- `size`: The width and height of an avatar.
+- `semanticLabel`: The name for a screen reader, instead of those of the avatars.
 
 API: [SpectrumAvatarGroup](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumAvatarGroup-class.html)
 

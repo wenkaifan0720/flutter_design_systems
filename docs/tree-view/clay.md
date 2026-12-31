@@ -57,12 +57,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The nodes and their state.
-- `labelOf`: A node's label.
-- `iconOf`: A node's icon.
-- `onActivate`: A node opened (Enter, or a tap on a leaf).
-- `semanticLabel`: What a screen reader calls it.
-- `style`: This tree's own style, over ClayThemeData.treeStyle: `backgroundColor` the chosen row's dent.
+- `controller`: The nodes, and which are open and selected.
+- `labelOf`: A node's text.
+- `iconOf`: Returns the icon of a node; null for none.
+- `onActivate`: Called with a node on Enter, or on a press on a node with nothing inside.
+- `semanticLabel`: The name for a screen reader.
+- `style`: The style; it overrides `ClayThemeData.treeStyle`.
 
 API: [ClayTree](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayTree-class.html)
 

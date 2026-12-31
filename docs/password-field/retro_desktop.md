@@ -54,8 +54,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the password even when the entry is concealed.
-- `onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
+- `labelText`: The label above it.
+- `onChanged`: Called with the new text.
 
 API: [RetroDesktopPasswordField](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopPasswordField-class.html)
 

@@ -59,9 +59,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `segments`: Available reporting periods in reading order.
-- `value`: Period currently selected.
-- `onChanged`: Receives the chosen period.
+- `segments`: The buttons.
+- `value`: The value of the chosen button; null for none.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [RetroDesktopSegmentedButton](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopSegmentedButton-class.html)
 

@@ -42,12 +42,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: Where it opens.
-- `builder`: Builds what the sheet holds.
-- `title`: Its title, over what it holds.
-- `footer`: Keys at its foot.
-- `snapSizes`: The heights it rests at, as shares of the window.
-- `maxWidth`: Its widest, centred on a wide window.
+- `context`: A context inside the app, below its navigator.
+- `builder`: Builds the content of the sheet.
+- `title`: The title of the sheet.
+- `footer`: The buttons at the bottom of the sheet.
+- `snapSizes`: The heights the sheet can stop at, as fractions of the screen's height.
+- `maxWidth`: The largest width of the sheet, on a wide screen.
 
 API: [showHologramBottomSheet](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/showHologramBottomSheet.html)
 

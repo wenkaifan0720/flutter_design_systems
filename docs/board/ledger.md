@@ -71,14 +71,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The columns with their cards.
-- `itemBuilder`: Builds what stands on a card.
-- `labelOf`: A card’s name for a screen reader.
-- `onMove`: Receives a card, where it was and where it goes. Your code moves it.
-- `canMove`: Whether a card may go to a place.
-- `keyOf`: Provides a stable identity for a card whose content changes.
-- `onActivate`: Runs when the reader opens a card.
-- `columnWidth`: A column’s width.
+- `columns`: The columns.
+- `itemBuilder`: Builds what is on a card.
+- `labelOf`: The name of a card for a screen reader.
+- `onMove`: Called when a card is put somewhere else; null: cards can't be moved.
+- `canMove`: Whether a card may go to a place; null allows every place.
+- `keyOf`: What tells one card from the others; null takes the item itself.
+- `onActivate`: Called when a card is pressed; null does nothing.
+- `columnWidth`: The width of a column.
 
 API: [LedgerBoard](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerBoard-class.html)
 

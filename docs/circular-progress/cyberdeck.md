@@ -50,10 +50,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `size`: Outer square side in logical pixels.
-- `color`: Segment colour; defaults to `CyberdeckColors.fill` in the dark theme or `CyberdeckColors.fillEdge` in the light theme.
-- `semanticLabel`: Screen-reader label; defaults to localized loading text.
-- `style`: Overrides, over `CyberdeckThemeData.progressStyle`.
+- `size`: Its width.
+- `color`: Its colour; null takes `CyberdeckColors.fill` in dark mode and `CyberdeckColors.fillEdge` in light mode.
+- `semanticLabel`: The name for a screen reader; null says that it is loading, in the app's language.
+- `style`: Its style, over `CyberdeckThemeData.spinnerStyle` and `CyberdeckThemeData.progressStyle`.
 
 API: [CyberdeckSpinner](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckSpinner-class.html)
 

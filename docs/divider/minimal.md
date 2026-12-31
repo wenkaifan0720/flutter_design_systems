@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Text the rule breaks for, in the middle.
-- `indent`: Space before it.
-- `endIndent`: Space after it.
-- `space`: The extent it takes across its line, the rule in the middle.
+- `label`: The text in the middle of the line.
+- `indent`: The space before the line, or above a vertical one.
+- `endIndent`: The space after the line, or below a vertical one.
+- `space`: Its height with the space around the line, or its width when it is vertical; null uses the style's size, or 16.
 
 API: [MinimalDivider](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalDivider-class.html)
 

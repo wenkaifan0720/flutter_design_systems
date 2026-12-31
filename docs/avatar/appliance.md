@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `name`: Names the person and supplies the fallback initials where supported.
-- `image`: Supplies the image provider for the picture.
-- `size`: Its diameter.
-- `style`: Its style, over ApplianceThemeData.avatarStyle.
+- `name`: The name of the person, for the letters and for a screen reader.
+- `image`: The picture; null shows the letters.
+- `size`: The diameter.
+- `style`: Its style, over `ApplianceThemeData.avatarStyle`.
 
 API: [ApplianceAvatar](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceAvatar-class.html)
 

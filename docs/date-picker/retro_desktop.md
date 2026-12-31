@@ -60,10 +60,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Selected due date.
-- `firstDate`: Earliest available date.
-- `lastDate`: Latest available date.
-- `onChanged`: Receives the chosen day.
+- `value`: The chosen day.
+- `firstDate`: The first day that can be chosen; null is 1 January 1900.
+- `lastDate`: The last day that can be chosen; null is 31 December 2100.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [RetroDesktopDatePicker](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopDatePicker-class.html)
 

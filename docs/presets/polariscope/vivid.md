@@ -1,20 +1,20 @@
 # Vivid, a preset of Polariscope
 
-Thick plastic: a press runs through five orders of colour, from first-order yellow to pale greens and pinks.
+The most colour: a press goes through many bands, from yellow to pale green and pink.
 
 - Design system: [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope.md)
 - Package: [`polariscope_ui`](https://pub.dev/packages/polariscope_ui), added with `flutter pub add polariscope_ui`
 
 ## What it changes
 
-- Bands: 60% → 100%
-- Reach: 60% → 100%
-- Orders of colour: 2.4 → 5
-- Drift: 0% → 100%
+- Colour: 60% → 100%
+- Coloured area: 60% → 100%
+- Rainbows when pressed: 2.4 → 5
+- Movement: 0% → 100%
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `PolariscopeApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `PolariscopeApp` the settings that `main` gives it.
 
 ```dart
 // Vivid, a preset of Polariscope.

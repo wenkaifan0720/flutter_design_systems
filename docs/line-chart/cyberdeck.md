@@ -74,11 +74,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: Series to plot.
-- `semanticLabel`: Screen-reader summary label.
-- `height`: Chart canvas height in logical pixels.
-- `categories`: Optional category labels along the x-axis.
-- `style`: Overrides, over `CyberdeckThemeData.cardStyle`.
+- `series`: The series, each with its points in the order of x.
+- `semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
+- `height`: The height.
+- `categories`: The names of the categories along the x axis.
+- `style`: Its style, over `CyberdeckThemeData.chartStyle` and `CyberdeckThemeData.cardStyle`.
 
 API: [CyberdeckLineChart](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckLineChart-class.html)
 

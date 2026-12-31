@@ -58,11 +58,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: What the card holds.
-- `onTap`: Called when the card is pressed.
-- `padding`: The padding round it; defaultPadding when null.
-- `semanticLabel`: What a screen reader says for a pressable card.
-- `style`: Overrides, over KeycapThemeData.wellStyle.
+- `child`: The content.
+- `onTap`: Called when it is pressed; null for a card that isn't a button.
+- `padding`: The space between the card's edge and `child`; null uses `defaultPadding`.
+- `semanticLabel`: The name for a screen reader.
+- `style`: The style; it overrides `KeycapThemeData.wellStyle`.
 
 API: [KeycapCard](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapCard-class.html)
 

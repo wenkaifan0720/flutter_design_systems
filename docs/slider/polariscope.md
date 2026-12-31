@@ -57,13 +57,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The current value.
-- `onChanged`: Receives the value as the knob moves; null turns it off.
+- `value`: The value.
+- `onChanged`: Called with the new value while it changes; null disables it.
 - `min`: The lowest value.
 - `max`: The highest value.
-- `divisions`: How many steps; null: any value.
-- `semanticLabel`: Names the slider for a screen reader.
-- `semanticFormatterCallback`: How a screen reader says the value.
+- `divisions`: The number of steps; when null, any value can be chosen.
+- `semanticLabel`: The name for a screen reader.
+- `semanticFormatterCallback`: The value as a screen reader reads it.
 
 API: [PolariscopeSlider](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeSlider-class.html)
 

@@ -59,18 +59,18 @@ void main() => runApp(
 
 - `values`: The tags.
 - `onChanged`: Called with the new list of tags.
-- `options`: Suggestions, filtered by what is typed.
-- `displayStringForOption`: How a tag reads.
-- `onCreate`: Turns typed words into a tag; null takes only `options`.
+- `options`: The options that are suggested while the user types.
+- `displayStringForOption`: The text of a tag or an option.
+- `onCreate`: Makes a tag of the typed text.
 - `maxTags`: The most tags it holds.
-- `separators`: Typed characters that end a tag.
-- `controller`: The entry's text, when the caller holds it.
-- `focusNode`: The entry's focus.
-- `label`: The words over it.
-- `hintText`: Shown while the entry is empty.
-- `helperText`: Help under it.
-- `errorText`: An error under it.
-- `enabled`: Whether it takes tags.
+- `separators`: The characters that end a tag, besides Enter.
+- `controller`: The controller of the text; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `label`: The label above it.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `enabled`: Whether it can be used.
 
 API: [PolariscopeTagInput](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeTagInput-class.html)
 

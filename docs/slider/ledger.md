@@ -56,13 +56,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Current volume on the track.
-- `max`: Highest volume the thumb can reach.
-- `divisions`: Number of equal intervals on the track.
-- `label`: Names the volume control.
-- `format`: How a value's figure prints, in the line and to a screen reader.
-- `unit`: The word after the figure ("pages"), spoken with every value.
-- `onChanged`: Receives the new volume.
+- `value`: The value.
+- `max`: The greatest value.
+- `divisions`: How many steps there are; null for any value.
+- `label`: Its label, and its name for a screen reader.
+- `format`: Writes the value.
+- `unit`: The unit after the value, such as "pages".
+- `onChanged`: Called with the new value; null disables it.
 
 API: [LedgerSlider](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerSlider-class.html)
 

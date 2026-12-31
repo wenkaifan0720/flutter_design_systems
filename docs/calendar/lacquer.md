@@ -14,7 +14,6 @@ Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutte
 
 ```dart
 import 'package:lacquer_ui/lacquer_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class PickDay extends StatefulWidget {
   const PickDay({super.key});
@@ -58,13 +57,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `firstDate`: The first day it offers.
-- `lastDate`: The last day it offers.
-- `onDateChanged`: Called with the day chosen; null turns it off.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `onDateChanged`: Called with the day that is chosen; null disables it.
 - `selectedDate`: The chosen day.
-- `currentDate`: Today; null: the clock's.
-- `selectableDayPredicate`: Whether a day may be chosen; null: all between the bounds.
-- `autofocus`: Requests focus when the control first appears.
+- `currentDate`: The day marked as today; the device's date when null.
+- `selectableDayPredicate`: Whether a day can be chosen; null means that all can.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [LacquerCalendar](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerCalendar-class.html)
 

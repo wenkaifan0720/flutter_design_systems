@@ -67,7 +67,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The events, from the top down. Each `OneTimelineEntry` has a title, and can have a time, details, a status, and a mark of its own such as `OneWorkMark`.
+- `entries`: The events, from the top.
 
 API: [OneTimeline](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneTimeline-class.html)
 

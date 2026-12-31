@@ -1,18 +1,18 @@
 # Field recorder, a preset of Studio
 
-Anodised metal, an OLED panel, small smooth knobs, rubber pads with backlit legends, small choice keys; its own colours are black metal under a violet light.
+Like a portable recorder: black metal, violet light, small smooth knobs and rubber buttons with lit labels.
 
 - Design system: [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio.md)
 - Package: [`studio_ui`](https://pub.dev/packages/studio_ui), added with `flutter pub add studio_ui`
 
 ## What it changes
 
-- Legends: printed → backlit
-- Key travel: 100% → 160%
+- Labels: printed → backlit
+- Button travel: 100% → 160%
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `StudioApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `StudioApp` the settings that `main` gives it.
 
 ```dart
 // Field recorder, a preset of Studio.
@@ -128,7 +128,7 @@ final StudioPreset fieldRecorder = (
     brightness,
     indicator: const Color(0xFFB38CFF),
     finish: const Color(0xFF26262A),
-    lightInk: const Color(0xFF5E36B8),
+    lightInk: const Color(0xFF5C33B6),
   ),
 );
 ```

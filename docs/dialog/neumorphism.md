@@ -48,11 +48,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that identifies the dialog.
-- `message`: Text below the heading.
-- `actions`: Actions below the message.
-- `content`: Additional widgets inside the raised surface.
-- `mark`: Illustration above the title.
+- `title`: The title, usually a `Text`.
+- `message`: The text below the title.
+- `actions`: The buttons, the main one last.
+- `content`: Widgets below the message, such as a field.
+- `mark`: An icon or a picture above the title.
 
 API: [NeumorphicDialog](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicDialog-class.html)
 

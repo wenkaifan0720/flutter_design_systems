@@ -62,7 +62,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The pairs, in order.
+- `entries`: The terms and values, in order.
 
 API: [StudioDescriptionList](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioDescriptionList-class.html)
 

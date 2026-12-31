@@ -58,12 +58,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: What it holds.
-- `padding`: The padding inside its line.
-- `onTap`: Called on a press; it is a key when given.
-- `featured`: Whether it is the one to look at first.
-- `semanticLabel`: Its name for a screen reader, when it is a key.
-- `style`: Overrides, over `SketchThemeData.cardStyle`: `RawStyle.backgroundColor` its paper, `RawStyle.sideColor` its line, `RawStyle.corners` each corner's step (the two top corners rounder than the foot, say).
+- `child`: The content.
+- `padding`: The space between the card's edge and `child`; null uses the style's, or else 16.
+- `onTap`: Called when it is pressed; null for a card that isn't a button.
+- `featured`: Whether it stands out, with a stronger outline.
+- `semanticLabel`: The name for a screen reader.
+- `style`: The style; it overrides `SketchThemeData.cardStyle`.
 
 API: [SketchCard](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchCard-class.html)
 

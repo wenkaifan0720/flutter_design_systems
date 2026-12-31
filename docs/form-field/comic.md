@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Visible name for the entry.
-- `helperText`: Instruction displayed beside the entry.
-- `errorText`: Validation message for a one-letter project name.
+- `label`: The label, also the name for a screen reader.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
 
 API: [ComicFormField](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicFormField-class.html)
 

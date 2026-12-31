@@ -60,7 +60,7 @@ void main() => runApp(
 ## Parameters
 
 - `avatars`: The avatars.
-- `max`: How many show before the rest are counted.
+- `max`: How many are shown before the rest are counted.
 - `size`: Each one's size.
 
 API: [GlossAvatarGroup](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossAvatarGroup-class.html)

@@ -46,9 +46,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `lines`: The lines, each with its change and its number.
-- `label`: The name of the file.
-- `lineNumbers`: Shows the numbers.
+- `lines`: The lines, in order.
+- `label`: A title, such as the language or the name of the file.
+- `lineNumbers`: Whether the lines have numbers.
 - `onCopy`: Called after the code was copied.
 
 API: [ComicCodeBlock](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicCodeBlock-class.html)

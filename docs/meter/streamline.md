@@ -111,19 +111,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The measure: how far the glass is lit along the slot.
-- `min`: The slot's empty end.
-- `max`: The slot's full end.
-- `low`: Below it, the measure is low.
-- `high`: Above it, the measure is high.
-- `optimum`: The best measure, which decides which range is good: jade glass there, amber in the fair range, red in the bad.
-- `semanticLabel`: What is measured, for a screen reader.
-- `semanticValue`: How a screen reader says the measure.
-- `parts`: The parts of a meter with several colours: a name and an amount each.
-- `total`: The whole the parts belong to.
-- `freeLabel`: Names what is left of the whole.
-- `formatValue`: Writes an amount in words.
-- `onActivePartChanged`: Receives the part people point at, tap or reach with the arrow keys.
+- `value`: The value.
+- `min`: The value of an empty bar.
+- `max`: The value of a full bar.
+- `low`: Values below this are low.
+- `high`: Values above this are high.
+- `optimum`: The best value, which decides which of the ranges is good.
+- `semanticLabel`: What it measures, for a screen reader.
+- `semanticValue`: The value in words, as "72 of 100 seats", for a screen reader; null says the percentage.
+- `parts`: The parts, in order, for `StreamlineMeter.parts`; null for a meter of one value.
+- `total`: The whole that the `parts` belong to.
+- `freeLabel`: The name of what is left of `total`, as "Free", which can then be picked too; null leaves it empty.
+- `formatValue`: Writes the value of one of the `parts`, as "84.2 GB"; null writes the number in the user's language.
+- `onActivePartChanged`: Called with the index of the part that is picked, with the length of `parts` for what is free, or with null for none.
 
 API: [StreamlineMeter](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineMeter-class.html)
 

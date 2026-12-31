@@ -14,7 +14,6 @@ Package: [`pixel_art_ui`](https://pub.dev/packages/pixel_art_ui), added with `fl
 ## Book a date range
 
 ```dart
-import 'package:pixel_art_ui/pixel_art_parts.dart' show RawWidgetsLocalizations;
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 
 class BookDates extends StatefulWidget {
@@ -66,7 +65,6 @@ void main() => runApp(
 ## Choose a period by its name
 
 ```dart
-import 'package:pixel_art_ui/pixel_art_parts.dart' show RawWidgetsLocalizations;
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 
 class NamedRanges extends StatefulWidget {
@@ -128,14 +126,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The days chosen; null shows hintText.
-- `onChanged`: Called with a whole span, or null when it is cleared; null turns the field off.
+- `value`: The chosen range; null shows `hintText`.
+- `onChanged`: Called with the range when both ends are chosen, or with null when it is cleared; null disables it.
 - `firstDate`: The first day that can be chosen.
-- `lastDate`: The last.
-- `labelText`: What it asks for, over it.
-- `currentDate`: Today; the clock's when null.
-- `clearable`: Whether a Clear key stands under the calendar while a span is chosen.
-- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
+- `lastDate`: The last day that can be chosen.
+- `labelText`: The label.
+- `currentDate`: The day marked as today; the device's date when null.
+- `clearable`: Whether the calendar has a button that clears the range.
+- `namedRanges`: Ranges to choose by name, such as "Last 7 days", beside or above the calendar.
 
 API: [PixelDateRangePicker](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelDateRangePicker-class.html)
 

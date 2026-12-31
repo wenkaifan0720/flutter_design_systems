@@ -39,10 +39,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `anchor`: Builds the control that opens the popover.
-- `child`: Supplies the note inside the open panel.
-- `semanticLabel`: Names the panel for assistive technology.
-- `width`: Sets the preferred width of the open panel.
+- `anchor`: Builds the button that opens it.
+- `child`: What is in the card.
+- `semanticLabel`: The name of the card for a screen reader.
+- `width`: Its greatest width.
 
 API: [LedgerPopover](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerPopover-class.html)
 

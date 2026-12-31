@@ -59,8 +59,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: Its entries.
-- `style`: Overrides, over `CarbonThemeData.timelineStyle`: the filled dots (`RawStyle.backgroundColor`), the line and the rings of what is to come (`RawStyle.side`, else `RawStyle.sideColor`; the side's width is the stroke's), each title's text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the padding round it and its size.
+- `entries`: The events, oldest first.
+- `style`: Its style, over `CarbonThemeData.timelineStyle`.
 
 API: [CarbonTimeline](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonTimeline-class.html)
 

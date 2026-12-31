@@ -1,6 +1,6 @@
 # Frosted Glass
 
-Frosted Glass for Flutter: translucent panels with bright edges over a softly coloured background, and one solid button for the main action, in light and dark mode.
+A glassmorphic design system for Flutter: panels of frosted glass with bright edges over a softly coloured background, and one solid button. Numbers are set large, and the solid button is for the main action. It suits an app with few things on a page and a calm look, such as money, weather or health.
 
 General: for apps that follow an established design language.
 
@@ -13,6 +13,8 @@ General: for apps that follow an established design language.
 ```sh
 flutter pub add frosted_ui
 ```
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
@@ -34,24 +36,85 @@ void main() => runApp(
         title: Text('Books'),
       ),
       body: FrostedListTile(
-        title: Text('Stoner'),
-        meta: Text('John Williams'),
+        title: Text('Middlemarch'),
       ),
     ),
   ),
 );
 ```
 
+## Build an app
+
+`FrostedApp` takes the place of `MaterialApp`; for a router there is `FrostedApp.router`. To keep your `MaterialApp`, put a `FrostedHost` in its `builder:`.
+
+`FrostedAppShell` is the frame of an app. It shows the main pages in a floating bar at the bottom of a phone and in a sidebar from 1024 logical pixels wide. Each of them keeps the pages that were opened from it.
+
+Each page is a `FrostedScaffold`: a top bar, the content and a `footer` for its buttons. `maxWidth` holds all three to one column. Its body scrolls by itself, so a `Row` in it can't stretch to the height of the page.
+
+`FrostedTextFormField` takes part in Flutter's `Form` and shows its error under the field.
+
+## Change the colours
+
+Make a theme from one accent colour, for light and for dark mode:
+
+```dart
+FrostedApp(
+  theme: FrostedThemeData.from(
+    accent: const Color(0xFF00834A),
+    brightness: Brightness.light,
+  ),
+  darkTheme: FrostedThemeData.from(
+    accent: const Color(0xFF00834A),
+    brightness: Brightness.dark,
+  ),
+  home: const HomePage(),
+)
+```
+
+## Change the glass
+
+`FrostedThemeData.copyWith` takes these for the whole app:
+
+| Value | What it changes |
+| --- | --- |
+| `thickness` | How much the glass blurs and how milky it is, from `FrostedGlassThickness.ultraThin` to `ultraThick`. |
+| `backdrop` | What is behind the glass: `FrostedBackdrop.dawn()`, `night()`, `plain(color)`, `image(provider)` or `decoration(decoration)`. |
+| `shapeScheme` | How round the corners are. |
+| `density` | How tall controls are: `FrostedDensity.standard`, `comfortable` or `compact`. |
+| `typeface`, `displayTypeface` | Your own typefaces, for text and for titles. |
+| `motion` | The animations. `FrostedMotion.still` turns them off. |
+| `components` | A style for every component of one kind. |
+
+A component's own `style` changes that one. On a card, glass is a little brighter and doesn't blur again; To draw it as on the page, put it in a `FrostedMergeScope` with `merge: FrostedMerge.separate`.
+
+To change more, copy a component's source into your app. What it is drawn with is in `package:frosted_ui/frosted_parts.dart`.
+
+## Keep pages fast
+
+The panels of a page share one blur, so many cards cost little more than one. Put rows in one `FrostedListSection` rather than in a card each. Every bar, menu and sheet over the page adds a blur of its own.
+
+For a panel of your own use a `FrostedSurface`. A browser blurs a `BackdropFilter` again in every frame.
+
+## Languages and accessibility
+
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- Give every control without text a `semanticLabel`.
+- The glass of a focused control clears and its edge lights up.
+- Pages work up to a text size of 200 %: controls get taller.
+- The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
+
+In a widget test that draws text, load the fonts first: `setUpAll(frostedLoadFonts)`.
+
 ## Style presets
 
-Default is the package’s own. The others are Dart code to copy into the app: [`presets/frosted_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted/code/presets/frosted_presets.dart). Each link leads to one of them.
+Default is how the package looks without a preset. The others are Dart code to copy into the app: [`presets/frosted_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted/code/presets/frosted_presets.dart). Each link leads to one of them.
 
-- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/frosted/default.md): Frosted Glass for Flutter: translucent panels with bright edges over a softly coloured background, and one solid button for the main action, in light and dark mode.
-- [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/frosted/studio.md): A work tool: a plain ground, faint light, compact controls 36 tall, small square checks, tighter corners, one typeface, quick motion, tinted chosen rows.
-- [Wallpaper](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/frosted/wallpaper.md): Glass over a picture: the thickest frost and a coarse grain, the light from the upper left, roomy controls 56 tall with large choices, Bricolage throughout, rounder corners.
-- [Porcelain](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/frosted/porcelain.md): Solid panes on a plain ground, in porcelain blue, corners half as round, square-cut checks and switch, edged fields and chips, the chosen row in the accent's tint: glass where it helps, none where it doesn't.
-- [Thick glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/frosted/thick.md): Heavy, frosted panes with a fine grain, a soft rim, moulded corners and checks, tall controls lifted deeper: calm and tactile.
-- [Clear](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/frosted/clear.md): The thinnest glass with a bright rim over a smooth sweep of the palette's light, glowing over the night's ground after dark, small choices and slim controls with half the lift: crisp and airy.
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/frosted/default.md)
+- [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/frosted/studio.md): For work: a plain background, compact controls, smaller corners, one typeface and fast animations.
+- [Wallpaper](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/frosted/wallpaper.md): The thickest glass over a picture, with tall controls, rounder corners and the typeface Bricolage.
+- [Porcelain](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/frosted/porcelain.md): Solid panels on a plain background, in porcelain blue, with smaller corners and outlined fields and chips.
+- [Thick glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/frosted/thick.md): Thick glass with a fine grain and a soft edge, and tall controls that stand out more.
+- [Clear](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/frosted/clear.md): The thinnest glass with a bright edge over soft colours, with small checkboxes and slim controls.
 
 Studio, as an example:
 
@@ -112,5 +175,5 @@ The text of each, with its code in Frosted Glass, is at `https://wenkaifan0720.g
 
 ## More in Frosted Glass
 
-- [FrostedBackdropView](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedBackdropView-class.html): The light behind the glass, laid over its box.
-- [FrostedPanel](https://pub.dev/documentation/frosted_ui/latest/frosted_parts/FrostedPanel-class.html): The floating glass panel that menus stand on.
+- [FrostedBackdropView](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedBackdropView-class.html): Draws a `backdrop`, or the theme's when that is null.
+- [FrostedPanel](https://pub.dev/documentation/frosted_ui/latest/frosted_parts/FrostedPanel-class.html): The panel of thick glass on which menus, popovers and lists open.

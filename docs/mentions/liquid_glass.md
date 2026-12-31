@@ -102,8 +102,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `child`: The text field, with a RawMentionsController.
+- `triggers`: The characters that open suggestions, such as @, and what each one finds.
+- `child`: The text field, with a `RawMentionsController`.
 
 API: [GlassMentions](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassMentions-class.html)
 

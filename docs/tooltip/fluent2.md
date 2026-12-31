@@ -44,10 +44,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: Hint for the button in its current state.
-- `child`: The control that owns the hint.
-- `position`: Preferred position relative to the control.
-- `withArrow`: Draws the pointer toward the control.
+- `message`: The text.
+- `child`: The control.
+- `position`: Where it opens.
+- `withArrow`: Whether an arrow points at `child`.
 
 API: [Fluent2Tooltip](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Tooltip-class.html)
 

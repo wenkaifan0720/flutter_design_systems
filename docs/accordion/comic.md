@@ -52,12 +52,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The sections, `ComicDisclosure`s each with a `value`, in reading order.
-- `multiple`: Whether more than one section may stand open; false here.
-- `initiallyExpanded`: The values of the sections open at first.
-- `expanded`: The open sections' values, when the caller keeps them.
-- `onExpansionChanged`: Called with the open sections' values after a press.
-- `collapsible`: Whether the open section may be shut again.
+- `children`: The disclosures, each with a value.
+- `multiple`: Whether several sections can be open at once.
+- `initiallyExpanded`: The values of the sections that are open at first, when `expanded` is null.
+- `expanded`: The values of the open sections; null keeps them inside, starting with `initiallyExpanded`.
+- `onExpansionChanged`: Called with the values of the open sections when one opens or closes.
+- `collapsible`: Whether the last open section can be closed.
 
 API: [ComicAccordion](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicAccordion-class.html)
 

@@ -65,7 +65,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `menus`: Top-level menus and their ordered commands.
+- `menus`: The menus, in order.
 
 API: [ApplianceMenuBar](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceMenuBar-class.html)
 

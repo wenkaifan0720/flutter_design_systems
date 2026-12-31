@@ -61,9 +61,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that describes the failure.
-- `message`: Explains the failure.
-- `onRetryPressed`: Handles the retry button.
+- `title`: What went wrong.
+- `message`: More about it, such as what to do.
+- `onRetryPressed`: Called by the button "Try again"; null shows no button.
 
 API: [LedgerErrorState](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerErrorState-class.html)
 

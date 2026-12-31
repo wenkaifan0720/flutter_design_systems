@@ -144,17 +144,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Where the two handles stand.
-- `onChanged`: Called while one is dragged; null turns it off.
-- `min`: Its least value.
-- `max`: Its largest value.
-- `divisions`: How many steps it has; any value when null.
-- `minGap`: The least there is between the two.
-- `marks`: Words under some of its values, each with a dot on the line.
-- `startLabel`: What a screen reader calls the first handle.
-- `endLabel`: What a screen reader calls the second one.
-- `tooltip`: What a handle's bubble says for a value; the number when null.
-- `semanticFormatterCallback`: What a screen reader says for a value; the bubble's words when null.
+- `values`: The start and the end of the range.
+- `onChanged`: Called with the new range while it changes; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `divisions`: The number of steps; when null, any value can be chosen.
+- `minGap`: The smallest distance between the start and the end.
+- `marks`: Labels below some of the values, each with a dot on the line.
+- `startLabel`: The name of the first handle for a screen reader; "Range start" in the app's language when null.
+- `endLabel`: The name of the second handle for a screen reader; "Range end" in the app's language when null.
+- `tooltip`: Returns the text above the handle for a value; the number when null.
+- `semanticFormatterCallback`: Returns what a screen reader says for a value; when null, the text above the handle.
 
 API: [AntRangeSlider](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntRangeSlider-class.html)
 

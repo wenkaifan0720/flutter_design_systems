@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: Total number of pages.
-- `selectedIndex`: Zero-based position of the current page.
-- `onPageChanged`: Receives the position requested by a dot.
+- `pageCount`: The number of pages.
+- `selectedIndex`: The index of the current page.
+- `onPageChanged`: Called with the page of the pressed dot; when null, the dots only show the page.
 
 API: [ComicPageDots](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicPageDots-class.html)
 

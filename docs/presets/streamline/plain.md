@@ -1,6 +1,6 @@
 # Plain, a preset of Streamline
 
-Brushed chrome with no reflection and no ornament.
+Brushed chrome without reflections or ornament.
 
 - Design system: [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/streamline.md)
 - Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `flutter pub add streamline_ui`
@@ -9,12 +9,12 @@ Brushed chrome with no reflection and no ornament.
 
 - Chrome: mirror → brushed
 - Reflection: 50% → 0%
-- Lamp: 100% → 30%
+- Lamp glow: 100% → 30%
 - Ornament: on → off
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `StreamlineApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `StreamlineApp` the settings that `main` gives it.
 
 ```dart
 // Plain, a preset of Streamline.

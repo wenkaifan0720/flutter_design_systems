@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Score currently shown by the marks.
-- `semanticLabel`: Names what the reader is rating.
-- `onChanged`: Receives the new score.
+- `value`: The rating, 0 to `max`.
+- `semanticLabel`: The name for a screen reader.
+- `onChanged`: Called with the new rating; null disables it.
 
 API: [BrutalRating](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalRating-class.html)
 

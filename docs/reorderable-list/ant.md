@@ -65,14 +65,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows' items, in order.
-- `onReorder`: Called to move the item at `from` to `to`, counted once it has left.
-- `labelOf`: An item's words, for its row and for a screen reader.
-- `itemBuilder`: What stands in a row; its `labelOf` when null.
-- `keyOf`: What names an item for good; the item itself when null.
-- `longPressToDrag`: Whether a long press anywhere on a row picks it up.
-- `shrinkWrap`: Whether the list is as tall as its rows; else it fills its place and scrolls.
-- `controller`: Its scroll position.
+- `items`: The items, in order.
+- `onReorder`: Called to move the item at `from` to `to`.
+- `labelOf`: The label of an item, for its row and for a screen reader.
+- `itemBuilder`: Builds the content of a row; the label when null.
+- `keyOf`: The key of an item, different for each; the item itself when null.
+- `longPressToDrag`: Whether a long press on a row moves it.
+- `shrinkWrap`: Whether it is as tall as its rows; when false, it fills its parent and scrolls.
+- `controller`: The controller for scrolling; null creates one.
 
 API: [AntReorderableList](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntReorderableList-class.html)
 

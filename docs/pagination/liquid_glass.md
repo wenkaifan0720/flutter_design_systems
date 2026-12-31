@@ -55,11 +55,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `index`: The page shown, from 0.
+- `index`: The page shown, counted from 0: the first is 0, though its place says 1.
 - `count`: How many pages there are.
-- `onChanged`: Called with the page a key or a chevron goes to; off when null.
-- `window`: Which pages show around the one shown, and where "…" folds the rest.
-- `semanticLabel`: What a screen reader calls the row.
+- `onChanged`: Called with the page a place, the menu or a step goes to; off when null.
+- `window`: Which pages have places around the one shown, and where "…" folds the rest.
+- `semanticLabel`: The name for a screen reader.
 
 API: [GlassPagination](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassPagination-class.html)
 

@@ -60,8 +60,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: How much is done, from 0 to 1; null: under way, amount unknown.
-- `semanticLabel`: What is under way, for a screen reader.
+- `value`: How much is done, 0 to 1; null when it isn't known.
+- `semanticLabel`: The name for a screen reader.
 
 API: [StreamlineProgressBar](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineProgressBar-class.html)
 

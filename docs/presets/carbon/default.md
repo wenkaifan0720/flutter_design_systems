@@ -1,13 +1,13 @@
-# White, a preset of IBM Carbon
+# White, how IBM Carbon looks without a preset
 
-IBM Carbon for Flutter, an independent implementation of IBM's Carbon Design System: its four themes, layers, IBM Plex type, icons, sizes, focus and components.
+A design system for Flutter based on IBM's Carbon: square grey surfaces, thin lines, IBM Plex, and blue buttons and links. Not affiliated with or endorsed by IBM.
 
 - Design system: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md)
 - Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `CarbonApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `CarbonApp` the settings that `main` gives it.
 
 ```dart
 // IBM Carbon as it ships.

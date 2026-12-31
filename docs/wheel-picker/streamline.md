@@ -63,12 +63,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The drums, each a `StreamlineWheelColumn`.
-- `selection`: Each drum's chosen index.
-- `onChanged`: Called with each new choice; null disables it.
-- `semanticLabel`: What a screen reader calls it.
-- `visibleItemCount`: How many items each drum shows.
-- `autofocus`: Whether it takes focus when it appears.
+- `columns`: The wheels.
+- `selection`: The index each wheel is at.
+- `onChanged`: Called with each new selection; null disables it.
+- `semanticLabel`: The name for a screen reader.
+- `visibleItemCount`: How many items of a wheel show; 3 suits a small space.
+- `autofocus`: Whether the first wheel takes the focus when it first appears.
 
 API: [StreamlineWheelPicker](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineWheelPicker-class.html)
 

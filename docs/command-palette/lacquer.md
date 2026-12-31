@@ -60,11 +60,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `commands`: The commands it searches.
-- `onSelected`: A command run (after its own `LacquerCommand.onPressed`).
-- `hintText`: What the empty field says; null: "Search".
-- `empty`: The widget shown when there are no results.
-- `autofocus`: Whether the field takes the focus once built.
+- `commands`: The commands to search in.
+- `onSelected`: Called with the command the user chose, after its own `LacquerCommand.onPressed`.
+- `hintText`: Shown while the field is empty; "Search" in the app's language when null.
+- `empty`: Shown when nothing matches; "No results" in the app's language when null.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [LacquerCommandPalette](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerCommandPalette-class.html)
 

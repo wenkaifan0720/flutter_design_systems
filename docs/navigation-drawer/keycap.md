@@ -62,9 +62,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The destinations.
-- `selectedIndex`: The current place.
-- `onDestinationSelected`: Called with the place chosen.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the pressed destination.
 
 API: [KeycapSideNavigation](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapSideNavigation-class.html)
 

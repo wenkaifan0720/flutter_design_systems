@@ -58,10 +58,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Name of the primary action.
-- `onPressed`: Saves the current draft.
-- `actions`: Supplies the alternate save action.
-- `menuLabel`: Names the control that opens the alternate action.
+- `label`: The label.
+- `onPressed`: Called when the button is pressed; null disables it with its menu.
+- `actions`: The actions in the menu.
+- `menuLabel`: The name of the arrow for a screen reader; null takes one in the app's language.
 
 API: [RetroDesktopSplitButton](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopSplitButton-class.html)
 

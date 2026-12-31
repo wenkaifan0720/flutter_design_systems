@@ -70,7 +70,7 @@ class _FormatNoteState extends State<FormatNote> {
             selected: underline,
             onPressed: () => setState(() => underline = !underline),
           ),
-          LacquerButton(
+          LacquerButton.text(
             onPressed: () => setState(() => bold = italic = underline = false),
             child: const Text('Clear formatting'),
           ),
@@ -98,10 +98,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the toolbar for assistive technology.
-- `children`: Bold, Italic and Underline toggles and Clear formatting, in reading order.
-- `direction`: Along a row, or down a column.
-- `overflowBuilder`: Builds a More control for the controls that do not fit; null: the line scrolls instead.
+- `semanticLabel`: The name for a screen reader.
+- `children`: The buttons.
+- `direction`: Whether they are side by side or below each other.
+- `overflowBuilder`: Builds the button for the controls that don't fit, given their indexes in `children`; when null, the row scrolls.
 
 API: [LacquerToolbar](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerToolbar-class.html)
 

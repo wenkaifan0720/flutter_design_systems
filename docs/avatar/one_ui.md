@@ -58,11 +58,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `initials`: Up to three characters: two initials, or a count such as `+12`.
-- `size`: The diameter of the avatar.
-- `semanticLabel`: The person's name, for a screen reader.
-- `image`: A picture to show instead of the initials.
-- `active`: Whether the person is active now. An active avatar has a green dot.
+- `initials`: One or two letters.
+- `size`: Its width, if a `OneAvatarGroup` doesn't set one.
+- `semanticLabel`: The name for a screen reader, if it isn't written beside it.
+- `image`: The picture.
+- `active`: Whether the person is active now, which shows a green dot.
 
 API: [OneAvatar](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneAvatar-class.html)
 

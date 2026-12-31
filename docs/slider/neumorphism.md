@@ -55,12 +55,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Current volume on the track.
-- `max`: Highest volume the thumb can reach.
-- `divisions`: Number of equal intervals on the track.
-- `semanticLabel`: Names the volume control.
-- `valueLabel`: Formats the value a screen reader hears, and the values a step either side.
-- `onChanged`: Receives the new volume.
+- `value`: The value.
+- `max`: The largest value.
+- `divisions`: The number of steps; null moves freely.
+- `semanticLabel`: The name for a screen reader.
+- `valueLabel`: Writes the value for a screen reader, such as "20 minutes"; null reads the number.
+- `onChanged`: Called as the value changes; null disables the slider.
 
 API: [NeumorphicSlider](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicSlider-class.html)
 

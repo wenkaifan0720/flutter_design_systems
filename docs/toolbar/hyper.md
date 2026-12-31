@@ -109,13 +109,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The buttons, in reading order.
-- `semanticLabel`: The name of the toolbar, for a screen reader.
-- `direction`: Whether the buttons are in a row or in a column.
-- `overflowBuilder`: Builds a More button for the buttons that do not fit. Without it the row scrolls.
-- `framed`: Whether the tools stand on a bar of their own. Over a picture that bar is glass.
-- `isFloating`: Whether the bar floats over the page, with a shadow and frosted glass, as a phone's bar of places does.
-- `style`: The feel for this toolbar: `corners` is how round it is, and `glass` changes it over a picture.
+- `children`: The tools.
+- `semanticLabel`: The name for a screen reader.
+- `direction`: Whether it is horizontal or vertical.
+- `overflowBuilder`: Builds the menu for the tools that don't fit, from their numbers in `children`.
+- `framed`: Whether it has a background.
+- `isFloating`: Whether it is above the page, as the navigation bar of a phone is, and not on it.
+- `style`: Its style, over `HyperThemeData.toolbarStyle`: the background, the corners and the space inside.
 
 API: [HyperToolbar](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperToolbar-class.html)
 

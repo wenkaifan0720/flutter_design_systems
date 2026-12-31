@@ -39,11 +39,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `anchorBuilder`: Builds the control that opens the popover.
-- `builder`: Supplies the note inside the open panel.
-- `semanticLabel`: Names the panel for assistive technology.
-- `width`: Sets the preferred width of the open panel.
-- `align`: Aligns the panel with its anchor.
+- `anchorBuilder`: Builds the button.
+- `builder`: Builds the content.
+- `semanticLabel`: The name for a screen reader.
+- `width`: The largest width.
+- `align`: How it is aligned with the button.
 
 API: [ComicPopover](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicPopover-class.html)
 

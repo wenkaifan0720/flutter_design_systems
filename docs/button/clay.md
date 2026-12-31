@@ -53,12 +53,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The widget shown on the control.
-- `onPressed`: Called on a press; null turns the key off.
+- `child`: The label, usually a `Text`.
+- `onPressed`: Called when it is pressed; null disables it.
 - `icon`: An icon before the label.
-- `onLongPress`: Called on a long press.
-- `isDestructiveAction`: Whether the action destroys something: destructive text, or a destructive filled button under ClayButton.filled.
-- `style`: This key's own style, over ClayThemeData's part theme for its kind.
+- `onLongPress`: Called when it is held.
+- `isDestructiveAction`: Whether the action destroys something, such as deleting.
+- `style`: The style; it overrides the one for this kind of button in the theme: `ClayThemeData.buttonStyle`, `ClayThemeData.filledButtonStyle` or `ClayThemeData.textButtonStyle`.
 
 API: [ClayButton](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayButton-class.html)
 

@@ -50,15 +50,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The rating: how many jewel lamps are lit.
-- `onChanged`: Called with each new rating; null disables it.
-- `count`: How many lamps.
-- `allowHalf`: Whether half a lamp can be chosen.
-- `readOnly`: Whether it only shows the rating.
-- `size`: A lamp's size.
-- `semanticLabel`: What a screen reader calls it.
-- `focusNode`: Its focus.
-- `autofocus`: Whether it takes focus when it appears.
+- `value`: The rating, from 0 to `count`.
+- `onChanged`: Called with the new rating; null disables it.
+- `count`: The number of lights.
+- `allowHalf`: Whether halves can be set.
+- `readOnly`: Whether it only shows a rating, without focus or input.
+- `size`: The width and height of each light.
+- `semanticLabel`: The name for a screen reader.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [StreamlineRating](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineRating-class.html)
 

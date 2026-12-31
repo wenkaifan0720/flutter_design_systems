@@ -43,11 +43,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What it asks or tells.
-- `message`: More about it, in grey.
-- `actions`: Its answers: each closes the alert and then does what it does.
-- `GlassAlertAction`: An answer: its words, what it does, and whether it destroys something or puts the question away.
-- `GlassConfirmationDialog`: An alert held open by the app, for a question it asks from a button.
+- `title`: The title of the alert.
+- `message`: A text below the title.
+- `actions`: The buttons. Each closes the alert and then does what it does.
+- `GlassAlertAction`: An answer: its label, what it does, and whether it destroys something.
+- `GlassConfirmationDialog`: A question with a few answers beside the button that asks it.
 
 API: [showGlassAlert](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/showGlassAlert.html)
 

@@ -107,17 +107,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Current meter level from 0 to 1.
-- `label`: Optional condensed label above the bar.
-- `valueText`: Optional right-aligned mono readout; defaults to percentage.
-- `warningAt`: Threshold above which the gauge turns to `CyberdeckColors.warning`.
-- `dangerAt`: Threshold above which the gauge turns to `CyberdeckColors.danger`.
-- `style`: Overrides, over `CyberdeckThemeData.progressStyle`.
-- `parts`: The parts of a meter with several colours: a name and an amount each.
-- `total`: The whole the parts belong to.
-- `freeLabel`: Names what is left of the whole.
-- `formatValue`: Writes an amount in words.
-- `onActivePartChanged`: Receives the part people point at, tap or reach with the arrow keys.
+- `value`: How much is used, from 0 to 1.
+- `label`: The label above it.
+- `valueText`: The value as text; null is a percentage.
+- `warningAt`: The value from which it has the colour `CyberdeckColors.warning`.
+- `dangerAt`: The value from which it has the colour `CyberdeckColors.danger`.
+- `style`: Its style, over `CyberdeckThemeData.meterStyle` and `CyberdeckThemeData.progressStyle`, as `CyberdeckProgressBar.style`.
+- `parts`: What the meter is made of, for `CyberdeckMeter.parts`.
+- `total`: The total.
+- `freeLabel`: The label of what is free, which can then be chosen too; null shows none.
+- `formatValue`: Writes a value, for example with a unit; null writes only the number.
+- `onActivePartChanged`: Called with the index of the chosen one in `parts`; the length of `parts` is for what is free, and null for none.
 
 API: [CyberdeckMeter](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckMeter-class.html)
 

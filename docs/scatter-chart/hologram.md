@@ -60,18 +60,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The series, each a `HologramScatterSeries` of x and y points; with more than one, a legend stands under the plot.
-- `semanticLabel`: What it shows, said first by a screen reader.
-- `height`: Its height, the labels included.
-- `valueFormat`: How its y values are written, with their unit.
-- `formatX`: How its x values are written; the reader's numbers when null.
-- `semanticSummary`: The data in a sentence for a screen reader, in place of its own.
-- `interaction`: What touches and clicks do.
-- `emptyLabel`: What the plot says with nothing to show.
-- `onActivePointChanged`: Called when the picked point changes.
-- `focusNode`: Its focus, to move it from outside.
-- `autofocus`: Whether it takes the focus when it first shows.
-- `style`: Overrides, over `HologramThemeData.chartStyle`: the scale's words (`foregroundColor`, `textStyle`).
+- `series`: The series.
+- `semanticLabel`: The name for a screen reader.
+- `height`: The height, with the labels.
+- `valueFormat`: How the y values are written.
+- `formatX`: The text for an x value; null writes the number as in the user's language.
+- `semanticSummary`: What a screen reader says about the values; null describes them.
+- `interaction`: How it reacts to the pointer and to touch.
+- `emptyLabel`: The text when there are no values; null uses "No results" in the user's language.
+- `onActivePointChanged`: Called with the highlighted point, or with null when there is none.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `style`: Its style, over `HologramThemeData.chartStyle`.
 
 API: [HologramScatterChart](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramScatterChart-class.html)
 

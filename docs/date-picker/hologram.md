@@ -18,7 +18,6 @@ Enter or Space opens the calendar with the keys on its days: the arrows move the
 
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class SetDueDate extends StatefulWidget {
   const SetDueDate({super.key});
@@ -66,20 +65,20 @@ void main() => runApp(
 ## Parameters
 
 - `value`: The chosen day; null shows `hintText`.
-- `onChanged`: Called with the day chosen, or null when it is cleared; null turns the field off.
-- `firstDate`: The first day it offers.
-- `lastDate`: The last day it offers.
-- `labelText`: What it asks for, over it.
-- `hintText`: Words shown while no day is chosen.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it, in place of `helperText`.
-- `required`: Whether a day is required: a star after the label, and said.
-- `currentDate`: Today; null: the clock's.
-- `selectableDayPredicate`: Whether a day may be chosen; null: every day between the bounds.
-- `clearable`: Whether a Clear key stands under the calendar while a day is chosen.
-- `focusNode`: Its focus; null: its own.
-- `style`: Overrides for the field, over `HologramThemeData.datePickerStyle`: the light (`sideColor`), the words (`foregroundColor`, `textStyle`), the glyph (`iconColor`, `iconSize`), the room and height (`padding`, `minimumSize`), the corners (`borderRadius`) and the cursor (`mouseCursor`).
-- `calendarStyle`: Overrides for the calendar it opens, as `HologramCalendar.style` reads them.
+- `onChanged`: Called with the chosen day, or with null when it is removed; null disables the field.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `labelText`: The label above it.
+- `hintText`: Shown while nothing is chosen.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, shown instead of `helperText`.
+- `required`: Whether it has to be filled in.
+- `currentDate`: The day to mark as today; null uses the date of the device.
+- `selectableDayPredicate`: Whether a day can be chosen; null allows all days from `firstDate` to `lastDate`.
+- `clearable`: Whether there is a button below the calendar to remove the date.
+- `focusNode`: The focus node; null creates one.
+- `style`: The style of the field, over `HologramThemeData.datePickerStyle`.
+- `calendarStyle`: The style of the calendar, as `HologramCalendar.style`.
 
 API: [HologramDatePicker](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramDatePicker-class.html)
 

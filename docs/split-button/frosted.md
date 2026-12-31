@@ -57,9 +57,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Name of the primary action.
-- `onPressed`: Saves the current draft.
-- `actions`: Supplies the alternate save action.
+- `label`: The label of the button.
+- `onPressed`: Called when the button is pressed; null disables it.
+- `actions`: The actions of the menu.
 
 API: [FrostedSplitButton](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedSplitButton-class.html)
 

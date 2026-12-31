@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The main heading or row label.
-- `trailing`: Places content at the reading end.
+- `title`: Its text.
+- `trailing`: The text at its end, such as a number.
 
 API: [TermSectionHeader](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermSectionHeader-class.html)
 

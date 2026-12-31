@@ -61,11 +61,11 @@ void main() => runApp(
 - `value`: Checked (true), clear (false) or mixed (null, with `tristate`).
 - `onChanged`: Called with the new value when it is tapped: true for a clear or a mixed box, false for a checked one.
 - `tristate`: Whether `value` may be null, drawn mixed.
-- `label`: Its words, after the box (before it, right to left).
+- `label`: The label, after the box.
 - `size`: How large it is drawn.
 - `semanticLabel`: What a screen reader calls it; its `label`'s words when null.
-- `focusNode`: Its focus node, when the caller moves focus itself.
-- `autofocus`: Whether it takes the focus when it is first shown.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [GlassCheckbox](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassCheckbox-class.html)
 

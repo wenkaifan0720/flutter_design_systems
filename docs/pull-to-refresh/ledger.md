@@ -74,7 +74,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: Returns a future that completes when the list has finished updating.
+- `onRefresh`: Loads the list; the indicator is shown until it is done.
 - `child`: The scroll view.
 
 API: [LedgerPullToRefresh](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerPullToRefresh-class.html)

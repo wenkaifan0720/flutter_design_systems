@@ -62,7 +62,6 @@ class _FormatNoteState extends State<FormatNote> {
           ),
           const PolariscopeToolbarDivider(),
           PolariscopeButton(
-            small: true,
             onPressed: () => setState(() => bold = italic = underline = false),
             child: const Text('Clear formatting'),
           ),
@@ -90,11 +89,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: Bold, Italic and Underline toggles and Clear formatting, in reading order.
-- `semanticLabel`: Names the toolbar for assistive technology.
-- `direction`: Along a row, or down a column.
-- `overflowBuilder`: Builds a more key for the keys that do not fit; null: the row scrolls instead.
-- `framed`: Whether the keys sit on a plate.
+- `children`: The buttons and other controls, in order, with a `PolariscopeToolbarDivider` between groups.
+- `semanticLabel`: The name for a screen reader.
+- `direction`: Whether it is a row or a column.
+- `overflowBuilder`: Builds the menu for the buttons without space, given their indexes in `children`; null lets the toolbar scroll.
+- `framed`: Whether it has a background.
 
 API: [PolariscopeToolbar](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeToolbar-class.html)
 

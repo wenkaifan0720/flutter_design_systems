@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The number or word to show. Null shows a small dot.
-- `child`: The widget the badge sits on, at its top corner.
-- `tone`: The kind of message: `accent` for something new, success, warning or danger. A neutral badge is orange.
-- `semanticLabel`: What a screen reader says for the badge.
+- `label`: The number, as text; null shows a dot.
+- `child`: What it is at the corner of; null shows the badge alone.
+- `tone`: What it means; it decides the colour.
+- `semanticLabel`: The name for a screen reader; null reads the `label`.
 
 API: [OneBadge](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneBadge-class.html)
 

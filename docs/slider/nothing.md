@@ -57,20 +57,20 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The current value.
-- `onChanged`: Called with the new value as the knob moves. Null disables the slider.
+- `value`: The value.
+- `onChanged`: Called with the new value while it changes; null disables it.
 - `min`: The lowest value.
 - `max`: The highest value.
-- `divisions`: The number of steps. Null allows any value.
-- `stepButtons`: Whether minus and plus stand at the ends of a slider with `divisions`.
-- `decreaseLabel`: The name of the minus button, for a screen reader.
-- `increaseLabel`: The name of the plus button, for a screen reader.
-- `semanticLabel`: The name of the slider, for a screen reader.
-- `semanticFormatterCallback`: How a screen reader says a value. By default as a percentage.
-- `label`: The value as text. It shows above the knob while you drag, and a screen reader reads it.
-- `icon`: With `NothingSlider.thick`: an icon at its start, for example a sun or a speaker.
-- `onChangeStart`: Called when a drag starts.
-- `onChangeEnd`: Called when a drag ends.
+- `divisions`: How many steps it has; null for none.
+- `stepButtons`: Whether a slider with `divisions` has a button at each end.
+- `decreaseLabel`: The name of the button for less, for a screen reader; null takes `semanticLabel` and "−".
+- `increaseLabel`: The name of the button for more, for a screen reader; null takes `semanticLabel` and "+".
+- `semanticLabel`: The name for a screen reader.
+- `semanticFormatterCallback`: What a screen reader reads for a value; null reads it in percent.
+- `label`: The text above the knob while it moves, such as the value.
+- `icon`: The icon at the start of a high slider, such as a sun or a speaker.
+- `onChangeStart`: Called with the value when a drag starts.
+- `onChangeEnd`: Called with the value when a drag ends.
 
 API: [NothingSlider](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingSlider-class.html)
 

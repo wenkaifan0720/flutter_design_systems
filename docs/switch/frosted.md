@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the setting in both states.
-- `value`: Whether reminders are on.
-- `onChanged`: Applies the new setting immediately.
+- `semanticLabel`: Its name for a screen reader.
+- `value`: Whether it is on.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [FrostedSwitch](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedSwitch-class.html)
 

@@ -56,11 +56,11 @@ void main() => runApp(
 - `semanticLabel`: What a screen reader calls it; the words on it when null.
 - `onPressed`: What a tap, Enter or Space does.
 - `onLongPress`: What a long press does.
-- `diameter`: How large a round one is, at the usual size of text.
+- `diameter`: How large a round one is, at the usual size of text: 44 when null, or 36 where the parts have a Mac's sizes (`GlassSizes`).
 - `tint`: A colour to dye it in, for the one thing that matters most on a screen.
 - `kind`: Regular or clear glass.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [GlassButton.round](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassButton/GlassButton.round.html)
 

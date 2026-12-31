@@ -74,11 +74,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `header`: A short title above the card, in semibold grey; a screen reader hears it as a heading.
-- `footer`: Words under the card, in small grey.
+- `header`: A short title above the rows, in semibold grey; a screen reader hears it as a heading.
+- `footer`: Words under the rows, in small grey.
 - `children`: The rows.
-- `margin`: The room beside the card: 20 points on each side, as on a phone.
-- `GlassListRow`: A row of the section: its title, what more it says, and what a tap does.
+- `margin`: The room beside the rows.
+- `GlassListRow`: A row of a `GlassListSection`'s card: words, and what iOS's list puts beside them.
 
 API: [GlassListSection](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassListSection-class.html)
 

@@ -54,8 +54,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Identifies the current screen.
-- `actions`: Widgets at the action end of the bar.
+- `title`: The title.
+- `actions`: The buttons at the end.
 
 API: [ExpressiveAppBar](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveAppBar-class.html)
 

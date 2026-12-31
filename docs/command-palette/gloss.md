@@ -60,8 +60,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `commands`: Searchable action names and callbacks.
-- `hintText`: Prompt in the search field.
+- `commands`: The commands.
+- `hintText`: Shown while the field is empty; the platform's word for search when null.
 
 API: [GlossCommandPalette](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossCommandPalette-class.html)
 

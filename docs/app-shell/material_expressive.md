@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The destinations, each an icon and a label, in reading order.
-- `selectedIndex`: The place on screen.
-- `onDestinationSelected`: Receives the place the reader chooses.
-- `branches`: Builds each place’s first page; each place keeps its own pages, and choosing it again returns to its first.
+- `destinations`: The destinations, in order: three to five on a phone.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the destination pressed, also when it is the selected one, which then goes back to its first page.
+- `branches`: The first page of each destination; null with `body`.
 
 API: [ExpressiveAppShell](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveAppShell-class.html)
 

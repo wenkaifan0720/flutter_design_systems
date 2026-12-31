@@ -69,10 +69,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Daily counts in chronological order.
-- `semanticLabel`: Names the series and period.
-- `width`: Sets the width of the small plot.
-- `height`: Sets the height of the small plot.
+- `values`: The figures.
+- `semanticLabel`: What it shows, for a screen reader.
+- `width`: Its width.
+- `height`: Its height.
 
 API: [GlossSparkline](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossSparkline-class.html)
 

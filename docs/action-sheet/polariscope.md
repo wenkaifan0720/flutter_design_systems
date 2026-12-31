@@ -63,11 +63,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: A context under the app's navigator.
-- `actions`: The choices: each a `PolariscopeSheetAction` with a label, `onPressed`, an optional icon and `isDestructiveAction`.
-- `title`: A heading over the choices.
-- `message`: A line under the heading.
-- `cancelLabel`: The words on the separate Cancel plate.
+- `context`: A context inside the app, below its navigator.
+- `actions`: The actions to choose from.
+- `title`: A title above the actions.
+- `message`: A text below the title.
+- `cancelLabel`: The label of the cancel button.
 
 API: [showPolariscopeActionSheet](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/showPolariscopeActionSheet.html)
 

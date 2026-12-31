@@ -39,10 +39,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `builder`: Builds the control that opens the popover.
-- `content`: Supplies the note inside the open panel.
-- `semanticLabel`: Names the panel for assistive technology.
-- `width`: Sets the preferred width of the open panel.
+- `builder`: Builds the button, with a function to open and close the panel and whether it is open.
+- `content`: Builds the content, with a function to close the panel.
+- `semanticLabel`: The name for a screen reader.
+- `width`: The largest width.
 
 API: [StudioPopover](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioPopover-class.html)
 

@@ -53,14 +53,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Legend on the key.
-- `onPressed`: Runs the action. Pass null to disable it.
-- `icon`: Adds an icon beside the legend.
-- `onLongPress`: Optional alternate action for a held press.
-- `isDestructiveAction`: Applies the destructive action treatment.
-- `style`: Overrides the component’s themed appearance.
-- `focusNode`: Supplies the FocusNode owned by the caller.
-- `autofocus`: Requests keyboard focus when the control first appears.
+- `label`: The label, in one line.
+- `onPressed`: Called when pressed; null disables the button.
+- `icon`: An icon before the label.
+- `onLongPress`: Called on a long press.
+- `isDestructiveAction`: Whether the action destroys something, as deleting; the button is then in the danger colour.
+- `style`: Its style, over the one in the theme for its kind of button.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [StudioButton](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioButton-class.html)
 

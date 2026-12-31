@@ -42,15 +42,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `first`: The start (or top) pane.
-- `second`: The other pane.
-- `axis`: Which way the panes are laid out.
-- `initialFraction`: Where the line starts, 0 to 1.
-- `minFirst`: The first pane's least size.
-- `minSecond`: The second pane's least size.
-- `onChanged`: Called as the line moves.
-- `semanticLabel`: What a screen reader calls the line; null: the app's localized text.
-- `style`: Overrides, over `CarbonThemeData.splitViewStyle`: the line's colour and weight (`RawStyle.side`, else `RawStyle.sideColor`, for its state: hovered, dragged, focused), its grip (`RawStyle.iconColor`), its cursor and the split view's size.
+- `first`: The first pane, at the start or at the top.
+- `second`: The second pane.
+- `axis`: Whether the panes stand side by side or below each other.
+- `initialFraction`: The first pane's share at first, from 0 to 1.
+- `minFirst`: The least size of the first pane.
+- `minSecond`: The least size of the second pane.
+- `onChanged`: Called with the first pane's new share.
+- `semanticLabel`: The divider's name for a screen reader; null uses a standard one.
+- `style`: Its style, over `CarbonThemeData.splitViewStyle`.
 
 API: [CarbonSplitView](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonSplitView-class.html)
 

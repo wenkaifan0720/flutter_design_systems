@@ -39,11 +39,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `builder`: The key that opens it: given the toggle and whether it is open.
-- `content`: What it holds, given a way to close it.
-- `semanticLabel`: What a screen reader calls it.
-- `width`: Its width.
-- `side`: Which side of the key it floats on.
+- `builder`: Builds the button, with a function that opens and closes the panel.
+- `content`: Builds the content, with a function that closes the panel.
+- `semanticLabel`: The name for a screen reader.
+- `width`: The width.
+- `side`: The side of the button where it opens; the opposite one when there is no space.
 
 API: [ClayPopover](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayPopover-class.html)
 

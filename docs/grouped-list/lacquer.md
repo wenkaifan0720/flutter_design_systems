@@ -64,7 +64,7 @@ void main() => runApp(
 ## Parameters
 
 - `children`: The rows.
-- `ruled`: Whether hairlines show between them (and under the last).
+- `ruled`: Whether there is a line below each row.
 
 API: [LacquerListGroup](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerListGroup-class.html)
 

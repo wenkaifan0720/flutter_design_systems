@@ -58,9 +58,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Completed files divided by the total.
-- `semanticLabel`: Names the task the bar measures.
-- `segments`: Number of cells in the track.
+- `value`: How far it is, from 0 to 1; null when that isn't known.
+- `semanticLabel`: The name for a screen reader.
+- `segments`: How many lights it has.
 
 API: [StudioProgressBar](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioProgressBar-class.html)
 

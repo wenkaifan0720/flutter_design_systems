@@ -67,13 +67,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The row to swipe.
-- `startActions`: The actions at the start of the row. They show when you swipe towards the end.
-- `endActions`: The actions at the end of the row. They show when you swipe towards the start.
-- `fullSwipe`: Whether a long swipe runs the outermost action at once.
-- `controller`: Opens and closes the actions from your own code.
-- `onOpenChanged`: Called when the actions open or close.
-- `style`: The feel for the actions: `corners` is how round they are, and `accent` colours the one a full swipe runs.
+- `child`: The row.
+- `startActions`: The actions at the start, from the edge of the row.
+- `endActions`: The actions at the end, from the edge of the row.
+- `fullSwipe`: Whether a long swipe calls the outermost action.
+- `controller`: Opens and closes it from outside.
+- `onOpenChanged`: Called with whether it is open now.
+- `style`: Its style, over `HyperThemeData.swipeActionsStyle`: the background of the actions, their text and icons, and the corners.
 
 API: [HyperSwipeActions](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperSwipeActions-class.html)
 

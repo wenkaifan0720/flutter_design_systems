@@ -52,12 +52,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The sections, `ApplianceDisclosure`s each with a `value`, in reading order.
-- `multiple`: Whether more than one section may stand open; false here.
-- `initiallyExpanded`: The values of the sections open at first.
-- `expanded`: The open sections' values, when the caller keeps them.
-- `onExpansionChanged`: Called with the open sections' values after a press.
-- `collapsible`: Whether the open section may be shut again.
+- `children`: The `ApplianceDisclosure`s, in order, each with a value.
+- `multiple`: Whether several can be open at once.
+- `initiallyExpanded`: The values of those open at first, when `expanded` is null.
+- `expanded`: The values of the open ones; null keeps them inside.
+- `onExpansionChanged`: Called with the values of the open ones after a press.
+- `collapsible`: Whether the open one can be closed, so that none is open.
 
 API: [ApplianceAccordion](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceAccordion-class.html)
 

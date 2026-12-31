@@ -59,8 +59,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The names of the steps, in order.
-- `currentStep`: The current step, counted from 0. Pass the number of steps when all are finished.
+- `steps`: The names of the steps.
+- `currentStep`: The current step, from 0.
 
 API: [AuroraStepProgress](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraStepProgress-class.html)
 

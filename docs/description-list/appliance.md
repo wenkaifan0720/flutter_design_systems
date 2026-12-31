@@ -59,8 +59,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The terms and their values, in order.
-- `style`: Overrides the component’s themed appearance for this instance.
+- `items`: The names with their values, in order.
+- `style`: Its style, over `ApplianceThemeData.listTileStyle`; `foregroundColor` and `textStyle` are for the values.
 
 API: [ApplianceDescriptionList](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceDescriptionList-class.html)
 

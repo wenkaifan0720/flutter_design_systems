@@ -52,9 +52,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `name`: The person’s name; their initials show for a picture and a screen reader reads it.
-- `image`: Their picture, where there is one.
-- `size`: The avatar’s width and height.
+- `name`: The name, also for a screen reader.
+- `image`: The picture; the initials are shown when it is null, loading or can't be loaded.
+- `size`: The width and height.
 
 API: [CivicAvatar](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicAvatar-class.html)
 

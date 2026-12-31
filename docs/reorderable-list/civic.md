@@ -46,12 +46,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows, in order.
-- `onReorder`: Receives a row’s old and new positions.
-- `labelOf`: Says each row.
-- `itemBuilder`: Builds a row of its own where its text is not enough.
-- `moveUpLabel`: The word for “Move up” in the menu that a row’s grip opens.
-- `moveDownLabel`: The word for “Move down” in the same menu.
+- `items`: The items, in order.
+- `onReorder`: Called when a row was moved, with its old index and its new one in the list without the row.
+- `labelOf`: The text of an item, for its row and for a screen reader.
+- `itemBuilder`: Builds the content of a row; the text when null.
+- `moveUpLabel`: The label of the menu for moving a row up; "Move up" in the app's language when null.
+- `moveDownLabel`: The label of the menu for moving a row down; "Move down" in the app's language when null.
 
 API: [CivicReorderableList](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicReorderableList-class.html)
 

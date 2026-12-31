@@ -60,8 +60,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: How far it has come, 0 to 1; null when nobody knows.
-- `semanticLabel`: What a screen reader calls it.
+- `value`: How much is done, from 0 to 1; null when that isn't known.
+- `semanticLabel`: The name for a screen reader.
 
 API: [WeProgressBar](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeProgressBar-class.html)
 

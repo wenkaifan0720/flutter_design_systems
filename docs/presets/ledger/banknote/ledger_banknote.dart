@@ -3,7 +3,6 @@
 import 'dart:math' as math;
 
 import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 LedgerThemeData themeFor(Brightness brightness) =>
     banknoteStyle(banknoteColors(brightness));

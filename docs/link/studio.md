@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Destination name shown to the reader.
-- `onPressed`: Opens the guide or returns to the library.
+- `label`: Its text.
+- `onPressed`: Called when pressed; null disables the link.
 
 API: [StudioLink](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioLink-class.html)
 

@@ -1,26 +1,25 @@
 # Operator, a preset of Terminal
 
-A dense console: double-line frames, an underline cursor, small type on tight lines and a 44-point finger floor.
+For a lot of information on a page: double frames, small letters, little space between lines and an underline as the cursor.
 
 - Design system: [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal.md)
 - Package: [`terminal_ui`](https://pub.dev/packages/terminal_ui), added with `flutter pub add terminal_ui`
 
 ## What it changes
 
-- Frames: single → double
+- Box lines: single → double
 - Cursor: block → underline
-- Letters: 15 px → 14 px
+- Text size: 15 px → 14 px
 - Line height: 24 px → 22 px
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `TermApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `TermApp` the settings that `main` gives it.
 
 ```dart
 // Operator, a preset of Terminal.
 // Add the package first: flutter pub add terminal_ui
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 TermThemeData themeFor(Brightness brightness) => operator.theme(brightness);
 

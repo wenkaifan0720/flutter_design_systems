@@ -59,11 +59,11 @@ void main() => runApp(
 
 - `firstDate`: The first day that can be chosen.
 - `lastDate`: The last day that can be chosen.
-- `onDateChanged`: Called with the day chosen; null turns the calendar off.
-- `selectedDate`: The day chosen.
-- `currentDate`: The day marked as today; the device's when null.
+- `onDateChanged`: Called with the selected day; null disables it.
+- `selectedDate`: The selected day; null for none.
+- `currentDate`: The day marked as today; the device's date when null.
 - `selectableDayPredicate`: Whether a day can be chosen; all can when null.
-- `autofocus`: Whether a day takes the focus when it opens.
+- `autofocus`: Whether a day takes the focus when it first appears.
 
 API: [WeCalendar](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeCalendar-class.html)
 

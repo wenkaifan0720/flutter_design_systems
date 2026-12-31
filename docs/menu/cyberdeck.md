@@ -62,12 +62,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Menu entries. `checked` marks the one in force.
-- `anchorBuilder`: Builds the button or widget that toggles the menu.
-- `controller`: Optional controller.
-- `placement`: Placement relative to the anchor.
-- `semanticLabel`: Semantic label for the popup menu.
-- `style`: Overrides, over `CyberdeckThemeData.menuStyle`.
+- `items`: The rows in their order.
+- `anchorBuilder`: Builds the button that opens it.
+- `controller`: Opens and closes it from outside.
+- `placement`: Where it is beside the button.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `CyberdeckThemeData.menuStyle`.
 
 API: [CyberdeckMenu](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckMenu-class.html)
 

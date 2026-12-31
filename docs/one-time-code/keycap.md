@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: The field's name for a screen reader.
-- `length`: How many characters the code has.
-- `onChanged`: Called as the code changes.
+- `semanticLabel`: The name for a screen reader; null says "One-time code" in the user's language.
+- `length`: The number of characters.
+- `onChanged`: Called when the code changes.
 
 API: [KeycapOtpField](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapOtpField-class.html)
 

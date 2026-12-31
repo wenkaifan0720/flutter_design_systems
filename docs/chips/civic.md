@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Says what the chip filters by.
-- `selected`: Whether the filter is on.
-- `onSelected`: Receives the filter turned on or off.
+- `label`: The label.
+- `selected`: Whether it is on.
+- `onSelected`: Called with the new value; null disables it.
 - `icon`: An icon before the label.
 
 API: [CivicChip](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicChip-class.html)

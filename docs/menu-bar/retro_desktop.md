@@ -67,7 +67,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `menus`: Top-level menus and their ordered commands.
+- `menus`: The menus.
 
 API: [RetroDesktopMenuBar](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopMenuBar-class.html)
 

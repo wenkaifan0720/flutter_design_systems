@@ -75,15 +75,15 @@ void main() => runApp(
 ## Parameters
 
 - `series`: The series.
-- `semanticLabel`: The chart's name, for a screen reader.
-- `xAxis`: How x reads.
-- `categories`: The categories' names, with `RawChartXAxis.band`.
-- `formatX`: An x value as text.
-- `formatY`: A y value as text.
-- `yIncludesZero`: Whether the y axis starts at 0.
+- `semanticLabel`: The name for a screen reader.
+- `xAxis`: What the x values are.
+- `categories`: The names of whole x values, such as days or months.
+- `formatX`: Writes an x value; null writes the category, the date or the number in the user's language.
+- `formatY`: Writes a y value; null writes the number in the user's language.
+- `yIncludesZero`: Whether the y scale starts at zero.
 - `height`: Its height.
-- `semanticSummary`: What it shows, in a sentence, for a screen reader.
-- `onActivePointChanged`: Called as a point is picked (null when none is).
+- `semanticSummary`: A sentence on what the data shows, for a screen reader; null makes one from the data.
+- `onActivePointChanged`: Called with the picked point, or with null when none is picked any more.
 
 API: [SketchLineChart](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchLineChart-class.html)
 

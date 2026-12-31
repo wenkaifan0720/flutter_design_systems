@@ -63,10 +63,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: Defines the headings, column widths and alignment.
-- `rows`: The rows in reading order.
-- `minColumnWidth`: The minimum column width before records switch to a stacked layout.
-- `semanticsLabel`: Names the table for a screen reader.
+- `columns`: The columns.
+- `rows`: The rows, each with a `String` or a `Widget` for every column.
+- `minColumnWidth`: The smallest width of a column, before the rows become blocks.
+- `semanticsLabel`: Its name for a screen reader.
 
 API: [FrostedTable](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedTable-class.html)
 

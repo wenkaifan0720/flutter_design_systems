@@ -44,8 +44,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: Hint for the button in its current state.
-- `child`: The control that owns the hint.
+- `message`: The text.
+- `child`: The widget that it is about.
 
 API: [ApplianceTooltip](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceTooltip-class.html)
 

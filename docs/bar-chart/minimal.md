@@ -68,10 +68,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Bar heights in reading order.
-- `labels`: A month name for each bar.
-- `semanticLabel`: Names the chart and period.
-- `height`: Sets the plot height.
+- `values`: The values.
+- `labels`: A short label for each bar.
+- `semanticLabel`: The name for a screen reader.
+- `height`: The height of the bars, without the labels; null uses the style's size, or 120.
 
 API: [MinimalBarChart](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalBarChart-class.html)
 

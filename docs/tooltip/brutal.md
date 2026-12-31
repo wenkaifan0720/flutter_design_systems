@@ -44,8 +44,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: Hint for the button in its current state.
-- `child`: The control that owns the hint.
+- `message`: The text.
+- `child`: What the text explains.
 
 API: [BrutalTooltip](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalTooltip-class.html)
 

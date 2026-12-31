@@ -57,15 +57,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The time; null while the field is not filled.
-- `onChanged`: Called with the time once it is whole, or null when a part is taken away; null turns the field off.
-- `showSeconds`: Whether it has seconds.
-- `minuteStep`: How many minutes one row of the list is from the next.
-- `alwaysUse24HourFormat`: Whether the hours go to 24; as the device has it when null.
-- `labelText`: Its name, over it.
-- `helperText`: A line of help under it.
-- `errorText`: What is wrong, in place of `helperText`.
-- `semanticLabel`: What a screen reader calls it, where no `labelText` shows a name.
+- `value`: The time; null while it isn't complete.
+- `onChanged`: Called with the time when it is complete, and with null when a part of it is deleted; null disables it.
+- `showSeconds`: Whether it has seconds too.
+- `minuteStep`: How many minutes are between two rows of the list, such as 5.
+- `alwaysUse24HourFormat`: Whether it uses 24 hours; as the device does when null.
+- `labelText`: The label.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `semanticLabel`: The name for a screen reader; `labelText` when null.
 
 API: [AntTimePicker](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntTimePicker-class.html)
 

@@ -61,10 +61,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: How far it has gone, 0 to 1; null while unknown, when a block runs along it.
-- `semanticLabel`: What the progress is for, for a screen reader.
-- `color`: The fill's colour; the theme's fill colour when null.
-- `style`: Overrides for the fill and the least size, over the theme's `progressStyle`.
+- `value`: How far it is, from 0 to 1; null when that isn't known.
+- `semanticLabel`: The name for a screen reader.
+- `color`: The colour; the theme's main colour when null.
+- `style`: Its style, over `PixelThemeData.progressStyle`.
 
 API: [PixelProgressBar](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelProgressBar-class.html)
 

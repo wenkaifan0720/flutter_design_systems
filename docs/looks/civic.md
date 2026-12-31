@@ -1,6 +1,6 @@
 # Civic
 
-A Flutter design system for public services: one thing per page, large type, a heavy yellow focus, errors said in words, answers checked before they are sent.
+A design system for Flutter in the style of public services: one thing on a page, large text, a yellow focus and errors in full words. The main button says what happens next. It suits a service that everybody has to be able to use, such as a permit, a booking or a health app.
 
 Distinctive: for apps that want to stand out.
 
@@ -13,6 +13,8 @@ Distinctive: for apps that want to stand out.
 ```sh
 flutter pub add civic_ui
 ```
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
@@ -36,7 +38,7 @@ void main() => runApp(
       body: CivicListGroup(
         children: [
           CivicListRow(
-            title: Text('Stoner'),
+            title: Text('Middlemarch'),
           ),
         ],
       ),
@@ -45,16 +47,110 @@ void main() => runApp(
 );
 ```
 
+## Build an app
+
+`CivicApp` takes the place of `MaterialApp`; for a router there is `CivicApp.router`. To keep your `MaterialApp`, put a `CivicHost` in its `builder:`.
+
+For an app with several main pages, `CivicAppShell` shows them in a bar at the bottom of a phone, in a rail from 600 logical pixels wide and in a navigation at the side from 1024. With `CivicAppShell.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open. For a page without a question, such as a list, use a `CivicScreen`.
+
+Civic's fields don't take part in a `Form`. Check the answers when the button is pressed, and give each field its error as `errorText`.
+
+## A service, page by page
+
+A service is a row of pages: a start page with `CivicButton.start`, one page for each question, one to check the answers and one that says it is done.
+
+Such a page is a `CivicScaffold` with a `CivicPageBody`. It scrolls when it is long:
+
+```dart
+CivicScaffold(
+  topBar: CivicTopBar(
+    title: const Text('Parking permit'),
+    leading: CivicTopBar.autoLeading(context),
+  ),
+  body: CivicPageBody(
+    caption: const Text('Question 2 of 5'),
+    title: const Text('Your address'),
+    action: CivicButton(
+      onPressed: next,
+      child: const Text('Continue'),
+    ),
+    children: [
+      CivicTextField(
+        labelText: 'Street',
+        controller: street,
+        errorText: error,
+      ),
+    ],
+  ),
+)
+```
+
+`autoLeading` is a back button where there is a page to go back to. If a form has errors, list them at the top with a `CivicErrorSummary` as the `errorSummary`.
+
+## Change the colours
+
+The buttons, links and marks are blue. `action` changes them; `danger`, `success` and `focus` change the colours for an error, for success and for the focus:
+
+```dart
+CivicApp(
+  theme: CivicThemeData.from(
+    action: const Color(0xFF00586A),
+    brightness: Brightness.light,
+  ),
+  darkTheme: CivicThemeData.from(
+    action: const Color(0xFF66C8DA),
+    brightness: Brightness.dark,
+  ),
+  home: const HomePage(),
+)
+```
+
+## Change the rest
+
+`CivicThemeData.copyWith` takes these for the whole app:
+
+| Value | What it changes |
+| --- | --- |
+| `edge` | The solid edge under a button: how deep it is, its colour and whether a press sinks onto it. `CivicEdge.flat` has none. |
+| `fieldSide` | The border of a field, a select and a date. |
+| `noticeRule` | How thick the line beside a hint, a warning or an error is. |
+| `underline` | The line under a link, and when it shows. |
+| `tabForm`, `tagForm` | Tabs with a line or a box, tags tinted or solid. |
+| `shapeScheme` | How round the corners are. Fields and checkboxes stay square unless the scheme's `small` corner is over 4. |
+| `density` | How tall controls and rows are. |
+| `glyphs` | Your own icons. |
+
+A component's `style` changes only that component. In the theme, a style changes all components of its kind:
+
+```dart
+CivicButton(
+  style: CivicButton.styleFrom(depth: 0),
+  onPressed: save,
+  child: const Text('Save'),
+)
+```
+
+To change more, copy a component's source into your app. What it is drawn with is in `package:civic_ui/civic_parts.dart`.
+
+## Languages and accessibility
+
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- Give every control without text a `semanticLabel`.
+- The focused control is marked in yellow with a dark line, in light and dark mode.
+- The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
+
+In a widget test that draws text, load the fonts first: `setUpAll(civicLoadFonts)`.
+
 ## Style presets
 
-Default is the package’s own. The others are Dart code to copy into the app: [`presets/quayside.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/code/presets/quayside.dart), [`presets/archive.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/code/presets/archive.dart), [`presets/wayfinding.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/code/presets/wayfinding.dart), [`presets/portal.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/code/presets/portal.dart), [`presets/kiosk.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/code/presets/kiosk.dart). Each link leads to one of them.
+Default is how the package looks without a preset. The others are Dart code to copy into the app: [`presets/quayside.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/code/presets/quayside.dart), [`presets/archive.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/code/presets/archive.dart), [`presets/wayfinding.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/code/presets/wayfinding.dart), [`presets/portal.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/code/presets/portal.dart), [`presets/kiosk.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/code/presets/kiosk.dart). Each link leads to one of them.
 
-- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/civic/default.md): A Flutter design system for public services: one thing per page, large type, a heavy yellow focus, errors said in words, answers checked before they are sent.
-- [Quayside](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/civic/quayside.md): A harbour town, led by its sea-green colours and soft shapes: rounded checks, round fields and buttons, a soft edge and lighter headings.
-- [Archive](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/civic/archive.md): A records office: serif headings, square corners throughout, 32-point checks and radios, hairline cards, a shallow edge and a thin link line.
-- [Wayfinding](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/civic/wayfinding.md): Airport signs: a yellow band with black words, square plates in black and yellow, solid tags, and the letters of road signs.
-- [Portal](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/civic/portal.md): An account portal for repeat visits: compact 40-point controls, small checks and radios, hairline cards and a light header.
-- [Kiosk](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/civic/kiosk.md): A touch screen in a public hall: big words, 56-point controls, 48-point checks and radios, heavy field edges and 48-point targets.
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/civic/default.md)
+- [Quayside](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/civic/quayside.md): Sea green and soft: round fields and buttons, rounded checkboxes and lighter headings.
+- [Archive](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/civic/archive.md): Like an archive: serif headings, square corners, large checkboxes, and thin lines around cards and under links.
+- [Wayfinding](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/civic/wayfinding.md): Like the signs in an airport: black text on yellow, square black and yellow buttons, and the letters of road signs.
+- [Portal](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/civic/portal.md): For people who come back often: compact controls, small checkboxes, thin lines around cards and a light header.
+- [Kiosk](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/civic/kiosk.md): For a touch screen in a public place: large text, very large controls and checkboxes, and thick borders around fields.
 
 Quayside, as an example:
 
@@ -115,5 +211,5 @@ The text of each, with its code in Civic, is at `https://wenkaifan0720.github.io
 
 ## More in Civic
 
-- [CivicConfirmationPanel](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicConfirmationPanel-class.html): The page that says it is done, with what the reader keeps.
-- [CivicWell](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicWell-class.html): A field’s box, for a part of your own.
+- [CivicConfirmationPanel](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicConfirmationPanel-class.html): A large message at the end of a form that says it was sent, with something to keep, such as a number.
+- [CivicWell](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicWell-class.html): The box of a field around `child`, with its border and its focus, for a field of your own.

@@ -62,10 +62,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: Supplies the contents of the component.
-- `leading`: Actions at the reading-start edge.
-- `trailing`: Actions revealed from the reading-end edge.
-- `fullSwipe`: Allows a full swipe to run the outer action.
+- `child`: The row.
+- `leading`: The actions at the start.
+- `trailing`: The actions at the end.
+- `fullSwipe`: Whether a long swipe runs the first action of that side.
 
 API: [FrostedSwipeActions](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedSwipeActions-class.html)
 

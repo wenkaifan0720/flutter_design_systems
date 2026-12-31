@@ -70,31 +70,31 @@ void main() => runApp(
 
 ## Parameters
 
-- `header`: What stands over the page on a computer, 64 high or as high as it needs.
-- `sider`: What stands beside it on a computer: an `AntSider`.
-- `footer`: What stands under it on a computer.
-- `navBar`: What stands over the page on a phone: an `AntNavBar`.
-- `tabBar`: What stands under it on a phone: an `AntTabBar`.
-- `child`: The page.
-- `items`: With `AntLayout.branches`: the places, for the bar of a phone and the menu at the side.
-- `selectedIndex`: With `AntLayout.branches`: the index of the place that shows.
-- `onChanged`: With `AntLayout.branches`: called with the index of the chosen place.
-- `branches`: With `AntLayout.branches`: the first page of each place. Each place keeps the pages opened in it while another shows.
-- `backBehavior`: With `AntLayout.branches`: what going back does on the first page of a place. By default it goes to the first place.
-- `hideBarOnPush`: With `AntLayout.branches`: whether the bar of a phone hides while a place has a second page open.
-- `showBack`: With `AntLayout.branches`: whether a second page has a way back at its head on a computer. An `AntNavBar` or an `AntBreadcrumb` on the page takes its place.
+- `header`: What is above the page on a desktop, at least 64 high.
+- `sider`: The side menu on a desktop, usually an `AntSider`.
+- `footer`: What is below the page on a desktop.
+- `navBar`: The bar above the page on a phone, usually an `AntNavBar`.
+- `tabBar`: The bar below the page on a phone, usually an `AntTabBar`.
+- `child`: The current page; null with `branches`.
+- `items`: The destinations, in order; null without `branches`.
+- `selectedIndex`: The index of the current destination.
+- `onChanged`: Called with the index of the pressed destination; null disables them.
+- `branches`: Builds the first page of each destination.
+- `backBehavior`: What the back button does on the first page of a destination.
+- `hideBarOnPush`: Whether the bar at the bottom of a phone is hidden while a page is open over the first one.
+- `showBack`: Whether a page that is open over the first one has a back button at the top, on a desktop.
 
 API: [AntLayout](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntLayout-class.html)
 
 ## Parameters of AntSider
 
 - `child`: The menu.
-- `collapsed`: Whether it is drawn in.
-- `onCollapsed`: Called with whether it is to be drawn in: a bar at its foot when given.
-- `width`: How wide it is.
-- `dark`: Whether its words are white, in a light app too. When null, its ground says it.
-- `header`: What stands over the menu and does not scroll: the app's sign.
-- `footer`: What stands under the menu and does not scroll.
+- `collapsed`: Whether it has the `collapsedWidth`.
+- `onCollapsed`: Called with the new value for `collapsed` when the button at the bottom is pressed; null shows no button.
+- `width`: The width.
+- `dark`: Whether it has white text on `AntColors.sider`, also in light mode, or with false dark text on `AntColors.container`.
+- `header`: What is above the menu and doesn't scroll, such as the logo.
+- `footer`: What is below the menu and doesn't scroll.
 
 API: [AntSider](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntSider-class.html)
 

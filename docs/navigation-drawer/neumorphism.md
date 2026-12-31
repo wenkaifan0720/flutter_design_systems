@@ -69,9 +69,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The destinations in reading order.
-- `selectedIndex`: Zero-based index of the visible page.
-- `onDestinationSelected`: Receives the index of the chosen destination.
+- `items`: The destinations, in order.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the pressed destination.
 
 API: [NeumorphicNavigationDrawer](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicNavigationDrawer-class.html)
 

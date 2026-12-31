@@ -104,12 +104,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `images`: The pictures the viewer turns through, from an ImageProvider or a builder.
-- `index`: Which of them this small picture shows.
-- `child`: Your own small picture, in place of the image’s.
-- `onPressed`: What a press does; null opens the viewer.
-- `cornerRadius`: How round its corners are; the picture leaves with them and comes back to them.
-- `semanticLabel`: What a screen reader says; null reads the picture’s title.
+- `images`: The images the viewer turns through.
+- `index`: Which of the images this small picture shows.
+- `child`: Your own small picture, in place of the image's.
+- `onPressed`: What a press does; null: it opens the viewer.
+- `cornerRadius`: How round its corners are: 0, as in Photos' grid, unless you say so.
+- `semanticLabel`: What a screen reader says; null: the image's own label or title, else its place among the images.
 
 API: [GlassThumbnail](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassThumbnail-class.html)
 

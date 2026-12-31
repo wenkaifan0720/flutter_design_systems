@@ -141,13 +141,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The range's two ends.
-- `max`: The groove's end.
-- `semanticFormatterCallback`: How a screen reader says each end.
-- `startLabel`: What a screen reader calls the lower ball; null: the text's own.
-- `endLabel`: What a screen reader calls the upper ball.
-- `onChanged`: The new range as a ball moves; null turns the slider off.
-- `divisions`: How many steps it snaps to; null: any value.
+- `values`: The two values.
+- `max`: The largest value.
+- `semanticFormatterCallback`: Writes a value for a screen reader, such as "20 books"; null reads a percentage of the range.
+- `startLabel`: The name of the lower knob for a screen reader; null uses a text in the user's language.
+- `endLabel`: The name of the upper knob for a screen reader; null uses a text in the user's language.
+- `onChanged`: Called when a knob moves; null disables the slider.
+- `divisions`: How many steps it has; null moves freely.
 
 API: [ClayRangeSlider](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayRangeSlider-class.html)
 

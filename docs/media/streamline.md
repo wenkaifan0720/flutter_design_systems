@@ -206,12 +206,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The picture, usually an `Image` with `fit: BoxFit.cover`.
-- `aspectRatio`: Width over height; the child's own when null.
-- `caption`: Words under the frame.
-- `placeholderIcon`: Shown while there is no `child`.
+- `child`: The picture, usually an `Image` with `BoxFit.cover`.
+- `aspectRatio`: The width divided by the height; null fills the space it is given.
+- `caption`: A line of text below it.
+- `placeholderIcon`: The icon shown without a `child`.
 - `semanticLabel`: What the picture shows, for a screen reader.
-- `porthole`: Whether the picture sits in a round porthole bezel rather than a rounded frame.
+- `porthole`: Whether it is round.
+- `clipBehavior`: How the picture is cut at the round corners.
 
 API: [StreamlineMedia](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineMedia-class.html)
 

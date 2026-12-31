@@ -49,10 +49,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Visible name for the entry.
-- `helperText`: Instruction displayed beside the entry.
-- `errorText`: Validation message for a one-letter project name.
-- `onChanged`: Validates the project name as it is edited.
+- `labelText`: The label above the field.
+- `helperText`: The help text below it.
+- `errorText`: The error message below the field, instead of `helperText`; the border has its colour too.
+- `onChanged`: Called when the text changes.
 
 API: [FrostedTextField](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedTextField-class.html)
 

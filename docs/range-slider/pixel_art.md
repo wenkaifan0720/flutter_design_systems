@@ -144,14 +144,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The range.
-- `max`: The most.
-- `semanticFormatterCallback`: A value as text, for a screen reader.
-- `startLabel`: The lower thumb's name, for a screen reader.
-- `endLabel`: The upper thumb's.
-- `onChanged`: Called as it changes; null turns it off.
-- `divisions`: How many steps the track has; smooth when null.
-- `minGap`: The least distance between the thumbs.
+- `values`: The start and the end of the range.
+- `max`: The highest value.
+- `semanticFormatterCallback`: Writes a value for a screen reader, such as with a unit.
+- `startLabel`: The name of the first thumb for a screen reader; in the app's language when null.
+- `endLabel`: The name of the second thumb for a screen reader; in the app's language when null.
+- `onChanged`: Called with the new values while a thumb moves; null disables it.
+- `divisions`: The number of steps; when null, any value can be chosen.
+- `minGap`: The least distance between the two values.
 
 API: [PixelRangeSlider](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelRangeSlider-class.html)
 

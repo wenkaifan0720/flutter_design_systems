@@ -54,11 +54,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The title of the page.
-- `leading`: A button before the title. When null, a Back button shows if there is a page to go back to.
-- `actions`: Buttons at the end of the bar.
-- `automaticallyImplyLeading`: Whether to show a Back button when there is a page to go back to.
-- `maxWidth`: How far apart the title and the buttons stand at most, in the middle of a wide window. `double.infinity` puts them at the edges of the window.
+- `title`: The title.
+- `leading`: What is before the title, in place of the back button.
+- `actions`: The buttons at the end.
+- `automaticallyImplyLeading`: Whether it has a back button where one can go back.
+- `maxWidth`: The largest distance between the title and the buttons: give it the width of the page's content.
 
 API: [NothingAppBar](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingAppBar-class.html)
 

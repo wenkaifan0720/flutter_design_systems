@@ -1,19 +1,19 @@
 # Amber, a preset of Polariscope
 
-Amber resin in the main action, the chosen item and the focus, and calm bands at rest.
+Amber for the main button, what is selected and the focus, with calm bands.
 
 - Design system: [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope.md)
 - Package: [`polariscope_ui`](https://pub.dev/packages/polariscope_ui), added with `flutter pub add polariscope_ui`
 
 ## What it changes
 
-- Bands: 60% → 40%
-- Reach: 60% → 30%
+- Colour: 60% → 40%
+- Coloured area: 60% → 30%
 - Main colour: #16191c → #ffa826
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `PolariscopeApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `PolariscopeApp` the settings that `main` gives it.
 
 ```dart
 // Amber, a preset of Polariscope.

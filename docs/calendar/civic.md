@@ -77,10 +77,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Holds the month shown, the dates that can be chosen and the date chosen.
-- `onChanged`: Receives the day chosen.
-- `months`: How many months show side by side where there is room.
-- `focusNode`: Supplies the FocusNode owned by the caller.
+- `controller`: The shown month, the selected days and the days that can be chosen.
+- `onChanged`: Called with the day that was pressed, or the last day of a named range.
+- `months`: How many months are shown.
+- `focusNode`: The focus node; null creates one.
 
 API: [CivicCalendar](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicCalendar-class.html)
 

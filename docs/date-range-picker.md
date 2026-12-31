@@ -130,16 +130,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The span; null while there is none.
-- `onChanged`: Called with the span once both its ends are there; null turns the field off.
+- `value`: The selected dates; null for none.
+- `onChanged`: Called when both dates are complete; null disables it.
 - `firstDate`: The first day that can be chosen.
 - `lastDate`: The last day that can be chosen.
-- `labelText`: Its name, over it.
-- `helperText`: A line of help under it.
-- `errorText`: What is wrong, in place of `helperText`.
-- `currentDate`: The day marked as today; the device's when null.
+- `labelText`: The label.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `currentDate`: The day marked as today; the device's date when null.
 - `selectableDayPredicate`: Whether a day can be chosen; all can when null.
-- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
+- `namedRanges`: Ranges to choose by name, such as "Last 7 days", beside or above the months.
 
 API: [AntDateRangePicker](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntDateRangePicker-class.html)
 

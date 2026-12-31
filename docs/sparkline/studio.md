@@ -69,10 +69,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Daily counts in chronological order.
-- `semanticLabel`: Names the series and period.
-- `width`: Sets the width of the small plot.
-- `height`: Sets the height of the small plot.
+- `values`: The values, in order.
+- `semanticLabel`: The name for a screen reader.
+- `width`: The width.
+- `height`: The height.
 
 API: [StudioSparkline](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioSparkline-class.html)
 

@@ -63,12 +63,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `tone`: The ink of the glyph: info, success, warning or danger.
-- `title`: What happened, in a few words.
-- `message`: What to do about it.
-- `actions`: Keys under the message.
-- `icon`: A glyph in the moulded disc; null: the tone's own.
-- `compact`: A smaller disc and heading, for a panel.
+- `tone`: What the status means, which gives the icon its colour; null uses the soft text colour.
+- `title`: What happened, in short, usually a `Text`.
+- `message`: More about it, and what to do.
+- `actions`: The buttons, in order.
+- `icon`: The icon; that of the `tone` when null.
+- `compact`: Whether it is smaller, such as for a card.
 
 API: [PolariscopeStatusView](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeStatusView-class.html)
 

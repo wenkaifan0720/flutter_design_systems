@@ -57,14 +57,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The current value.
-- `onChanged`: Called with the new value as the knob moves. Null disables the slider.
+- `value`: The value.
+- `onChanged`: Called with the new value while it changes; null disables it.
 - `min`: The lowest value.
 - `max`: The highest value.
-- `divisions`: The number of steps. Null allows any value.
-- `semanticLabel`: The name of the slider, for a screen reader.
-- `label`: The value as text. It shows above the knob while you drag, and a screen reader reads it.
-- `style`: The feel for this slider: `const HyperFeel(accent: Color(0xFFE8833A)).asStyle()` colours its track, and `corners: 0` makes track and knob square.
+- `divisions`: How many steps it has; null for none.
+- `semanticLabel`: The name for a screen reader.
+- `label`: The text above the knob while it moves, such as the value.
+- `style`: Its style, over `HyperThemeData.sliderStyle`: the bar (`HyperStyle.backgroundColor`) and the knob (`HyperStyle.iconColor`).
 
 API: [HyperSlider](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperSlider-class.html)
 

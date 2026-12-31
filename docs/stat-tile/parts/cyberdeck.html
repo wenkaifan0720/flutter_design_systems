@@ -1,6 +1,6 @@
 <section class="example" id="read-weekly-figures" data-example="read-weekly-figures">
   <div class="section-title"><h2>Read the week&#39;s figures</h2><a class="permalink" href="#read-weekly-figures" aria-label="Link to Read the week&#39;s figures">#</a></div>
-  <p>Three tiles. Revenue rose 12% on last month, a good change. Refunds fell 25%: a fall is good for refunds, so the tile shows it as good too. Focus time writes its units smaller beside the figure. The figures share one baseline even where a name wraps.</p>
+  <p>Three tiles. Revenue rose 12% on last month, a good change. Refunds fell 25%: a fall is good for refunds, so the tile shows it as good too. Focus time writes its units smaller beside the figure. Side by side the tiles are equally high and their numbers have one size; where there is no room, they go under each other.</p>
 
   <p class="keyboard-note" hidden></p>
   <div class="workbench">
@@ -24,10 +24,12 @@
       <div class="source-head"><span class="filename"><span>components&#47;stat-tile&#47;cyberdeck&#47;</span>read_weekly_figures.dart</span><button type="button" class="copy">Copy code</button></div>
       <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/cyberdeck_ui.dart'</span>;
 
+<span class="hljs-comment">// Side by side the tiles are equally high and their numbers have one size.</span>
+<span class="hljs-comment">// Where there is no room, they stand one under another.</span>
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadWeeklyFigures</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReadWeeklyFigures({<span class="hljs-keyword">super</span>.key});
 
-  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> _tiles = [
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> _stats = [
     CyberdeckStat(
       label: <span class="hljs-string">'Revenue'</span>,
       value: <span class="hljs-string">r'$12,400'</span>,
@@ -63,27 +65,23 @@
     child: ConstrainedBox(
       constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">720</span>),
       child: LayoutBuilder(
-        <span class="hljs-comment">// A row of tiles on one baseline where they fit, else one under another.</span>
         builder: (context, box) =&gt; box.maxWidth &lt; <span class="hljs-number">520</span>
-            ? Column(
+            ? <span class="hljs-keyword">const</span> Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> (i, tile) <span class="hljs-keyword">in</span> _tiles.indexed) ...[
-                    <span class="hljs-keyword">if</span> (i &gt; <span class="hljs-number">0</span>) <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-                    tile,
-                  ],
-                ],
+                spacing: <span class="hljs-number">12</span>,
+                children: _stats,
               )
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> (i, tile) <span class="hljs-keyword">in</span> _tiles.indexed) ...[
-                    <span class="hljs-keyword">if</span> (i &gt; <span class="hljs-number">0</span>) <span class="hljs-keyword">const</span> SizedBox(width: <span class="hljs-number">12</span>),
-                    Expanded(child: tile),
-                  ],
-                ],
+            : RawStatGroup(
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: <span class="hljs-number">12</span>,
+                    children: [
+                      <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> stat <span class="hljs-keyword">in</span> _stats) Expanded(child: stat),
+                    ],
+                  ),
+                ),
               ),
       ),
     ),
@@ -100,5 +98,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cyberdeck_ui&#47;latest&#47;cyberdeck_ui&#47;CyberdeckStat-class.html">CyberdeckStat API ↗</a></div>
-  <dl><div><dt><code>label</code></dt><dd>What the figure is: Revenue, Refunds, Focus time this week.</dd></div><div><dt><code>value</code></dt><dd>The figure, written: $12,400.</dd></div><div><dt><code>change</code></dt><dd>How much it moved, without a sign: 12%. The tile draws the sign; the tag&#39;s mark and colour say good or bad news.</dd></div><div><dt><code>trend</code></dt><dd>Which way it moved: up, down or flat.</dd></div><div><dt><code>increase<wbr>Is<wbr>Positive</code></dt><dd>Whether a rise is good; false for Refunds, so its fall shows as good.</dd></div><div><dt><code>comparison</code></dt><dd>The period it is compared with: vs last month.</dd></div><div><dt><code>value<wbr>Parts</code></dt><dd>The figure as runs, its units set smaller on the same baseline: 15h 45m.</dd></div><div><dt><code>history</code></dt><dd>Recent values, drawn small under the figure; the tile says the figure, not the history.</dd></div><div><dt><code>history<wbr>Summary</code></dt><dd>The history&#39;s gist for a screen reader: Rising over six months.</dd></div><div><dt><code>hero</code></dt><dd>The screen&#39;s lead figure: the hero card, its heavier line and hazard strip.</dd></div></dl>
+  <dl><div><dt><code>label</code></dt><dd>What the number is.</dd></div><div><dt><code>value</code></dt><dd>The number as text.</dd></div><div><dt><code>change</code></dt><dd>How much it changed, without a sign, such as &quot;12%&quot;.</dd></div><div><dt><code>trend</code></dt><dd>Whether it went up or down, for <code>change</code>.</dd></div><div><dt><code>increase<wbr>Is<wbr>Positive</code></dt><dd>Whether up is good.</dd></div><div><dt><code>comparison</code></dt><dd>What the change is compared with, such as &quot;vs last month&quot;.</dd></div><div><dt><code>value<wbr>Parts</code></dt><dd>The number in pieces, with smaller units, such as &quot;15&quot;, &quot;h&quot;, &quot; 45&quot; and &quot;m&quot;; null shows <code>value</code>.</dd></div><div><dt><code>history</code></dt><dd>Earlier values for a small line, the oldest first.</dd></div><div><dt><code>history<wbr>Summary</code></dt><dd>What the line shows, for a screen reader, such as &quot;rising for 6 months&quot;.</dd></div><div><dt><code>hero</code></dt><dd>Whether it is the most important number of a page, as <code>CyberdeckCard<wbr>.hero</code>.</dd></div></dl>
 </section>

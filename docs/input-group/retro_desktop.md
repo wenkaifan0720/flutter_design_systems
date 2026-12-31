@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the value and its unit.
-- `suffix`: Fixed kilogram unit beside the editable value.
-- `onChanged`: Receives only the editable portion.
-- `keyboardType`: Requests a keyboard with decimal input.
+- `labelText`: The label above it.
+- `suffix`: The fixed text after what is typed.
+- `onChanged`: Called with the new text.
+- `keyboardType`: The kind of keyboard.
 
 API: [RetroDesktopInputGroup](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopInputGroup-class.html)
 

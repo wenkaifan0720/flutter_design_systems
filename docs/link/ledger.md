@@ -57,8 +57,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: Destination name shown to the reader.
-- `onTap`: Opens the guide or returns to the library.
+- `child`: Its text; it is shown in capitals.
+- `onTap`: Called when pressed; null disables it.
 
 API: [LedgerMoreLink](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerMoreLink-class.html)
 

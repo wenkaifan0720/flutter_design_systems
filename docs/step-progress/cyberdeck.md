@@ -62,8 +62,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: Ordered steps.
-- `currentStep`: Zero-based active step index.
+- `steps`: The steps in their order.
+- `currentStep`: The index of the current step.
 
 API: [CyberdeckStepProgress](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckStepProgress-class.html)
 

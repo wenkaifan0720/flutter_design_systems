@@ -49,14 +49,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The weight: 68.
-- `onChanged`: Called as the scale moves, with each step it reaches.
-- `min, max`: The scale's ends: 30 and 150 kg.
-- `step`: The step the scale settles on: 1 kg.
-- `majorEvery`: How many steps between numbered ticks: 10.
-- `label`: Its name, over the scale: Weight.
-- `valueFormat`: How the value is written: suffix ' kg'.
-- `ruler`: A value picked on a ruler, hairline ticks, the value over the scale and a 2 px line in the foreground over the middle.
+- `value`: The value, from `min` to `max`.
+- `onChanged`: Called with each new value; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `step`: The distance between two values.
+- `majorEvery`: How many steps there are from one long mark to the next.
+- `label`: The label above the value, also the name for a screen reader.
+- `valueFormat`: How the value is written, such as with a unit; null writes only the number.
 
 API: [MinimalRulerPicker](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalRulerPicker-class.html)
 

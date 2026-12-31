@@ -49,13 +49,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: A context under a `PixelToaster` (`PixelApp` puts one over the app).
-- `message`: What the toast says: usually a `Text`.
-- `title`: A heading over the message.
-- `actionLabel`: The words on the toast's one key.
-- `onAction`: Called when that key is pressed.
-- `duration`: How long it shows: 4 s, or 10 s with a key.
-- `persist`: Whether it stays until it is closed.
+- `context`: A context inside the app.
+- `message`: The text of the toast.
+- `title`: A title above the text.
+- `actionLabel`: The label of the button, such as "Undo".
+- `onAction`: Called when the button is pressed.
+- `duration`: How long the toast stays: by default 4 seconds, or 10 with a button.
+- `persist`: Whether the toast stays until it is closed.
 
 API: [showPixelToast](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/showPixelToast.html)
 

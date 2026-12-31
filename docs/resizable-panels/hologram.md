@@ -44,14 +44,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `first`: The first pane.
-- `second`: The second pane.
-- `axis`: Which way the panes lie.
-- `initialFraction`: The first pane's share at first, when it keeps it.
-- `minFirst`: The least the first pane is.
-- `minSecond`: The least the second pane is.
-- `semanticLabel`: What a screen reader calls the divider.
-- `style`: Overrides, over `HologramThemeData.splitViewStyle`.
+- `first`: The first area, at the start or at the top.
+- `second`: The second area.
+- `axis`: Whether they are side by side or one above the other.
+- `initialFraction`: The share of the first area at first, when `fraction` is null.
+- `minFirst`: The smallest size of the first area.
+- `minSecond`: The smallest size of the second area.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `HologramThemeData.splitViewStyle`.
 
 API: [HologramSplitView](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramSplitView-class.html)
 

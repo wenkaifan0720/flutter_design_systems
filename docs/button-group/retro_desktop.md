@@ -61,8 +61,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Zoom commands in reading order.
-- `semanticLabel`: Names the group for assistive technology.
+- `items`: The buttons.
+- `semanticLabel`: The name for a screen reader.
 
 API: [RetroDesktopButtonGroup](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopButtonGroup-class.html)
 

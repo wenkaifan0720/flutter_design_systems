@@ -57,9 +57,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the choice.
-- `value`: Whether a receipt is requested.
-- `onChanged`: Updates the request when the checkbox changes.
+- `semanticLabel`: The name for a screen reader.
+- `value`: Whether it is checked; null for one that is partly checked.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [RetroDesktopCheckbox](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopCheckbox-class.html)
 

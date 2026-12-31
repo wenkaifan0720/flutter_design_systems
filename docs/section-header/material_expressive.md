@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The title.
-- `trailing`: An action at the end of the line ("See all").
+- `label`: The heading.
+- `trailing`: Something at the end, such as a button "See all".
 
 API: [ExpressiveSectionHeader](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveSectionHeader-class.html)
 

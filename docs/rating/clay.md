@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: How many stars are given.
-- `semanticLabel`: What a screen reader calls it.
-- `onChanged`: A new rating; null turns it off.
+- `value`: The number of filled stars.
+- `semanticLabel`: The name for a screen reader.
+- `onChanged`: Called with the new rating; null disables it.
 
 API: [ClayRating](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayRating-class.html)
 

@@ -1,6 +1,6 @@
 # Clear, a preset of Frosted Glass
 
-The thinnest glass with a bright rim over a smooth sweep of the palette's light, glowing over the night's ground after dark, small choices and slim controls with half the lift: crisp and airy.
+The thinnest glass with a bright edge over soft colours, with small checkboxes and slim controls.
 
 - Design system: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md)
 - Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`
@@ -8,12 +8,12 @@ The thinnest glass with a bright rim over a smooth sweep of the palette's light,
 ## What it changes
 
 - Glass: regular → thinnest
-- Behind it: light → a picture
+- Background: light → a picture
 - Rim: 100% → 160%
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `FrostedApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `FrostedApp` the settings that `main` gives it.
 
 ```dart
 // Clear, a preset of Frosted Glass.

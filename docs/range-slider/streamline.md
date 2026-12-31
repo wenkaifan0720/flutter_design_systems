@@ -142,17 +142,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The range.
-- `onChanged`: Called with each new range; null disables it.
-- `min`: The lowest value.
-- `max`: The highest value.
-- `divisions`: How many steps the range snaps to; null for none.
-- `minGap`: The least room between the knobs.
-- `onChangeStart`: Called when a drag starts.
-- `onChangeEnd`: Called when a drag ends.
-- `startLabel`: What a screen reader calls the start knob.
-- `endLabel`: What a screen reader calls the end knob.
-- `semanticFormatterCallback`: How a screen reader says a value.
+- `values`: The start and the end of the range.
+- `onChanged`: Called when a knob moves; null disables the slider.
+- `min`: The least value.
+- `max`: The largest value.
+- `divisions`: The number of steps the knobs snap to; null has none.
+- `minGap`: The least distance between the two values.
+- `onChangeStart`: Called when a knob is taken.
+- `onChangeEnd`: Called when a knob is let go.
+- `startLabel`: The name of the start knob for a screen reader.
+- `endLabel`: The name of the end knob for a screen reader.
+- `semanticFormatterCallback`: Writes a value for a screen reader.
 
 API: [StreamlineRangeSlider](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineRangeSlider-class.html)
 

@@ -1,6 +1,6 @@
 # Ice, a preset of Liquid Glass
 
-Milky and matt, so that nothing behind the glass keeps an edge.
+Milky glass: nothing behind it has a sharp edge.
 
 - Design system: [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/liquid_glass.md)
 - Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design_ui), added with `flutter pub add liquid_glass_design_ui`
@@ -16,7 +16,7 @@ Milky and matt, so that nothing behind the glass keeps an edge.
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `GlassApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `GlassApp` the settings that `main` gives it.
 
 ```dart
 // Ice, a preset of Liquid Glass.

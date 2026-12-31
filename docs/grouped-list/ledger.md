@@ -66,8 +66,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `head`: The section's head, usually a LedgerHead.
-- `child`: What the section holds.
+- `head`: The heading, usually a `LedgerHead`.
+- `child`: What is below it.
 
 API: [LedgerSection](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerSection-class.html)
 

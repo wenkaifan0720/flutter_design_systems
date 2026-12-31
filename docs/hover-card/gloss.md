@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The named link that anchors the preview.
-- `content`: Supplies the profile information shown on hover.
-- `width`: Maximum width of the preview.
+- `child`: The link or the widget it is a preview of.
+- `content`: What the card holds.
+- `width`: Its width.
 
 API: [GlossHoverCard](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossHoverCard-class.html)
 

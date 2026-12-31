@@ -64,9 +64,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Names the item or set of actions.
-- `actions`: Lists the choices in reading order.
-- `message`: Optional explanation above the choices.
+- `title`: A title above the actions.
+- `actions`: The actions to choose from.
+- `message`: A text below the title.
 
 API: [showMinimalActionSheet](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/showMinimalActionSheet.html)
 

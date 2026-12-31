@@ -55,14 +55,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: Opens the picker; null disables the box.
-- `buttonLabel`: The key's words.
-- `files`: The files' names.
-- `onRemoved`: Called with the index of a file to take away; null shows no keys.
-- `label`: The words over it.
-- `message`: What it takes ('PDF or PNG, up to 10 MB').
-- `helperText`: Help under it.
-- `errorText`: An error under it.
+- `onPressed`: Called when the button is pressed, to open a file picker; null disables it.
+- `buttonLabel`: The label of the button.
+- `files`: The names of the chosen files.
+- `onRemoved`: Called with the index of the file to remove; null shows no buttons for it.
+- `label`: The label above it.
+- `message`: A text beside the button, as which files it takes.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, shown instead of `helperText`.
 
 API: [StreamlineFileUpload](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineFileUpload-class.html)
 

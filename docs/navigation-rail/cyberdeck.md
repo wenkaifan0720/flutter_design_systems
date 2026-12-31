@@ -56,19 +56,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The destinations.
-- `selectedIndex`: The current place.
-- `onDestinationSelected`: Called with the place chosen.
-- `header`: The side column's header (from 1024): the app's name.
-- `action`: The main action, over the rail's destinations and under the side column's header.
-- `sideFooter`: The side column's foot.
-- `showNavigation`: Whether the navigation bar shows on a phone.
-- `modeForWidth`: How the destinations show at the shell's width.
+- `destinations`: The main pages.
+- `selectedIndex`: The index of the current page.
+- `onDestinationSelected`: Called with the index of the chosen page.
+- `header`: What is at the top of the wide column, such as the app's name.
+- `action`: The main button, above the pages in the narrow column and below the `header` in the wide one.
+- `sideFooter`: What is at the bottom of the wide column.
+- `showNavigation`: Whether a phone's bar is shown.
+- `modeForWidth`: Which navigation is shown at a width.
 
 API: [CyberdeckScaffold](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckScaffold-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** In most design systems the rail is one Tab stop: Up and Down go along it, and Enter or Space opens a place. In the others each place is a stop.
+- **Keyboard and focus.** In an app shell the rail is one Tab stop: Up and Down go along it, and Enter or Space opens a place. A rail on its own has a stop for each place in most design systems.
 - **Screen readers.** Each place is read with its label and whether it is open.
 - **Direction and type.** The rail stands at the reading start, on the right in right-to-left text.

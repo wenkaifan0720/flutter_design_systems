@@ -1,28 +1,27 @@
 # Salon, a preset of Art Deco
 
-A grand room: oxblood lacquer and gold on warm ebony, a Greek key round every panel, the rich trim, everything a size up.
+The richest one: dark red lacquer and gold, a pattern around every panel, and everything a little larger.
 
 - Design system: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md)
 - Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`
 
 ## What it changes
 
-- Corners: 12 px → 14 px
-- Headings: Marcellus → Playfair Display
+- Corner size: 12 px → 14 px
+- Heading typeface: Marcellus → Playfair Display
 - Button height: 44 px → 52 px
 - Frame: ribbed → Greek key
-- Checkboxes: 22 px → 26 px
+- Checkbox size: 22 px → 26 px
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `LacquerApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `LacquerApp` the settings that `main` gives it.
 
 ```dart
 // Salon, a preset of Art Deco.
 // Add the package first: flutter pub add lacquer_ui
 // It sets its headings in Playfair Display: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/assets/fonts/PlayfairDisplay.ttf
 import 'package:lacquer_ui/lacquer_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 LacquerThemeData themeFor(Brightness brightness) => salon(brightness);
 

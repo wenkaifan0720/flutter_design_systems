@@ -57,12 +57,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: The text of the banner.
-- `title`: A heading above the text.
-- `tone`: The kind of message: neutral, success, warning or danger. It sets the icon and its colour.
-- `icon`: An icon to show instead of the tone's own.
-- `actions`: Buttons under the text.
-- `onDismiss`: Called when the close button is pressed. Null hides the button.
+- `message`: The message.
+- `title`: The title above it.
+- `tone`: What kind of message it is.
+- `icon`: An icon in place of that of the `tone`.
+- `actions`: Buttons below the text.
+- `onDismiss`: Called by the close button; null shows none.
 
 API: [NothingBanner](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingBanner-class.html)
 

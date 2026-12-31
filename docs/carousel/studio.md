@@ -69,12 +69,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `itemCount`: How many slides.
-- `itemBuilder`: Builds slide i.
-- `aspectRatio`: The window's shape.
-- `semanticLabel`: What a screen reader calls it.
-- `onPageChanged`: Called as a slide comes round.
-- `controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
+- `itemCount`: How many slides there are.
+- `itemBuilder`: Builds a slide.
+- `aspectRatio`: The width of a slide divided by its height.
+- `semanticLabel`: The name for a screen reader.
+- `onPageChanged`: Called with the index of the slide that comes into view.
+- `controller`: Moves the carousel from outside, as a `PageController` does a `PageView`, and tells which slide shows.
 
 API: [StudioCarousel](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioCarousel-class.html)
 

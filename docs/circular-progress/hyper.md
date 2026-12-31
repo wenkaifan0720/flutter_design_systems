@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `size`: The diameter of the ring.
-- `semanticLabel`: What is in progress, for a screen reader.
-- `style`: `foregroundColor` is the colour of the ring.
+- `size`: Its width.
+- `semanticLabel`: The name for a screen reader; null is "Loading" in the app's language.
+- `style`: Its style, over `HyperThemeData.progressStyle`: the colour of the ring (`HyperStyle.foregroundColor`).
 
 API: [HyperSpinner](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperSpinner-class.html)
 

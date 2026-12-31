@@ -65,9 +65,9 @@ void main() => runApp(
 
 - `columns`: The columns, in order.
 - `rows`: The rows, in order.
-- `semanticLabel`: What the table is, read out before it.
-- `style`: Stateful visual overrides for the table rows and header.
-- `stackBelow`: Sets the width class below which a row becomes a stack of labelled values.
+- `semanticLabel`: The name for a screen reader.
+- `style`: The style of the rows and the header, over `ExpressiveThemeData.tableTheme`.
+- `stackBelow`: The least width of the window size for a table; when it is narrower, it is a list.
 
 API: [ExpressiveTable](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveTable-class.html)
 

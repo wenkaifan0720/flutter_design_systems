@@ -52,9 +52,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The link that anchors the preview.
-- `content`: The short profile shown on pointer hover.
-- `width`: Maximum width of the card.
+- `child`: What the pointer has to be over.
+- `content`: What is in the card.
+- `width`: The width of the card.
 
 API: [FrostedHoverCard](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedHoverCard-class.html)
 

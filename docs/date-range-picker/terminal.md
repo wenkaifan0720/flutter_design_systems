@@ -17,7 +17,6 @@ Open Stay with Enter. Use the arrows and Enter to choose the arrival date, then 
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class BookDates extends StatefulWidget {
   const BookDates({super.key});
@@ -71,7 +70,6 @@ void main() => runApp(
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class NamedRanges extends StatefulWidget {
   const NamedRanges({super.key});
@@ -133,11 +131,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Selected arrival and departure dates.
-- `firstDate`: First available day.
-- `lastDate`: Last available day.
-- `onChanged`: Receives the chosen interval.
-- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
+- `value`: The chosen range; null for none.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `onChanged`: Called with the range when its end is chosen; null disables it.
+- `namedRanges`: Ranges to choose by their name, such as "Last 7 days".
 
 API: [TermDateRangePicker](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermDateRangePicker-class.html)
 

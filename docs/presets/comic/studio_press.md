@@ -1,18 +1,18 @@
 # Studio press, a preset of Comic
 
-Stipple, a light pen, the main button's colour printed a touch off register, cloud balloons and roomy rows.
+Shade in fine dots, light lines, balloons like clouds, and a main button whose colour is printed slightly beside its outline.
 
 - Design system: [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic.md)
 - Package: [`comic_ui`](https://pub.dev/packages/comic_ui), added with `flutter pub add comic_ui`
 
 ## What it changes
 
-- Corners: square → 6 px
-- Controls: standard → a little closer
+- Corner radius: square → 8 px
+- Control size: standard → a little closer
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `ComicApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `ComicApp` the settings that `main` gives it.
 
 ```dart
 // Studio press, a preset of Comic.

@@ -72,8 +72,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The events, first to last, each a `HologramTimelineEntry`: a title, a subtitle, a time, a `HologramTimelineStatus` (done, current, upcoming), a tone and more under it.
-- `style`: Overrides, over `HologramThemeData.timelineStyle`: the beam's and the nodes' light (`sideColor`) and the titles (`foregroundColor`, `textStyle`).
+- `entries`: The entries, from first to last.
+- `style`: Its style, over `HologramThemeData.timelineStyle`.
 
 API: [HologramTimeline](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramTimeline-class.html)
 

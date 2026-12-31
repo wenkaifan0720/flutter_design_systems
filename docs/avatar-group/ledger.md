@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `names`: The people, in display order.
-- `max`: The most discs shown before the count.
-- `total`: Sets the total number of people, including those without a visible avatar.
-- `size`: Each disc's width.
-- `semanticLabel`: Names the group for a screen reader.
+- `names`: The people's names; their initials are shown.
+- `max`: How many avatars are shown at most.
+- `total`: How many people there are; null counts `names`.
+- `size`: The size of an avatar.
+- `semanticLabel`: The name for a screen reader; null reads the first names.
 
 API: [LedgerAvatarStack](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerAvatarStack-class.html)
 

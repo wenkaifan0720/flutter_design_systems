@@ -65,8 +65,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The child widgets in reading order.
-- `grid`: Controls how the label–value pairs are laid out.
+- `children`: The rows.
+- `grid`: Whether there are three side by side on a desktop.
 
 API: [FrostedDescriptionList](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedDescriptionList-class.html)
 

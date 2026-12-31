@@ -78,18 +78,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `itemCount`: How many slides there are.
-- `itemBuilder`: A slide.
-- `controller`: Turns it from outside.
-- `initialPage`: The slide it opens on.
-- `viewportFraction`: How much of the width a slide takes; under 1 its neighbours show beside it.
-- `loop`: Whether the last slide leads on to the first.
-- `autoplayInterval`: How often it turns by itself; never when null. It waits while a pointer or the keyboard is on it, and when the reader asked for less motion.
-- `onPageChanged`: Called with the slide it turns to.
-- `showIndicator`: Whether the short lines stand at its foot.
-- `showArrows`: Whether arrows stand at its sides, for a pointer.
-- `height`: How tall a slide is. When null it fills the height it is given, or takes 220 where that has no end.
-- `semanticLabel`: What a screen reader calls it.
+- `itemCount`: The number of pages.
+- `itemBuilder`: Builds a page.
+- `controller`: Turns the pages from outside; null creates one.
+- `initialPage`: The index of the page shown at first.
+- `viewportFraction`: The width of a page, as a fraction of the carousel; below 1 the next pages are partly visible.
+- `loop`: Whether the first page follows the last.
+- `autoplayInterval`: The time after which it turns by itself; null for never.
+- `onPageChanged`: Called with the index of the page when it changes.
+- `showIndicator`: Whether a line for each page is shown at the bottom.
+- `showArrows`: Whether arrows are shown at the sides, on a desktop.
+- `height`: The height of a page; when null, the available height, or 220 where that has no limit.
+- `semanticLabel`: The name for a screen reader.
 
 API: [AntCarousel](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntCarousel-class.html)
 

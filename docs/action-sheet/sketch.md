@@ -59,11 +59,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: The context the sheet opens over.
-- `actions`: Lists the choices in reading order.
-- `title`: Names the item or set of actions.
-- `message`: Optional explanation above the choices.
-- `cancelLabel`: The label on the cancel action.
+- `context`: A context inside the app, below its navigator.
+- `actions`: The actions to choose from.
+- `title`: A title above the actions.
+- `message`: A text below the title.
+- `cancelLabel`: The label of the cancel button.
 
 API: [showSketchActionSheet](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/showSketchActionSheet.html)
 

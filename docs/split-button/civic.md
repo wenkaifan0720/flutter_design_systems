@@ -56,11 +56,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Says the main action.
-- `onPressed`: Runs the main action.
-- `actions`: The other actions, in the menu beside it.
-- `menuLabel`: Names the button that opens the menu.
-- `expand`: Controls whether it fills its row.
+- `label`: The label.
+- `onPressed`: Called when the main action is pressed; null disables both halves.
+- `actions`: The entries of the menu, in order.
+- `menuLabel`: The name of the second half, for a screen reader and its tooltip; "More options" in the app's language when null.
+- `expand`: Whether it fills the available width; when null, only in a window below 600 wide.
 
 API: [CivicSplitButton](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicSplitButton-class.html)
 

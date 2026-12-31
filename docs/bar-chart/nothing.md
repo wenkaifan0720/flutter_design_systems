@@ -76,14 +76,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The data. Each `NothingChartSeries` has a label and its points.
-- `categories`: The labels along the horizontal axis, one for each column.
-- `semanticLabel`: What the chart shows, for a screen reader.
-- `valueFormat`: How values are written on the axis and above the picked column.
-- `height`: The height of the chart.
-- `onActivePointChanged`: Called with the picked column as the pointer or the arrow keys move.
-- `horizontal`: Whether the bars run from the start to the end, for long names or many of them.
-- `limit`: A value not to pass. The dots over it are red.
+- `series`: The series, each with its points in the order of x.
+- `categories`: The names of the categories.
+- `semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
+- `valueFormat`: How the values are written.
+- `height`: The height, without the names of the series below; null is 200, or what the rows of a `NothingBarChart` need.
+- `onActivePointChanged`: Called with the chosen point, or null when none is chosen any more.
+- `horizontal`: Whether the bars are rows, for long names or many categories.
+- `limit`: The value above which the dots are red, such as a budget.
 
 API: [NothingBarChart](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingBarChart-class.html)
 

@@ -49,11 +49,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The value under the indicator: 68 kg. A drag or a fling calls onChanged at each step it crosses; null turns the picker off.
-- `min, max, step`: The scale: 30 to 200 kg by whole kilograms. A fling settles on a step and stops at the ends.
-- `majorEvery`: How many steps from one labelled tick to the next: 10.
-- `format`: How the value is written over the scale, under its long ticks and to a screen reader: '68 kg'.
-- `semanticLabel`: What a screen reader calls the slider: Weight. A cut well holds the scale's vernier ticks and mono figures under a needle in the fill ink, capped with the slider's diamond; focus sets the pips at the well's corners.
+- `value`: The value, from `min` to `max`.
+- `onChanged`: Called with the new value; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `step`: The step between two marks.
+- `majorEvery`: How many steps there are between two numbers.
+- `format`: Writes the value, for the text above, the numbers and a screen reader; null writes only the number.
+- `semanticLabel`: The name for a screen reader.
 
 API: [CyberdeckRulerPicker](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckRulerPicker-class.html)
 

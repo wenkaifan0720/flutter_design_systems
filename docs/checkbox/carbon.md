@@ -55,14 +55,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Ticked, not, or (with `tristate`) null for mixed.
-- `onChanged`: Called with the next value; null turns it off.
-- `tristate`: Whether null (mixed) is one of its values.
-- `isError`: Whether its value is wrong.
-- `label`: Its text, beside the box at its end; the row is the target and a screen reader reads them as its name.
-- `semanticLabel`: What a screen reader calls it; `label`'s text when null.
-- `focusNode`: Its focus node.
-- `style`: Overrides, over `CarbonThemeData.checkboxStyle` (then `CarbonThemeData.toggleStyle`), for its state (selected while ticked or mixed): the box's fill (`RawStyle.backgroundColor`), line (`RawStyle.side`, else `RawStyle.sideColor`), outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`, each corner's step), `RawStyle.shadows` and size (`RawStyle.fixedSize`, at most `RawStyle.maximumSize`); the overlay round it (`RawStyle.overlayColor`); the tick's colour and side (`RawStyle.iconColor`, `RawStyle.iconSize`) and the spring it is drawn on with (`RawStyle.motion`); the text (`RawStyle.foregroundColor`, `RawStyle.textStyle`); the row's padding (`RawStyle.padding`) and minimum height (`RawStyle.minimumSize`, 44 of its own); its target (`RawStyle.tapTargetSize`), its pointer (`RawStyle.mouseCursor`) and the layers under and over the box (`RawStyle.backgroundBuilder`, `RawStyle.foregroundBuilder`).
+- `value`: Whether it is checked; null for partly, with `tristate`.
+- `onChanged`: Called with the new value; null disables it.
+- `tristate`: Whether `value` can be null, for partly checked.
+- `isError`: Whether its value is wrong: the border is red.
+- `label`: The label after it, usually a `Text`.
+- `semanticLabel`: The name for a screen reader; null uses the label.
+- `focusNode`: The focus node; null creates one.
+- `style`: Its style, over `CarbonThemeData.checkboxStyle` and `CarbonThemeData.toggleStyle`.
 
 API: [CarbonCheckbox](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonCheckbox-class.html)
 

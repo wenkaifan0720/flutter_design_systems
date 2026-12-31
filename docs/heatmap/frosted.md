@@ -47,15 +47,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: A list per row, in column order; null is a cell with no value, which the keys pass over.
-- `rowLabels, columnLabels`: The rows' and columns' names: Mon to Fri, 9 AM to 5 PM. The columns are thinned to those that fit.
-- `semanticLabel`: Its name, said first: Commits.
-- `min, max`: The colour scale's ends; by default the data's.
-- `valueFormat`: How a value is written in the readout, the legend and for a screen reader.
-- `showLegend`: Whether the steps from min to max stand under the grid.
-- `interaction`: Which touches and clicks pick a cell: dragOnly leaves a tap to a card that holds the heatmap.
-- `onShowTable`: Shows the values as a table ("Show data table").
-- `cells`: Each cell a rounded piece of the glass's well filled with iris at one of five strengths under the tube's sheen; the picked cell fills in full with a glow and a ring of the page.
+- `values`: The values: a list for each row.
+- `rowLabels`: The names of the rows.
+- `columnLabels`: The names of the columns.
+- `semanticLabel`: Its name for a screen reader.
+- `min`: The lowest value of the scale; null uses the lowest of `values`.
+- `max`: The highest value of the scale; null uses the highest of `values`.
+- `valueFormat`: How a value is written and read.
+- `showLegend`: Whether it has a legend.
+- `interaction`: Which touches and presses select a cell.
+- `onShowTable`: Called to show the values as a table; null when there is none.
 
 API: [FrostedHeatmap](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedHeatmap-class.html)
 

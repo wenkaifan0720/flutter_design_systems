@@ -1,24 +1,23 @@
 # Glossy candy, a preset of Claymorphism
 
-A sweet shop: glazed pieces with a bright streak, shadows in the key's own hue, pill keys, a deeper relief.
+Like sweets: glossy shapes with a bright reflection, shadows in the button’s own colour and buttons with round ends.
 
 - Design system: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md)
 - Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`
 
 ## What it changes
 
-- Relief: 100% → 120%
+- Puffiness: 100% → 120%
 - Surface: satin → glossy
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `ClayApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `ClayApp` the settings that `main` gives it.
 
 ```dart
 // Glossy candy, a preset of Claymorphism.
 // Add the package first: flutter pub add clay_ui
 import 'package:clay_ui/clay_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 ClayThemeData themeFor(Brightness brightness) =>
     candyStyle(candyColors(brightness));

@@ -49,19 +49,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The current value.
-- `onChanged`: Called with the new value as the ruler moves. Null disables it.
-- `min`: The lowest value.
-- `max`: The highest value.
-- `step`: The value between two marks.
-- `majorEvery`: How many marks there are from one numbered mark to the next.
-- `format`: How the value is written above the ruler and read by a screen reader.
-- `semanticLabel`: The name of the ruler, for a screen reader.
-- `focusNode`: The focus node of the ruler.
-- `autofocus`: Whether it takes the focus when the page opens.
+- `value`: The number.
+- `onChanged`: Called with the new number while it changes; null disables it.
+- `min`: The lowest number.
+- `max`: The highest number.
+- `step`: The distance between two marks.
+- `majorEvery`: After how many marks there is a long one with its number.
+- `format`: Writes a number, such as "62.5 kg".
+- `semanticLabel`: The name for a screen reader.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 - `onChangeStart`: Called when a drag starts.
 - `onChangeEnd`: Called when a drag ends.
-- `style`: The feel for this ruler: `accent` colours the mark in the middle, and `corners` is how round the ruler is.
+- `style`: Its style, over `HyperThemeData.pickerStyle`: the mark (`RawStyle.iconColor`), the background, the numbers and the corners.
 
 API: [HyperRulerPicker](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperRulerPicker-class.html)
 

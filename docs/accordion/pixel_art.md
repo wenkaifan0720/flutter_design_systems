@@ -54,13 +54,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The sections, `PixelDisclosure`s in reading order; each one's `value` makes it a section the accordion keeps.
-- `multiple`: Whether several sections may be open at once; false opens one at a time.
-- `initiallyExpanded`: The values of the sections open at first.
-- `expanded`: The open sections' values, when the caller keeps them.
-- `onExpansionChanged`: Called with the open sections' values after a press.
-- `collapsible`: Whether the open section of a one-open accordion shuts on its own press.
-- `framed`: Whether the sections stand in one frame.
+- `children`: The disclosures, each with a value.
+- `multiple`: Whether several sections can be open at once.
+- `initiallyExpanded`: The values of the rows that are open at first, when `expanded` is null.
+- `expanded`: The values of the open rows; null keeps them inside, starting with `initiallyExpanded`.
+- `onExpansionChanged`: Called with the values of the open rows when one opens or closes.
+- `collapsible`: Whether the last open one can be closed.
+- `framed`: Whether it has a background and an outline.
 
 API: [PixelAccordion](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelAccordion-class.html)
 

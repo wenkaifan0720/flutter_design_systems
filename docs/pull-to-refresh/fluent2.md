@@ -71,8 +71,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: Returns a future that completes when the list has finished updating.
-- `child`: The scrolling list.
+- `onRefresh`: Called when the user has pulled far enough.
+- `child`: The list.
 
 API: [Fluent2RefreshIndicator](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2RefreshIndicator-class.html)
 

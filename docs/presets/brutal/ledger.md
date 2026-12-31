@@ -1,6 +1,6 @@
 # Ledger, a preset of Brutalism
 
-A quiet working tool: a short shadow in the blue block, compact controls that don't move when pressed, a focus outline.
+For work: a short blue shadow, compact controls that don’t move when pressed, and an outline for the focus.
 
 - Design system: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md)
 - Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`
@@ -14,7 +14,7 @@ A quiet working tool: a short shadow in the blue block, compact controls that do
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `BrutalApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `BrutalApp` the settings that `main` gives it.
 
 ```dart
 // Ledger, a preset of Brutalism.

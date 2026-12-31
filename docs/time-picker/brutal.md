@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Hour and minute of the reminder.
-- `onChanged`: Receives the updated reminder time.
+- `value`: The time.
+- `onChanged`: Called with the new time when a wheel stops; null disables the picker.
 
 API: [BrutalTimePicker](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalTimePicker-class.html)
 

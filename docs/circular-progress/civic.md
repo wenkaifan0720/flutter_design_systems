@@ -57,8 +57,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Says what is happening, beside the spinner and to a screen reader.
-- `size`: The spinner’s width and height.
+- `label`: The text; "Loading" in the app's language when null.
+- `size`: The size of the spinner.
 
 API: [CivicSpinner](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicSpinner-class.html)
 

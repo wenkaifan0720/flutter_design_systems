@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The text of the tag.
-- `tone`: The kind of tag: neutral, `accent` for something going on now, success, warning or danger.
-- `icon`: An icon before the text.
+- `label`: The label.
+- `tone`: What it means; it decides the colour.
+- `icon`: What is before the label, such as an icon.
 
 API: [OneTag](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneTag-class.html)
 

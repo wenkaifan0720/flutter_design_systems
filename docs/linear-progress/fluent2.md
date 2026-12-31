@@ -58,9 +58,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Completed files divided by the total.
-- `semanticLabel`: Names the task the bar measures.
-- `thickness`: Sets the track thickness.
+- `value`: How far it is, from 0 to `max`; null when that isn't known.
+- `semanticLabel`: The name for a screen reader; when null `label`, or else "Progress".
+- `thickness`: The thickness.
 
 API: [Fluent2ProgressBar](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2ProgressBar-class.html)
 

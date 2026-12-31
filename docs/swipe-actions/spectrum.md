@@ -63,12 +63,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The row to swipe.
-- `startActions`: The actions at the start of the row. They show when you swipe towards the end.
-- `endActions`: The actions at the end of the row. They show when you swipe towards the start.
-- `fullSwipe`: Whether a long swipe runs the outermost action at once.
-- `controller`: Opens and closes the actions from your own code.
-- `onOpenChanged`: Called when the actions open or close.
+- `child`: The row.
+- `startActions`: The actions at the start of the row, with the outermost first.
+- `endActions`: The actions at the end of the row, with the outermost first.
+- `fullSwipe`: Whether a long swipe runs the outermost action.
+- `controller`: Opens and closes it from outside; null creates one.
+- `onOpenChanged`: Called with true when it opens and false when it closes.
 
 API: [SpectrumSwipeActions](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumSwipeActions-class.html)
 

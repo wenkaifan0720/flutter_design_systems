@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The nodes, open and chosen.
-- `labelOf`: A node's label.
-- `iconOf`: A node's icon.
-- `onActivate`: Opens a node.
-- `semanticLabel`: What a screen reader calls it.
+- `controller`: The nodes, and which are open and selected.
+- `labelOf`: The label of a node, which is also its name for a screen reader and for finding it by typing.
+- `iconOf`: The icon of a node; null for none.
+- `onActivate`: Called with a node on Enter, or on a press on one without nodes inside.
+- `semanticLabel`: The name for a screen reader.
 
 API: [StudioTree](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioTree-class.html)
 

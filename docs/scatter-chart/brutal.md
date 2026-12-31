@@ -62,13 +62,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The data, BrutalChartSeries of BrutalChartPoint, each series' points in order along x.
-- `semanticLabel`: Its name, said first: Age and weight.
-- `formatX, formatY, valueFormat`: How the axes and the readout write the values.
-- `height`: The plot's height, its axes' words included.
-- `interaction`: Which touches and clicks pick a point: dragOnly leaves a tap to a card.
-- `onShowTable`: Shows the points as a table ("Show data table").
-- `marks`: Square blocks in the series' colours (blue, pink, violet, the lead block's) ruled in the text colour over a dashed grid; the picked block turns to the signal and lifts on its hard shadow.
+- `series`: The series, with their points in the order of their x values.
+- `semanticLabel`: The name for a screen reader, such as "Steps by sleep".
+- `formatX`: Writes an x value.
+- `formatY`: Writes a y value.
+- `valueFormat`: Writes a y value for a screen reader and beside a selected point, instead of `formatY`.
+- `height`: The height with the labels of the axes.
+- `interaction`: Which taps and drags select a point.
+- `onShowTable`: Shows the values as a table, for a screen reader; null doesn't offer it.
 
 API: [BrutalScatter](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalScatter-class.html)
 

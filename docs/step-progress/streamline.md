@@ -59,8 +59,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The steps' names, in order.
-- `current`: The step under way, from 0; the length of `steps` when all are done.
+- `steps`: The names of the steps, in order.
+- `current`: The current step, from 0.
 
 API: [StreamlineStepProgress](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineStepProgress-class.html)
 

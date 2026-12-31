@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: Total number of result pages.
-- `page`: Current page, counted from 0.
-- `onPageChanged`: Receives the requested page.
+- `pageCount`: The number of pages.
+- `page`: The current page; the first is 0.
+- `onPageChanged`: Called with the page to go to; null disables it.
 
 API: [ComicPagination](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicPagination-class.html)
 

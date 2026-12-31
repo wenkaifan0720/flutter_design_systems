@@ -54,9 +54,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: Count displayed without clipping.
-- `semanticLabel`: What is being counted.
-- `style`: Appearance above the badge component theme.
+- `count`: The number.
+- `semanticLabel`: What a screen reader reads; the count when null.
+- `style`: Its style, over `ComicComponentThemes.badgeStyle`.
 
 API: [ComicBadge](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicBadge-class.html)
 

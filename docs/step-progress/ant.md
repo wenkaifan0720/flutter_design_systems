@@ -64,11 +64,11 @@ void main() => runApp(
 ## Parameters
 
 - `steps`: The steps, in order.
-- `current`: The step under way; the first is 0. As many as there are steps: all are done.
-- `onChanged`: Called with a step that is pressed; null: they only show.
-- `direction`: Beside one another, or under one another.
-- `titleBelow`: Whether the names stand under the discs and not beside them; on a phone they always do.
-- `small`: Whether the discs and the names are small.
+- `current`: The index of the current step, from 0; the number of steps when all are done.
+- `onChanged`: Called with the index of a pressed step, other than the current one; null means they can't be pressed.
+- `direction`: Whether they are in a row or one below the other.
+- `titleBelow`: Whether the titles are below the numbers instead of beside them.
+- `small`: Whether it is smaller; only on a desktop.
 
 API: [AntSteps](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntSteps-class.html)
 

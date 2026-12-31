@@ -23,7 +23,6 @@
     <div class="source" role="tabpanel" id="sort-stock-code" aria-labelledby="sort-stock-code-tab" hidden>
       <div class="source-head"><span class="filename"><span>components&#47;data-table&#47;terminal&#47;</span>sort_stock.dart</span><button type="button" class="copy">Copy code</button></div>
       <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ui_core/ui_core.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SortStock</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SortStock({<span class="hljs-keyword">super</span>.key});
@@ -113,7 +112,6 @@
     <div class="source" role="tabpanel" id="open-order-code" aria-labelledby="open-order-code-tab" hidden>
       <div class="source-head"><span class="filename"><span>components&#47;data-table&#47;terminal&#47;</span>open_order.dart</span><button type="button" class="copy">Copy code</button></div>
       <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/terminal_ui.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ui_core/ui_core.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">OpenOrder</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> OpenOrder({<span class="hljs-keyword">super</span>.key});
@@ -174,5 +172,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;terminal_ui&#47;latest&#47;terminal_ui&#47;TermDataTable-class.html">TermDataTable API ↗</a></div>
-  <dl><div><dt><code>controller</code></dt><dd>Holds the records, columns, sort order, selection and current page.</dd></div><div><dt><code>cell<wbr>Builder</code></dt><dd>Builds a cell from its row and column.</dd></div><div><dt><code>widths</code></dt><dd>Sets each column’s width in terminal cells, keyed by column ID.</dd></div><div><dt><code>selectable</code></dt><dd>Allows readers to select rows.</dd></div><div><dt><code>on<wbr>Activate</code></dt><dd>Runs when the reader opens a row or node.</dd></div><div><dt><code>detail<wbr>Builder</code></dt><dd>Builds what opens below a row.</dd></div></dl>
+  <dl><div><dt><code>controller</code></dt><dd>The rows and the columns, and how they are sorted, filtered and paged.</dd></div><div><dt><code>cell<wbr>Builder</code></dt><dd>Builds a cell.</dd></div><div><dt><code>widths</code></dt><dd>The width of a column in cells, by its id; the others share what is left.</dd></div><div><dt><code>selectable</code></dt><dd>Whether rows can be selected.</dd></div><div><dt><code>on<wbr>Activate</code></dt><dd>Called with a row when Enter is pressed on it, or when it is pressed and <code>selectable</code> is false.</dd></div><div><dt><code>detail<wbr>Builder</code></dt><dd>Builds what is shown below a row when it is opened; null for a row that can&#39;t be opened.</dd></div></dl>
 </section>

@@ -62,11 +62,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The buttons, in reading order.
-- `iconsOnly`: Whether to show only the icons. A screen reader still reads the labels.
-- `expand`: Whether the buttons share the whole width.
-- `semanticLabel`: The name of the group, for a screen reader.
-- `style`: The feel for this group: `corners: 0` makes it square, and `press` is how dark a button gets under a finger.
+- `items`: The buttons.
+- `iconsOnly`: Whether only the icons are shown, where a button has one.
+- `expand`: Whether they fill the width.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `HyperThemeData.buttonStyle`: the background, the text and the icons of the buttons, the space inside and the mouse cursor.
 
 API: [HyperButtonGroup](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperButtonGroup-class.html)
 

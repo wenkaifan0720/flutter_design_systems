@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Name of the primary action.
-- `onPressed`: Saves the current draft.
-- `actions`: Supplies the alternate save action.
-- `menuLabel`: Names the control that opens the alternate action.
+- `label`: The label of the first button.
+- `onPressed`: Called when the first button is pressed; null disables it, but not the menu.
+- `actions`: The menu's actions.
+- `menuLabel`: The name of the menu's button for a screen reader; null says "More options" in the user's language.
 
 API: [NeumorphicSplitButton](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicSplitButton-class.html)
 

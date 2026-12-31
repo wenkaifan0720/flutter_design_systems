@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The count, printed on an enamel disc in a chrome rim; null shows a lit pilot lamp.
-- `child`: What the badge sits on, at its top end corner.
-- `tone`: The glass: danger (red) by default, or neutral, info (blue), success (jade) or warning (amber).
-- `semanticLabel`: What the badge says to a screen reader.
+- `label`: Its text, usually a count; null shows a light.
+- `child`: What it marks; null shows the badge on its own.
+- `tone`: Its colour.
+- `semanticLabel`: The name for a screen reader; null uses `label`.
 
 API: [StreamlineBadge](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineBadge-class.html)
 

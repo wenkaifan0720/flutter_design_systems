@@ -71,15 +71,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The controls; one in an `Expanded` takes the room that is left.
+- `children`: The controls.
 
 API: [AntCompact](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntCompact-class.html)
 
 ## Parameters of AntDropdown
 
-- `items`: The rows, in order.
-- `builder`: Draws what opens it.
-- `alignEnd`: Whether its end stands under the end of what opened it, for a button at the end of a row.
+- `items`: The entries, in order.
+- `builder`: Builds the button.
+- `alignEnd`: Whether the end of the menu is at the end of the button, for a button at the end of a row.
 
 API: [AntDropdown](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntDropdown-class.html)
 

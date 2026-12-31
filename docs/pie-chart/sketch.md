@@ -70,14 +70,14 @@ void main() => runApp(
 ## Parameters
 
 - `slices`: The slices.
-- `semanticLabel`: The chart's name, for a screen reader.
-- `formatValue`: A value as text.
-- `centerLabel`: Text in the middle while nothing is picked (a total).
-- `centerCaption`: Smaller text under `centerLabel`.
-- `size`: Its side.
-- `holeRadius`: The hole's share of the radius; 0 is a full pie.
-- `semanticSummary`: What it shows, in a sentence, for a screen reader.
-- `onActiveSliceChanged`: Called as a slice is picked (null when none is).
+- `semanticLabel`: The name for a screen reader.
+- `formatValue`: Writes a value; null writes the number in the user's language.
+- `centerLabel`: The text in the hole while no slice is picked, such as the total; null shows none.
+- `centerCaption`: A smaller text under `centerLabel`.
+- `size`: The width and height.
+- `holeRadius`: The size of the hole, from 0 for none to just under 1.
+- `semanticSummary`: A sentence on what the data shows, for a screen reader; null makes one from the data.
+- `onActiveSliceChanged`: Called with the index of the slice that is picked, or with null when none is.
 
 API: [SketchPieChart](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchPieChart-class.html)
 

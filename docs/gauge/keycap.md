@@ -59,15 +59,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The reading, held between min and max.
-- `min`: The scale's least value.
-- `max`: The scale's greatest value.
-- `low`: Where the low part of the scale ends.
-- `high`: Where the high part of the scale starts.
-- `optimum`: The best reading, which says which part of the scale is good.
-- `label`: What it measures; also its screen reader name.
-- `valueFormat`: Writes the reading and the scale's ends with their unit; null, a percentage.
-- `size`: The dial's width.
+- `value`: The value.
+- `min`: The smallest value.
+- `max`: The largest value.
+- `low`: Values below this are low; null has no low range.
+- `high`: Values above this are high; null has no high range.
+- `optimum`: The best value, which decides which range is good; null uses the middle of the scale.
+- `label`: What it measures, below the value.
+- `valueFormat`: Writes the value and the ends of the scale, with their unit; null writes a percentage of the scale.
+- `size`: The width and height.
 
 API: [KeycapGauge](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapGauge-class.html)
 

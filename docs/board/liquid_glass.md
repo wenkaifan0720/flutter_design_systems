@@ -74,13 +74,13 @@ void main() => runApp(
 ## Parameters
 
 - `columns`: The columns with their cards.
-- `itemBuilder`: Builds what stands on a card.
-- `labelOf`: A card’s name for a screen reader.
-- `onMove`: Receives a card, where it was and where it goes. Your code moves it.
-- `canMove`: Whether a card may go to a place.
-- `keyOf`: Provides a stable identity for a card whose content changes.
-- `onActivate`: Runs when the reader opens a card.
-- `columnWidth`: A column’s width, where they don’t all fit.
+- `itemBuilder`: Builds the content of a card.
+- `labelOf`: A card's name, for a screen reader.
+- `onMove`: Called with the move the user made; null: the cards stay where they are.
+- `canMove`: Whether a card may go to a place; null: anywhere.
+- `keyOf`: A card's key, unique on the board; null: the card itself.
+- `onActivate`: Called when a card is tapped, or Enter pressed on it; null: a tap does nothing.
+- `columnWidth`: How wide a column is where they don't all fit; null: 307 on a phone, 225 on an iPad and 200 with a Mac's sizes.
 - `padding`: The room round the columns, which scrolls with them.
 
 API: [GlassBoard](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassBoard-class.html)

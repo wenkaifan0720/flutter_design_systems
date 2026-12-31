@@ -53,10 +53,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: The tabs. Each `AuroraTab` has a label.
-- `selectedIndex`: The index of the chosen tab.
-- `onChanged`: Called with the index of the chosen tab.
-- `semanticLabel`: The name of the tabs, for a screen reader.
+- `tabs`: The tabs in their order.
+- `selectedIndex`: The number of the chosen tab.
+- `onChanged`: Called with the number of the new tab; null disables all of them.
+- `semanticLabel`: The name for a screen reader.
 
 API: [AuroraTabBar](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraTabBar-class.html)
 

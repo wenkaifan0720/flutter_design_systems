@@ -52,19 +52,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The text; the field keeps its own when null.
-- `focusNode`: Its focus node.
-- `label`: Its name, above it.
-- `hintText`: What shows while it is empty.
-- `helperText`: A line of help under it.
-- `errorText`: What is wrong, under it; puts it in error.
-- `onChanged`: Called as the text changes.
-- `onSubmitted`: Called on the keyboard's action.
-- `enabled`: Whether it takes input.
-- `autofocus`: Whether it takes focus when it appears.
-- `hideOnBlur`: Whether a shown password hides when focus leaves the field.
-- `textInputAction`: The keyboard's action key.
-- `autofillHints`: What autofill may put in it (`AutofillHints.newPassword` for a new one).
+- `controller`: The text; null creates a controller.
+- `focusNode`: The focus node; null creates one.
+- `label`: The label above it.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, shown instead of `helperText`.
+- `onChanged`: Called when the text changes.
+- `onSubmitted`: Called with Enter.
+- `enabled`: Whether it can be used.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `hideOnBlur`: Whether the text is hidden again when the field loses the focus.
+- `textInputAction`: The action button of the keyboard.
+- `autofillHints`: What a password manager may fill in.
 
 API: [StreamlinePasswordField](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlinePasswordField-class.html)
 

@@ -58,15 +58,15 @@ void main() => runApp(
 ## Parameters
 
 - `options`: The options, in order.
-- `labelOf`: An option's words.
-- `groupValue`: The option chosen.
-- `onChanged`: Called with the option chosen; null turns the group off.
-- `isEnabled`: Whether an option can be chosen.
-- `legendText`: The question, above the radios.
-- `helperText`: A line of help under them.
-- `errorText`: What is wrong, under them.
-- `direction`: Whether the radios stand in a column or wrap along a row.
-- `semanticLabel`: What a screen reader calls the group when there is no `legendText`.
+- `labelOf`: The label of an option.
+- `groupValue`: The chosen option; null when none is.
+- `onChanged`: Called with the option the user chose; null disables the group.
+- `isEnabled`: Whether an option can be chosen; null allows all.
+- `legendText`: The label above the group.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, shown instead of `helperText`.
+- `direction`: Whether it is a column, or a row that wraps.
+- `semanticLabel`: The name for a screen reader, when it has no `legendText`.
 
 API: [StreamlineRadioGroup](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineRadioGroup-class.html)
 

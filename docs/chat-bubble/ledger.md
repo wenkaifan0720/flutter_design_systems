@@ -168,12 +168,12 @@ void main() => runApp(
 ## Parameters
 
 - `text`: The message.
-- `outgoing`: Whether it is yours: at the end of the line, in your colour.
-- `position`: Its place in a run from one sender (RawChatRunPosition): single, first, middle or last.
-- `sender`: The sender's name, over the first incoming message of a run.
-- `time`: When it was sent, under the last of a run.
-- `status`: What became of yours (RawChatStatus): sending, sent, delivered, read or failed.
-- `onRetry`: Adds Try again to a message that was not sent.
+- `outgoing`: Whether it was sent by the user: it is at the end, in the accent colour.
+- `position`: Where it is in a group of messages from one sender.
+- `sender`: Who sent it; it isn't shown on a message of the user.
+- `time`: When it was sent.
+- `status`: What became of a message of the user, such as delivered or failed.
+- `onRetry`: Called when "Try again" is pressed on a message that failed; null shows no button.
 
 API: [LedgerMessageBubble](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerMessageBubble-class.html)
 

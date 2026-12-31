@@ -77,13 +77,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The series; a point's x is its category's index.
-- `categories`: The categories' names.
-- `semanticLabel`: The chart's name, for a screen reader.
-- `formatY`: A value as text.
+- `series`: The series.
+- `categories`: The names of the categories, in order.
+- `semanticLabel`: The name for a screen reader.
+- `formatY`: Writes a value; null writes the number in the user's language.
 - `height`: Its height.
-- `semanticSummary`: What it shows, in a sentence, for a screen reader.
-- `onActivePointChanged`: Called as a category is picked (null when none is).
+- `semanticSummary`: A sentence on what the data shows, for a screen reader; null makes one from the data.
+- `onActivePointChanged`: Called with the picked bar, or with null when none is picked any more.
 
 API: [SketchBarChart](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchBarChart-class.html)
 

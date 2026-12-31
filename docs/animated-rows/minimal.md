@@ -82,10 +82,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows as they are now, in order.
-- `keyOf`: What tells one row from another, when the items themselves do not.
-- `itemBuilder`: Builds a row.
-- `spacing`: Space between rows.
+- `items`: The items.
+- `keyOf`: What tells the items apart, such as an id; null uses the item itself.
+- `itemBuilder`: Builds the row of an item.
+- `spacing`: The gap between two rows.
 
 API: [MinimalAnimatedRows](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalAnimatedRows-class.html)
 

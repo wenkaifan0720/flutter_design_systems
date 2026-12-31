@@ -58,9 +58,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Completed files divided by the total.
-- `semanticLabel`: Names the task the bar measures.
-- `height`: Sets the height of the progress track.
+- `value`: The progress, 0 to 1; null when it isn't known.
+- `semanticLabel`: The name for a screen reader.
+- `height`: Its height.
 
 API: [GlossProgressBar](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossProgressBar-class.html)
 

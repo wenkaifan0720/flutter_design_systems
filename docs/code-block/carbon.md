@@ -46,10 +46,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `lines`: The lines, each with its change and its number.
-- `label`: The name of the file.
-- `lineNumbers`: Shows the numbers.
-- `onCopy`: Called after the code was copied.
+- `lines`: The lines.
+- `label`: A label above the code, such as the language or a file name.
+- `lineNumbers`: Whether the lines have numbers.
+- `onCopy`: Called after the code is copied.
 
 API: [CarbonCodeBlock](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonCodeBlock-class.html)
 

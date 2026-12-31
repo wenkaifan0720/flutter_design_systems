@@ -50,11 +50,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that names the dialog.
-- `message`: Body text below the heading.
-- `actions`: Widgets in the action row.
-- `style`: Overrides the component’s themed appearance.
-- `content`: Places custom content below the heading.
+- `title`: The title.
+- `message`: The text under the title.
+- `actions`: The buttons, the main one last.
+- `style`: Its style, over `Fluent2ThemeData.dialogTheme`.
+- `content`: Any other content, under `message`.
 
 API: [Fluent2Dialog](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Dialog-class.html)
 

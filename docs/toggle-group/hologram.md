@@ -68,14 +68,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The options: `HologramToggleOption`s, each a value with its label and glyph.
-- `selected`: The values that are on.
-- `onSelectionChanged`: Called with the values on after a press; null turns the group off.
-- `multiSelectionEnabled`: Whether more than one can be on.
-- `emptySelectionAllowed`: Whether none may be on.
-- `iconsOnly`: Whether the options show their glyphs only.
-- `semanticLabel`: What a screen reader calls the group.
-- `style`: Overrides, over `HologramThemeData.toggleGroupStyle`.
+- `options`: The options.
+- `selected`: The options that are on.
+- `onSelectionChanged`: Called with the options that are on after a tap; null disables the group.
+- `multiSelectionEnabled`: Whether several can be on.
+- `emptySelectionAllowed`: Whether all can be off.
+- `iconsOnly`: Whether only the icons are shown.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `HologramThemeData.toggleGroupStyle`.
 
 API: [HologramToggleGroup](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramToggleGroup-class.html)
 

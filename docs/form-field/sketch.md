@@ -49,32 +49,32 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Controls the text; the field keeps its own when null.
-- `focusNode`: The field's focus node.
-- `labelText`: The label above the field.
-- `hintText`: The hint shown while the field is empty.
-- `helperText`: Help under the field.
-- `errorText`: What is wrong, under the field.
-- `semanticLabel`: The field's name for a screen reader, when there is no `labelText`.
-- `leading`: An icon at the field's start (a search field's).
-- `trailing`: An icon or a short word at the field's end.
-- `onChanged`: Called when the text changes.
-- `onSubmitted`: Called when the reader submits.
-- `validator`: Checks the text in a `RawForm`; the error it returns shows under the field.
-- `onSaved`: Called with the text when the form saves.
+- `controller`: The text; null creates a controller.
+- `focusNode`: The focus node; null creates one.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `semanticLabel`: The name for a screen reader, where there is no `labelText`.
+- `leading`: A widget before the text, such as an icon.
+- `trailing`: A widget after the text, such as an icon or a unit.
+- `onChanged`: Called as the text changes.
+- `onSubmitted`: Called with the text when it is submitted.
+- `validator`: Checks the text in a `RawForm`.
+- `onSaved`: Called with the text when the form is saved.
 - `autovalidateMode`: When the `validator` runs by itself.
 - `keyboardType`: The keyboard to show.
-- `textInputAction`: The keyboard's action key.
-- `textCapitalization`: How the keyboard capitalises.
-- `obscureText`: Whether the text is hidden (a password).
-- `autofillHints`: What autofill may offer.
-- `inputFormatters`: Rules for what may be entered.
-- `enabled`: Whether the field is on.
+- `textInputAction`: The action button of the on-screen keyboard.
+- `textCapitalization`: Which letters the on-screen keyboard makes capitals.
+- `obscureText`: Whether the text is hidden, such as a password.
+- `autofillHints`: What autofill can offer.
+- `inputFormatters`: Rules for what can be typed.
+- `enabled`: Whether it can be used.
 - `readOnly`: Whether the text can be selected but not changed.
-- `autofocus`: Whether the field takes focus when it first appears.
-- `maxLines`: The most lines the field grows to; null for no limit.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `maxLines`: The most lines it grows to; null sets no limit.
 - `minLines`: The fewest lines it shows.
-- `style`: Overrides, over `SketchThemeData.textFieldStyle`: `RawStyle.backgroundColor` the background inside, `RawStyle.sideColor` the line, `RawStyle.foregroundColor` the text, `RawStyle.textStyle` their style, `RawStyle.minimumSize` its height, `RawStyle.corners` each corner's step (one per corner).
+- `style`: The style; it overrides `SketchThemeData.textFieldStyle`.
 
 API: [SketchTextField](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchTextField-class.html)
 

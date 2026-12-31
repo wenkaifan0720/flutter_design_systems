@@ -64,10 +64,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Its headline.
+- `title`: The title, usually a `Text`.
 - `status`: What it shows.
-- `message`: More text.
-- `action`: The one thing to do about it: a key.
+- `message`: A text below the title, such as the reason or what to do.
+- `action`: A button below the text.
 
 API: [KeycapStatusView](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapStatusView-class.html)
 

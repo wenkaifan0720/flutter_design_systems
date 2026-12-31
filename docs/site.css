@@ -248,6 +248,8 @@ details[open] > summary:has(> .prow-label)::after { margin-bottom: -4px; transfo
 .adjust-body .adjust-rows { display: flex; flex: 1 0 100%; flex-wrap: wrap; align-items: flex-start; gap: 2px 28px; }
 .adjust-body .adjust-row { flex: 0 1 200px; }
 .adjust-body .adjust-row:has(.chips) { flex-basis: auto; }
+/* A slider beside choices has their height, and so its line on their middle. */
+.adjust-body:not(.docked) .adjust-rows:has(.chips, .segc) .adjust-slider input { height: 40px; }
 /* In a small window the opened section docks at its foot, and what it changes stands above it. */
 .adjust .docked, .adjust.docked { position: fixed; z-index: 30; inset: auto 0 0; display: flex; flex-flow: column; align-items: stretch; gap: 0; max-height: min(46dvh, 400px); margin: 0; padding: 0; border-top: 1px solid var(--edge); background: var(--rail); box-shadow: 0 -10px 28px #0002; }
 .adjust-body:not(.docked) > .sg-head { display: none; }
@@ -331,6 +333,7 @@ body[data-page="dialog"] .large-type .viewport { min-height: 420px; }
 .filename { color: #626c59; overflow-wrap: anywhere; }
 pre { font: 13px/1.65 var(--mono); overflow-x: auto; padding: 12px 16px 17px; background: #f5f6f0; color: #263b35; scrollbar-width: thin; }
 code { font-family: var(--mono); }
+p code, li code, td + td code { overflow-wrap: anywhere; }
 .hljs-keyword, .hljs-literal { color: #803a69; }
 .hljs-string, .hljs-subst { color: #2b6845; }
 .hljs-title, .hljs-type, .hljs-built_in { color: #325e89; }
@@ -365,6 +368,9 @@ html:has(> [data-page="presets"]) { scrollbar-gutter: stable; }
 .filter:hover { background: var(--hover); }
 .filter[aria-pressed=true] { border-color: var(--accent); background: var(--tint); box-shadow: inset 0 0 0 1px var(--accent); color: var(--chosen); font-weight: 600; }
 .light-switch { width: 132px; }
+/* As high as the filters and the search beside it. */
+.preset-bar .segc { --in: 0px; }
+.preset-bar .segc .opt { min-height: var(--control); }
 .preset-group { margin-top: 34px; }
 .preset-group > p { margin-top: 3px; color: var(--muted); font-size: 14px; }
 .preset-look { margin-top: 26px; }

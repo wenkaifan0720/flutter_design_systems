@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the value and its unit.
-- `suffix`: Fixed kilogram unit beside the editable value.
-- `onChanged`: Receives only the editable portion.
-- `keyboardType`: Requests a keyboard with decimal input.
+- `labelText`: The label.
+- `suffix`: Something in a box after the text, such as `Text('kg')`.
+- `onChanged`: Called with the text while it changes.
+- `keyboardType`: The type of keyboard, such as one for numbers.
 
 API: [CivicTextField](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicTextField-class.html)
 

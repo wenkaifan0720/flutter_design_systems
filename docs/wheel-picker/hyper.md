@@ -63,12 +63,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The wheels, each with its items.
-- `selection`: The index of the chosen item on each wheel.
-- `onChanged`: Called with the new choice. Null disables the picker.
-- `semanticLabel`: The name of the picker, for a screen reader.
-- `visibleItemCount`: How many items each wheel shows at once.
-- `style`: The text style of the rows.
+- `columns`: The wheels.
+- `selection`: The number of the chosen row of each wheel.
+- `onChanged`: Called with the chosen rows when a wheel stops; null disables it.
+- `semanticLabel`: The name for a screen reader.
+- `visibleItemCount`: How many rows of a wheel are visible.
+- `style`: Its style, over `HyperThemeData.pickerStyle`: the text.
 
 API: [HyperWheelPicker](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperWheelPicker-class.html)
 

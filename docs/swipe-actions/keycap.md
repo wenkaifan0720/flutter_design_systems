@@ -61,9 +61,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The row.
-- `startActions`: The actions under its start edge.
-- `endActions`: The actions under its end edge.
+- `child`: The row, such as a `KeycapListTile`.
+- `startActions`: The actions that a swipe towards the end shows.
+- `endActions`: The actions that a swipe towards the start shows.
 
 API: [KeycapSwipeActions](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapSwipeActions-class.html)
 

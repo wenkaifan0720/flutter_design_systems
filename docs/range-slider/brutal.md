@@ -143,12 +143,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Lower and upper prices on the track.
-- `max`: Largest allowed price.
-- `semanticFormatterCallback`: Formats the selected price in dollars.
-- `startLabel`: Names the lower price.
-- `endLabel`: Names the upper price.
-- `onChanged`: Receives the updated bounds.
+- `values`: The two values.
+- `max`: The greatest value.
+- `semanticFormatterCallback`: Writes a value for a screen reader.
+- `startLabel`: The name of the lower knob for a screen reader.
+- `endLabel`: The name of the higher knob for a screen reader.
+- `onChanged`: Called with the new values when one of them changes; null disables the slider.
 
 API: [BrutalRangeSlider](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalRangeSlider-class.html)
 

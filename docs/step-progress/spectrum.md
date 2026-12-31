@@ -60,7 +60,7 @@ void main() => runApp(
 ## Parameters
 
 - `steps`: The names of the steps, in order.
-- `currentStep`: The current step, counted from 0. Pass the number of steps when all are finished.
+- `currentStep`: The index of the current step; the number of steps when all are done.
 
 API: [SpectrumStepProgress](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumStepProgress-class.html)
 

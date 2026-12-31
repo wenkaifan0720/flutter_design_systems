@@ -69,18 +69,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The slides, in order.
-- `height`: The slides' height.
+- `children`: The slides.
+- `height`: The height of the slides; null uses the style's size, or 200.
 - `viewportFraction`: Each slide's share of the width.
-- `loop`: Whether the last slide turns on to the first, and back.
-- `autoplay`: Sets the interval between automatic advances.
-- `initialPage`: The slide it starts on.
-- `onPageChanged`: Called when the slide shown changes.
-- `controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
-- `semanticLabel`: What a screen reader calls it.
-- `showControls`: Whether the arrows, dots and pause show under the slides.
-- `focusNode`: The carousel's keyboard stop (the arrow keys turn the slides).
-- `autofocus`: Whether it takes focus when it first shows.
+- `loop`: Whether the first slide follows the last one.
+- `autoplay`: How long each slide shows before the next one; null doesn't turn by itself.
+- `initialPage`: The index of the first slide.
+- `onPageChanged`: Called with the index of the slide that shows.
+- `controller`: Turns the slides from elsewhere, as a `PageController` does for a `PageView`.
+- `semanticLabel`: The name for a screen reader.
+- `showControls`: Whether it has buttons and dots under the slides.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [MinimalCarouselView](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalCarouselView-class.html)
 

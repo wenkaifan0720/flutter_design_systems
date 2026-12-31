@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Name of the primary action.
-- `onPressed`: Saves the current draft.
-- `actions`: Supplies the alternate save action.
-- `menuLabel`: Names the control that opens the alternate action.
+- `label`: The label of the first button.
+- `onPressed`: Called when the first button is pressed; null disables it.
+- `actions`: The actions in the menu.
+- `menuLabel`: The name of the narrow button for a screen reader; null says "More options" in the user's language.
 
 API: [StudioSplitKey](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioSplitKey-class.html)
 

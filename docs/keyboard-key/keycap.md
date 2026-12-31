@@ -56,7 +56,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The one key's legend.
+- `label`: The text on the key.
 
 API: [KeycapKbd](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapKbd-class.html)
 

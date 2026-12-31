@@ -40,15 +40,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: The context the sheet opens over.
-- `builder`: Builds the content inside the sheet.
-- `title`: Heading at the top of the panel, in capitals.
-- `footer`: Keys along the sheet’s foot, the main one last.
-- `barrierDismissible`: Whether a tap on the scrim closes the sheet.
-- `snapSizes`: Heights the sheet rests at, as shares of the screen.
-- `initialSize`: The share of the screen the sheet opens at.
+- `context`: A context inside the app, below its navigator.
+- `builder`: Builds the content of the sheet.
+- `title`: The title of the sheet.
+- `footer`: The buttons at the bottom of the sheet.
+- `barrierDismissible`: Whether a press outside closes the sheet.
+- `snapSizes`: The heights the sheet can stop at, as fractions of the screen's height.
+- `initialSize`: The height the sheet opens at, as a fraction of the screen's height.
 - `sheetController`: Opens, moves and closes the sheet from code.
-- `enableDrag`: Whether the sheet follows a drag.
+- `enableDrag`: Whether the user can drag the sheet.
 
 API: [showCyberdeckBottomSheet](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/showCyberdeckBottomSheet.html)
 

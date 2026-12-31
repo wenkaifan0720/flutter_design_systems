@@ -89,11 +89,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows as they are now, in order.
-- `keyOf`: What tells one row from another, when the items themselves do not.
-- `itemBuilder`: Builds a row.
-- `spacing`: Space between rows.
-- `background`: The colour the rows lie on, so that one on its way covers those it passes.
+- `items`: The items, in order.
+- `keyOf`: What tells an item from the others and stays the same from list to list; the item itself when null.
+- `itemBuilder`: Builds an item's row.
+- `spacing`: The room between two rows.
+- `background`: The colour behind each row, that of the card or the page they lie on, so that a row on its way covers those it passes; none when null.
 
 API: [GlassAnimatedRows](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassAnimatedRows-class.html)
 

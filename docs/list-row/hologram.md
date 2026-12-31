@@ -51,10 +51,10 @@ void main() => runApp(
 
 - `title`: The first line.
 - `subtitle`: The second line.
-- `leading`: A glyph or picture at the start.
-- `trailing`: A value or control at the end.
-- `onTap`: Called on a tap; null for a row that is not a target.
-- `selected`: Whether it is the chosen row: lit from its emitter.
+- `leading`: An icon or a picture at the start.
+- `trailing`: A value or a control at the end.
+- `onTap`: Called on a tap; null for a row that can't be tapped.
+- `selected`: Whether it is the selected row.
 
 API: [HologramListRow](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramListRow-class.html)
 

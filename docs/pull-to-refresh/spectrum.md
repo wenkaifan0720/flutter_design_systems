@@ -76,9 +76,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: Called when the list is pulled down far enough and let go. Dots run in the mark until the returned `Future` completes.
-- `child`: The list to pull down.
-- `refreshLabel`: The name of the refresh action, for a screen reader.
+- `onRefresh`: Loads the list again.
+- `child`: The list.
+- `refreshLabel`: The name of the action for a screen reader; in the app's language when null.
 
 API: [SpectrumRefreshIndicator](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumRefreshIndicator-class.html)
 

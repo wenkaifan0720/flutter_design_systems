@@ -107,18 +107,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The measure.
-- `label`: What it measures (a `Text` takes the body text style).
-- `max`: The most it measures.
-- `high`: From here the measure is high; null: never.
-- `valueText`: The measure as text; null: a percentage in the app's localized text.
-- `semanticLabel`: What a screen reader hears it named; null: `label`'s text.
-- `style`: Overrides, over `CarbonThemeData.meterStyle`: the measure's colour below `high` (`RawStyle.foregroundColor`), the track it fills (its background `RawStyle.backgroundColor`, its line `RawStyle.side` or `RawStyle.sideColor`, its outline `RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`, `RawStyle.shadows`, its height and the padding round the colour, `RawStyle.padding`), the label's text (`RawStyle.textStyle`) and the warning icon (`RawStyle.iconColor`, `RawStyle.iconSize`).
-- `parts`: The parts of a meter with several colours: a name and an amount each.
-- `total`: The whole the parts belong to.
-- `freeLabel`: Names what is left of the whole.
-- `formatValue`: Writes an amount in words.
-- `onActivePartChanged`: Receives the part people point at, tap or reach with the arrow keys.
+- `value`: How much is used.
+- `label`: The label above it, usually a `Text`.
+- `max`: The most it can be.
+- `high`: The value from which it is high; null for never.
+- `valueText`: The text at the end of the label; null shows a percentage, and nothing for `CarbonMeter.parts`.
+- `semanticLabel`: The name for a screen reader; null uses the text of `label`.
+- `style`: Its style, over `CarbonThemeData.meterStyle`.
+- `parts`: The parts of `CarbonMeter.parts`; null for a bar with one value.
+- `total`: The whole; null is the sum of the `parts`, and so is less than that.
+- `freeLabel`: The name of what is left of `total`, such as "Free", which can then be picked too; null for none.
+- `formatValue`: Writes a value with its unit, such as "84 GB"; null writes only the number.
+- `onActivePartChanged`: Called with the index of the part that is picked, with the number of `parts` for what is left, or with null when none is.
 
 API: [CarbonMeter](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonMeter-class.html)
 

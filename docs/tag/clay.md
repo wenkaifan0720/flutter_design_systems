@@ -52,10 +52,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Its word.
-- `tone`: Its tint.
-- `icon`: An icon before the word.
-- `style`: This tag's own style, over ClayThemeData.tagStyle.
+- `label`: The text, usually a `Text`.
+- `tone`: What it means, which decides its colour and mark.
+- `icon`: An icon before the text.
+- `style`: The style; it overrides `ClayThemeData.tagStyle`.
 
 API: [ClayTag](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayTag-class.html)
 

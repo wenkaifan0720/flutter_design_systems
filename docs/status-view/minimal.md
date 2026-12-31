@@ -61,10 +61,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that describes the failure.
-- `message`: Explains the failure.
-- `onAction`: Handles the retry action.
-- `actionLabel`: The label on the recovery action.
+- `title`: The title; only `MinimalStatusView.loading` can leave it out, and then says `MinimalLocalizations.loading`.
+- `message`: More text under the title.
+- `onAction`: Called by the button; null leaves the button out.
+- `actionLabel`: The label of the button.
 
 API: [MinimalStatusView](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalStatusView-class.html)
 

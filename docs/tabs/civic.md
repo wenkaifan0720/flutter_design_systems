@@ -52,10 +52,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: Tab labels in reading order.
-- `selectedIndex`: Index of the current section.
-- `onTap`: Receives the chosen index.
-- `style`: Overrides the tab bar’s themed appearance.
+- `tabs`: The tabs, in order.
+- `selectedIndex`: The index of the selected tab.
+- `onTap`: Called with the index of the new tab; null disables all of them.
+- `style`: The style of the tabs, over `CivicThemeData.tabStyle`.
 
 API: [CivicTabBar](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicTabBar-class.html)
 

@@ -1,6 +1,6 @@
 # Sketch
 
-Flutter controls drawn in pencil on calm paper: every line, circle and icon by hand, hand-lettered labels, a default blue ink, and your own colours in a few lines.
+A hand-drawn design system for Flutter: every line, circle and icon in pencil on calm paper, with hand lettering for titles and buttons. What matters is drawn twice or hatched, not filled. It suits an app that should feel personal or unfinished on purpose, such as notes, a recipe book or an early version to show people.
 
 Themed: for apps with a creative or fun theme.
 
@@ -13,6 +13,8 @@ Themed: for apps with a creative or fun theme.
 ```sh
 flutter pub add sketch_ui
 ```
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
@@ -34,25 +36,85 @@ void main() => runApp(
         title: Text('Books'),
       ),
       body: SketchListTile(
-        title: Text('Stoner'),
+        title: Text('Middlemarch'),
       ),
     ),
   ),
 );
 ```
 
+## Build an app
+
+`SketchApp` takes the place of `MaterialApp`; for a router there is `SketchApp.router`. To keep your `MaterialApp`, put a `SketchHost` in its `builder:`.
+
+`SketchScaffold` is the frame of an app. It shows the main pages in a bar at the bottom of a phone, in a rail from 600 logical pixels wide and in a column at the side from 1024. With `SketchScaffold.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+Each page is a `SketchScreen`: a top bar, the content and a `footer` for the button of a form. Its body scrolls by itself.
+
+Put fields in a `RawForm`. Its `submit()` checks them and shows each error under its field.
+
+## Change the colours
+
+The paper is warm, the pencil dark grey and the accent blue. For an accent of your own make a theme for light and one for dark mode:
+
+```dart
+SketchApp(
+  theme: SketchThemeData.from(
+    accent: const Color(0xFF0F766E),
+    brightness: Brightness.light,
+  ),
+  darkTheme: SketchThemeData.from(
+    accent: const Color(0xFF6FD1C4),
+    onAccent: const Color(0xFF07211E),
+    brightness: Brightness.dark,
+  ),
+  home: const HomePage(),
+)
+```
+
+## Change the drawing
+
+`SketchThemeData.copyWith` takes these for the whole app:
+
+| Value | What it changes |
+| --- | --- |
+| `pen` | What the lines are drawn with. |
+| `paper` | The page: `SketchPaper.plain`, `ruled(gap:, margin:)`, `grid(gap:)`, `dots(gap:)` or `image(picture)`. |
+| `effects` | The decoration. Its `hatch` changes the hatching: the pattern, the space between the lines, their thickness and their angle. |
+| `shadow` | A drawn shadow under cards and dialogs. There is none at first. |
+| `shapes` | How round the corners are. They are square at first. |
+| `metrics` | The sizes of buttons, fields, checkboxes and switches. |
+| `density` | How tall controls and rows are. |
+
+`typeface` and `handTypeface` on `SketchThemeData.from` set your own typefaces. A component's `style` changes only that component. In the theme, a style changes all components of its kind.
+
+To change more, copy a component's source into your app. What it is drawn with is in `package:sketch_ui/sketch_parts.dart`.
+
+## Icons
+
+A component that shows an icon takes its `IconData` and draws it in pencil. `SketchIcons` has about a hundred. Icons from another package, such as lucide_icons_flutter, work too and are drawn as they are.
+
+## Languages and accessibility
+
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- Give every control without text a `semanticLabel`.
+- A focused control is drawn differently instead of having a ring.
+- The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
+
+In a widget test that draws text, load the fonts first: `setUpAll(sketchLoadFonts)`.
+
 ## Style presets
 
-Default is the package’s own. The others are Dart code to copy into the app: [`presets/sketch_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch/code/presets/sketch_presets.dart). Each link leads to one of them.
+Default is how the package looks without a preset. The others are Dart code to copy into the app: [`presets/sketch_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch/code/presets/sketch_presets.dart). Each link leads to one of them.
 
-- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/sketch/default.md): Flutter controls drawn in pencil on calm paper: every line, circle and icon by hand, hand-lettered labels, a default blue ink, and your own colours in a few lines.
-- [Marker](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/sketch/marker.md): A felt marker on white: broad see-through lines, flat fills, round corners, big friendly parts.
-- [Draftsman](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/sketch/draftsman.md): A fine pen on squared paper: a steady hand, square corners met exactly, cross-hatching, compact parts.
-- [Print hand](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/sketch/print_hand.md): Neat printed letters in ballpoint on dotted paper: rounded corners, dotted fills, lines that bow a little.
-- [Notebook](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/sketch/notebook.md): A school notebook: ruled lines and a margin, ballpoint, steep hachures, cards that cast a hatched shadow.
-- [Blueprint](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/sketch/blueprint.md): A whiteprint in light mode, chalk on a blueprint in dark mode: a grid, long runs past the corners, dashed fills.
-- [Charcoal](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/sketch/charcoal.md): Charcoal on toned paper, white chalk on black paper in dark mode: soft broad lines and an open hatch.
-- [Screen print](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/sketch/screen_print.md): A poster pulled in three inks: cobalt lines and words, flat yellow keys and mint tags, and a solid shadow a little out of register.
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/sketch/default.md)
+- [Marker](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/sketch/marker.md): Like a felt marker on white paper: broad lines that you can see through, flat fills, round corners and large controls.
+- [Draftsman](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/sketch/draftsman.md): Like a technical drawing: thin steady lines on squared paper, square corners, crossed lines for shade and compact controls.
+- [Print hand](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/sketch/print_hand.md): Neat printed letters in ballpoint on dotted paper, with round corners and dotted fills.
+- [Notebook](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/sketch/notebook.md): Like a school notebook: lined paper with a margin, ballpoint, and cards with a hatched shadow.
+- [Blueprint](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/sketch/blueprint.md): Like a building plan: on white in light mode and on blue in dark mode, with a grid and lines that run past the corners.
+- [Charcoal](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/sketch/charcoal.md): Charcoal on tinted paper, or white chalk on black in dark mode, with soft broad lines.
+- [Screen print](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/sketch/screen_print.md): Like a poster in three colours: blue lines and text, yellow buttons, mint tags, and a solid shadow slightly out of place.
 
 Marker, as an example:
 
@@ -79,7 +141,7 @@ void main() => runApp(
 );
 ```
 
-- Screen print, after [PlopUI](https://plopui.com) (MIT)
+- Screen print, based on [PlopUI](https://plopui.com) (MIT)
 
 ## Palettes
 
@@ -115,5 +177,5 @@ The text of each, with its code in Sketch, is at `https://wenkaifan0720.github.i
 
 ## More in Sketch
 
-- [SketchDecoration](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchDecoration-class.html): What the pencil draws for one part: paper, hatching and line.
-- [SketchFrame](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchFrame-class.html): A pencil frame round its child.
+- [SketchDecoration](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchDecoration-class.html): How a surface in Sketch looks: its colour, outline, corners, hatching and shadow.
+- [SketchFrame](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchFrame-class.html): Draws a `SketchDecoration` behind `child`, and animates when it changes.

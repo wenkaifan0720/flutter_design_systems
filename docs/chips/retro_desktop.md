@@ -52,9 +52,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Condition applied by the chip.
-- `selected`: Whether the saved-items filter is active.
-- `onPressed`: Updates the filter when the reader activates the chip.
+- `label`: The label.
+- `selected`: Whether it is on.
+- `onPressed`: Called when pressed; null disables it.
 
 API: [RetroDesktopChip](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopChip-class.html)
 

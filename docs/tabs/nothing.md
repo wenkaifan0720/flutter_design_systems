@@ -53,11 +53,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: The tabs. Each `NothingTab` has a label.
-- `selectedIndex`: The index of the chosen tab.
-- `onChanged`: Called with the index of the chosen tab.
-- `semanticLabel`: The name of the tabs, for a screen reader.
-- `expand`: Whether the tabs share the full width.
+- `tabs`: The tabs in their order.
+- `selectedIndex`: The number of the chosen tab.
+- `onChanged`: Called with the number of the new tab; null disables all of them.
+- `semanticLabel`: The name for a screen reader.
+- `expand`: Whether they fill the width.
 
 API: [NothingTabBar](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingTabBar-class.html)
 

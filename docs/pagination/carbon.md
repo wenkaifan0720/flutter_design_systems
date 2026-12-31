@@ -54,11 +54,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `page`: The current page, from 1.
+- `page`: The current page; the first one is 1.
 - `pageCount`: How many pages there are.
-- `onPageChanged`: A page chosen; null turns the keys off.
-- `itemsShown`: The most page keys between the carets, overflow keys among them.
-- `style`: Overrides, over `CarbonThemeData.paginationStyle`, for each key's state (selected for the current page, hovered, pressed, focused, disabled): its overlay (`RawStyle.overlayColor`), its figure (`RawStyle.foregroundColor`, `RawStyle.textStyle`), its size (48 square of its own) and its pointer (`RawStyle.mouseCursor`); the carets' colour (`RawStyle.iconColor`).
+- `onPageChanged`: Called with the number of the page that is chosen; null disables it.
+- `itemsShown`: How many numbers show at most.
+- `style`: The style of a number, over `CarbonThemeData.paginationStyle`.
 
 API: [CarbonPagination](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonPagination-class.html)
 

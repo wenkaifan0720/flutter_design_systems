@@ -48,13 +48,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The temperature: 21.
-- `onChanged`: Called as a press, a drag or a key moves it; null turns it off.
-- `min, max`: The dial's ends: 10 and 30 °C.
-- `step`: The step it snaps to: half a degree.
-- `tickCount`: How many labelled ticks the arc carries.
-- `format`: How the value is written in the knob: '21.5 °C'.
-- `semanticLabel`: Its name, for a screen reader: Thermostat.
+- `value`: The value, between `min` and `max`.
+- `onChanged`: Called with the new value while it changes; null disables it.
+- `min`: The least value.
+- `max`: The largest value.
+- `step`: How much one step changes the value.
+- `tickCount`: How many marks are around the dial, with both ends.
+- `format`: Writes a value, such as "21.5°", also for a screen reader; the number when null.
+- `semanticLabel`: The name for a screen reader.
 
 API: [PixelDialPicker](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelDialPicker-class.html)
 

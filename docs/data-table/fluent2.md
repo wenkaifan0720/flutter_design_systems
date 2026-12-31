@@ -125,12 +125,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The rows, columns, sort, page and selection.
-- `cell`: A cell's text.
-- `semanticLabel`: What a screen reader calls it.
-- `selectable`: Whether rows can be ticked.
-- `onActivate`: Told a row Enter or a press opens.
-- `detailBuilder`: Builds what opens below a row.
+- `controller`: The rows, columns, order, page and selection.
+- `cell`: Returns the text of a cell.
+- `semanticLabel`: The name for a screen reader.
+- `selectable`: Whether rows can be selected, with a checkbox at the start.
+- `onActivate`: Called when the user opens a row: with Enter, or with a press when `selectable` is false.
+- `detailBuilder`: Builds what a row shows below it when the user opens it; null for a row without more.
 
 API: [Fluent2DataGrid](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2DataGrid-class.html)
 

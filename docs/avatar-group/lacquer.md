@@ -59,9 +59,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `avatars`: The people.
-- `max`: How many show before a disc counts the rest.
-- `size`: Each disc's width and height.
+- `avatars`: The avatars.
+- `max`: How many are shown before the rest are counted.
+- `size`: The width and height of an avatar.
 
 API: [LacquerAvatarGroup](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerAvatarGroup-class.html)
 

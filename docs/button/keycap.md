@@ -53,12 +53,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: Called when the key is pressed; null turns it off.
-- `icon`: An icon before the legend.
-- `onLongPress`: Called when the key is held.
+- `onPressed`: Called when it is pressed; null disables it.
+- `icon`: An icon before the label.
+- `onLongPress`: Called when it is held.
 - `isDestructiveAction`: Whether the action destroys something.
-- `style`: Overrides for this key, over its component theme.
-- `child`: The legend: usually a `Text`.
+- `style`: The style; it overrides that of its kind in the theme, such as `KeycapThemeData.buttonStyle` or `KeycapThemeData.accentButtonStyle`.
+- `child`: The label, usually a `Text`.
 
 API: [KeycapButton](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapButton-class.html)
 

@@ -60,8 +60,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `commands`: Searchable action names and callbacks.
-- `hintText`: Prompt in the search field.
+- `commands`: The commands.
+- `hintText`: Shown while the field is empty; null says "Search" in the user's language.
 
 API: [ApplianceCommandPalette](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceCommandPalette-class.html)
 

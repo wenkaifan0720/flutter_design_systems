@@ -55,9 +55,9 @@ void main() => runApp(
 ## Parameters
 
 - `title`: The title of the page.
-- `leading`: A button before the title. When null, a Back button shows if there is a page to go back to.
-- `actions`: Buttons at the end of the bar.
-- `automaticallyImplyLeading`: Whether to show a Back button when there is a page to go back to.
+- `leading`: Something before the title, instead of the back button.
+- `actions`: Buttons at the end.
+- `automaticallyImplyLeading`: Whether it has a back button when there is a page to go back to.
 
 API: [SpectrumAppBar](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumAppBar-class.html)
 

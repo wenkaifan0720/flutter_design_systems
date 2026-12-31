@@ -50,11 +50,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: Section names in reading order.
-- `selectedIndex`: Index of the visible section.
-- `onTap`: Receives the chosen index.
-- `expand`: Fills the row or hugs the labels. The default fills a phone-width row.
-- `style`: Overrides the tab bar’s appearance.
+- `tabs`: The tabs' labels.
+- `selectedIndex`: The current tab.
+- `onTap`: Called with the index of the tab pressed.
+- `expand`: Whether they fill their row; null does so in a window under 600 wide.
+- `style`: Its style, over `GlossThemeData.tabBarStyle`.
 
 API: [GlossTabBar](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossTabBar-class.html)
 

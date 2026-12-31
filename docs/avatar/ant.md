@@ -58,14 +58,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `initials`: One or two letters, where there is no picture.
-- `child`: The picture; it fills the disc.
-- `icon`: The sign where there is neither; a person's outline when null.
-- `hue`: The colour under the letters or the sign; grey when null.
-- `square`: Whether it is a rounded square: for a team, an agent, a thing.
-- `size`: How wide it is: 24, 32 or 40, and on a phone 32, 44 or 56.
-- `dimension`: How wide it is, where `size` does not fit.
-- `semanticLabel`: Whose it is, for a screen reader. Where the name stands beside it, leave it out.
+- `initials`: One or two letters, shown when there is no picture.
+- `child`: The picture, which fills the circle.
+- `icon`: The icon, shown when there are no picture and no letters; a person when null.
+- `hue`: The colour behind the letters or the icon; grey when null.
+- `square`: Whether it is a rounded square, such as for a team or an agent.
+- `size`: The size: 24, 32 or 40 wide; on a phone 32, 44 or 56.
+- `dimension`: The width, instead of that of `size`.
+- `semanticLabel`: The name of the person for a screen reader.
 
 API: [AntAvatar](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntAvatar-class.html)
 

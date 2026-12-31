@@ -45,18 +45,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The row's text.
-- `subtitle`: A second line under the title.
-- `leading`: An icon or a badge before them.
-- `trailing`: A control at the row's end (a switch, a checkbox).
-- `trailingText`: A value at the row's end.
-- `onTap`: Called when the row is pressed; null: the row is not a control.
-- `selected`: Whether the row is the one shown beside the list (a list beside its detail).
-- `showChevron`: Whether a chevron shows at the end; by default when onTap is set and no trailing control is.
-- `isDestructiveAction`: Whether the row destroys something: its text in the error colour.
-- `enabled`: Whether the row is on.
-- `semanticLabel`: What a screen reader says for the row, when not its text.
-- `style`: This row's own style, over ClayThemeData.listTileStyle.
+- `title`: The title, usually a `Text`.
+- `subtitle`: A second line below the title.
+- `leading`: An icon, an avatar or a small picture at the start.
+- `trailing`: A widget at the end, such as a switch or a button.
+- `trailingText`: A value as text at the end.
+- `onTap`: Called when the row is pressed; null for a row that isn't a button.
+- `selected`: Whether it is the selected row, such as the one whose details are beside the list.
+- `showChevron`: Whether an arrow at the end shows that the row opens something.
+- `isDestructiveAction`: Whether the row destroys something.
+- `enabled`: Whether it can be used.
+- `semanticLabel`: The name for a screen reader; null reads the texts of the row.
+- `style`: The style; it overrides `ClayThemeData.listTileStyle`.
 
 API: [ClayListTile](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayListTile-class.html)
 

@@ -57,25 +57,25 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: What it holds.
-- `onChanged`: Called with what it holds as a tag comes or goes.
-- `options`: What typing suggests.
-- `displayStringForOption`: The words of a choice; typing is matched with them.
-- `onCreate`: Makes a choice of what was typed, or null to refuse it; without it only `options` can be taken.
-- `maxTags`: The most tags it takes; null: any number.
-- `separators`: The letters that end a tag, besides Enter.
-- `controller`: Its text; its own when null.
-- `focusNode`: Its focus; its own when null.
-- `labelText`: Its name, before what is in it.
-- `hintText`: Words in the empty field.
-- `helperText`: A line of help under it.
-- `errorText`: What is wrong, in place of `helperText`.
+- `values`: The values.
+- `onChanged`: Called with all the values when a tag is added or removed.
+- `options`: The options that are suggested while the user types.
+- `displayStringForOption`: The label of a value, which is also what the typed text is compared with.
+- `onCreate`: Makes a value from the typed text; null when the text isn't good.
+- `maxTags`: The most tags; null for any number.
+- `separators`: The characters that end a tag, besides Enter.
+- `controller`: The controller of the text; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `labelText`: The label.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `enabled`: Whether it can be used.
-- `required`: Whether it has to be filled in.
-- `search`: Finds the suggestions for what is typed, in place of matching `options`. The list says that they are on their way, or that they did not come.
-- `debounceDuration`: How long typing has to rest before `search` runs; at every letter when null.
-- `tagStyle`: The tags' look over `WeThemeData.chipStyle`: the grounds and the words.
-- `menuStyle`: The list's look over `WeThemeData.menuStyle`.
+- `required`: Whether it must be filled in.
+- `search`: Finds the options for the typed text, such as on a server, instead of `options`.
+- `debounceDuration`: How long it waits after a key before it calls `search`; null doesn't wait.
+- `tagStyle`: The style of the tags, over `WeThemeData.chipStyle`.
+- `menuStyle`: The style of the list, over `WeThemeData.menuStyle`.
 
 API: [WeTagInput](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeTagInput-class.html)
 

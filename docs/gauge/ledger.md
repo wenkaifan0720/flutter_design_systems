@@ -63,12 +63,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `ratio`: The share of the budget used; past 1 it runs on in vermilion.
-- `budgetAt`: Where the budget stands along the gauge.
-- `startLabel`: Under its start ("0 GB").
-- `endLabel`: Under its end ("100 GB").
-- `budgetLabel`: Under the budget's tick.
-- `semanticLabel`: Its name for a screen reader, heard with the share used.
+- `ratio`: What is spent as a share of the budget: 1 is all of it, and more is over it.
+- `budgetAt`: Where the budget is on the bar, from 0 to 1.
+- `startLabel`: The text below the start.
+- `endLabel`: The text below the end.
+- `budgetLabel`: The text below the line of the budget.
+- `semanticLabel`: The name for a screen reader, which adds the share; null takes `LedgerLocalizations.spent`.
 
 API: [LedgerGauge](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerGauge-class.html)
 

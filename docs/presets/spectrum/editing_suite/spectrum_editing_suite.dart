@@ -1,4 +1,4 @@
-// Editing suite, a preset of Adobe Spectrum after the first Spectrum (Apache-2.0).
+// Editing suite, a preset of Adobe Spectrum based on the first Spectrum (Apache-2.0).
 // Add the package first: flutter pub add spectrum_ui
 import 'package:spectrum_ui/spectrum_ui.dart';
 

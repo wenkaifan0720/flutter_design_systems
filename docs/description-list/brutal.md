@@ -62,8 +62,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The terms, top to bottom.
-- `style`: Its style, over BrutalThemeData.descriptionListStyle.
+- `entries`: The terms, from the top.
+- `style`: Its style, over `BrutalThemeData.descriptionListStyle`.
 
 API: [BrutalDescriptionList](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalDescriptionList-class.html)
 

@@ -86,10 +86,10 @@ void main() => runApp(
 - `semanticLabel`: What the chart shows ("Sales by month"), said first by a screen reader.
 - `showSymbols`: Whether each value is marked, each series with its own symbol.
 - `includesZero`: Whether the value axis reaches 0.
-- `valueFormat`: How the values are written; null: the reader's numbers.
+- `valueFormat`: How the values are written; null: as the user's language writes numbers.
 - `onSelected`: Called with the value picked (its place in its series), or null when the pick goes.
 - `calloutBuilder`: What the callout over a picked value shows; null: a `GlassChartCallout` of its x and value.
-- `GlassChartSeries`: One line of values, with its label and colour.
+- `GlassChartSeries`: A run of values a chart draws: its name, for the legend and a screen reader, and its values in order.
 
 API: [GlassLineChart](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassLineChart-class.html)
 

@@ -55,8 +55,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `indent`: Space before the rule.
-- `endIndent`: Space after the rule.
+- `indent`: The space before the line.
+- `endIndent`: The space after the line.
 
 API: [PolariscopeDivider](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeDivider-class.html)
 

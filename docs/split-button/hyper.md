@@ -56,12 +56,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The text of the main button.
-- `onPressed`: Called when the main button is pressed. Null disables it.
-- `actions`: The other actions, shown in the menu.
-- `icon`: An icon before the text.
-- `menuLabel`: The name of the menu button, for a screen reader.
-- `style`: The feel for this button: `corners` is how round it is, and `press` how dark it gets under a finger. `menuStyle` is for the menu that opens.
+- `label`: The label.
+- `onPressed`: Called when the label is pressed; null disables that side.
+- `actions`: The actions in the menu.
+- `icon`: The icon before the label.
+- `menuLabel`: The name of the arrow for a screen reader.
+- `style`: Its style, over `HyperThemeData.buttonStyle`: the background, the text, the icon, the corners and the space inside.
 
 API: [HyperSplitButton](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperSplitButton-class.html)
 

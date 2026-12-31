@@ -61,9 +61,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `commands`: What can be run.
-- `hintText`: What the empty field says; "Search" when null.
-- `emptyText`: What it says when nothing matches.
+- `commands`: The commands.
+- `hintText`: Shown while the field is empty; "Search" in the app's language when null.
+- `emptyText`: The text when nothing matches.
 
 API: [PixelCommandPalette](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelCommandPalette-class.html)
 

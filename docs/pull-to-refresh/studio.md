@@ -71,7 +71,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: Returns a future that completes when the list has finished updating.
+- `onRefresh`: Refreshes the list.
 - `child`: The scrolling list.
 
 API: [StudioPullToRefresh](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioPullToRefresh-class.html)

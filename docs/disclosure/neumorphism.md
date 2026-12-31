@@ -39,16 +39,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `autofocus`: Whether the control takes focus when it first appears.
-- `title`: The primary heading.
-- `subtitle`: Supporting text displayed with the primary content.
-- `child`: The content placed inside this component.
-- `initiallyExpanded`: The initial open state when expanded is not controlled.
-- `expanded`: The controlled open state, or null to keep local state.
-- `onExpansionChanged`: Reports when the user requests a different open state.
-- `enabled`: Whether the control accepts user interaction.
-- `isFirst`: Whether this is the first row, without a preceding separator.
-- `focusNode`: An optional externally owned focus node.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `title`: The title, usually a `Text`.
+- `subtitle`: A second text below the title.
+- `child`: The content shown while it is open.
+- `initiallyExpanded`: Whether it is open at first, if you don't give `expanded`.
+- `expanded`: Whether it is open, if you keep the state yourself; null lets it keep its own.
+- `onExpansionChanged`: Called when it opens or closes.
+- `enabled`: Whether it can be used.
+- `isFirst`: Whether it has no line above it.
+- `focusNode`: The focus node; null creates one.
 
 API: [NeumorphicDisclosure](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicDisclosure-class.html)
 

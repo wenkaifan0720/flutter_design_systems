@@ -57,14 +57,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The rubric, set in capitals.
-- `note`: Adds a short secondary note.
-- `onTap`: Makes the note a link to where the section goes on.
-- `linkLabel`: The link's spoken name when the note alone says too little.
-- `footnote`: A footnote's mark after the label (1), its note under the page.
-- `trailing`: A control at the head's end in place of the note.
-- `faintRule`: Ruled in the hairline's colour rather than the colour.
-- `linkKey`: Identifies the section header’s link.
+- `label`: Its text; it is shown in capitals.
+- `note`: The text at its end; with `onTap` it is a link.
+- `onTap`: Called when the `note` is pressed; null makes it only text.
+- `linkLabel`: The name of the link for a screen reader; null reads the `note`.
+- `footnote`: The mark of a footnote after the label.
+- `trailing`: A control at its end, in place of the `note`.
+- `faintRule`: Whether the line above it is light instead of dark.
+- `linkKey`: The key of the link.
 
 API: [LedgerHead](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerHead-class.html)
 

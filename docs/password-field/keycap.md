@@ -52,8 +52,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The label above the field.
-- `onChanged`: Called when the text changes.
+- `labelText`: The label above it.
+- `onChanged`: Called as the text changes.
 
 API: [KeycapPasswordField](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapPasswordField-class.html)
 

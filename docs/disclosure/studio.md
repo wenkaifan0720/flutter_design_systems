@@ -39,10 +39,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What it is about.
-- `child`: What it shows open.
-- `initiallyExpanded`: Whether it starts open.
-- `onExpansionChanged`: Called as it opens or closes.
+- `title`: The title, which is always shown.
+- `child`: The content shown while it is open.
+- `initiallyExpanded`: Whether it is open at first.
+- `onExpansionChanged`: Called when it opens or closes.
 
 API: [StudioDisclosure](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioDisclosure-class.html)
 

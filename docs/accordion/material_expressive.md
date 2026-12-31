@@ -54,12 +54,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The sections, `ExpressiveDisclosure`s in reading order; each one's `value` makes it a section the accordion keeps.
-- `multiple`: Whether several sections may be open at once; false opens one at a time.
-- `initiallyExpanded`: The values of the sections open at first.
-- `expanded`: The open sections' values, when the caller keeps them.
-- `onExpansionChanged`: Called with the open sections' values after a press.
-- `collapsible`: Whether the open section of a one-open accordion shuts on its own press.
+- `children`: The sections.
+- `multiple`: Whether several can be open at once.
+- `initiallyExpanded`: The values of the rows that are open at first, when `expanded` is null.
+- `expanded`: The values of the open sections, when you keep them yourself.
+- `onExpansionChanged`: Called with the values of the open sections when one opens or closes.
+- `collapsible`: Whether the last open section can be closed, when only one can be open.
 
 API: [ExpressiveAccordion](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveAccordion-class.html)
 

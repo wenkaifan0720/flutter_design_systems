@@ -67,9 +67,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `slices`: Names each category and its share of the total.
-- `semanticLabel`: Names the budget and plan.
-- `size`: Sets the diameter of the chart.
+- `slices`: The name and the value of each slice.
+- `semanticLabel`: The name for a screen reader, as what the chart shows.
+- `size`: The width and height.
 
 API: [ApplianceDonutChart](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceDonutChart-class.html)
 

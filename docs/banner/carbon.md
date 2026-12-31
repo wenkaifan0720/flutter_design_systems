@@ -57,15 +57,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What it says first, in `heading-compact-01` (a `Text` takes it).
-- `message`: Carbon's subtitle, beside the title in `body-compact-01`.
-- `tone`: Its kind: info, success, warning or danger (Carbon's error); neutral is Carbon's `info-square`.
-- `icon`: Its icon; null: Carbon's status icon for `tone`.
-- `actions`: Keys at its end (Carbon's actionable notification).
-- `lowContrast`: Carbon's `lowContrast`.
-- `onClose`: Called by the close key; null: no close key (`hideCloseButton`).
-- `live`: Whether a screen reader says it as it arrives.
-- `style`: Overrides, over `CarbonThemeData.bannerStyle`: its background (`RawStyle.backgroundColor`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`), `RawStyle.shadows`, its text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), its icon (`RawStyle.iconColor`, `RawStyle.iconSize`) and its size.
+- `title`: The title, usually a `Text`.
+- `message`: The text after the title.
+- `tone`: What it means, which gives it its colour and its icon.
+- `icon`: The icon; null uses the one of `tone`.
+- `actions`: Buttons at its end, or below the text in a narrow window.
+- `lowContrast`: Whether it has a light tint of its `tone`.
+- `onClose`: Called by the close button; null for a banner without one.
+- `live`: Whether a screen reader reads it as soon as it appears.
+- `style`: Its style, over `CarbonThemeData.bannerStyle`.
 
 API: [CarbonBanner](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonBanner-class.html)
 

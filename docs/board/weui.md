@@ -70,16 +70,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The columns, from the start of the reading direction.
-- `itemBuilder`: Builds what is on a card.
-- `labelOf`: A card's name, for a screen reader's messages.
-- `onMove`: Called with the move a person made; null: the cards stay where they are.
-- `canMove`: Whether a card may go to a place; null: anywhere. No place opens where it is false.
-- `keyOf`: A card's key, unique on the board; null: the card itself.
-- `onActivate`: Called when a card is pressed, or Enter pressed on it; null: a press does nothing.
-- `columnWidth`: A column's width where the columns don't all fit; where they do they share the board's width.
-- `padding`: The space round the columns, which scrolls with them.
-- `controller`: Scrolls the board sideways. Yours to dispose.
+- `columns`: The columns, in order.
+- `itemBuilder`: Builds the content of a card.
+- `labelOf`: The name of a card, for a screen reader.
+- `onMove`: Called when a card was moved; null means cards can't be moved.
+- `canMove`: Whether a card can go to a place; anywhere when null.
+- `keyOf`: The key of a card, different for each; the item itself when null.
+- `onActivate`: Called when a card is pressed; null does nothing.
+- `columnWidth`: The width of a column when they don't all fit; else they share the width.
+- `padding`: The space around the columns, which scrolls with them.
+- `controller`: The controller for scrolling sideways; null creates one.
 
 API: [WeBoard](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeBoard-class.html)
 

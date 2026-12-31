@@ -64,12 +64,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What happened.
-- `subtitle`: More about it.
-- `status`: How it ended; `AntStatus.processing` is only something to know, blue.
-- `icon`: A sign or a picture of its own, in place of the status's.
-- `actions`: Where to go from here: buttons.
-- `child`: More, on a grey ground under it all.
+- `title`: The title.
+- `subtitle`: A text below the title.
+- `status`: The status, which sets the icon and its colour.
+- `icon`: The icon or picture, instead of that of the `status`.
+- `actions`: The buttons.
+- `child`: More content at the bottom, on a grey background.
 
 API: [AntResult](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntResult-class.html)
 

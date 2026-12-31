@@ -59,8 +59,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The entries.
-- `style`: Overrides, over `CarbonThemeData.descriptionListStyle`: each value's text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the lines between entries (`RawStyle.side`, else `RawStyle.sideColor`), each entry's padding (`RawStyle.padding`) and its size.
+- `entries`: The terms with their descriptions.
+- `style`: Its style, over `CarbonThemeData.descriptionListStyle`.
 
 API: [CarbonDescriptionList](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonDescriptionList-class.html)
 

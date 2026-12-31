@@ -63,9 +63,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The columns.
-- `rows`: The rows, a string per column.
-- `style`: Overrides, over KeycapThemeData.tableStyle: RawStyle.backgroundColor the field's background.
+- `columns`: The columns, in order.
+- `rows`: The rows, each with a widget for every column.
+- `style`: The style; it overrides `KeycapThemeData.tableStyle`.
 
 API: [KeycapTable](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapTable-class.html)
 

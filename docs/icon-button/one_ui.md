@@ -50,10 +50,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: The icon, usually an `OneIcon`.
-- `semanticLabel`: What the button does, for a screen reader.
-- `onPressed`: Called when the button is pressed. Null disables it.
-- `isSelected`: Whether a toggle is on. A toggle that is on has the accent. Null makes it a plain button.
+- `icon`: The icon.
+- `semanticLabel`: The name for a screen reader.
+- `onPressed`: Called when pressed; null disables it.
+- `isSelected`: Whether it is on; null for a button that is never on or off.
 
 API: [OneIconButton](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneIconButton-class.html)
 

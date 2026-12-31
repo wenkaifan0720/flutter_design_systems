@@ -16,7 +16,6 @@ Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `fl
 
 ```dart
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class SetDueDate extends StatefulWidget {
   const SetDueDate({super.key});
@@ -62,14 +61,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Currently chosen date, or null.
-- `onChanged`: Called when a date is chosen; null disables the picker.
-- `firstDate`: Earliest selectable date.
-- `lastDate`: Latest selectable date.
-- `labelText`: Optional label above the field.
-- `hintText`: Placeholder text when `value` is null.
-- `errorText`: Optional validation error message.
-- `style`: Overrides, over `CyberdeckThemeData.selectStyle`.
+- `value`: The chosen day; null for none.
+- `onChanged`: Called with the new day; null disables it.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `labelText`: The label above it.
+- `hintText`: Shown while there is no `value`; null takes `RawPickerWords.datePickerHelpText`, in the app's language.
+- `errorText`: The error text under it.
+- `style`: The style of the field, over `CyberdeckThemeData.selectStyle`, as `CyberdeckSelect.style`.
 
 API: [CyberdeckDatePicker](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckDatePicker-class.html)
 

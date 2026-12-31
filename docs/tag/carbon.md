@@ -55,16 +55,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Its text, in `label-01` on one line (a `Text` takes it).
-- `tone`: What it says about its thing, when no `type` is given.
-- `type`: Carbon's colour; null: from `tone`.
-- `size`: Carbon's size.
-- `icon`: A 16 icon before the label (Carbon's `renderIcon`).
-- `onClose`: Called by the close key; null: no close key.
-- `closeSemanticLabel`: The close key's name to a screen reader.
-- `enabled`: Whether it is on; off, it is `layer` with `text-disabled`.
-- `semanticLabel`: Its name to a screen reader; null: `label`'s text.
-- `style`: Overrides, over `CarbonThemeData.tagStyle`: its background (`RawStyle.backgroundColor`), a frame (`RawStyle.side`, else `RawStyle.sideColor`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`), `RawStyle.shadows`, its text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), its icon (`RawStyle.iconColor`, `RawStyle.iconSize`), the padding inside (`RawStyle.padding`), its size (`RawStyle.minimumSize`, `RawStyle.maximumSize`, `RawStyle.fixedSize`) and the layers under and over it (`RawStyle.backgroundBuilder`, `RawStyle.foregroundBuilder`).
+- `label`: Its label, usually a `Text`, on one line.
+- `tone`: What it means, which gives it its colour when there is no `type`.
+- `type`: Its colour; null uses the one of `tone`.
+- `size`: Its size.
+- `icon`: An icon before the label.
+- `onClose`: Called by its close button; null for a tag without one.
+- `closeSemanticLabel`: What a screen reader calls the close button, before the label: "Dismiss Design". "Dismiss" is translated by itself; a word of your own isn't.
+- `enabled`: Whether it is enabled.
+- `semanticLabel`: The name for a screen reader; null uses the text of `label`.
+- `style`: Its style, over `CarbonThemeData.tagStyle`.
 
 API: [CarbonTag](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonTag-class.html)
 

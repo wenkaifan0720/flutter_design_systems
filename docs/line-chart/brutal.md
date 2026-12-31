@@ -65,10 +65,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labels`: A label for each position along the horizontal axis.
-- `series`: The series name and ordered measurements.
-- `semanticLabel`: Names the chart and period.
-- `height`: Sets the plot height.
+- `labels`: The labels below the plot, one for each value of a series.
+- `series`: The series.
+- `semanticLabel`: The name for a screen reader, which reads the values after it.
+- `height`: The height of the plot.
 
 API: [BrutalLineChart](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalLineChart-class.html)
 

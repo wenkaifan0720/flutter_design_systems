@@ -44,15 +44,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `first`: The first pane.
-- `second`: The second.
-- `axis`: Side by side (horizontal) or stacked.
-- `initialFraction`: Its share to start.
-- `fraction`: The first pane's share, when the caller keeps it.
-- `minFirst`: The first pane's least extent.
-- `minSecond`: The second's.
-- `onChanged`: Called with the new share.
-- `semanticLabel`: The seam's name, for a screen reader.
+- `first`: The pane at the start or at the top.
+- `second`: The second pane.
+- `axis`: Whether the panes are side by side or below each other.
+- `initialFraction`: The share of the first pane at the beginning, when `fraction` is null.
+- `fraction`: The share of the first pane, from 0 to 1; when null, the widget keeps it itself.
+- `minFirst`: The least width of the first pane, or its least height.
+- `minSecond`: The least width of the second pane, or its least height.
+- `onChanged`: Called with the first pane's new share.
+- `semanticLabel`: The name for a screen reader.
 
 API: [PixelSplitView](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelSplitView-class.html)
 

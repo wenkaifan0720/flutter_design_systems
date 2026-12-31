@@ -200,11 +200,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `image`: Supplies the photo when one is available. The component uses its fallback otherwise.
+- `image`: The picture; null shows the cross.
 - `semanticLabel`: What the picture shows, for a screen reader.
-- `aspectRatio`: Width over height.
+- `aspectRatio`: The width divided by the height.
 - `fit`: How the picture fills the frame.
-- `style`: Its style, over BrutalThemeData.mediaStyle.
+- `style`: Its style, over `BrutalThemeData.mediaStyle`.
 
 API: [BrutalMedia](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalMedia-class.html)
 

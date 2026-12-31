@@ -144,17 +144,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The current start and end.
-- `onChanged`: Called with the new range as a knob moves. Null disables the slider.
+- `values`: The start and the end of the range.
+- `onChanged`: Called with the new range while it changes; null disables it.
 - `min`: The lowest value.
 - `max`: The highest value.
-- `divisions`: The number of steps. Null allows any value.
-- `minGap`: The smallest distance between the two knobs.
-- `onChangeStart`: Called when a drag starts.
-- `onChangeEnd`: Called when a drag ends.
-- `startLabel`: The name of the first knob, for a screen reader.
-- `endLabel`: The name of the second knob, for a screen reader.
-- `semanticFormatterCallback`: How a screen reader reads a value.
+- `divisions`: The number of steps; when null, any value can be chosen.
+- `minGap`: The least distance between the start and the end.
+- `onChangeStart`: Called with the range when the user starts to change it.
+- `onChangeEnd`: Called with the range when the user is done.
+- `startLabel`: The name of the first handle for a screen reader; made from `labelText` when null.
+- `endLabel`: The name of the second handle for a screen reader; made from `labelText` when null.
+- `semanticFormatterCallback`: Writes the value for a screen reader, such as "20 degrees"; as a percentage when null.
 
 API: [SpectrumRangeSlider](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumRangeSlider-class.html)
 

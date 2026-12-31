@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The text of the tag.
-- `tone`: The kind of tag: neutral, success, warning or danger.
-- `icon`: An icon before the text.
-- `active`: Whether something is going on now. An active tag lights up.
+- `label`: The label.
+- `tone`: What it means.
+- `icon`: What is before the label, such as an icon.
+- `active`: Whether it is lit, for something that is going on now.
 
 API: [AuroraTag](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraTag-class.html)
 

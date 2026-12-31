@@ -50,10 +50,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `card`: Builds the content of the card.
-- `child`: The widget that opens the card when you point at it or give it the focus.
-- `width`: The width of the card.
-- `style`: The feel for this card: `corners` is how round it is, `lift` how strong its shadow is, and `glass` changes it over a picture.
+- `card`: Builds the card.
+- `child`: What the card is for.
+- `width`: The greatest width of the card.
+- `style`: The style of the card, over `HyperThemeData.popoverStyle`: the background, the text, the corners and the space inside.
 
 API: [HyperHoverCard](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperHoverCard-class.html)
 

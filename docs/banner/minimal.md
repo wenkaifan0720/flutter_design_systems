@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that names the condition.
-- `message`: Explanation of what the connection change means.
-- `tone`: Chooses the notice’s visual emphasis.
-- `onDismissed`: Handles the notice’s dismiss action.
+- `title`: The message, kept short.
+- `message`: More text under `title`.
+- `tone`: What it means, which gives the icon and its colour.
+- `onDismissed`: Called by a close button; null leaves the button out.
 
 API: [MinimalBanner](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalBanner-class.html)
 

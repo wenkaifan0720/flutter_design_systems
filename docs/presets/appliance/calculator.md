@@ -1,25 +1,24 @@
 # Pocket calculator, a preset of Appliance
 
-A calculator: satin putty plastic, round keys, fine parting lines, square lamps, an e-ink readout.
+Like a pocket calculator: grey-beige plastic, round buttons, square lamps and an e-ink display.
 
 - Design system: [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md)
 - Package: [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`
 
 ## What it changes
 
-- Plastic: grain → satin
+- Surface: grain → satin
 - Lamps: dot → square
 - Display: LCD → e-ink
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `ApplianceApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `ApplianceApp` the settings that `main` gives it.
 
 ```dart
 // Pocket calculator, a preset of Appliance.
 // Add the package first: flutter pub add appliance_ui
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 ApplianceThemeData themeFor(Brightness brightness) =>
     calculatorStyle(calculatorColors(brightness));

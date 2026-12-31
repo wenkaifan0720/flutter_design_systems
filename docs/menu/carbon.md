@@ -58,11 +58,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: What it holds. `checked` marks the one in force.
-- `builder`: The key that opens it: given the toggle and whether it is open.
-- `semanticLabel`: What a screen reader calls the menu.
-- `alignEnd`: Whether it lines up with the key's end rather than its start.
-- `style`: Overrides, over `CarbonThemeData.menuStyle`: the sheet's fill (`RawStyle.backgroundColor`), its line (`RawStyle.side`, else `RawStyle.sideColor`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`), `RawStyle.shadows`, its size (`RawStyle.minimumSize`, `RawStyle.maximumSize`; 168 to 320 wide and 360 tall at most of its own) and the spring it opens on (`RawStyle.motion`); and each row's, for its state (disabled, focused, hovered): its overlay (`RawStyle.overlayColor`) and corners (`RawStyle.borderRadius`), its text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), its icons (`RawStyle.iconColor`, `RawStyle.iconSize`), its padding (`RawStyle.padding`), its height (`RawStyle.minimumSize`) and its pointer (`RawStyle.mouseCursor`).
+- `items`: The items.
+- `builder`: Builds the button.
+- `semanticLabel`: The name for a screen reader.
+- `alignEnd`: Whether the menu starts from the end of the button instead of its start.
+- `style`: The style of the menu and its items, over `CarbonThemeData.menuStyle`.
 
 API: [CarbonMenu](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonMenu-class.html)
 

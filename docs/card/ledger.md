@@ -62,9 +62,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: What is printed on the slip.
-- `padding`: Sets the space between the frame and its content.
-- `style`: The slip's look, over components.slip. It reads backgroundColor, sideColor, side, shape and padding.
+- `child`: What is on it.
+- `padding`: The space around `child`; null takes that of the style.
+- `style`: Its style, over `LedgerComponentThemes.slip`.
 
 API: [LedgerSlip](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerSlip-class.html)
 

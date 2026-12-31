@@ -99,12 +99,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `levels`: How loud each moment is, from 0 to 1.
+- `levels`: How loud it is through its length, each from 0 to 1, as many as there are.
 - `position`: How far it has played.
 - `duration`: How long it is.
-- `onSeek`: Receives where the reader moves to.
+- `onSeek`: Told where to play from; it can't be moved through when null.
 - `height`: How high the loudest bar is.
-- `color`: The colour of the bars heard; the accent when null.
+- `color`: The colour of the bars that have played.
 - `aheadColor`: The colour of the bars still to come.
 
 API: [GlassSoundBars](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassSoundBars-class.html)

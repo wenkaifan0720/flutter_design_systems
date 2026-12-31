@@ -50,11 +50,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: Section names in reading order.
-- `selectedIndex`: Index of the visible section.
-- `onTap`: Receives the chosen index.
-- `showNumbers`: Shows the tab numbers on the character grid.
-- `style`: Overrides the selected fill and tab colour.
+- `tabs`: The labels of the tabs.
+- `selectedIndex`: The open tab.
+- `onTap`: Called with the tab that is pressed; null disables them.
+- `showNumbers`: Whether each tab has its number.
+- `style`: Its style, over `TermComponentThemes.tabBar`.
 
 API: [TermTabBar](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermTabBar-class.html)
 

@@ -70,10 +70,10 @@ void main() => runApp(
 ## Parameters
 
 - `values`: The values, oldest first.
-- `semanticLabel`: What they are, for a screen reader.
-- `width`: Its width; null fills the row.
+- `semanticLabel`: The name for a screen reader.
+- `width`: The width; null fills the width, or is 160 in a `Row`, which sets no limit.
 - `height`: Its height.
-- `formatValue`: A value as text.
+- `formatValue`: Writes a value for a screen reader; null reads the number in the user's language.
 
 API: [SketchSparkline](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchSparkline-class.html)
 

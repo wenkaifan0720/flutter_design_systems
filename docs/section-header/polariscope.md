@@ -58,6 +58,10 @@ void main() => runApp(
 
 ## Parameters
 
+- `text`: The text.
+- `trailing`: Something at the end, such as a link.
+- `style`: Its style, over `PolariscopeThemeData.sectionHeaderStyle`.
+
 API: [PolariscopeSectionHeader](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeSectionHeader-class.html)
 
 ## Shared behaviour

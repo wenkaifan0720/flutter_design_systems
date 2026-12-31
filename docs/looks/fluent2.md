@@ -1,10 +1,10 @@
 # Fluent
 
-Fluent for Flutter, after Microsoft's Fluent 2: forms, navigation, data grids and charts in Fluent's colours or your brand's, in light and dark mode, on acrylic with Fluent icons.
+A design system for Flutter based on Microsoft's Fluent 2: white cards on soft grey, small quiet controls and one blue. The main button is blue, and people are shown by their faces. It suits an app for work with others, such as mail, a calendar, tasks or files.
 
 General: for apps that follow an established design language.
 
-An independent Flutter implementation of Microsoft's Fluent 2, not affiliated with or endorsed by Microsoft.
+Not affiliated with or endorsed by Microsoft.
 
 - Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui)
 - Source: [packages/fluent2_design_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/fluent2_design_ui)
@@ -15,6 +15,8 @@ An independent Flutter implementation of Microsoft's Fluent 2, not affiliated wi
 ```sh
 flutter pub add fluent2_design_ui
 ```
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
@@ -43,17 +45,91 @@ void main() => runApp(
 );
 ```
 
+## Build an app
+
+`Fluent2App` takes the place of `MaterialApp`; for a router there is `Fluent2App.router`. To keep your `MaterialApp`, put a `Fluent2Host` in its `builder:`.
+
+`Fluent2AppShell` is the frame of an app. It shows the main pages in a bar at the bottom of a phone, in a rail from 640 logical pixels wide and in a pane at the side from 1024. With `Fluent2AppShell.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+Each page is a `Fluent2Scaffold`: a top bar, the content, at most 1120 wide, and a `footer` for its buttons. Its body scrolls by itself.
+
+In a `Fluent2Form`, `Fluent2Form.submit(context)` checks every `Fluent2TextFormField`, shows each error under its field and moves the focus to the first.
+
+## Change the colours
+
+`brand` takes the place of Fluent's blue, in all the shades that Fluent uses:
+
+```dart
+Fluent2App(
+  light: Fluent2ThemeData.from(
+    brand: const Color(0xFF038387),
+  ),
+  dark: Fluent2ThemeData.from(
+    brand: const Color(0xFF038387),
+    brightness: Brightness.dark,
+  ),
+  home: const HomePage(),
+)
+```
+
+## Web or Windows
+
+Fluent looks a little different on the web and in Windows. The components have the web's look; for that of Windows:
+
+```dart
+Fluent2App(
+  flavor: Fluent2Flavor.windows,
+  home: const HomePage(),
+)
+```
+
+## Change the rest
+
+`customize` changes the light and the dark theme at once:
+
+```dart
+Fluent2App(
+  customize: (theme) => theme.copyWith(
+    motion: Fluent2MotionTokens.none,
+  ),
+  home: const HomePage(),
+)
+```
+
+| Value | What it changes |
+| --- | --- |
+| `shapeScheme` | How round the corners are. |
+| `strokes` | How thick lines, borders and the focus ring are. |
+| `shadows`, `brandShadows` | The shadows. `Fluent2Shadows.flat` has none. |
+| `typeface`, `monoTypeface` | Your own typefaces. |
+| `motion` | The animations. `Fluent2MotionTokens.none` turns them off. |
+| `components` | A style for every component of one kind. |
+
+`density` on `Fluent2App` makes controls lower, and a component's own `style` changes that one.
+
+To change more, copy a component's source into your app. What it is drawn with is in `package:fluent2_design_ui/fluent2_design_parts.dart`.
+
+## Languages and accessibility
+
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- Give every control without text a `semanticLabel`.
+- A double ring shows the focus, on light and dark backgrounds.
+- The few texts that only Fluent has are in English. Extend `Fluent2LocalizationsEn` for another language.
+- The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
+
+In a widget test that draws text, load the fonts first: `setUpAll(fluent2LoadFonts)`.
+
 ## Style presets
 
-Default is the package’s own. The others are Dart code to copy into the app: [`presets/fluent2_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/code/presets/fluent2_presets.dart), [`presets/high_contrast.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/code/presets/high_contrast.dart). Each link leads to one of them.
+Default is how the package looks without a preset. The others are Dart code to copy into the app: [`presets/fluent2_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/code/presets/fluent2_presets.dart), [`presets/high_contrast.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/code/presets/high_contrast.dart). Each link leads to one of them.
 
-- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/fluent2/default.md): Fluent for Flutter, after Microsoft's Fluent 2: forms, navigation, data grids and charts in Fluent's colours or your brand's, in light and dark mode, on acrylic with Fluent icons.
-- [Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/fluent2/desktop.md): At home on Windows: its own typeface, a deeper blue, tighter corners and compact controls.
-- [Brand portal](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/fluent2/portal.md): A customer’s portal in the brand’s green: corners twice as round, roomy controls and filled icons.
-- [Data desk](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/fluent2/desk.md): Tables all day: indigo, compact controls, small corners, a flat page and no motion.
-- [Editorial](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/fluent2/editorial.md): For long reading: larger type, more space, smooth corners and one deep red.
-- [Square](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/fluent2/square.md): A hard-edged tool: no rounding anywhere, heavier lines, plum and filled icons.
-- [High contrast](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/fluent2/high_contrast.md): For people with low vision: white lines and words on black, bright blue for what is chosen, yellow links and no shadow.
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/fluent2/default.md)
+- [Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/fluent2/desktop.md): Like a Windows app: the Windows typeface, a deeper blue, smaller corners and compact controls.
+- [Brand portal](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/fluent2/portal.md): For a company’s customers, in green: very round corners, tall controls and filled icons.
+- [Data desk](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/fluent2/desk.md): For work with tables all day: indigo, compact controls, small corners, a flat page and no animation.
+- [Editorial](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/fluent2/editorial.md): For long texts: larger letters, more space, smooth corners and a deep red.
+- [Square](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/fluent2/square.md): Square corners, thicker lines, plum as the accent and filled icons.
+- [High contrast](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/fluent2/high_contrast.md): For people with low vision: white lines and text on black, bright blue for what is selected, yellow links and no shadows.
 
 Desktop, as an example:
 
@@ -78,7 +154,7 @@ void main() => runApp(
 );
 ```
 
-- High contrast, after [Fluent’s high-contrast theme](https://github.com/microsoft/fluentui) (MIT)
+- High contrast, based on [Fluent’s high-contrast theme](https://github.com/microsoft/fluentui) (MIT)
 
 ## Palettes
 
@@ -114,5 +190,5 @@ The text of each, with its code in Fluent, is at `https://wenkaifan0720.github.i
 
 ## More in Fluent
 
-- [Fluent2Plate](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Plate-class.html): The surface that cards, menus and dialogs are made of.
-- [Fluent2WinSurface](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_parts/Fluent2WinSurface-class.html): What floats over a page on Windows, in acrylic.
+- [Fluent2Plate](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Plate-class.html): A surface with a colour, a border, rounded corners and shadows, as cards, menus and dialogs have.
+- [Fluent2WinSurface](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_parts/Fluent2WinSurface-class.html): The background of a menu or another floating part in the Windows version.

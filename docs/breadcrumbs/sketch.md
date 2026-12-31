@@ -64,7 +64,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `crumbs`: The pages, outermost first.
+- `crumbs`: The pages, from the first to this one.
 
 API: [SketchBreadcrumb](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchBreadcrumb-class.html)
 

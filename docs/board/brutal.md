@@ -70,14 +70,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The columns with their cards.
-- `itemBuilder`: Builds what stands on a card.
-- `labelOf`: A card’s name for a screen reader.
-- `onMove`: Receives a card, where it was and where it goes. Your code moves it.
-- `canMove`: Whether a card may go to a place.
-- `keyOf`: Provides a stable identity for a card whose content changes.
-- `onActivate`: Runs when the reader opens a card.
-- `columnWidth`: A column’s width.
+- `columns`: The columns, from the start to the end.
+- `itemBuilder`: Builds the content of a card.
+- `labelOf`: The name of a card for a screen reader.
+- `onMove`: Called with each move of a card; null when cards can't be moved.
+- `canMove`: Whether a card can go to a place; null allows all.
+- `keyOf`: The key of a card, different for each one on the board; null uses the item itself.
+- `onActivate`: Called on a tap on a card or Enter; null does nothing.
+- `columnWidth`: The width of a column when not all fit.
 
 API: [BrutalBoard](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalBoard-class.html)
 

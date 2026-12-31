@@ -1,6 +1,6 @@
 # Terminal
 
-Terminal widgets for Flutter: an app drawn on a character grid, with box-drawn panes, bracketed buttons, inverse selection and keys beside every action.
+A design system for Flutter that looks like a program in a terminal: one typeface on a grid, frames drawn with lines and buttons in brackets. The selected row has its text and background colours swapped, and actions show their keyboard shortcut. It suits a tool for people who like the keyboard, such as logs, a build server or a database.
 
 Themed: for apps with a creative or fun theme.
 
@@ -13,6 +13,8 @@ Themed: for apps with a creative or fun theme.
 ```sh
 flutter pub add terminal_ui
 ```
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
@@ -30,25 +32,80 @@ import 'package:terminal_ui/terminal_ui.dart';
 void main() => runApp(
   const TermApp(
     home: TermScreen(
-      title: Text('books'),
+      title: Text('Books'),
       body: TermListTile(
-        title: Text('stoner'),
+        title: Text('Middlemarch'),
       ),
     ),
   ),
 );
 ```
 
+## Build an app
+
+`TermApp` takes the place of `MaterialApp`; for a router there is `TermApp.router`. To keep your `MaterialApp`, put a `TermHost` in its `builder:`.
+
+`TermScaffold` is the frame of an app. It shows the main pages in a line at the bottom of a phone, in a rail from 600 logical pixels wide and in a frame at the side from 1100. With `TermScaffold.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+Each page is a `TermScreen`, whose body scrolls by itself. Put the main action in its `actions` as a `TermButton.filled` with a `shortcut`, or under the last field of a form.
+
+Terminal's fields don't take part in a `Form`. Check the answers when the button is pressed, and give each field its error as `errorText`. `showTermConfirmDialog` asks a question that people answer with y or n.
+
+## Change the colours
+
+Set one accent colour for light and one for dark mode:
+
+```dart
+TermApp(
+  theme: TermThemeData.light(
+    accent: const Color(0xFF1F6B3A),
+  ),
+  darkTheme: TermThemeData.dark(
+    accent: const Color(0xFF8BD6A4),
+  ),
+  home: const HomePage(),
+)
+```
+
+## Change the drawing
+
+`TermThemeData.copyWith` takes these for the whole app:
+
+| Value | What it changes |
+| --- | --- |
+| `brackets` | The brackets around buttons, checkboxes and chips: `square`, `round`, `angle` or `none`, such as `TermBracketSet(button: TermBrackets.angle)`. |
+| `cursor` | The mark on the focused control: `TermCursor.block`, the default, `bar`, `underline` or `outline`. |
+| `spinner` | What turns while something loads: `TermSpinnerFrames.braille`, `dots`, `line` or `pulse`. |
+| `bars` | What meters and bar charts are drawn with: `TermBarGlyphs.blocks`, `shades`, `ascii`, `braille` or `dots`. |
+| `crt` | The glow and lines of an old screen: `TermCrt.off`, the default, `subtle`, `phosphor` or `amber`. |
+| `pagePattern` | Stripes across the page, as on printer paper. |
+
+Everything is made of characters on a grid, so a size is a number of characters and a corner has no radius. Frames can have rounded corners: `box: TermBoxSet.rounded`. A component's `style` changes only that component. In the theme, a style changes all components of its kind.
+
+To change more, copy a component's source into your app. What it is drawn with is in `package:terminal_ui/terminal_parts.dart`.
+
+Icons are characters too, such as `✓` or `›`, so no icon package is needed.
+
+## Languages and accessibility
+
+- Most texts of the components come in 30 languages, and dates and numbers follow. The few that only Terminal has are in English, Arabic and German; extend `DefaultTermLocalizations` for another language. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. `RawWidgetsLocalizations` comes with the package.
+- Give every control without text a `semanticLabel`.
+- The cursor shows the focus: a block over the control.
+- Success, errors and warnings have a sign as well as a colour.
+- The area that takes a tap is two lines high on a touch screen, which is 48, and one line with a mouse.
+
+In a widget test that draws text, load the fonts first: `setUpAll(termLoadFonts)`.
+
 ## Style presets
 
-Default is the package’s own. The others are Dart code to copy into the app: [`presets/soft_shell.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/presets/soft_shell.dart), [`presets/phosphor.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/presets/phosphor.dart), [`presets/operator.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/presets/operator.dart), [`presets/bbs.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/presets/bbs.dart), [`presets/modern_tui.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/presets/modern_tui.dart). Each link leads to one of them.
+Default is how the package looks without a preset. The others are Dart code to copy into the app: [`presets/soft_shell.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/presets/soft_shell.dart), [`presets/phosphor.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/presets/phosphor.dart), [`presets/operator.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/presets/operator.dart), [`presets/bbs.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/presets/bbs.dart), [`presets/modern_tui.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/presets/modern_tui.dart). Each link leads to one of them.
 
-- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/terminal/default.md): Terminal widgets for Flutter: an app drawn on a character grid, with box-drawn panes, bracketed buttons, inverse selection and keys beside every action.
-- [Soft shell](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/terminal/soft_shell.md): A friendly shell: rounded frames, round brackets, a bar cursor, airy lines and two-line controls.
-- [Phosphor](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/terminal/phosphor.md): One glowing colour on a black tube in dark mode, the printer's paper with green bars in light mode: heavy frames, bigger letters, a steady block cursor and no second hue anywhere.
-- [Operator](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/terminal/operator.md): A dense console: double-line frames, an underline cursor, small type on tight lines and a 44-point finger floor.
-- [BBS](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/terminal/bbs.md): A dial-up board: ASCII frames and glyphs, angle brackets, a line spinner, # bars and bigger letters.
-- [Modern TUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/terminal/modern_tui.md): Today's terminal apps: block buttons without brackets, round switches and chips, a steady bar cursor and two-line controls.
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/terminal/default.md)
+- [Soft shell](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/terminal/soft_shell.md): Rounded frames, round brackets, a cursor like a bar and more space between lines.
+- [Phosphor](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/terminal/phosphor.md): Like an old monitor: one glowing colour on black in dark mode, and printer paper with green stripes in light mode.
+- [Operator](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/terminal/operator.md): For a lot of information on a page: double frames, small letters, little space between lines and an underline as the cursor.
+- [BBS](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/terminal/bbs.md): Drawn with plain keyboard characters (ASCII): angle brackets, bars made of # and larger letters.
+- [Modern TUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/terminal/modern_tui.md): Like today’s terminal apps: solid buttons without brackets, round switches and chips, and a cursor like a bar.
 
 Soft shell, as an example:
 
@@ -107,5 +164,5 @@ The text of each, with its code in Terminal, is at `https://wenkaifan0720.github
 
 ## More in Terminal
 
-- [TermPane](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermPane-class.html): A box-drawn frame with a title in its top line: the card and the window.
-- [TermFramePainter](https://pub.dev/documentation/terminal_ui/latest/terminal_parts/TermFramePainter-class.html): Paints that frame, for a part of your own.
+- [TermPane](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermPane-class.html): A frame around a part of a page, with a title in its line.
+- [TermFramePainter](https://pub.dev/documentation/terminal_ui/latest/terminal_parts/TermFramePainter-class.html): Paints a frame with gaps for its texts.

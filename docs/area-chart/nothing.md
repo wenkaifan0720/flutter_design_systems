@@ -73,14 +73,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The data. Each `NothingChartSeries` has a label and its points.
-- `categories`: The labels along the horizontal axis, one for each point.
-- `semanticLabel`: What the chart shows, for a screen reader.
-- `valueFormat`: How values are written on the axis and next to the picked point.
-- `height`: The height of the chart.
-- `onActivePointChanged`: Called with the picked point as the pointer or the arrow keys move.
-- `xAxis`: What the x values are when there are no categories: numbers or dates.
-- `formatX`: How an x value is written under the chart.
+- `series`: The series, each with its points in the order of x.
+- `categories`: The names of the categories.
+- `semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
+- `valueFormat`: How the values are written.
+- `height`: The height, without the names of the series below; null is 200, or what the rows of a `NothingBarChart` need.
+- `onActivePointChanged`: Called with the chosen point, or null when none is chosen any more.
+- `xAxis`: What is along the x axis if there are no `categories`.
+- `formatX`: Writes an x value; null writes numbers or dates in the app's language.
 
 API: [NothingAreaChart](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingAreaChart-class.html)
 

@@ -1,6 +1,6 @@
 # Ledger
 
-A Flutter design system kept in ink: warm paper, ink rules where other design systems draw boxes, dot leaders, engraved figures and mono amounts, in light and dark mode.
+A design system for Flutter that looks like an account book: warm paper, thin lines in place of boxes, serif headings and amounts in columns. The most important number of a page is large, and dots lead from a name to its amount. It suits an app with money or records, such as a budget, invoices or a reading list.
 
 Distinctive: for apps that want to stand out.
 
@@ -13,6 +13,8 @@ Distinctive: for apps that want to stand out.
 ```sh
 flutter pub add ledger_ui
 ```
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
@@ -36,7 +38,9 @@ void main() => runApp(
       ),
       body: LedgerRows(
         children: [
-          LedgerRow(title: Text('Stoner')),
+          LedgerRow(
+            title: Text('Middlemarch'),
+          ),
         ],
       ),
     ),
@@ -44,16 +48,92 @@ void main() => runApp(
 );
 ```
 
+## Build an app
+
+`LedgerApp` takes the place of `MaterialApp`; for a router there is `LedgerApp.router`. To keep your `MaterialApp`, put a `LedgerHost` in its `builder:`.
+
+`LedgerAppShell` is the frame of an app. It shows the main pages in a bar at the bottom of a phone, in a rail from 600 logical pixels wide and in a bar at the side from 1024. With `LedgerAppShell.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+Each page is a `LedgerScreen`: a top bar, the content and a `footer` for its buttons. Its body scrolls by itself. It is as wide as the window, so keep a page to 1200 with a `ConstrainedBox`. A form is a `LedgerScreen.form`, at most 640 wide.
+
+A `LedgerSection` has a heading over `LedgerRows`.
+
+## Money
+
+`LedgerAmount` is an amount in a row, `LedgerFigure` the large one of a page, and `LedgerLeaderLine` a name and its amount with dots between them. They are written in the app's `currency`, a code such as `'USD'`, `'EUR'` or `'JPY'`, and in the reader's language.
+
+## Change the colours
+
+The paper is warm and the accent green. Give the paper, the text and the accent for light and for dark mode:
+
+```dart
+LedgerApp(
+  currency: 'EUR',
+  theme: LedgerThemeData.from(
+    paper: const Color(0xFFF4F1EA),
+    text: const Color(0xFF22252B),
+    accent: const Color(0xFF2F5D8C),
+    brightness: Brightness.light,
+  ),
+  darkTheme: LedgerThemeData.from(
+    paper: const Color(0xFF17191D),
+    text: const Color(0xFFECE8DF),
+    accent: const Color(0xFF9CC3E6),
+    brightness: Brightness.dark,
+  ),
+  home: const HomePage(),
+)
+```
+
+## Change the rest
+
+`LedgerThemeData.copyWith` takes these for the whole app:
+
+| Value | What it changes |
+| --- | --- |
+| `marks` | What makes the page an account book: its lines, dots and margins. |
+| `density` | How tall buttons and rows are: `RawDensity.standard`, `comfortable` or `compact`, the default on a desktop. |
+| `typeface` | `LedgerTypeface(sans:, serif:, mono:)`, your own typefaces. |
+| `shapeScheme` | How round the corners are. |
+| `glyphs` | Your own icons. |
+| `motion` | The animations. `LedgerMotion.off` turns them off. |
+| `components` | A style for every component of one kind. |
+
+A component's own `style` changes that one:
+
+```dart
+LedgerButton(
+  const Text('Export'),
+  style: const LedgerStyle(
+    padding: WidgetStatePropertyAll(
+      EdgeInsets.symmetric(horizontal: 24),
+    ),
+  ),
+  onPressed: export,
+)
+```
+
+To change more, copy a component's source into your app. What it is drawn with is in `package:ledger_ui/ledger_parts.dart`.
+
+## Languages and accessibility
+
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- Give every control without text a `semanticLabel`.
+- A ring around the control shows the focus.
+- The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
+
+In a widget test that draws text, load the fonts first: `setUpAll(ledgerLoadFonts)`.
+
 ## Style presets
 
-Default is the package’s own. The others are Dart code to copy into the app: [`presets/ledger_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger/code/presets/ledger_presets.dart). Each link leads to one of them.
+Default is how the package looks without a preset. The others are Dart code to copy into the app: [`presets/ledger_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger/code/presets/ledger_presets.dart). Each link leads to one of them.
 
-- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/ledger/default.md): A Flutter design system kept in ink: warm paper, ink rules where other design systems draw boxes, dot leaders, engraved figures and mono amounts, in light and dark mode.
-- [Accountant's ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/ledger/accountant.md): A bound ledger: feint-ruled buff paper with the red margin rule, the book's serif over mono figures, totals ruled and underlined twice, square corners on its buttons, segments, fields, tags and links, a step closer, small square choices, a box stamp.
-- [Till roll](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/ledger/till.md): A shop receipt: thermal paper in mono throughout, dash leaders, pinked tear lines, a worn square-set stamp, compact square buttons 36 tall, choices 16, flat slips.
-- [Banknote](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/ledger/banknote.md): An engraved note: laid paper, waved guilloche, an oval stamp, deckled tear lines, the roundest corners, roomy controls and choices 24 across, deeper shadows.
-- [Plain finance](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/ledger/plain.md): A finance tool: white paper, one sans face, no leaders or rules over totals, straight tear lines, a square-set stamp, taller rounded buttons, rounded segments, fields and links, choices 22 across, squared tags.
-- [Parcel](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/ledger/parcel.md): A parcel in brown paper: kraft pages and paler slips, typewritten labels, fields and buttons under serif headings, dash leaders, a worn box stamp, torn tear lines and squared corners.
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/ledger/default.md)
+- [Accountant's ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/ledger/accountant.md): Like a bound account book: beige paper with thin lines and a red margin, two lines under every total, and square corners.
+- [Till roll](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/ledger/till.md): Like a shop receipt: a monospaced typeface, dashes in place of dots, torn edges and compact square buttons.
+- [Banknote](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/ledger/banknote.md): Like a banknote: fine wave patterns, an oval stamp, the roundest corners, tall controls and deeper shadows.
+- [Plain finance](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/ledger/plain.md): For a finance app without the account book: white, a sans-serif typeface, no dots from name to amount, and taller round buttons.
+- [Parcel](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/ledger/parcel.md): Like a parcel in brown paper: typewriter text under serif headings, dashes in place of dots, torn edges and square corners.
 
 Accountant's ledger, as an example:
 
@@ -81,7 +161,7 @@ void main() => runApp(
 );
 ```
 
-- Parcel, after [Ephemera’s Kraft theme](https://ephemera.kerrshift.com) (MIT)
+- Parcel, based on [Ephemera’s Kraft theme](https://ephemera.kerrshift.com) (MIT)
 
 ## Palettes
 
@@ -119,5 +199,5 @@ The text of each, with its code in Ledger, is at `https://wenkaifan0720.github.i
 
 ## More in Ledger
 
-- [LedgerSeal](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerSeal-class.html): A milled stamp, pressed slightly off square.
-- [LedgerMonthRule](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerMonthRule-class.html): The dark rule where a register runs back into an earlier month.
+- [LedgerSeal](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerSeal-class.html): A stamp with three lines of text, such as for a goal that is reached.
+- [LedgerMonthRule](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerMonthRule-class.html): The heading of a month in a `LedgerRegister`.

@@ -41,12 +41,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that identifies the dialog.
-- `message`: Text below the heading.
-- `content`: Places a widget in the body.
-- `confirmLabel`: Label for the confirming action.
-- `cancelLabel`: Adds a separate cancel action.
-- `isDestructiveAction`: Applies the destructive treatment to confirmation.
+- `title`: The title.
+- `message`: The text below the title.
+- `content`: What is between the text and the buttons.
+- `confirmLabel`: The label of the confirming button.
+- `cancelLabel`: The label of the button that cancels; null leaves it out.
+- `isDestructiveAction`: Whether confirming loses something, which makes the button red.
 
 API: [FrostedDialog](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedDialog-class.html)
 

@@ -67,10 +67,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What will be here.
-- `message`: How it gets here.
-- `icon`: The glyph over the title.
-- `actions`: The thing to do: a key.
+- `title`: The title.
+- `message`: What to do about it.
+- `icon`: The icon; that of the `tone` when null.
+- `actions`: The buttons, in order.
 
 API: [PixelStatusView](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelStatusView-class.html)
 

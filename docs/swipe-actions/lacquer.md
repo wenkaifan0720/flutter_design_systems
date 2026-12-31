@@ -62,8 +62,8 @@ void main() => runApp(
 ## Parameters
 
 - `child`: The row.
-- `startActions`: The actions a swipe toward the end shows.
-- `endActions`: The actions a swipe toward the start shows.
+- `startActions`: The actions that a swipe toward the end shows.
+- `endActions`: The actions that a swipe toward the start shows.
 
 API: [LacquerSwipeRow](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerSwipeRow-class.html)
 

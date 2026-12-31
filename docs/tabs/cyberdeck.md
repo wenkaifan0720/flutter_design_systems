@@ -50,11 +50,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: The tabs' names.
-- `selectedIndex`: The chosen tab.
-- `onChanged`: Called with the tab chosen; null turns the tabs off.
-- `semanticLabel`: The tab bar's name, for a screen reader.
-- `style`: Overrides, over `CyberdeckThemeData.tabBarStyle`.
+- `tabs`: The labels.
+- `selectedIndex`: The index of the chosen tab.
+- `onChanged`: Called with the index of the new tab; null disables them.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `CyberdeckThemeData.tabBarStyle`: `backgroundColor` is that of the chosen tab and of the line.
 
 API: [CyberdeckTabBar](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckTabBar-class.html)
 

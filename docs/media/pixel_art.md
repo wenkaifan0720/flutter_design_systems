@@ -202,10 +202,10 @@ void main() => runApp(
 ## Parameters
 
 - `semanticLabel`: What the picture shows, for a screen reader.
-- `aspectRatio`: Its width over its height.
-- `child`: The picture; the placeholder shows when there is none.
-- `caption`: A line under the picture.
-- `placeholderIcon`: The glyph on the placeholder.
+- `aspectRatio`: The width divided by the height; that of the picture when null.
+- `child`: The picture; null while there is none.
+- `caption`: A text under the picture.
+- `placeholderIcon`: The icon while there is no picture.
 
 API: [PixelMedia](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelMedia-class.html)
 

@@ -58,9 +58,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Completed files divided by the total.
-- `label`: Names the task the bar measures.
-- `quiet`: Selects a quieter progress treatment.
+- `value`: How far it is, from 0 to 1; null moves without an end.
+- `label`: The label.
+- `quiet`: Whether only the bar is shown; a screen reader still reads the `label`.
 
 API: [NeumorphicLinearProgressIndicator](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicLinearProgressIndicator-class.html)
 

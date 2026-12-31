@@ -64,10 +64,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `members`: People in reading order.
-- `max`: Maximum visible avatars before the remaining count.
-- `size`: Preferred frame size. Custom marks and the avatar theme may enlarge it.
-- `semanticLabel`: Overrides the joined names or initials.
+- `members`: The people, in order.
+- `max`: How many are shown before the rest are counted.
+- `size`: The width and height of an avatar, unless the style sets them.
+- `semanticLabel`: The name for a screen reader, instead of those of the avatars.
 
 API: [ComicAvatarGroup](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicAvatarGroup-class.html)
 

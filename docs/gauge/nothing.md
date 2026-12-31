@@ -59,17 +59,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The current reading.
-- `min`: The low end of the scale.
-- `max`: The high end of the scale.
-- `low`: Readings below this count as low.
-- `high`: Readings above this count as high.
-- `optimum`: The best reading. Further from it the strokes turn amber, then red.
-- `label`: The text under the reading.
-- `valueFormat`: How the reading is written. By default as a percentage.
-- `size`: The diameter of the gauge.
-- `child`: With `NothingGauge.dial`: what stands in the middle of the ring.
-- `semanticLabel`: The name of the gauge, for a screen reader.
+- `value`: The value.
+- `min`: The lowest value of the scale.
+- `max`: The highest value of the scale.
+- `low`: A value below this is low.
+- `high`: A value above this is high.
+- `optimum`: The best value.
+- `label`: What is below the value.
+- `valueFormat`: How the value is written; null writes it in percent of the scale.
+- `size`: Its width.
+- `child`: What is in the middle of a dial.
+- `semanticLabel`: The name for a screen reader.
 
 API: [NothingGauge](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingGauge-class.html)
 

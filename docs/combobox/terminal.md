@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the field.
-- `options`: The three city suggestions.
-- `onSelected`: Commits the chosen city to the destination.
+- `labelText`: The label, in the top of the frame.
+- `options`: The options, for a field without `search`.
+- `onSelected`: Called with the option that is chosen.
 
 API: [TermCombobox](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermCombobox-class.html)
 

@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Condition applied by the chip.
-- `selected`: Whether the saved-items filter is active.
-- `onPressed`: Updates the filter when the reader activates the chip.
+- `label`: The label.
+- `selected`: Whether it is on.
+- `onPressed`: Called when pressed; null disables the chip.
 
 API: [MinimalChip](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalChip-class.html)
 

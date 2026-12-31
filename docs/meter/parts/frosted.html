@@ -149,8 +149,8 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;latest&#47;frosted_ui&#47;FrostedMeter-class.html">FrostedMeter API ↗</a></div>
-  <dl><div><dt><code>fraction</code></dt><dd>Occupied fraction between zero and one.</dd></div><div><dt><code>hue</code></dt><dd>Colour sampled for the filled portion.</dd></div><div><dt><code>label</code></dt><dd>Names the meter.</dd></div></dl>
+  <dl><div><dt><code>fraction</code></dt><dd>How much is filled, from 0 to 1.</dd></div><div><dt><code>hue</code></dt><dd>The colour.</dd></div><div><dt><code>label</code></dt><dd>What a screen reader reads; null reads the percentage.</dd></div></dl>
 </section><section class="reference" id="parameters-2">
   <div class="section-title"><h2>Parameters of FrostedTrack</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;latest&#47;frosted_ui&#47;FrostedTrack-class.html">FrostedTrack API ↗</a></div>
-  <dl><div><dt><code>bands</code></dt><dd>The parts: a size, a hue and a name each. The last one may be what is left.</dd></div><div><dt><code>legend</code></dt><dd>Shows the names and sizes below, and lets people pick a part.</dd></div><div><dt><code>format<wbr>Value</code></dt><dd>Writes a size in words.</dd></div><div><dt><code>on<wbr>Active<wbr>Band<wbr>Changed</code></dt><dd>Receives the part people point at, tap or reach with the arrow keys.</dd></div></dl>
+  <dl><div><dt><code>bands</code></dt><dd>The segments, from the start.</dd></div><div><dt><code>legend</code></dt><dd>Whether the names and values are below the bar.</dd></div><div><dt><code>format<wbr>Value</code></dt><dd>Writes the value of a segment, as &quot;84.2 GB&quot;, for the legend and a screen reader; null uses its share.</dd></div><div><dt><code>on<wbr>Active<wbr>Band<wbr>Changed</code></dt><dd>Called with the index of the highlighted segment, or null for none, as to show its value elsewhere.</dd></div></dl>
 </section>

@@ -99,9 +99,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `colorOf`: The colour of a mention in the text.
-- `child`: The text field, with a RawMentionsController.
+- `triggers`: The signs, and what each of them offers.
+- `colorOf`: The colour of a mention, as for a person or a project; null uses `BrutalColors.lead`.
+- `child`: What holds the text field.
 
 API: [BrutalMentions](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalMentions-class.html)
 

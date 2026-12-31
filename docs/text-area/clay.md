@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The label above the field.
-- `onChanged`: Each change of the text.
-- `minLines`: The lines it shows when empty.
-- `maxLines`: The most lines it grows to before it scrolls; null: any.
+- `labelText`: The label above it.
+- `onChanged`: Called as the text changes.
+- `minLines`: The number of lines while it is empty.
+- `maxLines`: The largest number of lines; a longer text scrolls.
 
 API: [ClayTextArea](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayTextArea-class.html)
 

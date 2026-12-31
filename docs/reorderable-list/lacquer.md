@@ -60,10 +60,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows, in order.
-- `onReorder`: A row moved: its index `from`, and the index it now sits before, `to`.
-- `itemBuilder`: A row's content, after its grip.
-- `labelOf`: What a screen reader calls a row.
+- `items`: The items, in their order.
+- `onReorder`: Called when a row is moved, with its index `from` and the index `to` that it is now before.
+- `itemBuilder`: Builds the content of a row, after its handle.
+- `labelOf`: The name of a row for a screen reader.
 - `shrinkWrap`: Whether it sizes to its rows (inside another scroll).
 
 API: [LacquerReorderableList](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerReorderableList-class.html)

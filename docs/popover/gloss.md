@@ -39,11 +39,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `builder`: Builds the control that opens the popover.
-- `content`: Supplies the note inside the open panel.
-- `semanticLabel`: Names the panel for assistive technology.
-- `width`: Sets the preferred width of the open panel.
-- `side`: Chooses the preferred side of the anchor.
+- `builder`: Builds the button that opens it.
+- `content`: Builds the content; `close` closes the popover.
+- `semanticLabel`: The name for a screen reader.
+- `width`: Its width.
+- `side`: The side it prefers.
 
 API: [GlossPopover](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossPopover-class.html)
 

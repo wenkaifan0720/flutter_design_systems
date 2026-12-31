@@ -200,13 +200,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `style`: Overrides the component’s themed appearance for this instance.
-- `image`: The picture, such as an AssetImage or a NetworkImage; null shows the placeholder alone.
-- `aspect`: The width-to-height ratio of the content.
-- `semanticLabel`: The visible or accessible name of this part.
-- `fit`: How the image fits inside its frame.
-- `width`: Sets the width of the media frame.
-- `bare`: Draws the image without its usual frame.
+- `style`: Its style, over the theme's.
+- `image`: The picture; null shows only the `placeholder`.
+- `aspect`: The width divided by the height.
+- `semanticLabel`: The name for a screen reader.
+- `fit`: How the picture fills its frame.
+- `width`: Its width, for a small one in a row; null takes the width it is given.
+- `bare`: Whether it has no frame.
 
 API: [RetroDesktopMedia](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopMedia-class.html)
 

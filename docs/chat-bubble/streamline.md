@@ -175,12 +175,12 @@ void main() => runApp(
 
 - `side`: Whose message it is.
 - `text`: The message.
-- `position`: Where it falls in a run from one sender: the first has the sender's name over it, the last the time under it.
-- `sender`: Who sent an incoming message.
+- `position`: Where it stands among the messages one person sent in a row.
+- `sender`: The sender of an incoming message.
 - `time`: When it was sent.
-- `status`: Where a message you sent stands.
+- `status`: The state of the user's own message.
 - `onRetry`: Sends a failed message again.
-- `alwaysUse24HourFormat`: Whether times read 24-hour; the platform's setting when null.
+- `alwaysUse24HourFormat`: Whether times are shown in 24 hours; null follows the platform.
 
 API: [StreamlineChatBubble](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineChatBubble-class.html)
 

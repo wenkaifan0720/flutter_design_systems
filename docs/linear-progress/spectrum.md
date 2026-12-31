@@ -60,8 +60,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: How much is done, from 0 to 1. Null shows that work goes on when the amount is unknown.
-- `semanticLabel`: What is in progress, for a screen reader.
+- `value`: How much is done, from 0 to 1; null when that isn't known.
+- `semanticLabel`: The name for a screen reader, when there is no `labelText`.
 
 API: [SpectrumProgressBar](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumProgressBar-class.html)
 

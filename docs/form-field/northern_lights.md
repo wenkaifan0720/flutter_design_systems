@@ -50,10 +50,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The label above the field.
-- `helperText`: Help under the field.
-- `errorText`: An error message under the field. The outline turns red.
-- `onChanged`: Called with the text as it changes.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `onChanged`: Called with the new text.
 
 API: [AuroraTextField](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraTextField-class.html)
 

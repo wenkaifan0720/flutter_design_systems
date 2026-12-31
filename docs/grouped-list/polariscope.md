@@ -67,10 +67,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The rows, usually `PolariscopeListTile`s.
-- `header`: The section's name, above the plate.
-- `footer`: A note under the plate.
-- `dividerIndent`: How far in from the start the hairlines between rows begin.
+- `children`: The rows, usually each a `PolariscopeListTile`.
+- `header`: The title above the rows.
+- `footer`: A small text below the rows.
+- `dividerIndent`: The space before and after the lines between the rows.
 
 API: [PolariscopeListGroup](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeListGroup-class.html)
 

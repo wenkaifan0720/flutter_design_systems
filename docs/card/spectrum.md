@@ -51,14 +51,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The heading of the card.
-- `description`: A line under the heading.
-- `footer`: Buttons or small facts at its foot.
-- `preview`: A picture along the top.
-- `child`: Other content.
-- `onPressed`: Called when the card is pressed. Without it the card is not a button.
-- `isSelected`: Whether it is chosen. A chosen card has a black edge.
-- `variant`: White, a shade darker, only an edge, or no box at all.
+- `title`: The title.
+- `description`: A short text below the title.
+- `footer`: Something at the bottom, such as a date or a button.
+- `preview`: A picture at the top, as wide as the card.
+- `child`: Other content, below the description.
+- `onPressed`: Called when pressed; null when the card can't be opened.
+- `isSelected`: Whether it is selected.
+- `variant`: The background.
 
 API: [SpectrumCard](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumCard-class.html)
 

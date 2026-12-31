@@ -44,8 +44,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: What it says.
-- `child`: What it is the tooltip of.
+- `message`: The text, which a screen reader reads too.
+- `child`: The widget it explains.
 
 API: [SketchTooltip](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchTooltip-class.html)
 

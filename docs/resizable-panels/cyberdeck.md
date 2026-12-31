@@ -40,11 +40,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `first`: Leading pane.
-- `second`: Trailing pane.
-- `axis`: Split direction.
-- `initialFraction`: Starting fraction of `first`.
-- `onChanged`: Called as the split ratio changes.
+- `first`: The pane at the start, or at the top.
+- `second`: The other pane.
+- `axis`: Whether the panes are beside each other or below each other.
+- `initialFraction`: The share of the first pane at first, from 0 to 1.
+- `onChanged`: Called with the new share of the first pane.
 
 API: [CyberdeckSplitView](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckSplitView-class.html)
 

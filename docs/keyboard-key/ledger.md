@@ -57,7 +57,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `shortcut`: Escape key shown beside the reset command.
+- `shortcut`: The shortcut, in place of `keys`.
 
 API: [LedgerKbd](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerKbd-class.html)
 

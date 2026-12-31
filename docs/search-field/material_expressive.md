@@ -59,8 +59,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `hintText`: Prompt shown before a query is entered.
-- `onChanged`: Filters the titles as the query changes.
+- `hintText`: Shown while it is empty; "Search" when null.
+- `onChanged`: Called when the text changes.
 
 API: [ExpressiveSearchField](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveSearchField-class.html)
 

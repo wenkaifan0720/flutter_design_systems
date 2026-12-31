@@ -1,10 +1,10 @@
 # IBM Carbon
 
-IBM Carbon for Flutter, an independent implementation of IBM's Carbon Design System: its four themes, layers, IBM Plex type, icons, sizes, focus and components.
+A design system for Flutter based on IBM's Carbon: square grey surfaces, thin lines, IBM Plex, and blue buttons and links. It follows Carbon v11: its four themes, sizes, spacing and icons. It suits software for work, such as an admin page, a dashboard or a tool with large tables.
 
 General: for apps that follow an established design language.
 
-An independent Flutter implementation of IBM's Carbon Design System, not affiliated with or endorsed by IBM.
+Not affiliated with or endorsed by IBM.
 
 - Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui)
 - Source: [packages/carbon_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/carbon_ui)
@@ -15,6 +15,8 @@ An independent Flutter implementation of IBM's Carbon Design System, not affilia
 ```sh
 flutter pub add carbon_ui
 ```
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
@@ -36,18 +38,94 @@ void main() => runApp(
         title: Text('Books'),
       ),
       body: CarbonListTile(
-        title: Text('Stoner'),
+        title: Text('Middlemarch'),
       ),
     ),
   ),
 );
 ```
 
+## Build an app
+
+`CarbonApp` takes the place of `MaterialApp`; for a router there is `CarbonApp.router`. To keep your `MaterialApp`, put a `CarbonHost` in its `builder:`.
+
+`CarbonScaffold` is the frame of an app. It shows the main pages in a bar at the bottom of a phone, in a rail from 600 logical pixels wide and in Carbon's side navigation from 1024. With `CarbonScaffold.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+Each page is a `CarbonScreen`. Its body scrolls by itself; give a form `maxWidth: 760`. Put fields in a `RawForm`. Its `submit()` checks them and shows each error under its field.
+
+## Carbon's names in Flutter
+
+Most components have Carbon's name. These have the name that Flutter developers look for:
+
+| In Carbon | Here |
+| --- | --- |
+| Text input | `CarbonTextField` |
+| Dropdown | `CarbonSelect` |
+| Toggle | `CarbonSwitch` |
+| Content switcher | `CarbonSegmentedButton` |
+| Modal | `CarbonDialog` |
+| Contained list | `CarbonListGroup` |
+| Tile | `CarbonCard` |
+| Ghost button | `CarbonButton.text` |
+| UI shell | `CarbonAppBar` and `CarbonSideNavigation` |
+
+Carbon has nothing for a phone's bottom navigation, sheets, swipe actions, wheel pickers or pull to refresh. Those are drawn with its colours and sizes.
+
+## Themes and layers
+
+The themes are `CarbonThemeData.white()`, `g10()`, `g90()` and `g100()`. An app has White in light mode and Gray 100 in dark mode unless you choose others.
+
+A card, a list, a dialog and a menu are one layer above the page, and a field in them changes its colour by itself. `CarbonLayer` does that for something of your own.
+
+## Change the colours
+
+`primary` changes buttons, links, the focus and what is chosen, and keeps Carbon's greys:
+
+```dart
+CarbonApp(
+  theme: CarbonThemeData.from(
+    primary: const Color(0xFF8A3FFC),
+    brightness: Brightness.light,
+  ),
+  darkTheme: CarbonThemeData.from(
+    primary: const Color(0xFFA56EFF),
+    brightness: Brightness.dark,
+  ),
+  home: const HomePage(),
+)
+```
+
+`CarbonColors` has every colour under its Carbon name, such as `layer01` or `textPrimary`.
+
+## Change the rest
+
+`metrics` holds the heights of buttons, fields, tags and tabs, `motion` how things move and `glyphs` the icons. A component's `style` changes only that component. In the theme, a style changes all components of its kind:
+
+```dart
+CarbonThemeData.white().copyWith(
+  metrics: CarbonMetrics.standard.copyWith(
+    buttonHeight: 40,
+  ),
+  motion: CarbonMotion.off,
+)
+```
+
+To change more, copy a component's source into your app. What it is drawn with is in `package:carbon_ui/carbon_parts.dart`.
+
+## Languages and accessibility
+
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- Give every control without text a `semanticLabel`.
+- A blue border inside the control shows the focus.
+- Controls have the same size on a touch screen as with a mouse, as in Carbon. `RawTapTargetScope` makes the area that takes a tap larger.
+
+In a widget test that draws text, load the fonts first: `setUpAll(carbonLoadFonts)`.
+
 ## Style presets
 
-White is the package’s own. The others are Dart code to copy into the app: [`presets/carbon_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon/code/presets/carbon_presets.dart). Each link leads to one of them.
+White is how the package looks without a preset. The others are Dart code to copy into the app: [`presets/carbon_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon/code/presets/carbon_presets.dart). Each link leads to one of them.
 
-- [White](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/carbon/default.md): IBM Carbon for Flutter, an independent implementation of IBM's Carbon Design System: its four themes, layers, IBM Plex type, icons, sizes, focus and components.
+- [White](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/carbon/default.md)
 - [Gray 10](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/carbon/g10.md): Carbon’s Gray 10: white cards on a light grey page.
 - [Gray 90](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/carbon/g90.md): Carbon’s Gray 90: a dark grey page with lighter cards.
 - [Gray 100](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/carbon/g100.md): Carbon’s Gray 100: the darkest page.
@@ -113,5 +191,5 @@ The text of each, with its code in IBM Carbon, is at `https://wenkaifan0720.gith
 
 ## More in IBM Carbon
 
-- [CarbonLayer](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonLayer-class.html): Says how many layers up from the page a part stands, so that its fill is one step apart.
-- [CarbonFocusBorder](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonFocusBorder-class.html): Carbon’s focus border, for a part of your own.
+- [CarbonLayer](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonLayer-class.html): Sets how many layers above the page `child` is, which gives backgrounds their colour: a field on a card has another grey than one on the page.
+- [CarbonFocusBorder](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonFocusBorder-class.html): Carbon's focus border, just inside `child`, while `shown`.

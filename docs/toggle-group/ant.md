@@ -55,14 +55,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The choices, in order.
-- `groupValue`: The one chosen.
-- `labelOf`: Each choice's words.
-- `onChanged`: Called with the choice made; null turns the group off.
-- `isEnabled`: Whether a choice can be made; all can when null.
-- `solid`: Whether the chosen button is blue as a whole.
-- `size`: How large the buttons are; their form's size when null, and the middle one outside one.
-- `semanticLabel`: What a screen reader calls it; `labelText` when null.
+- `options`: The options, in order.
+- `groupValue`: The selected option; null for none.
+- `labelOf`: The label of an option.
+- `onChanged`: Called with the new value; null disables all of them.
+- `isEnabled`: Whether an option can be selected; all can when null.
+- `solid`: Whether the selected button has a coloured background.
+- `size`: The size of the buttons; when null, that of the form, or `AntSize.middle` without one.
+- `semanticLabel`: The name for a screen reader; `labelText` when null.
 
 API: [AntRadioGroup.buttons](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntRadioGroup/buttons.html)
 

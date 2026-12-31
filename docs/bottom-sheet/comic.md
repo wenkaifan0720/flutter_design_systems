@@ -42,9 +42,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading inside the sheet.
-- `child`: Details shown below the heading.
-- `onClose`: Handles the close button.
+- `title`: The title.
+- `child`: The content.
+- `onClose`: Called by the close button, instead of closing the sheet.
 
 API: [ComicBottomSheet](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicBottomSheet-class.html)
 

@@ -43,9 +43,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading inside the sheet.
-- `child`: Details shown below the heading.
-- `onClose`: Handles the close button.
+- `title`: The title.
+- `child`: The content.
+- `onClose`: Called when the close button is pressed; when null, it closes the panel.
 
 API: [Fluent2Sheet](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Sheet-class.html)
 

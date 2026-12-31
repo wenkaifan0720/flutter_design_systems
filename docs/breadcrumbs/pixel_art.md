@@ -65,7 +65,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `crumbs`: The pages, first to current.
+- `crumbs`: The pages, from the top one to the current one.
 
 API: [PixelBreadcrumb](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelBreadcrumb-class.html)
 

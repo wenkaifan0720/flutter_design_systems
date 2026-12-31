@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The widget shown on the control.
-- `onPressed`: Opens the guide or returns to the library.
+- `child`: The text, usually a `Text`.
+- `onPressed`: Called when it is pressed; null disables it.
 
 API: [NeumorphicLink](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicLink-class.html)
 

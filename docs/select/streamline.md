@@ -59,12 +59,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The choices: each a `StreamlineSelectItem` with a value and a label.
-- `value`: The chosen value.
-- `onChanged`: Receives the chosen value; null turns the field off.
-- `label`: The field's name, over its window.
-- `hintText`: Words in the window while nothing is chosen.
-- `errorText`: An error under the field; the red jewel at the window's end lights.
+- `items`: The options, in order.
+- `value`: The chosen value; null when none is.
+- `onChanged`: Called with the value the user chose; null disables the select.
+- `label`: The label above it.
+- `hintText`: Shown while nothing is chosen.
+- `errorText`: The error text under it, shown instead of `helperText`.
 
 API: [StreamlineSelect](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineSelect-class.html)
 

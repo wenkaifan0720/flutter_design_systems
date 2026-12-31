@@ -54,9 +54,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: Available reporting periods in reading order.
-- `value`: Period currently selected.
-- `onChanged`: Receives the chosen period.
+- `options`: The options.
+- `value`: The chosen option.
+- `onChanged`: Called with the option that is chosen; null disables it.
 
 API: [LedgerSegmentedControl](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerSegmentedControl-class.html)
 

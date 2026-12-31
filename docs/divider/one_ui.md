@@ -55,7 +55,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `indent`: The space left free at both ends of the line.
+- `indent`: How much shorter it is at both ends.
 
 API: [OneDivider](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneDivider-class.html)
 

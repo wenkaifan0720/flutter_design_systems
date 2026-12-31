@@ -67,8 +67,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `menus`: The bar's menus: each a `StreamlineMenuEntry` whose `children` are its items.
-- `semanticLabel`: Names the bar for a screen reader.
+- `menus`: The menus, in order.
+- `semanticLabel`: The name for a screen reader.
 
 API: [StreamlineMenuBar](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineMenuBar-class.html)
 

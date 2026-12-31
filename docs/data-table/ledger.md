@@ -145,11 +145,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Holds the rows, columns, sorting, selection and current page.
-- `cellText`: What a row says in a column.
-- `selectable`: Whether a press selects rows.
-- `onActivate`: A row's Enter, or its press when the table does not select.
-- `detailBuilder`: Builds what opens below a row.
+- `controller`: Holds the rows, the columns, the order and the selection.
+- `cellText`: The text of a cell.
+- `selectable`: Whether rows can be selected; pressing a row then selects it.
+- `onActivate`: Called when a row is pressed, or on Enter if rows can be selected.
+- `detailBuilder`: Builds what opens below a row; null for a row that doesn't open.
 
 API: [LedgerDataTable](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerDataTable-class.html)
 

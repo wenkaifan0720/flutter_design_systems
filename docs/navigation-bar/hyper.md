@@ -73,15 +73,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The pages to switch between, each with an icon and a label.
-- `selectedIndex`: The index of the page shown.
-- `onDestinationSelected`: Called with the index of the chosen page.
-- `style`: The feel for this bar: `corners: 0` makes it square, `lift` is how strong its shadow is, and `glass` what shows through it. `backgroundColor` for the selected state is the colour of the pill.
+- `destinations`: The destinations in their order.
+- `selectedIndex`: The number of the open one.
+- `onDestinationSelected`: Called with the number of the one that is pressed; null disables it.
+- `style`: Its style, over `HyperThemeData.navigationStyle`.
 
 API: [HyperNavigationBar](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperNavigationBar-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** In most design systems the bar is one Tab stop: the arrow keys go along it, and Enter or Space opens a place. In the others each place is a stop.
+- **Keyboard and focus.** In an app shell the bar is one Tab stop: the arrow keys go along it, and Enter or Space opens a place. A bar on its own has a stop for each place in most design systems.
 - **Screen readers.** Each place is read with its label and whether it is open.
 - **Direction and type.** The first place stands at the reading start. Keep labels to a word: at 200% text they share the width of a phone.

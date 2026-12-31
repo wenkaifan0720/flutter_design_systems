@@ -67,9 +67,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `slices`: Names each category and its share of the total.
-- `label`: Names the budget and plan.
-- `size`: Sets the diameter of the chart.
+- `slices`: The slices, clockwise from the top.
+- `label`: The name of the chart for a screen reader.
+- `size`: Its width and height.
 
 API: [FrostedPieChart](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedPieChart-class.html)
 

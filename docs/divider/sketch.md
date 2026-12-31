@@ -55,8 +55,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `indent`: Its start's inset.
-- `endIndent`: Its end's inset.
+- `indent`: The space before the line.
+- `endIndent`: The space after the line.
 
 API: [SketchDivider](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchDivider-class.html)
 

@@ -22,8 +22,7 @@
     </div>
     <div class="source" role="tabpanel" id="set-due-date-code" aria-labelledby="set-due-date-code-tab" hidden>
       <div class="source-head"><span class="filename"><span>components&#47;date-picker&#47;pixel_art&#47;</span>set_due_date.dart</span><button type="button" class="copy">Copy code</button></div>
-      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:pixel_art_ui/pixel_art_parts.dart'</span> <span class="hljs-keyword">show</span> RawWidgetsLocalizations;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:pixel_art_ui/pixel_art_ui.dart'</span>;
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:pixel_art_ui/pixel_art_ui.dart'</span>;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SetDueDate</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> SetDueDate({<span class="hljs-keyword">super</span>.key});
@@ -69,5 +68,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;pixel_art_ui&#47;latest&#47;pixel_art_ui&#47;PixelDatePicker-class.html">PixelDatePicker API ↗</a></div>
-  <dl><div><dt><code>value</code></dt><dd>The day chosen; null shows hintText.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the day chosen, or null when it is cleared; null turns the field off.</dd></div><div><dt><code>first<wbr>Date</code></dt><dd>The first day that can be chosen.</dd></div><div><dt><code>last<wbr>Date</code></dt><dd>The last.</dd></div><div><dt><code>label<wbr>Text</code></dt><dd>What it asks for, over it.</dd></div><div><dt><code>current<wbr>Date</code></dt><dd>Today; the clock&#39;s when null.</dd></div><div><dt><code>clearable</code></dt><dd>Whether a Clear key stands under the calendar while a day is chosen.</dd></div></dl>
+  <dl><div><dt><code>value</code></dt><dd>The chosen day; null shows <code>hintText</code>.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the selected day, or null when it is cleared; null disables it.</dd></div><div><dt><code>first<wbr>Date</code></dt><dd>The first day that can be chosen.</dd></div><div><dt><code>last<wbr>Date</code></dt><dd>The last day that can be chosen.</dd></div><div><dt><code>label<wbr>Text</code></dt><dd>The label.</dd></div><div><dt><code>current<wbr>Date</code></dt><dd>The day marked as today; the device&#39;s date when null.</dd></div><div><dt><code>clearable</code></dt><dd>Whether the calendar has a button that clears the day.</dd></div></dl>
 </section>

@@ -63,12 +63,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The items, top to bottom.
-- `header`: The group's title, above it.
-- `footer`: A note beneath the group.
-- `segmented`: Whether the items are segments (gapped, cornered) or a plain list.
-- `divider`: Supplies the divider between adjacent rows.
-- `containerColor`: Overrides the group’s background colour.
+- `children`: The items.
+- `header`: The title above the rows.
+- `footer`: A text below the rows.
+- `segmented`: Whether the rows have a small space between them and round outer corners.
+- `divider`: The line between the rows of a plain list; null for none.
+- `containerColor`: The background of the rows; when null, that of the style, or else the theme's.
 
 API: [ExpressiveListSection](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveListSection-class.html)
 

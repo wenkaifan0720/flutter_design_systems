@@ -39,11 +39,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The main heading or row label.
-- `child`: Supplies the contents of the component.
-- `initiallyExpanded`: Sets the initial open state for an uncontrolled disclosure.
-- `expanded`: Sets the open state when the caller controls the disclosure.
-- `onExpansionChanged`: Receives the updated open state.
+- `title`: The title.
+- `child`: What opens.
+- `initiallyExpanded`: Whether it is open at first, when your app doesn't keep the state.
+- `expanded`: Whether it is open, when your app keeps the state.
+- `onExpansionChanged`: Called with the new state at every press.
 
 API: [FrostedDisclosure](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedDisclosure-class.html)
 

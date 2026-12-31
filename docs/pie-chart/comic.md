@@ -68,8 +68,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `slices`: Names each category and its share of the total.
-- `centre`: Total printed in the centre.
+- `slices`: The slices.
+- `centre`: The text in the middle, such as the total.
 
 API: [ComicPieChart](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicPieChart-class.html)
 

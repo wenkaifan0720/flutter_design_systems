@@ -56,19 +56,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The options, filtered by what is typed.
-- `displayStringForOption`: An option's words.
-- `onSelected`: Called with the option chosen.
-- `value`: The option chosen, marked in the list.
-- `label`: Its name, above it.
-- `hintText`: What shows while it is empty.
-- `helperText`: A line of help under it.
-- `errorText`: What is wrong, under it.
-- `enabled`: Whether it takes input.
-- `requireSelection`: Whether the field keeps only an option's words when focus leaves.
-- `isOptionEnabled`: Whether an option can be chosen.
-- `controller`: The field's text; the combobox keeps its own when null.
-- `focusNode`: The field's focus node.
+- `options`: The options it suggests.
+- `displayStringForOption`: The text of an option.
+- `onSelected`: Called with the option the user took.
+- `value`: The chosen option; null when none is.
+- `label`: The label above it.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, shown instead of `helperText`.
+- `enabled`: Whether it can be used.
+- `requireSelection`: Whether only an option is kept, not other text.
+- `isOptionEnabled`: Whether an option can be chosen; null allows all.
+- `controller`: The text; null creates a controller.
+- `focusNode`: The focus node; null creates one.
 
 API: [StreamlineCombobox](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineCombobox-class.html)
 

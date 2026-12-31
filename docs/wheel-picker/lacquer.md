@@ -59,11 +59,11 @@ void main() => runApp(
 
 - `items`: What it offers.
 - `value`: The chosen one.
-- `onChanged`: Called with the one chosen; null turns it off.
-- `labelOf`: An item's label.
-- `semanticLabel`: Its name to a screen reader.
-- `visibleRows`: How many rows show.
-- `width`: Its width.
+- `onChanged`: Called with the new item; null disables it.
+- `labelOf`: The text of an item.
+- `semanticLabel`: The name for a screen reader.
+- `visibleRows`: How many rows are shown.
+- `width`: The width.
 
 API: [LacquerWheelPicker](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerWheelPicker-class.html)
 

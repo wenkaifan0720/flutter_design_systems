@@ -59,9 +59,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: What to show now. A new value starts the change.
-- `builder`: Builds what a value looks like.
-- `alignment`: Where the old and the new line up while the size changes. By default the old one stays where it stands.
+- `value`: The value.
+- `builder`: Builds the content for a value.
+- `alignment`: Where the content is while its size changes; when null, where the old one was.
 
 API: [SpectrumSwap](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumSwap-class.html)
 

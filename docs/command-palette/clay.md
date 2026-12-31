@@ -60,8 +60,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `commands`: The commands it searches.
-- `hintText`: What the empty field says; null: "Search".
+- `commands`: The commands, in order.
+- `hintText`: Shown while the search field is empty; null says "Search" in the user's language.
 
 API: [ClayCommandPalette](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayCommandPalette-class.html)
 

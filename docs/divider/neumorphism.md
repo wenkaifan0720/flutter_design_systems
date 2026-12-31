@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `space`: The total vertical space occupied by the divider.
-- `indent`: The logical start inset of the line.
-- `endIndent`: The logical end inset of the line.
+- `space`: The height of the line with the space round it.
+- `indent`: The space before the line.
+- `endIndent`: The space after the line.
 
 API: [NeumorphicDivider](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicDivider-class.html)
 

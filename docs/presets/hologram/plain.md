@@ -1,21 +1,21 @@
 # Plain, a preset of Hologram
 
-The identity alone: light edges on faint planes over their emitters, no raster, no jitter.
+Only bright edges on faint panels, without scan lines or flicker.
 
 - Design system: [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram.md)
 - Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flutter pub add hologram_ui`
 
 ## What it changes
 
-- Raster: 100% → 0%
+- Light lines: 100% → 0%
 - Glow: 100% → 40%
 - Depth: 100% → 0%
 - Flicker: 100% → 0%
-- Rise: 100% → 60%
+- Light at the lower edge: 100% → 60%
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `HologramApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `HologramApp` the settings that `main` gives it.
 
 ```dart
 // Plain, a preset of Hologram.

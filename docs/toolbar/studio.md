@@ -101,10 +101,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the toolbar for assistive technology.
-- `children`: Bold, Italic and Underline toggles and Clear formatting, in reading order.
-- `direction`: Along a row, or down a column.
-- `overflowBuilder`: Builds a More control for the controls that do not fit; null: the bank scrolls instead.
+- `semanticLabel`: The name for a screen reader, as "Text formatting".
+- `children`: The controls, in order.
+- `direction`: Whether the controls stand side by side or one above the other.
+- `overflowBuilder`: Builds a control for those that don't fit, as a `StudioMenu`, from the indexes of the hidden `children`.
 
 API: [StudioToolbar](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioToolbar-class.html)
 

@@ -55,24 +55,24 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: What it offers.
-- `onSelected`: Called with the option taken.
-- `value`: The option taken; its text fill the box.
-- `displayStringForOption`: An option's label.
-- `optionBuilder`: What an option's row shows, in place of its text; the text still filters the list and name the option to a screen reader.
+- `options`: The options.
+- `onSelected`: Called with the option that is chosen.
+- `value`: The chosen option, whose text the field shows.
+- `displayStringForOption`: The text of an option.
+- `optionBuilder`: Builds what the list shows for an option, in place of its text.
 - `labelText`: The label above it.
-- `label`: What the field is, drawn over it in place of `labelText`.
-- `hintText`: Text shown while it is empty.
+- `label`: The label above it, in place of `labelText`.
+- `hintText`: Shown while it is empty.
 - `hint`: Shown while it is empty, in place of `hintText`.
-- `helperText`: Help under it.
-- `helper`: Help under it, in place of `helperText`.
-- `errorText`: What is wrong, under it.
-- `error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
-- `requireSelection`: Whether the text must end as one of `options`.
-- `enabled`: Whether it takes input.
-- `focusNode`: Its focus node.
-- `style`: Overrides for the field, over `CarbonThemeData.comboboxStyle` (then `CarbonThemeData.textFieldStyle`), for its state: its fill, overlay, line, outline, shadows, padding and size, as `CarbonTextField.style` reads them; the typed text (`RawStyle.foregroundColor`, `RawStyle.textStyle`) and the icon at its end (`RawStyle.iconColor`, `RawStyle.iconSize`).
-- `menuStyle`: Overrides for the list it opens, over `CarbonThemeData.menuStyle`, as `CarbonSelect.menuStyle` reads them.
+- `helperText`: The help text under it.
+- `helper`: The help text under it, in place of `helperText`.
+- `errorText`: The error text under it.
+- `error`: The error text under it, in place of `errorText`.
+- `requireSelection`: Whether the text has to be one of the `options` in the end; otherwise any text is allowed.
+- `enabled`: Whether it can be used.
+- `focusNode`: The focus node; null creates one.
+- `style`: The style of the field, over `CarbonThemeData.comboboxStyle` and `CarbonThemeData.textFieldStyle`, as `CarbonTextField.style`.
+- `menuStyle`: The style of the list, over `CarbonThemeData.menuStyle`, as `CarbonSelect.menuStyle`.
 
 API: [CarbonCombobox](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonCombobox-class.html)
 

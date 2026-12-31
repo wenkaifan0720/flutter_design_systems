@@ -66,11 +66,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: Fetches anew; the indicator stays until it completes.
-- `child`: The list a pull from its top refreshes.
-- `refreshLabel`: Says the refresh, as the text once letting go refreshes and as a screen reader’s action.
-- `refreshingMessage`: Said while it refreshes.
-- `doneMessage`: Said when it is done.
+- `onRefresh`: Loads the content.
+- `child`: The scroll view.
+- `refreshLabel`: The text when the finger can let go, also the name of the action for a screen reader; "Refresh" in the app's language when null.
+- `refreshingMessage`: The text while it loads; "Refreshing" in the app's language when null.
+- `doneMessage`: The text when it is done; "Refreshed" in the app's language when null.
 
 API: [CivicPullToRefresh](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicPullToRefresh-class.html)
 

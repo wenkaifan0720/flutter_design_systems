@@ -46,9 +46,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `lines`: The lines, each with its change and its number.
-- `label`: The name of the file.
-- `lineNumbers`: Shows the numbers.
+- `lines`: The lines in their order.
+- `label`: What the code is, such as its language or the name of a file.
+- `lineNumbers`: Whether the lines have numbers.
 - `onCopy`: Called after the code was copied.
 
 API: [CyberdeckCodeBlock](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckCodeBlock-class.html)

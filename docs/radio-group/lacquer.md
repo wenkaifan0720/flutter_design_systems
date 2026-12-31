@@ -32,35 +32,17 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
     constraints: const BoxConstraints(maxWidth: 360),
     child: Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('Delivery method'),
-            const SizedBox(height: 12),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final name in const ['Pickup', 'Courier'])
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    children: [
-                      LacquerRadio<String>(
-                        value: name,
-                        groupValue: delivery,
-                        semanticLabel: name,
-                        onChanged: (value) => setState(() => delivery = value),
-                      ),
-                      // The radio already announces this visible label.
-                      ExcludeSemantics(child: Text(name)),
-                    ],
-                  ),
-              ],
-            ),
-          ],
+        // The group already announces its name.
+        const ExcludeSemantics(child: Text('Delivery method')),
+        const SizedBox(height: 12),
+        LacquerRadioGroup<String>(
+          semanticLabel: 'Delivery method',
+          options: const ['Pickup', 'Courier'],
+          groupValue: delivery,
+          labelOf: (name) => name,
+          onChanged: (value) => setState(() => delivery = value),
         ),
         const SizedBox(height: 12),
         Text('Delivery: $delivery'),
@@ -78,13 +60,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: What it chooses.
-- `groupValue`: What the set has chosen.
-- `onChanged`: Called with `value` when chosen; null turns it off.
-- `semanticLabel`: Its name, for a screen reader.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
+- `semanticLabel`: The name for a screen reader.
+- `groupValue`: The chosen one.
+- `onChanged`: Called with the option that is chosen; null disables all of them.
+- `options`: The options, in order.
+- `labelOf`: The label of an option.
 
-API: [LacquerRadio](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerRadio-class.html)
+API: [LacquerRadioGroup](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerRadioGroup-class.html)
 
 ## Shared behaviour
 

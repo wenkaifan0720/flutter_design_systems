@@ -53,10 +53,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `page`: The current page, counted from 0.
+- `page`: The current page; the first is 0.
 - `pageCount`: The number of pages.
-- `onChanged`: Called with the chosen page. Null disables the buttons.
-- `semanticLabel`: The name of the page buttons, for a screen reader.
+- `onChanged`: Called with the page to open; null disables it.
+- `semanticLabel`: The name for a screen reader.
 
 API: [SpectrumPagination](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumPagination-class.html)
 

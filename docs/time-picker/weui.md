@@ -57,15 +57,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The time; null while the field is not filled.
-- `onChanged`: Called with the time once it is whole, or null when a part is taken away; null turns the field off.
-- `labelText`: Its name, before what is in it.
-- `helperText`: A line of help under it.
-- `errorText`: What is wrong, in place of `helperText`.
-- `showSeconds`: Whether it has seconds.
-- `alwaysUse24HourFormat`: Whether the hours go to 24; as the device has it when null.
-- `semanticLabel`: Its name for a screen reader, where no `labelText` shows one.
-- `required`: Whether it has to be filled in.
+- `value`: The time; null while it isn't complete.
+- `onChanged`: Called with the time when it is complete, and with null when a part of it is deleted; null disables it.
+- `labelText`: The label.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `showSeconds`: Whether it has seconds too.
+- `alwaysUse24HourFormat`: Whether it uses 24 hours; as the device does when null.
+- `semanticLabel`: The name for a screen reader; `labelText` when null.
+- `required`: Whether it must be filled in.
 
 API: [WeTimeField](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeTimeField-class.html)
 

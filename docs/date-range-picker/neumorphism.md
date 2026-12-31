@@ -140,8 +140,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Tracks the visible month, available dates and selected interval.
-- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
+- `controller`: Holds the chosen range, the month and the limits.
+- `namedRanges`: Ranges to choose by name, such as "Last 7 days", beside the calendar or in a row above it.
 
 API: [NeumorphicDateRangePicker](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicDateRangePicker-class.html)
 

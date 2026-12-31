@@ -59,9 +59,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: What it shows now. A new value changes what stands here.
-- `builder`: Builds what a value looks like.
-- `alignment`: Where the old and the new meet while the size changes.
+- `value`: The value.
+- `builder`: Builds what is shown for a value.
+- `alignment`: The position while the size changes; null keeps that of the old one.
 
 API: [BrutalSwap](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalSwap-class.html)
 

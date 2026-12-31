@@ -1,30 +1,29 @@
 # Pinboard, a preset of Minimal
 
-A board of pins: soft boxes the colour of sand on white, no line anywhere, black where you are, and a single red.
+Soft boxes the colour of sand on white, without lines, black for the page you are on and a single red.
 
 - Design system: [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md)
-- After: [Gestalt](https://gestalt.pinterest.systems), Apache-2.0
+- Based on: [Gestalt](https://gestalt.pinterest.systems), Apache-2.0
 - Package: [`minimal_ui`](https://pub.dev/packages/minimal_ui), added with `flutter pub add minimal_ui`
 
 ## What it changes
 
-- Lines: 1 px → none
+- Border thickness: 1 px → none
 - Cards: outlined → filled
-- Corners: 8 px → 16 px
-- Delete button: red → red words
-- Headings: Geist → Plus Jakarta Sans
+- Corner radius: 8 px → 16 px
+- Delete button: red → red text
+- Heading typeface: Geist → Plus Jakarta Sans
 - Between rows: a line → space
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `MinimalApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `MinimalApp` the settings that `main` gives it.
 
 ```dart
-// Pinboard, a preset of Minimal after Gestalt (Apache-2.0).
+// Pinboard, a preset of Minimal based on Gestalt (Apache-2.0).
 // Add the package first: flutter pub add minimal_ui
 // It sets everything in Plus Jakarta Sans: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/assets/fonts/PlusJakartaSans.ttf
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 MinimalThemeData themeFor(Brightness brightness) =>
     pinboardStyle(pinboardColors(brightness));

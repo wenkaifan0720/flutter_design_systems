@@ -61,9 +61,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The destinations in reading order.
-- `selectedIndex`: Zero-based index of the visible page.
-- `onSelected`: Receives the index of the chosen destination.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the selected destination.
+- `onSelected`: Called with the index of the destination the user pressed.
 
 API: [ApplianceSideNavigation](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceSideNavigation-class.html)
 

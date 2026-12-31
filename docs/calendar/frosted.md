@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Day marked on the grid.
-- `onChanged`: Receives the chosen day.
-- `firstDate`: First day available.
-- `lastDate`: Last day available.
+- `value`: The selected day.
+- `onChanged`: Called with the selected day.
+- `firstDate`: The first day that can be selected.
+- `lastDate`: The last day that can be selected.
 
 API: [FrostedCalendar](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedCalendar-class.html)
 

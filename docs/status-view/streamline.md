@@ -63,12 +63,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `tone`: The icon's ink and the icon itself: info, success, warning or danger.
-- `title`: What happened, in a few words.
-- `message`: What to do about it.
-- `actions`: Keys under the message.
-- `icon`: An icon behind the porthole's glass; null: the tone's own.
-- `compact`: A smaller porthole and heading, for a card or a list.
+- `tone`: What the status means, which gives the icon its colour; null uses the soft text colour.
+- `title`: What happened, in short.
+- `message`: More about it, and what to do.
+- `actions`: Buttons below the text.
+- `icon`: The icon; null uses the one of `tone`, or none without a `tone`.
+- `compact`: Whether it is smaller, for a card or a list.
 
 API: [StreamlineStatusView](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineStatusView-class.html)
 

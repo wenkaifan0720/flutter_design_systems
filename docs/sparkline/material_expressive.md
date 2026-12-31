@@ -72,8 +72,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `points`: Daily names and measurements in chronological order.
-- `aspectRatio`: Width of the small plot relative to its height.
+- `points`: The values, in order.
+- `aspectRatio`: The width of the chart divided by its height.
 
 API: [ExpressiveSparkline](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveSparkline-class.html)
 

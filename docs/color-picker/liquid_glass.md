@@ -1,4 +1,4 @@
-# Color picker in Liquid Glass
+# Colour picker in Liquid Glass
 
 A colour picker takes a colour and shows its hex code.
 
@@ -67,18 +67,18 @@ void main() => runApp(
 
 - `value`: The colour chosen.
 - `onChanged`: Called with the colour a tap, a drag or a key chooses; null: it can't be used.
-- `title`: The words over it, between the close button and the end.
+- `title`: The title over it.
 - `onClose`: Called by its close button; null: it has none.
 - `supportsOpacity`: Whether the colour's opacity can be chosen too.
 - `mode`: What it shows first to choose from.
-- `saved`: The colours saved, along its foot.
+- `saved`: The saved colours, at the bottom.
 - `onSavedChanged`: Called with the colours saved when the plus adds one; null: the plus keeps them only while it is there.
-- `GlassColorWell`: A swatch that opens the picker on glass, as a colour well does.
+- `GlassColorWell`: A round button with the colour, which opens the picker.
 
 API: [GlassColorPicker](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassColorPicker-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Each control is a Tab stop. The arrow keys move it by a step, with Shift by ten.
+- **Keyboard and focus.** In most design systems the area of shades is one Tab stop: Left and Right change the saturation, Up and Down the brightness, and with Shift they go ten steps at once. Each slider is another stop, and Page Up and Page Down move it by ten steps.
 - **Screen readers.** Each control is read with its name and its value.
 - **Direction and type.** The hexadecimal code is written from left to right in every language.

@@ -54,13 +54,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The sections. Each is a `HyperDisclosure` with its own `value`.
-- `expanded`: The values of the open sections, when your code keeps them. Null lets the accordion keep them.
-- `initiallyExpanded`: The sections that are open at first.
-- `onExpansionChanged`: Called with the values of the open sections after a press.
-- `multiple`: Whether several sections can be open at once.
-- `collapsible`: Whether the last open section can be closed.
-- `style`: The feel for this accordion: `corners` is how round its card is, and `glass` changes the card over a picture.
+- `children`: The sections.
+- `expanded`: The open sections, if you keep the state yourself; null lets it keep its own.
+- `initiallyExpanded`: The sections that are open at first, if you don't give `expanded`.
+- `onExpansionChanged`: Called with the open sections when one opens or closes.
+- `multiple`: Whether several can be open at once.
+- `collapsible`: Whether the open one can be closed, where only one can be open.
+- `style`: Its style, over `HyperThemeData.listGroupStyle`: the panel, the corners and the space around the rows.
 
 API: [HyperAccordion](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperAccordion-class.html)
 

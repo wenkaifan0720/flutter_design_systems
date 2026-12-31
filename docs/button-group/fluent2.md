@@ -61,8 +61,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Zoom commands in reading order.
-- `semanticLabel`: Names the group for assistive technology.
+- `items`: The buttons, toggles and dividers, in order.
+- `semanticLabel`: The name for a screen reader.
 
 API: [Fluent2ToolbarGroup](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2ToolbarGroup-class.html)
 

@@ -68,13 +68,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The child widgets in reading order.
-- `height`: The vertical space reserved for the component.
-- `viewportFraction`: Sets the share of the viewport used by one slide.
-- `loop`: Allows the sequence to wrap around.
-- `onPageChanged`: Receives the index of the new slide.
-- `controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
-- `semanticLabel`: The label exposed to a screen reader.
+- `children`: The slides; null in `FrostedCarouselView.builder`.
+- `height`: The height of the slides.
+- `viewportFraction`: How much of the width a slide has.
+- `loop`: Whether the first slide follows the last.
+- `onPageChanged`: Called with the index of the new slide.
+- `controller`: Moves the carousel from outside, as a `PageController` a `PageView`, for buttons of your own (`RawCarouselController.nextPage`, `RawCarouselController.animateToPage`).
+- `semanticLabel`: Its name for a screen reader; null uses `RawWidgetsLocalizations.carouselLabel`, "Carousel".
 
 API: [FrostedCarouselView](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedCarouselView-class.html)
 

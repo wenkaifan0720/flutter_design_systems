@@ -53,9 +53,9 @@ void main() => runApp(
 ## Parameters
 
 - `label`: Its text.
-- `tone`: Its glaze.
-- `icon`: An icon before the label.
-- `style`: Its own style, over GlossThemeData.tagStyle.
+- `tone`: Its colour.
+- `icon`: An icon before the text; an `Icon` takes the tag's size and colour.
+- `style`: Its style, over `GlossThemeData.tagStyle`.
 
 API: [GlossTag](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossTag-class.html)
 

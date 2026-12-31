@@ -101,12 +101,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `images`: The pictures the viewer turns through, from an ImageProvider or a builder.
-- `index`: Which of them this small picture shows.
-- `child`: Your own small picture, in place of the image’s.
-- `onPressed`: What a press does; null opens the viewer.
-- `semanticLabel`: What a screen reader says; null reads the picture’s title.
-- `style`: The feel for this picture: `corners` is how round it is, and `give` whether it sinks under a finger.
+- `images`: The images of the viewer.
+- `index`: The number of the image that is shown here.
+- `child`: A small picture of your own, in place of the image's.
+- `onPressed`: Called when pressed; null opens the image viewer.
+- `semanticLabel`: The name for a screen reader; null reads the title of the image.
+- `style`: Its style, over `HyperThemeData.mediaStyle`: the corners.
 
 API: [HyperThumbnail](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperThumbnail-class.html)
 

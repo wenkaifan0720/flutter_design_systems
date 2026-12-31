@@ -67,7 +67,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The events.
+- `entries`: The entries, in order.
 
 API: [ClayTimeline](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayTimeline-class.html)
 

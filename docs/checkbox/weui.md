@@ -53,12 +53,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Whether it is on; null for neither, with `tristate`.
-- `onChanged`: Called with the value a press asks for; null turns it off.
-- `label`: Words beside it, part of what is pressed.
-- `semanticLabel`: What a screen reader says in place of the words.
-- `tristate`: Whether null is a value.
-- `isError`: Whether what it says is wrong.
+- `value`: Whether it is checked; null is partly checked, with `tristate`.
+- `onChanged`: Called with the new value; null disables it.
+- `label`: The label.
+- `semanticLabel`: The name for a screen reader; the label when null.
+- `tristate`: Whether it can be partly checked too, with the value null.
+- `isError`: Whether it has an error, which makes it red.
 
 API: [WeCheckbox](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeCheckbox-class.html)
 

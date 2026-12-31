@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the group.
-- `items`: List and Grid, in reading order.
-- `selected`: Current layout.
-- `onSelectionChanged`: Receives the new selection.
+- `semanticLabel`: The name for a screen reader.
+- `items`: The buttons.
+- `selected`: The values that are on.
+- `onSelectionChanged`: Called with the values that are on after a press; null disables it.
 
 API: [MinimalToggleGroup](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalToggleGroup-class.html)
 

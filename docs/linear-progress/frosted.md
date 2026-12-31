@@ -58,9 +58,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Completed files divided by the total.
-- `label`: Names the task the bar measures.
-- `minHeight`: Minimum height of the progress track.
+- `value`: How much is done, from 0 to 1; null when it isn't known.
+- `label`: Its name for a screen reader.
+- `minHeight`: The height.
 
 API: [FrostedLinearProgressIndicator](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedLinearProgressIndicator-class.html)
 

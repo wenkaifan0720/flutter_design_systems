@@ -64,7 +64,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The entries.
+- `entries`: The entries, in order.
 
 API: [PolariscopeTimeline](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeTimeline-class.html)
 

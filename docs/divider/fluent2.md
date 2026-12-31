@@ -55,11 +55,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The text in the line (an "or", a day).
-- `vertical`: Whether it runs up and down rather than across.
-- `align`: Positions the label along the divider.
-- `appearance`: Selects the component’s visual treatment.
-- `inset`: Keeps 12 off the line's two ends.
+- `label`: The text in the line, such as "or".
+- `vertical`: Whether it is a vertical line.
+- `align`: Where the label is.
+- `appearance`: The colour.
+- `inset`: Whether it keeps a space of 12 at both ends.
 
 API: [Fluent2Divider](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Divider-class.html)
 

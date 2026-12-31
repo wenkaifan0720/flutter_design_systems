@@ -53,17 +53,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `suffix`: What stands after the text and is not part of it: a unit, an icon.
-- `prefix`: What stands before the text and is not part of it: an icon, or words such as a currency.
-- `labelText`: Its name, over it.
-- `keyboardType`: The keyboard a phone shows.
-- `onChanged`: Called with the text at each change.
+- `suffix`: What is after the text, such as a unit, an icon or an `AntButton`.
+- `prefix`: What is before the text, such as an icon or a currency.
+- `labelText`: The label.
+- `keyboardType`: The type of the on-screen keyboard, such as one for numbers.
+- `onChanged`: Called with the text when it changes.
 
 API: [AntInput](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntInput-class.html)
 
 ## Parameters of AntCompact
 
-- `children`: The controls; one in an `Expanded` takes the room that is left.
+- `children`: The controls.
 
 API: [AntCompact](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntCompact-class.html)
 

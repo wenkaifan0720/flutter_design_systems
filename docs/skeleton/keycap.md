@@ -66,8 +66,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `width`: Its width.
-- `height`: Its height.
+- `width`: The width; null fills the width, or is 160 in a `Row`, which sets no limit.
+- `height`: The height.
 
 API: [KeycapSkeleton](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapSkeleton-class.html)
 

@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `page`: The current page, counted from 0.
+- `page`: The current page, from 0.
 - `count`: How many pages there are.
-- `onChanged`: Receives the chosen page; null turns the keys off.
-- `semanticLabel`: Names the pages for a screen reader.
+- `onChanged`: Called with the page to go to; null disables the buttons.
+- `semanticLabel`: The name for a screen reader.
 
 API: [StreamlinePagination](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlinePagination-class.html)
 

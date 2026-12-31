@@ -60,9 +60,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: What it shows now. A new value changes what stands here.
-- `builder`: Builds what a value looks like.
-- `alignment`: Where the old and the new meet while the size changes.
+- `value`: The current value; a new one starts the change.
+- `builder`: Builds the widget for a value.
+- `alignment`: Where the widgets are while the size changes; when null, where the old one was.
 
 API: [Fluent2Swap](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Swap-class.html)
 

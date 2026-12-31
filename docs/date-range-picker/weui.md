@@ -126,20 +126,20 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The days; null while there are none.
-- `onChanged`: Called with the days once both ends are chosen; null turns the field off.
+- `value`: The selected range; null for none.
+- `onChanged`: Called with the range when both days are selected; null disables it.
 - `firstDate`: The first day that can be chosen.
 - `lastDate`: The last day that can be chosen.
-- `labelText`: Its name, before the value.
-- `hintText`: Words in the empty field.
-- `helperText`: A line of help under it.
-- `errorText`: What is wrong, in place of `helperText`.
-- `currentDate`: The day marked as today; the device's when null.
-- `focusNode`: Its focus; its own when null.
-- `required`: Whether it has to be filled in.
+- `labelText`: The label.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `currentDate`: The day marked as today; the device's date when null.
+- `focusNode`: The focus node; null creates one.
+- `required`: Whether it must be filled in.
 - `selectableDayPredicate`: Whether a day can be chosen; all can when null.
-- `namedRanges`: Ranges to choose by their names, such as "Last 7 days", beside the calendar or in a row over it, the one with the days chosen marked. None by default.
-- `calendarStyle`: The calendar's look over `WeThemeData.calendarStyle`.
+- `namedRanges`: Ranges to choose by name, such as "Last 7 days", beside or above the calendar.
+- `calendarStyle`: The style of the calendar, over `WeThemeData.calendarStyle`.
 
 API: [WeDateRangePicker](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeDateRangePicker-class.html)
 

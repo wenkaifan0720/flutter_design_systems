@@ -1,19 +1,19 @@
 # Newsprint, a preset of Brutalism
 
-Ink and paper only, its identity in its colours (shown in them first): a 3 px double rule and a halftone shadow.
+Like a newspaper: only the colours of ink and paper, with double lines and a shadow of printed dots.
 
 - Design system: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md)
 - Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`
 
 ## What it changes
 
-- Lines: 2 px → 3 px
+- Outline: 2 px → 3 px
 - Shadow: 4 px → 6 px
 - Shadow fill: solid → dotted
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `BrutalApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `BrutalApp` the settings that `main` gives it.
 
 ```dart
 // Newsprint, a preset of Brutalism.

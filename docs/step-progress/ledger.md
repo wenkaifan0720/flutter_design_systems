@@ -61,8 +61,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: Step labels in the order they are completed.
-- `currentStep`: Zero-based index of the current step.
+- `steps`: The names of the steps; at least two.
+- `currentStep`: The open step, from 0.
 
 API: [LedgerStepProgress](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerStepProgress-class.html)
 

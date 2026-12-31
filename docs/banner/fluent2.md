@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that names the condition.
-- `body`: Explanation of what the connection change means.
-- `onDismiss`: Handles the notice’s dismiss action.
-- `intent`: Chooses the informational, warning, error or success treatment.
+- `title`: A bold title before the text.
+- `body`: The text.
+- `onDismiss`: Called when the close button is pressed; null shows none.
+- `intent`: What it is about: news, success, a warning or an error.
 
 API: [Fluent2MessageBar](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2MessageBar-class.html)
 

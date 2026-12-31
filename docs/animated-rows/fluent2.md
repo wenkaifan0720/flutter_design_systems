@@ -82,10 +82,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows as they are now, in order.
-- `keyOf`: What tells one row from another, when the items themselves do not.
-- `itemBuilder`: Builds a row.
-- `spacing`: Space between rows.
+- `items`: The items, in order.
+- `keyOf`: Returns what identifies an item from one list to the next; the item itself when null.
+- `itemBuilder`: Builds the row of an item.
+- `spacing`: The space between two rows.
 
 API: [Fluent2AnimatedRows](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2AnimatedRows-class.html)
 

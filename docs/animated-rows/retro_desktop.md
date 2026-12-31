@@ -82,10 +82,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows as they are now, in order.
-- `keyOf`: What tells one row from another, when the items themselves do not.
-- `itemBuilder`: Builds a row.
-- `spacing`: Space between rows.
+- `items`: The items.
+- `keyOf`: What identifies an item from list to list, such as its id; null takes the item itself.
+- `itemBuilder`: Builds the row of an item.
+- `spacing`: The space between two rows.
 
 API: [RetroDesktopAnimatedRows](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopAnimatedRows-class.html)
 

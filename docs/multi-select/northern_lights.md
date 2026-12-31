@@ -57,22 +57,22 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The chosen tags.
-- `onChanged`: Called with the new list of tags.
-- `options`: The suggestions. Typing filters them.
-- `search`: Finds the suggestions for the typed text itself, for example on a server. The list says while they load, and offers "Try again" if they do not come.
-- `debounceDuration`: How long typing pauses before `search` runs. By default it runs at every letter.
-- `displayStringForOption`: The text of a tag.
-- `onCreate`: Makes a tag from the typed text. Without it only `options` can be chosen.
-- `maxTags`: The largest number of tags.
-- `separators`: Characters that finish a tag when typed, such as a comma.
-- `controller`: The controller of the text. By default the field has its own.
-- `focusNode`: The focus node of the field.
-- `labelText`: The label above the field.
-- `hintText`: The hint in an empty field.
-- `helperText`: Help under the field.
-- `errorText`: An error message under the field. The outline turns red.
-- `enabled`: Whether the field can be used.
+- `values`: The values.
+- `onChanged`: Called with the new values when a tag is added or removed.
+- `options`: The options that typing finds.
+- `search`: Finds the options for what is typed, such as on a server, in place of `options`.
+- `debounceDuration`: How long to wait after the last letter before `search` is called; null calls it at every letter.
+- `displayStringForOption`: The text of a value.
+- `onCreate`: Makes a value from what was typed, or returns null if it can't be one.
+- `maxTags`: The greatest number of tags; null for no limit.
+- `separators`: The characters that end a tag, besides Enter.
+- `controller`: The text controller; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `enabled`: Whether it can be used.
 
 API: [AuroraTagInput](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraTagInput-class.html)
 

@@ -47,15 +47,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: A list per row, in column order; null is a cell with no value, which the keys pass over.
-- `rowLabels, columnLabels`: The rows' and columns' names: Mon to Fri, 9 AM to 5 PM. The columns are thinned to those that fit.
-- `semanticLabel`: Its name, said first: Commits.
-- `min, max`: The colour scale's ends; by default the data's.
-- `valueFormat`: How a value is written in the readout, the legend and for a screen reader.
-- `showLegend`: Whether the steps from min to max stand under the grid.
-- `interaction`: Which touches and clicks pick a cell: dragOnly leaves a tap to a card that holds the heatmap.
-- `onShowTable`: Shows the values as a table ("Show data table").
-- `cells`: Each cell a tile of gel in a step of jade, pale to full, in a shallow well; an empty cell a socket; the picked one swells, lit by the jade glow, and the tooltip's smoke capsule reads it. While the keyboard is on it the well is edged in the focus jade.
+- `values`: The values, a list for each row; null for a cell without one.
+- `rowLabels`: Each row's name ("Mon").
+- `columnLabels`: The name of each column ("9 AM").
+- `semanticLabel`: The name for a screen reader ("Glasses by hour").
+- `min`: The lowest value of the scale; the least of `values` when null.
+- `max`: The highest value of the scale; the greatest of `values` when null.
+- `valueFormat`: How values are written.
+- `showLegend`: Whether the scale is shown under the grid.
+- `interaction`: Which touches and clicks pick a cell.
+- `onShowTable`: Shows the values as a table, for a screen reader; null doesn't offer it.
 
 API: [GlossHeatmap](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossHeatmap-class.html)
 

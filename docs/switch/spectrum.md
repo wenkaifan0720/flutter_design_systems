@@ -51,11 +51,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Whether the switch is on.
-- `onChanged`: Called with the new value. Null disables the switch.
-- `label`: The text beside the switch. Pressing it turns the switch as well.
-- `semanticLabel`: The name of the switch for a screen reader, when there is no label.
-- `emphasized`: Whether a switch that is on is blue and not black.
+- `value`: Whether it is on.
+- `onChanged`: Called with the new value; null disables it.
+- `label`: The label.
+- `semanticLabel`: The name for a screen reader; the label when null.
+- `emphasized`: Whether it has the accent colour while it is on, instead of black; when null, as in its form.
 
 API: [SpectrumSwitch](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumSwitch-class.html)
 

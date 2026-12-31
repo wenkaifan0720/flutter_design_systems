@@ -99,9 +99,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `colorOf`: The colour of a mention in the text.
-- `child`: The text field, with a RawMentionsController.
+- `triggers`: The signs that open a list, and what each offers.
+- `colorOf`: Returns the colour of a chosen one; null takes the accent colour.
+- `child`: What holds the text field.
 
 API: [RetroDesktopMentions](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopMentions-class.html)
 

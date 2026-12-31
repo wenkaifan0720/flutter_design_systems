@@ -54,8 +54,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: The figure.
-- `style`: Overrides the component’s themed appearance for this instance.
+- `text`: The number: a `Text` or any widget.
+- `style`: Its style, over `ApplianceThemeData.tagStyle`.
 
 API: [ApplianceBadge](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceBadge-class.html)
 

@@ -62,13 +62,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: Opens the picker; null turns it off.
-- `buttonLabel`: The frame's words.
-- `files`: The files added, by name.
-- `onRemoved`: Called with the index of a file taken away; null shows no remove keys.
-- `labelText`: Its label, over it.
-- `message`: What it takes, over the frame.
-- `style`: Overrides, over `HologramThemeData.fileUploadStyle`.
+- `onPressed`: Called to choose files; null disables it.
+- `buttonLabel`: The label of the frame, such as "Choose files".
+- `files`: The names of the files.
+- `onRemoved`: Called with the index of a file to remove; without it there are no buttons for that.
+- `labelText`: The label above it.
+- `message`: A text above the frame, as about the files that it takes.
+- `style`: Its style, over `HologramThemeData.fileUploadStyle`.
 
 API: [HologramFileUpload](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramFileUpload-class.html)
 

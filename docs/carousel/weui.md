@@ -70,17 +70,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `itemCount`: How many slides there are.
-- `itemBuilder`: A slide.
-- `controller`: Turns it from outside.
-- `initialPage`: The slide it opens on.
-- `viewportFraction`: How much of the width a slide takes; under 1 its neighbours show beside it.
-- `loop`: Whether the last slide leads on to the first.
-- `autoplayInterval`: How often it turns by itself; never when null. It waits while a pointer or the keyboard is on it, and when the reader asked for less motion.
-- `onPageChanged`: Called with the slide it turns to.
-- `semanticLabel`: What a screen reader calls it.
-- `showControls`: Whether its buttons and dots stand under it.
-- `height`: How tall a slide is. When null it fills the height it is given, or takes 220 where that has no end.
+- `itemCount`: The number of pages.
+- `itemBuilder`: Builds a page.
+- `controller`: The controller that turns the pages; null creates one.
+- `initialPage`: The index of the page shown at first.
+- `viewportFraction`: The width of a page, as a fraction of the carousel; below 1 the next pages are partly visible.
+- `loop`: Whether the first page follows the last.
+- `autoplayInterval`: The time after which it turns by itself; null for never.
+- `onPageChanged`: Called with the index of the page when it changes.
+- `semanticLabel`: The name for a screen reader.
+- `showControls`: Whether the buttons and dots are shown below it.
+- `height`: The height of a page; when null, the available height, or 220 where that has no limit.
 
 API: [WeCarousel](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeCarousel-class.html)
 

@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Hour and minute of the reminder.
-- `onChanged`: Receives the updated reminder time.
+- `value`: The time, on any date.
+- `onChanged`: Called with the new time, on the date of `value`; null disables it.
 
 API: [MinimalTimePicker](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalTimePicker-class.html)
 

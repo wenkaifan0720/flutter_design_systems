@@ -2,7 +2,6 @@
 // Add the package first: flutter pub add civic_ui
 // It sets its words in Overpass: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/code/assets/fonts/Overpass.ttf
 import 'package:civic_ui/civic_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 CivicThemeData themeFor(Brightness brightness) => wayfinding.theme(brightness);
 

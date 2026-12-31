@@ -99,10 +99,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `colorOf`: The colour of a mention in the text.
-- `style`: The feel for the list and the pieces: `accent` colours them.
-- `child`: The text field, with a RawMentionsController.
+- `triggers`: The signs, and what is offered after each.
+- `colorOf`: The colour of a mention's text; null takes the accent colour.
+- `style`: The style of the list, over `HyperThemeData.mentionsStyle` and `HyperThemeData.menuStyle`: the background, the text and the icons.
+- `child`: What has the text field in it.
 
 API: [HyperMentions](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperMentions-class.html)
 

@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Its text.
-- `selected`: Whether it is latched.
-- `onSelected`: Called with its new state when pressed; null: it does not latch.
+- `label`: The label.
+- `selected`: Whether it is selected.
+- `onSelected`: Called with the new value when it is pressed; null for a chip that isn't switched on and off.
 
 API: [KeycapChip](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapChip-class.html)
 

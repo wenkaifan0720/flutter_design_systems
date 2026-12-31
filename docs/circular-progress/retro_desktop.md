@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the operation while it is running.
-- `size`: Sets the spinner size.
-- `value`: Sets determinate progress when a fraction is known.
+- `semanticLabel`: The name for a screen reader.
+- `size`: Its width and height.
+- `value`: How far it is, from 0 to 1; null if it isn't known.
 
 API: [RetroDesktopCircularProgressIndicator](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopCircularProgressIndicator-class.html)
 

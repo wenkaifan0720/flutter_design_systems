@@ -1,6 +1,6 @@
 # Valve amp, a preset of Studio
 
-Powder coat between walnut cheeks, big chicken-head knobs, large toggles, a jewel pilot lamp; its own colours are cream metal under a warm red light.
+Like a valve amplifier: cream metal between wooden sides, large knobs and switches, and a warm red lamp.
 
 - Design system: [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio.md)
 - Package: [`studio_ui`](https://pub.dev/packages/studio_ui), added with `flutter pub add studio_ui`
@@ -12,7 +12,7 @@ Powder coat between walnut cheeks, big chicken-head knobs, large toggles, a jewe
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `StudioApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `StudioApp` the settings that `main` gives it.
 
 ```dart
 // Valve amp, a preset of Studio.
@@ -128,7 +128,7 @@ final StudioPreset valveAmp = (
     brightness,
     indicator: const Color(0xFFE4572E),
     finish: const Color(0xFFD8C49A),
-    lightInk: const Color(0xFFA8361A),
+    lightInk: const Color(0xFF95290D),
   ),
 );
 ```

@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The main action's label.
-- `onPressed`: The main action; null turns the main part off (the menu stays).
+- `label`: The label of the first button.
+- `onPressed`: Called when the first button is pressed; null disables it, but not the menu.
 - `actions`: The menu's actions.
-- `menuLabel`: The menu part's name to a screen reader.
-- `style`: Overrides, over the theme's style for its kind: `RawStyle.backgroundColor`, `RawStyle.sideColor`, `RawStyle.foregroundColor`, `RawStyle.corners`.
+- `menuLabel`: The name of the menu's button for a screen reader.
+- `style`: The style; it overrides `SketchThemeData.splitButtonStyle`.
 
 API: [SketchSplitButton](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchSplitButton-class.html)
 

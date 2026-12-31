@@ -103,10 +103,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `levels`: How loud each moment is, from 0 to 1.
-- `position`: How far it has played.
-- `duration`: How long it is.
-- `onSeek`: Receives where the reader moves to.
+- `levels`: How loud the sound is over its length, each from 0 to 1.
+- `position`: The position of the player.
+- `duration`: The length of the sound.
+- `onSeek`: Called with the new position; null doesn't let it be changed.
 
 API: [HologramSoundBars](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramSoundBars-class.html)
 

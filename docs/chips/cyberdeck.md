@@ -50,12 +50,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Its text: usually a `Text`, set in capitals.
-- `selected`: Whether it is chosen.
-- `onSelected`: Called with the new choice; null turns it off.
-- `icon`: An icon before the label.
-- `style`: Overrides, over `CyberdeckThemeData.chipStyle`.
-- `focusNode`: Its focus node.
+- `label`: The label.
+- `selected`: Whether it is on.
+- `onSelected`: Called with the new value; null disables it.
+- `icon`: The icon before the label.
+- `style`: Its style, over `CyberdeckThemeData.chipStyle`.
+- `focusNode`: The focus node; null creates one.
 
 API: [CyberdeckChip](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckChip-class.html)
 

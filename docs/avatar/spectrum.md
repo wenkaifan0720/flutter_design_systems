@@ -58,9 +58,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `initials`: Up to three characters: two initials, or a count such as `+12`.
-- `size`: The diameter of the avatar.
-- `semanticLabel`: The person's name, for a screen reader.
+- `initials`: One or two letters, shown when there is no picture.
+- `size`: The width and height.
+- `semanticLabel`: The name of the person for a screen reader.
 
 API: [SpectrumAvatar](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumAvatar-class.html)
 

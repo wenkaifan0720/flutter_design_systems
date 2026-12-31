@@ -59,8 +59,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Zoom commands in reading order.
-- `semanticLabel`: Names the group for assistive technology.
+- `items`: The buttons.
+- `semanticLabel`: Its name for a screen reader.
 
 API: [FrostedButtonGroup](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedButtonGroup-class.html)
 

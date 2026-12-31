@@ -41,10 +41,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `builder`: Builds the button that opens the popover. It is given a `RawOverlayAnchor` to open and close the popover with.
-- `content`: Builds the content. It is given a function that closes the popover.
-- `semanticLabel`: The name of the popover, for a screen reader.
-- `width`: The width of the popover.
+- `builder`: Builds the button.
+- `content`: Builds what is on it.
+- `semanticLabel`: The name for a screen reader.
+- `width`: Its greatest width.
 
 API: [OnePopover](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OnePopover-class.html)
 

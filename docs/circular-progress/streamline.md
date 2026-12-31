@@ -51,8 +51,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `size`: The ring's width and height.
-- `semanticLabel`: What is under way, for a screen reader.
+- `size`: Its width and height.
+- `semanticLabel`: The name for a screen reader.
 
 API: [StreamlineSpinner](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineSpinner-class.html)
 

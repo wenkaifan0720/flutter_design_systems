@@ -56,15 +56,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The engraved label above it.
-- `prefix`: Words on a nameplate before the line, such as a currency.
-- `suffix`: Words on a nameplate after the line, such as a unit.
-- `trailing`: A key at the window's end, such as a `StreamlineFieldButton`.
-- `hintText`: Shown while the line is empty.
-- `helperText`: Help below it.
-- `errorText`: What is wrong, below it; the red jewel lights.
-- `onChanged`: Called with the text after each change.
-- `keyboardType`: The keyboard a phone shows.
+- `label`: The label above it.
+- `prefix`: The fixed text before it, as a currency.
+- `suffix`: The fixed text after it, as a unit.
+- `trailing`: A widget at the end of the field, as a `StreamlineFieldButton`.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, shown instead of `helperText`.
+- `onChanged`: Called when the text changes.
+- `keyboardType`: The keyboard to show.
 
 API: [StreamlineInputGroup](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineInputGroup-class.html)
 

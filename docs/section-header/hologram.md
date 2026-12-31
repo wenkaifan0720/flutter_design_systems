@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: Its words, the first argument.
-- `trailing`: What stands at its end: a count or a key.
-- `ruled`: Whether a rule runs under it.
-- `style`: Overrides, over `HologramThemeData.sectionHeaderStyle`.
+- `text`: The text.
+- `trailing`: What is at the end, such as a button or a number.
+- `ruled`: Whether there is a line below it.
+- `style`: Its style, over `HologramThemeData.sectionHeaderStyle`.
 
 API: [HologramSectionHeader](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramSectionHeader-class.html)
 

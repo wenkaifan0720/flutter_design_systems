@@ -63,11 +63,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The wheels, each with its items.
-- `selection`: The index of the chosen item on each wheel.
-- `onChanged`: Called with the new choice. Null disables the picker.
-- `semanticLabel`: The name of the picker, for a screen reader.
-- `visibleItemCount`: How many items each wheel shows at once.
+- `columns`: The wheels.
+- `selection`: The number of the chosen row of each wheel.
+- `onChanged`: Called with the chosen rows when a wheel stops; null disables it.
+- `semanticLabel`: The name for a screen reader.
+- `visibleItemCount`: How many rows of a wheel are visible.
 
 API: [NothingWheelPicker](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingWheelPicker-class.html)
 

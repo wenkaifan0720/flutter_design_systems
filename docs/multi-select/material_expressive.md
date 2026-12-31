@@ -61,10 +61,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the collection of selected tags.
-- `options`: Labels available to attach.
-- `values`: Labels already on the draft.
-- `onChanged`: Receives the updated collection after an addition or removal.
+- `labelText`: The name for a screen reader.
+- `options`: The options, in order.
+- `values`: The chosen values, in order.
+- `onChanged`: Called with the new values; null disables it.
 
 API: [ExpressiveMultiSelect](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveMultiSelect-class.html)
 

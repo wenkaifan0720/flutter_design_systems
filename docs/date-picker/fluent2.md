@@ -62,10 +62,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Selected due date.
-- `firstDate`: Earliest available date.
-- `lastDate`: Latest available date.
-- `onChanged`: Receives the chosen day.
+- `value`: The picked day; null shows the hint.
+- `firstDate`: The first day that can be picked; no limit when null.
+- `lastDate`: The last day that can be picked; no limit when null.
+- `onChanged`: Called with the picked day; null disables it.
 
 API: [Fluent2DatePicker](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2DatePicker-class.html)
 

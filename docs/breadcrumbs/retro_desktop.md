@@ -66,7 +66,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Path from the outermost folder to the current location.
+- `items`: The steps, the current page last.
 
 API: [RetroDesktopBreadcrumb](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopBreadcrumb-class.html)
 

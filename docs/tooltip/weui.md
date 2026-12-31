@@ -43,9 +43,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: The words; a screen reader reads them too.
-- `richMessage`: What is shown in place of `message`: words in several styles, a key.
-- `child`: What it is about.
+- `message`: The text.
+- `richMessage`: Shown instead of `message`, such as a text with a key.
+- `child`: The widget that it explains.
 
 API: [WeTooltip](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeTooltip-class.html)
 

@@ -64,9 +64,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading above the choices.
-- `actions`: Buttons shown in the sheet.
-- `cancelLabel`: The label on the separate cancel button.
+- `title`: A title above the actions.
+- `actions`: The actions to choose from.
+- `cancelLabel`: The label of the cancel button.
 
 API: [showRetroDesktopActionSheet](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/showRetroDesktopActionSheet.html)
 

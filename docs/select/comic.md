@@ -59,10 +59,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Visible name of the selection field.
-- `options`: Paper sizes in menu order.
-- `value`: Currently committed paper size.
-- `onChanged`: Runs when the reader chooses a paper size.
+- `labelText`: The label above it.
+- `options`: The options, in order.
+- `value`: The selected value; null for none.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [ComicSelect](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicSelect-class.html)
 

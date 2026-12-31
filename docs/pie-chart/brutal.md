@@ -67,10 +67,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `slices`: Names each category and its share of the total.
-- `semanticLabel`: Names the budget and plan.
-- `size`: Sets the diameter of the chart.
-- `donut`: Draws an opening in the middle.
+- `slices`: The slices, clockwise from the top.
+- `semanticLabel`: The name for a screen reader, which reads the shares after it.
+- `size`: The width and height of the pie.
+- `donut`: Whether the chart is a ring.
 
 API: [BrutalPieChart](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalPieChart-class.html)
 

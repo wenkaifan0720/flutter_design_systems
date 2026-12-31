@@ -58,12 +58,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Its name, for a screen reader, when there is no labelText.
-- `min`: The least it may be.
-- `max`: The most it may be.
-- `value`: The number; null when empty.
-- `onChanged`: Called with the new number, or null when cleared; null turns the field off.
-- `step`: What the minus and plus keys move it by.
+- `semanticLabel`: The name for a screen reader, when there is no `labelText`.
+- `min`: The lowest number; no limit when null.
+- `max`: The highest number; no limit when null.
+- `value`: The number; null for none.
+- `onChanged`: Called with the new number, or with null when the field is cleared; null disables it.
+- `step`: How much a button or an arrow key changes the number.
 
 API: [PixelNumberField](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelNumberField-class.html)
 

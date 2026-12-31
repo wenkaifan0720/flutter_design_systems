@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: Plus symbol for extending the loan.
-- `tooltip`: Accessible name for the icon-only action.
-- `onPressed`: Adds one day to the current loan period.
+- `icon`: The icon.
+- `tooltip`: What it does, for its `StudioTooltip` and a screen reader.
+- `onPressed`: Called when pressed; null disables the button.
 
 API: [StudioIconButton](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioIconButton-class.html)
 

@@ -125,12 +125,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Holds the records, columns, sort order, selection and current page.
-- `cellBuilder`: Builds a cell from its row and column.
-- `selectable`: Allows readers to select rows.
-- `onActivate`: Runs when the reader opens a row or node.
-- `semanticLabel`: The label exposed to a screen reader.
-- `detailBuilder`: Builds what opens below a row.
+- `controller`: The rows, the columns, the order, the pages and the selection.
+- `cellBuilder`: Builds a cell.
+- `selectable`: Whether the rows have checkboxes and can be selected.
+- `onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
+- `semanticLabel`: Its name for a screen reader.
+- `detailBuilder`: Builds what a row shows when it is open; null for a row without more.
 
 API: [FrostedDataTable](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedDataTable-class.html)
 

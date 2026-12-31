@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Condition applied by the chip.
-- `selected`: Whether the saved-items filter is active.
-- `onSelected`: Updates the filter when the reader activates the chip.
+- `label`: The label.
+- `selected`: Whether it is on.
+- `onSelected`: Called with the new state; null disables the chip.
 
 API: [BrutalChip](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalChip-class.html)
 

@@ -69,12 +69,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `itemCount`: How many slides.
+- `itemCount`: The number of slides.
 - `itemBuilder`: Builds a slide.
-- `aspectRatio`: The frame's shape.
-- `semanticLabel`: What a screen reader calls it.
-- `onPageChanged`: A slide turned to.
-- `controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
+- `aspectRatio`: The width of a slide divided by its height.
+- `semanticLabel`: The name for a screen reader.
+- `onPageChanged`: Called with the index of the slide when it changes.
+- `controller`: Turns the slides from outside; null creates one.
 
 API: [LacquerCarousel](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerCarousel-class.html)
 

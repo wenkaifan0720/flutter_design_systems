@@ -42,14 +42,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `first`: The start (or top) pane.
-- `second`: The end (or bottom) pane.
-- `axis`: Side by side, or stacked.
-- `initialFraction`: The first pane's share at the start.
-- `minFirst`: The minimum extent of the first pane.
-- `minSecond`: The minimum extent of the second pane.
-- `onChanged`: Called with the first pane's share as it moves.
-- `semanticLabel`: What a screen reader calls the grip.
+- `first`: The pane at the start, or at the top.
+- `second`: The pane at the end, or at the bottom.
+- `axis`: Whether they are side by side (`Axis.horizontal`) or one above the other.
+- `initialFraction`: The part of the space the first pane has at first, from 0 to 1.
+- `minFirst`: The least width of the first pane, or its least height.
+- `minSecond`: The least width of the second pane, or its least height.
+- `onChanged`: Called with the new part of the first pane as the handle moves.
+- `semanticLabel`: The name of the handle for a screen reader; null says "Resize the panes" in the user's language.
 
 API: [StudioSplitView](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioSplitView-class.html)
 

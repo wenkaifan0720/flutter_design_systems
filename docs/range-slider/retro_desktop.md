@@ -145,11 +145,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Lower and upper prices on the track.
-- `max`: Largest allowed price.
-- `valueLabel`: Formats the selected price in dollars.
-- `label`: Names the price range.
-- `onChanged`: Receives the updated bounds.
+- `values`: The two values.
+- `max`: The greatest value.
+- `valueLabel`: Writes a value for a screen reader; null writes the number.
+- `label`: The label above it.
+- `onChanged`: Called with the new values; null disables it.
 
 API: [RetroDesktopRangeSlider](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopRangeSlider-class.html)
 

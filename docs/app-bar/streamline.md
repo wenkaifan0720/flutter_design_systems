@@ -56,9 +56,9 @@ void main() => runApp(
 ## Parameters
 
 - `title`: The page's name.
-- `leading`: A key before the title; null shows Back when the route can pop.
-- `actions`: Keys at the end of the bar.
-- `automaticallyImplyLeading`: Whether a Back key shows when the route can pop.
+- `leading`: A button before the title; null shows a back button on a page that can go back.
+- `actions`: Buttons after the title.
+- `automaticallyImplyLeading`: Whether it shows a back button when `leading` is null.
 
 API: [StreamlineAppBar](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineAppBar-class.html)
 

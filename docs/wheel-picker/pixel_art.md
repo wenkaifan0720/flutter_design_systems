@@ -63,11 +63,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The columns for a selection.
-- `selection`: The row chosen in each column.
-- `onChanged`: Called with the whole selection; null turns it off.
-- `semanticLabel`: Its name, for a screen reader.
-- `visibleItemCount`: How many rows show.
+- `columns`: The columns.
+- `selection`: The index of the chosen value in each column.
+- `onChanged`: Called with the new indexes; null disables it.
+- `semanticLabel`: The name for a screen reader.
+- `visibleItemCount`: How many values of a column show at once.
 
 API: [PixelWheelPicker](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelWheelPicker-class.html)
 

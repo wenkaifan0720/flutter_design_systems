@@ -57,14 +57,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The chosen time.
-- `onChanged`: Called with the new time, or null when it is cleared. Null disables the field.
-- `labelText`: The label above the field.
-- `helperText`: Help under the field.
-- `errorText`: An error message under the field. The outline turns red.
-- `showSeconds`: Whether to show seconds as well.
-- `alwaysUse24HourFormat`: Whether to use the 24-hour format. Null follows the device.
-- `semanticLabel`: The name of the field, for a screen reader. By default the label.
+- `value`: The time; null while it isn't complete.
+- `onChanged`: Called with the time when it is complete, and with null when a part of it is deleted; null disables it.
+- `labelText`: The label.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `showSeconds`: Whether it has seconds too.
+- `alwaysUse24HourFormat`: Whether it uses 24 hours; as the device does when null.
+- `semanticLabel`: The name for a screen reader; `labelText` when null.
 
 API: [SpectrumTimeField](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumTimeField-class.html)
 

@@ -17,45 +17,54 @@ Package: [`pixel_art_ui`](https://pub.dev/packages/pixel_art_ui), added with `fl
 ```dart
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 
-// Three tiles in a row: a figure steps down a whole size where its tile is
-// too narrow for it.
+// Side by side the tiles are equally high and their numbers have one size.
+// Where there is no room, they stand one under another.
 class ReadWeeklyFigures extends StatelessWidget {
   const ReadWeeklyFigures({super.key});
 
+  static const _stats = [
+    PixelStat(
+      label: 'Revenue',
+      value: r'$12,400',
+      change: '12%',
+      trend: PixelStatTrend.up,
+      comparison: 'vs last month',
+    ),
+    PixelStat(
+      label: 'Refunds',
+      value: r'$310',
+      change: '25%',
+      trend: PixelStatTrend.down,
+      increaseIsPositive: false,
+      comparison: 'vs last month',
+    ),
+    PixelStat(label: 'Focus time', value: '15h 45m', comparison: 'this week'),
+  ];
+
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 640),
-    child: const Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 16,
-      children: [
-        Expanded(
-          child: PixelStat(
-            label: 'Revenue',
-            value: r'$12,400',
-            change: '12%',
-            trend: PixelStatTrend.up,
-            comparison: 'vs last month',
-          ),
-        ),
-        Expanded(
-          child: PixelStat(
-            label: 'Refunds',
-            value: r'$310',
-            change: '25%',
-            trend: PixelStatTrend.down,
-            increaseIsPositive: false,
-            comparison: 'vs last month',
-          ),
-        ),
-        Expanded(
-          child: PixelStat(
-            label: 'Focus time',
-            value: '15h 45m',
-            comparison: 'this week',
-          ),
-        ),
-      ],
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 720),
+      child: LayoutBuilder(
+        builder: (context, box) => box.maxWidth < 520
+            ? const Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
+                children: _stats,
+              )
+            : PixelStatGroup(
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      for (final stat in _stats) Expanded(child: stat),
+                    ],
+                  ),
+                ),
+              ),
+      ),
     ),
   );
 }
@@ -69,14 +78,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What the figure is ("Revenue"); a screen reader hears it as the name.
-- `value`: The figure as it is read ("$12,400").
-- `change`: How much it moved, without a sign ("12%").
-- `trend`: Which way it went: up, down or flat.
-- `increaseIsPositive`: Whether a rise is good; false where lower is better.
-- `comparison`: What it is measured against ("vs last month").
-- `footnote`: A line under it ("Updated 5 min ago").
-- `history`: Earlier values, drawn as a sparkline and heard as historySummary.
+- `label`: The label.
+- `value`: The number as text.
+- `change`: How much it changed, without a sign.
+- `trend`: Whether it went up, went down or stayed the same.
+- `increaseIsPositive`: Whether more is good; false for costs or errors.
+- `comparison`: What the `change` is compared with, such as "than last week".
+- `footnote`: A note below it.
+- `history`: The earlier values, with the oldest first, for a small chart.
 
 API: [PixelStat](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelStat-class.html)
 

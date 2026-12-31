@@ -63,12 +63,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: Its columns.
-- `rows`: Its rows, a cell's text per column.
-- `minWidth`: The least width it keeps before it scrolls sideways.
-- `cellBuilder`: What the cell at a row and a column (their indexes) shows, in place of its text.
-- `size`: Carbon's row height: xs 24, sm 32, md 40, lg 48 (Carbon's default), xl 64.
-- `style`: Overrides, over `CarbonThemeData.tableStyle`: the cells' text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the lines (the ruled one under the headings and the light ones between rows: `RawStyle.side`, else `RawStyle.sideColor`), each cell's padding (`RawStyle.padding`) and its size.
+- `columns`: The columns.
+- `rows`: The rows, with a text for each column.
+- `minWidth`: The least width of the table; where there is less room it scrolls sideways.
+- `cellBuilder`: Builds a cell from the indexes of its row and column, in place of its text.
+- `size`: The height of a row, from 24 to 64.
+- `style`: Its style, over `CarbonThemeData.tableStyle`.
 
 API: [CarbonTable](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonTable-class.html)
 

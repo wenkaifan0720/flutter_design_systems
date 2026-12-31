@@ -60,12 +60,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows, in order.
-- `onReorder`: Moves the row at `from` to `to`, an index in the list without it.
-- `itemBuilder`: What a row shows, beside its handle.
-- `labelOf`: What a screen reader calls a row.
-- `shrinkWrap`: Whether the list is as tall as its rows (in a page that scrolls).
-- `style`: Its style, over BrutalThemeData.reorderableListStyle.
+- `items`: The items, in their order.
+- `onReorder`: Called when a row was moved, with its old index and its new one, counted without the row itself.
+- `itemBuilder`: Builds the content of a row, beside its handle.
+- `labelOf`: The name of a row for a screen reader.
+- `shrinkWrap`: Whether the list is as high as its rows, as in a page that scrolls.
+- `style`: Its style, over `BrutalThemeData.reorderableListStyle`.
 
 API: [BrutalReorderableList](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalReorderableList-class.html)
 

@@ -57,9 +57,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `segments`: Available reporting periods in reading order.
-- `selected`: Period currently selected.
-- `onChanged`: Receives the chosen period.
+- `segments`: The choices, in order.
+- `selected`: The chosen value.
+- `onChanged`: Called with the value chosen; null disables the control.
 
 API: [GlossSegmentedButton](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossSegmentedButton-class.html)
 

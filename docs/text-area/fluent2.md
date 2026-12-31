@@ -57,8 +57,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Optional spoken name. The surrounding Fluent2FormField supplies the visible and spoken label here.
-- `onChanged`: Recounts the lines when the note changes.
+- `semanticLabel`: The name for a screen reader; when null, the surrounding form field's label.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [Fluent2TextArea](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2TextArea-class.html)
 

@@ -59,7 +59,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `lines`: Number of placeholder text lines.
+- `lines`: How many lines there are.
 
 API: [TermSkeleton](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermSkeleton-class.html)
 

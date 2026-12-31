@@ -1,26 +1,25 @@
 # Archive, a preset of Civic
 
-A records office: serif headings, square corners throughout, 32-point checks and radios, hairline cards, a shallow edge and a thin link line.
+Like an archive: serif headings, square corners, large checkboxes, and thin lines around cards and under links.
 
 - Design system: [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic.md)
 - Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pub add civic_ui`
 
 ## What it changes
 
-- Corners: 8 px → square
+- Corner radius: 8 px → square
 - Button edge: 4 px → 2 px
 - Link underline: 1.2 px → 1 px
 - Notice line: 4 px → 6 px
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `CivicApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `CivicApp` the settings that `main` gives it.
 
 ```dart
 // Archive, a preset of Civic.
 // Add the package first: flutter pub add civic_ui
 import 'package:civic_ui/civic_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 CivicThemeData themeFor(Brightness brightness) => archive.theme(brightness);
 

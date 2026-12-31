@@ -44,9 +44,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: Its text; a screen reader hears it with what it names.
-- `child`: What it names.
-- `richMessage`: What the plate shows instead of `message`: a `Text.rich`, say.
+- `message`: The text.
+- `child`: The control.
+- `richMessage`: Shown instead of `message`, such as a `Text.rich`.
 
 API: [PixelTooltip](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelTooltip-class.html)
 

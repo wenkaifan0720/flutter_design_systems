@@ -69,9 +69,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Daily counts in chronological order.
-- `semanticLabel`: Names the series and period.
-- `cols`: Width in character cells. By default each value gets one cell.
+- `values`: The values, the oldest first.
+- `semanticLabel`: What it shows, as the name for a screen reader, which reads the values after it.
+- `cols`: Its width in cells; null gives each value a cell.
 
 API: [TermSparkline](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermSparkline-class.html)
 

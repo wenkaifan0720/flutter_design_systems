@@ -66,8 +66,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `width`: Width of one placeholder line.
-- `height`: Thickness of that line.
+- `width`: The width; null fills the available width, or is 160 where that has no limit, as in a `Row`.
+- `height`: The height.
 
 API: [ApplianceSkeleton](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceSkeleton-class.html)
 

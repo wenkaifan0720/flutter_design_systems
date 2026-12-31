@@ -65,11 +65,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `status`: The state it shows.
-- `title`: What it says first.
-- `message`: More text under it.
-- `icon`: Its icon; null: the state's own.
-- `actions`: Buttons under it.
+- `status`: What it says, which decides its colour and icon.
+- `title`: The title.
+- `message`: A text below the title, such as the reason or what to do.
+- `icon`: The icon; null uses that of the `status`.
+- `actions`: The buttons below the text.
 
 API: [LacquerStatusView](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerStatusView-class.html)
 

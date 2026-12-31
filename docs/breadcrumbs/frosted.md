@@ -64,7 +64,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Path from the outermost folder to the current location.
+- `items`: The steps.
 
 API: [FrostedBreadcrumb](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedBreadcrumb-class.html)
 

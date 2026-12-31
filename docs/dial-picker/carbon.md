@@ -48,12 +48,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The value the dial points at: 21 °C. A press or a drag points it at the pointer; null turns it off.
-- `min, max, step`: The scale round the arc: 10 to 30 °C by half degrees.
-- `pageStep`: Page Up and Page Down's change; null: a tenth of the range.
-- `format`: How the value is written in the middle, at the arc's ends and to a screen reader: '21.5 °C'.
-- `label`: What it sets, under the value: Living room. A screen reader hears it as the name unless semanticLabel is given.
-- `size`: The dial's width and height. Carbon's slider bent round an arc: a 4 px track, the stretch to the value in the slider's ink, its round thumb.
+- `value`: The value, from `min` to `max`.
+- `onChanged`: Called with each new value; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `step`: The distance between two values.
+- `pageStep`: How far Page Up and Page Down move it; null is a tenth of the range.
+- `format`: The text of a value, such as with a unit; null writes only the number.
+- `label`: The label below the value, also the name for a screen reader.
+- `size`: Its width and height.
 
 API: [CarbonDialPicker](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonDialPicker-class.html)
 

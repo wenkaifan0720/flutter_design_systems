@@ -1,13 +1,13 @@
 # Print hand, a preset of Sketch
 
-Neat printed letters in ballpoint on dotted paper: rounded corners, dotted fills, lines that bow a little.
+Neat printed letters in ballpoint on dotted paper, with round corners and dotted fills.
 
 - Design system: [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch.md)
 - Package: [`sketch_ui`](https://pub.dev/packages/sketch_ui), added with `flutter pub add sketch_ui`
 
 ## What it changes
 
-- Corners: square → 6 px
+- Corner radius: square → 6 px
 - Line thickness: 100% → 80%
 - Line wobble: 100% → 80%
 - Fill: hatched → dots
@@ -15,13 +15,12 @@ Neat printed letters in ballpoint on dotted paper: rounded corners, dotted fills
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `SketchApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `SketchApp` the settings that `main` gives it.
 
 ```dart
 // Print hand, a preset of Sketch.
 // Add the package first: flutter pub add sketch_ui
 import 'package:sketch_ui/sketch_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 SketchThemeData themeFor(Brightness brightness) =>
     printHandStyle(printHandPalette(brightness));

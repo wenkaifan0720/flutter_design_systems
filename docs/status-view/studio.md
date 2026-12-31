@@ -59,10 +59,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that describes the failure.
-- `message`: Explains the failure.
-- `onAction`: Handles the retry action.
-- `actionLabel`: The label on the recovery action.
+- `title`: The title.
+- `message`: A text below the title, as the reason or what to do.
+- `onAction`: Called when the button is pressed.
+- `actionLabel`: The label of the button.
 
 API: [StudioStatusView](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioStatusView-class.html)
 

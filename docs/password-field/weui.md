@@ -52,21 +52,21 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Its text; its own when null.
-- `focusNode`: Its focus; its own when null.
-- `labelText`: Its name, before what is in it.
-- `hintText`: Words in the empty field.
-- `helperText`: A line of help under it.
-- `errorText`: What is wrong, in place of `helperText`.
-- `onChanged`: Called with the text as it changes.
-- `onSubmitted`: Called with the text on Enter.
+- `controller`: The controller of the text; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `labelText`: The label.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `onChanged`: Called with the text when it changes.
+- `onSubmitted`: Called with the text when Enter is pressed.
 - `enabled`: Whether it can be used.
-- `autofocus`: Whether it takes the focus when the page opens.
-- `hideOnBlur`: Whether the letters are dots again when the field loses the focus.
-- `textInputAction`: The key at the corner of the on-screen keyboard.
-- `autofillHints`: What a password manager may fill in; take `AutofillHints.newPassword` where an account is made.
-- `required`: Whether it has to be filled in.
-- `semanticLabel`: Its name for a screen reader, where no `labelText` shows one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `hideOnBlur`: Whether the password is hidden again when the field loses the focus.
+- `textInputAction`: What the button for done on an on-screen keyboard says.
+- `autofillHints`: What a password manager can fill in.
+- `required`: Whether it must be filled in.
+- `semanticLabel`: The name for a screen reader; `labelText` when null.
 
 API: [WePasswordField](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WePasswordField-class.html)
 

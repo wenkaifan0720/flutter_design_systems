@@ -60,9 +60,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Hour and minute of the reminder.
-- `onChanged`: Receives the updated reminder time.
-- `mode`: Selects the time controls.
+- `value`: The day and the time; null for none yet.
+- `onChanged`: Called with the new value; null disables it.
+- `mode`: Whether it picks a day, a time or both.
 
 API: [LedgerDatePicker](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerDatePicker-class.html)
 

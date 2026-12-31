@@ -60,8 +60,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: How much is done, from 0 to 1. Null shows that work goes on when the amount is unknown.
-- `semanticLabel`: What is in progress, for a screen reader.
+- `value`: How much is done, from 0 to 1; null if it isn't known.
+- `semanticLabel`: The name for a screen reader.
 
 API: [NothingProgressBar](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingProgressBar-class.html)
 

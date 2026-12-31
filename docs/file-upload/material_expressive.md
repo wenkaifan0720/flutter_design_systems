@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the attachment field.
-- `onBrowse`: Opens the browser’s file chooser.
-- `files`: Files already selected.
-- `onRemove`: Removes the chosen file from this example.
+- `labelText`: The label.
+- `onBrowse`: Called when the button is pressed, to open a file picker; null disables it.
+- `files`: The chosen files.
+- `onRemove`: Called with the index of a file when its button to remove it is pressed; null shows no such buttons.
 
 API: [ExpressiveFileUpload](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveFileUpload-class.html)
 

@@ -58,11 +58,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `header`: Names the app beside its navigation on wider windows.
-- `destinations`: The destinations, each an icon and a label, in reading order.
-- `selectedIndex`: The place on screen.
-- `onDestinationSelected`: Receives the place the reader chooses.
-- `branches`: Builds each place’s first page; each place keeps its own pages, and choosing it again returns to its first.
+- `header`: What stands above the destinations in the rail and the sidebar: usually a `GlossBrand`.
+- `destinations`: The app's main pages, two to five.
+- `selectedIndex`: The selected destination; null keeps it inside, starting with the first.
+- `onDestinationSelected`: Called with the index of the destination pressed.
+- `branches`: The first page of each destination, in the same order; null in `GlossAppShell.router`.
 
 API: [GlossAppShell](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossAppShell-class.html)
 

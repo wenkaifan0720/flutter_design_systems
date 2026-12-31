@@ -1,4 +1,4 @@
-# Color picker
+# Colour picker
 
 A colour picker takes a colour and shows its hex code.
 
@@ -48,17 +48,17 @@ void main() => runApp(
 ## Parameters
 
 - `value`: The colour.
-- `onChanged`: Called with the colour as it changes; null turns it off.
-- `semanticLabel`: What a screen reader calls it.
-- `showAlpha`: Whether it can be made clear.
-- `showText`: Whether its number stands beside the square.
-- `presets`: Colours to choose from, by their names, under the panel.
-- `size`: How high it is.
+- `onChanged`: Called with the colour while it changes; null disables it.
+- `semanticLabel`: The name for a screen reader.
+- `showAlpha`: Whether the opacity can be chosen too.
+- `showText`: Whether its number, such as #1677FF, is shown beside it.
+- `presets`: Colours to choose from, shown below the panel, with their names.
+- `size`: The size.
 
 API: [AntColorPicker](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntColorPicker-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Each control is a Tab stop. The arrow keys move it by a step, with Shift by ten.
+- **Keyboard and focus.** In most design systems the area of shades is one Tab stop: Left and Right change the saturation, Up and Down the brightness, and with Shift they go ten steps at once. Each slider is another stop, and Page Up and Page Down move it by ten steps.
 - **Screen readers.** Each control is read with its name and its value.
 - **Direction and type.** The hexadecimal code is written from left to right in every language.

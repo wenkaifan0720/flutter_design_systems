@@ -67,9 +67,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `menus`: The menus. Each is a `HyperMenuEntry` whose `children` are its items; an item can have a `shortcut` or `isDestructiveAction`.
-- `semanticLabel`: The name of the bar, for a screen reader.
-- `style`: The feel for its menus: `corners` is how round they are, `lift` how strong their shadow is, and `press` how dark a name in the bar gets under a finger.
+- `menus`: The menus, each with its entries.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `HyperThemeData.menuStyle`: the background and the text of the menus, the corners and the space inside.
 
 API: [HyperMenuBar](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperMenuBar-class.html)
 

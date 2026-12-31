@@ -1,20 +1,20 @@
 # Mixing desk, a preset of Appliance
 
-A studio console: graphite plastic behind a perforated grille, a red signal, bar lamps, knurled knobs, a short key travel, compact controls.
+Like a mixing desk: dark grey plastic with holes, red as the accent, lamps like bars and compact controls.
 
 - Design system: [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md)
 - Package: [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`
 
 ## What it changes
 
-- Controls: standard → compact
-- Plastic: grain → perforated
+- Control size: standard → compact
+- Surface: grain → perforated
 - Lamps: dot → bar
-- Key travel: 1.5 px → 1 px
+- Button travel: 1.5 px → 1 px
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `ApplianceApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `ApplianceApp` the settings that `main` gives it.
 
 ```dart
 // Mixing desk, a preset of Appliance.

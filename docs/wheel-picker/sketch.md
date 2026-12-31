@@ -63,11 +63,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: Its columns, for the current `selection`.
-- `selection`: The chosen row of each column.
-- `onChanged`: Called with the new rows; null turns it off.
-- `semanticLabel`: What a screen reader calls it.
-- `visibleItemCount`: How many rows show.
+- `columns`: The columns.
+- `selection`: The index of the chosen row in each column.
+- `onChanged`: Called with the new `selection`; null disables it.
+- `semanticLabel`: The name for a screen reader.
+- `visibleItemCount`: How many rows are shown.
 
 API: [SketchWheelPicker](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchWheelPicker-class.html)
 

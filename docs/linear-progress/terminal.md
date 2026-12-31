@@ -61,10 +61,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Completed files divided by the total.
-- `semanticLabel`: Names the task the bar measures.
-- `cols`: Width of the progress track in character cells.
-- `showPercent`: Prints the completed percentage beside the track.
+- `value`: How far it is, from 0 to 1; null when that isn't known.
+- `semanticLabel`: What is going on, as the name for a screen reader.
+- `cols`: The width of the bar in cells, if there is room.
+- `showPercent`: Whether the percentage is shown.
 
 API: [TermProgressBar](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermProgressBar-class.html)
 

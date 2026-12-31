@@ -56,19 +56,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The choices.
-- `onSelected`: Called with the choice made.
-- `search`: Finds the choices for what is typed, in place of matching `options`. The list says that they are on their way, or that they did not come.
-- `debounceDuration`: How long typing has to rest before `search` runs; at every letter when null.
-- `displayStringForOption`: A choice's words.
-- `value`: The one chosen.
-- `labelText`: Its name, over it.
-- `hintText`: What stands in it while it is empty.
-- `helperText`: A line of help under it.
-- `errorText`: What is wrong, in place of `helperText`.
-- `allowClear`: Whether a cross empties it once there is something in it.
-- `requireSelection`: Whether words that are no choice go again as the field is left.
-- `isOptionEnabled`: Whether a choice can be made; all can when null.
+- `options`: The options, in order.
+- `onSelected`: Called with the selected option.
+- `search`: Finds the options for the typed text, such as on a server, instead of `options`.
+- `debounceDuration`: How long it waits after a key before it calls `search`; null doesn't wait.
+- `displayStringForOption`: The label of an option.
+- `value`: The selected option.
+- `labelText`: The label.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `allowClear`: Whether a button that deletes the text is shown when there is some.
+- `requireSelection`: Whether the field goes back to the selected option when it loses the focus and its text is no option.
+- `isOptionEnabled`: Whether an option can be selected; all can when null.
 
 API: [AntAutoComplete](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntAutoComplete-class.html)
 

@@ -60,13 +60,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The steps' names, in order (a `Text` takes `body-compact-01`).
-- `currentStep`: The step the reader is on, from 0; `steps`.length when all are done.
-- `invalidSteps`: The steps (from 0) that need fixing: Carbon's `warning` in `support-error` in place of their icon.
-- `disabledSteps`: The steps (from 0) that are off: their icon in `icon-disabled`, their name in `text-disabled` (Carbon's `disabled` step).
-- `secondaryLabels`: Text under a step's name, by step (from 0): Carbon's `secondaryLabel` (`.cds--progress-optional`), `label-01` in `text-secondary`, 28 down and 24 in, wrapping within the step.
-- `spaceEqually`: Whether the steps share the row's width (Carbon's `spaceEqually`) rather than standing 128 across each.
-- `style`: Overrides, over `CarbonThemeData.stepProgressStyle`, for each step's state (selected for the current one): the icon and the line of what is done or current (`RawStyle.iconColor`), the icon's size (`RawStyle.iconSize`) and the names (`RawStyle.foregroundColor`, `RawStyle.textStyle`).
+- `steps`: The names of the steps, each usually a `Text`.
+- `currentStep`: The index of the current step; the number of `steps` when all are done.
+- `invalidSteps`: The indexes of steps with an error.
+- `disabledSteps`: The indexes of steps that are disabled.
+- `secondaryLabels`: A second line for steps, by their index, such as "Optional".
+- `spaceEqually`: Whether the steps share the whole width; otherwise each is 128 wide, where there is room.
+- `style`: The style of a step, over `CarbonThemeData.stepProgressStyle`.
 
 API: [CarbonStepProgress](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonStepProgress-class.html)
 

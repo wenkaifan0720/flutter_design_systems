@@ -55,11 +55,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `page`: The current page, counted from 0.
-- `pageCount`: The number of pages.
-- `onChanged`: Called with the chosen page. Null disables the buttons.
-- `semanticLabel`: The name of the page buttons, for a screen reader.
-- `style`: The feel for the pages: `corners: 0` makes the background of the current one square, and `press` is how dark one gets under a finger.
+- `page`: The open page, from 0.
+- `pageCount`: How many pages there are.
+- `onChanged`: Called with the page to open; null disables it.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `HyperThemeData.paginationStyle`: the background and the numbers.
 
 API: [HyperPagination](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperPagination-class.html)
 

@@ -140,11 +140,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Lower and upper prices on the track.
-- `max`: Largest allowed price.
-- `format`: Formats the selected price in dollars.
-- `label`: Names the price range.
-- `onChanged`: Receives the updated bounds.
+- `values`: The start and the end of the range.
+- `max`: The highest value.
+- `format`: The text of a value, such as `$20`.
+- `label`: The label above it, also the name for a screen reader.
+- `onChanged`: Called with the new range; null disables it.
 
 API: [MinimalRangeSlider](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalRangeSlider-class.html)
 

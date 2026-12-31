@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The words over the well.
-- `options`: What it suggests as you type.
-- `onSelected`: Called with the option taken.
-- `value`: The option chosen, checked in the list.
-- `requireSelection`: Whether only an option may stand in the well.
+- `labelText`: The label above it.
+- `options`: The options it suggests.
+- `onSelected`: Called with the option that is selected.
+- `value`: The selected option.
+- `requireSelection`: Whether only an option can stay in the field.
 
 API: [PixelCombobox](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelCombobox-class.html)
 

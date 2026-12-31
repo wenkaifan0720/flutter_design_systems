@@ -47,15 +47,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: A list per row, in column order; null is a cell with no value, which the keys pass over.
-- `rowLabels, columnLabels`: The rows' and columns' names: Mon to Fri, 9 AM to 5 PM. The columns are thinned to those that fit.
-- `semanticLabel`: Its name, said first: Commits.
-- `min, max`: The colour scale's ends; by default the data's.
-- `valueFormat`: How a value is written in the readout, the legend and for a screen reader.
-- `showLegend`: Whether the steps from min to max stand under the grid.
-- `interaction`: Which touches and clicks pick a cell: dragOnly leaves a tap to a card that holds the heatmap.
-- `onShowTable`: Shows the values as a table ("Show data table").
-- `cells`: Behind a display window's glass: a recessed slot to each cell, lit in the display's figure colour at one of five strengths; the picked cell lights in the display's signal.
+- `values`: The values of each row, in the order of the columns; null for a cell without one.
+- `rowLabels`: The name of each row, as "Mon".
+- `columnLabels`: The name of each column, as "9 AM".
+- `semanticLabel`: The name for a screen reader, as "Glasses by hour".
+- `min`: The least value of the colours; null uses the least of `values`.
+- `max`: The largest value of the colours; null uses the largest of `values`.
+- `valueFormat`: How a value is written, below the grid too and for a screen reader.
+- `showLegend`: Whether the steps of the colours stand below the grid.
+- `interaction`: Which touches and clicks pick a cell.
+- `onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
 
 API: [ApplianceHeatmap](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceHeatmap-class.html)
 

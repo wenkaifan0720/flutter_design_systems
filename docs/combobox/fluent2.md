@@ -59,9 +59,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the field.
-- `options`: The three city suggestions.
-- `onChanged`: Commits the chosen city to the destination.
+- `semanticLabel`: The name for a screen reader; when null, the surrounding form field's label.
+- `options`: The options, in order.
+- `onChanged`: Called with the value of the chosen option; null disables it.
 
 API: [Fluent2Combobox](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Combobox-class.html)
 

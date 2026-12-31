@@ -101,11 +101,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `images`: The pictures the viewer turns through, from an ImageProvider or a builder.
-- `index`: Which of them this small picture shows.
-- `child`: Your own small picture, in place of the image’s.
-- `onPressed`: What a press does; null opens the viewer.
-- `semanticLabel`: What a screen reader says; null reads the picture’s title.
+- `images`: The images of the viewer.
+- `index`: The number of the image that is shown here.
+- `child`: A small picture of your own, in place of the image's.
+- `onPressed`: Called when pressed; null opens the image viewer.
+- `semanticLabel`: The name for a screen reader; null reads the title of the image.
 
 API: [AuroraThumbnail](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraThumbnail-class.html)
 

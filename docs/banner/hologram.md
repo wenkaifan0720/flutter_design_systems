@@ -59,13 +59,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: Its words.
-- `title`: A line over the words.
-- `tone`: What it is about: info, success, warning or danger.
-- `icon`: Its glyph; the tone's when null.
-- `actions`: Buttons at its end, under the words when the banner is narrow.
-- `onDismiss`: Shows a close key that calls this.
-- `style`: Overrides, over `HologramThemeData.bannerStyle`.
+- `message`: The text.
+- `title`: A title above the text.
+- `tone`: The status, which gives it its colour and its icon.
+- `icon`: The icon; null uses that of `tone`.
+- `actions`: Buttons at the end, or below the text when the banner is narrow.
+- `onDismiss`: Called by the button to close it; without it there is no such button.
+- `style`: Its style, over `HologramThemeData.bannerStyle`.
 
 API: [HologramBanner](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramBanner-class.html)
 

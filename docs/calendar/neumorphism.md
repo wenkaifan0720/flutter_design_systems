@@ -69,7 +69,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Owns the date limits, visible month and selected day.
+- `controller`: Holds the chosen days, the month and the limits.
 
 API: [NeumorphicCalendar](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicCalendar-class.html)
 

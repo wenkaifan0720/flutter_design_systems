@@ -66,10 +66,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: Named measurements in chronological order.
-- `xLabels`: Labels at the beginning and end of the plot.
-- `lines`: Number of text rows in the plot.
-- `semanticLabel`: Names the series and period.
+- `series`: The lines.
+- `xLabels`: The labels below the start and the end.
+- `lines`: Its height, in lines of the grid.
+- `semanticLabel`: What it shows, as the name for a screen reader; null reads the names of the lines.
 
 API: [TermLineChart](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermLineChart-class.html)
 

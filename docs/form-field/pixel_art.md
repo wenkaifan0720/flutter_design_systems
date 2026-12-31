@@ -50,11 +50,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The words over the well.
-- `helperText`: Help under the well.
-- `errorText`: What is wrong, under the well; it marks the field in error.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it; null when there is no error.
 - `onChanged`: Called as the text changes.
-- `validator`: Checks the text in a form; its answer shows as errorText does.
+- `validator`: Checks the text in a `RawForm` or a `Form` and returns the error, or null when it is good.
 
 API: [PixelTextField](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelTextField-class.html)
 

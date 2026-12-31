@@ -57,8 +57,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: Step labels in the order they are completed.
-- `currentStep`: Zero-based index of the current step.
+- `steps`: The names of the steps.
+- `currentStep`: The index of the current step, from 0; the number of `steps` when all are done.
 
 API: [BrutalStepProgress](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalStepProgress-class.html)
 

@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the attachment field.
-- `onChoose`: Opens the browser’s file chooser.
-- `files`: Files already selected.
-- `onRemove`: Removes the chosen file from this example.
+- `labelText`: The label above it.
+- `onChoose`: Opens your app's file picker; null disables it.
+- `files`: The files chosen.
+- `onRemove`: Removes a file; null leaves out the button.
 
 API: [GlossFileDrop](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossFileDrop-class.html)
 

@@ -63,8 +63,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `hintText`: Prompt shown before a query is entered.
-- `onChanged`: Filters the titles as the query changes.
+- `hintText`: Shown while the field is empty; the platform's word for search when null.
+- `onChanged`: Called when the text changes.
 
 API: [GlossSearchField](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossSearchField-class.html)
 

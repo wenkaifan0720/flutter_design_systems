@@ -42,10 +42,10 @@ void main() => runApp(
 
 - `context`: A context inside the app, below its navigator.
 - `builder`: Builds the content of the sheet.
-- `title`: The heading, with a close button beside it.
-- `edge`: The side the sheet slides in from. By default the right, or the left in a right-to-left language.
+- `title`: The title of the sheet.
+- `edge`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
 - `width`: The width of the sheet.
-- `actions`: Buttons at the bottom of the sheet.
+- `actions`: The buttons at the bottom of the sheet.
 
 API: [showNothingSideSheet](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/showNothingSideSheet.html)
 

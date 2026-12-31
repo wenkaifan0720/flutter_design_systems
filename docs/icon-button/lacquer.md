@@ -52,12 +52,12 @@ void main() => runApp(
 ## Parameters
 
 - `icon`: The icon.
-- `semanticLabel`: Its name to a screen reader.
-- `onPressed`: What a press does; null, off.
-- `style`: Overrides, over the theme's icon button style.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
-- `selected`: Whether it is on (a toggled tool): its icon in brass.
+- `semanticLabel`: The name for a screen reader.
+- `onPressed`: Called when pressed; null disables it.
+- `style`: Its style, over `LacquerThemeData.iconButtonStyle`.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `selected`: Whether it is on, for a button that switches something.
 
 API: [LacquerIconButton](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerIconButton-class.html)
 

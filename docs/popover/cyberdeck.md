@@ -41,12 +41,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `anchorBuilder`: Builds the anchor widget that opens the popover.
-- `overlayBuilder`: Builds the content inside the cut popover panel.
-- `controller`: Optional controller to open or close programmatically.
-- `placement`: Placement relative to the anchor.
-- `semanticLabel`: Semantic name for the popover surface.
-- `style`: Overrides, over `CyberdeckThemeData.menuStyle`.
+- `anchorBuilder`: Builds the button that opens it.
+- `overlayBuilder`: Builds what is in the panel.
+- `controller`: Opens and closes it from outside.
+- `placement`: Where it is beside the button.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `CyberdeckThemeData.popoverStyle` and `CyberdeckThemeData.menuStyle`.
 
 API: [CyberdeckPopover](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckPopover-class.html)
 

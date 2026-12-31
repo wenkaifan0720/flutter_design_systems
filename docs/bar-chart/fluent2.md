@@ -70,9 +70,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `bars`: Pairs a month name with its order count.
-- `semanticLabel`: Names the chart and period.
-- `height`: Sets the plot height.
+- `bars`: The bars, in order.
+- `semanticLabel`: What the chart shows, for a screen reader.
+- `height`: The height, with the labels.
 
 API: [Fluent2BarChart](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2BarChart-class.html)
 

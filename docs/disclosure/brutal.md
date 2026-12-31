@@ -40,12 +40,12 @@ void main() => runApp(
 ## Parameters
 
 - `title`: The heading.
-- `child`: What it shows when open.
-- `subtitle`: A line under the heading, in the muted colour.
-- `expanded`: Controls whether the detail is expanded. Leave it unset for internal state.
-- `initiallyExpanded`: Where its own state starts.
-- `onExpansionChanged`: Called with the state a press asks for.
-- `style`: Its style, over BrutalThemeData.disclosureStyle.
+- `child`: The content that is shown when it is open.
+- `subtitle`: A second line below the heading, in the colour of secondary text.
+- `expanded`: Whether it is open; null keeps its own state.
+- `initiallyExpanded`: Whether it is open at first, when it keeps its own state.
+- `onExpansionChanged`: Called with the new state on a tap.
+- `style`: The style of the heading, over `BrutalThemeData.disclosureStyle`.
 
 API: [BrutalDisclosure](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalDisclosure-class.html)
 

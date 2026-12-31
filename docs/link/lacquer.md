@@ -56,11 +56,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The label text.
-- `onPressed`: What a press does; null turns it off.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
-- `style`: Overrides, over `LacquerThemeData.textButtonStyle`: `foregroundColor` the text, `textStyle` their style.
+- `label`: The text.
+- `onPressed`: Called when pressed; null disables it.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `style`: Its style, over `LacquerThemeData.textButtonStyle`.
 
 API: [LacquerLink](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerLink-class.html)
 

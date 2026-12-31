@@ -70,14 +70,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The columns with their cards.
-- `itemBuilder`: Builds what stands on a card.
-- `labelOf`: A card’s name for a screen reader.
-- `onMove`: Receives a card, where it was and where it goes. Your code moves it.
-- `canMove`: Whether a card may go to a place.
-- `keyOf`: Provides a stable identity for a card whose content changes.
-- `onActivate`: Runs when the reader opens a card.
-- `columnWidth`: A column’s width.
+- `columns`: The columns, in order.
+- `itemBuilder`: Builds the content of a card.
+- `labelOf`: The name of a card, for a screen reader.
+- `onMove`: Called with the move the user made; null keeps the cards in their places.
+- `canMove`: Whether a card can go to a place; null allows all.
+- `keyOf`: What identifies a card on the board; null uses the card's item itself.
+- `onActivate`: Called when a card is pressed, or Enter with the focus on it; null does nothing.
+- `columnWidth`: The width of a column when they don't all fit.
 
 API: [ClayBoard](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayBoard-class.html)
 

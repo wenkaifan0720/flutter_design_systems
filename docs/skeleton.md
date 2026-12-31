@@ -65,19 +65,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `avatar`: Whether a disc stands before the lines.
-- `title`: Whether a shorter line stands over them.
-- `rows`: How many lines there are.
-- `round`: Whether the ends are round.
-- `active`: Whether the light goes over it.
-- `semanticLabel`: What a screen reader says: "Loading". Say it on one of several.
+- `avatar`: Whether there is a circle before the lines.
+- `title`: Whether there is a title above the lines.
+- `rows`: The number of lines.
+- `round`: Whether the corners are fully round.
+- `active`: Whether a light moves over it.
+- `semanticLabel`: The name for a screen reader, such as "Loading"; null says nothing.
 
 API: [AntSkeleton](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntSkeleton-class.html)
 
 ## Parameters of AntSkeleton.block
 
-- `width`: How wide it is; its own width when null.
-- `height`: How high a block is.
+- `width`: The width.
+- `height`: The height of a block.
 
 API: [AntSkeleton.block](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntSkeleton/block.html)
 

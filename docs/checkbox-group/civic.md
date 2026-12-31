@@ -69,14 +69,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The question, the group's legend.
-- `helperText`: Says how to answer, under the legend.
-- `errorText`: Says what to fix; the group stands on Civic's error rule.
-- `options`: Orders, Messages and Offers, in reading order.
-- `labelOf`: Each option's words.
-- `value`: The ticked options.
-- `onChanged`: Called with the ticked options after a press.
-- `selectAllLabel`: Adds a box over the options that ticks or clears them all.
+- `labelText`: The question.
+- `helperText`: The help text under the question.
+- `errorText`: The error text; null when there is no error.
+- `options`: The options, in order.
+- `labelOf`: The label of an option.
+- `value`: The checked options; when null, the group keeps them itself.
+- `onChanged`: Called with the checked options; null disables all of them.
+- `selectAllLabel`: The label of a checkbox above the options that checks all of them; null shows none.
 
 API: [CivicCheckboxGroup](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicCheckboxGroup-class.html)
 

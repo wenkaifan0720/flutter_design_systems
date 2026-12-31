@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the field.
-- `options`: The three city suggestions.
-- `onSelected`: Commits the chosen city to the destination.
+- `labelText`: The label above it.
+- `options`: The options, filtered by what is typed.
+- `onSelected`: Called with the option that is selected.
 
 API: [MinimalCombobox](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalCombobox-class.html)
 

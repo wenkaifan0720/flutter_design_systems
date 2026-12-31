@@ -57,9 +57,9 @@ void main() => runApp(
 ## Parameters
 
 - `label`: The main action's label.
-- `onPressed`: The main action; null turns the main key off (the menu key stays).
-- `actions`: The menu's actions.
-- `menuLabel`: What a screen reader calls the menu key.
+- `onPressed`: Called when the button is pressed; null disables it, but not the menu.
+- `actions`: The actions in the menu.
+- `menuLabel`: The menu button's name for a screen reader.
 
 API: [PixelSplitButton](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelSplitButton-class.html)
 

@@ -59,11 +59,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The words over the well.
-- `items`: The choices.
-- `value`: The chosen value; null shows hintText.
-- `onChanged`: Called with a new choice; null turns the select off.
-- `hintText`: The words in the well when nothing is chosen.
+- `labelText`: The label above it.
+- `items`: The options, in order.
+- `value`: The chosen value.
+- `onChanged`: Called with the new value; null disables it.
+- `hintText`: Shown while nothing is selected.
 
 API: [PixelSelect](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelSelect-class.html)
 

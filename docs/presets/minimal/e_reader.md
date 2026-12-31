@@ -1,19 +1,19 @@
 # E-reader, a preset of Minimal
 
-A screen of paper and ink: a book typeface, firm outlines, no shadow and no motion, and what is chosen printed in reverse.
+Like an e-reader: a book typeface, dark outlines, no shadows, no animation, and light on dark for what is selected.
 
 - Design system: [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md)
 - Package: [`minimal_ui`](https://pub.dev/packages/minimal_ui), added with `flutter pub add minimal_ui`
 
 ## What it changes
 
-- Corners: 8 px → 10 px
-- Headings: Geist → Literata
-- Icon lines: 1.8 px → 2 px
+- Corner radius: 8 px → 10 px
+- Heading typeface: Geist → Literata
+- Icon line width: 1.8 px → 2 px
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `MinimalApp`. Stint adds the bold, underlined words and the thicker bar where something is late.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `MinimalApp` the settings that `main` gives it. Stint adds the bold, underlined words and the thicker bar where something is late.
 
 ```dart
 // E-reader, a preset of Minimal.

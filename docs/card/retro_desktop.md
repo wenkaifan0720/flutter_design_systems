@@ -52,10 +52,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `style`: Overrides the component’s themed appearance for this instance.
-- `title`: The heading displayed above the content.
-- `child`: The widget displayed inside this part.
-- `children`: The child widgets in reading order.
+- `style`: Its style, over the theme's.
+- `title`: The title.
+- `child`: What is in it.
+- `children`: Widgets below each other, in place of `child`.
 
 API: [RetroDesktopCard](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopCard-class.html)
 

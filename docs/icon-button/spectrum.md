@@ -50,18 +50,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: The icon, usually a `SpectrumIcon`.
-- `semanticLabel`: What the button does, for a screen reader.
-- `onPressed`: Called when the button is pressed. Null disables it.
-- `quiet`: Whether it has no background until you point at it.
-- `size`: How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`.
+- `icon`: An icon before the label.
+- `semanticLabel`: The name for a screen reader; the label when null.
+- `onPressed`: Called when pressed; null disables it.
+- `quiet`: Whether it has a background only on hover; when null, as in its group, or false without one.
+- `size`: The size; when null, that of its group, or medium without one.
 
 API: [SpectrumActionButton.icon](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumActionButton/icon.html)
 
 ## Parameters of SpectrumToggleButton.icon
 
 - `isSelected`: Whether it is on.
-- `onChanged`: Called with the new value.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [SpectrumToggleButton.icon](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumToggleButton/icon.html)
 

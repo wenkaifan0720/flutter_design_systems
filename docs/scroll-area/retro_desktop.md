@@ -65,12 +65,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Controls the scroll position. Give the child scroll view the same controller.
-- `child`: The scroll view, on controller.
-- `axis`: Which way it scrolls.
-- `semanticLabel`: Its name for a screen reader.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
+- `controller`: The scroll controller of `child`.
+- `child`: What scrolls.
+- `axis`: Whether it scrolls up and down or sideways.
+- `semanticLabel`: The name for a screen reader.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [RetroDesktopScrollArea](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopScrollArea-class.html)
 

@@ -57,12 +57,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: What the banner says.
-- `title`: A heading over the message.
-- `tone`: The lamp at its start: its glass and the sign on its lens (info, success, warning or danger). A danger banner is announced as it shows.
-- `icon`: A sign on the lens in place of the tone's own.
-- `actions`: Keys under the message.
-- `onDismiss`: Shows a close key; called when it is pressed.
+- `message`: The message.
+- `title`: A heading above `message`.
+- `tone`: What the message means, which gives the light its colour and icon.
+- `icon`: The icon on the light; null uses the one of `tone`.
+- `actions`: Buttons below the text.
+- `onDismiss`: Called by the close button; null shows no button.
 
 API: [StreamlineBanner](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineBanner-class.html)
 

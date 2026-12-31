@@ -59,8 +59,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The steps' names, in order.
-- `current`: The step under way, from 0; the length of `steps` when all are done.
+- `steps`: The names of the steps, in order.
+- `current`: The index of the current step; the length of `steps` when all are done.
 
 API: [PolariscopeStepProgress](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeStepProgress-class.html)
 

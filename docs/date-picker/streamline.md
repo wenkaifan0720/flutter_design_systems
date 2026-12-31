@@ -15,7 +15,6 @@ Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `
 ## Set a due date
 
 ```dart
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:streamline_ui/streamline_ui.dart';
 
 class SetDueDate extends StatefulWidget {
@@ -62,17 +61,17 @@ void main() => runApp(
 ## Parameters
 
 - `value`: The chosen day.
-- `onChanged`: Called with the day chosen, or null when cleared; null turns it off.
-- `firstDate`: The first day it offers.
-- `lastDate`: The last day it offers.
-- `label`: The words above the window.
+- `onChanged`: Called with the chosen day, or with null when it is cleared; null disables the field.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `label`: The label above it.
 - `hintText`: Shown while no day is chosen.
-- `helperText`: Help below the window.
-- `errorText`: An error below the window, in place of `helperText`.
-- `currentDate`: Today; the clock's day when null.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, shown instead of `helperText`.
+- `currentDate`: The day marked as today; null uses the device's date.
 - `selectableDayPredicate`: Whether a day can be chosen.
-- `clearable`: Whether the calendar offers a key to clear the day.
-- `focusNode`: The focus node.
+- `clearable`: Whether the calendar has a button that clears the day.
+- `focusNode`: The focus node; null creates one.
 
 API: [StreamlineDatePicker](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineDatePicker-class.html)
 

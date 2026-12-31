@@ -42,13 +42,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `first`: The pane on the reading-start side.
-- `second`: The pane beyond the divider.
-- `fraction`: Controls the fraction of the extent given to the first pane.
-- `initialFraction`: Sets the first pane’s starting fraction when uncontrolled.
-- `onChanged`: Receives the new split fraction.
-- `minFirst`: The minimum extent of the first pane.
-- `minSecond`: The minimum extent of the second pane.
+- `first`: What is at the start, or at the top.
+- `second`: What is at the end, or at the bottom.
+- `fraction`: The share of `first`, if you keep it yourself; null leaves that to the view.
+- `initialFraction`: The share of `first` that it begins with, for a view without `fraction`.
+- `onChanged`: Called with the new share of `first`.
+- `minFirst`: The least size of `first`, in logical pixels.
+- `minSecond`: The least size of `second`, in logical pixels.
 
 API: [TermSplitView](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermSplitView-class.html)
 

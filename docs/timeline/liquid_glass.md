@@ -64,7 +64,7 @@ void main() => runApp(
 
 - `entries`: The moments, the first at the top.
 - `index`: Which of `entries` is now: those before it have passed, those after it are to come.
-- `GlassTimelineEntry`: One moment: what happened, when, and more about it.
+- `GlassTimelineEntry`: One moment of a `GlassTimeline`: what happened, and when.
 
 API: [GlassTimeline](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassTimeline-class.html)
 

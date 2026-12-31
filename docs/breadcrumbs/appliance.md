@@ -64,7 +64,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `crumbs`: Path from the outermost folder to the current location.
+- `crumbs`: The pages, from the top one to the current one.
 
 API: [ApplianceBreadcrumb](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceBreadcrumb-class.html)
 

@@ -58,11 +58,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: What the card holds.
-- `onTap`: Called when the card is pressed; null: it is not a control.
-- `padding`: The padding round child.
-- `semanticLabel`: What a screen reader says for a pressable card.
-- `style`: This card's own style, over ClayThemeData.cardStyle.
+- `child`: The content.
+- `onTap`: Called when it is pressed; null for a card that isn't a button.
+- `padding`: The space between the card's edge and `child`.
+- `semanticLabel`: The name for a screen reader.
+- `style`: The style; it overrides `ClayThemeData.cardStyle`.
 
 API: [ClayCard](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayCard-class.html)
 

@@ -61,13 +61,13 @@ void main() => runApp(
 - `child`: What is on it.
 - `icon`: Comes before the `child`.
 - `tint`: A colour to dye it in, for the one thing that matters most on a screen.
-- `color`: The colour of what is on it; white on a tint when null. Give a dark one on yellow, mint and cyan, where white is hard to read.
+- `color`: The colour of what is on it, while it is on; when null it goes by the glass and the `tint`.
 - `size`: How large it is.
 - `kind`: Regular or clear glass.
 - `shape`: Its outline.
 - `semanticLabel`: What a screen reader calls it; the words on it when null.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [GlassButton](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassButton-class.html)
 

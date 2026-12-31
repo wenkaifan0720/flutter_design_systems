@@ -65,8 +65,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The pairs, in reading order.
-- `besideFrom`: The width from which the term shows beside its detail.
+- `entries`: The lines.
+- `besideFrom`: The width from which the description is beside its term.
 
 API: [ComicDescriptionList](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicDescriptionList-class.html)
 

@@ -61,11 +61,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Names the trend for a screen reader.
+- `label`: What it shows, for a screen reader, which also says the first and the last value.
 - `values`: The values, in order.
-- `valueLabel`: Says a value as text.
-- `width`: The line’s width.
-- `height`: The line’s height.
+- `valueLabel`: The text after the line, such as "31 this week"; the last value when null.
+- `width`: The width of the line.
+- `height`: The height of the line.
 
 API: [CivicSparkline](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicSparkline-class.html)
 

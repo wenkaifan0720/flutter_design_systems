@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `name`: Names the person and supplies the fallback initials where supported.
-- `image`: Their picture.
-- `size`: Its diameter.
+- `name`: The person's name, for the initials and for a screen reader.
+- `image`: The picture; null shows the initials.
+- `size`: The diameter.
 
 API: [StudioAvatar](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioAvatar-class.html)
 

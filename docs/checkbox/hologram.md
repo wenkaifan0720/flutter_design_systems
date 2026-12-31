@@ -55,12 +55,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Checked, unchecked, or (when `tristate`) null for mixed.
-- `onChanged`: Called with the next value; null turns it off.
-- `label`: Words beside it; a tap on them toggles it too.
-- `tristate`: Whether null (mixed) is one of its values.
-- `isError`: Whether it is in error: the danger light.
-- `semanticLabel`: What a screen reader says when there are no label words.
+- `value`: Whether it is ticked; null shows a dash, only with `tristate`.
+- `onChanged`: Called with the new value; null disables it.
+- `label`: The label beside it.
+- `tristate`: Whether null is one of its values.
+- `isError`: Whether it shows an error, in the danger colour.
+- `semanticLabel`: The name for a screen reader, when there is no `label`.
 
 API: [HologramCheckbox](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramCheckbox-class.html)
 

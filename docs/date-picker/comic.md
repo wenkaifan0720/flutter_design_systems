@@ -59,10 +59,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Selected due date.
-- `firstDate`: Earliest available date.
-- `lastDate`: Latest available date.
-- `onChanged`: Receives the chosen day.
+- `value`: The chosen day.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `onChanged`: Called with the chosen day; null disables it.
 
 API: [ComicDatePicker](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicDatePicker-class.html)
 

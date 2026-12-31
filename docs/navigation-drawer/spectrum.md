@@ -70,11 +70,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The pages to switch between, each with an icon and a label.
-- `selectedIndex`: The index of the page shown.
-- `onDestinationSelected`: Called with the index of the chosen page.
-- `header`: The app's name, above the items.
-- `footer`: Content at the foot.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the current destination.
+- `onDestinationSelected`: Called with the index of the pressed destination; null disables all of them.
+- `header`: Something above the destinations, such as the name of the app; not shown while it `isCollapsed`.
+- `footer`: Something at the bottom, such as an account; not shown while it `isCollapsed`.
 
 API: [SpectrumSideNavigation](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumSideNavigation-class.html)
 

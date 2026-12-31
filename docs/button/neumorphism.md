@@ -53,12 +53,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The widget shown on the control.
-- `onPressed`: Runs the action. Pass null to disable it.
-- `size`: Selects the size of the raised button.
-- `wide`: Lets the key take the available width.
-- `leading`: Places a widget before the label.
-- `busy`: Shows the activity state.
+- `child`: The label, usually a `Text`.
+- `onPressed`: Called when it is pressed; null disables it.
+- `size`: Its size.
+- `wide`: Whether it fills the available width; at the bottom of a page, only on a phone.
+- `leading`: A widget before the label, in place of `icon`.
+- `busy`: Whether the action is going on.
 
 API: [NeumorphicButton](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicButton-class.html)
 

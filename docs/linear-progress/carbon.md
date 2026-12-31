@@ -61,13 +61,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: How far, 0 to 1.
-- `label`: Carbon's `label`, over the track.
-- `helperText`: Carbon's `helperText`, under it.
-- `small`: Carbon's `small` size: a 4-high track.
-- `semanticLabel`: What it measures, for a screen reader; null: `label`.
-- `color`: The fill's colour; the style's `RawStyle.foregroundColor`, else `interactive`, when null.
-- `style`: Overrides, over `CarbonThemeData.progressStyle`: the track (`RawStyle.backgroundColor`), a frame (`RawStyle.side` colour, else `RawStyle.sideColor`), the fill's colour (`RawStyle.foregroundColor`), the track's height and width (`RawStyle.fixedSize`, `RawStyle.minimumSize`, `RawStyle.maximumSize`) and the motion the fill grows on (`RawStyle.motion`).
+- `value`: How much is done, from 0 to 1.
+- `label`: The label above it.
+- `helperText`: The help text under it.
+- `small`: Whether it is 4 high instead of 8.
+- `semanticLabel`: The name for a screen reader; null uses `label`.
+- `color`: The colour of the filled length; null uses the style's `foregroundColor`, or the accent colour.
+- `style`: Its style, over `CarbonThemeData.progressStyle`.
 
 API: [CarbonProgressBar](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonProgressBar-class.html)
 

@@ -65,11 +65,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `labels`: A label for each position along the horizontal axis.
-- `series`: The series name and ordered measurements.
-- `semanticLabel`: Names the chart and period.
-- `height`: Sets the plot height.
-- `format`: Formats numeric readings.
+- `labels`: A short label for each value.
+- `series`: The series.
+- `semanticLabel`: The name for a screen reader.
+- `height`: The height of the chart without its labels; null uses the style's size, or 180.
+- `format`: The text of a value; null writes it short, such as `1.2k`.
 
 API: [MinimalLineChart](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalLineChart-class.html)
 

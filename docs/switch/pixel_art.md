@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: What it switches, for a screen reader.
-- `value`: On or off.
-- `onChanged`: Called with the new value; null turns the switch off.
+- `semanticLabel`: The name for a screen reader.
+- `value`: Whether it is on.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [PixelSwitch](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelSwitch-class.html)
 

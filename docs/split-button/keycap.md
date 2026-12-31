@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The main action's label.
-- `onPressed`: The main action; null turns the main key off (the menu key stays).
+- `label`: The label of the first button.
+- `onPressed`: Called when the first button is pressed; null disables it, but not the menu.
 - `actions`: The menu's actions.
-- `menuLabel`: What a screen reader calls the menu key.
+- `menuLabel`: The name of the menu's button for a screen reader; null says "More options" in the user's language.
 
 API: [KeycapSplitButton](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapSplitButton-class.html)
 

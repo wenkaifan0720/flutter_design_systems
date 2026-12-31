@@ -62,9 +62,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: The cluster's name, for a screen reader.
-- `items`: The keys, joined edge to edge.
-- `iconsOnly`: Shows each key's glyph alone; its label is still read out.
+- `semanticLabel`: The name for a screen reader.
+- `items`: The buttons, in order.
+- `iconsOnly`: Whether buttons with an icon show only the icon.
 
 API: [PixelButtonGroup](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelButtonGroup-class.html)
 

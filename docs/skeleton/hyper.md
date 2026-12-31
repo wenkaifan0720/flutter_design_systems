@@ -65,10 +65,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `width`: The width of the bar. Null fills the row.
-- `height`: The height of the bar. `HyperSkeleton.circle` makes a round one.
-- `semanticLabel`: What is loading, for a screen reader.
-- `style`: `backgroundColor` is its grey, and `corners` is how round it is.
+- `width`: The width; null fills the width there is.
+- `height`: The height.
+- `semanticLabel`: The name for a screen reader; null leaves it out.
+- `style`: Its style, over `HyperThemeData.skeletonStyle`: the colour (`HyperStyle.backgroundColor`) and the corners.
 
 API: [HyperSkeleton](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperSkeleton-class.html)
 

@@ -67,10 +67,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `slices`: Names each category and its share of the total.
-- `semanticLabel`: Names the budget and plan.
-- `size`: Sets the diameter of the chart.
-- `thickness`: Sets the ring thickness.
+- `slices`: The slices.
+- `semanticLabel`: The name for a screen reader.
+- `size`: The width and height of the ring; null uses the style's size, or 168.
+- `thickness`: The thickness of the ring.
 
 API: [MinimalPieChart](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalPieChart-class.html)
 

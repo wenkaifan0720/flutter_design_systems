@@ -49,16 +49,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The value under the pointer.
-- `onChanged`: Called with each new value; null disables it.
+- `value`: The value, between `min` and `max`.
+- `onChanged`: Called with the new value while it changes; null disables it.
 - `min`: The lowest value.
 - `max`: The highest value.
-- `step`: The value between two marks.
-- `majorEvery`: Every how many marks a long, numbered one stands.
-- `format`: How a value reads, above the strip and to a screen reader.
-- `semanticLabel`: What a screen reader calls it.
-- `onChangeStart`: Called when a drag starts.
-- `onChangeEnd`: Called when a drag ends.
+- `step`: How much one step changes the value.
+- `majorEvery`: How many steps are between two numbers on the ruler.
+- `format`: Writes a value, such as "62.5 kg", also for a screen reader; the number when null.
+- `semanticLabel`: The name for a screen reader.
+- `onChangeStart`: Called with the value when the user starts to change it.
+- `onChangeEnd`: Called with the value when the user is done.
 
 API: [PolariscopeRulerPicker](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeRulerPicker-class.html)
 

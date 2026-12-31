@@ -90,11 +90,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The buttons, in reading order.
-- `semanticLabel`: The name of the toolbar, for a screen reader.
+- `children`: The buttons and other controls, in order.
+- `semanticLabel`: The name for a screen reader.
 - `direction`: Whether the buttons are in a row or in a column.
-- `overflowBuilder`: Builds a More button for the buttons that do not fit. Without it the row scrolls.
-- `framed`: Whether the toolbar has a background and an outline.
+- `overflowBuilder`: Builds the menu for the buttons without space, given their indexes in `children`.
+- `framed`: Whether it has a background and a border.
 
 API: [SpectrumToolbar](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumToolbar-class.html)
 

@@ -141,12 +141,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Lower and upper prices on the track.
-- `max`: Largest allowed price.
-- `startLabel`: Names the lower price.
-- `endLabel`: Names the upper price.
-- `semanticFormatterCallback`: Announces each price in dollars.
-- `onChanged`: Receives the updated bounds.
+- `values`: The range.
+- `max`: The largest value.
+- `startLabel`: The name of the lower knob for a screen reader.
+- `endLabel`: The name of the upper knob for a screen reader.
+- `semanticFormatterCallback`: Writes a value for a screen reader, as with its currency; null reads the number.
+- `onChanged`: Called with the new range; null disables it.
 
 API: [ApplianceRangeSlider](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceRangeSlider-class.html)
 

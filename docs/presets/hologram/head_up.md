@@ -1,21 +1,21 @@
 # Head-up display, a preset of Hologram
 
-A pilot’s instruments on the windscreen: one thin green line, square corners and nothing filled.
+Like the display in a pilot’s windscreen: one thin green line, square corners and nothing filled.
 
 - Design system: [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram.md)
 - Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flutter pub add hologram_ui`
 
 ## What it changes
 
-- Type: Sora → B612
-- Raster: 100% → 0%
+- Typeface: Sora → B612
+- Light lines: 100% → 0%
 - Glow: 100% → 60%
 - Depth: 100% → 0%
-- Rise: 100% → 0%
+- Light at the lower edge: 100% → 0%
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `HologramApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `HologramApp` the settings that `main` gives it.
 
 ```dart
 // Head-up display, a preset of Hologram.

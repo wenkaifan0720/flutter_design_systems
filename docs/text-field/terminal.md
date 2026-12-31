@@ -189,9 +189,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Visible name of the editable field.
-- `onChanged`: Updates the draft heading after each edit.
-- `suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `labelText`: The label, in the top of the frame.
+- `onChanged`: Called with the new text.
+- `suggestion`: The whole text as it could go on; what is still missing is shown after the caret, in grey.
 
 API: [TermTextField](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermTextField-class.html)
 

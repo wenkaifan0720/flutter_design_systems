@@ -63,8 +63,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `hintText`: Prompt shown before a query is entered.
-- `onChanged`: Filters the titles as the query changes.
+- `hintText`: Shown while it is empty.
+- `onChanged`: Called when the text changes.
 
 API: [ComicSearchField](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicSearchField-class.html)
 

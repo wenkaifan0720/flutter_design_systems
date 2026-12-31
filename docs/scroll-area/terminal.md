@@ -63,11 +63,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll position shared with the child scroll view.
-- `child`: Supplies the contents of the component.
-- `axis`: The direction the content scrolls.
-- `visibility`: Controls when the scrollbar is visible.
-- `semanticLabel`: Names the component for a screen reader.
+- `controller`: The scroll controller of `child`.
+- `child`: The scroll view.
+- `axis`: Whether it scrolls down or sideways.
+- `visibility`: When the scroll bar is shown.
+- `semanticLabel`: The name for a screen reader.
 
 API: [TermScrollArea](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermScrollArea-class.html)
 

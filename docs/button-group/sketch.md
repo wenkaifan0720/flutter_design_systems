@@ -58,9 +58,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The keys, in order.
-- `iconsOnly`: Whether the keys show their icons alone (each item needs an icon).
-- `style`: Overrides, over `SketchThemeData.buttonStyle`: `RawStyle.backgroundColor` the paper, `RawStyle.sideColor` the line, `RawStyle.foregroundColor` the text, `RawStyle.corners` the box's corners.
+- `items`: The buttons, in order.
+- `iconsOnly`: Whether the buttons show only their icons.
+- `style`: The style; it overrides `SketchThemeData.buttonGroupStyle` and `SketchThemeData.buttonStyle`.
 
 API: [SketchButtonGroup](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchButtonGroup-class.html)
 

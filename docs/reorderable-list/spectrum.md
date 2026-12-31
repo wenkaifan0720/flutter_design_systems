@@ -70,13 +70,13 @@ void main() => runApp(
 ## Parameters
 
 - `items`: The items, in order.
-- `onReorder`: Called with the old and the new position when an item is moved.
-- `labelOf`: The text of an item. A screen reader reads it too.
-- `itemBuilder`: Builds the content of a row. By default it shows the item's text.
-- `keyOf`: A key that stays the same for an item. By default the item itself.
-- `longPressToDrag`: Whether you can press and hold anywhere on a row to pick it up.
-- `shrinkWrap`: Whether the list is only as tall as its rows. When false it fills the space and scrolls.
-- `controller`: The scroll controller of the list.
+- `onReorder`: Called to move the item at `from` to `to`.
+- `labelOf`: The label of an item, for its row and for a screen reader.
+- `itemBuilder`: Builds the content of a row; the label when null.
+- `keyOf`: The key of an item, different for each; the item itself when null.
+- `longPressToDrag`: Whether a long press on a row moves it.
+- `shrinkWrap`: Whether it is as tall as its rows; when false, it fills its parent and scrolls.
+- `controller`: The controller for scrolling; null creates one.
 
 API: [SpectrumReorderableList](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumReorderableList-class.html)
 

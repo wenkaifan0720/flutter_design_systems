@@ -60,12 +60,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The day chosen.
+- `value`: The chosen day; null shows `hintText`.
 - `firstDate`: The first day that can be chosen.
-- `lastDate`: The last.
-- `onChanged`: Called with the day chosen; null turns it off.
-- `labelText`: The label above the well.
-- `currentDate`: Today; the clock's when null.
+- `lastDate`: The last day that can be chosen.
+- `onChanged`: Called with the chosen day; null disables it.
+- `labelText`: The label above it.
+- `currentDate`: The day marked as today; null takes the device's date.
 
 API: [KeycapDateField](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapDateField-class.html)
 

@@ -65,10 +65,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The rows.
-- `header`: A header over the slab.
-- `footer`: A note under the slab.
-- `dividerIndent`: Where the grooves between rows start; by default the first row's text.
+- `children`: The rows, in order.
+- `header`: The heading above the card.
+- `footer`: A text below the card.
+- `dividerIndent`: The space before the lines between the rows; null begins them at the text of the first row.
 
 API: [ClayGroup](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayGroup-class.html)
 

@@ -39,13 +39,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What it is about.
-- `child`: What it opens to.
+- `title`: The title.
+- `child`: The content, shown while it is open.
 - `subtitle`: A line under the title.
-- `expanded`: Controls whether the detail is expanded. Leave it unset for internal state.
-- `initiallyExpanded`: Whether it starts open, when it holds its own.
+- `expanded`: Whether it is open; null keeps the state inside.
+- `initiallyExpanded`: Whether it is open at first, while `expanded` is null.
 - `onExpansionChanged`: Called with whether it is now open.
-- `style`: Its own style, over GlossThemeData.disclosureStyle.
+- `style`: Its style, over `GlossThemeData.disclosureStyle`.
 
 API: [GlossDisclosure](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossDisclosure-class.html)
 

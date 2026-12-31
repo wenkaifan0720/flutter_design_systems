@@ -69,7 +69,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The steps, first to last.
+- `entries`: The events, the first one first.
 
 API: [RetroDesktopTimeline](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopTimeline-class.html)
 

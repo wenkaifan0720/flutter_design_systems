@@ -58,8 +58,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Destination name shown to the reader.
-- `onPressed`: Opens the guide or returns to the library.
+- `label`: The text.
+- `onPressed`: Called when pressed; null disables it.
 
 API: [RetroDesktopLink](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopLink-class.html)
 

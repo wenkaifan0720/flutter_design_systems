@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the choice.
-- `value`: Whether a receipt is requested.
-- `onChanged`: Updates the request when the checkbox changes.
+- `semanticLabel`: The name for a screen reader.
+- `value`: Whether it is checked; null is partly checked, with `tristate`.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [ExpressiveCheckbox](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveCheckbox-class.html)
 

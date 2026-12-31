@@ -59,9 +59,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: What it shows now. A new value changes what stands here.
-- `builder`: Builds what a value looks like.
-- `alignment`: Where the old and the new meet while the size changes.
+- `value`: What is shown; another value starts the animation.
+- `builder`: Builds the widget for a value.
+- `alignment`: Where the widgets are while the size changes; null keeps the place of the old one.
 
 API: [TermSwap](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermSwap-class.html)
 

@@ -41,12 +41,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: Where the sheet is raised from.
-- `builder`: Builds what the sheet holds.
-- `title`: Names the sheet, as its heading.
-- `actions`: Buttons at the sheet’s foot.
-- `snapSizes`: The heights the sheet rests at, as shares of the screen.
-- `isDismissible`: Whether a tap on the scrim closes it.
+- `context`: A context inside the app, below its navigator.
+- `builder`: Builds the content of the sheet.
+- `title`: The title of the sheet.
+- `actions`: The buttons at the bottom of the sheet.
+- `snapSizes`: The heights the sheet can stop at, as fractions of the screen's height.
+- `isDismissible`: Whether the user can close the sheet without one of its buttons.
 
 API: [showCivicBottomSheet](https://pub.dev/documentation/civic_ui/latest/civic_ui/showCivicBottomSheet.html)
 

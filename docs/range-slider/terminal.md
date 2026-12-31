@@ -148,12 +148,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Lower and upper prices on the track.
-- `max`: Largest allowed price.
-- `semanticFormatterCallback`: Formats the selected price in dollars.
-- `startLabel`: Names the lower price.
-- `endLabel`: Names the upper price.
-- `onChanged`: Receives the updated bounds.
+- `values`: The range.
+- `max`: The greatest value.
+- `semanticFormatterCallback`: Writes a value for a screen reader.
+- `startLabel`: The name of the lower thumb for a screen reader.
+- `endLabel`: The name of the upper thumb for a screen reader.
+- `onChanged`: Called with the new range; null disables it.
 
 API: [TermRangeSlider](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermRangeSlider-class.html)
 

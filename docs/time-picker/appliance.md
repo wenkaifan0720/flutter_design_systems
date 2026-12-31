@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Hour and minute of the reminder.
-- `onChanged`: Receives the updated reminder time.
+- `value`: The time.
+- `onChanged`: Called with the new time; null disables it.
 
 API: [ApplianceTimePicker](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceTimePicker-class.html)
 

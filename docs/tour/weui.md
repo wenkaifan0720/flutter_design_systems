@@ -88,12 +88,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The stops, in order.
-- `step`: The stop that is shown; null when no tour runs.
-- `onStepChanged`: Called with the next stop, or null when the tour ends.
+- `steps`: The steps, in order.
+- `step`: The index of the current step; null when the tour isn't running.
+- `onStepChanged`: Called with the index of the next step, and with null when the tour ends.
 - `child`: The page.
-- `onFinish`: Called when Done is pressed on the last stop.
-- `onSkip`: Called when Skip is pressed.
+- `onFinish`: Called when the user finishes the last step.
+- `onSkip`: Called when the user skips the rest.
 
 API: [WeTour](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeTour-class.html)
 

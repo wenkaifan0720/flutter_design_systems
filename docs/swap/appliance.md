@@ -59,9 +59,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: What it shows now. A new value changes what stands here.
-- `builder`: Builds what a value looks like.
-- `alignment`: Where the old and the new meet while the size changes.
+- `value`: The value; another one starts the change.
+- `builder`: Builds the widget for a value.
+- `alignment`: Where the widgets stand while the size changes; null keeps the place of the old one.
 
 API: [ApplianceSwap](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceSwap-class.html)
 

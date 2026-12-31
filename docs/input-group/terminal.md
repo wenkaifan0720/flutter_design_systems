@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the value and its unit.
-- `suffixText`: Fixed kilogram unit beside the editable value.
-- `onChanged`: Receives only the editable portion.
-- `keyboardType`: Requests a keyboard with decimal input.
+- `labelText`: The label, in the top of the frame.
+- `suffixText`: A fixed text after what is typed, such as "MB".
+- `onChanged`: Called with the new text.
+- `keyboardType`: The kind of keyboard.
 
 API: [TermTextField](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermTextField-class.html)
 

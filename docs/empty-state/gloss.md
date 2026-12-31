@@ -68,8 +68,8 @@ void main() => runApp(
 - `state`: The state.
 - `title`: What it means.
 - `message`: More about it.
-- `icon`: Supplies the component’s icon.
-- `actions`: Supplies the actions in reading order.
+- `icon`: The icon; the state's when null.
+- `actions`: Buttons, the main one first.
 
 API: [GlossStateView](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossStateView-class.html)
 

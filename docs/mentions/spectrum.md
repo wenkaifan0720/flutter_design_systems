@@ -99,9 +99,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `hueOf`: The colour behind a mention in the text. By default a pale grey.
-- `child`: The text field, with a RawMentionsController.
+- `triggers`: The signs, each with its list.
+- `hueOf`: The colour of an inserted name; grey when null.
+- `child`: The widget with the text field.
 
 API: [SpectrumMentions](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumMentions-class.html)
 

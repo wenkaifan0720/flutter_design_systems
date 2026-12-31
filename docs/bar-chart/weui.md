@@ -76,19 +76,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The series: each a `WeChartSeries` with a label and its points.
-- `categories`: The names along the x axis, one per point.
-- `semanticLabel`: What the chart shows, for a screen reader.
-- `valueFormat`: How a value is written on the axis and in the readout.
-- `height`: The chart's height.
-- `onActivePointChanged`: Receives the picked point as a pointer or the arrow keys move.
-- `horizontal`: Whether the categories run down and their amounts across: for long names, or many of them.
-- `highlighted`: The column that stands out while none is picked, such as today.
-- `emptyLabel`: What stands in the chart while there is no data.
-- `limit`: What is over this value is red: a budget, a goal not to pass.
-- `semanticSummary`: What a screen reader hears of the data; null: a sentence built from it.
-- `interaction`: What touches and clicks do: `WeChartInteraction.tapOnly` leaves drags to a list that scrolls.
-- `onShowTable`: Called when a screen reader asks for the data as a table.
+- `series`: The series.
+- `categories`: The categories below the chart.
+- `semanticLabel`: The name for a screen reader.
+- `valueFormat`: How values are written; as plain numbers when null.
+- `height`: The height without the legend; when null, 200, or as much as the rows of a horizontal bar chart need.
+- `onActivePointChanged`: Called with the picked point, and with null when none is picked.
+- `horizontal`: Whether the bars are horizontal.
+- `highlighted`: The point that is highlighted while none is picked, such as the one of today.
+- `emptyLabel`: The text when there are no values; "No results" in the app's language when null.
+- `limit`: A limit, such as a budget.
+- `semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.
+- `interaction`: Which gestures pick a point.
+- `onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
 
 API: [WeBarChart](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeBarChart-class.html)
 

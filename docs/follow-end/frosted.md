@@ -81,10 +81,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll controller of the list.
-- `newCount`: How many rows came while the reader was elsewhere.
-- `onFollowingChanged`: Receives whether the list follows its end.
-- `child`: The list.
+- `controller`: The controller of the list.
+- `newCount`: How many rows came since the reader scrolled away (`onFollowingChanged`); 0 shows no number.
+- `onFollowingChanged`: Called when the list stops following its end, and when it follows again.
+- `child`: The list that scrolls, with its newest row last.
 
 API: [FrostedFollowEnd](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedFollowEnd-class.html)
 

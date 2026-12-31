@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the single code entry.
-- `length`: Number of digits expected.
-- `onChanged`: Receives the whole value after each edit.
+- `labelText`: The label above it.
+- `length`: How many digits the code has.
+- `onChanged`: Called with the new code.
 
 API: [LedgerCodeField](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerCodeField-class.html)
 

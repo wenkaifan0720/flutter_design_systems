@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The label text.
-- `tone`: The roles it is drawn in.
-- `icon`: Supplies the component’s icon.
-- `style`: Stateful visual overrides before the badge theme.
+- `label`: The label.
+- `tone`: Its colour.
+- `icon`: An icon before the label.
+- `style`: Its style, over `ExpressiveThemeData.badgeTheme`.
 
 API: [ExpressiveTag](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveTag-class.html)
 

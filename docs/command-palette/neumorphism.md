@@ -60,8 +60,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `commands`: Searchable action names and callbacks.
-- `hintText`: Prompt in the search field.
+- `commands`: The commands, in order.
+- `hintText`: Shown while the search field is empty; null says "Search" in the user's language.
 
 API: [NeumorphicCommand](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicCommand-class.html)
 

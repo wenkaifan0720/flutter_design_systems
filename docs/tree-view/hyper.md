@@ -64,12 +64,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Holds the items and which of them are open.
-- `labelOf`: The text of an item.
-- `iconOf`: The icon of an item. Null shows none.
-- `onActivate`: Called when an item is opened with Enter, or when an item without children is tapped.
-- `semanticLabel`: The name of the tree, for a screen reader.
-- `style`: The feel for the rows: `press` is how dark one gets under a finger. Their text style, icons and least height can change too.
+- `controller`: The rows.
+- `labelOf`: The label of a row.
+- `iconOf`: Builds what is before the label of a row.
+- `onActivate`: Called when a row is opened with Enter, or when one without rows inside is pressed.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `HyperThemeData.treeStyle`: the background of the rows, the text, the icons, the corners, the smallest height and the mouse cursor.
 
 API: [HyperTree](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperTree-class.html)
 

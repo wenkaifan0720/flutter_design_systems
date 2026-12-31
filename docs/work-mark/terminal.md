@@ -83,8 +83,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: Waiting, working, needs you, paused, done or failed.
-- `semanticLabel`: What a screen reader says in place of the state.
+- `state`: Where the work is.
+- `semanticLabel`: The name for a screen reader; null reads the `state`, and an empty text makes it skip the mark.
 
 API: [TermWorkMark](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermWorkMark-class.html)
 

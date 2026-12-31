@@ -89,5 +89,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;latest&#47;minimal_ui&#47;MinimalFollowEnd-class.html">MinimalFollowEnd API ↗</a></div>
-  <dl><div><dt><code>controller</code></dt><dd>The scroll controller of the list.</dd></div><div><dt><code>new<wbr>Count</code></dt><dd>How many rows came while the reader was elsewhere.</dd></div><div><dt><code>on<wbr>Following<wbr>Changed</code></dt><dd>Receives whether the list follows its end.</dd></div><div><dt><code>child</code></dt><dd>The list.</dd></div></dl>
+  <dl><div><dt><code>controller</code></dt><dd>The controller of the scroll view in <code>child</code>.</dd></div><div><dt><code>new<wbr>Count</code></dt><dd>How many rows are new since the reader scrolled away, for the button to show.</dd></div><div><dt><code>on<wbr>Following<wbr>Changed</code></dt><dd>Called with false when the list stops following its end, and with true when it follows it again.</dd></div><div><dt><code>child</code></dt><dd>The scroll view, with its newest row last.</dd></div></dl>
 </section>

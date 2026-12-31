@@ -189,9 +189,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Visible name of the editable field.
-- `onChanged`: Updates the draft heading after each edit.
-- `suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `semanticLabel`: The name for a screen reader; when null, `labelText` or else `hintText`.
+- `onChanged`: Called with the new text.
+- `suggestion`: How the text could go on: the whole text, with what is typed at its beginning.
 
 API: [ExpressiveTextField](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveTextField-class.html)
 

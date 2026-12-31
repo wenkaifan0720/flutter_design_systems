@@ -54,12 +54,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The sections, `StudioDisclosure`s in reading order; each one's `value` makes it a section the accordion keeps.
-- `multiple`: Whether several sections may be open at once; false opens one at a time.
-- `initiallyExpanded`: The values of the sections open at first.
-- `expanded`: The open sections' values, when the caller keeps them.
-- `onExpansionChanged`: Called with the open sections' values after a press.
-- `collapsible`: Whether the open section of a one-open accordion shuts on its own press.
+- `children`: The sections, in order.
+- `multiple`: Whether several sections can be open at once.
+- `initiallyExpanded`: The values of the sections open at first, when `expanded` is null.
+- `expanded`: The values of the open sections; null keeps them inside.
+- `onExpansionChanged`: Called with the values of the open sections.
+- `collapsible`: Whether the open section can be closed when `multiple` is false.
 
 API: [StudioAccordion](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioAccordion-class.html)
 

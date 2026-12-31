@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Name that stays with the note.
-- `onChanged`: Recounts the lines when the note changes.
-- `minLines`: Height of the empty editing area, in lines.
-- `maxLines`: Maximum visible lines before the text scrolls.
+- `labelText`: The label above it.
+- `onChanged`: Called with the new text after every change.
+- `minLines`: The smallest number of lines.
+- `maxLines`: The greatest number of lines; null for no limit.
 
 API: [BrutalTextField](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalTextField-class.html)
 

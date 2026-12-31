@@ -58,11 +58,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: What the card holds.
-- `hero`: Whether it is the screen's lead panel.
-- `onTap`: Called when the card is pressed; null for a card that is not a button.
-- `semanticLabel`: What a screen reader calls the card, when it is a button.
-- `style`: Overrides, over `CyberdeckThemeData.cardStyle`.
+- `child`: What is on the card.
+- `hero`: Whether it is the most important card of a page, with stripes and a stronger line.
+- `onTap`: Called when the card is pressed; null for a card that can't be.
+- `semanticLabel`: The name for a screen reader, if the card can be pressed.
+- `style`: Its style, over `CyberdeckThemeData.cardStyle`.
 
 API: [CyberdeckCard](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckCard-class.html)
 

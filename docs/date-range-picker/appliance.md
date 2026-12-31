@@ -17,7 +17,6 @@ Use the calendar arrows to reach later dates.
 
 ```dart
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class BookDates extends StatefulWidget {
   const BookDates({super.key});
@@ -71,7 +70,6 @@ void main() => runApp(
 
 ```dart
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class NamedRanges extends StatefulWidget {
   const NamedRanges({super.key});
@@ -133,11 +131,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Selected arrival and departure dates.
-- `firstDate`: First available day.
-- `lastDate`: Last available day.
-- `onChanged`: Receives the chosen interval.
-- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
+- `value`: The chosen range; null when there is none.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `onChanged`: Called with the range when its end is chosen; null disables it.
+- `namedRanges`: Ranges with a name, as "Last 7 days", to choose beside or above the calendar; none by default.
 
 API: [ApplianceDateRangePicker](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceDateRangePicker-class.html)
 

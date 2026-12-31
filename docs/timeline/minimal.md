@@ -67,8 +67,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The entries, in the order they print.
-- `emptyLabel`: What an empty log says, in the faint colour.
+- `entries`: The entries, in the order they are shown; usually the newest first.
+- `emptyLabel`: Shown when there are no entries; `MinimalLocalizations.noActivity` when null.
 
 API: [MinimalTimeline](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalTimeline-class.html)
 

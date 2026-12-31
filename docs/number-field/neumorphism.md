@@ -58,11 +58,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the quantity being adjusted.
-- `min`: Smallest quantity allowed.
-- `max`: Largest quantity allowed.
-- `value`: Current number of copies.
-- `onChanged`: Keeps the field and the total in sync.
+- `labelText`: The name for a screen reader; it doesn't show.
+- `min`: The smallest number; null sets no limit.
+- `max`: The largest number; null sets no limit.
+- `value`: The number; null if it is empty.
+- `onChanged`: Called with the new number, or with null when it is cleared; null disables the field.
 
 API: [NeumorphicNumberField](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicNumberField-class.html)
 

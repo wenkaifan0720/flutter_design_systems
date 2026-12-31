@@ -2,7 +2,7 @@
   <div class="section-title"><h2>Read a message</h2><a class="permalink" href="#read-message" aria-label="Link to Read a message">#</a></div>
   <p>Activate the message row to mark it read. Activate it again to return it to Unread.</p>
 
-  <p class="keyboard-note">Put rows in a <code>HyperListGroup</code>, which gives them their card. <code>HyperListTile.choice</code> shows what is chosen and opens the choice over itself, and <code>HyperListTile.link</code> does something at once.</p>
+  <p class="keyboard-note">Put rows in a <code>HyperListGroup</code>, which gives them their card. <code>HyperListTile<wbr>.choice</code> shows what is chosen and opens the choice over itself, and <code>HyperListTile<wbr>.link</code> does something at once.</p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Read a message example">
       <button type="button" role="tab" id="read-message-preview-tab" aria-selected="true" aria-controls="read-message-preview">Preview</button>
@@ -78,5 +78,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;hyper_design_ui&#47;latest&#47;hyper_design_ui&#47;HyperListTile-class.html">HyperListTile API ↗</a></div>
-  <dl><div><dt><code>title</code></dt><dd>The first line of the row.</dd></div><div><dt><code>subtitle</code></dt><dd>A second line in a softer grey.</dd></div><div><dt><code>leading</code></dt><dd>An icon or avatar before the text.</dd></div><div><dt><code>trailing</code></dt><dd>A value, icon or control at the end of the row.</dd></div><div><dt><code>on<wbr>Tap</code></dt><dd>Called when the row is tapped. Without it the row is not a button.</dd></div><div><dt><code>selected</code></dt><dd>Whether this is the chosen row.</dd></div><div><dt><code>enabled</code></dt><dd>Whether the row can be used.</dd></div><div><dt><code>show<wbr>Chevron</code></dt><dd>Whether an arrow at the end says that the row opens a page.</dd></div><div><dt><code>style</code></dt><dd>The feel for this row: <code>press</code> is how dark it gets under a finger. Its text style, icons, padding and least size can change too.</dd></div></dl>
+  <dl><div><dt><code>title</code></dt><dd>The title.</dd></div><div><dt><code>subtitle</code></dt><dd>The second line.</dd></div><div><dt><code>leading</code></dt><dd>What is before the title, such as an icon or a picture.</dd></div><div><dt><code>trailing</code></dt><dd>What is at the end, such as a switch or a value.</dd></div><div><dt><code>on<wbr>Tap</code></dt><dd>Called when pressed; null: it can&#39;t be pressed.</dd></div><div><dt><code>selected</code></dt><dd>Whether it is the chosen one.</dd></div><div><dt><code>enabled</code></dt><dd>Whether it can be used.</dd></div><div><dt><code>show<wbr>Chevron</code></dt><dd>Whether it has an arrow at its end, for a row that opens a page.</dd></div><div><dt><code>style</code></dt><dd>Its style, over <code>HyperThemeData<wbr>.listTileStyle</code>: the background, the text, the icons, the corners, the space inside, the smallest size and the mouse cursor.</dd></div></dl>
 </section>

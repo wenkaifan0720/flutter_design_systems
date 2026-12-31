@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Name of the primary action.
-- `onPressed`: Saves the current draft.
-- `actions`: Supplies the alternate save action.
-- `menuLabel`: Names the control that opens the alternate action.
+- `label`: The label: a `Text` or any widget.
+- `onPressed`: Called when the button is pressed; null disables it, but not the menu.
+- `actions`: The actions in the menu.
+- `menuLabel`: The name of the button that opens the menu, for a screen reader.
 
 API: [ApplianceSplitButton](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceSplitButton-class.html)
 

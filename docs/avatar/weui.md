@@ -59,10 +59,10 @@ void main() => runApp(
 ## Parameters
 
 - `initials`: One or two letters.
-- `size`: How wide it is.
-- `semanticLabel`: Their name for a screen reader, where it does not stand beside it.
-- `image`: Their picture, over the letters once it is there.
-- `active`: Whether they are at something now. Say what in words beside it.
+- `size`: The width and the height.
+- `semanticLabel`: The name for a screen reader, when no text beside it says it.
+- `image`: The picture.
+- `active`: Whether the person is active now.
 
 API: [WeAvatar](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeAvatar-class.html)
 

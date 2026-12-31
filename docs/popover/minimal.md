@@ -39,11 +39,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `anchor`: Builds the control that opens the popover.
-- `content`: Supplies the note inside the open panel.
-- `semanticLabel`: Names the panel for assistive technology.
-- `width`: Sets the preferred width of the open panel.
-- `side`: Chooses the preferred side of the anchor.
+- `anchor`: Builds the button.
+- `content`: Builds what the card holds; `close` closes it.
+- `semanticLabel`: The name of the card for a screen reader.
+- `width`: The width of the card.
+- `side`: The side of the button where the card opens.
 
 API: [MinimalPopover](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalPopover-class.html)
 

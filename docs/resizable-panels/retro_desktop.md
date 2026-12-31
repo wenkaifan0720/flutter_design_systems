@@ -44,16 +44,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `second`: The panes, start then end (or top then bottom).
-- `axis`: Which way they are laid out.
-- `initialFraction`: Where the bar starts, 0 to 1.
-- `minSecond`: The minimum extent of the second pane.
-- `onChanged`: Reports where the bar moved to.
-- `semanticLabel`: The bar's name for a screen reader.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Whether the bar takes the focus when it first appears and nothing else has it.
-- `first`: The pane on the reading-start side.
-- `minFirst`: The minimum extent of the first pane.
+- `second`: The pane at the end, or at the bottom.
+- `axis`: Whether the panes are beside or below each other.
+- `initialFraction`: How much of the space `first` has at the start, from 0 to 1.
+- `minSecond`: The least width of `second`, or its least height.
+- `onChanged`: Called with how much of the space `first` has.
+- `semanticLabel`: The name of the bar for a screen reader; null takes one in the app's language.
+- `focusNode`: The focus node of the bar; null creates one.
+- `autofocus`: Whether the bar takes the focus when it first appears.
+- `first`: The pane at the start, or at the top.
+- `minFirst`: The least width of `first`, or its least height.
 
 API: [RetroDesktopResizable](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopResizable-class.html)
 

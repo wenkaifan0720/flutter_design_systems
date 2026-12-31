@@ -55,8 +55,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `inset`: Where the line starts and ends.
-- `vertical`: Draws the divider vertically.
+- `inset`: Whether it keeps a space at its ends.
+- `vertical`: Whether it goes down and not across.
 
 API: [ExpressiveDivider](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveDivider-class.html)
 

@@ -67,14 +67,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The question, over the boxes.
-- `helperText`: Says how to answer.
-- `errorText`: Says what to fix, in red; each box's rule turns red.
-- `options`: Orders, Messages and Offers, in reading order.
-- `labelOf`: Each option's words.
-- `value`: The checked options.
-- `onChanged`: Called with the checked options after a press.
-- `selectAllLabel`: Adds a box over the options that checks or clears them all.
+- `labelText`: The label above the group.
+- `helperText`: The help text below the group.
+- `errorText`: The error text below the group, in red; null for none.
+- `options`: The values, in their order.
+- `labelOf`: The text beside the checkbox of a value.
+- `value`: The checked values.
+- `onChanged`: Called with the checked values after each change; null disables the group.
+- `selectAllLabel`: The text of the checkbox for all; null for none.
 
 API: [BrutalCheckboxGroup](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalCheckboxGroup-class.html)
 

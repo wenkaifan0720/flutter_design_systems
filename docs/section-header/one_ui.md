@@ -64,6 +64,11 @@ void main() => runApp(
 
 ## Parameters
 
+- `title`: The title.
+- `trailing`: What is at the end.
+- `dotted`: Whether there is a dotted line from the title to the end.
+- `style`: Its style, over `OneThemeData.sectionHeaderStyle`: the text and the space around it.
+
 API: [OneSectionHeader](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneSectionHeader-class.html)
 
 ## Shared behaviour

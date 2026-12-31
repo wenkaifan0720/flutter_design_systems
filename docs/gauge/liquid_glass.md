@@ -68,9 +68,9 @@ void main() => runApp(
 - `max`: The most value.
 - `style`: How it shows the value.
 - `label`: What it measures.
-- `valueLabel`: The value in words.
-- `minLabel`: The least value in words, at the start of the bar of `GlassGaugeStyle.linearCapacity`.
-- `maxLabel`: The most value in words, at its end.
+- `valueLabel`: The value as text.
+- `minLabel`: The lowest value as text, at the start of the bar of `GlassGaugeStyle.linearCapacity`.
+- `maxLabel`: The highest value as text, at its end.
 - `semanticLabel`: What a screen reader says for it, before the `label`.
 
 API: [GlassGauge](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassGauge-class.html)

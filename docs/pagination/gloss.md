@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: Total number of result pages.
-- `page`: Current page, counted from 0.
-- `onPageChanged`: Receives the requested page.
+- `pageCount`: How many pages.
+- `page`: The current page, from 0.
+- `onPageChanged`: Called with the page to go to; null disables it.
 
 API: [GlossPagination](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossPagination-class.html)
 

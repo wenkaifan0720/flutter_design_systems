@@ -82,10 +82,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows as they are now, in order.
-- `keyOf`: What tells one row from another, when the items themselves do not.
-- `itemBuilder`: Builds a row.
-- `spacing`: Space between rows.
+- `items`: The items, from the top.
+- `keyOf`: What tells one item from the others; null takes the item itself.
+- `itemBuilder`: Builds the row of an item.
+- `spacing`: The space between two rows.
 
 API: [LedgerAnimatedRows](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerAnimatedRows-class.html)
 

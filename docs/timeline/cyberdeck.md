@@ -67,6 +67,9 @@ void main() => runApp(
 
 ## Parameters
 
+- `items`: The events, from the top.
+- `style`: Its style, over `CyberdeckThemeData.timelineStyle`: `sideColor` or `side` is the line, `backgroundColor` the mark of an active event, `foregroundColor` the others, and `textStyle` is for the titles.
+
 API: [CyberdeckTimeline](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckTimeline-class.html)
 
 ## Shared behaviour

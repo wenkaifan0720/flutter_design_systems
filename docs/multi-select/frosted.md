@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the collection of selected tags.
-- `options`: Labels available to attach.
-- `values`: Labels already on the draft.
-- `onChanged`: Receives the updated collection after an addition or removal.
+- `labelText`: The label above the field.
+- `options`: The options.
+- `values`: The selected values.
+- `onChanged`: Called with the values after a change.
 
 API: [FrostedMultiSelect](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedMultiSelect-class.html)
 

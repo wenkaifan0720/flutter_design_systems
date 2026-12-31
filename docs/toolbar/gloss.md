@@ -87,9 +87,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the toolbar for assistive technology.
-- `iconsOnly`: Keys show their glyphs only; their labels become the screen reader's names.
-- `items`: Bold, Italic and Underline keys that stay sunk into the trough while `selected`, and Clear formatting.
+- `semanticLabel`: The toolbar's name for a screen reader.
+- `iconsOnly`: Whether only icons show; each item then needs one.
+- `items`: The buttons, in order.
 
 API: [GlossButtonGroup](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossButtonGroup-class.html)
 

@@ -63,12 +63,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `tone`: The kind of message: neutral, success, warning or danger. It sets the icon and its colour; danger adds a red outline.
-- `title`: What happened, in a few words.
-- `message`: What to do next.
-- `actions`: Buttons under the message.
-- `icon`: The icon above the title. By default it follows the tone.
-- `compact`: Whether to use a smaller icon and title, for a small panel.
+- `tone`: What kind of message it is.
+- `title`: What happened, in a short sentence.
+- `message`: More text below the title.
+- `actions`: The buttons, the main one first.
+- `icon`: The icon above the title; null takes that of the `tone`, which is none for a neutral one.
+- `compact`: Whether it is smaller, for a card or a list.
 
 API: [AuroraStatusView](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraStatusView-class.html)
 

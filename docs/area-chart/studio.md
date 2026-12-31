@@ -64,10 +64,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labels`: A label for each position along the horizontal axis.
-- `series`: The series name and ordered measurements.
-- `semanticLabel`: Names the chart and period.
-- `height`: Sets the plot height.
+- `labels`: The labels of the steps, along the bottom.
+- `series`: The series, each a line with an area below.
+- `semanticLabel`: The name for a screen reader, which reads it before the values.
+- `height`: The height.
 
 API: [StudioAreaChart](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioAreaChart-class.html)
 

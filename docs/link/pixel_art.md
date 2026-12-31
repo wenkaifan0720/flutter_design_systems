@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The text: usually a `Text`.
-- `onPressed`: Follows the link; null turns it off.
+- `label`: The text.
+- `onPressed`: Called when pressed; null disables it.
 
 API: [PixelLink](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelLink-class.html)
 

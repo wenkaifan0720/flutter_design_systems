@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: Total number of pages.
-- `index`: Zero-based position of the current page.
-- `onChanged`: Receives the position requested by a dot.
+- `count`: The number of pages.
+- `index`: The index of the current page.
+- `onChanged`: Called with the index of the page the user pressed; null only shows the lights.
 
 API: [AppliancePageDots](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/AppliancePageDots-class.html)
 

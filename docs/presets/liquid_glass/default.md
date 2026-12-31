@@ -1,13 +1,13 @@
-# Default, a preset of Liquid Glass
+# Default, how Liquid Glass looks without a preset
 
-A glass surface for Flutter that bends, scatters and lights the page behind it. An independent package, not affiliated with or endorsed by Apple.
+A design system for Flutter in the style of Apple's Liquid Glass: controls of glass that bend and blur the page under them. Not affiliated with or endorsed by Apple.
 
 - Design system: [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/liquid_glass.md)
 - Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design_ui), added with `flutter pub add liquid_glass_design_ui`
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `GlassApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `GlassApp` the settings that `main` gives it.
 
 ```dart
 // Liquid Glass as it ships.

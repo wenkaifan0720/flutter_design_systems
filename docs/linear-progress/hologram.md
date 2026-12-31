@@ -59,11 +59,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The amount done, 0 to 1; null while it is not known.
-- `tone`: A status its light speaks in.
-- `semanticLabel`: What a screen reader calls it.
-- `height`: The bar's thickness.
-- `style`: Overrides, over `HologramThemeData.progressStyle`.
+- `value`: How much is done, 0 to 1; null while it isn't known.
+- `tone`: The status whose colour it has.
+- `semanticLabel`: The name for a screen reader.
+- `height`: The height of the bar.
+- `style`: Its style, over `HologramThemeData.progressStyle`.
 
 API: [HologramProgress](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramProgress-class.html)
 

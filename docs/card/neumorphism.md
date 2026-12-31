@@ -52,12 +52,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The primary heading.
-- `subtitle`: Secondary information displayed beside the heading.
-- `trailing`: Optional content at the end of the card heading.
-- `gap`: Space between adjacent children, in logical pixels.
-- `children`: The content widgets, in reading order.
-- `style`: Overrides the component’s themed appearance for this instance.
+- `title`: The title.
+- `subtitle`: A second text at the end of the line, or below the title if there is no space.
+- `trailing`: A widget at the end of the title's line, such as a button.
+- `gap`: The space between the `children`.
+- `children`: The content, from top to bottom.
+- `style`: The style; it overrides `NeumorphicThemeData.cardStyle`.
 
 API: [NeumorphicCard](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicCard-class.html)
 

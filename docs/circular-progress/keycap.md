@@ -50,8 +50,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: What a screen reader hears.
-- `size`: Its diameter.
+- `semanticLabel`: The name for a screen reader.
+- `size`: The width and height.
 
 API: [KeycapSpinner](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapSpinner-class.html)
 

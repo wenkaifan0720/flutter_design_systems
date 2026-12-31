@@ -54,11 +54,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The page's name.
-- `leading`: What stands before it, in place of the button back.
-- `actions`: Buttons at its end.
-- `automaticallyImplyLeading`: Whether a page that can be left gets a button back.
-- `maxWidth`: How far its name and its buttons stand apart at most: as wide as what the page holds, in the middle of the bar. `double.infinity` puts them at the bar's ends.
+- `title`: The title of the page.
+- `leading`: Something before the title, instead of the back button.
+- `actions`: Buttons at the end.
+- `automaticallyImplyLeading`: Whether it has a back button when there is a page to go back to.
+- `maxWidth`: The greatest width of its content, which should be that of the page.
 
 API: [WeAppBar](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeAppBar-class.html)
 

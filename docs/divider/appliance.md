@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `indent`: The space before it.
-- `endIndent`: The space after it.
-- `vertical`: Whether it runs down instead of across.
-- `style`: Overrides the component’s themed appearance for this instance.
+- `indent`: The space before the line.
+- `endIndent`: The space after the line.
+- `vertical`: Whether the line is vertical.
+- `style`: Its style, over `ApplianceThemeData.listTileStyle`.
 
 API: [ApplianceDivider](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceDivider-class.html)
 

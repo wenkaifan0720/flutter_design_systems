@@ -56,13 +56,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Where the thumb is.
-- `min`: The least value.
-- `max`: The most.
-- `divisions`: How many steps; smooth when null.
-- `label`: The value's words, in a small window over the held thumb.
-- `semanticLabel`: Its name, for a screen reader.
-- `onChanged`: Called as it moves; null turns the slider off.
+- `value`: The value.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `divisions`: The number of steps; when null, any value can be chosen.
+- `label`: The value as a text, shown above the thumb while it is dragged.
+- `semanticLabel`: The name for a screen reader.
+- `onChanged`: Called with the new value while it changes; null disables it.
 
 API: [PixelSlider](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelSlider-class.html)
 

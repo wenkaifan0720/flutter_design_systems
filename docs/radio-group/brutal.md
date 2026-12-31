@@ -25,7 +25,7 @@ class ChooseDelivery extends StatefulWidget {
 }
 
 class _ChooseDeliveryState extends State<ChooseDelivery> {
-  String? delivery = 'Pickup';
+  String delivery = 'Pickup';
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
@@ -38,27 +38,28 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
           children: [
             const Text('Delivery method'),
             const SizedBox(height: 12),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final name in const ['Pickup', 'Courier'])
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    children: [
-                      BrutalRadio<String>(
-                        value: name,
-                        groupValue: delivery,
-                        semanticLabel: name,
-                        onChanged: (value) => setState(() => delivery = value),
+            RadioGroup<String>(
+              groupValue: delivery,
+              onChanged: (value) => setState(() => delivery = value!),
+              child: RawRadioGroupTraversal<String>(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final name in const ['Pickup', 'Courier'])
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        children: [
+                          BrutalRadio<String>(value: name, semanticLabel: name),
+                          // The radio already announces this visible label.
+                          ExcludeSemantics(child: Text(name)),
+                        ],
                       ),
-                      // The radio already announces this visible label.
-                      ExcludeSemantics(child: Text(name)),
-                    ],
-                  ),
-              ],
+                  ],
+                ),
+              ),
             ),
           ],
         ),
@@ -78,10 +79,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Spoken name of this option.
-- `value`: Value represented by this radio.
-- `groupValue`: Value currently shared by the group.
-- `onChanged`: Updates the current delivery method.
+- `semanticLabel`: The name for a screen reader, when no label beside it says it.
+- `value`: The value it stands for.
+- `enabled`: Whether it can be selected; null means yes in a `RadioGroup`, and outside of one when `onChanged` is set.
 
 API: [BrutalRadio](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalRadio-class.html)
 

@@ -61,12 +61,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The items in their current order.
-- `onReorder`: Receives the old index and the new index after removal.
-- `itemBuilder`: Builds the content for each item.
-- `labelOf`: Returns a readable name for an item.
-- `keyOf`: Provides a stable identity for an item as its position changes.
-- `shrinkWrap`: Sizes the list to its rows.
+- `items`: The items.
+- `onReorder`: Called to move an item from one index to another.
+- `itemBuilder`: Builds the content of a row, without its handle.
+- `labelOf`: The name of an item for a screen reader.
+- `keyOf`: What an item is recognised by; null uses the item itself.
+- `shrinkWrap`: Whether the list is only as high as its rows.
 
 API: [FrostedReorderableListView](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedReorderableListView-class.html)
 

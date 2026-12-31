@@ -52,11 +52,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: How many stars are filled.
-- `semanticLabel`: Its name, for a screen reader.
-- `onChanged`: Called with the new value; null turns it off.
-- `count`: How many stars.
-- `allowHalf`: Whether a half star can be given.
+- `value`: The number of filled stars.
+- `semanticLabel`: The name for a screen reader.
+- `onChanged`: Called with the new value; null disables it.
+- `count`: The number of all stars.
+- `allowHalf`: Whether half stars can be given.
 
 API: [PixelRating](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelRating-class.html)
 

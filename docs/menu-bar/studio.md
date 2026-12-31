@@ -62,7 +62,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `menus`: Top-level menus and their ordered commands.
+- `menus`: The menus, in order.
 
 API: [StudioMenuBar](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioMenuBar-class.html)
 

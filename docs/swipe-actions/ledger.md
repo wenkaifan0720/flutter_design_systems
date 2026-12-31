@@ -62,10 +62,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: Supplies the content inside the component.
-- `leading`: Acts revealed by dragging toward the end edge, the first nearest the start edge.
-- `trailing`: Acts revealed by dragging toward the start edge, the first nearest the end edge.
-- `initiallyOpen`: Starts with the trailing acts shown (the leading ones with none).
+- `child`: The row.
+- `leading`: The buttons at the start.
+- `trailing`: The buttons at the end.
+- `initiallyOpen`: Whether the row begins open, to show that it can be swiped.
 
 API: [LedgerSwipeActions](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerSwipeActions-class.html)
 

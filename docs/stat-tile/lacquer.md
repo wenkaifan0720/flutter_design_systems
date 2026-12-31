@@ -17,51 +17,63 @@ Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutte
 ```dart
 import 'package:lacquer_ui/lacquer_ui.dart';
 
-// Three tiles on one baseline: a row lines the figures up even where a name
-// wraps.
+// Side by side the tiles are equally high and their numbers have one size.
+// Where there is no room, they stand one under another.
 class ReadWeeklyFigures extends StatelessWidget {
   const ReadWeeklyFigures({super.key});
 
-  @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 640),
-    child: const Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
-      spacing: 16,
-      children: [
-        Expanded(
-          child: LacquerStat(
-            label: 'Revenue',
-            value: r'$12,400',
-            delta: '12%',
-            detail: 'vs last month',
-          ),
-        ),
-        Expanded(
-          child: LacquerStat(
-            label: 'Refunds',
-            value: r'$310',
-            delta: '25%',
-            deltaUp: false,
-            deltaGood: true,
-            detail: 'vs last month',
-          ),
-        ),
-        Expanded(
-          child: LacquerStat(
-            label: 'Focus time',
-            value: '15h 45m',
-            valueParts: [
-              RawStatValuePart('15'),
-              RawStatValuePart.unit('h'),
-              RawStatValuePart(' 45'),
-              RawStatValuePart.unit('m'),
-            ],
-            detail: 'this week',
-          ),
-        ),
+  static const _stats = [
+    LacquerStat(
+      label: 'Revenue',
+      value: r'$12,400',
+      delta: '12%',
+      detail: 'vs last month',
+    ),
+    LacquerStat(
+      label: 'Refunds',
+      value: r'$310',
+      delta: '25%',
+      deltaUp: false,
+      deltaGood: true,
+      detail: 'vs last month',
+    ),
+    LacquerStat(
+      label: 'Focus time',
+      value: '15h 45m',
+      valueParts: [
+        RawStatValuePart('15'),
+        RawStatValuePart.unit('h'),
+        RawStatValuePart(' 45'),
+        RawStatValuePart.unit('m'),
       ],
+      detail: 'this week',
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 720),
+      child: LayoutBuilder(
+        builder: (context, box) => box.maxWidth < 520
+            ? const Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
+                children: _stats,
+              )
+            : RawStatGroup(
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      for (final stat in _stats) Expanded(child: stat),
+                    ],
+                  ),
+                ),
+              ),
+      ),
     ),
   );
 }
@@ -75,15 +87,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What the figure is ("Revenue"); a screen reader hears it as the name.
-- `value`: The figure as it is read ("$12,400").
-- `valueParts`: The figure as runs of digits and units, so the units are set smaller ("15", "h", " 45", "m").
-- `delta`: How much it moved, without a sign ("12%").
+- `label`: What the number is.
+- `value`: The number as text, with its unit.
+- `valueParts`: The number in parts, so that a unit can be smaller, as `7`, `h`, ` 45` and `m`; null shows `value`.
+- `delta`: How much it changed, as text without a sign.
 - `deltaUp`: Whether it went up.
-- `deltaGood`: Whether the move is good; null, a rise is good. True for a fall where lower is better.
-- `detail`: What it is measured against ("vs last month").
-- `footnote`: A line under it ("Updated 5 min ago").
-- `history`: Earlier values, drawn as a sparkline and heard as historySummary.
+- `deltaGood`: Whether the change is good, which sets its colour; null takes `deltaUp`.
+- `detail`: What the change is compared with, such as "vs last month".
+- `footnote`: A note below it.
+- `history`: Earlier values for a small line chart, the oldest first.
 
 API: [LacquerStat](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerStat-class.html)
 

@@ -55,18 +55,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Where the thumb is.
-- `onChanged`: Called as it moves; null turns the slider off.
-- `min`: The least value.
-- `max`: The most.
-- `divisions`: How many steps the line has; smooth when null.
-- `semanticLabel`: Its name, for a screen reader.
-- `valueText`: The value as text, for a screen reader ("20 minutes").
-- `onChangeStart`: Called as a drag starts.
-- `onChangeEnd`: Called as it ends.
-- `focusNode`: The thumb's focus node.
-- `autofocus`: Whether it takes focus when it first appears.
-- `style`: Overrides, over `SketchThemeData.sliderStyle`: `RawStyle.backgroundColor` the colour of the stretch chosen and the thumb, `RawStyle.sideColor` the line.
+- `value`: The value.
+- `onChanged`: Called as the value changes; null disables the slider.
+- `min`: The smallest value.
+- `max`: The largest value.
+- `divisions`: How many steps it has, each with a mark; null moves freely.
+- `semanticLabel`: The name for a screen reader.
+- `valueText`: Writes the value for a screen reader, such as "20 minutes"; null reads the number.
+- `onChangeStart`: Called when a drag begins.
+- `onChangeEnd`: Called when a drag ends.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `style`: The style; it overrides `SketchThemeData.sliderStyle`.
 
 API: [SketchSlider](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchSlider-class.html)
 

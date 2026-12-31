@@ -59,15 +59,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The choices, in order.
-- `value`: The one chosen; null for none yet.
-- `onChanged`: Called with the choice made; null turns it off.
-- `labelText`: Its name, before what is chosen.
-- `hintText`: What stands in it while nothing is chosen.
-- `errorText`: What is wrong, in place of `helperText`.
-- `required`: Whether a choice has to be made.
-- `helperText`: A line of help under it.
-- `menuStyle`: The menu's look over `WeThemeData.menuStyle`.
+- `items`: The options, in order.
+- `value`: The selected value; null for none.
+- `onChanged`: Called with the new value; null disables it.
+- `labelText`: The label.
+- `hintText`: Shown while nothing is selected.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `required`: Whether it must be filled in.
+- `helperText`: The help text under it.
+- `menuStyle`: The style of the menu, over `WeThemeData.menuStyle`.
 
 API: [WeSelect](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeSelect-class.html)
 

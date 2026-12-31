@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `initials`: The letters displayed when an image is unavailable.
-- `image`: The image to show when available.
-- `size`: Sets the avatar’s size.
-- `name`: The person identified by this avatar.
+- `initials`: One or two letters.
+- `image`: A picture over the initials.
+- `size`: Its size.
+- `name`: What a screen reader reads; null reads the initials.
 
 API: [FrostedAvatar](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedAvatar-class.html)
 

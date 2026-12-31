@@ -69,10 +69,10 @@ void main() => runApp(
 
 - `onChoose`: Opens the app's file chooser; null when it can't be used.
 - `dragging`: Whether a file is being dragged over it.
-- `label`: What it says, in the page's ink.
-- `buttonLabel`: What its button says.
-- `semanticLabel`: What a screen reader calls it; the `label`'s and the `buttonLabel`'s words when null.
-- `GlassUploadRow`: A file on its way or there: its name, how much has gone, and a cross to stop it.
+- `label`: The text; "Drop files here" in the app's language when null.
+- `buttonLabel`: What its button says; "Choose", in the app's language, when null.
+- `semanticLabel`: What a screen reader calls it; the `label` and the `buttonLabel` when null.
+- `GlassUploadRow`: A file on its way, as a row under a `GlassFileDrop`: its name, how much has gone, a thin bar and a cross to stop it; a tick once it is there.
 
 API: [GlassFileDrop](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassFileDrop-class.html)
 

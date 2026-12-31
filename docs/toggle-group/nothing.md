@@ -57,14 +57,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The toggles, in reading order. Each is a `NothingSegment`.
-- `selected`: The values that are on.
-- `onSelectionChanged`: Called with the values that are on after a press. Null disables the group.
+- `options`: The options.
+- `selected`: The options that are on.
+- `onSelectionChanged`: Called with the options that are on; null disables all of them.
 - `multiSelectionEnabled`: Whether several can be on at once.
-- `emptySelectionAllowed`: Whether all of them can be off.
-- `iconsOnly`: Whether to show only the icons. A screen reader still reads the labels.
-- `expand`: Whether the toggles share the whole width.
-- `semanticLabel`: The name of the group, for a screen reader.
+- `emptySelectionAllowed`: Whether all can be off.
+- `iconsOnly`: Whether only the icons are shown, where an option has one.
+- `expand`: Whether they fill the width.
+- `semanticLabel`: The name for a screen reader.
 
 API: [NothingToggleGroup](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingToggleGroup-class.html)
 

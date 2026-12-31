@@ -52,12 +52,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The sections, `FrostedDisclosure`s each with a `value`, in reading order.
-- `multiple`: Whether more than one section may stand open; false here.
-- `initiallyExpanded`: The values of the sections open at first.
-- `expanded`: The open sections' values, when the caller keeps them.
-- `onExpansionChanged`: Called with the open sections' values after a press.
-- `collapsible`: Whether the open section may be shut again.
+- `children`: The `FrostedDisclosure`s, each with a value.
+- `multiple`: Whether several can be open.
+- `initiallyExpanded`: The values that are open at first, when your app doesn't keep them.
+- `expanded`: The values that are open, when your app keeps them.
+- `onExpansionChanged`: Called with the open values after a press.
+- `collapsible`: Whether the open one can be closed.
 
 API: [FrostedAccordion](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedAccordion-class.html)
 

@@ -57,8 +57,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The text on the tag.
-- `icon`: An icon before them.
+- `label`: The label.
+- `icon`: The icon before it.
 
 API: [RetroDesktopTag](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopTag-class.html)
 

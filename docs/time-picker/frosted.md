@@ -55,8 +55,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Hour and minute of the reminder.
-- `onChanged`: Receives the updated reminder time.
+- `value`: The time.
+- `onChanged`: Called with the time when a wheel stops; null disables it.
 
 API: [FrostedTimePicker](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedTimePicker-class.html)
 

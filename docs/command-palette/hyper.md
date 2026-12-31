@@ -63,9 +63,9 @@ void main() => runApp(
 ## Parameters
 
 - `context`: A context inside the app, below its navigator.
-- `commands`: The commands. Each `HyperCommand` has a label and `onPressed`, and can have a group, keywords and a shortcut.
-- `hintText`: The hint in the search field.
-- `style`: The feel for this palette: `corners` is how round it is, and `glass` changes it over a picture.
+- `commands`: The commands to search.
+- `hintText`: The hint in the empty search field.
+- `style`: The style of the palette, over the theme's.
 
 API: [showHyperCommandPalette](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/showHyperCommandPalette.html)
 

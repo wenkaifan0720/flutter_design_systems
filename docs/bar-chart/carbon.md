@@ -77,14 +77,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The series; a point's x is its category's index.
-- `categories`: The categories' names.
-- `semanticLabel`: The chart's name, for a screen reader.
-- `formatY`: A value as text.
-- `height`: Its height.
-- `semanticSummary`: What it shows, in a sentence, for a screen reader.
-- `onActivePointChanged`: Called as a category is picked (null when none is).
-- `style`: Overrides, over `CarbonThemeData.chartStyle`: the background behind it (`RawStyle.backgroundColor`), the axis line (`RawStyle.side`, else `RawStyle.sideColor`), the text on the axes and in the legend (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the first series' colour (`RawStyle.iconColor`; the others the theme's tones), the overlay behind a bar chart's picked category (`RawStyle.overlayColor`, hovered), the padding round the plot (`RawStyle.padding`), its size and the spring a pick moves on (`RawStyle.motion`).
+- `series`: The series.
+- `categories`: The names of the categories.
+- `semanticLabel`: The name for a screen reader.
+- `formatY`: The text of a value; null writes the plain number.
+- `height`: The height of the chart with its labels, but without the legend.
+- `semanticSummary`: What a screen reader reads about the data; null builds a sentence from it.
+- `onActivePointChanged`: Called with the point that is picked, or with null when none is.
+- `style`: Its style, over `CarbonThemeData.chartStyle`, as `CarbonLineChart.style`.
 
 API: [CarbonBarChart](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonBarChart-class.html)
 

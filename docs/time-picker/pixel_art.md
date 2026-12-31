@@ -57,12 +57,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The time; null is empty.
-- `onChanged`: Called with the new time; null turns it off.
-- `labelText`: What it asks for, over it.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it, in place of the help.
-- `alwaysUse24HourFormat`: Whether the clock runs to 24; as the platform says when null.
+- `value`: The time; null while the field is empty.
+- `onChanged`: Called with the new time; null disables it.
+- `labelText`: The label.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `alwaysUse24HourFormat`: Whether it shows 24 hours instead of AM and PM; null follows the platform.
 
 API: [PixelTimeField](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelTimeField-class.html)
 

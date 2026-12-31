@@ -41,10 +41,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `builder`: Builds the button that opens the popover. It is given a `RawOverlayAnchor` to open and close the popover with.
-- `content`: Builds the content. It is given a function that closes the popover.
-- `semanticLabel`: The name of the popover, for a screen reader.
-- `width`: The width of the popover.
+- `builder`: Builds the button.
+- `content`: Builds the content.
+- `semanticLabel`: The name for a screen reader.
+- `width`: The greatest width; a quarter more for touch.
 
 API: [SpectrumPopover](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumPopover-class.html)
 

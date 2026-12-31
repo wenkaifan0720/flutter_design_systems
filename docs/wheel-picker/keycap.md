@@ -63,10 +63,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `onChanged`: Called with the whole selection; null turns it off.
-- `semanticLabel`: Its name, for a screen reader.
-- `columns`: The columns for a selection.
-- `selection`: The row chosen in each column.
+- `onChanged`: Called with the new `selection`; null disables it.
+- `semanticLabel`: The name for a screen reader.
+- `columns`: Returns the columns.
+- `selection`: The index of the chosen row in each column.
 
 API: [KeycapWheelPicker](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapWheelPicker-class.html)
 

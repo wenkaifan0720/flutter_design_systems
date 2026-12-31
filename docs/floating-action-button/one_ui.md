@@ -62,10 +62,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: The icon on the button.
-- `onPressed`: Called when the button is pressed. Null disables it.
-- `semanticLabel`: The name of the action for a screen reader, when there is no label.
-- `label`: The text beside the icon.
+- `icon`: The icon.
+- `onPressed`: Called when pressed; null disables it.
+- `semanticLabel`: The name for a screen reader; null reads the `label`.
+- `label`: The label beside the icon.
 
 API: [OneFloatingActionButton](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneFloatingActionButton-class.html)
 

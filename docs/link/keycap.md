@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: Follows the link; null turns it off.
-- `child`: The text: usually a `Text`.
+- `onPressed`: Called when it is pressed; null disables it.
+- `child`: The text, usually a `Text`.
 
 API: [KeycapLink](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapLink-class.html)
 

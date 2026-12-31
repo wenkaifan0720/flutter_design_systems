@@ -60,11 +60,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What it says first.
-- `message`: A line on why, or what to do.
-- `icon`: The icon in the dish.
-- `actionLabel`: The way on's legend.
-- `onAction`: The way on.
+- `title`: The title.
+- `message`: A text below the title, as the reason or what to do.
+- `icon`: The icon; null uses Studio's own.
+- `actionLabel`: The label of the button.
+- `onAction`: Called when the button is pressed.
 
 API: [StudioStatusView](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioStatusView-class.html)
 

@@ -50,13 +50,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Its text, on one line (a `Text` takes the label style and fades at the line's end).
-- `selected`: Whether it is chosen.
-- `onSelected`: Called with the next value; null turns it off.
-- `icon`: A 16 icon before its text (Carbon's `renderIcon`).
-- `avatar`: A small picture before its text (a palette's swatch), 16 across; it replaces `icon`.
-- `semanticLabel`: Its name to a screen reader; null: `label`'s text.
-- `style`: Overrides, over `CarbonThemeData.chipStyle`, for its state (selected while chosen): its background (`RawStyle.backgroundColor`), a frame (`RawStyle.side`, else `RawStyle.sideColor`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`, each corner's step), `RawStyle.shadows`, its overlay (`RawStyle.overlayColor`), its text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the tick and icon (`RawStyle.iconColor`, `RawStyle.iconSize`) and the tick's spring (`RawStyle.motion`), its padding (`RawStyle.padding`), its size (`RawStyle.minimumSize`, `RawStyle.maximumSize`, `RawStyle.fixedSize`), its target (`RawStyle.tapTargetSize`), its pointer (`RawStyle.mouseCursor`) and the layers under and over it (`RawStyle.backgroundBuilder`, `RawStyle.foregroundBuilder`).
+- `label`: The label, usually a `Text`.
+- `selected`: Whether it is on.
+- `onSelected`: Called with the new value; null disables it.
+- `icon`: An icon before the label.
+- `avatar`: Something before the label in place of `icon`, 16 wide and high, such as a picture.
+- `semanticLabel`: The name for a screen reader; null uses the text of `label`.
+- `style`: Its style, over `CarbonThemeData.chipStyle`.
 
 API: [CarbonChip](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonChip-class.html)
 

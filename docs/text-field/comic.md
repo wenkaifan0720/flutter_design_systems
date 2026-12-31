@@ -189,9 +189,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Visible name of the editable field.
-- `onChanged`: Updates the draft heading after each edit.
-- `suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `labelText`: The label above it.
+- `onChanged`: Called when the text changes.
+- `suggestion`: How the text could go on: the whole text, with what is typed at its beginning.
 
 API: [ComicTextField](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicTextField-class.html)
 

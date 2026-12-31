@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The primary heading.
-- `note`: Secondary explanatory text.
+- `title`: The heading.
+- `note`: A small text after the heading.
 
 API: [ComicSectionHeader](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicSectionHeader-class.html)
 

@@ -70,14 +70,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The columns with their cards.
-- `itemBuilder`: Builds what stands on a card.
-- `labelOf`: A card’s name for a screen reader.
-- `onMove`: Receives a card, where it was and where it goes. Your code moves it.
-- `canMove`: Whether a card may go to a place.
-- `keyOf`: Provides a stable identity for a card whose content changes.
-- `onActivate`: Runs when the reader opens a card.
-- `columnWidth`: A column’s width.
+- `columns`: The columns, from the start.
+- `itemBuilder`: Builds the content of a card.
+- `labelOf`: The name of a card for a screen reader.
+- `onMove`: Called with a move; null doesn't let cards move.
+- `canMove`: Whether a card can go to a place; null allows all places.
+- `keyOf`: What identifies a card on the board; null uses the card itself.
+- `onActivate`: Called with a card on a tap or Enter; null does nothing.
+- `columnWidth`: The width of a column when not all fit; otherwise they share the width.
 
 API: [HologramBoard](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramBoard-class.html)
 

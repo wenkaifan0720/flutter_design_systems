@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: Total number of pages.
-- `page`: Zero-based position of the current page.
-- `onPageChanged`: Receives the position requested by a dot.
+- `pageCount`: How many pages there are.
+- `page`: The current page, counted from 0.
+- `onPageChanged`: Called with the page before or after the current one; null shows only the dots.
 
 API: [MinimalPageDots](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalPageDots-class.html)
 

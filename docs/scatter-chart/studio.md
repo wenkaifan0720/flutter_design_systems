@@ -66,14 +66,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The series (RawChartSeries), each a list of RawChartPoint(x, y).
-- `semanticLabel`: What a screen reader calls the chart.
-- `formatX`: Writes an x value ("4 y").
-- `formatY`: Writes a y value; or valueFormat.
-- `valueFormat`: Writes the y values with their unit (" kg").
-- `height`: The chart's height.
-- `onShowTable`: Adds "Show data table" for a screen reader.
-- `interaction`: What a tap or a drag does; hoverOnly lets a tap reach a card that holds it.
+- `series`: The series of points.
+- `semanticLabel`: The name for a screen reader.
+- `formatX`: Writes an x value; null writes the number in the user's language.
+- `formatY`: Writes a y value, in place of `valueFormat`.
+- `valueFormat`: Writes a y value with its unit; null writes the number in the user's language.
+- `height`: The height of the plot with its labels.
+- `onShowTable`: Called by a screen reader's "Show data table"; null has no such action.
+- `interaction`: What a finger or a click does: it picks a point, or, with `RawChartInteraction.dragOnly` or `RawChartInteraction.hoverOnly`, a tap goes to a card round it.
 
 API: [StudioScatterChart](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioScatterChart-class.html)
 

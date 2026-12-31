@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: Total number of result pages.
-- `page`: Current page, counted from 1.
-- `onChanged`: Receives the requested page.
+- `pageCount`: The number of pages.
+- `page`: The current page, from 1.
+- `onChanged`: Called with the page the user chose; null disables all buttons.
 
 API: [AppliancePagination](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/AppliancePagination-class.html)
 

@@ -117,12 +117,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The keys, with `HologramToolbarDivider`s between their groups.
-- `semanticLabel`: What a screen reader calls the toolbar.
-- `overflowBuilder`: Builds the key that holds the keys that don't fit.
-- `direction`: Whether it runs across or down.
-- `framed`: Whether it stands in a frame; false inside a bar of its own.
-- `style`: Overrides, over `HologramThemeData.toolbarStyle`.
+- `children`: The buttons and `HologramToolbarDivider`s.
+- `semanticLabel`: The name for a screen reader.
+- `overflowBuilder`: Builds the button for those that don't fit.
+- `direction`: Whether it goes across or down.
+- `framed`: Whether it has a frame; use false inside another bar.
+- `style`: Its style, over `HologramThemeData.toolbarStyle`.
 
 API: [HologramToolbar](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramToolbar-class.html)
 

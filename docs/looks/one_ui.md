@@ -1,10 +1,10 @@
 # One UI
 
-Flutter controls for one hand: a page rests with its name in an empty upper third, white groups on pale grey stand below, and round buttons float over them.
+A design system for Flutter based on One UI 9, made for one hand: large titles above, white groups within reach of the thumb. A page starts with its title in an empty upper third, so that what people press is lower down. It suits an app for a large phone, such as settings, health or a gallery.
 
 General: for apps that follow an established design language.
 
-An independent Flutter design system after One UI 9, not affiliated with or endorsed by Samsung.
+Not affiliated with or endorsed by Samsung.
 
 - Package: [`one_design_ui`](https://pub.dev/packages/one_design_ui)
 - Source: [packages/one_design_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/one_design_ui)
@@ -15,6 +15,8 @@ An independent Flutter design system after One UI 9, not affiliated with or endo
 ```sh
 flutter pub add one_design_ui
 ```
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
@@ -29,25 +31,21 @@ If your app has no folder for your agent yet, add `--agent` with its name: `clau
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';
 
-const tasks = [
-  'Water the plants',
-  'Call the printer',
-];
-
 void main() => runApp(
-  OneApp(
-    title: 'Hello',
+  const OneApp(
     home: OneScreen(
-      appBar: const OneSliverAppBar(
-        title: Text('Today'),
+      appBar: OneSliverAppBar(
+        title: Text('Books'),
       ),
       slivers: [
-        OneSliverListGroup(
-          itemCount: tasks.length,
-          itemBuilder: (context, index) =>
+        SliverToBoxAdapter(
+          child: OneListGroup(
+            children: [
               OneListTile(
-                title: Text(tasks[index]),
+                title: Text('Middlemarch'),
               ),
+            ],
+          ),
         ),
       ],
     ),
@@ -55,12 +53,72 @@ void main() => runApp(
 );
 ```
 
+## Build an app
+
+`OneApp` takes the place of `MaterialApp`; for a router there is `OneApp.router`. To keep your `MaterialApp`, put a `OneHost` in its `builder:`.
+
+`OneScaffold` is the frame of an app. It shows the main pages in a floating bar at the bottom of a phone, with the main action beside it, in a column of icons from 760 logical pixels wide and in a list with names from 1100. With `OneScaffold.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+Each page is a `OneScreen`, whose large title shrinks into the bar as it scrolls. Its content is at most 1200 wide; give a form or a page of settings `maxWidth: OneScreen.forms`. The main button of a page floats at the bottom: put `OneFootButtons` in `foot`.
+
+`OneTextField` takes part in Flutter's `Form`.
+
+## Change the colours
+
+`OneColors.from` makes all colours from one, as a phone does from its wallpaper. With `page: true` the page and the groups take a little of it too:
+
+```dart
+OneThemeData.light(
+  colors: OneColors.from(
+    const Color(0xFF3F8F5B),
+    page: true,
+  ),
+)
+```
+
+## Change the rest
+
+`OneFeel` holds the corners, the lines between rows, the empty space over a page, how thick a slider is, how much a press darkens and how deep the shadows are. Set it for the whole app, for one kind of component or for one:
+
+```dart
+// The whole app: no empty space over a page.
+OneApp(
+  feel: const OneFeel(headroom: 0),
+  home: const HomePage(),
+)
+
+// Every slider.
+OneThemeData.light(
+  sliderStyle: const OneFeel(track: 28).asStyle(),
+)
+
+// One group.
+OneListGroup(
+  style: const OneFeel(
+    corners: 0.5,
+    lines: false,
+  ).asStyle(),
+  children: rows,
+)
+```
+
+The theme also takes a `density`, a `typeface` of your own and `bar: OneBarPlace.fixed`, which puts a phone's bar at the bottom edge instead of floating.
+
+## Languages and accessibility
+
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- Give every control without text a `semanticLabel`.
+- A ring around the control shows the focus.
+- The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
+
+In a widget test that draws text, load the fonts first: `setUpAll(oneLoadFonts)`.
+
 ## Style presets
 
-Default is the package’s own.
+Default is how the package looks without a preset.
 
-- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/one_ui/default.md): Flutter controls for one hand: a page rests with its name in an empty upper third, white groups on pale grey stand below, and round buttons float over them.
-- [Compact](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/one_ui/compact.md): Smaller corners, titles without the room over them, and a bar that stays in its place.
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/one_ui/default.md)
+- [Compact](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/one_ui/compact.md): Smaller corners, no empty space above the titles, and a bar that is fixed to the bottom edge.
 
 Compact, as an example:
 

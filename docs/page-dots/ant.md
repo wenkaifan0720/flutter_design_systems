@@ -51,11 +51,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: How many pages there are.
-- `page`: The open page; the first is 0.
-- `onPageChanged`: Called with the page of a dot that is pressed; null: they only show.
-- `onPicture`: Whether it lies on a picture: its dots are white then.
-- `pageLabel`: What a screen reader says for a dot, given its page and how many there are.
+- `pageCount`: The number of pages.
+- `page`: The current page; the first is 0.
+- `onPageChanged`: Called with the page of the pressed dot; when null, the dots only show the page.
+- `onPicture`: Whether it is over a picture.
+- `pageLabel`: The name of a dot for a screen reader; such as "Page 2 of 5" in the app's language when null.
 
 API: [AntPageIndicator](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntPageIndicator-class.html)
 

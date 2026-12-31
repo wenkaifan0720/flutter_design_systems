@@ -79,9 +79,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: All the text so far.
-- `done`: Whether that is all of it.
-- `isNew`: Whether the words it starts with come in as well.
+- `text`: The text so far.
+- `done`: Whether no more text will come.
+- `isNew`: Whether the text it starts with comes in with a light too, as for the next paragraph of an answer.
 
 API: [StudioArrivingText](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioArrivingText-class.html)
 

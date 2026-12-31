@@ -61,11 +61,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The pairs: `HologramDescription`s, each a term and its details.
-- `stacked`: Whether each term stands over its details; null decides by width.
-- `termFlex`: The term's share of a line, beside its details.
-- `detailsFlex`: The details' share of a line.
-- `style`: Overrides, over `HologramThemeData.descriptionListStyle`.
+- `items`: The names and values.
+- `stacked`: Whether the values are below the names; null decides by the width.
+- `termFlex`: How much of a line the name takes, compared with `detailsFlex`.
+- `detailsFlex`: How much of a line the value takes, compared with `termFlex`.
+- `style`: Its style, over `HologramThemeData.descriptionListStyle`.
 
 API: [HologramDescriptionList](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramDescriptionList-class.html)
 

@@ -65,9 +65,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `width`: The width of the bar. Null fills the row.
-- `height`: The height of the bar. `NothingSkeleton.circle` makes a round one.
-- `semanticLabel`: What is loading, for a screen reader.
+- `width`: The width; null fills the width there is, or takes 160 in a `Row`.
+- `height`: The height.
+- `semanticLabel`: The name for a screen reader; null leaves it out.
 
 API: [NothingSkeleton](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingSkeleton-class.html)
 

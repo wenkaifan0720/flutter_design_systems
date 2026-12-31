@@ -71,15 +71,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What it counts.
-- `value`: The figure in words.
-- `change`: How much it moved, without a sign: the arrow and the sign come from `trend`.
-- `trend`: Which way it moved.
-- `increaseIsPositive`: Whether more is good: false for costs, faults, waiting.
-- `comparison`: What it moved against.
-- `footnote`: A note under it.
-- `history`: Its last values, the oldest first, drawn as a line.
-- `historySummary`: What the line says, for a screen reader.
+- `label`: The label.
+- `value`: The number as text.
+- `change`: How much it changed, without a sign.
+- `trend`: Whether it went up, went down or stayed the same.
+- `increaseIsPositive`: Whether more is good; false for costs or errors.
+- `comparison`: What the `change` is compared with, such as "than last week".
+- `footnote`: A note below it.
+- `history`: The earlier values, with the oldest first, for a small chart.
+- `historySummary`: A sentence about the `history`, for a screen reader.
 
 API: [WeStat](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeStat-class.html)
 

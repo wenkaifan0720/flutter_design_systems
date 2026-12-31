@@ -63,10 +63,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Selected due date.
-- `firstDate`: Earliest available date.
-- `lastDate`: Latest available date.
-- `onChanged`: Receives the chosen day.
+- `value`: The date and time; null shows `hintText`.
+- `firstDate`: The earliest date and time; an earlier choice becomes this one.
+- `lastDate`: The latest date and time; a later choice becomes this one.
+- `onChanged`: Called with the new date and time; null disables it.
 
 API: [MinimalDatePicker](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalDatePicker-class.html)
 

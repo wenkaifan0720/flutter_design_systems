@@ -57,12 +57,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Current volume on the track.
-- `max`: Highest volume the thumb can reach.
-- `divisions`: Number of equal intervals on the track.
-- `label`: Names the volume control.
-- `valueLabel`: Formats the value as shown and as spoken.
-- `onChanged`: Receives the new volume.
+- `value`: The number.
+- `max`: The greatest number.
+- `divisions`: Into how many steps it is divided; null for none.
+- `label`: The label above it.
+- `valueLabel`: Writes the number, for its label and for a screen reader; null writes how far it is between `min` and `max`, as a percentage.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [RetroDesktopSlider](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopSlider-class.html)
 

@@ -1,19 +1,19 @@
 # Handheld, a preset of Pixel
 
-The four greens of a handheld console's screen, on flat windows.
+The four greens of an old handheld console, with flat windows.
 
 - Design system: [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art.md)
 - Package: [`pixel_art_ui`](https://pub.dev/packages/pixel_art_ui), added with `flutter pub add pixel_art_ui`
 
 ## What it changes
 
-- Relief: bands and bevels → on keys only
-- Page: #efe6cf → #9bbc0f
+- Shading: bands and bevels → on buttons only
+- Page colour: #efe6cf → #9bbc0f
 - Main colour: #4660e6 → #1f4d1f
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `PixelApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `PixelApp` the settings that `main` gives it.
 
 ```dart
 // Handheld, a preset of Pixel.

@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Destination name shown to the reader.
-- `onPressed`: Opens the guide or returns to the library.
+- `label`: The label: a `Text` or any widget.
+- `onPressed`: Called when pressed; null disables it, without the line.
 
 API: [ApplianceLink](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceLink-class.html)
 

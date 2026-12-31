@@ -66,8 +66,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `width`: Its width; null spans its parent.
-- `height`: Its height.
+- `width`: The width; null fills the width, or is 160 in a `Row`, which sets no limit.
+- `height`: The height.
 
 API: [ClaySkeleton](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClaySkeleton-class.html)
 

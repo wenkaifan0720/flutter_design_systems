@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Its word.
-- `tone`: Its colour; the muted colour when null.
-- `icon`: An icon before the word.
-- `style`: Overrides, over KeycapThemeData.tagStyle: RawStyle.foregroundColor its colour, RawStyle.backgroundColor its background.
+- `label`: The text, usually a `Text`.
+- `tone`: What it means, which decides the colour of its text; null uses the usual text colour.
+- `icon`: An icon before the text; null shows one only for a warning.
+- `style`: The style; it overrides `KeycapThemeData.tagStyle`.
 
 API: [KeycapTag](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapTag-class.html)
 

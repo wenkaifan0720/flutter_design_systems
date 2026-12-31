@@ -59,8 +59,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Each label together with its corresponding value.
-- `style`: Overrides the component’s themed appearance.
+- `items`: Each name with its value.
+- `style`: Its style, over `TermComponentThemes.descriptionList`.
 
 API: [TermDescriptionList](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermDescriptionList-class.html)
 

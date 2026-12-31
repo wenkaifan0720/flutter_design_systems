@@ -66,8 +66,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `width`: Width of one placeholder line.
-- `height`: Thickness of that line.
+- `width`: The width; null fills the space, or is 160 in a `Row`.
+- `height`: Its height.
 
 API: [GlossSkeleton](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossSkeleton-class.html)
 

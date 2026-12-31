@@ -53,14 +53,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The destinations.
-- `selectedIndex`: The current place.
-- `onDestinationSelected`: Called with the place chosen.
-- `body`: The app's own pages; null for `LacquerScaffold.branches`.
-- `header`: The side column's header (from 1024): the app's name.
-- `sideFooter`: The side column's foot.
-- `showNavigation`: Whether the navigation bar shows on a phone.
-- `modeForWidth`: How the destinations show at the shell's width.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the pressed destination.
+- `body`: The current page; null with `LacquerScaffold.branches`.
+- `header`: Something at the top of the drawer, such as the name of the app.
+- `sideFooter`: Something at the bottom of the sidebar, such as the user's account.
+- `showNavigation`: Whether the bar at the bottom of a phone shows.
+- `modeForWidth`: Which navigation shows at which width.
 
 API: [LacquerScaffold](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerScaffold-class.html)
 

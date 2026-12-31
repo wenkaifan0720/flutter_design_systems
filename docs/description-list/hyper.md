@@ -69,9 +69,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The names and their values.
-- `stacked`: Whether each value goes below its name. By default it does on a narrow width and with large text.
-- `style`: The text style of the values and the padding of a line.
+- `items`: The lines in their order.
+- `stacked`: Whether the value is always below its name.
+- `style`: Its style, over `HyperThemeData.descriptionListStyle`: the text of the values and the space around a line.
 
 API: [HyperDescriptionList](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperDescriptionList-class.html)
 

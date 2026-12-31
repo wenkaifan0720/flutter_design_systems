@@ -62,9 +62,9 @@ void main() => runApp(
 ## Parameters
 
 - `child`: The row.
-- `startActions`: Behind the start edge, shown by a swipe toward the end.
-- `endActions`: Behind the end edge, shown by a swipe toward the start.
-- `style`: Its style, over BrutalThemeData.swipeRowStyle.
+- `startActions`: The actions at the start, shown by a swipe towards the end.
+- `endActions`: The actions at the end, shown by a swipe towards the start.
+- `style`: The style of the actions, over `BrutalThemeData.swipeRowStyle`.
 
 API: [BrutalSwipeRow](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalSwipeRow-class.html)
 

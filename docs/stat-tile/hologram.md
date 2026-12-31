@@ -17,10 +17,12 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 
+// Side by side the tiles are equally high and their numbers have one size.
+// Where there is no room, they stand one under another.
 class ReadWeeklyFigures extends StatelessWidget {
   const ReadWeeklyFigures({super.key});
 
-  static const _tiles = [
+  static const _stats = [
     HologramStat(
       label: 'Revenue',
       value: r'$12,400',
@@ -46,34 +48,29 @@ class ReadWeeklyFigures extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 720),
-    child: LayoutBuilder(
-      // A row of tiles where they fit, else one under another.
-      builder: (context, box) => box.maxWidth < 520
-          ? SingleChildScrollView(
-              child: Column(
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 720),
+      child: LayoutBuilder(
+        builder: (context, box) => box.maxWidth < 520
+            ? const Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, tile) in _tiles.indexed) ...[
-                    if (i > 0) const SizedBox(height: 12),
-                    tile,
-                  ],
-                ],
+                spacing: 12,
+                children: _stats,
+              )
+            : HologramStatGroup(
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      for (final stat in _stats) Expanded(child: stat),
+                    ],
+                  ),
+                ),
               ),
-            )
-          // One row's tiles as tall as its tallest.
-          : IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, tile) in _tiles.indexed) ...[
-                    if (i > 0) const SizedBox(width: 12),
-                    Expanded(child: tile),
-                  ],
-                ],
-              ),
-            ),
+      ),
     ),
   );
 }
@@ -87,17 +84,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What the figure measures.
-- `value`: The figure, as written.
-- `change`: How far it moved ("8%"), with `trend`.
-- `trend`: Which way it moved; needed with `change`.
-- `increaseIsPositive`: Whether a rise is good news; false for costs and errors.
-- `comparison`: What the change is against ("vs last week").
-- `footnote`: Small print under it.
-- `history`: Its past values, oldest first, drawn as a sparkline.
-- `historySummary`: The history in words, for a screen reader ("rising for five days").
-- `onPressed`: Called on a tap: the tile opens what it sums up. Null, not a target.
-- `style`: Overrides, over `HologramThemeData.statStyle`: its light (`sideColor`), the figure (`foregroundColor`, `textStyle`) and `padding`.
+- `label`: What the number is.
+- `value`: The number, as text.
+- `change`: How much it changed, such as "8%".
+- `trend`: Whether it went up or down.
+- `increaseIsPositive`: Whether going up is good, in green; use false for costs or errors.
+- `comparison`: What the change is compared with, such as "vs last week".
+- `footnote`: A small text below.
+- `history`: The earlier values, the oldest first, shown as a small line.
+- `historySummary`: What a screen reader says for the `history`, such as "rising for five days".
+- `onPressed`: Called on a tap; null for one that can't be tapped.
+- `style`: Its style, over `HologramThemeData.statStyle`.
 
 API: [HologramStat](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramStat-class.html)
 

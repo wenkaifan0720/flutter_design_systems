@@ -53,10 +53,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: The sections, each a `PolariscopeTab` with a label.
-- `selectedIndex`: The section shown.
-- `onChanged`: Receives the chosen section's index.
-- `semanticLabel`: Names the tab list for a screen reader.
+- `tabs`: The tabs, in order.
+- `selectedIndex`: The index of the selected tab.
+- `onChanged`: Called with the index of the pressed tab.
+- `semanticLabel`: The name for a screen reader.
 
 API: [PolariscopeTabBar](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeTabBar-class.html)
 

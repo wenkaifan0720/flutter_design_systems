@@ -63,8 +63,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `hintText`: Prompt shown before a query is entered.
-- `onChanged`: Filters the titles as the query changes.
+- `hintText`: Shown while it is empty; null says "Search" in the user's language.
+- `onChanged`: Called as the text changes, also when it is cleared.
 
 API: [StudioSearchField](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioSearchField-class.html)
 

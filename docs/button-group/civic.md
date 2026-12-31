@@ -58,7 +58,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: Zoom commands in reading order.
+- `children`: The buttons and links, the most important first.
 
 API: [CivicButtonGroup](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicButtonGroup-class.html)
 

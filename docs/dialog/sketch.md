@@ -48,10 +48,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The dialog's question or name.
-- `content`: What it says.
-- `actions`: Its keys, the main one last.
-- `style`: Overrides, over `SketchThemeData.dialogStyle`: `RawStyle.backgroundColor` the paper, `RawStyle.sideColor` its line, `RawStyle.padding` the padding inside, `RawStyle.corners` each corner's step.
+- `title`: The title, usually a `Text`.
+- `content`: The content below the title.
+- `actions`: The buttons, the main one last.
+- `style`: The style; it overrides `SketchThemeData.dialogStyle`.
 
 API: [SketchDialog](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchDialog-class.html)
 

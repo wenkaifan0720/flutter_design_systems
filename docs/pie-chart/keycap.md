@@ -70,9 +70,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `slices`: The shares: a label and a value each.
-- `semanticLabel`: What it shows, for a screen reader.
-- `size`: The chart's size.
+- `slices`: The name and the value of each slice.
+- `semanticLabel`: The name for a screen reader.
+- `size`: The width and height.
 
 API: [KeycapDonutChart](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapDonutChart-class.html)
 

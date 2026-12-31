@@ -58,22 +58,22 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The figure; null while the field is empty.
-- `onChanged`: Called with each new figure, or null when the field is cleared.
-- `min`: The lowest figure.
-- `max`: The highest figure.
-- `step`: How far a key or an arrow steps it.
-- `pageStep`: How far Page Up and Page Down step it; ten steps when null.
-- `fractionDigits`: The digits after the point it shows and keeps.
-- `controller`: The text, when the caller holds it.
-- `focusNode`: Its focus.
-- `autofocus`: Whether it takes focus when it appears.
-- `label`: The words over it.
+- `value`: The number; null while the field is empty.
+- `onChanged`: Called with the new number, or null when the field is cleared; null disables it.
+- `min`: The lowest number.
+- `max`: The highest number.
+- `step`: How much a button or an arrow key changes it.
+- `pageStep`: How much Page Up and Page Down change it; ten times `step` when null.
+- `fractionDigits`: The most decimals of a number; as many as `step` has when null.
+- `controller`: The controller of the text; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `label`: The label above it.
 - `hintText`: Shown while it is empty.
-- `helperText`: Help under it.
-- `errorText`: An error under it, drawn as a notch in its window.
-- `semanticLabel`: What a screen reader calls it; `label` when null.
-- `semanticFormatterCallback`: How a screen reader says a figure.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it; null when there is no error.
+- `semanticLabel`: The name for a screen reader; null uses `label`.
+- `semanticFormatterCallback`: Writes a number for a screen reader.
 
 API: [PolariscopeNumberField](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeNumberField-class.html)
 

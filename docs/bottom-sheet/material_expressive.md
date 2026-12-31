@@ -54,9 +54,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `builder`: Builds the contents of the modal sheet.
-- `skipPartiallyExpanded`: Opens the sheet fully expanded.
-- `useRootNavigator`: Selects the navigator that presents the sheet.
+- `builder`: Builds the content of the sheet.
+- `skipPartiallyExpanded`: Whether the sheet opens at its full height at once.
+- `useRootNavigator`: Whether the sheet is over the whole app, not only inside the nearest navigator.
 
 API: [showExpressiveBottomSheet](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/showExpressiveBottomSheet.html)
 

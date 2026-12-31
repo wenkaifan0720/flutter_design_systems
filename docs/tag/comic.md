@@ -52,10 +52,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The word printed by this label.
-- `tone`: The semantic or surface tone of this component.
-- `icon`: The optional icon beside the label.
-- `iconEnd`: The icon after the word, for an arrow that says where a press goes.
+- `label`: The label.
+- `tone`: Its colour; null for none.
+- `icon`: An icon beside the label.
+- `iconEnd`: Whether the icon is after the label.
 
 API: [ComicTag](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicTag-class.html)
 

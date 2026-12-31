@@ -55,17 +55,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: What it offers.
-- `onSelected`: Called with the option taken.
-- `value`: The option taken; its text fill the box.
-- `displayStringForOption`: An option's label.
+- `options`: The options.
+- `onSelected`: Called with the option the user chose.
+- `value`: The chosen option.
+- `displayStringForOption`: The text of an option.
 - `labelText`: The label above it.
-- `hintText`: Text shown while it is empty.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it.
-- `requireSelection`: Whether the text must end as one of `options`.
-- `enabled`: Whether it takes input.
-- `focusNode`: Its focus node.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `requireSelection`: Whether it can only hold an option, and not other text.
+- `enabled`: Whether it can be used.
+- `focusNode`: The focus node; null creates one.
 
 API: [SketchCombobox](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchCombobox-class.html)
 

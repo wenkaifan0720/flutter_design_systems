@@ -49,17 +49,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The number it is turned to.
-- `onChanged`: Called with each number it is turned to; null turns it off.
-- `min`: The least number.
-- `max`: The greatest number.
-- `step`: The number from one stop to the next.
-- `tickCount`: How many small marks stand inside the ring.
-- `size`: How wide it is.
-- `format`: The words of a number, such as "21.5°".
-- `semanticLabel`: Its name for a screen reader.
-- `onChangeStart`: Called as a drag begins.
-- `onChangeEnd`: Called as a drag ends.
+- `value`: The value, between `min` and `max`.
+- `onChanged`: Called with the new value while it changes; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `step`: How much one step changes the value.
+- `tickCount`: The number of marks inside the ring.
+- `size`: The width.
+- `format`: Writes a value, such as "21.5°", also for a screen reader; the number when null.
+- `semanticLabel`: The name for a screen reader.
+- `onChangeStart`: Called with the value when a drag starts.
+- `onChangeEnd`: Called with the value when a drag ends.
 
 API: [WeDialPicker](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeDialPicker-class.html)
 

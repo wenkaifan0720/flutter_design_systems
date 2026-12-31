@@ -1,17 +1,17 @@
 # One-bit, a preset of Retro Desktop
 
-Its colours are the point: black and white only, every edge in ink. Its style: square corners on a checkered desk, solid title bars, heavy rings, 12-point checks and radios and a dotted focus rectangle inside the part. An app with a pixel typeface of its own puts it in RetroDesktopTypeface.chrome.
+Only black and white: square corners on a checkered desktop, solid title bars, thick outlines and a dotted frame for the focus.
 
 - Design system: [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop.md)
 - Package: [`retro_desktop_ui`](https://pub.dev/packages/retro_desktop_ui), added with `flutter pub add retro_desktop_ui`
 
 ## What it changes
 
-- Heavy lines: 2 px → 3 px
+- Thick lines: 2 px → 3 px
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `RetroDesktopApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `RetroDesktopApp` the settings that `main` gives it.
 
 ```dart
 // One-bit, a preset of Retro Desktop.

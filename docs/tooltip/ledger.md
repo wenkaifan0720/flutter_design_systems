@@ -45,8 +45,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: Hint for the button in its current state.
-- `child`: The control that owns the hint.
+- `message`: The text.
+- `child`: The control.
 
 API: [LedgerTooltip](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerTooltip-class.html)
 

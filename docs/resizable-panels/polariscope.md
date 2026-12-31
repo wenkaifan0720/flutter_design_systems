@@ -44,15 +44,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `first`: The first pane: the start one, or the top one.
+- `first`: The pane at the start or at the top.
 - `second`: The second pane.
-- `axis`: The way the panes lie.
-- `fraction`: The first pane's share, when the caller holds it.
-- `initialFraction`: The first pane's share to begin with.
-- `onChanged`: Called with each new share.
-- `minFirst`: The least the first pane keeps, in logical pixels.
-- `minSecond`: The least the second pane keeps.
-- `semanticLabel`: What a screen reader calls the divider.
+- `axis`: Whether the panes are side by side or below each other.
+- `fraction`: The share of the first pane, from 0 to 1; when null, the widget keeps it itself.
+- `initialFraction`: The first pane's share at first.
+- `onChanged`: Called with the new share while the line is moved.
+- `minFirst`: The least width or height of the first pane.
+- `minSecond`: The least width or height of the second pane.
+- `semanticLabel`: The name for a screen reader.
 
 API: [PolariscopeSplitView](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeSplitView-class.html)
 

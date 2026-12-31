@@ -69,13 +69,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `slices`: The parts. Each `HyperPieSlice` has a label and a value.
-- `semanticLabel`: What the chart shows, for a screen reader.
-- `center`: The content in the middle of the ring.
-- `size`: The diameter of the ring.
-- `valueFormat`: How the value of the picked part is written.
-- `onActiveSliceChanged`: Called with the picked part.
-- `style`: The feel for this chart: `accent` is the colour of the first slice.
+- `slices`: The slices.
+- `semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
+- `center`: What is in the middle while no slice is chosen, such as the total.
+- `size`: The width of the ring.
+- `valueFormat`: How the values are written.
+- `onActiveSliceChanged`: Called with the number of the chosen slice, or null when none is chosen any more.
+- `style`: Its style, over `HyperThemeData.chartStyle`: the colour of the first slice and the text.
 
 API: [HyperDonutChart](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperDonutChart-class.html)
 

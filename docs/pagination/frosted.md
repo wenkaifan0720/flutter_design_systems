@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: Total number of result pages.
-- `selectedIndex`: Current page, counted from 0.
-- `onChanged`: Receives the requested page.
+- `pageCount`: How many pages there are.
+- `selectedIndex`: The index of the selected page, from 0.
+- `onChanged`: Called with the index of the pressed page; null disables it.
 
 API: [FrostedPagination](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedPagination-class.html)
 

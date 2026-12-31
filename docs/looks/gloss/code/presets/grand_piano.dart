@@ -2,7 +2,6 @@
 // mode they are ivory on black lacquer; the light on them is a high narrow line, their corners are all but square, and
 // brass marks a link, a count and the place one is in. Red is the felt's, and only for what is late or deletes.
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner, RawCorners;
 
 /// Grand piano in light or dark mode.
 ///

@@ -17,7 +17,6 @@ Use the calendar arrows to reach later dates.
 
 ```dart
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class BookDates extends StatefulWidget {
   const BookDates({super.key});
@@ -70,7 +69,6 @@ void main() => runApp(
 
 ```dart
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class NamedRanges extends StatefulWidget {
   const NamedRanges({super.key});
@@ -132,14 +130,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Selected range, or null.
-- `onChanged`: Called when the range changes; null disables the field.
-- `firstDate`: Earliest selectable date.
-- `lastDate`: Latest selectable date.
-- `labelText`: Optional label above the field.
-- `hintText`: Placeholder text when `value` is null.
-- `style`: Overrides, over `CyberdeckThemeData.selectStyle`.
-- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
+- `value`: The chosen range; null for none.
+- `onChanged`: Called with the new range; null disables it.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `labelText`: The label above it.
+- `hintText`: Shown while there is no `value`.
+- `style`: The style of the field, over `CyberdeckThemeData.selectStyle`, as `CyberdeckSelect.style`.
+- `namedRanges`: Ranges with a name, such as "Last 7 days".
 
 API: [CyberdeckDateRangePicker](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckDateRangePicker-class.html)
 

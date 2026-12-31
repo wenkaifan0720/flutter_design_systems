@@ -60,12 +60,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The options: `HologramToggleOption`s, each a value with its words and glyph.
-- `value`: The option chosen.
-- `onChanged`: Called with the option chosen; null turns the control off.
-- `expanded`: Whether the options share the width they are given.
-- `semanticLabel`: What a screen reader calls the control.
-- `style`: Overrides, over `HologramThemeData.segmentedStyle`.
+- `options`: The options.
+- `value`: The chosen option.
+- `onChanged`: Called with the new option; null disables it.
+- `expanded`: Whether the options share the width equally.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `HologramThemeData.segmentedStyle`.
 
 API: [HologramSegmentedButton](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramSegmentedButton-class.html)
 

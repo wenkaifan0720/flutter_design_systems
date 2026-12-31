@@ -49,11 +49,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The value under the indicator: 68 kg. A drag or a fling calls onChanged at each step it crosses; null turns the picker off.
-- `min, max, step`: The scale: 30 to 200 kg by whole kilograms. A fling settles on a step and stops at the ends.
-- `majorEvery`: How many steps from one labelled tick to the next: 10.
-- `format`: How the value is written over the scale, under its long ticks and to a screen reader: '68 kg'.
-- `semanticLabel`: What a screen reader calls the slider: Weight. GOV.UK has no ruler: the scale slides in the text field's square well under a 4 px mark in the action colour, the value written over it in words.
+- `value`: The value, between `min` and `max`.
+- `onChanged`: Called with the new value while it changes; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `step`: How much one step changes the value.
+- `majorEvery`: How many steps are between two numbers on the ruler.
+- `format`: Writes a value, such as "68 kg", also for a screen reader; the number when null.
+- `semanticLabel`: The name for a screen reader.
 
 API: [CivicRulerPicker](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicRulerPicker-class.html)
 

@@ -143,13 +143,13 @@ void main() => runApp(
 
 - `controller`: The rows and the columns.
 - `cellBuilder`: Builds a cell.
-- `selectable`: Whether rows can be chosen: each has a box before it.
-- `onActivate`: Called with a row that is opened: a press where rows can't be chosen, a double press or Enter where they can.
-- `detailBuilder`: Builds what is inside a row; null for a row with nothing inside. The plus at the row's start, or the right and left arrow keys, open it below the row. The `controller` knows which rows are open.
-- `flexOf`: A column's share of the width; the same for all when null.
-- `bordered`: Whether lines stand between the columns and round it all.
-- `size`: How much room the cells leave; the most when null, and on a phone the middle one.
-- `selectAllLabel`: What a screen reader calls the box over all the rows.
+- `selectable`: Whether rows can be selected.
+- `onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
+- `detailBuilder`: Builds what a row shows below it when it is open; null for a row that can't be opened.
+- `flexOf`: The share of the width of a column; the same for all when null.
+- `bordered`: Whether there are lines between the columns and a border around the table.
+- `size`: The size of the cells.
+- `selectAllLabel`: The name of the checkbox for all rows, for a screen reader; "Select all" in the app's language when null.
 
 API: [AntDataTable](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntDataTable-class.html)
 

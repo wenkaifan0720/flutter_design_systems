@@ -58,12 +58,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: What it holds.
-- `padding`: Sets the space between the frame and its content.
-- `onTap`: Runs when the reader activates the component. Leave it unset for a read-only item.
-- `semanticLabel`: What a screen reader calls a pressable plate.
-- `clip`: Whether child is clipped to the plate's corners.
-- `style`: Its style, over ApplianceThemeData.panelStyle.
+- `child`: The content.
+- `padding`: The space round `child`; null uses 16 on all sides.
+- `onTap`: Called when the panel is pressed; null for a panel that can't be pressed.
+- `semanticLabel`: The name for a screen reader, when the panel can be pressed.
+- `clip`: Whether `child` is cut off at the round corners, as for a picture.
+- `style`: Its style, over `ApplianceThemeData.panelStyle`.
 
 API: [AppliancePanel](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/AppliancePanel-class.html)
 

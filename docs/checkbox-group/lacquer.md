@@ -67,15 +67,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The legend: the question the boxes answer.
-- `helperText`: Says what to choose.
-- `errorText`: Says what to fix in the danger colour; every checkbox is edged in the danger colour.
-- `options`: Orders, Messages and Offers, in reading order.
-- `labelOf`: Each option's words.
-- `value`: The checked options.
-- `onChanged`: Called with the checked options after a press.
-- `selectAllLabel`: Adds a parent box that checks or clears them all, mixed while some are checked.
-- `direction`: Down a column, or along a row.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`; null when there is no error.
+- `options`: The options, in order.
+- `labelOf`: The label of an option.
+- `value`: The checked options; null keeps them inside, starting with `initialValue`.
+- `onChanged`: Called with the checked options; null disables all of them.
+- `selectAllLabel`: The label of a checkbox for all options, as "Select all"; null has none.
+- `direction`: Whether the checkboxes stand below each other or in a row, which continues on the next line when it is full.
 
 API: [LacquerCheckboxGroup](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerCheckboxGroup-class.html)
 

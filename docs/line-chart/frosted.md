@@ -65,11 +65,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `labels`: A label for each position along the horizontal axis.
-- `series`: The series name and ordered measurements.
-- `label`: Names the chart and period.
-- `height`: Sets the plot height.
-- `format`: Formats numeric readings.
+- `labels`: The labels at the bottom, one for each point.
+- `series`: The series.
+- `label`: The name of the chart for a screen reader.
+- `height`: The height of the chart without its legend.
+- `format`: How a value is written on the axis and read; null writes 1.2k.
 
 API: [FrostedLineChart](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedLineChart-class.html)
 

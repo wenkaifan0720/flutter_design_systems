@@ -54,7 +54,7 @@ void main() => runApp(
 
 - `size`: How big it is.
 - `label`: What is coming, under it.
-- `semanticLabel`: What a screen reader says for it; 'In progress' without it or a `label`.
+- `semanticLabel`: What a screen reader says for it; "In progress", in the app's language, without it or a `label`.
 
 API: [GlassSpinner](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassSpinner-class.html)
 

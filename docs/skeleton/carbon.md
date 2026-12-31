@@ -66,11 +66,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `width`: Its width; null: the style's, else it fills the row.
-- `height`: Its height; null: the style's, else 16.
-- `round`: Whether it is a circle (an avatar's place).
-- `semanticLabel`: What a screen reader hears; null: it is skipped.
-- `style`: Overrides, over `CarbonThemeData.skeletonStyle`: the block's background (`RawStyle.backgroundColor`), the element that sweeps it (`RawStyle.foregroundColor`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`) and its size.
+- `width`: Its width; null uses the style's, or fills the width.
+- `height`: Its height; null uses the style's, or 16.
+- `round`: Whether it is a circle, such as for an avatar; `height` is its size.
+- `semanticLabel`: The name for a screen reader; null hides it from one.
+- `style`: Its style, over `CarbonThemeData.skeletonStyle`.
 
 API: [CarbonSkeleton](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonSkeleton-class.html)
 

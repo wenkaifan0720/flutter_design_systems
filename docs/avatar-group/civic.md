@@ -54,11 +54,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `names`: The people, in order; a screen reader reads every name.
-- `images`: Pictures by name, where there are any.
-- `max`: How many avatars show before the rest are counted.
-- `total`: How many there are in all, where the list is a part.
-- `othersLabel`: Says the people not shown.
+- `names`: The names, in order.
+- `images`: The pictures by name; a name without one shows its initials.
+- `max`: How many avatars are shown before "+3".
+- `total`: The number of people when it is more than `names`; the number of `names` when null.
+- `othersLabel`: The name for a screen reader, from the shown names and the number of others; when null, such as "Ana Ruiz, Ben Okafor and 3 others".
 
 API: [CivicAvatarGroup](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicAvatarGroup-class.html)
 

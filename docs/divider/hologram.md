@@ -58,10 +58,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `space`: The room it takes across its rule.
-- `indent`: How far in from the start it begins.
-- `endIndent`: How far in from the end it stops.
-- `style`: Overrides, over `HologramThemeData.dividerStyle`.
+- `space`: The space it takes, with the line in the middle.
+- `indent`: The space before the line at the start, or at the top of a vertical one.
+- `endIndent`: The space after the line at the end, or at the bottom of a vertical one.
+- `style`: Its style, over `HologramThemeData.dividerStyle`.
 
 API: [HologramDivider](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramDivider-class.html)
 

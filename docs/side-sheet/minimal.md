@@ -40,10 +40,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading at the top of the panel.
-- `builder`: Builds the content inside the sheet.
-- `width`: Requested width of the open panel.
-- `side`: Chooses the reading start or end edge.
+- `title`: The title of the sheet.
+- `builder`: Builds the content of the sheet.
+- `width`: The width of the sheet.
+- `side`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
 
 API: [showMinimalSheet](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/showMinimalSheet.html)
 

@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: Plus symbol for extending the loan.
-- `tooltip`: Accessible name for the icon-only action.
-- `onPressed`: Adds one day to the current loan period.
+- `icon`: The icon.
+- `tooltip`: What the button does, in a `GlossTooltip` and as its name for a screen reader.
+- `onPressed`: Called when pressed; null disables the button.
 
 API: [GlossIconButton](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossIconButton-class.html)
 

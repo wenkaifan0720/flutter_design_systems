@@ -1,13 +1,13 @@
-# Dots and slab, a preset of Nothing OS
+# Dots and slab, how Nothing OS looks without a preset
 
-Flutter controls in black, white and grey: pills and discs, figures made of dots, page names in a slab serif that shrink into the bar, for phones and desktops.
+A design system for Flutter based on Nothing OS 5: black, white and grey, round buttons and numbers made of dots. Not affiliated with or endorsed by Nothing Technology.
 
 - Design system: [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/nothing.md)
 - Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui), added with `flutter pub add nothing_ui`
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `NothingApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `NothingApp` the settings that `main` gives it.
 
 ```dart
 // Nothing OS as it ships.

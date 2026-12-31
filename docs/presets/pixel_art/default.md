@@ -1,13 +1,13 @@
-# Default, a preset of Pixel
+# Default, how Pixel looks without a preset
 
-Flutter controls drawn as pixel art: one chunky grid snapped to the device's pixels, stepped corners, hard bevels, dithered light, pixel fonts and icons, in its palette or yours.
+A pixel art design system for Flutter: every line, corner, letter and icon on one coarse grid, with hard edges and no blur on any screen.
 
 - Design system: [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art.md)
 - Package: [`pixel_art_ui`](https://pub.dev/packages/pixel_art_ui), added with `flutter pub add pixel_art_ui`
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `PixelApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `PixelApp` the settings that `main` gives it.
 
 ```dart
 // Pixel as it ships.

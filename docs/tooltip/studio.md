@@ -44,8 +44,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: Hint for the button in its current state.
-- `child`: The control that owns the hint.
+- `message`: The text, which a screen reader reads too.
+- `child`: The widget it explains.
 
 API: [StudioTooltip](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioTooltip-class.html)
 

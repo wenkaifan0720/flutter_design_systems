@@ -64,9 +64,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that describes the failure.
-- `status`: Chooses the error presentation.
-- `actions`: Controls offered below the explanation.
+- `title`: The title: a `Text` or any widget.
+- `status`: What it shows.
+- `actions`: Buttons below, the main one first.
 
 API: [ApplianceStatusView](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceStatusView-class.html)
 

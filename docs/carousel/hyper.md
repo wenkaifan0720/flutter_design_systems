@@ -71,18 +71,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `itemCount`: The number of slides.
+- `itemCount`: How many slides there are.
 - `itemBuilder`: Builds a slide.
-- `controller`: Turns the slides from your own buttons.
-- `initialPage`: The first slide to show.
-- `viewportFraction`: How much of the width one slide takes. Below 1, part of the next slide shows.
-- `loop`: Whether the first slide follows the last.
-- `autoplayInterval`: The time between automatic turns. Null turns them off. They pause under the pointer, with the focus and under Reduce Motion.
-- `onPageChanged`: Called with the index of the new slide.
-- `semanticLabel`: The name of the carousel, for a screen reader.
-- `showControls`: Whether to show the buttons and dots under the slides.
-- `height`: The height of the slides. Null fills the height available, or uses 220 where there is no limit.
-- `style`: The feel for this carousel: `corners` is how round the slides are, and `accent` colours the current dot.
+- `controller`: Changes the slide from outside.
+- `initialPage`: The slide it starts with.
+- `viewportFraction`: How much of the width a slide takes.
+- `loop`: Whether the first slide comes after the last one.
+- `autoplayInterval`: How often it changes by itself; null for never.
+- `onPageChanged`: Called with the new slide.
+- `semanticLabel`: The name for a screen reader.
+- `showControls`: Whether it has buttons and dots below.
+- `height`: The height of a slide.
+- `style`: Its style, over `HyperThemeData.carouselStyle`: the corners of the slides and the colour of the dots.
 
 API: [HyperCarousel](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperCarousel-class.html)
 

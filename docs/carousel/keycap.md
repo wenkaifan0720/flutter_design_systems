@@ -71,10 +71,10 @@ void main() => runApp(
 
 - `itemCount`: How many slides.
 - `itemBuilder`: Builds a slide.
-- `semanticLabel`: Its name, for a screen reader.
-- `onPageChanged`: Called with each new slide.
-- `controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
-- `height`: The frame's height.
+- `semanticLabel`: The name for a screen reader.
+- `onPageChanged`: Called with the index of the slide that comes into view.
+- `controller`: Moves the carousel from outside, as a `PageController` does with a `PageView`, and tells which slide is shown.
+- `height`: The height.
 
 API: [KeycapCarousel](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapCarousel-class.html)
 

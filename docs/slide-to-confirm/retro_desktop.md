@@ -120,30 +120,30 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What it asks for, such as “Slide to pay”.
-- `onConfirm`: The action. It shows that it is working while the Future runs, and goes back if that throws.
-- `workingLabel`: The words while the action runs.
-- `doneLabel`: The words once it is done.
-- `isDestructiveAction`: Puts the stop sign before the words.
-- `onError`: Hears what the action failed with.
+- `label`: What sliding it does.
+- `onConfirm`: Called at its end; null disables it.
+- `workingLabel`: The text while `onConfirm` is working; null says "Working".
+- `doneLabel`: The text when it is done; null says "Done".
+- `isDestructiveAction`: Whether it deletes something: a stop sign is before the text.
+- `onError`: Called with the error if `onConfirm` fails; null reports it to Flutter.
 
 API: [RetroDesktopSlideToConfirm](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopSlideToConfirm-class.html)
 
 ## Parameters of RetroDesktopHoldToConfirm
 
-- `label`: What it asks for, such as “Hold to delete”.
-- `onConfirm`: The action. It shows that it is working while the Future runs, and goes back if that throws.
-- `workingLabel`: The words while the action runs.
-- `doneLabel`: The words once it is done.
-- `isDestructiveAction`: Puts the stop sign before the words.
-- `onError`: Hears what the action failed with.
-- `duration`: How long to hold.
+- `label`: What holding it does.
+- `onConfirm`: Called when it was held long enough; null disables it.
+- `workingLabel`: The text while `onConfirm` is working; null says "Working".
+- `doneLabel`: The text when it is done; null says "Done".
+- `isDestructiveAction`: Whether it deletes something: a stop sign is before the text.
+- `onError`: Called with the error if `onConfirm` fails; null reports it to Flutter.
+- `duration`: How long it must be held.
 
 API: [RetroDesktopHoldToConfirm](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopHoldToConfirm-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the knob and push it with the arrow keys. Hold Space or Enter on the button to fill it.
+- **Keyboard and focus.** Tab to the knob, push it to the end with the arrow keys and press Enter. For a button, hold Space or Enter until it is full.
 - **Without dragging.** Press the knob, then the place at the end of the track. A press beside the knob only shows where to take hold.
 - **Screen readers.** Activate either control twice within five seconds. It says what to do after the first time, and reads out when it is working and when it is done.
 - **Direction and type.** In right-to-left text the knob starts at the right and goes left. Long or large words wrap, and the track grows with them.

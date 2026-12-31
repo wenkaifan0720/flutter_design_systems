@@ -10,7 +10,6 @@
 // Copy the one nearest your brand and change what you like; none is part of
 // the package's API.
 import 'package:sketch_ui/sketch_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 /// A preset: a [style] and its own [palette].
 class SketchPreset {

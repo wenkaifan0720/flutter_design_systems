@@ -128,13 +128,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Its rows, columns and state.
+- `controller`: The rows, columns and state.
 - `cell`: A cell's text.
-- `selectable`: Whether rows can be chosen.
-- `onActivate`: A row opened (Enter, a double press).
-- `emptyText`: Sets the message shown when there are no matching rows.
-- `style`: Its own style, over GlossThemeData.dataTableStyle.
-- `detailBuilder`: Builds what opens below a row.
+- `selectable`: Whether rows can be selected.
+- `onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
+- `emptyText`: The text for a table without rows.
+- `style`: Its style, over `GlossThemeData.dataTableStyle`.
+- `detailBuilder`: What a row shows when it is opened, with the arrow at its start or the left and right arrow keys; null for a row that doesn't open.
 
 API: [GlossDataTable](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossDataTable-class.html)
 

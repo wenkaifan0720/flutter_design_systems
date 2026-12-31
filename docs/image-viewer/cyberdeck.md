@@ -101,11 +101,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `images`: The pictures the viewer turns through, from an ImageProvider or a builder.
-- `index`: Which of them this small picture shows.
-- `child`: Your own small picture, in place of the image’s.
-- `onPressed`: What a press does; null opens the viewer.
-- `semanticLabel`: What a screen reader says; null reads the picture’s title.
+- `images`: All pictures that the viewer shows.
+- `index`: The place of this one in `images`.
+- `child`: A widget in place of the picture.
+- `onPressed`: Called when pressed; null opens the viewer.
+- `semanticLabel`: The name for a screen reader; null reads the picture's title.
 
 API: [CyberdeckThumbnail](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckThumbnail-class.html)
 

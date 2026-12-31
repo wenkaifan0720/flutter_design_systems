@@ -50,15 +50,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The rating.
-- `onChanged`: Called with each new rating; null disables it.
-- `count`: How many stars.
-- `allowHalf`: Whether a half star can be chosen.
-- `readOnly`: Whether it only shows the rating.
-- `size`: A star's size.
-- `semanticLabel`: What a screen reader calls it.
-- `focusNode`: Its focus.
-- `autofocus`: Whether it takes focus when it appears.
+- `value`: The number of filled stars.
+- `onChanged`: Called with the new rating; null disables it.
+- `count`: The number of stars.
+- `allowHalf`: Whether half stars can be given.
+- `readOnly`: Whether it only shows `value`.
+- `size`: The width of a star.
+- `semanticLabel`: The name for a screen reader.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [PolariscopeRating](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeRating-class.html)
 

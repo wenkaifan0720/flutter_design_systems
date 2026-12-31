@@ -58,9 +58,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Name that stays with the note.
-- `onChanged`: Recounts the lines when the note changes.
-- `lines`: Height of the editing area in lines.
+- `labelText`: The label above it.
+- `onChanged`: Called with the new text.
+- `lines`: The number of lines.
 
 API: [RetroDesktopTextArea](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopTextArea-class.html)
 

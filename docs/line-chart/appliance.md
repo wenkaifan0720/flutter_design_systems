@@ -65,11 +65,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `labels`: A label for each position along the horizontal axis.
-- `series`: The series name and ordered measurements.
-- `semanticLabel`: Names the chart and period.
-- `height`: Sets the plot height.
-- `valueText`: Formats a value in the chart readout.
+- `labels`: The labels of the points, along the bottom.
+- `series`: The series, each a line.
+- `semanticLabel`: The name for a screen reader, as what the chart shows.
+- `height`: The height.
+- `valueText`: Writes a value, as "£42"; null writes the number in the user's language.
 
 API: [ApplianceLineChart](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceLineChart-class.html)
 

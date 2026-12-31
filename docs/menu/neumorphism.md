@@ -67,10 +67,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `anchor`: Global bounds of the button that opened the menu.
-- `items`: Typed commands with visible names. `selected` marks the one in force.
-- `label`: Accessible name for the menu.
-- `width`: Requested width of the menu.
+- `anchor`: The place of the button that opens the menu, in screen coordinates.
+- `items`: The options of the menu; `selected` marks the current one.
+- `label`: The name of the menu for a screen reader.
+- `width`: The width of the menu.
 
 API: [showNeumorphicMenu](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/showNeumorphicMenu.html)
 

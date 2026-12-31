@@ -102,10 +102,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: Its groups, words and spacers, in reading order.
-- `semanticLabel`: What a screen reader calls it.
-- `GlassButtonGroup`: A group of buttons on one piece of glass.
-- `GlassBarSpacer`: Room that grows, to push the groups on either side of it apart.
+- `children`: The groups of buttons, texts and spacers, in reading order.
+- `semanticLabel`: The name for a screen reader.
+- `GlassButtonGroup`: Buttons on one piece of glass.
+- `GlassBarSpacer`: Room that grows in a `GlassToolbar`, to push the groups on either side of it apart.
 
 API: [GlassToolbar](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassToolbar-class.html)
 

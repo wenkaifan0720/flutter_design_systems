@@ -99,9 +99,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `colorOf`: The colour of a mention in the text.
-- `child`: The text field, with a RawMentionsController.
+- `triggers`: The signs, with what each offers.
+- `colorOf`: The colour of a chosen name; null uses the accent colour.
+- `child`: The text field, or a widget with it.
 
 API: [ApplianceMentions](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceMentions-class.html)
 

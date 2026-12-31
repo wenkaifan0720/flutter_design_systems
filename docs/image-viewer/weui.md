@@ -101,11 +101,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `images`: The images the viewer turns through.
-- `index`: Which of them this is.
-- `child`: Your own small picture, in place of the image's.
-- `onPressed`: What a press does; null: it opens the viewer.
-- `semanticLabel`: What a screen reader says; null: the image's title.
+- `images`: The images that can be opened.
+- `index`: The index of its image.
+- `child`: Shown instead of the image, such as a smaller file.
+- `onPressed`: Called when pressed; when null, a press opens the images.
+- `semanticLabel`: The name for a screen reader; the title of the image when null.
 
 API: [WeThumbnail](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeThumbnail-class.html)
 

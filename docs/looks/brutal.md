@@ -1,6 +1,6 @@
 # Brutalism
 
-Brutalism for Flutter, a neo-brutalist design system: heavy black rules, square corners, a hard shadow under what you can press and one flat colour block a screen.
+A neo-brutalist design system for Flutter: heavy black lines, square corners, large bold text and a hard shadow under what can be pressed. One block of flat colour marks the most important thing on a page, and a button sinks into its shadow when it is pressed. It suits an app that wants to be loud, such as events, music or a shop.
 
 Distinctive: for apps that want to stand out.
 
@@ -13,6 +13,8 @@ Distinctive: for apps that want to stand out.
 ```sh
 flutter pub add brutal_ui
 ```
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
@@ -36,7 +38,7 @@ void main() => runApp(
       body: BrutalListGroup(
         children: [
           BrutalListTile(
-            title: Text('Stoner'),
+            title: Text('Middlemarch'),
           ),
         ],
       ),
@@ -45,16 +47,78 @@ void main() => runApp(
 );
 ```
 
+## Build an app
+
+`BrutalApp` takes the place of `MaterialApp`; for a router there is `BrutalApp.router`. To keep your `MaterialApp`, put a `BrutalHost` in its `builder:`.
+
+`BrutalAppShell` is the frame of an app. It shows the main pages in a bar at the bottom of a phone, in a rail from 600 logical pixels wide and in a list at the side from 1024. With `BrutalAppShell.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+Each page is a `BrutalScreen`: a top bar, the content, at most 1200 wide, and a `footer` for its main action. Its body scrolls by itself. On a block of colour give text `theme.colors.onBlock`, which can be read on it in light and dark mode.
+
+## Change the colours
+
+The main button is orange and the block of colour lime green. `signal` changes the button and `lead` the block; `blue`, `pink` and `violet` are for more blocks:
+
+```dart
+BrutalApp(
+  theme: BrutalThemeData.from(
+    signal: const Color(0xFF4F7BFF),
+    brightness: Brightness.light,
+  ),
+  darkTheme: BrutalThemeData.from(
+    signal: const Color(0xFF6B8FFF),
+    brightness: Brightness.dark,
+  ),
+  home: const HomePage(),
+)
+```
+
+## Change lines and shadows
+
+`BrutalThemeData.copyWith` takes these for the whole app:
+
+| Value | What it changes |
+| --- | --- |
+| `borderWidth`, `borderColor` | The lines: 2 wide and in the colour of the text at first; 0 draws none. |
+| `borderLine` | `BrutalBorderLine.single` or `double`. |
+| `shadow` | The hard shadow, with `BrutalShadow`: how far it falls and its colour. |
+| `press` | What a button does: `BrutalPress.sink`, `lift` or `none`. |
+| `focusStyle` | How the focus shows: a bar in the control, an outline around it or nothing. |
+| `shape` | How round the corners are. They are square at first. |
+| `typeface` | Your own typeface. |
+| `motion` | The animations. `BrutalMotion.off` turns them off. |
+
+`density` on `BrutalApp` makes controls lower: `BrutalDensity.comfortable` or `compact`. A component's `style` changes only that component. In the theme, a style changes all components of its kind:
+
+```dart
+BrutalButton(
+  style: BrutalButton.styleFrom(depth: 0),
+  onPressed: save,
+  child: const Text('Save'),
+)
+```
+
+To change more, copy a component's source into your app. What it is drawn with is in `package:brutal_ui/brutal_parts.dart`.
+
+## Languages and accessibility
+
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- An icon button's `tooltip` is also its name for a screen reader. Give other controls without text a `semanticLabel`.
+- A bar inside the control shows the focus.
+- The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
+
+In a widget test that draws text, load the fonts first: `setUpAll(brutalLoadFonts)`.
+
 ## Style presets
 
-Default is the package’s own. The others are Dart code to copy into the app: [`presets/brutal_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/code/presets/brutal_presets.dart). Each link leads to one of them.
+Default is how the package looks without a preset. The others are Dart code to copy into the app: [`presets/brutal_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/code/presets/brutal_presets.dart). Each link leads to one of them.
 
-- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/default.md): Brutalism for Flutter, a neo-brutalist design system: heavy black rules, square corners, a hard shadow under what you can press and one flat colour block a screen.
-- [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/ledger.md): A quiet working tool: a short shadow in the blue block, compact controls that don't move when pressed, a focus outline.
-- [Billboard](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/billboard.md): Louder than the default: capitals tracked wide, a 4 px rule, a 10 px striped shadow.
-- [Newsprint](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/newsprint.md): Ink and paper only, its identity in its colours (shown in them first): a 3 px double rule and a halftone shadow.
-- [Pop sticker](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/sticker.md): 16 px corners and pill buttons and chips, a heavy hatched shadow, controls that lift.
-- [Building blocks](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/building_blocks.md): A box of toy bricks: pieces with small round corners and a short black shadow on a pale coloured page.
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/default.md)
+- [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/ledger.md): For work: a short blue shadow, compact controls that don’t move when pressed, and an outline for the focus.
+- [Billboard](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/billboard.md): Louder than the default: wide capital letters, thicker lines and a large striped shadow.
+- [Newsprint](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/newsprint.md): Like a newspaper: only the colours of ink and paper, with double lines and a shadow of printed dots.
+- [Pop sticker](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/sticker.md): Round corners, buttons and chips with round ends, a heavy hatched shadow, and buttons that rise when pressed.
+- [Building blocks](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/building_blocks.md): Like toy bricks: small round corners and a short black shadow, on a page in a pale colour.
 
 Ledger, as an example:
 
@@ -81,7 +145,7 @@ void main() => runApp(
 );
 ```
 
-- Building blocks, after [Neobrutalism components](https://www.neobrutalism.dev) (MIT)
+- Building blocks, based on [Neobrutalism components](https://www.neobrutalism.dev) (MIT)
 
 ## Palettes
 
@@ -115,5 +179,5 @@ The text of each, with its code in Brutalism, is at `https://wenkaifan0720.githu
 
 ## More in Brutalism
 
-- [BrutalBlock](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalBlock-class.html): A square panel with a thick rule: the card.
-- [BrutalRule](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalRule-class.html): A line in the design system’s own thickness, across or down.
+- [BrutalBlock](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalBlock-class.html): A square card with a border.
+- [BrutalRule](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalRule-class.html): A line in the width of the theme's borders, horizontal or `vertical`.

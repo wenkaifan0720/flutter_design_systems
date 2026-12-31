@@ -67,14 +67,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `legendText`: Names the question the boxes answer.
-- `helperText`: Says what to choose, under the boxes.
-- `errorText`: Says what to fix; the group and every box show Carbon's invalid state.
-- `options`: Orders, Messages and Offers, in reading order.
-- `labelOf`: Each option's words.
-- `value`: The checked options.
-- `onChanged`: Called with the checked options after a press.
-- `selectAllLabel`: Adds a parent box that checks or clears them all, mixed while some are checked.
+- `legendText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `options`: The options.
+- `labelOf`: The label of an option.
+- `value`: The checked options; null keeps them inside, starting with `initialValue`.
+- `onChanged`: Called with the checked options; null disables all of them.
+- `selectAllLabel`: The label of a checkbox above the options that checks or clears all; null for none.
 
 API: [CarbonCheckboxOptions](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonCheckboxOptions-class.html)
 

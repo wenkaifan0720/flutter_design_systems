@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: How many pages.
-- `page`: The current page, from 0.
-- `onPageChanged`: A page chosen; null: the dots only show.
+- `pageCount`: The number of pages.
+- `page`: The current page, counted from 0.
+- `onPageChanged`: Called with the index of the page that is pressed; null for dots that only show the page.
 
 API: [LacquerPageDots](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerPageDots-class.html)
 

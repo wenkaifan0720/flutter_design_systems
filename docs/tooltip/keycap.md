@@ -44,8 +44,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: Its text.
-- `child`: What it names.
+- `message`: The text.
+- `child`: The widget it explains.
 
 API: [KeycapTooltip](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapTooltip-class.html)
 

@@ -54,9 +54,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the field.
-- `options`: The three city suggestions.
-- `onSelected`: Commits the chosen city to the destination.
+- `labelText`: The label.
+- `options`: The options, in order.
+- `onSelected`: Called with the option that was chosen.
 
 API: [ComicCombobox](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicCombobox-class.html)
 

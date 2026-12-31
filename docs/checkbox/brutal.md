@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the choice.
-- `value`: Whether a receipt is requested.
-- `onChanged`: Updates the request when the checkbox changes.
+- `semanticLabel`: The name for a screen reader, when no label beside it says it.
+- `value`: Whether it is checked.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [BrutalCheckbox](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalCheckbox-class.html)
 

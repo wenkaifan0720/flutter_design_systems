@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Name of the primary action.
-- `onPressed`: Saves the current draft.
-- `actions`: Supplies the alternate save action.
-- `menuLabel`: Names the control that opens the alternate action.
+- `label`: The label.
+- `onPressed`: Called when the button is pressed; null disables it, but not the menu.
+- `actions`: The actions in the menu.
+- `menuLabel`: The menu button's name for a screen reader.
 
 API: [ComicSplitButton](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicSplitButton-class.html)
 

@@ -205,11 +205,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `image`: The picture; null: the frame and its icon alone.
-- `semanticLabel`: What it shows, for a screen reader; '' for a picture that only decorates.
-- `aspectRatio`: Its shape.
-- `fit`: How it fills its frame.
-- `radius`: Its corners.
+- `image`: The picture; null shows only the icon.
+- `semanticLabel`: What the picture shows, for a screen reader; use an empty text for a picture that is only decoration.
+- `aspectRatio`: The width divided by the height.
+- `fit`: How the picture fills the frame.
+- `radius`: The corner radius; the theme's `RawCorner.large` when null.
 
 API: [ClayMedia](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayMedia-class.html)
 

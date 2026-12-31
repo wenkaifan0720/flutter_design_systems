@@ -64,10 +64,10 @@ void main() => runApp(
 ## Parameters
 
 - `context`: A context inside the app, below its navigator.
-- `actions`: The choices. Each `OneSheetAction` has a label and `onPressed`, and can have an icon or `isDestructiveAction`.
-- `title`: A heading above the choices.
-- `message`: A line of text under the heading.
-- `cancelLabel`: The text of the Cancel button.
+- `actions`: The actions to choose from.
+- `title`: A title above the actions.
+- `message`: A text below the title.
+- `cancelLabel`: The label of the cancel button.
 
 API: [showOneActionSheet](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/showOneActionSheet.html)
 

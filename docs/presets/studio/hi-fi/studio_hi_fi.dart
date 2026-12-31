@@ -111,6 +111,6 @@ final StudioPreset hiFi = (
   colors: (brightness) => _lit(
     brightness,
     indicator: const Color(0xFF4FD8E6),
-    lightInk: const Color(0xFF0B6F7A),
+    lightInk: const Color(0xFF005962),
   ),
 );

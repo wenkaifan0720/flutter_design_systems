@@ -57,13 +57,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: What it says.
-- `title`: Its heading.
-- `tone`: What it says about its words: its icon and the icon's colour.
-- `icon`: An icon in place of the tone's.
-- `actions`: Buttons under the words.
-- `onDismiss`: Closes it: a button at its end when given.
-- `strong`: Whether the tone fills the whole banner, with white words: for what stops the reader.
+- `message`: The message.
+- `title`: The title.
+- `tone`: The kind, which sets the icon and the colours.
+- `icon`: The icon, instead of that of the `tone`.
+- `actions`: The buttons below the text.
+- `onDismiss`: Called when its close button is pressed; null shows no button.
+- `strong`: Whether the background has the full colour, for something urgent.
 
 API: [WeBanner](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeBanner-class.html)
 

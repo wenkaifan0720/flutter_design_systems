@@ -61,8 +61,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `commands`: Searchable action names and callbacks.
-- `hintText`: Prompt in the search field.
+- `commands`: The commands.
+- `hintText`: Shown while it is empty; null takes `LedgerLocalizations.commandHint`.
 
 API: [LedgerCommandPalette](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerCommandPalette-class.html)
 

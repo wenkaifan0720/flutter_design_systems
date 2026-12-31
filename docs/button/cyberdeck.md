@@ -53,15 +53,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: Called when the button is pressed; null turns it off.
-- `child`: The label: usually a `Text`, set in capitals.
-- `onLongPress`: Called when the button is held.
-- `icon`: An icon before the label.
-- `isDestructiveAction`: Whether the action destroys something.
-- `style`: Overrides for this button, over its component theme.
-- `focusNode`: The button's focus node.
-- `autofocus`: Whether the button takes focus when it first appears.
-- `semanticLabel`: What a screen reader says, when the label is not enough.
+- `onPressed`: Called when pressed; null disables it.
+- `child`: The label.
+- `onLongPress`: Called on a long press.
+- `icon`: The icon before the label.
+- `isDestructiveAction`: Whether it deletes something: it is red.
+- `style`: Its style, over that of its kind in the theme.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `semanticLabel`: The name for a screen reader; null reads the label.
 
 API: [CyberdeckButton](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckButton-class.html)
 

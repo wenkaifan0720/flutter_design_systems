@@ -194,18 +194,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The text; the field keeps its own when null.
+- `controller`: The text; null creates a controller.
 - `hintText`: Words shown while it is empty, in a faint grey; a screen reader hears them as the field's hint.
-- `fieldStyle`: A soft grey capsule, or a white box with a hairline.
+- `fieldStyle`: A soft grey capsule, a white box with a hairline, a capsule of glass, or no box.
 - `onChanged`: Called on every change of its text.
-- `onSubmitted`: Called by the keyboard's action key.
+- `onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
 - `enabled`: Whether it can be used; it is faint when not.
 - `readOnly`: Whether its text can be selected but not changed.
 - `maxLength`: The most characters it takes.
 - `leading`: Comes before the text, such as a small icon.
 - `trailing`: Comes after the text, such as a button that clears it.
-- `semanticLabel`: What a screen reader calls it.
-- `suggestion`: The whole text as it could go on. The part after the caret shows in a faint grey.
+- `semanticLabel`: The name for a screen reader.
+- `suggestion`: How the text could read: all of it, with what is typed so far.
 
 API: [GlassTextField](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassTextField-class.html)
 

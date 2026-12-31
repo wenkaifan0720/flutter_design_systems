@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Its text.
-- `tone`: What it says about its subject.
-- `style`: Its style, over ApplianceThemeData.tagStyle.
+- `label`: The label: a `Text`, shown in capitals, or any widget.
+- `tone`: What it says, which sets its light.
+- `style`: Its style, over `ApplianceThemeData.tagStyle`.
 
 API: [ApplianceTag](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceTag-class.html)
 

@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What is on the key.
-- `semanticLabel`: What a screen reader says in its place.
+- `label`: The name of the key.
+- `semanticLabel`: The name for a screen reader, such as "Command" for "⌘".
 
 API: [SpectrumKbd](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumKbd-class.html)
 

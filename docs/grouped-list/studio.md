@@ -63,10 +63,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The rows, usually StudioListTiles.
-- `header`: Its name, above it.
-- `footer`: A note under it.
-- `dividerIndent`: Sets where dividers begin inside the group.
+- `children`: The rows, usually `StudioListTile`s.
+- `header`: A heading above the group.
+- `footer`: A note below the group.
+- `dividerIndent`: How far the lines between the rows stand from the start, so that they begin where the text does.
 
 API: [StudioListGroup](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioListGroup-class.html)
 

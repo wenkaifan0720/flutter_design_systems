@@ -73,12 +73,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The series: each a `PolariscopeChartSeries` with a label and its points.
-- `categories`: The names along the x axis, one per point.
-- `semanticLabel`: What the chart shows, for a screen reader.
-- `formatY`: How a value is written on the axis and in the readout.
-- `height`: The chart's height.
-- `onActivePointChanged`: Receives the picked point as a pointer or the arrow keys move.
+- `series`: The series.
+- `categories`: The names of whole x values, as days or months.
+- `semanticLabel`: The name for a screen reader.
+- `formatY`: Writes a y value.
+- `height`: Its height.
+- `onActivePointChanged`: Called with the picked point, or with null when none is picked any more.
 
 API: [PolariscopeAreaChart](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeAreaChart-class.html)
 

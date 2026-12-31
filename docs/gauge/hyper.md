@@ -59,16 +59,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The current reading.
-- `min`: The low end of the scale.
-- `max`: The high end of the scale.
-- `low`: Readings below this count as low.
-- `high`: Readings above this count as high.
-- `optimum`: The best reading. Further from it the arc turns amber, then red.
-- `label`: The text under the reading.
-- `valueFormat`: How the reading is written. By default as a percentage.
-- `size`: The diameter of the gauge.
-- `style`: The feel for this gauge: `accent` colours the value where its range has no colour of its own.
+- `value`: The value.
+- `min`: The lowest value of the scale.
+- `max`: The highest value of the scale.
+- `low`: A value below this is low.
+- `high`: A value above this is high.
+- `optimum`: The best value.
+- `label`: What is below the value.
+- `valueFormat`: How the value is written; null writes it in percent of the scale.
+- `size`: Its width.
+- `style`: Its style, over `HyperThemeData.chartStyle`: the colour of the value (`HyperStyle.backgroundColor`) and the text.
 
 API: [HyperGauge](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperGauge-class.html)
 

@@ -207,10 +207,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `image`: The picture, such as an AssetImage or a NetworkImage; null shows the shade.
-- `alt`: Describes the image to a screen reader.
-- `lines`: The height in terminal text lines.
-- `fit`: Controls how the image fills the available space.
+- `image`: The picture; null shows `alt`.
+- `alt`: What it shows: for a screen reader, and as text until it is loaded.
+- `lines`: Its height in lines of the grid, with the frame.
+- `fit`: How it fills the frame.
 
 API: [TermMedia](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermMedia-class.html)
 

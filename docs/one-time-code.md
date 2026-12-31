@@ -54,16 +54,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `length`: How many characters the code has.
-- `controller`: Its text; its own when null.
-- `onChanged`: Called with the code so far as it changes.
-- `onCompleted`: Called with the code once it is whole.
-- `labelText`: Its name, over it.
-- `helperText`: A line of help under it.
-- `errorText`: What is wrong, in place of `helperText`.
-- `obscureText`: Whether dots stand for the characters.
+- `length`: The number of characters.
+- `controller`: The controller of the code; null creates one.
+- `onChanged`: Called with the code so far when it changes.
+- `onCompleted`: Called with the code when it is complete.
+- `labelText`: The label.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `obscureText`: Whether the characters are shown as dots.
 - `enabled`: Whether it can be used.
-- `semanticLabel`: What a screen reader calls it, where no `labelText` shows a name.
+- `semanticLabel`: The name for a screen reader; `labelText` when null.
 
 API: [AntOtp](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntOtp-class.html)
 

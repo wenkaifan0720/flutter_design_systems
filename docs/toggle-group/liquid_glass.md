@@ -58,12 +58,12 @@ void main() => runApp(
 ## Parameters
 
 - `values`: The ones that are on, keys of `children`.
-- `onChanged`: Called with the ones that are on after a press. Any number can be on; to keep one on, take the one that was added.
+- `onChanged`: Called with the ones that are on after a finger, a key or a screen reader turns one on or off.
 - `children`: What there is to turn on, in this order, and how it looks: a word or a small icon.
-- `semanticLabels`: What a screen reader calls each, where its child shows no words that say it.
-- `color`: What one that is on lies on; the accent when null.
+- `semanticLabels`: What a screen reader calls each, where its child shows no words that say it (an icon, a letter in bold); the child's words when null.
+- `color`: The colour behind those that are on; the accent colour when null.
 - `trackColor`: The trough; a soft grey when null.
-- `semanticLabel`: What a screen reader calls the group.
+- `semanticLabel`: The name for a screen reader.
 
 API: [GlassToggleGroup](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassToggleGroup-class.html)
 

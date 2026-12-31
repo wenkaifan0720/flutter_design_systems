@@ -1,6 +1,6 @@
 # Paper, a preset of Retro Desktop
 
-Rounder corners, a deeper soft bevel, a plain title bar, one reading typeface for every word and figure, the comfortable density, 20-point checks and radios and controls at least 40 high, on a woven desk; its own colours are warm paper and a terracotta accent.
+Softer: warm paper colours with terracotta, rounder corners, plain title bars, one typeface for everything and taller controls.
 
 - Design system: [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop.md)
 - Package: [`retro_desktop_ui`](https://pub.dev/packages/retro_desktop_ui), added with `flutter pub add retro_desktop_ui`
@@ -12,7 +12,7 @@ Rounder corners, a deeper soft bevel, a plain title bar, one reading typeface fo
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `RetroDesktopApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `RetroDesktopApp` the settings that `main` gives it.
 
 ```dart
 // Paper, a preset of Retro Desktop.

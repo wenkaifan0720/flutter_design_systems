@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Typed values and visible names. `selected` marks the one in force.
-- `builder`: Builds the trigger around the supplied open callback.
-- `onSelected`: Receives the chosen sort order.
-- `matchAnchorWidth`: Matches the panel to the trigger width.
+- `items`: The choices, in order.
+- `builder`: Builds the button.
+- `onSelected`: Called with the value that was chosen, but not when the menu is closed without a choice.
+- `matchAnchorWidth`: Whether the menu is as wide as the button, as for a field.
 
 API: [ComicMenuAnchor](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicMenuAnchor-class.html)
 

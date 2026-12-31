@@ -74,10 +74,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `categories`: The x axis's category names, in reading order.
-- `series`: The data.
-- `semanticLabel`: The chart's name, said first.
-- `height`: The plot's height.
+- `categories`: The names of the categories, for `ClayChartXAxis.band`.
+- `series`: The series, drawn on the same scale.
+- `semanticLabel`: The name for a screen reader.
+- `height`: The height of the chart without its labels.
 
 API: [ClayLineChart](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayLineChart-class.html)
 

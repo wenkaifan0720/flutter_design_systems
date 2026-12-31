@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: The number displayed by the badge.
-- `tone`: Sets the semantic colour treatment.
-- `max`: The largest count shown before a plus sign is used.
-- `semanticLabel`: Names the component for a screen reader.
+- `count`: The number.
+- `tone`: What it means, which sets its colour and the character before the number.
+- `max`: The greatest number that is shown; above it there is a "+", as in "99+".
+- `semanticLabel`: What is counted, which a screen reader reads after the number.
 
 API: [TermBadge](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermBadge-class.html)
 

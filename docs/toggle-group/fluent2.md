@@ -63,10 +63,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the group.
-- `toggles`: List and Grid, in reading order.
-- `selected`: Current layout.
-- `onSelectionChanged`: Receives the new selection.
+- `semanticLabel`: The name for a screen reader.
+- `toggles`: The toggles, in order.
+- `selected`: The values of the selected toggles.
+- `onSelectionChanged`: Called with the new selection; null disables the group.
 
 API: [Fluent2ToolbarToggleGroup](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2ToolbarToggleGroup-class.html)
 

@@ -54,8 +54,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Identifies the current screen.
-- `actions`: Widgets at the action end of the bar.
+- `title`: The title of the page.
+- `actions`: Buttons at the end.
 
 API: [StudioAppBar](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioAppBar-class.html)
 

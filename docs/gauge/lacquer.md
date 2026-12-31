@@ -59,15 +59,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The reading, held between min and max.
-- `min`: The scale's least value.
-- `max`: The scale's greatest value.
-- `low`: Where the low part of the scale ends.
-- `high`: Where the high part of the scale starts.
-- `optimum`: The best reading, which says which part of the scale is good.
-- `label`: What it measures; also its screen reader name.
-- `valueFormat`: Writes the reading and the scale's ends with their unit; null, a percentage.
-- `size`: The dial's width.
+- `value`: The value; outside `min` and `max` it is shown at the end.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `low`: Where the low part of the scale ends; null for none.
+- `high`: Where the high part of the scale starts; null for none.
+- `optimum`: The best value: the part of the scale it is in is the good one.
+- `label`: What it measures, below the value.
+- `valueFormat`: Writes the value and the ends of the scale, with their unit; null writes a percentage of the scale.
+- `size`: Its width and height.
 
 API: [LacquerGauge](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerGauge-class.html)
 

@@ -51,11 +51,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `sections`: The sections, `CivicAccordionSection`s in reading order.
-- `initiallyExpanded`: The indexes of the sections open at first.
-- `expanded`: The open sections' indexes, when the caller keeps them.
-- `onExpandedChanged`: Called with the open sections' indexes after a press.
-- `headingLevel`: Each heading's level to a screen reader.
+- `sections`: The sections, in order.
+- `initiallyExpanded`: The sections that are open at first, when `expanded` is null.
+- `expanded`: The indexes of the open sections; when null, the accordion keeps them itself.
+- `onExpandedChanged`: Called with the indexes of the open sections when one opens or closes.
+- `headingLevel`: The level of the titles as headings for a screen reader, from 1 to 6; null gives them no level.
 
 API: [CivicAccordion](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicAccordion-class.html)
 

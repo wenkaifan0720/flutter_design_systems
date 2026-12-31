@@ -50,10 +50,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the operation while it is running.
-- `size`: Sets the spinner size.
-- `stroke`: Sets the ring’s stroke width.
-- `value`: Sets determinate progress when a fraction is known.
+- `semanticLabel`: The name for a screen reader, as what is going on.
+- `size`: The diameter.
+- `stroke`: The width of the line.
+- `value`: How far it is, from 0 to 1; null when that isn't known.
 
 API: [ApplianceProgressRing](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceProgressRing-class.html)
 

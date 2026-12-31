@@ -79,9 +79,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: All the text so far.
-- `done`: Whether that is all of it.
-- `isNew`: Whether the words it starts with come in as well.
+- `text`: The text so far.
+- `done`: Whether the text is complete.
+- `isNew`: Whether its beginning is typed in too, as in the next paragraph of such a text.
 
 API: [TermArrivingText](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermArrivingText-class.html)
 

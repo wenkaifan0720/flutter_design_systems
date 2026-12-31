@@ -59,7 +59,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `lines`: Number of placeholder text lines.
+- `lines`: How many lines there are; 0 for a block or a circle.
 
 API: [ExpressiveSkeleton](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveSkeleton-class.html)
 

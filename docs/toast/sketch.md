@@ -49,12 +49,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: A context under the app’s `SketchToaster`.
-- `message`: What the notice says.
-- `title`: A heading over the message, in capitals.
-- `actionLabel`: The label on the notice’s one key.
-- `onAction`: Called when that key is pressed.
-- `duration`: How long the notice shows; null keeps it until it is closed.
+- `context`: A context inside the app.
+- `message`: The text of the toast.
+- `title`: A title above the text.
+- `actionLabel`: The label of the button, such as "Undo".
+- `onAction`: Called when the button is pressed.
+- `duration`: How long the toast stays: by default 4 seconds, and at least 10 with a button; null keeps it until it is closed.
 
 API: [showSketchToast](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/showSketchToast.html)
 

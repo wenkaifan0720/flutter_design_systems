@@ -25,7 +25,7 @@ class ChooseDelivery extends StatefulWidget {
 }
 
 class _ChooseDeliveryState extends State<ChooseDelivery> {
-  String? delivery = 'Pickup';
+  String delivery = 'Pickup';
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
@@ -38,18 +38,17 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
           children: [
             const Text('Delivery method'),
             const SizedBox(height: 12),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final name in const ['Pickup', 'Courier'])
-                  LedgerRadio<String>(
-                    value: name,
-                    groupValue: delivery,
-                    label: Text(name),
-                    onChanged: (value) => setState(() => delivery = value),
-                  ),
-              ],
+            RadioGroup<String>(
+              groupValue: delivery,
+              onChanged: (value) => setState(() => delivery = value!),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final name in const ['Pickup', 'Courier'])
+                    LedgerRadio<String>(value: name, label: Text(name)),
+                ],
+              ),
             ),
           ],
         ),
@@ -70,10 +69,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Spoken name of this option.
-- `value`: Value represented by this radio.
-- `groupValue`: Value currently shared by the group.
-- `onChanged`: Updates the current delivery method.
+- `label`: The text beside it.
+- `value`: The value it stands for.
+- `enabled`: Whether it can be chosen; null: always in a `RadioGroup`, and otherwise with `onChanged`.
 
 API: [LedgerRadio](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerRadio-class.html)
 

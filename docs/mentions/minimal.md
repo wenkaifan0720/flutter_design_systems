@@ -97,9 +97,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `colorOf`: The colour of a mention in the text.
-- `child`: The text field, with a RawMentionsController.
+- `triggers`: The signs, and what each of them offers.
+- `colorOf`: The colour of a mention, made lighter or darker until it can be read; null uses the accent colour.
+- `child`: The text field, or a widget around it.
 
 API: [MinimalMentions](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalMentions-class.html)
 

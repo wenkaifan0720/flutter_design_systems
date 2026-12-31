@@ -40,10 +40,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading at the top of the panel.
-- `builder`: Builds the content inside the sheet.
-- `width`: Requested width of the open panel.
-- `edge`: Places the panel at the reading start or end.
+- `title`: The title of the sheet.
+- `builder`: Builds the content of the sheet.
+- `width`: The width of the sheet.
+- `edge`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
 
 API: [showClaySideSheet](https://pub.dev/documentation/clay_ui/latest/clay_ui/showClaySideSheet.html)
 

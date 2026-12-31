@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Visible name for the entry.
-- `helperText`: Instruction displayed beside the entry.
-- `errorText`: Validation message for a one-letter project name.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
 
 API: [ApplianceField](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceField-class.html)
 

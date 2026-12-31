@@ -83,8 +83,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: Waiting, working, needs you, paused, done or failed.
-- `semanticLabel`: What a screen reader says in place of the state.
+- `state`: The state of the work.
+- `semanticLabel`: What a screen reader says; null says the state in the user's language, and an empty text nothing.
 
 API: [HologramWorkMark](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramWorkMark-class.html)
 

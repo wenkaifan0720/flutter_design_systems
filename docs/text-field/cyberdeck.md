@@ -189,34 +189,34 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Controls the text; the field keeps its own when null.
-- `focusNode`: The field's focus node.
-- `labelText`: The label above the field.
-- `hintText`: The hint shown while the field is empty.
-- `helperText`: Help under the field.
-- `errorText`: What is wrong, under the field.
-- `semanticLabel`: The field's name for a screen reader, when there is no `labelText`.
-- `leading`: An icon at the field's start (a search field's).
-- `trailing`: An icon or a short word at the field's end.
+- `controller`: The text controller; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `semanticLabel`: The name for a screen reader, if there is no `labelText`.
+- `leading`: What is at the start, such as an icon.
+- `trailing`: What is at the end, such as an icon or a unit.
 - `onChanged`: Called when the text changes.
-- `onSubmitted`: Called when the reader submits.
-- `onEditingComplete`: Called when the reader finishes editing.
-- `validator`: Checks the text in a `RawForm`, as `TextFormField`'s does. Null: no check.
-- `onSaved`: Called with the text when the form saves.
-- `autovalidateMode`: When the `validator` runs by itself: on the form's submit only when null.
-- `keyboardType`: The keyboard to show.
-- `textInputAction`: The keyboard's action key.
-- `textCapitalization`: How the keyboard capitalises.
-- `obscureText`: Whether the text is hidden (a password).
-- `autofillHints`: What autofill may offer.
-- `inputFormatters`: Rules for what may be entered.
-- `enabled`: Whether the field is on.
-- `readOnly`: Whether the text can be selected but not changed.
-- `autofocus`: Whether the field takes focus when it first appears.
-- `maxLines`: The most lines the field grows to; null for no limit.
-- `minLines`: The fewest lines it shows.
-- `style`: Overrides for the field, over `CyberdeckThemeData.textFieldStyle`: `backgroundColor` its background, `sideColor` its line, `foregroundColor` its text, `textStyle` their style, `shape` its cuts, `minimumSize` its height.
-- `suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `onSubmitted`: Called on Enter.
+- `onEditingComplete`: Called when somebody has finished typing.
+- `validator`: Returns an error for a text in a `RawForm`, or null if it is right.
+- `onSaved`: Called with the text when the `RawForm` is saved.
+- `autovalidateMode`: When the `validator` runs; null runs it only when the form is sent.
+- `keyboardType`: The kind of keyboard.
+- `textInputAction`: The keyboard's action button.
+- `textCapitalization`: When the keyboard writes capitals.
+- `obscureText`: Whether the text is hidden, as for a password.
+- `autofillHints`: What the system can fill in.
+- `inputFormatters`: Rules for what can be typed.
+- `enabled`: Whether it can be used.
+- `readOnly`: Whether it can only be read and selected.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `maxLines`: How many lines it can grow to; null for no limit.
+- `minLines`: How many lines it has at least.
+- `style`: Its style, over `CyberdeckThemeData.textFieldStyle`.
+- `suggestion`: The whole text it suggests, starting with what was typed.
 
 API: [CyberdeckTextField](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckTextField-class.html)
 

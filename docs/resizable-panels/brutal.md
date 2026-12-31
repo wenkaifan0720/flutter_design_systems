@@ -42,15 +42,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `first`: Supplies the first pane in reading order.
-- `second`: The second pane.
-- `axis`: Which way the panes lie.
-- `initialFraction`: The first pane's share to start with.
-- `minFirst`: The minimum extent of the first pane.
-- `minSecond`: The minimum extent of the second pane.
-- `onChanged`: Called with the first pane's share as it moves.
-- `semanticLabel`: What a screen reader calls the divider.
-- `style`: Its style, over BrutalThemeData.splitViewStyle.
+- `first`: The first area: at the start, or at the top.
+- `second`: The second area.
+- `axis`: Whether the areas are beside each other or one below the other.
+- `initialFraction`: The share of the first area at the start, 0 to 1.
+- `minFirst`: The least size of the first area.
+- `minSecond`: The least size of the second area.
+- `onChanged`: Called with the share of the first area while it changes.
+- `semanticLabel`: The name of the line for a screen reader; null uses "Resize" in the user's language.
+- `style`: Its style, over `BrutalThemeData.splitViewStyle`.
 
 API: [BrutalSplitView](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalSplitView-class.html)
 

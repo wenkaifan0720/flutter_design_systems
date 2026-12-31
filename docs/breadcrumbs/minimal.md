@@ -64,7 +64,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `crumbs`: Path from the outermost folder to the current location.
+- `crumbs`: The steps; the last one is the current page.
 
 API: [MinimalBreadcrumb](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalBreadcrumb-class.html)
 

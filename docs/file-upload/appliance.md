@@ -54,8 +54,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Identifies the attachment field.
-- `onPressed`: Opens the browser’s file chooser.
+- `label`: The label, which says what to drop: a `Text` or any widget.
+- `onPressed`: Called by the button to choose a file; null disables it.
 
 API: [ApplianceDropZone](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceDropZone-class.html)
 

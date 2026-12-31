@@ -44,17 +44,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The row's words.
-- `child`: What it opens.
-- `leading`: What stands before the words.
-- `trailing`: What stands after them, before the arrow.
-- `value`: What the accordion round it calls it.
-- `expanded`: Whether it is open; its own state when null.
-- `initiallyExpanded`: Whether it is open at first, while it keeps its own state.
-- `onExpansionChanged`: Called with whether it opens or closes.
+- `title`: The title.
+- `child`: The content.
+- `leading`: What is before the title, such as an icon.
+- `trailing`: What is after the title, before the arrow.
+- `value`: The value of the row in a `WeAccordion`.
+- `expanded`: Whether it is open; when null, it keeps this itself.
+- `initiallyExpanded`: Whether it is open at first, when `expanded` is null.
+- `onExpansionChanged`: Called with the new value when it is opened or closed.
 - `enabled`: Whether it can be used.
-- `maintainState`: Whether what it opens keeps its state while it is closed.
-- `headingLevel`: The level of the heading its row is, from 1 to 6; none is said when null.
+- `maintainState`: Whether the content keeps its state while it is closed.
+- `headingLevel`: The heading level of the title for a screen reader, from 1 to 6; null for a heading without one.
 
 API: [WeDisclosure](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeDisclosure-class.html)
 

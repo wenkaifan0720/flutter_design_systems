@@ -70,14 +70,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The columns with their cards.
-- `itemBuilder`: Builds what stands on a card.
-- `labelOf`: A card’s name for a screen reader.
-- `onMove`: Receives a card, where it was and where it goes. Your code moves it.
-- `canMove`: Whether a card may go to a place.
-- `keyOf`: Provides a stable identity for a card whose content changes.
-- `onActivate`: Runs when the reader opens a card.
-- `columnWidth`: A column’s width.
+- `columns`: The columns, in reading order.
+- `itemBuilder`: Builds a card's content.
+- `labelOf`: A card's name, for a screen reader.
+- `onMove`: Called with a card's new place; null makes the board read-only.
+- `canMove`: Whether a card can go to a place; anywhere when null.
+- `keyOf`: A card's key, unique on the board; the card itself when null.
+- `onActivate`: Called when a card is pressed or opened with Enter.
+- `columnWidth`: The width of a column where they don't all fit; where they do, they share the board's width.
 
 API: [GlossBoard](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossBoard-class.html)
 

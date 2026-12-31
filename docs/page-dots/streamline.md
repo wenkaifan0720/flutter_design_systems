@@ -51,10 +51,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: How many pages: one jewel lamp each.
-- `page`: The current page, from 0: its lamp is lit.
-- `onPageChanged`: Called with the page a lamp goes to; null leaves the lamps to show the page alone.
-- `pageLabel`: What a screen reader calls a page's lamp ('Slide 2 of 5' by default).
+- `pageCount`: The number of pages.
+- `page`: The index of the open page.
+- `onPageChanged`: Called with the index of the pressed page; null only shows the dots.
+- `pageLabel`: The name of a page for a screen reader; null says "Slide 2 of 4" in the user's language.
 
 API: [StreamlinePageDots](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlinePageDots-class.html)
 

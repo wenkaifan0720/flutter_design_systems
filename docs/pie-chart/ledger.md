@@ -70,8 +70,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `shares`: Names each category and its share of the total.
-- `label`: Names the budget and plan.
+- `shares`: The shares, the largest first.
+- `label`: What the whole is.
 
 API: [LedgerPieChart](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerPieChart-class.html)
 

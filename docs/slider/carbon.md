@@ -55,21 +55,21 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Where the thumb is.
-- `onChanged`: Called as it moves; null turns the slider off.
-- `min`: The least value.
-- `max`: The most.
-- `divisions`: How many steps the line has; smooth when null.
-- `labelText`: What it sets, over it (Carbon's `labelText`).
-- `showRange`: Whether the least and the most values show at the track's ends, in `valueText`'s text (Carbon's range labels).
-- `showInput`: Whether a text input after the track shows the value and takes one typed (Carbon's, unless `hideTextInput`).
-- `semanticLabel`: Its name, for a screen reader; null: `labelText`.
-- `valueText`: The value as text ("20 minutes"), for a screen reader and the range labels.
-- `onChangeStart`: Called as a drag starts.
-- `onChangeEnd`: Called as it ends.
-- `focusNode`: The thumb's focus node.
-- `autofocus`: Whether it takes focus when it first appears.
-- `style`: Overrides, over `CarbonThemeData.sliderStyle`: `RawStyle.backgroundColor` the colour of the stretch chosen and the thumb, `RawStyle.sideColor` the line; for each thumb's state, its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`; round of its own), `RawStyle.shadows`, its size (`RawStyle.fixedSize`, `RawStyle.minimumSize`, `RawStyle.maximumSize`) and the plate round it (`RawStyle.overlayColor`); the pointer over it (`RawStyle.mouseCursor`, resolved for the disabled and dragged states).
+- `value`: The value.
+- `onChanged`: Called with the new value while it moves; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `divisions`: How many steps there are between `min` and `max`; null allows any value.
+- `labelText`: The label above it.
+- `showRange`: Whether `min` and `max` show at the ends.
+- `showInput`: Whether there is a field to type the value.
+- `semanticLabel`: The name for a screen reader; null uses `labelText`.
+- `valueText`: Writes a value with its unit, such as "20 minutes", for the ends and for a screen reader; null writes only the number.
+- `onChangeStart`: Called with the value when a drag starts.
+- `onChangeEnd`: Called with the value when a drag ends, such as to save it.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `style`: Its style, over `CarbonThemeData.sliderStyle`.
 
 API: [CarbonSlider](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonSlider-class.html)
 

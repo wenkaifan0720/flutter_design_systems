@@ -59,12 +59,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: The context the sheet opens over.
-- `actions`: The choices, in reading order: each a `CarbonSheetAction` with its label, value and icon, a destructive one in the error colour.
-- `title`: Names the item or set of actions.
-- `message`: Optional explanation above the choices.
-- `cancelLabel`: The label on the cancel key under the rule; the locale’s Cancel by default.
-- `style`: Overrides, over `CarbonThemeData.actionSheetStyle`, for the sheet and the title’s text.
+- `context`: A context inside the app, below its navigator.
+- `actions`: The actions to choose from.
+- `title`: A title above the actions.
+- `message`: A text below the title.
+- `cancelLabel`: The label of the cancel button.
+- `style`: The style of this sheet, over the theme's.
 
 API: [showCarbonActionSheet](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/showCarbonActionSheet.html)
 

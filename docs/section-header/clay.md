@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The label text.
-- `trailing`: An action at its end.
+- `label`: The heading.
+- `trailing`: A widget at the end, such as a "See all" button.
 
 API: [ClaySectionHeader](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClaySectionHeader-class.html)
 

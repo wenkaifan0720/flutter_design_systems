@@ -62,7 +62,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `menus`: Top-level menus and their ordered commands.
+- `menus`: The menus, from the start to the end.
 
 API: [BrutalMenuBar](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalMenuBar-class.html)
 

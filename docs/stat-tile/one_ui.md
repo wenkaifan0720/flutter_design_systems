@@ -55,15 +55,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What the figure counts, such as Revenue.
-- `value`: The figure, as text.
-- `change`: How much it changed, as text without a plus or minus sign.
-- `trend`: Whether it went up or down, or stayed the same.
-- `increaseIsPositive`: Whether going up is good. When false, a rise is red and a fall is green.
-- `comparison`: What the change is measured against, such as "vs last week".
-- `footnote`: A note under the figure.
-- `history`: Earlier values, oldest first, drawn as a small line.
-- `historySummary`: What that line shows, for a screen reader.
+- `label`: The name of the number.
+- `value`: The number as text.
+- `change`: How much it has changed, without a plus or a minus: those come from `trend`.
+- `trend`: Whether it went up or down.
+- `increaseIsPositive`: Whether going up is good; false for costs or errors.
+- `comparison`: What it is compared with, such as "last week".
+- `footnote`: A note below it.
+- `history`: The last values, the oldest first, shown as a line.
+- `historySummary`: The description of that line for a screen reader.
 
 API: [OneStat](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneStat-class.html)
 

@@ -60,12 +60,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The groups. Each `SpectrumChartSeries` has a label and points with an x and a y.
-- `semanticLabel`: What the chart shows, for a screen reader.
-- `formatX`: How values are written on the horizontal axis.
-- `valueFormat`: How values are written on the axis and next to the picked point.
-- `height`: The height of the chart.
-- `onActivePointChanged`: Called with the picked point as the pointer or the arrow keys move.
+- `series`: The series.
+- `semanticLabel`: The name for a screen reader.
+- `formatX`: Writes a value of x; when null, a number in the app's language.
+- `valueFormat`: How values are written; as plain numbers when null.
+- `height`: The height without the legend; when null, 300, or as much as the rows of a horizontal bar chart need.
+- `onActivePointChanged`: Called with the picked point, and with null when none is picked.
 
 API: [SpectrumScatterChart](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumScatterChart-class.html)
 

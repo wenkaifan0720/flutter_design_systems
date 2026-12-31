@@ -62,10 +62,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The main heading or row label.
-- `message`: Explains why the list is empty.
-- `glyph`: Adds an icon to the empty state.
-- `action`: Supplies the action for the empty state.
+- `title`: What is empty.
+- `message`: What one can do about it.
+- `glyph`: The icon before the title.
+- `action`: A button below the text.
 
 API: [TermEmptyState](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermEmptyState-class.html)
 

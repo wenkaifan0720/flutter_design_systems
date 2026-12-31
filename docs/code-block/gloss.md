@@ -46,10 +46,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `lines`: The lines, each with its change and its number.
-- `label`: The name of the file.
-- `lineNumbers`: Shows the numbers.
-- `onCopy`: Called after the code was copied.
+- `lines`: The lines, in order.
+- `label`: The code's name: its language or a file name.
+- `lineNumbers`: Whether the lines are numbered.
+- `onCopy`: Called after copying.
 
 API: [GlossCodeBlock](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossCodeBlock-class.html)
 

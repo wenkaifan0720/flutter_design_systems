@@ -1,4 +1,4 @@
-// Cushion, a preset of Claymorphism after 1st-Pouf (MIT).
+// Cushion, a preset of Claymorphism based on 1st-Pouf (MIT).
 // Add the package first: flutter pub add clay_ui
 import 'package:clay_ui/clay_ui.dart';
 

@@ -62,9 +62,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The destinations in reading order.
-- `selectedIndex`: Zero-based index of the visible page.
-- `onDestinationSelected`: Receives the index of the chosen destination.
+- `destinations`: The main pages.
+- `selectedIndex`: The index of the selected page.
+- `onDestinationSelected`: Called with the index of a page when it is chosen.
 
 API: [BrutalSideNavigation](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalSideNavigation-class.html)
 

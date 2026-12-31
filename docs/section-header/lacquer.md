@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Its text (set in capitals).
-- `trailing`: A part at its end (a text button).
-- `style`: Overrides, over `LacquerThemeData.sectionHeaderStyle`: padding, foreground (the text), edge (the speed lines).
+- `title`: The title.
+- `trailing`: Something at the end, such as a button.
+- `style`: Its style, over `LacquerThemeData.sectionHeaderStyle`.
 
 API: [LacquerSectionHeader](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerSectionHeader-class.html)
 

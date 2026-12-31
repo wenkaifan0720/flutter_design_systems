@@ -47,10 +47,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: What it says; a screen reader hears it with the control.
-- `richMessage`: What it shows in place of the message.
-- `child`: The control it explains.
-- `style`: Overrides, over `HologramThemeData.tooltipStyle`.
+- `message`: The text, which a screen reader reads with `child`.
+- `richMessage`: A widget to show instead of `message`, such as a `Text.rich`.
+- `child`: The widget it is about.
+- `style`: Its style, over `HologramThemeData.tooltipStyle`.
 
 API: [HologramTooltip](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramTooltip-class.html)
 

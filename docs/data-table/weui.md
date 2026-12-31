@@ -150,13 +150,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The rows, the columns and the table's view of them.
-- `cellBuilder`: What stands in a cell.
-- `selectable`: Whether rows can be chosen, with a box before each.
-- `onActivate`: Called with a row that is opened: by Enter, or a double tap.
-- `flexOf`: A column's share of the width; 1 for each when null.
-- `selectAllLabel`: What a screen reader calls the box that chooses the page's rows; the localized "Select all" when null.
-- `detailBuilder`: What is inside a row; null for a row with nothing inside. The arrow at the row's start, or the right and left arrow keys, open it below the row. The `controller` knows which rows are open.
+- `controller`: The rows and columns, and what is sorted, shown and selected.
+- `cellBuilder`: Builds a cell.
+- `selectable`: Whether rows can be selected, with a checkbox in each.
+- `onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
+- `flexOf`: The share of the width that a column gets; 1 for each when null.
+- `selectAllLabel`: The name of the checkbox in the header for a screen reader; "Select all" in the app's language when null.
+- `detailBuilder`: Builds more about a row, which an arrow opens below it; null for a row without more.
 
 API: [WeDataTable](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeDataTable-class.html)
 

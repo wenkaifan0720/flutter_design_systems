@@ -75,12 +75,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Names the chart, as its heading and its table’s caption.
-- `labels`: The bar names along the foot, in order.
-- `series`: Each set of bars’ name and its values; a null value is said as missing.
-- `summary`: What the chart shows, as text, above it.
-- `labelHeader`: Names the table’s first column.
-- `missingLabel`: Says a missing value in the table and over its place.
+- `title`: The title, also for a screen reader.
+- `labels`: The labels below the chart, one for each value of a series.
+- `series`: The series.
+- `summary`: A sentence below the title about what the chart shows.
+- `labelHeader`: The heading of the table's first column, such as "Month".
+- `missingLabel`: The text for a missing value, such as "No data yet", also in the place of its bar; "Empty" in the app's language when null.
 
 API: [CivicBarChart](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicBarChart-class.html)
 

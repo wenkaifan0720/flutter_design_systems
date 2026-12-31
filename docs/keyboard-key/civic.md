@@ -62,8 +62,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The key’s name, as it is printed on the key.
-- `semanticLabel`: Says the key for a screen reader where its print says less (“Escape” for Esc).
+- `label`: The name of the key.
+- `semanticLabel`: The name for a screen reader, such as "Command" for "⌘"; the names of the keys when null.
 
 API: [CivicKbd](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicKbd-class.html)
 

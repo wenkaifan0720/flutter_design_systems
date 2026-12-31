@@ -62,18 +62,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The buttons, in reading order.
-- `density`: Apart, or joined in one row with `SpectrumGroupDensity.compact`.
-- `quiet`: Whether the buttons have no background until you point at them.
-- `justified`: Whether they share the whole width.
-- `size`: How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`.
-- `semanticLabel`: The name of the group, for a screen reader.
+- `children`: The buttons.
+- `density`: The space between the buttons.
+- `quiet`: Whether the buttons have a background only on hover.
+- `justified`: Whether the buttons share the whole width.
+- `size`: The size.
+- `semanticLabel`: The name for a screen reader.
 
 API: [SpectrumActionButtonGroup](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumActionButtonGroup-class.html)
 
 ## Parameters of SpectrumButtonGroup
 
-- `children`: Two or three `SpectrumButton`s of one page or dialog. They go under each other where there is no room.
+- `children`: The buttons.
 
 API: [SpectrumButtonGroup](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumButtonGroup-class.html)
 

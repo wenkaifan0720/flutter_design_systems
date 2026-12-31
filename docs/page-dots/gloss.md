@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: Total number of pages.
-- `page`: Zero-based position of the current page.
-- `onPageChanged`: Receives the position requested by a dot.
+- `pageCount`: How many pages.
+- `page`: The page shown.
+- `onPageChanged`: Called with the page to go to; null only shows them.
 
 API: [GlossPageDots](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossPageDots-class.html)
 

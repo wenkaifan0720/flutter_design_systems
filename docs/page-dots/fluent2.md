@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: Total number of pages.
-- `selectedIndex`: Zero-based position of the current page.
-- `onChanged`: Receives the position requested by a dot.
+- `count`: The number of pages.
+- `selectedIndex`: The index of the current page.
+- `onChanged`: Called with the index of a pressed dot; null makes the dots no buttons.
 
 API: [Fluent2PageDots](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2PageDots-class.html)
 

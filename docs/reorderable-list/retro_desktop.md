@@ -63,13 +63,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows' values, in order.
-- `onReorder`: Reports the old index and the new index after removal.
-- `labelOf`: A row's name for a screen reader.
-- `itemBuilder`: Builds the content for each item.
-- `keyOf`: Returns a stable identity for each item as its position changes.
-- `shrinkWrap`: Whether the list takes only its rows' height.
-- `gripLabel`: The grip's name for a screen reader.
+- `items`: The values of the rows.
+- `onReorder`: Called when a row was moved.
+- `labelOf`: Returns the name of a row for a screen reader.
+- `itemBuilder`: Builds a row; its handle is added at its end.
+- `keyOf`: Returns what identifies a row; null takes the value.
+- `shrinkWrap`: Whether it is only as high as its rows, and doesn't scroll.
+- `gripLabel`: The name of the handles for a screen reader; null takes one in the app's language.
 
 API: [RetroDesktopReorderableListView](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopReorderableListView-class.html)
 

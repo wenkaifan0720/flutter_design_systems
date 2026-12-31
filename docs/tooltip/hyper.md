@@ -43,10 +43,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: The text of the tooltip.
-- `richMessage`: Text with styles of its own, instead of `message`.
-- `child`: The widget to explain. The tooltip shows when you point at it, give it the focus or press and hold it.
-- `style`: The background, the text style, the corners and the padding of the tooltip.
+- `message`: The text.
+- `richMessage`: What is shown in place of `message`, such as text with a shortcut.
+- `child`: What it explains.
+- `style`: Its style, over `HyperThemeData.tooltipStyle`: the background, the text, the corners and the space inside.
 
 API: [HyperTooltip](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperTooltip-class.html)
 

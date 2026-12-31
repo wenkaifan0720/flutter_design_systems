@@ -46,10 +46,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `lines`: The lines, each with its change and its number.
-- `label`: The name of the file.
-- `lineNumbers`: Shows the numbers.
-- `onCopy`: Called after the code was copied.
+- `lines`: The lines.
+- `label`: What the code is, as its language or the name of a file.
+- `lineNumbers`: Whether the lines have numbers.
+- `onCopy`: Called after the code is copied.
 
 API: [FrostedCodeBlock](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedCodeBlock-class.html)
 

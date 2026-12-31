@@ -82,10 +82,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll controller of the list.
-- `newCount`: How many rows came while the reader was elsewhere.
-- `onFollowingChanged`: Receives whether the list follows its end.
-- `child`: The list.
+- `controller`: The scroll controller of `child`.
+- `newCount`: How many rows are new since the user scrolled up, shown on the button; 0 shows no number.
+- `onFollowingChanged`: Called with false when the user leaves the end, and with true when the list follows it again.
+- `child`: A vertical list that uses `controller`, with the newest row last.
 
 API: [Fluent2FollowEnd](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2FollowEnd-class.html)
 

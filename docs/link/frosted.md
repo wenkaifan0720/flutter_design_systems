@@ -58,8 +58,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: Destination name shown to the reader.
-- `onPressed`: Opens the guide or returns to the library.
+- `text`: The whole text.
+- `onPressed`: Called when the link is pressed; null disables it.
 
 API: [FrostedLink](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedLink-class.html)
 

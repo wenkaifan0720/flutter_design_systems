@@ -94,9 +94,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the toolbar for assistive technology.
-- `children`: Bold, Italic and Underline toggles and Clear formatting, in reading order.
-- `direction`: Along a row, or down a column.
+- `semanticLabel`: The name for a screen reader.
+- `children`: The buttons.
+- `direction`: Whether the buttons stand beside or below each other.
 
 API: [CarbonToolbar](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonToolbar-class.html)
 

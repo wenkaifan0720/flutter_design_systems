@@ -59,10 +59,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that names the condition.
-- `message`: Explanation of what the connection change means.
-- `tone`: Chooses the notice’s visual emphasis.
-- `onDismissed`: Handles the notice’s dismiss action.
+- `title`: The title.
+- `message`: The text below the title.
+- `tone`: Which icon it has.
+- `onDismissed`: Called when the close button is pressed; null shows no such button.
 
 API: [RetroDesktopBanner](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopBanner-class.html)
 

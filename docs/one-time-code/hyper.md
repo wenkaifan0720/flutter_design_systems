@@ -54,19 +54,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `length`: The number of characters in the code.
-- `controller`: The controller of the code. By default the field has its own.
-- `focusNode`: The focus node of the field.
-- `onChanged`: Called with the code as it changes.
-- `onCompleted`: Called with the code when every place is filled.
-- `labelText`: The label above the field.
-- `helperText`: Help under the field.
-- `errorText`: An error message under the field, which gets a red outline.
-- `obscureText`: Whether to hide the characters.
-- `enabled`: Whether the field can be used.
-- `autofocus`: Whether it takes the focus when it appears.
-- `semanticLabel`: The name of the field, for a screen reader. By default the label.
-- `style`: The feel for the boxes: `corners` is how round they are.
+- `length`: How many characters the code has.
+- `controller`: The controller of the code; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `onChanged`: Called with the code so far when it changes.
+- `onCompleted`: Called with the code when it is complete.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `obscureText`: Whether dots replace the characters.
+- `enabled`: Whether it can be used.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `semanticLabel`: The name for a screen reader, if there is no `labelText`.
+- `style`: Its style, over `HyperThemeData.textFieldStyle`: the background, the outline of the box that is being filled, the text and the corners.
 
 API: [HyperOtpField](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperOtpField-class.html)
 

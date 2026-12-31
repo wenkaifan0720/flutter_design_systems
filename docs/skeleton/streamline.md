@@ -65,9 +65,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `width`: The plate's width; null fills the row.
-- `height`: The plate's height; `StreamlineSkeleton.circle` gives a round plate.
-- `semanticLabel`: What is loading, for a screen reader.
+- `width`: The width; null fills the space it is given, or is 160 in a `Row`, which gives none.
+- `height`: The height.
+- `semanticLabel`: What is loading, for a screen reader; null says "Loading" in the user's language.
 
 API: [StreamlineSkeleton](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineSkeleton-class.html)
 

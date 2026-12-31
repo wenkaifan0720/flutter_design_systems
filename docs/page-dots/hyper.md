@@ -51,11 +51,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: The number of pages.
-- `page`: The current page, counted from 0.
-- `onPageChanged`: Called with the page when its dot is pressed. Without it the dots only show the current page.
-- `pageLabel`: What a screen reader reads for a dot, such as "Slide 2 of 5".
-- `style`: The feel for the dots: `accent` colours the current one, and `corners: 0` makes them square.
+- `pageCount`: How many pages there are.
+- `page`: The open page, from 0.
+- `onPageChanged`: Called with the page of the dot that is pressed; null: they can't be pressed.
+- `pageLabel`: What a screen reader reads for a dot, from its page and the number of pages.
+- `style`: Its style, over `HyperThemeData.pageDotsStyle`: the colour of the dots and the mouse cursor.
 
 API: [HyperPageDots](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperPageDots-class.html)
 

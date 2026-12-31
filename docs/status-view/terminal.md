@@ -64,9 +64,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that names the failure.
-- `message`: Explains the interruption.
-- `action`: Gives the reader a way to retry.
+- `title`: What is happening, or what happened.
+- `message`: The text below the title.
+- `action`: A button below the text.
 
 API: [TermStatusView](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermStatusView-class.html)
 

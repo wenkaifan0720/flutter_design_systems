@@ -70,13 +70,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `slices`: Data slices.
-- `semanticLabel`: Screen-reader summary label.
-- `size`: Outer chart square dimension.
-- `holeRadius`: Inner hole radius fraction (`0` for solid pie, `0.56` default donut).
-- `centerLabel`: Optional center mono readout; defaults to the total value.
-- `showLegend`: Whether to show the slice legend alongside the donut.
-- `style`: Overrides, over `CyberdeckThemeData.cardStyle`.
+- `slices`: The slices.
+- `semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
+- `size`: The width of the ring.
+- `holeRadius`: The radius of the hole, as a share of the ring's: 0 for a pie.
+- `centerLabel`: What is in the middle; null shows the total.
+- `showLegend`: Whether the names of the slices are shown.
+- `style`: Its style, over `CyberdeckThemeData.chartStyle`: `backgroundColor` is behind the ring, `sideColor` between the slices, and `foregroundColor` and `textStyle` are for the text.
 
 API: [CyberdeckDonutChart](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckDonutChart-class.html)
 

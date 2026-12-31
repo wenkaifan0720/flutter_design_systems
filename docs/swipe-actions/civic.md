@@ -65,12 +65,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The row the actions belong to.
-- `menuLabel`: Names the button that holds the actions, for those who do not swipe.
-- `startActions`: Actions revealed from the start side.
-- `endActions`: Actions revealed from the end side.
-- `inSight`: Keeps a button on the row holding the actions.
-- `fullSwipe`: Runs the outermost action on a long swipe.
+- `child`: The row.
+- `menuLabel`: The name of the menu button for a screen reader and its tooltip, such as "Actions for Resident permit".
+- `startActions`: The actions at the start, the first one at the edge.
+- `endActions`: The actions at the end, the first one at the edge.
+- `inSight`: Whether the row has the button with the menu.
+- `fullSwipe`: Whether a swipe over most of the row runs the action at the edge.
 
 API: [CivicSwipeActions](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicSwipeActions-class.html)
 

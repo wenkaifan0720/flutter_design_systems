@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the single code entry.
-- `length`: Number of digits expected.
-- `onChanged`: Receives the whole value after each edit.
+- `labelText`: The label above it, also the name for a screen reader.
+- `length`: How many characters the code has.
+- `onChanged`: Called as the code changes.
 
 API: [MinimalInputOtp](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalInputOtp-class.html)
 

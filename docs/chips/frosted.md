@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Condition applied by the chip.
-- `selected`: Whether the saved-items filter is active.
-- `onPressed`: Updates the filter when the reader activates the chip.
+- `label`: Its label.
+- `selected`: Whether it is selected; null for a chip that can't be.
+- `onPressed`: Called when it is pressed; null for a chip that only shows something.
 
 API: [FrostedChip](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedChip-class.html)
 

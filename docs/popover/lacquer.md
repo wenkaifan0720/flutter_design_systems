@@ -39,11 +39,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `builder`: The key that opens it: given the toggle and whether it is open.
-- `content`: What it holds, given a way to close it.
-- `side`: Which side of the key it floats on.
+- `builder`: Builds the button.
+- `content`: Builds the content.
+- `side`: The side of the button it opens on, when there is room.
 - `width`: Its width.
-- `semanticLabel`: What a screen reader calls it.
+- `semanticLabel`: The name for a screen reader.
 
 API: [LacquerPopover](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerPopover-class.html)
 

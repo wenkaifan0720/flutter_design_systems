@@ -139,12 +139,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Table state controller (rows, sort, filter, pagination, selection).
-- `cellBuilder`: Builds the cell for a row and a column.
-- `selectable`: Whether rows show selection checkboxes.
-- `onActivate`: Called when a row is activated.
-- `style`: Overrides, over `CyberdeckThemeData.cardStyle`.
-- `detailBuilder`: Builds what opens below a row.
+- `controller`: The rows and the columns, with their sorting, the page that is shown and the chosen rows.
+- `cellBuilder`: Builds a cell.
+- `selectable`: Whether rows can be chosen, with a checkbox before each.
+- `onActivate`: Called with a row on Enter, or when it is pressed if rows can't be chosen.
+- `style`: Its style, over `CyberdeckThemeData.cardStyle`.
+- `detailBuilder`: Builds what is shown below a row when it is opened with the arrow at its start; null for a row without that.
 
 API: [CyberdeckDataTable](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckDataTable-class.html)
 

@@ -58,18 +58,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The number; null for none yet.
-- `onChanged`: Called with the new number; null turns the field off.
-- `min`: The least it may be.
-- `max`: The most it may be.
-- `step`: How far a plate or an arrow moves it.
-- `fractionDigits`: How many digits it keeps after the decimal point.
-- `width`: The field's width between the buttons.
-- `controller`: Its text, when the caller reads or sets them.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
-- `semanticLabel`: Its name to a screen reader.
-- `style`: Overrides, over `LacquerThemeData.textFieldStyle`: `backgroundColor` the field, `foregroundColor` the plates' icons.
+- `value`: The number; null when there is none yet.
+- `onChanged`: Called with the new number; null disables it.
+- `min`: The lowest number; null has no limit.
+- `max`: The highest number; null has no limit.
+- `step`: How much a button or an arrow key changes it.
+- `fractionDigits`: How many decimals it keeps.
+- `width`: The width of the field between the buttons.
+- `controller`: The controller of the text; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `LacquerThemeData.textFieldStyle`.
 
 API: [LacquerNumberField](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerNumberField-class.html)
 

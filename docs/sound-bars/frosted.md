@@ -103,10 +103,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `levels`: How loud each moment is, from 0 to 1.
-- `position`: How far it has played.
-- `duration`: How long it is.
-- `onSeek`: Receives where the reader moves to.
+- `levels`: How loud the sound is along its length, each from 0 to 1.
+- `position`: How much is played.
+- `duration`: The length of the sound.
+- `onSeek`: Called with the new position; null for a sound without one.
 
 API: [FrostedSoundBars](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedSoundBars-class.html)
 

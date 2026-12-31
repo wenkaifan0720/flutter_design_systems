@@ -1,31 +1,30 @@
 # Merge, a preset of Minimal
 
-A code review: lists in framed boxes under a grey head row, an orange line under the chosen tab, blue links, and green for the one button that finishes it.
+Like a code review: lists in boxes with a grey header, an orange line under the selected tab, blue links and one green button.
 
 - Design system: [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md)
-- After: [GitHub Primer](https://primer.style), MIT
+- Based on: [GitHub Primer](https://primer.style), MIT
 - Package: [`minimal_ui`](https://pub.dev/packages/minimal_ui), added with `flutter pub add minimal_ui`
 
 ## What it changes
 
-- Corners: 8 px → 6 px
+- Corner radius: 8 px → 6 px
 - Main button: the accent → green
-- Delete button: red → red words
-- Labels: rounded → pills
-- Controls: standard → compact
-- Icon lines: 1.8 px → 1.5 px
+- Delete button: red → red text
+- Tag shape: rounded → pills
+- Control size: standard → compact
+- Icon line width: 1.8 px → 1.5 px
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `MinimalApp`. Stint adds the grey head rows, the pills round its counts and the green New button.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, `App` and `Home`, and give your `MinimalApp` the themes as they do. Stint adds the grey head rows, the pills round its counts and the green New button.
 
 ```dart
-// Merge, a preset of Minimal after GitHub Primer (MIT).
+// Merge, a preset of Minimal based on GitHub Primer (MIT).
 // Stint adds the grey head rows, the pills round its counts and the green New button.
 // Add the package first: flutter pub add minimal_ui
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 MinimalThemeData colorsFor(Brightness brightness) => mergeColors(brightness);
 

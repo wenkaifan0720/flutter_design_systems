@@ -67,9 +67,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `slices`: Names each category and its share of the total.
-- `semanticLabel`: Names the budget and plan.
-- `size`: Sets the diameter of the chart.
+- `slices`: The slices, in order.
+- `semanticLabel`: The name for a screen reader.
+- `size`: The diameter of the ring.
 
 API: [StudioPieChart](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioPieChart-class.html)
 

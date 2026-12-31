@@ -75,11 +75,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The stops, in order.
-- `step`: The stop that shows; null while there is no tour.
-- `onStepChanged`: Called with the stop to show next, and with null at the end.
-- `onFinish`: Called after the last stop.
-- `onSkip`: Called where the reader leaves before.
+- `steps`: The steps, in order.
+- `step`: The index of the current step; null while the tour is closed.
+- `onStepChanged`: Called with the index of the next step, and with null at the end.
+- `onFinish`: Called after the last step.
+- `onSkip`: Called when the user closes the tour before the end.
 - `child`: The page.
 
 API: [AntTour](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntTour-class.html)

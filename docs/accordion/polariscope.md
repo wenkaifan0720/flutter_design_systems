@@ -54,12 +54,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The disclosures, each given a `PolariscopeDisclosure.value`.
-- `expanded`: The values open, for a caller that keeps them; null: it keeps its own.
-- `initiallyExpanded`: The values open at first, when it keeps its own.
-- `onExpansionChanged`: Called with the values open after a press.
+- `children`: The rows, each with its own `PolariscopeDisclosure.value`.
+- `expanded`: The values of the open rows; when null, it keeps them itself.
+- `initiallyExpanded`: The values of the rows that are open at first, when `expanded` is null.
+- `onExpansionChanged`: Called with the values of the open rows, after one was opened or closed.
 - `multiple`: Whether more than one can be open.
-- `collapsible`: Whether the last open one can close.
+- `collapsible`: Whether the last open row can be closed.
 
 API: [PolariscopeAccordion](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeAccordion-class.html)
 

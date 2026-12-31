@@ -49,15 +49,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: A list of values per row; null is a cell with no data, passed over.
-- `rowLabels`: The rows' names, at their start.
-- `columnLabels`: The columns' names, under the grid.
-- `semanticLabel`: What a screen reader calls the grid.
-- `valueFormat`: Writes each value with its unit.
-- `highlight`: The app's own cell (now), marked as the picked one is.
-- `legend`: Whether the scale's key stands under the grid.
-- `onShowTable`: Adds "Show data table" for a screen reader.
-- `interaction`: What a tap or a drag does; hoverOnly lets a tap reach a card that holds it.
+- `values`: The values, one list for each row; null for an empty cell.
+- `rowLabels`: The names of the rows.
+- `columnLabels`: The names of the columns; where they don't all fit, some are left out.
+- `semanticLabel`: The name for a screen reader.
+- `valueFormat`: How a value is written, such as with a unit; null writes the number.
+- `highlight`: A cell that is marked, such as today.
+- `legend`: Whether the scale is shown below the grid.
+- `onShowTable`: Called when somebody with a screen reader asks for the values as a table; null doesn't offer it.
+- `interaction`: What a press does: choose a cell, or leave the press to what the grid is in.
 
 API: [RetroDesktopHeatmap](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopHeatmap-class.html)
 

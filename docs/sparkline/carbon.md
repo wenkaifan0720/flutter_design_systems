@@ -70,11 +70,11 @@ void main() => runApp(
 ## Parameters
 
 - `values`: The values, oldest first.
-- `semanticLabel`: What they are, for a screen reader.
-- `width`: Its width; null fills the row.
+- `semanticLabel`: The name for a screen reader, which also reads the last value.
+- `width`: Its width; null fills the width, or is 160 where the width has no limit, as in a `Row`.
 - `height`: Its height.
-- `formatValue`: A value as text.
-- `style`: Overrides, over `CarbonThemeData.chartStyle`: its colour (`RawStyle.iconColor`), its weight (`RawStyle.side` width), the background behind it (`RawStyle.backgroundColor`) and its size.
+- `formatValue`: The text of a value for a screen reader; null reads the plain number.
+- `style`: Its style, over `CarbonThemeData.chartStyle`.
 
 API: [CarbonSparkline](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonSparkline-class.html)
 

@@ -82,10 +82,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows as they are now, in order.
-- `keyOf`: What tells one row from another, when the items themselves do not.
-- `itemBuilder`: Builds a row.
-- `spacing`: Space between rows.
+- `items`: The items, in order.
+- `keyOf`: The key of an item, the same in every list; the item itself when null.
+- `itemBuilder`: Builds the row of an item.
+- `spacing`: The space between two rows.
 
 API: [PolariscopeAnimatedRows](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeAnimatedRows-class.html)
 

@@ -116,30 +116,30 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What it asks for, such as “Slide to pay”.
-- `onConfirm`: The action. It shows that it is working while the Future runs, and goes back if that throws.
-- `workingLabel`: The words while the action runs.
-- `doneLabel`: The words once it is done.
-- `isDestructiveAction`: Draws it in the colour of danger.
-- `onError`: Hears what the action failed with.
+- `label`: The text on the track.
+- `onConfirm`: Called at the end; null disables it.
+- `workingLabel`: The text while the Future runs; null uses "Working".
+- `doneLabel`: The text when it is done; null uses "Done".
+- `isDestructiveAction`: Whether it deletes something, which makes it red.
+- `onError`: Called when `onConfirm` fails; null reports the error to Flutter.
 
 API: [FrostedSlideToConfirm](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedSlideToConfirm-class.html)
 
 ## Parameters of FrostedHoldToConfirm
 
-- `label`: What it asks for, such as “Hold to delete”.
-- `onConfirm`: The action. It shows that it is working while the Future runs, and goes back if that throws.
-- `workingLabel`: The words while the action runs.
-- `doneLabel`: The words once it is done.
-- `isDestructiveAction`: Draws it in the colour of danger.
-- `onError`: Hears what the action failed with.
-- `duration`: How long to hold.
+- `label`: The label.
+- `onConfirm`: Called when it is full; null disables it.
+- `workingLabel`: The text while the Future runs; null uses "Working".
+- `doneLabel`: The text when it is done; null uses "Done".
+- `isDestructiveAction`: Whether it deletes something, which makes it red.
+- `onError`: Called when `onConfirm` fails; null reports the error to Flutter.
+- `duration`: How long it has to be held.
 
 API: [FrostedHoldToConfirm](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedHoldToConfirm-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the knob and push it with the arrow keys. Hold Space or Enter on the button to fill it.
+- **Keyboard and focus.** Tab to the knob, push it to the end with the arrow keys and press Enter. For a button, hold Space or Enter until it is full.
 - **Without dragging.** Press the knob, then the place at the end of the track. A press beside the knob only shows where to take hold.
 - **Screen readers.** Activate either control twice within five seconds. It says what to do after the first time, and reads out when it is working and when it is done.
 - **Direction and type.** In right-to-left text the knob starts at the right and goes left. Long or large words wrap, and the track grows with them.

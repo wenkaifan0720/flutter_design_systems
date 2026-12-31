@@ -65,12 +65,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: Its columns, each a `HologramWheelColumn`.
-- `selection`: The chosen row of each column.
-- `onChanged`: Called with the new rows; null turns it off.
-- `semanticLabel`: What a screen reader calls it.
-- `visibleItemCount`: How many rows show.
-- `style`: Overrides, over `HologramThemeData.wheelPickerStyle`, for each state: the field's and the band's light (`sideColor`), the chosen row's words (`foregroundColor`, `textStyle`) and the corners (`borderRadius`).
+- `columns`: The columns, for the current `selection`.
+- `selection`: The index of the chosen row in each column.
+- `onChanged`: Called with the new indices; null disables it.
+- `semanticLabel`: The name for a screen reader.
+- `visibleItemCount`: The number of rows to show.
+- `style`: Its style, over `HologramThemeData.wheelPickerStyle`.
 
 API: [HologramWheelPicker](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramWheelPicker-class.html)
 

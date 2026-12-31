@@ -189,9 +189,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Visible name of the editable field.
-- `onChanged`: Updates the draft heading after each edit.
-- `suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `labelText`: The label above it.
+- `onChanged`: Called as the text changes.
+- `suggestion`: The whole text that the user is probably typing, or null.
 
 API: [NeumorphicTextField](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicTextField-class.html)
 

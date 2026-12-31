@@ -143,13 +143,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The range.
-- `max`: The most.
-- `valueText`: A value as text, for a screen reader.
-- `startLabel`: The lower key's name, for a screen reader.
-- `endLabel`: The upper key's.
-- `onChanged`: Called as it changes; null turns it off.
-- `divisions`: How many steps the track has; smooth when null.
+- `values`: The two values.
+- `max`: The largest value.
+- `valueText`: Writes a value, also for a screen reader; null writes the number in the user's language.
+- `startLabel`: The name of the lower knob for a screen reader; null uses a text in the user's language.
+- `endLabel`: The name of the upper knob for a screen reader; null uses a text in the user's language.
+- `onChanged`: Called when a knob moves; null disables the slider.
+- `divisions`: How many steps it has; null moves freely.
 
 API: [KeycapRangeSlider](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapRangeSlider-class.html)
 

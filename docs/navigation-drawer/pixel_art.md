@@ -63,12 +63,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The places, each a glyph and a name.
-- `selectedIndex`: The current place.
-- `onDestinationSelected`: Called with the place chosen.
-- `extended`: True for the column of rows, each glyph beside its name.
-- `header`: The app's name over the rows.
-- `footer`: What stands under the rows.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the destination the user pressed.
+- `extended`: Whether the labels are beside the icons, as in a sidebar.
+- `header`: Something above the destinations, such as the name of the app.
+- `footer`: Shown at the bottom.
 
 API: [PixelNavigationRail](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelNavigationRail-class.html)
 

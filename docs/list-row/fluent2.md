@@ -45,23 +45,23 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The item's main text.
-- `subtitle`: The line under the title.
-- `leading`: Places a widget before the main label.
-- `icon`: An icon at the start where there is no leading part.
-- `value`: A value at the end, before trailing (Monthly, 12 MB).
-- `trailing`: Places a widget at the trailing edge.
-- `chevron`: The chevron of a row that opens a page.
-- `onTap`: What a press on the row does.
-- `onLongPress`: What a long press does (the row's menu on a phone).
-- `selected`: Marks the row the page is about (the open thread).
-- `checked`: Sets the row’s checked state.
-- `onChanged`: Asked for the other state when a selection row is pressed.
-- `enabled`: False draws the row disabled and inert.
-- `semanticLabel`: Names the component for a screen reader.
-- `style`: Overrides the component’s themed appearance for this instance.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
+- `title`: The title.
+- `subtitle`: A smaller line under the title.
+- `leading`: Shown at the start, such as an avatar.
+- `icon`: An icon at the start; not used with a `leading`.
+- `value`: A short grey text at the end, before `trailing`, such as "12 MB".
+- `trailing`: Shown at the end, such as a tag or a switch.
+- `chevron`: Whether there is an arrow at the end, for a row that opens a page.
+- `onTap`: Called when the row is pressed; not used with `checked`.
+- `onLongPress`: Called on a long press.
+- `selected`: Whether it is the row whose content the page shows.
+- `checked`: Whether the row is checked; null shows no check box.
+- `onChanged`: Called with the new value of `checked` when the row is pressed; null disables a row that has one.
+- `enabled`: Whether it can be used.
+- `semanticLabel`: The name for a screen reader; when null, the title and the subtitle.
+- `style`: Its style, over `Fluent2ThemeData.listItemTheme`.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [Fluent2ListItem](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2ListItem-class.html)
 

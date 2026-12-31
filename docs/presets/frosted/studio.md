@@ -1,27 +1,26 @@
 # Studio, a preset of Frosted Glass
 
-A work tool: a plain ground, faint light, compact controls 36 tall, small square checks, tighter corners, one typeface, quick motion, tinted chosen rows.
+For work: a plain background, compact controls, smaller corners, one typeface and fast animations.
 
 - Design system: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md)
 - Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`
 
 ## What it changes
 
-- Corners: 12 px → 9 px
+- Corner radius: 10 px → 8 px
 - Glass: regular → thin
-- Behind it: light → one colour
-- Controls: standard → compact
-- Headings: Bricolage Grotesque → DM Sans
+- Background: light → one colour
+- Control size: standard → compact
+- Heading typeface: Bricolage Grotesque → DM Sans
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `FrostedApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `FrostedApp` the settings that `main` gives it.
 
 ```dart
 // Studio, a preset of Frosted Glass.
 // Add the package first: flutter pub add frosted_ui
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 FrostedThemeData themeFor(Brightness brightness) =>
     studioStyle(quartzPalette(brightness));

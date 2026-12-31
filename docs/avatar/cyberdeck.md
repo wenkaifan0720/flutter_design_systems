@@ -59,11 +59,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `initials`: Short 1–2 letter initials.
-- `child`: Optional custom image or icon child.
-- `size`: Outer square size.
-- `semanticLabel`: Screen-reader label.
-- `style`: Overrides, over `CyberdeckThemeData.tagStyle`.
+- `initials`: One or two letters.
+- `child`: A picture or an icon in place of the initials.
+- `size`: Its width.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `CyberdeckThemeData.avatarStyle` and `CyberdeckThemeData.tagStyle`.
 
 API: [CyberdeckAvatar](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckAvatar-class.html)
 

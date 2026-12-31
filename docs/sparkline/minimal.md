@@ -69,10 +69,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `data`: Values in chronological order.
-- `semanticLabel`: Names the series.
-- `height`: Sets the height of the small plot.
-- `area`: Fills the area below the line.
+- `data`: The values, oldest first.
+- `semanticLabel`: The name for a screen reader; null hides it from one.
+- `height`: Its height; null uses the style's size, or 40.
+- `area`: Whether the area under the line has a light tint.
 
 API: [MinimalSparkline](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalSparkline-class.html)
 

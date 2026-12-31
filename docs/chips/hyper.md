@@ -49,11 +49,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The text on the chip.
-- `selected`: Whether the chip is on. A chip that is on has the accent.
-- `onSelected`: Called with the new value when the chip is pressed.
-- `icon`: An icon before the text.
-- `style`: The feel for this chip: `accent` colours it when it is selected, `corners` is how round it is, and `press` how dark it gets under a finger.
+- `label`: The label.
+- `selected`: Whether it is on.
+- `onSelected`: Called with the new value.
+- `icon`: The icon before the label.
+- `style`: Its style, over `HyperThemeData.chipStyle`: the background, the outline, the text, the icon, the corners, the space inside, the smallest size and the mouse cursor.
 
 API: [HyperChip](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperChip-class.html)
 

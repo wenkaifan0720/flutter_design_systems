@@ -56,11 +56,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: Called when the link is pressed. Null disables it.
-- `child`: The text of the link, usually a `Text`.
-- `focusNode`: The focus node of the link.
-- `autofocus`: Whether it takes the focus when it appears.
-- `semanticLabel`: What a screen reader reads instead of the text.
+- `onPressed`: Called when pressed; null disables it.
+- `child`: The text.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `semanticLabel`: The name for a screen reader; null reads the text.
 
 API: [AuroraLink](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraLink-class.html)
 

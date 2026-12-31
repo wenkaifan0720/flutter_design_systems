@@ -65,12 +65,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What happened, in a few words.
-- `message`: What to do about it.
-- `tone`: Colours the ring and glyph: a failure in danger, a success in success.
-- `icon`: Its glyph; the tone's when null.
-- `actions`: Buttons under the words.
-- `compact`: Whether it sits in a small place: a card or a list.
+- `title`: What happened, as a short title.
+- `message`: What the user can do.
+- `tone`: The status whose colour the ring and the icon have; null uses the accent colour.
+- `icon`: The icon; null uses that of `tone`, or none without one.
+- `actions`: Buttons below the text.
+- `compact`: Whether it is smaller, for a card or a list.
 
 API: [HologramStatusView](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramStatusView-class.html)
 

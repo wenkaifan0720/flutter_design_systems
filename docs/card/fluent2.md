@@ -54,17 +54,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: Supplies the child widgets in reading order.
-- `appearance`: Selects the component’s visual treatment.
-- `size`: Selects the size of the component.
-- `orientation`: Arranges the card’s content horizontally or vertically.
-- `onPressed`: Handles activation when the component is interactive.
-- `selected`: Indicates whether the item is selected.
-- `onSelected`: Receives the new selection.
-- `semanticLabel`: Supplies the component’s accessible label.
-- `style`: This card's own look, part by part, over the card theme.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
+- `children`: The content, such as `Fluent2CardPreview`, `Fluent2CardHeader`, text and `Fluent2CardFooter`.
+- `appearance`: How it stands out from the page.
+- `size`: The space around and between the children.
+- `orientation`: Whether the children are in a column or a row.
+- `onPressed`: Called when the card is pressed; null makes it a plain surface.
+- `selected`: Whether it is selected; null when it can't be selected.
+- `onSelected`: Called with the new value of `selected`; null disables a card that has one.
+- `semanticLabel`: The name for a screen reader; when null, the text inside.
+- `style`: Its style, over `Fluent2ThemeData.cardTheme`.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [Fluent2Card](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Card-class.html)
 

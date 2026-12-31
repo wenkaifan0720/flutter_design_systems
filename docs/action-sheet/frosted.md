@@ -61,9 +61,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading above the choices.
-- `actions`: Named options with typed return values.
-- `cancelLabel`: Text on the dismissal button.
+- `title`: What the actions are for.
+- `actions`: The actions.
+- `cancelLabel`: The label of the button to cancel; null uses "Cancel" in the reader's language.
 
 API: [FrostedActionSheet](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedActionSheet-class.html)
 

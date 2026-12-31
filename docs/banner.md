@@ -57,14 +57,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What it says.
-- `description`: More about it, under the `title`.
-- `status`: What its colour and its sign say; `AntStatus.processing` is only something to know, blue.
-- `showIcon`: Whether a sign stands before it.
-- `icon`: A sign of its own, in place of the status's.
-- `banner`: Whether it goes from edge to edge at the top of a page, without a line and without corners.
-- `action`: What stands at its end: a small button.
-- `onClose`: Called by a cross at its end; no cross when null.
+- `title`: The text.
+- `description`: More text below the `title`.
+- `status`: The status, which sets the colour and the icon.
+- `showIcon`: Whether an icon is shown before the text.
+- `icon`: The icon, instead of that of the `status`.
+- `banner`: Whether it is a banner at the top of a page: on a desktop it then has no border and no round corners.
+- `action`: A widget at the end, such as a small button.
+- `onClose`: Called when the close button is pressed; null shows no button.
 
 API: [AntAlert](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntAlert-class.html)
 

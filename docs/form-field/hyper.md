@@ -50,11 +50,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The label above the field.
-- `helperText`: Help under the field.
-- `errorText`: An error message under the field, which gets a red outline.
-- `onChanged`: Called with the text as it changes.
-- `style`: The feel for this field: `corners` is how round it is, and `accent` colours the line round it while you type.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `onChanged`: Called with the new text.
+- `style`: Its style, over `HyperThemeData.textFieldStyle`: the background, the outline, the text, the icons, the corners, the space inside and the smallest size.
 
 API: [HyperTextField](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperTextField-class.html)
 

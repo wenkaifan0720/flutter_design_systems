@@ -44,9 +44,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: Tooltip copy.
-- `child`: Target widget.
-- `style`: Overrides, over `CyberdeckThemeData.tagStyle`.
+- `message`: The text.
+- `child`: What it explains.
+- `style`: Its style, over `CyberdeckThemeData.tooltipStyle`.
 
 API: [CyberdeckTooltip](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckTooltip-class.html)
 

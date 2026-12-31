@@ -76,10 +76,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: Called when the list is pulled down far enough and let go. The ring turns until the returned `Future` completes.
-- `child`: The list to pull down.
-- `refreshLabel`: The name of the refresh action, for a screen reader.
-- `style`: `iconColor` is the colour of the ring and `iconSize` its size.
+- `onRefresh`: Called to refresh the list.
+- `child`: The scroll view.
+- `refreshLabel`: The name of the refresh action for a screen reader.
+- `style`: Its style, over `HyperThemeData.refreshIndicatorStyle`: the colour of the ring (`HyperStyle.iconColor`) and its size (`HyperStyle.iconSize`).
 
 API: [HyperRefreshIndicator](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperRefreshIndicator-class.html)
 

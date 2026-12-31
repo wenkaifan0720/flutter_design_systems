@@ -57,9 +57,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the field.
-- `options`: The three city suggestions.
-- `onSelected`: Commits the chosen city to the destination.
+- `labelText`: The label above it.
+- `options`: The options.
+- `onSelected`: Called with the option that is chosen.
 
 API: [RetroDesktopCombobox](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopCombobox-class.html)
 

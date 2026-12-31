@@ -68,10 +68,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The values, oldest first. Null leaves a gap.
-- `semanticLabel`: What the line shows, for a screen reader, such as its trend.
-- `width`: The width of the line.
-- `height`: The height of the line.
+- `values`: The values, with the oldest first.
+- `semanticLabel`: The name for a screen reader; null when a text beside it says the same.
+- `width`: The width; all the available space when null.
+- `height`: The height.
 
 API: [SpectrumSparkline](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumSparkline-class.html)
 

@@ -69,17 +69,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `slices`: The parts. Each `NothingPieSlice` has a label and a value.
-- `semanticLabel`: What the chart shows, for a screen reader.
-- `center`: The content in the middle of the ring.
-- `size`: The diameter of the ring.
-- `valueFormat`: How the value of the picked part is written.
-- `onActiveSliceChanged`: Called with the picked part.
-- `legend`: Whether the names of the parts stand beside the ring, or under it on a narrow screen.
-- `highlighted`: The part that stands out while no other is picked.
-- `interaction`: Which presses pick a part. A pointer over a part and the arrow keys always do.
-- `semanticSummary`: What a screen reader reads for the whole chart.
-- `onShowTable`: Called when a screen reader asks for the data as a table.
+- `slices`: The slices.
+- `semanticLabel`: The name for a screen reader, which reads a summary of the values after it.
+- `center`: What is in the middle while no slice is chosen, such as the total.
+- `size`: The width of the ring.
+- `valueFormat`: How the values are written.
+- `onActiveSliceChanged`: Called with the number of the chosen slice, or null when none is chosen any more.
+- `legend`: Whether the names of the slices are shown, beside the ring or below it.
+- `highlighted`: The slice that stands out while no other is chosen.
+- `interaction`: Which touches and clicks choose a slice.
+- `semanticSummary`: The summary for a screen reader; null takes one made from the values.
+- `onShowTable`: Shows the values as a table.
 
 API: [NothingDonutChart](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingDonutChart-class.html)
 

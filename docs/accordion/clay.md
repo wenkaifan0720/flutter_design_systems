@@ -48,12 +48,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The sections, `ClayDisclosure`s each with a `value`, in reading order.
-- `multiple`: Whether more than one section may stand open; false here.
-- `initiallyExpanded`: The values of the sections open at first.
-- `expanded`: The open sections' values, when the caller keeps them.
-- `onExpansionChanged`: Called with the open sections' values after a press.
-- `collapsible`: Whether the open section may be shut again.
+- `children`: The sections, in order.
+- `multiple`: Whether several sections can be open at once.
+- `initiallyExpanded`: The values of the sections that are open at first, if `expanded` is null.
+- `expanded`: The values of the open sections.
+- `onExpansionChanged`: Called with the values of the open sections when one opens or closes.
+- `collapsible`: Whether the open section can be closed when `multiple` is false.
 
 API: [ClayAccordion](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayAccordion-class.html)
 

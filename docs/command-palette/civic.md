@@ -65,10 +65,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: Where the palette is raised from.
-- `commands`: The pages and actions to find, each with its group and keywords to match.
-- `labelText`: Names the search box.
-- `hintText`: Shown in the empty search box.
+- `context`: A context inside the app, below its navigator.
+- `commands`: The commands to search.
+- `labelText`: The label of the search field.
+- `hintText`: The hint in the empty search field.
 
 API: [showCivicCommandPalette](https://pub.dev/documentation/civic_ui/latest/civic_ui/showCivicCommandPalette.html)
 

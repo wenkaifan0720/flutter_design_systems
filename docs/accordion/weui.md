@@ -50,13 +50,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The rows, from the top.
-- `expanded`: Which are open; its own state when null.
-- `initiallyExpanded`: Which are open at first, while it keeps its own state.
-- `onExpansionChanged`: Called with those that are open once a press opens or closes one.
+- `children`: The rows, in order, usually `WeDisclosure`s.
+- `expanded`: The values of the open rows.
+- `initiallyExpanded`: The values of the rows that are open at first, when `expanded` is null.
+- `onExpansionChanged`: Called with the values of the open rows after one is opened or closed.
 - `multiple`: Whether more than one can be open.
-- `collapsible`: Whether the one open can be closed, where only one can be.
-- `framed`: Whether its rows have a ground; without one they stand on what is round them, with a line between two.
+- `collapsible`: Whether the open row can be closed, when only one can be open.
+- `framed`: Whether it has a background.
 
 API: [WeAccordion](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeAccordion-class.html)
 

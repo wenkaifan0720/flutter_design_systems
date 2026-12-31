@@ -60,22 +60,22 @@ void main() => runApp(
 
 - `values`: The tags, in order.
 - `onChanged`: Called with the new tags; a disabled input ignores it.
-- `options`: Suggestions, filtered by the text typed.
-- `search`: Finds the suggestions for a query itself.
-- `onCreate`: Makes a tag of typed text, or null to refuse them; null: only suggestions become tags.
-- `displayStringForOption`: A value's text; null: its `toString`.
-- `isOptionEnabled`: Whether a suggestion can be taken; null: all can.
-- `maxTags`: The most tags it holds; null: any.
-- `debounceDuration`: How long the typing rests before `search` runs; null runs it at once.
-- `controller`: The line's text, when the caller reads or sets them.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `labelText`: What it asks for, over it.
-- `hintText`: Text shown while it holds no tag.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it.
-- `enabled`: Whether it takes input.
-- `semanticLabel`: Its name to a screen reader; null: `labelText`.
-- `style`: Overrides, over `LacquerThemeData.textFieldStyle`: `backgroundColor` the field.
+- `options`: The options that are suggested while the user types.
+- `search`: Finds the suggestions for a text, in place of filtering `options`.
+- `onCreate`: Makes a value from typed text, or returns null to refuse it.
+- `displayStringForOption`: The text of a value; its `toString` when null.
+- `isOptionEnabled`: Whether a suggestion can be chosen; null means that all can.
+- `maxTags`: The most tags; null has no limit.
+- `debounceDuration`: How long the user must stop typing before `search` runs; null runs it at once.
+- `controller`: The controller of the text; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `labelText`: The label above it.
+- `hintText`: Shown while there are no tags.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `enabled`: Whether it can be used.
+- `semanticLabel`: The name for a screen reader; `labelText` when null.
+- `style`: Its style, over `LacquerThemeData.textFieldStyle`.
 
 API: [LacquerTagInput](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerTagInput-class.html)
 

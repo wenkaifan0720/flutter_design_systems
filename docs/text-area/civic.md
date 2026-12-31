@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Name that stays with the note.
-- `onChanged`: Recounts the lines when the note changes.
-- `minLines`: Height of the empty editing area, in lines.
-- `maxLines`: Maximum visible lines before the text scrolls.
+- `labelText`: The label.
+- `onChanged`: Called with the text while it changes.
+- `minLines`: The least lines it shows.
+- `maxLines`: The most lines it grows to; null for no limit.
 
 API: [CivicTextField](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicTextField-class.html)
 

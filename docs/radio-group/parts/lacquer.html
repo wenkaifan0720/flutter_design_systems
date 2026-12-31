@@ -39,35 +39,17 @@
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">360</span>),
     child: Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Delivery method'</span>),
-            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> name <span class="hljs-keyword">in</span> <span class="hljs-keyword">const</span> [<span class="hljs-string">'Pickup'</span>, <span class="hljs-string">'Courier'</span>])
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: <span class="hljs-number">8</span>,
-                    children: [
-                      LacquerRadio&lt;<span class="hljs-built_in">String</span>&gt;(
-                        value: name,
-                        groupValue: delivery,
-                        semanticLabel: name,
-                        onChanged: (value) =&gt; setState(() =&gt; delivery = value),
-                      ),
-                      <span class="hljs-comment">// The radio already announces this visible label.</span>
-                      ExcludeSemantics(child: Text(name)),
-                    ],
-                  ),
-              ],
-            ),
-          ],
+        <span class="hljs-comment">// The group already announces its name.</span>
+        <span class="hljs-keyword">const</span> ExcludeSemantics(child: Text(<span class="hljs-string">'Delivery method'</span>)),
+        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+        LacquerRadioGroup&lt;<span class="hljs-built_in">String</span>&gt;(
+          semanticLabel: <span class="hljs-string">'Delivery method'</span>,
+          options: <span class="hljs-keyword">const</span> [<span class="hljs-string">'Pickup'</span>, <span class="hljs-string">'Courier'</span>],
+          groupValue: delivery,
+          labelOf: (name) =&gt; name,
+          onChanged: (value) =&gt; setState(() =&gt; delivery = value),
         ),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         Text(<span class="hljs-string">'Delivery: <span class="hljs-subst">$delivery</span>'</span>),
@@ -85,6 +67,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;latest&#47;lacquer_ui&#47;LacquerRadio-class.html">LacquerRadio API ↗</a></div>
-  <dl><div><dt><code>value</code></dt><dd>What it chooses.</dd></div><div><dt><code>group<wbr>Value</code></dt><dd>What the set has chosen.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with <code>value</code> when chosen; null turns it off.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>Its name, for a screen reader.</dd></div><div><dt><code>focus<wbr>Node</code></dt><dd>Supplies a focus node owned and disposed by the caller.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;lacquer_ui&#47;latest&#47;lacquer_ui&#47;LacquerRadioGroup-class.html">LacquerRadioGroup API ↗</a></div>
+  <dl><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>group<wbr>Value</code></dt><dd>The chosen one.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the option that is chosen; null disables all of them.</dd></div><div><dt><code>options</code></dt><dd>The options, in order.</dd></div><div><dt><code>label<wbr>Of</code></dt><dd>The label of an option.</dd></div></dl>
 </section>

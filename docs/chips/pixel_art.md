@@ -51,10 +51,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Its words.
-- `selected`: Whether it is chosen: the fill colour and a check.
-- `onSelected`: Called with its next state when pressed; null shows a plain tag.
-- `icon`: A glyph before the words when not chosen.
+- `label`: The label.
+- `selected`: Whether it is on.
+- `onSelected`: Called with the new value; null makes it a label that can't be pressed.
+- `icon`: An icon before the label, shown while it is off.
 
 API: [PixelChip](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelChip-class.html)
 

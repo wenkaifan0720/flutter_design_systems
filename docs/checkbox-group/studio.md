@@ -71,15 +71,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The legend: the question the boxes answer.
-- `helperText`: Says what to choose.
-- `errorText`: Says what to fix beside a lit danger lamp; every key's edge lights in the danger colour.
-- `options`: Orders, Messages and Offers, in reading order.
-- `labelOf`: Each option's words.
-- `value`: The checked options.
-- `onChanged`: Called with the checked options after a press.
-- `selectAllLabel`: Adds a parent box that checks or clears them all, mixed while some are checked.
-- `direction`: Down a column, or along a row.
+- `labelText`: The label above it, as the question.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `options`: The options, in order.
+- `labelOf`: The label of an option.
+- `value`: The checked options; null keeps them inside.
+- `onChanged`: Called with the checked options, in their order; null disables all.
+- `selectAllLabel`: The label of a checkbox for all options, as "Select all"; null has none.
+- `direction`: Whether the options stand in a column or in a row that wraps.
 
 API: [StudioCheckboxGroup](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioCheckboxGroup-class.html)
 

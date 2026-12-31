@@ -80,9 +80,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: All the text so far.
-- `done`: Whether that is all of it.
-- `isNew`: Whether the words it starts with come in as well.
+- `text`: The text so far.
+- `done`: Whether the text is complete.
+- `isNew`: Whether the first words fade in too, as for the next paragraph of the same text.
 
 API: [Fluent2ArrivingText](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2ArrivingText-class.html)
 

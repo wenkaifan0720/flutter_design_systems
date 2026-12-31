@@ -41,10 +41,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading at the top of the panel.
-- `builder`: Builds the content inside the sheet.
-- `close`: Shows the close button in the heading.
-- `foot`: Builds actions below the scrolling body.
+- `title`: The title of the sheet.
+- `builder`: Builds the content of the sheet.
+- `close`: Whether the sheet has a close button.
+- `foot`: Builds the buttons at the bottom of the sheet.
 
 API: [LedgerSheet.show](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerSheet/show.html)
 

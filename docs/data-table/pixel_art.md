@@ -145,12 +145,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The columns, rows, sort and selection.
-- `cellBuilder`: Builds a cell.
-- `selectable`: Whether rows can be chosen.
-- `onActivate`: Opens a row.
-- `style`: Overrides, over PixelThemeData.dataTableStyle.
-- `detailBuilder`: Builds what opens below a row.
+- `controller`: The rows and columns, with their sorting, selection and page.
+- `cellBuilder`: Builds the content of a cell, such as a `Text`.
+- `selectable`: Whether rows can be selected.
+- `onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
+- `style`: Its style, over `PixelThemeData.dataTableStyle`.
+- `detailBuilder`: Builds what a row shows when it is open; null for a row with nothing to show.
 
 API: [PixelDataTable](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelDataTable-class.html)
 

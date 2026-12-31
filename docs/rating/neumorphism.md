@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Score currently shown by the marks.
-- `semanticLabel`: Names what the reader is rating.
-- `onChanged`: Receives the new score.
+- `value`: The number of filled stars, from 0 to `count`.
+- `semanticLabel`: The name for a screen reader.
+- `onChanged`: Called with the new rating; null only shows it.
 
 API: [NeumorphicRating](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicRating-class.html)
 

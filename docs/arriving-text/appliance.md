@@ -79,9 +79,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: All the text so far.
-- `done`: Whether that is all of it.
-- `isNew`: Whether the words it starts with come in as well.
+- `text`: The text so far.
+- `done`: Whether the text is complete.
+- `isNew`: Whether the text that is there at first appears as new too, as for the next paragraph of an answer.
 
 API: [ApplianceArrivingText](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceArrivingText-class.html)
 

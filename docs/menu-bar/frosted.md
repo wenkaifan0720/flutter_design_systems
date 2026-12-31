@@ -65,7 +65,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `menus`: Top-level menus and their ordered commands.
+- `menus`: The menus.
 
 API: [FrostedMenuBar](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedMenuBar-class.html)
 

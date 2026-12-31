@@ -48,12 +48,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The value the dial points at: 21 °C. A press or a drag points it at the pointer; null turns it off.
-- `min, max, step`: The scale round the arc: 10 to 30 °C by half degrees.
-- `pageStep`: Page Up and Page Down's change; null: a tenth of the range.
-- `format`: How the value is written in the middle, at the arc's ends and to a screen reader: '21.5 °C'.
-- `label`: What it sets, under the value: Living room. A screen reader hears it as the name unless semanticLabel is given.
-- `size`: The dial's width and height. A groove pressed into the clay, the coral coil in it, the slider's white ball at its end.
+- `value`: The value it points to.
+- `onChanged`: Called with each new value; null disables it.
+- `min`: The smallest value.
+- `max`: The largest value.
+- `step`: The distance between two values it can have, from `min` on.
+- `pageStep`: How much Page Up and Page Down change it; null is a tenth of the scale, but at least one `step`.
+- `format`: Writes the value in the middle, at the ends and for a screen reader; null writes only the number.
+- `label`: What the number is, below the value.
+- `size`: The width and height.
 
 API: [ClayDialPicker](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayDialPicker-class.html)
 

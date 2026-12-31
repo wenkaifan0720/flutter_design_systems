@@ -1,6 +1,6 @@
 # Studio lavender, a preset of Claymorphism
 
-A design tool: light straight from the top, a lighter shadow, wider filled keys with tracked words.
+For a design tool: light straight from above, a lighter shadow and wider buttons.
 
 - Design system: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md)
 - Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`
@@ -12,7 +12,7 @@ A design tool: light straight from the top, a lighter shadow, wider filled keys 
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `ClayApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `ClayApp` the settings that `main` gives it.
 
 ```dart
 // Studio lavender, a preset of Claymorphism.

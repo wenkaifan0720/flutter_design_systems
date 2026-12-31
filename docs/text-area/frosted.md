@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Name that stays with the note.
-- `onChanged`: Recounts the lines when the note changes.
-- `minLines`: Height of the empty editing area, in lines.
-- `maxLines`: Maximum visible lines before the text scrolls.
+- `labelText`: The label above the field.
+- `onChanged`: Called when the text changes.
+- `minLines`: How many lines it has when it is empty.
+- `maxLines`: How many lines it has at most, before it scrolls.
 
 API: [FrostedTextArea](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedTextArea-class.html)
 

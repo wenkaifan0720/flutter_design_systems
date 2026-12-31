@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `indent`: Its start's inset.
-- `endIndent`: Its end's inset.
-- `style`: Overrides, over `CarbonThemeData.dividerStyle`: the line's colour and weight (`RawStyle.side`, else `RawStyle.sideColor`), the space at its ends (`RawStyle.padding`, when no `indent` or `endIndent` is given) and its box's height.
+- `indent`: The space before it.
+- `endIndent`: The space after it.
+- `style`: Its style, over `CarbonThemeData.dividerStyle`.
 
 API: [CarbonDivider](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonDivider-class.html)
 

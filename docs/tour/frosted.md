@@ -87,12 +87,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The steps in order, each a FrostedTourStep: the key of the part it points at (none: a card in the middle of the screen, as the last word here), its title and its words, and a picture over the title if it has one.
-- `step, onStepChanged`: The step shown, held by the page: null for no tour. Next, Back, Skip and Escape call onStepChanged with the step to show, null when the tour ends.
-- `onFinish, onSkip`: Called when Done ends the tour on its last step, and when Skip or Escape ends it early.
-- `FrostedTourStep.side`: The side of the part the card stands on: below by default. It flips to the other side when that one lacks room.
-- `FrostedTourStep.targetInteractive`: Whether the part takes taps through the spotlight: off here, so a tap on the dim does nothing.
-- `(look)`: frosted
+- `steps`: The steps.
+- `step`: The index of the current step; null for no tour.
+- `onStepChanged`: Called with the index of the next step, or null at the end.
+- `onFinish`: Called when the last step is finished.
+- `onSkip`: Called when the tour is ended early by Skip or Escape.
+- `FrostedTourStep.side`: The side of the target on which the card is, or the other where there is more space.
+- `FrostedTourStep.targetInteractive`: Whether the target can be pressed during the step.
 
 API: [FrostedTour](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedTour-class.html)
 

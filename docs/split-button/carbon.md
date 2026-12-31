@@ -57,13 +57,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The main action's label, on one line (a `Text` takes the label style).
-- `onPressed`: The main action; null turns the main part off (the menu stays).
-- `actions`: The menu's actions.
-- `menuLabel`: The menu part's name to a screen reader.
-- `semanticLabel`: The main action's name to a screen reader; null: `label`'s text.
-- `style`: Overrides, over `CarbonThemeData.splitButtonStyle` (then the theme's style for its kind, `CarbonThemeData.buttonStyle` or `CarbonThemeData.primaryButtonStyle`): each part's fill (`RawStyle.backgroundColor`), its line (`RawStyle.side`, else `RawStyle.sideColor`), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`) and `RawStyle.shadows`; each part, for its state (selected while its menu is open): its overlay (`RawStyle.overlayColor`), its text (`RawStyle.foregroundColor`, `RawStyle.textStyle`) and the chevron (`RawStyle.iconColor`, `RawStyle.iconSize`), the main part's room (`RawStyle.padding`), each part's size (`RawStyle.minimumSize`, `RawStyle.maximumSize`, `RawStyle.fixedSize`) and target (`RawStyle.tapTargetSize`).
-- `menuStyle`: Overrides for the menu it opens, over `CarbonThemeData.menuStyle`, as `CarbonMenu.style` reads them.
+- `label`: The label of the button, usually a `Text`.
+- `onPressed`: Called when the button is pressed; null disables it, but not the menu.
+- `actions`: The actions in the menu.
+- `menuLabel`: The name of the menu's button for a screen reader; null uses a standard one.
+- `semanticLabel`: The button's name for a screen reader; null uses the text of `label`.
+- `style`: Its style, over `CarbonThemeData.splitButtonStyle` and the theme's style for its kind, `CarbonThemeData.buttonStyle` or `CarbonThemeData.primaryButtonStyle`.
+- `menuStyle`: The menu's style, over `CarbonThemeData.menuStyle`, as `CarbonMenu.style`.
 
 API: [CarbonSplitButton](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonSplitButton-class.html)
 

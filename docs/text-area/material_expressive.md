@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Name that stays with the note.
-- `onChanged`: Recounts the lines when the note changes.
-- `minLines`: Height of the empty editing area, in lines.
-- `maxLines`: Maximum visible lines before the text scrolls.
+- `labelText`: The label.
+- `onChanged`: Called with the new text.
+- `minLines`: How many lines it shows at least.
+- `maxLines`: How many lines it grows to before it scrolls; null for no limit.
 
 API: [ExpressiveTextArea](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveTextArea-class.html)
 

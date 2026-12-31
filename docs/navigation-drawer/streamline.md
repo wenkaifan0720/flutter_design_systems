@@ -74,12 +74,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `extended`: True: the rail as a sidebar, with labels beside the glyphs.
-- `destinations`: The places, each a glyph and a label.
-- `selectedIndex`: The place shown.
-- `onDestinationSelected`: Receives the chosen place's index.
-- `header`: Above the places: the app's name.
-- `footer`: At the foot of the sidebar.
+- `extended`: Whether it is a sidebar, with the names beside the icons.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the destination the user pressed; null disables them.
+- `header`: What stands above the destinations in a sidebar, as the app's name.
+- `footer`: What stands at the bottom of a sidebar.
 
 API: [StreamlineNavigationRail](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineNavigationRail-class.html)
 

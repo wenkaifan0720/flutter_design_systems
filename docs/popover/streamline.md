@@ -41,10 +41,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `builder`: Builds the anchor; its `RawOverlayAnchor` opens, closes and toggles the popover.
-- `content`: Builds the popover's content, given a callback that closes it.
-- `semanticLabel`: Names the popover for a screen reader.
-- `width`: The plate's width.
+- `builder`: Builds the button; call `anchor.toggle` to open and close the popover.
+- `content`: Builds the content; call `close` to close the popover.
+- `semanticLabel`: The name for a screen reader.
+- `width`: The largest width.
 
 API: [StreamlinePopover](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlinePopover-class.html)
 

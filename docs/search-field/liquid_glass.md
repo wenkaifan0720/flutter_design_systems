@@ -61,13 +61,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `hintText`: Shown while it is empty.
-- `controller`: The words searched for; the field keeps its own when null.
+- `hintText`: Shown while it is empty; "Search", in the app's language, when null.
+- `controller`: The text; null creates a controller.
 - `onChanged`: Called on every change of the words.
 - `onSubmitted`: Called by the keyboard's search key.
 - `onClose`: Called when the search ends: by the round button beside the field, or Escape.
-- `closeLabel`: What a screen reader calls the round button.
-- `clearLabel`: What a screen reader calls the button that clears the words.
+- `closeLabel`: What a screen reader calls the round button; "Close", in the app's language, when null.
+- `clearLabel`: What a screen reader calls the button that clears the words; "Clear text", in the app's language, when null.
 - `enabled`: Whether it can be used; it is faint when not.
 - `kind`: Regular or clear glass.
 

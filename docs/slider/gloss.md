@@ -55,12 +55,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Current volume on the track.
-- `max`: Highest volume the thumb can reach.
-- `divisions`: Number of equal intervals on the track.
-- `semanticLabel`: Names the volume control.
-- `semanticFormatterCallback`: How a screen reader says the value ((v) => '${v.round()} km'); null reads a percentage, as Flutter's Slider does.
-- `onChanged`: Receives the new volume.
+- `value`: The value.
+- `max`: The most value.
+- `divisions`: How many steps it has; null allows any value.
+- `semanticLabel`: The name for a screen reader.
+- `semanticFormatterCallback`: The value as a screen reader reads it.
+- `onChanged`: Called while the value changes; null disables the slider.
 
 API: [GlossSlider](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossSlider-class.html)
 

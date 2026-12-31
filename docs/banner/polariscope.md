@@ -57,12 +57,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: What the banner says.
-- `title`: A heading over the message.
-- `tone`: The glyph's ink: info, success, warning or danger.
-- `icon`: A glyph in place of the tone's own.
-- `actions`: Keys under the message.
-- `onDismiss`: Shows a close key; called when it is pressed.
+- `message`: The message, usually a `Text`.
+- `title`: The title.
+- `tone`: What it means, which gives it its colour.
+- `icon`: The icon; the tone's when null.
+- `actions`: Buttons below the text.
+- `onDismiss`: Called when its close button is pressed; null shows none.
 
 API: [PolariscopeBanner](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeBanner-class.html)
 

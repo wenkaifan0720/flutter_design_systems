@@ -81,10 +81,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll controller of the list.
-- `newCount`: How many rows came while the reader was elsewhere.
-- `onFollowingChanged`: Receives whether the list follows its end.
-- `child`: The list.
+- `controller`: The controller of `child`.
+- `newCount`: How many rows were added since the reader scrolled away; 0 shows no number.
+- `onFollowingChanged`: Called when the list stops following its end, and when it starts again.
+- `child`: A vertical scroll view on `controller`, its newest row last.
 
 API: [GlossFollowEnd](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossFollowEnd-class.html)
 

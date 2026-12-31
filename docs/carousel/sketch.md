@@ -70,11 +70,11 @@ void main() => runApp(
 ## Parameters
 
 - `itemCount`: How many slides.
-- `itemBuilder`: Builds slide i.
-- `aspectRatio`: The slides' width over their height.
-- `semanticLabel`: What a screen reader calls it; null: the app's word for a carousel.
-- `onPageChanged`: Called as a slide comes to rest.
-- `controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
+- `itemBuilder`: Builds a slide.
+- `aspectRatio`: The width of a slide divided by its height.
+- `semanticLabel`: The name for a screen reader; null says "Carousel" in the user's language.
+- `onPageChanged`: Called with the index of the slide that comes into view.
+- `controller`: Moves the carousel from outside, as a `PageController` does with a `PageView`, and tells which slide is shown.
 
 API: [SketchCarousel](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchCarousel-class.html)
 

@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: Total number of pages.
-- `page`: Zero-based position of the current page.
-- `onPageChanged`: Receives the position requested by a dot.
+- `pageCount`: The number of pages.
+- `page`: The index of the current page, from 0.
+- `onPageChanged`: Called with the index of a page on a tap; null when the squares are no buttons.
 
 API: [BrutalPageDots](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalPageDots-class.html)
 

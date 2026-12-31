@@ -136,13 +136,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The model, a `HologramDataTableController`: rows, columns, sort, filter, page and selection. The caller makes it, keeps it and disposes it.
-- `cellBuilder`: Builds the cell for a row and a column.
-- `selectable`: Whether a press and Space select rows, each with a tick at its start.
-- `onActivate`: Called with a row on its Enter, or on its press when the table does not select.
-- `sortedHint`: What a screen reader hears after a sorted header's name.
-- `style`: Overrides, over `HologramThemeData.dataTableStyle`, for each state: the rows' and the rules' light (`sideColor`), the cells' words (`foregroundColor`, `textStyle`), the corners (`borderRadius`) and the cells' padding (`padding`).
-- `detailBuilder`: Builds what opens below a row.
+- `controller`: Holds the rows, columns, sorting, filter, page and selection.
+- `cellBuilder`: Builds a cell.
+- `selectable`: Whether a tap and Space select rows.
+- `onActivate`: Called with a row on Enter, or on a tap when rows can't be selected.
+- `sortedHint`: What a screen reader says after the name of the sorted column.
+- `style`: Its style, over `HologramThemeData.dataTableStyle`.
+- `detailBuilder`: Builds the details of a row, which open below it with the arrow at its start or the left and right arrow keys; null for a row without details.
 
 API: [HologramDataTable](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramDataTable-class.html)
 

@@ -1,25 +1,24 @@
 # Grand piano, a preset of Gloss
 
-A concert grand: black lacquer and ivory keys, a narrow light on tight corners, brass, and red felt for what deletes.
+Like a grand piano: glossy black, ivory and brass, small corners, and red for what deletes.
 
 - Design system: [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss.md)
 - Package: [`gloss_ui`](https://pub.dev/packages/gloss_ui), added with `flutter pub add gloss_ui`
 
 ## What it changes
 
-- Corners: 16 px → 4 px
-- Glaze: glossy → lacquer
+- Corner radius: 12 px → 3 px
+- Shine: glossy → lacquer
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `GlossApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `GlossApp` the settings that `main` gives it.
 
 ```dart
 // Grand piano, a preset of Gloss.
 // Add the package first: flutter pub add gloss_ui
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner, RawCorners;
 
 void main() => runApp(
   GlossApp(

@@ -59,9 +59,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The rows, in order. `checked` marks the one in force.
-- `builder`: Draws what opens it.
-- `semanticLabel`: What a screen reader calls the menu.
+- `entries`: The rows, in order.
+- `builder`: Builds the button.
+- `semanticLabel`: The name for a screen reader.
 
 API: [WeMenu](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeMenu-class.html)
 

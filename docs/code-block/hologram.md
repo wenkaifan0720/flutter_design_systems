@@ -46,9 +46,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `lines`: The lines, each with its change and its number.
-- `label`: The name of the file.
-- `lineNumbers`: Shows the numbers.
+- `lines`: The lines, in order.
+- `label`: The name above the code, such as the language or a file.
+- `lineNumbers`: Whether there are line numbers.
 - `onCopy`: Called after the code was copied.
 
 API: [HologramCodeBlock](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramCodeBlock-class.html)

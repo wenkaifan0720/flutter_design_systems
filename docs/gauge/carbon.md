@@ -59,12 +59,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The reading, held between min and max: 72.
-- `min, max`: The scale's ends: 0 and 100 GB. They are written under the arc's ends.
-- `low, high, optimum`: An HTML meter's zones: fine below 60, a warning to 85, full above it; optimum 0 says lower is better. Without zones the fill is the first colour of Carbon's categorical palette; with them it takes Carbon's support colours, as Carbon Charts' gauge status does: success in the good zone, warning a step from it, error two steps from it.
-- `label`: What it reads, under the reading: Storage. A screen reader hears it as the name.
-- `valueFormat`: How the reading and the scale's ends are written: suffix ' GB'.
-- `size`: The gauge's width. A half circle, as Carbon Charts draws its semi gauge: a flat arc on the layer's accent, square at its ends, filled to the reading.
+- `value`: The value; outside the scale it shows the nearest end.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `low`: Where the low part of the scale ends; null for none.
+- `high`: Where the high part of the scale starts; null for none.
+- `optimum`: The best value: the part of the scale it is in is the good one.
+- `label`: The label below the value, also the name for a screen reader.
+- `valueFormat`: How the value and the two ends are written, such as with a unit; null writes the value as a percentage.
+- `size`: Its width; it is a little more than half as high.
 
 API: [CarbonGauge](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonGauge-class.html)
 

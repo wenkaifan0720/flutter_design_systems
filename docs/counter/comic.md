@@ -81,8 +81,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The number it goes to.
-- `format`: Writes the number, with a currency or a unit.
+- `value`: The number.
+- `format`: Writes the number, with a unit for instance; as Dart writes it when null.
 
 API: [ComicCounter](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicCounter-class.html)
 
@@ -90,5 +90,5 @@ API: [ComicCounter](https://pub.dev/documentation/comic_ui/latest/comic_ui/Comic
 
 - **Keyboard and focus.** A counter is a readout and takes no focus.
 - **Screen readers.** The new number is there at once and is read once, never the digits on their way.
-- **Motion.** With Reduce Motion the new number is there at once.
+- **Motion.** With Reduce Motion the digits fade and don’t roll.
 - **Direction and type.** A number with units stands as it does in a sentence of the reader's language, and `format` writes it with that language's digits.

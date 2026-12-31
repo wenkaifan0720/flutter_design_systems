@@ -59,14 +59,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The nodes.
-- `labelOf`: A node's words.
-- `iconOf`: A node's icon.
-- `showLine`: Whether lines join the nodes.
-- `checked`: The nodes without others in them that are ticked: each row has a check box then, and one that holds others is ticked when all in it are.
-- `onCheckedChanged`: Called with the nodes that are to be ticked.
-- `onActivate`: Called with a node that is opened: a double press, or Enter.
-- `semanticLabel`: What a screen reader calls it.
+- `controller`: The items, and which of them are open and selected.
+- `labelOf`: The label of an item.
+- `iconOf`: The icon of an item; null for none.
+- `showLine`: Whether lines connect the items.
+- `checked`: The checked items, without those that have items inside them.
+- `onCheckedChanged`: Called with the new checked items.
+- `onActivate`: Called when an item without items inside it is pressed, and for any item with Enter.
+- `semanticLabel`: The name for a screen reader.
 
 API: [AntTree](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntTree-class.html)
 

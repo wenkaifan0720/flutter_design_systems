@@ -94,9 +94,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the toolbar for assistive technology.
-- `children`: Bold, Italic and Underline toggles and Clear formatting, in reading order.
-- `direction`: Along a row, or down a column.
+- `semanticLabel`: The name for a screen reader.
+- `children`: The buttons that are always shown, usually `ExpressiveIconButton`s.
+- `axis`: Whether it goes across or down.
 
 API: [ExpressiveFloatingToolbar](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveFloatingToolbar-class.html)
 

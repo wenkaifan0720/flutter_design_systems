@@ -1,7 +1,6 @@
-// Bento, a preset of Minimal after HeroUI (Apache-2.0).
+// Bento, a preset of Minimal based on HeroUI (Apache-2.0).
 // Add the package first: flutter pub add minimal_ui
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 MinimalThemeData themeFor(Brightness brightness) =>
     bentoStyle(bentoColors(brightness));

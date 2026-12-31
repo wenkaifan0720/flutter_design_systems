@@ -48,19 +48,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The value the knob points to.
+- `value`: The value it points to.
 - `onChanged`: Called with each new value; null disables it.
-- `min`: The lowest value.
-- `max`: The highest value.
-- `step`: How far a key turns it.
-- `tickCount`: How many numbered marks the scale carries.
-- `size`: The dial's width and height.
-- `format`: How a value reads in its window and to a screen reader.
-- `semanticLabel`: What a screen reader calls it.
-- `onChangeStart`: Called when a drag starts.
-- `onChangeEnd`: Called when a drag ends.
-- `focusNode`: Its focus node.
-- `autofocus`: Whether it takes focus when it appears.
+- `min`: The least value.
+- `max`: The largest value.
+- `step`: The distance between two values it can have, from `min` on.
+- `tickCount`: About how many numbers the scale has.
+- `size`: The width and height.
+- `format`: Writes a value for the scale, for the box below and for a screen reader.
+- `semanticLabel`: The name for a screen reader.
+- `onChangeStart`: Called when a drag or a key begins to change the value.
+- `onChangeEnd`: Called when a drag ends, or after a key changed the value.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [StreamlineDialPicker](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineDialPicker-class.html)
 

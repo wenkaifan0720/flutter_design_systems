@@ -172,13 +172,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: The message.
-- `side`: Whose it is (PixelChatSide): outgoing at the end of the line in the fill colour, incoming at the start.
-- `position`: Its place in a run from one sender (PixelChatRunPosition): single, first, middle or last.
-- `sender`: The sender's name, over the first incoming message of a run.
-- `time`: When it was sent, under the last of a run.
-- `status`: What became of yours (PixelChatStatus): sending, sent, delivered, read or failed.
-- `onRetry`: Adds Try again to a message that was not sent.
+- `text`: The text.
+- `side`: Whose message it is.
+- `position`: Its place among the messages of one person in a row.
+- `sender`: The name of the other person, above the first message in a row.
+- `time`: When it was sent.
+- `status`: Whether the user's message was sent, delivered or read, or has failed.
+- `onRetry`: Called to send a failed message again; null shows no link for it.
 
 API: [PixelChatBubble](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelChatBubble-class.html)
 

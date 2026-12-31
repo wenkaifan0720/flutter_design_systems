@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the field.
-- `options`: The three city suggestions.
-- `onSelected`: Commits the chosen city to the destination.
+- `labelText`: The label above it.
+- `options`: The options.
+- `onSelected`: Called with the option the user chose.
 
 API: [ApplianceCombobox](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceCombobox-class.html)
 

@@ -65,12 +65,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Its headline.
-- `tone`: What it shows: info, success, warning or danger; none for a plain state.
-- `message`: More text.
-- `icon`: A glyph in place of the tone's own.
-- `actions`: What to do about it: keys.
-- `compact`: Whether it sits in a row, for a narrow slot.
+- `title`: The title.
+- `tone`: What it means, which gives the icon its colour; null for grey.
+- `message`: What to do about it.
+- `icon`: The icon; that of the `tone` when null.
+- `actions`: The buttons, in order.
+- `compact`: Whether it is smaller, such as for a card.
 
 API: [PixelStatusView](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelStatusView-class.html)
 

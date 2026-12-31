@@ -99,9 +99,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `lightsOf`: The colours under a mention in the text.
-- `child`: The text field, with a RawMentionsController.
+- `triggers`: The signs, and what is offered after each.
+- `lightsOf`: The colours of a mention, such as others for people than for commands; null takes the theme's.
+- `child`: What has the text field in it.
 
 API: [AuroraMentions](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraMentions-class.html)
 

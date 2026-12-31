@@ -50,8 +50,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: What a screen reader hears; the localized "loading" when null.
-- `style`: Overrides for the lit and unlit blocks, over the theme's `spinnerStyle`.
+- `semanticLabel`: The name for a screen reader; "Loading" in the app's language when null.
+- `style`: Its style, over `PixelThemeData.spinnerStyle`.
 
 API: [PixelSpinner](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelSpinner-class.html)
 

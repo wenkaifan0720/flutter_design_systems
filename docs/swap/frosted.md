@@ -59,9 +59,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: What it shows now. A new value changes what stands here.
-- `builder`: Builds what a value looks like.
-- `alignment`: Where the old and the new meet while the size changes.
+- `value`: The value.
+- `builder`: Builds the widget for a value.
+- `alignment`: Where the widgets are while the width changes; null keeps them where the old one was.
 
 API: [FrostedSwap](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedSwap-class.html)
 

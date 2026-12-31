@@ -1,6 +1,6 @@
 # Claymorphism
 
-Claymorphism for Flutter: soft inflated controls, pastel colour, accessible forms, navigation and dialogs in coordinated light and dark themes.
+A claymorphic design system for Flutter: soft, round controls that look like clay on a pale background, with one accent colour. What can be pressed stands up from the page, and what is filled in is pressed into it. It suits a friendly app for every day, such as habits, plants, food or something for children.
 
 Distinctive: for apps that want to stand out.
 
@@ -13,6 +13,8 @@ Distinctive: for apps that want to stand out.
 ```sh
 flutter pub add clay_ui
 ```
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
@@ -36,7 +38,7 @@ void main() => runApp(
       body: ClayGroup(
         children: [
           ClayListTile(
-            title: Text('Stoner'),
+            title: Text('Middlemarch'),
           ),
         ],
       ),
@@ -45,17 +47,82 @@ void main() => runApp(
 );
 ```
 
+## Build an app
+
+`ClayApp` takes the place of `MaterialApp`; for a router there is `ClayApp.router`. To keep your `MaterialApp`, put a `ClayHost` in its `builder:`.
+
+`ClayScaffold` is the frame of an app. It shows the main pages in a floating bar at the bottom of a phone, in a rail from 600 logical pixels wide and in a sidebar from 1024. With `ClayScaffold.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+Each page is a `ClayScreen`: a top bar, the content, at most 1200 wide, and a `footer` for its main action. Its body scrolls by itself; give a form `maxWidth: ClayMetrics.readingWidth`.
+
+## Change the colours
+
+The clay is white on pale lilac, and the accent coral. For your own accent make a theme for light and one for dark mode:
+
+```dart
+ClayApp(
+  theme: ClayThemeData.from(
+    accent: const Color(0xFF2F9E8F),
+    brightness: Brightness.light,
+  ),
+  darkTheme: ClayThemeData.from(
+    accent: const Color(0xFF3FB8A6),
+    brightness: Brightness.dark,
+  ),
+  home: const HomePage(),
+)
+```
+
+For any other colour change `ClayColors.light()` or `ClayColors.dark()` with `copyWith`.
+
+## Change the clay
+
+`ClayThemeData.copyWith` takes these for the whole app:
+
+| Value | What it changes |
+| --- | --- |
+| `relief` | How strong the light, the shade and the shadow are, and how soft: 1 as designed. |
+| `sheen` | The surface: `ClaySheen.satin`, `matte` or `gloss`. |
+| `light` | Where the light comes from: `ClayLight.topStart`, `top` or `topEnd`. |
+| `press` | What a button does: `ClayPress.sink`, `squash` or `none`. |
+| `shapeScheme` | How round the corners are. |
+| `typeface` | Your own typeface. |
+| `motion` | The animations. `ClayMotion.off` turns them off. |
+
+`density` on `ClayApp` makes controls lower: `ClayDensity.comfortable` or `compact`. A component's `style` changes only that component. In the theme, a style changes all components of its kind:
+
+```dart
+ClayButton(
+  style: ClayButton.styleFrom(depth: 0),
+  onPressed: save,
+  child: const Text('Save'),
+)
+```
+
+A row in a group follows the group's corners. To draw it as if it stood alone, put it in a `ClayMergeScope` with `ClayMerge.separate`.
+
+To change more, copy a component's source into your app. What it is drawn with is in `package:clay_ui/clay_parts.dart`.
+
+## Languages and accessibility
+
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- An icon button's `tooltip` is also its name for a screen reader. Give other controls without text a `semanticLabel`.
+- A line inside the control's edge shows the focus.
+- The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
+
+In a widget test that draws text, load the fonts first: `setUpAll(clayLoadFonts)`.
+
 ## Style presets
 
-Default is the package’s own. The others are Dart code to copy into the app: [`presets/clay_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay/code/presets/clay_presets.dart). Each link leads to one of them.
+Default is how the package looks without a preset. The others are Dart code to copy into the app: [`presets/clay_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay/code/presets/clay_presets.dart). Each link leads to one of them.
 
-- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/clay/default.md): Claymorphism for Flutter: soft inflated controls, pastel colour, accessible forms, navigation and dialogs in coordinated light and dark themes.
-- [Matte stone](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/clay/stone.md): A calm tool: chalky matte pieces in a low relief with grey shadows, tighter corners, compact controls.
-- [Puffy toy](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/clay/toy.md): A toy box: the roundest, deepest clay, a strong light and a soft shadow, keys that squash under a finger.
-- [Studio lavender](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/clay/studio.md): A design tool: light straight from the top, a lighter shadow, wider filled keys with tracked words.
-- [Glossy candy](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/clay/candy.md): A sweet shop: glazed pieces with a bright streak, shadows in the key's own hue, pill keys, a deeper relief.
-- [Paper cut](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/clay/paper.md): Layers of card: a thin relief with crisp dark shadows, light from the top, small corners, a hairline round every piece, keys that stay put.
-- [Cushion](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/clay/cushion.md): A stitched cushion: a crisp seam along the top and the bottom of every piece, a wide soft shadow under it, very round corners and pale colours with dark words.
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/clay/default.md)
+- [Matte stone](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/clay/stone.md): Calm and matt: flatter shapes with grey shadows, smaller corners and compact controls.
+- [Puffy toy](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/clay/toy.md): The roundest and thickest clay, with strong light, a soft shadow and buttons that are squashed when pressed.
+- [Studio lavender](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/clay/studio.md): For a design tool: light straight from above, a lighter shadow and wider buttons.
+- [Glossy candy](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/clay/candy.md): Like sweets: glossy shapes with a bright reflection, shadows in the button’s own colour and buttons with round ends.
+- [Paper cut](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/clay/paper.md): Like layers of card: thin shapes with sharp dark shadows, light from above, small corners and a thin line around everything.
+- [Cushion](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/clay/cushion.md): Like a stitched cushion: a seam at the top and the bottom of everything, a wide soft shadow, very round corners and pale colours.
 
 Matte stone, as an example:
 
@@ -82,7 +149,7 @@ void main() => runApp(
 );
 ```
 
-- Cushion, after [1st-Pouf](https://1st-pouf.worksonmy.dev) (MIT)
+- Cushion, based on [1st-Pouf](https://1st-pouf.worksonmy.dev) (MIT)
 
 ## Palettes
 
@@ -116,5 +183,5 @@ The text of each, with its code in Claymorphism, is at `https://wenkaifan0720.gi
 
 ## More in Claymorphism
 
-- [ClaySurface](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClaySurface-class.html): A volume of clay with something on it.
-- [ClayWell](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayWell-class.html): A hollow pressed into the page: what fields and tracks are made of.
+- [ClaySurface](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClaySurface-class.html): A surface, raised or pressed in, as its `decoration` says, with `child` on it.
+- [ClayWell](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayWell-class.html): A recessed surface with `child` in it, such as for a chart or a number.

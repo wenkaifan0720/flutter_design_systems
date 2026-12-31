@@ -50,18 +50,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The chosen moment.
-- `onChanged`: Called with the moment chosen; null disables it.
-- `firstDate`: The first day it offers.
-- `lastDate`: The last day it offers.
-- `label`: The words over it.
-- `hintText`: Shown while no moment is chosen.
-- `helperText`: Help under it.
-- `errorText`: An error under it.
-- `currentDate`: Today; the clock's day when null.
+- `value`: The chosen day and time.
+- `onChanged`: Called with the chosen day and time; null disables it.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `label`: The label above it.
+- `hintText`: Shown while nothing is chosen.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `currentDate`: The day marked as today; the device's date when null.
 - `selectableDayPredicate`: Whether a day can be chosen.
-- `alwaysUse24HourFormat`: Whether it keeps a 24-hour clock; the system's choice when null.
-- `focusNode`: Its focus.
+- `alwaysUse24HourFormat`: Whether it uses a 24-hour clock; null follows the platform.
+- `focusNode`: The focus node; null creates one.
 
 API: [PolariscopeDateTimePicker](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeDateTimePicker-class.html)
 

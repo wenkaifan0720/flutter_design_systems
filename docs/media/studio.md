@@ -200,10 +200,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `image`: Supplies the photo when one is available. The component uses its fallback otherwise.
+- `image`: The picture; null shows an icon.
 - `semanticLabel`: What the picture shows, for a screen reader.
-- `aspectRatio`: The window's shape.
-- `fit`: How the picture fills it.
+- `aspectRatio`: The width divided by the height.
+- `fit`: How the picture fills the space.
 
 API: [StudioMedia](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioMedia-class.html)
 

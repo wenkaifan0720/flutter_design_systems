@@ -45,13 +45,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The row's first line.
-- `subtitle`: A second line, softer.
-- `leading`: A glyph or avatar before the words.
-- `trailing`: A value, glyph or control at the end.
-- `onTap`: Makes the row a target; null: a plain row.
-- `selected`: Whether the row is the chosen one.
-- `enabled`: Whether the row takes a touch.
+- `title`: The title.
+- `subtitle`: A line under the title.
+- `leading`: Something before the title, such as an icon or an avatar.
+- `trailing`: Something after the title, such as a value, an arrow or a switch.
+- `onTap`: Called when pressed; null for a row that can't be pressed.
+- `selected`: Whether it is the selected row.
+- `enabled`: Whether it can be used.
 
 API: [PolariscopeListTile](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeListTile-class.html)
 

@@ -67,14 +67,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The question, over the boxes.
-- `helperText`: Says how to answer.
-- `errorText`: Says what to fix in the danger tone; each box takes the danger rim.
-- `options`: Orders, Messages and Offers, in reading order.
-- `labelOf`: Each option's words.
+- `label`: The label, also the name for a screen reader.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `options`: The options, in order.
+- `labelOf`: The label of an option.
 - `value`: The checked options.
-- `onChanged`: Called with the checked options after a press.
-- `selectAllLabel`: Adds a box over the options that checks or clears them all.
+- `onChanged`: Called with the checked options; null disables all of them.
+- `selectAllLabel`: The label of a checkbox above the options that checks all of them; null shows none.
 
 API: [ComicCheckboxGroup](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicCheckboxGroup-class.html)
 

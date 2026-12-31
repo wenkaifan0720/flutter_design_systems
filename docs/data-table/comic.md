@@ -125,11 +125,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The rows, columns, sort, page and selection.
-- `cellBuilder`: Builds the widget for a row and column.
-- `selectable`: Whether a press and Space pick rows, with a box on each.
-- `onActivate`: A row's Enter, or its press when the table does not pick.
-- `detailBuilder`: Builds what opens below a row.
+- `controller`: The rows, columns, order, page and selection.
+- `cellBuilder`: Builds a cell.
+- `selectable`: Whether rows can be selected, with a checkbox on each.
+- `onActivate`: Called with a row when the user presses Enter on it, or presses it when the rows aren't `selectable`.
+- `detailBuilder`: Builds what a row shows when it is open; null for a row that can't be opened.
 
 API: [ComicDataTable](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicDataTable-class.html)
 

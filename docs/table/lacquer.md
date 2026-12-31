@@ -64,8 +64,8 @@ void main() => runApp(
 ## Parameters
 
 - `columns`: The columns.
-- `rows`: The rows, each a word per column.
-- `minColumnWidth`: The narrowest a column gets before the table scrolls.
+- `rows`: The rows, each with a cell for every column.
+- `minColumnWidth`: The least width of a column, below which the table scrolls.
 
 API: [LacquerTable](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerTable-class.html)
 

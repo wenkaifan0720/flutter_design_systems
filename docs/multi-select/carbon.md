@@ -58,24 +58,24 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The tags.
-- `onChanged`: Called with the new tags.
-- `options`: What it offers.
-- `onCreate`: Makes a tag of typed text; null takes options only.
-- `displayStringForOption`: A tag's label.
-- `optionBuilder`: What an option's row shows, in place of its text; the text still filters the list and name the option to a screen reader.
+- `values`: The values that are chosen.
+- `onChanged`: Called with the new values.
+- `options`: The options.
+- `onCreate`: Makes a value from a typed text; null allows only the `options`.
+- `displayStringForOption`: The text of a value.
+- `optionBuilder`: Builds what the list shows for an option, in place of its text.
 - `labelText`: The label above it.
-- `label`: What the field is, drawn over it in place of `labelText`.
-- `hintText`: Text shown while no text is typed.
+- `label`: The label above it, in place of `labelText`.
+- `hintText`: Shown while it is empty.
 - `hint`: Shown while it is empty, in place of `hintText`.
-- `helperText`: Help under it.
-- `helper`: Help under it, in place of `helperText`.
-- `errorText`: What is wrong, under it.
-- `error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
-- `maxTags`: The most tags it takes.
-- `focusNode`: Its focus node.
-- `style`: Overrides for the field, over `CarbonThemeData.tagInputStyle` (then `CarbonThemeData.textFieldStyle`), for its state: its fill, overlay, line, outline, shadows, padding and size, as `CarbonTextField.style` reads them, and the typed text (`RawStyle.foregroundColor`, `RawStyle.textStyle`).
-- `menuStyle`: Overrides for the list it opens, over `CarbonThemeData.menuStyle`, as `CarbonSelect.menuStyle` reads them.
+- `helperText`: The help text under it.
+- `helper`: The help text under it, in place of `helperText`.
+- `errorText`: The error text under it.
+- `error`: The error text under it, in place of `errorText`.
+- `maxTags`: How many tags are allowed; null for no limit.
+- `focusNode`: The focus node; null creates one.
+- `style`: The style of the field, over `CarbonThemeData.tagInputStyle` and `CarbonThemeData.textFieldStyle`, as `CarbonTextField.style`.
+- `menuStyle`: The style of the list, over `CarbonThemeData.menuStyle`, as `CarbonSelect.menuStyle`.
 
 API: [CarbonTagInput](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonTagInput-class.html)
 

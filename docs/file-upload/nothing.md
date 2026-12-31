@@ -55,16 +55,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: Opens your file picker. Null disables the box.
-- `buttonLabel`: The text of the button.
-- `files`: The names of the added files.
-- `onRemoved`: Called with the index of the file to remove. Null hides the remove buttons.
-- `labelText`: The label above the box.
-- `message`: Which files are accepted, such as "PDF or PNG, up to 10 MB".
-- `helperText`: Help under the box.
-- `errorText`: An error message under the box.
-- `dragging`: Whether a file is held over the box. Its edge turns black, or white on a dark page.
-- `required`: Whether a file has to be chosen. The name gets a star.
+- `onPressed`: Called when the button is pressed, to open a file dialog; null disables it.
+- `buttonLabel`: The label of the button.
+- `files`: The names of the chosen files.
+- `onRemoved`: Called with the number of the file whose remove button is pressed; null shows no such buttons.
+- `labelText`: The label above it.
+- `message`: The text before the button.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `dragging`: Whether a file is being dragged over it.
+- `required`: Whether it has to be filled in.
 
 API: [NothingFileUpload](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingFileUpload-class.html)
 

@@ -75,10 +75,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: Called on a full pull; the ring runs until it completes.
+- `onRefresh`: Loads the content again.
 - `child`: The scroll view.
-- `refreshLabel`: The name of a screen reader's refresh action; Refresh when null.
-- `style`: Overrides, over `HologramThemeData.refreshStyle`.
+- `refreshLabel`: The name of the action for a screen reader; null uses "Refresh" in the user's language.
+- `style`: Its style, over `HologramThemeData.refreshStyle`.
 
 API: [HologramRefreshIndicator](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramRefreshIndicator-class.html)
 

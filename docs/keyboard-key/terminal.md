@@ -56,7 +56,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `keys`: Escape key shown beside the reset command.
+- `keys`: The text of the shortcut, such as `^K`.
 
 API: [TermKey](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermKey-class.html)
 

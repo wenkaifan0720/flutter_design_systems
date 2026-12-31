@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the choice.
-- `value`: Whether a receipt is requested.
-- `onChanged`: Updates the request when the checkbox changes.
+- `semanticLabel`: The name for a screen reader.
+- `value`: Whether it is checked; null is partly checked, with `tristate`.
+- `onChanged`: Reports a new value; null disables changes.
 
 API: [ComicCheckbox](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicCheckbox-class.html)
 

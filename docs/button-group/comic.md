@@ -59,8 +59,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Zoom commands in reading order.
-- `semanticLabel`: Names the group for assistive technology.
+- `items`: The buttons.
+- `semanticLabel`: The name for a screen reader.
 
 API: [ComicButtonGroup](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicButtonGroup-class.html)
 

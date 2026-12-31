@@ -63,11 +63,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: Builds the wheels, given what each shows.
-- `selection`: The index each wheel shows.
-- `onChanged`: Receives the indexes as a wheel turns.
-- `labelText`: Asks for the value.
-- `visibleItemCount`: How many rows of each wheel show at once.
+- `columns`: The columns for a selection.
+- `selection`: The index of the selected row in each column.
+- `onChanged`: Called with the new selection when the columns stop; null disables it.
+- `labelText`: The label.
+- `visibleItemCount`: How many rows are visible.
 
 API: [CivicWheelPicker](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicWheelPicker-class.html)
 

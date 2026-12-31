@@ -53,10 +53,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: The tabs.
-- `value`: The current tab's value.
-- `onChanged`: Called with the tab chosen.
-- `semanticLabel`: The bar's name, for a screen reader.
+- `tabs`: The tabs, in order.
+- `value`: The value of the selected tab.
+- `onChanged`: Called with the value of the tab the user chose; null disables it.
+- `semanticLabel`: The name for a screen reader.
 
 API: [LacquerTabBar](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerTabBar-class.html)
 

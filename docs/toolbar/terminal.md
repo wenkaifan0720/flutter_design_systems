@@ -94,10 +94,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the toolbar for assistive technology.
-- `children`: Bold, Italic and Underline toggles and Clear formatting, in reading order.
-- `direction`: Along a row, or down a column.
-- `overflowBuilder`: Builds a more control for the controls that do not fit; null: the line scrolls instead.
+- `semanticLabel`: The name for a screen reader.
+- `children`: The controls, such as `TermIconButton`s.
+- `direction`: Whether they are side by side or below each other.
+- `overflowBuilder`: Builds a button for the controls that don't fit, by their indexes in `children`; null makes the row scroll.
 
 API: [TermToolbar](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermToolbar-class.html)
 

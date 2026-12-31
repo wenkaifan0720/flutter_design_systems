@@ -62,12 +62,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `initials`: The person's initials, printed on the tile.
-- `child`: A picture in place of the initials.
-- `semanticLabel`: The person's name, for a screen reader.
-- `size`: Its side, in art pixels.
-- `tone`: Which of the design system's tile colours it takes.
-- `style`: Overrides, over PixelThemeData.avatarStyle: backgroundColor the tile, foregroundColor the initials.
+- `initials`: One or two letters.
+- `child`: The picture, which fills the circle.
+- `semanticLabel`: The name for a screen reader.
+- `size`: The width and height in art pixels.
+- `tone`: The colour, as a number: 0 is the main colour, then come those of information, success, warning and danger.
+- `style`: Its style, over `PixelThemeData.avatarStyle`.
 
 API: [PixelAvatar](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelAvatar-class.html)
 

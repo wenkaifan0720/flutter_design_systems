@@ -57,20 +57,20 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Its text; the area makes its own when null.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `labelText`: What it asks for, over it.
-- `hintText`: Text shown while it is empty.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it; the seal sits at its end.
-- `onChanged`: Called as its text change.
-- `validator`: In a `RawForm`: what is wrong with its text, or null.
-- `onSaved`: In a `RawForm`: called with its text when the form saves.
-- `enabled`: Whether it takes input.
-- `readOnly`: Whether its text can be read and copied but not changed.
-- `minLines`: The lines it shows while empty.
-- `maxLines`: The most lines it grows to before it scrolls; null: any.
-- `style`: Overrides, over `LacquerThemeData.textFieldStyle`.
+- `controller`: The controller of the text; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `onChanged`: Called when the text changes.
+- `validator`: Checks the text in a `RawForm`: it returns the error text, or null when all is well.
+- `onSaved`: Called with the text when the form is saved.
+- `enabled`: Whether it can be used.
+- `readOnly`: Whether the text can be selected but not changed.
+- `minLines`: The least number of lines it is high.
+- `maxLines`: The most lines before it scrolls; null has no limit.
+- `style`: Its style, over `LacquerThemeData.textFieldStyle`.
 
 API: [LacquerTextArea](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerTextArea-class.html)
 

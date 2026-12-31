@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: What a screen reader calls it; null: "One-time code".
-- `length`: How many characters.
-- `onChanged`: Each change of the code.
+- `semanticLabel`: The name for a screen reader; null says "One-time code" in the user's language.
+- `length`: The number of characters.
+- `onChanged`: Called when the code changes.
 
 API: [ClayOtpField](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayOtpField-class.html)
 

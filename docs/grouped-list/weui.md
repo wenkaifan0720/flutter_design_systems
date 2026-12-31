@@ -66,10 +66,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The rows, from the top.
-- `header`: The group's name, over the rows.
-- `footer`: A note under the rows.
-- `inset`: Whether it is a block with round corners rather than white from edge to edge; when null, by the window's width.
+- `children`: The rows, in order, usually `WeListTile`s.
+- `header`: The title above the rows.
+- `footer`: A note below the rows.
+- `inset`: Whether it has space around it and round corners.
 
 API: [WeListGroup](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeListGroup-class.html)
 

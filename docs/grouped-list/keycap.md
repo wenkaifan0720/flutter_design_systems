@@ -63,9 +63,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The rows: usually KeycapListTiles.
-- `header`: The capitals over the group.
-- `footer`: A note under the group.
+- `children`: The rows, usually `KeycapListTile`s.
+- `header`: The heading above the group, usually a `Text`.
+- `footer`: A note below the group.
 
 API: [KeycapListGroup](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapListGroup-class.html)
 

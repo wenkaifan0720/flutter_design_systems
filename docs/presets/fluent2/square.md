@@ -1,19 +1,19 @@
 # Square, a preset of Fluent
 
-A hard-edged tool: no rounding anywhere, heavier lines, plum and filled icons.
+Square corners, thicker lines, plum as the accent and filled icons.
 
 - Design system: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md)
 - Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`
 
 ## What it changes
 
-- Corners: 6 px → square
-- Lines: 1 px → 2 px
-- Filled icons: when chosen → always
+- Corner radius: 4 px → square
+- Outline: 1 px → 2 px
+- Filled icons: when selected → always
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `Fluent2App`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `Fluent2App` the settings that `main` gives it.
 
 ```dart
 // Square, a preset of Fluent.

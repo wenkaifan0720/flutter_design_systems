@@ -1,4 +1,4 @@
-// Magazine, a preset of Minimal after shadcn/ui’s Sera (MIT).
+// Magazine, a preset of Minimal based on shadcn/ui’s Sera (MIT).
 // Add the package first: flutter pub add minimal_ui
 // It sets its headings in Bodoni Moda: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/assets/fonts/BodoniModa.ttf
 import 'package:minimal_ui/minimal_ui.dart';

@@ -63,9 +63,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The destinations in reading order.
-- `selectedIndex`: Zero-based index of the visible page.
-- `onDestinationSelected`: Receives the index of the chosen destination.
+- `items`: The destinations.
+- `selectedIndex`: The index of the selected destination; null for none.
+- `onDestinationSelected`: Called with the index of the destination that is pressed.
 
 API: [LedgerSideBar](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerSideBar-class.html)
 

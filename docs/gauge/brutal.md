@@ -59,12 +59,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The reading, held between min and max: 72.
-- `min, max`: The scale's ends: 0 and 100 GB. They are written under the arc's ends.
-- `low, high, optimum`: An HTML meter's zones: fine below 60, a warning to 85, full above it; optimum 0 says lower is better. Without zones the fill is the blue block; with them it takes the zone's block: blue in the good zone, the signal a step from it, the danger block two steps from it.
-- `label`: What it reads, under the reading: Storage. A screen reader hears it as the name.
-- `valueFormat`: How the reading and the scale's ends are written: suffix ' GB'.
-- `size`: The gauge's width. A heavy band on the surface, ruled in the text colour at the theme's rule width, on the theme's hard shadow, filled to the reading with a rule across the band where the fill ends.
+- `value`: The value, kept between `min` and `max`.
+- `min`: The least value.
+- `max`: The greatest value.
+- `low`: Where the low zone ends; null for none.
+- `high`: Where the high zone starts; null for none.
+- `optimum`: The best value, which says which zone is good; null uses the middle.
+- `label`: The label below the value.
+- `valueFormat`: How the value and the ends of the scale are written.
+- `size`: The width.
 
 API: [BrutalGauge](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalGauge-class.html)
 

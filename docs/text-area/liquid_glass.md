@@ -63,11 +63,11 @@ void main() => runApp(
 
 - `minLines`: The fewest lines it shows.
 - `maxLines`: The most lines it shows before it scrolls; null to grow with its text.
-- `fieldStyle`: A soft grey capsule, or a white box with a hairline.
+- `fieldStyle`: A soft grey capsule, a white box with a hairline, a capsule of glass, or no box.
 - `keyboardType`: The keyboard it asks for.
 - `hintText`: Words shown while it is empty, in a faint grey; a screen reader hears them as the field's hint.
 - `onChanged`: Called on every change of its text.
-- `semanticLabel`: What a screen reader calls it.
+- `semanticLabel`: The name for a screen reader.
 
 API: [GlassTextField](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassTextField-class.html)
 

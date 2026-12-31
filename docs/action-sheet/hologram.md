@@ -63,11 +63,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: Where it opens.
-- `actions`: The choices: `HologramSheetAction`s, each with its words and a press; a loss marked `isDestructiveAction`.
-- `title`: A line over the choices.
-- `message`: Words under the title.
-- `cancelLabel`: The cancel key's words; Cancel when null.
+- `context`: A context inside the app, below its navigator.
+- `actions`: The actions to choose from.
+- `title`: A title above the actions.
+- `message`: A text below the title.
+- `cancelLabel`: The label of the cancel button.
 
 API: [showHologramActionSheet](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/showHologramActionSheet.html)
 

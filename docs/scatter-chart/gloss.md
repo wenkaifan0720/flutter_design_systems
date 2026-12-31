@@ -62,13 +62,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The data, ui_core's RawChartSeries of RawChartPoint (gloss_ui exports both), each series' points in order along x.
-- `semanticLabel`: Its name, said first: Age and weight.
-- `formatX, formatY, valueFormat`: How the axes and the readout write the values.
-- `height`: The plot's height, its axes' words included.
-- `interaction`: Which touches and clicks pick a point: dragOnly leaves a tap to a card.
-- `onShowTable`: Shows the points as a table ("Show data table").
-- `marks`: Each point a bead of gel in its series' colour (jade, lagoon, amber, plum), each series its own shape (round, square, a tall capsule), over engraved grid lines in a shallow well; the picked one swells, lit by the jade glow.
+- `series`: The series, each with its points in order of x.
+- `semanticLabel`: The name for a screen reader ("Steps by sleep").
+- `formatX`: How x values are written.
+- `formatY`: How y values are written.
+- `valueFormat`: How a value is written in the readout and for a screen reader, in place of `formatY`.
+- `height`: Its height, with the labels.
+- `interaction`: Which touches and clicks pick a point.
+- `onShowTable`: Shows the values as a table, for a screen reader; null doesn't offer it.
 
 API: [GlossScatter](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossScatter-class.html)
 

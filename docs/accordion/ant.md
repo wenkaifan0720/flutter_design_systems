@@ -55,14 +55,14 @@ void main() => runApp(
 ## Parameters
 
 - `panels`: The panels.
-- `expanded`: The open ones; its own state when null.
-- `initiallyExpanded`: The ones open at first, where `expanded` is null.
-- `onExpansionChanged`: Called with the ones that are to be open.
-- `accordion`: Whether one closes when another opens.
-- `bordered`: Whether a line is round it and each open panel is white.
-- `ghost`: Whether it has no ground and no lines at all.
-- `arrowAtEnd`: Whether the arrow stands at the title's end; on a phone it always does.
-- `size`: How large it is on a computer.
+- `expanded`: The values of the open ones; when null, it keeps them itself.
+- `initiallyExpanded`: The values of those that are open at first, when `expanded` is null.
+- `onExpansionChanged`: Called with the values that should be open when a title is pressed.
+- `accordion`: Whether opening one closes the others.
+- `bordered`: Whether it has a border, and a white background behind open content.
+- `ghost`: Whether it has no background and no lines.
+- `arrowAtEnd`: Whether the arrow is at the end of the title, as it always is on a phone.
+- `size`: The size on a desktop.
 
 API: [AntCollapse](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntCollapse-class.html)
 

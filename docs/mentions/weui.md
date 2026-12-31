@@ -99,9 +99,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs, and what each offers.
-- `child`: Holds the field.
-- `colorOf`: The colour of a piece's words, to tell people from commands; null: that of a link.
+- `triggers`: The characters that open a list, each with its options.
+- `child`: The widget with the text field.
+- `colorOf`: Returns the colour of a mention; that of a link when null.
 
 API: [WeMentions](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeMentions-class.html)
 

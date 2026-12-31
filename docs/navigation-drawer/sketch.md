@@ -61,12 +61,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The destinations.
-- `selectedIndex`: The current place.
-- `onDestinationSelected`: Called with the place chosen.
-- `header`: What sits above the destinations (the app's name).
-- `action`: A key under the header (a screen's main action).
-- `footer`: What sits at the foot of the column.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the pressed destination.
+- `header`: The app's name or logo at the top, on one line, such as `Text('Shelf')`.
+- `action`: A button below the `header`, for the app's main action.
+- `footer`: A widget at the bottom, such as the user's account.
 
 API: [SketchSideNavigation](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchSideNavigation-class.html)
 

@@ -52,14 +52,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: Where it shows: under a `HologramToaster`, which `HologramApp` puts round every page.
-- `message`: Its words.
-- `title`: A line over the words.
-- `actionLabel`: The words of its one action.
-- `onAction`: What the action does.
-- `tone`: A status its light speaks in.
-- `duration`: How long it stays; longer with an action.
-- `persist`: Whether it stays until it is closed.
+- `context`: A context inside the app.
+- `message`: The text of the toast.
+- `title`: A title above the text.
+- `actionLabel`: The label of the button, such as "Undo".
+- `onAction`: Called when the button is pressed.
+- `tone`: The status, which sets the colour and the icon.
+- `duration`: How long the toast stays: by default 4 seconds, or 10 with a button.
+- `persist`: Whether the toast stays until it is closed.
 
 API: [showHologramToast](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/showHologramToast.html)
 

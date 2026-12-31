@@ -49,9 +49,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What the dialog asks or says.
-- `content`: More text under the title.
-- `actions`: Its keys, the safe one first.
+- `title`: The title, usually a `Text`.
+- `content`: A text or other widgets below the title.
+- `actions`: The buttons, with the one that cancels first.
 
 API: [ClayDialog](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayDialog-class.html)
 

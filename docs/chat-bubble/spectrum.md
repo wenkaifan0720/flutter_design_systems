@@ -173,14 +173,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `side`: Whether the message was received or sent.
-- `text`: The text of the message.
-- `position`: The message's place among several from one sender: single, first, middle or last.
-- `sender`: The sender's name, above their first message.
-- `time`: When it was sent, under the last message.
-- `status`: Whether your message is being sent, has arrived, was read or has failed.
-- `onRetry`: Called when someone presses Try again on a failed message.
-- `alwaysUse24HourFormat`: Whether to use the 24-hour format. Null follows the device.
+- `side`: Whether the user or somebody else wrote it; `SpectrumChatSide.outgoing` is the user.
+- `text`: The text.
+- `position`: Its place among the messages of one person in a row.
+- `sender`: The name of the other person, above the first message in a row.
+- `time`: The time, below the last message in a row.
+- `status`: Whether the user's message was sent, delivered or read, or has failed.
+- `onRetry`: Called to send a failed message again; null shows no link for it.
+- `alwaysUse24HourFormat`: Whether the time uses 24 hours; as the device does when null.
 
 API: [SpectrumChatBubble](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumChatBubble-class.html)
 

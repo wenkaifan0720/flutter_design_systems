@@ -69,11 +69,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The row — usually a MinimalThemeData.rowHeight row with its own hairline.
-- `leading`: Actions revealed by a drag toward the trailing edge, first nearest the leading edge.
-- `trailing`: Actions revealed by a drag toward the leading edge, first nearest the trailing edge. Each is a MinimalSwipeAction: its label, onPressed, an optional icon, and destructive: true for a delete, drawn in the danger tone.
-- `allowsFullSwipe`: A long swipe past 60 % of the row performs the first action on that edge.
-- `initiallyOpen`: Starts the row with its actions revealed.
+- `child`: The row.
+- `leading`: The actions at the start of the row, the outermost first.
+- `trailing`: The actions at the end of the row, the outermost first.
+- `allowsFullSwipe`: Whether a long swipe calls the first action right away.
+- `initiallyOpen`: Whether the actions show at first, as a hint that the row can be swiped.
 
 API: [MinimalSwipeActions](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalSwipeActions-class.html)
 

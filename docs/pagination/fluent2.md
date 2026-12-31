@@ -54,9 +54,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `pages`: Total number of result pages.
-- `page`: Current page, counted from 1.
-- `onChanged`: Receives the requested page.
+- `pages`: The number of pages.
+- `page`: The current page.
+- `onChanged`: Called with the page to show; null disables it.
 
 API: [Fluent2Pagination](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Pagination-class.html)
 

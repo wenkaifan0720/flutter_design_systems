@@ -61,7 +61,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `crumbs`: Path from the outermost folder to the current location.
+- `crumbs`: The pages, the current one last.
 
 API: [LedgerBreadcrumb](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerBreadcrumb-class.html)
 

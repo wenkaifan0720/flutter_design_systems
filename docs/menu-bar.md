@@ -67,8 +67,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `menus`: The menus, each an item with items of its own.
-- `semanticLabel`: What a screen reader calls the row.
+- `menus`: The menus.
+- `semanticLabel`: The name for a screen reader.
 
 API: [AntMenuBar](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntMenuBar-class.html)
 

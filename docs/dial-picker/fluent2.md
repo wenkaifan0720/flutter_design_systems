@@ -48,13 +48,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The value the dial points at: 21 °C. A press or a drag points it at the pointer; null turns it off.
-- `min, max, step`: The scale round the arc: 10 to 30 °C by half degrees.
-- `pageStep`: Page Up and Page Down's change; null: a tenth of the range.
-- `format`: How the value is written in the middle, at the arc's ends and to a screen reader: '21.5 °C'.
-- `label`: What it sets, under the value: Living room. A screen reader hears it as the name unless semanticLabel is given.
-- `size`: The dial's width and height.
-- `(look)`: Fluent's slider bent into the gauge's open arc: the rail in the accessible stroke, filled in the brand to the value, carries the slider's thumb (a brand core in a ring of the ground). The value stands in the middle in Title 2 figures, the label under it in Body 1, the scale's ends under the arc's in Caption 1. Keyboard focus rings the thumb in Fluent's focus ring; in error the fill, the thumb's core and the value take the danger red.
+- `value`: The current value.
+- `onChanged`: Called with the new value while it changes; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `step`: The distance between two values it can take.
+- `pageStep`: How far the Page Up and Page Down keys move it; a tenth of the range when null.
+- `format`: Writes a value as text, such as "21 °C"; the plain number when null.
+- `label`: A text under the value, such as "Living room".
+- `size`: The width and height.
 
 API: [Fluent2DialPicker](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2DialPicker-class.html)
 

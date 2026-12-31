@@ -58,12 +58,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: What it holds.
-- `padding`: The padding inside its line; `RawStyle.padding`, else 16 on each side, when null.
-- `onTap`: Called on a press; it is a key when given.
-- `featured`: Whether it is the one to look at first.
-- `semanticLabel`: Its name for a screen reader, when it is a key.
-- `style`: Overrides, over `CarbonThemeData.cardStyle`: its background (`RawStyle.backgroundColor`) and its overlay under a pointer or a press (`RawStyle.overlayColor`), its line (`RawStyle.side`, else `RawStyle.sideColor`), its outline (`RawStyle.shape`, `RawStyle.borderRadius`, or `RawStyle.corners`, each corner's step: the two top corners rounder than the foot, say), `RawStyle.shadows`, the text and icons in it, the padding inside its line, its size, its cursor, the spring its overlay runs on and the layers under and over it.
+- `child`: What is inside.
+- `padding`: The space inside; null uses the style's `padding`, or 16.
+- `onTap`: Called when pressed; null for a card that isn't a button.
+- `featured`: Whether it stands out, with a line in the accent colour along its top.
+- `semanticLabel`: The name for a screen reader, when it has `onTap`.
+- `style`: Its style, over `CarbonThemeData.cardStyle`.
 
 API: [CarbonCard](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonCard-class.html)
 

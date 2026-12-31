@@ -49,9 +49,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Score currently shown by the marks.
-- `semanticLabel`: Names what the reader is rating.
-- `onChanged`: Receives the new score.
+- `value`: The number of filled stars; 0 for none.
+- `semanticLabel`: The name for a screen reader; "Rating" in the app's language when null.
+- `onChanged`: Called with the new rating; null only shows it.
 
 API: [ComicRating](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicRating-class.html)
 

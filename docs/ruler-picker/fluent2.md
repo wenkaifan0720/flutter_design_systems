@@ -49,12 +49,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The value under the indicator: 68 kg. A drag or a fling calls onChanged at each step it crosses; null turns the picker off.
-- `min, max, step`: The scale: 30 to 200 kg by whole kilograms. A fling settles on a step and stops at the ends.
-- `majorEvery`: How many steps from one labelled tick to the next: 10.
-- `format`: How the value is written over the scale, under its long ticks and to a screen reader: '68 kg'.
-- `semanticLabel`: What a screen reader calls the slider: Weight.
-- `(look)`: Fluent has no ruler; this one is drawn from its slider and its input: the scale stands in an outline input's frame with its accessible bottom stroke, hairline ticks in the neutral strokes, a figure in Caption 1 under each long one, the mark the brand's selection pill, the value over the frame in Title 3 figures of one width. Keyboard focus takes Fluent's focus ring round the frame; in error the frame takes the danger stroke, the mark and the value the danger red.
+- `value`: The current value.
+- `onChanged`: Called with the new value while it changes; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `step`: The distance between two values it can take, one for each line of the scale.
+- `majorEvery`: How many steps there are from one long line to the next.
+- `format`: Writes a value as text, such as "68 kg"; the plain number when null.
+- `semanticLabel`: What the value is, for a screen reader.
 
 API: [Fluent2RulerPicker](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2RulerPicker-class.html)
 

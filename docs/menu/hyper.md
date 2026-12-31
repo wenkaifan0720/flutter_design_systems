@@ -78,10 +78,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The items. Each `HyperMenuEntry` has a label and `onPressed`, and can have an icon, a shortcut or `children` for a submenu. `checked` marks the one in force.
-- `builder`: Builds the button that opens the menu. It is given a `RawOverlayAnchor` to open and close the menu with.
-- `semanticLabel`: The name of the menu, for a screen reader.
-- `style`: The feel for this menu: `corners` is how round it is, `lift` how strong its shadow is, and `glass` changes it over a picture.
+- `entries`: The entries in their order.
+- `builder`: Builds the button.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `HyperThemeData.menuStyle`: the panel, the text, the icons and the space inside.
 
 API: [HyperMenu](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperMenu-class.html)
 

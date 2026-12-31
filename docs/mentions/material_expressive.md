@@ -98,9 +98,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `colorOf`: The colour of a mention in the text.
-- `child`: The text field, with a RawMentionsController.
+- `triggers`: The signs that open a list, and what each list offers.
+- `colorOf`: The colour of a mention in the text; when null, the theme's main colour.
+- `child`: The widget with the text field.
 
 API: [ExpressiveMentions](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveMentions-class.html)
 

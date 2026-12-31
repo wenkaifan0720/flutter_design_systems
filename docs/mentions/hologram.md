@@ -99,9 +99,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `colorOf`: The colour of a mention in the text.
-- `child`: The text field, with a RawMentionsController.
+- `triggers`: The signs, each with its options.
+- `colorOf`: The colour of a name in the text; null uses the accent colour.
+- `child`: What holds the text field.
 
 API: [HologramMentions](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramMentions-class.html)
 

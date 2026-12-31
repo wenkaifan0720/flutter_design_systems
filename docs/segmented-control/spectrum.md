@@ -58,11 +58,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The chosen value.
-- `onChanged`: Called with the chosen value. Null disables the control.
-- `expand`: Whether the segments share the whole width.
-- `semanticLabel`: The name of the group, for a screen reader.
-- `segments`: The choices. Each `SpectrumSegment` has a value and a label.
+- `value`: The selected value; null for none.
+- `onChanged`: Called with the new value; null disables it.
+- `expand`: Whether the options share the whole width.
+- `semanticLabel`: The name for a screen reader.
+- `segments`: The options, in order.
 
 API: [SpectrumSegmentedControl](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumSegmentedControl-class.html)
 

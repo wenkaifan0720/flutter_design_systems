@@ -50,16 +50,16 @@ void main() => runApp(
 ## Parameters
 
 - `child`: The content.
-- `controller`: The scroll position, when the caller holds it.
-- `axis`: Which way it scrolls.
-- `height`: Its height, for a vertical area in a page that scrolls itself.
-- `width`: Its width, for a sideways area in a row.
-- `alwaysShown`: Show the scrollbar whenever there is anything to scroll.
-- `semanticLabel`: What a screen reader calls the region.
-- `shape`: Chooses the outline of the component.
-- `padding`: Space round the content, inside the scrolling.
-- `focusNode`: The area's keyboard stop (the arrow and page keys scroll it).
-- `autofocus`: Whether it takes focus when it first shows.
+- `controller`: The scroll controller; null creates one.
+- `axis`: The direction it scrolls in.
+- `height`: Its height, which it needs on a page that scrolls the same way.
+- `width`: Its width, which it needs in a row when it scrolls sideways.
+- `alwaysShown`: Whether the scroll bar always shows.
+- `semanticLabel`: The name for a screen reader.
+- `shape`: The shape it is cut to; the theme's small one when null.
+- `padding`: The space around `child`, which scrolls with it.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [MinimalScrollArea](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalScrollArea-class.html)
 

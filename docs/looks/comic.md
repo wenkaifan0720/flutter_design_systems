@@ -1,6 +1,6 @@
 # Comic
 
-A Flutter design system drawn as a printed comic page: inked panels, speech balloons and Ben-Day dots in flat inks, every change of state a quick cut or pop.
+A design system for Flutter drawn as a printed comic: panels in black outlines, hand lettering, speech balloons and dots for shade. Buttons jump rather than glide, and what somebody says is in a balloon that points at them. It suits an app that tells a story or makes people smile, such as a game or a club.
 
 Themed: for apps with a creative or fun theme.
 
@@ -13,6 +13,8 @@ Themed: for apps with a creative or fun theme.
 ```sh
 flutter pub add comic_ui
 ```
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
@@ -36,7 +38,7 @@ void main() => runApp(
       body: ComicListSection(
         children: [
           ComicListTile(
-            title: Text('Stoner'),
+            title: Text('Middlemarch'),
           ),
         ],
       ),
@@ -45,16 +47,86 @@ void main() => runApp(
 );
 ```
 
+## Build an app
+
+`ComicApp` takes the place of `MaterialApp`; for a router there is `ComicApp.router`. To keep your `MaterialApp`, put a `ComicHost` in its `builder:`.
+
+`ComicAppShell` is the frame of an app. It shows the main pages in a bar at the bottom of a phone, in a rail from 600 logical pixels wide and as links at the top from 1024. With `ComicAppShell.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+Each page is a `ComicScaffold`. Its body scrolls by itself; give a form `maxWidth: 760`.
+
+`ComicSwipeActions` hides a row's actions behind it, so give people with a mouse a button for them too.
+
+`ComicTextField` and `ComicDateField` take part in a `RawForm`. For other controls, check the value when the form is sent and give the error as `errorText`.
+
+## Change the colours
+
+The colours are yellow, pink and blue on warm paper. `ComicThemeData.from` makes a theme from one colour of yours, with outlines, status and chart colours that go with it:
+
+```dart
+ComicApp(
+  theme: ComicThemeData.from(
+    primary: const Color(0xFF1F6FA8),
+    brightness: Brightness.light,
+  ),
+  darkTheme: ComicThemeData.from(
+    primary: const Color(0xFF1F6FA8),
+    brightness: Brightness.dark,
+  ),
+  home: const HomePage(),
+)
+```
+
+## Change the drawing
+
+`ComicThemeData.copyWith` takes these for the whole app:
+
+| Value | What it changes |
+| --- | --- |
+| `pen` | What the lines are drawn with: a technical pen, a brush, a marker or a nib (`ComicPen`). |
+| `screen` | The shade: `ComicDots`, `ComicLines`, `ComicCrosshatch`, `ComicStipple` or `ComicScreen.flat`. |
+| `print` | Where the shadow falls, how deep it is and its colour. |
+| `focusForm` | How the focus shows: the control pops up, or has a ring. |
+| `shapeScheme` | How round the corners, how thick the lines and how deep the shadows are. |
+| `typeface` | `ComicTypeface`, one for titles and one for text. |
+| `density` | How tall controls are: `ComicDensity.standard`, `comfortable` or `compact`. |
+| `motion` | The animations. `ComicMotion.none` turns them off. |
+| `glyphs` | Your own icons. |
+
+A component's `style` changes only that component. In the theme's `components`, a style changes all components of its kind. With one, a balloon can be round, oval, a cloud or jagged:
+
+```dart
+ComicStyle(
+  shape: WidgetStatePropertyAll(
+    ComicBalloonBorder(
+      form: ComicBalloonForm.cloud,
+    ),
+  ),
+)
+```
+
+To change more, copy a component's source into your app. What it is drawn with is in `package:comic_ui/comic_parts.dart`.
+
+## Languages and accessibility
+
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- Give every control without text a `semanticLabel`.
+- The focused control pops up from the page.
+- The lettering has Latin letters only. Other scripts take the typefaces of the device.
+- The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
+
+In a widget test that draws text, load the fonts first: `setUpAll(comicLoadFonts)`.
+
 ## Style presets
 
-Default is the package’s own. The others are Dart code to copy into the app: [`presets/daily_strip.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/code/presets/daily_strip.dart), [`presets/saturday_adventure.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/code/presets/saturday_adventure.dart), [`presets/studio_press.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/code/presets/studio_press.dart), [`presets/manga_screentone.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/code/presets/manga_screentone.dart), [`presets/noir_pulp.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/code/presets/noir_pulp.dart). Each link leads to one of them.
+Default is how the package looks without a preset. The others are Dart code to copy into the app: [`presets/daily_strip.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/code/presets/daily_strip.dart), [`presets/saturday_adventure.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/code/presets/saturday_adventure.dart), [`presets/studio_press.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/code/presets/studio_press.dart), [`presets/manga_screentone.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/code/presets/manga_screentone.dart), [`presets/noir_pulp.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/code/presets/noir_pulp.dart). Each link leads to one of them.
 
-- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/comic/default.md): A Flutter design system drawn as a printed comic page: inked panels, speech balloons and Ben-Day dots in flat inks, every change of state a quick cut or pop.
-- [Daily strip](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/comic/daily_strip.md): A fine nib, line shading, a shallow print and a ring for focus, compact and small-cornered.
-- [Saturday adventure](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/comic/saturday_adventure.md): A fat marker, flat colour, a deep print straight down, rounder corners, jagged balloons and hand-lettered titles.
-- [Studio press](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/comic/studio_press.md): Stipple, a light pen, the main button's colour printed a touch off register, cloud balloons and roomy rows.
-- [Manga screentone](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/comic/manga_screentone.md): Black ink on white paper (its colours are its identity), fine dots, a brush line, square panels and oval balloons.
-- [Noir pulp](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/comic/noir_pulp.md): Crosshatch, a heavy brush and a print thrown toward the start, off register, on aged paper.
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/comic/default.md)
+- [Daily strip](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/comic/daily_strip.md): Thin lines, shade drawn with lines, a small shadow, small corners and compact controls.
+- [Saturday adventure](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/comic/saturday_adventure.md): Thick marker lines, flat colours, a deep shadow straight down, jagged balloons and hand-lettered titles.
+- [Studio press](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/comic/studio_press.md): Shade in fine dots, light lines, balloons like clouds, and a main button whose colour is printed slightly beside its outline.
+- [Manga screentone](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/comic/manga_screentone.md): Like manga: black on white, fine dots, brush lines, square panels and oval balloons.
+- [Noir pulp](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/comic/noir_pulp.md): Like an old crime comic: crossed lines for shade, heavy brush lines and deep shadows, on aged paper.
 
 Daily strip, as an example:
 
@@ -113,5 +185,5 @@ The text of each, with its code in Comic, is at `https://wenkaifan0720.github.io
 
 ## More in Comic
 
-- [ComicStamp](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicStamp-class.html): A rubber stamp with a word or two, for a status such as Paid.
-- [ComicChapterPanel](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicChapterPanel-class.html): A band of art with a caption and a heading, and its rows under it.
+- [ComicStamp](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicStamp-class.html): One or two words in a box that is slightly turned, for a status such as "Paid" or "Sold out".
+- [ComicChapterPanel](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicChapterPanel-class.html): A panel for a chapter, such as a day of a trip: a picture with a caption, a title, and rows below it.

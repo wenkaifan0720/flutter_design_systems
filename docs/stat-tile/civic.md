@@ -20,10 +20,12 @@ import 'package:civic_ui/civic_ui.dart';
 // Units set smaller than the figure, on its baseline.
 const _unit = TextStyle(fontSize: 20);
 
+// Side by side the tiles are equally high and their numbers have one size.
+// Where there is no room, they stand one under another.
 class ReadWeeklyFigures extends StatelessWidget {
   const ReadWeeklyFigures({super.key});
 
-  static const _tiles = [
+  static const _stats = [
     CivicKeyFigure(
       label: Text('Revenue'),
       value: Text(r'$12,400'),
@@ -62,27 +64,23 @@ class ReadWeeklyFigures extends StatelessWidget {
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 720),
       child: LayoutBuilder(
-        // A row of tiles on one baseline where they fit, else one under another.
         builder: (context, box) => box.maxWidth < 520
-            ? Column(
+            ? const Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, tile) in _tiles.indexed) ...[
-                    if (i > 0) const SizedBox(height: 24),
-                    tile,
-                  ],
-                ],
+                spacing: 24,
+                children: _stats,
               )
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  for (final (i, tile) in _tiles.indexed) ...[
-                    if (i > 0) const SizedBox(width: 24),
-                    Expanded(child: tile),
-                  ],
-                ],
+            : RawStatGroup(
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 24,
+                    children: [
+                      for (final stat in _stats) Expanded(child: stat),
+                    ],
+                  ),
+                ),
               ),
       ),
     ),
@@ -98,18 +96,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What it counts: a Text (Revenue, Refunds, Focus time this week).
-- `value`: The figure: a Text ($12,400); units smaller in a Text.rich (15h 45m).
-- `change`: How much it moved, without a sign: 12%. The figure draws the sign and an arrow.
-- `trend`: Which way it moved: up, down or flat.
-- `increaseIsPositive`: Whether a rise is good; false for Refunds, so its fall shows in the success colour.
-- `comparison`: The period it is compared with: vs last month.
-- `history`: Recent values, a line under the change; the figure is said, not the history.
-- `historySummary`: The history's gist for a screen reader: Rising over six months.
-- `detail`: A line under all: its date and source.
-- `semanticLabel`: The name a screen reader hears when label is not a Text.
-- `semanticValue`: How a screen reader should hear the figure.
-- `onPressed`: Sets the figure on a card that is a button.
+- `label`: What the number counts.
+- `value`: The number, such as "1,240".
+- `change`: How much it has changed, without a sign, such as "8%"; null shows no change.
+- `trend`: Whether it went up, went down or stayed.
+- `increaseIsPositive`: Whether it is good when the number goes up; false for something like complaints.
+- `comparison`: What it is compared with, such as "vs last year".
+- `history`: Earlier values for a small line, the oldest first; null shows none.
+- `historySummary`: A text about the line for a screen reader, such as "rising for 6 months".
+- `detail`: A line under the number, such as its date and source.
+- `semanticLabel`: The name for a screen reader; the text of `label` when null.
+- `semanticValue`: What a screen reader says for `value`; its text when null.
+- `onPressed`: Called when pressed.
 
 API: [CivicKeyFigure](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicKeyFigure-class.html)
 

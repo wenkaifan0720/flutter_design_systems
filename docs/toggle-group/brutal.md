@@ -55,12 +55,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the group.
-- `options`: List and Grid, in reading order.
-- `selected`: Current layout.
-- `onSelectionChanged`: Receives the new selection.
-- `multiSelectionEnabled`: Allows a single layout when false.
-- `emptySelectionAllowed`: Keeps one layout selected when false.
+- `semanticLabel`: The name for a screen reader.
+- `options`: The values, from the start to the end.
+- `selected`: The values that are on.
+- `onSelectionChanged`: Called with the new values when a button is pressed; null disables the strip.
+- `multiSelectionEnabled`: Whether several values can be on.
+- `emptySelectionAllowed`: Whether all values can be off.
 
 API: [BrutalToggleGroup](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalToggleGroup-class.html)
 

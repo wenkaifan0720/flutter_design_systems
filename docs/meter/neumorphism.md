@@ -111,16 +111,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Current number of occupants.
-- `max`: The maximum value.
-- `label`: Names the measured quantity.
-- `high`: Sets the threshold for a high reading.
-- `valueLabel`: Supplies the text used to describe the amount.
-- `parts`: The parts of a meter with several colours: a name and an amount each.
-- `total`: The whole the parts belong to.
-- `freeLabel`: Names what is left of the whole.
-- `formatValue`: Writes an amount in words.
-- `onActivePartChanged`: Receives the part people point at, tap or reach with the arrow keys.
+- `value`: The value.
+- `max`: The value of an empty bar and that of a full one.
+- `label`: What it measures, above the bar; usually a `Text`.
+- `high`: Values above this are high; null if none is.
+- `valueLabel`: The text for the value; null shows a percentage, or nothing with `parts`.
+- `parts`: What the whole consists of, with `NeumorphicMeter.parts`; null for a single value.
+- `total`: The whole that the `parts` belong to.
+- `freeLabel`: The name of what is left of `total`, such as "Free", which can then be picked too; null leaves it empty.
+- `formatValue`: Writes the value of one of the `parts`, such as "84.2 GB"; null writes the number in the user's language.
+- `onActivePartChanged`: Called with the index in `parts` of the one that is picked, with the length of `parts` for what is free, or with null for none.
 
 API: [NeumorphicMeter](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicMeter-class.html)
 

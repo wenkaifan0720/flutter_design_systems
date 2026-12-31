@@ -58,21 +58,21 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The number; empty when null.
-- `onChanged`: Called with the number as it is taken, null for none; null turns the field off.
-- `min`: The least it takes.
-- `max`: The most it takes.
-- `step`: How much one press or an arrow key changes it.
-- `pageStep`: How much Page Up and Page Down change it; ten steps when null.
-- `fractionDigits`: How many digits stand after the point; as many as the `step` has when null.
-- `controls`: What steps it on a computer.
-- `prefix`: What stands before the number and is not part of it, such as a currency.
-- `suffix`: What stands after it: a unit.
-- `labelText`: Its name, over it.
-- `hintText`: What stands in it while it is empty.
-- `helperText`: A line of help under it.
-- `errorText`: What is wrong, in place of `helperText`.
-- `semanticLabel`: What a screen reader calls it, where no `labelText` shows a name.
+- `value`: The number; null for an empty field.
+- `onChanged`: Called with the new number, and with null when the field is emptied; null disables it.
+- `min`: The lowest number.
+- `max`: The highest number.
+- `step`: How much a button or an arrow key changes it.
+- `pageStep`: How much Page Up and Page Down change it; ten times `step` when null.
+- `fractionDigits`: How many decimals it shows; as many as `step` has when null.
+- `controls`: The buttons on a desktop.
+- `prefix`: Something before the number, such as a currency.
+- `suffix`: Something after the number, such as a unit.
+- `labelText`: The label.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `semanticLabel`: The name for a screen reader; `labelText` when null.
 
 API: [AntInputNumber](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntInputNumber-class.html)
 

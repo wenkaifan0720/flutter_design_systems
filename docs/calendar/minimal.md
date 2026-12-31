@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Day marked on the grid.
-- `onChanged`: Receives the chosen day.
-- `firstDate`: First day available.
-- `lastDate`: Last day available.
+- `value`: The chosen day.
+- `onChanged`: Called with the day that is chosen; null only shows the days.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
 
 API: [MinimalCalendar](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalCalendar-class.html)
 

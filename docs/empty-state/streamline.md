@@ -65,11 +65,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What is missing, in a few words.
-- `message`: How to fill it.
-- `icon`: An icon behind the porthole's glass.
-- `actions`: Keys under the message.
-- `compact`: A smaller porthole and heading, for a card or a list.
+- `title`: What happened, in short.
+- `message`: More about it, and what to do.
+- `icon`: The icon; null uses the one of `tone`, or none without a `tone`.
+- `actions`: Buttons below the text.
+- `compact`: Whether it is smaller, for a card or a list.
 
 API: [StreamlineStatusView](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineStatusView-class.html)
 

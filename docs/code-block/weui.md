@@ -46,14 +46,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What the code is: its language, a file's name.
-- `lineNumbers`: Whether the lines are numbered.
-- `wrap`: Whether a long line goes on under itself instead of scrolling.
-- `textDirection`: Which way the lines run; null: from left to right, as code does. Give the reader's direction to words that are no code, such as a changed text.
-- `copyable`: Whether it offers a copy.
-- `onCopy`: Told after the code was copied.
-- `copyLabel`: The copy button's word; null: `RawWidgetsLocalizations.copyButtonLabel`, in the reader's language.
-- `copiedLabel`: The copy button's word for a moment after a copy; null: `RawWidgetsLocalizations.copiedLabel`.
+- `label`: A title, such as the language or the name of the file.
+- `lineNumbers`: Whether the lines have numbers.
+- `wrap`: Whether long lines wrap; when false, they scroll sideways.
+- `textDirection`: The reading direction; left to right when null.
+- `copyable`: Whether it has a button that copies the code.
+- `onCopy`: Called after the code was copied.
+- `copyLabel`: The label of the button; "Copy" in the app's language when null.
+- `copiedLabel`: The label for a moment after copying; "Copied" in the app's language when null.
 
 API: [WeCodeBlock](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeCodeBlock-class.html)
 

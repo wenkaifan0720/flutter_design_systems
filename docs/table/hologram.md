@@ -66,11 +66,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The columns, each a `HologramTableColumn`: its name, its share of the width and whether its cells are figures.
-- `rows`: The rows: a cell for each column.
-- `striped`: Whether every second row stands on a faint plane of light.
-- `semanticLabel`: What a screen reader calls it.
-- `style`: Overrides, over `HologramThemeData.tableStyle`: the rules' light (`sideColor`), the cells' words (`foregroundColor`, `textStyle`) and their padding (`padding`).
+- `columns`: The columns.
+- `rows`: The rows, each with a cell for every column.
+- `striped`: Whether every second row has a faint surface.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `HologramThemeData.tableStyle`.
 
 API: [HologramTable](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramTable-class.html)
 

@@ -61,13 +61,14 @@ void main() => runApp(
 ## Parameters
 
 - `value`: The number shown; null while the field is empty.
-- `onChanged`: Called with the number as it is taken: on Enter, when the field is left, or on a step; null when it is emptied.
-- `label`: What the number is, in front of it.
-- `min, max`: The least and the greatest number.
-- `step`: How far a step goes; one by default.
-- `fractionDigits`: The decimals a typed number keeps.
-- `width`: How wide the field is, without the stepper; as wide as its widest number when null.
-- `semanticLabel`: What a screen reader calls it; the label's words when null.
+- `onChanged`: Called with the number as it is taken (Enter, the field left, a step), or null when the field is emptied.
+- `label`: What the number is, in front of it, as "Guests".
+- `min`: The least number; null for none.
+- `max`: The greatest number; null for none.
+- `step`: How far a step goes: to the next multiple of it, counted from `min` or 0.
+- `fractionDigits`: The decimals a typed number keeps; as many as `step` and `min` have when null.
+- `width`: How wide the field is, without the stepper.
+- `semanticLabel`: The name for a screen reader.
 
 API: [GlassNumberField](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassNumberField-class.html)
 

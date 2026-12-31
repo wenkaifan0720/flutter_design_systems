@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `segments`: The segments, two or more.
-- `selected`: The chosen segment's value.
-- `onChanged`: Called with the value chosen; null turns it off.
-- `semanticLabel`: What a screen reader calls the group.
+- `segments`: The options, two or more.
+- `selected`: The value of the chosen option.
+- `onChanged`: Called with the value the user chose; null disables it.
+- `semanticLabel`: The name for a screen reader.
 
 API: [ClaySegmentedButton](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClaySegmentedButton-class.html)
 

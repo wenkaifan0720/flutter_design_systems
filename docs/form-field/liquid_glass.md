@@ -71,11 +71,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `fieldStyle`: A soft grey capsule, or a white box with a hairline.
+- `fieldStyle`: A soft grey capsule, a white box with a hairline, a capsule of glass, or no box.
 - `hintText`: Words shown while it is empty, in a faint grey; a screen reader hears them as the field's hint.
 - `onChanged`: Called on every change of its text.
-- `semanticLabel`: What a screen reader calls it.
-- `GlassListSection`: The form’s section: its header names the field, its footer helps or says what is wrong.
+- `semanticLabel`: The name for a screen reader.
+- `GlassListSection`: A group of rows on a card of the page, as iOS's inset grouped list draws a section: a header above the card, words under it.
 
 API: [GlassTextField](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassTextField-class.html)
 

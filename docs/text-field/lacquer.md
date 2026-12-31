@@ -189,34 +189,34 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Its text; the field makes its own when null.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `labelText`: What it asks for, over it.
-- `hintText`: Text shown while it is empty.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it; the seal sits at its end.
-- `semanticLabel`: Its name to a screen reader, when there is no `labelText`.
-- `enabled`: Whether it takes input.
-- `readOnly`: Whether its text can be read and copied but not changed.
-- `obscureText`: Whether its text is hidden (a password).
-- `autofocus`: Requests focus when the control first appears.
-- `keyboardType`: The keyboard it asks for.
-- `textInputAction`: The keyboard's action key.
-- `textCapitalization`: How the keyboard capitalises.
-- `autofillHints`: What autofill may put in it.
-- `inputFormatters`: What its input passes through.
-- `onChanged`: Called as its text change.
-- `onSubmitted`: Called on the keyboard's action key.
-- `onEditingComplete`: Called when editing ends.
-- `validator`: In a `RawForm`: what is wrong with its text, or null.
-- `onSaved`: In a `RawForm`: called with its text when the form saves.
-- `autovalidateMode`: In a `RawForm`: when it checks itself.
-- `maxLines`: Its most lines; null grows without end.
-- `minLines`: Its fewest lines.
-- `leading`: An icon at its start.
-- `trailing`: An icon or a button at its end.
-- `style`: Overrides, over `LacquerThemeData.textFieldStyle`.
-- `suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `controller`: The controller of the text; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `semanticLabel`: The name for a screen reader, when there is no `labelText`.
+- `enabled`: Whether it can be used.
+- `readOnly`: Whether the text can be selected but not changed.
+- `obscureText`: Whether the text is hidden, as for a password.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `keyboardType`: The on-screen keyboard to show.
+- `textInputAction`: The button for done on an on-screen keyboard.
+- `textCapitalization`: Which letters the on-screen keyboard makes capitals.
+- `autofillHints`: What autofill can put in.
+- `inputFormatters`: Rules for what can be typed.
+- `onChanged`: Called when the text changes.
+- `onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
+- `onEditingComplete`: Called when the user presses Enter, or the button for done on an on-screen keyboard.
+- `validator`: Checks the text in a `RawForm`: it returns the error text, or null when all is well.
+- `onSaved`: Called with the text when the form is saved.
+- `autovalidateMode`: When the `validator` checks the text by itself, in a form.
+- `maxLines`: The most lines before it scrolls; null has no limit.
+- `minLines`: The least number of lines it is high.
+- `leading`: Something at the start, such as an icon.
+- `trailing`: Something at the end, such as an icon or a button.
+- `style`: Its style, over `LacquerThemeData.textFieldStyle`.
+- `suggestion`: How the text could go on: the whole text, with what is typed at its beginning.
 
 API: [LacquerTextField](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerTextField-class.html)
 

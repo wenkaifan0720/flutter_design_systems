@@ -63,8 +63,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The terms and their details, in order.
-- `semanticLabel`: What a screen reader calls the whole.
+- `items`: The terms with their values, in order.
+- `semanticLabel`: The name for a screen reader.
 
 API: [NeumorphicDescriptionList](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicDescriptionList-class.html)
 

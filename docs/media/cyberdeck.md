@@ -199,11 +199,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Accessible description and fallback caption.
-- `image`: The picture, such as an AssetImage or a NetworkImage; null shows the placeholder plate.
-- `aspectRatio`: Frame aspect ratio.
-- `fit`: Image fit inside the cut frame.
-- `style`: Overrides, over `CyberdeckThemeData.cardStyle`.
+- `semanticLabel`: What the picture shows, for a screen reader.
+- `image`: The picture; null shows its name.
+- `aspectRatio`: Its width divided by its height.
+- `fit`: How the picture fits into the frame.
+- `style`: Its style, over `CyberdeckThemeData.mediaStyle` and `CyberdeckThemeData.cardStyle`.
 
 API: [CyberdeckMedia](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckMedia-class.html)
 

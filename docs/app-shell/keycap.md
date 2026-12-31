@@ -52,11 +52,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `header`: Names the app beside its navigation on wider windows.
-- `destinations`: The destinations, each an icon and a label, in reading order.
-- `selectedIndex`: The place on screen.
-- `onDestinationSelected`: Receives the place the reader chooses.
-- `branches`: Builds each place’s first page; each place keeps its own pages, and choosing it again returns to its first.
+- `header`: A widget at the top of the side column, such as the app's name.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the pressed destination.
+- `branches`: Builds the first page of each destination; null with `body`.
 
 API: [KeycapScaffold](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapScaffold-class.html)
 

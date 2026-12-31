@@ -1,7 +1,6 @@
 // Portal, a preset of Civic.
 // Add the package first: flutter pub add civic_ui
 import 'package:civic_ui/civic_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 CivicThemeData themeFor(Brightness brightness) => portal.theme(brightness);
 

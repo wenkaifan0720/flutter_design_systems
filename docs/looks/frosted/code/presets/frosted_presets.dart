@@ -6,7 +6,6 @@
 // palettes. Copy the one nearest your brand and change what you like; none
 // is part of the package's API.
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 /// A palette: the look's colours in light or dark mode.
 typedef FrostedPalette = FrostedThemeData Function(Brightness brightness);

@@ -1,6 +1,6 @@
 # Neumorphism
 
-Neumorphism for Flutter: every part is moulded from one wall colour, raised or pressed in by paired light and shadow, with one pigment marking what acts.
+A soft design system for Flutter: every component has the colour of the page and stands out by light and shadow alone, with one accent colour. What can be pressed is raised, what holds something or is chosen is pressed in, and the accent colour shows what is on. It suits an app with a few large controls, such as a timer, a player or a heating control.
 
 Distinctive: for apps that want to stand out.
 
@@ -13,6 +13,8 @@ Distinctive: for apps that want to stand out.
 ```sh
 flutter pub add neumorphism_ui
 ```
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
@@ -29,31 +31,108 @@ import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 void main() => runApp(
   const NeumorphicApp(
-    title: 'Books',
     home: NeumorphicScaffold(
       topBar: NeumorphicAppBar(
         title: Text('Books'),
       ),
       body: NeumorphicListTile(
-        title: Text('Stoner'),
-        subtitle: Text('John Williams'),
+        title: Text('Middlemarch'),
       ),
     ),
   ),
 );
 ```
 
+## Build an app
+
+`NeumorphicApp` takes the place of `MaterialApp`; for a router there is `NeumorphicApp.router`. To keep your `MaterialApp`, put a `NeumorphicHost` in its `builder:`.
+
+`NeumorphicAppShell` is the frame of an app. It shows the main pages in a bar at the bottom of a phone and in a sidebar from 1024 logical pixels wide. With `branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+Each page is a `NeumorphicScaffold`: a top bar, the content, at most 1264 wide, and a `footer` for its main action. Its body scrolls by itself. Put what is on it in `NeumorphicSections`, one below the other, or in a `NeumorphicRow`, beside each other: both leave the space that a soft shadow needs. `NeumorphicTextFormField` takes part in Flutter's `Form`.
+
+## Change the colours
+
+Two colours make a theme: `background`, which every component has, and `pigment`, the accent. Take a pale, slightly tinted grey for the background, as light doesn't show on white or black. The dark theme makes a dark colour from the same one:
+
+```dart
+NeumorphicApp(
+  theme: NeumorphicThemeData.from(
+    background: const Color(0xFFE3E9E3),
+    pigment: const Color(0xFF14694F),
+  ),
+  darkTheme: NeumorphicThemeData.from(
+    background: const Color(0xFFE3E9E3),
+    pigment: const Color(0xFF14694F),
+    brightness: Brightness.dark,
+  ),
+  home: const HomePage(),
+)
+```
+
+## Change light and shadow
+
+`relief` sets how far everything stands out and how strong its light and shadow are, for the whole app:
+
+```dart
+NeumorphicThemeData.light().copyWith(
+  relief: const NeumorphicReliefStyle(
+    distance: 1.5, // 1 as designed, 0 flat
+    intensity: .7, // 1 as designed, 0 none
+  ),
+)
+```
+
+Without light and shadow a thin outline takes the place of the shadow, so every control can still be seen. The light comes from the top left, and from the top right in a language that reads from right to left.
+
+A card on a card has no second shadow. To draw it as if it stood alone, give the `NeumorphicCard` `merge: NeumorphicMerge.separate`.
+
+## Change the rest
+
+`NeumorphicThemeData.copyWith` also takes these:
+
+| Value | What it changes |
+| --- | --- |
+| `shapeScheme` | How round the corners are. |
+| `density` | How tall controls and rows are. |
+| `typeface`, `glyphs` | Your own typefaces and icons. |
+| `motion` | The animations. `NeumorphicMotion.off` turns them off. |
+| `buttonStyle`, `cardStyle` and more | Every component of one kind. |
+
+A component's own `style` changes that one, and wins over the theme:
+
+```dart
+NeumorphicButton(
+  style: const NeumorphicReliefStyle(
+    intensity: .5,
+  ).asStyle(),
+  onPressed: save,
+  child: const Text('Save'),
+)
+```
+
+To change more, copy a component's source into your app. What it is drawn with is in `package:neumorphism_ui/neumorphism_parts.dart`.
+
+## Languages and accessibility
+
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- Give every control without text a `semanticLabel`.
+- A focused control stands out further, or is pressed in deeper, instead of having an outline.
+- The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
+
+In a widget test that draws text, load the fonts first: `setUpAll(neumorphicLoadFonts)`.
+
 ## Style presets
 
-Default is the package’s own. The others are Dart code to copy into the app: [`presets/neumorphic_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism/code/presets/neumorphic_presets.dart). Each link leads to one of them.
+Default is how the package looks without a preset. The others are Dart code to copy into the app: [`presets/neumorphic_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism/code/presets/neumorphic_presets.dart). Each link leads to one of them.
 
-- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/neumorphism/default.md): Neumorphism for Flutter: every part is moulded from one wall colour, raised or pressed in by paired light and shadow, with one pigment marking what acts.
-- [Pillow](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/neumorphism/pillow.md): Soft and round: capsule keys, chips and fields, swelling faces, a wider blur, roomy controls and an unhurried press.
-- [Console](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/neumorphism/console.md): A working instrument: compact controls, tight corners, a shallow crisp relief and quick motion.
-- [Pebble](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/neumorphism/pebble.md): Smooth stones: round domed checks and radios, tall domed keys, convex chips, a deep relief.
-- [Linen](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/neumorphism/linen.md): Quiet print, calm and roomy: tall controls, small corners, a low relief in soft light, slim checks and switch.
-- [Moonstone](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/neumorphism/moonstone.md): Dark-first: keys, fields and round icon keys dished into the stone, under a cool blue accent.
-- [Hairline](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/neumorphism/hairline.md): The relief let down until almost nothing is left of it, and a fine line round every part in its place.
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/neumorphism/default.md)
+- [Pillow](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/neumorphism/pillow.md): Soft and round: buttons, chips and fields with round ends, wide soft shadows, tall controls and slow animations.
+- [Console](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/neumorphism/console.md): For work: compact controls, small corners, short sharp shadows and fast animations.
+- [Pebble](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/neumorphism/pebble.md): Like smooth stones: round checkboxes, tall rounded buttons and deep shadows.
+- [Linen](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/neumorphism/linen.md): Calm and roomy: tall controls, small corners, low soft shadows, and slim checkboxes and switches.
+- [Moonstone](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/neumorphism/moonstone.md): Made for dark mode first: buttons and fields that curve inwards, with a cool blue accent.
+- [Hairline](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/neumorphism/hairline.md): Almost no shadows, and a thin line around everything in their place.
 
 Pillow, as an example:
 
@@ -115,5 +194,5 @@ The text of each, with its code in Neumorphism, is at `https://wenkaifan0720.git
 
 ## More in Neumorphism
 
-- [NeumorphicSurface](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicSurface-class.html): The soft surface that slabs and wells are made of.
-- [NeumorphicKnob](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicKnob-class.html): A round knob for a level, on a scale of ticks that light up.
+- [NeumorphicSurface](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicSurface-class.html): A surface, raised or pressed in.
+- [NeumorphicKnob](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicKnob-class.html): A knob to choose a value from 0 to 1, such as the volume.

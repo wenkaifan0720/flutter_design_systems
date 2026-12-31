@@ -62,11 +62,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `kind`: Status variant controlling icon/spinner and accent colour.
-- `title`: Headline summarizing the state.
-- `message`: Optional detail line.
-- `action`: Optional recovery or next-step action.
-- `style`: Overrides, over `CyberdeckThemeData.cardStyle`.
+- `kind`: What it says; it decides the icon and the colour.
+- `title`: The title.
+- `message`: More text below the title.
+- `action`: A button, such as "Try again".
+- `style`: Its style, over `CyberdeckThemeData.statusViewStyle` and `CyberdeckThemeData.cardStyle`.
 
 API: [CyberdeckStatusView](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckStatusView-class.html)
 

@@ -49,14 +49,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The weight: 68.
-- `onChanged`: Called as the scale moves, with each step it reaches.
-- `min, max`: The scale's ends: 30 and 150 kg.
-- `step`: The step the scale settles on: 1 kg.
-- `majorEvery`: How many steps between numbered ticks: 10.
-- `label`: Its name, over the scale: Weight.
-- `valueFormat`: How the value is written: suffix ' kg'.
-- `ruler`: A value picked on a ruler in a sunk well, creased ticks, the value over the scale and a raised pill in the pigment over the middle.
+- `value`: The value.
+- `onChanged`: Called with the new value; null disables it.
+- `min`: The smallest value.
+- `max`: The largest value.
+- `step`: The distance from one step to the next.
+- `majorEvery`: How many steps there are from one number on the ruler to the next.
+- `label`: What the number is, above the value.
+- `valueFormat`: Writes the value with its unit; null writes the number in the user's language.
 
 API: [NeumorphicRulerPicker](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicRulerPicker-class.html)
 

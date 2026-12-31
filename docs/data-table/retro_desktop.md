@@ -129,13 +129,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Holds the rows, columns, sorting, selection and current page.
-- `cellText`: A cell's text.
-- `selectable`: Whether rows can be chosen with boxes.
-- `onActivate`: Called when a row is opened (Enter, or a double press).
-- `selectAllLabel`: The boxes' names for a screen reader.
-- `selectLabel`: Names an individual row’s selection control.
-- `detailBuilder`: Builds what opens below a row.
+- `controller`: Holds the rows, the columns, the sorting, the page and what is selected.
+- `cellText`: Returns the text of a cell.
+- `selectable`: Whether each row has a checkbox.
+- `onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
+- `selectAllLabel`: The name of the checkbox for all rows of the page, for a screen reader; null takes one in the app's language.
+- `selectLabel`: The name of a row's checkbox for a screen reader; null takes one in the app's language.
+- `detailBuilder`: Builds what a row shows below it when it is opened; null for a row that can't be opened.
 
 API: [RetroDesktopDataTable](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopDataTable-class.html)
 

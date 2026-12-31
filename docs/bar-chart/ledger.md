@@ -72,10 +72,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: One order count per month.
-- `months`: Month names in data order.
-- `semanticLabel`: Spoken summary of the series.
-- `height`: Sets the plot height.
+- `values`: The amount of each month, the latest last.
+- `months`: The text below each bar.
+- `semanticLabel`: The name for a screen reader.
+- `height`: The height; null follows the width.
 
 API: [LedgerMonthBars](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerMonthBars-class.html)
 

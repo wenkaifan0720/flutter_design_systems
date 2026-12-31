@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: How many pages.
-- `page`: The page showing, from 0.
-- `onPageChanged`: Goes to a page; the dots only show when null.
+- `pageCount`: The number of pages.
+- `page`: The index of the current page.
+- `onPageChanged`: Called with the page of the pressed dot; when null, the dots only show the page.
 
 API: [PixelPageDots](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelPageDots-class.html)
 

@@ -67,8 +67,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `menus`: The menus, each an entry with entries of its own.
-- `semanticLabel`: The bar's name for a screen reader.
+- `menus`: The menus, in order.
+- `semanticLabel`: The name for a screen reader.
 
 API: [WeMenuBar](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeMenuBar-class.html)
 

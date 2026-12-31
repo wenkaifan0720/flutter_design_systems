@@ -59,12 +59,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The reading, held between min and max: 72.
-- `min, max`: The scale's ends: 0 and 100 GB. They are written under the arc's ends.
-- `low, high, optimum`: An HTML meter's zones: fine below 60, a warning to 85, full above it; optimum 0 says lower is better. Without zones, or in the good zone, the gel is jade; a step from it amber; two steps ruby, as GlossMeter turns ruby past its high mark.
-- `label`: What it reads, under the reading: Storage. A screen reader hears it as the name.
-- `valueFormat`: How the reading and the scale's ends are written: suffix ' GB'.
-- `size`: The gauge's width. The arc is a groove pressed into the porcelain, the reading a capsule of gel in it, lit from inside, the lens's band of light along its crown.
+- `value`: The value, kept between `min` and `max`.
+- `min`: The scale's least value.
+- `max`: The scale's greatest value.
+- `low`: Where the low zone ends; null for none.
+- `high`: Where the high zone starts; null for none.
+- `optimum`: The best value, which says which zone is good; the middle when null.
+- `label`: What it measures ("Speed").
+- `valueFormat`: How the value and the ends of the scale are written.
+- `size`: Its width.
 
 API: [GlossGauge](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossGauge-class.html)
 

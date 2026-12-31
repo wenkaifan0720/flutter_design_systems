@@ -58,10 +58,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the collection of selected tags.
-- `options`: Labels available to attach.
-- `values`: Labels already on the draft.
-- `onChanged`: Receives the updated collection after an addition or removal.
+- `labelText`: The label above it.
+- `options`: The options to suggest, when there is no `search`.
+- `values`: The values, in order.
+- `onChanged`: Called with the new values.
 
 API: [StudioTagInput](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioTagInput-class.html)
 

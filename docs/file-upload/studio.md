@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the attachment field.
-- `onChoose`: Opens the browser’s file chooser.
-- `files`: Files already selected.
-- `onRemove`: Removes the chosen file from this example.
+- `labelText`: The label above it.
+- `onChoose`: Called by the button to choose files; null disables it.
+- `files`: The files, in order.
+- `onRemove`: Called by a file's button to remove it; null has no such button.
 
 API: [StudioFileDrop](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioFileDrop-class.html)
 

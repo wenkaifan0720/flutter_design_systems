@@ -70,10 +70,10 @@ void main() => runApp(
 ## Parameters
 
 - `values`: The values, in order.
-- `semanticLabel`: What a screen reader calls it.
-- `width`: Its width; null: as wide as it may.
-- `height`: Its height.
-- `formatValue`: The last value as text; null: the reader's number.
+- `semanticLabel`: The name for a screen reader.
+- `width`: The width; null fills the space.
+- `height`: The height.
+- `formatValue`: Writes the last value for a screen reader; when null, a number in the app's language.
 
 API: [LacquerSparkline](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerSparkline-class.html)
 

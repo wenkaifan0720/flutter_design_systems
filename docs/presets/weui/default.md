@@ -1,13 +1,13 @@
-# Default, a preset of WeUI
+# Default, how WeUI looks without a preset
 
-An independent Flutter version of WeUI, the open-source design system of WeChat's pages and mini programs, in light and dark. Not affiliated with or endorsed by Tencent.
+A design system for Flutter based on WeUI, that of WeChat's mini programs: white rows on pale grey and one green button. Not affiliated with or endorsed by Tencent.
 
 - Design system: [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/weui.md)
 - Package: [`we_design_ui`](https://pub.dev/packages/we_design_ui), added with `flutter pub add we_design_ui`
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `WeApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `WeApp` the settings that `main` gives it.
 
 ```dart
 // WeUI as it ships.

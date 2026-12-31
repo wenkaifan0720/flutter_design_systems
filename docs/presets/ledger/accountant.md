@@ -1,21 +1,21 @@
 # Accountant's ledger, a preset of Ledger
 
-A bound ledger: feint-ruled buff paper with the red margin rule, the book's serif over mono figures, totals ruled and underlined twice, square corners on its buttons, segments, fields, tags and links, a step closer, small square choices, a box stamp.
+Like a bound account book: beige paper with thin lines and a red margin, two lines under every total, and square corners.
 
 - Design system: [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md)
 - Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter pub add ledger_ui`
 
 ## What it changes
 
-- Corners: 6 px → 2 px
+- Corner radius: 6 px → 2 px
 - Paper: plain → feint
 - Slip edge: perforated → straight
 - Stamp: round → box
-- Controls: standard → a little closer
+- Control size: standard → a little closer
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `LedgerApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `LedgerApp` the settings that `main` gives it.
 
 ```dart
 // Accountant's ledger, a preset of Ledger.
@@ -23,7 +23,6 @@ It runs as it is; in an app of your own, give the same settings to `LedgerApp`.
 import 'dart:math' as math;
 
 import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 LedgerThemeData themeFor(Brightness brightness) =>
     accountantStyle(accountantColors(brightness));

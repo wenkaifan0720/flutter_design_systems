@@ -15,7 +15,6 @@ Package: [`polariscope_ui`](https://pub.dev/packages/polariscope_ui), added with
 ## Set a due date
 
 ```dart
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:polariscope_ui/polariscope_ui.dart';
 
 class SetDueDate extends StatefulWidget {
@@ -62,17 +61,17 @@ void main() => runApp(
 ## Parameters
 
 - `value`: The chosen day.
-- `onChanged`: Called with the day chosen, or null when cleared; null disables it.
-- `firstDate`: The first day it offers.
-- `lastDate`: The last day it offers.
-- `label`: The words over it.
-- `hintText`: Shown while no day is chosen.
-- `helperText`: Help under it.
-- `errorText`: An error under it.
-- `currentDate`: Today; the clock's day when null.
+- `onChanged`: Called with the chosen day, and with null when it is cleared; null disables it.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `label`: The label above it.
+- `hintText`: Shown while nothing is chosen.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `currentDate`: The day marked as today; the device's date when null.
 - `selectableDayPredicate`: Whether a day can be chosen.
-- `clearable`: Whether the calendar offers a key to clear the day.
-- `focusNode`: Its focus.
+- `clearable`: Whether the calendar has a button that clears the day.
+- `focusNode`: The focus node; null creates one.
 
 API: [PolariscopeDatePicker](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeDatePicker-class.html)
 

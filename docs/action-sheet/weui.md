@@ -63,12 +63,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: A context under the app's navigator.
-- `actions`: The choices: each a `WeSheetAction` with a label, `onPressed`, an optional icon and `isDestructiveAction`.
-- `title`: A heading over the choices.
-- `message`: A line under the heading.
-- `cancelLabel`: The words on the separate Cancel button.
-- `semanticLabel`: Names the sheet for a screen reader when it has no title.
+- `context`: A context inside the app, below its navigator.
+- `actions`: The actions to choose from.
+- `title`: A title above the actions.
+- `message`: A text below the title.
+- `cancelLabel`: The label of the cancel button.
+- `semanticLabel`: The name of the sheet for a screen reader.
 
 API: [showWeActionSheet](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/showWeActionSheet.html)
 

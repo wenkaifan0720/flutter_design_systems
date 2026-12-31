@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the value and its unit.
-- `suffix`: Fixed kilogram unit beside the editable value.
-- `onChanged`: Receives only the editable portion.
-- `keyboardType`: Requests a keyboard with decimal input.
+- `labelText`: The label above the field.
+- `suffix`: What is at the end of the field.
+- `onChanged`: Called when the text changes.
+- `keyboardType`: The type of the on-screen keyboard.
 
 API: [FrostedInputGroup](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedInputGroup-class.html)
 

@@ -68,10 +68,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The values, oldest first.
-- `semanticLabel`: What it shows and which way it goes, for a screen reader.
-- `width`: Its width, in art pixels.
-- `height`: Its height, in art pixels.
+- `values`: The values, with the oldest first.
+- `semanticLabel`: The name for a screen reader; null when a text beside it says the same.
+- `width`: The width in art pixels.
+- `height`: The height in art pixels.
 
 API: [PixelSparkline](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelSparkline-class.html)
 

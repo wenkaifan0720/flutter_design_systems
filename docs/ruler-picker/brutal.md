@@ -49,11 +49,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The value under the indicator: 68 kg. A drag or a fling calls onChanged at each step it crosses; null turns the picker off.
-- `min, max, step`: The scale: 30 to 200 kg by whole kilograms. A fling settles on a step and stops at the ends.
-- `majorEvery`: How many steps from one labelled tick to the next: 10.
-- `format`: How the value is written over the scale, under its long ticks and to a screen reader: '68 kg'.
-- `semanticLabel`: What a screen reader calls the slider: Weight. Brutalism has no ruler: the scale slides in a ruled field under a block in the signal colour, the value in the headline's figures over it.
+- `value`: The value, from `min` to `max`.
+- `onChanged`: Called with each new value; null disables the ruler.
+- `min`: The least value.
+- `max`: The greatest value.
+- `step`: The value of a tick, and the step of dragging and the arrow keys.
+- `majorEvery`: How many steps there are from one number to the next.
+- `format`: Writes the value above the ruler, the numbers on it, and the value for a screen reader; null writes the number alone.
+- `semanticLabel`: The name for a screen reader.
 
 API: [BrutalRulerPicker](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalRulerPicker-class.html)
 

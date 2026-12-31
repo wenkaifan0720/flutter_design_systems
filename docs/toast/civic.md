@@ -49,9 +49,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: The confirmation announced after a save.
-- `actionLabel`: Text for an optional action.
-- `onActionPressed`: Handles that action.
+- `message`: The text of the toast.
+- `actionLabel`: The label of the button, such as "Undo".
+- `onActionPressed`: Called when the button is pressed.
 
 API: [CivicToast.show](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicToast/show.html)
 

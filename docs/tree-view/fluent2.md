@@ -49,12 +49,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The top-level items, in order.
-- `value`: The selected leaf's value.
-- `onChanged`: Receives the updated value.
-- `initiallyExpanded`: The branches open on the first frame.
-- `size`: Selects the size of the component.
-- `semanticLabel`: What a screen reader calls the tree.
+- `items`: The items at the top, in order.
+- `value`: The value of the selected item.
+- `onChanged`: Called with the value of a pressed item without children; null disables those.
+- `initiallyExpanded`: The values of the items that are open at first.
+- `size`: The height of the rows.
+- `semanticLabel`: The name for a screen reader.
 
 API: [Fluent2Tree](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Tree-class.html)
 

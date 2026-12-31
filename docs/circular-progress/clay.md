@@ -50,8 +50,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: What a screen reader calls the wait.
-- `size`: Its side.
+- `semanticLabel`: The name for a screen reader.
+- `size`: The width and height.
 
 API: [ClaySpinner](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClaySpinner-class.html)
 

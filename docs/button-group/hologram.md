@@ -63,10 +63,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The keys: `HologramButtonGroupItem`s, each with a label, a glyph and a press.
-- `iconsOnly`: Whether the keys show their glyphs only; their labels go to a screen reader.
-- `semanticLabel`: What a screen reader calls the group.
-- `style`: Overrides, over `HologramThemeData.buttonGroupStyle`.
+- `items`: The buttons.
+- `iconsOnly`: Whether only the icons are shown.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `HologramThemeData.buttonGroupStyle`.
 
 API: [HologramButtonGroup](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramButtonGroup-class.html)
 

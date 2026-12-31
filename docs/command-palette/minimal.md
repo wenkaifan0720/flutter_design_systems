@@ -62,8 +62,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `actions`: Searchable action names and callbacks.
-- `hintText`: Prompt in the search field.
+- `actions`: The commands.
+- `hintText`: Shown while the search field is empty; `MinimalLocalizations.commandHint` when null.
 
 API: [MinimalCommand](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalCommand-class.html)
 

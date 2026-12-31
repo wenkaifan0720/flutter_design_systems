@@ -32,35 +32,17 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
     constraints: const BoxConstraints(maxWidth: 360),
     child: Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('Delivery method'),
-            const SizedBox(height: 12),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final name in const ['Pickup', 'Courier'])
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    children: [
-                      StudioRadio<String>(
-                        value: name,
-                        groupValue: delivery,
-                        semanticLabel: name,
-                        onChanged: (value) => setState(() => delivery = value),
-                      ),
-                      // The radio already announces this visible label.
-                      ExcludeSemantics(child: Text(name)),
-                    ],
-                  ),
-              ],
-            ),
-          ],
+        // The group already announces its name.
+        const ExcludeSemantics(child: Text('Delivery method')),
+        const SizedBox(height: 12),
+        StudioRadioGroup<String>(
+          semanticLabel: 'Delivery method',
+          options: const ['Pickup', 'Courier'],
+          value: delivery,
+          labelOf: (name) => name,
+          onChanged: (value) => setState(() => delivery = value),
         ),
         const SizedBox(height: 12),
         Text('Delivery: $delivery'),
@@ -78,12 +60,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Spoken name of this option.
-- `value`: Value represented by this radio.
-- `groupValue`: Value currently shared by the group.
-- `onChanged`: Updates the current delivery method.
+- `semanticLabel`: The name for a screen reader.
+- `value`: The chosen option; null when none is.
+- `onChanged`: Called with the option the user chose; null disables the group.
+- `options`: The options, in order.
+- `labelOf`: The label of an option.
 
-API: [StudioRadio](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioRadio-class.html)
+API: [StudioRadioGroup](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioRadioGroup-class.html)
 
 ## Shared behaviour
 

@@ -59,7 +59,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The pairs, in order.
+- `entries`: The terms and values, in order.
 
 API: [ClayDescriptionList](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayDescriptionList-class.html)
 

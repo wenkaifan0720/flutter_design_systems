@@ -52,9 +52,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The visible tag text.
-- `tone`: Sets the semantic colour treatment.
-- `onDeleted`: Runs when the reader removes the tag.
+- `label`: Its text.
+- `tone`: What it means, which sets its colour and the character before the text.
+- `onDeleted`: Called when its remove button is pressed; null shows none.
 
 API: [TermTag](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermTag-class.html)
 

@@ -59,8 +59,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Zoom commands in reading order.
-- `semanticLabel`: Names the group for assistive technology.
+- `items`: The buttons, in order.
+- `semanticLabel`: The name for a screen reader.
 
 API: [StudioKeyRow](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioKeyRow-class.html)
 

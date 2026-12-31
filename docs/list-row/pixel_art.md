@@ -47,14 +47,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The row's text.
-- `subtitle`: A supporting line.
-- `leading`: A glyph at its start.
-- `trailing`: A control or a value at its end (a switch, a count, a time).
-- `onTap`: Called when the row is pressed; null for a row that is only read.
-- `selected`: Whether the row is the chosen one (the note open beside the list).
-- `enabled`: Whether the row is on.
-- `style`: Overrides, over PixelThemeData.listTileStyle.
+- `title`: The title.
+- `subtitle`: A second line.
+- `leading`: Something before the title, such as an icon or an avatar.
+- `trailing`: Something at the end, such as an icon, a text or a switch.
+- `onTap`: Called when pressed; null for a row that can't be pressed.
+- `selected`: Whether it is the selected row.
+- `enabled`: Whether it can be used.
+- `style`: Its style, over `PixelThemeData.listTileStyle`.
 
 API: [PixelListTile](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelListTile-class.html)
 

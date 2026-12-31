@@ -63,9 +63,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: Its columns.
-- `rows`: Its rows, a cell's text per column.
-- `minWidth`: The least width it keeps before it scrolls sideways.
+- `columns`: The columns, in order.
+- `rows`: The rows, each with a text for every column.
+- `minWidth`: The smallest width of the table.
 
 API: [SketchTable](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchTable-class.html)
 

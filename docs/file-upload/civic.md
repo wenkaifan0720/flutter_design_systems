@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the attachment field.
-- `onChoose`: Opens the browser’s file chooser.
-- `fileName`: Selected filename shown beside the chooser.
-- `onRemoved`: Clears the file selection.
+- `labelText`: The label.
+- `onChoose`: Called to choose a file; null disables it.
+- `fileName`: The name of the chosen file; null for none.
+- `onRemoved`: Called to remove the file; null shows no link.
 
 API: [CivicFileUpload](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicFileUpload-class.html)
 

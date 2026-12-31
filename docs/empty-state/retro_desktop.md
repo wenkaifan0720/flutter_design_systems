@@ -64,10 +64,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The heading displayed above the content.
-- `message`: The message displayed to the user.
-- `art`: Optional caller-supplied illustration or decoration.
-- `action`: An optional action shown beside the content.
+- `title`: The title.
+- `message`: The text below the title.
+- `art`: A picture above the title.
+- `action`: A button below the text.
 
 API: [RetroDesktopEmptyState](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopEmptyState-class.html)
 

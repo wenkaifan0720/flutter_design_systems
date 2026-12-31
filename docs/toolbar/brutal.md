@@ -86,8 +86,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the toolbar for assistive technology.
-- `items`: Bold, Italic and Underline cells that stay on while `selected`, and Clear formatting.
+- `semanticLabel`: The name for a screen reader.
+- `items`: The buttons, from the start to the end.
 
 API: [BrutalButtonGroup](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalButtonGroup-class.html)
 

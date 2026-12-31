@@ -61,9 +61,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Commands and their return values. Each draws the widget you give it, with a sign before it as `leading`. `checked` marks the one in force.
-- `semanticLabel`: Accessible name for the menu.
-- `title`: Optional heading above the commands.
+- `items`: The items.
+- `semanticLabel`: Its name for a screen reader; null uses the `title`.
+- `title`: The title above the items.
 
 API: [FrostedMenu](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedMenu-class.html)
 

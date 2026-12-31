@@ -56,20 +56,20 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Text shown on the action.
-- `onPressed`: Runs the action. Pass null to disable it.
-- `isDefaultAction`: Draws the default action with a ringed frame.
-- `isDestructiveAction`: Marks an action that deletes or destroys.
-- `size`: Selects the size of the button.
-- `wide`: Fills the available width below 600 logical pixels.
-- `busy`: Blocks repeated activation while the action is in progress.
-- `showBusy`: Controls whether the hourglass is drawn.
-- `icon`: Adds an icon beside the label.
-- `mark`: Supplies a custom leading widget.
-- `iconOnPhone`: Shows only the icon on a phone.
-- `focusNode`: Uses a focus node owned by the caller.
-- `autofocus`: Requests keyboard focus when the button appears.
-- `style`: Overrides the themed button style.
+- `label`: The label.
+- `onPressed`: Called when pressed; null disables it.
+- `isDefaultAction`: Whether it is the main button of the window, the one that Enter presses.
+- `isDestructiveAction`: Whether it deletes something: a stop sign is before the label, unless you give an `icon` or a `mark`.
+- `size`: Its size.
+- `wide`: Whether it fills the width in a window less than 600 wide.
+- `busy`: Whether the action is going on: it shows a loading mark and can't be pressed.
+- `showBusy`: Whether to show the loading mark; null follows `busy`.
+- `icon`: The icon beside the label.
+- `mark`: What is before the icon and the label, such as an avatar.
+- `iconOnPhone`: Whether only the `icon` is shown in a window less than 1024 wide.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `style`: Its style, over the theme's for its kind: `RetroDesktopThemeData.buttonTheme`, `RetroDesktopThemeData.defaultButtonTheme` or `RetroDesktopThemeData.textButtonTheme`.
 
 API: [RetroDesktopButton](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopButton-class.html)
 

@@ -63,9 +63,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The words in it.
-- `align`: Where `child` stands.
-- `plain`: Whether `child` looks like running text and not like a heading.
+- `child`: The text in it.
+- `align`: Where `child` is.
+- `plain`: Whether `child` looks like normal text instead of a small heading, on a desktop.
 - `dashed`: Whether the line is dashed.
 
 API: [AntDivider](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntDivider-class.html)

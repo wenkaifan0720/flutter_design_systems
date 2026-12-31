@@ -92,9 +92,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The content of the card.
-- `onTap`: Called when the card is tapped. Without it the card is not a button.
-- `style`: The feel for this card: `const HyperFeel(give: HyperGive.sink).asStyle()` lets it sink without tilting. `corners` is how round it is, `press` how dark it gets under a finger, and `glass` changes it over a picture.
+- `child`: What is on it.
+- `onTap`: Called when it is pressed; null: it can't be pressed.
+- `style`: Its style, over `HyperThemeData.cardStyle`: the background, the outline, the corners, the space inside and the mouse cursor.
 
 API: [HyperCard](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperCard-class.html)
 

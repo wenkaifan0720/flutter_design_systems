@@ -18,7 +18,6 @@
 // width, cut from its narrower widths, for clocks and columns, and the Plus
 // Jakarta Sans a wider word space.
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 /// A preset: a style and its own colours.
 class MinimalPreset {

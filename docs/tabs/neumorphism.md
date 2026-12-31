@@ -50,11 +50,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: Section names in reading order.
-- `selectedIndex`: Index of the visible section.
-- `onChanged`: Receives the chosen index.
-- `semanticLabel`: Accessible name for the group.
-- `style`: Overrides the tabs and labels.
+- `tabs`: The labels of the tabs, in order, usually `Text`s.
+- `selectedIndex`: The index of the selected tab.
+- `onChanged`: Called with the index of the pressed tab; null disables the tabs.
+- `semanticLabel`: The name for a screen reader.
+- `style`: The style; it overrides `NeumorphicThemeData.segmentedButtonStyle`.
 
 API: [NeumorphicTabBar](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicTabBar-class.html)
 

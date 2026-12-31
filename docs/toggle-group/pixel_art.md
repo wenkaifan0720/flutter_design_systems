@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: The group's name, for a screen reader.
-- `selected`: The keys that are latched down.
-- `onSelectionChanged`: Called with the keys now down; null turns the group off.
-- `options`: The keys.
+- `semanticLabel`: The name for a screen reader.
+- `selected`: The values that are on.
+- `onSelectionChanged`: Called with all the values that are on after a press; null disables it.
+- `options`: The toggles, in order.
 
 API: [PixelToggleGroup](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelToggleGroup-class.html)
 

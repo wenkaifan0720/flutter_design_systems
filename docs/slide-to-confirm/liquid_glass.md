@@ -122,31 +122,31 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What it asks for, such as “Slide to pay”.
-- `onConfirm`: The action. It shows that it is working while the Future runs, and goes back if that throws.
-- `workingLabel`: The words while the action runs.
-- `doneLabel`: The words once it is done.
+- `label`: The text on the track, which says what sliding does.
+- `onConfirm`: The action. The control shows that it is working while the Future runs; null disables it.
+- `workingLabel`: The text while the action runs; "Working" when null.
+- `doneLabel`: The text when it is done; "Done" when null.
 - `icon`: The sign on the knob; a chevron when null.
-- `isDestructiveAction`: Dyes the knob red, for a step that deletes or ends something.
-- `onError`: Hears what the action failed with.
+- `isDestructiveAction`: Whether it deletes or ends something: its knob is dyed red.
+- `onError`: Hears what `onConfirm` failed with; Flutter's error report does when null.
 
 API: [GlassSlideToConfirm](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassSlideToConfirm-class.html)
 
 ## Parameters of GlassHoldToConfirm
 
-- `label`: What it asks for, such as “Hold to delete”.
-- `onConfirm`: The action. It shows that it is working while the Future runs, and goes back if that throws.
-- `workingLabel`: The words while the action runs.
-- `doneLabel`: The words once it is done.
-- `isDestructiveAction`: Draws it in red, for a step that deletes or ends something.
-- `onError`: Hears what the action failed with.
-- `duration`: How long to hold.
+- `label`: The text on it, which says what holding does.
+- `onConfirm`: The action. The control shows that it is working while the Future runs; null disables it.
+- `workingLabel`: The text while the action runs; "Working" when null.
+- `doneLabel`: The text when it is done; "Done" when null.
+- `isDestructiveAction`: Whether it deletes or ends something. It is then red.
+- `onError`: Hears what `onConfirm` failed with; Flutter's error report does when null.
+- `duration`: How long it is held.
 
 API: [GlassHoldToConfirm](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassHoldToConfirm-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the knob and push it with the arrow keys. Hold Space or Enter on the button to fill it.
+- **Keyboard and focus.** Tab to the knob, push it to the end with the arrow keys and press Enter. For a button, hold Space or Enter until it is full.
 - **Without dragging.** Press the knob, then the place at the end of the track. A press beside the knob only shows where to take hold.
 - **Screen readers.** Activate either control twice within five seconds. It says what to do after the first time, and reads out when it is working and when it is done.
 - **Direction and type.** In right-to-left text the knob starts at the right and goes left. Long or large words wrap, and the track grows with them.

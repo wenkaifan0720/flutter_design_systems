@@ -56,6 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
+- `label`: What is on the key.
+- `semanticLabel`: The name for a screen reader, if `label` is a symbol.
+
 API: [AuroraKbd](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraKbd-class.html)
 
 ## Shared behaviour

@@ -62,11 +62,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: Where the sheet is raised from.
-- `actions`: The choices, each with the value it returns and its text.
-- `title`: Names the sheet over its choices.
-- `message`: Says more under the title.
-- `cancelLabel`: The label on the cancel button; null says Cancel in the reader’s language.
+- `context`: A context inside the app, below its navigator.
+- `actions`: The actions to choose from.
+- `title`: A title above the actions.
+- `message`: A text below the title.
+- `cancelLabel`: The label of the cancel button.
 
 API: [showCivicActionSheet](https://pub.dev/documentation/civic_ui/latest/civic_ui/showCivicActionSheet.html)
 

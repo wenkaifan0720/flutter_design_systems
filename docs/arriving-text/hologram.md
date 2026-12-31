@@ -79,9 +79,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: All the text so far.
-- `done`: Whether that is all of it.
-- `isNew`: Whether the words it starts with come in as well.
+- `text`: The text so far.
+- `done`: Whether the text is complete.
+- `isNew`: Whether the first words come in as well, as for the next paragraph of a text that is still being written.
 
 API: [HologramArrivingText](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramArrivingText-class.html)
 

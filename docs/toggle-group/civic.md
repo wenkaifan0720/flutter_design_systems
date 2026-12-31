@@ -59,11 +59,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `segments`: The options, each with its value and label.
-- `selected`: The options turned on.
-- `onSelectionChanged`: Receives the options turned on after a press.
-- `emptySelectionAllowed`: Whether every option can be turned off.
-- `labelText`: Asks the question.
+- `segments`: The options, in order.
+- `selected`: The values that are on.
+- `onSelectionChanged`: Called with all the values that are on after a press; null disables it.
+- `emptySelectionAllowed`: Whether all of them can be off.
+- `labelText`: The label.
 
 API: [CivicToggleGroup](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicToggleGroup-class.html)
 

@@ -2,7 +2,7 @@
   <div class="section-title"><h2>Load file details</h2><a class="permalink" href="#load-file-details" aria-label="Link to Load file details">#</a></div>
   <p>Read the loading state, then choose Show details. The placeholder gives way to a file name and its owner. Choose Reload to try again.</p>
 
-  <p class="keyboard-note"><code>HologramSkeleton.text</code> stands for a line of words and <code>HologramSkeleton.circle</code> for an avatar.</p>
+  <p class="keyboard-note"><code>HologramSkeleton<wbr>.text</code> stands for a line of words and <code>HologramSkeleton<wbr>.circle</code> for an avatar.</p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Load file details example">
       <button type="button" role="tab" id="load-file-details-preview-tab" aria-selected="true" aria-controls="load-file-details-preview">Preview</button>
@@ -75,5 +75,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;hologram_ui&#47;latest&#47;hologram_ui&#47;HologramSkeleton-class.html">HologramSkeleton API ↗</a></div>
-  <dl><div><dt><code>width</code></dt><dd>Its width; null fills the room.</dd></div><div><dt><code>height</code></dt><dd>Its height; null for a line of body text.</dd></div><div><dt><code>radius</code></dt><dd>Its corners&#39; radius; the theme&#39;s control radius when null.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>What a screen reader says for it; null says nothing.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>HologramThemeData.skeletonStyle</code>.</dd></div></dl>
+  <dl><div><dt><code>width</code></dt><dd>The width; null makes it as wide as possible, or 160 in a <code>Row</code>.</dd></div><div><dt><code>height</code></dt><dd>The height; null is that of a line of text.</dd></div><div><dt><code>radius</code></dt><dd>The corner radius; null uses <code>HologramThemeData<wbr>.controlRadius</code>.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>What a screen reader says for it; null says nothing.</dd></div><div><dt><code>style</code></dt><dd>Its style, over <code>HologramThemeData<wbr>.skeletonStyle</code>.</dd></div></dl>
 </section>

@@ -56,18 +56,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The groups: each a `WeChartSeries` of points at x and y.
-- `semanticLabel`: What the chart shows, for a screen reader.
-- `formatX`: Writes an x value; null, the reader's numbers.
-- `valueFormat`: How a value is written on the axis and in the readout.
-- `height`: The chart's height.
-- `onActivePointChanged`: Receives the picked point as a pointer or the arrow keys move.
-- `highlighted`: The point with a mark while none is picked.
-- `emptyLabel`: What stands in the chart while there is no data.
-- `yIncludesZero`: Whether the scale of the values begins at 0.
-- `semanticSummary`: What a screen reader hears of the data; null: a sentence built from it.
-- `interaction`: What touches and clicks do: `WeChartInteraction.tapOnly` leaves drags to a list that scrolls.
-- `onShowTable`: Called when a screen reader asks for the data as a table.
+- `series`: The series.
+- `semanticLabel`: The name for a screen reader.
+- `formatX`: Writes a value of x; when null, a number in the app's language.
+- `valueFormat`: How values are written; as plain numbers when null.
+- `height`: The height without the legend; when null, 200, or as much as the rows of a horizontal bar chart need.
+- `onActivePointChanged`: Called with the picked point, and with null when none is picked.
+- `highlighted`: The point that is highlighted while none is picked, such as the one of today.
+- `emptyLabel`: The text when there are no values; "No results" in the app's language when null.
+- `yIncludesZero`: Whether the values start at 0.
+- `semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.
+- `interaction`: Which gestures pick a point.
+- `onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
 
 API: [WeScatterChart](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeScatterChart-class.html)
 

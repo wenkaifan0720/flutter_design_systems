@@ -60,9 +60,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: How much is done, from 0 to 1. Null shows that work goes on when the amount is unknown.
-- `semanticLabel`: What is in progress, for a screen reader.
-- `style`: The feel for this bar: `accent` colours the value, and `corners: 0` gives it square ends. The height of `minimumSize` is how thick it is.
+- `value`: How much is done, from 0 to 1; null if it isn't known.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `HyperThemeData.progressStyle`: the bar (`HyperStyle.backgroundColor`), and the height of the bar as the smallest size.
 
 API: [HyperProgressBar](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperProgressBar-class.html)
 

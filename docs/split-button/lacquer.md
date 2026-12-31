@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The main action's label (set in tracked capitals).
-- `onPressed`: The main action; null turns the main part off (the menu stays).
-- `actions`: The menu's actions.
-- `menuLabel`: The menu part's name to a screen reader.
-- `style`: Overrides, over the theme's button style: `backgroundColor` the plate, `foregroundColor` the text, `corners` its outline.
+- `label`: The label.
+- `onPressed`: Called when the button is pressed; null disables it, but not the menu.
+- `actions`: The actions in the menu.
+- `menuLabel`: The name of the menu's button for a screen reader; null uses a standard one.
+- `style`: Its style, over the theme's for its kind of button.
 
 API: [LacquerSplitButton](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerSplitButton-class.html)
 

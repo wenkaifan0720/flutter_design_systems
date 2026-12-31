@@ -55,14 +55,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: Called when the button is pressed. Null disables it.
-- `child`: The label, usually a `Text`.
-- `icon`: An icon before the label, usually a `NothingIcon`.
-- `onLongPress`: Called when the button is held down.
-- `isDestructiveAction`: Whether the action deletes or ends something. The label turns red.
-- `loading`: Whether the action is still running. Dots take the label's place, and presses are ignored.
-- `expand`: Whether the button fills the width, a little taller, for buttons under each other in a dialog.
-- `semanticLabel`: What a screen reader reads instead of the label.
+- `onPressed`: Called when pressed; null disables it.
+- `child`: The label.
+- `icon`: The icon before the label.
+- `onLongPress`: Called on a long press.
+- `isDestructiveAction`: Whether it deletes something: the label or, on a main button, the background is red.
+- `loading`: Whether the action is still running. Presses are then ignored.
+- `expand`: Whether it is as wide as its space, and a little higher, as in a dialog with buttons below each other.
+- `semanticLabel`: The name for a screen reader; null reads the label.
 
 API: [NothingButton](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingButton-class.html)
 

@@ -57,12 +57,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The nodes, and which are open and selected.
-- `labelOf`: A node's label.
-- `iconOf`: Returns the icon for a tree node.
-- `onActivate`: Called when a node is chosen.
-- `semanticLabel`: What a screen reader calls it.
-- `style`: Its style, over BrutalThemeData.treeStyle.
+- `controller`: The items, and which are open and selected.
+- `labelOf`: The label of an item.
+- `iconOf`: The icon of an item; null shows none.
+- `onActivate`: Called for an item on Enter, or on a tap when it has no others inside.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `BrutalThemeData.treeStyle`.
 
 API: [BrutalTree](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalTree-class.html)
 

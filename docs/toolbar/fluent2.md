@@ -88,10 +88,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the toolbar for assistive technology.
-- `items`: Bold, Italic and Underline toggles, a divider and Clear formatting.
-- `size`: Fluent's toolbar size: its space round the commands.
-- `vertical`: Stacks the commands in a column.
+- `semanticLabel`: The name for a screen reader; "Toolbar" in the app's language when null.
+- `items`: The buttons, toggles and dividers, in order.
+- `size`: The space around the buttons.
+- `vertical`: Whether they are one below the other.
 
 API: [Fluent2Toolbar](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Toolbar-class.html)
 

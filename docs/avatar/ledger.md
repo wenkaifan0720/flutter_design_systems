@@ -58,11 +58,11 @@ void main() => runApp(
 ## Parameters
 
 - `initials`: One or two letters.
-- `semanticLabel`: Supplies the accessible name for the avatar or its action.
-- `onTap`: Runs when the reader activates the component. Leave it unset for a read-only item.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
-- `tapAlignment`: Positions the avatar within its larger hit target.
+- `semanticLabel`: The name for a screen reader; null reads the initials.
+- `onTap`: Called when pressed; null makes it only a picture.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `tapAlignment`: Where the avatar is in the area that can be pressed, when that is larger.
 
 API: [LedgerAvatar](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerAvatar-class.html)
 

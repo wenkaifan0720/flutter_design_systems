@@ -74,12 +74,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The steps, `LedgerTourStep`s in order: each a `target` (a GlobalKey on the part it points at; none for a card of its own), a `title`, a `description` and a `side`.
-- `step`: The step showing, or null while the tour is off.
-- `onStepChanged`: Called with the next step, or null when the tour ends.
-- `onFinish, onSkip`: Called when Done finishes the tour, or Skip or Escape ends it.
-- `width`: The card's greatest width.
-- `card`: A slip of the ledger's paper, Next the filled button.
+- `steps`: The steps.
+- `step`: The current step; null shows no tour.
+- `onStepChanged`: Called with the next step, or with null at the end.
+- `onFinish`: Called when "Done" is pressed on the last step, before `onStepChanged`.
+- `onSkip`: Called when the tour is skipped, before `onStepChanged`.
+- `width`: The greatest width of the card.
 
 API: [LedgerTour](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerTour-class.html)
 

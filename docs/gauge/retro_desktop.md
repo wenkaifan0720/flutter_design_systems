@@ -59,15 +59,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The reading, held between min and max.
-- `min`: The scale's least value.
-- `max`: The scale's greatest value.
-- `low`: Where the low part of the scale ends.
-- `high`: Where the high part of the scale starts.
-- `optimum`: The best reading, which says which part of the scale is good.
-- `label`: What it measures; also its screen reader name.
-- `valueFormat`: Writes the reading and the scale's ends with their unit; null, a percentage.
-- `size`: The dial's width.
+- `value`: The value; one outside the scale is shown at its end.
+- `min`: The least value of the scale.
+- `max`: The greatest value of the scale.
+- `low`: Where the low part ends; null for none.
+- `high`: Where the high part starts; null for none.
+- `optimum`: The best value, which makes its range the good one.
+- `label`: What it shows, below the value.
+- `valueFormat`: How the numbers are written, such as with a unit; null writes a percentage.
+- `size`: Its width and height.
 
 API: [RetroDesktopGauge](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopGauge-class.html)
 

@@ -64,11 +64,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What there is not, in a sentence.
-- `children`: What it means and what to try, a paragraph apart.
-- `actions`: Supplies the actions in reading order.
-- `announce`: Whether a screen reader hears title as it appears.
-- `isPageHeading`: Treats the empty-state title as the page heading.
+- `title`: The message, in a sentence.
+- `children`: What it means and what to try.
+- `actions`: Buttons and links for what the user can do.
+- `announce`: Whether a screen reader says `title` when it appears, such as when a search finds nothing.
+- `isPageHeading`: Whether `title` is the heading of the page.
 
 API: [CivicEmptyState](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicEmptyState-class.html)
 

@@ -45,13 +45,13 @@ void main() => runApp(
 ## Parameters
 
 - `items`: The sections, in order.
-- `multiple`: Whether more than one section may be open.
-- `collapsible`: Whether the open section may be shut again (with none open after).
-- `expanded`: Controls whether the detail is expanded. Leave it unset for internal state.
-- `initiallyExpanded`: The sections open at first, by value.
-- `onExpansionChanged`: Told the section pressed and whether it is now open.
-- `size`: Selects the size of the component.
-- `expandIconPosition`: Places the expansion indicator at the start or end.
+- `multiple`: Whether several sections can be open at once.
+- `collapsible`: Whether the last open section can be closed too.
+- `expanded`: The values of the open sections; when null, the accordion remembers them itself.
+- `initiallyExpanded`: The values of the sections that are open at first, without `expanded`.
+- `onExpansionChanged`: Called with the value of the pressed section and whether it is now open.
+- `size`: The size of the headers.
+- `expandIconPosition`: Where the arrow is.
 
 API: [Fluent2Accordion](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Accordion-class.html)
 

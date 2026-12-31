@@ -47,19 +47,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Whether the control takes focus when it first appears.
-- `title`: The primary heading.
-- `subtitle`: Secondary information displayed beside the heading.
-- `note`: Supporting text displayed with the primary content.
-- `leading`: Places a widget before the main label.
-- `trailing`: A figure or a NeumorphicStatus beside the title, held to a share of the row.
-- `action`: Places a secondary action beside the row’s contents.
-- `onPressed`: The whole row opens something.
-- `selected`: Indicates whether the item is selected.
-- `isFirst`: Applies the treatment for the first row in a group.
-- `dense`: Uses tighter row spacing.
-- `top`: The mark shows at the row's top, for a meta that may wrap.
+- `focusNode`: The focus node of a row that can be pressed; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `title`: The title, usually a `Text`.
+- `subtitle`: A second line below the title.
+- `note`: A third line below the title.
+- `leading`: An icon or a small picture at the start.
+- `trailing`: A short text or a `NeumorphicStatus` at the end of the line.
+- `action`: A button or another control at the end, such as a `NeumorphicIconButton`.
+- `onPressed`: Called when the row is pressed; null makes it a row to read.
+- `selected`: Whether it is the selected row, such as the one whose details are beside the list.
+- `isFirst`: Whether it has no line above it.
+- `dense`: Whether its text is smaller, for a list in a sidebar or in a small card.
+- `top`: Whether `leading` and `action` are at the top of the row.
 
 API: [NeumorphicListTile](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicListTile-class.html)
 

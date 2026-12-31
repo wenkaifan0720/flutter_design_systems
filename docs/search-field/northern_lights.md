@@ -64,15 +64,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The controller of the text. By default the field has its own.
-- `focusNode`: The focus node of the field.
-- `labelText`: The label above the field.
-- `hintText`: The hint in an empty field.
-- `semanticLabel`: The name of the field for a screen reader. Without a label it is "Search".
-- `onChanged`: Called with the text as it changes. The text is empty when it is cleared.
-- `onSubmitted`: Called when the search key on the keyboard is pressed.
-- `enabled`: Whether the field can be used.
-- `autofocus`: Whether it takes the focus when it appears.
+- `controller`: The text controller; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `semanticLabel`: The name for a screen reader, if there is no `labelText`; null is "Search" in the app's language.
+- `onChanged`: Called with the new text.
+- `onSubmitted`: Called with the text when Enter is pressed.
+- `enabled`: Whether it can be used.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [AuroraSearchField](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraSearchField-class.html)
 

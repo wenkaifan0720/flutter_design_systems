@@ -57,9 +57,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Days available in order.
-- `value`: Currently selected day.
-- `onChanged`: Receives the day at the selected stop.
+- `items`: The values, from the top.
+- `value`: The selected value.
+- `onChanged`: Called with the new value when the wheel stops; null disables the wheel.
 
 API: [BrutalWheelPicker](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalWheelPicker-class.html)
 

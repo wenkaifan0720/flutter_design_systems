@@ -40,16 +40,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The heading, usually a `Text`.
-- `child`: What it shows when open.
-- `leading`: Before the heading: an icon.
-- `trailing`: After the heading: a count, a status.
-- `value`: Its value inside a `StreamlineAccordion`.
-- `expanded`: Whether it is open, for a caller that keeps it; null: it keeps its own.
-- `initiallyExpanded`: Whether it starts open, when it keeps its own.
-- `onExpansionChanged`: Called with whether it is open after a press.
-- `enabled`: Whether the header takes presses.
-- `maintainState`: Whether the body stays built while closed.
+- `title`: The title, which is always shown.
+- `child`: The content shown while it is open.
+- `leading`: An icon before the title.
+- `trailing`: A short note before the arrow, as a count or a total.
+- `value`: What stands for it in a `StreamlineAccordion`.
+- `expanded`: Whether it is open; null keeps this inside.
+- `initiallyExpanded`: Whether it is open at first, when `expanded` is null.
+- `onExpansionChanged`: Called when it opens or closes.
+- `enabled`: Whether it can be opened and closed.
+- `maintainState`: Whether `child` stays built while it is closed.
 
 API: [StreamlineDisclosure](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineDisclosure-class.html)
 

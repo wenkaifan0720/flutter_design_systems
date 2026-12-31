@@ -59,13 +59,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Available options.
-- `value`: Currently selected value, or null for none.
-- `onChanged`: Called when an option is picked; null disables the select.
-- `labelText`: Optional label above the select box.
-- `hintText`: Placeholder text when `value` is null.
-- `errorText`: Optional validation error message.
-- `style`: Overrides, over `CyberdeckThemeData.selectStyle`.
+- `items`: The options in their order.
+- `value`: The chosen option; null for none.
+- `onChanged`: Called with the new option; null disables it.
+- `labelText`: The label above it.
+- `hintText`: Shown while there is no `value`.
+- `errorText`: The error text under it.
+- `style`: Its style while it is closed, over `CyberdeckThemeData.selectStyle`.
 
 API: [CyberdeckSelect](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckSelect-class.html)
 

@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The widget shown on the control.
-- `trailing`: Something at the end of the head.
+- `child`: The text.
+- `trailing`: Something at the end: a number or a button.
 
 API: [GlossSectionHeader](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossSectionHeader-class.html)
 

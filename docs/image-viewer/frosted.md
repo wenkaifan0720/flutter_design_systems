@@ -101,11 +101,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `images`: The pictures the viewer turns through, from an ImageProvider or a builder.
-- `index`: Which of them this small picture shows.
-- `child`: Your own small picture, in place of the image’s.
-- `onPressed`: What a press does; null opens the viewer.
-- `semanticLabel`: What a screen reader says; null reads the picture’s title.
+- `images`: The images of the larger view.
+- `index`: Which of them it shows.
+- `child`: A picture of your own instead of the image.
+- `onPressed`: Called when it is pressed; null opens the larger view.
+- `semanticLabel`: What a screen reader reads; null reads the title of the image.
 
 API: [FrostedThumbnail](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedThumbnail-class.html)
 

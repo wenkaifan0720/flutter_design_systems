@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Hour and minute of the reminder.
-- `onChanged`: Receives the updated reminder time.
+- `value`: The selected time.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [Fluent2TimePicker](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2TimePicker-class.html)
 

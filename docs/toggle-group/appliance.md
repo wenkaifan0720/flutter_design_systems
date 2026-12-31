@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the group.
-- `options`: List and Grid, in reading order.
-- `selected`: Current layout.
-- `onSelectionChanged`: Receives the new selection.
+- `semanticLabel`: The strip's name for a screen reader.
+- `options`: The options, in order.
+- `selected`: The values of the chosen options.
+- `onSelectionChanged`: Called with the chosen values after a press; null disables all.
 
 API: [ApplianceToggleGroup](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceToggleGroup-class.html)
 

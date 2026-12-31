@@ -62,13 +62,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The data, ui_core's RawChartSeries of RawChartPoint (civic_ui exports both), each series' points in order along x.
-- `semanticLabel`: Its name, said first: Age and weight.
-- `formatX, formatY, valueFormat`: How the axes and the readout write the values.
-- `height`: The plot's height, its axes' words included.
-- `interaction`: Which touches and clicks pick a point: dragOnly leaves a tap to a card.
-- `onShowTable`: Shows the points as a table ("Show data table").
-- `marks`: Each point a mark in its series' look (the action colour and a round, the text colour and a square, the success colour and a triangle, the error colour and a diamond) on a light solid grid over a 2-pixel text-coloured rule; the picked mark grows in a ring of the text colour.
+- `series`: The series.
+- `semanticLabel`: The name for a screen reader.
+- `formatX`: Writes a value of x; a plain number when null.
+- `formatY`: Writes a value of y; a plain number when null.
+- `valueFormat`: How a value of y is written, instead of `formatY`.
+- `height`: The height, with the labels but without the names of the series.
+- `interaction`: Which gestures pick a point.
+- `onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
 
 API: [CivicScatter](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicScatter-class.html)
 

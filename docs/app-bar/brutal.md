@@ -54,8 +54,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Identifies the current screen.
-- `actions`: Widgets at the action end of the bar.
+- `title`: The title.
+- `actions`: Buttons at the end, usually `BrutalAppBarAction`s.
 
 API: [BrutalAppBar](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalAppBar-class.html)
 

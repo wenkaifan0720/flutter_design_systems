@@ -190,9 +190,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Visible name of the editable field.
-- `onChanged`: Updates the draft heading after each edit.
-- `suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `labelText`: The label.
+- `onChanged`: Called with the text while it changes.
+- `suggestion`: The whole text as it could go on, starting with what is already typed.
 
 API: [CivicTextField](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicTextField-class.html)
 

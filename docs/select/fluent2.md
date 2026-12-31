@@ -59,10 +59,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Visible name of the selection field.
-- `options`: Paper sizes in menu order.
-- `value`: Currently committed paper size.
-- `onChanged`: Runs when the reader chooses a paper size.
+- `semanticLabel`: The name for a screen reader and the title of the sheet on a phone; when null, the label of the form field around it.
+- `options`: The options, in order.
+- `value`: The value of the chosen option; null shows the `prompt`.
+- `onChanged`: Called with the value of the chosen option; null disables it.
 
 API: [Fluent2Select](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Select-class.html)
 

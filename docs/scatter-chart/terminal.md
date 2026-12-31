@@ -66,14 +66,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The series (RawChartSeries), each a list of RawChartPoint(x, y).
-- `semanticLabel`: What a screen reader calls the chart.
-- `formatX`: Writes an x value ("4 y").
-- `formatY`: Writes a y value; or valueFormat.
-- `valueFormat`: Writes the y values with their unit (" kg").
-- `height`: The chart's height.
-- `onShowTable`: Adds "Show data table" for a screen reader.
-- `interaction`: What a tap or a drag does; hoverOnly lets a tap reach a card that holds it.
+- `series`: The points, in groups with a name.
+- `semanticLabel`: The name for a screen reader.
+- `formatX`: Writes a value of the horizontal scale.
+- `formatY`: Writes a value of the vertical scale, in place of `valueFormat`.
+- `valueFormat`: How a value of the vertical scale is written, with its unit.
+- `height`: The height with the labels, without the legend.
+- `onShowTable`: Called when a screen reader asks for the values as a table; show them in one yourself.
+- `interaction`: Whether a finger picks a point by a tap, by dragging or not at all.
 
 API: [TermScatterChart](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermScatterChart-class.html)
 

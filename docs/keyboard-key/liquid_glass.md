@@ -62,8 +62,8 @@ void main() => runApp(
 
 - `child`: Its sign: a `Text`, or an icon as large as the text.
 - `held`: Whether the key is down.
-- `brightness`: Light or dark; the platform's when null.
-- `GlassShortcut`: A whole shortcut, such as ⌘ S, in the platform’s order and signs.
+- `brightness`: Light or dark; null follows the platform.
+- `GlassShortcut`: A whole shortcut, such as ⌘S, in the platform's order and signs.
 
 API: [GlassKeyCap](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassKeyCap-class.html)
 

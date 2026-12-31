@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the value and its unit.
-- `suffix`: Fixed kilogram unit beside the editable value.
-- `onChanged`: Receives only the editable portion.
-- `keyboardType`: Requests a keyboard with decimal input.
+- `labelText`: The label above it.
+- `suffix`: The fixed text after what is typed.
+- `onChanged`: Called as the text changes.
+- `keyboardType`: The keyboard to show.
 
 API: [NeumorphicInputGroup](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicInputGroup-class.html)
 

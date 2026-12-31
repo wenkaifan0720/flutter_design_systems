@@ -69,11 +69,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Names the chart, as its heading and its table’s caption.
-- `slices`: Each share’s name and amount.
-- `summary`: What the chart shows, as text, above it.
-- `valueHeader`: Names the table’s amount column.
-- `shareHeader`: Names the table’s percentage column.
+- `title`: The title, also for a screen reader.
+- `slices`: The slices, in order from the top.
+- `summary`: A sentence below the title about what the chart shows.
+- `valueHeader`: The heading of the table's column with the values.
+- `shareHeader`: The heading of the table's column with the percentages.
 
 API: [CivicPieChart](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicPieChart-class.html)
 

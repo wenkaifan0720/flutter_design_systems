@@ -14,7 +14,6 @@ Package: [`sketch_ui`](https://pub.dev/packages/sketch_ui), added with `flutter 
 
 ```dart
 import 'package:sketch_ui/sketch_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class PickDay extends StatefulWidget {
   const PickDay({super.key});
@@ -58,13 +57,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `firstDate`: The first day it offers.
-- `lastDate`: The last day it offers.
-- `onDateChanged`: Called with the day chosen; null turns it off.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `onDateChanged`: Called with the day the user chose; null disables it.
 - `selectedDate`: The chosen day.
-- `currentDate`: Today; null: the clock's.
-- `selectableDayPredicate`: Whether a day may be chosen; null: every day between the bounds.
-- `autofocus`: Whether it takes focus when it first appears.
+- `currentDate`: The day marked as today; null takes the device's date.
+- `selectableDayPredicate`: Whether a day can be chosen; null allows all.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [SketchCalendar](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchCalendar-class.html)
 

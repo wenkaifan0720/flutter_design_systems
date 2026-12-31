@@ -84,9 +84,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the toolbar for assistive technology.
-- `children`: Bold, Italic and Underline toggles and Clear formatting, in reading order.
-- `direction`: Along a row, or down a column.
+- `semanticLabel`: The name for a screen reader.
+- `children`: The buttons, in order.
+- `direction`: Whether the buttons are in a row or in a column.
 
 API: [CivicToolbar](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicToolbar-class.html)
 

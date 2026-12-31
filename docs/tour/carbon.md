@@ -83,12 +83,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The steps in order, each a CarbonTourStep: the key of the part it points at (none: a card in the middle of the screen, as the last word here), its title and its words, and a picture over the title if it has one.
-- `step, onStepChanged`: The step shown, held by the page: null for no tour. Next, Back, Skip and Escape call onStepChanged with the step to show, null when the tour ends.
-- `onFinish, onSkip`: Called when Done ends the tour on its last step, and when Skip or Escape ends it early.
-- `CarbonTourStep.side`: The side of the part the card stands on: below by default. It flips to the other side when that one lacks room.
-- `CarbonTourStep.targetInteractive`: Whether the part takes taps through the spotlight: off here, so a tap on the dim does nothing.
-- `(look)`: The popover's plane (`layer-01`, its 2 px corners and drop shadow) beside the part, the part cut out of Carbon's `overlay` in a square spotlight: the step's place in `label-01`, its title in `heading-compact-02` and its words in `body-01`, and Skip, Back and Next or Done as small ghost, secondary and primary buttons; Next takes the first focus and draws Carbon's focus border.
+- `steps`: The steps, in order.
+- `step`: The index of the current step; null while there is no tour.
+- `onStepChanged`: Called with the index of the step to show, or null when the tour ends.
+- `onFinish`: Called when people press "Done" on the last step.
+- `onSkip`: Called when people leave the tour early, with "Skip" or Escape.
+- `CarbonTourStep.side`: The side of the target it is on, when there is room.
+- `CarbonTourStep.targetInteractive`: Whether the target can be pressed during this step.
 
 API: [CarbonTour](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonTour-class.html)
 

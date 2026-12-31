@@ -89,14 +89,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `itemCount`: How many slides there are.
-- `itemBuilder`: Builds each slide.
-- `semanticLabel`: Names the set of slides for a screen reader.
-- `height`: The slides’ height.
-- `onPageChanged`: Receives the slide now in sight.
-- `controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
-- `previousLabel`: The label on the previous button.
-- `nextLabel`: The label on the next button.
+- `itemCount`: The number of pages.
+- `itemBuilder`: Builds a page.
+- `semanticLabel`: The name for a screen reader, such as "Photos of Zone B".
+- `height`: The height of the pages.
+- `onPageChanged`: Called with the index of the page when it changes.
+- `controller`: Turns the pages from outside and has the current page; null creates one.
+- `previousLabel`: The label of the button back; "Previous" in the app's language when null.
+- `nextLabel`: The label of the button forward; "Next" in the app's language when null.
 
 API: [CivicCarousel](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicCarousel-class.html)
 

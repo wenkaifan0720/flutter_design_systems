@@ -56,11 +56,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Identifies the quantity being adjusted.
-- `min`: Smallest quantity allowed.
-- `max`: Largest quantity allowed.
-- `value`: Current number of copies.
-- `onChanged`: Keeps the field and the total in sync.
+- `semanticLabel`: The name for a screen reader, as what the number counts.
+- `min`: The least number.
+- `max`: The largest number.
+- `value`: The number.
+- `onChanged`: Called with the new number; null disables it.
 
 API: [ApplianceStepper](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceStepper-class.html)
 

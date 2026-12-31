@@ -140,17 +140,17 @@ void main() => runApp(
 ## Parameters
 
 - `values`: The two values.
-- `onChanged`: Called as a thumb moves; null turns it off.
-- `min`: The least value.
-- `max`: The most.
-- `divisions`: How many steps the line has; smooth when null.
-- `minGap`: The minimum space kept between the two values.
-- `startLabel`: The lower thumb's name for a screen reader.
-- `endLabel`: The upper thumb's name.
-- `valueText`: A value as text, for a screen reader.
-- `onChangeStart`: Called as a drag starts.
-- `onChangeEnd`: Called as it ends.
-- `style`: Overrides, over `SketchThemeData.sliderStyle`: `RawStyle.backgroundColor` the colour of the stretch and the thumbs, `RawStyle.sideColor` the line.
+- `onChanged`: Called when a knob moves; null disables the slider.
+- `min`: The smallest value.
+- `max`: The largest value.
+- `divisions`: How many steps it has; null moves freely.
+- `minGap`: The smallest distance between the two values.
+- `startLabel`: The name of the lower knob for a screen reader; null says "Minimum" in the user's language.
+- `endLabel`: The name of the upper knob for a screen reader; null says "Maximum" in the user's language.
+- `valueText`: Writes a value for a screen reader; null reads the number.
+- `onChangeStart`: Called with the values when a drag begins, not for a press or a key.
+- `onChangeEnd`: Called with the values when a drag ends, not for a press or a key.
+- `style`: The style; it overrides `SketchThemeData.sliderStyle`.
 
 API: [SketchRangeSlider](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchRangeSlider-class.html)
 

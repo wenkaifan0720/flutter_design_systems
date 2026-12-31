@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: Total number of result pages.
-- `page`: Current page, counted from 1.
-- `onChanged`: Receives the requested page.
+- `pageCount`: How many pages there are.
+- `page`: The open page, from 1.
+- `onChanged`: Called with the page that is chosen; null disables it.
 
 API: [TermPagination](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermPagination-class.html)
 

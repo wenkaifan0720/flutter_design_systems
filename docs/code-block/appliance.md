@@ -46,9 +46,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `lines`: The lines, each with its change and its number.
-- `label`: The name of the file.
-- `lineNumbers`: Shows the numbers.
+- `lines`: The lines, in order.
+- `label`: What the code is, as its language or the name of the file.
+- `lineNumbers`: Whether the lines have numbers.
 - `onCopy`: Called after the code was copied.
 
 API: [ApplianceCodeBlock](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceCodeBlock-class.html)

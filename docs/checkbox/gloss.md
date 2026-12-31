@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the choice.
-- `value`: Whether a receipt is requested.
-- `onChanged`: Updates the request when the checkbox changes.
+- `semanticLabel`: The name for a screen reader, where no text beside it gives one.
+- `value`: Whether it is checked; null is mixed, with `tristate`.
+- `onChanged`: Called with the next value; null disables the checkbox.
 
 API: [GlossCheckbox](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossCheckbox-class.html)
 

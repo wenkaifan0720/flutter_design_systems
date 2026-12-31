@@ -79,9 +79,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: All the text so far.
-- `done`: Whether that is all of it.
-- `isNew`: Whether the words it starts with come in as well.
+- `text`: The text so far.
+- `done`: Whether the text is complete.
+- `isNew`: Whether the first words slide in too, as for the next paragraph of a text that is still being written.
 
 API: [StreamlineArrivingText](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineArrivingText-class.html)
 

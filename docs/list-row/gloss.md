@@ -47,16 +47,16 @@ void main() => runApp(
 
 - `title`: The row's name.
 - `subtitle`: A second line.
-- `leading`: An icon at the row's start.
-- `trailing`: A control at the row's end (a switch, a stepper).
-- `value`: Shows the row’s value at its trailing edge.
-- `onTap`: Runs when the reader activates the component. Leave it unset for a read-only item.
-- `selected`: Indicates whether the item is selected.
-- `showChevron`: Controls the directional indicator at the end of the row.
-- `isDestructiveAction`: Applies the destructive treatment to the row.
-- `enabled`: Whether the row takes presses.
-- `semanticLabel`: What a screen reader says, when not the row's text.
-- `style`: This row's own style, over GlossThemeData.listTileStyle.
+- `leading`: An icon or a `GlossAvatar` at the start.
+- `trailing`: Something at the end: a switch, a button or a `GlossTag`.
+- `value`: A value at the row's end.
+- `onTap`: Called when pressed; null for a row that opens nothing.
+- `selected`: Whether the row is the one shown beside its list.
+- `showChevron`: Whether an arrow shows at the end.
+- `isDestructiveAction`: Whether the row destroys something, which makes its text red.
+- `enabled`: Whether it can be used.
+- `semanticLabel`: What a screen reader reads in place of the row's text.
+- `style`: Its style, over `GlossThemeData.listTileStyle`.
 
 API: [GlossListTile](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossListTile-class.html)
 

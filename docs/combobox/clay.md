@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The label above the field.
-- `options`: The options, filtered by the text typed.
-- `onSelected`: An option taken.
-- `value`: The option taken.
+- `labelText`: The label above it.
+- `options`: The options, of which those that match the text show.
+- `onSelected`: Called with the option the user chose.
+- `value`: The chosen option.
 
 API: [ClayCombobox](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayCombobox-class.html)
 

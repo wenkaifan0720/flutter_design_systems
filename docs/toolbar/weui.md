@@ -89,11 +89,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The tools.
-- `semanticLabel`: The bar's name for a screen reader.
-- `direction`: Along the page, or down it.
-- `overflowBuilder`: Builds what holds the tools that have left the row, given their places in `children`.
-- `framed`: Whether it stands on a block of its own, or on the page.
+- `children`: The buttons and other controls, in order.
+- `semanticLabel`: The name for a screen reader.
+- `direction`: Whether the buttons are in a row or in a column.
+- `overflowBuilder`: Builds the menu for the buttons without space, given their indexes in `children`.
+- `framed`: Whether it has a background.
 
 API: [WeToolbar](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeToolbar-class.html)
 

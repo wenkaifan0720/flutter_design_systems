@@ -57,9 +57,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Its headline.
-- `message`: More text under it.
-- `tone`: What kind of news it is.
+- `title`: The title, usually a `Text`.
+- `message`: A text below the title.
+- `tone`: What the message means, which decides its icon and its colour.
 
 API: [KeycapBanner](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapBanner-class.html)
 

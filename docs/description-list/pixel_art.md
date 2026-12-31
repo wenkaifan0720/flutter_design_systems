@@ -61,8 +61,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The pairs: a name and what it comes to.
-- `stacked`: Whether each name stands over its value; by the width when null.
+- `items`: The rows, in order.
+- `stacked`: Whether the values are always below their terms; when null, only in a list narrower than 120 art pixels.
 
 API: [PixelDescriptionList](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelDescriptionList-class.html)
 

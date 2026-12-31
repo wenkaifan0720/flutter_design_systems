@@ -212,10 +212,10 @@ void main() => runApp(
 ## Parameters
 
 - `child`: The picture; null while there is none.
-- `aspectRatio`: Its width over its height; the picture's own when null.
-- `caption`: Words under it.
-- `placeholderIcon`: What stands in the frame while there is no picture.
-- `semanticLabel`: What the picture shows, for a screen reader.
+- `aspectRatio`: The width divided by the height; when null, that of the picture.
+- `caption`: A text under the picture.
+- `placeholderIcon`: The icon while there is no picture.
+- `semanticLabel`: A description of the picture for a screen reader.
 
 API: [WeMedia](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeMedia-class.html)
 

@@ -101,11 +101,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `images`: The pictures the viewer turns through, from an ImageProvider or a builder.
-- `index`: Which of them this small picture shows.
-- `child`: Your own small picture, in place of the image’s.
-- `onPressed`: What a press does; null opens the viewer.
-- `semanticLabel`: What a screen reader says; null reads the picture’s title.
+- `images`: The pictures to look through in the viewer.
+- `index`: The index of this picture.
+- `child`: A widget to show instead of the picture.
+- `onPressed`: Called on a tap; null opens the viewer.
+- `semanticLabel`: The name for a screen reader; null uses the title of the picture.
 
 API: [HologramThumbnail](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramThumbnail-class.html)
 

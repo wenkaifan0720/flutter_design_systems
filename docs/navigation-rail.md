@@ -70,27 +70,27 @@ void main() => runApp(
 
 ## Parameters
 
-- `collapsed`: Whether it is drawn in.
-- `collapsedWidth`: How wide it is drawn in.
-- `onCollapsed`: Called with whether it is to be drawn in: a bar at its foot when given.
-- `dark`: Whether its words are white, in a light app too. When null, its ground says it.
-- `header`: What stands over the menu and does not scroll: the app's sign.
-- `footer`: What stands under the menu and does not scroll.
+- `collapsed`: Whether it has the `collapsedWidth`.
+- `collapsedWidth`: The width while it is `collapsed`.
+- `onCollapsed`: Called with the new value for `collapsed` when the button at the bottom is pressed; null shows no button.
+- `dark`: Whether it has white text on `AntColors.sider`, also in light mode, or with false dark text on `AntColors.container`.
+- `header`: What is above the menu and doesn't scroll, such as the logo.
+- `footer`: What is below the menu and doesn't scroll.
 - `child`: The menu.
 
 API: [AntSider](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntSider-class.html)
 
 ## Parameters of AntMenu
 
-- `items`: The places, in order.
-- `value`: The one that shows; null for none.
-- `onChanged`: Called with the place chosen; null turns the menu off.
-- `collapsed`: Whether only its icons show, in a column 80 wide. A name opens its places beside it then.
+- `items`: The items, in order.
+- `value`: The value of the selected item; null for none.
+- `onChanged`: Called with the value of the pressed item; null disables the items.
+- `collapsed`: Whether only the icons are shown, in a column 80 wide.
 
 API: [AntMenu](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntMenu-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** In most design systems the rail is one Tab stop: Up and Down go along it, and Enter or Space opens a place. In the others each place is a stop.
+- **Keyboard and focus.** In an app shell the rail is one Tab stop: Up and Down go along it, and Enter or Space opens a place. A rail on its own has a stop for each place in most design systems.
 - **Screen readers.** Each place is read with its label and whether it is open.
 - **Direction and type.** The rail stands at the reading start, on the right in right-to-left text.

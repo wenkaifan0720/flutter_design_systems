@@ -48,12 +48,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The value the dial points at: 21 °C. A press or a drag points it at the pointer; null turns it off.
-- `min, max, step`: The scale round the arc: 10 to 30 °C by half degrees.
-- `pageStep`: Page Up and Page Down's change; null: a tenth of the range.
-- `format`: How the value is written in the middle, at the arc's ends and to a screen reader: '21.5 °C'.
-- `label`: What it sets, under the value: Living room. A screen reader hears it as the name unless semanticLabel is given.
-- `size`: The dial's width and height. A thermostat's dial: the slider's slot bent round, lit to a round moulded cap whose index line points at the middle.
+- `value`: The value, from `min` to `max`.
+- `onChanged`: Called with the new value; null disables it.
+- `min`: The least value.
+- `max`: The largest value.
+- `step`: How much an arrow key changes the value, which a drag keeps to as well.
+- `pageStep`: How much Page Up and Page Down change it; null is a tenth of the scale.
+- `format`: Writes the value in the middle, at the ends and for a screen reader; null writes only the number.
+- `label`: The label under the value.
+- `size`: The width and height.
 
 API: [ApplianceDialPicker](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceDialPicker-class.html)
 

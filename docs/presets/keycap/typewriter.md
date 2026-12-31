@@ -1,24 +1,24 @@
 # Typewriter, a preset of Keycap
 
-Round keys and bars of cream enamel in nickel rings on a sand case, a red key.
+Like a typewriter: round cream keys with nickel rings in a sand-coloured case, and a red main key.
 
 - Design system: [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap.md)
 - Package: [`keycap_ui`](https://pub.dev/packages/keycap_ui), added with `flutter pub add keycap_ui`
 
 ## What it changes
 
-- Key tops: hollow → flat
-- Light: round the key → off
+- Corner radius: 8 px → 10 px
+- Top of the keys: hollow → flat
+- Light: around the key → off
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `KeycapApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `KeycapApp` the settings that `main` gives it.
 
 ```dart
 // Typewriter, a preset of Keycap.
 // Add the package first: flutter pub add keycap_ui
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 KeycapThemeData themeFor(Brightness brightness) =>
     typewriterStyle(typewriterPalette(brightness), brightness);

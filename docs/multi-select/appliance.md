@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the collection of selected tags.
-- `options`: Labels available to attach.
-- `values`: Labels already on the draft.
-- `onChanged`: Receives the updated collection after an addition or removal.
+- `labelText`: The label above it.
+- `options`: The options to choose from.
+- `values`: The chosen options, in order.
+- `onChanged`: Called with the options after a change; null disables it.
 
 API: [ApplianceTagInput](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceTagInput-class.html)
 

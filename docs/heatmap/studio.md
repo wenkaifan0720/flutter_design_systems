@@ -49,15 +49,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: A list of values per row; null is a cell with no data, passed over.
-- `rowLabels`: The rows' names, at their start.
-- `columnLabels`: The columns' names, under the grid.
-- `semanticLabel`: What a screen reader calls the grid.
-- `valueFormat`: Writes each value with its unit.
-- `highlight`: The app's own cell (now), marked as the picked one is.
-- `legend`: Whether the scale's key stands under the grid.
-- `onShowTable`: Adds "Show data table" for a screen reader.
-- `interaction`: What a tap or a drag does; hoverOnly lets a tap reach a card that holds it.
+- `values`: The values, a list for each row; null where one is missing.
+- `rowLabels`: The names of the rows.
+- `columnLabels`: The names of the columns, below the cells.
+- `semanticLabel`: The name for a screen reader.
+- `valueFormat`: Writes a value with its unit; null writes the number in the user's language.
+- `highlight`: A cell to mark, as today or the current hour.
+- `legend`: Whether the scale from the least to the largest value shows below.
+- `onShowTable`: Called by a screen reader's "Show data table"; null has no such action.
+- `interaction`: What a finger or a click does: it picks a cell, or, with `RawChartInteraction.dragOnly` or `RawChartInteraction.hoverOnly`, a tap goes to a card round it.
 
 API: [StudioHeatmap](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioHeatmap-class.html)
 

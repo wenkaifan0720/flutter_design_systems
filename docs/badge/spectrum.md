@@ -57,19 +57,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: The number to show. Null shows a dot.
-- `child`: The widget the badge sits on, at its top corner.
-- `size`: How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`.
-- `semanticLabel`: What a screen reader says for the badge.
+- `count`: The number; null shows a dot.
+- `child`: The widget below the badge; null shows only the badge.
+- `size`: The size of the button that it belongs to.
+- `semanticLabel`: The name for a screen reader; the number when null.
 
 API: [SpectrumNotificationBadge](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumNotificationBadge-class.html)
 
 ## Parameters of SpectrumBadge
 
-- `child`: The word, usually a `Text`.
-- `tone`: What kind of message it is: neutral, informative, positive, notice or negative.
-- `fillStyle`: Filled, pale, or with an outline.
-- `icon`: An icon before the word.
+- `child`: The label.
+- `tone`: The status, which sets the colour.
+- `fillStyle`: How it shows its colour.
+- `icon`: An icon before the label.
 
 API: [SpectrumBadge](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumBadge-class.html)
 

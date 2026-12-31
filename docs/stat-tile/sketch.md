@@ -17,46 +17,58 @@ Package: [`sketch_ui`](https://pub.dev/packages/sketch_ui), added with `flutter 
 ```dart
 import 'package:sketch_ui/sketch_ui.dart';
 
-// Three tiles on one baseline: a row lines the figures up even where a name
-// wraps.
+// Side by side the tiles are equally high and their numbers have one size.
+// Where there is no room, they stand one under another.
 class ReadWeeklyFigures extends StatelessWidget {
   const ReadWeeklyFigures({super.key});
 
+  static const _stats = [
+    SketchStat(
+      label: Text('Revenue'),
+      value: Text(r'$12,400'),
+      change: '12%',
+      trend: RawStatTrend.up,
+      note: Text('vs last month'),
+    ),
+    SketchStat(
+      label: Text('Refunds'),
+      value: Text(r'$310'),
+      change: '25%',
+      trend: RawStatTrend.down,
+      increaseIsPositive: false,
+      note: Text('vs last month'),
+    ),
+    SketchStat(
+      label: Text('Focus time'),
+      value: Text('15h 45m'),
+      note: Text('this week'),
+    ),
+  ];
+
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 640),
-    child: const Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
-      spacing: 16,
-      children: [
-        Expanded(
-          child: SketchStat(
-            label: Text('Revenue'),
-            value: Text(r'$12,400'),
-            change: '12%',
-            trend: RawStatTrend.up,
-            note: Text('vs last month'),
-          ),
-        ),
-        Expanded(
-          child: SketchStat(
-            label: Text('Refunds'),
-            value: Text(r'$310'),
-            change: '25%',
-            trend: RawStatTrend.down,
-            increaseIsPositive: false,
-            note: Text('vs last month'),
-          ),
-        ),
-        Expanded(
-          child: SketchStat(
-            label: Text('Focus time'),
-            value: Text('15h 45m'),
-            note: Text('this week'),
-          ),
-        ),
-      ],
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 720),
+      child: LayoutBuilder(
+        builder: (context, box) => box.maxWidth < 520
+            ? const Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
+                children: _stats,
+              )
+            : RawStatGroup(
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      for (final stat in _stats) Expanded(child: stat),
+                    ],
+                  ),
+                ),
+              ),
+      ),
     ),
   );
 }
@@ -70,14 +82,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What the figure is, as a widget.
-- `value`: The figure, as a widget.
-- `change`: How much it moved, without a sign ("12%").
-- `trend`: Which way it moved: RawStatTrend.up, down or flat.
-- `increaseIsPositive`: Whether a rise is good; false where lower is better (refunds, errors).
-- `note`: What it is measured against ("vs last month").
-- `footnote`: A line under it ("Updated 5 min ago").
-- `history`: Earlier values, drawn as a sparkline and heard as historySummary.
+- `label`: What the number is.
+- `value`: The number, usually a `Text`.
+- `change`: How much the number changed, as text without a sign, such as "12%".
+- `trend`: Whether the number went up, went down or stayed.
+- `increaseIsPositive`: Whether a rise is good, as for sales, or bad, as for costs.
+- `note`: A note below the number, such as "4 more than last year".
+- `footnote`: A note at the bottom of the card, such as "Updated 5 min ago".
+- `history`: Earlier values for a small line chart, the oldest first.
 
 API: [SketchStat](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchStat-class.html)
 

@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: The group's name, for a screen reader.
-- `selected`: The keys that are down.
-- `onSelectionChanged`: Called with the keys now down; null turns the group off.
-- `options`: The keys.
+- `semanticLabel`: The name for a screen reader.
+- `selected`: The values that are on.
+- `onSelectionChanged`: Called with the new values after a press; null disables all.
+- `options`: The options, in order.
 
 API: [KeycapToggleGroup](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapToggleGroup-class.html)
 

@@ -50,12 +50,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Its text.
-- `selected`: Whether it is chosen.
-- `onSelected`: Called with the next value; null turns it off.
-- `icon`: An icon before its text, when not chosen.
-- `avatar`: A small picture before its text (a palette's swatch), chosen or not; about 14 across.
-- `style`: Overrides, over `SketchThemeData.chipStyle`; `RawStyle.corners` gives each corner its step.
+- `label`: The label, usually a `Text`, on one line.
+- `selected`: Whether it is selected.
+- `onSelected`: Called with the new value; null disables it.
+- `icon`: An icon before the label.
+- `avatar`: A small widget before the label, about 14 wide, such as a `SketchPaletteSwatch`.
+- `style`: The style; it overrides `SketchThemeData.chipStyle`.
 
 API: [SketchChip](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchChip-class.html)
 

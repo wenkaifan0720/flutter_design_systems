@@ -52,19 +52,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The controller of the text. By default the field has its own.
-- `focusNode`: The focus node of the field.
-- `labelText`: The label above the field.
-- `hintText`: The hint in an empty field.
-- `helperText`: Help under the field.
-- `errorText`: An error message under the field. The outline turns red.
-- `onChanged`: Called with the text as it changes.
-- `onSubmitted`: Called when the keyboard's action key is pressed.
-- `enabled`: Whether the field can be used.
-- `autofocus`: Whether it takes the focus when it appears.
-- `hideOnBlur`: Whether to hide the password again when you leave the field.
-- `textInputAction`: The action key on a phone's keyboard.
-- `autofillHints`: What a password manager may fill in, such as `AutofillHints.newPassword`.
+- `controller`: The text controller; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `onChanged`: Called with the new text.
+- `onSubmitted`: Called with the text when Enter is pressed.
+- `enabled`: Whether it can be used.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `hideOnBlur`: Whether the password is hidden again when the field loses the focus.
+- `textInputAction`: The keyboard's action button.
+- `autofillHints`: What a password manager can fill in.
 
 API: [AuroraPasswordField](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraPasswordField-class.html)
 

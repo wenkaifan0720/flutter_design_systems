@@ -57,22 +57,22 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The chosen tags.
-- `onChanged`: Called with the new list of tags.
-- `options`: The suggestions. Typing filters them.
-- `search`: Finds the suggestions for the typed text itself, for example on a server. The list says while they load, and offers "Try again" if they do not come.
-- `debounceDuration`: How long typing pauses before `search` runs. By default it runs at every letter.
-- `displayStringForOption`: The text of a tag.
-- `onCreate`: Makes a tag from the typed text. Without it only `options` can be chosen.
-- `maxTags`: The largest number of tags.
-- `separators`: Characters that finish a tag when typed, such as a comma.
-- `controller`: The controller of the text. By default the field has its own.
-- `focusNode`: The focus node of the field.
-- `labelText`: The label above the field.
-- `hintText`: The hint in an empty field.
-- `helperText`: Help under the field.
-- `errorText`: An error message under the field. The outline turns red.
-- `enabled`: Whether the field can be used.
+- `values`: The values.
+- `onChanged`: Called with all the values when a tag is added or removed.
+- `options`: The options that are suggested while the user types.
+- `search`: Finds the options for the typed text, such as on a server, instead of `options`.
+- `debounceDuration`: How long it waits after a key before it calls `search`; null doesn't wait.
+- `displayStringForOption`: The label of a value, which is also what the typed text is compared with.
+- `onCreate`: Makes a value from the typed text; null when the text isn't good.
+- `maxTags`: The most tags; null for any number.
+- `separators`: The characters that end a tag, besides Enter.
+- `controller`: The controller of the text; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `labelText`: The label.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `enabled`: Whether it can be used.
 
 API: [SpectrumTagInput](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumTagInput-class.html)
 

@@ -61,9 +61,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The row.
-- `startActions`: The actions a swipe toward the end shows.
-- `endActions`: The actions a swipe toward the start shows.
+- `child`: The row, such as a `ClayListTile`.
+- `startActions`: The actions at the start, which a swipe toward the end shows.
+- `endActions`: The actions at the end, which a swipe toward the start shows.
 
 API: [ClaySwipeRow](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClaySwipeRow-class.html)
 

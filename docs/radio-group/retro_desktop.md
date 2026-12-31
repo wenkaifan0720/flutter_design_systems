@@ -60,10 +60,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: Pickup and Courier in reading order.
-- `value`: The single chosen delivery method.
-- `onChanged`: Updates the confirmation when another method is chosen.
-- `labelText`: Names the choice the group represents.
+- `options`: The options.
+- `value`: The value of the chosen option; null for none.
+- `onChanged`: Called with the new value; null disables it.
+- `labelText`: The label above it.
 
 API: [RetroDesktopRadioGroup](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopRadioGroup-class.html)
 

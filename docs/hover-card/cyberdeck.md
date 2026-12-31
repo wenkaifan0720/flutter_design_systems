@@ -51,10 +51,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The trigger widget.
-- `content`: Preview content shown inside the cut hover panel.
-- `placement`: Placement relative to `child`.
-- `style`: Overrides, over `CyberdeckThemeData.menuStyle`.
+- `child`: What opens it.
+- `content`: What is on the card.
+- `placement`: Where it is beside `child`.
+- `style`: Its style, over `CyberdeckThemeData.popoverStyle` and `CyberdeckThemeData.menuStyle`, as `CyberdeckPopover.style`.
 
 API: [CyberdeckHoverCard](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckHoverCard-class.html)
 

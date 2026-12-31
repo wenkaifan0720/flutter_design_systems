@@ -59,15 +59,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The reading, held between min and max.
-- `min`: The scale's least value.
-- `max`: The scale's greatest value.
-- `low`: Where the low part of the scale ends.
-- `high`: Where the high part of the scale starts.
-- `optimum`: The best reading, which says which part of the scale is good.
-- `label`: What it measures; also its screen reader name.
-- `valueFormat`: Writes the reading with its unit; null, a percentage.
-- `size`: The dial's width, in art pixels.
+- `value`: The value; outside `min` and `max` it is shown at the end.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `low`: Below this the value is low; null for no such limit.
+- `high`: Above this the value is high; null for no such limit.
+- `optimum`: The best value.
+- `label`: The label under the value.
+- `valueFormat`: How the value is written, such as with a unit.
+- `size`: The width in art pixels.
 
 API: [PixelGauge](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelGauge-class.html)
 

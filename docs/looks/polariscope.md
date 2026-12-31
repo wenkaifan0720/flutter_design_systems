@@ -1,6 +1,6 @@
 # Polariscope
 
-Flutter controls moulded in clear plastic and seen between polarisers: stress shows as interference colours under each press, on a dark field or a light one.
+A design system for Flutter that looks like clear plastic with bands of rainbow colour in it, which bend and grow when it is pressed. You see such colours in clear plastic between two polarising filters. Labels are on the clear middle, where they are easy to read. It suits an app to play with, such as music, a puzzle or an exhibition.
 
 Themed: for apps with a creative or fun theme.
 
@@ -13,6 +13,8 @@ Themed: for apps with a creative or fun theme.
 ```sh
 flutter pub add polariscope_ui
 ```
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
@@ -28,35 +30,108 @@ If your app has no folder for your agent yet, add `--agent` with its name: `clau
 import 'package:polariscope_ui/polariscope_ui.dart';
 
 void main() => runApp(
-  PolariscopeApp(
-    title: 'Hello',
-    theme: PolariscopeThemeData.light(),
-    darkTheme: PolariscopeThemeData.dark(),
-    home: Builder(
-      builder: (context) => Center(
-        child: PolariscopeButton.primary(
-          onPressed: () =>
-              showPolariscopeToast(
-                context,
-                const Text('Saved'),
-              ),
-          child: const Text('Save'),
+  const PolariscopeApp(
+    home: Column(
+      children: [
+        PolariscopeAppBar(
+          title: Text('Books'),
         ),
-      ),
+        PolariscopeListTile(
+          title: Text('Middlemarch'),
+        ),
+      ],
     ),
   ),
 );
 ```
 
+## Build an app
+
+`PolariscopeApp` takes the place of `MaterialApp`; for a router there is `PolariscopeApp.router`. To keep your `MaterialApp`, put a `PolariscopeHost` in its `builder:`.
+
+`PolariscopeScaffold` is the frame of an app. It shows the main pages in a bar at the bottom of a phone, in a rail from 600 logical pixels wide and in a sidebar from 1024. With `PolariscopeScaffold.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+There is no component for a whole page: put a `PolariscopeAppBar` over a scroll view, and keep its content at most 1200 wide, or 760 for a form.
+
+On the web the first frame waits, for three seconds at most, until the shader is ready.
+
+## Change the bands
+
+`PolariscopeEffects.vivid`, `standard`, `quiet` and `plain` go from the most colour to none. `PolariscopeBands` sets the bands that show before anything is pressed:
+
+```dart
+PolariscopeThemeData.light(
+  effects: PolariscopeEffects.standard.copyWith(
+    bands: const PolariscopeBands(
+      strength: 0.4,
+      cover: 0.4,
+    ),
+  ),
+)
+```
+
+| Value | What it changes |
+| --- | --- |
+| `strength` | How strong the colours are. |
+| `cover` | How much of a surface they cover. |
+| `width` | How wide a band is. |
+| `colors` | How many colours they go through. |
+| `shift` | How far they move with the mouse or as the page scrolls. |
+| `drift` | How fast they move by themselves. |
+
+`asStyle()` makes a `style` of either of them, for one component or, in the theme, for all of its kind:
+
+```dart
+PolariscopeButton(
+  style: PolariscopeBands.rich.asStyle(),
+  onPressed: start,
+  child: const Text('Start'),
+)
+```
+
+What is on a card shares the card's bands. To draw it with its own, put it in a `PolariscopeMergeScope` with `PolariscopeMerge.separate`.
+
+## Change the colours
+
+The plastic is clear. `dye` colours the main button, what is chosen, links and the focus:
+
+```dart
+PolariscopeApp(
+  theme: PolariscopeThemeData.light(
+    dye: PolariscopeDye.amber,
+  ),
+  darkTheme: PolariscopeThemeData.dark(
+    dye: PolariscopeDye.amber,
+  ),
+  home: const HomePage(),
+)
+```
+
+`PolariscopeDye.blue` is ready too, and `PolariscopeDye(color)` takes any colour. `PolariscopeThemeData.from` makes a theme from a `key` colour for the main action.
+
+## Change the rest
+
+`PolariscopeDensity.compact` as the theme's `density` makes controls lower, and `motion` sets how fast the bands follow a press.
+
+## Languages and accessibility
+
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- Give every control without text a `semanticLabel`.
+- The bands of a focused control become calm and take one colour.
+- With Reduce Motion the bands stay still.
+- The area that takes a tap is at least 32 by 32. For the 48 of Android or the 44 of iOS put a `RawTapTargetScope` around the app.
+
+In a widget test that draws text, load the fonts first: `setUpAll(polariscopeLoadFonts)`.
+
 ## Style presets
 
-Default is the package’s own. The others are Dart code to copy into the app: [`presets/polariscope_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope/code/presets/polariscope_presets.dart). Each link leads to one of them.
+Default is how the package looks without a preset. The others are Dart code to copy into the app: [`presets/polariscope_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope/code/presets/polariscope_presets.dart). Each link leads to one of them.
 
-- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/polariscope/default.md): Flutter controls moulded in clear plastic and seen between polarisers: stress shows as interference colours under each press, on a dark field or a light one.
-- [Vivid](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/polariscope/vivid.md): Thick plastic: a press runs through five orders of colour, from first-order yellow to pale greens and pinks.
-- [Quiet](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/polariscope/quiet.md): Thin plastic: first- and second-order colour only, and softer moulding stress.
-- [Plain](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/polariscope/plain.md): Stress as greys of the first order: no interference colours; outlines and touches still show.
-- [Amber](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/polariscope/amber.md): Amber resin in the main action, the chosen item and the focus, and calm bands at rest.
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/polariscope/default.md)
+- [Vivid](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/polariscope/vivid.md): The most colour: a press goes through many bands, from yellow to pale green and pink.
+- [Quiet](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/polariscope/quiet.md): Fewer and softer bands of colour.
+- [Plain](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/polariscope/plain.md): Greys in place of the rainbow colours. Outlines and a press still show.
+- [Amber](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/polariscope/amber.md): Amber for the main button, what is selected and the focus, with calm bands.
 
 Vivid, as an example:
 

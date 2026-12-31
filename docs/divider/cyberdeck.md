@@ -55,6 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
+- `label`: The label.
+- `style`: Its style, over `CyberdeckThemeData.dividerStyle`: `sideColor` or `side` is the line, `foregroundColor` the label, `backgroundColor` the marks at its ends and `padding` the space around the label.
+
 API: [CyberdeckDivider](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckDivider-class.html)
 
 ## Shared behaviour

@@ -68,12 +68,12 @@ void main() => runApp(
 ## Parameters
 
 - `items`: The names and values.
-- `title`: What it is about, over them.
-- `extra`: What stands at the end of the `title`: a button.
-- `bordered`: Whether lines part them, with the names on grey.
-- `vertical`: Whether a value stands under its name and not beside it.
-- `columns`: How many stand in a row; by the room when null: three from 768 on, two from 576, else one.
-- `size`: How much room the rows leave.
+- `title`: A title above them.
+- `extra`: A widget at the end of the title, such as a button.
+- `bordered`: Whether it is a table with a border, lines and a grey background behind the names.
+- `vertical`: Whether a value is below its name instead of beside it.
+- `columns`: How many are in a row; when null, three in a width of 768 or more, two from 576, else one.
+- `size`: The size; a smaller one has less space between the rows.
 
 API: [AntDescriptions](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntDescriptions-class.html)
 

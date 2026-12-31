@@ -59,13 +59,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: The text of the banner.
-- `title`: A heading above the text.
-- `tone`: What kind of message it is: neutral, informative, positive, notice or negative. It sets the icon and the colour.
-- `icon`: An icon to show instead of the tone's own.
-- `actions`: Buttons under the text.
-- `onDismiss`: Called when the close button is pressed. Null hides the button.
-- `fillStyle`: With a line round it, pale, or filled.
+- `message`: The message.
+- `title`: A title above the message.
+- `tone`: The kind of message, which sets the colour and the icon.
+- `icon`: An icon instead of the one of its `tone`.
+- `actions`: Buttons under the message.
+- `onDismiss`: Called when the close button is pressed; null shows no button.
+- `fillStyle`: How it shows its colour.
 
 API: [SpectrumInlineAlert](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumInlineAlert-class.html)
 

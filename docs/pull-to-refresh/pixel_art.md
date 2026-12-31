@@ -73,9 +73,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: Refreshes; the pips step until it completes.
+- `onRefresh`: Loads the list again.
 - `child`: The scroll view.
-- `refreshLabel`: What a screen reader calls the refresh action.
+- `refreshLabel`: The name of the action for a screen reader; in the app's language when null.
 
 API: [PixelRefreshIndicator](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelRefreshIndicator-class.html)
 

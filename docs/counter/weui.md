@@ -82,8 +82,8 @@ void main() => runApp(
 ## Parameters
 
 - `value`: The number.
-- `format`: Writes the number, with the reader's marks and a unit; null: as Dart writes it.
-- `textStyle`: The digits' style, over the `DefaultTextStyle`.
+- `format`: Writes the number, such as with a unit; when null, it is written as Dart does.
+- `textStyle`: The text style, over the `DefaultTextStyle`.
 
 API: [WeCounter](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeCounter-class.html)
 
@@ -91,5 +91,5 @@ API: [WeCounter](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/
 
 - **Keyboard and focus.** A counter is a readout and takes no focus.
 - **Screen readers.** The new number is there at once and is read once, never the digits on their way.
-- **Motion.** With Reduce Motion the new number is there at once.
+- **Motion.** With Reduce Motion the digits fade and don’t roll.
 - **Direction and type.** A number with units stands as it does in a sentence of the reader's language, and `format` writes it with that language's digits.

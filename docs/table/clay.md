@@ -63,10 +63,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The columns.
-- `rows`: The rows, a cell's text per column.
-- `minColumnWidth`: The narrowest a column may be before the table scrolls.
-- `style`: This table's own style, over ClayThemeData.tableStyle: `backgroundColor` the card.
+- `columns`: The columns, in order.
+- `rows`: The rows, each with a text for every column.
+- `minColumnWidth`: The narrowest a column gets before the table scrolls.
+- `style`: The style; it overrides `ClayThemeData.tableStyle`.
 
 API: [ClayTable](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayTable-class.html)
 

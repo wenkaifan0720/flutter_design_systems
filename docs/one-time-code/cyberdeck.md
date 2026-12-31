@@ -53,16 +53,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `length`: Number of character cells.
-- `controller`: Optional OTP controller.
-- `focusNode`: Optional focus node.
-- `onChanged`: Called as digits are entered.
-- `onCompleted`: Called when all cells are filled.
-- `enabled`: Whether input is enabled.
-- `isError`: Marks all cells in the error colour.
-- `obscureText`: Hides entered characters with bullets.
-- `semanticLabel`: Screen-reader label.
-- `style`: Overrides, over `CyberdeckThemeData.textFieldStyle`.
+- `length`: How many digits the code has.
+- `controller`: Reads and sets the code from outside.
+- `focusNode`: The focus node; null creates one.
+- `onChanged`: Called when the code changes.
+- `onCompleted`: Called when all digits are there.
+- `enabled`: Whether it can be used.
+- `isError`: Whether the code is wrong.
+- `obscureText`: Whether the digits are hidden.
+- `semanticLabel`: The name for a screen reader; null takes `RawWidgetsLocalizations.oneTimeCodeLabel`, in the app's language.
+- `style`: Its style, over `CyberdeckThemeData.otpFieldStyle` and `CyberdeckThemeData.textFieldStyle`.
 
 API: [CyberdeckOtpField](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckOtpField-class.html)
 

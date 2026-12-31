@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The page's name.
-- `actions`: Keys at the bar's end.
-- `leading`: A key at its start; the back key on a pushed page when null.
-- `automaticallyImplyLeading`: Whether a pushed page gets a back key of its own.
+- `title`: The title of the page, on one line.
+- `actions`: Buttons at the end.
+- `leading`: Something before the title, instead of the back button.
+- `automaticallyImplyLeading`: Whether it has a back button when there is a page to go back to.
 
 API: [PixelAppBar](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelAppBar-class.html)
 

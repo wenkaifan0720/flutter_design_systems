@@ -69,10 +69,10 @@ void main() => runApp(
 ## Parameters
 
 - `children`: The avatars.
-- `max`: How many show before a "+n" disc; all when null.
-- `size`: Each disc's diameter.
-- `overlap`: How far each disc covers the next.
-- `semanticLabel`: What a screen reader hears for the group ("4 people").
+- `max`: How many are shown before the rest are counted; all when null.
+- `size`: The width and height of an avatar.
+- `overlap`: How far each covers the next; less where it would cover the initials.
+- `semanticLabel`: The name for a screen reader, instead of those of the avatars.
 
 API: [PolariscopeAvatarGroup](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeAvatarGroup-class.html)
 

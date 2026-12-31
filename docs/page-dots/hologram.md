@@ -51,10 +51,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: How many pages there are.
-- `page`: The page shown, from 0.
-- `onPageChanged`: Called with the page chosen; null makes the dots a reading only.
-- `style`: Overrides, over `HologramThemeData.pageDotsStyle`.
+- `pageCount`: The number of pages.
+- `page`: The index of the current page, from 0.
+- `onPageChanged`: Called with the index of the chosen page; null shows the dots only.
+- `style`: Its style, over `HologramThemeData.pageDotsStyle`.
 
 API: [HologramPageDots](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramPageDots-class.html)
 

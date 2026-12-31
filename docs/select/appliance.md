@@ -59,10 +59,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Visible name of the selection field.
-- `items`: Paper sizes in menu order.
-- `value`: Currently committed paper size.
-- `onChanged`: Runs when the reader chooses a paper size.
+- `labelText`: The label above it.
+- `items`: The options, in order.
+- `value`: The chosen value; null shows `hintText`.
+- `onChanged`: Called with the value the user chose; null disables it.
 
 API: [ApplianceSelect](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceSelect-class.html)
 

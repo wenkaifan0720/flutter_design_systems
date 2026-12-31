@@ -59,8 +59,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `facts`: The labelled facts displayed in order.
-- `leaders`: Whether dotted leaders connect labels and values.
+- `facts`: The labels and their values.
+- `leaders`: Whether a dotted line leads from each label to its value at the end, for numbers to compare.
 
 API: [RetroDesktopDescriptionList](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopDescriptionList-class.html)
 

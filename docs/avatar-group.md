@@ -68,12 +68,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The avatars; the group gives them their size and their shape.
-- `max`: The most that show; the rest become a number after them.
-- `size`: How wide each is, as an `AntAvatar.size`.
-- `dimension`: How wide each is, where `size` does not fit.
-- `square`: Whether they are rounded squares.
-- `semanticLabel`: What a screen reader says in place of them all.
+- `children`: The avatars.
+- `max`: How many are shown; a number stands for the rest.
+- `size`: The size of each avatar, as `AntAvatar.size`.
+- `dimension`: The width of each avatar, instead of that of `size`.
+- `square`: Whether the avatars are rounded squares.
+- `semanticLabel`: The name for a screen reader, instead of those of the avatars.
 
 API: [AntAvatarGroup](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntAvatarGroup-class.html)
 

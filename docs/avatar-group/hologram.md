@@ -67,11 +67,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The avatars.
-- `max`: The most shown; the rest are counted.
-- `overlap`: How far each overlaps the one before.
-- `size`: Each avatar's diameter.
-- `semanticLabel`: What a screen reader hears for the group; null reads each avatar.
+- `children`: The avatars, each `size` wide.
+- `max`: The most avatars to show; null shows all.
+- `overlap`: How far they overlap.
+- `size`: The width of each avatar.
+- `semanticLabel`: The name of the group for a screen reader; null reads each avatar.
 
 API: [HologramAvatarGroup](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramAvatarGroup-class.html)
 

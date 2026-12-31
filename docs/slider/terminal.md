@@ -55,12 +55,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Current volume on the track.
-- `max`: Highest volume the thumb can reach.
-- `divisions`: Number of equal intervals on the track.
-- `semanticLabel`: Names the volume control.
-- `semanticFormatterCallback`: What a screen reader says the value is; null: a percentage.
-- `onChanged`: Receives the new volume.
+- `value`: The value.
+- `max`: The greatest value.
+- `divisions`: How many steps there are; null for any value.
+- `semanticLabel`: The name for a screen reader.
+- `semanticFormatterCallback`: Writes the value for a screen reader; null writes a percentage.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [TermSlider](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermSlider-class.html)
 

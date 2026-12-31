@@ -63,12 +63,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll position shared with the child scroll view.
-- `child`: Supplies the contents of the component.
-- `axis`: The direction the content scrolls.
-- `alwaysShown`: Keeps the scrollbar visible while there is content to scroll.
-- `focusable`: Allows the region to receive keyboard focus.
-- `semanticLabel`: The label exposed to a screen reader.
+- `controller`: The controller of the scroll view.
+- `child`: The scroll view.
+- `axis`: The direction in which it scrolls.
+- `alwaysShown`: Whether the scrollbar always shows.
+- `focusable`: Whether it can have the keyboard focus.
+- `semanticLabel`: Its name for a screen reader.
 
 API: [FrostedScrollArea](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedScrollArea-class.html)
 

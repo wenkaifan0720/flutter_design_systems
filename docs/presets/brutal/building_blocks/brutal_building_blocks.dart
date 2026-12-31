@@ -1,4 +1,4 @@
-// Building blocks, a preset of Brutalism after Neobrutalism components (MIT).
+// Building blocks, a preset of Brutalism based on Neobrutalism components (MIT).
 // Add the package first: flutter pub add brutal_ui
 import 'package:brutal_ui/brutal_ui.dart';
 

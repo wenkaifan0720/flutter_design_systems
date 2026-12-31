@@ -68,7 +68,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `properties`: The rows, top to bottom.
+- `properties`: The properties.
 
 API: [MinimalDescriptionList](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalDescriptionList-class.html)
 

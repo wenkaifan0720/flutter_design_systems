@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `minLines`: The fewest lines the window shows.
-- `maxLines`: The most lines the window grows to; 1, the default, is one line.
-- `label`: The field's name, over its window.
-- `onChanged`: Called with the text as it changes.
+- `minLines`: The fewest lines it shows.
+- `maxLines`: The most lines it grows to; null for no limit.
+- `label`: The label above it.
+- `onChanged`: Called as the text changes.
 
 API: [PolariscopeTextField](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeTextField-class.html)
 

@@ -138,11 +138,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Lower and upper prices on the track.
-- `max`: Largest allowed price.
-- `format`: Formats the selected price in dollars.
-- `label`: Names the price range.
-- `onChanged`: Receives the updated bounds.
+- `values`: The range.
+- `max`: The greatest value.
+- `format`: Writes a value, such as an amount; null writes only the number.
+- `label`: The label above it.
+- `onChanged`: Called with the new range; null disables it.
 
 API: [LedgerRangeSlider](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerRangeSlider-class.html)
 

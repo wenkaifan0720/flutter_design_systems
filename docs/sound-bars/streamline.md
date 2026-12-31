@@ -103,10 +103,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `levels`: How loud each moment is, from 0 to 1.
-- `position`: How far it has played.
-- `duration`: How long it is.
-- `onSeek`: Receives where the reader moves to.
+- `levels`: The loudness along the sound, from 0 to 1, in any number.
+- `position`: The position of the player.
+- `duration`: The length of the sound.
+- `onSeek`: Called with the position to play from; null shows the bars without input.
 
 API: [StreamlineSoundBars](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineSoundBars-class.html)
 

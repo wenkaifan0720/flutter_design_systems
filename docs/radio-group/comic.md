@@ -58,10 +58,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: Pickup and Courier in reading order.
-- `groupValue`: The single chosen delivery method.
-- `onChanged`: Updates the confirmation when another method is chosen.
-- `labelText`: Names the choice the group represents.
+- `options`: The options, in order.
+- `groupValue`: The selected option; null for none.
+- `onChanged`: Called with the new value; null disables all of them.
+- `labelText`: The label.
 
 API: [ComicRadioGroup](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicRadioGroup-class.html)
 

@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Destination name shown to the reader.
-- `onPressed`: Opens the guide or returns to the library.
+- `label`: The text.
+- `onPressed`: Called on a tap; null disables the link.
 
 API: [BrutalLink](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalLink-class.html)
 

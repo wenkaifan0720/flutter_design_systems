@@ -79,9 +79,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: All the text so far.
-- `done`: Whether that is all of it.
-- `isNew`: Whether the words it starts with come in as well.
+- `text`: The text so far.
+- `done`: Whether the text is complete.
+- `isNew`: Whether the text it starts with appears word by word too, as for the next paragraph of the same text.
 
 API: [CyberdeckArrivingText](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckArrivingText-class.html)
 

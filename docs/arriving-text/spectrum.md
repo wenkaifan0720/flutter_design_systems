@@ -81,10 +81,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: All the text so far.
-- `done`: Whether that is all of it.
-- `isNew`: Whether the words it starts with come in as well.
-- `textStyle`: The style of the text. By default the body text.
+- `text`: The text so far.
+- `done`: Whether the text is complete.
+- `isNew`: Whether the first words fade in too, for a paragraph that follows another.
+- `textStyle`: The text style, over the `DefaultTextStyle`.
 
 API: [SpectrumArrivingText](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumArrivingText-class.html)
 

@@ -54,11 +54,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: The count.
-- `child`: What it marks; null: the badge alone.
-- `maxCount`: The most it writes before "+".
-- `semanticLabel`: What a screen reader hears; null: the figure.
-- `style`: Overrides, over `CarbonThemeData.badgeStyle`: its background (`RawStyle.backgroundColor`), a frame (`RawStyle.side`, else `RawStyle.sideColor`), its outline (square unless `RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners` give another), `RawStyle.shadows`, the figure's text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the padding round it and its size (at least 20 by 20 of its own).
+- `count`: The number.
+- `child`: What it stands on; null shows only the number.
+- `maxCount`: The highest number it shows; above it there is a plus, such as "99+".
+- `semanticLabel`: The name for a screen reader, such as "3 new notes"; null reads the number.
+- `style`: Its style, over `CarbonThemeData.badgeStyle`.
 
 API: [CarbonBadge](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonBadge-class.html)
 

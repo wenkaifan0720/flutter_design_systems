@@ -1,17 +1,17 @@
 # High contrast, a preset of Fluent
 
-For people with low vision: white lines and words on black, bright blue for what is chosen, yellow links and no shadow.
+For people with low vision: white lines and text on black, bright blue for what is selected, yellow links and no shadows.
 
 - Design system: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md)
-- After: [Fluent’s high-contrast theme](https://github.com/microsoft/fluentui), MIT
+- Based on: [Fluent’s high-contrast theme](https://github.com/microsoft/fluentui), MIT
 - Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `Fluent2App`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `Fluent2App` the settings that `main` gives it.
 
 ```dart
-// High contrast, a preset of Fluent after Fluent’s high-contrast theme (MIT).
+// High contrast, a preset of Fluent based on Fluent’s high-contrast theme (MIT).
 // Add the package first: flutter pub add fluent2_design_ui
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 

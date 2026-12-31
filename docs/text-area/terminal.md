@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Name that stays with the note.
-- `onChanged`: Recounts the lines when the note changes.
-- `lines`: Height of the editing area in lines.
+- `labelText`: The label, in the top of the frame.
+- `onChanged`: Called with the new text.
+- `lines`: The number of lines.
 
 API: [TermTextField](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermTextField-class.html)
 

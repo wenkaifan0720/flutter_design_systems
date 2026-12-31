@@ -59,10 +59,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Names the item or set of actions.
-- `actions`: Lists the choices in reading order.
-- `message`: Optional explanation above the choices.
-- `cancelLabel`: The label on the cancel action.
+- `title`: A title above the actions.
+- `actions`: The actions to choose from.
+- `message`: A text below the title.
+- `cancelLabel`: The label of the cancel button.
 
 API: [showComicActionSheet](https://pub.dev/documentation/comic_ui/latest/comic_ui/showComicActionSheet.html)
 

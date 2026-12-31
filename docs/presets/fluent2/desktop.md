@@ -1,20 +1,19 @@
 # Desktop, a preset of Fluent
 
-At home on Windows: its own typeface, a deeper blue, tighter corners and compact controls.
+Like a Windows app: the Windows typeface, a deeper blue, smaller corners and compact controls.
 
 - Design system: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md)
 - Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`
 
 ## What it changes
 
-- Corners: 6 px → 4 px
-- Controls: standard → compact
-- Type: Fluent2 Text → Segoe UI Variable Text
-- Follows: Fluent on the web → Windows
+- Control size: standard → compact
+- Typeface: Fluent2 Text → Segoe UI Variable Text
+- Based on: Fluent on the web → Windows
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `Fluent2App`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `Fluent2App` the settings that `main` gives it.
 
 ```dart
 // Desktop, a preset of Fluent.

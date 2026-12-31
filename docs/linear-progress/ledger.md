@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Completed files divided by the total.
-- `label`: Names the task the bar measures.
+- `value`: How far it is, from 0 to 1; null when that isn't known.
+- `label`: What is going on; it is read by a screen reader and isn't shown.
 
 API: [LedgerProgressBar](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerProgressBar-class.html)
 

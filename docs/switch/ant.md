@@ -59,12 +59,12 @@ void main() => runApp(
 ## Parameters
 
 - `value`: Whether it is on.
-- `onChanged`: Called with the value a press asks for; null turns it off.
-- `semanticLabel`: What a screen reader calls it.
-- `checkedChild`: A short word or an icon in the track while it is on.
-- `uncheckedChild`: A short word or an icon in the track while it is off.
-- `loading`: Whether the change is still being made: a press does nothing.
-- `size`: How large it is; there is no large one.
+- `onChanged`: Called with the new value; null disables it.
+- `semanticLabel`: The name for a screen reader.
+- `checkedChild`: A short text or an icon in the switch while it is on.
+- `uncheckedChild`: A short text or an icon in the switch while it is off.
+- `loading`: Whether the change is still being saved.
+- `size`: The size on a desktop: `AntSize.small`, or the same for the other two.
 
 API: [AntSwitch](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntSwitch-class.html)
 

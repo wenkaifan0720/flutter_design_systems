@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Name that stays with the note.
-- `onChanged`: Recounts the lines when the note changes.
-- `maxLines`: Height of the editing area in lines.
+- `labelText`: The label above it.
+- `onChanged`: Called as the text changes.
+- `maxLines`: The number of lines it shows.
 
 API: [NeumorphicTextArea](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicTextArea-class.html)
 

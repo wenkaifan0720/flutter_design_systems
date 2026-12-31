@@ -59,15 +59,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The reading.
-- `min`: The scale's low end.
-- `max`: The scale's high end.
-- `low`: Below it, the reading is low.
-- `high`: Above it, the reading is high.
-- `optimum`: The best reading, which decides which zone is good: the fill turns success, warning or danger.
-- `label`: Words under the reading.
-- `valueFormat`: How the reading is written; null: a whole percentage of the scale.
-- `size`: The dial's diameter.
+- `value`: The value; outside `min` and `max` it is shown at the end.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `low`: Below this the value is low; null for no such limit.
+- `high`: Above this the value is high; null for no such limit.
+- `optimum`: The best value.
+- `label`: The label under the value.
+- `valueFormat`: How the value is written; as a whole percentage of the scale when null.
+- `size`: The diameter.
 
 API: [PolariscopeGauge](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeGauge-class.html)
 

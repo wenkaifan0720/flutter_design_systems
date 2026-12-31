@@ -55,8 +55,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Hour and minute of the reminder.
-- `onChanged`: Receives the updated reminder time.
+- `value`: The chosen time; null for none.
+- `onChanged`: Called with the new time; null disables it.
 
 API: [NeumorphicTimePicker](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicTimePicker-class.html)
 

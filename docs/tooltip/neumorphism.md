@@ -44,9 +44,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: Hint for the button in its current state.
-- `child`: The control that owns the hint.
-- `wait`: Delay before the hint appears on hover.
+- `message`: The text.
+- `child`: The widget it explains.
+- `wait`: How long the mouse has to be over `child` before the tooltip shows.
 
 API: [NeumorphicTooltip](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicTooltip-class.html)
 

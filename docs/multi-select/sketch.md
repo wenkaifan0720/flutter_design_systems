@@ -60,15 +60,15 @@ void main() => runApp(
 
 - `values`: The tags.
 - `onChanged`: Called with the new tags.
-- `options`: What it offers.
-- `onCreate`: Makes a tag of typed text; null takes options only.
-- `displayStringForOption`: A tag's label.
+- `options`: The options to suggest.
+- `onCreate`: Makes a new value from the text; null allows only `options`.
+- `displayStringForOption`: The text of a value.
 - `labelText`: The label above it.
-- `hintText`: Text shown while no text is typed.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it.
-- `maxTags`: The most tags it takes.
-- `focusNode`: Its focus node.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `maxTags`: How many values it can hold; null sets no limit.
+- `focusNode`: The focus node; null creates one.
 
 API: [SketchTagInput](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchTagInput-class.html)
 

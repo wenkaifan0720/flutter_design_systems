@@ -81,10 +81,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll controller of the list.
-- `newCount`: How many rows came while the reader was elsewhere.
-- `onFollowingChanged`: Receives whether the list follows its end.
-- `child`: The list.
+- `controller`: The controller of the scroll view in `child`.
+- `newCount`: How many rows are new since the reader scrolled away, for the button to show.
+- `onFollowingChanged`: Called with false when the list stops following its end, and with true when it follows it again.
+- `child`: The scroll view, with its newest row last.
 
 API: [CarbonFollowEnd](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonFollowEnd-class.html)
 

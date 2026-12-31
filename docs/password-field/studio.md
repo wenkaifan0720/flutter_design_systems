@@ -52,8 +52,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the password even when the entry is concealed.
-- `onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
+- `labelText`: The label above it.
+- `onChanged`: Called as the text changes.
 
 API: [StudioPasswordField](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioPasswordField-class.html)
 

@@ -71,8 +71,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: What a pull does; the circle turns until it completes.
-- `child`: A scroll view.
+- `onRefresh`: Refreshes the list.
+- `child`: The scrolling list.
 
 API: [SketchPullToRefresh](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchPullToRefresh-class.html)
 

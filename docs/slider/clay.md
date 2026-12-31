@@ -55,12 +55,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Where the ball sits.
-- `max`: The groove's end.
-- `divisions`: How many steps it snaps to; null: any value.
-- `semanticLabel`: What a screen reader calls it.
-- `semanticFormatterCallback`: How a screen reader says the value ((v) => '${v.round()} km'); null reads a percentage, as Flutter's Slider does.
-- `onChanged`: The new value as the ball moves; null turns the slider off.
+- `value`: The value.
+- `max`: The largest value.
+- `divisions`: The number of steps; null moves freely.
+- `semanticLabel`: The name for a screen reader.
+- `semanticFormatterCallback`: Writes the value for a screen reader, such as "20 books"; null reads a percentage of the range.
+- `onChanged`: Called as the value changes; null disables the slider.
 
 API: [ClaySlider](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClaySlider-class.html)
 

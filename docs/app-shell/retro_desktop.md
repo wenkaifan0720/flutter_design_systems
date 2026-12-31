@@ -65,11 +65,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `brand`: Names the app beside its navigation on wider windows.
-- `destinations`: The destinations, each an icon and a label, in reading order.
-- `selectedIndex`: The place on screen.
-- `onDestinationSelected`: Receives the place the reader chooses.
-- `branches`: Builds each place’s first page; each place keeps its own pages, and choosing it again returns to its first.
+- `brand`: The app's name, at the start of the menu bar.
+- `destinations`: The app's pages.
+- `selectedIndex`: The open page.
+- `onDestinationSelected`: Called with the page that is chosen.
+- `branches`: Builds the first page of each destination; null with a `body`.
 
 API: [RetroDesktopAppShell](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopAppShell-class.html)
 

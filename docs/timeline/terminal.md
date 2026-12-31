@@ -63,8 +63,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The events in chronological order.
-- `style`: Overrides the component’s themed appearance.
+- `entries`: The entries.
+- `style`: Its style, over `TermComponentThemes.timeline`.
 
 API: [TermTimeline](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermTimeline-class.html)
 

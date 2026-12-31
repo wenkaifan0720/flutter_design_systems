@@ -66,8 +66,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `width`: Width of one placeholder line.
-- `height`: Thickness of that line.
+- `width`: The width; null fills the available width, or is 160 in a `Row`, which sets no limit.
+- `height`: The height.
 
 API: [StudioSkeleton](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioSkeleton-class.html)
 

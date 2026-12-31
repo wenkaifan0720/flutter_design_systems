@@ -60,17 +60,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The pages to switch between, each with an icon and a label.
-- `selectedIndex`: The index of the page shown.
-- `onDestinationSelected`: Called with the index of the chosen page.
-- `extended`: Whether to show the labels beside the icons, as a sidebar.
-- `header`: Content above the items.
-- `footer`: Content at the bottom of the rail.
+- `destinations`: The destinations.
+- `selectedIndex`: The number of the open one.
+- `onDestinationSelected`: Called with the number of the one that is pressed; null disables it.
+- `extended`: Whether the labels are beside the icons, as in a sidebar, and not below them.
+- `header`: What is above the destinations.
+- `footer`: What is at the bottom.
 
 API: [AuroraNavigationRail](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraNavigationRail-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** In most design systems the rail is one Tab stop: Up and Down go along it, and Enter or Space opens a place. In the others each place is a stop.
+- **Keyboard and focus.** In an app shell the rail is one Tab stop: Up and Down go along it, and Enter or Space opens a place. A rail on its own has a stop for each place in most design systems.
 - **Screen readers.** Each place is read with its label and whether it is open.
 - **Direction and type.** The rail stands at the reading start, on the right in right-to-left text.

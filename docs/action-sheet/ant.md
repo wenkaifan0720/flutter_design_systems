@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: The context of the page it opens over.
-- `actions`: What it offers, each an `AntAction`.
-- `extra`: A quiet line over the actions.
-- `cancelLabel`: The words of the row that closes it.
-- `semanticLabel`: Its name for a screen reader.
+- `context`: A context inside the app, below its navigator.
+- `actions`: The actions to choose from.
+- `extra`: A text above the actions.
+- `cancelLabel`: The label of the cancel button.
+- `semanticLabel`: The name of the sheet for a screen reader.
 
 API: [showAntActionSheet](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/showAntActionSheet.html)
 

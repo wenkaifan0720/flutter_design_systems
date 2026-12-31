@@ -50,12 +50,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: The glyph: usually a `PolariscopeIcon`.
-- `semanticLabel`: What the key does, for a screen reader.
-- `onPressed`: Called when the key is pressed; null turns it off.
-- `selected`: Whether a toggle is on: its face is printed. Null when it is no toggle.
-- `flat`: Whether it shows no key at rest, as a bar's quiet action.
-- `small`: The compact size.
+- `icon`: The icon.
+- `semanticLabel`: The name for a screen reader.
+- `onPressed`: Called when pressed; null disables it.
+- `selected`: Whether a button that switches something is on; null when it isn't one.
+- `flat`: Whether it has no edge, such as in a toolbar.
+- `small`: Whether it is 32 across in place of 40.
 
 API: [PolariscopeIconButton](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeIconButton-class.html)
 

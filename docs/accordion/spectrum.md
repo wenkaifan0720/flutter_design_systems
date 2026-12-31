@@ -54,12 +54,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The sections. Each is a `SpectrumDisclosure` with its own `value`.
-- `expanded`: The values of the open sections, when your code keeps them. Null lets the accordion keep them.
-- `initiallyExpanded`: The sections that are open at first.
-- `onExpansionChanged`: Called with the values of the open sections after a press.
-- `multiple`: Whether several sections can be open at once.
-- `collapsible`: Whether the last open section can be closed.
+- `children`: The disclosures.
+- `expanded`: The values of the open ones; when null, it keeps them itself.
+- `initiallyExpanded`: The values of those that are open at first, when `expanded` is null.
+- `onExpansionChanged`: Called with the values that should be open when a title is pressed.
+- `multiple`: Whether several can be open.
+- `collapsible`: Whether the last open one can be closed.
 
 API: [SpectrumAccordion](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumAccordion-class.html)
 

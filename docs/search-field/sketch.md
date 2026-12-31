@@ -59,15 +59,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Controls the text; the field keeps its own when null.
-- `focusNode`: Its focus node.
-- `hintText`: The hint shown while the field is empty.
-- `labelText`: The label above the field.
-- `semanticLabel`: Its name for a screen reader when there is no `labelText`; the localized "Search" when both are null.
-- `onChanged`: Called when the text changes (with an empty string when cleared).
-- `onSubmitted`: Called when the reader submits.
-- `enabled`: Whether it takes input.
-- `autofocus`: Whether it takes focus when it first appears.
+- `controller`: The text; null creates a controller.
+- `focusNode`: The focus node; null creates one.
+- `hintText`: Shown while it is empty.
+- `labelText`: The label above it.
+- `semanticLabel`: The name for a screen reader; null uses `labelText`, or else says "Search" in the user's language.
+- `onChanged`: Called as the text changes, also when it is cleared.
+- `onSubmitted`: Called when the text is submitted.
+- `enabled`: Whether it can be used.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [SketchSearchField](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchSearchField-class.html)
 

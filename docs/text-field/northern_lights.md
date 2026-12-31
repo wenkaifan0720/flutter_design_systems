@@ -193,13 +193,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The label above the field.
-- `hintText`: The hint in an empty field.
-- `onChanged`: Called with the text as it changes.
-- `controller`: The controller of the text. By default the field has its own.
-- `helperText`: Help under the field.
-- `errorText`: An error message under the field. The outline turns red.
-- `suggestion`: The whole text as it could go on. The part after the caret shows fainter.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `onChanged`: Called with the new text.
+- `controller`: The text controller; null creates one.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `suggestion`: A suggestion for the whole text, from its first letter.
 
 API: [AuroraTextField](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraTextField-class.html)
 

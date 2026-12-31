@@ -150,13 +150,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `start`: Lower price.
-- `end`: Upper price.
-- `max`: Largest allowed price.
-- `valueLabel`: Formats the selected price in dollars.
-- `startSemanticLabel`: Names the lower price.
-- `endSemanticLabel`: Names the upper price.
-- `onChanged`: Receives the updated bounds.
+- `start`: The lower value of the range.
+- `end`: The higher value of the range.
+- `max`: The value at the end.
+- `valueLabel`: Writes a value, for a screen reader and above its handle while it moves.
+- `startSemanticLabel`: The name of the lower handle for a screen reader.
+- `endSemanticLabel`: The name of the higher handle for a screen reader.
+- `onChanged`: Called with both values while they change; null disables it.
 
 API: [ExpressiveRangeSlider](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveRangeSlider-class.html)
 

@@ -50,17 +50,17 @@ void main() => runApp(
 ## Parameters
 
 - `value`: The value under the needle.
-- `onChanged`: Called with each new value; null turns the ruler off.
+- `onChanged`: Called with each new value; null disables it.
 - `min`: The least value.
-- `max`: The greatest value.
-- `step`: The values it settles on: every `step` from `min`.
-- `majorEvery`: How many steps from one long, numbered mark to the next.
-- `format`: How a value reads, on the scale, in the window and to a screen reader.
-- `semanticLabel`: What a screen reader calls it.
-- `onChangeStart`: Called as a drag or a key starts changing the value.
-- `onChangeEnd`: Called once the value has settled.
-- `focusNode`: The focus node.
-- `autofocus`: Whether it takes the focus when first shown.
+- `max`: The largest value.
+- `step`: The distance between two values it can have, from `min` on.
+- `majorEvery`: How many steps there are from one long mark with a number to the next.
+- `format`: Writes a value for the ruler, for the box above it and for a screen reader.
+- `semanticLabel`: The name for a screen reader.
+- `onChangeStart`: Called when a drag or a key begins to change the value.
+- `onChangeEnd`: Called when the ruler has come to rest.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [StreamlineRulerPicker](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineRulerPicker-class.html)
 

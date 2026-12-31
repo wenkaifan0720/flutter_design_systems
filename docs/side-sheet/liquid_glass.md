@@ -76,7 +76,7 @@ void main() => runApp(
 - `onOpenChanged`: Called when it is sent away: Escape, or a sheet pulled down.
 - `inspector`: What it shows.
 - `child`: The page beside it.
-- `semanticLabel`: What a screen reader calls it.
+- `semanticLabel`: The name for a screen reader.
 
 API: [GlassInspector](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassInspector-class.html)
 

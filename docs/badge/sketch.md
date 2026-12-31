@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: The count.
-- `child`: What it marks; null: the badge alone.
-- `maxCount`: The most it writes before "+".
-- `semanticLabel`: What a screen reader hears; null: the figure.
+- `count`: The number.
+- `child`: What it marks; null shows the badge on its own.
+- `maxCount`: The largest number shown.
+- `semanticLabel`: What a screen reader reads for it, such as "3 new"; null reads what the badge shows.
 
 API: [SketchBadge](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchBadge-class.html)
 

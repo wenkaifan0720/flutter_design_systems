@@ -1,25 +1,24 @@
 # Porcelain, a preset of Frosted Glass
 
-Solid panes on a plain ground, in porcelain blue, corners half as round, square-cut checks and switch, edged fields and chips, the chosen row in the accent's tint: glass where it helps, none where it doesn't.
+Solid panels on a plain background, in porcelain blue, with smaller corners and outlined fields and chips.
 
 - Design system: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md)
 - Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`
 
 ## What it changes
 
-- Corners: 12 px → 6 px
-- Behind it: light → one colour
-- Panes: clear → solid
+- Corner radius: 10 px → 5 px
+- Background: light → one colour
+- Panels: clear → solid
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `FrostedApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `FrostedApp` the settings that `main` gives it.
 
 ```dart
 // Porcelain, a preset of Frosted Glass.
 // Add the package first: flutter pub add frosted_ui
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 FrostedThemeData themeFor(Brightness brightness) =>
     porcelainStyle(porcelainPalette(brightness));

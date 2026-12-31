@@ -44,8 +44,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: Hint for the button in its current state.
-- `child`: The control that owns the hint.
+- `message`: The text; a screen reader reads it too.
+- `child`: The control.
 
 API: [TermTooltip](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermTooltip-class.html)
 

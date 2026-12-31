@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the field.
-- `options`: The three city suggestions.
-- `onSelected`: Commits the chosen city to the destination.
+- `labelText`: The label above the field.
+- `options`: The options, when there is no `search`.
+- `onSelected`: Called with the option that the user selects.
 
 API: [BrutalCombobox](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalCombobox-class.html)
 

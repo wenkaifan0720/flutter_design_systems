@@ -68,11 +68,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The avatars.
-- `max`: How many show before a "+n" plate; all when null.
-- `size`: Each avatar's diameter.
-- `overlap`: How far each avatar lies over the next.
-- `semanticLabel`: What a screen reader hears for the group ("4 people").
+- `children`: The avatars, each `size` across.
+- `max`: How many it shows before the count of the rest; null shows all.
+- `size`: The width of each avatar.
+- `overlap`: How far each covers the next.
+- `semanticLabel`: The names for a screen reader, as "Ada, Ben and 2 more".
 
 API: [StreamlineAvatarGroup](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineAvatarGroup-class.html)
 

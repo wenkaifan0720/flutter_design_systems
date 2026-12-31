@@ -52,11 +52,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `brand`: Names the app beside its navigation on wider windows.
-- `destinations`: The destinations, each an icon and a label, in reading order.
-- `selectedIndex`: The place on screen.
-- `onDestinationSelected`: Receives the place the reader chooses.
-- `branches`: Builds each place’s first page; each place keeps its own pages, and choosing it again returns to its first.
+- `brand`: The name of the app at the top of the rail or the sidebar, usually a `BrutalBrand` or a logo.
+- `destinations`: The main pages, as in a `BrutalScaffold`.
+- `selectedIndex`: The index of the page shown.
+- `onDestinationSelected`: Called with the index of a page when it is chosen.
+- `branches`: Builds the first page of each main page, with `BrutalAppShell.branches`; else null.
 
 API: [BrutalAppShell](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalAppShell-class.html)
 

@@ -39,10 +39,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The label on the built-in button.
-- `content`: Builds the note in the open window.
-- `semanticLabel`: Names the open popover.
-- `width`: Sets the preferred width of the open panel.
+- `label`: The label of the button; null with an `anchorBuilder`.
+- `content`: Builds what is in the panel.
+- `semanticLabel`: The name of the panel for a screen reader; null reads the `label`.
+- `width`: The greatest width of the panel.
 
 API: [RetroDesktopPopover](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopPopover-class.html)
 

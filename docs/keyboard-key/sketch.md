@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What is printed on the cap.
-- `semanticLabel`: What a screen reader says for it; null, `label`.
+- `label`: What is on the key, usually a `Text`.
+- `semanticLabel`: The name for a screen reader; null uses `label`.
 
 API: [SketchKbd](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchKbd-class.html)
 

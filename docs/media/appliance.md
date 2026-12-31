@@ -204,11 +204,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `image`: Supplies the image provider for the picture.
-- `semanticLabel`: What it shows, for a screen reader.
-- `aspectRatio`: Its width over its height.
-- `placeholder`: What shows until the picture loads.
-- `style`: Overrides the component’s themed appearance for this instance.
+- `image`: The image; null shows only `placeholder`.
+- `semanticLabel`: What the image shows, for a screen reader.
+- `aspectRatio`: The width divided by the height.
+- `placeholder`: What shows until the image loads, as an icon.
+- `style`: Its style, over `ApplianceThemeData.panelStyle`; the image follows its corners.
 
 API: [ApplianceMedia](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceMedia-class.html)
 

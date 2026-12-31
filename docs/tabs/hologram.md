@@ -53,10 +53,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: Each tab's words: a `Text`, whose words a screen reader says.
-- `selectedIndex`: The chosen tab.
-- `onChanged`: Called with the tab chosen; null turns them off.
-- `isScrollable`: Whether the tabs take their own widths and scroll, rather than share the width.
+- `tabs`: The labels.
+- `selectedIndex`: The index of the selected tab.
+- `onChanged`: Called with the index of the new tab; null disables the tabs.
+- `isScrollable`: Whether the tabs are as wide as their labels and scroll, instead of sharing the width.
 - `semanticLabel`: What a screen reader calls the tabs.
 
 API: [HologramTabs](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramTabs-class.html)

@@ -66,9 +66,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `width`: Width of one placeholder line.
-- `height`: Thickness of that line.
-- `semanticLabel`: Supplies a description of the loading state.
+- `width`: The width; null fills the space, or is 160 in a `Row`.
+- `height`: The height.
+- `semanticLabel`: The name for a screen reader; null when it doesn't have to be read.
 
 API: [ComicSkeleton](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicSkeleton-class.html)
 

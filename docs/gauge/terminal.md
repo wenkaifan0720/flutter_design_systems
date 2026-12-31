@@ -59,15 +59,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The reading, held between min and max.
-- `min`: The scale's least value.
-- `max`: The scale's greatest value.
-- `low`: Where the low part of the scale ends.
-- `high`: Where the high part of the scale starts.
-- `optimum`: The best reading, which says which part of the scale is good.
-- `label`: What it measures; also its screen reader name.
-- `valueFormat`: Writes the reading and the scale's ends with their unit; null, a percentage.
-- `cols`: The bar's length in cells.
+- `value`: The value.
+- `min`: The start of the scale.
+- `max`: The end of the scale.
+- `low`: Below it a value is low; null for no such limit.
+- `high`: Above it a value is high; null for no such limit.
+- `optimum`: The best value, which says whether low, middle or high is good; null takes the middle of the scale.
+- `label`: What is measured, before the value.
+- `valueFormat`: How the value and the ends of the scale are written, with their unit; null writes a percentage.
+- `cols`: The length of the bar in cells, if there is room.
 
 API: [TermGauge](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermGauge-class.html)
 

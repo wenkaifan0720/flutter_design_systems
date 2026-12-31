@@ -61,9 +61,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: Total number of steps.
-- `currentStep`: Zero-based index of the current step.
-- `name`: Accessible name for the sequence.
+- `count`: How many steps there are.
+- `currentStep`: The index of the current step, from 0.
+- `name`: The name of the current step.
 
 API: [NeumorphicStepProgress](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicStepProgress-class.html)
 

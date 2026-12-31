@@ -55,15 +55,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The toggleable values, in display order.
-- `selected`: The currently selected values.
-- `onSelectionChanged`: Called with the updated selection; null disables the group.
-- `labelOf`: Text label for each option; defaults to `value.toString()`.
-- `iconOf`: Optional leading icon for each option.
-- `multiSelectionEnabled`: Whether multiple options may be selected at once.
-- `emptySelectionAllowed`: Whether all options may be deselected.
+- `options`: The options in their order.
+- `selected`: The options that are on.
+- `onSelectionChanged`: Called with the options that are on; null disables all of them.
+- `labelOf`: The label of an option; null takes `value.toString()`.
+- `iconOf`: The icon before the label of an option; null for none.
+- `multiSelectionEnabled`: Whether several can be on at once.
+- `emptySelectionAllowed`: Whether all can be off.
 - `semanticLabel`: Semantic group name for screen readers.
-- `style`: Overrides, over `CyberdeckThemeData.segmentedButtonStyle`.
+- `style`: Its style, over `CyberdeckThemeData.segmentedButtonStyle`.
 
 API: [CyberdeckToggleGroup](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckToggleGroup-class.html)
 

@@ -113,17 +113,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: How full, from min to max (0 to 1 by default).
-- `semanticLabel`: What it measures, for a screen reader.
-- `semanticValue`: The reading as words.
-- `high`: Past this the bar turns to the danger colour; never when null.
-- `low`: Under this the bar warns; never when null.
-- `optimum`: Where the reading is best: it decides which side of low and high is good.
-- `parts`: The parts of a meter with several colours: a name and an amount each.
-- `total`: The whole the parts belong to.
-- `freeLabel`: Names what is left of the whole.
-- `formatValue`: Writes an amount in words.
-- `onActivePartChanged`: Receives the part people point at, tap or reach with the arrow keys.
+- `value`: The value; outside `min` and `max` it is shown at the end.
+- `semanticLabel`: The name for a screen reader.
+- `semanticValue`: The value for a screen reader; when null, a percentage of the scale.
+- `high`: Above this the value is high; null for no such limit.
+- `low`: Below this the value is low; null for no such limit.
+- `optimum`: The best value.
+- `parts`: The parts; null for a meter with one `value`.
+- `total`: The value of the whole.
+- `freeLabel`: The label for what is left of `total`, such as "Free"; null for none.
+- `formatValue`: Writes one of the values in `parts`, such as with a unit; as a plain number when null.
+- `onActivePartChanged`: Called with the index of the picked part, which is the length of `parts` for what is left, and with null when none is picked.
 
 API: [PixelMeter](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelMeter-class.html)
 

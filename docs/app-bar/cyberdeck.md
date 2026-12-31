@@ -54,13 +54,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The page's name.
-- `onBack`: Called by the back button; null for a page with none.
-- `backLabel`: What a screen reader calls the back button.
-- `actions`: Icon buttons at the bar's end.
-- `subtitle`: A line under the title, in the read-out typeface (a count, a code).
-- `readouts`: Structured telemetry cells shown in the bar's `CyberdeckStatusStrip`.
-- `style`: Overrides, over `CyberdeckThemeData.appBarStyle`.
+- `title`: The title.
+- `onBack`: Called when the back button is pressed; null shows none.
+- `backLabel`: The name of the back button for a screen reader; null takes `RawWidgetsLocalizations.backButtonTooltip`, in the app's language.
+- `actions`: The buttons at the end.
+- `subtitle`: A line below the title.
+- `readouts`: Values below the title, as a `CyberdeckStatusStrip`.
+- `style`: Its style, over `CyberdeckThemeData.appBarStyle`: `sideColor` or `side` is the line below it, and `foregroundColor` and `textStyle` are for the title.
 
 API: [CyberdeckAppBar](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckAppBar-class.html)
 

@@ -67,14 +67,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The question, over the boxes.
-- `helperText`: Says how to answer.
-- `errorText`: Says what to fix in the danger colour; each box's line turns the danger colour.
-- `options`: Orders, Messages and Offers, in reading order.
-- `labelOf`: Each option's words.
-- `value`: The checked options.
-- `onChanged`: Called with the checked options after a press.
-- `selectAllLabel`: Adds a box over the options that checks or clears them all.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `options`: The options in their order.
+- `labelOf`: The label of an option.
+- `value`: The options that are on; null lets it keep its own state.
+- `onChanged`: Called with the options that are on; null disables all of them.
+- `selectAllLabel`: The label of a checkbox that turns all on or off; null shows none.
 
 API: [CyberdeckCheckboxGroup](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckCheckboxGroup-class.html)
 

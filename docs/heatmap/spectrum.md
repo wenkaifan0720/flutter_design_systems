@@ -51,13 +51,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The values, one list for each row. Null marks a missing value.
-- `rowLabels`: The labels of the rows.
-- `columnLabels`: The labels of the columns.
-- `semanticLabel`: What the chart shows, for a screen reader.
-- `min`: The low end of the scale. By default the smallest value.
-- `max`: The high end of the scale. By default the largest value.
-- `valueFormat`: How the value of the picked cell is written.
+- `values`: The values, a list for each row; null for a missing one.
+- `rowLabels`: The names of the rows.
+- `columnLabels`: The names of the columns.
+- `semanticLabel`: The name for a screen reader.
+- `min`: The value of the weakest colour; the lowest value when null.
+- `max`: The value of the strongest colour; the highest value when null.
+- `valueFormat`: How a value is written; as a plain number when null.
 
 API: [SpectrumHeatmap](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumHeatmap-class.html)
 

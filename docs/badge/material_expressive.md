@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Names what the badge counts for a screen reader.
-- `semanticLabel`: Names what the badge counts for a screen reader.
-- `style`: Stateful visual overrides before the badge theme.
-- `child`: Supplies the content inside the component.
+- `label`: The label; null for a dot.
+- `semanticLabel`: What a screen reader reads, such as "3 new messages"; when null, the label.
+- `style`: Its style, over `ExpressiveThemeData.badgeTheme`.
+- `child`: What the badge is on; null shows the badge alone.
 
 API: [ExpressiveBadge](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveBadge-class.html)
 

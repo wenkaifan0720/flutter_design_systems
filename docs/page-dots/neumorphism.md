@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: Total number of pages.
-- `selectedIndex`: Zero-based position of the current page.
-- `onChanged`: Receives the position requested by a dot.
+- `count`: How many pages there are.
+- `selectedIndex`: The index of the current page.
+- `onChanged`: Called with the index of the page to show; null only shows the dots.
 
 API: [NeumorphicPageDots](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicPageDots-class.html)
 

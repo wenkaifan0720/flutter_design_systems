@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The section's name (a `Text` takes the section heading style).
-- `trailing`: A key at its end ("See all").
-- `style`: Overrides, over `CarbonThemeData.sectionHeaderStyle`: the name's text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the rule's colour and weight (`RawStyle.side`, else `RawStyle.sideColor`), the padding under it (`RawStyle.padding`), its box's size and where the name sits in it (`RawStyle.alignment`).
+- `title`: The title, usually a `Text`.
+- `trailing`: Something at its end, such as a "See all" button.
+- `style`: Its style, over `CarbonThemeData.sectionHeaderStyle`.
 
 API: [CarbonSectionHeader](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonSectionHeader-class.html)
 

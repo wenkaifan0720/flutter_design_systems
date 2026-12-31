@@ -62,13 +62,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows. `checked` marks the one in force.
-- `fixedOrder`: Keeps the rows from the top down where the menu opens upwards. Without it the first row is the one nearest the button, on phones and iPads.
+- `items`: The rows.
+- `fixedOrder`: Whether the rows are always in the order of `items` from the top down, also where the menu opens upwards: for rows with an order of their own, as sizes or months.
 - `child`: What is on the button.
 - `semanticLabel`: What a screen reader calls the button and the menu.
 - `kind`: Regular or clear glass for the button.
 - `shape`: The outline of the button.
-- `GlassMenuItem`: A row of the menu: its words, its icon, whether it is checked, and what choosing it does; `GlassMenuItem.submenu` opens more rows, `GlassMenuItem.divider` parts two groups.
+- `GlassMenuItem`: One line of a menu: something to do, a submenu of more of them, or a line between groups of rows.
 
 API: [GlassMenu](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassMenu-class.html)
 

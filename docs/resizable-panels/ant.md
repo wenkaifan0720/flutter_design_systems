@@ -45,14 +45,14 @@ void main() => runApp(
 ## Parameters
 
 - `first`: The pane before the line.
-- `second`: The pane after it.
-- `axis`: Beside one another, or one over the other.
-- `fraction`: How much of the room the first has, from 0 to 1; its own state when null.
-- `initialFraction`: How much it has at first, where `fraction` is null.
-- `onChanged`: Called with the first pane's share while the line is dragged.
-- `minFirst`: The least width or height of the first.
-- `minSecond`: The least width or height of the second.
-- `semanticLabel`: What a screen reader calls the line.
+- `second`: The pane after the line.
+- `axis`: Whether the panes are beside each other or one above the other.
+- `fraction`: The share of the first pane, from 0 to 1.
+- `initialFraction`: The share of the first pane at the start, when `fraction` is null.
+- `onChanged`: Called with the new share of the first pane while the line is dragged.
+- `minFirst`: The smallest width or height of the first pane.
+- `minSecond`: The smallest width or height of the second pane.
+- `semanticLabel`: The name of the line for a screen reader.
 
 API: [AntSplitter](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntSplitter-class.html)
 

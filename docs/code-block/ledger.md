@@ -47,9 +47,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `lines`: The lines, each with its change and its number.
-- `label`: The name of the file.
-- `lineNumbers`: Shows the numbers.
+- `lines`: The lines.
+- `label`: What the code is, such as a language or a file's name.
+- `lineNumbers`: Whether the lines are numbered.
 - `onCopy`: Called after the code was copied.
 
 API: [LedgerCodeBlock](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerCodeBlock-class.html)

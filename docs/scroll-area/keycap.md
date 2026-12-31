@@ -63,10 +63,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll view's controller.
-- `child`: The scroll view.
+- `controller`: The scroll controller.
+- `child`: The scrolling widget.
 - `axis`: Which way it scrolls.
-- `semanticLabel`: Its name, for a screen reader.
+- `semanticLabel`: The name for a screen reader.
 
 API: [KeycapScrollArea](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapScrollArea-class.html)
 

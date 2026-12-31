@@ -64,10 +64,10 @@ void main() => runApp(
 ## Parameters
 
 - `context`: A context inside the app, below its navigator.
-- `actions`: The choices. Each `NothingSheetAction` has a label and `onPressed`, and can have an icon or `isDestructiveAction`.
-- `title`: A heading above the choices.
-- `message`: A line of text under the heading.
-- `cancelLabel`: The text of the Cancel button.
+- `actions`: The actions to choose from.
+- `title`: A title above the actions.
+- `message`: A text below the title.
+- `cancelLabel`: The label of the cancel button.
 
 API: [showNothingActionSheet](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/showNothingActionSheet.html)
 

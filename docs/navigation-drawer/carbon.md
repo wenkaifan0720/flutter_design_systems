@@ -62,12 +62,12 @@ void main() => runApp(
 ## Parameters
 
 - `destinations`: The destinations.
-- `selectedIndex`: The current place.
-- `onDestinationSelected`: Called with the place chosen.
-- `header`: What sits above the destinations: the app's name, one line. Its text uses `CarbonTextTheme.headingCompact01` unless it sets its own style, in a band as tall as a desktop `CarbonAppBar` with its capitals centred, so the name's baseline is the page title's beside it and `Text('Shelf')` is enough.
-- `action`: A key under the header (a screen's main action).
-- `footer`: What sits at the foot of the column.
-- `style`: Overrides, over `CarbonThemeData.navigationStyle`: the column's fill (`RawStyle.backgroundColor`), the rule along it (`RawStyle.side`, else `RawStyle.sideColor`), its width (`RawStyle.fixedSize`, at most `RawStyle.maximumSize`; `width` of its own); each destination, for its state (selected for the current one, hovered, pressed, focused): its overlay (`RawStyle.overlayColor`), its icon (`RawStyle.iconColor`, `RawStyle.iconSize`), its name (`RawStyle.foregroundColor`, `RawStyle.textStyle`), its height (`RawStyle.minimumSize`), its padding (`RawStyle.padding`; a side column's rows), its pointer (`RawStyle.mouseCursor`) and the mark round the current place: its line (`RawStyle.side`, else `RawStyle.sideColor`, for the selected state), its outline (`RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`) and `RawStyle.shadows`.
+- `selectedIndex`: The index of the current destination.
+- `onDestinationSelected`: Called with the index of the destination that is pressed.
+- `header`: Something above the destinations, usually the name of the app as a `Text`.
+- `action`: A button below the `header`, for the app's main action.
+- `footer`: Something at the bottom, such as the user's account.
+- `style`: The style of the sidebar and its destinations, over `CarbonThemeData.navigationStyle`.
 
 API: [CarbonSideNavigation](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonSideNavigation-class.html)
 

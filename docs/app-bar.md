@@ -54,13 +54,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The page's name.
-- `subtitle`: A quiet line under the name.
-- `leading`: What stands before the name, in place of the way back.
-- `actions`: What can be done, at the bar's end.
-- `automaticallyImplyLeading`: Whether a page that can go back has an arrow that does it.
-- `backLabel`: Words beside that arrow.
-- `line`: Whether a line is under it.
+- `title`: The title of the page.
+- `subtitle`: A second line below the title.
+- `leading`: What is before the title, instead of the back button.
+- `actions`: The actions at the end, usually `AntNavBarAction`s.
+- `automaticallyImplyLeading`: Whether it has a back button when the page can go back.
+- `backLabel`: A text beside the back button.
+- `line`: Whether there is a line below it.
 
 API: [AntNavBar](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntNavBar-class.html)
 

@@ -42,15 +42,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `first`: The first pane.
-- `second`: The second pane.
-- `axis`: Side by side (Axis.horizontal) or stacked.
-- `fraction`: The first pane's share, when you hold it.
-- `initialFraction`: The first pane's share to start with.
-- `onChanged`: Called with the first pane's new share.
-- `minFirst`: The minimum extent of the first pane.
-- `minSecond`: The minimum extent of the second pane.
-- `semanticLabel`: The grip's name for a screen reader.
+- `first`: The pane at the start or the top.
+- `second`: The pane at the end or the bottom.
+- `axis`: Whether the panes stand side by side or one above the other.
+- `fraction`: The share of the first pane, from 0 to 1; null keeps it inside.
+- `initialFraction`: The share of the first pane at first, when `fraction` is null.
+- `onChanged`: Called with the new share of the first pane.
+- `minFirst`: The least width or height of the first pane.
+- `minSecond`: The least width or height of the second pane.
+- `semanticLabel`: The name of the handle for a screen reader; null says "Resize" in the user's language.
 
 API: [ApplianceSplitView](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceSplitView-class.html)
 

@@ -53,11 +53,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: The tabs.
-- `selectedIndex`: The chosen tab.
-- `onChanged`: Called with the tab chosen; null turns the bar off.
-- `expand`: Whether the tabs share the bar's width.
-- `semanticLabel`: What a screen reader calls the bar.
+- `tabs`: The tabs, in order.
+- `selectedIndex`: The index of the selected tab.
+- `onChanged`: Called with the index of the pressed tab; null disables all of them.
+- `expand`: Whether the tabs share the full width.
+- `semanticLabel`: The name for a screen reader.
 
 API: [PixelTabBar](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelTabBar-class.html)
 

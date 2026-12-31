@@ -71,8 +71,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: Returns a future that completes when the list has finished updating.
-- `child`: The scrollable.
+- `onRefresh`: Refreshes; the spinner shows until it completes.
+- `child`: The scroll view.
 
 API: [GlossPullToRefresh](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossPullToRefresh-class.html)
 

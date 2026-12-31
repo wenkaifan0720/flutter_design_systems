@@ -50,10 +50,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The field's name, over its window.
-- `helperText`: Help under the field.
-- `errorText`: An error under the field; the red jewel at the window's end lights.
-- `onChanged`: Called with the text as it changes.
+- `label`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, shown instead of `helperText`.
+- `onChanged`: Called when the text changes.
 
 API: [StreamlineTextField](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineTextField-class.html)
 

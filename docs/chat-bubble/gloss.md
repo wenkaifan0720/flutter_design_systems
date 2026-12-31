@@ -243,14 +243,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `side`: Whose message: incoming at the start, outgoing (yours) at the end; mirrored right to left.
-- `text`: The words.
-- `position`: Where it stands in a run from one sender, from RawChatMessage.runPositionsOf: a run's messages sit close together.
-- `sender`: Who sent an incoming message, over the first of a run.
-- `time`: When it was sent, under the last of a run, in the reader's clock.
-- `status`: For yours: sending, sent, delivered, read or failed, drawn in words.
-- `onRetry`: Called by Try again on a message that failed.
-- `GlossContextMenu`: Wraps a bubble: a long press, a right click, Shift+F10 or the Menu key opens its RawMenuEntry rows (Copy, Reply, Delete, Try again) on Gloss's porcelain menu panel.
+- `side`: Who sent it; `RawChatSide.outgoing` is the user.
+- `text`: The text, shown and read by a screen reader.
+- `position`: Its place among the messages by the same sender.
+- `sender`: The sender's name, shown above the first of their messages.
+- `time`: When it was sent, shown below the last of a sender's messages.
+- `status`: Whether the user's own message was sent, read or failed.
+- `onRetry`: Sends a failed message again; null leaves out the button.
+- `GlossContextMenu`: A menu for `child`, opened with a right click, a long press, Shift+F10 or the menu key.
 
 API: [GlossMessageBubble](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossMessageBubble-class.html)
 

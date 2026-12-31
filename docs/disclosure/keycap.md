@@ -39,10 +39,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Its title.
-- `child`: What opens.
-- `subtitle`: Text under the title.
-- `onExpansionChanged`: Called with its new state.
+- `title`: The title, usually a `Text`.
+- `child`: The content shown while it is open.
+- `subtitle`: A second text below the title.
+- `onExpansionChanged`: Called when it opens or closes.
 
 API: [KeycapDisclosure](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapDisclosure-class.html)
 

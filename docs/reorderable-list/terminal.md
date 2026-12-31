@@ -61,12 +61,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The items in their current order.
-- `onReorder`: Receives the old index and the new index after removal.
-- `labelOf`: Returns a readable name for an item.
-- `itemBuilder`: Builds the content for each item.
-- `keyOf`: Provides a stable identity for an item as its position changes.
-- `shrinkWrap`: Sizes the list to its rows.
+- `items`: The items.
+- `onReorder`: Called when the item at `from` was moved to `to`; both are counted before the move.
+- `labelOf`: The text of an item, and its name for a screen reader.
+- `itemBuilder`: Builds the row of an item, after its handle; null shows its text.
+- `keyOf`: What tells one item from the others; null takes the item itself.
+- `shrinkWrap`: Whether the list is only as high as its rows.
 
 API: [TermReorderableList](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermReorderableList-class.html)
 

@@ -52,15 +52,15 @@ void main() => runApp(
 ## Parameters
 
 - `context`: A context inside the app, below its navigator.
-- `builder`: Builds the dialog, usually a `SpectrumDialog` with a title, content and actions.
-- `barrierDismissible`: Whether a press outside closes the dialog. By default it does not.
-- `semanticLabel`: The name of the dialog, for a screen reader.
+- `builder`: Builds the dialog.
+- `barrierDismissible`: Whether a press outside closes the dialog. By default it doesn't.
+- `semanticLabel`: The name of the dialog for a screen reader.
 
 API: [showSpectrumDialog](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/showSpectrumDialog.html)
 
 ## Parameters of showSpectrumAlert
 
-- `builder`: Builds a `SpectrumAlertDialog`, for a question that needs an answer. The future gives true for its main button.
+- `builder`: Builds a `SpectrumAlertDialog`, for a question that needs an answer.
 
 API: [showSpectrumAlert](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/showSpectrumAlert.html)
 

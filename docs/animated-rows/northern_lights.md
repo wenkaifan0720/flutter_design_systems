@@ -86,10 +86,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows as they are now, in order.
-- `itemBuilder`: Builds a row.
-- `keyOf`: What identifies a row, when the items themselves do not.
-- `spacing`: The space between rows.
+- `items`: The items in their order.
+- `itemBuilder`: Builds the row of an item.
+- `keyOf`: What identifies an item; null takes the item itself.
+- `spacing`: The space between two rows.
 
 API: [AuroraAnimatedRows](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraAnimatedRows-class.html)
 

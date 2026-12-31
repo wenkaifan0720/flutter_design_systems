@@ -60,9 +60,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that describes the failure.
-- `message`: Explains the failure.
-- `onRetry`: Handles the retry action.
+- `title`: The title.
+- `message`: Its text.
+- `onRetry`: Called by the button to try again; null leaves the button out.
 
 API: [ComicStatusView](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicStatusView-class.html)
 

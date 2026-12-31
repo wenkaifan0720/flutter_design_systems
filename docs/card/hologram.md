@@ -62,12 +62,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: What it holds.
-- `onPressed`: Called on a tap; null for a card that is not a target.
-- `padding`: Room round the child: 16 by default.
-- `tone`: A status its light speaks in.
-- `semanticLabel`: What a screen reader says for a card that is a target.
-- `style`: Overrides, over `HologramThemeData.cardStyle`.
+- `child`: The content.
+- `onPressed`: Called on a tap; null for a card that can't be tapped.
+- `padding`: The space round `child`; null uses 16.
+- `tone`: The status whose colour the card has.
+- `semanticLabel`: The name for a screen reader, for a card that can be tapped.
+- `style`: Its style, over `HologramThemeData.cardStyle`.
 
 API: [HologramCard](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramCard-class.html)
 

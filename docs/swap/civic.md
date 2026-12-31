@@ -60,9 +60,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: What it shows now. A new value changes what stands here.
-- `builder`: Builds what a value looks like.
-- `alignment`: Where the old and the new meet while the size changes.
+- `value`: The value that decides what is shown.
+- `builder`: Builds the widget for a value.
+- `alignment`: Where the widgets are while the size changes; when null, where the old one was.
 
 API: [CivicSwap](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicSwap-class.html)
 

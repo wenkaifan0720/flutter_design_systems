@@ -1,6 +1,6 @@
 # Neon line, a preset of Cyberpunk
 
-Lit tubes after dark: glowing edges, cards held by their corner brackets, a hex grid under scanlines.
+Like neon tubes in dark mode: glowing edges, brackets at the corners of cards, and a grid of hexagons under thin lines.
 
 - Design system: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md)
 - Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`
@@ -8,19 +8,18 @@ Lit tubes after dark: glowing edges, cards held by their corner brackets, a hex 
 ## What it changes
 
 - Grid: lines → hex
-- Lines: solid → glow
-- Chosen: filled → underlined
-- Controls: standard → roomy
+- Line style: solid → glow
+- Selected: filled → underlined
+- Control size: standard → roomy
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `CyberdeckApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `CyberdeckApp` the settings that `main` gives it.
 
 ```dart
 // Neon line, a preset of Cyberpunk.
 // Add the package first: flutter pub add cyberdeck_ui
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 CyberdeckThemeData themeFor(Brightness brightness) =>
     neonLineStyle(neonLinePalette(brightness));

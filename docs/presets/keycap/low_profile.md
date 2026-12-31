@@ -1,26 +1,25 @@
 # Low profile, a preset of Keycap
 
-A laptop's flat keys in a silver case, a green key and, in dark mode, every legend lit through in white.
+Like a laptop: flat keys in a silver case, a green main key and, in dark mode, white light through every label.
 
 - Design system: [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap.md)
 - Package: [`keycap_ui`](https://pub.dev/packages/keycap_ui), added with `flutter pub add keycap_ui`
 
 ## What it changes
 
-- Corners: 12 px → 14 px
-- Key tops: hollow → flat
-- Light: round the key → through the letters
+- Corner radius: 8 px → 10 px
+- Top of the keys: hollow → flat
+- Light: around the key → through the letters
 - Sheen: 0% → 70%
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `KeycapApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `KeycapApp` the settings that `main` gives it.
 
 ```dart
 // Low profile, a preset of Keycap.
 // Add the package first: flutter pub add keycap_ui
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 KeycapThemeData themeFor(Brightness brightness) =>
     lowProfileStyle(lowProfilePalette(brightness), brightness);

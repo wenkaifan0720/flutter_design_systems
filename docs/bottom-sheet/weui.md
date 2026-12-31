@@ -42,16 +42,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: A context under the app's navigator.
-- `builder`: Builds the sheet's content.
-- `title`: The sheet's heading, with a close button beside it.
-- `snapSizes`: Heights the sheet rests at, as fractions of the screen.
-- `barrierDismissible`: Whether a tap outside closes it.
-- `maxWidth`: The widest the sheet grows on a large screen.
-- `actions`: Buttons at the foot of the sheet.
-- `showCloseButton`: Whether the close button stands beside the title.
-- `semanticLabel`: Names the sheet for a screen reader when it has no title.
-- `flush`: Whether the content reaches to its edges, as a list does.
+- `context`: A context inside the app, below its navigator.
+- `builder`: Builds the content of the sheet.
+- `title`: The title of the sheet.
+- `snapSizes`: The heights the sheet can stop at, as fractions of the screen's height.
+- `barrierDismissible`: Whether a press outside closes the sheet.
+- `maxWidth`: The largest width of the sheet, on a wide screen.
+- `actions`: The buttons at the bottom of the sheet.
+- `showCloseButton`: Whether the sheet has a close button.
+- `semanticLabel`: The name of the sheet for a screen reader.
+- `flush`: Whether the content reaches the edges, as a list does.
 
 API: [showWeBottomSheet](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/showWeBottomSheet.html)
 

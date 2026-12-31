@@ -43,15 +43,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading on the paper slip.
-- `body`: Text beneath the heading.
-- `type`: Acknowledgement, confirmation or destructive decision.
-- `confirmLabel`: The label on the confirming action.
-- `children`: Adds widgets after the body text.
-- `cancelLabel`: Sets the text on the dismissing action.
-- `onConfirmPressed`: Handles the confirming action on an inline dialog.
-- `onCancelPressed`: Handles the dismissing action on an inline dialog.
-- `style`: Overrides the component’s themed appearance.
+- `title`: The title.
+- `body`: The text below the title.
+- `type`: What it asks, which sets its buttons; not used with `actions`.
+- `confirmLabel`: The label of the main button; null says "Confirm", "Delete" or "Got it" by `type`.
+- `children`: What is below the text, such as a field.
+- `cancelLabel`: The label of the cancel button; null says "Cancel" in the app's language.
+- `onConfirmPressed`: Called by the main button; null disables it.
+- `onCancelPressed`: Called by the cancel button; null closes the dialog.
+- `style`: Its style, over `LedgerComponentThemes.dialog`.
 
 API: [LedgerDialog](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerDialog-class.html)
 

@@ -91,12 +91,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `legendText`: The legend: the question the boxes answer.
-- `helperText`: Says what to choose, under the boxes.
-- `errorText`: Says what to fix, in the danger colour, in place of the help; every checkbox in the group shows the error.
-- `children`: Its checkboxes, 4 art pixels apart: here All alerts, mixed while some are checked, over Orders, Messages and Offers.
-- `required`: Whether a choice is required: a star after the legend, and said.
-- `enabled`: Whether its words read as on; the checkboxes turn off on their own.
+- `legendText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `children`: The checkboxes.
+- `required`: Whether at least one must be checked.
+- `enabled`: Whether its label and its help text look enabled.
 
 API: [PixelCheckboxGroup](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelCheckboxGroup-class.html)
 

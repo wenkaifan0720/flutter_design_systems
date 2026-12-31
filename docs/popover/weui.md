@@ -42,9 +42,9 @@ void main() => runApp(
 ## Parameters
 
 - `builder`: Builds the button.
-- `content`: Builds what is on it; `close` closes it.
-- `semanticLabel`: Its name for a screen reader.
-- `width`: How wide it is at most.
+- `content`: Builds the content.
+- `semanticLabel`: The name for a screen reader.
+- `width`: The largest width.
 
 API: [WePopover](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WePopover-class.html)
 

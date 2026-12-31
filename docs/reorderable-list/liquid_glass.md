@@ -71,7 +71,7 @@ void main() => runApp(
 - `keyOf`: Tells items apart as they move; the item itself when null.
 - `header`: A short title above the card, as a `GlassListSection`'s.
 - `footer`: Words under the card, as a `GlassListSection`'s.
-- `grabberLabel`: What a screen reader calls each grabber.
+- `grabberLabel`: What a screen reader calls each grabber; the word of the app's language when null.
 
 API: [GlassReorderableSection](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassReorderableSection-class.html)
 

@@ -59,11 +59,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The text over the select.
-- `items`: The choices.
-- `value`: The chosen value; null shows hint.
-- `onChanged`: Called with a new choice; null turns the select off.
-- `well`: Whether it lies in a well, as a form's text fields do, not on a key.
+- `labelText`: The label above it.
+- `items`: The options, in order.
+- `value`: The chosen value; null shows `hintText`.
+- `onChanged`: Called with the value the user chose; null disables it.
+- `well`: Whether it looks like a text field and not like a button, for a form with text fields.
 
 API: [KeycapSelect](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapSelect-class.html)
 

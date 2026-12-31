@@ -60,10 +60,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: Finds the app’s toaster, which GlassApp and GlassHost put under every page.
-- `toast`: What it says, and its one action, such as Undo.
-- `from`: The tag of the GlassToastAnchor round the button that caused it, for the toast to come out of.
-- `GlassToastAnchor`: Marks the button a toast comes out of and goes back into.
+- `context`: A context inside the app.
+- `toast`: The message, with one action, such as Undo.
+- `from`: The tag of the `GlassToastAnchor` that the toast comes out of.
+- `GlassToastAnchor`: Marks the button that a toast comes out of.
 
 API: [GlassToaster.show](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassToaster/show.html)
 

@@ -49,9 +49,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Score currently shown by the marks.
-- `semanticLabel`: Names what the reader is rating.
-- `onChanged`: Receives the new score.
+- `value`: The rating, from 0 to `max`.
+- `semanticLabel`: What is rated, as the name for a screen reader.
+- `onChanged`: Called with the new rating; null makes it only a mark.
 
 API: [TermRating](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermRating-class.html)
 

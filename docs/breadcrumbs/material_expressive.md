@@ -64,7 +64,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Path from the outermost folder to the current location.
+- `items`: The steps, the current page last.
 
 API: [ExpressiveBreadcrumb](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveBreadcrumb-class.html)
 

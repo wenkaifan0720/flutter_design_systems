@@ -61,9 +61,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The row.
-- `startActions`: The keys a swipe toward the end shows.
-- `endActions`: The keys a swipe toward the start shows.
+- `child`: The row, as an `ApplianceListTile`.
+- `startActions`: The actions that a swipe towards the end shows.
+- `endActions`: The actions that a swipe towards the start shows.
 
 API: [ApplianceSwipeActions](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceSwipeActions-class.html)
 

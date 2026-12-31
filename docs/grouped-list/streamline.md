@@ -68,8 +68,8 @@ void main() => runApp(
 ## Parameters
 
 - `children`: The rows, usually `StreamlineListTile`s.
-- `header`: The section's name, above the plate.
-- `footer`: A note under the plate.
+- `header`: What stands above the card, usually a `StreamlineSectionHeader`.
+- `footer`: A note below the card.
 
 API: [StreamlineListGroup](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineListGroup-class.html)
 

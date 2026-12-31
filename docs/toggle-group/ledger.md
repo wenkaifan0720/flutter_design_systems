@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the group.
-- `options`: List and Grid, in reading order.
-- `selected`: Current layout.
-- `onSelectionChanged`: Receives the new selection.
+- `semanticLabel`: What is chosen, as the name for a screen reader.
+- `options`: The options.
+- `selected`: The chosen options.
+- `onSelectionChanged`: Called with the new choice; null disables them.
 
 API: [LedgerToggleGroup](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerToggleGroup-class.html)
 

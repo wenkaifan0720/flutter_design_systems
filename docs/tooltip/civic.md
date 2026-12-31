@@ -54,11 +54,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `message`: What the tip says.
-- `child`: What the tip belongs to.
-- `side`: Which side of it the tip opens on.
-- `triggerMode`: What opens the tip on a touch screen.
-- `excludeFromSemantics`: Leaves the tip out for a screen reader, where the control already says it.
+- `message`: The text; no tooltip when it is empty.
+- `child`: The control.
+- `side`: The side where it opens; the opposite one when there is no space.
+- `triggerMode`: What a finger does to show it.
+- `excludeFromSemantics`: Whether a screen reader leaves `message` out.
 
 API: [CivicTooltip](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicTooltip-class.html)
 

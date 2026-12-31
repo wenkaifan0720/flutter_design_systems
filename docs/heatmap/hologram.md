@@ -49,20 +49,20 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The values, row by row; null, no value.
-- `rowLabels`: The rows' names.
-- `columnLabels`: The columns' names.
-- `semanticLabel`: What it shows, said first by a screen reader.
-- `min`: The value drawn as the empty track; the least value when null.
-- `max`: The value drawn in the full light; the greatest when null.
-- `cell`: A cell's side, its gap included; smaller when the room is narrower.
-- `color`: Its light; the theme's when null.
-- `valueFormat`: How its values are written, with their unit.
-- `semanticSummary`: The data in a sentence for a screen reader, in place of its own.
-- `interaction`: What touches and clicks do.
-- `focusNode`: Its focus, to move it from outside.
-- `autofocus`: Whether it takes the focus when it first shows.
-- `style`: Overrides, over `HologramThemeData.heatmapStyle`: its words (`foregroundColor`, `textStyle`).
+- `values`: The values, row by row; null for a cell without one.
+- `rowLabels`: The names of the rows.
+- `columnLabels`: The names of the columns.
+- `semanticLabel`: The name for a screen reader.
+- `min`: The value of the weakest colour; null uses the smallest one.
+- `max`: The value of the strongest colour; null uses the largest one.
+- `cell`: The size of a cell with the gap beside it.
+- `color`: The colour; null uses the accent colour.
+- `valueFormat`: How the values are written.
+- `semanticSummary`: What a screen reader says about the values; null describes them.
+- `interaction`: How it reacts to the pointer and to touch.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `style`: Its style, over `HologramThemeData.heatmapStyle`.
 
 API: [HologramHeatmap](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramHeatmap-class.html)
 

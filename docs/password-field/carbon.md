@@ -52,22 +52,22 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Controls the text; the field keeps its own when null.
-- `focusNode`: Its focus node.
-- `labelText`: The label above the field.
-- `label`: What the field is, drawn over it in place of `labelText`.
-- `hintText`: The hint shown while the field is empty.
+- `controller`: The text controller; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `labelText`: The label above it.
+- `label`: The label above it, in place of `labelText`.
+- `hintText`: Shown while it is empty.
 - `hint`: Shown while it is empty, in place of `hintText`.
-- `helperText`: Help under it.
-- `helper`: Help under it, in place of `helperText`.
-- `errorText`: What is wrong, under it.
-- `error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
-- `onChanged`: Called when the text changes.
-- `onSubmitted`: Called when the reader submits.
-- `validator`: Checks the text in a `RawForm`.
-- `enabled`: Whether it takes input.
-- `autofillHints`: What autofill may offer.
-- `style`: Overrides, over `CarbonThemeData.textFieldStyle`, as `CarbonTextField.style` reads them: the eye at its end takes its icon colour and size.
+- `helperText`: The help text under it.
+- `helper`: The help text under it, in place of `helperText`.
+- `errorText`: The error text under it.
+- `error`: The error text under it, in place of `errorText`.
+- `onChanged`: Called with the new text.
+- `onSubmitted`: Called when the keyboard's action button is pressed.
+- `validator`: Checks the text in a `RawForm`: it returns the error text, or null when all is well.
+- `enabled`: Whether it can be used.
+- `autofillHints`: What autofill can offer.
+- `style`: Its style, over `CarbonThemeData.textFieldStyle`, as `CarbonTextField.style`.
 
 API: [CarbonPasswordField](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonPasswordField-class.html)
 

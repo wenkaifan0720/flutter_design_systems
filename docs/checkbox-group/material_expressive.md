@@ -67,15 +67,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The legend: the question the boxes answer.
-- `helperText`: Says what to choose.
-- `errorText`: Says what to fix in the error colour, in place of the help; every box takes its error colours.
-- `options`: Orders, Messages and Offers, in reading order.
-- `labelOf`: Each option's words.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `options`: The options, in order.
+- `labelOf`: The label of an option.
 - `value`: The checked options.
-- `onChanged`: Called with the checked options after a press.
-- `selectAllLabel`: Adds a parent box that checks or clears them all, mixed while some are checked.
-- `direction`: Down a column, or along a row.
+- `onChanged`: Called with the checked options, in the order of `options`; null disables all of them.
+- `selectAllLabel`: The label of a checkbox for all options, as "Select all"; null has none.
+- `direction`: Whether the checkboxes stand below each other or in a row, which continues on the next line when it is full.
 
 API: [ExpressiveCheckboxGroup](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveCheckboxGroup-class.html)
 

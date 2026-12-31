@@ -63,12 +63,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The wheels.
-- `selection`: The row each wheel is turned to.
-- `onChanged`: Called with the rows as a wheel comes to rest; null turns them off.
-- `semanticLabel`: Its name for a screen reader.
-- `visibleItemCount`: How many rows a wheel shows.
-- `autofocus`: Whether the first wheel takes the focus when it opens.
+- `columns`: The columns.
+- `selection`: The index of the selected row in each column.
+- `onChanged`: Called with the new selection when a column stops; null disables it.
+- `semanticLabel`: The name for a screen reader.
+- `visibleItemCount`: How many rows are visible.
+- `autofocus`: Whether the first column takes the focus when it first appears.
 
 API: [WeWheelPicker](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeWheelPicker-class.html)
 

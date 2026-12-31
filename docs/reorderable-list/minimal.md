@@ -60,13 +60,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The items, in order.
-- `onReorder`: Moves the item at `from` to `to`, counted after it left.
-- `labelOf`: What a screen reader calls an item.
-- `itemBuilder`: Paints a row's content, after the grip.
-- `keyOf`: Returns a stable identity for each item as its position changes.
-- `shrinkWrap`: Whether the list is only as tall as its rows (in a page that scrolls).
-- `controller`: Its scroll position, when it scrolls itself.
+- `items`: The items, in their order.
+- `onReorder`: Called with the old and the new index of an item.
+- `labelOf`: The name of an item for a screen reader.
+- `itemBuilder`: Builds a row, after its grip.
+- `keyOf`: What tells the items apart, such as an id; null uses the item itself.
+- `shrinkWrap`: Whether it is as tall as its rows, for a page that scrolls.
+- `controller`: The scroll controller, when it scrolls itself.
 
 API: [MinimalReorderableListView](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalReorderableListView-class.html)
 

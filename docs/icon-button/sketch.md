@@ -51,11 +51,11 @@ void main() => runApp(
 ## Parameters
 
 - `icon`: The icon.
-- `semanticLabel`: What a screen reader calls it.
-- `onPressed`: Called on a press; null turns it off.
-- `selected`: Whether it is held down (a toggle), or null when it is not a toggle.
-- `focusNode`: Its focus node.
-- `style`: Overrides, over `SketchThemeData.iconButtonStyle`: `RawStyle.foregroundColor` the icon's colour, `RawStyle.minimumSize` its side, `RawStyle.iconSize`.
+- `semanticLabel`: The name for a screen reader.
+- `onPressed`: Called when it is pressed; null disables it.
+- `selected`: Whether it is on; null for a button that can't be on or off.
+- `focusNode`: The focus node; null creates one.
+- `style`: The style; it overrides `SketchThemeData.iconButtonStyle`.
 
 API: [SketchIconButton](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchIconButton-class.html)
 

@@ -88,9 +88,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: Waiting, working, needs you, paused, done or failed.
-- `size`: How wide it is at the usual size of text, with which it grows.
-- `semanticLabel`: What a screen reader says in place of the state.
+- `state`: Where the work stands.
+- `size`: How wide it is at the usual size of text, with which it grows; when null 20, or 16 with a Mac's sizes (`GlassSizes`).
+- `semanticLabel`: What a screen reader hears; the state in words when null, and nothing when empty, for a mark beside words that say it.
 
 API: [GlassWorkMark](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassWorkMark-class.html)
 

@@ -60,9 +60,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Says what is in progress, over the bar.
-- `value`: How far along it is, from 0 to 1; null while it is not known.
-- `valueLabel`: Says how far along as text (“2 of 5 pages”).
+- `label`: The label, such as "Uploading proof of address".
+- `value`: How far it is, from 0 to 1; null when that isn't known.
+- `valueLabel`: The text under the bar; when null, a percentage, or nothing when `value` is null.
 
 API: [CivicProgressBar](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicProgressBar-class.html)
 

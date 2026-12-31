@@ -81,12 +81,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll controller of the list.
-- `keepInView`: The key of a row to keep in view, such as the last question of a chat, so that a long answer is read from its start.
-- `alignment`: The place of the button over the list. By default in the middle of its foot.
-- `newCount`: How many rows came while you were reading elsewhere.
-- `onFollowingChanged`: Called with whether the list follows its end.
-- `child`: The list.
+- `controller`: The controller of the scroll view in `child`.
+- `keepInView`: The key of a row that must stay visible while rows are added, such as the last question in a chat.
+- `alignment`: Where the button is over the list.
+- `newCount`: How many rows are new since the user scrolled away, shown on the button; 0 shows none.
+- `onFollowingChanged`: Called with whether the list stays at its end, when that changes.
+- `child`: A vertical scroll view with `controller`.
 
 API: [SpectrumFollowEnd](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumFollowEnd-class.html)
 

@@ -64,9 +64,9 @@ void main() => runApp(
 ## Parameters
 
 - `context`: A context inside the app, below its navigator.
-- `actions`: The choices. Each `SpectrumSheetAction` has a label and `onPressed`, and can have an icon or `isDestructiveAction`.
-- `title`: A heading above the choices.
-- `message`: A line of text under the heading.
+- `actions`: The actions to choose from.
+- `title`: A title above the actions.
+- `message`: A text below the title.
 
 API: [showSpectrumActionSheet](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/showSpectrumActionSheet.html)
 

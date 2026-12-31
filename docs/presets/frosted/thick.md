@@ -1,26 +1,25 @@
 # Thick glass, a preset of Frosted Glass
 
-Heavy, frosted panes with a fine grain, a soft rim, moulded corners and checks, tall controls lifted deeper: calm and tactile.
+Thick glass with a fine grain and a soft edge, and tall controls that stand out more.
 
 - Design system: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md)
 - Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`
 
 ## What it changes
 
-- Corners: 12 px → 15 px
+- Corner radius: 10 px → 13 px
 - Glass: regular → thick
 - Grain: 0% → 10%
 - Rim: 100% → 60%
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `FrostedApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `FrostedApp` the settings that `main` gives it.
 
 ```dart
 // Thick glass, a preset of Frosted Glass.
 // Add the package first: flutter pub add frosted_ui
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 FrostedThemeData themeFor(Brightness brightness) =>
     thickGlassStyle(jadePalette(brightness));

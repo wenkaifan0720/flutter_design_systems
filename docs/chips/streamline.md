@@ -49,11 +49,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The chip's words.
-- `selected`: Whether a filter chip is chosen: it latches down while on. Null for a chip that is not a choice.
-- `onSelected`: Receives the next value of a filter chip.
-- `onDeleted`: Shows a remove key; called when it is pressed.
-- `icon`: A glyph before the label.
+- `label`: The label.
+- `selected`: Whether it is chosen; null for a chip that can't be.
+- `onSelected`: Called with the new value when it is pressed.
+- `onDeleted`: Called when the cross is pressed; null shows no cross.
+- `icon`: An icon before the label.
 
 API: [StreamlineChip](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineChip-class.html)
 

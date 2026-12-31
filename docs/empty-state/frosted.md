@@ -60,10 +60,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The main heading or row label.
-- `body`: Explains why the list is empty.
-- `actionLabel`: The visible label of the available action.
-- `onAction`: Runs when the reader activates the action.
+- `title`: The title.
+- `body`: A sentence below the title.
+- `actionLabel`: The label of the button; null leaves the button out.
+- `onAction`: Called by the button; null disables it.
 
 API: [FrostedEmptyState](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedEmptyState-class.html)
 

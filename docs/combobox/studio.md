@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the field.
-- `options`: The three city suggestions.
-- `onSelected`: Commits the chosen city to the destination.
+- `labelText`: The label above it.
+- `options`: The options, when there is no `search`.
+- `onSelected`: Called with the option the user chose.
 
 API: [StudioCombobox](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioCombobox-class.html)
 

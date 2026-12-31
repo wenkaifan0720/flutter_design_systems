@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: Supplies the displayed text.
-- `trailing`: What sits at its end.
-- `style`: Overrides the component’s themed appearance for this instance.
+- `text`: The heading: a `Text`, shown in capitals, or any widget.
+- `trailing`: A widget at the end, as a "See all" button.
+- `style`: Its style, over `ApplianceThemeData.sectionHeaderStyle`.
 
 API: [ApplianceSectionHeader](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceSectionHeader-class.html)
 

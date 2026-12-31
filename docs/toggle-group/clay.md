@@ -57,12 +57,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: What a screen reader calls the group.
-- `toggles`: The toggles, in order.
+- `semanticLabel`: The name for a screen reader.
+- `toggles`: The options, in order.
 - `selected`: The values that are on.
-- `onSelectionChanged`: The new set of values on; null disables the group.
-- `multiSelectionEnabled`: Whether any number may be on; false makes it one choice of several.
-- `emptySelectionAllowed`: Whether every toggle may be off at once.
+- `onSelectionChanged`: Called with the new values after a press; null disables all.
+- `multiSelectionEnabled`: Whether several can be on at once.
+- `emptySelectionAllowed`: Whether all can be off.
 
 API: [ClayToggleGroup](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayToggleGroup-class.html)
 

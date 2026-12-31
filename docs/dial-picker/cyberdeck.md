@@ -48,12 +48,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The value the dial points at: 21 °C. A press or a drag points it at the pointer; null turns it off.
-- `min, max, step`: The scale round the arc: 10 to 30 °C by half degrees.
-- `pageStep`: Page Up and Page Down's change; null: a tenth of the range.
-- `format`: How the value is written in the middle, at the arc's ends and to a screen reader: '21.5 °C'.
-- `label`: What it sets, under the value: Living room. A screen reader hears it as the name unless semanticLabel is given.
-- `size`: The dial's width and height. The slider's rail bent round, vernier ticks outside it lit where the fill has passed, to the slider's hollow diamond thumb, which the focus pips frame.
+- `value`: The value, from `min` to `max`.
+- `onChanged`: Called with the new value; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `step`: The step of the arrow keys and of dragging.
+- `pageStep`: The step of Page Up and Page Down; null is a tenth of the scale.
+- `format`: Writes the value, for the middle, the ends and a screen reader; null writes only the number.
+- `label`: The label below the value.
+- `size`: Its width.
 
 API: [CyberdeckDialPicker](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckDialPicker-class.html)
 

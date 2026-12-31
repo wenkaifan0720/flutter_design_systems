@@ -81,10 +81,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll controller of the list.
-- `newCount`: How many rows came while the reader was elsewhere.
-- `onFollowingChanged`: Receives whether the list follows its end.
-- `child`: The list.
+- `controller`: The controller of the scroll view in `child`.
+- `newCount`: The number of rows that came in since the user scrolled away; 0 shows none.
+- `onFollowingChanged`: Called with false when the user scrolls away from the end, and with true when the list follows it again.
+- `child`: A scroll view with its newest row last.
 
 API: [HologramFollowEnd](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramFollowEnd-class.html)
 

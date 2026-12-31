@@ -66,10 +66,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `width`: Its width; null fills the row.
-- `height`: Its height.
-- `round`: Whether it is a circle (an avatar's place).
-- `semanticLabel`: What a screen reader hears; null: it is skipped.
+- `width`: The width; null uses the style's, or else fills the width, or is 160 in a `Row`, which sets no limit.
+- `height`: The height; null uses the style's, or else 16.
+- `round`: Whether it is a circle, such as for an avatar.
+- `semanticLabel`: What is loading, for a screen reader.
 
 API: [SketchSkeleton](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchSkeleton-class.html)
 

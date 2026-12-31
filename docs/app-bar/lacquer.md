@@ -54,12 +54,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The page's name.
-- `onBack`: What the back button does; null, none.
-- `backLabel`: The back button's name to a screen reader; when null, the locale's (`RawWidgetsLocalizations.backButtonTooltip`).
-- `closes`: Whether the back button closes (a cross) rather than goes back.
-- `actions`: Buttons at its end.
-- `style`: Overrides, over `LacquerThemeData.appBarStyle`: background colour, foreground colour, padding, text style.
+- `title`: The title of the page.
+- `onBack`: Called by the back button; null shows no back button.
+- `backLabel`: The name of the back button for a screen reader; "Back" in the app's language when null.
+- `closes`: Whether the back button shows a cross, for a page that is closed.
+- `actions`: Buttons at the end.
+- `style`: Its style, over `LacquerThemeData.appBarStyle`.
 
 API: [LacquerAppBar](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerAppBar-class.html)
 

@@ -55,23 +55,23 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The options, filtered by the text typed.
-- `search`: Finds the options for a query itself (a server's search), in place of filtering `options`.
+- `options`: The options.
+- `search`: Finds the options for a text, such as on a server, in place of filtering `options`.
 - `value`: The option taken.
-- `onSelected`: Called with the option taken.
-- `displayStringForOption`: An option's label; null: its `toString`.
-- `isOptionEnabled`: Whether an option can be taken; null: all can.
-- `requireSelection`: Whether the field must hold an option's text when it loses the focus.
-- `debounceDuration`: How long the typing rests before `search` runs; null runs it at once.
-- `controller`: Its text, when the caller reads or sets them.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `labelText`: What it asks for, over it.
-- `hintText`: Text shown while it is empty.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it.
-- `enabled`: Whether it takes input.
-- `semanticLabel`: Its name to a screen reader; null: `labelText`.
-- `style`: Overrides, over `LacquerThemeData.textFieldStyle`.
+- `onSelected`: Called with the option that is selected.
+- `displayStringForOption`: The text of an option; its `toString` when null.
+- `isOptionEnabled`: Whether an option can be chosen; null means that all can.
+- `requireSelection`: Whether it can only hold an option, and not other text, when it loses the focus.
+- `debounceDuration`: How long the user must stop typing before `search` runs; null runs it at once.
+- `controller`: The text controller; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `enabled`: Whether it can be used.
+- `semanticLabel`: The name for a screen reader; `labelText` when null.
+- `style`: Its style, over `LacquerThemeData.textFieldStyle`.
 
 API: [LacquerCombobox](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerCombobox-class.html)
 

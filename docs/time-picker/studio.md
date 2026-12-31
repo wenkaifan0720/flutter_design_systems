@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Hour and minute of the reminder.
-- `onChanged`: Receives the updated reminder time.
+- `value`: The time.
+- `onChanged`: Called with the time when a wheel stops; null disables it.
 
 API: [StudioTimePicker](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioTimePicker-class.html)
 

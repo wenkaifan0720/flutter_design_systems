@@ -1,7 +1,6 @@
 // Pop sticker, a preset of Brutalism.
 // Add the package first: flutter pub add brutal_ui
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner, RawCorners;
 
 BrutalThemeData themeFor(Brightness brightness) =>
     stickerStyle(stickerColors(brightness));

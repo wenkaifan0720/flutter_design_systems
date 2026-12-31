@@ -61,10 +61,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that describes the failure.
-- `message`: Explains the failure.
-- `onAction`: Handles the retry action.
-- `actionLabel`: The label on the recovery action.
+- `title`: The title.
+- `message`: The text under the title.
+- `onAction`: Called when the button is pressed; null shows none.
+- `actionLabel`: The label of the button.
 
 API: [Fluent2StatusView](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2StatusView-class.html)
 

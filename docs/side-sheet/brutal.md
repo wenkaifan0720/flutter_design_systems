@@ -40,10 +40,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading at the top of the panel.
-- `builder`: Builds the content inside the sheet.
-- `width`: Requested width of the open panel.
-- `fromStart`: Opens from the reading start edge.
+- `title`: The title of the sheet.
+- `builder`: Builds the content of the sheet.
+- `width`: The width of the sheet.
+- `fromStart`: Whether the sheet comes from the left, or from the right in a right-to-left language.
 
 API: [showBrutalSideSheet](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/showBrutalSideSheet.html)
 

@@ -52,8 +52,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the password even when the entry is concealed.
-- `onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
+- `labelText`: The label.
+- `onChanged`: Called when the text changes.
 
 API: [ComicPasswordField](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicPasswordField-class.html)
 

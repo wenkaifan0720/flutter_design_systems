@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the group.
-- `segments`: List and Grid, in reading order.
-- `selected`: Current layout.
-- `onSelectionChanged`: Receives the new selection.
+- `semanticLabel`: Its name for a screen reader.
+- `segments`: The buttons.
+- `selected`: The values that are on.
+- `onSelectionChanged`: Called with the values that are on after a press; null disables the row.
 
 API: [FrostedToggleGroup](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedToggleGroup-class.html)
 

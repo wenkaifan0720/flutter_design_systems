@@ -55,7 +55,7 @@ void main() => runApp(
 
 - `page`: The current page, from 1.
 - `pageCount`: How many pages there are.
-- `onPageChanged`: A page chosen; null turns the keys off.
+- `onPageChanged`: Called with the page to show; null disables it.
 
 API: [SketchPagination](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchPagination-class.html)
 

@@ -59,11 +59,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The nodes.
-- `labelOf`: A node's words.
-- `iconOf`: A node's glyph; none when null.
-- `onActivate`: Called when a node is opened (Enter, or a tap on a leaf).
-- `semanticLabel`: What a screen reader calls the tree.
+- `controller`: The items, and which of them are open and selected.
+- `labelOf`: The label of an item.
+- `iconOf`: Builds the icon of an item; null for none.
+- `onActivate`: Called when an item with nothing inside is pressed, and with Enter on any item.
+- `semanticLabel`: The name for a screen reader.
 
 API: [PolariscopeTree](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeTree-class.html)
 

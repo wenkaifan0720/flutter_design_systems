@@ -1,14 +1,92 @@
 # Ant Design
 
-An independent Flutter version of the open-source Ant Design: its parts for the computer and for the phone, light, dark and compact. It is made for tools people work with all day, such as an admin panel or a back office: white cards on pale grey, small close type, and one blue for what is chosen and the next thing to do. A press sends a wave out from the button, and everything else moves little and quickly.
+A design system for Flutter based on Ant Design: white cards on pale grey, thin lines, small text and one blue. On a phone it follows Ant Design Mobile. It suits a tool that people work with all day, such as an admin panel or a back office.
 
 General: for apps that follow an established design language.
 
 Not affiliated with or endorsed by Ant Group.
 
+- Package: [`ant_design_ui`](https://pub.dev/packages/ant_design_ui)
+- Source: [packages/ant_design_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/ant_design_ui)
+- A whole app in it, a team planner: [site/study/ant_design_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/site/study/ant_design_ui)
+
+## Add the package
+
+```sh
+flutter pub add ant_design_ui
+```
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
+
+The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
+
+```sh
+dart run skills@ get --skill ant-design-ui-screens
+```
+
+If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
+
+## First app
+
+```dart
+import 'package:ant_design_ui/ant_design_ui.dart';
+
+void main() => runApp(
+  const AntApp(
+    home: AntLayout(
+      header: AntNavBar(
+        title: Text('Books'),
+      ),
+      navBar: AntNavBar(
+        title: Text('Books'),
+      ),
+      child: AntList(
+        children: [
+          AntListItem(
+            title: Text('Middlemarch'),
+          ),
+        ],
+      ),
+    ),
+  ),
+);
+```
+
+## Build an app
+
+`AntApp` takes the place of `MaterialApp`; for a router there is `AntApp.router`. To keep your `MaterialApp`, put an `AntHost` in its `builder:`.
+
+`AntLayout` is the frame of an app. A wide window shows the `header` and the `sider`, a phone the `navBar` and the `tabBar`, so give it all of them:
+
+```dart
+AntLayout(
+  sider: AntSider(child: menu),
+  header: header,
+  navBar: const AntNavBar(title: Text('Tasks')),
+  tabBar: tabs,
+  child: page,
+)
+```
+
+`AntLayout.branches` makes the list at the side and the bar from one list of main pages. Each of them keeps the pages that were opened from it:
+
+```dart
+AntLayout.branches(
+  items: const [
+    AntTabBarItem(label: 'Tasks', icon: AntIcon(AntIcons.checkOutlined)),
+    AntTabBarItem(label: 'Team', icon: AntIcon(AntIcons.teamOutlined)),
+  ],
+  selectedIndex: place,
+  onChanged: (index) => setState(() => place = index),
+  branches: [(context) => const TasksPage(), (context) => const TeamPage()],
+)
+```
+
+Keep a page at most 1200 wide, and a form at most 760. To check fields, put Flutter's `Form` around an `AntForm`. Say what happened with `showAntMessage`, keep `AntAlert` for what must stay on the page, and ask with `showAntConfirm` before something that can't be undone.
+
 ## A computer and a phone
 
-Ant Design has one library for the web and another for phones. This package has both. A window under 600 wide gets the phone's parts: larger rows, a bar at the foot, wheels to choose from and sheets that rise from the edge. From 600 on you get the computer's. The code is the same:
+Ant Design has one library for the web and another for phones. This package has both. A window under 600 logical pixels wide gets the phone's components: larger rows, a bar at the bottom, wheels to choose from and sheets. From 600 on you get the computer's. The code is the same:
 
 ```dart
 AntSelect<String>(
@@ -30,7 +108,7 @@ AntThemeData.light(formFactor: AntFormFactor.desktop)
 
 ## Choose the colour
 
-The main colour is blue at first. Take one of Ant Design's hues or a colour of your own. Its lighter and darker steps are worked out from it as Ant Design does.
+The main colour is blue at first. Take one of Ant Design's hues or a colour of your own. The lighter and darker steps are made from it, as in Ant Design. Set it in the `theme` and the `darkTheme` of `AntApp`:
 
 ```dart
 AntThemeData.light(primary: AntHue.purple.color)
@@ -38,7 +116,7 @@ AntThemeData.light(primary: AntHue.purple.color)
 AntThemeData.light(primary: const Color(0xFF00857A))
 ```
 
-## Closer together
+## Show more on a page
 
 For pages with many rows, choose the compact sizes. Controls become 28 high in place of 32, and text and spacing shrink with them.
 
@@ -46,84 +124,43 @@ For pages with many rows, choose the compact sizes. Controls become 28 high in p
 AntThemeData.light(density: AntDensity.compact)
 ```
 
-## The frame of an app
+## Change the rest
 
-`AntLayout` puts the header, the list of pages and the page in their places, and on a phone the two bars. Give it both, and each window takes its own:
-
-```dart
-AntLayout(
-  sider: AntSider(child: menu),
-  header: header,
-  navBar: const AntNavBar(title: Text('Tasks')),
-  tabBar: tabs,
-  child: page,
-)
-```
-
-`AntLayout.branches` makes the side and the bar from one list of the app's main pages. Each keeps what was opened in it while another shows:
+A component's `style` changes only that component. In the theme, a style changes all components of its kind:
 
 ```dart
-AntLayout.branches(
-  items: const [
-    AntTabBarItem(label: 'Tasks', icon: AntIcon(AntIcons.checkOutlined)),
-    AntTabBarItem(label: 'Team', icon: AntIcon(AntIcons.teamOutlined)),
-  ],
-  selectedIndex: place,
-  onChanged: (index) => setState(() => place = index),
-  branches: [(context) => const TasksPage(), (context) => const TeamPage()],
-)
-```
-
-- Package: [`ant_design_ui`](https://pub.dev/packages/ant_design_ui)
-- Source: [packages/ant_design_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/ant_design_ui)
-- A whole app in it, a team planner: [site/study/ant_design_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/site/study/ant_design_ui)
-
-## Add the package
-
-```sh
-flutter pub add ant_design_ui
-```
-
-The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
-
-```sh
-dart run skills@ get --skill ant-design-ui-screens
-```
-
-If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
-
-## First app
-
-```dart
-import 'package:ant_design_ui/ant_design_ui.dart';
-
-void main() => runApp(
-  AntApp(
-    title: 'Hello',
-    theme: AntThemeData.light(),
-    darkTheme: AntThemeData.dark(),
-    home: Builder(
-      builder: (context) => Center(
-        child: AntButton(
-          type: AntButtonType.primary,
-          onPressed: () => showAntMessage(
-            context,
-            const Text('Saved'),
-          ),
-          child: const Text('Save'),
-        ),
-      ),
-    ),
+// Every card.
+AntThemeData.light(
+  cardStyle: AntStyle.from(
+    borderRadius: BorderRadius.circular(4),
   ),
-);
+)
+
+// One card.
+AntCard(
+  style: AntStyle.from(
+    backgroundColor: const Color(0xFFFAFAFA),
+  ),
+  title: const Text('Harbour film'),
+)
 ```
+
+## Languages and accessibility
+
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- Give every control without text a `semanticLabel`.
+- A line around the control shows the focus.
+- Pages work up to a text size of 200 %: controls get taller.
+- The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
+
+In a widget test that draws text, load the fonts first: `setUpAll(antLoadFonts)`.
 
 ## Style presets
 
-Default is the package’s own. The others are Dart code to copy into the app: [`presets/ant_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant/code/presets/ant_presets.dart). Each link leads to one of them.
+Default is how the package looks without a preset. The others are Dart code to copy into the app: [`presets/ant_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant/code/presets/ant_presets.dart). Each link leads to one of them.
 
-- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/ant/default.md): An independent Flutter version of the open-source Ant Design: its parts for the computer and for the phone, light, dark and compact. Not affiliated with or endorsed by Ant Group.
-- [Picture book](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/ant/picture_book.md): After Ant Design’s Illustration theme: everything drawn with one thick pen, on cream paper in light mode and in chalk in dark mode, and cut out with a hard shadow.
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/ant/default.md)
+- [Picture book](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/ant/picture_book.md): Everything is drawn with one thick pen and has a hard shadow, on cream paper in light mode and as chalk in dark mode.
 
 Picture book, as an example:
 
@@ -147,7 +184,7 @@ void main() => runApp(
 );
 ```
 
-- Picture book, after [Ant Design’s Illustration theme](https://ant.design) (MIT)
+- Picture book, based on [Ant Design’s Illustration theme](https://ant.design) (MIT)
 
 - Picture book sets its words in Nunito: [the font](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant/code/assets/fonts/Nunito.ttf), listed under `fonts:` in the app’s `pubspec.yaml` ([licence](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant/code/assets/fonts/Nunito-OFL.txt)).
 
@@ -181,10 +218,10 @@ The text of each, with its code in Ant Design, is at `https://wenkaifan0720.gith
 
 ## More in Ant Design
 
-- [AntActionBar](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntActionBar-class.html): A bar over the foot of a table that says how many rows are chosen and what can be done with them.
-- [AntForm](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntForm-class.html): Fields one under another, with one size and one place for their names.
-- [AntLayout](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntLayout-class.html): The frame of an app: a side, a header, the page and a footer.
-- [AntMenu](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntMenu-class.html): The places of an app, down its side or along its top.
-- [AntSender](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntSender-class.html): Where people write to an agent, with a round button that sends.
-- [AntStyle](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntStyle-class.html): How one part looks: its fill, corners, padding and text, state by state.
-- [AntUploadPictures](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntUploadPictures-class.html): The pictures an app has taken in, in small squares, and a square for more.
+- [AntActionBar](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntActionBar-class.html): A bar at the bottom of a table or a list with actions for its selected rows.
+- [AntForm](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntForm-class.html): Fields below each other that share one size, one look and one place for their labels.
+- [AntLayout](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntLayout-class.html): The frame of an app: a side menu, a header, the page and a footer.
+- [AntMenu](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntMenu-class.html): The navigation of an app, at the side or at the top.
+- [AntSender](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntSender-class.html): A field to write a message, such as to an AI agent, with a button that sends it.
+- [AntStyle](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntStyle-class.html): The style of a component, for its `style` or, for all of its kind, for the theme, such as `AntThemeData.buttonStyle`.
+- [AntUploadPictures](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntUploadPictures-class.html): Pictures as small squares, with a button to add another one.

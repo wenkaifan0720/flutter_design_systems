@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Where the knob points, 0 to 1: here 10 to 30 °C mapped onto it.
-- `onChanged`: Called as a press, a drag or a key turns it.
-- `divisions`: The stops it snaps to: 40, half a degree each.
-- `semanticLabel`: Its name for a screen reader: Thermostat.
-- `semanticFormatter`: How a screen reader hears the value: 21.0 °C.
+- `value`: The value, from 0 to 1.
+- `onChanged`: Called as it turns; null disables it.
+- `divisions`: How many steps it has; null turns freely.
+- `semanticLabel`: The name for a screen reader.
+- `semanticFormatter`: The value as a screen reader says it.
 
 API: [StudioKnob](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioKnob-class.html)
 

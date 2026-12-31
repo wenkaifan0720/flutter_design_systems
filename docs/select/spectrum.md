@@ -59,14 +59,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The choices. Each `SpectrumPickerItem` has a value and a label, and can have a description and an icon.
-- `value`: The chosen value.
-- `onChanged`: Called with the chosen value. Null disables the field.
-- `labelText`: The label above the field.
-- `hintText`: The hint shown until something is chosen.
-- `errorText`: An error message under the field. The outline turns red.
-- `quiet`: Whether it is only words with an arrow, for a toolbar or a line of text.
-- `size`: How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`.
+- `items`: The options, in order.
+- `value`: The selected value; null for none.
+- `onChanged`: Called with the new value; null disables it.
+- `labelText`: The label.
+- `hintText`: Shown while nothing is selected.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `quiet`: Whether it has no background and is only as wide as its text.
+- `size`: The size; when null, that of its form, or medium without one.
 
 API: [SpectrumPicker](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumPicker-class.html)
 

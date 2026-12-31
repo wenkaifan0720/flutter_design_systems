@@ -51,11 +51,11 @@ void main() => runApp(
 ## Parameters
 
 - `icon`: The icon.
-- `semanticLabel`: What a screen reader calls it.
-- `onPressed`: Called on a press; null turns it off.
-- `selected`: Whether it is held down (a toggle), or null when it is not a toggle.
-- `focusNode`: Its focus node.
-- `style`: Overrides, over `CarbonThemeData.iconButtonStyle`, for its state (selected while held down): its fill (`RawStyle.backgroundColor`), a frame (`RawStyle.side`, else `RawStyle.sideColor`), its outline (square unless `RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners` give another), `RawStyle.shadows`, its overlay (`RawStyle.overlayColor`), the icon's colour (`RawStyle.iconColor`, else `RawStyle.foregroundColor`) and size (`RawStyle.iconSize`), its side (`RawStyle.minimumSize`'s shortest; `RawStyle.fixedSize`, `RawStyle.maximumSize`), its target (`RawStyle.tapTargetSize`, never under a finger's), its pointer (`RawStyle.mouseCursor`), its motion (`RawStyle.motion`) and the layers under and over it (`RawStyle.backgroundBuilder`, `RawStyle.foregroundBuilder`).
+- `semanticLabel`: What the button does, as its name for a screen reader.
+- `onPressed`: Called when pressed; null disables the button.
+- `selected`: Whether a button that switches something is on; null when it isn't one.
+- `focusNode`: The focus node; null creates one.
+- `style`: Its style, over `CarbonThemeData.iconButtonStyle`.
 
 API: [CarbonIconButton](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonIconButton-class.html)
 

@@ -66,9 +66,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `points`: Labelled values in display order.
-- `semanticLabel`: Overrides the spoken description that the chart builds from its labelled values.
-- `aspectRatio`: Controls the width relative to the plot height.
+- `points`: The values, in order.
+- `semanticLabel`: The name for a screen reader; when null, it reads all values.
+- `aspectRatio`: The width of the chart divided by its height.
 
 API: [ExpressiveLineChart](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveLineChart-class.html)
 

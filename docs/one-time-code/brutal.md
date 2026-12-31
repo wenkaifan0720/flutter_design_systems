@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the single code entry.
-- `length`: Number of digits expected.
-- `onChanged`: Receives the whole value after each edit.
+- `labelText`: The label above the cells, and the name for a screen reader.
+- `length`: The number of characters.
+- `onChanged`: Called on every change of the code.
 
 API: [BrutalCodeField](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalCodeField-class.html)
 

@@ -145,14 +145,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Holds the rows, the columns, the sorting, the current page and the selection.
-- `cellBuilder`: Builds the content of a cell.
-- `selectable`: Whether rows can be selected.
-- `onActivate`: Called when a row is opened with Enter or a double tap.
-- `flexOf`: The share of the width a column gets. By default 1.
-- `selectAllLabel`: The name of the box that selects the whole page, for a screen reader.
-- `detailBuilder`: Builds what opens below a row.
-- `style`: The feel for this table: `press` is how dark a row gets under a finger. `textStyle` and `padding` are for the cells.
+- `controller`: The rows and the columns.
+- `cellBuilder`: Builds a cell.
+- `selectable`: Whether rows can be chosen, with a checkbox before each.
+- `onActivate`: Called with a row on Enter, or when it is pressed if rows can't be chosen.
+- `flexOf`: The share of the width a column gets; null gives each 1.
+- `selectAllLabel`: The name for a screen reader of the checkbox that chooses all rows of the page; null is "Select all" in the app's language.
+- `detailBuilder`: Builds what is shown below a row when it is opened with the arrow at its start; null for a row without that.
+- `style`: Its style, over `HyperThemeData.dataTableStyle`: the background of the rows, their smallest height, the text and the space in the cells, and the mouse cursor.
 
 API: [HyperDataTable](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperDataTable-class.html)
 

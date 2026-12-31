@@ -62,11 +62,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `commands`: The commands, in the order they are shown when nothing is typed.
-- `hintText`: Shown in the field while it is empty.
-- `emptyText`: Shown when nothing answers what is typed.
-- `semanticLabel`: What a screen reader calls the palette.
-- `GlassCommand`: A command: its words, its icon, its shortcut, other words it is found by, and what it does.
+- `commands`: The commands to search.
+- `hintText`: The hint in the empty search field.
+- `emptyText`: The text when nothing is found.
+- `semanticLabel`: The name of the palette for a screen reader.
+- `GlassCommand`: One command of a `GlassCommandPalette`.
 
 API: [showGlassCommandPalette](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/showGlassCommandPalette.html)
 

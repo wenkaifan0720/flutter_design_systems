@@ -68,10 +68,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: The values, oldest first. Null leaves a gap.
-- `semanticLabel`: What the line shows, for a screen reader, such as its trend.
-- `width`: The width of the line.
-- `height`: The height of the line.
+- `values`: The values, the oldest first.
+- `semanticLabel`: The name for a screen reader; null leaves it out, for a line whose text beside it says the same.
+- `width`: The width; null fills the width there is.
+- `height`: The height.
 
 API: [AuroraSparkline](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraSparkline-class.html)
 

@@ -56,11 +56,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `segments`: The answers, each with its value and label.
-- `value`: The answer chosen.
-- `onChanged`: Receives the answer chosen.
-- `labelText`: Asks the question.
-- `helperText`: Says more under the question.
+- `segments`: The options, in order.
+- `value`: The selected value; null for none.
+- `onChanged`: Called with the new value; null disables it.
+- `labelText`: The label.
+- `helperText`: The help text under the label.
 
 API: [CivicSegmentedControl](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicSegmentedControl-class.html)
 

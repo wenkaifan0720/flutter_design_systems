@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: Total number of pages.
-- `selectedIndex`: Zero-based position of the current page.
-- `onChanged`: Receives the position requested by a dot.
+- `pageCount`: How many pages there are.
+- `selectedIndex`: The index of the current page, from 0.
+- `onChanged`: Called with the index of the pressed dot; null for dots that can't be pressed.
 
 API: [FrostedPageDots](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedPageDots-class.html)
 

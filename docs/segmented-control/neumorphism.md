@@ -57,9 +57,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `segments`: Available reporting periods in reading order.
-- `value`: Period currently selected.
-- `onChanged`: Receives the chosen period.
+- `segments`: The options, in order.
+- `value`: The value of the chosen option; null for none.
+- `onChanged`: Called with the value the user chose; null disables it.
 
 API: [NeumorphicSegmentedButton](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicSegmentedButton-class.html)
 

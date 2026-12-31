@@ -53,14 +53,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `showTime`: Whether a time belongs to the day; it is chosen beside the calendar.
-- `value`: The day; null while the field is not filled.
-- `onChanged`: Called with the day, or null when a part of it is taken away; null turns the field off.
+- `showTime`: Whether a time is chosen too.
+- `value`: The date; null while it isn't complete.
+- `onChanged`: Called with the date when it is complete, and with null when a part of it is deleted; null disables it.
 - `firstDate`: The first day that can be chosen.
 - `lastDate`: The last day that can be chosen.
-- `labelText`: Its name, over it.
-- `helperText`: A line of help under it.
-- `alwaysUse24HourFormat`: Whether the hours go to 24; as the device has it when null.
+- `labelText`: The label.
+- `helperText`: The help text under it.
+- `alwaysUse24HourFormat`: Whether it uses 24 hours; as the device does when null.
 
 API: [AntDatePicker](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntDatePicker-class.html)
 

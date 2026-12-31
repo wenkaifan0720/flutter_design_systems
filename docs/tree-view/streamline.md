@@ -59,11 +59,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The nodes.
-- `labelOf`: A node's words.
-- `iconOf`: A node's glyph; none when null.
-- `onActivate`: Called when a node is opened (Enter, or a tap on a leaf).
-- `semanticLabel`: What a screen reader calls the tree.
+- `controller`: The nodes, and which are open and selected.
+- `labelOf`: The label of a node.
+- `iconOf`: The icon of a node, usually a `StreamlineIcon`; null for none.
+- `onActivate`: Called when a row without others inside is pressed, and with Enter on any row.
+- `semanticLabel`: The name for a screen reader.
 
 API: [StreamlineTree](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineTree-class.html)
 

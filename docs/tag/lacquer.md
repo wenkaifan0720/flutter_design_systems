@@ -56,7 +56,7 @@ void main() => runApp(
 ## Parameters
 
 - `label`: Its text.
-- `tone`: Its tone.
+- `tone`: What it means, which decides its colour.
 
 API: [LacquerTag](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerTag-class.html)
 

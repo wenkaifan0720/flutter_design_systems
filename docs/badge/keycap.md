@@ -54,9 +54,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `count`: The figure; none for a dot.
-- `semanticLabel`: What a screen reader hears; the figure when null.
-- `style`: Overrides, over KeycapThemeData.tagStyle: RawStyle.backgroundColor the tab, RawStyle.foregroundColor the figure.
+- `count`: The number; null for a dot.
+- `semanticLabel`: The name for a screen reader, such as "3 new"; null reads the number.
+- `style`: The style; it overrides `KeycapThemeData.tagStyle`.
 
 API: [KeycapBadge](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapBadge-class.html)
 

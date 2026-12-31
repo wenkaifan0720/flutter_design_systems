@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `minLines`: The fewest lines the window shows.
-- `maxLines`: The most lines the window grows to; 1, the default, is one line.
-- `label`: The field's name, over its window.
-- `onChanged`: Called with the text as it changes.
+- `minLines`: The least lines it shows.
+- `maxLines`: The most lines it shows; null sets no limit.
+- `label`: The label above it.
+- `onChanged`: Called when the text changes.
 
 API: [StreamlineTextField](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineTextField-class.html)
 

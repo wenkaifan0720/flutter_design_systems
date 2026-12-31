@@ -51,10 +51,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The widget that opens the card on hover or focus.
-- `content`: What it holds.
+- `child`: The widget that the card is about.
+- `content`: Builds the content.
 - `width`: Its width.
-- `semanticLabel`: What a screen reader calls it.
+- `semanticLabel`: The name for a screen reader.
 
 API: [LacquerHoverCard](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerHoverCard-class.html)
 

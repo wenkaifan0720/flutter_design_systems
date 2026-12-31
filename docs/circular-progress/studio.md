@@ -50,8 +50,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the operation while it is running.
-- `size`: Sets the spinner size.
+- `semanticLabel`: The name for a screen reader.
+- `size`: The diameter.
 
 API: [StudioSpinner](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioSpinner-class.html)
 

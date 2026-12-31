@@ -242,14 +242,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `side`: Whose message: incoming on the tile's frosted glass at the start, outgoing (yours) in the act's ink at the end; mirrored right to left.
-- `text`: The words.
-- `position`: Where it stands in a run from one sender, from RawChatMessage.runPositionsOf: a run's messages sit close together.
-- `sender`: Who sent an incoming message, over the first of a run.
-- `time`: When it was sent, under the last of a run, in the reader's clock.
-- `status`: For yours: sending, sent, delivered, read or failed, drawn in words.
-- `onRetry`: Called by Try again on a message that failed; the message is edged in the danger red.
-- `FrostedContextMenu`: Wraps a bubble: a long press, a right click, Shift+F10 or the Menu key opens its RawMenuEntry rows (Copy, Reply, Delete, Try again) on Frosted Glass's menu panel.
+- `side`: Who sent it: `RawChatSide.outgoing` is the person who uses the app.
+- `text`: The text.
+- `position`: Its place among the messages of one sender.
+- `sender`: The name of the sender, above the first message in a row.
+- `time`: When it was sent, shown below the last message in a row.
+- `status`: The status of a message that the person sent.
+- `onRetry`: Called by the button "Try again" below a message that failed.
+- `FrostedContextMenu`: A menu that opens over `child` with a right click or a long press, with Shift+F10 or the menu key, or with an action of the screen reader.
 
 API: [FrostedMessageBubble](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedMessageBubble-class.html)
 

@@ -43,8 +43,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `builder`: Builds the sheet and receives a callback that closes it.
-- `edge`: Places the panel at the reading start or end.
+- `builder`: Builds the content of the sheet, with a function that closes it.
+- `edge`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
 
 API: [showNeumorphicSheet](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/showNeumorphicSheet.html)
 

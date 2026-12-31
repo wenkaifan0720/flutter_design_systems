@@ -51,10 +51,10 @@ void main() => runApp(
 ## Parameters
 
 - `context`: A context inside the app, below its navigator.
-- `builder`: Builds the dialog, usually an `AuroraDialog` with a title, content and actions.
-- `barrierDismissible`: Whether a tap outside closes the dialog. By default it does, unless `isAlert` is true.
-- `isAlert`: Whether the dialog needs an answer before you can go on.
-- `semanticLabel`: The name of the dialog, for a screen reader.
+- `builder`: Builds the dialog.
+- `barrierDismissible`: Whether a press outside closes the dialog. By default it does, unless `isAlert` is true.
+- `isAlert`: Whether the dialog needs an answer before the user can go on.
+- `semanticLabel`: The name of the dialog for a screen reader.
 
 API: [showAuroraDialog](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/showAuroraDialog.html)
 

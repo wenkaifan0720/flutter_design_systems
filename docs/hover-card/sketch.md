@@ -51,10 +51,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The widget that opens the card on hover or focus.
-- `content`: What it holds.
-- `width`: Its width.
-- `semanticLabel`: What a screen reader calls it.
+- `child`: The widget that opens it.
+- `content`: Builds the content.
+- `width`: The width; null uses the style's, or else 280.
+- `semanticLabel`: The name for a screen reader.
 
 API: [SketchHoverCard](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchHoverCard-class.html)
 

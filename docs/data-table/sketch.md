@@ -128,12 +128,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Its rows and columns.
-- `cell`: A cell's text for a row and a column's id.
+- `controller`: The rows and columns, with their sorting, selection and page.
+- `cell`: The text of a cell, by its row and the id of its column.
 - `selectable`: Whether rows can be chosen.
-- `onActivate`: Called when a row is opened (Enter, a double press).
-- `emptyText`: What it says with no rows; null: the app's "No results".
-- `detailBuilder`: Builds what opens below a row.
+- `onActivate`: Called with a row on Enter, or on a press when rows aren't `selectable`.
+- `emptyText`: The text of an empty table; null says "No results" in the user's language.
+- `detailBuilder`: Builds what shows below a row when it is open; null for a row that can't be opened.
 
 API: [SketchDataTable](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchDataTable-class.html)
 

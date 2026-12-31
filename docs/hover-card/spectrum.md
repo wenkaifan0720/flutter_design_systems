@@ -51,8 +51,8 @@ void main() => runApp(
 ## Parameters
 
 - `card`: Builds the content of the card.
-- `child`: The widget that opens the card when you point at it or give it the focus.
-- `width`: The width of the card.
+- `child`: The widget that the card is about.
+- `width`: The greatest width of the card; a quarter more for touch.
 
 API: [SpectrumHoverCard](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumHoverCard-class.html)
 

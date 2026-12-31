@@ -1,30 +1,29 @@
 # Picture book, a preset of Ant Design
 
-After Ant Design’s Illustration theme: everything drawn with one thick pen, on cream paper in light mode and in chalk in dark mode, and cut out with a hard shadow.
+Everything is drawn with one thick pen and has a hard shadow, on cream paper in light mode and as chalk in dark mode.
 
 - Design system: [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md)
-- After: [Ant Design’s Illustration theme](https://ant.design), MIT
+- Based on: [Ant Design’s Illustration theme](https://ant.design), MIT
 - Package: [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`
 
 ## What it changes
 
-- Lines: 1 px → 3 px
+- Outline: 1 px → 3 px
 - Card shadow: none → hard
-- Corners: 6 px → 12 px
-- Button height: 32 px → 38 px
-- Type: the system’s → Nunito
-- Page: #f5f5f5 → #fff4e0
+- Base Border Radius: 6 px → 12 px
+- Base Control Height: 32 px → 38 px
+- Typeface: the system’s → Nunito
+- Page colour: #f5f5f5 → #fff4e0
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `AntApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `AntApp` the settings that `main` gives it.
 
 ```dart
-// Picture book, a preset of Ant Design after Ant Design’s Illustration theme (MIT).
+// Picture book, a preset of Ant Design based on Ant Design’s Illustration theme (MIT).
 // Add the package first: flutter pub add ant_design_ui
 // It sets its words in Nunito: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant/code/assets/fonts/Nunito.ttf
 import 'package:ant_design_ui/ant_design_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 AntThemeData themeFor(Brightness brightness) => pictureBook(brightness);
 

@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The title of the page.
-- `leading`: A button before the title. When null, a Back button shows if there is a page to go back to.
-- `actions`: Buttons at the end of the bar.
-- `automaticallyImplyLeading`: Whether to show a Back button when there is a page to go back to.
+- `title`: The title.
+- `leading`: What is before the title, in place of the back button.
+- `actions`: The buttons at the end.
+- `automaticallyImplyLeading`: Whether it has a back button where one can go back.
 
 API: [AuroraAppBar](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraAppBar-class.html)
 

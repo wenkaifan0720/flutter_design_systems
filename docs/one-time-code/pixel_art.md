@@ -55,11 +55,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Its name for a screen reader when there is no labelText.
-- `length`: How many figures the code has, a well each.
-- `onChanged`: Called as the code changes.
-- `onCompleted`: Called once every well holds a figure.
-- `obscureText`: Whether the figures show as blocks.
+- `semanticLabel`: The name for a screen reader, when there is no `labelText`; "One-time code" in the app's language when null.
+- `length`: How many digits the code has.
+- `onChanged`: Called with the digits typed so far.
+- `onCompleted`: Called with the code when it is complete.
+- `obscureText`: Whether the digits are hidden.
 
 API: [PixelOtpField](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelOtpField-class.html)
 

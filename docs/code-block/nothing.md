@@ -54,15 +54,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `lines`: The lines, each with its number and whether it was added or removed.
-- `label`: The name of the file, above the code.
-- `lineNumbers`: Whether to show the numbers of the lines.
-- `wrap`: Whether long lines wrap. By default the block scrolls sideways, and a line fades out where it goes on.
-- `textDirection`: The direction of the lines. By default from left to right, as code runs.
-- `copyable`: Whether to show the copy button.
+- `lines`: The lines in their order.
+- `label`: What the code is, such as its language or the name of a file.
+- `lineNumbers`: Whether the lines have numbers.
+- `wrap`: Whether a long line wraps, in place of scrolling.
+- `textDirection`: The direction of the lines; null is from left to right.
+- `copyable`: Whether it has a copy button.
 - `onCopy`: Called after the code was copied.
-- `copyLabel`: The word on the copy button.
-- `copiedLabel`: The word on the copy button for a moment after a press.
+- `copyLabel`: The label of the copy button; null takes `RawWidgetsLocalizations.copyButtonLabel`, in the app's language.
+- `copiedLabel`: The label of the copy button for a moment after copying; null takes `RawWidgetsLocalizations.copiedLabel`.
 
 API: [NothingCodeBlock](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingCodeBlock-class.html)
 

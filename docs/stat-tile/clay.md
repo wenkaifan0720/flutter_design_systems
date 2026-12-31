@@ -17,10 +17,12 @@ Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub 
 ```dart
 import 'package:clay_ui/clay_ui.dart';
 
+// Side by side the tiles are equally high and their numbers have one size.
+// Where there is no room, they stand one under another.
 class ReadWeeklyFigures extends StatelessWidget {
   const ReadWeeklyFigures({super.key});
 
-  static const _tiles = [
+  static const _stats = [
     ClayStat(
       label: 'Revenue',
       value: r'$12,400',
@@ -56,27 +58,23 @@ class ReadWeeklyFigures extends StatelessWidget {
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 720),
       child: LayoutBuilder(
-        // A row of tiles on one baseline where they fit, else one under another.
         builder: (context, box) => box.maxWidth < 520
-            ? Column(
+            ? const Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, tile) in _tiles.indexed) ...[
-                    if (i > 0) const SizedBox(height: 12),
-                    tile,
-                  ],
-                ],
+                spacing: 12,
+                children: _stats,
               )
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  for (final (i, tile) in _tiles.indexed) ...[
-                    if (i > 0) const SizedBox(width: 12),
-                    Expanded(child: tile),
-                  ],
-                ],
+            : RawStatGroup(
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      for (final stat in _stats) Expanded(child: stat),
+                    ],
+                  ),
+                ),
               ),
       ),
     ),
@@ -92,16 +90,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What the figure is: Revenue, Refunds, Focus time this week.
-- `value`: The figure, written: $12,400.
-- `change`: How much it moved, without a sign: 12%. The tile draws the sign and an arrow.
-- `trend`: Which way it moved: up, down or flat.
-- `increaseIsPositive`: Whether a rise is good; false for Refunds, so its fall shows as good.
-- `comparison`: The period it is compared with: vs last month.
-- `valueParts`: The figure as runs, its units set smaller on the same baseline: 15h 45m.
-- `history`: Recent values, drawn small under the figure; the tile says the figure, not the history.
-- `historySummary`: The history's gist for a screen reader: Rising over six months.
-- `color`: Its clay: a pastel from the palette; white clay by default.
+- `label`: What the number is, such as "Revenue".
+- `value`: The number as a text.
+- `change`: How much the number changed, as text without a sign, such as "12%".
+- `trend`: Whether the number went up, went down or stayed; needed with a `change`.
+- `increaseIsPositive`: Whether a rise is good, as for sales, or bad, as for costs.
+- `comparison`: What the change is compared with, such as "vs last month".
+- `valueParts`: The number in pieces, so that its units can be smaller, such as `[RawStatValuePart('15'), RawStatValuePart.unit('h')]`; null shows `value`.
+- `history`: Earlier values for a small line chart, the oldest first.
+- `historySummary`: What the small chart shows, for a screen reader, such as "rising for 6 months".
+- `color`: The colour of the card, such as a pastel colour; null uses that of the theme.
 
 API: [ClayStat](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayStat-class.html)
 

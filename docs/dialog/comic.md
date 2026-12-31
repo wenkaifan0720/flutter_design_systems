@@ -48,13 +48,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that names the dialog.
-- `message`: Short body text.
-- `actions`: Buttons at the foot of the panel.
-- `tone`: Selects the panel’s tone.
-- `style`: Overrides the component’s themed appearance.
-- `content`: Adds widgets below the message.
-- `icon`: Adds an icon to the component.
+- `title`: The title.
+- `message`: A short text below the title.
+- `actions`: The buttons, the main one last.
+- `tone`: Its state, which adds an icon above the text; null for none.
+- `style`: Its style, over `ComicComponentThemes.dialogStyle`.
+- `content`: The content below the text, such as fields.
+- `icon`: An icon in place of that of `tone`.
 
 API: [ComicDialog](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicDialog-class.html)
 

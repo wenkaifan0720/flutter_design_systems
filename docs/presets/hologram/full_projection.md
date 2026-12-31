@@ -1,21 +1,21 @@
 # Full projection, a preset of Hologram
 
-A deep raster, a cone of light under every surface, split edges and deeper parallax.
+All effects turned up: strong scan lines, light under every panel, split edges and more depth.
 
 - Design system: [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram.md)
 - Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flutter pub add hologram_ui`
 
 ## What it changes
 
-- Raster: 100% → 200%
+- Light lines: 100% → 200%
 - Glow: 100% → 180%
 - Depth: 100% → 150%
 - Flicker: 100% → 200%
-- Rise: 100% → 150%
+- Light at the lower edge: 100% → 150%
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `HologramApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `HologramApp` the settings that `main` gives it.
 
 ```dart
 // Full projection, a preset of Hologram.

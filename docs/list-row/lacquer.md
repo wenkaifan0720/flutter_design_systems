@@ -45,16 +45,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Its text.
-- `subtitle`: A line under the title.
-- `leading`: A part at its start (a cover, an icon).
-- `trailing`: A part at its end (a menu button, a chevron).
-- `value`: A value at its end, as its own text ("Fiction").
-- `below`: A part under the text (a tag).
-- `onTap`: What a press does; null, the row is not a button.
-- `selected`: Whether it is the chosen row (a list beside its detail).
-- `semanticLabel`: Its name to a screen reader, when not its text.
-- `style`: Overrides, over `LacquerThemeData.listTileStyle`.
+- `title`: The label.
+- `subtitle`: A second line below the title.
+- `leading`: Something before the title, such as an icon or an avatar.
+- `trailing`: Something at the end, such as a menu button.
+- `value`: A text at the end, such as the current value of a setting.
+- `below`: A widget below the title and the subtitle, such as a tag.
+- `onTap`: Called when pressed; null for a row that can't be pressed.
+- `selected`: Whether it is selected.
+- `semanticLabel`: What a screen reader reads in place of the text.
+- `style`: Its style, over `LacquerThemeData.listTileStyle`.
 
 API: [LacquerListTile](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerListTile-class.html)
 

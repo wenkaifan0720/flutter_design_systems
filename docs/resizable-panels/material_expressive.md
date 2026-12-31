@@ -42,16 +42,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `first`: The start (or top) pane.
-- `second`: The end (or bottom) pane.
-- `axis`: Side by side (Axis.horizontal) or stacked.
-- `fraction`: The first pane's share of the space, when the parent holds it.
-- `initialFraction`: The first pane's share to start with, when fraction is null.
-- `onChanged`: Each new share.
-- `minFirst`: The minimum extent of the first pane.
-- `minSecond`: The minimum extent of the second pane.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Whether the drag handle takes focus when first built.
+- `first`: The pane at the start, or at the top.
+- `second`: The pane at the end, or at the bottom.
+- `axis`: Whether the panes stand side by side or below each other.
+- `fraction`: The first pane's share of the space, from 0 to 1, when you keep it yourself.
+- `initialFraction`: The first pane's share at first, when `fraction` is null.
+- `onChanged`: Called with the first pane's new share.
+- `minFirst`: The least width of the first pane, or its least height.
+- `minSecond`: The least width of the second pane, or its least height.
+- `focusNode`: The divider's focus node; null creates one.
+- `autofocus`: Whether the divider takes the focus when it first appears.
 
 API: [ExpressiveResizable](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveResizable-class.html)
 

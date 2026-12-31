@@ -57,9 +57,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading that names the condition.
-- `message`: Explanation of what the connection change means.
-- `tone`: Chooses the notice’s visual emphasis.
+- `title`: The title above the message; null for none.
+- `message`: The message.
+- `tone`: What it means, which gives it its colour.
 
 API: [ExpressiveBanner](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveBanner-class.html)
 

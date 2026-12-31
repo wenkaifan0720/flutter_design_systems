@@ -60,8 +60,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `commands`: Searchable action names and callbacks.
-- `hintText`: Prompt in the search field.
+- `commands`: The commands.
+- `hintText`: The hint in the search field; null uses "Type a command or search".
 
 API: [FrostedCommand](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedCommand-class.html)
 

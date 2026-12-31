@@ -69,14 +69,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `itemCount`: How many slides.
+- `itemCount`: The number of slides.
 - `itemBuilder`: Builds a slide.
-- `height`: The window's height.
-- `loop`: Whether the last slide turns to the first.
-- `onPageChanged`: Called with the slide turned to.
-- `controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
-- `semanticLabel`: Its name for a screen reader.
-- `style`: Overrides the component’s themed appearance for this instance.
+- `height`: The height of the slides.
+- `loop`: Whether the first slide follows the last.
+- `onPageChanged`: Called with the index of the new slide.
+- `controller`: Controls the carousel from outside, as a `PageController` does a `PageView`: `RawCarouselController.nextPage` and `RawCarouselController.animateToPage` change the slide, and `RawCarouselController.page` is the current one.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `ApplianceThemeData.displayStyle`; the slides follow its corners.
 
 API: [ApplianceCarousel](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceCarousel-class.html)
 

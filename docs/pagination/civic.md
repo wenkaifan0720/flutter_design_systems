@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: Total number of result pages.
-- `selectedIndex`: Current page, counted from 0.
-- `onPageChanged`: Receives the requested page.
+- `pageCount`: The number of pages.
+- `selectedIndex`: The index of the current page.
+- `onPageChanged`: Called with the index of the page to show; null disables it.
 
 API: [CivicPagination](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicPagination-class.html)
 

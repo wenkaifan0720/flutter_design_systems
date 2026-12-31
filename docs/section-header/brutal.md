@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Supplies the displayed text.
-- `trailing`: An action at the line's end, such as a text button.
-- `style`: Its style, over BrutalThemeData.sectionHeaderStyle.
+- `label`: The text, shown in capitals.
+- `trailing`: A widget at the end of the line, such as a text button.
+- `style`: Its style, over `BrutalThemeData.sectionHeaderStyle`.
 
 API: [BrutalSectionHeader](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalSectionHeader-class.html)
 

@@ -60,8 +60,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `commands`: Searchable action names and callbacks.
-- `hintText`: Prompt in the search field.
+- `commands`: The commands.
+- `hintText`: The text in the empty field; null uses "Search" in the user's language.
 
 API: [BrutalCommandPalette](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalCommandPalette-class.html)
 

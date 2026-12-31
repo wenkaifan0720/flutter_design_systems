@@ -57,12 +57,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What it says first.
-- `message`: More text under it.
-- `tone`: Its tone.
-- `icon`: Its icon; null: the tone's own.
-- `actions`: Buttons at its foot (text buttons).
-- `live`: Whether a screen reader says it as it arrives.
+- `title`: The title.
+- `message`: A text below the title.
+- `tone`: What the message means, which decides its colour and icon.
+- `icon`: The icon; null uses that of the `tone`.
+- `actions`: Buttons below the text.
+- `live`: Whether a screen reader reads it as soon as it appears.
 
 API: [LacquerBanner](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerBanner-class.html)
 

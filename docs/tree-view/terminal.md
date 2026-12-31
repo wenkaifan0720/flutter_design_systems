@@ -16,7 +16,6 @@ Package: [`terminal_ui`](https://pub.dev/packages/terminal_ui), added with `flut
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class BrowseFolders extends StatefulWidget {
   const BrowseFolders({super.key});
@@ -58,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Holds the tree, its expanded branches and its selection.
-- `labelOf`: Returns a readable name for an item.
-- `onActivate`: Runs when the reader opens a row or node.
-- `semanticLabel`: Names the component for a screen reader.
+- `controller`: The entries, and which are open and selected.
+- `labelOf`: The name of an entry.
+- `onActivate`: Called with an entry without children when it is pressed.
+- `semanticLabel`: The name for a screen reader.
 
 API: [TermTree](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermTree-class.html)
 

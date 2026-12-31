@@ -42,15 +42,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
-- `first`: The pane at the start, or the top.
-- `second`: The pane at the end, or the bottom.
-- `axis`: Side by side, or one over the other.
-- `initialFraction`: The first pane's share at the start.
-- `minFirst`: The minimum extent of the first pane.
-- `minSecond`: The minimum extent of the second pane.
-- `onChanged`: Told the first pane's share as it moves.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `first`: The area at the start or the top.
+- `second`: The area at the end or the bottom.
+- `axis`: Whether they are side by side or one below the other.
+- `initialFraction`: The part of the space that `first` has at the beginning, from 0 to 1.
+- `minFirst`: The least width or height of `first`.
+- `minSecond`: The least width or height of `second`.
+- `onChanged`: Called with the new part of `first`, from 0 to 1, while it changes.
 
 API: [Fluent2Resizable](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Resizable-class.html)
 

@@ -49,6 +49,13 @@ void main() => runApp(
 
 ## Parameters
 
+- `context`: A context inside the app.
+- `message`: The text of the toast.
+- `title`: A title above the text.
+- `actionLabel`: The label of the button, such as "Undo".
+- `onAction`: Called when the button is pressed.
+- `semanticLabel`: What a screen reader reads instead of the text.
+
 API: [showKeycapToast](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/showKeycapToast.html)
 
 ## Shared behaviour

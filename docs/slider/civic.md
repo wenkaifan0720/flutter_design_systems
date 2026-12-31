@@ -48,13 +48,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The value.
-- `onChanged`: Receives the value as it moves.
-- `min`: The track’s start.
-- `max`: The track’s end.
-- `divisions`: How many steps the track has.
-- `labelText`: Asks for the value.
-- `valueLabel`: Says the value as text, over the track and to a screen reader.
+- `value`: The value, between `min` and `max`.
+- `onChanged`: Called with the new value while it changes; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `divisions`: How many steps there are; null for none.
+- `labelText`: The label.
+- `valueLabel`: Writes a value, such as "40 minutes", also for a screen reader; a number when null.
 
 API: [CivicSlider](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicSlider-class.html)
 

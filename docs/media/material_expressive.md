@@ -204,15 +204,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `image`: The picture: an asset, a file, the network or bytes in memory, as Image.image takes it. the placeholder shows while it loads, when it fails, and when this is null.
-- `aspectRatio`: Sets the ratio of frame width to height.
-- `fit`: How the picture fills its box.
-- `alignment`: Positions the image inside its frame.
-- `corner`: The corner the box is rounded by, on the theme's corner scale.
-- `placeholder`: What shows while the picture is loading or missing.
-- `semanticLabel`: Describes the picture independently of its fallback.
-- `style`: Stateful visual overrides for the image frame and fallback icon.
-- `shape`: The library shape the picture is masked by (ExpressiveMedia.shaped).
+- `image`: The picture; null shows the `placeholder`.
+- `aspectRatio`: The width divided by the height; when null, it fills the space.
+- `fit`: How the picture fills its frame.
+- `alignment`: What stays in view when the picture is cropped.
+- `corner`: The corners.
+- `placeholder`: What shows while the picture loads and when it fails; an `ExpressiveImagePlaceholder` when null.
+- `semanticLabel`: What the picture shows, for a screen reader.
+- `style`: Its style, over `ExpressiveThemeData.imageTheme`.
+- `shape`: The shape; null for a rectangle.
 
 API: [ExpressiveMedia](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveMedia-class.html)
 

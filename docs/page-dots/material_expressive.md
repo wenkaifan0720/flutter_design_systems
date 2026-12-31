@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: Total number of pages.
-- `page`: Zero-based position of the current page.
-- `onChanged`: Receives the position requested by a dot.
+- `pageCount`: The number of pages.
+- `page`: The current page, counted from 0.
+- `onChanged`: Called with the index of a page the user chooses; null for dots that can't be pressed.
 
 API: [ExpressivePageDots](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressivePageDots-class.html)
 

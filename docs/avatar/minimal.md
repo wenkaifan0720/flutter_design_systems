@@ -56,11 +56,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `name`: Names the person and supplies the fallback initials where supported.
-- `size`: Its diameter.
-- `image`: A placeholder picture in place of the initials.
-- `photo`: Their photograph, over the initials once it loads.
-- `style`: This avatar's style, over components.avatar.
+- `name`: The person's name: gives the initials, and is the name for a screen reader.
+- `size`: Its width and height.
+- `image`: A drawn picture in place of the initials.
+- `photo`: A photo.
+- `style`: Its style, over `MinimalComponentThemes.avatar`.
 
 API: [MinimalAvatar](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalAvatar-class.html)
 

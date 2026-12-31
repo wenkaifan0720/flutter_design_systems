@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the single code entry.
-- `length`: Number of digits expected.
-- `onChanged`: Receives the whole value after each edit.
+- `labelText`: The label.
+- `length`: The number of digits.
+- `onChanged`: Called when the code changes.
 
 API: [ComicInputOtp](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicInputOtp-class.html)
 

@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the single code entry.
-- `length`: Number of digits expected.
-- `onChanged`: Receives the whole value after each edit.
+- `semanticLabel`: The name for a screen reader; null says "One-time code" in the user's language.
+- `length`: The number of characters.
+- `onChanged`: Called as the code changes.
 
 API: [ApplianceOtpField](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceOtpField-class.html)
 

@@ -51,21 +51,21 @@ void main() => runApp(
 
 ## Parameters
 
-- `size`: How large it is: 14, 20 or 32.
-- `spinning`: Whether it shows, for one over a `child`.
-- `description`: Words under it.
-- `semanticLabel`: What a screen reader calls it; the localized "Loading" when null.
-- `child`: What waits.
+- `size`: The size: 14, 20 or 32; on a phone 20, 32 or 48.
+- `spinning`: Whether it is shown.
+- `description`: A text below it.
+- `semanticLabel`: The name for a screen reader; "Loading" in the app's language when null.
+- `child`: What is loading.
 
 API: [AntSpin](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntSpin-class.html)
 
 ## Parameters of AntProgress.circle
 
-- `value`: How far it has come, 0 to 1; null when nobody knows.
-- `status`: How it stands; `AntProgressStatus.success` once it is full when null.
-- `showInfo`: Whether the share stands beside it, or in it; on a computer when null.
-- `dimension`: How wide a ring is, where `size` does not fit.
-- `thickness`: How thick the line is; by its size when null.
+- `value`: How much is done, from 0 to 1; null when that isn't known.
+- `status`: The state.
+- `showInfo`: Whether the percentage is shown; only on a desktop when null.
+- `dimension`: The width of a ring, instead of that of `size`.
+- `thickness`: The thickness; by the size when null.
 
 API: [AntProgress.circle](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntProgress/circle.html)
 

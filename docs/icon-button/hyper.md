@@ -50,11 +50,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: The icon, usually a `HyperIcon`.
-- `semanticLabel`: What the button does, for a screen reader.
-- `onPressed`: Called when the button is pressed. Null disables it.
-- `isSelected`: Whether a toggle is on. A toggle that is on has the accent. Null makes it a plain button.
-- `style`: The feel for this button: `accent` colours it when it is selected, `corners` is how round it is, and `press` how dark it gets under a finger.
+- `icon`: The icon.
+- `semanticLabel`: The name for a screen reader.
+- `onPressed`: Called when pressed; null disables it.
+- `isSelected`: Whether it is on; null for a button that is never on or off.
+- `style`: Its style, over `HyperThemeData.iconButtonStyle`: the background, the outline, the icon and its size, the corners, the smallest size and the mouse cursor.
 
 API: [HyperIconButton](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperIconButton-class.html)
 

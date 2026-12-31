@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the quantity being adjusted.
-- `min`: Smallest quantity allowed.
-- `step`: Changes the quantity by one copy.
-- `value`: Current number of copies.
-- `onChanged`: Keeps the field and the total in sync.
+- `labelText`: The label of a form field, and the name for a screen reader.
+- `min`: The least number.
+- `step`: How much a press changes it.
+- `value`: The number.
+- `onChanged`: Called with the new number; null disables it.
 
 API: [LedgerStepper](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerStepper-class.html)
 

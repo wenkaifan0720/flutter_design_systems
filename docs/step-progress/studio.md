@@ -60,8 +60,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: Step labels in the order they are completed.
-- `currentStep`: Zero-based index of the current step.
+- `steps`: The names of the steps, in order: each a `Text` or any widget.
+- `currentStep`: The index of the current step.
 
 API: [StudioStepProgress](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioStepProgress-class.html)
 

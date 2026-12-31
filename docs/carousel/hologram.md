@@ -72,19 +72,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `itemCount`: How many slides.
+- `itemCount`: The number of slides.
 - `itemBuilder`: Builds a slide.
-- `controller`: Turns it from outside: a `HologramCarouselController`.
-- `initialPage`: The slide it starts on.
-- `aspectRatio`: The frame's width over its height.
-- `loop`: Whether the last slide turns on to the first.
-- `autoplayInterval`: How long each slide stays when it plays by itself; null: it does not.
-- `onPageChanged`: Called with the slide shown.
-- `semanticLabel`: What a screen reader calls it.
-- `showControls`: Whether the keys and pips show under the frame.
-- `playLabel`: What a screen reader calls the key that plays it.
-- `pauseLabel`: What a screen reader calls the key that pauses it.
-- `style`: Overrides, over `HologramThemeData.carouselStyle`: the frame's light (`sideColor`) and corners (`borderRadius`).
+- `controller`: Moves it from code.
+- `initialPage`: The index of the first slide to show.
+- `aspectRatio`: The width of the slides divided by their height.
+- `loop`: Whether the first slide follows the last one.
+- `autoplayInterval`: How long each slide stays before the next one comes; null doesn't change them.
+- `onPageChanged`: Called with the index of the new slide.
+- `semanticLabel`: The name for a screen reader.
+- `showControls`: Whether the buttons and dots are shown.
+- `playLabel`: The name of the button that starts it, for a screen reader.
+- `pauseLabel`: The name of the button that pauses it, for a screen reader.
+- `style`: Its style, over `HologramThemeData.carouselStyle`.
 
 API: [HologramCarousel](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramCarousel-class.html)
 

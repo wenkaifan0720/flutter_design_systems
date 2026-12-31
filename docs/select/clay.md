@@ -59,10 +59,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The label above the key.
-- `items`: The choices.
-- `value`: The chosen value; hint shows when null.
-- `onChanged`: Called with the value chosen; null turns it off.
+- `labelText`: The label above it.
+- `items`: The options, in order.
+- `value`: The chosen value; null shows `hintText`.
+- `onChanged`: Called with the value the user chose; null disables it.
 
 API: [ClaySelect](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClaySelect-class.html)
 

@@ -56,12 +56,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: Called when the key is pressed; null turns it off.
-- `child`: The label: usually a `Text`.
-- `icon`: A glyph before the label: usually a `PixelIcon`.
-- `onLongPress`: Called when the key is held.
-- `isDestructiveAction`: Whether the action destroys something: the danger colour.
-- `style`: Overrides for this key, over the theme's `buttonStyle`.
+- `onPressed`: Called when pressed; null disables it.
+- `child`: The label, usually a `Text`.
+- `icon`: An icon before the label, usually a `PixelIcon`.
+- `onLongPress`: Called on a long press.
+- `isDestructiveAction`: Whether the action destroys something.
+- `style`: Its style, over `PixelThemeData.buttonStyle`.
 
 API: [PixelButton](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelButton-class.html)
 

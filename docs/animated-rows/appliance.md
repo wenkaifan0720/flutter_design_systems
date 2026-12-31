@@ -82,10 +82,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows as they are now, in order.
-- `keyOf`: What tells one row from another, when the items themselves do not.
-- `itemBuilder`: Builds a row.
-- `spacing`: Space between rows.
+- `items`: The items, in order.
+- `keyOf`: What tells one item from another, the same in the old and the new list; null uses the item itself.
+- `itemBuilder`: Builds the row of an item.
+- `spacing`: The space between two rows.
 
 API: [ApplianceAnimatedRows](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceAnimatedRows-class.html)
 

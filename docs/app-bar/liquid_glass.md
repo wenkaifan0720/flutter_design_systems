@@ -63,13 +63,13 @@ void main() => runApp(
 ## Parameters
 
 - `title`: The title, mostly a `Text`: 17 points semibold, or 15 over a `subtitle`; 34 points bold when `large`.
-- `subtitle`: Words under the small title, 12 points in a soft grey.
-- `leading`: What lies at the start: groups of buttons.
-- `trailing`: What lies at the end: groups of buttons.
-- `large`: Whether the title stands large under the buttons.
-- `smallTitle`: Whether the small title shows in the middle of the bar; with `large`, once the large one has gone under the buttons. Off where something else holds the middle, as an iPad's tabs along the top do; without `large` the title then has a line of its own under the buttons.
+- `subtitle`: A small grey text under the title, on one line.
+- `leading`: What is at the start: groups of buttons.
+- `trailing`: What is at the end: groups of buttons.
+- `large`: Whether the title stands large under the buttons, or with `titleInRow` beside them.
+- `smallTitle`: Whether the small title shows in the middle of the bar; with `large`, once the large one has gone under the buttons.
 - `controller`: What scrolls under the bar, for a `large` title to go up with it, and for the soft edge to come once something is under the bar.
-- `edge`: Whether what scrolls under the bar is blurred and veiled, so that the bar stands clear of it, as on iOS.
+- `scrollEdge`: Whether the content that scrolls under the bar is blurred, so that the bar stays easy to read, as on iOS.
 
 API: [GlassNavigationBar](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassNavigationBar-class.html)
 

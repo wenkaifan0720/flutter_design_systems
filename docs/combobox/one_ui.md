@@ -56,19 +56,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The choices. Typing filters them.
+- `options`: The options.
 - `displayStringForOption`: The text of an option.
-- `onSelected`: Called with the chosen option.
-- `value`: The chosen option, with a check in the list.
-- `labelText`: The label above the field.
-- `hintText`: The hint in an empty field.
-- `helperText`: Help under the field.
-- `errorText`: An error message under the field. The line under the field turns red.
-- `enabled`: Whether the field can be used.
-- `requireSelection`: Whether only one of the options is accepted. Any other text is removed when you leave the field.
-- `isOptionEnabled`: Decides which options can be chosen.
-- `controller`: The controller of the text. By default the field has its own.
-- `focusNode`: The focus node of the field.
+- `onSelected`: Called with the chosen option; null disables it.
+- `value`: The chosen option.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, in place of `helperText`.
+- `enabled`: Whether it can be used.
+- `requireSelection`: Whether a text that is no option is replaced by the last chosen one when the field loses the focus.
+- `isOptionEnabled`: Whether an option can be chosen; null allows all.
+- `controller`: The text controller; null creates one.
+- `focusNode`: The focus node; null creates one.
 
 API: [OneCombobox](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneCombobox-class.html)
 

@@ -64,15 +64,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Its text; its own when null.
-- `focusNode`: Its focus; its own when null.
-- `labelText`: Its name, over it.
-- `hintText`: Words in the empty field.
-- `semanticLabel`: Its name for a screen reader, where no `labelText` shows one; "Search" in the reader's language when null.
-- `onChanged`: Called with the text as it changes.
-- `onSubmitted`: Called with the text on Enter.
+- `controller`: The controller of the text; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `labelText`: The label.
+- `hintText`: Shown while it is empty.
+- `semanticLabel`: The name for a screen reader; `labelText` when null, or "Search" in the app's language without one.
+- `onChanged`: Called with the text when it changes, also when it is cleared.
+- `onSubmitted`: Called with the text when Enter is pressed.
 - `enabled`: Whether it can be used.
-- `autofocus`: Whether it takes the focus when the page opens.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [WeSearchField](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeSearchField-class.html)
 

@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the single code entry.
-- `length`: Number of digits expected.
-- `onChanged`: Receives the whole value after each edit.
+- `labelText`: The label above it.
+- `length`: How many characters the code has.
+- `onChanged`: Called with the code after each character.
 
 API: [RetroDesktopInputOtp](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopInputOtp-class.html)
 

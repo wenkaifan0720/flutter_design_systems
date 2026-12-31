@@ -61,10 +61,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the collection of selected tags.
-- `options`: Labels available to attach.
-- `selected`: Labels already on the draft.
-- `onChanged`: Receives the updated collection after an addition or removal.
+- `semanticLabel`: The name for a screen reader; when null, the surrounding form field's label.
+- `options`: The options, in order.
+- `selected`: The values of the chosen options, in the order they were chosen.
+- `onChanged`: Called with the new values; null disables the field.
 
 API: [Fluent2MultiSelect](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2MultiSelect-class.html)
 

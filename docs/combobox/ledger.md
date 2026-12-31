@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the field.
-- `options`: The three city suggestions.
-- `onSelected`: Commits the chosen city to the destination.
+- `labelText`: The label above it.
+- `options`: The options, without a `search`.
+- `onSelected`: Called with the option that is chosen.
 
 API: [LedgerCombobox](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerCombobox-class.html)
 

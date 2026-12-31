@@ -48,13 +48,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The value the dial points at: 21 °C. A press or a drag points it at the pointer; null turns it off.
-- `min, max, step`: The scale round the arc: 10 to 30 °C by half degrees.
-- `pageStep`: Page Up and Page Down's change; null: a tenth of the range.
-- `format`: How the value is written in the middle, at the arc's ends and to a screen reader: '21.5 °C'.
-- `label`: What it sets, under the value: Living room. A screen reader hears it as the name unless semanticLabel is given.
-- `size`: The dial's width and height.
-- `(look)`: The gauge's glass tube bent to an open arc, filled to the value with the iris hue under the tube's sheen, and the slider's white knob riding it; the value inside the arc in the stat figures, the label under it. Held by the keys the frost round the knob clears and the knob grows, as the slider's does; in error the hue turns coral and the value takes the over text colour.
+- `value`: The value, between `min` and `max`.
+- `onChanged`: Called with each new value; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `step`: How much the arrow keys and a drag change it.
+- `pageStep`: How much Page Up and Page Down change it; null for a tenth of the scale.
+- `format`: Writes the value, in the middle, at the ends of the scale and for a screen reader; null writes only the number.
+- `label`: What the value is, below it.
+- `size`: Its width and height.
 
 API: [FrostedDialPicker](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedDialPicker-class.html)
 

@@ -45,13 +45,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The first line of the row.
-- `description`: A second line in a softer grey.
-- `leading`: An icon or avatar before the text.
-- `trailing`: A value, icon or control at the end of the row.
-- `onPressed`: Called when the row is tapped. Without it the row is not a button.
-- `isSelected`: Whether this is the chosen row.
-- `enabled`: Whether the row can be used.
+- `title`: The title.
+- `description`: A second line below the title.
+- `leading`: Something before the title, such as an icon or an avatar.
+- `trailing`: Something at the end, such as a text or a button.
+- `onPressed`: Called when pressed; null for a row that only shows something.
+- `isSelected`: Whether it is selected.
+- `enabled`: Whether it can be used.
 
 API: [SpectrumListTile](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumListTile-class.html)
 

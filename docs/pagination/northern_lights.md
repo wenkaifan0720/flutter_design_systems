@@ -55,10 +55,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `page`: The current page, counted from 0.
-- `pageCount`: The number of pages.
-- `onChanged`: Called with the chosen page. Null disables the buttons.
-- `semanticLabel`: The name of the page buttons, for a screen reader.
+- `page`: The open page, from 0.
+- `pageCount`: How many pages there are.
+- `onChanged`: Called with the page to open; null disables it.
+- `semanticLabel`: The name for a screen reader.
 
 API: [AuroraPagination](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraPagination-class.html)
 

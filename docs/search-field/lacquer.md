@@ -59,15 +59,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Its text; the field makes its own when null.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `hintText`: What the empty field says; null: "Search".
-- `onChanged`: Called as the query changes, and with '' when it is cleared.
-- `onSubmitted`: Called on the keyboard's search key.
-- `enabled`: Whether it takes input.
-- `autofocus`: Requests focus when the control first appears.
-- `semanticLabel`: Its name to a screen reader; null: `hintText`.
-- `style`: Overrides, over `LacquerThemeData.textFieldStyle`.
+- `controller`: The controller of the text; null creates one.
+- `focusNode`: The focus node; null creates one.
+- `hintText`: Shown while it is empty; "Search" in the app's language when null.
+- `onChanged`: Called when the text changes, also with an empty text when it is cleared.
+- `onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
+- `enabled`: Whether it can be used.
+- `autofocus`: Whether it takes the focus when it first appears.
+- `semanticLabel`: The name for a screen reader; `hintText` when null.
+- `style`: Its style, over `LacquerThemeData.textFieldStyle`.
 
 API: [LacquerSearchField](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerSearchField-class.html)
 

@@ -59,16 +59,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The choices.
-- `value`: The chosen value; null shows `hintText`.
-- `onChanged`: Called with a new choice; null turns the select off.
-- `labelText`: The text over the select.
-- `semanticLabel`: The select's name for a screen reader, when there is no `labelText`.
-- `hintText`: The text shown while nothing is chosen.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `style`: Overrides, over `LacquerThemeData.selectStyle`.
+- `items`: The options, in order.
+- `value`: The value of the chosen option; null when there is none.
+- `onChanged`: Called with the new value; null disables it.
+- `labelText`: The label above it.
+- `semanticLabel`: The name for a screen reader, when there is no `labelText`.
+- `hintText`: Shown while nothing is selected.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `focusNode`: The focus node; null creates one.
+- `style`: Its style, over `LacquerThemeData.selectStyle`.
 
 API: [LacquerSelect](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerSelect-class.html)
 

@@ -53,11 +53,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Whether the switch is on.
-- `onChanged`: Called with the new value. Null disables the switch.
-- `label`: The text beside the switch. Pressing it turns the switch as well.
-- `semanticLabel`: The name of the switch for a screen reader, when there is no label.
-- `style`: The feel for this switch: `accent` colours the track when it is on, and `corners: 0` makes track and knob square.
+- `value`: Whether it is on.
+- `onChanged`: Called with the new value; null disables it.
+- `label`: The label beside it, which can be pressed too.
+- `semanticLabel`: The name for a screen reader; null reads the `label`.
+- `style`: Its style, over `HyperThemeData.switchStyle`: the track, the knob (`HyperStyle.iconColor`), the text and the mouse cursor.
 
 API: [HyperSwitch](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperSwitch-class.html)
 

@@ -65,9 +65,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The destinations in reading order.
-- `selectedIndex`: Zero-based index of the visible page.
-- `onDestinationSelected`: Receives the index of the chosen destination.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the pressed destination, in place of its own `onPressed`.
 
 API: [ComicNavigationDrawer](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicNavigationDrawer-class.html)
 

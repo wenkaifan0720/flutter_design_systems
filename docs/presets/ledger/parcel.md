@@ -1,27 +1,26 @@
 # Parcel, a preset of Ledger
 
-A parcel in brown paper: kraft pages and paler slips, typewritten labels, fields and buttons under serif headings, dash leaders, a worn box stamp, torn tear lines and squared corners.
+Like a parcel in brown paper: typewriter text under serif headings, dashes in place of dots, torn edges and square corners.
 
 - Design system: [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md)
-- After: [Ephemera’s Kraft theme](https://ephemera.kerrshift.com), MIT
+- Based on: [Ephemera’s Kraft theme](https://ephemera.kerrshift.com), MIT
 - Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter pub add ledger_ui`
 
 ## What it changes
 
-- Corners: 6 px → 4 px
+- Corner radius: 6 px → 4 px
 - Slip edge: perforated → torn
 - Leaders: dots → dashes
 - Stamp: round → box
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `LedgerApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `LedgerApp` the settings that `main` gives it.
 
 ```dart
-// Parcel, a preset of Ledger after Ephemera’s Kraft theme (MIT).
+// Parcel, a preset of Ledger based on Ephemera’s Kraft theme (MIT).
 // Add the package first: flutter pub add ledger_ui
 import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 LedgerThemeData themeFor(Brightness brightness) =>
     parcelStyle(parcelColors(brightness));

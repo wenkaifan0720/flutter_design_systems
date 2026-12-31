@@ -59,12 +59,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Primary prompt inside the zone.
-- `subtitle`: Accepted formats or size limit hint.
-- `buttonLabel`: Action button label.
-- `files`: Currently selected file names.
-- `onPick`: Callback to open a file picker; null disables the zone.
-- `style`: Overrides, over `CyberdeckThemeData.cardStyle`.
+- `title`: What to choose.
+- `subtitle`: More text below the title, such as which files are allowed.
+- `buttonLabel`: The label of its button.
+- `files`: The chosen files, one below the other.
+- `onPick`: Called to open a file picker; null disables it.
+- `style`: Its style, over `CyberdeckThemeData.fileUploadStyle` and `CyberdeckThemeData.cardStyle`.
 
 API: [CyberdeckFileUpload](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckFileUpload-class.html)
 

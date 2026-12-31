@@ -101,11 +101,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `images`: The pictures the viewer turns through, from an ImageProvider or a builder.
-- `index`: Which of them this small picture shows.
-- `child`: Your own small picture, in place of the image’s.
-- `onPressed`: What a press does; null opens the viewer.
-- `semanticLabel`: What a screen reader says; null reads the picture’s title.
+- `images`: The images in the viewer.
+- `index`: The index of this one in `images`.
+- `child`: A widget in place of the small picture.
+- `onPressed`: Called when it is pressed; null opens the viewer.
+- `semanticLabel`: The name for a screen reader; null uses the title of the image.
 
 API: [ApplianceThumbnail](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceThumbnail-class.html)
 

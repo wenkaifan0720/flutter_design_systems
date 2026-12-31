@@ -83,8 +83,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: Waiting, working, needs you, paused, done or failed.
-- `semanticLabel`: What a screen reader says in place of the state.
+- `state`: How far the work is.
+- `semanticLabel`: The name for a screen reader; null says the state in the app's language, and an empty text says nothing.
 
 API: [RetroDesktopWorkMark](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopWorkMark-class.html)
 

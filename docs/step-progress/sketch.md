@@ -60,8 +60,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The steps' names, in order.
-- `currentStep`: The step the reader is on, from 0; `steps`.length when all are done.
+- `steps`: The names of the steps, in order, usually `Text`s.
+- `currentStep`: The index of the current step, or the length of `steps` when all are finished.
 
 API: [SketchStepProgress](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchStepProgress-class.html)
 

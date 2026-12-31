@@ -67,14 +67,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The series (RawChartSeries), each a list of RawChartPoint(x, y).
-- `semanticLabel`: What a screen reader calls the chart.
-- `formatX`: Writes an x value ("4 y").
-- `formatY`: Writes a y value; or valueFormat.
-- `valueFormat`: Writes the y values with their unit (" kg").
-- `height`: The chart's height.
-- `onShowTable`: Adds "Show data table" for a screen reader.
-- `interaction`: What a tap or a drag does; hoverOnly lets a tap reach a card that holds it.
+- `series`: The points.
+- `semanticLabel`: The name for a screen reader.
+- `formatX`: Writes a value of the horizontal axis; null writes only the number.
+- `formatY`: Writes a value of the vertical axis, in place of `valueFormat`.
+- `valueFormat`: How the values of the vertical axis are written, such as with a unit; null writes only the number.
+- `height`: The height, without the names of the series below it.
+- `onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
+- `interaction`: Whether a tap and a drag pick a point, or go to what is around the chart.
 
 API: [LedgerScatterChart](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerScatterChart-class.html)
 

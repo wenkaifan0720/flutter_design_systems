@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the setting in both states.
-- `value`: Whether reminders are on.
-- `onChanged`: Applies the new setting immediately.
+- `semanticLabel`: The name for a screen reader, where no text beside it gives one.
+- `value`: Whether it is on.
+- `onChanged`: Called with the next value; null disables the switch.
 
 API: [GlossSwitch](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossSwitch-class.html)
 

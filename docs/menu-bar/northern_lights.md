@@ -67,8 +67,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `menus`: The menus. Each is an `AuroraMenuEntry` whose `children` are its items; an item can have a `shortcut` or `isDestructiveAction`.
-- `semanticLabel`: The name of the bar, for a screen reader.
+- `menus`: The menus, each with its entries.
+- `semanticLabel`: The name for a screen reader.
 
 API: [AuroraMenuBar](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraMenuBar-class.html)
 

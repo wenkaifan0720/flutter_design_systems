@@ -70,11 +70,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The columns. Each `SpectrumTableColumn` has a label.
-- `rows`: The rows, with one widget for each column.
-- `semanticLabel`: The name of the table, for a screen reader.
-- `density`: How much room the rows have.
-- `quiet`: Whether there is no frame round the table.
+- `columns`: The columns.
+- `rows`: The rows.
+- `semanticLabel`: The name for a screen reader.
+- `density`: The height of the rows.
+- `quiet`: Whether it has no border at the sides and no background.
 
 API: [SpectrumTable](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumTable-class.html)
 

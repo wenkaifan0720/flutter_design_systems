@@ -62,10 +62,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: The icon on the button.
-- `onPressed`: Called when the button is pressed. Null disables it.
-- `semanticLabel`: The name of the action for a screen reader, when there is no label.
-- `label`: The text beside the icon.
+- `icon`: The icon.
+- `onPressed`: Called when pressed; null disables it.
+- `semanticLabel`: The name for a screen reader; needed without a `label`.
+- `label`: A label after the icon; null for none.
 
 API: [SpectrumFloatingActionButton](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumFloatingActionButton-class.html)
 

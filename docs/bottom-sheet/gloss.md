@@ -40,8 +40,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading at the top of the panel.
-- `builder`: Builds the content inside the sheet.
+- `title`: The title of the sheet.
+- `builder`: Builds the content of the sheet.
 
 API: [showGlossSheet](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/showGlossSheet.html)
 

@@ -1,20 +1,20 @@
 # Lab bench, a preset of Appliance
 
-An instrument: smooth cool-white plastic, a cobalt signal, tighter corners, ring lamps, compact controls.
+Like a laboratory instrument: smooth white plastic with cobalt blue as the accent, small corners, lamps like rings and compact controls.
 
 - Design system: [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md)
 - Package: [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`
 
 ## What it changes
 
-- Corners: 12 px → 9 px
-- Controls: standard → compact
-- Plastic: grain → smooth
+- Corner radius: 10 px → 8 px
+- Control size: standard → compact
+- Surface: grain → smooth
 - Lamps: dot → ring
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `ApplianceApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `ApplianceApp` the settings that `main` gives it.
 
 ```dart
 // Lab bench, a preset of Appliance.

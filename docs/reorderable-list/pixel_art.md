@@ -65,11 +65,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows.
-- `onReorder`: Called to move a row from one place to another.
-- `labelOf`: A row's label.
-- `itemBuilder`: Builds a row's own content in place of its label.
-- `longPressToDrag`: Whether a long press on the row lifts it, as well as its handle.
+- `items`: The items, in order.
+- `onReorder`: Called to move the item at `from` to `to`.
+- `labelOf`: The name of an item.
+- `itemBuilder`: Builds the content of a row, without its handle.
+- `longPressToDrag`: Whether a long press on a row moves it.
 
 API: [PixelReorderableList](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelReorderableList-class.html)
 

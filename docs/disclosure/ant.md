@@ -49,10 +49,10 @@ void main() => runApp(
 ## Parameters
 
 - `panels`: The panels.
-- `ghost`: Whether it has no ground and no lines at all.
-- `arrowAtEnd`: Whether the arrow stands at the title's end; on a phone it always does.
-- `expanded`: The open ones; its own state when null.
-- `onExpansionChanged`: Called with the ones that are to be open.
+- `ghost`: Whether it has no background and no lines.
+- `arrowAtEnd`: Whether the arrow is at the end of the title, as it always is on a phone.
+- `expanded`: The values of the open ones; when null, it keeps them itself.
+- `onExpansionChanged`: Called with the values that should be open when a title is pressed.
 
 API: [AntCollapse](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntCollapse-class.html)
 

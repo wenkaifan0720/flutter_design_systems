@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The main action's label.
-- `onPressed`: The main action; null disables the main part (the menu stays).
+- `label`: The label of the first button.
+- `onPressed`: Called when the first button is pressed; null disables it, but not the menu.
 - `actions`: The menu's actions.
-- `menuLabel`: What a screen reader calls the menu part.
+- `menuLabel`: The name of the menu's button for a screen reader.
 
 API: [ClaySplitButton](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClaySplitButton-class.html)
 

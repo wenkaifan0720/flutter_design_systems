@@ -1,25 +1,24 @@
 # Paper, a preset of Minimal
 
-A sheet of warm paper: a cream page, terracotta, 12 px corners, roomy 44 px controls, 22 px choices and rows apart by space.
+A cream page with terracotta as the accent, round corners, tall controls, and space in place of lines between rows.
 
 - Design system: [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md)
 - Package: [`minimal_ui`](https://pub.dev/packages/minimal_ui), added with `flutter pub add minimal_ui`
 
 ## What it changes
 
-- Corners: 8 px → 12 px
-- Controls: standard → large
+- Corner radius: 8 px → 12 px
+- Control size: standard → large
 - Between rows: a line → space
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `MinimalApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `MinimalApp` the settings that `main` gives it.
 
 ```dart
 // Paper, a preset of Minimal.
 // Add the package first: flutter pub add minimal_ui
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 MinimalThemeData themeFor(Brightness brightness) =>
     paperStyle(paperColors(brightness));

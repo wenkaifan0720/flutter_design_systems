@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `segments`: The choices, two to five.
-- `value`: The current value.
-- `onChanged`: Called with a new choice; null turns the control off.
-- `semanticLabel`: The control's name, for a screen reader.
-- `style`: Overrides, over `CyberdeckThemeData.segmentedButtonStyle`.
+- `segments`: The segments, two to five of them.
+- `value`: The chosen value.
+- `onChanged`: Called with the new value; null disables it.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `CyberdeckThemeData.segmentedButtonStyle`.
 
 API: [CyberdeckSegmentedButton](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckSegmentedButton-class.html)
 

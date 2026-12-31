@@ -81,10 +81,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll controller of the list.
-- `newCount`: How many rows came while the reader was elsewhere.
-- `onFollowingChanged`: Receives whether the list follows its end.
-- `child`: The list.
+- `controller`: The controller of the scroll view in `child`.
+- `newCount`: How many rows are new since the user scrolled away, shown on the button; 0 shows none.
+- `onFollowingChanged`: Called with whether the list stays at its end, when that changes.
+- `child`: A vertical scroll view with `controller`.
 
 API: [ComicFollowEnd](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicFollowEnd-class.html)
 

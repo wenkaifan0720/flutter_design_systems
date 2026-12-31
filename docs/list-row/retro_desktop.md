@@ -50,21 +50,21 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The heading displayed above the content.
-- `subtitle`: Secondary information displayed with the main content.
-- `semanticLabel`: The visible or accessible name of this part.
-- `note`: Supporting text shown with the main content.
-- `leading`: Places a widget before the main label.
-- `trailing`: A figure or a RetroDesktopFlag beside the title, held to a share of the row.
-- `figure`: The main figure displayed by this part.
-- `action`: Places a short secondary action beside the row.
-- `onPressed`: The whole row opens something.
-- `isFirst`: Applies the treatment for the first row in a group.
-- `selected`: Whether the part represents the current selection.
-- `enabled`: Controls whether the row accepts input.
-- `style`: Overrides the component’s themed appearance for this instance.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Requests focus when the control first appears.
+- `title`: The title.
+- `subtitle`: The text below the title.
+- `semanticLabel`: The name for a screen reader; null reads `title` and `subtitle`.
+- `note`: A smaller text below that.
+- `leading`: What is before the title, such as an icon or a small picture.
+- `trailing`: What is at the end, such as a number or a `RetroDesktopFlag`.
+- `figure`: A large number at the end.
+- `action`: A button at the end.
+- `onPressed`: Called when the row is pressed; null makes it a row to read.
+- `isFirst`: Whether it has no line above it.
+- `selected`: Whether it is selected.
+- `enabled`: Whether it can be pressed.
+- `style`: Its style, over the theme's.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [RetroDesktopListTile](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopListTile-class.html)
 

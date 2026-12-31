@@ -57,15 +57,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The toggles, in reading order. Each is a `HyperSegment`.
-- `selected`: The values that are on.
-- `onSelectionChanged`: Called with the values that are on after a press. Null disables the group.
+- `options`: The options.
+- `selected`: The options that are on.
+- `onSelectionChanged`: Called with the options that are on; null disables all of them.
 - `multiSelectionEnabled`: Whether several can be on at once.
-- `emptySelectionAllowed`: Whether all of them can be off.
-- `iconsOnly`: Whether to show only the icons. A screen reader still reads the labels.
-- `expand`: Whether the toggles share the whole width.
-- `semanticLabel`: The name of the group, for a screen reader.
-- `style`: The feel for this group: `accent` colours the labels that are on, `corners: 0` makes the group square, and `glass` changes it over a picture.
+- `emptySelectionAllowed`: Whether all can be off.
+- `iconsOnly`: Whether only the icons are shown, where an option has one.
+- `expand`: Whether they fill the width.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `HyperThemeData.toggleGroupStyle`: the background, the text and the icons of the options, the space inside and the mouse cursor.
 
 API: [HyperToggleGroup](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperToggleGroup-class.html)
 

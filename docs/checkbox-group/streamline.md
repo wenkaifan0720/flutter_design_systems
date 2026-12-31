@@ -78,15 +78,15 @@ void main() => runApp(
 ## Parameters
 
 - `options`: The options, in order.
-- `labelOf`: An option's words.
-- `value`: The options checked.
-- `onChanged`: Called with the options checked after a press; null turns the group off.
-- `isEnabled`: Whether an option takes a press.
-- `legendText`: The question, above the boxes.
-- `helperText`: A line of help under them.
-- `errorText`: What is wrong, under them.
-- `selectAllLabel`: The words of a parent box that checks them all; none when null.
-- `direction`: Whether the boxes stand in a column or wrap along a row.
+- `labelOf`: The label of an option.
+- `value`: The checked options.
+- `onChanged`: Called with the new set; null disables the group.
+- `isEnabled`: Whether an option can be changed; null allows all.
+- `legendText`: The label above the group.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, shown instead of `helperText`.
+- `selectAllLabel`: The label of a checkbox above the others that checks or clears them all; null shows none.
+- `direction`: Whether it is a column, or a row that wraps.
 
 API: [StreamlineCheckboxGroup](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineCheckboxGroup-class.html)
 

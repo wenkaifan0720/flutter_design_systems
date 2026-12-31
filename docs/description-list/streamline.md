@@ -61,10 +61,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The terms and their details.
-- `stacked`: Whether each detail goes under its term; by the width when null (under it below 360 wide or at large text).
-- `termFlex`: The terms' share of the width, side by side.
-- `detailsFlex`: The details' share of the width, side by side.
+- `items`: The lines.
+- `stacked`: Whether the details stand below their name; null does so in less than 360 width and with large text.
+- `termFlex`: The names' share of the width, when side by side.
+- `detailsFlex`: The details' share of the width, when side by side.
 
 API: [StreamlineDescriptionList](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineDescriptionList-class.html)
 

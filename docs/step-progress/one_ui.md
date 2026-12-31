@@ -59,8 +59,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: The names of the steps, in order.
-- `currentStep`: The current step, counted from 0. Pass the number of steps when all are finished.
+- `steps`: The names of the steps.
+- `currentStep`: The current step, from 0.
 
 API: [OneStepProgress](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneStepProgress-class.html)
 

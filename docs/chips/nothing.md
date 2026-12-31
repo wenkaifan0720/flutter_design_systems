@@ -49,15 +49,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The text on the chip.
-- `selected`: Whether the chip is on. A chip that is on is filled.
-- `onSelected`: Called with the new value when the chip is pressed.
-- `onPressed`: Called when the chip is pressed, for a chip that does something instead of being on or off.
-- `onDeleted`: Shows a cross at the end of the chip. Called when the cross is pressed.
-- `deleteLabel`: The name of the cross, for a screen reader. By default "Delete" and the text on the chip.
-- `icon`: An icon before the text.
-- `count`: A small number after the text: how many things a filter finds.
-- `enabled`: Whether the chip can be used.
+- `label`: The label.
+- `selected`: Whether it is on.
+- `onSelected`: Called with the new value.
+- `onPressed`: Called when pressed, for a chip that is a button.
+- `onDeleted`: Called by its remove button; null shows none.
+- `deleteLabel`: The name of the remove button for a screen reader; null is "Delete" in the app's language with the label.
+- `icon`: The icon before the label.
+- `count`: How many it finds, after its label.
+- `enabled`: Whether it can be used.
 
 API: [NothingChip](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingChip-class.html)
 

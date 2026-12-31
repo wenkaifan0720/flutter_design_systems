@@ -131,11 +131,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Selected arrival and departure dates.
-- `firstDate`: First available day.
-- `lastDate`: Last available day.
-- `onChanged`: Receives the chosen interval.
-- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
+- `value`: The chosen range.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `onChanged`: Called with the range chosen; null disables the field.
+- `namedRanges`: Ranges with a name, such as "Last 7 days", listed beside or above the calendar.
 
 API: [GlossDateRangePicker](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossDateRangePicker-class.html)
 

@@ -50,12 +50,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `tabs`: Section names in reading order.
-- `selectedIndex`: Index of the visible section.
-- `onChanged`: Receives the chosen index.
-- `expand`: Gives the tabs an equal share of the available width.
-- `semanticLabel`: Accessible name for the group.
-- `style`: Overrides the glass, colour and edges.
+- `tabs`: The labels.
+- `selectedIndex`: The index of the selected tab.
+- `onChanged`: Called with the index of the pressed tab; null disables them.
+- `expand`: Whether the tabs share the width.
+- `semanticLabel`: Its name for a screen reader.
+- `style`: Its style, over `FrostedComponentThemes.tabBar`, for the tabs, also in the state `selected`.
 
 API: [FrostedTabBar](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedTabBar-class.html)
 

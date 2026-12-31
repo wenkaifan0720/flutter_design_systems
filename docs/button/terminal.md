@@ -53,11 +53,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Text shown on the action.
-- `onPressed`: Runs the action. Pass null to disable it.
-- `shortcut`: Prints the keyboard hint beside the label.
-- `isDestructiveAction`: Uses the destructive colour.
-- `style`: Overrides the key’s fill, colour or border.
+- `label`: Its label.
+- `onPressed`: Called when pressed; null disables it.
+- `shortcut`: A shortcut that is shown after the button.
+- `isDestructiveAction`: Whether it deletes something: it is red.
+- `style`: Its style, over `TermComponentThemes.button`.
 
 API: [TermButton](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermButton-class.html)
 

@@ -53,17 +53,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Where it stands.
-- `onChanged`: Called while it is dragged; null turns it off.
-- `min`: Its least value.
-- `max`: Its largest value.
-- `divisions`: How many steps it has; any value when null.
-- `marks`: Words under some of its values, each with a dot on the line.
-- `showTicks`: Whether each of the `divisions` has a dot on the line.
-- `fillFrom`: Where the filled part starts; at `min` when null. For a value that goes both ways, such as an exposure, give it the middle.
-- `tooltip`: What the bubble says for a value; the number when null.
-- `semanticLabel`: What a screen reader calls it.
-- `semanticFormatterCallback`: What a screen reader says for a value; the bubble's words when null.
+- `value`: The value.
+- `onChanged`: Called with the new value while it changes; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `divisions`: The number of steps; when null, any value can be chosen.
+- `marks`: Labels below some of the values, each with a dot on the line.
+- `showTicks`: Whether there is a dot on the line for each of the `divisions`.
+- `fillFrom`: The value from which it is filled; `min` when null.
+- `tooltip`: Returns the text above the handle for a value; the number when null.
+- `semanticLabel`: The name for a screen reader.
+- `semanticFormatterCallback`: Returns what a screen reader says for a value; when null, the text above the handle.
 
 API: [AntSlider](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntSlider-class.html)
 

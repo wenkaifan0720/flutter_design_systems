@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `header`: Names the app beside its navigation on wider windows.
-- `destinations`: The destinations, each an icon and a label, in reading order.
-- `selectedIndex`: The place on screen.
-- `onDestinationSelected`: Receives the place the reader chooses.
-- `branches`: Builds each place’s first page; each place keeps its own pages, and choosing it again returns to its first.
+- `header`: What is at the top of the sidebar, such as a `FrostedWordmark`.
+- `destinations`: The places: two to five.
+- `selectedIndex`: The index of the selected place; null leaves it to the widget, which starts with the first.
+- `onDestinationSelected`: Called with the index of the pressed place, also when it is already selected, which goes back to its first page.
+- `branches`: The first page of each place, in the order of `destinations`.
 
 API: [FrostedAppShell](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedAppShell-class.html)
 

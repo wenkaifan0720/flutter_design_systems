@@ -2,7 +2,6 @@
 // Add the package first: flutter pub add lacquer_ui
 // It sets its titles and figures in Poiret One: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/assets/fonts/PoiretOne.ttf
 import 'package:lacquer_ui/lacquer_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 LacquerThemeData themeFor(Brightness brightness) => oceanDrive(brightness);
 

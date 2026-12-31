@@ -48,10 +48,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading on the raised panel.
-- `content`: Widget below the heading.
-- `actions`: Keys at the bottom, with the main action last.
-- `style`: Overrides the component’s themed appearance.
+- `title`: The title: a `Text` or any widget.
+- `content`: The text or widget below the title.
+- `actions`: The buttons, the main one last.
+- `style`: Its style, over `ApplianceThemeData.dialogStyle`.
 
 API: [ApplianceDialog](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceDialog-class.html)
 

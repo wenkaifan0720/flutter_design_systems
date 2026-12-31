@@ -55,16 +55,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Where it stands.
-- `onChanged`: Called with each value a drag or a key asks for; null turns it off.
-- `min`: The least value.
-- `max`: The most.
-- `divisions`: How many steps it moves in; any value when null.
-- `semanticLabel`: What a screen reader calls it.
-- `label`: The value in words, after the line.
-- `onChangeStart`: Called with the value as a drag begins.
-- `onChangeEnd`: Called with the value as it ends.
-- `semanticFormatterCallback`: What a screen reader says for a value; its share of the whole when null.
+- `value`: The value.
+- `onChanged`: Called with the new value while it changes; null disables it.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `divisions`: The number of steps; null for none.
+- `semanticLabel`: The name for a screen reader.
+- `label`: The value as a text, after the slider.
+- `onChangeStart`: Called with the value when a drag starts.
+- `onChangeEnd`: Called with the value when a drag ends.
+- `semanticFormatterCallback`: Returns what a screen reader says for a value; a percentage when null.
 
 API: [WeSlider](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeSlider-class.html)
 

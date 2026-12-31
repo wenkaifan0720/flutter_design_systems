@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the setting in both states.
-- `value`: Whether reminders are on.
-- `onChanged`: Applies the new setting immediately.
+- `labelText`: The label; without one, name the switch with a `Semantics` widget.
+- `value`: Whether it is on.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [CivicSwitch](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicSwitch-class.html)
 

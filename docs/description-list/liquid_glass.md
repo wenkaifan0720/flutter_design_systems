@@ -79,8 +79,8 @@ void main() => runApp(
 - `items`: The terms and their details, in order.
 - `header`: A short title above the card, in semibold grey; a screen reader hears it as a heading.
 - `footer`: Words under the card, in small grey.
-- `margin`: The room beside the card: 20 points on each side, as on a phone.
-- `GlassDescription`: One term and its detail.
+- `margin`: The room beside the card, as a `GlassListSection`'s.
+- `GlassDescription`: One term of a `GlassDescriptionList` and what is said of it.
 
 API: [GlassDescriptionList](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassDescriptionList-class.html)
 

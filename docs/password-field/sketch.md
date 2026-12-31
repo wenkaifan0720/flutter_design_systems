@@ -52,17 +52,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Controls the text; the field keeps its own when null.
-- `focusNode`: Its focus node.
-- `labelText`: The label above the field.
-- `hintText`: The hint shown while the field is empty.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it.
-- `onChanged`: Called when the text changes.
-- `onSubmitted`: Called when the reader submits.
-- `validator`: Checks the text in a `RawForm`.
-- `enabled`: Whether it takes input.
-- `autofillHints`: What autofill may offer.
+- `controller`: The text; null creates a controller.
+- `focusNode`: The focus node; null creates one.
+- `labelText`: The label above it.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `onChanged`: Called as the text changes.
+- `onSubmitted`: Called when the text is submitted.
+- `validator`: Checks the text in a `RawForm`: it returns the error text, or null if there is no error.
+- `enabled`: Whether it can be used.
+- `autofillHints`: What autofill can put in.
 
 API: [SketchPasswordField](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchPasswordField-class.html)
 

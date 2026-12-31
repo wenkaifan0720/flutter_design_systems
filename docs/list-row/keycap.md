@@ -45,18 +45,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The row's text.
-- `subtitle`: A supporting line.
-- `leading`: An icon at its start.
-- `trailing`: A control at its end (a switch, a checkbox).
-- `trailingText`: A value at its end, printed on the row (a time, a count, a status such as "Just now"): read, not pressed.
-- `onTap`: Called when the row is pressed; null for a row that is only read.
-- `selected`: Whether the row is the chosen one (the note open beside the list).
-- `showChevron`: Whether a chevron says the row opens something; by onTap when null.
-- `isDestructiveAction`: Whether pressing it destroys something.
-- `enabled`: Whether the row is on.
-- `semanticLabel`: What a screen reader says for the row, when its text is not enough.
-- `style`: Overrides, over KeycapThemeData.listTileStyle.
+- `title`: The title, usually a `Text`.
+- `subtitle`: A second line below the title.
+- `leading`: An icon or a small picture at the start.
+- `trailing`: A widget at the end, such as a switch or a checkbox.
+- `trailingText`: A value as text at the end.
+- `onTap`: Called when the row is pressed; null for a row that isn't a button.
+- `selected`: Whether it is the selected row, such as the one whose details are beside the list.
+- `showChevron`: Whether an arrow at the end shows that the row opens something; null shows it when there is an `onTap`.
+- `isDestructiveAction`: Whether the row destroys something.
+- `enabled`: Whether it can be used.
+- `semanticLabel`: The name for a screen reader; null reads the texts of the row.
+- `style`: The style; it overrides `KeycapThemeData.listTileStyle`.
 
 API: [KeycapListTile](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapListTile-class.html)
 

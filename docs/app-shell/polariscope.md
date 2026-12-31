@@ -57,13 +57,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The places, each a glyph and a label.
-- `selectedIndex`: The place shown.
-- `onDestinationSelected`: Receives the chosen place's index.
-- `branches`: With `PolariscopeScaffold.branches`: a builder per place, each on a navigator of its own that keeps its history.
-- `header`: The app's name over the rail or sidebar.
-- `action`: A key over the places.
-- `modeForWidth`: Which navigation a width gets: a bar under 600 px, a rail under 1024 px, then a sidebar.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the pressed destination.
+- `branches`: Builds the first page of each destination.
+- `header`: Something above the destinations, such as the name of the app.
+- `action`: The app's main action, above the destinations.
+- `modeForWidth`: The kind of navigation for a width of the window; `modeFor` unless you set it.
 
 API: [PolariscopeScaffold](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeScaffold-class.html)
 

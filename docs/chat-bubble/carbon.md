@@ -242,14 +242,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `side`: Whose message: incoming at the start, outgoing (yours) at the end; mirrored right to left.
-- `text`: The words.
-- `position`: Where it stands in a run from one sender, from RawChatMessage.runPositionsOf: a run's messages sit close together.
-- `sender`: Who sent an incoming message, over the first of a run.
-- `time`: When it was sent, under the last of a run, in the reader's clock.
-- `status`: For yours: sending, sent, delivered, read or failed, drawn in words.
-- `onRetry`: Called by Try again on a message that failed.
-- `CarbonContextMenu`: Wraps a bubble: a long press, a right click, Shift+F10 or the Menu key opens its CarbonMenuItems (Copy, Reply, Delete, Try again).
+- `side`: Whose message it is; `RawChatSide.outgoing` for your own.
+- `text`: The message.
+- `position`: Its place among several in a row from one person.
+- `sender`: Who sent it, shown above the first of several in a row; not for your own.
+- `time`: When it was sent, shown under the last of several in a row.
+- `status`: What became of your own message, such as sent or read, shown under the last of several in a row.
+- `onRetry`: Called by a button that sends a failed message again; null leaves the button out.
+- `CarbonContextMenu`: A menu that opens where people right-click or long-press on `child`.
 
 API: [CarbonMessageBubble](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonMessageBubble-class.html)
 

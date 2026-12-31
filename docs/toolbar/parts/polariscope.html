@@ -67,7 +67,6 @@
           ),
           <span class="hljs-keyword">const</span> PolariscopeToolbarDivider(),
           PolariscopeButton(
-            small: <span class="hljs-keyword">true</span>,
             onPressed: () =&gt; setState(() =&gt; bold = italic = underline = <span class="hljs-keyword">false</span>),
             child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Clear formatting'</span>),
           ),
@@ -96,5 +95,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;polariscope_ui&#47;latest&#47;polariscope_ui&#47;PolariscopeToolbar-class.html">PolariscopeToolbar API ↗</a></div>
-  <dl><div><dt><code>children</code></dt><dd>Bold, Italic and Underline toggles and Clear formatting, in reading order.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>Names the toolbar for assistive technology.</dd></div><div><dt><code>direction</code></dt><dd>Along a row, or down a column.</dd></div><div><dt><code>overflow<wbr>Builder</code></dt><dd>Builds a more key for the keys that do not fit; null: the row scrolls instead.</dd></div><div><dt><code>framed</code></dt><dd>Whether the keys sit on a plate.</dd></div></dl>
+  <dl><div><dt><code>children</code></dt><dd>The buttons and other controls, in order, with a <code>PolariscopeToolbarDivider</code> between groups.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>direction</code></dt><dd>Whether it is a row or a column.</dd></div><div><dt><code>overflow<wbr>Builder</code></dt><dd>Builds the menu for the buttons without space, given their indexes in <code>children</code>; null lets the toolbar scroll.</dd></div><div><dt><code>framed</code></dt><dd>Whether it has a background.</dd></div></dl>
 </section>

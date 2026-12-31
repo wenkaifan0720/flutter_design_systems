@@ -61,7 +61,7 @@ void main() => runApp(
 - `keyboardType`: The keyboard it asks for.
 - `hintText`: Words shown while it is empty, in a faint grey; a screen reader hears them as the field's hint.
 - `onChanged`: Called on every change of its text.
-- `semanticLabel`: What a screen reader calls it.
+- `semanticLabel`: The name for a screen reader.
 
 API: [GlassTextField](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassTextField-class.html)
 

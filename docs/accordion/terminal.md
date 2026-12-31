@@ -54,12 +54,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The sections, `TermDisclosure`s in reading order; each one's `value` makes it a section the accordion keeps.
-- `multiple`: Whether several sections may be open at once; false opens one at a time.
-- `initiallyExpanded`: The values of the sections open at first.
-- `expanded`: The open sections' values, when the caller keeps them.
-- `onExpansionChanged`: Called with the open sections' values after a press.
-- `collapsible`: Whether the open section of a one-open accordion shuts on its own press.
+- `children`: The sections.
+- `multiple`: Whether several can be open at once.
+- `initiallyExpanded`: The sections that begin open, for an accordion without `expanded`.
+- `expanded`: The open sections, if you keep them yourself; null leaves that to the accordion.
+- `onExpansionChanged`: Called with the open sections when one is opened or closed.
+- `collapsible`: Whether the only open section can be closed.
 
 API: [TermAccordion](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermAccordion-class.html)
 

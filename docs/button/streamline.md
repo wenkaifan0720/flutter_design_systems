@@ -55,12 +55,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: Called when the key is pressed; null turns it off.
-- `child`: The legend: usually a `Text`.
-- `icon`: A glyph before the legend: usually a `StreamlineIcon`.
-- `onLongPress`: Called when the key is held.
-- `isDestructiveAction`: Whether the action destroys something: the key's legend in the stop red.
-- `small`: The compact size, for rows and bars.
+- `onPressed`: Called when pressed; null disables the button.
+- `child`: The label, usually a `Text`, shown in capitals.
+- `icon`: An icon before the label.
+- `onLongPress`: Called on a long press.
+- `isDestructiveAction`: Whether the action destroys something.
+- `small`: Whether the button is lower, 36 instead of 46, for toolbars and dense rows.
 
 API: [StreamlineButton](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineButton-class.html)
 

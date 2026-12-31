@@ -44,11 +44,11 @@ void main() => runApp(
 
 - `context`: A context inside the app, below its navigator.
 - `builder`: Builds the content of the sheet.
-- `title`: The heading, with a close button beside it.
-- `snapSizes`: The heights the sheet stops at, as fractions of the screen's height.
-- `barrierDismissible`: Whether a tap outside closes the sheet.
-- `maxWidth`: The largest width on a wide screen.
-- `actions`: Buttons at the bottom of the sheet.
+- `title`: The title of the sheet.
+- `snapSizes`: The heights the sheet can stop at, as fractions of the screen's height.
+- `barrierDismissible`: Whether a press outside closes the sheet.
+- `maxWidth`: The largest width of the sheet, on a wide screen.
+- `actions`: The buttons at the bottom of the sheet.
 
 API: [showAuroraBottomSheet](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/showAuroraBottomSheet.html)
 

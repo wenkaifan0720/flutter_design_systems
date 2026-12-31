@@ -59,14 +59,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Its choices.
+- `items`: The options, in order.
 - `value`: The chosen value; null shows `hintText`.
-- `onChanged`: Called with the value chosen; null turns it off.
+- `onChanged`: Called with the value the user chose; null disables it.
 - `labelText`: The label above it.
-- `hintText`: Text shown while nothing is chosen.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it.
-- `semanticLabel`: Its name for a screen reader when there is no `labelText`.
+- `hintText`: Shown while nothing is chosen.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `semanticLabel`: The name for a screen reader, if there is no `labelText`.
 
 API: [SketchSelect](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchSelect-class.html)
 

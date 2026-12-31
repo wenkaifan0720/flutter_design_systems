@@ -67,13 +67,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The places: `HologramDestination`s, each a glyph and a name.
-- `selectedIndex`: The current place.
-- `onDestinationSelected`: Called with the place chosen.
-- `style`: Overrides, over `HologramThemeData.navigationStyle`.
-- `extended`: True for the sidebar: rows of glyph and name.
-- `header`: The sidebar's header.
-- `footer`: The sidebar's foot.
+- `destinations`: The sections.
+- `selectedIndex`: The index of the current section.
+- `onDestinationSelected`: Called with the index of the chosen section.
+- `style`: Its style, over `HologramThemeData.navigationStyle`, as in `HologramNavigationBar.style`.
+- `extended`: Whether it is a sidebar.
+- `header`: What is at the top of the sidebar, such as the name of the app.
+- `footer`: What is at the bottom.
 
 API: [HologramNavigationRail](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramNavigationRail-class.html)
 

@@ -56,13 +56,12 @@ void main() => runApp(
 
 - `open`: Whether it is there.
 - `onOpenChanged`: Asks to close it, after a tap beside it, Escape or the system's back.
-- `content`: What lies on it.
+- `content`: The content of the popover.
 - `child`: What it points at.
-- `place`: Where it goes, when its caller decides that rather than the popover: given the box of `child`, the size of the glass and the room there is inside `margin`, all in one space, it says where the glass's top left corner goes and where it grows from.
+- `place`: Your own function for where the popover goes.
 - `kind`: Regular or clear.
-- `shape`: The outline of the glass without its tail.
-- `semanticLabel`: What a screen reader calls it.
-- `greysTint`: Whether the tint of what lies under it is grey while it is there, as iOS greys it under a popover; what lies on it keeps its colour.
+- `shape`: The outline of the glass without its tail; corners of 34 when null, and of 20 with a Mac's sizes (`GlassSizes`).
+- `semanticLabel`: The name for a screen reader.
 
 API: [GlassPopover](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassPopover-class.html)
 

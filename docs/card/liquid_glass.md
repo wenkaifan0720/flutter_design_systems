@@ -67,9 +67,9 @@ void main() => runApp(
 - `child`: What it holds.
 - `onPressed`: Called after a tap, Enter or Space; the card is a button when it is set, and only a surface when it is null.
 - `enabled`: Whether it can be used: its content at half its strength when not, and it takes no press.
-- `padding`: The room between its edge and `child`.
-- `shape`: Its outline: corners of 26 points when null, or of 12 with a desktop's sizes.
-- `shadow`: Whether the soft shadow lies under it. Without it the card looks as a `GlassListSection`'s does, to stand among them.
+- `padding`: The room between its edge and `child`; 16 all round when null, and 12 with a Mac's sizes (`GlassSizes`).
+- `shape`: Its outline; corners of 26 points when null, and of 12 with a Mac's sizes (`GlassSizes`).
+- `shadow`: Whether the soft shadow lies under it.
 - `semanticLabel`: What a screen reader says for a card that presses, in place of its words.
 
 API: [GlassCard](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassCard-class.html)

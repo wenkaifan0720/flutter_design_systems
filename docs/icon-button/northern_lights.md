@@ -50,10 +50,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: The icon, usually an `AuroraIcon`.
-- `semanticLabel`: What the button does, for a screen reader.
-- `onPressed`: Called when the button is pressed. Null disables it.
-- `isSelected`: Whether a toggle is on. A toggle that is on lights up. Null makes it a plain button.
+- `icon`: The icon.
+- `semanticLabel`: The name for a screen reader.
+- `onPressed`: Called when pressed; null disables it.
+- `isSelected`: Whether it is on; null for a button that is never on or off.
 
 API: [AuroraIconButton](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraIconButton-class.html)
 

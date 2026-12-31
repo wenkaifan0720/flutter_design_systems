@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Names the choice.
-- `value`: Whether a receipt is requested.
-- `onChanged`: Updates the request when the checkbox changes.
+- `label`: The text after it; null for only the box.
+- `value`: Whether it is checked; null, with `tristate`, for one that is partly checked.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [TermCheckbox](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermCheckbox-class.html)
 

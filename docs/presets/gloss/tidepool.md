@@ -1,27 +1,26 @@
 # Tidepool, a preset of Gloss
 
-A tide pool: clear blue candy with full corners on a pinstriped page.
+Clear blue buttons with fully round corners, on a page with thin stripes.
 
 - Design system: [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss.md)
 - Package: [`gloss_ui`](https://pub.dev/packages/gloss_ui), added with `flutter pub add gloss_ui`
 
 ## What it changes
 
-- Corners: 16 px → 32 px
-- Glaze: glossy → candy
-- Page: plain → pinstripes
-- Relief: 100% → 110%
-- Words: semibold → bold
+- Corner radius: 12 px → 24 px
+- Shine: glossy → candy
+- Page texture: plain → pinstripes
+- Depth: 100% → 110%
+- Text weight: semibold → bold
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `GlossApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `GlossApp` the settings that `main` gives it.
 
 ```dart
 // Tidepool, a preset of Gloss.
 // Add the package first: flutter pub add gloss_ui
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner, RawCorners;
 
 GlossThemeData themeFor(Brightness brightness) => tidepoolEdition(brightness);
 

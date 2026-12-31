@@ -51,10 +51,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The named link that anchors the preview.
-- `card`: Supplies the profile information shown on hover.
-- `width`: Maximum width of the preview.
-- `side`: Chooses the preferred side of the anchor.
+- `child`: What the card is about: a link, a name or an avatar.
+- `card`: What the card holds.
+- `width`: The width of the card.
+- `side`: The side of `child` where the card opens.
 
 API: [MinimalHoverCard](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalHoverCard-class.html)
 

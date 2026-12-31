@@ -16,7 +16,6 @@ Package: [`sketch_ui`](https://pub.dev/packages/sketch_ui), added with `flutter 
 
 ```dart
 import 'package:sketch_ui/sketch_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class SetDueDate extends StatefulWidget {
   const SetDueDate({super.key});
@@ -62,15 +61,15 @@ void main() => runApp(
 ## Parameters
 
 - `value`: The chosen day; null shows `hintText`.
-- `onChanged`: Called with the day chosen; null turns the field off.
-- `firstDate`: The first day it offers.
-- `lastDate`: The last day it offers.
-- `labelText`: What it asks for, over it.
-- `hintText`: Text shown while no day is chosen.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it.
-- `currentDate`: Today; null: the clock's.
-- `selectableDayPredicate`: Whether a day may be chosen; null: every day between the bounds.
+- `onChanged`: Called with the day the user chose, or with null when the field is cleared; null disables it.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `labelText`: The label above it.
+- `hintText`: Shown while nothing is chosen.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `currentDate`: The day marked as today; null takes the device's date.
+- `selectableDayPredicate`: Whether a day can be chosen; null allows all.
 
 API: [SketchDatePicker](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchDatePicker-class.html)
 

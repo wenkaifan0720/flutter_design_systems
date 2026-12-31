@@ -206,16 +206,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `image`: Supplies the photo when one is available. The component uses its fallback otherwise.
-- `width`: Sets the width of the media frame.
-- `height`: Sets the height of the media frame.
-- `aspectRatio`: The box's width over its height, where one side is not given.
-- `fit`: Controls how the image fits inside its frame.
-- `shape`: Chooses the outline of the component.
-- `bordered`: Whether a hairline frames it.
-- `shadow`: Whether it is raised with a shadow.
-- `block`: Takes its parent's whole width.
-- `semanticLabel`: Describes the picture independently of its fallback.
+- `image`: The picture; null shows the placeholder.
+- `width`: The width.
+- `height`: The height.
+- `aspectRatio`: The width divided by the height, when only one of them is given.
+- `fit`: How the picture fills the box.
+- `shape`: The shape.
+- `bordered`: Whether it has a border.
+- `shadow`: Whether it has a shadow.
+- `block`: Whether it is as wide as its parent.
+- `semanticLabel`: What the picture shows, for a screen reader.
 
 API: [Fluent2Image](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Image-class.html)
 

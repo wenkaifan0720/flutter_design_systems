@@ -68,10 +68,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Daily counts in chronological order.
-- `semanticLabel`: Names the series and period.
-- `width`: Sets the width of the small plot.
-- `height`: Sets the height of the small plot.
+- `values`: The values, with the oldest first; null leaves a gap.
+- `semanticLabel`: The name for a screen reader.
+- `width`: The width.
+- `height`: The height.
 
 API: [ComicSparkline](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicSparkline-class.html)
 

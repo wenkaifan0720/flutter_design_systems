@@ -46,9 +46,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `lines`: The lines, each with its change and its number.
-- `label`: The name of the file.
-- `lineNumbers`: Shows the numbers.
+- `lines`: The lines, in order.
+- `label`: A title, such as the language or the name of the file.
+- `lineNumbers`: Whether the lines have numbers.
 - `onCopy`: Called after the code was copied.
 
 API: [ExpressiveCodeBlock](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveCodeBlock-class.html)

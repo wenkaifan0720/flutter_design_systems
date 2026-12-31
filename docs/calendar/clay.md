@@ -58,10 +58,10 @@ void main() => runApp(
 ## Parameters
 
 - `selectedDate`: The chosen day.
-- `onDateChanged`: A day chosen; null disables it.
-- `firstDate`: The first day it offers.
-- `lastDate`: The last day it offers.
-- `currentDate`: Today; null: the clock's.
+- `onDateChanged`: Called with the day the user chose; null disables it.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `currentDate`: The day marked as today; null takes the device's date.
 
 API: [ClayCalendar](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayCalendar-class.html)
 

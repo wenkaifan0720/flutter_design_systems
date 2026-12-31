@@ -55,12 +55,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Current volume on the track.
-- `max`: Highest volume the thumb can reach.
-- `divisions`: Number of equal intervals on the track.
-- `semanticLabel`: Names the volume control.
-- `semanticFormatterCallback`: The text for a value as a screen reader reads it; null says the share of the way, as Flutter's Slider does.
-- `onChanged`: Receives the new volume.
+- `value`: The value.
+- `max`: The highest value.
+- `divisions`: How many steps there are; null moves freely.
+- `semanticLabel`: Its name for a screen reader.
+- `semanticFormatterCallback`: Writes a value for a screen reader, as in Flutter's `Slider`; null reads the percentage.
+- `onChanged`: Called with each new value; null disables it.
 
 API: [FrostedSlider](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedSlider-class.html)
 

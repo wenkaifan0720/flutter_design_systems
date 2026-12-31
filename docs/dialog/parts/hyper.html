@@ -2,7 +2,7 @@
   <div class="section-title"><h2>Read draft details</h2><a class="permalink" href="#draft-details" aria-label="Link to Read draft details">#</a></div>
   <p>Open the details and dismiss the dialog to return to its trigger. Changing the theme closes the dialog so you can reopen it in the new palette.</p>
 
-  <p class="keyboard-note">Escape closes the dialog, and the focus returns to the button that opened it. <code>HyperDialog.style</code> has the feel: <code>corners</code> is how round it is, <code>lift</code> how strong its shadow is, and <code>glass</code> changes it over a picture.</p>
+  <p class="keyboard-note">Escape closes the dialog, and the focus returns to the button that opened it. <code>HyperDialog<wbr>.style</code> has the feel: <code>corners</code> is how round it is, <code>lift</code> how strong its shadow is, and <code>glass</code> changes it over a picture.</p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Read draft details example">
       <button type="button" role="tab" id="draft-details-preview-tab" aria-selected="true" aria-controls="draft-details-preview">Preview</button>
@@ -56,5 +56,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;hyper_design_ui&#47;latest&#47;hyper_design_ui&#47;showHyperDialog.html">showHyperDialog API ↗</a></div>
-  <dl><div><dt><code>context</code></dt><dd>A context inside the app, below its navigator.</dd></div><div><dt><code>builder</code></dt><dd>Builds the dialog, usually a <code>HyperDialog</code> with a title, content and actions.</dd></div><div><dt><code>barrier<wbr>Dismissible</code></dt><dd>Whether a tap outside closes the dialog. By default it does, unless <code>isAlert</code> is true.</dd></div><div><dt><code>is<wbr>Alert</code></dt><dd>Whether the dialog needs an answer before you can go on.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name of the dialog, for a screen reader.</dd></div></dl>
+  <dl><div><dt><code>context</code></dt><dd>A context inside the app, below its navigator.</dd></div><div><dt><code>builder</code></dt><dd>Builds the dialog.</dd></div><div><dt><code>barrier<wbr>Dismissible</code></dt><dd>Whether a press outside closes the dialog. By default it does, unless <code>isAlert</code> is true.</dd></div><div><dt><code>is<wbr>Alert</code></dt><dd>Whether the dialog needs an answer before the user can go on.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name of the dialog for a screen reader.</dd></div></dl>
 </section>

@@ -61,10 +61,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Visible name of the selection field.
-- `options`: Paper sizes in menu order.
-- `value`: Currently committed paper size.
-- `onChanged`: Runs when the reader chooses a paper size.
+- `labelText`: The label above it.
+- `options`: The options.
+- `value`: The value of the chosen option; null shows `prompt`.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [RetroDesktopSelect](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopSelect-class.html)
 

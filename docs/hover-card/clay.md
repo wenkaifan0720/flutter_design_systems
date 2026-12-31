@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The widget that opens the card on hover or focus.
-- `content`: What it holds.
-- `width`: Its width.
+- `child`: The widget that opens it.
+- `content`: The content of the panel.
+- `width`: The width.
 
 API: [ClayHoverCard](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayHoverCard-class.html)
 

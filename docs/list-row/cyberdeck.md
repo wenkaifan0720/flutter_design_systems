@@ -45,15 +45,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The row's first line.
-- `subtitle`: Its second line.
-- `index`: Optional short index (`01`, `02`) set in a ruled tabular monospace column.
-- `leading`: An icon or a thumbnail at its start.
-- `trailing`: A mark, a tag or a figure at its end.
-- `onTap`: Called when the row is pressed; null for a row that is not a button.
-- `selected`: Whether the row is the chosen one: inverted into the fill colour.
-- `showRule`: Whether a 1 px rule runs under it.
-- `style`: Overrides, over `CyberdeckThemeData.listTileStyle`.
+- `title`: The first line.
+- `subtitle`: The second line.
+- `index`: A short number before the title, such as `01`.
+- `leading`: What is at the start, such as an icon.
+- `trailing`: What is at the end, such as a number or a tag.
+- `onTap`: Called when the row is pressed; null for a row that can't be.
+- `selected`: Whether it is chosen.
+- `showRule`: Whether there is a line below it.
+- `style`: Its style, over `CyberdeckThemeData.listTileStyle`.
 
 API: [CyberdeckListTile](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckListTile-class.html)
 

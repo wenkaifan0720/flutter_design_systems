@@ -116,22 +116,22 @@ void main() => runApp(
 ## Parameters
 
 - `parts`: The parts, in order.
-- `total`: The whole the `parts` are of; null, or less than they are together: their sum.
-- `freeLabel`: What is left of `total`, in words ("Free"), which makes it a part to pick as the others; null: only the empty track.
-- `formatValue`: A part's value in words ("84.2 GB"); null: the reader's number alone.
-- `legend`: Whether each part has a line under the bar with its name and its value.
-- `onActivePartChanged`: Hears the part picked, by its place in `parts`, or `parts`' length for what is free; null: none.
-- `labelText`: Its name, over it.
-- `thickness`: How thick the bar is; 8 when null, as an `AntProgress` is.
-- `semanticLabel`: What a screen reader calls it, where no `labelText` shows a name.
+- `total`: The value of the whole.
+- `freeLabel`: The label for what is left of `total`, such as "Free"; null for none.
+- `formatValue`: Writes one of the values in `parts`, such as with a unit; as a plain number when null.
+- `legend`: Whether the names and values of `parts` are listed below the bar.
+- `onActivePartChanged`: Called with the index of the picked part, which is the length of `parts` for what is left, and with null when none is picked.
+- `labelText`: The label.
+- `thickness`: The thickness of the bar; 8 when null.
+- `semanticLabel`: The name for a screen reader, when there is no `labelText`.
 
 API: [AntMeter](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntMeter-class.html)
 
 ## Parameters of AntProgress
 
-- `value`: How far it has come, 0 to 1; null when nobody knows.
-- `status`: How it stands; `AntProgressStatus.success` once it is full when null.
-- `info`: What stands in place of the share.
+- `value`: How much is done, from 0 to 1; null when that isn't known.
+- `status`: The state.
+- `info`: What is shown instead of the percentage.
 
 API: [AntProgress](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntProgress-class.html)
 

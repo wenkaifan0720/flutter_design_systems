@@ -56,11 +56,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `minLines`: The smallest number of lines to show.
-- `maxLines`: The largest number of lines before the text scrolls. The default, 1, is a single line.
-- `labelText`: The label above the field.
-- `onChanged`: Called with the text as it changes.
-- `style`: The feel for this field: `corners` is how round it is, and `accent` colours the line round it while you type.
+- `minLines`: The smallest number of lines.
+- `maxLines`: The greatest number of lines; null grows with the text.
+- `labelText`: The label above it.
+- `onChanged`: Called with the new text.
+- `style`: Its style, over `HyperThemeData.textFieldStyle`: the background, the outline, the text, the icons, the corners, the space inside and the smallest size.
 
 API: [HyperTextField](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperTextField-class.html)
 

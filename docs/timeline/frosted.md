@@ -65,7 +65,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The events in chronological order.
+- `entries`: The events.
 
 API: [FrostedTimeline](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedTimeline-class.html)
 

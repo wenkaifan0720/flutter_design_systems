@@ -63,10 +63,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: Where it opens.
-- `commands`: The commands: `HologramCommand`s, each a name, a press, and keywords and a group to find it by.
-- `hintText`: The search field's hint.
-- `emptyText`: What it says when nothing matches.
+- `context`: A context inside the app, below its navigator.
+- `commands`: The commands to search.
+- `hintText`: The hint in the empty search field.
+- `emptyText`: The text when nothing is found.
 
 API: [showHologramCommandPalette](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/showHologramCommandPalette.html)
 

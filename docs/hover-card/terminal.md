@@ -52,9 +52,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The link that anchors the preview.
-- `builder`: Builds the previewed profile.
-- `title`: Heading of the card.
+- `child`: What it is about.
+- `builder`: Builds what is in the frame.
+- `title`: The title in the frame.
 
 API: [TermHoverCard](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermHoverCard-class.html)
 

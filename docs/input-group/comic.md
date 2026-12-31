@@ -54,10 +54,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the value and its unit.
-- `trailing`: Fixed kilogram unit beside the editable value.
-- `onChanged`: Receives only the editable portion.
-- `keyboardType`: Requests a keyboard with decimal input.
+- `labelText`: The label.
+- `trailing`: What is after the text, such as a unit or a button.
+- `onChanged`: Called when the text changes.
+- `keyboardType`: The kind of keyboard.
 
 API: [ComicInputGroup](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicInputGroup-class.html)
 

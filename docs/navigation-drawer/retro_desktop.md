@@ -72,9 +72,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The destinations in reading order.
-- `selectedIndex`: Zero-based index of the visible page.
-- `onDestinationSelected`: Receives the index of the chosen destination.
+- `items`: The pages.
+- `selectedIndex`: The open page.
+- `onDestinationSelected`: Called with the page that is pressed.
 
 API: [RetroDesktopNavigationDrawer](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopNavigationDrawer-class.html)
 

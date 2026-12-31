@@ -55,12 +55,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Current volume on the track.
-- `max`: Highest volume the thumb can reach.
-- `step`: Distance between adjacent values.
-- `semanticLabel`: Names the volume control.
-- `valueLabel`: The spoken value; null says the number.
-- `onChanged`: Receives the new volume.
+- `value`: The current value.
+- `max`: The value at the end.
+- `step`: The distance between two values it can take; null allows every value.
+- `semanticLabel`: The name for a screen reader.
+- `valueLabel`: Writes the value as text for a screen reader; the plain number when null.
+- `onChanged`: Called with the new value while the thumb moves; null disables it.
 
 API: [Fluent2Slider](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Slider-class.html)
 

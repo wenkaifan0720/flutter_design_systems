@@ -65,13 +65,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What happened, in a few words.
-- `message`: What to do next.
-- `icon`: The icon above the title. By default it follows the tone.
-- `actions`: Buttons under the message.
-- `compact`: Whether to use a smaller icon and title, for a small panel.
-- `picture`: A picture in place of the icon, in a frame of dots.
-- `tone`: The kind of message: neutral, success, warning or danger. It sets the icon and its colour.
+- `title`: What happened, in a short sentence.
+- `message`: More text below the title.
+- `icon`: The icon above the title; null takes that of the `tone`, which is none for a neutral one.
+- `actions`: The buttons, the main one first.
+- `compact`: Whether it is smaller, for a card or a list.
+- `picture`: A `NothingDotPicture` in place of the icon.
+- `tone`: What kind of message it is.
 
 API: [NothingStatusView](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingStatusView-class.html)
 

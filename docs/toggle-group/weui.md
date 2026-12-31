@@ -57,14 +57,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The choices.
-- `selected`: What is on.
-- `onSelectionChanged`: Called with what is on after a press; null turns the group off.
-- `multiSelectionEnabled`: Whether more than one can be on.
-- `emptySelectionAllowed`: Whether none can be on.
-- `iconsOnly`: Whether an option with an icon shows that alone.
+- `options`: The options, in order.
+- `selected`: The values that are on.
+- `onSelectionChanged`: Called with all the values that are on after a press; null disables it.
+- `multiSelectionEnabled`: Whether several can be on.
+- `emptySelectionAllowed`: Whether all of them can be off.
+- `iconsOnly`: Whether options with an icon show only the icon.
 - `expand`: Whether they share the whole width.
-- `semanticLabel`: The group's name for a screen reader.
+- `semanticLabel`: The name for a screen reader.
 
 API: [WeToggleGroup](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeToggleGroup-class.html)
 

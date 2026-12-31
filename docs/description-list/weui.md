@@ -68,8 +68,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The lines, from the top.
-- `stacked`: Whether what is said always goes under its name.
+- `items`: The rows, in order.
+- `stacked`: Whether the values are always below the names.
 
 API: [WeDescriptionList](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeDescriptionList-class.html)
 

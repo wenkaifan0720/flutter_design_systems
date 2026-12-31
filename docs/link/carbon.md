@@ -56,11 +56,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: The text (a `Text` takes the body text style in the link's colour).
-- `onPressed`: What a press does; null turns it off.
-- `focusNode`: Its focus node.
+- `label`: The text of the link, usually a `Text`.
+- `onPressed`: Called when pressed; null disables it.
+- `focusNode`: The focus node; null creates one.
 - `autofocus`: Whether it takes the focus when it first appears.
-- `style`: Overrides, over `CarbonThemeData.linkStyle`, for its state: its text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the line under it (`RawStyle.side`, else `RawStyle.sideColor`; the text colour unless given), its overlay (`RawStyle.overlayColor`), its padding (`RawStyle.padding`), its target (`RawStyle.tapTargetSize`) and its pointer (`RawStyle.mouseCursor`).
+- `style`: Its style, over `CarbonThemeData.linkStyle`.
 
 API: [CarbonLink](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonLink-class.html)
 

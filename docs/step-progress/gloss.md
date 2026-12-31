@@ -57,8 +57,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: Step labels in the order they are completed.
-- `currentStep`: Zero-based index of the current step.
+- `steps`: The steps' names.
+- `currentStep`: The current step, from 0; the number of `steps` when all are done.
 
 API: [GlossStepProgress](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossStepProgress-class.html)
 

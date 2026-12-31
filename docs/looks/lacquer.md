@@ -1,6 +1,6 @@
 # Art Deco
 
-Art Deco for Flutter: controls in black lacquer inlaid with brass, stepped cards, inlaid focus lines and lacquers of your own, in light and dark mode.
+An Art Deco design system for Flutter: black lacquer, thin brass lines, stepped corners and letters like those over a grand hotel. One framed card is the showpiece of a page, and the rest are plain rows. It suits an app for an occasion, such as a hotel, a theatre or a wedding.
 
 Distinctive: for apps that want to stand out.
 
@@ -13,6 +13,8 @@ Distinctive: for apps that want to stand out.
 ```sh
 flutter pub add lacquer_ui
 ```
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
@@ -31,26 +33,97 @@ void main() => runApp(
   const LacquerApp(
     home: LacquerScreen(
       topBar: LacquerAppBar(
-        title: Text('Library'),
+        title: Text('Books'),
       ),
       body: LacquerListTile(
-        title: Text('Stoner'),
+        title: Text('Middlemarch'),
       ),
     ),
   ),
 );
 ```
 
+## Build an app
+
+`LacquerApp` takes the place of `MaterialApp`; for a router there is `LacquerApp.router`. To keep your `MaterialApp`, put a `LacquerHost` in its `builder:`.
+
+`LacquerScaffold` is the frame of an app. It shows the main pages in a bar at the bottom of a phone, in a rail from 600 logical pixels wide and in a column at the side from 1024. With `LacquerScaffold.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+Each page is a `LacquerScreen`: a top bar, the content and a `footer` for its main action. It is at most 1040 wide; give a page with two columns `maxWidth: 1200` and a form 640. Its body scrolls by itself.
+
+Put fields in a `RawForm`. Its `submit()` checks them and shows each error under its field.
+
+## Change the colours
+
+Dark mode is black lacquer, light mode pale wood, both with brass lines and a red for what is chosen. Take your own:
+
+```dart
+LacquerApp(
+  theme: LacquerThemeData.from(
+    background: const Color(0xFFE3E7EE),
+    metal: const Color(0xFF7A6230),
+    lacquer: const Color(0xFFA8283A),
+    brightness: Brightness.light,
+  ),
+  darkTheme: LacquerThemeData.from(
+    background: const Color(0xFF0D1A3A),
+    metal: const Color(0xFFCDAE6A),
+    lacquer: const Color(0xFFC23A48),
+    brightness: Brightness.dark,
+  ),
+  home: const HomePage(),
+)
+```
+
+## Change the rest
+
+`LacquerThemeData.copyWith` takes these for the whole app:
+
+| Value | What it changes |
+| --- | --- |
+| `ornament` | How much ornament there is. `LacquerOrnament.full` is the default. |
+| `shapeScheme` | The corners and the thickness of the lines. |
+| `metrics` | The sizes of buttons, chips, checkboxes and switches. |
+| `glyphs` | Your own icons. |
+| `motion` | The animations. `LacquerMotion.off` turns them off. |
+
+`text` and `display` on `LacquerThemeData.from` set your own typefaces. A component's `style` changes only that component. In the theme, a style changes all components of its kind:
+
+```dart
+LacquerButton(
+  style: const LacquerStyle(
+    padding: WidgetStatePropertyAll(
+      EdgeInsets.symmetric(horizontal: 32),
+    ),
+  ),
+  onPressed: book,
+  child: const Text('Book a table'),
+)
+```
+
+In a card a button leaves the ornament to the card. To draw it as on the page, put it in a `LacquerMergeScope` with `LacquerMerge.separate`.
+
+To change more, copy a component's source into your app. What it is drawn with is in `package:lacquer_ui/lacquer_parts.dart`.
+
+## Languages and accessibility
+
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- Give every control without text a `semanticLabel`.
+- A brass line inside the control shows the focus.
+- The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
+
+In a widget test that draws text, load the fonts first: `setUpAll(lacquerLoadFonts)`.
+
 ## Style presets
 
-Default is the package’s own. The others are Dart code to copy into the app: [`presets/lacquer_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/presets/lacquer_presets.dart), [`presets/ocean_drive.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/presets/ocean_drive.dart). Each link leads to one of them.
+Default is how the package looks without a preset. The others are Dart code to copy into the app: [`presets/lacquer_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/presets/lacquer_presets.dart), [`presets/ocean_drive.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/presets/ocean_drive.dart). Each link leads to one of them.
 
-- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/default.md): Art Deco for Flutter: controls in black lacquer inlaid with brass, stepped cards, inlaid focus lines and lacquers of your own, in light and dark mode.
-- [Salon](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/salon.md): A grand room: oxblood lacquer and gold on warm ebony, a Greek key round every panel, the rich trim, everything a size up.
-- [Brand house](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/brand_house.md): A brand's own typefaces and green, a setback fret, a wider main button.
-- [Deco office](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/deco_office.md): The quietest lacquer, for tools: slate and pewter, plain strings, square notched corners, small square switches, no motion.
-- [Silver](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/silver.md): Silver laid in for brass; in light mode a cool paper, the main button in black and red only for what stops or deletes.
-- [Ocean Drive](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/ocean_drive.md): The hotels at the beach of Miami: pastel walls and awnings in light mode, their stepped lines in neon in dark mode.
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/default.md)
+- [Salon](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/salon.md): The richest one: dark red lacquer and gold, a pattern around every panel, and everything a little larger.
+- [Brand house](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/brand_house.md): Dark green lacquer and gold, with other typefaces, another pattern along the edges and a wider main button.
+- [Deco office](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/deco_office.md): For work, with the least ornament: dark grey and silver-grey, plain lines, square corners and no animation.
+- [Silver](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/silver.md): Silver in place of brass. In light mode the paper is cool and the main button black, and red is only for what stops or deletes.
+- [Ocean Drive](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/ocean_drive.md): Like the hotels at Miami Beach: pastel colours in light mode and neon lines in dark mode.
 
 Salon, as an example:
 
@@ -116,5 +189,5 @@ The text of each, with its code in Art Deco, is at `https://wenkaifan0720.github
 
 ## More in Art Deco
 
-- [LacquerMonogram](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerMonogram-class.html): A tile with one letter, at the start of a row.
-- [LacquerSeal](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerSeal-class.html): The red seal at the end of a field with an error.
+- [LacquerMonogram](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerMonogram-class.html): The first letter of a name in a square, at the start of a row.
+- [LacquerSeal](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerSeal-class.html): A red mark with an exclamation mark, as at the end of a field with an error.

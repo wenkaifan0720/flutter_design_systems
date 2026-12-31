@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: Available reporting periods.
-- `selected`: A set containing the chosen period.
-- `onSelectionChanged`: Receives the new selection.
+- `options`: The options.
+- `selected`: The chosen options.
+- `onSelectionChanged`: Called with the new choice; null disables them.
 
 API: [TermToggleGroup](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermToggleGroup-class.html)
 

@@ -64,8 +64,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `crumbs`: The path from the top level to the current page. Each `OneCrumb` has a label; a parent also has `onPressed`.
-- `semanticLabel`: The name of the path, for a screen reader.
+- `crumbs`: The steps, the current page last.
+- `semanticLabel`: The name for a screen reader.
 
 API: [OneBreadcrumb](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneBreadcrumb-class.html)
 

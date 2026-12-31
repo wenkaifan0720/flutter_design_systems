@@ -38,11 +38,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `trigger`: Builds the control that opens the popover.
-- `content`: Supplies the note inside the open panel.
-- `semanticLabel`: Names the panel for assistive technology.
-- `width`: Sets the preferred width of the open panel.
-- `align`: Aligns the panel with its anchor.
+- `trigger`: Builds the button, with a function that opens and closes the panel.
+- `content`: The content of the panel.
+- `semanticLabel`: The name for a screen reader.
+- `width`: The width.
+- `align`: The side of the button that the panel keeps to.
 
 API: [NeumorphicPopover](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicPopover-class.html)
 

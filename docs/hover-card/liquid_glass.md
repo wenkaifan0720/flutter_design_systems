@@ -55,8 +55,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `content`: What lies on the card.
-- `child`: The link's words, semibold.
+- `content`: The content of the card.
+- `child`: The text of the link, in semibold.
 - `onPressed`: What following the link does; nothing when null.
 - `openDelay`: How long a pointer rests on the link before the card comes; then `feel`'s `GlassPopoverFeel.delay` passes before it moves.
 - `closeDelay`: How long after the pointer has left the link and the card the card goes; then `feel`'s `GlassPopoverFeel.closeDelay` passes before it moves.

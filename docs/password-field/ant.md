@@ -53,16 +53,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Its text; its own when null.
-- `labelText`: Its name, over it.
-- `hintText`: What stands in it while it is empty.
-- `helperText`: A line of help under it.
-- `errorText`: What is wrong, in place of `helperText`.
-- `onChanged`: Called with the text at each change.
-- `onSubmitted`: Called with the text when the reader is done with it.
+- `controller`: The controller of the text; null creates one.
+- `labelText`: The label.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `onChanged`: Called with the text when it changes.
+- `onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
 - `enabled`: Whether it can be used.
-- `hideOnBlur`: Whether the letters are dots again when the field loses the focus.
-- `autofillHints`: What a password manager can fill in; take `AutofillHints.newPassword` where an account is made.
+- `hideOnBlur`: Whether the password is hidden again when the field loses the focus.
+- `autofillHints`: What a password manager can fill in.
 
 API: [AntPassword](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntPassword-class.html)
 

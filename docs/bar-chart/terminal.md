@@ -70,9 +70,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `bars`: Month names paired with their counts.
-- `unit`: Unit shown next to each value.
-- `semanticLabel`: Names the series and period.
+- `bars`: The label and the value of each bar.
+- `unit`: The unit after each value.
+- `semanticLabel`: What it shows, as the name for a screen reader.
 
 API: [TermBarChart](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermBarChart-class.html)
 

@@ -59,9 +59,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: What is shown; another value is a change.
-- `builder`: Builds the piece for a value.
-- `alignment`: Where the pieces stand while the size moves; null: where the old one stood, in a button with room to spare as in one that hugs it.
+- `value`: The value.
+- `builder`: Builds the content for a value.
+- `alignment`: Where the content is while its size changes; when null, where the old one was.
 
 API: [AntSwap](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntSwap-class.html)
 

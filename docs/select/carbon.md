@@ -59,20 +59,20 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Its choices.
-- `value`: The chosen value; null shows `hintText`.
-- `onChanged`: Called with the value chosen; null turns it off.
+- `items`: The options.
+- `value`: The value of the chosen option; null when there is none.
+- `onChanged`: Called with the value that is chosen; null disables it.
 - `labelText`: The label above it.
-- `label`: What the field is, drawn over it in place of `labelText`.
-- `hintText`: Text shown while nothing is chosen.
-- `hint`: Shown while it is empty, in place of `hintText`.
-- `helperText`: Help under it.
-- `helper`: Help under it, in place of `helperText`.
-- `errorText`: What is wrong, under it.
-- `error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
-- `semanticLabel`: Its name for a screen reader when there is no `labelText`.
-- `style`: Overrides for the field, over `CarbonThemeData.selectStyle` (then `CarbonThemeData.textFieldStyle`), for its state: its fill, overlay, line, outline, shadows, padding and size, as `CarbonTextField.style` reads them; its text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), its chevron (`RawStyle.iconColor`, `RawStyle.iconSize`), its cursor and its target (`RawStyle.tapTargetSize`).
-- `menuStyle`: Overrides for the list it opens, over `CarbonThemeData.menuStyle`: the panel's fill, line, outline, shadows and size (a `RawStyle.maximumSize` height its tallest, 360 of its own); each row's overlay, text, icons, padding and height, for the row's state.
+- `label`: The label above it, in place of `labelText`.
+- `hintText`: Shown while nothing is chosen.
+- `hint`: Shown while nothing is chosen, in place of `hintText`.
+- `helperText`: The help text under it.
+- `helper`: The help text under it, in place of `helperText`.
+- `errorText`: The error text under it.
+- `error`: The error text under it, in place of `errorText`.
+- `semanticLabel`: The name for a screen reader, when there is no `labelText`.
+- `style`: The style of the field, over `CarbonThemeData.selectStyle` and `CarbonThemeData.textFieldStyle`, as `CarbonTextField.style`.
+- `menuStyle`: The style of the list, over `CarbonThemeData.menuStyle`, as `CarbonMenu.style`.
 
 API: [CarbonSelect](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonSelect-class.html)
 

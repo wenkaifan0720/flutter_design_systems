@@ -66,8 +66,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `width`: Width of one placeholder line.
-- `height`: Thickness of that line.
+- `width`: The width; null fills the space, or is 160 in a `Row`.
+- `height`: The height.
 
 API: [BrutalSkeleton](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalSkeleton-class.html)
 

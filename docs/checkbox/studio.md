@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the choice.
-- `value`: Whether a receipt is requested.
-- `onChanged`: Updates the request when the checkbox changes.
+- `semanticLabel`: The name for a screen reader, when nothing beside it names it.
+- `value`: Whether it is checked.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [StudioCheckbox](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioCheckbox-class.html)
 

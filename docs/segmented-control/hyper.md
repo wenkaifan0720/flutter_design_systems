@@ -58,12 +58,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The chosen value.
-- `onChanged`: Called with the chosen value. Null disables the control.
-- `expand`: Whether the segments share the whole width.
-- `semanticLabel`: The name of the group, for a screen reader.
-- `segments`: The choices. Each `HyperSegment` has a value and a label.
-- `style`: The feel for this control: `corners: 0` makes it square, and `glass` changes it over a picture. `backgroundColor` for the selected state is the colour of the pill.
+- `value`: The chosen value; null for none.
+- `onChanged`: Called with the new value; null disables it.
+- `expand`: Whether it fills the width.
+- `semanticLabel`: The name for a screen reader.
+- `segments`: The segments in their order.
+- `style`: Its style, over `HyperThemeData.segmentedStyle`: the text, the space inside and the mouse cursor.
 
 API: [HyperSegmentedButton](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperSegmentedButton-class.html)
 

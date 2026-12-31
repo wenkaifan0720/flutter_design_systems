@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: Plus symbol for extending the loan.
-- `semanticLabel`: Accessible name for the icon-only action.
-- `onPressed`: Adds one day to the current loan period.
+- `icon`: The icon, such as an `Icon` with one of `ExpressiveSymbols`.
+- `semanticLabel`: The name for a screen reader.
+- `onPressed`: Called when pressed.
 
 API: [ExpressiveIconButton](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveIconButton-class.html)
 

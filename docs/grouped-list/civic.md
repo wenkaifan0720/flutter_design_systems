@@ -66,9 +66,9 @@ void main() => runApp(
 ## Parameters
 
 - `title`: The title.
-- `child`: Supplies the content inside the component.
-- `actions`: Links at the title's end.
-- `style`: Overrides for this card's look.
+- `child`: The content, usually a `CivicSummaryList`.
+- `actions`: Links after the title.
+- `style`: Its style, over `CivicThemeData.summaryListStyle`.
 
 API: [CivicSummaryCard](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicSummaryCard-class.html)
 

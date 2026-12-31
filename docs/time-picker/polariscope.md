@@ -61,13 +61,13 @@ void main() => runApp(
 ## Parameters
 
 - `value`: The time.
-- `onChanged`: Called with each new time, or null when it is cleared; null disables it.
-- `label`: The words over it.
-- `helperText`: Help under it.
-- `errorText`: An error under it.
-- `showSeconds`: Whether it takes seconds.
-- `alwaysUse24HourFormat`: Whether it keeps a 24-hour clock; the system's choice when null.
-- `semanticLabel`: What a screen reader calls it; `label` when null.
+- `onChanged`: Called with the time when it is complete, and with null when it no longer is; null disables it.
+- `label`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `showSeconds`: Whether it has seconds.
+- `alwaysUse24HourFormat`: Whether it uses a 24-hour clock; null follows the platform.
+- `semanticLabel`: The name for a screen reader; null uses `label`.
 
 API: [PolariscopeTimeField](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeTimeField-class.html)
 

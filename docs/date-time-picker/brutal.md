@@ -51,12 +51,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The day and time: 12 November 2026 at 9:00. OK in the popup, Enter in its time, or a field typed complete calls onChanged once; a cleared figure sends null. The date picker's ruled field with figures to type and its calendar cell; the panel holds the month, an Enter time field, Cancel and OK.
-- `firstDate, lastDate`: The days it offers: November and December 2026. A day typed outside them puts the field in error.
-- `labelText, helperText, errorText`: The field's label, its help, and what is wrong (here: no time chosen).
-- `currentDate`: Today, marked in the calendar.
-- `initialTime`: The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.
-- `alwaysUse24HourFormat`: Whether the time is written in 24 hours; null: as the platform says.
+- `value`: The day and time; null for none.
+- `onChanged`: Called with the new day and time, or with null when one of them is no longer complete; null disables the field.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `labelText`: The label above the field.
+- `helperText`: The help text below the field.
+- `errorText`: The error text below the field.
+- `currentDate`: The day marked as today; null uses the date of the device.
+- `initialTime`: The time that the calendar starts with while `value` is null; null leaves it empty, so that the user has to type one.
+- `alwaysUse24HourFormat`: Whether times have 24 hours; null follows the device.
 
 API: [BrutalDateTimePicker](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalDateTimePicker-class.html)
 

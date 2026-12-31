@@ -1,7 +1,6 @@
 // Studio, a preset of Keycap.
 // Add the package first: flutter pub add keycap_ui
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 KeycapThemeData themeFor(Brightness brightness) =>
     studioStyle(studioPalette(brightness), brightness);

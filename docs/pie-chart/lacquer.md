@@ -69,15 +69,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `slices`: The data.
-- `semanticLabel`: The chart's name, said first.
-- `formatValue`: The values as text; null: the reader's numbers.
-- `centerLabel`: A figure in the hole (the total).
-- `centerCaption`: A word under it.
-- `size`: The donut's width and height.
-- `holeRadius`: The hole, as a share of the radius; 0, a pie.
-- `semanticSummary`: What a screen reader hears of the data; null: a sentence built from it.
-- `onActiveSliceChanged`: The picked slice changed (null: none).
+- `slices`: The slices.
+- `semanticLabel`: The name for a screen reader.
+- `formatValue`: Writes a value; when null, a number in the app's language.
+- `centerLabel`: The text in the middle, such as the total.
+- `centerCaption`: A smaller text below `centerLabel`.
+- `size`: The width and height.
+- `holeRadius`: The size of the hole, from 0 for none to just under 1.
+- `semanticSummary`: What a screen reader reads about the data; null builds a sentence from it.
+- `onActiveSliceChanged`: Called with the index of the picked slice, or with null when none is picked any more.
 
 API: [LacquerPieChart](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerPieChart-class.html)
 

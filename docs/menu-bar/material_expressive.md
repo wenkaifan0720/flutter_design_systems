@@ -65,7 +65,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `menus`: Top-level menus and their ordered commands.
+- `menus`: The menus, from the start to the end.
 
 API: [ExpressiveMenuBar](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveMenuBar-class.html)
 

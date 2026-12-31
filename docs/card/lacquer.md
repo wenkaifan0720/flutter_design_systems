@@ -58,13 +58,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: What it holds.
-- `ornament`: How much ornament it wears.
-- `hero`: Whether it is the screen's showpiece.
-- `padding`: The padding round `child` inside the frame; 24 (28 on a hero) when null.
-- `onTap`: What a press does; null, not a button.
-- `semanticLabel`: Its name to a screen reader, as a button.
-- `style`: Overrides, over `LacquerThemeData.cardStyle`: background colour, side colour (the stringing), padding, and `corners`: one step on all four, square to medium (the default), sizes the stepped cut; square leaves none.
+- `child`: The content.
+- `ornament`: How much of the theme's frame it has.
+- `hero`: Whether it is the main card of a page.
+- `padding`: The space inside its border; when null, that of the style, or else 24, or 28 for a `hero`.
+- `onTap`: Called when pressed; null for a card that can't be pressed.
+- `semanticLabel`: The name for a screen reader.
+- `style`: Its style, over `LacquerThemeData.cardStyle`.
 
 API: [LacquerCard](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerCard-class.html)
 

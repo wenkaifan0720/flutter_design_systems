@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `names`: Whose, in order.
-- `max`: The most portholes, the last counting the rest.
-- `size`: Each one's diameter.
-- `style`: Overrides the component’s themed appearance for this instance.
+- `names`: The names, in order.
+- `max`: How many show at most, with the one for the number.
+- `size`: The diameter of each.
+- `style`: Its style, over `ApplianceThemeData.avatarStyle`; `backgroundColor` is for the ring round each and for the number.
 
 API: [ApplianceAvatarGroup](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceAvatarGroup-class.html)
 

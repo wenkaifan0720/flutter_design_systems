@@ -1,4 +1,4 @@
-// Dairy, a preset of Minimal after Astryx’s Butter theme (MIT).
+// Dairy, a preset of Minimal based on Astryx’s Butter theme (MIT).
 // Add the package first: flutter pub add minimal_ui
 // It sets its headings in Outfit: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/assets/fonts/Outfit.ttf
 import 'package:minimal_ui/minimal_ui.dart';

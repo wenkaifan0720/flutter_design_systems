@@ -1,4 +1,4 @@
-# Color picker in Civic
+# Colour picker in Civic
 
 A colour picker takes a colour and shows its hex code.
 
@@ -60,17 +60,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Holds the colour chosen.
-- `swatches`: Named colours to choose from, each read by its name.
-- `showCustom`: Shows the hue and shade controls and the hex code box.
-- `showAlpha`: Shows a control for how see-through it is.
-- `labelText`: Names the field.
-- `hexLabel`: Names the hex code box.
+- `controller`: The controller of the colour; use it instead of `value`.
+- `swatches`: The named colours, in order.
+- `showCustom`: Whether any colour can be chosen, also by its code.
+- `showAlpha`: Whether the opacity can be chosen, with `showCustom`.
+- `labelText`: The label.
+- `hexLabel`: The label of the field for the code; `CivicLocalizations.hexCodeLabel` when null.
 
 API: [CivicColorPicker](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicColorPicker-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Each control is a Tab stop. The arrow keys move it by a step, with Shift by ten.
+- **Keyboard and focus.** In most design systems the area of shades is one Tab stop: Left and Right change the saturation, Up and Down the brightness, and with Shift they go ten steps at once. Each slider is another stop, and Page Up and Page Down move it by ten steps.
 - **Screen readers.** Each control is read with its name and its value.
 - **Direction and type.** The hexadecimal code is written from left to right in every language.

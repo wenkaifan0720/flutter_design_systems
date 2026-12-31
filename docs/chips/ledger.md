@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Condition applied by the chip.
-- `selected`: Whether the saved-items filter is active.
-- `onTap`: Updates the filter when the reader activates the chip.
+- `label`: Its label.
+- `selected`: Whether it is selected.
+- `onTap`: Called when pressed; null disables it.
 
 API: [LedgerChip](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerChip-class.html)
 

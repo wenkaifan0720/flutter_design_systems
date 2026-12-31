@@ -65,12 +65,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What happened, in a few words.
-- `message`: What to do next.
-- `illustration`: The picture above the words, usually a `SpectrumIllustration`.
-- `actions`: Buttons under the message.
-- `size`: How large the picture and the words are.
-- `direction`: The picture above the words, or beside them.
+- `title`: The title.
+- `message`: A short text under the title.
+- `illustration`: The picture, usually a `SpectrumIllustration`, which gets its size from the message.
+- `actions`: Buttons under the text.
+- `size`: The size.
+- `direction`: Whether the picture is above the texts or before them.
 
 API: [SpectrumIllustratedMessage](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumIllustratedMessage-class.html)
 

@@ -111,15 +111,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Current number of occupants.
-- `max`: The maximum value.
-- `label`: Names the measured quantity.
-- `valueLabel`: Supplies the text used to describe the amount.
-- `parts`: The parts of a meter with several colours: a name and an amount each.
-- `total`: The whole the parts belong to.
-- `freeLabel`: Names what is left of the whole.
-- `formatValue`: Writes an amount in words.
-- `onActivePartChanged`: Receives the part people point at, tap or reach with the arrow keys.
+- `value`: How much is used.
+- `max`: The most that can be used.
+- `label`: The label, which says what it measures.
+- `valueLabel`: The value as text, such as "7.2 of 10 GB".
+- `parts`: The parts; null for a meter with one `value`.
+- `total`: How much the `parts` are a share of.
+- `freeLabel`: The label of what is left of `total`, such as "Free"; null doesn't list it.
+- `formatValue`: Makes the text for the value of one of `parts`, such as "84.2 GB"; null shows only the number.
+- `onActivePartChanged`: Called with the index of the part that is picked, with the length of `parts` for what is free, and with null for none.
 
 API: [MinimalMeter](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalMeter-class.html)
 

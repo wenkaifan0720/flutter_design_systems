@@ -54,18 +54,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The widget shown on the control.
-- `onPressed`: Runs the action. Pass null to disable it.
-- `appearance`: Applies the primary, secondary or another Fluent appearance.
-- `shape`: Overrides the theme’s button shape.
-- `size`: Selects the component’s size.
-- `icon`: Adds an icon to the component.
-- `iconPosition`: Places the icon before or after the label.
-- `expand`: Allows the control to fill the available width.
-- `semanticLabel`: Supplies an accessible name.
-- `style`: Overrides the component’s themed appearance.
-- `focusNode`: Supplies the FocusNode owned by the caller.
-- `autofocus`: Requests keyboard focus when the control first appears.
+- `child`: The label.
+- `onPressed`: Called when pressed; null disables it.
+- `appearance`: How strongly it stands out.
+- `shape`: The corners; when null, those of `style` or the theme, or else `Fluent2ButtonShape.rounded`.
+- `size`: The size.
+- `icon`: An icon beside the label.
+- `iconPosition`: Whether `icon` is before or after the label.
+- `expand`: Whether it fills the available width.
+- `semanticLabel`: The name for a screen reader; `child` when null.
+- `style`: Its style, over the theme's for its `appearance`.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [Fluent2Button](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Button-class.html)
 

@@ -68,12 +68,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The avatars.
-- `max`: How many avatars show before a `+n`. Null shows them all.
-- `size`: The diameter of each avatar.
-- `overlap`: How far each avatar covers the next one.
-- `semanticLabel`: What a screen reader says for the group, such as "4 people".
-- `style`: The look of the last circle, which counts the rest.
+- `children`: The pictures, each `size` wide.
+- `max`: How many are shown; a last one says how many more there are.
+- `size`: The width of each.
+- `overlap`: How much of each is covered by the one before it; null is a seventh of `size`.
+- `semanticLabel`: The name for a screen reader; null reads each of them.
+- `style`: The style of the one that says how many more there are, as that of a `HyperAvatar`.
 
 API: [HyperAvatarGroup](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperAvatarGroup-class.html)
 

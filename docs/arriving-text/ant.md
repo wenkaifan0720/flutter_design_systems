@@ -78,10 +78,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: The words that are there so far.
-- `done`: Whether nothing more will come.
-- `isNew`: Whether the words it starts with come in as well: the next paragraph of a text that is still being written.
-- `textStyle`: The text's own style, over the `DefaultTextStyle`.
+- `text`: The text so far.
+- `done`: Whether the text is complete.
+- `isNew`: Whether the first words fade in too, for a paragraph that follows another.
+- `textStyle`: The text style, over the `DefaultTextStyle`.
 
 API: [AntArrivingText](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntArrivingText-class.html)
 

@@ -72,8 +72,8 @@ void main() => runApp(
 - `icon`: A picture over the title, drawn 48 points large in grey: an `Icon`, mostly.
 - `title`: What is missing, in bold.
 - `description`: More about it, or what to do, in grey.
-- `actions`: What can be done about it, under the words, one under the other: `GlassEmptyStateAction`s, mostly.
-- `GlassEmptyStateAction`: An action under the words: its label and what a press does.
+- `actions`: What the user can do, under the text: usually `GlassEmptyStateAction`s.
+- `GlassEmptyStateAction`: An action under the text: its label and what a press does.
 
 API: [GlassEmptyState](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassEmptyState-class.html)
 

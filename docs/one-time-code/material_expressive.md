@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the single code entry.
-- `length`: Number of digits expected.
-- `onChanged`: Receives the whole value after each edit.
+- `semanticLabel`: The name for a screen reader.
+- `length`: How many characters the code has.
+- `onChanged`: Called with the new code.
 
 API: [ExpressiveInputOtp](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveInputOtp-class.html)
 

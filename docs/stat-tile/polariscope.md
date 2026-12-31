@@ -17,45 +17,58 @@ Package: [`polariscope_ui`](https://pub.dev/packages/polariscope_ui), added with
 ```dart
 import 'package:polariscope_ui/polariscope_ui.dart';
 
-// Three tiles in a row: a figure steps down a whole size where its tile is
-// too narrow for it.
+// Side by side the tiles are equally high and their numbers have one size.
+// Where there is no room, they stand one under another.
 class ReadWeeklyFigures extends StatelessWidget {
   const ReadWeeklyFigures({super.key});
 
+  static const _stats = [
+    PolariscopeStat(
+      label: 'Revenue',
+      value: r'$12,400',
+      change: '12%',
+      trend: PolariscopeStatTrend.up,
+      comparison: 'vs last month',
+    ),
+    PolariscopeStat(
+      label: 'Refunds',
+      value: r'$310',
+      change: '25%',
+      trend: PolariscopeStatTrend.down,
+      increaseIsPositive: false,
+      comparison: 'vs last month',
+    ),
+    PolariscopeStat(
+      label: 'Focus time',
+      value: '15h 45m',
+      comparison: 'this week',
+    ),
+  ];
+
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 640),
-    child: const Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 16,
-      children: [
-        Expanded(
-          child: PolariscopeStat(
-            label: 'Revenue',
-            value: r'$12,400',
-            change: '12%',
-            trend: PolariscopeStatTrend.up,
-            comparison: 'vs last month',
-          ),
-        ),
-        Expanded(
-          child: PolariscopeStat(
-            label: 'Refunds',
-            value: r'$310',
-            change: '25%',
-            trend: PolariscopeStatTrend.down,
-            increaseIsPositive: false,
-            comparison: 'vs last month',
-          ),
-        ),
-        Expanded(
-          child: PolariscopeStat(
-            label: 'Focus time',
-            value: '15h 45m',
-            comparison: 'this week',
-          ),
-        ),
-      ],
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 720),
+      child: LayoutBuilder(
+        builder: (context, box) => box.maxWidth < 520
+            ? const Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
+                children: _stats,
+              )
+            : PolariscopeStatGroup(
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      for (final stat in _stats) Expanded(child: stat),
+                    ],
+                  ),
+                ),
+              ),
+      ),
     ),
   );
 }
@@ -69,15 +82,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What it counts.
-- `value`: The figure, as words.
-- `change`: How much it moved, as words, unsigned.
-- `trend`: Which way it moved.
-- `increaseIsPositive`: Whether a rise is good news (time billed) or bad (time lost).
-- `comparison`: What it moved against ("vs last week").
-- `footnote`: A note under it.
-- `history`: Its recent values, oldest first, drawn as a line.
-- `historySummary`: What the line says, for a screen reader.
+- `label`: The label.
+- `value`: The number, as text.
+- `change`: How much it changed, without a sign.
+- `trend`: Whether it went up, went down or stayed the same.
+- `increaseIsPositive`: Whether more is good; false for costs or errors.
+- `comparison`: What the change is compared with, as "vs last week".
+- `footnote`: A note below it.
+- `history`: The earlier values, with the oldest first, for a small chart.
+- `historySummary`: A sentence about the `history`, for a screen reader.
 
 API: [PolariscopeStat](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeStat-class.html)
 

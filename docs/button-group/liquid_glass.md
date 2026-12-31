@@ -63,7 +63,7 @@ void main() => runApp(
 - `place`: How large it is; the bar's around it, or `GlassBarPlace.top`, when null.
 - `kind`: Regular or clear glass.
 - `tint`: A colour to dye the glass in.
-- `GlassBarItem`: One button of the group: an icon or words, what a press does, and what a screen reader calls it. `GlassBarItem.back` and `GlassBarItem.sidebar` draw Back and Show Sidebar.
+- `GlassBarItem`: One button of a bar: an icon, or words.
 
 API: [GlassButtonGroup](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassButtonGroup-class.html)
 

@@ -55,12 +55,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: Called when the key is pressed; null turns it off (annealed: no stress).
-- `child`: The label: usually a `Text`.
-- `icon`: A glyph before the label: usually a `PolariscopeIcon`.
-- `onLongPress`: Called when the key is held.
-- `isDestructiveAction`: Whether the action destroys something: the danger ink.
-- `small`: The compact size, for rows and bars.
+- `onPressed`: Called when pressed; null disables the button.
+- `child`: The label.
+- `icon`: An icon before the label.
+- `onLongPress`: Called on a long press.
+- `isDestructiveAction`: Whether the action destroys something.
+- `small`: Whether it is 32 high in place of 40.
 
 API: [PolariscopeButton](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeButton-class.html)
 

@@ -53,9 +53,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The named link that anchors the preview.
-- `content`: Supplies the profile information shown on hover.
-- `width`: Maximum width of the preview.
+- `child`: What the box is about.
+- `content`: Builds the content.
+- `width`: The greatest width.
 
 API: [BrutalHoverCard](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalHoverCard-class.html)
 

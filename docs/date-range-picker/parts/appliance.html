@@ -23,7 +23,6 @@
     <div class="source" role="tabpanel" id="book-dates-code" aria-labelledby="book-dates-code-tab" hidden>
       <div class="source-head"><span class="filename"><span>components&#47;date-range-picker&#47;appliance&#47;</span>book_dates.dart</span><button type="button" class="copy">Copy code</button></div>
       <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:appliance_ui/appliance_ui.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ui_core/ui_core.dart'</span> <span class="hljs-keyword">show</span> RawWidgetsLocalizations;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BookDates</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> BookDates({<span class="hljs-keyword">super</span>.key});
@@ -99,7 +98,6 @@
     <div class="source" role="tabpanel" id="named-ranges-code" aria-labelledby="named-ranges-code-tab" hidden>
       <div class="source-head"><span class="filename"><span>components&#47;date-range-picker&#47;appliance&#47;</span>named_ranges.dart</span><button type="button" class="copy">Copy code</button></div>
       <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:appliance_ui/appliance_ui.dart'</span>;
-<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ui_core/ui_core.dart'</span> <span class="hljs-keyword">show</span> RawWidgetsLocalizations;
 
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">NamedRanges</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
   <span class="hljs-keyword">const</span> NamedRanges({<span class="hljs-keyword">super</span>.key});
@@ -162,5 +160,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;appliance_ui&#47;latest&#47;appliance_ui&#47;ApplianceDateRangePicker-class.html">ApplianceDateRangePicker API ↗</a></div>
-  <dl><div><dt><code>value</code></dt><dd>Selected arrival and departure dates.</dd></div><div><dt><code>first<wbr>Date</code></dt><dd>First available day.</dd></div><div><dt><code>last<wbr>Date</code></dt><dd>Last available day.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Receives the chosen interval.</dd></div><div><dt><code>named<wbr>Ranges</code></dt><dd>Ranges to choose by their names, such as “Last 7 days”.</dd></div></dl>
+  <dl><div><dt><code>value</code></dt><dd>The chosen range; null when there is none.</dd></div><div><dt><code>first<wbr>Date</code></dt><dd>The first day that can be chosen.</dd></div><div><dt><code>last<wbr>Date</code></dt><dd>The last day that can be chosen.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the range when its end is chosen; null disables it.</dd></div><div><dt><code>named<wbr>Ranges</code></dt><dd>Ranges with a name, as &quot;Last 7 days&quot;, to choose beside or above the calendar; none by default.</dd></div></dl>
 </section>

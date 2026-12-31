@@ -60,10 +60,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `builder`: Builds a trigger with the menu controller.
-- `entries`: Commands shown in display order. An `ExpressiveMenuRadioItem` is a choice, and `selected` marks the one in force.
-- `label`: Names the menu.
-- `matchAnchorWidth`: Matches the panel to the trigger width.
+- `builder`: Builds the button, which opens the menu with `menu.toggle`.
+- `entries`: The rows, when there is only one group.
+- `label`: The name for a screen reader.
+- `matchAnchorWidth`: Whether the menu is as wide as what opened it, or wider when a row needs more.
 
 API: [ExpressiveMenu](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveMenu-class.html)
 

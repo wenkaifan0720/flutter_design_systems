@@ -59,17 +59,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The reading.
-- `min`: The least of the scale.
-- `max`: The most of the scale.
-- `low`: Under this the reading is low.
-- `high`: Over this the reading is high.
-- `optimum`: The best reading: it says which end of the scale is the good one.
-- `label`: What stands under the reading.
-- `valueFormat`: How the reading is written; null, as a share of the scale.
-- `size`: How wide it is.
-- `semanticLabel`: Its name for a screen reader.
-- `semanticValue`: The reading for a screen reader, where the words on it are not enough.
+- `value`: The value; outside `min` and `max` it is shown at the end.
+- `min`: The lowest value of the scale.
+- `max`: The highest value of the scale.
+- `low`: Below this the value is low; null for no such limit.
+- `high`: Above this the value is high; null for no such limit.
+- `optimum`: The best value.
+- `label`: What is below the value.
+- `valueFormat`: How the value is written; when null, as a percentage of the scale.
+- `size`: The width.
+- `semanticLabel`: The name for a screen reader.
+- `semanticValue`: The value for a screen reader, when the shown text isn't enough.
 
 API: [WeGauge](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeGauge-class.html)
 

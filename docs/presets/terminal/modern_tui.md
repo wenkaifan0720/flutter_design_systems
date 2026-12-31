@@ -1,6 +1,6 @@
 # Modern TUI, a preset of Terminal
 
-Today's terminal apps: block buttons without brackets, round switches and chips, a steady bar cursor and two-line controls.
+Like today’s terminal apps: solid buttons without brackets, round switches and chips, and a cursor like a bar.
 
 - Design system: [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal.md)
 - Package: [`terminal_ui`](https://pub.dev/packages/terminal_ui), added with `flutter pub add terminal_ui`
@@ -11,7 +11,7 @@ Today's terminal apps: block buttons without brackets, round switches and chips,
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `TermApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `TermApp` the settings that `main` gives it.
 
 ```dart
 // Modern TUI, a preset of Terminal.

@@ -83,8 +83,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: Waiting, working, needs you, paused, done or failed.
-- `semanticLabel`: What a screen reader says in place of the state.
+- `state`: The state of the work.
+- `semanticLabel`: The name for a screen reader; null says the state in the user's language, and an empty text says nothing.
 
 API: [StudioWorkMark](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioWorkMark-class.html)
 

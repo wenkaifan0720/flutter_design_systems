@@ -17,10 +17,12 @@ Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `fl
 ```dart
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
+// Side by side the tiles are equally high and their numbers have one size.
+// Where there is no room, they stand one under another.
 class ReadWeeklyFigures extends StatelessWidget {
   const ReadWeeklyFigures({super.key});
 
-  static const _tiles = [
+  static const _stats = [
     CyberdeckStat(
       label: 'Revenue',
       value: r'$12,400',
@@ -56,27 +58,23 @@ class ReadWeeklyFigures extends StatelessWidget {
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 720),
       child: LayoutBuilder(
-        // A row of tiles on one baseline where they fit, else one under another.
         builder: (context, box) => box.maxWidth < 520
-            ? Column(
+            ? const Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, tile) in _tiles.indexed) ...[
-                    if (i > 0) const SizedBox(height: 12),
-                    tile,
-                  ],
-                ],
+                spacing: 12,
+                children: _stats,
               )
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  for (final (i, tile) in _tiles.indexed) ...[
-                    if (i > 0) const SizedBox(width: 12),
-                    Expanded(child: tile),
-                  ],
-                ],
+            : RawStatGroup(
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      for (final stat in _stats) Expanded(child: stat),
+                    ],
+                  ),
+                ),
               ),
       ),
     ),
@@ -92,16 +90,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What the figure is: Revenue, Refunds, Focus time this week.
-- `value`: The figure, written: $12,400.
-- `change`: How much it moved, without a sign: 12%. The tile draws the sign; the tag's mark and colour say good or bad news.
-- `trend`: Which way it moved: up, down or flat.
-- `increaseIsPositive`: Whether a rise is good; false for Refunds, so its fall shows as good.
-- `comparison`: The period it is compared with: vs last month.
-- `valueParts`: The figure as runs, its units set smaller on the same baseline: 15h 45m.
-- `history`: Recent values, drawn small under the figure; the tile says the figure, not the history.
-- `historySummary`: The history's gist for a screen reader: Rising over six months.
-- `hero`: The screen's lead figure: the hero card, its heavier line and hazard strip.
+- `label`: What the number is.
+- `value`: The number as text.
+- `change`: How much it changed, without a sign, such as "12%".
+- `trend`: Whether it went up or down, for `change`.
+- `increaseIsPositive`: Whether up is good.
+- `comparison`: What the change is compared with, such as "vs last month".
+- `valueParts`: The number in pieces, with smaller units, such as "15", "h", " 45" and "m"; null shows `value`.
+- `history`: Earlier values for a small line, the oldest first.
+- `historySummary`: What the line shows, for a screen reader, such as "rising for 6 months".
+- `hero`: Whether it is the most important number of a page, as `CyberdeckCard.hero`.
 
 API: [CyberdeckStat](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckStat-class.html)
 

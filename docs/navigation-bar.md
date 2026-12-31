@@ -57,16 +57,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The places, in order.
-- `selectedIndex`: Which one shows.
-- `onChanged`: Called with the place chosen; null turns them off.
-- `line`: Whether a line is over it.
-- `semanticLabel`: What a screen reader calls it.
+- `items`: The tabs, in order.
+- `selectedIndex`: The index of the selected tab.
+- `onChanged`: Called with the index of the pressed tab; null disables all of them.
+- `line`: Whether there is a line above it.
+- `semanticLabel`: The name for a screen reader.
 
 API: [AntTabBar](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntTabBar-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** In most design systems the bar is one Tab stop: the arrow keys go along it, and Enter or Space opens a place. In the others each place is a stop.
+- **Keyboard and focus.** In an app shell the bar is one Tab stop: the arrow keys go along it, and Enter or Space opens a place. A bar on its own has a stop for each place in most design systems.
 - **Screen readers.** Each place is read with its label and whether it is open.
 - **Direction and type.** The first place stands at the reading start. Keep labels to a word: at 200% text they share the width of a phone.

@@ -70,9 +70,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `slices`: The slices, clockwise from twelve o'clock.
-- `semanticLabel`: The chart's name, said first.
-- `size`: The donut's side.
+- `slices`: The slices, clockwise from the top.
+- `semanticLabel`: The name for a screen reader.
+- `size`: The width and height.
 
 API: [ClayPieChart](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayPieChart-class.html)
 

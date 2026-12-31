@@ -57,9 +57,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `segments`: Available reporting periods in reading order.
-- `value`: Period currently selected.
-- `onChanged`: Receives the chosen period.
+- `segments`: The options, in order.
+- `value`: The value of the selected option.
+- `onChanged`: Called with the value of the selected option; null disables the control.
 
 API: [Fluent2SegmentedButton](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2SegmentedButton-class.html)
 

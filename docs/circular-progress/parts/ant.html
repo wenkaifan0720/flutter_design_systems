@@ -2,7 +2,7 @@
   <div class="section-title"><h2>Sync a folder</h2><a class="permalink" href="#sync-folder" aria-label="Link to Sync a folder">#</a></div>
   <p>Start the folder sync. The example keeps it running until you choose Finish sync, so you can inspect the spinner at either text size.</p>
 
-  <p class="keyboard-note">Use <code>AntSpin</code> where nobody knows how long it takes, and <code>AntProgress.circle</code> where the share is known.</p>
+  <p class="keyboard-note">Use <code>AntSpin</code> where nobody knows how long it takes, and <code>AntProgress<wbr>.circle</code> where the share is known.</p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Sync a folder example">
       <button type="button" role="tab" id="sync-folder-preview-tab" aria-selected="true" aria-controls="sync-folder-preview">Preview</button>
@@ -57,8 +57,8 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ant_design_ui&#47;latest&#47;ant_design_ui&#47;AntSpin-class.html">AntSpin API ↗</a></div>
-  <dl><div><dt><code>size</code></dt><dd>How large it is: 14, 20 or 32.</dd></div><div><dt><code>spinning</code></dt><dd>Whether it shows, for one over a <code>child</code>.</dd></div><div><dt><code>description</code></dt><dd>Words under it.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>What a screen reader calls it; the localized &quot;Loading&quot; when null.</dd></div><div><dt><code>child</code></dt><dd>What waits.</dd></div></dl>
+  <dl><div><dt><code>size</code></dt><dd>The size: 14, 20 or 32; on a phone 20, 32 or 48.</dd></div><div><dt><code>spinning</code></dt><dd>Whether it is shown.</dd></div><div><dt><code>description</code></dt><dd>A text below it.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader; &quot;Loading&quot; in the app&#39;s language when null.</dd></div><div><dt><code>child</code></dt><dd>What is loading.</dd></div></dl>
 </section><section class="reference" id="parameters-2">
   <div class="section-title"><h2>Parameters of AntProgress.circle</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ant_design_ui&#47;latest&#47;ant_design_ui&#47;AntProgress&#47;circle.html">AntProgress.circle API ↗</a></div>
-  <dl><div><dt><code>value</code></dt><dd>How far it has come, 0 to 1; null when nobody knows.</dd></div><div><dt><code>status</code></dt><dd>How it stands; <code>AntProgressStatus.success</code> once it is full when null.</dd></div><div><dt><code>show<wbr>Info</code></dt><dd>Whether the share stands beside it, or in it; on a computer when null.</dd></div><div><dt><code>dimension</code></dt><dd>How wide a ring is, where <code>size</code> does not fit.</dd></div><div><dt><code>thickness</code></dt><dd>How thick the line is; by its size when null.</dd></div></dl>
+  <dl><div><dt><code>value</code></dt><dd>How much is done, from 0 to 1; null when that isn&#39;t known.</dd></div><div><dt><code>status</code></dt><dd>The state.</dd></div><div><dt><code>show<wbr>Info</code></dt><dd>Whether the percentage is shown; only on a desktop when null.</dd></div><div><dt><code>dimension</code></dt><dd>The width of a ring, instead of that of <code>size</code>.</dd></div><div><dt><code>thickness</code></dt><dd>The thickness; by the size when null.</dd></div></dl>
 </section>

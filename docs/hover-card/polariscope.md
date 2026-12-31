@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `card`: Builds the card's content.
-- `child`: What the card opens from: on hover, or when it takes focus.
-- `width`: The card's width.
+- `card`: Builds the content of the card.
+- `child`: The widget that the card is about.
+- `width`: The greatest width.
 
 API: [PolariscopeHoverCard](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeHoverCard-class.html)
 

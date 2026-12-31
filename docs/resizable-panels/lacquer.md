@@ -42,14 +42,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `first`: The start (or top) pane.
-- `second`: The end (or bottom) pane.
-- `axis`: Which way the panes lie.
-- `initialFraction`: The first pane's share at first.
-- `minFirst`: The first pane's least extent.
-- `minSecond`: The second pane's least extent.
-- `onChanged`: The first pane's share as it moves.
-- `semanticLabel`: What a screen reader calls the line; null: "Resize".
+- `first`: The pane at the start, or at the top.
+- `second`: The pane at the end, or at the bottom.
+- `axis`: Whether the panes are side by side or below each other.
+- `initialFraction`: The share of the first pane at the beginning, from 0 to 1.
+- `minFirst`: The least width of the first pane, or its least height.
+- `minSecond`: The least width of the second pane, or its least height.
+- `onChanged`: Called with the first pane's new share.
+- `semanticLabel`: The name of the line for a screen reader; "Resize" in the app's language when null.
 
 API: [LacquerSplitView](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerSplitView-class.html)
 

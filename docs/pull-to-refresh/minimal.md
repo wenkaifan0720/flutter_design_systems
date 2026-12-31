@@ -71,7 +71,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `onRefresh`: Returns a future that completes when the list has finished updating.
+- `onRefresh`: Called to refresh; a spinner shows until it completes.
 - `child`: The scroll view.
 
 API: [MinimalRefreshIndicator](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalRefreshIndicator-class.html)

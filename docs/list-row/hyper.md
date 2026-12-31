@@ -72,15 +72,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The first line of the row.
-- `subtitle`: A second line in a softer grey.
-- `leading`: An icon or avatar before the text.
-- `trailing`: A value, icon or control at the end of the row.
-- `onTap`: Called when the row is tapped. Without it the row is not a button.
-- `selected`: Whether this is the chosen row.
-- `enabled`: Whether the row can be used.
-- `showChevron`: Whether an arrow at the end says that the row opens a page.
-- `style`: The feel for this row: `press` is how dark it gets under a finger. Its text style, icons, padding and least size can change too.
+- `title`: The title.
+- `subtitle`: The second line.
+- `leading`: What is before the title, such as an icon or a picture.
+- `trailing`: What is at the end, such as a switch or a value.
+- `onTap`: Called when pressed; null: it can't be pressed.
+- `selected`: Whether it is the chosen one.
+- `enabled`: Whether it can be used.
+- `showChevron`: Whether it has an arrow at its end, for a row that opens a page.
+- `style`: Its style, over `HyperThemeData.listTileStyle`: the background, the text, the icons, the corners, the space inside, the smallest size and the mouse cursor.
 
 API: [HyperListTile](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperListTile-class.html)
 

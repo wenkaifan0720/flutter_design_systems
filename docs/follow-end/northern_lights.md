@@ -83,12 +83,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll controller of the list.
-- `keepInView`: The key of a row to keep in view, such as the last question of a chat, so that a long answer is read from its start.
-- `alignment`: The place of the button over the list. By default in the middle of its foot.
-- `newCount`: How many rows came while you were reading elsewhere.
-- `onFollowingChanged`: Called with whether the list follows its end.
-- `child`: The list.
+- `controller`: The scroll controller of `child`.
+- `keepInView`: The key of a row that stays visible, such as the last question of a chat.
+- `alignment`: Where the button is over the list.
+- `newCount`: How many rows were added since the list stopped following its end; 0 shows no number.
+- `onFollowingChanged`: Called when the list stops following its end, and when it follows it again.
+- `child`: A vertical scroll view with the newest row last.
 
 API: [AuroraFollowEnd](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraFollowEnd-class.html)
 

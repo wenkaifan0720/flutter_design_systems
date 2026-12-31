@@ -52,12 +52,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: The glyph.
-- `semanticLabel`: What the button does, for a screen reader.
-- `onPressed`: Called on a tap; null turns it off.
-- `selected`: Whether a toggle is on; null when it is not a toggle.
-- `outlined`: Whether it shows a control's edge at rest.
-- `style`: Overrides, over `HologramThemeData.iconButtonStyle`.
+- `icon`: The icon.
+- `semanticLabel`: The name for a screen reader.
+- `onPressed`: Called on a tap; null disables the button.
+- `selected`: Whether it is on, for a button that switches something; null for all others.
+- `outlined`: Whether it always shows a border.
+- `style`: Its style, over `HologramThemeData.iconButtonStyle`.
 
 API: [HologramIconButton](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramIconButton-class.html)
 

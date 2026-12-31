@@ -1,26 +1,26 @@
 # Editing suite, a preset of Adobe Spectrum
 
-After the first Spectrum: the grey rooms of a picture editor, square panels with gutters between them, sunken lists and a dark plate on the chosen tool.
+For an app that edits pictures: grey square panels with gaps between them, sunken lists and a dark background on the selected tool.
 
 - Design system: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/spectrum.md)
-- After: [the first Spectrum](https://github.com/adobe/spectrum-css), Apache-2.0
+- Based on: [the first Spectrum](https://github.com/adobe/spectrum-css), Apache-2.0
 - Package: [`spectrum_ui`](https://pub.dev/packages/spectrum_ui), added with `flutter pub add spectrum_ui`
 
 ## What it changes
 
-- Corners: 8 px → 4 px
-- Panels: 16 px → 4 px
+- Corner radius: 8 px → 4 px
+- Panel corners: 16 px → 4 px
 - Other buttons: filled → outlined
-- Frame: #f8f8f8 → #cfcfcf
-- Page: #ffffff → #f0f0f0
-- Accent: #3b63fb → #0265dc
+- Frame colour: #f8f8f8 → #cfcfcf
+- Page colour: #ffffff → #f0f0f0
+- Accent colour: #3b63fb → #0265dc
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `SpectrumApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `SpectrumApp` the settings that `main` gives it.
 
 ```dart
-// Editing suite, a preset of Adobe Spectrum after the first Spectrum (Apache-2.0).
+// Editing suite, a preset of Adobe Spectrum based on the first Spectrum (Apache-2.0).
 // Add the package first: flutter pub add spectrum_ui
 import 'package:spectrum_ui/spectrum_ui.dart';
 

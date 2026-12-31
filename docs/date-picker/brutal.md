@@ -16,7 +16,6 @@ Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter 
 
 ```dart
 import 'package:brutal_ui/brutal_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class SetDueDate extends StatefulWidget {
   const SetDueDate({super.key});
@@ -61,10 +60,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Selected due date.
-- `firstDate`: Earliest available date.
-- `lastDate`: Latest available date.
-- `onChanged`: Receives the chosen day.
+- `value`: The date; null for none.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `onChanged`: Called with the chosen date; null disables the field.
 
 API: [BrutalDatePicker](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalDatePicker-class.html)
 

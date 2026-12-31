@@ -1,6 +1,6 @@
 # Appliance
 
-Flutter controls inspired by household appliances, with moulded keys, indicator lights, recessed displays and responsive navigation in light and dark themes.
+A design system for Flutter that looks like a household appliance: warm plastic, buttons that go down, small lamps and displays behind glass. The main button is orange, and lamps show what is on. It suits an app that controls or measures something, such as heating, a timer or a home.
 
 Distinctive: for apps that want to stand out.
 
@@ -13,6 +13,8 @@ Distinctive: for apps that want to stand out.
 ```sh
 flutter pub add appliance_ui
 ```
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
@@ -36,7 +38,7 @@ void main() => runApp(
       body: ApplianceListGroup(
         children: [
           ApplianceListTile(
-            title: Text('Stoner'),
+            title: Text('Middlemarch'),
           ),
         ],
       ),
@@ -45,16 +47,83 @@ void main() => runApp(
 );
 ```
 
+## Build an app
+
+`ApplianceApp` takes the place of `MaterialApp`; for a router there is `ApplianceApp.router`. To keep your `MaterialApp`, put an `ApplianceHost` in its `builder:`.
+
+`ApplianceScaffold` is the frame of an app. It shows the main pages in a bar at the bottom of a phone, in a rail from 600 logical pixels wide and in a panel at the side from 1024. With `ApplianceScaffold.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+Each page is an `ApplianceScreen`: a top bar, the content, at most 1200 wide, and a `footer` for its main action. Its body scrolls by itself; give a form `maxWidth: 760`.
+
+In an `ApplianceForm`, `ApplianceForm.submit(context)` checks every `ApplianceTextFormField`, shows each error under its field and moves the focus to the first.
+
+Buttons don't change under the mouse, as real ones don't. Only the cursor shows what can be pressed.
+
+## Change the colours
+
+The plastic is a warm white and the accent orange. `signal` is the accent, and `finish` the plastic:
+
+```dart
+ApplianceApp(
+  theme: ApplianceThemeData.from(
+    signal: const Color(0xFF1F6FA8),
+    brightness: Brightness.light,
+  ),
+  darkTheme: ApplianceThemeData.from(
+    signal: const Color(0xFF1F6FA8),
+    brightness: Brightness.dark,
+  ),
+  home: const HomePage(),
+)
+```
+
+For any other colour change `ApplianceColors.light` or `ApplianceColors.dark` with `copyWith`.
+
+## Change the material
+
+`ApplianceThemeData.copyWith` takes these for the whole app:
+
+| Value | What it changes |
+| --- | --- |
+| `texture` | The plastic: `ApplianceTexture(kind: ApplianceTextureKind.grain)`, `smooth`, `stipple`, `satin`, `ribbed` or `perforated`. |
+| `moulding` | How far a button goes down, how wide the gaps are and how strong light and shade are. |
+| `lamp` | The lamps: a dot, a pill, a ring, a square or a bar, their size and how far they glow. |
+| `display` | The displays: `ApplianceDisplayKind.lcd`, `vfd`, whose numbers glow, or `eInk`. |
+| `shapeScheme` | How round the corners are. |
+| `typeface` | Your own typeface. |
+| `motion` | The animations. `ApplianceMotion.off` turns them off. |
+
+`density` on `ApplianceApp` makes controls lower. A component's `style` changes only that component. In the theme, a style changes all components of its kind:
+
+```dart
+ApplianceButton(
+  style: ApplianceButton.styleFrom(depth: 0),
+  onPressed: save,
+  child: const Text('Save'),
+)
+```
+
+To change more, copy a component's source into your app. What it is drawn with is in `package:appliance_ui/appliance_parts.dart`.
+
+## Languages and accessibility
+
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- Give every control without text a `semanticLabel`.
+- A line of light around a control shows the focus.
+- The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
+
+In a widget test that draws text, load the fonts first: `setUpAll(applianceLoadFonts)`.
+
 ## Style presets
 
-Default is the package’s own. The others are Dart code to copy into the app: [`presets/appliance_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance/code/presets/appliance_presets.dart). Each link leads to one of them.
+Default is how the package looks without a preset. The others are Dart code to copy into the app: [`presets/appliance_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance/code/presets/appliance_presets.dart). Each link leads to one of them.
 
-- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/appliance/default.md): Flutter controls inspired by household appliances, with moulded keys, indicator lights, recessed displays and responsive navigation in light and dark themes.
-- [Lab bench](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/appliance/lab.md): An instrument: smooth cool-white plastic, a cobalt signal, tighter corners, ring lamps, compact controls.
-- [Toy radio](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/appliance/toy.md): A child's radio: stippled buttercup plastic, a violet signal, the roundest corners, pill lamps, smooth knobs marked with a dot.
-- [Mixing desk](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/appliance/desk.md): A studio console: graphite plastic behind a perforated grille, a red signal, bar lamps, knurled knobs, a short key travel, compact controls.
-- [Pocket calculator](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/appliance/calculator.md): A calculator: satin putty plastic, round keys, fine parting lines, square lamps, an e-ink readout.
-- [Bakelite](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/appliance/bakelite.md): A 1940s radio: polished butterscotch in light mode and walnut in dark mode, an ivory dial plate, brass fittings, round shoulders and an amber dial.
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/appliance/default.md)
+- [Lab bench](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/appliance/lab.md): Like a laboratory instrument: smooth white plastic with cobalt blue as the accent, small corners, lamps like rings and compact controls.
+- [Toy radio](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/appliance/toy.md): Like a child’s radio: yellow plastic with a rough surface, violet as the accent, the roundest corners and smooth knobs.
+- [Mixing desk](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/appliance/desk.md): Like a mixing desk: dark grey plastic with holes, red as the accent, lamps like bars and compact controls.
+- [Pocket calculator](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/appliance/calculator.md): Like a pocket calculator: grey-beige plastic, round buttons, square lamps and an e-ink display.
+- [Bakelite](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/appliance/bakelite.md): Like a radio of the 1940s: polished plastic, golden brown in light mode and dark brown in dark mode, with brass and round corners.
 
 Lab bench, as an example:
 
@@ -81,7 +150,7 @@ void main() => runApp(
 );
 ```
 
-- Bakelite, after [Bevel](https://bevel-ui.vercel.app) (MIT)
+- Bakelite, based on [Bevel](https://bevel-ui.vercel.app) (MIT)
 
 ## Palettes
 
@@ -115,6 +184,6 @@ The text of each, with its code in Appliance, is at `https://wenkaifan0720.githu
 
 ## More in Appliance
 
-- [ApplianceHousing](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceHousing-class.html): The ground that every bar and page stands on.
-- [ApplianceKnob](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceKnob-class.html): A knurled knob that turns through named stops, as an oven’s does.
-- [ApplianceControlLamp](https://pub.dev/documentation/appliance_ui/latest/appliance_parts/ApplianceControlLamp-class.html): A small lamp that says whether something is on.
+- [ApplianceHousing](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceHousing-class.html): The background of a page or a bar: plastic from `ApplianceColors.housingTop` to `ApplianceColors.housingBottom` with the texture of the theme.
+- [ApplianceKnob](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceKnob-class.html): A knob that turns to one of several options, whose labels stand round it, as for the modes of an oven.
+- [ApplianceControlLamp](https://pub.dev/documentation/appliance_ui/latest/appliance_parts/ApplianceControlLamp-class.html): The small light of a control, which gets brighter with the keyboard focus.

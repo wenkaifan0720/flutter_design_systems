@@ -60,9 +60,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: Symbol on the floating action.
-- `label`: Text beside the plus.
-- `onPressed`: Creates a note and updates the count.
+- `icon`: The icon.
+- `label`: The label; when null the button is round and shows only its icon.
+- `onPressed`: Called when pressed; null disables the button.
 
 API: [Fluent2FloatingActionButton](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2FloatingActionButton-class.html)
 

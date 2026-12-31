@@ -63,14 +63,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The controller child scrolls on.
+- `controller`: The controller of the scroll view in `child`.
 - `child`: The scroll view.
-- `axis`: The way it scrolls.
-- `alwaysShown`: Whether the thumb stays while there is anything to scroll.
-- `focusable`: Whether the area is a tab stop of its own.
-- `semanticLabel`: What a screen reader calls the area.
-- `focusNode`: Supplies a focus node owned and disposed by the caller.
-- `autofocus`: Whether the area takes focus when first built (with focusable).
+- `axis`: The direction in which it scrolls.
+- `alwaysShown`: Whether the bar is always shown, not only while it scrolls.
+- `focusable`: Whether it can get the keyboard's focus.
+- `semanticLabel`: The name for a screen reader.
+- `focusNode`: The focus node; null creates one.
+- `autofocus`: Whether it takes the focus when it first appears.
 
 API: [ExpressiveScrollArea](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveScrollArea-class.html)
 

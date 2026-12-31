@@ -54,11 +54,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Holds the branches, which are open and which is chosen.
-- `labelOf`: Says each branch.
-- `iconOf`: An icon before each branch’s label.
-- `onActivate`: Receives the branch opened with Enter or a press.
-- `semanticLabel`: Names the tree for a screen reader.
+- `controller`: The items, and which of them are open and selected.
+- `labelOf`: The label of an item.
+- `iconOf`: The icon of an item; null for none.
+- `onActivate`: Called when an item without items inside it is pressed.
+- `semanticLabel`: The name for a screen reader.
 
 API: [CivicTree](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicTree-class.html)
 

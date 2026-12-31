@@ -60,9 +60,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The commands available in the menu. `checked` marks the one in force.
-- `builder`: Builds the menu trigger.
-- `semanticLabel`: Names the open menu.
+- `entries`: The rows, in order.
+- `builder`: Builds the button; `anchor.toggle` opens and closes the menu.
+- `semanticLabel`: The name for a screen reader.
 
 API: [ApplianceMenu](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceMenu-class.html)
 

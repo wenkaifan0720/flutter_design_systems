@@ -189,9 +189,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Visible name of the editable field.
-- `onChanged`: Updates the draft heading after each edit.
-- `suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `labelText`: The label above the field.
+- `onChanged`: Called when the text changes.
+- `suggestion`: The whole text with a suggestion for how it goes on, which is grey after the cursor; null for none.
 
 API: [FrostedTextField](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedTextField-class.html)
 

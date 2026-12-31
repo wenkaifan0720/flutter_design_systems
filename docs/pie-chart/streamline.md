@@ -69,12 +69,12 @@ void main() => runApp(
 ## Parameters
 
 - `slices`: The slices, the first from twelve o'clock.
-- `semanticLabel`: What a screen reader calls the chart.
-- `center`: What stands in the middle while no slice is picked: a total.
-- `size`: The dial's diameter.
+- `semanticLabel`: The name for a screen reader.
+- `center`: What stands in the middle while no slice is picked, as a total.
+- `size`: The width and height of the chart.
 - `formatValue`: Writes a value.
-- `semanticSummary`: A sentence on what the data shows, for a screen reader; one from the data when null.
-- `onActiveSliceChanged`: Called with the picked slice's index, or null.
+- `semanticSummary`: A sentence on what the data shows, for a screen reader; null makes one from the data.
+- `onActiveSliceChanged`: Called with the index of the picked slice, or with null when none is picked any more.
 
 API: [StreamlineDonutChart](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineDonutChart-class.html)
 

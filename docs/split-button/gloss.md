@@ -56,10 +56,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Name of the primary action.
-- `onPressed`: Saves the current draft.
-- `actions`: Supplies the alternate save action.
-- `menuLabel`: Names the control that opens the alternate action.
+- `label`: The main action's label.
+- `onPressed`: The main action; null disables it, and the menu stays.
+- `actions`: The menu's actions.
+- `menuLabel`: The menu button's name for a screen reader.
 
 API: [GlossSplitButton](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossSplitButton-class.html)
 

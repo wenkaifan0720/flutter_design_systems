@@ -54,12 +54,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: The sections, `MinimalDisclosure`s in reading order; each one's `value` makes it a section the accordion keeps.
-- `multiple`: Whether several sections may be open at once; false opens one at a time.
-- `initiallyExpanded`: The values of the sections open at first.
-- `expanded`: The open sections' values, when the caller keeps them.
-- `onExpansionChanged`: Called with the open sections' values after a press.
-- `collapsible`: Whether the open section of a one-open accordion shuts on its own press.
+- `children`: The rows, usually `MinimalDisclosure`s.
+- `multiple`: Whether several rows can be open at once.
+- `initiallyExpanded`: The values of the rows that are open at first, when `expanded` is null.
+- `expanded`: The values of the open rows; null keeps them inside, starting with `initiallyExpanded`.
+- `onExpansionChanged`: Called with the values of the open rows when one opens or closes.
+- `collapsible`: Whether the open row can be closed when `multiple` is false.
 
 API: [MinimalAccordion](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalAccordion-class.html)
 

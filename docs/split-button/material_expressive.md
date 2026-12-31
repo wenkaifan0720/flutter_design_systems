@@ -65,10 +65,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Name of the primary action.
-- `onPressed`: Saves the current draft.
-- `menu`: Supplies the alternate save action.
-- `menuLabel`: Names the control that opens the alternate action.
+- `label`: The label.
+- `onPressed`: Called when the button is pressed; null disables it, but not the menu.
+- `menu`: Builds the menu, usually an `ExpressiveMenu`.
+- `menuLabel`: The arrow's name for a screen reader.
 
 API: [ExpressiveSplitButton](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveSplitButton-class.html)
 

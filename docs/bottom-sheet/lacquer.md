@@ -40,11 +40,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: The context the sheet opens over.
-- `builder`: Builds the content inside the sheet.
-- `title`: Heading at the top of the panel.
-- `footer`: Keys along the sheet’s foot, the main one last.
-- `barrierDismissible`: Allows a press outside the sheet to dismiss it.
+- `context`: A context inside the app, below its navigator.
+- `builder`: Builds the content of the sheet.
+- `title`: The title of the sheet.
+- `footer`: The buttons at the bottom of the sheet.
+- `barrierDismissible`: Whether a press outside closes the sheet.
 
 API: [showLacquerBottomSheet](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/showLacquerBottomSheet.html)
 

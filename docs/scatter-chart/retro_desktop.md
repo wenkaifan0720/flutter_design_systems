@@ -66,14 +66,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `series`: The series (RawChartSeries), each a list of RawChartPoint(x, y).
-- `semanticLabel`: What a screen reader calls the chart.
-- `formatX`: Writes an x value ("4 y").
-- `formatY`: Writes a y value; or valueFormat.
-- `valueFormat`: Writes the y values with their unit (" kg").
-- `height`: The chart's height.
-- `onShowTable`: Adds "Show data table" for a screen reader.
-- `interaction`: What a tap or a drag does; hoverOnly lets a tap reach a card that holds it.
+- `series`: The points, in groups with a name.
+- `semanticLabel`: The name for a screen reader.
+- `formatX`: Writes a number of the horizontal axis; null writes it as it is.
+- `formatY`: Writes a number of the vertical axis, in place of `valueFormat`.
+- `valueFormat`: How a number of the vertical axis is written, such as with a unit; null writes it as it is.
+- `height`: The height, without the names of the groups below it.
+- `onShowTable`: Called when somebody with a screen reader asks for the values as a table; null doesn't offer it.
+- `interaction`: What a press does: choose a point, or leave the press to what the chart is in.
 
 API: [RetroDesktopScatterChart](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopScatterChart-class.html)
 

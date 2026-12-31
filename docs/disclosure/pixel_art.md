@@ -40,11 +40,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Its title.
-- `child`: What unrolls under it.
-- `leading`: A glyph before the title.
-- `trailing`: A value or a key at the end of its row.
-- `onExpansionChanged`: Called with its new state.
+- `title`: The title.
+- `child`: What it shows when it is open.
+- `leading`: An icon before the title, after the arrow.
+- `trailing`: Something at the end of the title, such as a count.
+- `onExpansionChanged`: Called with true when it opens and false when it closes.
 
 API: [PixelDisclosure](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelDisclosure-class.html)
 

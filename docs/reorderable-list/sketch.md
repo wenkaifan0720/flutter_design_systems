@@ -62,10 +62,10 @@ void main() => runApp(
 ## Parameters
 
 - `items`: The items, in order.
-- `onReorder`: Called with an item's old place and its new one.
-- `itemBuilder`: Builds an item's row.
-- `labelOf`: An item's name, for a screen reader.
-- `shrinkWrap`: Whether the list sizes itself to its rows.
+- `onReorder`: Called to move the item at `from` to `to`.
+- `itemBuilder`: Builds the row of an item.
+- `labelOf`: The name of an item, for a screen reader.
+- `shrinkWrap`: Whether the list is only as high as its rows.
 
 API: [SketchReorderableList](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchReorderableList-class.html)
 

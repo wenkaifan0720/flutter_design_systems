@@ -51,8 +51,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `size`: The ring's diameter.
-- `semanticLabel`: What is under way, for a screen reader.
+- `size`: Its width and height.
+- `semanticLabel`: The name for a screen reader; "Loading" in the app's language when null.
 
 API: [PolariscopeSpinner](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeSpinner-class.html)
 

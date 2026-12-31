@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The label above the field.
-- `onChanged`: Called when the text changes.
-- `minLines`: The fewest lines it shows.
-- `maxLines`: The most lines the field grows to; null for no limit.
+- `labelText`: The label above it.
+- `onChanged`: Called as the text changes.
+- `minLines`: The number of lines while it is empty.
+- `maxLines`: The most lines it shows; null has no limit.
 
 API: [KeycapTextField](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapTextField-class.html)
 

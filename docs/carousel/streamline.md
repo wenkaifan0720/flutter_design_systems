@@ -70,17 +70,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `itemCount`: How many slides.
-- `itemBuilder`: A slide.
+- `itemCount`: The number of slides.
+- `itemBuilder`: Builds a slide.
 - `controller`: Turns the slides from outside.
-- `initialPage`: The slide it opens on.
-- `viewportFraction`: How much of the window's width a slide takes; under 1 the next one shows at the edge.
-- `loop`: Whether the last slide leads on to the first.
-- `autoplayInterval`: How often it turns by itself; null for never. It stops while it is hovered or focused, and under Reduce Motion.
-- `onPageChanged`: Called with the slide it turns to.
-- `semanticLabel`: What a screen reader calls it.
-- `showControls`: Whether the step keys and the page lamps show under the window.
-- `height`: The frame's height; null fills the height it is given, or takes 240 where that is unbounded.
+- `initialPage`: The index of the first slide shown.
+- `viewportFraction`: How much of the width a slide takes.
+- `loop`: Whether the first slide follows the last.
+- `autoplayInterval`: How often it turns by itself; null never does.
+- `onPageChanged`: Called with the index of the new slide.
+- `semanticLabel`: The name for a screen reader.
+- `showControls`: Whether the buttons and dots below it show.
+- `height`: The height of the slides; null takes the available height, or 240 where that is unlimited.
 
 API: [StreamlineCarousel](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineCarousel-class.html)
 

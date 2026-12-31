@@ -128,13 +128,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The rows, columns, sort, selection and page.
-- `cell`: Supplies the display value for a row and column.
-- `selectable`: Whether rows can be chosen.
-- `onActivate`: Opens a row (Enter, a double press).
-- `emptyText`: What it says with no rows.
-- `style`: Its style, over StudioThemeData.dataTableStyle.
-- `detailBuilder`: Builds what opens below a row.
+- `controller`: The rows and columns, with their sorting, selection and page.
+- `cell`: The text of a cell.
+- `selectable`: Whether rows can be selected.
+- `onActivate`: Called with a row on Enter, or on a press when rows aren't `selectable`.
+- `emptyText`: The text of an empty table; null uses `StudioLocalizations.dataTableEmptyLabel`, "Nothing to show".
+- `style`: Its style, over `StudioComponentThemes.dataTable`.
+- `detailBuilder`: Builds what a row shows when it is opened, over the whole width; null for a row with nothing more.
 
 API: [StudioDataTable](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioDataTable-class.html)
 

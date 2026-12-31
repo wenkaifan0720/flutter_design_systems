@@ -53,21 +53,21 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The chosen moment; null shows `hintText`.
-- `onChanged`: Called with the moment committed; null turns the field off.
-- `firstDate`: The first day it offers.
-- `lastDate`: The last day it offers.
-- `labelText`: What it asks for, over it.
-- `hintText`: Words shown while nothing is chosen.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it, in place of `helperText`.
-- `required`: Whether a moment is required: a star after the label, and said.
-- `currentDate`: Today; null: the clock's.
-- `selectableDayPredicate`: Whether a day may be chosen; null: every day between the bounds.
-- `alwaysUse24HourFormat`: Whether the clock runs to 24; null follows the platform.
-- `focusNode`: Its focus; null: its own.
-- `style`: Overrides for the field and the time, as `HologramDatePicker.style` reads them, over `HologramThemeData.datePickerStyle`.
-- `calendarStyle`: Overrides for the calendar, as `HologramCalendar.style` reads them.
+- `value`: The chosen day and time; null shows `hintText`.
+- `onChanged`: Called with the new day and time; null disables the field.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `labelText`: The label above it.
+- `hintText`: Shown while nothing is chosen.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it, shown instead of `helperText`.
+- `required`: Whether it has to be filled in.
+- `currentDate`: The day to mark as today; null uses the date of the device.
+- `selectableDayPredicate`: Whether a day can be chosen; null allows all days from `firstDate` to `lastDate`.
+- `alwaysUse24HourFormat`: Whether the time has 24 hours; null follows the platform.
+- `focusNode`: The focus node; null creates one.
+- `style`: The style of the field, as `HologramDatePicker.style`.
+- `calendarStyle`: The style of the calendar, as `HologramCalendar.style`.
 
 API: [HologramDateTimePicker](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramDateTimePicker-class.html)
 

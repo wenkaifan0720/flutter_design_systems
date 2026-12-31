@@ -16,7 +16,6 @@ Package: [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `fl
 
 ```dart
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class SetDueDate extends StatefulWidget {
   const SetDueDate({super.key});
@@ -61,10 +60,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Selected due date.
-- `firstDate`: Earliest available date.
-- `lastDate`: Latest available date.
-- `onChanged`: Receives the chosen day.
+- `value`: The chosen day; null when there is none.
+- `firstDate`: The first day that can be chosen.
+- `lastDate`: The last day that can be chosen.
+- `onChanged`: Called with the day the user chose; null disables it.
 
 API: [ApplianceDateField](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceDateField-class.html)
 

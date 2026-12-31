@@ -58,6 +58,10 @@ void main() => runApp(
 
 ## Parameters
 
+- `title`: The title.
+- `trailing`: Something at the end, or below the title when there is no space.
+- `style`: Its style, over `SpectrumThemeData.sectionHeaderStyle`.
+
 API: [SpectrumSectionHeader](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumSectionHeader-class.html)
 
 ## Shared behaviour

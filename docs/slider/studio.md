@@ -55,11 +55,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Current volume on the track.
-- `max`: Highest volume the thumb can reach.
-- `divisions`: Number of equal intervals on the track.
-- `semanticLabel`: Names the volume control.
-- `onChanged`: Receives the new volume.
+- `value`: The value.
+- `max`: The largest value.
+- `divisions`: How many steps it has; null moves freely.
+- `semanticLabel`: The name for a screen reader.
+- `onChanged`: Called as the value changes; null disables the slider.
 
 API: [StudioFader](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioFader-class.html)
 

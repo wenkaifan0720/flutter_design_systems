@@ -143,12 +143,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Lower and upper prices on the track.
-- `max`: Largest allowed price.
-- `semanticFormatter`: Formats the selected price in dollars.
-- `startLabel`: Names the lower price.
-- `endLabel`: Names the upper price.
-- `onChanged`: Receives the updated bounds.
+- `values`: The two values.
+- `max`: The largest value.
+- `semanticFormatter`: The value as a screen reader says it.
+- `startLabel`: The name of the lower knob, for a screen reader.
+- `endLabel`: The name of the upper knob, for a screen reader.
+- `onChanged`: Called as a knob moves; null disables it.
 
 API: [StudioRangeFader](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioRangeFader-class.html)
 

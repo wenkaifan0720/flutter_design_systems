@@ -50,8 +50,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the operation while it is running.
-- `color`: Overrides the spinner’s colour.
+- `semanticLabel`: The name for a screen reader; null says "loading" in the app's language.
+- `color`: Its colour; null takes the accent colour.
 
 API: [TermSpinner](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermSpinner-class.html)
 

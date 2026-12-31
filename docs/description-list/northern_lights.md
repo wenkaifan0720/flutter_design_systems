@@ -67,8 +67,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The names and their values.
-- `stacked`: Whether each value goes below its name. By default it does on a narrow width and with large text.
+- `items`: The lines in their order.
+- `stacked`: Whether the value is always below its name.
 
 API: [AuroraDescriptionList](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraDescriptionList-class.html)
 

@@ -149,14 +149,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The rows, columns, sorting, page and choice: a `StreamlineDataTableController`.
-- `cellBuilder`: A cell's content.
-- `selectable`: Whether rows can be chosen; a chosen row stays pressed in with its latch lit.
-- `onActivate`: Called when a row is opened (Enter, or a double tap).
-- `flexOf`: A column's share of the width; 1 when null.
-- `selectAllLabel`: What a screen reader calls the latch that chooses the page.
-- `emptyLabel`: What shows when there are no rows.
-- `detailBuilder`: Builds what opens below a row.
+- `controller`: The rows, the columns, the sorting, the page and the chosen rows.
+- `cellBuilder`: Builds a cell, usually a `Text`.
+- `selectable`: Whether rows can be chosen.
+- `onActivate`: Called when a row is opened: with Enter, or with a press when rows aren't `selectable`.
+- `flexOf`: A column's share of the width; null gives each one share.
+- `selectAllLabel`: The name, for a screen reader, of the button that chooses all rows of the page; null says "Select all" in the user's language.
+- `emptyLabel`: The text when there are no rows; null says "No results" in the user's language.
+- `detailBuilder`: Builds what a row holds, which opens below it; null for a row that holds nothing.
 
 API: [StreamlineDataTable](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineDataTable-class.html)
 

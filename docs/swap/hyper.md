@@ -59,10 +59,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: What to show now. A new value starts the change.
-- `builder`: Builds what a value looks like.
-- `alignment`: Where the old and the new line up while the size changes. By default the old one stays where it stands.
-- `style`: Only its `motion` counts: how one child turns into the other.
+- `value`: What is shown.
+- `builder`: Builds the widget for a value.
+- `alignment`: Where the widgets are while the size changes; null keeps them where the old one was.
+- `style`: Its style, over `HyperThemeData.swapStyle`.
 
 API: [HyperSwap](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperSwap-class.html)
 

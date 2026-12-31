@@ -60,7 +60,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Path from the outermost folder to the current location.
+- `items`: The pages, the current one last.
 
 API: [ComicBreadcrumb](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicBreadcrumb-class.html)
 

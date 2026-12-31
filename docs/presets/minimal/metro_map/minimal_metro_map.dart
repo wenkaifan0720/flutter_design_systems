@@ -1,8 +1,7 @@
-// Metro map, a preset of Minimal after Grommet (Apache-2.0).
+// Metro map, a preset of Minimal based on Grommet (Apache-2.0).
 // Add the package first: flutter pub add minimal_ui
 // It sets everything in Cabin: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/assets/fonts/Cabin.ttf
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 MinimalThemeData themeFor(Brightness brightness) =>
     metroMapStyle(metroMapColors(brightness));

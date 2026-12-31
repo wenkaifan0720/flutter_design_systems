@@ -1,23 +1,23 @@
 # Dairy, a preset of Minimal
 
-A milk carton: one ink prints every heading, label and button in round Outfit on butter.
+Like a milk carton: headings, labels and buttons in blue on butter yellow, or in butter yellow on dark brown in dark mode.
 
 - Design system: [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md)
-- After: [Astryx’s Butter theme](https://astryx.atmeta.com), MIT
+- Based on: [Astryx’s Butter theme](https://astryx.atmeta.com), MIT
 - Package: [`minimal_ui`](https://pub.dev/packages/minimal_ui), added with `flutter pub add minimal_ui`
 
 ## What it changes
 
-- Corners: 8 px → 10 px
-- Headings: Geist → Outfit
-- Icon lines: 1.8 px → 2 px
+- Corner radius: 8 px → 10 px
+- Heading typeface: Geist → Outfit
+- Icon line width: 1.8 px → 2 px
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `MinimalApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `MinimalApp` the settings that `main` gives it.
 
 ```dart
-// Dairy, a preset of Minimal after Astryx’s Butter theme (MIT).
+// Dairy, a preset of Minimal based on Astryx’s Butter theme (MIT).
 // Add the package first: flutter pub add minimal_ui
 // It sets its headings in Outfit: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/assets/fonts/Outfit.ttf
 import 'package:minimal_ui/minimal_ui.dart';

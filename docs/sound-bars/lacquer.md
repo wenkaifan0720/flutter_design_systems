@@ -103,10 +103,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `levels`: How loud each moment is, from 0 to 1.
-- `position`: How far it has played.
-- `duration`: How long it is.
-- `onSeek`: Receives where the reader moves to.
+- `levels`: How loud the sound is, from its start to its end, each from 0 to 1.
+- `position`: The current position of the player.
+- `duration`: The length of the sound.
+- `onSeek`: Called with the new position; null means it can't be changed.
 
 API: [LacquerSoundBars](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerSoundBars-class.html)
 

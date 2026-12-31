@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The words over the well.
+- `labelText`: The label above it.
 - `onChanged`: Called as the text changes.
-- `minLines`: The fewest lines it shows.
-- `maxLines`: The most lines it grows to; above 1 it is a text area, null for no limit.
+- `minLines`: The least lines it shows.
+- `maxLines`: The most lines it grows to; null for no limit.
 
 API: [PixelTextField](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelTextField-class.html)
 

@@ -48,15 +48,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The temperature: 21.
-- `onChanged`: Called as a press, a drag or a key moves it.
-- `min, max`: The dial's ends: 10 and 30 °C.
-- `step`: The step it snaps to: half a degree.
-- `pageStep`: The step of Page Up and Page Down.
-- `label`: Its name, under the value: Thermostat.
-- `valueFormat`: How the value is written: suffix ' °C', one decimal.
-- `size`: The dial's width.
-- `dial`: A value picked on a ring of braille dots drawn in the screen's cells, dim on the track and lit up to the value, the picked cell in inverse video and the reading in brackets in the middle, in inverse video while the keyboard's focus is on it. It grows with the text, as the cells do.
+- `value`: The value.
+- `onChanged`: Called with the new value at every step; null disables it.
+- `min`: The least value.
+- `max`: The greatest value.
+- `step`: The distance from one value to the next.
+- `pageStep`: How far Page Up and Page Down move it; null is a tenth of the scale.
+- `label`: The label under the value.
+- `valueFormat`: How numbers are written, with their unit; null writes them in the app's language.
+- `size`: The width and the height.
 
 API: [TermDialPicker](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermDialPicker-class.html)
 

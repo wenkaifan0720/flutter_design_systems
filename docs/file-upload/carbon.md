@@ -58,18 +58,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `onPressed`: Opens the app's file chooser; null turns the box off.
-- `buttonLabel`: The box's label (`Choose a file`, `Drag and drop files here or click to upload`): what the app's chooser does, the app's own, as a button's are.
-- `files`: The files chosen, by name.
-- `onRemoved`: Called with the index of a file to take away; null shows no keys.
+- `onPressed`: Called when pressed, to open a file chooser; null disables it.
+- `buttonLabel`: What it says inside, such as "Choose a file".
+- `files`: The names of the chosen files.
+- `onRemoved`: Called with the index of the file to remove; null leaves the buttons out.
 - `labelText`: The label above it.
-- `label`: What the field is, drawn over it in place of `labelText`.
-- `message`: Carbon's description over the box (what to attach, how big); null for none.
-- `helperText`: Help under it.
-- `helper`: Help under it, in place of `helperText`.
-- `errorText`: What is wrong, under it.
-- `error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
-- `style`: Overrides, over `CarbonThemeData.fileUploadStyle`, for the box: its fill (`RawStyle.backgroundColor`), its dashed line (`RawStyle.side`, else `RawStyle.sideColor`; the error colour stays when it is wrong, and the faint line when off, unless the style gives that state a colour), its padding (`RawStyle.padding`) and size, its text (`RawStyle.foregroundColor`, `RawStyle.textStyle`) and its pointer (`RawStyle.mouseCursor`).
+- `label`: The label above it, in place of `labelText`.
+- `message`: A text above it, such as which files are allowed.
+- `helperText`: The help text under it.
+- `helper`: The help text under it, in place of `helperText`.
+- `errorText`: The error text under it.
+- `error`: The error text under it, in place of `errorText`.
+- `style`: Its style, over `CarbonThemeData.fileUploadStyle`.
 
 API: [CarbonFileUpload](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonFileUpload-class.html)
 

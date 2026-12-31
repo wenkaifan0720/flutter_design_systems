@@ -40,12 +40,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: The context the sheet opens over.
-- `builder`: Builds the content inside the sheet.
-- `title`: Heading at the top of the panel.
-- `footer`: Keys along the panel’s foot, the main one last.
-- `edge`: Places the panel at the reading start or end (`CarbonSheetEdge`).
-- `width`: Requested width of the open panel.
+- `context`: A context inside the app, below its navigator.
+- `builder`: Builds the content of the sheet.
+- `title`: The title of the sheet.
+- `footer`: The buttons at the bottom of the sheet.
+- `edge`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
+- `width`: The width of the sheet.
 
 API: [showCarbonSideSheet](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/showCarbonSideSheet.html)
 

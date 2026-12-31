@@ -59,9 +59,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: What it shows now. A new value changes what stands here.
-- `builder`: Builds what a value looks like.
-- `alignment`: Where the old and the new meet while the size changes.
+- `value`: What is shown; another value starts the change.
+- `builder`: Builds the widget for a value.
+- `alignment`: Where the widgets stand while the size moves; null keeps them where the old one was.
 
 API: [StudioSwap](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioSwap-class.html)
 

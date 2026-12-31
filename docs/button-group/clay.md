@@ -58,7 +58,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The keys, in order.
+- `items`: The buttons, in order.
 
 API: [ClayButtonGroup](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayButtonGroup-class.html)
 

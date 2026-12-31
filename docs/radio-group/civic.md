@@ -58,10 +58,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: Pickup and Courier in reading order.
-- `groupValue`: The single chosen delivery method.
-- `onChanged`: Updates the confirmation when another method is chosen.
-- `labelText`: Names the choice the group represents.
+- `children`: The `CivicRadio` buttons, with `CivicRadioDivider`s between them if needed.
+- `groupValue`: The value of the selected button; null for none.
+- `onChanged`: Called with the new value; null disables all of them.
+- `labelText`: The label.
 
 API: [CivicRadioGroup](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicRadioGroup-class.html)
 

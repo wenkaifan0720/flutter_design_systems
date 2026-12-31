@@ -62,14 +62,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The places, each a glyph and a label.
-- `selectedIndex`: The place shown.
-- `onDestinationSelected`: Receives the chosen place's index.
+- `destinations`: The destinations, in order.
+- `selectedIndex`: The index of the selected destination.
+- `onDestinationSelected`: Called with the index of the destination the user pressed; null disables them.
 
 API: [StreamlineNavigationBar](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineNavigationBar-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** In most design systems the bar is one Tab stop: the arrow keys go along it, and Enter or Space opens a place. In the others each place is a stop.
+- **Keyboard and focus.** In an app shell the bar is one Tab stop: the arrow keys go along it, and Enter or Space opens a place. A bar on its own has a stop for each place in most design systems.
 - **Screen readers.** Each place is read with its label and whether it is open.
 - **Direction and type.** The first place stands at the reading start. Keep labels to a word: at 200% text they share the width of a phone.

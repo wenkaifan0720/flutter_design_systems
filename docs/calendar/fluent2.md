@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Day marked on the grid.
-- `onChanged`: Receives the chosen day.
-- `firstDate`: First day available.
-- `lastDate`: Last day available.
+- `value`: The selected day; null for none.
+- `onChanged`: Called with the picked day; null makes it a calendar to look at.
+- `firstDate`: The first day that can be picked; no limit when null.
+- `lastDate`: The last day that can be picked; no limit when null.
 
 API: [Fluent2Calendar](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Calendar-class.html)
 

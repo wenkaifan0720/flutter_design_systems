@@ -64,9 +64,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `sections`: The destinations in reading order.
-- `selectedIndex`: Zero-based index of the visible page.
-- `onDestinationSelected`: Receives the index of the chosen destination.
+- `sections`: The groups of pages.
+- `selectedIndex`: The index of the current page, counted through all groups.
+- `onDestinationSelected`: Called with the index of the page that is pressed, counted through all groups.
 
 API: [MinimalNavigationDrawer](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalNavigationDrawer-class.html)
 

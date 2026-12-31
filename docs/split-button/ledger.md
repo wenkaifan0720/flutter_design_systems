@@ -57,10 +57,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Name of the primary action.
-- `onPressed`: Saves the current draft.
-- `actions`: Supplies the alternate save action.
-- `menuLabel`: Names the control that opens the alternate action.
+- `label`: Its label.
+- `onPressed`: Called when the button is pressed; null disables it, but not its menu.
+- `actions`: The actions in the menu.
+- `menuLabel`: The name of the menu button for a screen reader; null says "More options" in the app's language.
 
 API: [LedgerSplitButton](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerSplitButton-class.html)
 

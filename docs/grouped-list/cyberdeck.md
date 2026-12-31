@@ -64,10 +64,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `header`: Optional column header bar (e.g. `CyberdeckListHeader`).
-- `children`: The list rows inside the frame.
-- `trailingWidth`: Optional fixed width for the trailing column so dividers align across rows.
-- `style`: Overrides for fill, edge or corners.
+- `header`: The titles of the columns, as a `CyberdeckListHeader`.
+- `children`: The rows.
+- `trailingWidth`: The width of the last column in all rows; null: each row has its own.
+- `style`: Its style, over `CyberdeckThemeData.dataFrameStyle` and `CyberdeckThemeData.cardStyle`.
 
 API: [CyberdeckDataFrame](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckDataFrame-class.html)
 

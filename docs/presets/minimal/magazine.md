@@ -1,24 +1,24 @@
 # Magazine, a preset of Minimal
 
-A printed page: large headings in Bodoni Moda, square corners, wide air, black ink, and fields that are a line to write on.
+Like a printed page: large headings in Bodoni Moda, square corners, a lot of space, and fields that are only a line.
 
 - Design system: [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md)
-- After: [shadcn/ui’s Sera](https://ui.shadcn.com), MIT
+- Based on: [shadcn/ui’s Sera](https://ui.shadcn.com), MIT
 - Package: [`minimal_ui`](https://pub.dev/packages/minimal_ui), added with `flutter pub add minimal_ui`
 
 ## What it changes
 
-- Corners: 8 px → square
-- Headings: Geist → Bodoni Moda
-- Controls: standard → roomy
-- Icon lines: 1.8 px → 1.5 px
+- Corner radius: 8 px → square
+- Heading typeface: Geist → Bodoni Moda
+- Control size: standard → roomy
+- Icon line width: 1.8 px → 1.5 px
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `MinimalApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `MinimalApp` the settings that `main` gives it.
 
 ```dart
-// Magazine, a preset of Minimal after shadcn/ui’s Sera (MIT).
+// Magazine, a preset of Minimal based on shadcn/ui’s Sera (MIT).
 // Add the package first: flutter pub add minimal_ui
 // It sets its headings in Bodoni Moda: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/assets/fonts/BodoniModa.ttf
 import 'package:minimal_ui/minimal_ui.dart';

@@ -111,19 +111,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Names the quantity being measured.
-- `value`: The current value, as a fraction of the maximum.
-- `below`: Places the label beside or below the ring.
+- `label`: The text next to the ring; when null, a screen reader says "Loading" in the app's language.
+- `value`: How far it is, from 0 to 1; null lets it turn.
+- `below`: Whether the label is below the ring; false puts it after the ring.
 
 API: [Fluent2Spinner](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Spinner-class.html)
 
 ## Parameters of Fluent2SegmentBar
 
-- `segments`: The parts of a meter with several colours: a name and an amount each.
-- `total`: The whole the parts belong to.
-- `freeLabel`: Names what is left of the whole.
-- `formatValue`: Writes an amount in words.
-- `onActivePartChanged`: Receives the part people point at, tap or reach with the arrow keys.
+- `segments`: The segments, in order.
+- `total`: The whole; the sum of the segments when null.
+- `freeLabel`: A name for what is left of `total`, such as "Free", to show it in the legend.
+- `formatValue`: Writes a value as text, such as "84.2 GB", for segments without a `Fluent2SegmentBarPart.valueText`.
+- `onActivePartChanged`: Called with the index of the picked segment, or null for none.
 
 API: [Fluent2SegmentBar](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2SegmentBar-class.html)
 

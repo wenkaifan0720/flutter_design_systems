@@ -60,8 +60,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: Column labels in reading order.
-- `rows`: Cell values in row order.
+- `columns`: The headings of the columns.
+- `rows`: The rows.
 
 API: [ComicTable](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicTable-class.html)
 

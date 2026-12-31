@@ -56,11 +56,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Identifies the quantity being adjusted.
-- `min`: Smallest quantity allowed.
-- `max`: Largest quantity allowed.
-- `value`: Current number of copies.
-- `onChanged`: Keeps the field and the total in sync.
+- `semanticLabel`: The name for a screen reader.
+- `min`: The least number.
+- `max`: The greatest number.
+- `value`: The number.
+- `onChanged`: Called with the new number; null disables it.
 
 API: [TermNumberField](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermNumberField-class.html)
 

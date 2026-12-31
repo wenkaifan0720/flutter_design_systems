@@ -63,8 +63,8 @@ void main() => runApp(
 ## Parameters
 
 - `context`: A context inside the app, below its navigator.
-- `commands`: The commands. Each `AuroraCommand` has a label and `onPressed`, and can have a group, keywords and a shortcut.
-- `hintText`: The hint in the search field.
+- `commands`: The commands to search.
+- `hintText`: The hint in the empty search field.
 
 API: [showAuroraCommandPalette](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/showAuroraCommandPalette.html)
 

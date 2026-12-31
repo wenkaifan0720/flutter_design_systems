@@ -66,7 +66,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `steps`: Names and completion states in reading order.
+- `steps`: The label of each step and how far it is.
 
 API: [TermSteps](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermSteps-class.html)
 

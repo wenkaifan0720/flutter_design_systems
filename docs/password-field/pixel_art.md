@@ -52,10 +52,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The words over the well.
-- `onChanged`: Called as the words change.
-- `helperText`: Help under the well.
-- `errorText`: What is wrong, under the well.
+- `labelText`: The label above it.
+- `onChanged`: Called with the text when it changes.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
 
 API: [PixelPasswordField](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelPasswordField-class.html)
 

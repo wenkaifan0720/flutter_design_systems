@@ -51,9 +51,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: What a pointer rests on.
-- `width`: Its width.
-- `card`: What the card says.
+- `child`: The widget that opens it.
+- `width`: The width.
+- `card`: Builds the content of the panel.
 
 API: [KeycapHoverCard](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapHoverCard-class.html)
 

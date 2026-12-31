@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `card`: Builds the content of the card.
-- `child`: The widget that opens the card when you point at it or give it the focus.
-- `width`: The width of the card.
+- `card`: Builds the card.
+- `child`: What the card is for.
+- `width`: The greatest width of the card.
 
 API: [OneHoverCard](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneHoverCard-class.html)
 

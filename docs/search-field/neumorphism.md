@@ -63,8 +63,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `hintText`: Prompt shown before a query is entered.
-- `onChanged`: Filters the titles as the query changes.
+- `hintText`: Shown while it is empty.
+- `onChanged`: Called as the text changes, also when it is cleared.
 
 API: [NeumorphicSearchField](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicSearchField-class.html)
 

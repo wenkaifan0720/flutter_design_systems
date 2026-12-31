@@ -56,8 +56,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What stands on the key.
-- `semanticLabel`: What a screen reader says in place of the label, such as "Escape" for "Esc".
+- `label`: What is on the key.
+- `semanticLabel`: The name for a screen reader, if `label` is a symbol.
 
 API: [HyperKbd](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperKbd-class.html)
 

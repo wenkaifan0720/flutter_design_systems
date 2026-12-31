@@ -55,9 +55,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Names the field.
-- `options`: The three city suggestions.
-- `onSelected`: Commits the chosen city to the destination.
+- `labelText`: The label above the field.
+- `options`: The options.
+- `onSelected`: Called with the selected option.
 
 API: [FrostedCombobox](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedCombobox-class.html)
 

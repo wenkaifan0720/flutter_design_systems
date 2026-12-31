@@ -101,11 +101,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `images`: The pictures the viewer turns through, from an ImageProvider or a builder.
-- `index`: Which of them this small picture shows.
-- `child`: Your own small picture, in place of the image’s.
-- `onPressed`: What a press does; null opens the viewer.
-- `semanticLabel`: What a screen reader says; null reads the picture’s title.
+- `images`: The pictures to open.
+- `index`: The index of the picture it shows.
+- `child`: Something else to show in place of the picture.
+- `onPressed`: Called when pressed; null opens `images`.
+- `semanticLabel`: The name for a screen reader; the title of the picture when null.
 
 API: [MinimalThumbnail](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalThumbnail-class.html)
 

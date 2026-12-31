@@ -46,10 +46,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `lines`: The lines, each with its change and its number.
-- `label`: The name of the file.
-- `lineNumbers`: Shows the numbers.
-- `onCopy`: Called after the code was copied.
+- `lines`: The lines, in order.
+- `label`: What the code is, such as its language or the name of its file.
+- `lineNumbers`: Whether the lines are numbered.
+- `onCopy`: Called when the code has been copied.
 
 API: [ClayCodeBlock](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayCodeBlock-class.html)
 

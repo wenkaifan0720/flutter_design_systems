@@ -152,7 +152,10 @@ class _CompareAnswersState extends State<CompareAnswers> {
                     ? null
                     : () => setState(() => shown++),
               ),
-              GlassButton(onPressed: tryAgain, child: const Text('Try again')),
+              GlassButton.plain(
+                onPressed: tryAgain,
+                child: const Text('Try again'),
+              ),
             ],
           ),
         ],
@@ -171,7 +174,7 @@ void main() => runApp(
 ## Parameters
 
 - `side`: Who sent it: someone else, or the app's user.
-- `text`: Its words, shown in 15 points unless there is a `child`, and what a screen reader says of it.
+- `text`: The text, which a screen reader reads; `child` can show something else in its place.
 - `child`: What the bubble holds instead of `text`, such as a photograph's description with a picture.
 - `position`: Where it sits in a run of one sender's messages.
 - `sender`: Who sent a message that came in, for a screen reader.

@@ -61,9 +61,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The items: each a `PolariscopeMenuEntry` with a label and `onPressed`, an optional icon, shortcut and `children` for a submenu. `checked` marks the one in force.
-- `builder`: Builds the anchor; its `RawOverlayAnchor` opens, closes and toggles the menu.
-- `semanticLabel`: Names the menu for a screen reader.
+- `entries`: The entries, in order.
+- `builder`: Builds the button.
+- `semanticLabel`: The name for a screen reader.
 
 API: [PolariscopeMenu](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeMenu-class.html)
 

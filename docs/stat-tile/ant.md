@@ -59,15 +59,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: What it counts.
-- `value`: The figure in words.
-- `prefix`: What stands before the figure: a sign, a currency.
-- `suffix`: What stands after it: a unit.
-- `change`: How much it moved, without a sign: the arrow comes from `trend`.
-- `trend`: Which way it moved.
-- `increaseIsPositive`: Whether more is good: false for costs, faults, waiting.
-- `comparison`: What it moved against.
-- `child`: What stands under the figure, such as an `AntSparkline` of its last values.
+- `title`: The title.
+- `value`: The number as text.
+- `prefix`: What is before the number, such as an icon or a currency.
+- `suffix`: Something after the number, such as a unit.
+- `change`: How much it changed, without a sign.
+- `trend`: Whether it went up, went down or stayed the same.
+- `increaseIsPositive`: Whether more is better; false for costs or errors.
+- `comparison`: What the `change` is compared with, such as "than last week".
+- `child`: What is below the number, such as an `AntSparkline` of the last values.
 
 API: [AntStatistic](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntStatistic-class.html)
 

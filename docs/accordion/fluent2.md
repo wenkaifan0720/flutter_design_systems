@@ -47,13 +47,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The sections, `Fluent2AccordionItem`s in reading order.
-- `initiallyExpanded`: The values of the sections open at first.
-- `multiple`: Whether more than one section may stand open.
-- `collapsible`: Whether the open section may be shut again.
-- `expanded`: The open sections' values, when the caller keeps them.
-- `onExpansionChanged`: Called with the section pressed and whether it is now open.
-- `headingLevel`: Each header's level to a screen reader.
+- `items`: The sections, in order.
+- `initiallyExpanded`: The values of the sections that are open at first, without `expanded`.
+- `multiple`: Whether several sections can be open at once.
+- `collapsible`: Whether the last open section can be closed too.
+- `expanded`: The values of the open sections; when null, the accordion remembers them itself.
+- `onExpansionChanged`: Called with the value of the pressed section and whether it is now open.
+- `headingLevel`: The heading level of the titles for a screen reader, from 1 to 6; none when null.
 
 API: [Fluent2Accordion](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Accordion-class.html)
 

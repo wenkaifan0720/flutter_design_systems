@@ -57,16 +57,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The toggles, in reading order. Each is a `SpectrumToggleOption`.
+- `options`: The options, in order.
 - `selected`: The values that are on.
-- `onSelectionChanged`: Called with the values that are on after a press. Null disables the group.
-- `multiSelectionEnabled`: Whether several can be on at once.
+- `onSelectionChanged`: Called with all the values that are on after a press; null disables it.
+- `multiSelectionEnabled`: Whether several can be on.
 - `emptySelectionAllowed`: Whether all of them can be off.
-- `iconsOnly`: Whether to show only the icons. A screen reader still reads the labels.
-- `justified`: Whether the toggles share the whole width.
-- `semanticLabel`: The name of the group, for a screen reader.
-- `density`: Apart, or joined in one row with `SpectrumGroupDensity.compact`.
-- `emphasized`: Whether a toggle that is on is blue and not black.
+- `iconsOnly`: Whether options with an icon show only the icon.
+- `justified`: Whether the buttons share the whole width.
+- `semanticLabel`: The name for a screen reader.
+- `density`: The space between the buttons.
+- `emphasized`: Whether a button that is on has the accent colour instead of black.
 
 API: [SpectrumToggleButtonGroup](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumToggleButtonGroup-class.html)
 

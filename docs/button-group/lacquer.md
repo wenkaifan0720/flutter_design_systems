@@ -59,8 +59,8 @@ void main() => runApp(
 ## Parameters
 
 - `items`: The buttons, in order.
-- `iconsOnly`: Whether the buttons show their icons alone (each item needs an icon).
-- `style`: Overrides, over `LacquerThemeData.buttonStyle`: `backgroundColor` the plate, `foregroundColor` the text, `corners` (one step on all four, square to medium) its outline.
+- `iconsOnly`: Whether buttons with an icon show only the icon.
+- `style`: Its style, over `LacquerThemeData.buttonStyle`.
 
 API: [LacquerButtonGroup](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerButtonGroup-class.html)
 

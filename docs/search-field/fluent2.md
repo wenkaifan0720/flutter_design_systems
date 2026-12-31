@@ -63,8 +63,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `hintText`: Prompt shown before a query is entered.
-- `onChanged`: Filters the titles as the query changes.
+- `hintText`: Shown while it is empty; "Search" in the app's language when null.
+- `onChanged`: Called with the new value; null disables it.
 
 API: [Fluent2SearchBox](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2SearchBox-class.html)
 

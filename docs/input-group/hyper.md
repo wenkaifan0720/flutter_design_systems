@@ -52,12 +52,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `trailing`: The unit after the number, here `kg`.
-- `leading`: An icon or text before the input.
-- `labelText`: The label above the field.
-- `keyboardType`: The keyboard a phone shows, here numbers with a decimal point.
-- `onChanged`: Called with the text as it changes.
-- `style`: The feel for this field: `corners` is how round it is, and `accent` colours the line round it while you type.
+- `trailing`: What is after the text, such as an icon or a `HyperFieldButton`.
+- `leading`: What is before the text, such as an icon.
+- `labelText`: The label above it.
+- `keyboardType`: The kind of keyboard.
+- `onChanged`: Called with the new text.
+- `style`: Its style, over `HyperThemeData.textFieldStyle`: the background, the outline, the text, the icons, the corners, the space inside and the smallest size.
 
 API: [HyperTextField](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperTextField-class.html)
 

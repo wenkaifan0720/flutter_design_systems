@@ -48,9 +48,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The dialog's question or name.
-- `content`: What it says.
-- `actions`: Its keys, the main one last.
+- `title`: The title, usually a `Text`.
+- `content`: A text or other widgets below the title.
+- `actions`: The buttons, the main one last.
 
 API: [KeycapDialog](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapDialog-class.html)
 

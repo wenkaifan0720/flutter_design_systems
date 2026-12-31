@@ -64,10 +64,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Controls the scroll position. Give the child scroll view the same controller.
+- `controller`: The scroll controller of `child`.
 - `child`: The scroll view.
-- `axis`: The way it scrolls.
-- `semanticLabel`: What a screen reader calls the region.
+- `axis`: Whether it scrolls down or sideways.
+- `semanticLabel`: The name for a screen reader.
 
 API: [LedgerScrollArea](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerScrollArea-class.html)
 

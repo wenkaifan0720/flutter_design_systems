@@ -63,10 +63,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll it follows; `child`'s scroll view must take it too.
-- `child`: The scrolling content.
-- `axis`: Which way it scrolls.
-- `semanticLabel`: What a screen reader calls it.
+- `controller`: The controller of `child`.
+- `child`: The scroll view.
+- `axis`: The direction it scrolls in.
+- `semanticLabel`: The name for a screen reader.
 
 API: [LacquerScrollArea](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerScrollArea-class.html)
 

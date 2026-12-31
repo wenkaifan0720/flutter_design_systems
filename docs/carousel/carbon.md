@@ -69,13 +69,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `itemCount`: How many slides.
-- `itemBuilder`: Builds slide i.
-- `aspectRatio`: The slides' width over their height.
-- `semanticLabel`: What a screen reader calls it; null: the app's word for a carousel.
-- `onPageChanged`: Called as a slide comes to rest.
-- `controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
-- `style`: Overrides, over `CarbonThemeData.carouselStyle`: the frame round the slides (its fill `RawStyle.backgroundColor`, its line `RawStyle.side` or `RawStyle.sideColor`, its outline `RawStyle.shape`, `RawStyle.borderRadius` or `RawStyle.corners`, the slides clipped to it, and `RawStyle.shadows`), the space between the line and the slides (`RawStyle.padding`), the keys' icons (`RawStyle.iconColor`, `RawStyle.iconSize`) and its size.
+- `itemCount`: How many slides there are.
+- `itemBuilder`: Builds the slide with an index.
+- `aspectRatio`: The width of the slides divided by their height.
+- `semanticLabel`: The name for a screen reader; null uses a standard one.
+- `onPageChanged`: Called with the index of the slide that shows.
+- `controller`: Turns the slides from elsewhere, as a `PageController` does for a `PageView`.
+- `style`: Its style, over `CarbonThemeData.carouselStyle`: the frame around the slides.
 
 API: [CarbonCarousel](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonCarousel-class.html)
 

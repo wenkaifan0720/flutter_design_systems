@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `icon`: Plus symbol for extending the loan.
-- `semanticLabel`: Accessible name for the icon-only action.
-- `onPressed`: Adds one day to the current loan period.
+- `icon`: The icon.
+- `semanticLabel`: The name for a screen reader.
+- `onPressed`: Called when it is pressed; null disables it.
 
 API: [NeumorphicIconButton](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicIconButton-class.html)
 

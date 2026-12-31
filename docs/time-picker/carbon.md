@@ -56,17 +56,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The time; null is empty.
-- `onChanged`: Called with the new time; null turns it off.
+- `value`: The time; null while the field is empty.
+- `onChanged`: Called with the new time; null disables it.
 - `labelText`: The label above it.
-- `label`: What the field is, drawn over it in place of `labelText`.
-- `helperText`: Help under it.
-- `helper`: Help under it, in place of `helperText`.
-- `errorText`: What is wrong, under it.
-- `error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
-- `alwaysUse24HourFormat`: Whether the clock runs to 24; null follows the platform.
-- `semanticLabel`: What a screen reader calls it when there is no `labelText`.
-- `style`: Overrides, over `CarbonThemeData.timeFieldStyle` (then `CarbonThemeData.textFieldStyle`), for its state: the box's fill, overlay, line, outline, shadows, padding and size, as `CarbonTextField.style` reads them; the figures (`RawStyle.foregroundColor`, `RawStyle.textStyle`) and the overlay on the segment the keys are on (`RawStyle.overlayColor`, focused); the clock icon (`RawStyle.iconColor`, `RawStyle.iconSize`).
+- `label`: The label above it, in place of `labelText`.
+- `helperText`: The help text under it.
+- `helper`: The help text under it, in place of `helperText`.
+- `errorText`: The error text under it.
+- `error`: The error text under it, in place of `errorText`.
+- `alwaysUse24HourFormat`: Whether it shows 24 hours instead of AM and PM; null follows the platform.
+- `semanticLabel`: The name for a screen reader, when there is no `labelText`.
+- `style`: Its style, over `CarbonThemeData.timeFieldStyle` and `CarbonThemeData.textFieldStyle`, as `CarbonTextField.style`.
 
 API: [CarbonTimeField](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonTimeField-class.html)
 

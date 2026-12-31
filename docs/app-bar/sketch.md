@@ -54,12 +54,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The page's name.
-- `onBack`: Called by the back key; shows one when given.
-- `leading`: A key at the bar's start, when there is no back key.
-- `actions`: Keys at the bar's end.
-- `bottom`: A row under the bar (tabs, a search field).
-- `style`: Overrides, over `SketchThemeData.appBarStyle`: `RawStyle.backgroundColor` its paper, `RawStyle.foregroundColor` the title's colour, `RawStyle.textStyle` its style, `RawStyle.padding` the bar's.
+- `title`: The title of the page, on one line.
+- `onBack`: Called by the back button; null shows no back button.
+- `leading`: A widget at the start.
+- `actions`: Buttons at the end.
+- `bottom`: A widget below the title, such as tabs or a search field.
+- `style`: The style; it overrides `SketchThemeData.appBarStyle`.
 
 API: [SketchAppBar](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchAppBar-class.html)
 

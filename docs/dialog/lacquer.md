@@ -48,11 +48,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Its question or name.
-- `content`: What it says.
-- `actions`: Its buttons, the main one last.
-- `alignment`: Positions the dialog in the available space.
-- `style`: Overrides, over `LacquerThemeData.dialogStyle`: the background colour fills the panel, the padding sits inside it, the text style sets the title.
+- `title`: The title.
+- `content`: The content below the title.
+- `actions`: The buttons, with the main one last.
+- `alignment`: Where the text is, from side to side; in the middle by default.
+- `style`: Its style, over `LacquerThemeData.dialogStyle`.
 
 API: [LacquerDialog](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerDialog-class.html)
 

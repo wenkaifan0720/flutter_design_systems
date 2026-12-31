@@ -200,9 +200,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `image`: The picture; null (not chosen or not loaded yet) shows a picture icon in the frame, named `semanticLabel` all the same.
-- `semanticLabel`: What it shows, for a screen reader.
-- `aspectRatio`: Its width over its height.
+- `image`: The picture; null shows an icon.
+- `semanticLabel`: What the picture shows, for a screen reader.
+- `aspectRatio`: The width divided by the height.
 - `fit`: How the picture fills the frame.
 
 API: [SketchMedia](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchMedia-class.html)

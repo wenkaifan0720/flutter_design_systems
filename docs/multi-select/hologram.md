@@ -61,12 +61,12 @@ void main() => runApp(
 ## Parameters
 
 - `options`: The options.
-- `values`: The options chosen.
-- `labelOf`: An option's words.
-- `onChanged`: Called with the options chosen after a change; null turns it off.
-- `labelText`: Its label, over it.
-- `hintText`: Its hint, while none is chosen.
-- `style`: Overrides for the field, over `HologramThemeData.multiSelectStyle`.
+- `values`: The chosen options.
+- `labelOf`: The text of an option.
+- `onChanged`: Called with the chosen options after a change; null disables it.
+- `labelText`: The label above it.
+- `hintText`: Shown while nothing is chosen.
+- `style`: The style of the field, over `HologramThemeData.multiSelectStyle` and then `HologramThemeData.textFieldStyle`.
 
 API: [HologramMultiSelect](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramMultiSelect-class.html)
 

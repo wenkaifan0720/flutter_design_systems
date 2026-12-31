@@ -1,19 +1,19 @@
 # Swiss poster, a preset of Minimal
 
-A concert poster from Zürich: one heavy grotesque set very large, a whole side printed in one red, and a thick rule where others draw a box.
+Like a concert poster: very large, heavy letters, the navigation at the side on solid red, and thick lines in place of boxes.
 
 - Design system: [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md)
 - Package: [`minimal_ui`](https://pub.dev/packages/minimal_ui), added with `flutter pub add minimal_ui`
 
 ## What it changes
 
-- Corners: 8 px → square
-- Headings: Geist → Inter Tight
-- Icon lines: 1.8 px → 2 px
+- Corner radius: 8 px → square
+- Heading typeface: Geist → Inter Tight
+- Icon line width: 1.8 px → 2 px
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `MinimalApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, `App` and `Home`, and give your `MinimalApp` the themes as they do.
 
 ```dart
 // Swiss poster, a preset of Minimal.
@@ -21,7 +21,6 @@ It runs as it is; in an app of your own, give the same settings to `MinimalApp`.
 // It sets everything in Inter Tight: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/assets/fonts/InterTight.ttf
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:minimal_ui/minimal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 MinimalThemeData colorsFor(Brightness brightness) =>
     swissPosterColors(brightness);

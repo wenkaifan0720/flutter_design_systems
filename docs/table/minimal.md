@@ -69,14 +69,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The columns, start to end.
-- `rows`: The rows, top to bottom.
-- `onRowPressed`: Receives the row the reader activates.
-- `sortColumn`: The column the rows are sorted by, for the header's indicator.
-- `sortAscending`: Whether the sorted column runs up.
-- `onSort`: Receives the chosen column and sort direction.
-- `emptyLabel`: The quiet line a table with no rows prints under its header.
-- `minWidth`: Sets the minimum table width before horizontal scrolling.
+- `columns`: The columns.
+- `rows`: The rows.
+- `onRowPressed`: Called with the index of the row that is pressed; null for rows that can't be pressed.
+- `sortColumn`: The index of the column the rows are sorted by, which gets an arrow.
+- `sortAscending`: Whether they are sorted from low to high.
+- `onSort`: Called with the index of the column whose label is pressed, and whether to sort from low to high; null for a table that can't be sorted.
+- `emptyLabel`: Shown when there are no rows; `MinimalLocalizations.noRows` when null.
+- `minWidth`: The least width of the table; where there is less room it scrolls sideways.
 
 API: [MinimalTable](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalTable-class.html)
 

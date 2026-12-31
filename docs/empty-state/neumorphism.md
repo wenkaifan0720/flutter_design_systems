@@ -69,10 +69,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `style`: Frame styling before the shared card component theme.
-- `title`: The primary heading.
-- `body`: Supporting text explaining the empty state.
-- `icon`: Supplies the component’s icon.
+- `style`: The style; it overrides `NeumorphicThemeData.cardStyle`.
+- `title`: The title.
+- `body`: More text below the title, such as how something gets here.
+- `icon`: An icon for what is empty; null shows a plain mark.
 
 API: [NeumorphicEmptyState](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicEmptyState-class.html)
 

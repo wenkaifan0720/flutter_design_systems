@@ -63,15 +63,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The places: `HologramDestination`s, each a glyph and a name.
-- `selectedIndex`: The current place.
-- `onDestinationSelected`: Called with the place chosen.
-- `style`: Overrides, over `HologramThemeData.navigationStyle`.
+- `destinations`: The sections.
+- `selectedIndex`: The index of the current section.
+- `onDestinationSelected`: Called with the index of the chosen section.
+- `style`: Its style, over `HologramThemeData.navigationStyle`.
 
 API: [HologramNavigationBar](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramNavigationBar-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** In most design systems the bar is one Tab stop: the arrow keys go along it, and Enter or Space opens a place. In the others each place is a stop.
+- **Keyboard and focus.** In an app shell the bar is one Tab stop: the arrow keys go along it, and Enter or Space opens a place. A bar on its own has a stop for each place in most design systems.
 - **Screen readers.** Each place is read with its label and whether it is open.
 - **Direction and type.** The first place stands at the reading start. Keep labels to a word: at 200% text they share the width of a phone.

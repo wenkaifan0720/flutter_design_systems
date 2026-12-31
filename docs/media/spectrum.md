@@ -204,11 +204,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The picture, usually an `Image` with `fit: BoxFit.cover`.
-- `aspectRatio`: The width divided by the height. By default the picture's own.
-- `caption`: The text under the picture.
-- `placeholderIcon`: The icon shown while there is no picture.
-- `semanticLabel`: What the picture shows, for a screen reader.
+- `child`: The picture; null while there is none.
+- `aspectRatio`: The width divided by the height; when null, that of the picture.
+- `caption`: A text under the picture.
+- `placeholderIcon`: The icon while there is no picture.
+- `semanticLabel`: A description of the picture for a screen reader.
 
 API: [SpectrumMedia](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumMedia-class.html)
 

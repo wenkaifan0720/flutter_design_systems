@@ -51,17 +51,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `destinations`: The destinations.
-- `selectedIndex`: The current place.
-- `onDestinationSelected`: Called with the place chosen.
-- `body`: The app's own pages (`CarbonScaffold`); null for `CarbonScaffold.branches`.
-- `header`: The side column's header (from 1024): the app's name, one line, such as `const Text('Shelf')`. Its text uses `CarbonTextTheme.headingCompact01` unless it sets its own style, its baseline on the page's `CarbonAppBar` title beside it (`CarbonSideNavigation.header`).
-- `action`: A key over the rail's destinations (600 to 1024): the main action.
-- `wideAction`: The same action as a button with a label, under the side column's header.
-- `sideFooter`: The side column's foot.
-- `showNavigation`: Whether the navigation bar shows on a phone.
-- `modeForWidth`: How the destinations show at the shell's width: `modeFor` by default.
-- `style`: Overrides for its destinations and the bar, rail or side column they sit in, over `CarbonThemeData.scaffoldStyle` (then `CarbonThemeData.navigationStyle`), as `CarbonNavigationBar.style` reads them; and the spring the shell moves on (`RawStyle.motion`).
+- `destinations`: The destinations, two to five.
+- `selectedIndex`: The index of the current destination.
+- `onDestinationSelected`: Called with the index of the destination that is pressed.
+- `body`: The current page; null for `CarbonScaffold.branches`.
+- `header`: Something above the destinations of the sidebar, usually the name of the app as a `Text`.
+- `action`: A button above the destinations of the rail, for the app's main action.
+- `wideAction`: The same button for the sidebar, where there is room for a label; null uses `action`.
+- `sideFooter`: Something at the bottom of the sidebar, such as the user's account.
+- `showNavigation`: Whether the bar at the bottom of a phone shows.
+- `modeForWidth`: Which navigation shows at which width.
+- `style`: The style of the navigation, over `CarbonThemeData.scaffoldStyle` and `CarbonThemeData.navigationStyle`, as `CarbonNavigationBar.style`.
 
 API: [CarbonScaffold](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonScaffold-class.html)
 

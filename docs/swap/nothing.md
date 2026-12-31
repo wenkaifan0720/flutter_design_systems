@@ -59,9 +59,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: What to show now. A new value starts the change.
-- `builder`: Builds what a value looks like.
-- `alignment`: Where the old and the new line up while the size changes. By default the old one stays where it stands.
+- `value`: What is shown.
+- `builder`: Builds the widget for a value.
+- `alignment`: Where the widgets are while the size changes; null keeps them where the old one was.
 
 API: [NothingSwap](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingSwap-class.html)
 

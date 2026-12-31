@@ -53,12 +53,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The widget shown on the control.
-- `onPressed`: Runs the action. Pass null to disable it.
-- `icon`: Adds an icon beside the label.
-- `onLongPress`: Receives a sustained press.
-- `isDestructiveAction`: Uses the destructive treatment.
-- `style`: Overrides the key’s style and colour.
+- `child`: The label.
+- `onPressed`: Called when pressed; null disables the button.
+- `icon`: An icon before the label.
+- `onLongPress`: Called on a long press.
+- `isDestructiveAction`: Whether the action destroys something: the text is red, or the whole button when it is `GlossButton.filled`.
+- `style`: The button's style, over the theme's for its kind.
 
 API: [GlossButton](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossButton-class.html)
 

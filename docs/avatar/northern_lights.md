@@ -58,11 +58,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `initials`: Up to three characters: two initials, or a count such as `+12`.
-- `size`: The diameter of the avatar.
-- `semanticLabel`: The person's name, for a screen reader.
-- `image`: A picture to show instead of the initials.
-- `active`: Whether the person is active now. An active avatar lights up.
+- `initials`: One or two letters.
+- `size`: Its width.
+- `semanticLabel`: The name for a screen reader, if it isn't written beside it.
+- `image`: The picture.
+- `active`: Whether the person is active now, which lights it.
 
 API: [AuroraAvatar](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraAvatar-class.html)
 

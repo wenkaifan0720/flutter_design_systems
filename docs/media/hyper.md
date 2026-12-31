@@ -206,12 +206,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The picture, usually an `Image` with `fit: BoxFit.cover`.
-- `aspectRatio`: The width divided by the height. By default the picture's own.
-- `caption`: The text under the picture.
-- `placeholderIcon`: The icon shown while there is no picture.
+- `child`: The picture; null shows the `placeholderIcon`.
+- `aspectRatio`: Its width divided by its height; null takes that of the picture.
+- `caption`: The caption.
+- `placeholderIcon`: The icon that is shown while there is no picture.
 - `semanticLabel`: What the picture shows, for a screen reader.
-- `style`: `corners` is how round the frame is, and `backgroundColor` its colour while it is empty.
+- `style`: Its style, over `HyperThemeData.mediaStyle`: the background, the corners, the icon without a picture and the caption.
 
 API: [HyperMedia](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperMedia-class.html)
 

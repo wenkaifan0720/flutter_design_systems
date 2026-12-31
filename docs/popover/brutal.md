@@ -39,10 +39,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `builder`: Builds the control that opens the popover.
-- `content`: Supplies the note inside the open panel.
-- `semanticLabel`: Names the panel for assistive technology.
-- `width`: Sets the preferred width of the open panel.
+- `builder`: Builds the button, with a function that opens and closes the box and whether it is open.
+- `content`: Builds the content, with a function that closes the box.
+- `semanticLabel`: The name for a screen reader.
+- `width`: The greatest width.
 
 API: [BrutalPopover](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalPopover-class.html)
 

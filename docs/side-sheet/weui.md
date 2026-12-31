@@ -40,16 +40,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: A context under the app's navigator.
-- `builder`: Builds the sheet's content.
-- `title`: The sheet's heading, with a close button beside it.
-- `edge`: The edge it slides from: the end of the reading direction by default.
-- `width`: The sheet's width.
-- `actions`: Buttons at the foot of the sheet.
-- `barrierDismissible`: Whether a tap outside closes it.
-- `showCloseButton`: Whether the close button stands beside the title.
-- `semanticLabel`: Names the sheet for a screen reader when it has no title.
-- `flush`: Whether the content reaches to its edges, as a list does.
+- `context`: A context inside the app, below its navigator.
+- `builder`: Builds the content of the sheet.
+- `title`: The title of the sheet.
+- `edge`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
+- `width`: The width of the sheet.
+- `actions`: The buttons at the bottom of the sheet.
+- `barrierDismissible`: Whether a press outside closes the sheet.
+- `showCloseButton`: Whether the sheet has a close button.
+- `semanticLabel`: The name of the sheet for a screen reader.
+- `flush`: Whether the content reaches the edges, as a list does.
 
 API: [showWeSideSheet](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/showWeSideSheet.html)
 

@@ -206,11 +206,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The picture, usually an `Image` with `fit: BoxFit.cover`.
-- `aspectRatio`: Width over height; the child's own when null.
-- `caption`: Words under the frame.
-- `placeholderIcon`: Shown while there is no `child`.
-- `semanticLabel`: What the picture shows, for a screen reader.
+- `child`: The picture, usually an `Image` with `fit: BoxFit.cover`; null while there is none.
+- `aspectRatio`: The width divided by the height; that of `child` when null.
+- `caption`: A text under the picture.
+- `placeholderIcon`: The icon while there is no picture.
+- `semanticLabel`: A description of the picture for a screen reader.
 
 API: [PolariscopeMedia](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeMedia-class.html)
 

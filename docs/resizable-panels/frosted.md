@@ -42,13 +42,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `first`: The pane on the reading-start side.
-- `second`: The pane beyond the divider.
-- `fraction`: Controls the fraction of the extent given to the first pane.
-- `initialFraction`: Sets the first pane’s starting fraction when uncontrolled.
-- `onChanged`: Receives the new split fraction.
-- `minFirst`: The minimum extent of the first pane.
-- `minSecond`: The minimum extent of the second pane.
+- `first`: The panel before the divider.
+- `second`: The panel after the divider.
+- `fraction`: The share of the first panel, when your app keeps it.
+- `initialFraction`: The share of the first panel at first.
+- `onChanged`: Called with the share of the first panel when it changes.
+- `minFirst`: The smallest size of the first panel.
+- `minSecond`: The smallest size of the second panel.
 
 API: [FrostedResizable](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedResizable-class.html)
 

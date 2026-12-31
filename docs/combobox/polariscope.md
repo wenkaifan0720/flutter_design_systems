@@ -56,19 +56,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: The options, filtered by what is typed.
-- `displayStringForOption`: An option's words.
-- `onSelected`: Called with the option chosen.
-- `value`: The option chosen, marked in the list.
-- `label`: Its name, above it.
-- `hintText`: What shows while it is empty.
-- `helperText`: A line of help under it.
-- `errorText`: What is wrong, under it.
-- `enabled`: Whether it takes input.
-- `requireSelection`: Whether the field keeps only an option's words when focus leaves.
-- `isOptionEnabled`: Whether an option can be chosen.
-- `controller`: The field's text; the combobox keeps its own when null.
-- `focusNode`: The field's focus node.
+- `options`: The options.
+- `displayStringForOption`: The text of an option.
+- `onSelected`: Called with the option the user chose.
+- `value`: The chosen option.
+- `label`: The label above it.
+- `hintText`: Shown while it is empty.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `enabled`: Whether it can be used.
+- `requireSelection`: Whether the field must have the text of an option when it loses the focus.
+- `isOptionEnabled`: Whether an option can be chosen; null for all.
+- `controller`: The controller of the text; null creates one.
+- `focusNode`: The focus node; null creates one.
 
 API: [PolariscopeCombobox](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeCombobox-class.html)
 

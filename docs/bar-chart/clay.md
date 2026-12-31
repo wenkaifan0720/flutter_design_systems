@@ -76,10 +76,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `categories`: The x axis's category names, in reading order.
-- `series`: The data: each point's x its category's index.
-- `semanticLabel`: The chart's name, said first.
-- `height`: The plot's height.
+- `categories`: The names of the categories, in order.
+- `series`: The series.
+- `semanticLabel`: The name for a screen reader.
+- `height`: The height of the chart without its labels.
 
 API: [ClayBarChart](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayBarChart-class.html)
 

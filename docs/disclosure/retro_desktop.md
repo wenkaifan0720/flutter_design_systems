@@ -41,14 +41,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The heading displayed above the content.
-- `subtitle`: Supporting text shown with the main content.
-- `child`: The widget displayed inside this part.
-- `initiallyExpanded`: Whether the disclosure starts expanded when uncontrolled.
-- `expanded`: The controlled disclosure state, or null to manage it internally.
-- `onExpansionChanged`: Reports a request to expand or collapse the disclosure.
-- `style`: Overrides the component’s themed appearance for this instance.
-- `enabled`: Whether the part accepts user interaction.
+- `title`: The heading.
+- `subtitle`: The text below the heading.
+- `child`: What opens.
+- `initiallyExpanded`: Whether it is open at first, if you don't give `expanded`.
+- `expanded`: Whether it is open, if you keep the state yourself; null lets it keep its own.
+- `onExpansionChanged`: Called when it opens or closes.
+- `style`: Its style, over the theme's.
+- `enabled`: Whether it can be used.
 
 API: [RetroDesktopDisclosure](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopDisclosure-class.html)
 

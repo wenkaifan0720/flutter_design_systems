@@ -99,9 +99,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `colorOf`: The colour of a mention in the text.
-- `child`: The text field, with a RawMentionsController.
+- `triggers`: The signs, each with its list.
+- `colorOf`: The colour of an inserted name; the action colour when null.
+- `child`: The widget with the text field.
 
 API: [CivicMentions](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicMentions-class.html)
 

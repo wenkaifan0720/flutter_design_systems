@@ -65,12 +65,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The controller of the scroll view in `child`.
-- `child`: The scroll view.
-- `axis`: Which way it scrolls.
-- `alwaysShown`: Whether the thumb shows at rest, not only while scrolling or hovered.
-- `focusable`: Whether the area takes focus, for the keyboard.
-- `semanticLabel`: What a screen reader calls it.
+- `controller`: The scroll controller of `child`.
+- `child`: The scrolling widget.
+- `axis`: The direction it scrolls in.
+- `alwaysShown`: Whether the scroll bar always shows.
+- `focusable`: Whether it can take the focus, to scroll with the keys.
+- `semanticLabel`: The name for a screen reader.
 
 API: [StreamlineScrollArea](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineScrollArea-class.html)
 

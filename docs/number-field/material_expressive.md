@@ -56,11 +56,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the quantity being adjusted.
-- `min`: Smallest quantity allowed.
-- `max`: Largest quantity allowed.
-- `value`: Current number of copies.
-- `onChanged`: Keeps the field and the total in sync.
+- `labelText`: The name for a screen reader; "Quantity" when null.
+- `min`: The lowest number.
+- `max`: The highest number.
+- `value`: The number.
+- `onChanged`: Called with the new number; null disables it.
 
 API: [ExpressiveNumberField](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveNumberField-class.html)
 

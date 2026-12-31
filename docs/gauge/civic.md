@@ -59,12 +59,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The reading, held between min and max: 72.
-- `min, max`: The scale's ends: 0 and 100 GB. They are written under the arc's ends.
-- `low, high, optimum`: An HTML meter's zones: fine below 60, a warning to 85, full above it; optimum 0 says lower is better. Without zones the fill is the action colour; with them a text-coloured mark stands across the band at low and high, and the fill takes the zone's colour: the action colour in the good zone, the text colour a step from it, the error colour two steps from it.
-- `label`: What it reads, under the reading: Storage. A screen reader hears it as the name.
-- `valueFormat`: How the reading and the scale's ends are written: suffix ' GB'.
-- `size`: The gauge's width. A band square at its ends, as Civic's meter draws its bar: the action's tint with a hairline round it, filled to the reading.
+- `value`: The value; outside `min` and `max` it is shown at the end.
+- `min`: The lowest value.
+- `max`: The highest value.
+- `low`: Below this the value is low; null for no such limit.
+- `high`: Above this the value is high; null for no such limit.
+- `optimum`: The best value.
+- `label`: The label under the value.
+- `valueFormat`: How the value, `min` and `max` are written; as plain numbers when null.
+- `size`: The width.
 
 API: [CivicGauge](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicGauge-class.html)
 

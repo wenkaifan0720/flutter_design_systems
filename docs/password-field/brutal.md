@@ -52,8 +52,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Identifies the password even when the entry is concealed.
-- `onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
+- `labelText`: The label above the field.
+- `onChanged`: Called on every change of the text.
 
 API: [BrutalPasswordField](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalPasswordField-class.html)
 

@@ -60,8 +60,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `commands`: Searchable action names and callbacks.
-- `hint`: Prompt in the search field.
+- `commands`: The commands, in order.
+- `hint`: The text in the empty search field; null uses `StudioLocalizations.commandPaletteHintText`, "Type a command or search".
 
 API: [StudioCommandPalette](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioCommandPalette-class.html)
 

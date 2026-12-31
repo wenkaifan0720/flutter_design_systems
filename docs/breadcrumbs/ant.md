@@ -66,9 +66,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The steps, the first page first.
-- `separator`: What stands between two steps; a slash when null.
-- `semanticLabel`: What a screen reader calls it.
+- `items`: The pages, starting with the first.
+- `separator`: What is between two pages; a slash when null.
+- `semanticLabel`: The name for a screen reader.
 
 API: [AntBreadcrumb](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntBreadcrumb-class.html)
 

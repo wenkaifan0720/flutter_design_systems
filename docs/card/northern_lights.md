@@ -60,9 +60,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The content of the card.
-- `onTap`: Called when the card is tapped. Without it the card is not a button.
-- `running`: Whether the card shows something in progress, such as a running timer.
+- `child`: What is on it.
+- `onTap`: Called when it is pressed; null: it can't be pressed.
+- `running`: Whether it stands for something that is going on now.
 
 API: [AuroraCard](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraCard-class.html)
 

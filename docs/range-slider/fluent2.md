@@ -141,11 +141,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `values`: Lower and upper prices on the track.
-- `max`: Largest allowed price.
-- `valueLabel`: Formats the selected price in dollars.
-- `semanticLabel`: Names the price range.
-- `onChanged`: Receives the updated bounds.
+- `values`: The start and the end of the range.
+- `max`: The highest value.
+- `valueLabel`: Writes a value for a screen reader; the number when null.
+- `semanticLabel`: The name for a screen reader, which adds which end each handle is.
+- `onChanged`: Called with the new range while it changes; null disables it.
 
 API: [Fluent2RangeSlider](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2RangeSlider-class.html)
 

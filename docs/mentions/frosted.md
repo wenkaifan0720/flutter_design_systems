@@ -97,9 +97,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
-- `hueOf`: The colour of a mention in the text.
-- `child`: The text field, with a RawMentionsController.
+- `triggers`: The signs with what each offers.
+- `hueOf`: The colour of a mention; null uses a blue.
+- `child`: The text field, or what contains it.
 
 API: [FrostedMentions](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedMentions-class.html)
 

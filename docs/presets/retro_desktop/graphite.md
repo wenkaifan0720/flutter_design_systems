@@ -1,6 +1,6 @@
 # Graphite, a preset of Retro Desktop
 
-Greys with no hue anywhere, built fine: a hairline bevel, sharper buttons under heavier rings, 14-point checks and radios, the compact density, capsule tags, a wide focus ring, a pencil hatch on the desk, dithered title bars and the scroll arrows together at the end.
+Only greys, with thin bevels, sharper buttons, compact controls and a hatched desktop.
 
 - Design system: [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop.md)
 - Package: [`retro_desktop_ui`](https://pub.dev/packages/retro_desktop_ui), added with `flutter pub add retro_desktop_ui`
@@ -10,11 +10,11 @@ Greys with no hue anywhere, built fine: a hairline bevel, sharper buttons under 
 - Title bar: pinstripes → dither
 - Bevel width: 1 px → 0.5 px
 - Scroll arrows: none → together
-- Heavy lines: 2 px → 3 px
+- Thick lines: 2 px → 3 px
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `RetroDesktopApp`.
+It is a small app that runs as it is. To use it in your own, copy everything but `main`, and give your `RetroDesktopApp` the settings that `main` gives it.
 
 ```dart
 // Graphite, a preset of Retro Desktop.

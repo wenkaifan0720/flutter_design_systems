@@ -50,9 +50,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `card`: Builds the card.
-- `child`: What the pointer rests on.
-- `width`: How wide the card is at most.
+- `card`: Builds the content of the card.
+- `child`: The widget that the card is about.
+- `width`: The greatest width of the card; a quarter more for touch.
 
 API: [WeHoverCard](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeHoverCard-class.html)
 

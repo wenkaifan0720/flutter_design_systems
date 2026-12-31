@@ -58,11 +58,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The one chosen; null for none yet.
-- `onChanged`: Called with the choice made; null turns it off.
-- `expand`: Whether it is as wide as its place, and as high as a button of a form.
-- `semanticLabel`: What a screen reader calls it.
-- `segments`: The choices, in order.
+- `value`: The selected value; null for none.
+- `onChanged`: Called with the new value; null disables it.
+- `expand`: Whether it fills the width.
+- `semanticLabel`: The name for a screen reader.
+- `segments`: The options, in order.
 
 API: [WeSegmentedButton](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeSegmentedButton-class.html)
 

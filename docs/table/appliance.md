@@ -63,9 +63,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The columns.
-- `rows`: The rows, a text for each column.
-- `style`: Its style, over ApplianceThemeData.tableStyle.
+- `columns`: The columns, in order.
+- `rows`: The rows, each with a text for every column.
+- `style`: Its style, over `ApplianceThemeData.tableStyle`.
 
 API: [ApplianceTable](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceTable-class.html)
 

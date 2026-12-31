@@ -57,11 +57,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Where the knob points, 0 to 1: here 10 to 30 °C mapped onto it.
-- `onChanged`: Called as a press, a drag or a key turns it.
-- `divisions`: The stops it snaps to: 40, half a degree each.
-- `semanticLabel`: Its name for a screen reader: Thermostat.
-- `semanticFormatter`: How a screen reader hears the value: 21.0 °C.
+- `value`: The value, from 0 to 1.
+- `onChanged`: Called when it is turned; null only shows the value.
+- `divisions`: The number of steps; null turns it in hundredths.
+- `semanticLabel`: The name for a screen reader.
+- `semanticFormatter`: Writes a value for a screen reader; null reads a percentage.
 
 API: [NeumorphicKnob](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicKnob-class.html)
 

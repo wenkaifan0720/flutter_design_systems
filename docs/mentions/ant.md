@@ -99,8 +99,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `triggers`: The signs, and what each offers.
-- `child`: Holds the field.
+- `triggers`: The signs that open a list, each with its options.
+- `child`: The widget with the text field.
 
 API: [AntMentions](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntMentions-class.html)
 

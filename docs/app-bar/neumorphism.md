@@ -54,8 +54,8 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Identifies the current screen.
-- `actions`: Widgets at the action end of the bar.
+- `title`: The title of the page.
+- `actions`: Buttons at the end.
 
 API: [NeumorphicAppBar](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicAppBar-class.html)
 

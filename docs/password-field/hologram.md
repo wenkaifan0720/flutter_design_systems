@@ -54,11 +54,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Its label, over it.
-- `helperText`: Help under it.
-- `errorText`: What is wrong, under it in the danger light.
-- `onChanged`: Called as the words change.
-- `validator`: Checks the words in a form.
+- `labelText`: The label above it.
+- `helperText`: The help text under it.
+- `errorText`: The error text under it.
+- `onChanged`: Called when the text changes.
+- `validator`: Checks the text in a form.
 
 API: [HologramPasswordField](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramPasswordField-class.html)
 

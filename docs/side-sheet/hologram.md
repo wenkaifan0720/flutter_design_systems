@@ -40,12 +40,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `context`: Where it opens.
-- `builder`: Builds what the sheet holds.
-- `title`: Its title, over what it holds.
-- `footer`: Keys at its foot.
-- `edge`: The edge it slides in from: the end by default, mirrored right to left.
-- `width`: Its width.
+- `context`: A context inside the app, below its navigator.
+- `builder`: Builds the content of the sheet.
+- `title`: The title of the sheet.
+- `footer`: The buttons at the bottom of the sheet.
+- `edge`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
+- `width`: The width of the sheet.
 
 API: [showHologramSideSheet](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/showHologramSideSheet.html)
 

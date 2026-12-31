@@ -56,9 +56,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: Supplies the displayed text.
-- `trailing`: An action at its end ("See all").
-- `style`: Its style, over StudioThemeData.sectionHeaderStyle.
+- `text`: The name of the section, as "Audio quality".
+- `trailing`: A widget at the end, as a button "See all".
+- `style`: Its style, over `StudioComponentThemes.sectionHeader`.
 
 API: [StudioSectionHeader](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioSectionHeader-class.html)
 

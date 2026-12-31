@@ -58,10 +58,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: What it holds. `checked` marks the one in force.
-- `builder`: The key that opens it: given the toggle and whether it is open.
-- `semanticLabel`: What a screen reader calls the menu.
-- `alignEnd`: Whether it lines up with the key's end rather than its start.
+- `items`: The items, in order.
+- `builder`: Builds the button, with a function that opens and closes the menu and whether it is open.
+- `semanticLabel`: The name for a screen reader.
+- `alignEnd`: Whether the menu is at the end of the button instead of its start.
 
 API: [SketchMenu](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchMenu-class.html)
 

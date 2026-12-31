@@ -63,10 +63,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: Controls the scroll position. Give the child scroll view the same controller.
+- `controller`: The controller, which the scroll view in `child` must use too; you create it and dispose it.
 - `child`: The scroll view.
-- `axis`: Which way it scrolls.
-- `semanticLabel`: Its name for a screen reader.
+- `axis`: The direction in which it scrolls.
+- `semanticLabel`: The name for a screen reader.
 
 API: [ApplianceScrollArea](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceScrollArea-class.html)
 
