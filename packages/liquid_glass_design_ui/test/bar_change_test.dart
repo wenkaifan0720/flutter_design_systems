@@ -826,8 +826,9 @@ void main() {
       }
       final after = await see(t);
       expect(flown(), isEmpty);
-      // The new word is there well before the glass is at rest.
-      final done = groupOf(t, 'Done').center;
+      // The new word is there well before the glass is at rest: read within its second letter, since the test's font draws boxes, with a paler
+      // seam between two of them in the middle of the word.
+      final done = groupOf(t, 'Done').center - const Offset(8.5, 0);
       expect(frames[14].at(done), lessThan(60));
       // The first picture is the last one of before: nothing jumps.
       expect(frames.first.changed(before, by: 40), Rect.zero);
