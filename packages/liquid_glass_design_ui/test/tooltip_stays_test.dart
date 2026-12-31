@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/tooltip.dart' show TipPlate;
 
 void main() {
   Future<void> show(WidgetTester t, Widget home) async {
@@ -28,8 +29,7 @@ void main() {
 
   Widget at(Rect r, Widget child) => Positioned.fromRect(rect: r, child: child);
 
-  Finder plates() =>
-      find.byWidgetPredicate((w) => w.runtimeType.toString() == '_Plate');
+  Finder plates() => find.byType(TipPlate);
   Finder plate(String words) =>
       find.ancestor(of: find.text(words), matching: plates());
 

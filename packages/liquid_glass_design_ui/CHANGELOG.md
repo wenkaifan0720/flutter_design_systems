@@ -27,6 +27,9 @@
   your own is read as you give it.
 - **With a Mac's sizes a bar's button without words shows its `semanticLabel` to a mouse that rests on it**, as a Mac's toolbar names its
   buttons: the buttons of a `GlassButtonGroup`, a `GlassToggleGroup` and a sidebar's head. There was no way to give one a tooltip.
+- **With a Mac's sizes words that are cut off show whole while a mouse rests on them**, in their place, as in a Mac's lists: in the rows and headings
+  of a `GlassTable`, a `GlassListRow`, a `GlassSidebar`, a `GlassColumnList` and a `GlassTree`. Where your app has put a tooltip round them
+  there is only that one.
 - **On a Mac the keyboard goes back to the field it was in** once a menu or a popover opened with the mouse has closed. It stayed on the button.
 - **On a desktop a mouse that rests on a switch or a slider marks nothing**, as on a Mac. The knob greyed a little.
 - **A field in an alert has the keyboard as the alert opens**, as Apple's has. It did only with `autofocus: true`.

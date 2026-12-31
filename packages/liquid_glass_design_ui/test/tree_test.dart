@@ -82,8 +82,9 @@ void main() {
 
   Finder words(String name) =>
       find.byWidgetPredicate((w) => w is Text && w.data == name);
+  // The row takes a pointer round the region that its words have of their own.
   Finder row(String name) =>
-      find.ancestor(of: words(name), matching: find.byType(MouseRegion)).first;
+      find.ancestor(of: words(name), matching: find.byType(MouseRegion)).at(1);
   // How far in from the tree's start a node's words begin.
   double wordsIn(WidgetTester t, String name, {bool rtl = false}) {
     final tree = t.getRect(find.byType(GlassTree<String>)),

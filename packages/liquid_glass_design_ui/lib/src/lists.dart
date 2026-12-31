@@ -15,6 +15,7 @@ import 'card_shape.dart';
 import 'check_mark.dart';
 import 'choice.dart' show OverLens;
 import 'concentric.dart';
+import 'cut_words.dart' show CutWords;
 import 'faint.dart';
 import 'field_error.dart' show RowError;
 import 'fields.dart' show GlassNumberField, GlassTextField, firstLetterWay;
@@ -3079,8 +3080,10 @@ class _Own extends StatelessWidget {
   final bool said;
 
   @override
-  Widget build(BuildContext context) =>
-      ExcludeSemantics(excluding: !said, child: _words(context));
+  Widget build(BuildContext context) => ExcludeSemantics(
+    excluding: !said,
+    child: CutWords(child: _words(context)),
+  );
 
   Widget _words(BuildContext context) {
     final child = this.child;
