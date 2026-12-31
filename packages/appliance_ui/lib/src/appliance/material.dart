@@ -625,7 +625,7 @@ class _SocketPainter extends CustomPainter {
       ).createShader(wall.outerRect);
     final shape = face.shape;
     if (shape == null) {
-      canvas.drawDRRect(wall, key, paint);
+      canvas.drawDRRect(wall, RawClipRRect.outlineOf(key), paint);
       return;
     }
     // A key along a border of its own: the wall between that and the border the
@@ -743,12 +743,12 @@ void paintApplianceSurface(
     final groove = RawCornerBorder.outsetRRect(r, 1.5);
     canvas.drawDRRect(
       groove.shift(const Offset(0, 1)),
-      groove,
+      RawClipRRect.outlineOf(groove),
       Paint()..color = _scaled(colors.seamLight, decoration.seam),
     );
     canvas.drawDRRect(
       groove,
-      r,
+      RawClipRRect.outlineOf(r),
       Paint()
         ..color = _scaled(
           contrast ? colors.textMuted : colors.seamShade,
@@ -790,7 +790,7 @@ void paintApplianceSurface(
   if (sunk > 0) {
     canvas.drawDRRect(
       RawCornerBorder.outsetRRect(r.shift(const Offset(0, 1)), 0.5),
-      RawCornerBorder.outsetRRect(r, 0.5),
+      RawClipRRect.outlineOf(RawCornerBorder.outsetRRect(r, 0.5)),
       Paint()..color = _scaled(colors.seamLight, sunk),
     );
   }
@@ -814,18 +814,18 @@ void paintApplianceSurface(
 
   canvas
     ..save()
-    ..clipRRect(r);
+    ..clipRRect(RawClipRRect.outlineOf(r));
   if (raised > 0) {
     // The light on the top edge, the shade on the bottom one.
     canvas
       ..drawDRRect(
         r,
-        r.shift(const Offset(0, 1)),
+        RawClipRRect.outlineOf(r.shift(const Offset(0, 1))),
         Paint()..color = _scaled(colors.highlight, raised),
       )
       ..drawDRRect(
         r,
-        r.shift(const Offset(0, -1)),
+        RawClipRRect.outlineOf(r.shift(const Offset(0, -1))),
         Paint()..color = shade.withValues(alpha: (night ? 0.2 : 0.08) * raised),
       );
   }
@@ -842,7 +842,7 @@ void paintApplianceSurface(
     // A faceplate's moulded top edge catches the light.
     canvas.drawDRRect(
       r,
-      r.shift(const Offset(0, 1)),
+      RawClipRRect.outlineOf(r.shift(const Offset(0, 1))),
       Paint()
         ..color = _scaled(
           colors.highlight,

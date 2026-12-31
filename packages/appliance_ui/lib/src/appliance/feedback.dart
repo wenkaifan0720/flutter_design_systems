@@ -148,7 +148,7 @@ class _SlotBarPainter extends CustomPainter {
           );
     canvas
       ..save()
-      ..clipRRect(whole)
+      ..clipRRect(RawClipRRect.outlineOf(whole))
       ..drawRRect(
         RRect.fromRectAndRadius(lit, Radius.circular(inside.height / 2)),
         Paint()..color = light,
