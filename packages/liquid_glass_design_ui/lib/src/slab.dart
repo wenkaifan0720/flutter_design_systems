@@ -285,6 +285,12 @@ class GlassSlab implements Pane {
           );
   }
 
+  /// The glass's own outline without its tail, where [draw] puts it.
+  ui.Path get outline => switch (_boxed(_rect, _laws!.corners, _pose.scale)) {
+    final ui.RRect box => ui.Path()..addRRect(box),
+    final box => Squircle.path(box as ui.RSuperellipse),
+  };
+
   // The glass without its shaders: a fill that words can be read on, close to what glass of less transparency looks like.
   ui.Picture _plain() {
     final laws = _laws!, rec = ui.PictureRecorder(), c = ui.Canvas(rec);

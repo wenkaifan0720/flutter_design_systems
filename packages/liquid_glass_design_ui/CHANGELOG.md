@@ -82,6 +82,10 @@
   before. It was nowhere.
 - Two fingers on a trackpad take a page that grew out of a card or a button (`GlassPageRoute.from`) back from where it is. It jumped, by as far
   as the pointer was from where it had last been pressed.
+- **Glass whose words come or go apart from it is drawn once.** With toned words on it, its shadow and its rim were nearly twice as dark
+  meanwhile, as on the search field of a title.
+- **The calendar and the wheels of a compact `GlassDatePicker` open and close as Apple's**: they fold out of the middle of their capsule and
+  back into it, their foot cutting them off, and closing takes a third of a second instead of a sixth.
 
 ## 1.2.0
 
