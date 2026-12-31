@@ -91,6 +91,10 @@
   words were hard to read on it. An app's own accent is as you give it. The chosen row of a `GlassTable`, a list and a `GlassTree` has the deeper blue
   of a Mac's lists; it was reckoned from the iPhone's.
 - **A search opened in the tab bar before any other tab was chosen goes back to the tab the app started on.** It went back to the first.
+- **New: an index of letters at the side of a long list**, as beside an iPhone's contacts. Give the sections of a `GlassList` an `indexLabel`, or put
+  a `GlassListIndex` round a `CustomScrollView` whose `GlassSliverListSection`s have one. A touch on a letter shows its section at once, however far
+  away, and a finger that slides along the letters goes from section to section. It stands above the keyboard, a screen reader steps through it,
+  and with a Mac's sizes there is none, as on a Mac. On an iPad the letters stand as far apart as on Apple's.
 
 ## 1.3.0
 
