@@ -186,6 +186,101 @@ void main() {
     await t.pumpAndSettle();
   });
 
+  group('what changes under it', () {
+    late StateSetter change;
+    var enabled = true, menu = true;
+
+    Future<void> pump(WidgetTester t) async {
+      await t.pumpWidget(
+        GlassApp(
+          home: StatefulBuilder(
+            builder: (context, set) {
+              change = set;
+              return Center(
+                child: GlassContextMenu(
+                  items: [
+                    if (menu)
+                      GlassMenuItem(
+                        label: 'Copy',
+                        onPressed: () => told.add('copy'),
+                      ),
+                  ],
+                  child: GlassDraggable<String>(
+                    data: 'a thing',
+                    enabled: enabled,
+                    onDragStarted: () => told.add('started'),
+                    child: const SizedBox(
+                      width: 160,
+                      height: 60,
+                      child: _Counts(),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+    }
+
+    Future<void> pull(WidgetTester t, {PointerDeviceKind? kind}) async {
+      final finger = await t.startGesture(
+        t.getCenter(find.byType(_Counts)),
+        kind: kind ?? PointerDeviceKind.touch,
+      );
+      if (kind == null) {
+        for (var i = 0; i < 18; i++) {
+          await t.pump(const Duration(milliseconds: 50));
+        }
+      }
+      await go(t, finger, const Offset(0, -120));
+      await finger.up();
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('it stays where it is while it is not enabled', (t) async {
+      (enabled, menu) = (false, false);
+      await pump(t);
+      _Counts.made = 0;
+      await pull(t);
+      await pull(t, kind: PointerDeviceKind.mouse);
+      expect(told, isEmpty);
+
+      change(() => enabled = true);
+      await t.pumpAndSettle();
+      await pull(t, kind: PointerDeviceKind.mouse);
+      expect(told, ['started']);
+
+      change(() => enabled = false);
+      await t.pumpAndSettle();
+      _Counts.made = 0;
+      await pull(t);
+      expect(told, ['started']);
+      expect(_Counts.made, 0, reason: 'the child is the same one');
+    });
+
+    testWidgets('a menu that got its rows later carries it off, too', (
+      t,
+    ) async {
+      (enabled, menu) = (true, false);
+      await pump(t);
+      change(() => menu = true);
+      await t.pumpAndSettle();
+      final finger = await t.startGesture(t.getCenter(find.byType(_Counts)));
+      for (var i = 0; i < 18; i++) {
+        await t.pump(const Duration(milliseconds: 50));
+      }
+      expect(find.text('Copy'), findsOneWidget);
+      expect(told, isEmpty, reason: 'the hold is the menu alone');
+      await go(t, finger, const Offset(0, -120));
+      expect(told, ['started']);
+      await finger.up();
+      await t.pumpAndSettle();
+      expect(find.text('Copy'), findsNothing);
+    });
+  });
+
   testWidgets('it goes back when its finger is lost', (t) async {
     await pump(t, menu: true);
     final finger = await held(t);
@@ -366,4 +461,22 @@ void main() {
       expect(find.text('Carry me'), findsOneWidget);
     });
   });
+}
+
+class _Counts extends StatefulWidget {
+  const _Counts();
+  static int made = 0;
+  @override
+  State<_Counts> createState() => _CountsState();
+}
+
+class _CountsState extends State<_Counts> {
+  @override
+  void initState() {
+    super.initState();
+    _Counts.made++;
+  }
+
+  @override
+  Widget build(BuildContext context) => const Text('Carry me');
 }

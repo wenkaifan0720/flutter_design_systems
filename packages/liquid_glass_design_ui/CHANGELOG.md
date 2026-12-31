@@ -8,6 +8,9 @@
   behind the bar. For lists of your own, `RawScrollPadding` of `ui_core` says how much the bar covers.
 - **A row that is put in order in a `GlassReorderableSection` scrolls its page before the finger is under a bar**, at the pace of iOS's lists. It did
   only at the edge of the screen.
+- **New: `GlassDraggable.enabled`.** With `false` nothing carries it off, as while rows are being chosen, and what it shows goes on from what it was.
+- A thing in a `GlassContextMenu` that got its rows later is now carried off out of that menu, too. The hold opened the menu and took the thing
+  along behind it.
 
 ## 1.4.0
 
