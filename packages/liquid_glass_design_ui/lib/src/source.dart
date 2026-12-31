@@ -13,6 +13,7 @@ import 'motion.dart';
 import 'over_all.dart';
 import 'page.dart' show OneFrame;
 import 'ring.dart' show GlassFocusRing;
+import 'stay_route.dart';
 
 /// Marks a card, a picture or a row that a sheet or a page can grow out of, by its [key], and a menu that `showGlassMenu` opens from it.
 ///
@@ -234,12 +235,13 @@ SourceBox? sourceIsAll(RenderObject asker) {
 /// The piece of the page with this [key] on the page of [context], as far as it can be seen: null where there is none, or where it has been
 /// scrolled away or lies on a tab that isn't shown. A key may be on several pages, but on one page only once.
 Source? sourceOf(Key key, BuildContext context) {
-  final overlay = overlayOver(context).context;
-  return sourceIn(
-    key,
-    ModalRoute.of(context)?.subtreeContext ?? overlay,
-    overlay.findRenderObject()!,
-  );
+  final overlay = overlayOver(context).context,
+      page = switch (ModalRoute.of(context)) {
+        // A part that a function brought up has a page of its own, with nothing on it.
+        final StayRoute<dynamic> stay => stay.under,
+        final route => route?.subtreeContext,
+      };
+  return sourceIn(key, page ?? overlay, overlay.findRenderObject()!);
 }
 
 /// The same on the page that [page] is of, as far as [over] shows it.

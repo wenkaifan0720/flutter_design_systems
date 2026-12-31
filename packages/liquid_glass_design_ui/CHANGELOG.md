@@ -39,6 +39,8 @@
 - **What `showGlassMenu` opens from becomes the menu on an iPhone and an iPad**, as the button of a `GlassMenu` does. It stayed on the page
   under the menu. Now it isn't there while the menu is out, and is back as the menu folds in, also where the page has scrolled meanwhile. This
   goes for buttons with and without glass, and for whatever you put in a `GlassSource`. A Mac's menu leaves its button where it is.
+- **`showGlassSheet` with `from` grows out of what that names, and goes back into it.** It came up from the foot of the screen; only a
+  `GlassSheet` round the page did it.
 - **A menu or a popover opens from a bar's button that lies over a `GlassInspector`.** In a debug build it threw "The paint transform cannot be
   reliably computed because of RenderFollowerLayer(s)".
 - **On an iPhone and an iPad a bar's buttons turn into others as your page changes them**: Select becomes Done on its glass, a group beside it

@@ -30,6 +30,19 @@ class StayRoute<T> extends PopupRoute<T> {
   /// As long as the slowest part takes to go: it has left the screen by then, whatever it was closed by.
   final Duration goes;
 
+  /// The page it was brought up over, where what it comes out of is.
+  BuildContext? get under => switch (_under) {
+    final ModalRoute<dynamic> page => page.subtreeContext,
+    _ => null,
+  };
+  Route<dynamic>? _under;
+
+  @override
+  void didChangePrevious(Route<dynamic>? previousRoute) {
+    _under = previousRoute;
+    super.didChangePrevious(previousRoute);
+  }
+
   @override
   Color? get barrierColor => null;
 

@@ -2,6 +2,7 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 import 'scene.dart';
 
@@ -135,6 +136,67 @@ void main() {
     },
     variant: TargetPlatformVariant.only(TargetPlatform.macOS),
   );
+
+  for (final (name, nested) in [('a page', false), ('a page of a tab', true)]) {
+    testWidgets('it grows out of what it names on $name, and goes back', (
+      t,
+    ) async {
+      await ready(t, size: const Size(402, 800));
+      const card = ValueKey('card');
+      late BuildContext page;
+      Widget made(BuildContext context) {
+        page = context;
+        return const Stack(
+          children: [
+            Positioned(
+              left: 40,
+              top: 200,
+              width: 160,
+              height: 100,
+              child: GlassSource(key: card, child: Text('Card')),
+            ),
+          ],
+        );
+      }
+
+      await t.pumpWidget(
+        RawPlatformScope(
+          platform: TargetPlatform.iOS,
+          child: GlassApp(
+            debugShowCheckedModeBanner: false,
+            home: nested
+                ? Navigator(
+                    onGenerateRoute: (_) => GlassPageRoute<void>(builder: made),
+                  )
+                : Builder(builder: made),
+          ),
+        ),
+      );
+      final from = t.getRect(find.byKey(card));
+      showGlassSheet<void>(
+        page,
+        from: card,
+        heights: const [1],
+        builder: (_) => const SizedBox.expand(key: body),
+      ).ignore();
+      for (var i = 0; i < 3; i++) {
+        await t.pump();
+      }
+      expect(t.getRect(find.byKey(body)).topLeft, from.topLeft);
+      expect(t.getRect(find.byKey(body)).width, from.width);
+      await rest(t);
+      expect(t.getRect(find.byKey(body)).width, 402);
+      Navigator.of(t.element(find.byKey(body))).pop();
+      late Rect last;
+      while (find.byKey(body).evaluate().isNotEmpty) {
+        last = t.getRect(find.byKey(body));
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      expect((last.topLeft - from.topLeft).distance, lessThan(3));
+      expect(last.width, moreOrLessEquals(from.width, epsilon: 3));
+      await rest(t);
+    });
+  }
 
   testWidgets('it has left the page when its route goes', (t) async {
     final told = await open(t);
