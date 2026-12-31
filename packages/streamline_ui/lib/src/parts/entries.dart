@@ -1121,10 +1121,12 @@ class StreamlineCombobox<T extends Object> extends StatelessWidget {
             states.contains(WidgetState.hovered),
         chosen: option == value,
       ),
+      motion: fieldListMotion(context),
       surfaceBuilder: (context, list) => Padding(
         // On both sides: the list may open upwards.
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: StreamlineMenuSurface(
+          animation: RawCombobox.animationOf(context),
           style: menuStyle,
           child: Padding(
             padding: const EdgeInsets.all(8),

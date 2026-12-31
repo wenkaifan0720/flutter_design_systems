@@ -7,7 +7,6 @@ import 'package:flutter/widgets.dart';
 import '../../icons.dart';
 import '../../localizations.dart';
 import '../../parts/cap_label.dart';
-import '../../parts/keys_shown.dart';
 import '../../parts/well.dart';
 import '../../styled.dart';
 import '../../theme.dart';
@@ -540,22 +539,11 @@ class _ToolbarRadioGroupState<T> extends State<_ToolbarRadioGroup<T>> {
   final Map<T, FocusNode> _nodes = {};
 
   @override
-  void initState() {
-    super.initState();
-    Fluent2KeysShown.addListener(_changed);
-  }
-
-  @override
   void dispose() {
-    Fluent2KeysShown.removeListener(_changed);
     for (final node in _nodes.values) {
       node.dispose();
     }
     super.dispose();
-  }
-
-  void _changed() {
-    if (mounted) setState(() {});
   }
 
   @override
@@ -620,24 +608,18 @@ class _ToolbarRadioGroupState<T> extends State<_ToolbarRadioGroup<T>> {
     return _ToolbarRadio(
       key: ValueKey<T>(value),
       builder: (context, hovered, region) => MergeSemantics(
-        child: RawRadio<T>(
+        child: RawRadioButton<T>(
           value: value,
-          mouseCursor: WidgetStateMouseCursor.clickable,
           toggleable: widget.emptySelectionAllowed,
           focusNode: _nodes.putIfAbsent(value, FocusNode.new),
-          autofocus: false,
           groupRegistry: registry,
           enabled: enabled,
-          builder: (context, radio) => Semantics(
+          builder: (context, radio, radioStates) => Semantics(
             label: toggle.label,
             child: ExcludeSemantics(
               child: region(
                 widget.face(value, {
-                  for (final state in radio.states)
-                    if (state != WidgetState.hovered &&
-                        (state != WidgetState.focused ||
-                            Fluent2KeysShown.shown))
-                      state,
+                  ...radioStates.difference(const {WidgetState.hovered}),
                   if (enabled && hovered) WidgetState.hovered,
                   if (enabled && radio.downPosition != null)
                     WidgetState.pressed,

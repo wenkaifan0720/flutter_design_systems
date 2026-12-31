@@ -245,7 +245,10 @@ class HyperMenuPanel extends StatelessWidget {
       null => HyperOpening(
         part: part,
         animation: animation,
-        from: Alignment(part.direction == TextDirection.ltr ? -1 : 1, -1),
+        from: Alignment(
+          part.direction == TextDirection.ltr ? -1 : 1,
+          RawCombobox.sideOf(context) == RawPopoverSide.above ? 1 : -1,
+        ),
         least: 0.86,
         face: face,
         child: child,

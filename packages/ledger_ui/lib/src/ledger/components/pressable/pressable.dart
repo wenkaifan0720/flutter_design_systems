@@ -414,15 +414,14 @@ class _LedgerRadioPressState<T> extends State<LedgerRadioPress<T>> {
     final node = _node;
     final label = widget.semanticLabel;
     return MergeSemantics(
-      child: RawRadio<T>(
+      child: RawRadioButton<T>(
         value: widget.value,
-        mouseCursor: WidgetStateMouseCursor.clickable,
         toggleable: widget.toggleable,
         focusNode: node,
         autofocus: widget.autofocus,
         groupRegistry: widget.registry ?? RadioGroup.maybeOf<T>(context),
         enabled: widget.enabled,
-        builder: (context, radio) {
+        builder: (context, radio, radioStates) {
           // All of its box takes a press, its gaps too: RawRadio's detector
           // finds only what the face paints.
           final face = Listener(
@@ -432,7 +431,7 @@ class _LedgerRadioPressState<T> extends State<LedgerRadioPress<T>> {
               t,
               // The radio's states, and pressed while a press is down on it.
               {
-                ...radio.states,
+                ...radioStates,
                 if (radio.downPosition != null) WidgetState.pressed,
               },
               widget.child,

@@ -1393,8 +1393,12 @@ class _CarbonComboboxState<T extends Object> extends State<CarbonCombobox<T>> {
             isOption: true,
             highlighted: states.contains(WidgetState.hovered),
           ),
-          surfaceBuilder: (context, list) =>
-              CarbonPanel(style: panel, child: list),
+          motion: _listMotion(context),
+          surfaceBuilder: (context, list) => CarbonPanelReveal(
+            animation: RawCombobox.animationOf(context),
+            below: RawCombobox.sideOf(context) != RawPopoverSide.above,
+            child: CarbonPanel(style: panel, child: list),
+          ),
           emptyBuilder: (context) => Padding(
             padding: const EdgeInsets.all(CarbonSpacing.spacing04),
             child: Text(
@@ -1586,8 +1590,12 @@ class _CarbonTagInputState<T extends Object> extends State<CarbonTagInput<T>> {
               isOption: true,
               highlighted: states.contains(WidgetState.hovered),
             ),
-            surfaceBuilder: (context, list) =>
-                CarbonPanel(style: panel, child: list),
+            motion: _listMotion(context),
+            surfaceBuilder: (context, list) => CarbonPanelReveal(
+              animation: RawCombobox.animationOf(context),
+              below: RawCombobox.sideOf(context) != RawPopoverSide.above,
+              child: CarbonPanel(style: panel, child: list),
+            ),
             tagBuilder: (context, value, tag) {
               final label = widget.displayStringForOption(value);
               final chip = RawStyleOf(
@@ -2013,4 +2021,13 @@ class _DashedBox extends CustomPainter {
   @override
   bool shouldRepaint(_DashedBox old) =>
       old.color != color || old.stroke != stroke || old.fill != fill;
+}
+
+// As the list of a CarbonSelect.
+RawMotion _listMotion(BuildContext context) {
+  final spring = CarbonMotion.of(context).panelSpring;
+  return RawMotion.spring(
+    dampingRatio: spring.dampingRatio,
+    stiffness: spring.stiffness,
+  );
 }

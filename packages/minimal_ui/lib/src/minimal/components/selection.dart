@@ -334,7 +334,7 @@ class _ChoiceRadioState<T> extends State<_ChoiceRadio<T>> {
         child: Semantics(
           enabled: enabled,
           child: MergeSemantics(
-            child: RawRadio<T>(
+            child: RawRadioButton<T>(
               value: widget.value,
               // The arrow, as over every Minimal control but a link.
               mouseCursor: const WidgetStatePropertyAll<MouseCursor>(
@@ -345,10 +345,10 @@ class _ChoiceRadioState<T> extends State<_ChoiceRadio<T>> {
               autofocus: widget.autofocus,
               groupRegistry: widget.registry,
               enabled: enabled,
-              builder: (context, radio) {
+              builder: (context, radio, radioStates) {
                 final pressed = enabled && radio.downPosition != null;
                 final focused =
-                    enabled && radio.states.contains(WidgetState.focused);
+                    enabled && radioStates.contains(WidgetState.focused);
                 return MouseRegion(
                   onEnter: (_) => setState(() => _hover = true),
                   onExit: (_) => setState(() => _hover = false),

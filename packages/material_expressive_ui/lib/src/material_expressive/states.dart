@@ -579,7 +579,8 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
   }
 
   Set<WidgetState> get _states => <WidgetState>{
-    ..._controller.value,
+    // Focused only while it shows.
+    ..._controller.value.difference({if (!_keyboard) WidgetState.focused}),
     if (!_enabled) WidgetState.disabled,
     if (widget.selected) WidgetState.selected,
     if (widget.dragged) WidgetState.dragged,
@@ -1005,6 +1006,7 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
           splashFactory: splash,
           highlightColor: content.withValues(alpha: 0),
           overlayColor: overlay,
+          showsFocus: _keyboard,
           child: _focusTarget,
         ),
       );
@@ -1026,6 +1028,7 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
         splashFactory: splash,
         highlightColor: content.withValues(alpha: 0),
         overlayColor: overlay,
+        showsFocus: _keyboard,
         child: _focusTarget,
       ),
     );
@@ -1152,6 +1155,7 @@ class _CentredInkResponse extends InkResponse {
     super.splashFactory,
     super.highlightColor,
     super.overlayColor,
+    super.showsFocus,
     super.child,
   });
 

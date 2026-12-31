@@ -122,7 +122,44 @@ void checkMenus(StudioTester studio) {
     expect(there(), isTrue);
     expect(control(w.undo), findsNothing);
   }, variant: mac);
+
+  testWidgets('the task that Undo brings back has the focus', (tester) async {
+    for (final (page, parts) in [
+      ('page=tasks&layout=list', find.byType(TaskRow)),
+      ('page=tasks', find.byType(TaskCard)),
+    ]) {
+      await open(tester, page);
+      final part = parts.first;
+      final id = _taskIn(part.evaluate().single);
+      await rightClick(tester, tester.getCenter(part));
+      await press(tester, w.delete);
+      expect(parts.evaluate().map(_taskIn), isNot(contains(id)));
+      await tester.tapAt(
+        placeOf(control(w.undo).evaluate().last).center,
+        kind: PointerDeviceKind.mouse,
+      );
+      await settle(tester);
+      final back = parts.evaluate().firstWhere((one) => _taskIn(one) == id);
+      final focus = FocusManager.instance.primaryFocus!;
+      // The control is the row's own, or the frame round a card.
+      final own = focus.context!.findRenderObject()! as RenderBox,
+          drawn = back.renderObject! as RenderBox;
+      final place = own.localToGlobal(Offset.zero) & own.size;
+      expect(
+        place.contains(drawn.localToGlobal(drawn.size.center(Offset.zero))) &&
+            place.height < 2 * drawn.size.height + 40,
+        isTrue,
+        reason: '$page: ${focus.debugLabel} at $place has the focus',
+      );
+    }
+  }, variant: mac);
 }
+
+// The ID of the task that [part] shows.
+String _taskIn(Element part) => switch (part.widget) {
+  TaskRow(:final task) || TaskCard(:final task) => task.id,
+  _ => fail('No task in ${part.widget}'),
+};
 
 // Where a choice of the menu that is open stands: it is read last.
 Rect _choice(Pattern choice, Offset at) {

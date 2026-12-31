@@ -54,7 +54,8 @@ value that is dragged or changed with the keyboard.
 | A bar toasts keep clear of | `RawToasterKeepClear` | `Scaffold.bottomNavigationBar` |
 | Toggle group | `RawSegmentedButton` | `SegmentedButton` |
 | Toolbar (one tab stop, arrow keys between its controls, a "More" for what does not fit, by rank or from the end) | `RawToolbar`, `RawToolbarOverflow` | (none) |
-| Radio group | `RawRadioGroupTraversal`, inside Flutter's `RadioGroup`, round its `RawRadio`s | `RadioGroup` |
+| Radio group | `RawRadioGroupTraversal`, inside Flutter's `RadioGroup`, round its `RawRadioButton`s | `RadioGroup` |
+| Radio button (drawn by the design system, its focus shown after a key alone) | `RawRadioButton` | `RawRadio` |
 | Tree | `RawTree`, `RawTreeController` | `TreeSliver` |
 | Blurs and shadows drawn once ahead, so that the first touch doesn't wait for them (on the web) | `RawDrawAhead` | `ShaderWarmUp` |
 | Gradients a browser builds quickly (on the web) | `RawLinearGradient`, `RawRadialGradient`, `RawSweepGradient`, `RawGradient`, `RawGradientHost` | `LinearGradient`, `RadialGradient`, `SweepGradient` |

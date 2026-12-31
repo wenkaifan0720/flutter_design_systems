@@ -1981,15 +1981,12 @@ class _NeumorphicRadioOptionState<T> extends State<_NeumorphicRadioOption<T>> {
     final wrong = RawInputDecorator.isErrorOf(context);
     // One node for the option: RawRadio's (checked, one of a group, its focus and its tap), with its words.
     return MergeSemantics(
-      child: RawRadio<T>(
+      child: RawRadioButton<T>(
         value: o.value,
-        mouseCursor: WidgetStateMouseCursor.clickable,
-        toggleable: false,
         focusNode: _focusNode,
-        autofocus: false,
         groupRegistry: RadioGroup.maybeOf<T>(context),
         enabled: widget.enabled,
-        builder: (context, radio) {
+        builder: (context, radio, radioStates) {
           final selected = radio.value ?? widget.chosen;
           return Semantics(
             validationResult: wrong
@@ -2009,7 +2006,7 @@ class _NeumorphicRadioOptionState<T> extends State<_NeumorphicRadioOption<T>> {
                   // RawRadio's hover, focus and out of use, and pressed while a press is down on it. The row draws the
                   // choice itself, in the socket's dot.
                   states: {
-                    for (final state in radio.states)
+                    for (final state in radioStates)
                       if (state != WidgetState.selected) state,
                     if (radio.downPosition != null) WidgetState.pressed,
                   },

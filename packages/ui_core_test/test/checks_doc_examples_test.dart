@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/action_sheet.dart';
 import 'package:ui_core_test/avatar_group.dart';
+import 'package:ui_core_test/click_focus.dart';
 import 'package:ui_core_test/closing.dart';
 import 'package:ui_core_test/drawn.dart';
 import 'package:ui_core_test/enter_in_field.dart';
@@ -1058,6 +1059,29 @@ class PlannerSelect extends StatelessWidget {
   Widget build(BuildContext context) => Text(value ?? options.first);
 }
 
+/// Radio buttons.
+class PlannerRadioGroup extends StatelessWidget {
+  /// Radio buttons.
+  const PlannerRadioGroup({
+    super.key,
+    required this.options,
+    this.value,
+    required this.onChanged,
+  });
+
+  /// Its choices.
+  final List<String> options;
+
+  /// The one chosen.
+  final String? value;
+
+  /// Told of the one chosen.
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Text(value ?? options.first);
+}
+
 /// A field that finds one of its options as one types.
 class PlannerCombobox extends StatelessWidget {
   /// A combobox.
@@ -1161,6 +1185,20 @@ void _closing() {
       'a select': () => PlannerSelect(
         options: const ['Hall', 'Garden'],
         value: 'Hall',
+        onChanged: (_) {},
+      ),
+    },
+  );
+}
+
+/// The click_focus library's example.
+void _clickFocus() {
+  testClickHidesFocus(
+    app: (home) => PlannerApp(home: home),
+    controls: {
+      'radios': () => PlannerRadioGroup(
+        options: const ['Week', 'Month'],
+        value: 'Week',
         onChanged: (_) {},
       ),
     },
@@ -2307,6 +2345,7 @@ void main() {
     expect(_selectBesideCombobox, isNotNull);
     expect(_selectKeys, isNotNull);
     expect(_closing, isNotNull);
+    expect(_clickFocus, isNotNull);
     expect(_enterInField, isNotNull);
     expect(_escape, isNotNull);
     expect(_openAndClosed, isNotNull);

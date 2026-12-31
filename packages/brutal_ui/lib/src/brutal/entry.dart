@@ -1291,8 +1291,21 @@ Widget _suggestions(BuildContext context, Widget list, {GlobalKey? field}) {
       ),
     ),
   );
-  if (field == null) return surface;
-  return _OnFieldRule(field: field, rule: theme.borderWidth, child: surface);
+  // It fades, as a select's list.
+  final shown = FadeTransition(
+    opacity: RawCombobox.animationOf(context),
+    child: surface,
+  );
+  if (field == null) return shown;
+  return _OnFieldRule(field: field, rule: theme.borderWidth, child: shown);
+}
+
+RawMotion _listMotion(BuildContext context) {
+  final spring = BrutalTheme.of(context).motion.overlaySpring;
+  return RawMotion.spring(
+    dampingRatio: spring.dampingRatio,
+    stiffness: spring.stiffness,
+  );
 }
 
 /// Moves its child by the width of a border, so that the list and the [field]
@@ -1595,6 +1608,7 @@ class BrutalCombobox<T extends Object> extends StatelessWidget {
         states: states,
         chosen: states.contains(WidgetState.selected),
       ),
+      motion: _listMotion(context),
       surfaceBuilder: (context, list) =>
           _suggestions(context, list, field: key),
       emptyBuilder: (context) => _nothing(
@@ -1926,6 +1940,7 @@ class _BrutalTagInputState<T extends Object> extends State<BrutalTagInput<T>> {
             states: states,
             chosen: states.contains(WidgetState.selected),
           ),
+          motion: _listMotion(context),
           surfaceBuilder: (context, list) =>
               _suggestions(context, list, field: _box),
           loadingBuilder: brutalSearching,

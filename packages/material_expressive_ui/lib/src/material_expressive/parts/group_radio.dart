@@ -3,6 +3,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// Builds the control around a radio button.
 typedef ExpressiveGroupRadioControl = Widget Function(
@@ -121,13 +122,12 @@ class _ExpressiveGroupRadioState<T> extends State<ExpressiveGroupRadio<T>> {
   Widget build(BuildContext context) {
     final registry = RadioGroup.maybeOf<T>(context);
     final builder = widget.builder;
-    final radio = RawRadio<T>(
+    final radio = RawRadioButton<T>(
       value: widget.value,
       // A control under the radio shows its own cursor.
       mouseCursor: builder == null
           ? const WidgetStatePropertyAll<MouseCursor>(MouseCursor.defer)
           : WidgetStateMouseCursor.clickable,
-      toggleable: false,
       focusNode: _node,
       autofocus: widget.autofocus,
       groupRegistry: registry,
@@ -135,8 +135,9 @@ class _ExpressiveGroupRadioState<T> extends State<ExpressiveGroupRadio<T>> {
       builder: builder == null
           // Over the control: nothing drawn and nothing hit, so the
           // control's ripple takes the pointer.
-          ? (context, radio) => const SizedBox.expand()
-          : (context, radio) => _face(context, radio, builder),
+          ? (context, radio, radioStates) => const SizedBox.expand()
+          : (context, radio, radioStates) =>
+                _face(context, radio, radioStates, builder),
     );
     if (builder == null) {
       return widget.control!(
@@ -151,6 +152,7 @@ class _ExpressiveGroupRadioState<T> extends State<ExpressiveGroupRadio<T>> {
   Widget _face(
     BuildContext context,
     ToggleableStateMixin radio,
+    Set<WidgetState> radioStates,
     ExpressiveGroupRadioBuilder builder,
   ) {
     final minimum = widget.minimumSize;
@@ -158,7 +160,7 @@ class _ExpressiveGroupRadioState<T> extends State<ExpressiveGroupRadio<T>> {
     final Widget drawn = _PointerHover(
       builder: (context, hovered) {
         Widget drawn = builder(context, <WidgetState>{
-          ...radio.states,
+          ...radioStates,
           // RawRadio shows a hover only while Flutter's highlight mode is
           // traditional; the radio shows one wherever a pointer rests on it,
           // as before.

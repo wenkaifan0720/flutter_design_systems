@@ -9,6 +9,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'field.dart';
 import 'menu.dart';
+import 'opening.dart';
 import 'option_views.dart';
 import 'text_field.dart';
 
@@ -180,6 +181,7 @@ class SpectrumComboBox<T extends Object> extends StatelessWidget {
         style: menuStyle,
         isRingInside: true,
       ),
+      motion: spectrumOpeningMotion,
       surfaceBuilder: (context, list) =>
           SpectrumOptionsPiece(style: menuStyle, child: list),
     );

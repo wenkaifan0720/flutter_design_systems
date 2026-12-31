@@ -341,7 +341,7 @@ class FrostedToggleGroup<T> extends StatelessWidget {
 // group's RadioGroup, at least [minimumSize] (its plate centred in it), the
 // whole of it its target, named [label] and drawn by [face] from the radio's
 // states.
-class _ToggleRadio<T> extends StatefulWidget {
+class _ToggleRadio<T> extends StatelessWidget {
   const _ToggleRadio({
     required this.value,
     required this.enabled,
@@ -360,51 +360,36 @@ class _ToggleRadio<T> extends StatefulWidget {
   final Widget Function(Set<WidgetState> states) face;
 
   @override
-  State<_ToggleRadio<T>> createState() => _ToggleRadioState<T>();
-}
-
-class _ToggleRadioState<T> extends State<_ToggleRadio<T>> {
-  final FocusNode _node = FocusNode();
-
-  @override
-  void dispose() {
-    _node.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => MergeSemantics(
-    child: RawRadio<T>(
-      value: widget.value,
+    child: RawRadioButton<T>(
+      value: value,
       mouseCursor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.disabled)
             ? MouseCursor.defer
             : SystemMouseCursors.click,
       ),
-      toggleable: widget.toggleable,
-      focusNode: _node,
-      autofocus: false,
+      toggleable: toggleable,
       groupRegistry: RadioGroup.maybeOf<T>(context),
-      enabled: widget.enabled,
+      enabled: enabled,
       // RawRadio shows a hover only while Flutter's highlight mode is
       // traditional; the face shows one wherever a pointer rests on it, as
       // before.
-      builder: (context, radio) => FrostedPointerHover(
+      builder: (context, radio, radioStates) => FrostedPointerHover(
         builder: (context, hovered) => Semantics(
-          label: widget.label,
+          label: label,
           child: ExcludeSemantics(
             child: MetaData(
               behavior: HitTestBehavior.opaque,
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  minWidth: widget.minimumSize.width,
-                  minHeight: widget.minimumSize.height,
+                  minWidth: minimumSize.width,
+                  minHeight: minimumSize.height,
                 ),
                 child: Center(
                   widthFactor: 1,
                   heightFactor: 1,
-                  child: widget.face({
-                    ...radio.states,
+                  child: face({
+                    ...radioStates,
                     if (hovered && radio.isInteractive) WidgetState.hovered,
                     if (radio.downPosition != null) WidgetState.pressed,
                   }),

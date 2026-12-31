@@ -355,15 +355,12 @@ class _SwatchState extends State<_Swatch> {
       // One node for the swatch: RawRadio's (checked, one of a group, its
       // focus and its tap), with its name.
       child: MergeSemantics(
-        child: RawRadio<int>(
+        child: RawRadioButton<int>(
           value: widget.index,
-          mouseCursor: WidgetStateMouseCursor.clickable,
-          toggleable: false,
           focusNode: _focusNode,
-          autofocus: false,
           groupRegistry: RadioGroup.maybeOf<int>(context),
           enabled: true,
-          builder: (context, radio) => Semantics(
+          builder: (context, radio, radioStates) => Semantics(
             label: swatch.name,
             child: ExcludeSemantics(
               // All of it takes a press, its gaps too, as RawRadio's
@@ -374,7 +371,7 @@ class _SwatchState extends State<_Swatch> {
                   onEnter: (_) => setState(() => _hovered = true),
                   onExit: (_) => setState(() => _hovered = false),
                   child: _face(context, t, text, swatch, chosen, {
-                    for (final state in radio.states)
+                    for (final state in radioStates)
                       if (state != WidgetState.hovered) state,
                     if (_hovered) WidgetState.hovered,
                     if (radio.downPosition != null) WidgetState.pressed,

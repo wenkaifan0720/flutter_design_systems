@@ -395,11 +395,13 @@ class StreamlineTagInput<T extends Object> extends StatelessWidget {
                 states.contains(WidgetState.focused) ||
                 states.contains(WidgetState.hovered),
           ),
+          motion: fieldListMotion(context),
           surfaceBuilder: (context, list) => Padding(
             // On both sides: the list may open upwards.
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: AppContent(
               child: StreamlineMenuSurface(
+                animation: RawCombobox.animationOf(context),
                 child: Padding(
                   padding: const EdgeInsets.all(8),
                   child: RimScroll(

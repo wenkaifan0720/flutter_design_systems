@@ -401,8 +401,7 @@ class TermRadio<T> extends StatelessWidget {
   }
 }
 
-// A TermRadio's control: a RawRadio, with the focus node it owns when the
-// caller gives none.
+// A TermRadio's control.
 class _TermRadioControl<T> extends StatefulWidget {
   const _TermRadioControl({required this.radio});
 
@@ -413,25 +412,12 @@ class _TermRadioControl<T> extends StatefulWidget {
 }
 
 class _TermRadioControlState<T> extends State<_TermRadioControl<T>> {
-  FocusNode? _ownNode;
   late final _OwnChoice<T> _ownChoice = _OwnChoice<T>(this);
 
   // The pointer over the face, in any highlight mode: RawRadio's own hover
   // shows in the traditional mode only, and a mouse over a touch screen
   // lights the brackets as it does a checkbox's.
   bool _pointerOver = false;
-
-  // Whether the radio shows its focus: after a key, not after a press.
-  late final RawFocusShown _focusShown = RawFocusShown((_) {
-    if (mounted) setState(() {});
-  });
-
-  @override
-  void dispose() {
-    _focusShown.dispose();
-    _ownNode?.dispose();
-    super.dispose();
-  }
 
   void _hover(bool over) {
     if (over != _pointerOver) setState(() => _pointerOver = over);
@@ -456,68 +442,58 @@ class _TermRadioControlState<T> extends State<_TermRadioControl<T>> {
       ], const {}).tapTargetSize,
       // One node: RawRadio's (checked, one of a group, its focus and its
       // tap) with the words.
-      child: Focus(
-        canRequestFocus: false,
-        skipTraversal: true,
-        includeSemantics: false,
-        onFocusChange: _focusShown.onFocusChange,
-        child: MergeSemantics(
-          child: RawRadio<T>(
-            value: radio.value,
-            mouseCursor: termMouseCursorByState([
-              style,
-              TermTheme.of(context).components.radio,
-            ]),
-            toggleable: false,
-            focusNode: radio.focusNode ?? (_ownNode ??= FocusNode()),
-            autofocus: radio.autofocus,
-            groupRegistry: inGroup ? group : _ownChoice,
-            enabled: enabled,
-            builder: (context, state) {
-              final chosen = state.value ?? false;
-              return Semantics(
-                label: radio.semanticLabel ?? termTextOf(label),
-                validationResult: wrong
-                    ? SemanticsValidationResult.invalid
-                    : SemanticsValidationResult.none,
-                child: ExcludeSemantics(
-                  child: MouseRegion(
-                    onEnter: (_) => _hover(true),
-                    onExit: (_) => _hover(false),
-                    // The whole face takes the press, the space between the
-                    // brackets and the words too.
-                    child: MetaData(
-                      behavior: HitTestBehavior.opaque,
-                      child: _ChoiceFace(
-                        shape: TermTheme.of(context).brackets.radio,
-                        states: {
-                          // The cursor after a key only, as a pressable's.
-                          for (final s in state.states)
-                            if (s != WidgetState.focused || _focusShown.value)
-                              s,
-                          if (_pointerOver && enabled) WidgetState.hovered,
-                          if (state.downPosition != null) WidgetState.pressed,
-                          if (wrong) WidgetState.error,
-                        },
-                        label: label,
-                        trailing: radio.trailing,
-                        style: style,
-                        themed: TermTheme.of(context).components.radio,
-                        mark: (theme, grid, ink, iconSize) => TermSpring(
-                          target: chosen ? 1 : 0,
-                          token: context.termTheme.motion.press,
-                          builder: (context, t, _) => CustomPaint(
-                            size: Size.square(iconSize ?? grid.cellWidth),
-                            painter: _Dot(color: ink, amount: t.clamp(0, 1)),
-                          ),
+      child: MergeSemantics(
+        child: RawRadioButton<T>(
+          value: radio.value,
+          mouseCursor: termMouseCursorByState([
+            style,
+            TermTheme.of(context).components.radio,
+          ]),
+          focusNode: radio.focusNode,
+          autofocus: radio.autofocus,
+          groupRegistry: inGroup ? group : _ownChoice,
+          enabled: enabled,
+          builder: (context, state, radioStates) {
+            final chosen = state.value ?? false;
+            return Semantics(
+              label: radio.semanticLabel ?? termTextOf(label),
+              validationResult: wrong
+                  ? SemanticsValidationResult.invalid
+                  : SemanticsValidationResult.none,
+              child: ExcludeSemantics(
+                child: MouseRegion(
+                  onEnter: (_) => _hover(true),
+                  onExit: (_) => _hover(false),
+                  // The whole face takes the press, the space between the
+                  // brackets and the words too.
+                  child: MetaData(
+                    behavior: HitTestBehavior.opaque,
+                    child: _ChoiceFace(
+                      shape: TermTheme.of(context).brackets.radio,
+                      states: {
+                        ...radioStates,
+                        if (_pointerOver && enabled) WidgetState.hovered,
+                        if (state.downPosition != null) WidgetState.pressed,
+                        if (wrong) WidgetState.error,
+                      },
+                      label: label,
+                      trailing: radio.trailing,
+                      style: style,
+                      themed: TermTheme.of(context).components.radio,
+                      mark: (theme, grid, ink, iconSize) => TermSpring(
+                        target: chosen ? 1 : 0,
+                        token: context.termTheme.motion.press,
+                        builder: (context, t, _) => CustomPaint(
+                          size: Size.square(iconSize ?? grid.cellWidth),
+                          painter: _Dot(color: ink, amount: t.clamp(0, 1)),
                         ),
                       ),
                     ),
                   ),
                 ),
-              );
-            },
-          ),
+              ),
+            );
+          },
         ),
       ),
     );

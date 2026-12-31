@@ -605,45 +605,21 @@ class SpectrumGroupChoice<T> extends StatefulWidget {
 }
 
 class _SpectrumGroupChoiceState<T> extends State<SpectrumGroupChoice<T>> {
-  final FocusNode _node = FocusNode();
-  late final RawFocusShown _ring;
   bool _over = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _ring = RawFocusShown((_) {
-      if (mounted) setState(() {});
-    });
-    _node.addListener(_moved);
-  }
-
-  void _moved() => _ring.onFocusChange(_node.hasFocus);
-
-  @override
-  void dispose() {
-    _node.removeListener(_moved);
-    _ring.dispose();
-    _node.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     final group = RadioGroup.maybeOf<T>(context);
     final wrong = RawInputDecorator.isErrorOf(context);
     return MergeSemantics(
-      child: RawRadio<T>(
+      child: RawRadioButton<T>(
         value: widget.value,
         mouseCursor: WidgetStateMouseCursor.resolveWith(
           (_) => SpectrumPart.cursor(widget.layers, enabled: widget.enabled),
         ),
-        toggleable: false,
-        focusNode: _node,
-        autofocus: false,
         groupRegistry: group,
         enabled: widget.enabled && group != null,
-        builder: (context, radio) => Semantics(
+        builder: (context, radio, radioStates) => Semantics(
           validationResult: wrong
               ? SemanticsValidationResult.invalid
               : SemanticsValidationResult.none,
@@ -655,14 +631,9 @@ class _SpectrumGroupChoiceState<T> extends State<SpectrumGroupChoice<T>> {
             child: widget.builder(
               context,
               SpectrumPart(context, widget.layers, {
-                // A ring for the keyboard alone, and a pointer's look at once,
-                // also before the first click.
-                ...radio.states.difference(const {
-                  WidgetState.hovered,
-                  WidgetState.focused,
-                }),
+                // A pointer's look at once, also before the first click.
+                ...radioStates.difference(const {WidgetState.hovered}),
                 if (_over && widget.enabled) WidgetState.hovered,
-                if (_ring.value) WidgetState.focused,
                 if (radio.downPosition != null) WidgetState.pressed,
                 if (widget.isChosen) WidgetState.selected,
                 if (wrong) WidgetState.error,

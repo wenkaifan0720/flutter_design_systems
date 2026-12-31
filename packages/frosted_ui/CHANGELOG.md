@@ -6,6 +6,10 @@
   until they were fully there.
 - An action sheet on a phone can be seen on its whole way in and out. It moved by the height of the screen, so that it was
   gone at once, long before the page behind it was bright again.
+- A click takes the focus ring away from a radio button and from a segment, as from every other control. It stayed until
+  the focus moved on.
+- The list of a `FrostedCombobox` and of a `FrostedMultiSelect` opens and closes with a movement, as that of a
+  `FrostedSelect` does. It was there and gone at once.
 
 ## 5.13.0
 

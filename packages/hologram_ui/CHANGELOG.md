@@ -5,6 +5,13 @@
 - `HologramThemeData.checkboxGroupStyle`. No component uses it: a `HologramCheckboxGroup` uses `checkboxStyle`. It goes
   in 6.0.
 
+### Fixed
+
+- A click takes the focus ring away from a radio button and from a segment, as from every other control. It stayed until
+  the focus moved on.
+- The list of a `HologramCombobox` and of a `HologramTagInput` opens and closes with a movement, as that of a
+  `HologramSelect` does. It was there and gone at once.
+
 ## 5.10.0
 
 ### Added

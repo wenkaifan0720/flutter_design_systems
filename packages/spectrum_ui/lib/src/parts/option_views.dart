@@ -102,10 +102,17 @@ class SpectrumOptionsPiece extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 7),
-    child: SpectrumFloating(
-      layers: [style, SpectrumTheme.of(context).menuStyle],
-      padding: const EdgeInsets.all(8),
-      child: child,
+    child: SpectrumOpening(
+      animation: RawCombobox.animationOf(context),
+      from: spectrumOpensAt(
+        RawCombobox.sideOf(context) ?? RawPopoverSide.below,
+        Directionality.of(context),
+      ),
+      child: SpectrumFloating(
+        layers: [style, SpectrumTheme.of(context).menuStyle],
+        padding: const EdgeInsets.all(8),
+        child: child,
+      ),
     ),
   );
 }

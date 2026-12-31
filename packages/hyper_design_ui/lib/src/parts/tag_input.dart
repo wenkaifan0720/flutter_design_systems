@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../icons/icons.dart';
 import '../face/face.dart';
+import '../theme/motion.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -185,9 +186,12 @@ class _HyperTagInputState<T extends Object> extends State<HyperTagInput<T>> {
             underField: true,
             style: widget.menuStyle,
           ),
+          motion: HyperMotion.menu,
+          closeMotion: HyperMotion.menuOut,
           surfaceBuilder: (context, list) => Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: HyperMenuPanel(
+              animation: RawCombobox.animationOf(context),
               style: widget.menuStyle,
               child: Padding(padding: const EdgeInsets.all(6), child: list),
             ),

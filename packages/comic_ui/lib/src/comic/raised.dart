@@ -3411,6 +3411,7 @@ class _ComicComboboxState<T extends Object> extends State<ComicCombobox<T>> {
       // The list starts on the field's face, which the focus lifts toward the start.
       // Two panels, a gutter of paper between them, as a select's, and never less than clears the focused field's print:
       // the two prints touching would double at the end and notch the corner.
+      motion: comicListMotion,
       surfaceBuilder: (_, list) => comicListOnLiftedField(
         context,
         Padding(
@@ -3420,7 +3421,9 @@ class _ComicComboboxState<T extends Object> extends State<ComicCombobox<T>> {
             // Opened above: the list's own print, then the paper.
             bottom: _menuGap + comicRaisedPlate * ComicTheme.of(context).depth,
           ),
-          child: ComicRaisedFrame(style: widget.style, child: list),
+          child: ComicListPop(
+            child: ComicRaisedFrame(style: widget.style, child: list),
+          ),
         ),
       ),
       emptyBuilder: (context) => comicSearchNote(

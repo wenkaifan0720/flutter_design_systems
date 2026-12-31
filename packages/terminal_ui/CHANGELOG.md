@@ -1,5 +1,10 @@
 ## 5.14.0
 
+### Fixed
+
+- The list of a `TermCombobox` and of a `TermTagInput` opens and closes with a movement, as that of a `TermSelect` does.
+  It was there and gone at once.
+
 ## 5.13.0
 
 ### Added

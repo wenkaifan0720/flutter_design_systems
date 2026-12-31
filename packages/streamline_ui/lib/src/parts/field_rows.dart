@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// The list that opens from a field. The labels of its rows begin where the
 /// field's text does.
@@ -19,3 +20,9 @@ class StreamlineFieldRows extends InheritedWidget {
   @override
   bool updateShouldNotify(StreamlineFieldRows oldWidget) => false;
 }
+
+/// How the list of a field opens and closes, as a select's. With less motion it
+/// doesn't slide, and so it comes and goes at once.
+RawMotion fieldListMotion(BuildContext context) => rawReduceMotionOf(context)
+    ? RawMotion.none
+    : const RawMotion.spring(dampingRatio: 1, stiffness: 1400);

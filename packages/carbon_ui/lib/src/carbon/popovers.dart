@@ -111,8 +111,6 @@ class CarbonMenu extends StatelessWidget {
         stiffness: spring.stiffness,
       ),
       arrowKeyNavigation: true,
-      // Carbon's own menu has no such key.
-      typeToFind: false,
       semanticLabel: semanticLabel,
       placement: RawPopoverPlacement(
         align: alignEnd ? RawPopoverAlign.end : RawPopoverAlign.start,

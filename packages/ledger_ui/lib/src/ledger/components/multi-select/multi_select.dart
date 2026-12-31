@@ -206,6 +206,7 @@ class _LedgerMultiSelectState<T extends Object>
       ),
       optionBuilder: (context, option, states) =>
           LedgerOptionRow(label: Text(_words(option)), states: states),
+      motion: ledgerListMotion,
       surfaceBuilder: ledgerFieldPaper,
       tagBuilder: (context, value, tag) => _Tag(
         words: _words(value),

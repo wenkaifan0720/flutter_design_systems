@@ -199,21 +199,19 @@ class FrostedRadio<T> extends StatelessWidget {
     // of a group, checked or not), and draws the row as a FrostedPressable
     // draws its face, from the radio's states.
     return MergeSemantics(
-      child: RawRadio<T>(
+      child: RawRadioButton<T>(
         value: value,
         mouseCursor: _radioCursor,
-        toggleable: false,
         focusNode: slot.node,
-        autofocus: false,
         groupRegistry: RadioGroup.maybeOf<T>(context),
         enabled: enabled && slot.takesChoice,
         // RawRadio shows a hover only while Flutter's highlight mode is
         // traditional; the row shows one wherever a pointer rests on it, as
         // before.
-        builder: (context, radio) => FrostedPointerHover(
+        builder: (context, radio, radioStates) => FrostedPointerHover(
           builder: (context, hovered) {
             final states = <WidgetState>{
-              ...radio.states,
+              ...radioStates,
               if (hovered && radio.isInteractive) WidgetState.hovered,
               if (radio.downPosition != null) WidgetState.pressed,
             };

@@ -48,12 +48,23 @@ const double _tagWords = MinimalSpacing.s8;
 Widget _surface(BuildContext context, Widget list, MinimalStyle? style) =>
     Padding(
       padding: const EdgeInsets.symmetric(vertical: MinimalSpacing.s4),
-      child: MinimalKitPanel(
-        style: style,
-        padding: _cardInset(context, style),
-        child: list,
+      child: minimalKitArrival(
+        context,
+        RawCombobox.animationOf(context),
+        RawCombobox.sideOf(context) ?? RawPopoverSide.below,
+        MinimalKitPanel(
+          style: style,
+          padding: _cardInset(context, style),
+          child: list,
+        ),
       ),
     );
+
+// As the list of a MinimalSelect.
+const RawMotion _listMotion = RawMotion.spring(
+  dampingRatio: 1,
+  stiffness: 1400,
+);
 
 /// The shape of an option's highlight.
 OutlinedBorder _rowShape(BuildContext context, MinimalStyle? style) {
@@ -247,6 +258,7 @@ class MinimalCombobox<T extends Object> extends StatelessWidget {
         shape: _rowShape(context, listStyle),
         ring: true,
       ),
+      motion: _listMotion,
       surfaceBuilder: (context, list) => _surface(context, list, listStyle),
       // Words no option fits say so where the rows would stand, quiet.
       // (Its height is the row's: the overlay offers the whole room below.)
@@ -678,6 +690,7 @@ class _MinimalMultiSelectState<T extends Object>
         ring: true,
       ),
       tagBuilder: (context, value, d) => tag(value, d),
+      motion: _listMotion,
       surfaceBuilder: (context, list) =>
           _surface(context, list, widget.listStyle),
       // The box round the tags and the entry: the suggestions open from it.

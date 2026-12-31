@@ -4,6 +4,9 @@
 
 - `enter_in_field.dart` with `testEnterKeepsField` checks that a combobox or a tag input keeps the focus and the
   keyboard after Enter.
+- `click_focus.dart` with `testClickHidesFocus` checks that Tab shows the focus on a control and that a click takes all
+  of it away.
+- `testClosing` has `moves`: with it each part has to open with a movement too, for a design system whose menus move.
 
 ## 2.14.0
 

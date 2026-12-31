@@ -559,11 +559,13 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
             label: displayStringForOption(option),
             states: states,
           ),
+          motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1400),
           surfaceBuilder: (context, list) => Padding(
             // On both sides: the list may open upwards.
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: AppContent(
               child: PolariscopeMenuSurface(
+                animation: RawCombobox.animationOf(context),
                 child: Padding(
                   padding: const EdgeInsets.all(6),
                   child: PolariscopeFieldRows(child: list),

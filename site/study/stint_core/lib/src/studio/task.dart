@@ -96,9 +96,10 @@ class _TaskPageState extends State<TaskPage> {
   void _remove(Attachment file) {
     final removed = c.removeAttachment(file.id);
     if (removed == null || !mounted) return;
-    host.say(
+    host.sayGone(
       context,
       w.fileRemoved(w.text(file.name)),
+      rows: [file.id],
       undo: () => c.restoreAttachment(removed),
     );
   }

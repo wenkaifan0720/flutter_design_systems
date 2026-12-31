@@ -3,22 +3,25 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 /// [child] as it appears, such as a menu.
-Widget expressiveEntering(Animation<double> presence, Widget child) =>
-    AnimatedBuilder(
-      animation: presence,
-      child: child,
-      builder: (context, child) {
-        final value = presence.value.clamp(0.0, 1.0);
-        return Opacity(
-          opacity: value,
-          child: Transform.scale(
-            scale: 0.92 + 0.08 * value,
-            alignment: Alignment.topCenter,
-            child: child,
-          ),
-        );
-      },
+Widget expressiveEntering(
+  Animation<double> presence,
+  Widget child, {
+  bool above = false,
+}) => AnimatedBuilder(
+  animation: presence,
+  child: child,
+  builder: (context, child) {
+    final value = presence.value.clamp(0.0, 1.0);
+    return Opacity(
+      opacity: value,
+      child: Transform.scale(
+        scale: 0.92 + 0.08 * value,
+        alignment: above ? Alignment.bottomCenter : Alignment.topCenter,
+        child: child,
+      ),
     );
+  },
+);
 
 /// The point of [menu] from which it grows out of [anchor], from its corner.
 Offset expressiveMenuOrigin(Rect anchor, Rect menu) => Offset(

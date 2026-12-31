@@ -145,12 +145,13 @@ class CivicMultiSelect<T extends Object> extends StatelessWidget {
           style: style,
         ),
       ),
+      motion: civicOptionsMotion,
       surfaceBuilder: (context, list) => Padding(
         // On both sides: the list may open upwards.
         padding: const EdgeInsets.symmetric(vertical: CivicSpacing.s8),
-        child: CivicOptionSurface(
-          field: [style, t.textFieldStyle],
-          child: list,
+        child: civicOptionsFade(
+          context,
+          CivicOptionSurface(field: [style, t.textFieldStyle], child: list),
         ),
       ),
       optionBuilder: (context, option, states) => CivicListOption(

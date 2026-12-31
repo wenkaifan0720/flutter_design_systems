@@ -6,12 +6,16 @@
   `CarbonMotion.off` a new page is there at once. A page took 300 ms to open and 260 ms to close whatever the theme
   said. It now takes 240 ms, Carbon's `duration-moderate-02`, unless the theme says otherwise.
 - With Reduce Motion a `CarbonPage` fades within 100 ms, as a `CarbonPageRoute` does.
+- A letter in an open `CarbonMenu` goes to the next item that begins with it, as in a `CarbonContextMenu` and a
+  `CarbonMenuBar`.
 
 ### Fixed
 
 - The focus border in a `CarbonCalendar` goes round the whole day, and in a `CarbonMenuBar` round the whole menu. It was
   drawn on the figures and the letters.
 - The menu of a `CarbonSplitButton` marks the row that has the focus with Carbon's focus border, as a `CarbonMenu` does.
+- The list of a `CarbonCombobox` and of a `CarbonTagInput` opens and closes with a movement, as that of a `CarbonSelect`
+  does. It was there and gone at once.
 
 ## 5.11.0
 

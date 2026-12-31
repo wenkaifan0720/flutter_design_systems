@@ -290,15 +290,12 @@ class _CivicChoiceGroup<T> extends StatelessWidget {
                 ),
               },
               child: MergeSemantics(
-                child: RawRadio<T>(
+                child: RawRadioButton<T>(
                   value: v,
-                  mouseCursor: WidgetStateMouseCursor.clickable,
-                  toggleable: false,
                   focusNode: node,
-                  autofocus: false,
                   groupRegistry: RadioGroup.maybeOf<T>(context),
                   enabled: enabled,
-                  builder: (context, radio) => Semantics(
+                  builder: (context, radio, radioStates) => Semantics(
                     label: labelOf(v),
                     child: ExcludeSemantics(
                       // All of it takes a press, its gaps too, as RawRadio's
@@ -316,7 +313,7 @@ class _CivicChoiceGroup<T> extends StatelessWidget {
                             child: face(context, v, {
                               // Under a mouse a name one picks stays as it
                               // is.
-                              ...radio.states.difference(const {
+                              ...radioStates.difference(const {
                                 WidgetState.hovered,
                               }),
                               if (radio.downPosition != null)

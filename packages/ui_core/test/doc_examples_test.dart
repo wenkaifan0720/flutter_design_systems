@@ -1262,8 +1262,7 @@ final Map<String, DocExample> _examples = {
       ),
     );
   },
-  'RawRadioGroupTraversal, a look\'s radio': (context) {
-    final focusNode = _own(FocusNode());
+  'RawRadioButton': (context) {
     Widget radioBox(Set<WidgetState> states, bool chosen) =>
         Text(chosen ? 'Day, chosen' : 'Day');
     return RadioGroup<String>(
@@ -1273,19 +1272,14 @@ final Map<String, DocExample> _examples = {
         // Inside the group, where RadioGroup.maybeOf finds it.
         child: Builder(
           builder: (context) => MergeSemantics(
-            child: RawRadio<String>(
+            child: RawRadioButton<String>(
               value: 'Day',
-              mouseCursor: WidgetStateMouseCursor.clickable,
-              toggleable: false,
-              focusNode: focusNode, // the caller's, else one its State owns
-              autofocus: false,
               groupRegistry: RadioGroup.maybeOf<String>(context),
-              enabled: true,
-              builder: (context, radio) => Semantics(
+              builder: (context, radio, states) => Semantics(
                 label: 'Day',
                 child: ExcludeSemantics(
                   child: radioBox({
-                    ...radio.states,
+                    ...states,
                     if (radio.downPosition != null) WidgetState.pressed,
                   }, radio.value ?? false),
                 ),
@@ -2612,36 +2606,18 @@ class _LookPressableState extends State<LookPressable> {
   );
 }
 
-/// A look's radio, as RawRadioGroupTraversal's example names it: a [RawRadio]
-/// on the group's registry, its face drawn in its builder.
-class LookRadio<T> extends StatefulWidget {
+/// A look's radio, as RawRadioGroupTraversal's example names it: a
+/// [RawRadioButton] on the group's registry.
+class LookRadio<T> extends StatelessWidget {
   const LookRadio({super.key, required this.value});
 
   final T value;
 
   @override
-  State<LookRadio<T>> createState() => _LookRadioState<T>();
-}
-
-class _LookRadioState<T> extends State<LookRadio<T>> {
-  final _node = FocusNode();
-
-  @override
-  void dispose() {
-    _node.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => RawRadio<T>(
-    value: widget.value,
-    mouseCursor: WidgetStateMouseCursor.clickable,
-    toggleable: false,
-    focusNode: _node,
-    autofocus: false,
+  Widget build(BuildContext context) => RawRadioButton<T>(
+    value: value,
     groupRegistry: RadioGroup.maybeOf<T>(context),
-    enabled: true,
-    builder: (context, state) => Text('${widget.value}'),
+    builder: (context, radio, states) => Text('$value'),
   );
 }
 

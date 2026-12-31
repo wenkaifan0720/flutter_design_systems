@@ -127,8 +127,21 @@ class _BareField extends StatelessWidget {
 /// The panel with the options of a field.
 Widget _panel(BuildContext context, Widget list) => Padding(
   padding: const EdgeInsets.symmetric(vertical: KeycapSpacing.tight + 2),
-  child: KeycapMenuPanel(scroll: false, child: list),
+  child: KeycapMenuReveal(
+    animation: RawCombobox.animationOf(context),
+    below: RawCombobox.sideOf(context) != RawPopoverSide.above,
+    child: KeycapMenuPanel(scroll: false, child: list),
+  ),
 );
+
+// As the list of a KeycapSelect.
+RawMotion _listMotion(BuildContext context) {
+  final spring = KeycapTheme.of(context).motion.panelSpring;
+  return RawMotion.spring(
+    dampingRatio: spring.dampingRatio,
+    stiffness: spring.stiffness,
+  );
+}
 
 /// The row of an option.
 Widget _row(
@@ -360,6 +373,7 @@ class _KeycapComboboxState<T extends Object> extends State<KeycapCombobox<T>> {
             widget.semanticLabel ??
             widget.labelText ??
             keycapTextOf(widget.label),
+        motion: _listMotion(context),
         surfaceBuilder: _panel,
         emptyBuilder: (context) => _nothing(
           context,
@@ -641,6 +655,7 @@ class _KeycapTagInputState<T extends Object> extends State<KeycapTagInput<T>> {
               widget.labelText ??
               keycapTextOf(widget.label),
           deleteLabel: remove,
+          motion: _listMotion(context),
           surfaceBuilder: _panel,
           optionBuilder: (context, option, states) => _row(
             context,

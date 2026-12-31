@@ -14,6 +14,22 @@ import 'style_slots.dart' show civicInsideLine;
 double civicListInset(CivicThemeData t) =>
     CivicSpacing.s12 + civicFieldEdge(t) - CivicMetrics.hairline;
 
+/// How the list of a field opens and closes, as that of a [CivicSelect].
+const RawMotion civicOptionsMotion = RawMotion.spring(
+  dampingRatio: 1,
+  stiffness: 1400,
+);
+
+/// [list] as far as it is open in its field: it fades in and out.
+Widget civicOptionsFade(BuildContext context, Widget list) => FadeTransition(
+  opacity: RawCombobox.animationOf(context).drive(_shown),
+  child: list,
+);
+
+final Animatable<double> _shown = Animatable<double>.fromCallback(
+  (v) => v.clamp(0.0, 1.0),
+);
+
 /// The background of an open list.
 class CivicOptionSurface extends StatelessWidget {
   /// A background for [child].

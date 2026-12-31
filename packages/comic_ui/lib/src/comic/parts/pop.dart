@@ -1,5 +1,6 @@
 // A focused part that cannot lift off its row pops inside it.
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../ink.dart' show ComicFocusForm;
 import '../theme.dart' show ComicTheme;
@@ -35,5 +36,33 @@ Widget comicListOnLiftedField(BuildContext field, Widget list) {
   return Transform.translate(
     offset: Offset(-t.print.step(comicFocusLift * t.depth, direction).dx, 0),
     child: list,
+  );
+}
+
+/// How the list of a field with suggestions opens and closes, as a popover.
+const RawMotion comicListMotion = RawMotion.spring(
+  dampingRatio: 1,
+  stiffness: 1400,
+);
+
+/// [list], the list of a field with suggestions, as far as it is open: a short pop from the field, opaque from the first
+/// frame.
+class ComicListPop extends StatelessWidget {
+  /// Creates a [ComicListPop].
+  const ComicListPop({super.key, required this.child});
+
+  /// The list.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ScaleTransition(
+    scale: Tween<double>(
+      begin: .92,
+      end: 1,
+    ).animate(RawCombobox.animationOf(context)),
+    alignment: RawCombobox.sideOf(context) == RawPopoverSide.above
+        ? Alignment.bottomCenter
+        : Alignment.topCenter,
+    child: child,
   );
 }

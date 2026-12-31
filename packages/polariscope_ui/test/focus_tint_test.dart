@@ -62,6 +62,32 @@ void main() {
     expect(tintOf(tester, later), 0);
   });
 
+  testWidgets("a click takes a radio button's focus tint away", (tester) async {
+    await tester.pumpWidget(
+      host(
+        PolariscopeRadioGroup<String>(
+          legendText: 'Delivery',
+          options: const ['Pickup', 'Courier'],
+          groupValue: 'Pickup',
+          labelOf: (name) => name,
+          onChanged: (_) {},
+        ),
+      ),
+    );
+    final chosen = find.byType(PolariscopeRadio<String>).first;
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(tintOf(tester, chosen), 1);
+
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: tester.getCenter(chosen));
+    addTearDown(mouse.removePointer);
+    await mouse.down(tester.getCenter(chosen));
+    await mouse.up();
+    await tester.pumpAndSettle();
+    expect(tintOf(tester, chosen), 0);
+  });
+
   testWidgets('a field shows its focus however it came: a tap or a key', (
     tester,
   ) async {

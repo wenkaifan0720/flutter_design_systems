@@ -247,15 +247,14 @@ class _CivicRadioState<T> extends State<CivicRadio<T>> {
     // One node for the answer: RawRadio's (checked, one of a group, its focus
     // and its tap), with the words and the hint.
     return MergeSemantics(
-      child: RawRadio<T>(
+      child: RawRadioButton<T>(
         value: widget.value,
-        mouseCursor: WidgetStateMouseCursor.clickable,
         toggleable: widget.toggleable,
         focusNode: _node,
         autofocus: widget.autofocus,
         groupRegistry: registry,
         enabled: widget.enabled && _CivicRadioGroupEnabled.of(context),
-        builder: (context, radio) => Semantics(
+        builder: (context, radio, radioStates) => Semantics(
           label: label,
           hint: helper,
           validationResult: _CivicRadioGroupEnabled.hasError(context)
@@ -269,7 +268,7 @@ class _CivicRadioState<T> extends State<CivicRadio<T>> {
               child: CivicOptionContent(
                 // RawRadio's states, and pressed while a press is down on it.
                 states: {
-                  ...radio.states,
+                  ...radioStates,
                   if (_CivicRadioGroupEnabled.hasError(context))
                     WidgetState.error,
                   if (radio.downPosition != null) WidgetState.pressed,

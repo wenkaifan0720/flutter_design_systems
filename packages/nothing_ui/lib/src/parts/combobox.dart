@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'field_rows.dart';
+import 'opening.dart';
 import 'option_views.dart';
 import 'select.dart';
 import 'text_field.dart';
@@ -149,9 +150,14 @@ class NothingCombobox<T extends Object> extends StatelessWidget {
         chosen: value == null ? null : option == value,
         style: menuStyle,
       ),
+      motion: nothingOpeningMotion,
       surfaceBuilder: (context, list) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: NothingMenuPanel(
+          animation: RawCombobox.animationOf(context),
+          alignment: RawCombobox.sideOf(context) == RawPopoverSide.above
+              ? Alignment.bottomCenter
+              : Alignment.topCenter,
           style: menuStyle,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),

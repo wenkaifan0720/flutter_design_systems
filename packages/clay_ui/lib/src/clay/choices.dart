@@ -704,17 +704,15 @@ class _ClayRadioState<T> extends State<ClayRadio<T>> {
     // A radio of a set in a field in error.
     final wrong = RawInputDecorator.isErrorOf(context);
     return MergeSemantics(
-      child: RawRadio<T>(
+      child: RawRadioButton<T>(
         value: widget.value,
-        mouseCursor: WidgetStateMouseCursor.clickable,
-        toggleable: false,
         focusNode: _node,
         autofocus: widget.autofocus,
         groupRegistry: group ?? _ownRegistry,
         enabled: enabled && (group != null || widget.onChanged != null),
         // Hit all over, the tap target's margin too: RawRadio takes a press
         // only where its face is hit.
-        builder: (context, radio) => Semantics(
+        builder: (context, radio, radioStates) => Semantics(
           label: widget.semanticLabel,
           validationResult: wrong
               ? SemanticsValidationResult.invalid
@@ -727,11 +725,11 @@ class _ClayRadioState<T> extends State<ClayRadio<T>> {
                 RawStyleOf([
                   widget.style,
                   ClayTheme.of(context).radioStyle,
-                ], radio.states),
+                ], radioStates),
                 child: ClayRadioMark(
                   chosen: radio.value ?? false,
                   states: {
-                    ...radio.states,
+                    ...radioStates,
                     if (radio.downPosition != null) WidgetState.pressed,
                     if (wrong) WidgetState.error,
                   },

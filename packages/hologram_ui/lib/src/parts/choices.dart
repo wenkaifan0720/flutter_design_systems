@@ -359,7 +359,7 @@ class HologramRadioGroup<T> extends StatelessWidget {
   }
 }
 
-class _GroupRadio<T> extends StatefulWidget {
+class _GroupRadio<T> extends StatelessWidget {
   const _GroupRadio({
     super.key,
     required this.option,
@@ -374,47 +374,30 @@ class _GroupRadio<T> extends StatefulWidget {
   final RawStyle? style;
 
   @override
-  State<_GroupRadio<T>> createState() => _GroupRadioState<T>();
-}
-
-class _GroupRadioState<T> extends State<_GroupRadio<T>> {
-  final FocusNode _node = FocusNode();
-
-  @override
-  void dispose() {
-    _node.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
     final registry = RadioGroup.maybeOf<T>(context);
-    final wrong = widget.isError || RawInputDecorator.isErrorOf(context);
-    final layers = [widget.style, theme.radioStyle];
+    final wrong = isError || RawInputDecorator.isErrorOf(context);
+    final layers = [style, theme.radioStyle];
     // Flutter's radio takes hover from its highlight mode, which a click
     // through the web's semantics leaves off: the pointer is read here.
     return HologramPointed(
       builder: (context, pointed) => MergeSemantics(
-        child: RawRadio<T>(
-          value: widget.option.value,
+        child: RawRadioButton<T>(
+          value: option.value,
           mouseCursor: hologramCursor(layers),
-          toggleable: false,
-          focusNode: _node,
-          autofocus: false,
           groupRegistry: registry,
-          enabled: widget.enabled && registry != null,
-          builder: (context, radio) {
+          enabled: enabled && registry != null,
+          builder: (context, radio, radioStates) {
             final states = {
-              ...radio.states,
-              if (pointed && widget.enabled && registry != null)
-                WidgetState.hovered,
+              ...radioStates,
+              if (pointed && enabled && registry != null) WidgetState.hovered,
               if (radio.downPosition != null) WidgetState.pressed,
               if (wrong) WidgetState.error,
             };
             final look = RawStyleOf(layers, states);
             return Semantics(
-              label: widget.option.label,
+              label: option.label,
               validationResult: wrong
                   ? SemanticsValidationResult.invalid
                   : SemanticsValidationResult.none,
@@ -430,7 +413,7 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
                       effects: look.effects,
                       markColor: look.iconColor,
                     ),
-                    Text(widget.option.label),
+                    Text(option.label),
                     look.textStyle,
                   ),
                 ),
