@@ -1045,7 +1045,7 @@ void behaviourLaws() {
     }
   });
 
-  testWidgetsOnEveryPlatform('a hit in the target\'s margin goes to the face', (
+  testWidgetsOnPlatforms('a hit in the target\'s margin goes to the face', (
     tester,
   ) async {
     var hits = 0;
@@ -1072,30 +1072,29 @@ void behaviourLaws() {
     expect(hits, 1);
   });
 
-  testWidgetsOnEveryPlatform(
-    'a busy press keeps its focus and takes no press',
-    (tester) async {
-      var hits = 0;
-      await tester.pumpWidget(
-        _host(
-          ComicPressable(
-            onPressed: () => hits++,
-            busy: true,
-            semanticLabel: 'Wait',
-            child: const SizedBox(width: 60, height: 60),
-          ),
+  testWidgetsOnPlatforms('a busy press keeps its focus and takes no press', (
+    tester,
+  ) async {
+    var hits = 0;
+    await tester.pumpWidget(
+      _host(
+        ComicPressable(
+          onPressed: () => hits++,
+          busy: true,
+          semanticLabel: 'Wait',
+          child: const SizedBox(width: 60, height: 60),
         ),
-      );
-      await tester.pump();
-      await _tab(tester);
-      expect(_focusInPart(tester), isTrue);
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pump();
-      expect(hits, 0);
-    },
-  );
+      ),
+    );
+    await tester.pump();
+    await _tab(tester);
+    expect(_focusInPart(tester), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(hits, 0);
+  });
 
-  testWidgetsOnEveryPlatform('the face is handed the states', (tester) async {
+  testWidgetsOnPlatforms('the face is handed the states', (tester) async {
     // Connect the pointer before mounting so the initial platform highlight
     // mode reflects the input device when FocusableActionDetector initializes.
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
@@ -1162,7 +1161,8 @@ void partBehaviours({required bool styled}) {
         in _parts.entries.indexed) {
       // Every run checks each part on a phone's touch and on a desk's pointer, one as drawn and the other styled,
       // turning part by part, and lays it out at one width in turn (at 2.0 text and right to left too), on that
-      // width's platform. The sweep checks the rest of the six platforms and the four widths.
+      // width's platform. The sweep checks the rest of the platforms and the four widths; a layout is one of two, for
+      // touch or for a pointer.
       final platforms = {
         (index + (styled ? 1 : 0)).isEven
             ? TargetPlatform.android
@@ -1171,7 +1171,7 @@ void partBehaviours({required bool styled}) {
       final laidOut = _widths[(index + (styled ? 2 : 0)) % _widths.length];
       group(name, () {
         if (part.focus) {
-          testWidgetsOnEveryPlatform(
+          testWidgetsOnPlatforms(
             'Tab reaches it and it pops; Enter and Space press it',
             (tester) async {
               await _size(tester, 390);
@@ -1231,7 +1231,7 @@ void partBehaviours({required bool styled}) {
         }
 
         if (part.disables) {
-          testWidgetsOnEveryPlatform(
+          testWidgetsOnPlatforms(
             'with no callback it takes no focus and its face is told',
             (tester) async {
               await _size(tester, 390);
@@ -1253,9 +1253,7 @@ void partBehaviours({required bool styled}) {
         }
 
         if (part.pressable) {
-          testWidgetsOnEveryPlatform('a hover reaches its face', (
-            tester,
-          ) async {
+          testWidgetsOnPlatforms('a hover reaches its face', (tester) async {
             await _size(tester, 390);
             await tester.pumpWidget(_host(part.build(() {}), still: true));
             await tester.pump();
@@ -1272,7 +1270,7 @@ void partBehaviours({required bool styled}) {
         }
 
         if (part.pressable) {
-          testWidgetsOnEveryPlatform('targets hold the platform minimum', (
+          testWidgetsOnPlatforms('targets hold the platform minimum', (
             tester,
           ) async {
             await _size(tester, 390);
@@ -1295,7 +1293,7 @@ void partBehaviours({required bool styled}) {
           }, everyday: platforms);
         }
 
-        testWidgetsOnEveryPlatform(
+        testWidgetsOnPlatforms(
           'with animations disabled a press leaves nothing running',
           (tester) async {
             await _size(tester, 390);
@@ -1316,7 +1314,7 @@ void partBehaviours({required bool styled}) {
         );
 
         for (final width in _widths) {
-          testWidgetsOnEveryPlatform(
+          testWidgetsOnPlatforms(
             'lays out at $width, at 2.0 text, and right to left',
             (tester) async {
               await _size(tester, width, 1400);
@@ -1356,6 +1354,7 @@ void partBehaviours({required bool styled}) {
               );
             },
             everyday: width == laidOut ? {platformAt(width)} : const {},
+            across: everydayPlatforms,
           );
         }
       });
@@ -1401,33 +1400,36 @@ void examplePageLayouts() {
           (' right to left', 1.0, TextDirection.rtl),
         ].indexed) {
           final everyday = w == index % 4 && v == index % 3;
-          testWidgetsOnEveryPlatform('${page.key} at $width$what', (
-            tester,
-          ) async {
-            await _size(tester, width, 900);
-            tester.platformDispatcher.textScaleFactorTestValue = scale;
-            tester.platformDispatcher.accessibilityFeaturesTestValue =
-                const FakeAccessibilityFeatures(disableAnimations: true);
-            addTearDown(tester.platformDispatcher.clearAllTestValues);
-            expect(
-              await _faults(() async {
-                await tester.pumpWidget(
-                  comicApp(
-                    ComicChromeScope(
-                      brand: brand,
-                      nav: nav,
-                      active: 0,
-                      child: page.value(),
+          testWidgetsOnPlatforms(
+            '${page.key} at $width$what',
+            (tester) async {
+              await _size(tester, width, 900);
+              tester.platformDispatcher.textScaleFactorTestValue = scale;
+              tester.platformDispatcher.accessibilityFeaturesTestValue =
+                  const FakeAccessibilityFeatures(disableAnimations: true);
+              addTearDown(tester.platformDispatcher.clearAllTestValues);
+              expect(
+                await _faults(() async {
+                  await tester.pumpWidget(
+                    comicApp(
+                      ComicChromeScope(
+                        brand: brand,
+                        nav: nav,
+                        active: 0,
+                        child: page.value(),
+                      ),
+                      direction: dir,
                     ),
-                    direction: dir,
-                  ),
-                );
-                await tester.pump();
-              }),
-              isEmpty,
-            );
-            expect(_crushed(tester), isEmpty);
-          }, everyday: everyday ? {platformAt(width)} : const {});
+                  );
+                  await tester.pump();
+                }),
+                isEmpty,
+              );
+              expect(_crushed(tester), isEmpty);
+            },
+            everyday: everyday ? {platformAt(width)} : const {},
+            across: everydayPlatforms,
+          );
         }
       }
     }

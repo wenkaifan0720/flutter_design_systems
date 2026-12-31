@@ -11,7 +11,6 @@ import '../example/lib/kit_gallery/design_review.dart';
 import '../example/lib/kit_gallery/kit.dart';
 import 'gallery_support.dart';
 import 'support.dart';
-import 'tiers.dart';
 import 'palettes.dart';
 
 /// Material's fallback for text with no style above it.
@@ -114,8 +113,9 @@ void main() {
   ];
   for (final mode in Brightness.values) {
     final theme = printRunTheme('offset', mode);
-    // Every run presses through each page once, by day and by night in turn; the sweep in the other mode.
+    // Each page once, by day and by night in turn: its text has the same faces in both.
     for (final (p, page) in pages.indexed) {
+      if (p.isEven != (mode == Brightness.light)) continue;
       testWidgets('${mode.name}: ${page.id} and all it opens are styled', (
         tester,
       ) async {
@@ -174,7 +174,7 @@ void main() {
         }
         expect(tester.takeException(), isNull);
         expect(failures, isEmpty, reason: failures.join('\n'));
-      }, tags: sweepUnless(p.isEven == (mode == Brightness.light)));
+      });
     }
     testWidgets('${mode.name}: raised surfaces shown from code are styled', (
       tester,
