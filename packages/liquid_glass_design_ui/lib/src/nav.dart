@@ -59,6 +59,7 @@ import 'float.dart' show GlassContextMenu, MenuChevron;
 import 'glass.dart';
 import 'ground.dart';
 import 'change.dart' show ColumnGlass, GlassFromBar, GlassPanel;
+import 'cut_words.dart' show CutWords;
 import 'dim.dart';
 import 'enter.dart' show hearKeys;
 import 'faint.dart' show Strength;
@@ -3177,8 +3178,10 @@ class _Step extends Intent {
 }
 
 // [words] of a row called [label]: where it has one a screen reader hears that in their place.
-Widget _saidIn(String? label, Widget words) =>
-    ExcludeSemantics(excluding: label != null, child: words);
+Widget _saidIn(String? label, Widget words) => ExcludeSemantics(
+  excluding: label != null,
+  child: CutWords(child: words),
+);
 
 class _SidebarRow<T> extends StatefulWidget {
   const _SidebarRow({

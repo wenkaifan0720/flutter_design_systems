@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/tooltip.dart' show TipPlate;
 
 // The numbers are Apple's, measured on the tooltips of a small Mac app on macOS 27.2: a
 // plate 21 high, light grey (226) on a light window and dark grey (70) on a dark one, its leading edge at the pointer and its top 26 under it;
@@ -58,8 +59,7 @@ void main() {
     );
   }
 
-  Finder plate() =>
-      find.byWidgetPredicate((w) => w.runtimeType.toString() == '_Plate');
+  Finder plate() => find.byType(TipPlate);
   Color? fill(WidgetTester t) =>
       (t
                   .widget<DecoratedBox>(

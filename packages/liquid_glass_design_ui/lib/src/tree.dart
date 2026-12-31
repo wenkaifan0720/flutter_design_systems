@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show RawTree, RawTreeController, RawTreeRow;
 
+import 'cut_words.dart' show CutWords;
 import 'float.dart' show MenuChevron;
 import 'glass.dart';
 import 'lists.dart' show TreeListRow, treeRoomOf;
@@ -556,18 +557,20 @@ class _DeskRowState extends State<_DeskRow>
                     ),
                     const SizedBox(width: 6.5),
                     Expanded(
-                      child: Text(
-                        widget.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textScaler: TextScaler.noScaling,
-                        style: TextStyle(
-                          fontSize: size,
-                          height: 1.2,
-                          leadingDistribution: TextLeadingDistribution.even,
-                          color: words,
-                          fontWeight: FontWeight.w400,
-                          decoration: TextDecoration.none,
+                      child: CutWords(
+                        child: Text(
+                          widget.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textScaler: TextScaler.noScaling,
+                          style: TextStyle(
+                            fontSize: size,
+                            height: 1.2,
+                            leadingDistribution: TextLeadingDistribution.even,
+                            color: words,
+                            fontWeight: FontWeight.w400,
+                            decoration: TextDecoration.none,
+                          ),
                         ),
                       ),
                     ),
