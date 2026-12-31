@@ -383,3 +383,4 @@ Each rule has a way to check it.
 - showGlassMenu: Opens a menu out of the widget that asks, as from a row's own key.
 - GlassToastAnchor: The button a toast comes out of.
 - GlassContextMenu: Commands on a right click or a long press.
+- GlassDraggable: A thing a finger holds and carries off, by itself or out of its GlassContextMenu.
