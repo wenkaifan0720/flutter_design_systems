@@ -168,6 +168,34 @@ void main() {
     expect(words(tester), isNot(contains(w.budget)));
   });
 
+  testWidgets('a Mac sorts the projects and the team by a click on a title, again the other way round', (tester) async {
+    GlassTable table([int i = 0]) => tester.widget(find.byType(GlassTable).at(i));
+    List<LocalKey?> names([int i = 0]) => [for (final row in table(i).rows) row.key];
+    Future<void> click(String title, [int i = 0]) async {
+      await tester.tap(find.descendant(of: find.byType(GlassTable).at(i), matching: find.text(title)));
+      await settle(tester);
+    }
+
+    await studio.open(tester, 'page=projects', width: 1440, height: 900);
+    final before = names();
+    expect(table().sortColumnIndex, isNull);
+    await click(w.budget);
+    final up = names();
+    expect((table().sortColumnIndex, table().sortAscending), (4, true));
+    expect(up, unorderedEquals(before));
+    expect(up, isNot(before));
+    await click(w.budget);
+    expect(names(), up.reversed.toList());
+    expect(table().columns[3].onSort, isNull, reason: 'faces have no order');
+    await studio.open(tester, 'page=team', width: 1440, height: 900);
+    final people = names();
+    await click(w.thisWeek, 1);
+    expect((table(1).sortColumnIndex, table(1).sortAscending), (3, true));
+    expect(names(), people, reason: 'the people stay as they are');
+    await click(w.thisWeek);
+    expect((table().sortColumnIndex, table().sortAscending), (3, true));
+  }, variant: deviceAt(1440));
+
   testWidgets('on an iPad an opened task hides the places and the timer, and closed it brings them back', (tester) async {
     await studio.open(tester, 'page=tasks', width: 834, height: 1194);
     expect(words(tester), contains(w.stopTimer));

@@ -1,7 +1,8 @@
 import 'package:flutter/widgets.dart';
 
 import 'bar.dart' show glassScreenText;
-import 'glass.dart' show sameGlassPage;
+import 'glass.dart' show GlassScope, pageAccent, sameGlassPage, withAccent;
+import 'needs.dart' show NeedsScope;
 import 'sizes.dart' show GlassSizes;
 import 'style.dart' show settingsAt;
 
@@ -158,6 +159,42 @@ class HostLook extends InheritedWidget {
 
   @override
   bool updateShouldNotify(HostLook old) => false;
+}
+
+/// Puts what stays in the overlay at [over] for a moment after it has closed at [context] in the look it had there.
+Widget Function(Widget child) sameLook(
+  BuildContext context,
+  BuildContext over,
+) {
+  final themes = InheritedTheme.capture(from: context, to: over),
+      settings = settingsAt(context),
+      hosts = HostLook._between(context, over),
+      screen = MediaQuery.of(context),
+      way = Directionality.of(context),
+      desktop = GlassSizes.isDesktopOf(context),
+      accent = pageAccent(context),
+      dense = GlassScope.reduceTransparencyOf(context);
+  return (child) => MediaQuery(
+    data: screen,
+    child: Directionality(
+      textDirection: way,
+      child: hosts(
+        withAccent(
+          accent,
+          NeedsScope(
+            dense: dense,
+            child: settings(
+              themes.wrap(
+                desktop
+                    ? GlassSizes.desktop(child: child)
+                    : GlassSizes.touch(child: child),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// The navigator for a dialog that [context] opens, and what puts the dialog in the look, the reading direction and the size of text of the page

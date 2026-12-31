@@ -8,8 +8,8 @@ import 'package:ui_core/ui_core.dart' show RawPlatformScope, RawRangeValues;
 
 import 'scene.dart';
 
-// On a desktop a pointer over a knob or over the button of a menu tints it at once, as it tints any button, and lifts nothing. On an iPad
-// nothing marks it before a press. A press lifts it everywhere.
+// On a desktop a pointer over the button of a menu tints it at once, as it tints any button, and lifts nothing. On an iPad nothing marks it
+// before a press. A knob isn't marked on either, as Apple's isn't.
 void main() {
   SceneBinding.instance;
   final knobs = <String, Widget>{
@@ -45,45 +45,30 @@ void main() {
     (TargetPlatform.iOS, false),
   ]) {
     for (final MapEntry(key: name, value: part) in knobs.entries) {
-      testWidgets(
-        'on ${platform.name} a pointer over a $name ${desk ? 'tints its knob at once and lifts nothing' : 'marks nothing'}',
-        (t) async {
-          await ready(t);
-          await t.pumpWidget(on(platform, part));
-          await t.pumpAndSettle();
-          final rest = await see(t),
-              sizes = [for (final m in lenses(t)) m.body];
-          final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
-          await mouse.addPointer(location: Offset.zero);
-          await mouse.moveTo(
-            t.getCenter(
-              find.byType(
-                part is SizedBox ? part.child!.runtimeType : part.runtimeType,
-              ),
+      testWidgets('on ${platform.name} a pointer over a $name marks nothing', (
+        t,
+      ) async {
+        await ready(t);
+        await t.pumpWidget(on(platform, part));
+        await t.pumpAndSettle();
+        final rest = await see(t), sizes = [for (final m in lenses(t)) m.body];
+        final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+        await mouse.addPointer(location: Offset.zero);
+        await mouse.moveTo(
+          t.getCenter(
+            find.byType(
+              part is SizedBox ? part.child!.runtimeType : part.runtimeType,
             ),
-          );
-          await t.pump();
-          final first = lenses(t);
-          expect(
-            first.map((m) => m.tint).reduce((a, b) => a + b),
-            desk ? 1 : 0,
-            reason: 'at once',
-          );
-          await t.pumpAndSettle();
-          final over = lenses(t), seen = (await see(t)).changed(rest, by: 0);
-          expect([for (final m in over) m.body], sizes);
-          if (desk) {
-            expect(seen.isEmpty, isFalse);
-            expect(over.map((m) => m.tint).reduce((a, b) => a + b), 1);
-          } else {
-            expect(seen, Rect.zero);
-          }
-          await mouse.moveTo(Offset.zero);
-          await t.pumpAndSettle();
-          expect((await see(t)).changed(rest, by: 0), Rect.zero);
-          await mouse.removePointer();
-        },
-      );
+          ),
+        );
+        await t.pumpAndSettle();
+        expect([for (final m in lenses(t)) m.body], sizes);
+        expect((await see(t)).changed(rest, by: 0), Rect.zero);
+        await mouse.moveTo(Offset.zero);
+        await t.pumpAndSettle();
+        expect((await see(t)).changed(rest, by: 0), Rect.zero);
+        await mouse.removePointer();
+      });
     }
 
     testWidgets(

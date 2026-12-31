@@ -8,6 +8,26 @@
 - **A screen reader hears where Back goes**: "Letters, Back" on a page that was opened from Letters, by the title in that page's
   `GlassNavigationBar`, as Apple's Back is named. It said "Back" alone, and still does where the page before has no title. A `semanticLabel` of
   your own is read as you give it.
+- **With a Mac's sizes a bar's button without words shows its `semanticLabel` to a mouse that rests on it**, as a Mac's toolbar names its
+  buttons: the buttons of a `GlassButtonGroup`, a `GlassToggleGroup` and a sidebar's head. There was no way to give one a tooltip.
+- **On a Mac the keyboard goes back to the field it was in** once a menu or a popover opened with the mouse has closed. It stayed on the button.
+- **On a desktop a mouse that rests on a switch or a slider marks nothing**, as on a Mac. The knob greyed a little.
+- **A field in an alert has the keyboard as the alert opens**, as Apple's has. It did only with `autofocus: true`.
+- **Right Arrow opens a `GlassDisclosure` and Left Arrow shuts it**, as a Mac's outline rows.
+- **On a Mac and an iPad Option opens a folder of a `GlassTree` with all that is in it**, with an arrow key or a click on its chevron, and closes
+  it so.
+- **In a browser two fingers on a trackpad open a `GlassSwipeRow`**, as they do in an app and in Apple's lists. The row stayed shut, and the
+  browser could go back a page.
+- **On an iPad a mouse does what it does in Apple's apps.** Slid from one answer of an alert to another, it chooses the one it is let go on. A
+  `GlassButton` still counts 25 points past its edge. A click on the line of a `GlassSlider` moves nothing, only the knob does. A wheel, or two
+  fingers on a trackpad, beside an open menu or popover scrolls the page and closes it. On a Mac all of this is as it was.
+- **A mouse drags a row of a `GlassReorderableSection` from anywhere on it**, as in a list on a Mac or an iPad, not by its grabber alone.
+- **On a Mac a `GlassContextMenu` opens as the right button comes down**, and held and moved on to a row it chooses that one, as a Mac's. It
+  opened as the button was let go. **A click with Control opens it too**, and a field's menu; it pressed what was under it.
+- **With a Mac's sizes a menu closes as a Mac's.** The row chosen blinks once and the menu fades where it is, after Escape and a click beside it
+  at once. It was gone from one frame to the next. What the row does still happens at once, and the page is in use while the menu fades.
+- A click on a `GlassDraggable` no longer lifts it. With a mouse it was carried off as soon as the button came down; now the pointer has to go three
+  points first, as on a Mac.
 
 ## 1.3.0
 

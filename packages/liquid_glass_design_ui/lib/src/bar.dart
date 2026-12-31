@@ -59,6 +59,7 @@ import 'toolbar_search.dart'
         TitleEdge,
         TitleField,
         TitleSearch;
+import 'tooltip.dart' show GlassTooltip;
 import 'unfold.dart' show GlassUnfold, PressSource, UnfoldHold;
 import 'soft.dart';
 
@@ -263,7 +264,8 @@ class GlassBarItem {
   final GlassBarItemPriority priority;
 
   /// What a screen reader calls it; when null its words, or Show Sidebar in the app's language, and for Back the title of the page it goes to
-  /// and the word: "Letters, Back".
+  /// and the word: "Letters, Back". With a Mac's sizes a button without words also shows it to a mouse that rests on it, as a [GlassTooltip], so
+  /// write it as one reads it.
   final String? semanticLabel;
 
   /// The same on two pages, or on one before and after it changes its bar, for what is one button on both, as Edit is that becomes Done: it
@@ -363,7 +365,7 @@ class _Place extends StatelessWidget {
   Widget build(BuildContext context) => _PlaceScope(
     place: place,
     child: RawPressReachScope(
-      reach: place == null ? buttonReach : barReach,
+      reach: place == null ? buttonReach(context) : barReach,
       child: child,
     ),
   );
@@ -1374,7 +1376,8 @@ class _ButtonState extends State<_Button>
     final down = _states.contains(WidgetState.pressed) && !_clicked,
         still = desk || Moves.of(context) == Moves.none || _turnedOn;
     _turnedOn = false;
-    final button = _press.wrap(
+    final name = item.semanticLabel ?? item._ownLabel?.call(context);
+    Widget button = _press.wrap(
       RawButton(
         onPressed: act,
         focusNode: _focus,
@@ -1430,6 +1433,17 @@ class _ButtonState extends State<_Button>
         ),
       ),
     );
+    // A Mac names a button without words to a pointer that rests on it.
+    if (desk &&
+        label == null &&
+        name != null &&
+        Overlay.maybeOf(context) != null) {
+      button = GlassTooltip.internal(
+        message: name,
+        enabled: !off,
+        child: button,
+      );
+    }
     return item._toggles
         ? RawRovingFocusItem(
             focusNode: _focus,

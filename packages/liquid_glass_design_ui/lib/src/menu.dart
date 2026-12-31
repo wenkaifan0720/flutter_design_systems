@@ -17,6 +17,7 @@ import 'bar.dart' show bareInBar, glassScreenText, inGlassBar;
 import 'change.dart' show GlassPanel;
 import 'check_mark.dart';
 import 'desk_menu.dart';
+import 'enter.dart' show giveBack, keyboardNow;
 import 'faint.dart' show Strength;
 import 'float.dart' show menuPad, menuUp, tallestMenu;
 import 'glass.dart';
@@ -224,6 +225,7 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
   final _desk = MenuController();
   PointerDeviceKind? _kind; // what last pressed on it, until it asks to open
   DeskAnchor? _deskAt;
+  FocusNode? _before; // what had the keyboard as it opened
   bool _deskKeys = false;
   // A mouse's press that opened a desktop's menu, while it is down: where it pressed, and whether it has moved on from there.
   final _held = DeskHeld();
@@ -308,6 +310,7 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
             ? asker
             : context.findRenderObject();
     if (overlay is! RenderBox || box is! RenderBox || !box.hasSize) return;
+    _before = keyboardNow();
     setState(() {
       _items = widget.items;
       _deskKeys = keys;
@@ -325,6 +328,7 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
 
   void _closeDesk() {
     if (_deskAt == null) return;
+    giveBack(_before);
     _desk.close();
     setState(() => _deskAt = null);
     settleFocus(alive: () => mounted && !_open && _deskAt == null);

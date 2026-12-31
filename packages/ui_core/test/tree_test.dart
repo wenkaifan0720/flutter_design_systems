@@ -1,5 +1,6 @@
 import 'dart:ui' show Tristate;
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -277,6 +278,43 @@ void main() {
       isTrue,
     );
   });
+
+  testWidgets(
+    'on macOS and iOS Option opens and closes a node with all that is under it',
+    (tester) async {
+      final c = _controller()..expand('test');
+      addTearDown(c.dispose);
+      await tester.pumpWidget(_tree(c));
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await _key(tester, LogicalKeyboardKey.home);
+      Future<void> option(Future<void> Function() press) async {
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+        await press();
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+      }
+
+      final apple = defaultTargetPlatform != TargetPlatform.windows;
+      await option(() => _key(tester, LogicalKeyboardKey.arrowRight));
+      expect(c.isExpanded('src'), apple);
+      expect(c.isExpanded('lib'), apple);
+      expect(_lit('src'), isTrue);
+      await option(() => _key(tester, LogicalKeyboardKey.arrowLeft));
+      expect(c.isExpanded('src'), isFalse);
+      expect(c.isExpanded('lib'), isFalse);
+      expect(c.isExpanded('test'), isTrue, reason: 'the others stay');
+      for (final open in [true, false]) {
+        await option(() => tester.tap(find.textContaining('src')));
+        await tester.pump();
+        expect(c.isExpanded('src'), open);
+        expect(c.isExpanded('lib'), open && apple);
+      }
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.macOS,
+      TargetPlatform.iOS,
+      TargetPlatform.windows,
+    }),
+  );
 
   testWidgets('a screen reader hears the level, the place and the state', (
     tester,

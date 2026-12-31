@@ -251,6 +251,32 @@ class _GlassKit extends StudioKit {
   );
 
   @override
+  Widget arrowsList(
+    BuildContext context, {
+    required List<String> ids,
+    required String? open,
+    required ValueChanged<String> onOpen,
+    required String Function(String id) nameOf,
+    required Widget child,
+  }) => _ArrowsList(
+    child: RawListSelection<String>(
+      values: ids,
+      selected: {?open},
+      onChanged: (chosen) => onOpen(chosen.single),
+      labelOf: nameOf,
+      child: child,
+    ),
+  );
+
+  @override
+  Widget arrowsRow(BuildContext context, String id, Widget row) => context.dependOnInheritedWidgetOfExactType<_ArrowsList>() == null
+      ? row
+      : RawListSelectionItem<String>(
+          value: id,
+          builder: (_, on) => _ArrowsRow(on, child: row),
+        );
+
+  @override
   Widget over(Widget words, Widget act) => Builder(
     // On the line of the titles under it.
     builder: (context) => Padding(padding: EdgeInsetsDirectional.only(start: _inset(context).left), child: super.over(words, act)),
