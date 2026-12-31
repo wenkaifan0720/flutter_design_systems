@@ -88,6 +88,8 @@
 - **New: `GlassTextStyles`**, Apple's text styles from large title to caption, a phone's or a Mac's.
 - **New: `RawHoldRegion`** tells when a button is held and let go, for a voice message that is recorded while a finger is down.
 - **An icon in a `DefaultGlassTextTone` is as faint as the words beside it.** It stayed in the full colour.
+- **With a Mac's sizes a menu closes as a Mac's.** The row chosen blinks once and the menu fades where it is, after Escape and a click beside it
+  at once. It was gone from one frame to the next. What the row does still happens at once, and the page is in use while the menu fades.
 - **`Glass` that isn't shown keeps the keyboard out too.** Tab still went to the buttons on it.
 - **A `GlassTooltip` stays while the mouse is on it or on the short way to it**, so that someone who magnifies the screen can read it to its end.
   It went as the mouse left the control. A press, a wheel and a hover still reach what lies under it, and over another control with a tooltip

@@ -25,6 +25,8 @@ import 'float.dart' show MenuChevron;
 import 'fonts.dart';
 import 'glass.dart';
 import 'key_cap.dart' show shortcutSign, signPen;
+import 'run.dart' show Moves;
+import 'over_all.dart' show maybeOverlayOver, sameLook;
 import 'row_picture.dart';
 import 'sizes.dart' show GlassSizes;
 import 'tones.dart';
@@ -140,6 +142,11 @@ const double _row = 24,
     _keyWide = 9;
 const double _below = 8, _into = 5.5, _margin = 4, _before = 24.5;
 const double _off = .25, _strongShortcut = .60;
+// Closed, it fades where it is, in .2 s along an ease; a row chosen first loses its mark for four frames, has it again, and the fade starts a tenth
+// of a second after the choice (NSMenu, macOS 27.3, at 60 frames a second).
+const _fades = Duration(milliseconds: 200),
+    _blinks = Duration(milliseconds: 60),
+    _chosenFor = Duration(milliseconds: 100);
 const _accent = Color(0xFF3478F6), _strongAccent = Color(0xFF226CF5);
 const _ink = Tones(
   Color(0xFF000000),
@@ -425,12 +432,56 @@ class _DeskMenuState extends State<DeskMenu> {
     if (_levels[l].at != null) setState(() => _levels[l].at = null);
   }
 
-  void _choose(GlassMenuItem e) {
+  void _choose(int l, GlassMenuItem e) {
     final act = e.onPressed;
     if (act == null) return;
-    widget.onClose();
+    _close(chosen: true);
     act();
   }
+
+  // It closes at once, and the page is in use again; what fades is a picture of it.
+  void _close({bool chosen = false}) {
+    final overlay = maybeOverlayOver(context),
+        to = overlay?.context.findRenderObject(),
+        me = context.findRenderObject();
+    if (overlay != null &&
+        to is RenderBox &&
+        me is RenderBox &&
+        me.hasSize &&
+        _place.rects.length == _levels.length &&
+        Moves.of(context) != Moves.none) {
+      final by = me.localToGlobal(Offset.zero, ancestor: to),
+          look = sameLook(context, overlay.context);
+      final panels = [
+        for (final (l, level) in _levels.indexed)
+          (
+            at: _place.rects[l].shift(by),
+            level: _Level(level.items)..at = level.at,
+            least: _leastOf(l),
+            scrolled: l == 0 && _scroll.hasClients ? _scroll.offset : 0.0,
+          ),
+      ];
+      late final OverlayEntry entry;
+      entry = OverlayEntry(
+        builder: (context) => look(
+          _Going(
+            panels: panels,
+            chosen: chosen,
+            brightness: widget.brightness,
+            onGone: () => entry
+              ..remove()
+              ..dispose(),
+          ),
+        ),
+      );
+      overlay.insert(entry);
+    }
+    widget.onClose();
+  }
+
+  // How wide the panel of level [l] is at the least.
+  double _leastOf(int l) =>
+      l == 0 && widget.anchor.words != null ? widget.anchor.rect!.width : 0;
 
   void _press(int l, int i, {bool keys = false}) {
     final level = _levels[l], e = level.items[i];
@@ -442,7 +493,8 @@ class _DeskMenuState extends State<DeskMenu> {
       }
       return;
     }
-    _choose(e);
+    level.at = i;
+    _choose(l, e);
   }
 
   // The press that opened it let go: where it pressed, it stays open, as after a click, also with a row under the pointer; moved on to a
@@ -454,7 +506,7 @@ class _DeskMenuState extends State<DeskMenu> {
       if (_levels[l].items[at].items == null) _press(l, at);
       return;
     }
-    widget.onClose();
+    _close();
   }
 
   int get _active {
@@ -530,7 +582,7 @@ class _DeskMenuState extends State<DeskMenu> {
       if (_levels.length > 1) {
         setState(() => _levels = _levels.sublist(0, _levels.length - 1));
       } else {
-        widget.onClose();
+        _close();
       }
     } else if (key == LogicalKeyboardKey.tab) {
       // The keys stay in the menu.
@@ -567,7 +619,7 @@ class _DeskMenuState extends State<DeskMenu> {
                     // Once the whole page has heard the press: closed, the menu gives the keyboard back, and a sidebar takes that for a
                     // press of its own while the last press it knows of is the one on its menu's button.
                     onPointerDown: (_) => scheduleMicrotask(() {
-                      if (mounted) widget.onClose();
+                      if (mounted) _close();
                     }),
                   ),
                 ),
@@ -588,9 +640,7 @@ class _DeskMenuState extends State<DeskMenu> {
                       id: l,
                       child: _Panel(
                         level: _levels[l],
-                        least: l == 0 && widget.anchor.words != null
-                            ? widget.anchor.rect!.width
-                            : 0,
+                        least: _leastOf(l),
                         scroll: l == 0 ? _scroll : null,
                         ink: ink,
                         brightness: widget.brightness,
@@ -608,6 +658,107 @@ class _DeskMenuState extends State<DeskMenu> {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+// A menu that has closed, on its way out: a picture of it, which takes nothing and is not heard.
+class _Going extends StatefulWidget {
+  const _Going({
+    required this.panels,
+    required this.chosen,
+    required this.brightness,
+    required this.onGone,
+  });
+
+  final List<({Rect at, _Level level, double least, double scrolled})> panels;
+  final bool chosen; // whether the row marked in the last panel was chosen
+  final Brightness? brightness;
+  final VoidCallback onGone;
+
+  @override
+  State<_Going> createState() => _GoingState();
+}
+
+class _GoingState extends State<_Going> with SingleTickerProviderStateMixin {
+  late final _wait = widget.chosen ? _chosenFor : Duration.zero;
+  late final int? _marked;
+  late final _time = AnimationController(vsync: this, duration: _wait + _fades)
+    ..addListener(_look)
+    ..addStatusListener((s) {
+      if (s.isCompleted) widget.onGone();
+    });
+  late final _shown = _time.drive(
+    Tween(begin: 1.0, end: 0.0).chain(
+      CurveTween(
+        curve: Interval(
+          _wait.inMicroseconds / (_wait + _fades).inMicroseconds,
+          1,
+          curve: Curves.ease,
+        ),
+      ),
+    ),
+  );
+  late final _scroll = ScrollController(
+    initialScrollOffset: widget.panels.first.scrolled,
+  );
+  late bool _blinking = widget.chosen;
+
+  void _look() {
+    if (!_blinking || _time.lastElapsedDuration! < _blinks) return;
+    setState(() => _blinking = false);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _marked = widget.panels.last.level.at;
+    _time.forward();
+  }
+
+  @override
+  void dispose() {
+    _time.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    widget.panels.last.level.at = _blinking ? null : _marked;
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: ExcludeFocus(
+          child: TonesChange(
+            brightness: widget.brightness,
+            builder: (context, dark, strong) => FadeTransition(
+              opacity: _shown,
+              child: Stack(
+                children: [
+                  for (final (l, panel) in widget.panels.indexed)
+                    Positioned.fromRect(
+                      rect: panel.at,
+                      child: _Panel(
+                        level: panel.level,
+                        least: panel.least,
+                        scroll: l == 0 ? _scroll : null,
+                        ink: _ink.at(dark, strong),
+                        brightness: widget.brightness,
+                        label: null,
+                        open: l + 1 < widget.panels.length
+                            ? panel.level.at
+                            : null,
+                        onHover: (_, _) {},
+                        onLeave: () {},
+                        onPress: (_) {},
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
