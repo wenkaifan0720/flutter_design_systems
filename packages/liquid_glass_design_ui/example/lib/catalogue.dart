@@ -1154,8 +1154,11 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
             'Hold one: the days go by, slowly at first.',
             (photo) => _card(
               look,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                spacing: 16,
+                runSpacing: 12,
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   for (final by in const [-1, 1]) ...[
                     if (by == 1)
