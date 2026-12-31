@@ -52,6 +52,9 @@
 - The icon of a `RawWorkMark` runs on a `RawLoop`. While work goes on it no longer asks for frames when it is out of
   sight, and in a browser an icon of 22 pixels or less turns 30 times a second, so that a page with one on it leaves
   a phone more rest.
+- Escape no longer shows the focus. After a dialog, a menu or a popover that a finger or a mouse opened, the button that
+  opened it gets the focus back as before, but its focus ring shows only with the next key. If the keyboard was in use
+  already, the ring stays.
 
 ### Fixed
 
