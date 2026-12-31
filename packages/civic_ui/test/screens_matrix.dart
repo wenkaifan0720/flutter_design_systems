@@ -12,6 +12,7 @@
 // keeps its whole tree until its process ends, and one process for all 90
 // reached 2.5 GB.
 // ignore_for_file: avoid_relative_lib_imports
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:civic_ui/civic_ui.dart';
@@ -19,10 +20,29 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../example/lib/everyday_screens.dart';
+import '../example/lib/kit_gallery/demos/people.dart' show kitZoneMap;
 import 'words_whole.dart';
 
-/// Loads the faces the screens are drawn in (from `setUpAll`).
+/// Loads the gallery's map (from `setUpAll`), which takes real time. A page
+/// then has it at once: a test that ended with it on its way would leave it
+/// to the next one, where nobody disposes it.
+Future<void> loadGalleryMap() {
+  final loaded = Completer<void>();
+  final map = kitZoneMap.resolve(ImageConfiguration.empty);
+  late final ImageStreamListener listener;
+  listener = ImageStreamListener((image, _) {
+    image.dispose();
+    map.removeListener(listener);
+    loaded.complete();
+  }, onError: loaded.completeError);
+  map.addListener(listener);
+  return loaded.future;
+}
+
+/// Loads the faces the screens are drawn in, and the gallery's map (from
+/// `setUpAll`).
 Future<void> loadScreenFonts() async {
+  await loadGalleryMap();
   final manifest = json.decode(
     await rootBundle.loadString('FontManifest.json'),
   ) as List<dynamic>;

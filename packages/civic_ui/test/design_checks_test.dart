@@ -29,6 +29,8 @@ BuildContext _page(WidgetTester tester) => tester.element(find.byKey(_root));
 final _day = DateTime(2026, 11, 20);
 
 void main() {
+  setUpAll(loadGalleryMap);
+
   group('DesignOverlayCheck on a phone', () {
     // Each anchor, and how it opens: a press on its control, or typing for
     // the combobox.
@@ -185,6 +187,11 @@ void main() {
       final report = const DesignOverflowCheck(label: 'civic')
           .check(_page(tester));
       expect(report.problems, isEmpty, reason: _said(report));
+      expect(
+        imageCache.pendingImageCount,
+        0,
+        reason: 'a picture on its way would arrive in the next test',
+      );
     });
   }
 
