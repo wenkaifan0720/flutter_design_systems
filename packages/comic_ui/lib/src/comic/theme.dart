@@ -51,6 +51,10 @@ class ComicMotion {
     this.progress = const Duration(milliseconds: 1100),
     this.pulse = const Duration(milliseconds: 900),
     this.enter = Curves.easeOutBack,
+    @Deprecated(
+      'What closes goes back on the curve it came with. This has no effect. '
+      'This was deprecated in comic_ui 5.14.0 and goes in 6.0.',
+    )
     this.exit = Curves.easeInCubic,
     this.standard = Curves.easeInOutCubic,
   });
@@ -86,7 +90,12 @@ class ComicMotion {
   /// The curve of something that opens.
   final Curve enter;
 
-  /// The curve of something that closes.
+  /// The curve of something that closes. No component uses it: what closes goes
+  /// back on the curve it came with.
+  @Deprecated(
+    'What closes goes back on the curve it came with. This has no effect. '
+    'This was deprecated in comic_ui 5.14.0 and goes in 6.0.',
+  )
   final Curve exit;
 
   /// The curve of everything else.
@@ -122,6 +131,10 @@ class ComicMotion {
     Duration? progress,
     Duration? pulse,
     Curve? enter,
+    @Deprecated(
+      'What closes goes back on the curve it came with. This has no effect. '
+      'This was deprecated in comic_ui 5.14.0 and goes in 6.0.',
+    )
     Curve? exit,
     Curve? standard,
   }) => ComicMotion(

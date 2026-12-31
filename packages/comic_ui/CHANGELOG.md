@@ -1,5 +1,9 @@
 ## 5.14.0
 
+### Deprecated
+
+- `ComicMotion.exit`. No component uses it: what closes goes back on the curve it came with. It goes in 6.0.
+
 ## 5.13.0
 
 ### Added
