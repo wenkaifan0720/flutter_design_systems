@@ -116,10 +116,10 @@ jobs:
         run: dart analyze --fatal-infos ${{ matrix.dir }}
       - name: Test
         # The package's own tests and its example app's (its gallery and screens), in the parts that
-        # tool/test_times.json deals out.
+        # tool/test_times.json deals out. A job named "short" leaves out the tests for a release (tool/ci_pick.py).
         run: >-
           dart tool/test_package.dart ${{ matrix.dir }} ${{ matrix.dir }}/example
-          --part $(( ${{ matrix.shard }} + 1 ))/${{ matrix.shards }}
+          --part $(( ${{ matrix.shard }} + 1 ))/${{ matrix.shards }} ${{ matrix.tests }}
       - name: Test in a browser
         # The test files for a browser alone (@TestOn('browser')), which the step above leaves out. Red, too, if one of them
         # ran no test.

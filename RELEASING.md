@@ -30,11 +30,14 @@ Packages are tested on their least Flutter version and on the latest stable.
    formatting, the tests, `dart fix --compare-to-golden` where the package has `test_fixes`, the API docs, and the
    stage (`tool/stage.sh`): the archive pub would upload, which must resolve from pub.dev on its own, its example
    beside it, and analyze clean.
-3. Merge it once CI passes. CI runs again on the push to `main`.
+3. Run CI by hand with `packages=all` on the branch, and merge it once both have passed. A release needs this run: some
+   packages have tests tagged `sweep`, which go through every combination, such as each part on six platforms, and a
+   pull request, a push and `packages=packages` leave those out. Their jobs are then named `comic_ui (1/2), short`.
+   After a mend in one package, a run with its name (`packages=comic_ui`) has all of its tests again.
 4. On the latest stable Flutter, [pana](https://pub.dev/packages/pana), the tool behind pub.dev's points, gives every
    package that goes out its full points: `pana --exit-code-threshold 0 <dir>/<package>` on its stage.
-5. Once CI has passed on that commit, the maintainer runs `tool/release.sh` on it. The run on `main` counts, and so
-   does one started by hand on the same commit before it came to `main`, when it tested every package that goes out. It
+5. The maintainer runs `tool/release.sh` on `main`. It refuses a package unless all of its tests, those tagged `sweep`
+   too, have passed on GitHub with the code it has now, in whichever run that was, also one on the branch before. It
    releases every package whose version pub.dev does not have yet: ui_core first, then ui_core_test, then the rest. For
    each it checks the version and CHANGELOG, waits until pub.dev serves what the package needs from the same run, stages
    it, publishes the stage and tags the commit `<package>-v<version>` (`ui_core-v3.1.0`). `tool/release.sh <package>...`
