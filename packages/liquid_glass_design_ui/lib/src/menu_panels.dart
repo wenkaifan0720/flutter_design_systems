@@ -334,7 +334,7 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
   }) {
     final ink = menuInk.at(dark, strong),
         line = wide ? MenuLine.wide(ink: ink) : MenuLine(ink: ink),
-        lines = menuLines(items, labels: !largeWords(context)),
+        lines = menuLines(items, least: largeWords(context) ? 4 : 2),
         first = lines.indexWhere((item) => item.checked == true),
         checks = lines.any((item) => item.checked != null);
     Widget row(GlassMenuItem item, {bool chosen = false}) => _row(

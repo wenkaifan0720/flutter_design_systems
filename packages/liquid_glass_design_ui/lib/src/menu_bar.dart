@@ -114,7 +114,7 @@ class _GlassMenuBarState extends State<GlassMenuBar> with ClosesOnResize {
 
   List<GlassMenuItem> get _menus => [
     for (final m in widget.menus)
-      if (m.items != null) m,
+      if (m.opens) m,
   ];
 
   void _sync() {
@@ -276,8 +276,9 @@ class _GlassMenuBarState extends State<GlassMenuBar> with ClosesOnResize {
         group = [];
       }
 
-      for (final e in items) {
-        if (e.label == null) {
+      // The system draws neither icons side by side nor a heading: they are rows, the heading one that does nothing.
+      for (final e in menuLines(items, most: 0)) {
+        if (e.isDivider) {
           flush();
         } else if (e.items case final more?) {
           group.add(PlatformMenu(label: e.label!, menus: rows(more)));

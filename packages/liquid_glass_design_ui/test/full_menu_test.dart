@@ -209,6 +209,9 @@ void main() {
     await show(t, (_) => all(), text: 28 / 17);
     expect(at(t, 'Copy').left, at(t, 'Rename').left);
     expect(at(t, 'Copy').bottom, near(at(t, 'Share').top));
+  });
+
+  testWidgets('at the largest text sizes four stay side by side', (t) async {
     await show(
       t,
       (_) => [
@@ -220,6 +223,8 @@ void main() {
       text: 28 / 17,
     );
     expect(find.text('Cut'), findsNothing);
+    expect(find.bySemanticsLabel('Cut'), findsOneWidget);
+    expect(find.text('Rename'), findsOneWidget);
   });
 
   testWidgets('a tap on a heading leaves the menu', (t) async {

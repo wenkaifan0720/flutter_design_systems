@@ -174,13 +174,13 @@ class GlassMenuItem {
 
 enum _Kind { row, divider, heading, icons, gap }
 
-/// [items] as a menu lays them out: a line before a heading and around icons side by side, and as rows those icons that don't stand in a line,
-/// all but the first [most] of them, or all where a few with their labels don't fit ([labels] off).
+/// [items] as a menu lays them out: a line before a heading and around icons side by side, and as rows those icons that don't stand beside
+/// others: all but the first [most] (null: none), or all of them where there are fewer than [least].
 @internal
 List<GlassMenuItem> menuLines(
   List<GlassMenuItem> items, {
-  int most = 4,
-  bool labels = true,
+  int least = 2,
+  int? most = 4,
 }) {
   final out = <GlassMenuItem>[];
   void apart() {
@@ -197,7 +197,7 @@ List<GlassMenuItem> menuLines(
         all.every((one) => one.isRow && !one.opens && one.icon != null),
         'Each of GlassMenuItem.icons has an icon and something to do.',
       );
-      final side = n < 2 || n < 4 && !labels ? 0 : math.min(n, most);
+      final side = n < least ? 0 : math.min(n, most ?? n);
       apart();
       if (side > 0) {
         out.add(side == n ? item : GlassMenuItem.icons(all.sublist(0, side)));

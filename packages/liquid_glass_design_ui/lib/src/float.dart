@@ -1220,7 +1220,7 @@ class _LiftedState extends State<_Lifted>
     bool faded = false,
     Key? key,
   }) {
-    final lines = menuLines(items, labels: !big),
+    final lines = menuLines(items, least: big ? 4 : 2),
         checks = lines.any((e) => e.checked != null);
     // The rows scroll with the room over and under them, so that a long menu's foot is what is cut off.
     final rows = RowsScope(

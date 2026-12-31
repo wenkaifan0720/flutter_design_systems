@@ -419,6 +419,7 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
                     label: widget.semanticLabel,
                     keys: _deskKeys,
                     held: _held,
+                    onStayed: widget.onStayed,
                   ),
                 ),
               ),
