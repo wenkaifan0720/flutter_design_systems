@@ -60,6 +60,7 @@
 - A loading indicator, a progress bar or ring without a value and a skeleton rest while they are out of sight, which
   saves battery: scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are where
   they would be.
+- The icon that an `ExpressiveMedia` shows in place of a small picture stands in the middle. It was two pixels too high.
 
 ## 5.7.0
 
