@@ -37,6 +37,8 @@ A button runs an action on the current screen.
 
 `GlassButton.plain(…)`: Creates a button without glass, for signs and words inside a page, as a row's key at its end or "Show all" over a list: an `icon`, words (`child`) or both. Without `kind`, `shape`, `tint`, `shown`, `from`, `union`.
 
+`GlassButton.onGlass(…)`: Creates a button that lies on glass that is already there, as on a `Glass` of an app's own: an `icon`, words (`child`) or both, without glass of its own. Also takes `bool? selected`, `double? diameter`. Without `kind`, `shape`, `brightness`, `tint`, `shown`, `from`, `union`.
+
 ## Its pieces
 
 `GlassButtonSize(…)`
