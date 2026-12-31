@@ -6,7 +6,8 @@
                                 "packages" is every package without them, "site" the whole documentation and every
                                 edition: the two halves of a run of everything, but for the tests named below.
                                 "published" is only what pub.dev makes of every package, its API docs and its archive, and
-                                Liquid Glass's shaders in WebKit on the latest Flutter.
+                                Liquid Glass's shaders in WebKit on the latest Flutter. "newest" is the shared checks on
+                                the newest Flutters, as every week.
   By hand with packages=untested  what has not passed yet with the code it has now, and what was red the last time. A
                                 package runs again if its own folder has changed. If only ui_core or ui_core_test has, they,
                                 the skill's samples and three design systems run, every package is analyzed, and in the
@@ -18,7 +19,11 @@
                                 three design systems run their tests; the release's run has them all.
   A push to main                of what it changes, what has not passed yet with the code it has now.
   Every week                    the whole documentation and every edition of Stint, and Liquid Glass's shaders in WebKit on
-                                the latest Flutter; otherwise that runs before a release alone, with "published".
+                                the latest Flutter; otherwise that runs before a release alone, with "published". And on
+                                Flutter's latest stable and its beta the tests of every design system that call a check of
+                                ui_core_test, and those of ui_core and ui_core_test. These jobs are named for their Flutter
+                                and their packages, as in "Flutter 3.50.4: clay_ui, gloss_ui". They tell what a new Flutter
+                                breaks: no release, no push and no run with packages=untested looks at them.
 
 Tests tagged `sweep` go through every combination, such as each part on six platforms. The others test each part and each
 value once, so these run before a release: with packages=all, and in a package that is named by hand. Elsewhere the jobs of
@@ -71,6 +76,11 @@ LABEL = re.compile(rf'(\w+)(?: \((\d+)/(\d+)\))?({SHORT})?({AGAIN})?')
 
 # What the name of a job begins with that runs some test files of the packages it names, and how many packages it takes.
 SOME, TOGETHER = 'some tests of ', 5
+
+# What the name of a job begins with that runs the shared checks on a newer Flutter, over how many jobs they are dealt for each,
+# and where Flutter lists its releases.
+AHEAD, AHEAD_JOBS = 'Flutter ', 5
+RELEASES = 'https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json'
 
 # The jobs that make the API docs and the archives (tool/api_docs.sh, tool/stage.sh) of all packages picked that are published,
 # and the one that made both before.
@@ -161,6 +171,7 @@ class Pick:
         self.site = False  # The whole documentation and every edition.
         self.analysis = False  # Every package is analyzed.
         self.newest = False  # Liquid Glass's shaders are tried on the latest Flutter as well.
+        self.ahead = False  # The shared checks run on the newest Flutters.
         # With packages=untested:
         self.parts = {}  # The parts of some of the packages that run without the others.
         self.some = {}  # Of other packages the test files that run.
@@ -181,6 +192,8 @@ class Pick:
             elif name == 'published':
                 self.published.update(self.repository.published)
                 self.newest = True
+            elif name == 'newest':
+                self.ahead = True
             elif name in self.repository.folders:
                 self.packages.add(name)
                 self.whole.add(name)
@@ -279,21 +292,51 @@ class Pick:
         published = sorted((self.packages | self.published if self.docs is None else self.docs) & self.repository.published)
         return {'packages': packages, 'published': ' '.join(published), 'previews': previews, 'apps': apps, 'stint': stint,
                 'webkit': webkit, 'analysis': self.analysis and not self.packages >= set(self.repository.folders),
-                **self.of_site}
+                'ahead': self.jobs_ahead() if self.ahead else [], **self.of_site}
+
+    def jobs_ahead(self):
+        """The jobs of the shared checks, for each of the newest Flutters. Each package in them is a run of its own, on a line
+        with its test files, or without any if all of them run."""
+        folders = self.repository.folders
+        callers = {name: sorted(by_change.callers(folder)) for name, folder in folders.items()}
+        some = {name: files for name, files in callers.items() if files} | dict.fromkeys(['ui_core', 'ui_core_test'], ALL)
+        hands = together(some, folders, AHEAD_JOBS)
+        return [{'name': f"{AHEAD}{version}: {', '.join(names)}", 'flutter': version, 'channel': channel,
+                 'runs': '\n'.join(name if some[name] == ALL else f"{name} --files {','.join(some[name])}" for name in names)}
+                for channel, version in newest_flutters().items() for names in hands]
 
 
-def together(some, folders):
-    """The packages that have [some] test files to run, a few to a job: starting one takes longer than most of the files."""
+def together(some, folders, jobs=None):
+    """The packages that have [some] test files to run, a few to a job, as starting one takes longer than most of the files; or
+    all of them dealt over so many [jobs]."""
     times = json.loads(read('tool/test_times.json'))
 
+    @functools.cache
     def time(name):
-        kept = times.get(folders[name], {})
-        return 15 + sum(kept.get(file[len(folders[name]) + 1:], kept.get('others', 1)) for file in some[name])
+        folder = folders[name]
+        kept = times.get(folder, {})
+        files = git('ls-files', f'{folder}/test/*_test.dart').splitlines() if some[name] == ALL else some[name]
+        return 15 + sum(kept.get(file[len(folder) + 1:], kept.get('others', 1)) for file in files)
 
-    hands = [[] for _ in range(-(-len(some) // TOGETHER))]
+    most = len(some) if jobs else TOGETHER
+    hands = [[] for _ in range(jobs or -(-len(some) // TOGETHER))]
     for name in sorted(some, key=time, reverse=True):
-        min((hand for hand in hands if len(hand) < TOGETHER), key=lambda hand: sum(map(time, hand))).append(name)
+        min((hand for hand in hands if len(hand) < most), key=lambda hand: sum(map(time, hand))).append(name)
     return [sorted(hand) for hand in hands]
+
+
+def newest_flutters():
+    """The versions of Flutter's latest stable and of its beta, by their channels. After a new stable the beta may be the older
+    one: then it is left out."""
+    list_of_all = fetch(RELEASES)
+    latest = {release['channel']: release['version'] for release in list_of_all['releases']
+              if release['hash'] == list_of_all['current_release'].get(release['channel'])}
+
+    def number(channel):
+        return [int(part) for part in re.findall(r'\d+', latest[channel])[:3]]
+
+    return {channel: latest[channel] for channel in ('stable', 'beta')
+            if channel == 'stable' or number(channel) > number('stable')}
 
 
 def github(path):
@@ -302,6 +345,10 @@ def github(path):
     request = urllib.request.Request(
         f"{os.environ.get('GITHUB_API_URL', 'https://api.github.com')}/repos/{repository}/{path}",
         headers={'Accept': 'application/vnd.github+json', 'Authorization': f"Bearer {os.environ['GITHUB_TOKEN']}"})
+    return fetch(request)
+
+
+def fetch(request):
     for attempt in range(4):
         try:
             with urllib.request.urlopen(request, timeout=30) as answer:
@@ -675,7 +722,7 @@ def main():
         else:
             pick.named(filter(None, names.split(',')))
     elif event == 'schedule':
-        pick.site = pick.newest = True
+        pick.site = pick.newest = pick.ahead = True
     elif event == 'pull_request':
         pick.changed(git('diff', '--name-only', f"origin/{os.environ['BASE']}...HEAD").splitlines())
     else:
@@ -687,6 +734,7 @@ def main():
              f"Documentation: {'; '.join(job['name'] for job in jobs['previews']) or 'none'}",
              f"Stint: {'; '.join(job['name'] for job in jobs['stint']) or 'none'}",
              f"Shaders ahead in WebKit: {', '.join(version or 'latest stable' for version in jobs['webkit']) or 'none'}",
+             f"Shared checks on the newest Flutters: {'; '.join(job['name'] for job in jobs['ahead']) or 'none'}",
              f"Every package analyzed: {'yes' if jobs['analysis'] else 'no'}"]
     if only == 'untested':
         lines += [f"Test files for what they call or read: "

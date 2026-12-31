@@ -1,14 +1,25 @@
 #!/usr/bin/env python3
-"""Tests what tool/ci_pick.py picks with packages=untested: python3 tool/ci_pick_test.py
+"""Tests what tool/ci_pick.py picks with packages=untested and on the newest Flutters: python3 tool/ci_pick_test.py
 
 The runs, their jobs and what has changed since are made up here; the packages are those of the workspace."""
 import unittest
 from unittest import mock
 
 import ci_pick
+import tests_for
 from ci_pick import ALL
 
 OLD, NEW = 'the commit before', 'the last commit'
+
+
+def releases(stable, beta):
+    """Flutter's list of its releases, with these as the latest."""
+    return {'current_release': {'stable': 's', 'beta': 'b'},
+            'releases': [{'hash': 'b', 'channel': 'beta', 'version': beta},
+                         {'hash': 's', 'channel': 'stable', 'version': stable},
+                         # The same commit was a beta before, and there are older ones.
+                         {'hash': 's', 'channel': 'beta', 'version': stable + '-0.3.pre'},
+                         {'hash': 'o', 'channel': 'stable', 'version': '3.10.0'}]}
 
 
 class Pick(unittest.TestCase):
@@ -230,6 +241,58 @@ class Pick(unittest.TestCase):
         self.assertEqual((jobs['packages'], jobs['published']), ([], ''))
         jobs = self.pushed(self.all | {'gloss_ui': False}, ['packages/gloss_ui/lib/src/a.dart'])
         self.assertEqual([job['package'] for job in jobs['packages']], ['gloss_ui'])
+
+    def ahead(self, *names, stable='3.50.4', beta='3.52.0-0.2.pre'):
+        """The jobs on the newest Flutters of a run by hand with [names]."""
+        pick = ci_pick.Pick(self.repository)
+        pick.named(names)
+        with mock.patch.object(ci_pick, 'fetch', lambda address: releases(stable, beta)):
+            self.jobs = pick.jobs()
+        return self.jobs['ahead']
+
+    def test_the_shared_checks_run_on_the_newest_flutters(self):
+        jobs = self.ahead('newest')
+        self.assertEqual([job for name, job in self.jobs.items() if job and name != 'ahead'], [])
+        self.assertEqual({(job['flutter'], job['channel']) for job in jobs}, {('3.50.4', 'stable'), ('3.52.0-0.2.pre', 'beta')})
+        for flutter in ('3.50.4', '3.52.0-0.2.pre'):
+            its = [job for job in jobs if job['flutter'] == flutter]
+            self.assertEqual(len(its), ci_pick.AHEAD_JOBS)
+            runs = {}
+            for job in its:
+                packages = [run.split(' ')[0] for run in job['runs'].split('\n')]
+                self.assertEqual(job['name'], f"Flutter {flutter}: {', '.join(packages)}")
+                runs |= {run.split(' ')[0]: run.split(' ')[1:] for run in job['runs'].split('\n')}
+            # Every design system with the tests that call a check, and the core packages with all of theirs.
+            systems = set(self.repository.systems.values()) & set(self.repository.folders)
+            self.assertEqual(set(runs), systems | {'ui_core', 'ui_core_test'})
+            self.assertEqual((runs['ui_core'], runs['ui_core_test']), ([], []))
+            for system in systems:
+                option, files = runs[system]
+                self.assertEqual(option, '--files')
+                self.assertEqual(set(files.split(',')), tests_for.callers(f'packages/{system}'))
+
+    def test_a_beta_older_than_the_stable_is_left_out(self):
+        for beta in ('3.50.0-0.3.pre', '3.49.0-0.1.pre'):
+            self.assertEqual({job['channel'] for job in self.ahead('newest', stable='3.50.0', beta=beta)}, {'stable'})
+
+    def test_no_other_run_asks_the_newest_flutters(self):
+        self.assertEqual(self.ahead('gloss_ui', 'packages', 'published', 'site'), [])
+        self.assertEqual(self.everything.jobs()['ahead'], [])
+
+    def test_the_newest_flutters_count_for_nothing_else(self):
+        names = [job['name'] for job in self.ahead('newest')]
+        asked = ['gloss_ui', 'ui_core', 'ui_core_test']
+        for green in (True, False):
+            weekly = dict.fromkeys(names, green)
+            # A red one brings nothing back, and a green one stands for nothing that has not run.
+            self.assertEqual(self.pick([(NEW, weekly), (OLD, self.all)], {}), [])
+            self.assertEqual(self.jobs['ahead'], [])
+            self.assertIn('gloss_ui', self.pick([(NEW, weekly)], {}))
+            self.assertEqual([job for job in self.pushed({**self.all, **weekly}, ['packages/gloss_ui/lib/a.dart']).values() if job], [])
+            for jobs, left in (({**self.all, **weekly}, set()), (weekly, set(asked))):
+                with mock.patch.multiple(ci_pick, runs_with=lambda paths, jobs=jobs: [(NEW, jobs)],
+                                         same_code=lambda commit, paths: True):
+                    self.assertEqual(ci_pick.untested(self.repository, asked, short=True), left)
 
     def test_all_asks_everything(self):
         pick = ci_pick.Pick(self.repository)
