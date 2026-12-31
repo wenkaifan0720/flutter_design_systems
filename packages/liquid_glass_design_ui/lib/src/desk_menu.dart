@@ -757,7 +757,7 @@ class _GoingState extends State<_Going> with SingleTickerProviderStateMixin {
   late bool _blinking = widget.chosen;
 
   void _look() {
-    if (!_blinking || _time.lastElapsedDuration! < _blinks) return;
+    if (!_blinking || _time.duration! * _time.value < _blinks) return;
     setState(() => _blinking = false);
   }
 

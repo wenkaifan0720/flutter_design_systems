@@ -182,6 +182,18 @@ void main() {
     }
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
+  testWidgets('a frame longer than all of it ends it', (t) async {
+    final mouse = await show(t);
+    await open(t, mouse);
+    await click(t, mouse, t.getCenter(find.text('Share')));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(t.takeException(), isNull);
+    await t.pump();
+    expect(find.text('Share'), findsNothing);
+    expect(done, ['Share']);
+  });
+
   testWidgets('without animations it is gone at once', (t) async {
     final mouse = await show(t, still: true);
     await open(t, mouse);
