@@ -141,6 +141,14 @@ class TestsFor(unittest.TestCase):
         self.change(line, 'void testInAString() {}', '// testInAString')
         self.assertEqual(self.asked(line), {'top_test.dart'})
 
+    def test_who_calls_a_check(self):
+        tests_for._code.cache_clear()
+        tests_for._callers.cache_clear()
+        # Not who uses a size alone, nor all that the package's configuration wraps.
+        self.assertEqual(tests_for.callers('packages/a_ui', self.root),
+                         {A + name for name in ('line_test.dart', 'top_test.dart', 'helped_test.dart')} | {SHOWN})
+        self.assertEqual(tests_for.callers('packages/b_ui', self.root), set())
+
     def test_a_member_of_an_extension(self):
         settle = 'packages/ui_core_test/lib/settle.dart'
         self.change(settle, "''", "'down'")
