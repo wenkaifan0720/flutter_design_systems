@@ -98,6 +98,9 @@
   description, and some screen readers leave that out. On a phone nothing changes.
 - A `RawPopover` that closes is gone as soon as nothing more of its movement can be seen. It stood there for up to a
   sixth of a second longer.
+- A tap or a screen reader reaches the text of a `RawTagInput` over the whole height of the field. Under several lines
+  of tags it reaches it over as much as in a field with one line. It was only as high as its line of text, or as the
+  smallest tap target inside a `RawInputDecorator`.
 
 ## 3.23.0
 

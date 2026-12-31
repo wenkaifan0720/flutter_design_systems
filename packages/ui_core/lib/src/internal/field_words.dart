@@ -180,8 +180,10 @@ class RenderFieldWordsEntry extends RenderProxyBox implements RawPaintsNothing {
     markNeedsSemanticsUpdate();
   }
 
-  /// The tap target: the box, at least as wide as [floor] and as high as the
-  /// [RawFieldWordsRoom] lets it, up to the lines of tags above and below.
+  /// The tap target: the box, at least as wide as [floor], and as high as the
+  /// field is with one line. In a field with several lines it reaches as far
+  /// towards the next line of tags as towards the edge of the field, or further
+  /// where it would be lower than [floor].
   Rect get reach {
     if (!hasSize) return Rect.zero;
     final own = Offset.zero & size;
@@ -209,19 +211,30 @@ class RenderFieldWordsEntry extends RenderProxyBox implements RawPaintsNothing {
       if (t.left >= own.right) end = math.min(end, t.left);
     }
     final across = _place(own.left, own.right, floor.width, start, end);
-    // Then down: all of the room's height but the lines of tags above and
-    // below, the field's border and padding too.
-    var top = math.min(own.top, bounds.top);
-    var bottom = math.max(own.bottom, bounds.bottom);
+    // Then down: to the edges of the room, the field's border and padding too, or
+    // to the lines of tags above and below.
+    final edge = (
+      math.min(own.top, bounds.top),
+      math.max(own.bottom, bounds.bottom),
+    );
+    var (top, bottom) = edge;
     for (final t in tags) {
       if (t.bottom <= own.top) top = math.max(top, t.bottom);
       if (t.top >= own.bottom) bottom = math.min(bottom, t.top);
     }
+    final least = math.min(own.top - top, bottom - own.bottom);
+    final down = _place(
+      top > edge.$1 ? own.top - least : top,
+      bottom < edge.$2 ? own.bottom + least : bottom,
+      floor.height,
+      top,
+      bottom,
+    );
     return Rect.fromLTRB(
       across.$1,
-      top,
+      down.$1,
       across.$2,
-      bottom,
+      down.$2,
     ).expandToInclude(declared);
   }
 

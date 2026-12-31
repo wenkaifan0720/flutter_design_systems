@@ -1,8 +1,9 @@
-/// A test for the button that removes a tag from a design system's tag input: a finger and a mouse must hit it and not
-/// remove the tag beside it, and a screen reader must say which tag it removes.
+/// A test for a design system's tag input. A finger and a mouse must hit the button that removes a tag and not remove the
+/// tag beside it, and a screen reader must say which tag it removes. The text of the field must not become higher for a
+/// screen reader when there are several lines of tags.
 ///
 /// ```dart
-/// testTagRemove(
+/// testTagInput(
 ///   app: (home) => PlannerApp(home: home),
 ///   field: (tags, onChanged) => PlannerTagInput(
 ///     options: const ['Work', 'Home', 'Travel'],
@@ -32,7 +33,10 @@ import 'package:ui_core/ui_core.dart';
 ///
 /// For a screen reader the button must have a name that contains the tag and says more than the tag, such as "Remove
 /// Work". A tag whose button a screen reader doesn't find must have an action that removes it.
-void testTagRemove({
+///
+/// It must also find the text as high as in the field without a tag, or as the smallest target if that is higher. More
+/// would reach over the space that belongs to the tags above it.
+void testTagInput({
   required Widget Function(Widget home) app,
   required Widget Function(
     List<String> tags,
@@ -130,6 +134,40 @@ void testTagRemove({
       await _rest(tester);
     }, variant: TargetPlatformVariant({platform}));
   }
+
+  testWidgets('a screen reader finds the text no higher than without a tag', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(320, 700)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final semantics = tester.ensureSemantics();
+    // The height of the text, and that of the smallest target.
+    Future<(double, double)> heights(List<String> tags) async {
+      await tester.pumpWidget(const SizedBox());
+      await _rest(tester);
+      await tester.pumpWidget(app(Center(child: field(tags, (_) {}))));
+      await _rest(tester);
+      final text = _nodes(tester).firstWhere(
+        (node) => node.getSemanticsData().flagsCollection.isTextField,
+        orElse: () => fail('A screen reader finds no text field.'),
+      );
+      final entry = tester.element(find.byType(EditableText).first);
+      return (_placeOf(text).height, RawTapTargets.of(entry).sizeOn().height);
+    }
+
+    final (alone, least) = await heights(const []);
+    final (under, _) = await heights(_tags);
+    expect(
+      under,
+      lessThanOrEqualTo(math.max(alone, least) + 1),
+      reason: 'It is $alone high without a tag',
+    );
+    await tester.pumpWidget(const SizedBox());
+    await _rest(tester);
+    semantics.dispose();
+  }, variant: TargetPlatformVariant({for (final (at, _) in _ways.values) at}));
 
   testWidgets('a screen reader removes a tag by its name', (tester) async {
     final semantics = tester.ensureSemantics();
@@ -242,6 +280,17 @@ List<SemanticsNode> _nodes(WidgetTester tester) {
     if (root != null) visit(root);
   }
   return nodes;
+}
+
+// The place of a node in the window.
+Rect _placeOf(SemanticsNode node) {
+  var place = node.rect;
+  for (SemanticsNode? at = node; at != null; at = at.parent) {
+    if (at.transform case final to?) {
+      place = MatrixUtils.transformRect(to, place);
+    }
+  }
+  return place;
 }
 
 Future<void> _rest(WidgetTester tester) async {
