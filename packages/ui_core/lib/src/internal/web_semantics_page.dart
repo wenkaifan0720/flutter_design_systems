@@ -3,6 +3,8 @@ library;
 
 import 'dart:js_interop';
 
+import 'package:flutter/rendering.dart';
+
 /// The style that lets a slider's own cursor through.
 const rangeCursorRule = 'flt-semantics input[type="range"]{cursor:inherit}';
 
@@ -22,6 +24,12 @@ extension type _Document._(JSObject _) implements JSObject {
   external _Element createElement(String tag);
 
   external _Elements querySelectorAll(String selector);
+
+  external void addEventListener(String type, JSFunction heard, bool capture);
+}
+
+extension type _Event._(JSObject _) implements JSObject {
+  external _Element? get target;
 }
 
 @JS('CSSStyleSheet')
@@ -47,6 +55,10 @@ extension type _Element._(JSObject _) implements JSObject {
   external _Element? get parentElement;
 
   external _Elements querySelectorAll(String selector);
+
+  external String get id;
+
+  external _Element? closest(String selector);
 
   external String? getAttribute(String name);
 
@@ -106,7 +118,32 @@ void mendWebSemantics() {
   document.mended = true.toJS;
   _addStyle(document);
   _Names(document);
+  document.addEventListener('click', _pressItem.toJS, true);
 }
+
+// A screen reader's click on an item of a menu that is checked or not: the
+// engine takes one only on a plain item. A mouse or a finger never clicks
+// these elements, which let a pointer through.
+void _pressItem(_Event event) {
+  final item = event.target?.closest(_checkedItems);
+  if (item == null ||
+      item.getAttribute('flt-tappable') != null ||
+      item.getAttribute('aria-disabled') == 'true' ||
+      !item.id.startsWith(_Names._node)) {
+    return;
+  }
+  final node = int.tryParse(item.id.substring(_Names._node.length));
+  if (node == null) return;
+  final view = item.closest('flutter-view')?.getAttribute('flt-view-id');
+  for (final render in RendererBinding.instance.renderViews) {
+    if (view != null && '${render.flutterView.viewId}' != view) continue;
+    render.owner?.semanticsOwner?.performAction(node, SemanticsAction.tap);
+  }
+}
+
+const _checkedItems =
+    'flt-semantics[role="menuitemcheckbox"],'
+    'flt-semantics[role="menuitemradio"]';
 
 // Names sliders, dialogs and progress bars. The page tells of new elements and of changed
 // attributes: without semantics there are none.

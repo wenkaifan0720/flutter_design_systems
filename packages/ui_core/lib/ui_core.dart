@@ -70,6 +70,7 @@ export 'src/marks.dart';
 export 'src/mentions.dart';
 export 'src/menu_route.dart';
 export 'src/menu_row.dart';
+export 'src/menu_semantics.dart';
 export 'src/menubar.dart';
 export 'src/motion.dart';
 export 'src/number_field.dart';

@@ -11,10 +11,12 @@ import 'anchored_overlay.dart';
 import 'combobox.dart' show RawOptionBuilder;
 import 'form_field.dart' show RawFormField;
 import 'internal/key_owner.dart';
+import 'internal/menu_scope.dart';
 import 'internal/page_of_rows.dart';
 import 'internal/route_requests.dart';
 import 'internal/surface_focus.dart';
 import 'menu_row.dart';
+import 'menu_semantics.dart';
 import 'motion.dart' show RawMotion;
 import 'open_request.dart';
 import 'pressable.dart' show RawButton;
@@ -520,20 +522,29 @@ class _RawSelectState<T extends Object> extends State<RawSelect<T>> {
           context, {
           EdgeInsetsGeometry padding = EdgeInsets.zero,
           double spacing = 0,
-        }) => _RawSelectList<T>(
-          padding: padding,
-          spacing: spacing,
-          openedBy: _openedBy,
-          options: widget.options,
-          value: widget.value,
-          isEnabled: _isEnabled,
-          labelOf: widget.displayStringForOption,
-          optionBuilder: widget.optionBuilder,
-          highlightFollowsPointer: widget.highlightFollowsPointer,
-          openPlace: widget.pointerOpenPlace,
-          mouseCursor: widget.mouseCursor,
-          onChosen: choose,
-        ),
+        }) {
+          final list = _RawSelectList<T>(
+            padding: padding,
+            spacing: spacing,
+            openedBy: _openedBy,
+            options: widget.options,
+            value: widget.value,
+            isEnabled: _isEnabled,
+            labelOf: widget.displayStringForOption,
+            optionBuilder: widget.optionBuilder,
+            highlightFollowsPointer: widget.highlightFollowsPointer,
+            openPlace: widget.pointerOpenPlace,
+            mouseCursor: widget.mouseCursor,
+            onChosen: choose,
+          );
+          // The popover is the menu; in a route the list is.
+          return MenuScope.isRound(context)
+              ? list
+              : RawMenuSemantics(
+                  semanticLabel: widget.semanticLabel,
+                  child: list,
+                );
+        },
   );
 
   // The look's field, with the keys that open the list.

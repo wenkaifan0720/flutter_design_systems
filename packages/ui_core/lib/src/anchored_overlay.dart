@@ -20,12 +20,14 @@ import 'internal/focus_held_for.dart';
 import 'internal/focus_visible.dart';
 import 'internal/held_key.dart';
 import 'internal/kept_clear.dart';
+import 'internal/menu_scope.dart';
 import 'internal/placement.dart';
 import 'internal/flutter_portal.dart';
 import 'internal/quiet_focus.dart';
 import 'internal/row_actions.dart';
 import 'internal/surface_focus.dart';
 import 'internal/way_left.dart';
+import 'internal/web_semantics.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'open_request.dart';
@@ -635,6 +637,9 @@ class RawPopover extends StatefulWidget {
   /// The popover's role for a screen reader, such as [SemanticsRole.menu] or
   /// [SemanticsRole.dialog]; null for none. Items with [SemanticsRole.menuItem]
   /// need a menu round them.
+  ///
+  /// In a browser a menu, which is one that Tab closes ([tabCloses]), has that
+  /// role when this is null, and the buttons in it are its items.
   final SemanticsRole? role;
 
   /// Whether a screen reader can't reach the page while it is open.
@@ -1792,6 +1797,12 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       widget.tabCloses ??
       (widget.arrowKeyNavigation || widget.role == SemanticsRole.menu);
 
+  // Whether it is a menu: what Tab closes, unless it has another role. A form
+  // may take the arrows too, but Tab goes through it.
+  bool get _isMenu =>
+      _closesAtTab &&
+      (widget.role == null || widget.role == SemanticsRole.menu);
+
   static bool _isTab(KeyEvent event) {
     final keys = HardwareKeyboard.instance;
     return event is! KeyUpEvent &&
@@ -1919,22 +1930,26 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       position: position,
       surfaceRect: _placed,
     );
-    Widget surface = Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: widget.semanticLabel,
-      role: widget.role,
-      // Not the page's storage, which the surface sees from its anchor: in a
-      // list that remembers its place, a list in here would open at that place.
-      child: PageStorage(
-        bucket: _storage,
-        // Nor is a list in it the page's: the keys, and iOS's tap on the status
-        // bar, would not know which one to scroll.
-        child: PrimaryScrollController.none(
-          child: widget.overlayBuilder(context, info),
-        ),
+    // Not the page's storage, which the surface sees from its anchor: in a list
+    // that remembers its place, a list in here would open at that place.
+    final content = PageStorage(
+      bucket: _storage,
+      // Nor is a list in it the page's: the keys, and iOS's tap on the status
+      // bar, would not know which one to scroll.
+      child: PrimaryScrollController.none(
+        child: widget.overlayBuilder(context, info),
       ),
     );
+    Widget surface = _isMenu && RawWebSemantics.inBrowser
+        ? MenuNode(label: widget.semanticLabel, child: content)
+        : Semantics(
+            container: true,
+            explicitChildNodes: true,
+            label: widget.semanticLabel,
+            role: widget.role,
+            // Opened from an item of a menu, it is no part of that menu.
+            child: MenuScope.none(child: content),
+          );
     surface = _InSurface(
       owner: this,
       groupId: raw.tapRegionGroupId,

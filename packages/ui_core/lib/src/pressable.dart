@@ -32,6 +32,7 @@ import 'internal/line_target.dart';
 import 'internal/opener_focus.dart';
 import 'internal/row_actions.dart';
 import 'internal/semantics_proxy.dart';
+import 'menu_semantics.dart';
 import 'press_reach.dart';
 import 'tap_target.dart' show RawTapTargets;
 import 'upper_case.dart';
@@ -1108,6 +1109,35 @@ class RawButtonState extends State<RawButton> {
         ? RawButtonRole.button
         : _role;
     final merges = !widget.excludeSemantics && widget.mergeSemantics;
+    // A tab says whether it is the chosen one.
+    final selected =
+        widget.semanticSelected ??
+        (role == RawButtonRole.tab ? widget.selected : null);
+    // A role given says off when unchecked; the old flags pass the flag as
+    // given, as before the role.
+    final checked =
+        role == RawButtonRole.checkbox || role == RawButtonRole.radio
+        ? (widget.role == RawButtonRole.button
+              ? widget.checked
+              : widget.checked ?? false)
+        : null;
+    final toggled = role == RawButtonRole.toggleSwitch
+        ? (widget.role == RawButtonRole.button
+              ? widget.toggled
+              : widget.checked ?? false)
+        : null;
+    // In a menu in a browser: an item of it, checked or not where it is one of
+    // these. The chosen one of a list is one of several.
+    final itemChecked = checked ?? toggled ?? selected;
+    final item = role == RawButtonRole.none || role == RawButtonRole.tab
+        ? null
+        : RawMenuSemantics.itemRoleOf(
+            context,
+            checked: itemChecked,
+            isRadio:
+                role == RawButtonRole.radio ||
+                checked == null && toggled == null,
+          );
     node = Semantics(
       // Merging, the MergeSemantics below makes the button's one node: a node
       // of its own inside it would be a second one, merged in, that never
@@ -1116,35 +1146,26 @@ class RawButtonState extends State<RawButton> {
       label: widget.semanticLabel,
       value: widget.semanticValue,
       hint: widget.semanticHint,
-      button: role == RawButtonRole.button ? true : null,
-      link: role == RawButtonRole.link ? true : null,
-      role: switch (role) {
-        RawButtonRole.tab => SemanticsRole.tab,
-        RawButtonRole.menuItem => SemanticsRole.menuItem,
-        _ => null,
-      },
-      // A tab says whether it is the chosen one.
-      selected:
-          widget.semanticSelected ??
-          (role == RawButtonRole.tab ? widget.selected : null),
-      // A role given says off when unchecked; the old flags pass the flag
-      // as given, as before the role.
-      checked: role == RawButtonRole.checkbox || role == RawButtonRole.radio
-          ? (widget.role == RawButtonRole.button
-                ? widget.checked
-                : widget.checked ?? false)
-          : null,
+      button: item == null && role == RawButtonRole.button ? true : null,
+      link: item == null && role == RawButtonRole.link ? true : null,
+      role:
+          item ??
+          switch (role) {
+            RawButtonRole.tab => SemanticsRole.tab,
+            RawButtonRole.menuItem => SemanticsRole.menuItem,
+            _ => null,
+          },
+      selected: item == null ? selected : null,
+      checked: item == null ? checked : itemChecked,
       mixed: role == RawButtonRole.checkbox && widget.mixed ? true : null,
-      toggled: role == RawButtonRole.toggleSwitch
-          ? (widget.role == RawButtonRole.button
-                ? widget.toggled
-                : widget.checked ?? false)
-          : null,
+      toggled: item == null ? toggled : null,
       expanded: expanded,
       // TalkBack says whether it is open only where it can also change that.
       onExpand: taps && expanded == false ? _press : null,
       onCollapse: taps && expanded == true ? _press : null,
-      inMutuallyExclusiveGroup: role == RawButtonRole.radio ? true : null,
+      inMutuallyExclusiveGroup: item == null && role == RawButtonRole.radio
+          ? true
+          : null,
       enabled: enabled,
       validationResult: widget.isError
           ? SemanticsValidationResult.invalid
