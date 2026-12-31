@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stint</title>
+  <meta name="robots" content="noindex">
+  <!-- The app's own ground, once it tells it (lib/page_ground_web.dart). -->
+  <meta name="theme-color" content="">
+  <link rel="icon" href="data:,">
+  <style>
+    html,body{margin:0;height:100%}
+    /* A browser would lay its grey over the page on a tap. */
+    html{-webkit-tap-highlight-color:transparent}
+    body{background:transparent}
+    #preview{position:relative;height:100%}
+    /* Flutter's own "Enable accessibility" button: a preview's first Tab stop while its semantics is off (the site's
+       Screen reader mode turns semantics on up front). Shown while it has the keyboard focus, so a Tab into a preview
+       lands on something seen. */
+    flt-semantics-placeholder:focus-visible{left:8px!important;top:8px!important;width:auto!important;height:auto!important;
+      z-index:10;padding:6px 10px;border-radius:4px;background:#fff;color:#24261f;font:13px/1.3 system-ui,sans-serif;
+      box-shadow:0 0 0 1px #24261f;outline:3px solid #4775b6;outline-offset:2px}
+    flt-semantics-placeholder:focus-visible::after{content:attr(aria-label)}
+    #stopped{position:fixed;inset:0;margin:auto;width:fit-content;height:fit-content;padding:12px 16px;border-radius:6px;
+      background:#fff;color:#24261f;font:14px/1.4 system-ui,sans-serif;box-shadow:0 0 0 1px #c5c8c1}
+    #stopped button{margin-inline-start:8px;font:inherit}
+  </style>
+</head>
+<body>
+  <script>
+    // An error before the first frame means that the app won't start. The page shows the frame then, as if it were ready.
+    function stopped() {
+      if (document.getElementById('stopped')) return;
+      document.body.insertAdjacentHTML('beforeend', '<p id="stopped" role="alert">The app couldn’t start.' +
+        '<button type="button" onclick="location.reload()">Reload</button></p>');
+      parent.postMessage({type: 'stint-ready', href: location.href}, location.origin);
+    }
+    addEventListener('error', stopped, true);
+    addEventListener('unhandledrejection', stopped);
+    addEventListener('flutter-first-frame', () => {
+      removeEventListener('error', stopped, true);
+      removeEventListener('unhandledrejection', stopped);
+      document.getElementById('stopped')?.remove();
+    }, {once: true});
+  </script>
+  <script>
+    // A trial page. It opens Stint's day in the dark.
+    if (!location.search) history.replaceState(null, '', '?stint=liquid_glass&page=today&theme=night' + location.hash);
+    // Every visit has shaders of its own: a line at each one's end that never does anything, with a number that no visit had before. So
+    // neither the browser nor the phone has them from a visit before, on this page or the other.
+    (() => {
+      const gl = window.WebGL2RenderingContext?.prototype, first = gl?.shaderSource, number = 1000 + Math.floor(Math.random() * 8e6);
+      if (!first) return;
+      gl.shaderSource = function (shader, text) {
+        const end = text.lastIndexOf('}'), out = /gl_Position/.test(text) ? 'gl_Position' : text.match(/out\s+(?:\w+\s+)?vec4\s+(\w+)/)?.[1];
+        if (end > 0 && out === 'gl_Position') text = text.slice(0, end) + `if(gl_Position.x<-${number}.5e6){gl_Position.x=0.;}}`;
+        else if (end > 0 && out) text = text.slice(0, end) + `if(gl_FragCoord.x<-${number}.5){${out}=vec4(0.5);}}`;
+        return first.call(this, shader, text);
+      };
+    })();
+  </script>
+  <script src="phone_ratio.js"></script>
+  <script src="page_focus.js"></script>
+  <script src="modal_focus.js"></script>
+  <script src="keyboard_entry.js"></script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
