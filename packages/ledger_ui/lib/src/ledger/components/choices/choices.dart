@@ -176,7 +176,9 @@ class LedgerMenu<T> extends StatelessWidget {
           ),
         ),
         child: LedgerMenuMarks(
-          child: words ? IntrinsicWidth(child: rows) : rows,
+          child: RawTypeToFind(
+            child: words ? IntrinsicWidth(child: rows) : rows,
+          ),
         ),
       ),
     );

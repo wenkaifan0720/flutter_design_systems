@@ -1,3 +1,10 @@
+## 5.13.0
+
+### Fixed
+
+- A screen reader no longer reads the ≡ of a `TermReorderableList`.
+- In a menu and a select, letters that spell nothing start over from the last one.
+
 ## 5.12.0
 
 ### Added
@@ -700,4 +707,3 @@ Run `dart fix --apply` first: it makes the renames below. Then:
 - First release; `TermThemeData.from(palette, accentSlot:, accent:)` holds the accent to 4.5:1 (`termReadable` pulls
   a colour until it does); `TermThemeData` with night, paper and monochrome presets, `copyWith`, `lerp` and value
   equality; tap floors on the lattice; open lists by the keys.
-

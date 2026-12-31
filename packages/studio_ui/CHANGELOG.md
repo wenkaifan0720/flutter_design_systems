@@ -1,3 +1,9 @@
+## 5.10.0
+
+### Fixed
+
+- In a menu and a select, letters typed quickly spell the start of an item.
+
 ## 5.9.0
 
 ### Added

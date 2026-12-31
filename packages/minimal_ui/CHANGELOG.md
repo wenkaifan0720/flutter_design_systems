@@ -1,3 +1,11 @@
+## 5.10.0
+
+### Fixed
+
+- Page Up and Page Down move a `MinimalSlider` by a larger step.
+- A screen reader gets the actions of a `MinimalSwipeActions` on the row itself.
+- In a menu, letters typed quickly spell the start of an item.
+
 ## 5.9.0
 
 ### Added

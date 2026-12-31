@@ -1,3 +1,9 @@
+## 5.11.0
+
+### Fixed
+
+- In a select, letters typed quickly spell the start of an option.
+
 ## 5.10.0
 
 ### Added

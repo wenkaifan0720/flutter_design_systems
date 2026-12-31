@@ -1405,12 +1405,21 @@ class _ExpressiveSplitButtonState extends State<ExpressiveSplitButton> {
       },
       child: KeyedSubtree(
         key: _pairKey,
-        // Down and Up on the chevron, the menu open: into the menu.
+        // Down opens the menu; Down and Up on the chevron then go into it.
         child: Focus(
           canRequestFocus: false,
           skipTraversal: true,
           includeSemantics: false,
           onKeyEvent: (node, event) {
+            if (!open &&
+                widget.enabled &&
+                widget.menu != null &&
+                event is KeyDownEvent &&
+                event.logicalKey == LogicalKeyboardKey.arrowDown) {
+              _set(true);
+              _openedByKey = true;
+              return KeyEventResult.handled;
+            }
             if (!open ||
                 event is KeyUpEvent ||
                 !_trailing.hasPrimaryFocus ||

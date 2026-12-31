@@ -1,0 +1,57 @@
+// Letters typed in a menu, the slider's keys, and what a screen reader can do with a row.
+import 'package:northern_lights_ui/northern_lights_ui.dart';
+import 'package:ui_core_test/row_actions.dart';
+import 'package:ui_core_test/slider_keys.dart';
+import 'package:ui_core_test/typed_letters.dart';
+
+void main() {
+  Widget app(Widget home) => AuroraApp(home: home);
+
+  testTypedLetters(
+    app: app,
+    menu: (items, onChosen) => AuroraMenu(
+      semanticLabel: 'Sort files',
+      entries: [
+        for (final sort in items)
+          AuroraMenuEntry(label: sort, onPressed: () => onChosen(sort)),
+      ],
+      builder: (_, anchor) => AuroraButton(
+        onPressed: anchor.toggle,
+        child: const Text('Sort files'),
+      ),
+    ),
+  );
+
+  testSliderKeys(
+    app: app,
+    slider: (value, onChanged) => AuroraSlider(
+      value: value,
+      max: 100,
+      divisions: 20,
+      semanticLabel: 'Volume',
+      label: '${value.round()}%',
+      onChanged: onChanged,
+    ),
+  );
+
+  testRowMoves(
+    app: app,
+    list: (items, onReorder) => AuroraReorderableList<String>(
+      items: items,
+      labelOf: (stop) => stop,
+      onReorder: onReorder,
+    ),
+  );
+
+  testSwipeActions(
+    app: app,
+    row: (title, action, onAction) => AuroraSwipeActions(
+      endActions: [AuroraSwipeAction(label: action, onPressed: onAction)],
+      child: AuroraListTile(
+        title: Text(title),
+        subtitle: const Text('Unread'),
+        onTap: () {},
+      ),
+    ),
+  );
+}

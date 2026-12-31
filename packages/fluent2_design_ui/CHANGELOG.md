@@ -1,3 +1,9 @@
+## 5.11.0
+
+### Fixed
+
+- In a menu and a dropdown, letters that spell nothing start over from the last one.
+
 ## 5.10.0
 
 ### Added

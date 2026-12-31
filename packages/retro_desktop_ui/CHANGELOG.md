@@ -5,6 +5,11 @@
 - The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
   don't have to import ui_core for it.
 
+### Fixed
+
+- Page Up and Page Down move a `RetroDesktopSlider` by a tenth of its range.
+- In a menu a typed letter goes to the next item that starts with it.
+
 ## 5.11.0
 
 ### Added

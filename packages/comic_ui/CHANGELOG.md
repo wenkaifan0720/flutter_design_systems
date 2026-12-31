@@ -1,3 +1,10 @@
+## 5.13.0
+
+### Fixed
+
+- Page Up and Page Down move a `ComicSlider` by a tenth of its range.
+- In a menu the same letter typed again goes to the next item that starts with it.
+
 ## 5.12.0
 
 ### Added

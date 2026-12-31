@@ -1,3 +1,11 @@
+## 5.12.0
+
+### Fixed
+
+- Page Up and Page Down move a `NeumorphicSlider` by a tenth of its range.
+- A screen reader gets the actions of a `NeumorphicSwipeActions` on the row itself.
+- In a menu the same letter typed again goes to the next item that starts with it.
+
 ## 5.11.0
 
 ### Added

@@ -3378,6 +3378,8 @@ class _SliderState extends State<RetroDesktopSlider> {
   bool _dragging = false;
   double get _span => widget.max - widget.min;
   double get _step => _span / (widget.divisions ?? 20);
+  // Page Up and Page Down.
+  double get _page => math.max(_step, _span / 10);
   bool get _enabled => widget.onChanged != null;
   double _snap(double raw) {
     final value = raw.clamp(widget.min, widget.max);
@@ -3438,6 +3440,10 @@ class _SliderState extends State<RetroDesktopSlider> {
       _stepBy(rtl ? _step : -_step);
     } else if (key == LogicalKeyboardKey.arrowRight) {
       _stepBy(rtl ? -_step : _step);
+    } else if (key == LogicalKeyboardKey.pageUp) {
+      _stepBy(_page);
+    } else if (key == LogicalKeyboardKey.pageDown) {
+      _stepBy(-_page);
     } else {
       return KeyEventResult.ignored;
     }

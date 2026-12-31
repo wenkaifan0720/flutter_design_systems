@@ -801,6 +801,8 @@ class _MenuSurfaceState extends State<_MenuSurface> {
     for (final item in widget.items) FocusNode(debugLabel: item.label),
   ];
 
+  final RawTypedLetters _letters = RawTypedLetters();
+
   // The item with the keys, or null.
   int? _place;
 
@@ -828,6 +830,7 @@ class _MenuSurfaceState extends State<_MenuSurface> {
 
   @override
   void dispose() {
+    _letters.dispose();
     _card.dispose();
     for (final node in _items) {
       node.dispose();
@@ -869,26 +872,14 @@ class _MenuSurfaceState extends State<_MenuSurface> {
     return null;
   }
 
-  /// The next item that starts with the letter of [event].
+  /// The item that the letter of [event] goes to.
   int? _typed(KeyEvent event) {
-    final keyboard = HardwareKeyboard.instance;
-    if (keyboard.isControlPressed ||
-        keyboard.isMetaPressed ||
-        keyboard.isAltPressed) {
-      return null;
-    }
-    final letter = event.character?.trim().toLowerCase() ?? '';
-    if (letter.isEmpty) return null;
-    final from = _place ?? -1;
-    final n = widget.items.length;
-    for (var step = 1; step <= n; step++) {
-      final i = (from + step) % n;
-      if (_enabled(i) &&
-          widget.items[i].label.trim().toLowerCase().startsWith(letter)) {
-        return i;
-      }
-    }
-    return null;
+    final letter = RawTypedLetters.letterOf(event);
+    if (letter == null) return null;
+    return _letters.next(letter, [
+      for (final (i, item) in widget.items.indexed)
+        _enabled(i) ? item.label.trim() : null,
+    ], _place ?? -1);
   }
 
   void _go(int i, ScrollPositionAlignmentPolicy policy) {

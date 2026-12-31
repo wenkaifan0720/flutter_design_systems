@@ -5,6 +5,10 @@
 - The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
   don't have to import ui_core for it.
 
+### Fixed
+
+- In a `FrostedSlider` Page Up and Page Down move the value by a tenth of the range, and Home and End go to the ends.
+
 ## 5.12.0
 
 ### Added

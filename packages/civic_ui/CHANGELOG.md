@@ -1,3 +1,9 @@
+## 5.11.0
+
+### Fixed
+
+- A heading keeps the `semanticsLabel` of its `Text`.
+
 ## 5.10.0
 
 ### Added

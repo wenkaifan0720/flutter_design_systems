@@ -1,3 +1,10 @@
+## 5.8.0
+
+### Fixed
+
+- A screen reader gets the actions of an `ExpressiveSwipeActions` and an `ExpressiveSwipeToDismiss` on the row itself.
+- Down opens the menu of an `ExpressiveSplitButton`.
+
 ## 5.7.0
 
 ### Added
