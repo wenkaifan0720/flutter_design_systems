@@ -17,8 +17,8 @@ const joinStyles = <String, GlassStyle>{
 /// beside it, a button that turns into a panel in its place, a bell that sends a note across the page to its foot, and two buttons close
 /// enough to run together into one, which make everything slower or faster again; while it is slower, a button out of reach of the others
 /// comes by itself where it stands, to make it as fast as life again. Under them three buttons apart are drawn as one glass while Join
-/// has joined them ([Glass.union]). Half way starts the first three and turns each back after 150 ms. The page opens straight at the address
-/// `#/joins`.
+/// has joined them ([Glass.union]). Turn back starts the first three and turns each back half way, after 150 ms. The page opens straight at the
+/// address `#/joins`.
 class JoinsPage extends StatefulWidget {
   /// The page, light or dark at first as asked, in [style] where that is one of [joinStyles].
   const JoinsPage({
@@ -473,7 +473,7 @@ class _JoinsPageState extends State<JoinsPage> {
                             brightness: brightness,
                             items: [
                               GlassBarItem(
-                                label: const Text('Half way'),
+                                label: const Text('Turn back'),
                                 onPressed: _halfWay,
                               ),
                               GlassBarItem(

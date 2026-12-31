@@ -502,13 +502,17 @@ class _AlbumState extends State<_Album> {
                     ),
                   ),
                   const GlassBarSpacer(),
+                  // As much room round the words as a button's have.
                   GlassBarStatus(
-                    child: Text(
-                      _choosing
-                          ? '$what chosen'
-                          : what == 1
-                          ? '1 photograph'
-                          : '$what photographs',
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 11),
+                      child: Text(
+                        _choosing
+                            ? '$what chosen'
+                            : what == 1
+                            ? '1 photograph'
+                            : '$what photographs',
+                      ),
                     ),
                   ),
                   const GlassBarSpacer(),
@@ -587,10 +591,26 @@ class _AlbumState extends State<_Album> {
                 child: Padding(
                   padding: const EdgeInsets.all(8),
                   child: _choosing
-                      ? GlassCheckCircle(
-                          value: _chosen.contains(photo),
-                          onChanged: (_) => _open(photo),
-                          semanticLabel: 'Photograph ${photo + 1}',
+                      // Seen on any photograph by the dark disc behind it.
+                      ? Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            const SizedBox.square(
+                              dimension: 26,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Color(0x66000000),
+                                ),
+                              ),
+                            ),
+                            GlassCheckCircle(
+                              value: _chosen.contains(photo),
+                              onChanged: (_) => _open(photo),
+                              brightness: Brightness.dark,
+                              semanticLabel: 'Photograph ${photo + 1}',
+                            ),
+                          ],
                         )
                       : const _Icon(_Sign.heart, color: Color(0xFFFFFFFF)),
                 ),

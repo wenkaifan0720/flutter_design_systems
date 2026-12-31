@@ -253,19 +253,23 @@ class _TreesState extends State<_Trees> {
                   if (!desk)
                     GlassButtonGroup(
                       items: [
-                        GlassBarItem(
-                          label: Text(switch (_place) {
-                            _Place.foot => 'Button',
-                            _Place.button => 'Title',
-                            _Place.title when wide => 'Middle',
-                            _Place.title || _Place.middle => 'Field',
-                          }),
-                          // A phone's bar has no middle for it.
-                          onPressed: () => setState(
-                            () => _place =
-                                _Place.values[(_place.index + 1) %
-                                    (_Place.values.length - (wide ? 0 : 1))],
-                          ),
+                        GlassBarItem.menu(
+                          icon: const _Icon(_Sign.dots),
+                          semanticLabel: 'Where to search',
+                          menu: [
+                            for (final (place, name) in [
+                              (_Place.foot, 'Search field'),
+                              (_Place.button, 'Search button'),
+                              (_Place.title, 'Search under the title'),
+                              // A phone's bar has no middle for it.
+                              if (wide) (_Place.middle, 'Search in the middle'),
+                            ])
+                              GlassMenuItem(
+                                label: name,
+                                checked: _place == place,
+                                onPressed: () => setState(() => _place = place),
+                              ),
+                          ],
                         ),
                       ],
                     ),
@@ -472,7 +476,7 @@ class SearchIcon extends StatelessWidget {
   );
 }
 
-enum _Sign { lines, plus, lens, heart, bin, drop }
+enum _Sign { dots, lines, plus, lens, heart, bin, drop }
 
 class _Icon extends StatelessWidget {
   const _Icon(this.sign, [this.size = 24]);
@@ -509,6 +513,10 @@ class _SignPainter extends CustomPainter {
       case _Sign.lines:
         for (final (y, wide) in [(7.0, 9.0), (12.0, 6.0), (17.0, 3.0)]) {
           canvas.drawLine(Offset(12 - wide, y), Offset(12 + wide, y), line);
+        }
+      case _Sign.dots:
+        for (final x in [5.0, 12.0, 19.0]) {
+          canvas.drawCircle(Offset(x, 12), 1.8, Paint()..color = color);
         }
       case _Sign.plus:
         canvas
