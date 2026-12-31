@@ -166,6 +166,31 @@ void main() {
     );
   }
 
+  // The bar has a strip of its own for a tap on the status bar, which has no list.
+  testWidgets('they scroll a page under a bar', (t) async {
+    await show(
+      t,
+      web: true,
+      round: (list) => Stack(
+        children: [
+          list,
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: GlassNavigationBar(
+              title: const Text('Inbox'),
+              controller: page,
+            ),
+          ),
+        ],
+      ),
+    );
+    expect(await key(t, LogicalKeyboardKey.space), greaterThan(400));
+    expect(await key(t, LogicalKeyboardKey.pageUp), 0);
+    expect(await key(t, LogicalKeyboardKey.arrowDown), greaterThan(20));
+  }, variant: both);
+
   testWidgets('not under a sheet, an alert, a popover or a menu', (t) async {
     var open = false;
     late StateSetter set;
