@@ -70,7 +70,7 @@ class GlassListIndex extends StatelessWidget {
   Widget build(BuildContext context) {
     final way = Directionality.of(context);
     final bars = (padding ?? MediaQuery.paddingOf(context)).resolve(way);
-    final covers = UnderBar.of(context)?.covers;
+    final bar = UnderBar.of(context)?.reaches;
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {
@@ -82,7 +82,7 @@ class GlassListIndex extends StatelessWidget {
           minWidth: _wide,
           padding: bars,
           // Under a large title the list has more room at first than the bar takes once it is scrolled.
-          landing: covers == null ? null : math.min(covers, bars.top),
+          landing: bar == null ? null : math.min(bar, bars.top),
           markBuilder: (context, mark) => switch (mark.label) {
             final label? => Padding(
               padding: const EdgeInsets.symmetric(horizontal: _beside),

@@ -4382,12 +4382,16 @@ class GlassBarRoom extends StatefulWidget {
 class UnderBar extends InheritedWidget {
   const UnderBar._({
     required this.covers,
+    required this.reaches,
     required State room,
     required super.child,
   }) : _room = room as _GlassBarRoomState;
 
   /// How far down the bar reaches over a page that has scrolled.
   final double covers;
+
+  /// The same with what stays under the bar there: a search field, its scopes, a find bar.
+  final double reaches;
 
   final _GlassBarRoomState _room;
 
@@ -4406,7 +4410,8 @@ class UnderBar extends InheritedWidget {
   void ask(double room) => _room._strip(room);
 
   @override
-  bool updateShouldNotify(UnderBar old) => old.covers != covers;
+  bool updateShouldNotify(UnderBar old) =>
+      old.covers != covers || old.reaches != reaches;
 }
 
 class _GlassBarRoomState extends State<GlassBarRoom>
@@ -4440,7 +4445,8 @@ class _GlassBarRoomState extends State<GlassBarRoom>
     if (_nothing != _found!.none) setState(() {});
   }
 
-  Widget _page(BuildContext context, double top) {
+  // [under]: what stays under the bar's buttons once the page has scrolled.
+  Widget _page(BuildContext context, double top, {double under = 0}) {
     _pageAt = context as Element;
     _covers = math.min(top, GlassNavigationBar._buttonsTop(context) + 54);
     return NotificationListener<ScrollMetricsNotification>(
@@ -4451,6 +4457,7 @@ class _GlassBarRoomState extends State<GlassBarRoom>
       child: UnderBar._(
         room: this,
         covers: _covers,
+        reaches: math.min(top, _covers + under) + _stripped,
         child: widget.builder(context, top + _stripped),
       ),
     );
@@ -4613,8 +4620,11 @@ class _GlassBarRoomState extends State<GlassBarRoom>
         children: [
           _there(
             bar,
-            (context, there) =>
-                _page(context, gone + (high - gone) * there + scopes),
+            (context, there) => _page(
+              context,
+              gone + (high - gone) * there + scopes,
+              under: scopes,
+            ),
           ),
           Positioned(
             left: 0,
@@ -4688,7 +4698,15 @@ class _GlassBarRoomState extends State<GlassBarRoom>
                 }
                 final rest = gone + (high + field.out - gone) * there,
                     top = used + field.whole + field.scopes;
-                return _page(context, rest + (top - rest) * field.rise);
+                return _page(
+                  context,
+                  rest + (top - rest) * field.rise,
+                  under: field.searching
+                      ? double.infinity
+                      : field.stays
+                      ? field.whole
+                      : 0,
+                );
               },
             ),
           ),

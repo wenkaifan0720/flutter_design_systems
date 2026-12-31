@@ -13,6 +13,7 @@ import 'bars.dart';
 import 'fields.dart';
 import 'find.dart';
 import 'charts.dart';
+import 'members.dart';
 import 'people.dart';
 import 'previews.dart';
 import 'search.dart';
@@ -86,6 +87,7 @@ class _DemoState extends State<Demo> {
       _styles = StylesPage.addressed,
       _search = SearchPage.addressed,
       _find = FindPage.addressed,
+      _members = MembersPage.addressed,
       _previews = PreviewsPage.addressed,
       _joins = JoinsPage.addressed,
       _merging = MergingPage.addressed;
@@ -238,6 +240,11 @@ class _DemoState extends State<Demo> {
         onPressed: () => setState(() => _find = true),
       ),
       GlassMenuItem(
+        label: 'Members, by letter',
+        icon: const MembersIcon(),
+        onPressed: () => setState(() => _members = true),
+      ),
+      GlassMenuItem(
         label: 'Hold something',
         icon: const PreviewsIcon(),
         onPressed: () => setState(() => _previews = true),
@@ -328,6 +335,12 @@ class _DemoState extends State<Demo> {
         return FindPage(
           brightness: _brightness,
           onClose: () => setState(() => _find = false),
+        );
+      }
+      if (_members) {
+        return MembersPage(
+          brightness: _brightness,
+          onClose: () => setState(() => _members = false),
         );
       }
       if (_previews) {

@@ -19,6 +19,8 @@ void main() {
     bool slivers = true,
     bool large = false,
     bool labelled = true,
+    bool search = false,
+    bool stays = false,
     double keyboard = 0,
     double text = 1,
     bool desktop = false,
@@ -49,6 +51,8 @@ void main() {
               bar: GlassNavigationBar(
                 title: const Text('People'),
                 large: large,
+                search: search ? const GlassToolbarSearch() : null,
+                searchStays: stays,
               ),
               builder: (context, top) {
                 final room = EdgeInsets.only(top: top, bottom: 34);
@@ -144,6 +148,29 @@ void main() {
       expect(t.getCenter(mark('A')), before, reason: 'the letters stay');
     }, variant: iPhone);
   }
+
+  testWidgets('a search under the title covers no head', (t) async {
+    await page(t);
+    final under = headOf(t, 'A');
+    for (final large in [true, false]) {
+      for (final stays in [true, false]) {
+        await t.pumpWidget(const SizedBox());
+        await page(t, large: large, search: true, stays: stays);
+        for (final l in ['M', 'C', 'W', 'A']) {
+          await touch(t, l);
+          await t.pumpAndSettle();
+          final field = find.byType(EditableText).hitTestable();
+          final foot = field.evaluate().isEmpty ? 116 : t.getRect(field).bottom;
+          expect(
+            headOf(t, l),
+            closeTo(stays ? under + 54 : under, .1),
+            reason: '$l, large: $large, stays: $stays',
+          );
+          expect(headOf(t, l), greaterThan(foot), reason: l);
+        }
+      }
+    }
+  }, variant: iPhone);
 
   testWidgets('without a letter there is none, and the scroll bar is back', (
     t,

@@ -110,14 +110,17 @@ class ListIndexLists extends ChangeNotifier {
         list.land(after: after);
       }
     }
+    final near = clampDouble(
+      to,
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
     _jumping = true;
     position
-      ..jumpTo(
-        clampDouble(to, position.minScrollExtent, position.maxScrollExtent),
-      )
+      ..jumpTo(near)
       // Only with the rows there is it known how far it can go: this has it
-      // asked again then.
-      ..correctBy(to - position.pixels);
+      // asked again then. Not back to where a listener moved it from.
+      ..correctBy(to - near);
     SchedulerBinding.instance
       ..addPostFrameCallback((_) {
         _jumping = false;
