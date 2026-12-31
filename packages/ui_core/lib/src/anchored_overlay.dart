@@ -24,6 +24,7 @@ import 'internal/flutter_portal.dart';
 import 'internal/quiet_focus.dart';
 import 'internal/row_actions.dart';
 import 'internal/surface_focus.dart';
+import 'internal/way_left.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'open_request.dart';
@@ -883,7 +884,10 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   MenuController? _own;
   late final AnimationController _presence = AnimationController.unbounded(
     vsync: this,
-  );
+  )..addListener(_letGo);
+  // Its closing, and what takes it out of the overlay.
+  RawWayLeft? _left;
+  VoidCallback? _hide;
   late final FocusScopeNode _scope = FocusScopeNode(debugLabel: 'RawPopover');
   // The input, heard while it stands: a keyboard's focus shows a hover
   // card, a pointer's does not; a surface a pointer opened shows no focus.
@@ -1391,9 +1395,30 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       // Under reduced motion as short as a fade, whatever the look's own.
       effects: policy.reduceMotion,
     );
+    _left = target == 0
+        ? RawWayLeft(simulation, presence: _presence.value)
+        : null;
     return target == 0
         ? _presence.animateBackWith(simulation)
         : _presence.animateWith(simulation);
+  }
+
+  // Closing: once nothing more can be seen of its going, it is gone. It doesn't
+  // stand there until its spring has ended.
+  void _letGo() {
+    final elapsed = _presence.lastElapsedDuration;
+    if (elapsed == null ||
+        !(_left?.isOver(
+              _scope.context?.findRenderObject(),
+              presence: _presence.value,
+              elapsed: elapsed,
+            ) ??
+            false)) {
+      return;
+    }
+    _left = null;
+    _presence.stop();
+    _hide?.call();
   }
 
   void _onOpenRequested(Offset? position, VoidCallback showOverlay) {
@@ -1489,6 +1514,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       hideOverlay();
       return;
     }
+    _hide = hideOverlay;
     _run(0, widget.closeMotion ?? widget._token).whenComplete(() {
       if (mounted && _presence.value <= 0.001) hideOverlay();
     });
@@ -1496,6 +1522,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
 
   void _onClose() {
     _closing = false;
+    _left = null;
     _holds.clear();
     _leaveOuter();
     _hearEscape(false);

@@ -10,6 +10,8 @@
   field on the page has it. The button that opened it then gets the focus, so that Tab goes on from there.
 - When Escape closes a menu, a dialog or a sheet that a finger or a mouse opened with a `RawButton`, that button gets
   the focus. Nothing had it, and Tab began at the top of the page. This also works for a `PopupRoute` of your own.
+- A `RawPopover` that closes is gone as soon as nothing more of its movement can be seen. It stood there for up to a
+  sixth of a second longer.
 
 ## 3.22.0
 
