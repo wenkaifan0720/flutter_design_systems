@@ -2,6 +2,9 @@
 
 - `RawScrollPadding` tells the lists of a page how much of them its bars cover: at the top of the page, once it has scrolled, and now, while a
   large title goes. `RawScrollPadding.freeOf` is the part of a list that is free. A `RawListIndex` under one needs no `padding`.
+- **A `RawReorderableList` scrolls while the pointer is near the end of what its page's bars leave free**, faster the nearer it is, as a list on
+  iOS. It did only once the item was past the list's edge, so under a bar. The item stays in sight meanwhile.
+- When the number of items changes while one is dragged, the drag ends. Lifting the finger then threw an exception in a debug build.
 
 ## 3.25.0
 

@@ -2,6 +2,8 @@
 
 - **A `GlassRefreshControl` and a `GlassListIndex` under a `GlassBarRoom` know its bar by themselves.** Without an `edgeOffset` the spinner stood
   behind the bar. For lists of your own, `RawScrollPadding` of `ui_core` says how much the bar covers.
+- **A row that is put in order in a `GlassReorderableSection` scrolls its page before the finger is under a bar**, at the pace of iOS's lists. It did
+  only at the edge of the screen.
 
 ## 1.4.0
 
