@@ -27,6 +27,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'src/internal/opened.dart';
+
 /// Tests a slider with the keyboard: an arrow key takes a step, Page Up and Page Down a larger one, and Home and End go
 /// to the ends.
 ///
@@ -53,10 +55,10 @@ void testSliderKeys({
         ),
       ),
     );
-    await _rest(tester);
+    await restOf(tester);
     Future<double> press(LogicalKeyboardKey key) async {
       await tester.sendKeyEvent(key);
-      await _rest(tester);
+      await restOf(tester);
       return value;
     }
 
@@ -108,13 +110,13 @@ void testSliderEscape({
         ),
       ),
     );
-    await _rest(tester);
+    await restOf(tester);
     final box = tester.getRect(find.byKey(room));
     TestGesture? drag;
     // The track is somewhere in the slider's height, beside its label.
     for (var y = box.top + 4; value == 40 && y < box.bottom; y += 6) {
       await drag?.up();
-      await _rest(tester);
+      await restOf(tester);
       ends.clear();
       drag = await tester.startGesture(Offset(box.left + 140, y));
       for (var i = 0; i < 5; i++) {
@@ -124,19 +126,13 @@ void testSliderEscape({
     }
     expect(value, greaterThan(50), reason: 'The drag moved nothing.');
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await _rest(tester);
+    await restOf(tester);
     expect(value, 40, reason: 'The slider kept the value of the drag.');
     await drag!.moveBy(const Offset(40, 0));
     await tester.pump(const Duration(milliseconds: 16));
     await drag.up();
-    await _rest(tester);
+    await restOf(tester);
     expect(value, 40, reason: 'The pointer still moved the slider.');
     if (tellsEnd) expect(ends, [40], reason: 'What onChangeEnd heard.');
   }, variant: const TargetPlatformVariant({TargetPlatform.macOS}));
-}
-
-Future<void> _rest(WidgetTester tester) async {
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 500));
-  await tester.pump(const Duration(milliseconds: 500));
 }

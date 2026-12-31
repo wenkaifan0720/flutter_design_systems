@@ -23,6 +23,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'src/internal/opened.dart';
+
 /// Tests that the icons in the status bar are visible on the page below them, on iOS and Android.
 ///
 /// [app] puts a page in the design system's app, in light or dark mode. An empty page is tested, and each of [pages],
@@ -193,9 +195,7 @@ Future<Map<Object?, Object?>?> _show(
     () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
   );
   await tester.pumpWidget(RepaintBoundary(child: app));
-  for (var i = 0; i < 4; i++) {
-    await tester.pump(const Duration(milliseconds: 500));
-  }
+  await restOf(tester);
   return said;
 }
 

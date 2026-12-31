@@ -22,6 +22,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'src/internal/opened.dart';
+
 /// Tests that Tab reaches [name] once, at the selected destination, that the arrow keys, Home and End move between the
 /// destinations without opening one, that Enter opens the one with the focus, and that a screen reader hears tabs, as in
 /// ui_core's `RawAdaptiveShell`. `RawNavigationGroup` does all of this.
@@ -54,7 +56,7 @@ void testNavigationKeys(
         ),
       ),
     );
-    await navigation.rest();
+    await restOf(tester);
     return navigation;
   }
 
@@ -165,13 +167,7 @@ class _Navigation {
 
   Future<void> press(LogicalKeyboardKey key) async {
     await tester.sendKeyEvent(key);
-    await rest();
-  }
-
-  Future<void> rest() async {
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.pump(const Duration(milliseconds: 500));
+    await restOf(tester);
   }
 }
 

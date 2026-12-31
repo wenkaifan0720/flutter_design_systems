@@ -14,6 +14,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'src/internal/opened.dart';
+
 /// Tests that a right click opens the menu of a text field, and that the Menu key and Shift with F10 do so on Windows,
 /// where the arrow keys and Enter then choose a command and Escape leaves the text and the selection as they were.
 ///
@@ -54,11 +56,11 @@ void testFieldMenu({
     await tester.pumpWidget(
       app(Center(child: SizedBox(width: 320, child: field(text)))),
     );
-    await _rest(tester);
+    await restOf(tester);
     await tester.tap(find.byType(EditableText).first);
-    await _rest(tester);
+    await restOf(tester);
     text.value = chosen;
-    await _rest(tester);
+    await restOf(tester);
     return _said(tester);
   }
 
@@ -70,7 +72,7 @@ void testFieldMenu({
     if (shift) await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
     await tester.sendKeyEvent(key);
     if (shift) await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-    await _rest(tester);
+    await restOf(tester);
   }
 
   void expectClosed(WidgetTester tester, List<String> before) {
@@ -102,7 +104,7 @@ void testFieldMenu({
 
       text.value = chosen;
       copied = 'Rose';
-      await _rest(tester);
+      await restOf(tester);
       await key(tester, LogicalKeyboardKey.f10, shift: true);
       expect(
         _said(tester).length,
@@ -156,7 +158,7 @@ void testFieldMenu({
       await mouse.addPointer(location: word);
       await mouse.down(word);
       await mouse.up();
-      await _rest(tester);
+      await restOf(tester);
       expect(
         _said(tester).length,
         greaterThan(before.length),
@@ -166,7 +168,7 @@ void testFieldMenu({
       final copy = _middleOf(tester, 'copy');
       expect(copy, isNotNull, reason: 'The menu has no Copy.');
       await tester.tapAt(copy!, kind: PointerDeviceKind.mouse);
-      await _rest(tester);
+      await restOf(tester);
       expect((text.text, copied), (chosen.text, 'garden'));
       expect(_said(tester), before, reason: 'The menu is still open.');
       semantics.dispose();
@@ -224,12 +226,5 @@ void _visit(
     if (root != null) {
       visit(root, Matrix4.diagonal3Values(ratio, ratio, 1));
     }
-  }
-}
-
-Future<void> _rest(WidgetTester tester) async {
-  await tester.pump();
-  for (var i = 0; i < 4; i++) {
-    await tester.pump(const Duration(milliseconds: 300));
   }
 }
