@@ -6,13 +6,16 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart'
+    show GlassSidebar;
 import 'package:liquid_glass_design_ui/src/ring.dart' show Ring;
 
 /// Tabs through all that is on the screen of [window]'s size, until it comes back to where it was, and says what is wrong with the keyboard's ring
 /// at each stop: the sides on which it is cut off or covered, or that there is none. [name] says where a stop is. Stops whose name starts with one
 /// of [covered] may have something over their ring, and those with one of [own] show the keyboard in a way of their own.
 ///
-/// A row that is chosen may have no ring, as in a Mac's lists: then it is in the accent while the keyboard is on it, and only then.
+/// A row that is chosen may have no ring, as in a Mac's lists: then it is in the accent while the keyboard is on it, or on a heading of the same
+/// sidebar, and only then.
 ///
 /// It can go a part of the way: on from a stop that [from] is true of, and as far as the first one that [until] is true of, or the page's first.
 /// Parts that begin where others end go all the way round together. With [once] it looks at the first stop of each [name] alone, for a look whose
@@ -75,7 +78,8 @@ Future<({int rings, List<String> faults})> walkRings(
     await pass(
       types ? const [100, 100, 100, 100, 100, 100] : const [16, 16, 560],
     );
-    if (left case (final row, final where)) {
+    if (left case (final row, final where)
+        when at == null || !_inOneSidebar(row, at)) {
       if (row.mounted && await _inAccent(t, row, accent, window)) {
         faults.add('$where: in the accent without the keyboard too');
       }
@@ -120,6 +124,21 @@ bool _isChosen(Element stop) {
     return chosen == null;
   });
   return chosen ?? false;
+}
+
+// Whether [row] and [stop] lie in the same sidebar.
+bool _inOneSidebar(Element row, Element stop) {
+  Element? sidebar(Element of) {
+    Element? found;
+    of.visitAncestorElements((a) {
+      if (a.widget is GlassSidebar) found = a;
+      return found == null;
+    });
+    return found;
+  }
+
+  final its = row.mounted ? sidebar(row) : null;
+  return its != null && its == sidebar(stop);
 }
 
 // Whether at least half of the row at [stop] is in the accent.
