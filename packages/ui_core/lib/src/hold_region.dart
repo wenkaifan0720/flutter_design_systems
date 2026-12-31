@@ -78,7 +78,11 @@ class RawHoldRegion extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<Duration>('delay', delay))
-      ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'));
+      ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
+      ..add(ObjectFlagProperty.has('onHoldStart', onHoldStart))
+      ..add(ObjectFlagProperty.has('onHoldUpdate', onHoldUpdate))
+      ..add(ObjectFlagProperty.has('onHoldEnd', onHoldEnd))
+      ..add(ObjectFlagProperty.has('onHoldCancel', onHoldCancel));
   }
 }
 
