@@ -334,6 +334,37 @@ void main() {
       await pull(t, Offset(box.left + box.width * .3, box.center.dy), 230);
       expect(level, greaterThan(.7));
       expect(find.text('First'), findsNothing);
+      // A finger that misses the knob does nothing, as with Apple's.
+      final there = level;
+      await pull(t, Offset(box.left + box.width * .2, box.center.dy), 230);
+      expect(level, there);
+      expect(find.text('First'), findsNothing);
+    });
+
+    testWidgets('what scrolls sideways takes a finger on a slider', (t) async {
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      await push(
+        t,
+        (context) => SingleChildScrollView(
+          controller: scroll,
+          scrollDirection: Axis.horizontal,
+          child: SizedBox(
+            width: 1200,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: SizedBox(
+                width: 300,
+                child: GlassSlider(value: .8, onChanged: (_) {}),
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final box = t.getRect(find.byType(GlassSlider));
+      await pull(t, Offset(box.left + 120, box.center.dy), -100);
+      expect(scroll.offset, greaterThan(60));
     });
 
     testWidgets('right to left it goes the other way', (t) async {
