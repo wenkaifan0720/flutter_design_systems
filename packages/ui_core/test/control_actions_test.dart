@@ -127,6 +127,23 @@ void main() {
     reader.dispose();
   });
 
+  testWidgets('a small button with nothing beside it has them', (tester) async {
+    final reader = tester.ensureSemantics();
+    for (final row in [
+      Row(children: [small()]),
+      Stack(children: [const SizedBox.expand(), small()]),
+      Row(children: [const Spacer(), more(small(), wanted: false)]),
+    ]) {
+      await tester.pumpWidget(placed(more(row)));
+      expect(heard(tester), ['Give: tap, long press, Copy']);
+    }
+    await tester.pumpWidget(
+      placed(more(Row(children: [const Text('Path'), small()]))),
+    );
+    expect(heard(tester), ['Path: long press, Copy', 'Give: tap']);
+    reader.dispose();
+  });
+
   testWidgets('words are one node with them', (tester) async {
     final reader = tester.ensureSemantics();
     await tester.pumpWidget(
