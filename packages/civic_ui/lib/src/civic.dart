@@ -23,6 +23,7 @@ export 'package:ui_core/ui_core.dart'
         RawTapTargetScope,
         RawTapTargets,
         RawTextField,
+        RawToastController,
         RawTypeface,
         RawWidgetsLocalizations;
 

@@ -4,6 +4,7 @@
 
 - A quick push turns a `MinimalSwitch`, also when it ends before the middle.
 - `minimalChartPalette` takes a `count`: the colours for so many series, no two of them alike.
+- `showMinimalSnackBar` returns the message: `dismiss()` closes it, and `closed` completes when it is gone.
 
 ### Changed
 

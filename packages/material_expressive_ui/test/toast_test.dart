@@ -861,4 +861,18 @@ void main() {
       await tester.pumpAndSettle();
     });
   });
+
+  testWidgets('what it returns closes the toast', (tester) async {
+    const page = ValueKey('page');
+    await tester.pumpWidget(host((_) => const SizedBox(key: page)));
+    final toast = showExpressiveSnackBar(
+      tester.element(find.byKey(page)),
+      'Saved',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Saved'), findsOneWidget);
+    toast.dismiss();
+    await tester.pumpAndSettle();
+    expect(find.text('Saved'), findsNothing);
+  });
 }

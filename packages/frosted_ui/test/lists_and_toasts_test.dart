@@ -243,4 +243,18 @@ void main() {
       await settle(tester);
     });
   });
+
+  testWidgets('what it returns closes the toast', (tester) async {
+    const page = ValueKey('page');
+    await tester.pumpWidget(_app(const SizedBox.expand(key: page)));
+    final toast = FrostedToast.show(
+      tester.element(find.byKey(page)),
+      const Text('Saved'),
+    )!;
+    await tester.pumpAndSettle();
+    expect(find.text('Saved'), findsOneWidget);
+    toast.dismiss();
+    await tester.pumpAndSettle();
+    expect(find.text('Saved'), findsNothing);
+  });
 }

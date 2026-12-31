@@ -28,7 +28,10 @@ abstract final class LedgerToast {
   /// Shows [message].
   ///
   /// [actionLabel] and [onActionPressed] add a button, which also closes the toast.
-  static void show(
+  ///
+  /// It returns the toast: `dismiss()` closes it, and `closed` completes when it is gone. In an app without a
+  /// [LedgerHost] it returns null for the first toast, which is shown a frame later.
+  static RawToastController? show(
     BuildContext context,
     String message, {
     Widget icon = const Icon(LucideIcons.check),
@@ -51,16 +54,13 @@ abstract final class LedgerToast {
       id: _oneAtATime,
       data: icon,
     );
-    if (toaster != null) {
-      toaster._show(toast, place);
-    } else {
-      // The fallback toaster builds next frame; the first toast waits for it.
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => _fallbacks[LedgerHost.navigatorOf(context).overlay!]
-            ?.currentState
-            ?._show(toast, place),
-      );
-    }
+    if (toaster != null) return toaster._show(toast, place);
+    // The fallback toaster builds next frame; the first toast waits for it.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _fallbacks[LedgerHost.navigatorOf(context).overlay!]?.currentState
+          ?._show(toast, place),
+    );
+    return null;
   }
 
   /// The id that every toast has, so that a new one replaces the last.
@@ -140,11 +140,11 @@ class _LedgerToasterState extends State<LedgerToaster> {
   final GlobalKey<RawToasterState> _toaster = GlobalKey();
   _Place _place = const _Place(LedgerChromeMetrics.toastFoot, false);
 
-  void _show(RawToast toast, _Place place) {
+  RawToastController? _show(RawToast toast, _Place place) {
     if (place.bottom != _place.bottom || place.wide != _place.wide) {
       setState(() => _place = place);
     }
-    _toaster.currentState?.show(toast);
+    return _toaster.currentState?.show(toast);
   }
 
   Widget _toast(BuildContext context, RawToastDetails d) {

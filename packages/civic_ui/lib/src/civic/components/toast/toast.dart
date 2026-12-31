@@ -72,7 +72,10 @@ class CivicToaster extends StatelessWidget {
 abstract final class CivicToast {
   /// Shows [message] for 6 seconds, or for 10 with a button ([actionLabel]). [duration] sets another time. A new
   /// message replaces the last.
-  static void show(
+  ///
+  /// It returns the toast: `dismiss()` closes it, and `closed` completes when it is gone. It returns null when there is
+  /// no [CivicToaster] above [context].
+  static RawToastController? show(
     BuildContext context,
     String message, {
     String? actionLabel,
@@ -81,7 +84,7 @@ abstract final class CivicToast {
   }) {
     final toaster = RawToaster.maybeOf(context);
     assert(toaster != null, 'No CivicToaster above this context.');
-    toaster?.show(
+    return toaster?.show(
       RawToast(
         id: _id,
         message: message,

@@ -50,4 +50,17 @@ void main() {
     // The timer that would have cleared it finds it already gone.
     await tester.pump(MinimalChromeMetrics.toastWithAction);
   });
+
+  testWidgets('what it returns closes the toast', (tester) async {
+    await tester.pumpWidget(_app((_) {}));
+    final toast = showMinimalSnackBar(
+      tester.element(find.text('Go')),
+      'Saved',
+    )!;
+    await tester.pumpAndSettle();
+    expect(find.text('Saved'), findsOneWidget);
+    toast.dismiss();
+    await tester.pumpAndSettle();
+    expect(find.text('Saved'), findsNothing);
+  });
 }

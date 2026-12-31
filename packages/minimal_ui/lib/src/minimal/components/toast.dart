@@ -28,10 +28,14 @@ import 'shell_frame.dart' show MinimalShellInsets;
 /// [actionLabel] and [onAction] add a button, such as "Undo"; the message then
 /// stays longer.
 ///
+/// It returns the message: `dismiss()` closes it, and `closed` completes when it
+/// is gone. In an app without a `MinimalHost` it returns null for the first
+/// message, which is shown a frame later.
+///
 /// ```dart
 /// showMinimalSnackBar(context, 'Habit archived', actionLabel: 'Undo', onAction: restore);
 /// ```
-void showMinimalSnackBar(
+RawToastController? showMinimalSnackBar(
   BuildContext context,
   String message, {
   Widget? icon,
@@ -46,7 +50,7 @@ void showMinimalSnackBar(
   final show = toaster == null
       ? _rootToaster(context, MinimalShellInsets.of(context))
       : toaster._show;
-  show(
+  return show(
     RawToast(
       message: message,
       actionLabel: actionLabel,
@@ -75,7 +79,10 @@ class _ToastLook {
 /// Shows the messages of an app without a [MinimalHost].
 final Expando<GlobalKey<_MinimalToasterState>> _fallbacks = Expando();
 
-void Function(RawToast toast) _rootToaster(BuildContext context, double floor) {
+RawToastController? Function(RawToast toast) _rootToaster(
+  BuildContext context,
+  double floor,
+) {
   final overlay = Overlay.of(context, rootOverlay: true);
   var key = _fallbacks[overlay];
   if (key == null) {
@@ -99,9 +106,12 @@ void Function(RawToast toast) _rootToaster(BuildContext context, double floor) {
   final known = key.currentState;
   if (known != null) return (toast) => known._show(toast, floor);
   // The entry builds next frame; the first toast waits for it.
-  return (toast) => WidgetsBinding.instance.addPostFrameCallback(
-    (_) => key?.currentState?._show(toast, floor),
-  );
+  return (toast) {
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => key?.currentState?._show(toast, floor),
+    );
+    return null;
+  };
 }
 
 /// The place where [showMinimalSnackBar] shows its messages. A `MinimalHost`
@@ -128,9 +138,9 @@ class _MinimalToasterState extends State<MinimalToaster> {
   // bar, which reports to no toaster below it.
   double _floor = 0;
 
-  void _show(RawToast toast, [double floor = 0]) {
+  RawToastController? _show(RawToast toast, [double floor = 0]) {
     if (floor != _floor) setState(() => _floor = floor);
-    _toaster.currentState?.show(toast);
+    return _toaster.currentState?.show(toast);
   }
 
   Widget _toast(BuildContext context, RawToastDetails v) {

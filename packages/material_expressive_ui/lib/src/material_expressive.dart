@@ -26,6 +26,7 @@ export 'package:ui_core/ui_core.dart' show RawTapTargetScope, RawTapTargets;
 export 'package:ui_core/ui_core.dart' show RawTextField;
 export 'package:ui_core/ui_core.dart'
     show RawThemeExtension, RawThemeExtensions;
+export 'package:ui_core/ui_core.dart' show RawToastController;
 export 'package:ui_core/ui_core.dart' show RawTypeface, RawTypefaceScope;
 
 export 'material_expressive/app.dart';
