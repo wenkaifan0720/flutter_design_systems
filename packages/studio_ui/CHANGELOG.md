@@ -46,6 +46,7 @@
 - A screen reader says whether the calendar of a `StudioDateTimePicker` is open, on the button that opens it.
 - In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
   buttons.
+- In a browser the first menu and the first sheet open without a pause. They look the same.
 
 ## 5.9.0
 

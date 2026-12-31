@@ -29,5 +29,6 @@ export 'src/studio/parts/strip.dart';
 export 'src/studio/parts/take_key.dart';
 export 'src/studio/parts/whole_words.dart';
 export 'src/studio/select.dart';
-export 'src/studio/surface.dart' hide StudioFlush;
+export 'src/studio/surface.dart'
+    hide StudioFlush, StudioSheetSurface, paintStudioEdgeLight;
 export 'src/studio/text_field.dart';

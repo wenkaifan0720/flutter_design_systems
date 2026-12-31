@@ -15,6 +15,7 @@ import 'feedback.dart';
 import 'parts/page_measure.dart';
 import 'navigation.dart';
 import 'overlays.dart';
+import 'select.dart' show StudioListBezel;
 import 'surface.dart';
 import 'theme.dart';
 import 'transitions.dart';
@@ -477,7 +478,7 @@ class StudioHost extends StatelessWidget {
               value: _statusBarOver(context.studioTheme.colors.chassis),
               child: ColoredBox(
                 color: context.studioTheme.colors.chassis,
-                child: child,
+                child: RawDrawAhead(pieces: const [_drawnAhead], child: child),
               ),
             ),
           ),
@@ -1361,3 +1362,19 @@ class StudioErrorState extends StatelessWidget {
       );
   }
 }
+
+// The panels of two open lists. A browser compiles a program for a part that fades in as a
+// whole, and one for the shadows of several parts drawn together. It would stop for them as
+// the first menu or sheet opens.
+Widget _drawnAhead(BuildContext context) => const Align(
+  alignment: Alignment.topLeft,
+  child: Wrap(
+    // Clear of each other's shadows.
+    spacing: 64,
+    runSpacing: 64,
+    children: [
+      StudioListBezel(child: SizedBox(width: 48, height: 48)),
+      StudioListBezel(child: SizedBox(width: 48, height: 48)),
+    ],
+  ),
+);
