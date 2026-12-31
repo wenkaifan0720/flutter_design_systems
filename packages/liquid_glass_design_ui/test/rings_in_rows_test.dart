@@ -5,7 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/ring.dart' show Ring;
 import 'package:ui_core/ui_core.dart'
-    show RawMeterPart, RawPartsMeterBar, RawPlatformScope, RawTreeController;
+    show
+        RawListSelection,
+        RawListSelectionItem,
+        RawMeterPart,
+        RawPartsMeterBar,
+        RawPlatformScope,
+        RawTreeController;
 
 import 'scene.dart';
 
@@ -122,6 +128,103 @@ void main() {
     expect(ring.bottom, lessThan(words.top));
   });
 
+  testWidgets('none on the accent of the one row the arrows choose, as in a '
+      'sidebar', (t) async {
+    bool shown(String name) => t
+        .widget<Ring>(
+          find.ancestor(of: find.text(name), matching: find.byType(Ring)).first,
+        )
+        .shown;
+
+    var chosen = 'Charger';
+    final list = StatefulBuilder(
+      builder: (context, setState) => SizedBox(
+        width: 400,
+        child: RawListSelection<String>(
+          values: const ['Passport', 'Charger', 'Book'],
+          selected: {chosen},
+          onChanged: (now) => setState(() => chosen = now.single),
+          child: GlassListSection(
+            children: [
+              for (final item in ['Passport', 'Charger', 'Book'])
+                RawListSelectionItem<String>(
+                  value: item,
+                  builder: (context, row) => GlassListRow(
+                    title: Text(item),
+                    selected: row.selected,
+                    focusNode: row.focusNode,
+                    onTap: row.press,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await show(t, list);
+    await go(t, find.text('Charger'));
+    expect(shown('Charger'), isFalse);
+    await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await t.pump(const Duration(milliseconds: 400));
+    expect(chosen, 'Book');
+    expect(shown('Book'), isFalse);
+
+    // A row that a Tab of its own reaches has it, chosen or not.
+    await show(
+      t,
+      SizedBox(
+        width: 400,
+        child: GlassListSection(
+          children: [
+            GlassListRow(
+              title: const Text('Alone'),
+              selected: true,
+              onTap: () {},
+            ),
+          ],
+        ),
+      ),
+    );
+    await go(t, find.text('Alone'));
+    expect(shown('Alone'), isTrue);
+
+    // In a table one chosen row has none, and of several the keyboard's does.
+    var keys = <LocalKey>{const ValueKey(0)};
+    await show(
+      t,
+      StatefulBuilder(
+        builder: (context, setState) => SizedBox(
+          width: 500,
+          height: 300,
+          child: GlassTable(
+            columns: const [
+              GlassTableColumn(label: Text('Order')),
+              GlassTableColumn(label: Text('Total')),
+            ],
+            multipleSelection: true,
+            selected: keys,
+            onSelectionChanged: (now) => setState(() => keys = now),
+            rows: [
+              for (var i = 0; i < 3; i++)
+                GlassTableRow(
+                  key: ValueKey(i),
+                  cells: [Text('order $i'), const Text('12')],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await go(t, find.text('order 0'));
+    expect(shown('order 0'), isFalse);
+    await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await t.pump(const Duration(milliseconds: 400));
+    expect(keys, hasLength(2));
+    expect(shown('order 1'), isTrue);
+  });
+
   testWidgets("within a sidebar's place", (t) async {
     await show(
       t,
@@ -155,7 +258,7 @@ void main() {
           .ancestor(of: find.text('Home'), matching: find.byType(DecoratedBox))
           .first,
     );
-    await go(t, find.text('Search'));
+    await go(t, find.text('Search'), then: LogicalKeyboardKey.arrowDown);
     final there = await see(t),
         fill = there.colour(home.center),
         foot = home.bottomCenter + const Offset(40, 0);

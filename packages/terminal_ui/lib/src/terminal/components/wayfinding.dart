@@ -1052,9 +1052,10 @@ class TermNavigationRail extends StatelessWidget {
       child: SizedBox(
         // The rail's width: seven cells, or its items' size.
         width: termControlSize(rest, Size(grid.cols(7), 0)).width,
-        child: Semantics(
-          container: true,
-          explicitChildNodes: true,
+        child: RawNavigationGroup(
+          mode: RawNavigationMode.rail,
+          selectedIndex: selectedIndex,
+          count: destinations.length,
           // Each item the rail's width: its fill and its reach.
           child: _RailColumn(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1066,19 +1067,22 @@ class TermNavigationRail extends StatelessWidget {
                     child: shell[i],
                   )
                 else
-                  RawButton(
-                    onPressed: onDestinationSelected == null
-                        ? null
-                        : () => onDestinationSelected!(i),
-                    selected: i == selectedIndex,
-                    semanticSelected: i == selectedIndex,
-                    semanticLabel: destinations[i].labelText,
-                    excludeSemantics: true,
-                    mouseCursor: termMouseCursor([
-                      style,
-                      TermTheme.of(context).components.sideBar,
-                    ], enabled: onDestinationSelected != null),
-                    builder: (context, states, _) => face(i, states),
+                  RawNavigationItem(
+                    index: i,
+                    child: RawButton(
+                      onPressed: onDestinationSelected == null
+                          ? null
+                          : () => onDestinationSelected!(i),
+                      selected: i == selectedIndex,
+                      semanticSelected: i == selectedIndex,
+                      semanticLabel: destinations[i].labelText,
+                      excludeSemantics: true,
+                      mouseCursor: termMouseCursor([
+                        style,
+                        TermTheme.of(context).components.sideBar,
+                      ], enabled: onDestinationSelected != null),
+                      builder: (context, states, _) => face(i, states),
+                    ),
                   ),
             ],
           ),

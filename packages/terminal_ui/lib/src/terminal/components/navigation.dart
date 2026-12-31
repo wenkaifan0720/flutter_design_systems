@@ -989,204 +989,216 @@ class TermNavigationBar extends StatelessWidget {
                 face(i, text, states, lead: lead, padded: padded),
             child: shell[i],
           )
-        : RawButton(
-            onPressed: onDestinationSelected == null
-                ? null
-                : () => onDestinationSelected!(i),
-            selected: i == selectedIndex,
-            semanticSelected: i == selectedIndex,
-            semanticLabel: destinations[i].labelText,
-            mouseCursor: termMouseCursor([
-              style,
-              TermTheme.of(context).components.navigationBar,
-            ], enabled: onDestinationSelected != null),
-            builder: (context, states, _) =>
-                face(i, text, states, lead: lead, padded: padded),
+        : RawNavigationItem(
+            index: i,
+            child: RawButton(
+              onPressed: onDestinationSelected == null
+                  ? null
+                  : () => onDestinationSelected!(i),
+              selected: i == selectedIndex,
+              semanticSelected: i == selectedIndex,
+              semanticLabel: destinations[i].labelText,
+              mouseCursor: termMouseCursor([
+                style,
+                TermTheme.of(context).components.navigationBar,
+              ], enabled: onDestinationSelected != null),
+              builder: (context, states, _) =>
+                  face(i, text, states, lead: lead, padded: padded),
+            ),
           );
-    return CustomPaint(
-      painter: _GroundWithRule(
-        ground: theme.surface,
-        rule: bar.sideColor ?? theme.rule,
-        stroke: termStrokeWidth(theme, grid),
-        top: true,
-      ),
-      child: SafeArea(
-        top: false,
-        child: LayoutBuilder(
-          builder: (context, c) {
-            final n = destinations.length;
-            // A window's number in the reader's digits, as its dates are.
-            final l = RawWidgetsLocalizations.of(context);
-            String number(int i) => termDigits(l, i + 1);
-            String mark(int i) => i == selectedIndex ? '*' : ' ';
-            // A window as a multiplexer lists it, its number and its name
-            // (`1:home`); where the line can't hold them all so, its name
-            // alone (`home`).
-            // A widget name stands in its words' place: an icon's two cells
-            // and the words a screen reader hears, kept whole.
-            String nameOf(TermNavigationDestination d) =>
-                termTextOf(d.label) ?? '  ${d.semanticLabel ?? ''}';
-            final numbered = [
-              for (var i = 0; i < n; i++)
-                '${number(i)}:${nameOf(destinations[i])}',
-            ];
-            final named = [for (final d in destinations) nameOf(d)];
-            // A slot's name with the current one's mark and a cell either
-            // side, so a slot keeps its width whichever is current.
-            List<double> wideOf(List<String> names) => [
-              for (final name in names) grid.widthOf('$name*') + grid.cols(2),
-            ];
-            final cells = c.maxWidth.isFinite ? grid.colsIn(c.maxWidth) : null;
-            // [spare] cells shared between the two ends and the names, so
-            // every name starts on the character grid: as many between each
-            // two names, as near an even share as leaves a cell at each end,
-            // and what is left to the ends, the start's half the larger (the
-            // last name's mark cell already stands blank at the end). So the
-            // names keep one beat along the line, where an odd cell between
-            // two of them read as a gap of its own, and the first never
-            // stands against the screen's edge while there is a cell to
-            // spare. Gap g stands before name g; gap n is the end's.
-            List<int> gapsFor(int spare) {
-              final even = (spare + n) ~/ (n + 1);
-              final between = n < 2
-                  ? 0
-                  : math.min(even, math.max(0, spare - 2) ~/ (n - 1));
-              final ends = spare - between * (n - 1);
-              return [
-                ends - ends ~/ 2,
-                for (var g = 1; g < n; g++) between,
-                ends ~/ 2,
+    return RawNavigationGroup(
+      mode: RawNavigationMode.bar,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
+      child: CustomPaint(
+        painter: _GroundWithRule(
+          ground: theme.surface,
+          rule: bar.sideColor ?? theme.rule,
+          stroke: termStrokeWidth(theme, grid),
+          top: true,
+        ),
+        child: SafeArea(
+          top: false,
+          child: LayoutBuilder(
+            builder: (context, c) {
+              final n = destinations.length;
+              // A window's number in the reader's digits, as its dates are.
+              final l = RawWidgetsLocalizations.of(context);
+              String number(int i) => termDigits(l, i + 1);
+              String mark(int i) => i == selectedIndex ? '*' : ' ';
+              // A window as a multiplexer lists it, its number and its name
+              // (`1:home`); where the line can't hold them all so, its name
+              // alone (`home`).
+              // A widget name stands in its words' place: an icon's two cells
+              // and the words a screen reader hears, kept whole.
+              String nameOf(TermNavigationDestination d) =>
+                  termTextOf(d.label) ?? '  ${d.semanticLabel ?? ''}';
+              final numbered = [
+                for (var i = 0; i < n; i++)
+                  '${number(i)}:${nameOf(destinations[i])}',
               ];
-            }
+              final named = [for (final d in destinations) nameOf(d)];
+              // A slot's name with the current one's mark and a cell either
+              // side, so a slot keeps its width whichever is current.
+              List<double> wideOf(List<String> names) => [
+                for (final name in names) grid.widthOf('$name*') + grid.cols(2),
+              ];
+              final cells = c.maxWidth.isFinite
+                  ? grid.colsIn(c.maxWidth)
+                  : null;
+              // [spare] cells shared between the two ends and the names, so
+              // every name starts on the character grid: as many between each
+              // two names, as near an even share as leaves a cell at each end,
+              // and what is left to the ends, the start's half the larger (the
+              // last name's mark cell already stands blank at the end). So the
+              // names keep one beat along the line, where an odd cell between
+              // two of them read as a gap of its own, and the first never
+              // stands against the screen's edge while there is a cell to
+              // spare. Gap g stands before name g; gap n is the end's.
+              List<int> gapsFor(int spare) {
+                final even = (spare + n) ~/ (n + 1);
+                final between = n < 2
+                    ? 0
+                    : math.min(even, math.max(0, spare - 2) ~/ (n - 1));
+                final ends = spare - between * (n - 1);
+                return [
+                  ends - ends ~/ 2,
+                  for (var g = 1; g < n; g++) between,
+                  ends ~/ 2,
+                ];
+              }
 
-            // A face of [text] and [pad] blank cells centred in a slot [slot]
-            // cells wide, to half a cell, so it starts on the character grid.
-            int lead(String text, int slot, {int pad = 2}) =>
-                (slot - grid.colsIn(grid.widthOf(text) + grid.cols(pad))) ~/ 2;
-            Widget? whole(List<String> names) {
-              final wide = wideOf(names);
-              // Equal cells, as Material's NavigationBar shares its width:
-              // each name in the middle of an equal slot of whole cells (to
-              // half a cell, so it starts on the character grid), the odd
-              // cells at the two ends, so the names stand evenly along the
-              // line whatever their lengths.
-              if (cells != null && n > 0) {
-                final each = cells ~/ n;
-                if (wide.every((w) => w <= grid.cols(each) + 0.01)) {
-                  final spare = cells - each * n;
-                  return Row(
-                    children: [
-                      SizedBox(width: grid.cols(spare ~/ 2)),
-                      for (var i = 0; i < n; i++)
-                        SizedBox(
-                          width: grid.cols(each),
-                          height: lines,
-                          child: item(
-                            i,
-                            '${names[i]}${mark(i)}',
-                            lead: (each - grid.colsIn(wide[i])) ~/ 2,
+              // A face of [text] and [pad] blank cells centred in a slot [slot]
+              // cells wide, to half a cell, so it starts on the character grid.
+              int lead(String text, int slot, {int pad = 2}) =>
+                  (slot - grid.colsIn(grid.widthOf(text) + grid.cols(pad))) ~/
+                  2;
+              Widget? whole(List<String> names) {
+                final wide = wideOf(names);
+                // Equal cells, as Material's NavigationBar shares its width:
+                // each name in the middle of an equal slot of whole cells (to
+                // half a cell, so it starts on the character grid), the odd
+                // cells at the two ends, so the names stand evenly along the
+                // line whatever their lengths.
+                if (cells != null && n > 0) {
+                  final each = cells ~/ n;
+                  if (wide.every((w) => w <= grid.cols(each) + 0.01)) {
+                    final spare = cells - each * n;
+                    return Row(
+                      children: [
+                        SizedBox(width: grid.cols(spare ~/ 2)),
+                        for (var i = 0; i < n; i++)
+                          SizedBox(
+                            width: grid.cols(each),
+                            height: lines,
+                            child: item(
+                              i,
+                              '${names[i]}${mark(i)}',
+                              lead: (each - grid.colsIn(wide[i])) ~/ 2,
+                            ),
                           ),
-                        ),
-                    ],
-                  );
+                      ],
+                    );
+                  }
                 }
+                // Else from the start, a cell or more off each of the screen's
+                // edges, so the current one's block never meets one.
+                final sum = wide.fold(0.0, (a, w) => a + w);
+                if (cells != null && sum + grid.cols(2) > c.maxWidth + 0.01) {
+                  return null;
+                }
+                final gaps = gapsFor(
+                  cells == null ? 0 : grid.colsIn(c.maxWidth - sum),
+                );
+                return Row(
+                  children: [
+                    for (var i = 0; i < n; i++) ...[
+                      SizedBox(width: grid.cols(gaps[i])),
+                      SizedBox(
+                        width: wide[i],
+                        height: lines,
+                        child: item(i, '${names[i]}${mark(i)}'),
+                      ),
+                    ],
+                  ],
+                );
               }
-              // Else from the start, a cell or more off each of the screen's
-              // edges, so the current one's block never meets one.
-              final sum = wide.fold(0.0, (a, w) => a + w);
-              if (cells != null && sum + grid.cols(2) > c.maxWidth + 0.01) {
-                return null;
-              }
-              final gaps = gapsFor(
-                cells == null ? 0 : grid.colsIn(c.maxWidth - sum),
+
+              final fits = whole(numbered);
+              if (fits != null) return fits;
+              // Where the numbers and names don't fit, the names stand alone,
+              // whole where the line holds them: each with a cell either side
+              // (and the line a cell off each screen edge), else with the cell
+              // after it alone and one at the line's start,
+              // so the current one's block loses its blank edges but every
+              // name still stands a cell from the next and from the screen's
+              // edge. Where they still don't fit, the longest are cut first, to
+              // one width of whole cells, and the cells left over go to the cut
+              // names nearest whole. A cut one ends in "…" after a whole
+              // letter. Every slot stays a finger's width where the line has
+              // room, and the line stays one line, as Material's NavigationBar
+              // never takes two.
+              final line = cells!;
+              final finger = grid.colsIn(
+                grid.ceil(RawTapTargets.of(context).sizeOn()).width,
               );
+              List<int> wantFor(int pad) => [
+                for (final name in named)
+                  math.max(grid.colsIn(grid.widthOf('$name*')) + pad, finger),
+              ];
+              var pad = 2;
+              var want = wantFor(pad);
+              var room = line;
+              if (want.fold(0, (a, w) => a + w) + 2 > room) {
+                pad = 1;
+                want = wantFor(pad);
+                room = line - 1;
+              }
+              int total(int cap) =>
+                  want.fold(0, (a, w) => a + math.min(w, cap));
+              var cap = want.fold(0, math.max);
+              while (cap > 0 && total(cap) > room) {
+                cap--;
+              }
+              final take = [for (final w in want) math.min(w, cap)];
+              var left = room - total(cap);
+              final cut = [
+                for (var i = 0; i < n; i++)
+                  if (want[i] > cap) i,
+              ]..sort((a, b) => want[a] != want[b] ? want[a] - want[b] : a - b);
+              for (final i in cut) {
+                if (left == 0) break;
+                take[i]++;
+                left--;
+              }
+              final gaps = gapsFor(left);
+              if (pad == 1) gaps[0]++;
               return Row(
                 children: [
                   for (var i = 0; i < n; i++) ...[
                     SizedBox(width: grid.cols(gaps[i])),
                     SizedBox(
-                      width: wide[i],
+                      width: grid.cols(take[i]),
                       height: lines,
-                      child: item(i, '${names[i]}${mark(i)}'),
+                      child: Builder(
+                        builder: (context) {
+                          final text =
+                              '${_cutTo(grid, named[i], take[i] - 1 - pad)}'
+                              '${mark(i)}';
+                          return item(
+                            i,
+                            text,
+                            padded: pad == 2,
+                            lead: lead(text, take[i], pad: pad),
+                          );
+                        },
+                      ),
                     ),
                   ],
                 ],
               );
-            }
-
-            final fits = whole(numbered);
-            if (fits != null) return fits;
-            // Where the numbers and names don't fit, the names stand alone,
-            // whole where the line holds them: each with a cell either side
-            // (and the line a cell off each screen edge), else with the cell
-            // after it alone and one at the line's start,
-            // so the current one's block loses its blank edges but every
-            // name still stands a cell from the next and from the screen's
-            // edge. Where they still don't fit, the longest are cut first, to
-            // one width of whole cells, and the cells left over go to the cut
-            // names nearest whole. A cut one ends in "…" after a whole
-            // letter. Every slot stays a finger's width where the line has
-            // room, and the line stays one line, as Material's NavigationBar
-            // never takes two.
-            final line = cells!;
-            final finger = grid.colsIn(
-              grid.ceil(RawTapTargets.of(context).sizeOn()).width,
-            );
-            List<int> wantFor(int pad) => [
-              for (final name in named)
-                math.max(grid.colsIn(grid.widthOf('$name*')) + pad, finger),
-            ];
-            var pad = 2;
-            var want = wantFor(pad);
-            var room = line;
-            if (want.fold(0, (a, w) => a + w) + 2 > room) {
-              pad = 1;
-              want = wantFor(pad);
-              room = line - 1;
-            }
-            int total(int cap) => want.fold(0, (a, w) => a + math.min(w, cap));
-            var cap = want.fold(0, math.max);
-            while (cap > 0 && total(cap) > room) {
-              cap--;
-            }
-            final take = [for (final w in want) math.min(w, cap)];
-            var left = room - total(cap);
-            final cut = [
-              for (var i = 0; i < n; i++)
-                if (want[i] > cap) i,
-            ]..sort((a, b) => want[a] != want[b] ? want[a] - want[b] : a - b);
-            for (final i in cut) {
-              if (left == 0) break;
-              take[i]++;
-              left--;
-            }
-            final gaps = gapsFor(left);
-            if (pad == 1) gaps[0]++;
-            return Row(
-              children: [
-                for (var i = 0; i < n; i++) ...[
-                  SizedBox(width: grid.cols(gaps[i])),
-                  SizedBox(
-                    width: grid.cols(take[i]),
-                    height: lines,
-                    child: Builder(
-                      builder: (context) {
-                        final text =
-                            '${_cutTo(grid, named[i], take[i] - 1 - pad)}'
-                            '${mark(i)}';
-                        return item(
-                          i,
-                          text,
-                          padded: pad == 2,
-                          lead: lead(text, take[i], pad: pad),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ],
-            );
-          },
+            },
+          ),
         ),
       ),
     );
@@ -1301,8 +1313,10 @@ class TermSideBar extends StatelessWidget {
           ? null
           : () => onDestinationSelected!(i),
     );
-    return Semantics(
-      explicitChildNodes: true,
+    return RawNavigationGroup(
+      mode: RawNavigationMode.sidebar,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: grid.cols(cells)),
         child: TermPane(
@@ -1332,7 +1346,7 @@ class TermSideBar extends StatelessWidget {
                       child: shell[i],
                     )
                   else
-                    row(i, pressable: true),
+                    RawNavigationItem(index: i, child: row(i, pressable: true)),
                 ...children,
               ],
             ),

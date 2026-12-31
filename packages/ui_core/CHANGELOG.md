@@ -77,6 +77,15 @@
   value, such as "3 files left".
 - `RawSelectKeys` gives the button of your own select the keys of a closed select: Down, Up and Alt with Down open the
   list, a letter opens it at the option that starts with it, and Alt with Up chooses the option that has the focus.
+- `RawNavigationGroup` with a `RawNavigationItem` round each destination gives a navigation bar, a rail or a sidebar that
+  stands without a `RawAdaptiveShell` what the shell's has: one Tab stop, arrow keys that move, Enter that opens, and tabs
+  with their position for a screen reader.
+- `RawListSelection` chooses the rows of a list with the keyboard and the mouse, as the lists of a desktop do: arrows,
+  typed letters, Shift for a range, Cmd or Ctrl for single rows, and Enter or a double click to open. It works in a list
+  that builds its rows as they come into view. The keyboard stays in the list when the page beside it has a `Navigator` of
+  its own, unless something in that page asks for the focus.
+- A double click on a row of a `RawDataTable` calls `onActivate`, also when the table is `selectable`.
+- `RawRowActions` offers the actions of a row to a screen reader, for a swipe of your own.
 
 ### Changed
 
@@ -105,6 +114,8 @@
   be seen, less one. They always went four on.
 - A `RawProgress` whose `semanticValue` is a number with a percent sign, such as "40%", is a progress bar for a
   screen reader too. It was a text.
+- A `RawTabGroup` with another control among its tabs is still a tab bar to a screen reader, and the control is beside it.
+  It was a plain group before.
 
 ### Fixed
 
@@ -152,6 +163,7 @@
   or an iPad they moved it as a finger that drags it does.
 - With the pointer on the bar of a `RawScrollArea`, a wheel and two fingers scroll the page as anywhere else on it. The wheel did nothing
   there, and the page went against the fingers.
+- In a `RawDataTable` a range chosen with Shift can be made smaller again. Rows that were in it once stayed selected.
 
 ## 3.23.0
 

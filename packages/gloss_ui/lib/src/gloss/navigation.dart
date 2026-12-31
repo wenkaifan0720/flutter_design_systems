@@ -1020,20 +1020,35 @@ class GlossNavigationBar extends StatelessWidget {
   );
 
   Widget _buildPart(BuildContext context) => _barFrame(context, [
-    for (final (i, d) in destinations.indexed)
-      _Place(
-        destination: d,
-        chosen: i == selectedIndex,
-        onPressed: () => onDestinationSelected(i),
-        face: (states) => _PocketFace(
-          destination: d,
-          states: states,
-          style: GlossStyle.layered([
-            style,
-            GlossTheme.of(context).navigationBarStyle,
-          ]),
-        ),
+    RawNavigationGroup(
+      mode: RawNavigationMode.bar,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, d) in destinations.indexed)
+            Expanded(
+              child: RawNavigationItem(
+                index: i,
+                child: _Place(
+                  destination: d,
+                  chosen: i == selectedIndex,
+                  onPressed: () => onDestinationSelected(i),
+                  face: (states) => _PocketFace(
+                    destination: d,
+                    states: states,
+                    style: GlossStyle.layered([
+                      style,
+                      GlossTheme.of(context).navigationBarStyle,
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
+    ),
   ], action);
 
   @override
@@ -1101,14 +1116,19 @@ class GlossNavigationRail extends StatelessWidget {
   static const double width = 88;
 
   @override
-  Widget build(BuildContext context) => glossPartBody(
-    context,
-    RawStyleOf([
-      style,
-      GlossTheme.of(context).navigationRailStyle,
-      GlossTheme.of(context).navigationStyle,
-    ], const {}),
-    _buildPart,
+  Widget build(BuildContext context) => RawNavigationGroup(
+    mode: RawNavigationMode.rail,
+    selectedIndex: selectedIndex,
+    count: destinations.length,
+    child: glossPartBody(
+      context,
+      RawStyleOf([
+        style,
+        GlossTheme.of(context).navigationRailStyle,
+        GlossTheme.of(context).navigationStyle,
+      ], const {}),
+      _buildPart,
+    ),
   );
 
   Widget _buildPart(BuildContext context) => _railFrame(
@@ -1116,17 +1136,20 @@ class GlossNavigationRail extends StatelessWidget {
     _places ??
         [
           for (final (i, d) in destinations.indexed)
-            _Place(
-              destination: d,
-              chosen: i == selectedIndex,
-              onPressed: () => onDestinationSelected(i),
-              face: (states) => _PocketFace(
+            RawNavigationItem(
+              index: i,
+              child: _Place(
                 destination: d,
-                states: states,
-                style: GlossStyle.layered([
-                  style,
-                  GlossTheme.of(context).navigationRailStyle,
-                ]),
+                chosen: i == selectedIndex,
+                onPressed: () => onDestinationSelected(i),
+                face: (states) => _PocketFace(
+                  destination: d,
+                  states: states,
+                  style: GlossStyle.layered([
+                    style,
+                    GlossTheme.of(context).navigationRailStyle,
+                  ]),
+                ),
               ),
             ),
         ],
@@ -1203,14 +1226,19 @@ class GlossSidebar extends StatelessWidget {
   static const double width = 248;
 
   @override
-  Widget build(BuildContext context) => glossPartBody(
-    context,
-    RawStyleOf([
-      style,
-      GlossTheme.of(context).sidebarStyle,
-      GlossTheme.of(context).navigationStyle,
-    ], const {}),
-    _buildPart,
+  Widget build(BuildContext context) => RawNavigationGroup(
+    mode: RawNavigationMode.sidebar,
+    selectedIndex: selectedIndex,
+    count: destinations.length,
+    child: glossPartBody(
+      context,
+      RawStyleOf([
+        style,
+        GlossTheme.of(context).sidebarStyle,
+        GlossTheme.of(context).navigationStyle,
+      ], const {}),
+      _buildPart,
+    ),
   );
 
   Widget _buildPart(BuildContext context) => _sideFrame(
@@ -1218,17 +1246,20 @@ class GlossSidebar extends StatelessWidget {
     _places ??
         [
           for (final (i, d) in destinations.indexed)
-            _Place(
-              destination: d,
-              chosen: i == selectedIndex,
-              onPressed: () => onDestinationSelected(i),
-              face: (states) => _SideFace(
+            RawNavigationItem(
+              index: i,
+              child: _Place(
                 destination: d,
-                states: states,
-                style: GlossStyle.layered([
-                  style,
-                  GlossTheme.of(context).sidebarStyle,
-                ]),
+                chosen: i == selectedIndex,
+                onPressed: () => onDestinationSelected(i),
+                face: (states) => _SideFace(
+                  destination: d,
+                  states: states,
+                  style: GlossStyle.layered([
+                    style,
+                    GlossTheme.of(context).sidebarStyle,
+                  ]),
+                ),
               ),
             ),
         ],

@@ -564,25 +564,33 @@ class BrutalNavigationBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final layers = [style, BrutalTheme.of(context).navigationBarStyle];
-    return _barLayout(context, layers, [
-      for (final (i, d) in destinations.indexed)
-        _Cell(
-          key: d.key,
-          pointer: false,
-          onPressed: () => onDestinationSelected(i),
-          chosen: i == selectedIndex,
-          semanticLabel: brutalTextOf(d.label),
-          layers: layers,
-          builder: (context, words, _, layered) => _barContent(
-            context,
-            d,
-            words,
-            layered,
-            among: destinations,
-            chosen: i == selectedIndex,
+    return RawNavigationGroup(
+      mode: RawNavigationMode.bar,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
+      child: _barLayout(context, layers, [
+        for (final (i, d) in destinations.indexed)
+          RawNavigationItem(
+            index: i,
+            child: _Cell(
+              key: d.key,
+              pointer: false,
+              onPressed: () => onDestinationSelected(i),
+              chosen: i == selectedIndex,
+              semanticLabel: brutalTextOf(d.label),
+              layers: layers,
+              builder: (context, words, _, layered) => _barContent(
+                context,
+                d,
+                words,
+                layered,
+                among: destinations,
+                chosen: i == selectedIndex,
+              ),
+            ),
           ),
-        ),
-    ]);
+      ]),
+    );
   }
 
   // A bar's cell's glyph over its name in capitals.
@@ -736,25 +744,33 @@ class BrutalNavigationRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final layers = [style, BrutalTheme.of(context).navigationRailStyle];
-    return _railLayout(context, layers, leading, [
-      for (final (i, d) in destinations.indexed)
-        _Cell(
-          key: d.key,
-          pointer: false,
-          onPressed: () => onDestinationSelected(i),
-          chosen: i == selectedIndex,
-          semanticLabel: brutalTextOf(d.label),
-          layers: layers,
-          builder: (context, words, _, layered) => _railContent(
-            context,
-            d,
-            words,
-            layered,
-            among: destinations,
-            chosen: i == selectedIndex,
+    return RawNavigationGroup(
+      mode: RawNavigationMode.rail,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
+      child: _railLayout(context, layers, leading, [
+        for (final (i, d) in destinations.indexed)
+          RawNavigationItem(
+            index: i,
+            child: _Cell(
+              key: d.key,
+              pointer: false,
+              onPressed: () => onDestinationSelected(i),
+              chosen: i == selectedIndex,
+              semanticLabel: brutalTextOf(d.label),
+              layers: layers,
+              builder: (context, words, _, layered) => _railContent(
+                context,
+                d,
+                words,
+                layered,
+                among: destinations,
+                chosen: i == selectedIndex,
+              ),
+            ),
           ),
-        ),
-    ]);
+      ]),
+    );
   }
 
   // A rail's cell's glyph over its name in capitals.
@@ -902,23 +918,31 @@ class BrutalSideNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final layers = [style, BrutalTheme.of(context).sideNavigationStyle];
-    return _sideLayout(context, layers, header, footer, [
-      for (final (i, d) in destinations.indexed)
-        _Cell(
-          key: d.key,
-          onPressed: () => onDestinationSelected(i),
-          chosen: i == selectedIndex,
-          semanticLabel: brutalTextOf(d.label),
-          layers: layers,
-          builder: (context, words, _, layered) => _sideContent(
-            context,
-            d,
-            words,
-            layered,
-            chosen: i == selectedIndex,
+    return RawNavigationGroup(
+      mode: RawNavigationMode.sidebar,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
+      child: _sideLayout(context, layers, header, footer, [
+        for (final (i, d) in destinations.indexed)
+          RawNavigationItem(
+            index: i,
+            child: _Cell(
+              key: d.key,
+              onPressed: () => onDestinationSelected(i),
+              chosen: i == selectedIndex,
+              semanticLabel: brutalTextOf(d.label),
+              layers: layers,
+              builder: (context, words, _, layered) => _sideContent(
+                context,
+                d,
+                words,
+                layered,
+                chosen: i == selectedIndex,
+              ),
+            ),
           ),
-        ),
-    ]);
+      ]),
+    );
   }
 
   // A side row's glyph beside its name.

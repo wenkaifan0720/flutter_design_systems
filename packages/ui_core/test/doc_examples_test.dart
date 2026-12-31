@@ -1172,6 +1172,38 @@ final Map<String, DocExample> _examples = {
       ],
     ),
   ),
+  'RawListSelection': (context) => RawListSelection<String>(
+    values: const ['Lima', 'Lisbon', 'Oslo'],
+    selected: const {'Lima'},
+    onChanged: (cities) {},
+    labelOf: (city) => city,
+    child: ListView(
+      children: [
+        for (final city in ['Lima', 'Lisbon', 'Oslo'])
+          RawListSelectionItem<String>(
+            value: city,
+            builder: (context, row) => RawButton(
+              focusNode: row.focusNode,
+              onPressed: row.press,
+              builder: (context, states, _) => Text(city),
+            ),
+          ),
+      ],
+    ),
+  ),
+  'RawListSelectionItem': (context) => RawListSelection<String>(
+    values: const ['Lima'],
+    selected: const {},
+    onChanged: (cities) {},
+    child: RawListSelectionItem<String>(
+      value: 'Lima',
+      builder: (context, row) => RawButton(
+        focusNode: row.focusNode,
+        onPressed: row.press,
+        builder: (context, states, _) => const Text('Lima'),
+      ),
+    ),
+  ),
   'RawTooltipFocusTrigger': (context) => RawTooltip(
     semanticsTooltip: 'Save the report',
     tooltipBuilder: (context, animation) => const Text('Save the report'),
@@ -1892,6 +1924,23 @@ final Map<String, DocExample> _examples = {
       ],
     );
   },
+  'RawNavigationGroup': (context) => RawNavigationGroup(
+    mode: RawNavigationMode.rail,
+    selectedIndex: 0,
+    count: 2,
+    child: Column(
+      children: [
+        for (final (i, name) in ['Home', 'Search'].indexed)
+          RawNavigationItem(
+            index: i,
+            child: RawButton(
+              onPressed: () {},
+              builder: (context, states, _) => Text(name),
+            ),
+          ),
+      ],
+    ),
+  ),
   'RawRovingFocusIntent': (context) {
     const vsync = TestVSync();
     final controller = _own(RawTabController(length: 2, vsync: vsync));

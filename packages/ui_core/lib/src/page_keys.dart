@@ -276,7 +276,6 @@ abstract final class _Keys {
         if (page._isInFront) page,
     ];
     if (front.isEmpty) return null;
-    final outer = {for (final page in front) page._outer};
     if (_pressed case final at?) {
       final under = [
         for (final page in front)
@@ -297,11 +296,26 @@ abstract final class _Keys {
       ];
       if (round.isNotEmpty) return _firstThatMoves(round, way);
     }
+    // The innermost pages count. One without a list, such as the strip of a
+    // status bar in a page's bar, leaves the keys to the page round it, unless it
+    // is larger than the list there.
+    final empty = {
+      for (final page in front)
+        if (_listsIn(page.context).isEmpty) page,
+    };
+    final outer = {
+      for (final page in front)
+        if (!empty.contains(page)) page._outer,
+    };
     final own = _largest([
       for (final page in front)
         if (!outer.contains(page)) ..._listsIn(page.context),
     ]);
-    return own != null && _moves(own, way) ? own : null;
+    return own != null &&
+            _moves(own, way) &&
+            !empty.any((page) => _areaOf(page.context) > _areaOf(own.context))
+        ? own
+        : null;
   }
 
   static ScrollableState? _firstThatMoves(
@@ -369,11 +383,7 @@ abstract final class _Keys {
                   !live.any((inner) => within[inner]!.contains(list)))
           list,
     ];
-    double areaOf(ScrollableState list) {
-      final size = _rectOf(list)!.size;
-      return size.width * size.height;
-    }
-
+    double areaOf(ScrollableState list) => _areaOf(list.context);
     apart.sort((a, b) => areaOf(b).compareTo(areaOf(a)));
     if (apart.isEmpty || !live.contains(apart.first)) return null;
     return apart.length > 1 && areaOf(apart[1]) > areaOf(apart.first) * 0.9
@@ -389,6 +399,13 @@ abstract final class _Keys {
     return box is RenderBox && box.attached && box.hasSize
         ? box.localToGlobal(Offset.zero) & box.size
         : null;
+  }
+
+  static double _areaOf(BuildContext context) {
+    final box = context.findRenderObject();
+    return box is RenderBox && box.hasSize
+        ? box.size.width * box.size.height
+        : 0;
   }
 
   // Whether a user can scroll [list] at all.

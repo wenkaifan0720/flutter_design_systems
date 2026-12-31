@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart'
+    show RawNavigationGroup, RawNavigationItem, RawNavigationMode;
 
 import '../chrome_metrics.dart';
 import '../parts/chosen_plate.dart';
@@ -95,79 +97,85 @@ class FrostedNavigationDrawer extends StatelessWidget {
     final actTab = FrostedNavigationBar.actTab(items.length, action: false);
     final name = brand;
     final select = onDestinationSelected;
+    final selected = profileCurrent || noneCurrent ? null : selectedIndex;
     // The sidebar is a bar of glass the page's backdrop runs on under,
     // edged by a hairline at its end.
-    return FrostedGlass(
-      material: solid ? FrostedMaterial.paint : FrostedMaterial.bar,
-      radius: BorderRadius.zero,
-      color: solid ? t.colorScheme.background : null,
-      ring: const Color(0x00000000),
-      sheen: const Color(0x00000000),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: BorderDirectional(
-            end: BorderSide(color: t.glass.sidebarEdge),
+    return RawNavigationGroup(
+      mode: RawNavigationMode.sidebar,
+      selectedIndex: selected,
+      count: items.length,
+      child: FrostedGlass(
+        material: solid ? FrostedMaterial.paint : FrostedMaterial.bar,
+        radius: BorderRadius.zero,
+        color: solid ? t.colorScheme.background : null,
+        ring: const Color(0x00000000),
+        sheen: const Color(0x00000000),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: BorderDirectional(
+              end: BorderSide(color: t.glass.sidebarEdge),
+            ),
           ),
-        ),
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            FrostedChromeMetrics.sideStart,
-            FrostedChromeMetrics.sideTop,
-            FrostedChromeMetrics.sideEnd + FrostedChromeMetrics.outline,
-            FrostedChromeMetrics.sideBottom,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: FrostedChromeMetrics.sideGap,
-            children: [
-              if (header case final header?)
-                header
-              else if (name != null)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: FrostedChromeMetrics.brandInset,
-                  ),
-                  child: SizedBox(
-                    height: FrostedChromeMetrics.brandHeight,
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: FrostedWordmark(name),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              FrostedChromeMetrics.sideStart,
+              FrostedChromeMetrics.sideTop,
+              FrostedChromeMetrics.sideEnd + FrostedChromeMetrics.outline,
+              FrostedChromeMetrics.sideBottom,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: FrostedChromeMetrics.sideGap,
+              children: [
+                if (header case final header?)
+                  header
+                else if (name != null)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: FrostedChromeMetrics.brandInset,
+                    ),
+                    child: SizedBox(
+                      height: FrostedChromeMetrics.brandHeight,
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: FrostedWordmark(name),
+                      ),
                     ),
                   ),
+                if (actTab != null)
+                  RawNavigationItem(
+                    index: actTab,
+                    child: FrostedSidebarAction(
+                      key: items[actTab].key,
+                      icon: items[actTab].icon,
+                      label: items[actTab].actionLabel ?? items[actTab].label,
+                      selected: actTab == selected,
+                      onPressed: select == null ? null : () => select(actTab),
+                    ),
+                  ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: FrostedChromeMetrics.navGap,
+                  children: [
+                    for (final (i, item) in items.indexed)
+                      if (i != actTab)
+                        RawNavigationItem(
+                          index: i,
+                          child: _Link(
+                            item: item,
+                            selected: i == selected,
+                            onTap: select == null ? null : () => select(i),
+                          ),
+                        ),
+                  ],
                 ),
-              if (actTab != null)
-                FrostedSidebarAction(
-                  key: items[actTab].key,
-                  icon: items[actTab].icon,
-                  label: items[actTab].actionLabel ?? items[actTab].label,
-                  selected:
-                      actTab == selectedIndex &&
-                      !profileCurrent &&
-                      !noneCurrent,
-                  onPressed: select == null ? null : () => select(actTab),
-                ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: FrostedChromeMetrics.navGap,
-                children: [
-                  for (final (i, item) in items.indexed)
-                    if (i != actTab)
-                      _Link(
-                        item: item,
-                        selected:
-                            i == selectedIndex &&
-                            !profileCurrent &&
-                            !noneCurrent,
-                        onTap: select == null ? null : () => select(i),
-                      ),
-                ],
-              ),
-              const Spacer(),
-              if (footer case final footer?)
-                footer
-              else if (account != null)
-                _Foot(account: account, current: profileCurrent),
-            ],
+                const Spacer(),
+                if (footer case final footer?)
+                  footer
+                else if (account != null)
+                  _Foot(account: account, current: profileCurrent),
+              ],
+            ),
           ),
         ),
       ),

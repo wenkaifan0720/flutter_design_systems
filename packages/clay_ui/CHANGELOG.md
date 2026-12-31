@@ -10,6 +10,9 @@
 - On a closed `ClaySelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that starts
   with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
 - Escape while you drag a `ClaySlider` or `ClayRangeSlider` puts it back where the drag began. It needs ui_core 3.24.0.
+- Tab reaches a `ClayNavigationBar`, a `ClayNavigationRail` and a `ClaySidebar` once, at the selected destination, the
+  arrow keys, Home and End move between the destinations, and a screen reader hears tabs with their position, as in a
+  `ClayScaffold`. It needs ui_core 3.24.0.
 
 ### Fixed
 

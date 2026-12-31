@@ -14,6 +14,8 @@
   starts with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
 - Escape while you drag a `StreamlineSlider` or `StreamlineRangeSlider` puts it back where the drag began. It needs
   ui_core 3.24.0.
+- Tab reaches a `StreamlineNavigationBar` and a `StreamlineNavigationRail` once, at the selected destination, and the
+  arrow keys, Home and End move between the destinations, as in the scaffold. It needs ui_core 3.24.0.
 
 ### Fixed
 

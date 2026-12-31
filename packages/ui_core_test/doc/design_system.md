@@ -25,6 +25,7 @@ sizes for a finger and for a mouse.
 | `menu_tab.dart` | `testTabLeavesMenu` | Tab closes an open menu or select and goes on to the control after its button, and Shift+Tab goes back to the button. |
 | `page_keys.dart` | `testPageKeys` | Page Up, Page Down, Home and End scroll a page, also with a button focused, and on iOS the arrow keys. Space presses the button, and nothing scrolls under a dialog. |
 | `typed_letters.dart` | `testTypedLetters`, `testTreeLetters` | A letter typed in a menu goes to the item that starts with it, and one typed in a tree to the row. |
+| `list_keys.dart` | `testListKeys` | In a list or sidebar with a selection a click gives it the keyboard, Up and Down select, a letter goes to a row, and Tab leaves it. |
 | `slider_keys.dart` | `testSliderKeys` | A slider takes the arrow keys, Page Up, Page Down, Home and End. |
 | `slider_keys.dart` | `testSliderEscape` | Escape takes back the drag of a slider: its value is again what it was, `onChangeEnd` hears it once, and the pointer moves nothing more. |
 | `progress_bar.dart` | `testProgressBars` | A screen reader hears a progress bar's name and how far the work is, and in a browser it is a progress bar there too. |

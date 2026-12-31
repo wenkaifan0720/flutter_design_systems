@@ -449,27 +449,31 @@ class SpectrumNavigationBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final layers = [style, SpectrumTheme.of(context).navigationStyle];
     final change = onDestinationSelected;
-    return RawTabGroup<int>(
-      groupValue: selectedIndex,
-      onChanged: change,
+    return RawNavigationGroup(
+      mode: RawNavigationMode.bar,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
       child: _Foot(
         layers: layers,
         child: _row([
           for (final (index, destination) in destinations.indexed)
-            RawTabGroupTab<int>(
-              value: index,
-              enabled: change != null,
-              mouseCursor: SpectrumPart.cursor(layers, enabled: change != null),
-              builder: (context, states, _) => Semantics(
-                label: _spoken(destination),
-                child: ExcludeSemantics(
-                  child: _Place(
-                    destination: destination,
-                    isOpen: index == selectedIndex,
-                    states: states,
-                    layers: layers,
-                    mode: RawNavigationMode.bar,
-                  ),
+            RawNavigationItem(
+              index: index,
+              child: RawButton(
+                onPressed: change == null ? null : () => change(index),
+                selected: index == selectedIndex,
+                semanticLabel: _spoken(destination),
+                excludeSemantics: true,
+                mouseCursor: SpectrumPart.cursor(
+                  layers,
+                  enabled: change != null,
+                ),
+                builder: (context, states, _) => _Place(
+                  destination: destination,
+                  isOpen: index == selectedIndex,
+                  states: states,
+                  layers: layers,
+                  mode: RawNavigationMode.bar,
                 ),
               ),
             ),
@@ -544,9 +548,10 @@ class SpectrumSideNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     final layers = [style, SpectrumTheme.of(context).navigationStyle];
     final change = onDestinationSelected;
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
+    return RawNavigationGroup(
+      mode: isCollapsed ? RawNavigationMode.rail : RawNavigationMode.sidebar,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
       child: _Column(
         layers: layers,
         isWide: !isCollapsed,
@@ -556,24 +561,26 @@ class SpectrumSideNavigation extends StatelessWidget {
           for (final (index, destination) in destinations.indexed)
             (isCollapsed ? _named : _plain)(
               destination,
-              RawButton(
-                onPressed: change == null ? null : () => change(index),
-                selected: index == selectedIndex,
-                semanticSelected: index == selectedIndex,
-                semanticLabel: _spoken(destination),
-                excludeSemantics: true,
-                mouseCursor: SpectrumPart.cursor(
-                  layers,
-                  enabled: change != null,
-                ),
-                builder: (context, states, _) => _Place(
-                  destination: destination,
-                  isOpen: index == selectedIndex,
-                  states: states,
-                  layers: layers,
-                  mode: isCollapsed
-                      ? RawNavigationMode.rail
-                      : RawNavigationMode.sidebar,
+              RawNavigationItem(
+                index: index,
+                child: RawButton(
+                  onPressed: change == null ? null : () => change(index),
+                  selected: index == selectedIndex,
+                  semanticLabel: _spoken(destination),
+                  excludeSemantics: true,
+                  mouseCursor: SpectrumPart.cursor(
+                    layers,
+                    enabled: change != null,
+                  ),
+                  builder: (context, states, _) => _Place(
+                    destination: destination,
+                    isOpen: index == selectedIndex,
+                    states: states,
+                    layers: layers,
+                    mode: isCollapsed
+                        ? RawNavigationMode.rail
+                        : RawNavigationMode.sidebar,
+                  ),
                 ),
               ),
             ),

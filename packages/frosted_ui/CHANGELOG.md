@@ -23,6 +23,9 @@
   with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
 - Escape while you drag a `FrostedSlider` or `FrostedRangeSlider` puts it back where the drag began. It needs ui_core
   3.24.0.
+- Tab reaches a `FrostedNavigationBar`, a `FrostedNavigationRail` and a `FrostedNavigationDrawer` once, at the selected
+  destination, the arrow keys, Home and End move between the destinations, and a screen reader hears tabs with their
+  position, as in a `FrostedAppShell`. It needs ui_core 3.24.0.
 
 ### Fixed
 

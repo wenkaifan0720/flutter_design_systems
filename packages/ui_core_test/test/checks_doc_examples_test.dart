@@ -22,10 +22,12 @@ import 'package:ui_core_test/guidelines.dart';
 import 'package:ui_core_test/hint.dart';
 import 'package:ui_core_test/key_signs.dart';
 import 'package:ui_core_test/large_parts.dart';
+import 'package:ui_core_test/list_keys.dart';
 import 'package:ui_core_test/menu_tab.dart';
 import 'package:ui_core_test/message_in_view.dart';
 import 'package:ui_core_test/month_swipe.dart';
 import 'package:ui_core_test/named_date_ranges.dart';
+import 'package:ui_core_test/navigation_keys.dart';
 import 'package:ui_core_test/no_english_left.dart';
 import 'package:ui_core_test/page_keyboard.dart';
 import 'package:ui_core_test/page_keys.dart';
@@ -1303,6 +1305,39 @@ void _progressBars() {
   );
 }
 
+/// A list with a selection.
+class PlannerList extends StatelessWidget {
+  /// A list.
+  const PlannerList({
+    super.key,
+    required this.items,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  /// The rows.
+  final List<String> items;
+
+  /// The selected row.
+  final String? selected;
+
+  /// Told of a selected row.
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) =>
+      Column(children: [for (final item in items) Text(item)]);
+}
+
+/// The list_keys library's example.
+void _listKeys() {
+  testListKeys(
+    app: (home) => PlannerApp(home: home),
+    list: (items, selected, onSelected) =>
+        PlannerList(items: items, selected: selected, onSelected: onSelected),
+  );
+}
+
 /// A list whose rows can be moved.
 class PlannerReorderableList extends StatelessWidget {
   /// A list.
@@ -1340,6 +1375,44 @@ void _menuTab() {
       'a menu': () =>
           PlannerMenu(label: 'Sort', items: [('Name', () {}), ('Date', () {})]),
     },
+  );
+}
+
+/// A column with the app's destinations.
+class PlannerRail extends StatelessWidget {
+  /// A rail.
+  const PlannerRail({
+    super.key,
+    required this.labels,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+  });
+
+  /// The names of the destinations.
+  final List<String> labels;
+
+  /// The index of the selected one.
+  final int selectedIndex;
+
+  /// Told of the one that was pressed.
+  final ValueChanged<int> onDestinationSelected;
+
+  @override
+  Widget build(BuildContext context) =>
+      Column(children: [for (final label in labels) Text(label)]);
+}
+
+/// The navigation_keys library's example.
+void _navigationKeys() {
+  testNavigationKeys(
+    'the rail',
+    app: (labels, selected, onSelected) => PlannerApp(
+      home: PlannerRail(
+        labels: labels,
+        selectedIndex: selected,
+        onDestinationSelected: onSelected,
+      ),
+    ),
   );
 }
 
@@ -2094,10 +2167,12 @@ void main() {
     expect(_closing, isNotNull);
     expect(_escape, isNotNull);
     expect(_typedLetters, isNotNull);
+    expect(_listKeys, isNotNull);
     expect(_sliderKeys, isNotNull);
     expect(_progressBars, isNotNull);
     expect(_rowMoves, isNotNull);
     expect(_menuTab, isNotNull);
+    expect(_navigationKeys, isNotNull);
     expect(_pageKeys, isNotNull);
     expect(_monthSwipe, isNotNull);
     expect(_fieldMenu, isNotNull);

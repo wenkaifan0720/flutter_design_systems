@@ -12,6 +12,11 @@
 - Escape while you drag an `AntSlider` or `AntRangeSlider` puts it back where the drag began. It needs ui_core 3.24.0.
 - An `AntMenu` in an `AntSider` is collapsed when the sider is. Give `collapsed` only to a menu that differs from its
   sider.
+- An `AntMenu` in an `AntSider` is collapsed when the sider is. `AntMenu.collapsed` is null by default for that; set it
+  only for a menu that differs from its sider.
+- The arrow keys, Home and End move between the tabs of an `AntTabBar` without opening one, Enter opens the one with the
+  focus, and a screen reader hears its position, as in an `AntLayout` with `branches`. The arrow keys opened a tab
+  before. It needs ui_core 3.24.0.
 
 ### Fixed
 

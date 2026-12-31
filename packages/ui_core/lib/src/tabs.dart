@@ -13,8 +13,8 @@ import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart';
 import 'roving_focus.dart';
+import 'internal/tab_bar_semantics.dart';
 import 'internal/own_place.dart';
-import 'internal/semantics_proxy.dart';
 import 'tap_target.dart';
 
 /// Holds which tab is selected. Give the same one to a [RawTabBar] and a
@@ -350,7 +350,7 @@ class RawTabGroup<T> extends StatelessWidget {
       context.dependOnInheritedWidgetOfExactType<_TabGroupScope<T>>()?.group;
 
   @override
-  Widget build(BuildContext context) => _TabBarSemantics(
+  Widget build(BuildContext context) => TabBarSemantics(
     label: semanticLabel,
     textDirection: Directionality.maybeOf(context),
     child: RawRovingFocusGroup(
@@ -381,86 +381,6 @@ class RawTabGroup<T> extends StatelessWidget {
         ),
       )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
-  }
-}
-
-// The group's node: a tab bar while every node under it is a tab (Flutter
-// fails a tab bar holding anything else), else a plain group.
-class _TabBarSemantics extends SingleChildRenderObjectWidget {
-  const _TabBarSemantics({
-    required this.label,
-    required this.textDirection,
-    required super.child,
-  });
-
-  final String? label;
-  final TextDirection? textDirection;
-
-  @override
-  _RenderTabBarSemantics createRenderObject(BuildContext context) =>
-      _RenderTabBarSemantics(label, textDirection);
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderTabBarSemantics renderObject,
-  ) {
-    renderObject
-      ..label = label
-      ..wordsDirection = textDirection;
-  }
-}
-
-class _RenderTabBarSemantics extends RenderSemanticsProxy {
-  _RenderTabBarSemantics(this._label, this._wordsDirection);
-
-  String? _label;
-  set label(String? value) {
-    if (value == _label) return;
-    _label = value;
-    markNeedsSemanticsUpdate();
-  }
-
-  // The direction of the words it adds (its label).
-  TextDirection? _wordsDirection;
-  set wordsDirection(TextDirection? value) {
-    if (value == _wordsDirection) return;
-    _wordsDirection = value;
-    markNeedsSemanticsUpdate();
-  }
-
-  @override
-  void describeSemanticsConfiguration(SemanticsConfiguration config) {
-    super.describeSemanticsConfiguration(config);
-    config
-      ..isSemanticBoundary = true
-      ..role = SemanticsRole.tabBar;
-    final label = _label;
-    if (label != null) {
-      config
-        ..label = label
-        ..textDirection = _wordsDirection;
-    }
-  }
-
-  @override
-  void assembleSemanticsNode(
-    SemanticsNode node,
-    SemanticsConfiguration config,
-    Iterable<SemanticsNode> children,
-  ) {
-    // The nodes under it are built by now; a tab's role may come from a
-    // node merged into it, so read each as Flutter's check does.
-    final tabs =
-        children.isNotEmpty &&
-        children.every(
-          (child) => child.getSemanticsData().role == SemanticsRole.tab,
-        );
-    super.assembleSemanticsNode(
-      node,
-      tabs ? config : (config.copy()..role = SemanticsRole.none),
-      children,
-    );
   }
 }
 

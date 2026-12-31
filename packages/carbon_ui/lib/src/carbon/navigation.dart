@@ -458,15 +458,18 @@ List<Widget> _ownItems(
   for (final (i, d) in destinations.indexed)
     KeyedSubtree(
       key: d.key,
-      child: RawButton(
-        mouseCursor: cursor,
-        onPressed: () => onSelected(i),
-        selected: i == selectedIndex,
-        semanticSelected: i == selectedIndex,
-        semanticLabel: d.semanticLabel ?? d.label,
-        excludeSemantics: true,
-        builder: (context, states, _) =>
-            face(context, d, states, i == selectedIndex),
+      child: RawNavigationItem(
+        index: i,
+        child: RawButton(
+          mouseCursor: cursor,
+          onPressed: () => onSelected(i),
+          selected: i == selectedIndex,
+          semanticSelected: i == selectedIndex,
+          semanticLabel: d.semanticLabel ?? d.label,
+          excludeSemantics: true,
+          builder: (context, states, _) =>
+              face(context, d, states, i == selectedIndex),
+        ),
       ),
     ),
 ];
@@ -573,7 +576,12 @@ class CarbonNavigationBar extends StatelessWidget {
       ),
     );
     if (_items != null) return strip;
-    return Semantics(container: true, explicitChildNodes: true, child: strip);
+    return RawNavigationGroup(
+      mode: RawNavigationMode.bar,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
+      child: strip,
+    );
   }
 
   @override
@@ -674,30 +682,35 @@ class CarbonNavigationRail extends StatelessWidget {
           carbonCursor(layers),
         );
     // Carbon's side nav: on the background.
-    return CarbonRule(
-      color: _navLine(layered, const Color(0x00000000)),
-      width: layered.side?.width ?? 1,
-      side: CarbonSide.end,
-      child: ColoredBox(
-        color: layered.backgroundColor ?? theme.colors.background,
-        child: SizedBox(
-          width: wide,
-          child: Padding(
-            padding: room.copyWith(
-              top: media.padding.top + room.top,
-              bottom: media.padding.bottom + room.bottom,
-            ),
-            child: Column(
-              children: [
-                if (action != null) ...[
-                  action!,
-                  const SizedBox(height: CarbonSpacing.spacing06),
+    return RawNavigationGroup(
+      mode: RawNavigationMode.rail,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
+      child: CarbonRule(
+        color: _navLine(layered, const Color(0x00000000)),
+        width: layered.side?.width ?? 1,
+        side: CarbonSide.end,
+        child: ColoredBox(
+          color: layered.backgroundColor ?? theme.colors.background,
+          child: SizedBox(
+            width: wide,
+            child: Padding(
+              padding: room.copyWith(
+                top: media.padding.top + room.top,
+                bottom: media.padding.bottom + room.bottom,
+              ),
+              child: Column(
+                children: [
+                  if (action != null) ...[
+                    action!,
+                    const SizedBox(height: CarbonSpacing.spacing06),
+                  ],
+                  for (final (i, k) in items.indexed) ...[
+                    if (i > 0) const SizedBox(height: CarbonSpacing.spacing02),
+                    SizedBox(width: wide, child: k),
+                  ],
                 ],
-                for (final (i, k) in items.indexed) ...[
-                  if (i > 0) const SizedBox(height: CarbonSpacing.spacing02),
-                  SizedBox(width: wide, child: k),
-                ],
-              ],
+              ),
             ),
           ),
         ),
@@ -789,116 +802,120 @@ class CarbonSideNavigation extends StatelessWidget {
           carbonCursor(layers),
         );
     // Carbon's side nav: on the background.
-    return CarbonRule(
-      color: _navLine(layered, const Color(0x00000000)),
-      width: layered.side?.width ?? 1,
-      side: CarbonSide.end,
-      child: ColoredBox(
-        color: layered.backgroundColor ?? theme.colors.background,
-        child: SizedBox(
-          width: carbonIndicatorSize(
-            layered,
-            const Size(width, 0),
-            least: false,
-          ).width,
-          // A column too short for its places (twice the text, a short
-          // window) scrolls; a tall one keeps its footer at the foot. The
-          // foot takes the room the places leave, read from the scroll view
-          // with no intrinsic sizes, so a footer may lay out on a
-          // LayoutBuilder (a list row does).
-          child: LayoutBuilder(
-            builder: (context, box) {
-              const edge = EdgeInsets.symmetric(
-                horizontal: CarbonSpacing.spacing05,
-              );
-              final places = Padding(
-                padding: EdgeInsets.only(
-                  top:
-                      media.padding.top +
-                      (header == null ? CarbonSpacing.spacing05 : 0),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (header != null)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          start: CarbonSpacing.spacing05,
-                          end: CarbonSpacing.spacing05,
-                          bottom: CarbonSpacing.spacing05,
-                        ),
-                        // The app's name in the bar title's face, in a band
-                        // as tall as a desk's app bar with its capitals on
-                        // the band's middle, as the title's are: its
-                        // baseline is the page title's beside it.
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            minHeight: _deskBarHeight,
+    return RawNavigationGroup(
+      mode: RawNavigationMode.sidebar,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
+      child: CarbonRule(
+        color: _navLine(layered, const Color(0x00000000)),
+        width: layered.side?.width ?? 1,
+        side: CarbonSide.end,
+        child: ColoredBox(
+          color: layered.backgroundColor ?? theme.colors.background,
+          child: SizedBox(
+            width: carbonIndicatorSize(
+              layered,
+              const Size(width, 0),
+              least: false,
+            ).width,
+            // A column too short for its places (twice the text, a short
+            // window) scrolls; a tall one keeps its footer at the foot. The
+            // foot takes the room the places leave, read from the scroll view
+            // with no intrinsic sizes, so a footer may lay out on a
+            // LayoutBuilder (a list row does).
+            child: LayoutBuilder(
+              builder: (context, box) {
+                const edge = EdgeInsets.symmetric(
+                  horizontal: CarbonSpacing.spacing05,
+                );
+                final places = Padding(
+                  padding: EdgeInsets.only(
+                    top:
+                        media.padding.top +
+                        (header == null ? CarbonSpacing.spacing05 : 0),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (header != null)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                            start: CarbonSpacing.spacing05,
+                            end: CarbonSpacing.spacing05,
+                            bottom: CarbonSpacing.spacing05,
                           ),
-                          child: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: DefaultTextStyle(
-                              // Carbon's `.cds--header__name`: 14/20 semibold.
-                              style: theme.textTheme.headingCompact01.copyWith(
-                                height: 20 / 14,
-                              ),
-                              child: RawCapCenter(
-                                capHeightFactor:
-                                    theme.textTheme.textCapHeightFactor,
-                                child: header!,
+                          // The app's name in the bar title's face, in a band
+                          // as tall as a desk's app bar with its capitals on
+                          // the band's middle, as the title's are: its
+                          // baseline is the page title's beside it.
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              minHeight: _deskBarHeight,
+                            ),
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: DefaultTextStyle(
+                                // Carbon's `.cds--header__name`: 14/20 semibold.
+                                style: theme.textTheme.headingCompact01
+                                    .copyWith(height: 20 / 14),
+                                child: RawCapCenter(
+                                  capHeightFactor:
+                                      theme.textTheme.textCapHeightFactor,
+                                  child: header!,
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    if (action != null) ...[
-                      Padding(padding: edge, child: action),
-                      const SizedBox(height: CarbonSpacing.spacing06),
+                      if (action != null) ...[
+                        Padding(padding: edge, child: action),
+                        const SizedBox(height: CarbonSpacing.spacing06),
+                      ],
+                      ...items,
                     ],
-                    ...items,
-                  ],
-                ),
-              );
-              final foot = Padding(
-                padding: EdgeInsets.fromLTRB(
-                  CarbonSpacing.spacing05,
-                  0,
-                  CarbonSpacing.spacing05,
-                  media.padding.bottom + CarbonSpacing.spacing05,
-                ),
-                child: footer,
-              );
-              if (!box.hasBoundedHeight) {
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [places, foot],
+                  ),
                 );
-              }
-              return CustomScrollView(
-                slivers: [
-                  SliverToBoxAdapter(child: places),
-                  SliverLayoutBuilder(
-                    builder: (context, rest) => SliverToBoxAdapter(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: math.max(
-                            0,
-                            rest.viewportMainAxisExtent -
-                                rest.precedingScrollExtent,
+                final foot = Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    CarbonSpacing.spacing05,
+                    0,
+                    CarbonSpacing.spacing05,
+                    media.padding.bottom + CarbonSpacing.spacing05,
+                  ),
+                  child: footer,
+                );
+                if (!box.hasBoundedHeight) {
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [places, foot],
+                  );
+                }
+                return CustomScrollView(
+                  slivers: [
+                    SliverToBoxAdapter(child: places),
+                    SliverLayoutBuilder(
+                      builder: (context, rest) => SliverToBoxAdapter(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: math.max(
+                              0,
+                              rest.viewportMainAxisExtent -
+                                  rest.precedingScrollExtent,
+                            ),
                           ),
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [foot],
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [foot],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
-              );
-            },
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),

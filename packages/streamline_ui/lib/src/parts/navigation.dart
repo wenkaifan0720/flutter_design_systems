@@ -1081,26 +1081,24 @@ List<Widget> _placeButtons(
   ValueChanged<int>? onDestinationSelected,
   RawNavigationMode mode,
 ) {
-  final words = RawWidgetsLocalizations.of(context);
-  final n = destinations.length;
   return [
-    for (var i = 0; i < n; i++)
-      RawButton(
-        onPressed: onDestinationSelected == null
-            ? null
-            : () => onDestinationSelected(i),
-        selected: i == selectedIndex,
-        role: RawButtonRole.tab,
-        builder: (context, states, _) => Semantics(
-          label:
-              '${destinations[i].label}\n'
-              '${words.tabLabel(tabIndex: i + 1, tabCount: n)}',
-          child: ExcludeSemantics(
-            child: _Place(
-              destination: destinations[i],
-              states: states,
-              current: i == selectedIndex,
-              mode: mode,
+    for (var i = 0; i < destinations.length; i++)
+      RawNavigationItem(
+        index: i,
+        child: RawButton(
+          onPressed: onDestinationSelected == null
+              ? null
+              : () => onDestinationSelected(i),
+          selected: i == selectedIndex,
+          builder: (context, states, _) => Semantics(
+            label: destinations[i].label,
+            child: ExcludeSemantics(
+              child: _Place(
+                destination: destinations[i],
+                states: states,
+                current: i == selectedIndex,
+                mode: mode,
+              ),
             ),
           ),
         ),
@@ -1151,27 +1149,27 @@ class StreamlineNavigationBar extends StatelessWidget {
   final StreamlineStyle? style;
 
   @override
-  Widget build(BuildContext context) => dressed(
-    context,
-    [style, StreamlineTheme.of(context).navigationStyle],
-    _build,
-    ground: DressedGround.plate,
-    oneInk: true,
+  Widget build(BuildContext context) => RawNavigationGroup(
+    mode: RawNavigationMode.bar,
+    selectedIndex: selectedIndex,
+    count: destinations.length,
+    child: dressed(
+      context,
+      [style, StreamlineTheme.of(context).navigationStyle],
+      _build,
+      ground: DressedGround.plate,
+      oneInk: true,
+    ),
   );
 
-  Widget _build(BuildContext context) => Semantics(
-    container: true,
-    explicitChildNodes: true,
-    role: SemanticsRole.tabBar,
-    child: _BottomBar(
-      names: [for (final d in destinations) d.label],
-      places: _placeButtons(
-        context,
-        destinations,
-        selectedIndex,
-        onDestinationSelected,
-        RawNavigationMode.bar,
-      ),
+  Widget _build(BuildContext context) => _BottomBar(
+    names: [for (final d in destinations) d.label],
+    places: _placeButtons(
+      context,
+      destinations,
+      selectedIndex,
+      onDestinationSelected,
+      RawNavigationMode.bar,
     ),
   );
 
@@ -1233,33 +1231,31 @@ class StreamlineNavigationRail extends StatelessWidget {
   final StreamlineStyle? style;
 
   @override
-  Widget build(BuildContext context) => dressed(
-    context,
-    [style, StreamlineTheme.of(context).navigationStyle],
-    _build,
-    ground: DressedGround.plate,
-    oneInk: true,
+  Widget build(BuildContext context) => RawNavigationGroup(
+    mode: extended ? RawNavigationMode.sidebar : RawNavigationMode.rail,
+    selectedIndex: selectedIndex,
+    count: destinations.length,
+    child: dressed(
+      context,
+      [style, StreamlineTheme.of(context).navigationStyle],
+      _build,
+      ground: DressedGround.plate,
+      oneInk: true,
+    ),
   );
 
-  Widget _build(BuildContext context) => Semantics(
-    // A rail is no tab bar; a sidebar is the navigation menu, as the
-    // scaffold's are.
-    container: true,
-    explicitChildNodes: true,
-    label: extended ? RawWidgetsLocalizations.of(context).drawerLabel : null,
-    child: _Side(
-      wide: extended,
-      names: [for (final d in destinations) d.label],
-      header: extended ? header : null,
-      action: action,
-      footer: extended ? footer : null,
-      places: _placeButtons(
-        context,
-        destinations,
-        selectedIndex,
-        onDestinationSelected,
-        extended ? RawNavigationMode.sidebar : RawNavigationMode.rail,
-      ),
+  Widget _build(BuildContext context) => _Side(
+    wide: extended,
+    names: [for (final d in destinations) d.label],
+    header: extended ? header : null,
+    action: action,
+    footer: extended ? footer : null,
+    places: _placeButtons(
+      context,
+      destinations,
+      selectedIndex,
+      onDestinationSelected,
+      extended ? RawNavigationMode.sidebar : RawNavigationMode.rail,
     ),
   );
 

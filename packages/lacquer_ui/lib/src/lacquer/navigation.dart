@@ -610,28 +610,30 @@ List<Widget> _placeKeys(
   for (final (i, d) in destinations.indexed)
     KeyedSubtree(
       key: d.key,
-      child: RawButton(
-        onPressed: () => onDestinationSelected(i),
-        semanticLabel: lacquerTextOf(d.label),
-        semanticSelected: i == selectedIndex,
-        role: RawButtonRole.tab,
-        excludeSemantics: lacquerTextOf(d.label) != null,
-        builder: (context, states, _) => switch (mode) {
-          RawNavigationMode.bar => RawTapTargetPadding(
-            child: _stacked(context, d, states, i == selectedIndex, style),
-          ),
-          RawNavigationMode.rail || RawNavigationMode.top => SizedBox(
-            width: 80,
-            child: _stacked(context, d, states, i == selectedIndex, style),
-          ),
-          RawNavigationMode.sidebar => _row(
-            context,
-            d,
-            states,
-            i == selectedIndex,
-            style,
-          ),
-        },
+      child: RawNavigationItem(
+        index: i,
+        child: RawButton(
+          onPressed: () => onDestinationSelected(i),
+          semanticLabel: lacquerTextOf(d.label),
+          semanticSelected: i == selectedIndex,
+          excludeSemantics: lacquerTextOf(d.label) != null,
+          builder: (context, states, _) => switch (mode) {
+            RawNavigationMode.bar => RawTapTargetPadding(
+              child: _stacked(context, d, states, i == selectedIndex, style),
+            ),
+            RawNavigationMode.rail || RawNavigationMode.top => SizedBox(
+              width: 80,
+              child: _stacked(context, d, states, i == selectedIndex, style),
+            ),
+            RawNavigationMode.sidebar => _row(
+              context,
+              d,
+              states,
+              i == selectedIndex,
+              style,
+            ),
+          },
+        ),
       ),
     ),
 ];
@@ -675,9 +677,10 @@ class LacquerNavigationBar extends StatelessWidget {
   final LacquerStyle? style;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    container: true,
-    explicitChildNodes: true,
+  Widget build(BuildContext context) => RawNavigationGroup(
+    mode: RawNavigationMode.bar,
+    selectedIndex: selectedIndex,
+    count: destinations.length,
     child: _placesFrame(
       context,
       RawNavigationMode.bar,
@@ -742,9 +745,10 @@ class LacquerNavigationRail extends StatelessWidget {
   final LacquerStyle? style;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    container: true,
-    explicitChildNodes: true,
+  Widget build(BuildContext context) => RawNavigationGroup(
+    mode: RawNavigationMode.rail,
+    selectedIndex: selectedIndex,
+    count: destinations.length,
     child: _placesFrame(
       context,
       RawNavigationMode.rail,
@@ -819,9 +823,10 @@ class LacquerNavigationDrawer extends StatelessWidget {
   final LacquerStyle? style;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    container: true,
-    explicitChildNodes: true,
+  Widget build(BuildContext context) => RawNavigationGroup(
+    mode: RawNavigationMode.sidebar,
+    selectedIndex: selectedIndex,
+    count: destinations.length,
     child: _placesFrame(
       context,
       RawNavigationMode.sidebar,

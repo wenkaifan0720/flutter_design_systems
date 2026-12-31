@@ -40,6 +40,7 @@ value that is dragged or changed with the keyboard.
 | Reorderable list | `RawReorderableList` | `ReorderableListView` |
 | A list's row that presses, with a control of its own at its end | `RawListRow` | `ListTile` |
 | A row's text with a value or a control at its end, or under it where there is no room | `RawBesideOrUnder` | `OverflowBar` |
+| The rows of a list chosen by keys, letters and clicks, one or several | `RawListSelection`, `RawListSelectionItem`, `RawListSelectionItemDetails` | (none) |
 | A label's letters drawn whole where it ends in an ellipsis | `RawWholeLetters` | `Text` |
 | Scroll area | `RawScrollArea` | `RawScrollbar` |
 | Side sheet | `RawSideSheetRoute` | |
@@ -83,6 +84,7 @@ value that is dragged or changed with the keyboard.
 | Tab goes through a page to its end before its footer | `RawReadingOrderTraversalPolicy` | `ReadingOrderTraversalPolicy` |
 | Tab to a control the page has been scrolled away from | `rawFocusInView`, a policy's `requestFocusCallback` | `FocusTraversalPolicy.defaultTraversalRequestFocusCallback` |
 | Adaptive shell (a bar, a rail, a sidebar or a header) | `RawAdaptiveShell`, `RawWindowSizeClass`, `RawNavigationMode` | `NavigationBar`, `NavigationRail`, `NavigationDrawer` |
+| The same keys and tabs for a bar, a rail or a sidebar without the shell | `RawNavigationGroup`, `RawNavigationItem`, `RawNavigationItemDetails` | |
 | List and detail | `RawListDetail` | |
 | Wheel picker | `RawPicker`, `RawPickerColumn` | `CupertinoPicker` |
 | Dialog and sheet actions | `RawActionBar` | `OverflowBar` |

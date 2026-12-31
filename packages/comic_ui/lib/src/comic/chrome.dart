@@ -300,60 +300,68 @@ class ComicNavigationBar extends StatelessWidget {
     Widget tab(int i) {
       final on = i == selectedIndex;
       return Expanded(
-        child: _NavTap(
-          item: destinations[i],
-          onPressed: onDestinationSelected == null
-              ? null
-              : () => onDestinationSelected!(i),
-          on: on,
-          builder: (context, states) =>
-              comicTabItem(context, destinations[i], on: on, states: states),
+        child: RawNavigationItem(
+          index: i,
+          child: _NavTap(
+            item: destinations[i],
+            onPressed: onDestinationSelected == null
+                ? null
+                : () => onDestinationSelected!(i),
+            on: on,
+            builder: (context, states) =>
+                comicTabItem(context, destinations[i], on: on, states: states),
+          ),
         ),
       );
     }
 
-    return comicSized(
-      look,
-      DecoratedBox(
-        decoration: comicBarDecoration(
-          look,
-          t,
-          BoxDecoration(
-            color: look.backgroundColor ?? c.card,
-            border: Border(
-              top:
-                  look.side ??
-                  BorderSide(
-                    color: look.sideColor ?? c.darkModeLine,
-                    width: t.borderWidth(3),
-                  ),
+    return RawNavigationGroup(
+      mode: RawNavigationMode.bar,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
+      child: comicSized(
+        look,
+        DecoratedBox(
+          decoration: comicBarDecoration(
+            look,
+            t,
+            BoxDecoration(
+              color: look.backgroundColor ?? c.card,
+              border: Border(
+                top:
+                    look.side ??
+                    BorderSide(
+                      color: look.sideColor ?? c.darkModeLine,
+                      width: t.borderWidth(3),
+                    ),
+              ),
             ),
           ),
-        ),
-        child: Padding(
-          padding:
-              look
-                  .padding(Directionality.of(context))
-                  ?.add(EdgeInsets.only(bottom: bottom)) ??
-              EdgeInsets.fromLTRB(
-                ComicSpace.close,
-                ComicSpace.close,
-                ComicSpace.close,
-                10 + bottom,
-              ),
-          child: Row(
-            crossAxisAlignment: action == null
-                ? CrossAxisAlignment.start
-                : CrossAxisAlignment.end,
-            children: [
-              for (var i = 0; i <= destinations.length; i++) ...[
-                if (action != null && i == (destinations.length + 1) ~/ 2)
-                  Expanded(
-                    child: _TabAct(action: action!, word: word),
-                  ),
-                if (i < destinations.length) tab(i),
+          child: Padding(
+            padding:
+                look
+                    .padding(Directionality.of(context))
+                    ?.add(EdgeInsets.only(bottom: bottom)) ??
+                EdgeInsets.fromLTRB(
+                  ComicSpace.close,
+                  ComicSpace.close,
+                  ComicSpace.close,
+                  10 + bottom,
+                ),
+            child: Row(
+              crossAxisAlignment: action == null
+                  ? CrossAxisAlignment.start
+                  : CrossAxisAlignment.end,
+              children: [
+                for (var i = 0; i <= destinations.length; i++) ...[
+                  if (action != null && i == (destinations.length + 1) ~/ 2)
+                    Expanded(
+                      child: _TabAct(action: action!, word: word),
+                    ),
+                  if (i < destinations.length) tab(i),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

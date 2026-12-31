@@ -54,6 +54,13 @@
 - `progress_bar.dart` with `testProgressBars` checks that a screen reader hears the name of a progress bar and how far
   the work is, and that in a browser it is a progress bar there too. A button or a row with a bar in it must stay a
   button. It needs ui_core 3.24.0.
+- `navigation_keys.dart` with `testNavigationKeys` checks that Tab reaches a navigation bar, a rail or a sidebar once, that
+  the arrow keys move between its destinations, that Enter opens one, and that a screen reader hears tabs. It needs ui_core
+  3.24.0.
+- `list_keys.dart` with `testListKeys` checks that a list or a sidebar with a selection takes a click, the arrow keys and
+  a typed letter as the lists of a desktop do. `RawListSelection` of ui_core 3.24.0 passes it.
+- `progress_bar.dart` with `testProgressBars` checks that a screen reader hears the name of a progress bar and how far
+  the work is, and that in a browser it is a progress bar there too. It needs ui_core 3.24.0.
 
 ### Changed
 

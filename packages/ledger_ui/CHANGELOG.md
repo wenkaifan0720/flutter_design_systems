@@ -21,6 +21,9 @@
   an option there; each went to an option of its own before. It needs ui_core 3.24.0.
 - Escape while you drag a `LedgerSlider` or `LedgerRangeSlider` puts it back where the drag began. It needs ui_core
   3.24.0.
+- Tab reaches a `LedgerNavBar` and a `LedgerSideBar` once, at the selected destination, the arrow keys, Home and End
+  move between the destinations, and a screen reader hears tabs with their position, as in a `LedgerAppShell`. It needs
+  ui_core 3.24.0.
 
 ### Deprecated
 
