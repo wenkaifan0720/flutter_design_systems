@@ -158,6 +158,20 @@ void main() {
     expect(told, isEmpty);
   });
 
+  testWidgets('the cross empties the field and leaves it there', (t) async {
+    await show(t);
+    await begin(t);
+    final box = t.getRect(field);
+    await t.tapAt(box.centerRight - const Offset(15, 0));
+    await t.pumpAndSettle();
+    expect(field, findsOne);
+    expect(typed(t).text, isEmpty);
+    await t.enterText(find.byType(EditableText), 'Parcels');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await t.pumpAndSettle();
+    expect(told, ['Parcels']);
+  });
+
   testWidgets('a name kept as it was isn\'t told', (t) async {
     await show(t);
     await begin(t);
@@ -263,6 +277,81 @@ void main() {
     expect(told, ['Keyed']);
     await press(LogicalKeyboardKey.enter);
     expect(find.text('Rename'), findsOne);
+  });
+
+  testWidgets(
+    'another document in the bar isn\'t given the name typed for the one before',
+    (t) async {
+      await ready(t, size: phone);
+      final told = <String>[];
+      Widget bar(String name) => GlassApp(
+        home: Stack(
+          children: [
+            GlassNavigationBar(
+              title: Text(name),
+              rename: GlassRename(
+                name: name,
+                onRenamed: (next) => told.add('$name to $next'),
+              ),
+            ),
+          ],
+        ),
+      );
+      await t.pumpWidget(bar('Letters'));
+      await begin(t);
+      await t.enterText(find.byType(EditableText), 'Parcels');
+      await t.pumpWidget(bar('Invoices'));
+      await t.pumpAndSettle();
+      expect(field, findsNothing);
+      expect(find.text('Invoices').hitTestable(), findsOne);
+      expect(told, isEmpty);
+    },
+  );
+
+  testWidgets('another list under the bar keeps what was typed', (t) async {
+    await ready(t, size: phone);
+    final lists = [
+      ScrollController(),
+      ScrollController(initialScrollOffset: 200),
+    ];
+    for (final one in lists) {
+      addTearDown(one.dispose);
+    }
+    var name = 'Letters', at = 0;
+    late StateSetter set;
+    await t.pumpWidget(
+      GlassApp(
+        home: StatefulBuilder(
+          builder: (context, setState) {
+            set = setState;
+            return Stack(
+              children: [
+                for (final one in lists)
+                  ListView(
+                    controller: one,
+                    children: const [SizedBox(height: 3000)],
+                  ),
+                GlassNavigationBar(
+                  title: Text(name),
+                  controller: lists[at],
+                  rename: GlassRename(
+                    name: name,
+                    onRenamed: (next) => setState(() => name = next),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+    await begin(t);
+    await t.enterText(find.byType(EditableText), 'Parcels');
+    set(() => at = 1);
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    expect(field, findsNothing);
+    expect(find.text('Parcels').hitTestable(), findsOne);
   });
 
   testWidgets('a screen reader hears one title: a heading and a button', (

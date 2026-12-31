@@ -1949,81 +1949,84 @@ class BarNameFieldState extends State<BarNameField> {
           const SingleActivator(LogicalKeyboardKey.escape): () =>
               _done(null, keys: true),
         },
-        child: DecoratedBox(
-          // Apple's tertiary fill: 227, 227, 233 on a page of 242, 242, 247. Its corners are 9.
-          decoration: ShapeDecoration(
-            color: _nameFill.at(dark, strong),
-            shape: GlassRoundedSuperellipseBorder(
-              borderRadius: BorderRadius.circular(desk ? 6 : 9),
+        // With the cross, a press on which isn't one beside the field.
+        child: TextFieldTapRegion(
+          child: DecoratedBox(
+            // Apple's tertiary fill: 227, 227, 233 on a page of 242, 242, 247. Its corners are 9.
+            decoration: ShapeDecoration(
+              color: _nameFill.at(dark, strong),
+              shape: GlassRoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(desk ? 6 : 9),
+              ),
             ),
-          ),
-          child: SizedBox(
-            height: high,
-            child: Opacity(
-              opacity: _over ? 0 : 1,
-              child: Row(
-                children: [
-                  const SizedBox(width: 7),
-                  Expanded(
-                    child: Semantics(
-                      container: true,
-                      label: words.rename,
-                      child: RawTextField(
-                        controller: _words,
-                        focusNode: _focus,
-                        selectAllOnFocus: false,
-                        textAlign: widget.centred
-                            ? TextAlign.center
-                            : TextAlign.start,
-                        textInputAction: TextInputAction.done,
-                        textCapitalization: TextCapitalization.sentences,
-                        onEditingComplete: () {},
-                        onSubmitted: (_) => keep(keys: true),
-                        onTapOutside: (_) => keep(),
-                        style: _wordsIn(
-                          ink,
-                          size,
-                        ).copyWith(fontWeight: FontWeight.w600),
-                        cursorColor: accent,
-                        selectionControls: _knobs(context, accent),
-                        contextMenuBuilder: _editMenu(widget.brightness),
-                        cursorWidth: 2,
-                        cursorRadius: const Radius.circular(1),
-                        selectionColor: accent.withValues(alpha: .25),
-                        keyboardAppearance: dark > .5
-                            ? Brightness.dark
-                            : Brightness.light,
-                        builder: (context, details) => Padding(
-                          padding: EdgeInsets.symmetric(
-                            vertical: math.max(0, (high - 1.2 * size) / 2),
+            child: SizedBox(
+              height: high,
+              child: Opacity(
+                opacity: _over ? 0 : 1,
+                child: Row(
+                  children: [
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: Semantics(
+                        container: true,
+                        label: words.rename,
+                        child: RawTextField(
+                          controller: _words,
+                          focusNode: _focus,
+                          selectAllOnFocus: false,
+                          textAlign: widget.centred
+                              ? TextAlign.center
+                              : TextAlign.start,
+                          textInputAction: TextInputAction.done,
+                          textCapitalization: TextCapitalization.sentences,
+                          onEditingComplete: () {},
+                          onSubmitted: (_) => keep(keys: true),
+                          onTapOutside: (_) => keep(),
+                          style: _wordsIn(
+                            ink,
+                            size,
+                          ).copyWith(fontWeight: FontWeight.w600),
+                          cursorColor: accent,
+                          selectionControls: _knobs(context, accent),
+                          contextMenuBuilder: _editMenu(widget.brightness),
+                          cursorWidth: 2,
+                          cursorRadius: const Radius.circular(1),
+                          selectionColor: accent.withValues(alpha: .25),
+                          keyboardAppearance: dark > .5
+                              ? Brightness.dark
+                              : Brightness.light,
+                          builder: (context, details) => Padding(
+                            padding: EdgeInsets.symmetric(
+                              vertical: math.max(0, (high - 1.2 * size) / 2),
+                            ),
+                            child: SystemLine(child: details.editableText),
                           ),
-                          child: SystemLine(child: details.editableText),
                         ),
                       ),
                     ),
-                  ),
-                  // The cross stands 15 in from the end, and its room stays without it: the name is in the middle of the rest.
-                  SizedBox(
-                    width: high + 1,
-                    child: Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: ListenableBuilder(
-                        listenable: _words,
-                        builder: (context, _) => _ClearMark(
-                          shown: _words.text.isNotEmpty,
-                          label:
-                              words.clearText ??
-                              RawWidgetsLocalizations.of(context)
-                                  .clearButtonTooltip,
-                          onPressed: _words.clear,
-                          color: _nameCross.at(dark, strong),
-                          size: desk ? 14 : 17,
-                          box: desk ? 22 : 30,
+                    // The cross stands 15 in from the end, and its room stays without it: the name is in the middle of the rest.
+                    SizedBox(
+                      width: high + 1,
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: ListenableBuilder(
+                          listenable: _words,
+                          builder: (context, _) => _ClearMark(
+                            shown: _words.text.isNotEmpty,
+                            label:
+                                words.clearText ??
+                                RawWidgetsLocalizations.of(context)
+                                    .clearButtonTooltip,
+                            onPressed: _words.clear,
+                            color: _nameCross.at(dark, strong),
+                            size: desk ? 14 : 17,
+                            box: desk ? 22 : 30,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

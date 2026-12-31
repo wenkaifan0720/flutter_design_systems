@@ -2633,8 +2633,17 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     _named = widget.rename!.name;
   });
 
+  // The app is told the name, and may build for it: not while it builds, as with another list under the bar.
+  void _keepName() {
+    void keep() => _field?.currentState?.keep();
+    final scheduler = SchedulerBinding.instance;
+    scheduler.schedulerPhase == SchedulerPhase.persistentCallbacks
+        ? scheduler.addPostFrameCallback((_) => keep())
+        : keep();
+  }
+
   void _renamed(String? name, {required bool keys}) {
-    if (!mounted) return;
+    if (!mounted || !_renaming) return;
     setState(() => _renaming = false);
     if (name != null && name != _named) widget.rename?.onRenamed(name);
     if (!keys) return;
@@ -2766,7 +2775,8 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
       _mark(widget, true);
     }
     BarOwnFlight.before(context);
-    if (widget.rename == null) _renaming = false;
+    // Another document in the bar: what was typed was for the one before.
+    if (widget.rename?.name != old.rename?.name) _renaming = false;
     _scrolled();
     _followPage();
   }
@@ -2904,7 +2914,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
         _offset = offset;
         _nothing = nothing;
       });
-      if (gone) _field?.currentState?.keep();
+      if (gone) _keepName();
     }
     if (small ==
         (_small.status == AnimationStatus.forward ||
