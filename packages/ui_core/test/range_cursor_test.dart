@@ -1,13 +1,13 @@
 // On the web with semantics on, the engine lays an input of the browser's
 // over each part that says increase and decrease, and a browser draws its own
 // arrow over an input. The first such part to mount asks for the page's rule
-// that lets the part's cursor through (internal/range_cursor.dart), and so
+// that lets the part's cursor through (internal/web_semantics.dart), and so
 // does the first part that shows a focus, for a design system's own slider
 // beside it; off the web nothing is asked. range_cursor_page_test.dart and
 // range_cursor_own_part_page_test.dart read the cursor in a browser.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/src/internal/range_cursor.dart';
+import 'package:ui_core/src/internal/web_semantics.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'behaviour_harness.dart';
@@ -20,23 +20,23 @@ Widget _rating() => RawRating(
 
 void main() {
   var added = 0;
-  final add = RawRangeCursor.add;
-  final onWeb = RawRangeCursor.onWeb;
+  final add = RawWebSemantics.add;
+  final onWeb = RawWebSemantics.onWeb;
   setUp(() {
     added = 0;
-    RawRangeCursor.reset();
-    RawRangeCursor.add = () => added++;
+    RawWebSemantics.reset();
+    RawWebSemantics.add = () => added++;
   });
   tearDown(() {
-    RawRangeCursor.add = add;
-    RawRangeCursor.onWeb = onWeb;
-    RawRangeCursor.reset();
+    RawWebSemantics.add = add;
+    RawWebSemantics.onWeb = onWeb;
+    RawWebSemantics.reset();
   });
 
   testWidgets('on the web the first part adds the rule, and only the first', (
     tester,
   ) async {
-    RawRangeCursor.onWeb = true;
+    RawWebSemantics.onWeb = true;
     await tester.pumpWidget(harness(const SizedBox()));
     expect(added, 0);
     await tester.pumpWidget(harness(Center(child: _rating())));
@@ -49,7 +49,7 @@ void main() {
 
   testWidgets('a part that shows a focus adds it too, for a design system\'s '
       'own slider on the page', (tester) async {
-    RawRangeCursor.onWeb = true;
+    RawWebSemantics.onWeb = true;
     await tester.pumpWidget(
       harness(
         Column(
@@ -83,7 +83,7 @@ void main() {
   });
 
   testWidgets('off the web nothing is added', (tester) async {
-    RawRangeCursor.onWeb = false;
+    RawWebSemantics.onWeb = false;
     await tester.pumpWidget(harness(Center(child: _rating())));
     expect(added, 0);
   });

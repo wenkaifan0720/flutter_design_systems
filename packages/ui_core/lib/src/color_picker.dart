@@ -11,7 +11,7 @@ import 'focus_shown.dart';
 import 'form_field.dart' show RawInputDecorator;
 import 'internal/drags.dart';
 import 'internal/key_owner.dart';
-import 'internal/range_cursor.dart';
+import 'internal/web_semantics.dart';
 import 'localizations.dart';
 import 'value_handle.dart';
 
@@ -254,7 +254,7 @@ class _RawColorAreaState extends State<RawColorArea> {
   void initState() {
     super.initState();
     _focus = RawFocusShown((on) => setState(() => _focused = on));
-    RawRangeCursor.ensure();
+    RawWebSemantics.ensure();
   }
 
   @override

@@ -89,6 +89,8 @@
   open. Before, the item moved all the same as it was let go.
 - In a `RawPopover` Tab goes through what scrolls to its end before it goes to a button below it. With a long list it
   went to the button first.
+- In a browser a screen reader says the title of a dialog or an alert as its name. Flutter's web engine makes it the
+  description, and some screen readers leave that out. On a phone nothing changes.
 
 ## 3.23.0
 

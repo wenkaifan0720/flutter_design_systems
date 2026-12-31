@@ -15,7 +15,7 @@ import 'form_field.dart' show RawInputDecorator;
 import 'haptics.dart';
 import 'internal/decimal.dart' show asciiDigits;
 import 'internal/key_owner.dart';
-import 'internal/range_cursor.dart';
+import 'internal/web_semantics.dart';
 import 'motion.dart';
 
 /// A column of a [RawPicker]: its rows, and which of them can be selected.
@@ -462,7 +462,7 @@ class _RawWheelPickerState extends State<RawPicker> {
     super.initState();
     _columns = _columnsFor(widget.selection);
     _sizeTo(widget.selection);
-    RawRangeCursor.ensure();
+    RawWebSemantics.ensure();
   }
 
   List<RawPickerColumn> _columnsFor(List<int> selection) {
