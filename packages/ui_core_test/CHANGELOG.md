@@ -33,6 +33,8 @@
   after its button, and that Shift+Tab goes back to the button. It needs ui_core 3.24.0.
 - `typed_letters.dart` with `testTypedLetters` checks that a letter typed in a menu goes to the item that starts with it,
   and `testTreeLetters` that a letter typed in a tree goes to the row that does.
+- `reading_order.dart` with `testBarReadFirst` checks that a screen reader reads the title and the buttons of an app bar
+  before the page, on a phone, a tablet and a computer.
 - `switch_drag.dart` with `testSwitchDrag` checks that a finger and a mouse push the thumb of a switch, and that a tap
   still turns it. `testSwitchRowDrag` does the same in a row with a switch at its end. They need ui_core 3.24.0.
 
