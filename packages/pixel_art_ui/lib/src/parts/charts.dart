@@ -108,14 +108,14 @@ double _contrast(Color a, Color b) {
   return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
 }
 
-/// The first of [ramp]'s face, shade and light that is easy to see on [ground];
-/// [fallback] when none is.
+/// The first colour of [ramp] that is easy to see on [ground]; [fallback] when
+/// none is.
 Color _markInk(PixelRamp ramp, Color ground, Color fallback) =>
     _markInks([ramp], ground, fallback).single;
 
-/// For each of [ramps] the first of its face, shade and light that is easy to
-/// see on [ground] and unlike those before it, or else the first that is easy to
-/// see; [fallback] when none is.
+/// For each of [ramps] the first of its colours that is easy to see on [ground]
+/// and unlike those before it, or else the first that is easy to see;
+/// [fallback] when none is.
 List<Color> _markInks(List<PixelRamp> ramps, Color ground, Color fallback) {
   final inks = <Color>[];
   for (final ramp in ramps) {
@@ -258,7 +258,7 @@ class _Key {
         ..rect(0, 0, 5, 5, edge)
         ..rect(1, 1, 3, 3, colour));
 
-  /// A larger square in [colour] at [level], for things of one ink.
+  /// A larger square in [colour] at [level], for things of one colour.
   _Key.dithered(Color colour, Color ground, Color edge, int level)
     : size = (7, 7),
       painter = ((canvas) {

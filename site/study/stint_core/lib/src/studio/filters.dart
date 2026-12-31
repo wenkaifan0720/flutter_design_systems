@@ -67,13 +67,7 @@ class FiltersKey extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: kit.between(14),
             children: [
-              FilterFields(
-                host,
-                c.filters,
-                c.filter,
-                live: true,
-                board: board,
-              ),
+              FilterFields(host, c.filters, c.filter, live: true, board: board),
               if (c.filters.chosen > 0)
                 Align(
                   alignment: AlignmentDirectional.centerStart,

@@ -292,9 +292,8 @@ final class RawSelectRoute<T extends Object> extends RawSelectPresentation<T> {
 /// [WidgetState.disabled], and [WidgetState.focused] or [WidgetState.hovered]
 /// for the highlighted one. [presentation] says where the list opens.
 ///
-/// On the closed select Down, Up, Alt with Down and a letter open the list
-/// ([RawSelectKeys]), and in the open one Alt with Up takes the highlighted
-/// option.
+/// Down, Up, Alt with Down and a letter open a closed select ([RawSelectKeys]).
+/// In the open list Alt with Up takes the highlighted option.
 ///
 /// In a form, wrap it in a [RawFormField] and give both the same [focusNode].
 ///

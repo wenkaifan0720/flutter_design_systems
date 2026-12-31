@@ -37,6 +37,6 @@ void pixelPartInk(
   }
 }
 
-/// Whether the pixel at [x], [y] has the ink at [level].
+/// Whether the pixel at [x], [y] is coloured at [level].
 bool pixelPartInked(int x, int y, int level) =>
     level > 0 ? pixelBayer4[y & 3][x & 3] < level : y.isEven;
