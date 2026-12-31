@@ -752,7 +752,8 @@ class SketchNumberField extends StatefulWidget {
 
   /// The style; it overrides [SketchThemeData.numberFieldStyle] and
   /// [SketchThemeData.textFieldStyle]. `overlayColor`, `iconColor` and
-  /// `iconSize` are for the two buttons. See [SketchTextField.style].
+  /// `iconSize` are for the two buttons, the sizes for the whole field. See
+  /// [SketchTextField.style].
   ///
   /// Doesn't use `mouseCursor`.
   final SketchStyle? style;
@@ -793,10 +794,6 @@ class _SketchNumberFieldState extends State<SketchNumberField> {
         RawInputDecorator.isErrorOf(context);
     final layers = [widget.style, theme.numberFieldStyle, theme.textFieldStyle];
     final rest = RawStyleOf(layers, const {});
-    final key = sketchControlSize(
-      RawStyleOf([widget.style, theme.numberFieldStyle], const {}),
-      const Size.square(40),
-    );
     return SketchField(
       labelText: widget.labelText,
       label: widget.label,
@@ -840,8 +837,8 @@ class _SketchNumberFieldState extends State<SketchNumberField> {
                       : button.states.contains(WidgetState.hovered)
                       ? c.hoverOverlay
                       : null);
-              return SizedBox.fromSize(
-                size: key,
+              return SizedBox.square(
+                dimension: 40,
                 child: ColoredBox(
                   color: wash ?? const Color(0x00000000),
                   child: Center(
