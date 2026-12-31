@@ -5,8 +5,7 @@ import 'localizations.dart';
 /// Formats money, dates and times in the app's language and digits.
 ///
 /// Dates put the day first and the month as a word, in every language: "28 Aug
-/// 2026". Weekdays and relative days are in English until your app translates
-/// them ([MinimalLocalizations.delegateOf]).
+/// 2026".
 ///
 /// ```dart
 /// Text(MinimalFormat.money(context, 128400, symbol: '€', cents: false), style: t.giant)

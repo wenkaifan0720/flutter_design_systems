@@ -1,5 +1,11 @@
 ## 5.13.0
 
+### Changed
+
+- All texts of Comic are now in the 30 languages of ui_core, such as "Drop files here", "You are here" and "Average".
+  Some of them were in English in every language. An app needs nothing but `RawWidgetsLocalizations.delegates`, and
+  texts you give yourself still come first. It needs ui_core 3.23.0.
+
 ### Fixed
 
 - The text in a `ComicInputGroup` starts where that in a `ComicTextField` does, with every border width and density.

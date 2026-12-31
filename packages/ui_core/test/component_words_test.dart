@@ -1,0 +1,256 @@
+// The names, buttons, fields and states that the components of several packages
+// have in common, in the reader's language.
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
+
+// Texts that extend RawWidgetsLocalizations itself, not the English class.
+class _Bare extends RawWidgetsLocalizations {
+  const _Bare();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Counting extends _Bare {
+  const _Counting();
+
+  @override
+  String formatDecimal(num value, {int? fractionDigits}) => '$value';
+}
+
+Map<String, String> _said(RawWidgetsLocalizations words) => {
+  'breadcrumbLabel': words.breadcrumbLabel,
+  'paginationLabel': words.paginationLabel,
+  'mainNavigationLabel': words.mainNavigationLabel,
+  'tabBarLabel': words.tabBarLabel,
+  'currentPageLabel': words.currentPageLabel,
+  'currentStepLabel': words.currentStepLabel,
+  'upcomingStepLabel': words.upcomingStepLabel,
+  'playButtonLabel': words.playButtonLabel,
+  'pauseButtonLabel': words.pauseButtonLabel,
+  'sendButtonLabel': words.sendButtonLabel,
+  'stopButtonLabel': words.stopButtonLabel,
+  'attachFileButtonLabel': words.attachFileButtonLabel,
+  'createButtonLabel': words.createButtonLabel,
+  'filtersButtonLabel': words.filtersButtonLabel,
+  'chooseButtonLabel': words.chooseButtonLabel,
+  'gotItButtonLabel': words.gotItButtonLabel,
+  'chooseFileButtonLabel': words.chooseFileButtonLabel,
+  'chooseFilesButtonLabel': words.chooseFilesButtonLabel,
+  'increaseButtonLabel': words.increaseButtonLabel,
+  'decreaseButtonLabel': words.decreaseButtonLabel,
+  'increaseForLabel': words.increaseForLabel('Milk'),
+  'decreaseForLabel': words.decreaseForLabel('Milk'),
+  'removeForLabel': words.removeForLabel('Milk'),
+  'selectRowLabel': words.selectRowLabel,
+  'selectForLabel': words.selectForLabel('Milk'),
+  'messageFieldLabel': words.messageFieldLabel,
+  'messageFieldHint': words.messageFieldHint,
+  'chooseOptionHint': words.chooseOptionHint,
+  'commandPaletteHint': words.commandPaletteHint,
+  'dropFilesLabel': words.dropFilesLabel,
+  'hexColorLabel': words.hexColorLabel,
+  'newLabel': words.newLabel,
+  'unreadLabel': words.unreadLabel,
+  'informationLabel': words.informationLabel,
+  'successLabel': words.successLabel,
+  'warningLabel': words.warningLabel,
+  'canceledLabel': words.canceledLabel,
+  'noDataLabel': words.noDataLabel,
+  'totalLabel': words.totalLabel,
+  'iconLabel': words.iconLabel,
+  'profileAndSettingsLabel': words.profileAndSettingsLabel,
+  'pullToRefreshLabel': words.pullToRefreshLabel,
+  'releaseToRefreshLabel': words.releaseToRefreshLabel,
+  'dictateButtonLabel': words.dictateButtonLabel,
+  'sortButtonLabel': words.sortButtonLabel,
+  'notStartedLabel': words.notStartedLabel,
+  'missedLabel': words.missedLabel,
+  'priorityLabel': words.priorityLabel('1'),
+};
+
+const _english = {
+  'breadcrumbLabel': 'Breadcrumb',
+  'paginationLabel': 'Pages',
+  'mainNavigationLabel': 'Main',
+  'tabBarLabel': 'Tabs',
+  'currentPageLabel': 'Current page',
+  'currentStepLabel': 'Current',
+  'upcomingStepLabel': 'To come',
+  'playButtonLabel': 'Play',
+  'pauseButtonLabel': 'Pause',
+  'sendButtonLabel': 'Send',
+  'stopButtonLabel': 'Stop',
+  'attachFileButtonLabel': 'Attach a file',
+  'createButtonLabel': 'New',
+  'filtersButtonLabel': 'Filters',
+  'chooseButtonLabel': 'Choose',
+  'gotItButtonLabel': 'Got it',
+  'chooseFileButtonLabel': 'Choose a file',
+  'chooseFilesButtonLabel': 'Choose files',
+  'increaseButtonLabel': 'Increase',
+  'decreaseButtonLabel': 'Decrease',
+  'increaseForLabel': 'Increase Milk',
+  'decreaseForLabel': 'Decrease Milk',
+  'removeForLabel': 'Remove Milk',
+  'selectRowLabel': 'Select row',
+  'selectForLabel': 'Select Milk',
+  'messageFieldLabel': 'Message',
+  'messageFieldHint': 'Write a message',
+  'chooseOptionHint': 'Choose an option',
+  'commandPaletteHint': 'Type a command or search',
+  'dropFilesLabel': 'Drop files here',
+  'hexColorLabel': 'Hex',
+  'newLabel': 'New',
+  'unreadLabel': 'Unread',
+  'informationLabel': 'Information',
+  'successLabel': 'Success',
+  'warningLabel': 'Warning',
+  'canceledLabel': 'Canceled',
+  'noDataLabel': 'No data',
+  'iconLabel': 'Icon',
+  'totalLabel': 'Total',
+  'profileAndSettingsLabel': 'Profile and settings',
+  'pullToRefreshLabel': 'Pull to refresh',
+  'releaseToRefreshLabel': 'Release to refresh',
+  'dictateButtonLabel': 'Dictate',
+  'sortButtonLabel': 'Sort',
+  'notStartedLabel': 'Not started',
+  'missedLabel': 'Missed',
+  'priorityLabel': 'Priority: 1',
+};
+
+// The English word is the language's own word too.
+const _alike = {
+  'de': {'tabBarLabel', 'informationLabel'},
+  'es': {'totalLabel'},
+  'fil': {'breadcrumbLabel', 'iconLabel'},
+  'fr': {
+    'paginationLabel',
+    'pauseButtonLabel',
+    'messageFieldLabel',
+    'informationLabel',
+    'totalLabel',
+  },
+  'id': {'totalLabel'},
+  'nl': {'filtersButtonLabel'},
+  'pt': {'totalLabel'},
+  'ro': {'totalLabel'},
+  'sv': {'informationLabel'},
+};
+
+void main() {
+  RawWidgetsLocalizations words(String language, [String? country]) =>
+      RawWidgetsLocalizations.forLocale(Locale(language, country));
+
+  test('English, also for a class with no texts of its own', () {
+    expect(_said(const DefaultRawWidgetsLocalizations()), _english);
+    expect(_said(const _Bare()), _english);
+    expect(words('en', 'GB').canceledLabel, 'Cancelled');
+  });
+
+  test('every other language has its own', () {
+    for (final locale in RawWidgetsLocalizations.supportedLocales) {
+      if (locale.languageCode == 'en') continue;
+      final alike = {
+        for (final MapEntry(:key, :value) in _said(
+          RawWidgetsLocalizations.forLocale(locale),
+        ).entries)
+          if (value == _english[key]) key,
+      };
+      expect(
+        alike,
+        _alike[locale.languageCode] ?? <String>{},
+        reason: '$locale',
+      );
+    }
+  });
+
+  test('one English word with two meanings is two words elsewhere', () {
+    expect(words('de').createButtonLabel, 'Erstellen');
+    expect(words('de').newLabel, 'Neu');
+    expect(words('es').chooseButtonLabel, 'Elegir');
+    expect(words('es').chooseOptionHint, 'Elige una opción');
+  });
+
+  test('a name stands where the language puts it', () {
+    expect(words('de').removeForLabel('Milch'), 'Milch entfernen');
+    expect(words('fr').removeForLabel('Lait'), 'Supprimer Lait');
+    expect(words('ru').selectForLabel('Молоко'), 'Выбрать: Молоко');
+    expect(words('ja').increaseForLabel('音量'), '音量を増やす');
+    expect(words('ar').decreaseForLabel('السعر'), 'تقليل السعر');
+  });
+
+  test('nights and days take the form of their count', () {
+    Iterable<String> nights(String language, List<int> counts) =>
+        counts.map(words(language).nightCountLabel);
+    Iterable<String> days(String language, List<int> counts) =>
+        counts.map(words(language).relativeDayLabel);
+    expect(nights('en', [1, 2]), ['1 night', '2 nights']);
+    expect(nights('ru', [1, 3, 5, 21]), [
+      '1 ночь',
+      '3 ночи',
+      '5 ночей',
+      '21 ночь',
+    ]);
+    expect(nights('ar', [1, 2, 3, 11]), [
+      'ليلة واحدة',
+      'ليلتان',
+      '٣ ليالٍ',
+      '١١ ليلة',
+    ]);
+    expect(nights('ro', [1, 3, 20]), ['O noapte', '3 nopți', '20 de nopți']);
+    expect(days('en', [-3, -1, 0, 1, 3]), [
+      '3 days ago',
+      'Yesterday',
+      'Today',
+      'Tomorrow',
+      'In 3 days',
+    ]);
+    expect(days('de', [-3, -1, 0, 1, 3]), [
+      'Vor 3 Tagen',
+      'Gestern',
+      'Heute',
+      'Morgen',
+      'In 3 Tagen',
+    ]);
+    expect(days('uk', [-5, -2, 2, 5]), [
+      '5 днів тому',
+      '2 дні тому',
+      'Через 2 дні',
+      'Через 5 днів',
+    ]);
+    expect(days('ar', [-2, 0, 2, 4]), [
+      'قبل يومين',
+      'اليوم',
+      'خلال يومين',
+      'خلال ٤ أيام',
+    ]);
+    expect(const _Counting().nightCountLabel(1), '1 night');
+    expect(const _Counting().relativeDayLabel(-4), '4 days ago');
+  });
+
+  test('the texts around a refresh say it with one word', () {
+    // The stem that all of a language's texts for it have in common.
+    const stems = {
+      'de': 'ktualisier',
+      'es': 'ctualiza',
+      'fr': 'ctualis',
+      'ja': '更新',
+      'pl': 'śwież',
+      'tr': 'enile',
+      'zh': '刷新',
+    };
+    for (final MapEntry(key: language, value: stem) in stems.entries) {
+      final it = words(language);
+      for (final text in [
+        it.refreshLabel,
+        it.pullToRefreshLabel,
+        it.releaseToRefreshLabel,
+      ]) {
+        expect(text, contains(stem), reason: language);
+      }
+    }
+  });
+}

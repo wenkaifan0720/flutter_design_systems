@@ -57,8 +57,8 @@ class LedgerPieChart extends StatelessWidget {
   /// Writes a value, such as an amount; null writes only the number.
   final String Function(double value)? format;
 
-  /// The text below the sum in the middle; null says "Total" in English, and
-  /// nothing in another language.
+  /// The text below the sum in the middle; null says "Total" in the app's
+  /// language.
   final Widget? totalLabel;
 
   String _print(BuildContext context, double v) =>

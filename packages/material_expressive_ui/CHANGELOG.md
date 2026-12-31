@@ -4,6 +4,12 @@
 
 - `onEscape` on `ExpressiveBackHandle` closes a part of your own on Escape, wherever the focus is.
 
+### Changed
+
+- All texts of Material Expressive are now in the 30 languages of ui_core, such as "Quantity", "Selected date" and "Show
+  suggestions". Some of them were in English in every language. An app needs nothing but
+  `RawWidgetsLocalizations.delegates`, and texts you give yourself still come first. It needs ui_core 3.23.0.
+
 ### Fixed
 
 - A screen reader outlines the text of an `ExpressiveInputGroup` over the whole height of the group, 56 px. The outline
@@ -19,6 +25,9 @@
 - Down opens the menu of an `ExpressiveSplitButton`.
 - In an `ExpressiveFloatingToolbar` the keyboard reaches the button after a search field, a slider or a segmented
   control: Tab goes on to it. Before, it left the toolbar.
+- In `ExpressiveDatePicker` and `ExpressiveDateRangePicker` you typed the month first in every language, so a German
+  04.05. became the 5th of April. Now a date is typed as the app's language writes it: TT.MM.JJJJ in German, DD/MM/YYYY
+  in British English.
 
 ## 5.7.0
 

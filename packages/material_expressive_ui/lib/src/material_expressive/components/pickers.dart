@@ -24,6 +24,7 @@ import '../parts/state_container.dart';
 import '../elevation.dart';
 import '../display_format.dart';
 import '../icons.dart';
+import '../internal/date_layout.dart';
 import '../internal/tokens/behavior.g.dart';
 import '../internal/tokens/button_small_tokens.g.dart';
 import '../internal/tokens/date_picker_modal_tokens.g.dart';
@@ -90,10 +91,6 @@ String _headlineDay(BuildContext context, DateTime d) {
       '${words.formatYear(d)}';
 }
 
-/// The date as it is typed: "03/12/2031".
-String _inputText(DateTime d) =>
-    '${_two(d.month)}/${_two(d.day)}/${d.year.toString().padLeft(4, '0')}';
-
 /// The date in a field that can't be typed in.
 String _fieldDate(BuildContext context, DateTime d) {
   final words = RawWidgetsLocalizations.of(context);
@@ -124,9 +121,6 @@ String _fieldDate(BuildContext context, DateTime d) {
     },
   );
 }
-
-/// [v] with two digits.
-String _two(int v) => v.toString().padLeft(2, '0');
 
 /// [v] with two digits of the app's language.
 String _timeDigits(BuildContext context, int v) {
@@ -2348,9 +2342,6 @@ class _DateFormatter extends TextInputFormatter {
 
   final RawWidgetsLocalizations words;
 
-  /// The number of digits in a date.
-  static const int digits = 8;
-
   @override
   TextEditingValue formatEditUpdate(
     TextEditingValue oldValue,
@@ -2359,13 +2350,7 @@ class _DateFormatter extends TextInputFormatter {
     final all = [
       for (final c in newValue.text.split('')) ?words.parseDecimal(c)?.toInt(),
     ].join();
-    final kept = all.length > digits ? all.substring(0, digits) : all;
-    final out = StringBuffer();
-    for (var i = 0; i < kept.length; i++) {
-      if (i == 2 || i == 4) out.write('/');
-      out.write(kept[i]);
-    }
-    final text = out.toString();
+    final text = DateLayout(words).spaced(all);
     return TextEditingValue(
       text: text,
       selection: TextSelection.collapsed(offset: text.length),
@@ -2376,16 +2361,16 @@ class _DateFormatter extends TextInputFormatter {
 /// The date in [text], or the error text; both are null while it isn't
 /// complete.
 (DateTime?, String?) _parseInput(
+  BuildContext context,
   String text,
-  _Selectable selectable,
-  ExpressiveLocalizations strings, {
+  _Selectable selectable, {
   DateTime? rangeStart,
 }) {
+  final strings = ExpressiveLocalizations.of(context);
   final digits = text.replaceAll(RegExp(r'\D'), '');
-  if (digits.length < _DateFormatter.digits) return (null, null);
-  final m = int.parse(digits.substring(0, 2));
-  final d = int.parse(digits.substring(2, 4));
-  final y = int.parse(digits.substring(4));
+  if (digits.length < DateLayout.digits) return (null, null);
+  final (y, m, d) = DateLayout(RawWidgetsLocalizations.of(context))
+      .read(digits);
   if (m < 1 || m > DateTime.monthsPerYear || d < 1 || d > _daysIn(y, m)) {
     return (null, strings.badDatePattern);
   }
@@ -2423,7 +2408,9 @@ class _DateField extends StatefulWidget {
 
 class _DateFieldState extends State<_DateField> {
   late final TextEditingController _text = TextEditingController(
-    text: widget.initial == null ? '' : _inputText(widget.initial!),
+    text: widget.initial == null
+        ? ''
+        : DateLayout(RawWidgetsLocalizations.of(context)).text(widget.initial!),
   );
   late String? _error = widget.validate(_text.text).$2;
 
@@ -2494,8 +2481,7 @@ class _DateInputContent extends StatelessWidget {
       label: ExpressiveLocalizations.of(context).date,
       initial: selected,
       onChanged: onChanged,
-      validate: (text) =>
-          _parseInput(text, selectable, ExpressiveLocalizations.of(context)),
+      validate: (text) => _parseInput(context, text, selectable),
     ),
   );
 }
@@ -2932,11 +2918,7 @@ class _ExpressiveDateRangePickerState extends State<ExpressiveDateRangePicker> {
                             d,
                             end != null && end.isBefore(d) ? null : end,
                           ),
-                    validate: (text) => _parseInput(
-                      text,
-                      selectable,
-                      ExpressiveLocalizations.of(context),
-                    ),
+                    validate: (text) => _parseInput(context, text, selectable),
                   ),
                 ),
                 Expanded(
@@ -2947,9 +2929,9 @@ class _ExpressiveDateRangePickerState extends State<ExpressiveDateRangePicker> {
                         ? null
                         : (d) => onChanged(start, d),
                     validate: (text) => _parseInput(
+                      context,
                       text,
                       selectable,
-                      ExpressiveLocalizations.of(context),
                       rangeStart: start,
                     ),
                   ),

@@ -34,6 +34,7 @@ sizes for a finger and for a mouse.
 | `round_ends.dart` | `testRoundEnds` | No control is rounder than the corner scale's `fullMaxRadius`. |
 | `toast.dart` | `testToast` | A toast is as wide as its text and its action, and long text wraps. |
 | `hint.dart` | `testHint` | A hint that is too long stays inside its field. |
+| `no_english_left.dart` | `testNoEnglishLeft`, `testTextsTranslated` | In another language no text from your own code is left in English, shown or read out, also in what a button opens. Every text of your `…Localizations` has a translation. |
 | `figures.dart` | `testFigures` | Numbers are in the reader's digits, and a number field takes them. |
 | `key_signs.dart` | `testKeySigns` | The signs of a keyboard, such as ⌘ and ⇧, have a typeface in a browser, also in an app with a typeface of its own. |
 | `named_date_ranges.dart` | `testNamedDateRanges` | The ranges with a name in a date range picker, such as "Last 7 days": one press chooses both days, and the chosen one is marked. |

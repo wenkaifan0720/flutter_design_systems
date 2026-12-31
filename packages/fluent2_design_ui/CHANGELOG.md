@@ -1,5 +1,11 @@
 ## 5.11.0
 
+### Changed
+
+- All texts of Fluent 2 are now in the 30 languages of ui_core, such as "Opens a menu", "Add people" and "Not started".
+  Some of them were in English in every language. An app needs nothing but `RawWidgetsLocalizations.delegates`, and
+  texts you give yourself still come first. It needs ui_core 3.23.0.
+
 ### Fixed
 
 - The text in a `Fluent2InputGroup` starts where that in a `Fluent2TextField` does. It was 2 px further out. In a

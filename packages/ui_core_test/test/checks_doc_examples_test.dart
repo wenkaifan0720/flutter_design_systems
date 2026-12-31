@@ -22,6 +22,7 @@ import 'package:ui_core_test/key_signs.dart';
 import 'package:ui_core_test/large_parts.dart';
 import 'package:ui_core_test/message_in_view.dart';
 import 'package:ui_core_test/named_date_ranges.dart';
+import 'package:ui_core_test/no_english_left.dart';
 import 'package:ui_core_test/page_keyboard.dart';
 import 'package:ui_core_test/page_time.dart';
 import 'package:ui_core_test/panel_theme.dart';
@@ -1735,6 +1736,34 @@ class PlannerTextField extends StatelessWidget {
   );
 }
 
+/// The no English library's example.
+void _noEnglish() {
+  testNoEnglishLeft(
+    library: 'lib',
+    app: (locale, child) => PlannerApp(locale: locale, home: child),
+    parts: {
+      'text field': () => const PlannerTextField(),
+      'select': () =>
+          PlannerSelect(options: const ['Rom', 'Oslo'], onChanged: (_) {}),
+    },
+  );
+}
+
+/// A design system's own texts.
+const plannerTexts = {
+  'de': {'week': 'Woche {week}'},
+};
+
+/// [testTextsTranslated]'s example.
+void _translated() {
+  testTextsTranslated(
+    source: 'lib/src/localizations.dart',
+    english: {'PlannerLocalizationsEn'},
+    translated: {'_PlannerLocalizationsTranslated'},
+    texts: plannerTexts,
+  );
+}
+
 /// The hint library's example.
 void _hint() {
   testHint(
@@ -1855,6 +1884,8 @@ void main() {
     expect(_statesRead, isNotNull);
     expect(_panelTheme, isNotNull);
     expect(_toast, isNotNull);
+    expect(_noEnglish, isNotNull);
+    expect(_translated, isNotNull);
     expect(_hint, isNotNull);
     expect(_tooltip, isNotNull);
     expect(_keySigns, isNotNull);

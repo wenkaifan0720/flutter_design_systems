@@ -5,6 +5,19 @@
 - The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
   don't have to import ui_core for it.
 
+### Changed
+
+- All texts of Ledger are now in the 30 languages of ui_core, such as "Pending", "Suggested" and the names of the
+  charts. Some of them were in English in every language. An app needs nothing but `RawWidgetsLocalizations.delegates`,
+  and texts you give yourself still come first. It needs ui_core 3.23.0.
+- The middle of a `LedgerPieChart` says "Total" in every language. It was in English only, and other languages had no
+  text there.
+
+### Deprecated
+
+- Nine texts of `LedgerLocalizations` that no component shows: `statementBalance`, `due`, `savedAfter`, `budget`,
+  `saved`, `cardNumber`, `cardExpires`, `cardCvc` and `nameOnCard`.
+
 ### Fixed
 
 - The first digit in a `LedgerDatePicker` with a time starts where the text in a `LedgerTextField` does. It was 2 px

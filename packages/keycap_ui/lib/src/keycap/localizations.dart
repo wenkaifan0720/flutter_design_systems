@@ -1,11 +1,15 @@
-/// The texts of Keycap's components that ui_core doesn't have.
+/// The few texts of Keycap's components with wording of their own.
 library;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
-/// The texts of Keycap's components that ui_core doesn't have, such as "Choose
-/// a file". They are in English. For another language, extend this class and
-/// load it with a `LocalizationsDelegate` of your own.
+/// The few texts of Keycap's components with wording of their own in English,
+/// such as "Choose a file". In another language they are those of ui_core's
+/// `RawWidgetsLocalizations`.
+///
+/// To change them, extend this class and load it with a
+/// `LocalizationsDelegate` of your own.
 ///
 /// ```dart
 /// Text(KeycapLocalizations.of(context).chooseFileLabel)
@@ -20,7 +24,7 @@ class KeycapLocalizations {
       Localizations.of<KeycapLocalizations>(context, KeycapLocalizations) ??
       ((Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en'
           ? const KeycapLocalizations()
-          : const _KeycapLocalizationsShared());
+          : _KeycapLocalizationsShared(RawWidgetsLocalizations.of(context)));
 
   /// The state of a timeline entry that is done: "done".
   String get doneLabel => 'done';
@@ -40,11 +44,25 @@ class KeycapLocalizations {
       row == null ? 'Select row' : 'Select $row';
 }
 
-// Keycap's words in another language when the app gives none: English, but
-// a row's box is named by its row alone, as before ui_core has a word for it.
+// Keycap's texts in another language when the app gives none: ui_core's.
 class _KeycapLocalizationsShared extends KeycapLocalizations {
-  const _KeycapLocalizationsShared();
+  const _KeycapLocalizationsShared(this._shared);
+
+  final RawWidgetsLocalizations _shared;
 
   @override
-  String? selectRowLabel(String? row) => row;
+  String get doneLabel => _shared.workStateLabel(RawWorkState.done);
+
+  @override
+  String get toComeLabel => _shared.upcomingStepLabel;
+
+  @override
+  String get underWayLabel => _shared.currentStepLabel;
+
+  @override
+  String get chooseFileLabel => _shared.chooseFileButtonLabel;
+
+  @override
+  String? selectRowLabel(String? row) =>
+      row == null ? _shared.selectRowLabel : _shared.selectForLabel(row);
 }

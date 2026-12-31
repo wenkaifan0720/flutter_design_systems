@@ -1,15 +1,14 @@
-/// Brutalism's texts that ui_core's RawWidgetsLocalizations doesn't have. They
-/// are English unless the app gives its own.
+/// The few texts that Brutalism words its own way.
 library;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Brutalism's texts that ui_core's `RawWidgetsLocalizations` doesn't have.
+/// The few texts that Brutalism words its own way in English, such as "Select
+/// the page". In another language they are those of ui_core's
+/// `RawWidgetsLocalizations`.
 ///
-/// In another language some use a text of ui_core with the same meaning, such
-/// as "Step 2 of 4", and the others stay English. For your own, extend this
-/// class and give it to the app with a
+/// For your own, extend this class and give it to the app with a
 /// `LocalizationsDelegate<BrutalLocalizations>` in its
 /// `localizationsDelegates`. Texts with a number get the number, so that a
 /// language can use its own plural.
@@ -22,8 +21,7 @@ class BrutalLocalizations {
   /// The texts in English.
   const BrutalLocalizations();
 
-  /// The app's texts for the language at [context], or those in English, with
-  /// ui_core's where it has them in another language.
+  /// The texts for the language at [context]: the app's, or else Brutalism's.
   static BrutalLocalizations of(BuildContext context) =>
       Localizations.of<BrutalLocalizations>(context, BrutalLocalizations) ??
       ((Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en'
@@ -78,19 +76,38 @@ class BrutalLocalizations {
   String get requiredLabel => '(required)';
 }
 
-// Brutal's words in another language when the app gives none: ui_core's
-// where it has the word, English where it has none.
+// Brutalism's texts in another language when the app gives none: ui_core's.
 class _BrutalLocalizationsShared extends BrutalLocalizations {
   const _BrutalLocalizationsShared(this._shared);
 
   final RawWidgetsLocalizations _shared;
 
   @override
+  String get chooseFileLabel => _shared.chooseFileButtonLabel;
+
+  @override
+  String get newActionTooltip => _shared.createButtonLabel;
+
+  @override
+  String get breadcrumbLabel => _shared.breadcrumbLabel;
+
+  @override
+  String get paginationLabel => _shared.paginationLabel;
+
+  @override
+  String get doneLabel => _shared.workStateLabel(RawWorkState.done);
+
+  @override
+  String get toComeLabel => _shared.upcomingStepLabel;
+
+  @override
+  String get currentLabel => _shared.currentStepLabel;
+
+  @override
   String get selectPageLabel => _shared.selectAllButtonLabel;
 
   @override
-  String rowCount(int count) =>
-      '${_shared.formatDecimal(count)} ${count == 1 ? 'row' : 'rows'}';
+  String rowCount(int count) => _shared.rowCountLabel(count);
 
   @override
   String get busyLabel => _shared.loadingLabel;

@@ -224,8 +224,7 @@ void main() {
     },
   );
 
-  testWidgets('Fluent 2\'s own words load in any locale, in English until an '
-      'app gives its own', (tester) async {
+  testWidgets('Fluent 2\'s own words load in any locale', (tester) async {
     late Fluent2Localizations words;
     await tester.pumpWidget(
       _app(

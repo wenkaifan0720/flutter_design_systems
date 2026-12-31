@@ -5,6 +5,12 @@
 - The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
   don't have to import ui_core for it.
 
+### Changed
+
+- All texts of Brutalism are now in the 30 languages of ui_core, such as "3 rows", "Pages" and "Choose a file". Some of
+  them were in English in every language. An app needs nothing but `RawWidgetsLocalizations.delegates`, and texts you
+  give yourself still come first. It needs ui_core 3.23.0.
+
 ### Fixed
 
 - A screen reader outlines the text of a `BrutalInputGroup` over the whole height of the group, up to its border. The

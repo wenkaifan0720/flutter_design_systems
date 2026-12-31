@@ -1,17 +1,16 @@
-// The words only Fluent 2's parts say on their own: a retry, a send, a picker's hint, a page count. The words every
-// look shares (Cancel, Close, Today, Loading) come from ui_core's RawWidgetsLocalizations, and so do English's time words
-// (a time picker's hour and minute, AM and PM), so they follow the app's locale in ui_core's 30 languages. A part takes the caller's words
-// when given and these otherwise, so an app in another language installs a delegate for each and every part speaks it.
+// The words Fluent 2's parts say on their own. The common ones (Cancel, Close, Today, Loading) come from ui_core's
+// RawWidgetsLocalizations, as English's time words do; the rest are in internal/texts.dart.
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'internal/texts.dart';
+
 /// The texts of the components, such as "Try again" and "Page 4 of 12".
 ///
-/// English is included. In other languages many texts come from ui_core's
-/// translations and the rest stay English. To translate them all, extend
-/// [Fluent2LocalizationsEn] and add a delegate that loads your class, before
-/// [delegate].
+/// They are in the 30 languages of [RawWidgetsLocalizations]. For another text
+/// or another language, extend [Fluent2LocalizationsEn] and add a delegate that
+/// loads your class, before [delegate].
 ///
 /// ```dart
 /// MaterialApp(localizationsDelegates: const [Fluent2Localizations.delegate], home: home)
@@ -20,8 +19,7 @@ abstract class Fluent2Localizations {
   /// For subclasses.
   const Fluent2Localizations();
 
-  /// The texts for [context]; see [Fluent2Localizations] for what is
-  /// translated.
+  /// The texts in the language at [context].
   static Fluent2Localizations of(BuildContext context) {
     final words = Localizations.of<Fluent2Localizations>(
       context,
@@ -31,9 +29,10 @@ abstract class Fluent2Localizations {
       return words;
     }
     final shared = RawWidgetsLocalizations.of(context);
-    return (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en'
+    final own = RawTranslations.of(context, fluent2Texts);
+    return own.isEnglish
         ? Fluent2LocalizationsEn._time(shared)
-        : _Fluent2LocalizationsShared(shared);
+        : _Fluent2LocalizationsShared(shared, own);
   }
 
   /// Loads the texts that come with the package. [Fluent2App] already has it;
@@ -622,12 +621,212 @@ class Fluent2LocalizationsEn extends Fluent2Localizations {
       _shared?.formatMonthYear(date) ?? super.monthYear(date);
 }
 
-// Fluent 2's words in another language when the app gives none: ui_core's
-// where it has the word, English where it has none.
+// Fluent 2's texts in another language when the app gives none: ui_core's where
+// it has them, or else Fluent 2's own.
 class _Fluent2LocalizationsShared extends Fluent2LocalizationsEn {
-  const _Fluent2LocalizationsShared(super.shared) : super._time();
+  const _Fluent2LocalizationsShared(super.shared, this._own) : super._time();
+
+  final RawTranslations _own;
 
   RawWidgetsLocalizations get _words => _shared!;
+
+  @override
+  String get send => _words.sendButtonLabel;
+
+  @override
+  String get attachFile => _words.attachFileButtonLabel;
+
+  @override
+  String get filters => _words.filtersButtonLabel;
+
+  @override
+  String get newItem => _words.newLabel;
+
+  @override
+  String get profileAndSettings => _words.profileAndSettingsLabel;
+
+  @override
+  String get increase => _words.increaseButtonLabel;
+
+  @override
+  String get decrease => _words.decreaseButtonLabel;
+
+  @override
+  String get dropFiles => _words.dropFilesLabel;
+
+  @override
+  String get browseFiles => _words.chooseFilesButtonLabel;
+
+  @override
+  String get hexColor => _words.hexColorLabel;
+
+  @override
+  String get reorder => _words.dragHandleLabel;
+
+  @override
+  String get play => _words.playButtonLabel;
+
+  @override
+  String get pause => _words.pauseButtonLabel;
+
+  @override
+  String get popover => _words.dialogLabel;
+
+  @override
+  String get selectAnOption => _words.chooseOptionHint;
+
+  @override
+  String get typeAMessage => _words.messageFieldHint;
+
+  @override
+  String get message => _words.messageFieldLabel;
+
+  @override
+  String get breadcrumb => _words.breadcrumbLabel;
+
+  @override
+  String get create => _words.createButtonLabel;
+
+  @override
+  String get expandNavigation => _words.showSidebarTooltip;
+
+  @override
+  String get collapseNavigation => _words.hideSidebarTooltip;
+
+  @override
+  String get gotIt => _words.gotItButtonLabel;
+
+  @override
+  String get information => _words.informationLabel;
+
+  @override
+  String get success => _words.successLabel;
+
+  @override
+  String get warning => _words.warningLabel;
+
+  @override
+  String get taskNotStarted => _words.notStartedLabel;
+
+  @override
+  String get taskCancelled => _words.canceledLabel;
+
+  @override
+  String get taskDone => _words.workStateLabel(RawWorkState.done);
+
+  @override
+  String get emoji => _own.text('emoji', super.emoji);
+
+  @override
+  String get opensMenu => _own.text('opensMenu', super.opensMenu);
+
+  @override
+  String get opensList => _own.text('opensList', super.opensList);
+
+  @override
+  String get opensCalendar => _own.text('opensCalendar', super.opensCalendar);
+
+  @override
+  String get opensSearch => _own.text('opensSearch', super.opensSearch);
+
+  @override
+  String get row => _own.text('row', super.row);
+
+  @override
+  String get morePlaces => _own.text('morePlaces', super.morePlaces);
+
+  @override
+  String get other => _own.text('other', super.other);
+
+  @override
+  String get addPeople => _own.text('addPeople', super.addPeople);
+
+  @override
+  String get toolbar => _own.text('toolbar', super.toolbar);
+
+  @override
+  String get progress => _own.text('progress', super.progress);
+
+  @override
+  String get trend => _own.text('trend', super.trend);
+
+  @override
+  String get teachingTip => _own.text('teachingTip', super.teachingTip);
+
+  @override
+  String get hasEvents => _own.text('hasEvents', super.hasEvents);
+
+  @override
+  String get taskInProgress => _words.workStateLabel(RawWorkState.working);
+
+  @override
+  String get taskAtRisk => _own.text('taskAtRisk', super.taskAtRisk);
+
+  @override
+  String get taskBlocked => _own.text('taskBlocked', super.taskBlocked);
+
+  @override
+  String get presenceAvailable =>
+      _own.text('presenceAvailable', super.presenceAvailable);
+
+  @override
+  String get presenceAway => _own.text('presenceAway', super.presenceAway);
+
+  @override
+  String get presenceBusy => _own.text('presenceBusy', super.presenceBusy);
+
+  @override
+  String get presenceDoNotDisturb =>
+      _own.text('presenceDoNotDisturb', super.presenceDoNotDisturb);
+
+  @override
+  String get presenceOffline =>
+      _own.text('presenceOffline', super.presenceOffline);
+
+  @override
+  String get presenceOutOfOffice =>
+      _own.text('presenceOutOfOffice', super.presenceOutOfOffice);
+
+  @override
+  String get presenceBlocked =>
+      _own.text('presenceBlocked', super.presenceBlocked);
+
+  @override
+  String get presenceUnknown =>
+      _own.text('presenceUnknown', super.presenceUnknown);
+
+  @override
+  String informationAbout(String label) => _own.text(
+    'informationAbout',
+    super.informationAbout(label),
+    {'label': label},
+  );
+
+  @override
+  String selectRow(String label) => _words.selectForLabel(label);
+
+  @override
+  String sortBy(String column) =>
+      _own.text('sortBy', super.sortBy(column), {'column': column});
+
+  @override
+  String currentPage(String label) =>
+      [label, _words.currentPageLabel].join(_words.listSeparator);
+
+  @override
+  String accountSettings(String name) =>
+      [name, _words.profileAndSettingsLabel].join(_words.listSeparator);
+
+  @override
+  String ratingsCount(int count, String counted) => _own.text(
+    'ratingsCount',
+    super.ratingsCount(count, counted),
+    {'count': counted},
+  );
+
+  @override
+  String markedDay(String day) =>
+      _own.text('markedDay', super.markedDay(day), {'day': day});
 
   @override
   String backTo(String where) => _words.backButtonTooltip;
@@ -646,8 +845,7 @@ class _Fluent2LocalizationsShared extends Fluent2LocalizationsEn {
       [_words.splitButtonMenuLabel, label].join(_words.listSeparator);
 
   @override
-  String remove(String label) =>
-      [_words.tagInputDeleteLabel, label].join(_words.listSeparator);
+  String remove(String label) => _words.removeForLabel(label);
 
   @override
   String get removeAction => _words.tagInputDeleteLabel;
@@ -703,8 +901,7 @@ class _Fluent2LocalizationsShared extends Fluent2LocalizationsEn {
   String get selectADate => _words.datePickerHelpText;
 
   @override
-  String removeFile(String name) =>
-      [_words.tagInputDeleteLabel, name].join(_words.listSeparator);
+  String removeFile(String name) => _words.removeForLabel(name);
 
   @override
   String get previousSlide => _words.previousPageTooltip;

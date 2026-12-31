@@ -17,6 +17,11 @@
   text field or a slider. It needs ui_core 3.24.0.
 - `testFieldOpensAgain` in the same library checks that a press on a combobox or a tag input opens its list again after
   Escape.
+- `no_english_left.dart` with `testNoEnglishLeft`: in Spanish, Arabic, Chinese and German no text from a design
+  system's own code is left in English, shown or read out, also in what a button opens. `englishLeft` returns the texts
+  that are, for a page of your own.
+- `testTextsTranslated` in the same library: every text of a design system's `…Localizations` has a translation, and
+  its own table has each of them in all 30 languages of ui_core, with the same placeholders.
 
 ### Changed
 

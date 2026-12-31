@@ -1338,6 +1338,12 @@ final Map<String, DocExample> _examples = {
       Text(RawWidgetsLocalizations.of(context).tourStepLabel(2, 5)),
   'RawFileSizeFormatting': (context) =>
       Text(RawWidgetsLocalizations.of(context).formatFileSize(1572864)),
+  'RawTranslations': (context) => Text(
+    RawTranslations.of(context, const {
+      'de': {'week': 'Woche {week}'},
+      'ja': {'week': '第 {week} 週'},
+    }).text('week', 'Week 3', {'week': '3'}),
+  ),
   'RawGauge': (context) => RawGauge(
     value: 72,
     max: 120,

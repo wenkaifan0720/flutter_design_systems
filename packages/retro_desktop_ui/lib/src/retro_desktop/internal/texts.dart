@@ -1,0 +1,42 @@
+/// Retro Desktop's own texts in the languages of ui_core, by language code. 'zh_TW'
+/// is Traditional Chinese; English is in `RetroDesktopLocalizationsEn`.
+const Map<String, Map<String, String>> retroDesktopTexts = {
+  'ar': {
+    'earlierTabs': 'علامات التبويب السابقة',
+    'laterTabs': 'علامات التبويب التالية',
+  },
+  'bn': {'earlierTabs': 'আগের ট্যাব', 'laterTabs': 'পরের ট্যাব'},
+  'cs': {'earlierTabs': 'Předchozí karty', 'laterTabs': 'Další karty'},
+  'de': {'earlierTabs': 'Vorherige Tabs', 'laterTabs': 'Weitere Tabs'},
+  'el': {
+    'earlierTabs': 'Προηγούμενες καρτέλες',
+    'laterTabs': 'Επόμενες καρτέλες',
+  },
+  'es': {
+    'earlierTabs': 'Pestañas anteriores',
+    'laterTabs': 'Pestañas siguientes',
+  },
+  'fa': {'earlierTabs': 'برگه‌های قبلی', 'laterTabs': 'برگه‌های بعدی'},
+  'fil': {'earlierTabs': 'Mga naunang tab', 'laterTabs': 'Mga susunod na tab'},
+  'fr': {'earlierTabs': 'Onglets précédents', 'laterTabs': 'Onglets suivants'},
+  'he': {'earlierTabs': 'כרטיסיות קודמות', 'laterTabs': 'הכרטיסיות הבאות'},
+  'hi': {'earlierTabs': 'पिछले टैब', 'laterTabs': 'अगले टैब'},
+  'id': {'earlierTabs': 'Tab sebelumnya', 'laterTabs': 'Tab berikutnya'},
+  'it': {'earlierTabs': 'Schede precedenti', 'laterTabs': 'Schede successive'},
+  'ja': {'earlierTabs': '前のタブ', 'laterTabs': '次のタブ'},
+  'ko': {'earlierTabs': '이전 탭', 'laterTabs': '다음 탭'},
+  'ms': {'earlierTabs': 'Tab sebelumnya', 'laterTabs': 'Tab seterusnya'},
+  'nl': {'earlierTabs': 'Vorige tabbladen', 'laterTabs': 'Volgende tabbladen'},
+  'pl': {'earlierTabs': 'Poprzednie karty', 'laterTabs': 'Następne karty'},
+  'pt': {'earlierTabs': 'Guias anteriores', 'laterTabs': 'Próximas guias'},
+  'ro': {'earlierTabs': 'Filele anterioare', 'laterTabs': 'Filele următoare'},
+  'ru': {'earlierTabs': 'Предыдущие вкладки', 'laterTabs': 'Следующие вкладки'},
+  'sv': {'earlierTabs': 'Föregående flikar', 'laterTabs': 'Nästa flikar'},
+  'th': {'earlierTabs': 'แท็บก่อนหน้า', 'laterTabs': 'แท็บถัดไป'},
+  'tr': {'earlierTabs': 'Önceki sekmeler', 'laterTabs': 'Sonraki sekmeler'},
+  'uk': {'earlierTabs': 'Попередні вкладки', 'laterTabs': 'Наступні вкладки'},
+  'ur': {'earlierTabs': 'پچھلے ٹیبز', 'laterTabs': 'اگلے ٹیبز'},
+  'vi': {'earlierTabs': 'Các tab trước', 'laterTabs': 'Các tab sau'},
+  'zh': {'earlierTabs': '前面的标签', 'laterTabs': '后面的标签'},
+  'zh_TW': {'earlierTabs': '前面的分頁', 'laterTabs': '後面的分頁'},
+};

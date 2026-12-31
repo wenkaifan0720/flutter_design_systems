@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'internal/texts.dart';
+
 // The words every look shares are ui_core's: an app translates them by
 // extending DefaultRawWidgetsLocalizations, so they are exported with the
 // package.
@@ -14,10 +16,9 @@ export 'package:ui_core/ui_core.dart'
 
 /// The texts Minimal's components show when you give none.
 ///
-/// Common ones such as Back, Close, Search and the names of months come from
-/// [RawWidgetsLocalizations]; ui_core translates them. Texts only Minimal has,
-/// such as Copy or a composer's buttons, and the names of weekdays are in
-/// English. To translate those, extend [MinimalLocalizationsEn] and add it with
+/// They are in the 30 languages of [RawWidgetsLocalizations], which has the
+/// common ones such as Back, Close, Search and the names of months. For another
+/// text or another language, extend [MinimalLocalizationsEn] and add it with
 /// [delegateOf].
 ///
 /// ```dart
@@ -36,10 +37,10 @@ abstract class MinimalLocalizations {
     );
     if (words != null && words is! _SharedWords) return words;
     final shared = RawWidgetsLocalizations.of(context);
-    final language = Localizations.maybeLocaleOf(context)?.languageCode;
-    return language == null || language == 'en'
+    final own = RawTranslations.of(context, minimalTexts);
+    return own.isEnglish
         ? MinimalLocalizationsEn(shared)
-        : _MinimalLocalizationsShared(shared);
+        : _MinimalLocalizationsShared(shared, own);
   }
 
   /// Loads Minimal's own texts for every locale, the same that [of] gives
@@ -772,9 +773,245 @@ class _MinimalWordsDelegate
 }
 
 /// Minimal's texts in a language the app hasn't translated: ui_core's where it
-/// has them, or else English.
+/// has them, or else Minimal's own.
 class _MinimalLocalizationsShared extends MinimalLocalizationsEn {
-  const _MinimalLocalizationsShared(super.shared);
+  const _MinimalLocalizationsShared(super.shared, this._own);
+
+  final RawTranslations _own;
+
+  // A button inside the field, whose name is read before it.
+  @override
+  String clear(String? name) => shared.clearButtonTooltip;
+
+  @override
+  String get done => shared.doneButtonLabel;
+
+  @override
+  String get choose => shared.chooseOptionHint;
+
+  @override
+  String get actions => shared.popupMenuLabel;
+
+  @override
+  String get create => shared.createButtonLabel;
+
+  @override
+  String get quantity => _own.text('quantity', super.quantity);
+
+  @override
+  String decrease(String name) => shared.decreaseForLabel(name);
+
+  @override
+  String increase(String name) => shared.increaseForLabel(name);
+
+  @override
+  String get noRows => shared.noDataLabel;
+
+  @override
+  String get noActivity => _own.text('noActivity', super.noActivity);
+
+  @override
+  String get empty => shared.emptyValueLabel;
+
+  @override
+  String get working => shared.workStateLabel(RawWorkState.working);
+
+  @override
+  String get copy => shared.copyButtonLabel;
+
+  @override
+  String get copied => shared.copiedLabel;
+
+  @override
+  String code(String? language) => language ?? _own.text('code', 'Code');
+
+  @override
+  String shortcut(String keys) =>
+      _own.text('shortcut', super.shortcut(keys), {'keys': keys});
+
+  @override
+  String get breadcrumb => shared.breadcrumbLabel;
+
+  @override
+  String bar(int position) =>
+      _own.text('bar', super.bar(position), {'position': _n(position)});
+
+  @override
+  String get less => _own.text('less', super.less);
+
+  @override
+  String get more => _own.text('more', super.more);
+
+  @override
+  String get searchScope => _own.text('searchScope', super.searchScope);
+
+  @override
+  String filters({required bool active}) => active
+      ? _own.text('filtersActive', super.filters(active: true))
+      : shared.filtersButtonLabel;
+
+  @override
+  String get commandHint => shared.commandPaletteHint;
+
+  @override
+  String nothingMatches(String query) => _own.text(
+    'nothingMatches',
+    super.nothingMatches(query),
+    {'query': query},
+  );
+
+  @override
+  String composerHint({required bool assistant}) => assistant
+      ? _own.text('comment', super.composerHint(assistant: true))
+      : shared.messageFieldLabel;
+
+  @override
+  String get addAttachment => shared.attachFileButtonLabel;
+
+  @override
+  String get removeAttachment => shared.tagInputDeleteLabel;
+
+  @override
+  String get stopResponse => shared.stopButtonLabel;
+
+  @override
+  String get voiceMessage => shared.voiceMessageLabel;
+
+  @override
+  String get dictateMessage => shared.dictateButtonLabel;
+
+  @override
+  String get sendMessage => shared.sendButtonLabel;
+
+  @override
+  String continueWith(String provider) => _own.text(
+    'continueWith',
+    super.continueWith(provider),
+    {'provider': provider},
+  );
+
+  @override
+  String get date => shared.datePickerHelpText;
+
+  @override
+  String get time => shared.timePickerDialHelpText;
+
+  @override
+  String get sort => shared.sortButtonLabel;
+
+  @override
+  String relativeDay(int days) =>
+      days.abs() < 7 ? shared.relativeDayLabel(days) : '';
+
+  @override
+  String get completed => shared.workStateLabel(RawWorkState.done);
+
+  @override
+  String get current => shared.currentStepLabel;
+
+  @override
+  String removeFile(String name) => shared.removeForLabel(name);
+
+  @override
+  String get noData => shared.noDataLabel;
+
+  // What the button does, where English says how things are.
+  @override
+  String expandedState({required bool expanded}) =>
+      expanded ? shared.expandedIconTapHint : shared.collapsedIconTapHint;
+
+  @override
+  String get oneTimeCode => shared.oneTimeCodeLabel;
+
+  @override
+  String removeItem(String name) => shared.removeForLabel(name);
+
+  @override
+  String get hexColour => shared.hexColorLabel;
+
+  @override
+  String get selectAllRows => shared.selectAllButtonLabel;
+
+  @override
+  String rowsOf(int first, int last, int count) =>
+      '${_n(first)}–${_n(last)} / ${_n(count)}';
+
+  @override
+  String get previousSlide => shared.previousPageTooltip;
+
+  @override
+  String get nextSlide => shared.nextPageTooltip;
+
+  @override
+  String get pause => shared.pauseButtonLabel;
+
+  @override
+  String get play => shared.playButtonLabel;
+
+  @override
+  String get reorder => shared.dragHandleLabel;
+
+  @override
+  String get taskBacklog => _own.text('backlog', super.taskBacklog);
+
+  @override
+  String get taskTodo => shared.notStartedLabel;
+
+  @override
+  String get taskActive => shared.workStateLabel(RawWorkState.working);
+
+  @override
+  String get taskDone => shared.workStateLabel(RawWorkState.done);
+
+  @override
+  String get taskPaused => shared.workStateLabel(RawWorkState.paused);
+
+  @override
+  String get taskCancelled => shared.canceledLabel;
+
+  @override
+  String get priorityUrgent => _own.text('urgent', super.priorityUrgent);
+
+  @override
+  String get priorityHigh => _own.text('high', super.priorityHigh);
+
+  @override
+  String get priorityMedium => _own.text('medium', super.priorityMedium);
+
+  @override
+  String get priorityLow => _own.text('low', super.priorityLow);
+
+  @override
+  String get priorityNone => _own.text('noPriority', super.priorityNone);
+
+  @override
+  String priorityNamed(String priority) => shared.priorityLabel(priority);
+
+  @override
+  String daysKeptOf(int kept, int total) => _own.text(
+    'daysKept',
+    super.daysKeptOf(kept, total),
+    {'days': shared.positionLabel(kept, total)},
+  );
+
+  @override
+  String notSet(String label) =>
+      '$label${shared.listSeparator}${shared.emptyValueLabel}';
+
+  @override
+  String heatmapWeek(int week) =>
+      _own.text('week', super.heatmapWeek(week), {'week': _n(week)});
+
+  @override
+  String heatmapWeeks(int weeks) =>
+      _own.text('weeks', super.heatmapWeeks(weeks), {'weeks': _n(weeks)});
+
+  @override
+  String heatmapLevel(int level) => switch (level) {
+    <= 0 => shared.missedLabel,
+    1 => _own.text('partlyKept', super.heatmapLevel(1)),
+    _ => shared.workStateLabel(RawWorkState.done),
+  };
 
   @override
   String pageOf(int page, int count) => shared.positionLabel(page, count);

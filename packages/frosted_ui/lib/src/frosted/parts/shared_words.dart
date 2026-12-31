@@ -13,17 +13,26 @@ import '../localizations.dart';
 /// your app has its own, and else those of `RawWidgetsLocalizations` in the
 /// reader's language.
 class FrostedSharedLocalizations {
-  const FrostedSharedLocalizations._(this._own, this._shared, this._english);
+  const FrostedSharedLocalizations._(
+    this._words,
+    this._own,
+    this._shared,
+    this._english,
+  );
 
   /// The texts for [context].
   factory FrostedSharedLocalizations.of(BuildContext context) =>
       FrostedSharedLocalizations._(
         FrostedLocalizations.of(context),
+        Localizations.of<FrostedLocalizations>(context, FrostedLocalizations) ??
+            _stock,
         RawWidgetsLocalizations.of(context),
         (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en',
       );
 
-  final FrostedLocalizations _own;
+  // The app's texts or Frosted's in the reader's language, and the app's or
+  // else Frosted's English, from which this tells what the app has given.
+  final FrostedLocalizations _words, _own;
   final RawWidgetsLocalizations _shared;
   final bool _english;
 
@@ -49,10 +58,10 @@ class FrostedSharedLocalizations {
 
   /// The title of the dialog with the time picker. It is null in a language in
   /// which your app gives none, and the dialog has no title then.
-  String? get selectTime => _sayOrNone(_own.selectTime, _stock.selectTime);
+  String? get selectTime => _sayOrNone(_words.selectTime, _stock.selectTime);
 
   /// The title of the dialog with the date picker, as [selectTime].
-  String? get selectDate => _sayOrNone(_own.selectDate, _stock.selectDate);
+  String? get selectDate => _sayOrNone(_words.selectDate, _stock.selectDate);
 
   // A title the app's words left in Frosted's English in another language:
   // none.

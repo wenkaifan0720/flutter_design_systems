@@ -1,5 +1,5 @@
-// The hint of an empty command palette: a plain English sentence, ui_core's word for searching in another language, and
-// the app's own words over both.
+// The hint of an empty command palette: a plain English sentence, ui_core's hint in another language, and the app's own
+// words over both.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
@@ -40,16 +40,13 @@ void main() {
   });
 
   for (final locale in const [Locale('de'), Locale('ja')]) {
-    testWidgets("it is ui_core's word for searching in $locale", (
-      tester,
-    ) async {
+    testWidgets("it is ui_core's hint in $locale", (tester) async {
       await tester.pumpWidget(_app(locale));
       await tester.pumpAndSettle();
       final shared = RawWidgetsLocalizations.of(
         tester.element(find.byType(LedgerCommandPalette)),
       );
-      expect(shared.searchFieldLabel, isNot('Search'));
-      expect(find.text(shared.searchFieldLabel), findsOneWidget);
+      expect(find.text(shared.commandPaletteHint), findsOneWidget);
       expect(find.text('Type a command or search'), findsNothing);
     });
   }

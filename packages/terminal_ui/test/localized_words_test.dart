@@ -554,10 +554,21 @@ void main() {
     expect(leftOf('esc'), greaterThan(leftOf('إلغاء')));
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
-  test('Terminal speaks English, Arabic and German, and English else', () {
-    expect(TermLocalizations.supportedLocales, _locales);
+  test('Terminal speaks the languages of ui_core, and English else', () {
     expect(
-      TermLocalizations.forLocale(const Locale('fr')).breadcrumbLabel,
+      TermLocalizations.supportedLocales,
+      RawWidgetsLocalizations.supportedLocales,
+    );
+    final fr = TermLocalizations.forLocale(const Locale('fr'));
+    expect(fr.breadcrumbLabel, "fil d'Ariane");
+    expect(fr.paletteColorName(9), 'rouge vif');
+    expect(fr.cancelKeyHint, 'esc annuler');
+    expect(
+      TermLocalizations.forLocale(const Locale('tr')).cancelLabel,
+      'iptal',
+    );
+    expect(
+      TermLocalizations.forLocale(const Locale('sw')).breadcrumbLabel,
       'path',
     );
     expect(TermLocalizations.forLocale(null).breadcrumbLabel, 'path');

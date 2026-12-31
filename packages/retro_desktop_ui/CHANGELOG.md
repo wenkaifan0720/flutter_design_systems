@@ -5,6 +5,17 @@
 - The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
   don't have to import ui_core for it.
 
+### Changed
+
+- All texts of Retro Desktop are now in the 30 languages of ui_core, such as "Drop files here", "Earlier tabs" and
+  "Priority 2". Some of them were in English in every language. An app needs nothing but
+  `RawWidgetsLocalizations.delegates`, and texts you give yourself still come first. It needs ui_core 3.23.0.
+
+### Deprecated
+
+- Seven texts of `RetroDesktopLocalizations` that no component shows: `previousSlide`, `nextSlide`, `slideOf`, `play`,
+  `pause`, `less` and `average`.
+
 ### Fixed
 
 - The text in a `RetroDesktopInputGroup` and the first digit in a `RetroDesktopDateTimePicker` start where the text in

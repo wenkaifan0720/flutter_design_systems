@@ -1,5 +1,11 @@
 ## 5.11.0
 
+### Changed
+
+- All texts of Civic are now in the 30 languages of ui_core, such as "Show all sections" and "You have 12 characters
+  remaining". Some of them were in English in every language. An app needs nothing but
+  `RawWidgetsLocalizations.delegates`, and texts you give yourself still come first. It needs ui_core 3.23.0.
+
 ### Fixed
 
 - In a theme with another border width the text in a `CivicSelect` starts where that in a `CivicTextField` does.

@@ -694,6 +694,11 @@ message, a stat and a guided tour say ("You", "up 12%", "Step 2 of 5",
 "Next", "Skip") come from the `RawPartWords` extension on the same
 localizations.
 
+Before a component gets a text of its own, look for it there: `sendButtonLabel`,
+`chooseFileButtonLabel`, `noDataLabel`, `removeForLabel(name)` and many more. For
+what is left, `RawTranslations.of(context, languages)` (ui_core 3.23) picks the
+design's own texts in the app's language.
+
 `RawButton` plays the platform's feedback on a press when `enableFeedback`
 is true. The design's own moments play from `RawHaptics`
 (`selectionChanged`, `longPress`, `thresholdCrossed`), as

@@ -5,6 +5,12 @@
 - The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
   don't have to import ui_core for it.
 
+### Changed
+
+- All texts of Frosted are now in the 30 languages of ui_core, such as "Quick actions", "Money in" and "Pull to
+  refresh". Some of them were in English in every language. An app needs nothing but
+  `RawWidgetsLocalizations.delegates`, and texts you give yourself still come first. It needs ui_core 3.23.0.
+
 ### Fixed
 
 - The date in a `FrostedDateTimePicker` starts almost where the text in a `FrostedTextField` does. On a touch screen
