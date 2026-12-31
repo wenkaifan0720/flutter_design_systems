@@ -36,23 +36,15 @@ class RawListIndexMark {
   int get hashCode => Object.hash(label, touched);
 }
 
-/// An index of letters at the end side of a list, as in a phone's contacts: a
-/// touch on a letter shows its section at once, and a finger that slides along
-/// the letters goes from section to section.
+/// An index of letters at the end side of [child], as in a phone's contacts: a
+/// touch on a letter, or a finger that slides to it, shows its section at once.
 ///
-/// [child] is the scroll view, a [CustomScrollView] with a [RawSliverList] for
-/// each section or one for all of them; their [RawSliverList.indexLabels] are
-/// the letters. Rows that lie between here and there are not built, however far
-/// it goes.
+/// [child] is a [CustomScrollView] whose [RawSliverList]s have
+/// [RawSliverList.indexLabels], the letters. It shows no scrollbar meanwhile.
 ///
-/// The letters stand in the middle of the room that [padding] leaves. Where
-/// there is too little for all of them, every other one gives way to a mark
-/// without a label, and a finger still finds each section. The index takes the
-/// whole height: over the first letter is the first section, under the last the
-/// last. While it is there the scroll view shows no scrollbar.
-///
-/// A screen reader finds one control, named [semanticLabel], whose value is the
-/// section at the top and which goes to the next or the one before.
+/// Without room for all of them, every other letter gives way to a mark without
+/// a label. A screen reader finds one control, named [semanticLabel], whose
+/// value is the section at the top.
 ///
 /// ```dart
 /// RawListIndex(

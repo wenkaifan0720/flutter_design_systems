@@ -163,7 +163,7 @@ Widget _page(Widget part) => Align(
   ),
 );
 
-/// The middle of the control that opens a part, and where the part is then.
+/// The middle of the control that opens it, and where it is once it is open.
 typedef _Opener = ({Offset control, Rect place});
 
 /// Pictures one after another, of which it keeps the first and the last, and how far each is from the one before.
