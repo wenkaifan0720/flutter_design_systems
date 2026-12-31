@@ -17,6 +17,9 @@
 - **With a Mac's sizes cards, lists and boards show on the white page of an app that gives no `pageColor`.** They were white on it.
 - **A toast that came out of a button fades as it goes.** When its time was up it was gone from one frame to the next. One that is told to go
   while it still comes out of its button goes back into it.
+- **The Paste menu of a text field no longer stays on the screen.** If a finger beside the field was lifted within the frame in which the menu
+  went, the menu's glass stayed over every page, most often in a slow browser. It goes now, also as that finger scrolls. As on iOS, a menu
+  that is open goes for good when you scroll the page.
 - **New: `GlassLinearGradient`, `GlassRadialGradient`, `GlassSweepGradient`, `GlassRoundedSuperellipseBorder` and `GlassClipRSuperellipse`**,
   for gradients, boxes and pictures of your own. They have the parameters of Flutter's classes without `Glass` in the name. With them an
   iPhone's browser pauses much less and scrolls more smoothly. Outside a browser they are Flutter's own.
