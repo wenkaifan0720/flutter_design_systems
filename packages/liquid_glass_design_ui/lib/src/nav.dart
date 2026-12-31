@@ -34,6 +34,8 @@ import 'package:ui_core/ui_core.dart'
         RawMotion,
         RawFocusShown,
         RawKeepClearEdge,
+        RawListSelection,
+        RawListSelectionItem,
         RawLoop,
         RawPageItem,
         RawPageWindow,
@@ -2480,8 +2482,8 @@ class GlassSidebarSection<T> {
 /// capsule of the page's accent.
 ///
 /// It reaches from the top of the screen to its foot, over the page, which goes on under it. Put it in a [GlassSplitView], which gives it its
-/// width and the button that hides it; on its own it is as wide as its parent. The arrows go through its places and Enter or Space chooses
-/// one. On a desktop it has the sizes of a Mac's sidebar; a [GlassSizes] chooses. Needs a [GlassScope] above it.
+/// width and the button that hides it; on its own it is as wide as its parent. Tab comes to it once, at the chosen place; Up and Down choose
+/// the place above and below, and a letter one that starts with it. On a desktop it has the sizes of a Mac's sidebar; a [GlassSizes] chooses. Needs a [GlassScope] above it.
 ///
 /// ```dart
 /// GlassSidebar<Box>(
@@ -2513,7 +2515,8 @@ class GlassSidebar<T> extends StatelessWidget {
   /// A tap or a click chooses a place and leaves the keyboard on it, so the arrows work at once, while the place stays grey. An arrow
   /// chooses the place above or below and, as on an iPad, the page follows and takes the keyboard: the next arrow is the page's, Tab goes
   /// straight on to the page's first control, and Shift-Tab comes back. The chosen place lies on the accent only while the keyboard came to
-  /// the sidebar by Tab or Shift-Tab, and on grey otherwise. A pointer over a place marks nothing. In a [GlassSplitView.tabs] its head ends
+  /// the sidebar by Tab or Shift-Tab, and on grey otherwise. With a Mac's sizes the keyboard stays in the sidebar, as in any list of a Mac's:
+  /// the next arrow chooses the next place. A pointer over a place marks nothing. In a [GlassSplitView.tabs] its head ends
   /// with Hide Sidebar, after [buttons]; while it is hidden, Show Sidebar is the first button of a [GlassTabBar.strip] (its
   /// [GlassTabBar.onShowSidebar]).
   const GlassSidebar.tabs({
@@ -2543,7 +2546,7 @@ class GlassSidebar<T> extends StatelessWidget {
   /// The place chosen; none when null.
   final T? value;
 
-  /// Called with the place a finger or a key chooses; nothing can be chosen when null.
+  /// Called with the place a finger, a click or a key chooses, also for every arrow; nothing can be chosen when null.
   final ValueChanged<T>? onChanged;
 
   /// Buttons at the end of its head, on one capsule of glass; a [GlassSplitView] adds the one that hides the sidebar, except on a desktop,
@@ -2614,6 +2617,8 @@ class GlassSidebar<T> extends StatelessWidget {
     final entry = open.any((item) => item.value == value)
         ? value
         : open.firstOrNull?.value;
+    // On a Mac the arrows choose and the keyboard stays, as in any list there; so it does in an iPad's split view.
+    final asList = desk || !_tabs;
     final toPage = _SplitScope.toPageOf(context);
     void step(int by) {
       final choose = onChanged,
@@ -2732,20 +2737,29 @@ class GlassSidebar<T> extends StatelessWidget {
               );
             }
             for (final item in section.items) {
+              final choose = onChanged == null || !item.enabled
+                  ? null
+                  : () => onChanged!(item.value);
+              Widget row([VoidCallback? press, FocusNode? node]) =>
+                  _SidebarRow<T>(
+                    item: item,
+                    chosen: item.value == value,
+                    onChosen: press ?? choose,
+                    node: node,
+                    ink: ink,
+                    dark: dark,
+                    strong: strong,
+                    shape: shape,
+                    tabs: _tabs,
+                    traversable: asList || item.value == entry,
+                  );
               rows.add(
-                _SidebarRow<T>(
-                  item: item,
-                  chosen: item.value == value,
-                  onChosen: onChanged == null || !item.enabled
-                      ? null
-                      : () => onChanged!(item.value),
-                  ink: ink,
-                  dark: dark,
-                  strong: strong,
-                  shape: shape,
-                  tabs: _tabs,
-                  traversable: !_tabs || item.value == entry,
-                ),
+                choose == null || !asList
+                    ? row()
+                    : RawListSelectionItem<int>(
+                        value: open.indexOf(item),
+                        builder: (context, on) => row(on.press, on.focusNode),
+                      ),
               );
             }
           }
@@ -2988,13 +3002,27 @@ class GlassSidebar<T> extends StatelessWidget {
                               container: semanticLabel != null,
                               child: FocusTraversalGroup(
                                 child: _Arrows(
-                                  step: _tabs ? step : null,
-                                  child: ListView(
-                                    padding: EdgeInsets.only(
-                                      bottom: safe.bottom + _sideIn,
+                                  step: asList ? null : step,
+                                  child: _Chooses(
+                                    on: asList && onChanged != null,
+                                    chosen: open.indexWhere(
+                                      (item) => item.value == value,
                                     ),
-                                    primary: false,
-                                    children: rows,
+                                    values: [
+                                      for (var i = 0; i < open.length; i++) i,
+                                    ],
+                                    name: (i) => _plain(
+                                      open[i].semanticLabel,
+                                      open[i].label,
+                                    ),
+                                    choose: (i) => onChanged!(open[i].value),
+                                    child: ListView(
+                                      padding: EdgeInsets.only(
+                                        bottom: safe.bottom + _sideIn,
+                                      ),
+                                      primary: false,
+                                      children: rows,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -3014,8 +3042,9 @@ class GlassSidebar<T> extends StatelessWidget {
   }
 }
 
-// Up and down go to the place before and after, as the arrows do in iPadOS's lists; in a tab view's sidebar they choose it, and the page
-// follows and takes the keyboard (Return then changes nothing). Enter and Space choose the place the keyboard is on.
+// Up and down go to the row before and after. In a tab view's sidebar on an iPad they choose the place, and the page follows and takes the
+// keyboard (Return then changes nothing). Enter and Space choose what the keyboard is on. Where a list chooses by itself ([_Chooses]) it
+// takes the arrows first.
 class _Arrows extends StatelessWidget {
   const _Arrows({required this.step, required this.child});
 
@@ -3053,6 +3082,46 @@ class _Arrows extends StatelessWidget {
   }
 }
 
+// The keys and clicks of a list where one thing is chosen: an arrow chooses the next, a letter one that starts with it.
+class _Chooses extends StatelessWidget {
+  const _Chooses({
+    required this.on,
+    required this.values,
+    required this.chosen,
+    required this.name,
+    required this.choose,
+    required this.child,
+  });
+
+  final bool on;
+  // The places in the list of what can be chosen, and the chosen one's; -1 for none.
+  final List<int> values;
+  final int chosen;
+  final String Function(int) name;
+  final ValueChanged<int> choose;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => !on
+      ? child
+      : RawListSelection<int>(
+          values: values,
+          selected: {if (chosen >= 0) chosen},
+          labelOf: name,
+          onChanged: (now) => choose(now.single),
+          child: child,
+        );
+}
+
+// The words of a row for a typed letter: what a screen reader calls it, else its text.
+String _plain(String? said, Widget words) =>
+    said ??
+    switch (words) {
+      Text(:final data?) => data,
+      Text(:final textSpan?) => textSpan.toPlainText(),
+      _ => '',
+    };
+
 // The arrows of a tab view's sidebar: the place [by] places on.
 class _Step extends Intent {
   const _Step(this.by);
@@ -3070,6 +3139,7 @@ class _SidebarRow<T> extends StatefulWidget {
     required this.item,
     required this.chosen,
     required this.onChosen,
+    this.node,
     required this.ink,
     required this.dark,
     required this.strong,
@@ -3081,6 +3151,8 @@ class _SidebarRow<T> extends StatefulWidget {
   final GlassSidebarItem<T> item;
   final bool chosen;
   final VoidCallback? onChosen;
+  // The list's, where that moves the keyboard; its own when null.
+  final FocusNode? node;
   final Color ink;
   final double dark, strong;
   final _SideRows shape;
@@ -3093,17 +3165,21 @@ class _SidebarRow<T> extends StatefulWidget {
 
 class _SidebarRowState<T> extends State<_SidebarRow<T>> {
   bool _focused = false, _held = false;
-  late final _node = FocusNode(
-    debugLabel: 'GlassSidebar place',
-    skipTraversal: !widget.traversable,
-  );
+  FocusNode? _own;
+  FocusNode get _node =>
+      widget.node ??
+      (_own ??= FocusNode(
+        debugLabel: 'GlassSidebar place',
+        skipTraversal: !widget.traversable,
+      ));
 
   @override
   void didUpdateWidget(_SidebarRow<T> old) {
     super.didUpdateWidget(old);
-    _node.skipTraversal = !widget.traversable;
+    _own?.skipTraversal = !widget.traversable;
     // In a tab view's sidebar the keyboard goes with the choice: the place the arrows choose takes it from the one before.
-    if (widget.tabs &&
+    if (widget.node == null &&
+        widget.tabs &&
         widget.chosen &&
         !old.chosen &&
         (Focus.maybeOf(context, createDependency: false)?.hasFocus ?? false)) {
@@ -3113,7 +3189,7 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
 
   @override
   void dispose() {
-    _node.dispose();
+    _own?.dispose();
     super.dispose();
   }
 
@@ -3235,9 +3311,9 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
                   start: rows.inset,
                   end: rows.insetEnd,
                 ),
-                // A tab view's sidebar shows the keyboard by its accent alone (no ring on a place).
+                // The chosen place shows the keyboard by its accent alone, and so does a tab view's sidebar (no ring on a place).
                 child: Ring(
-                  shown: _focused && !widget.tabs,
+                  shown: _focused && !widget.tabs && !lit,
                   // Within the row: round it, it would lie on the rows beside it.
                   lap: Ring.wide,
                   shape: GlassShape.rounded(round),
@@ -3602,7 +3678,9 @@ class GlassColumnItem<T> {
 /// ground with hairlines between them, and the chosen one on a rounded card, in the accent while its column is the one in use
 /// ([GlassSplitView.activeOf]) and grey while another is.
 ///
-/// With a subtitle its rows are 62.5 points high. Up and down go to the row before and after.
+/// With a subtitle its rows are 62.5 points high. Tab comes to it once, at the chosen row; Up and Down choose the row before and after, Option
+/// with them the first and the last, and a letter one that starts with it, so [onChanged] is called for every arrow. In a narrow split view's
+/// stack, where choosing opens a page, the arrows only move the keyboard and Return chooses.
 ///
 /// ```dart
 /// GlassColumnList<int>(
@@ -3684,36 +3762,61 @@ class GlassColumnList<T> extends StatelessWidget {
             : idle.withValues(alpha: idle.a * shown);
         bool chosen(int i) =>
             shown > 0 && i < items.length && items[i].value == value;
+        // Beside its page an arrow chooses. In a narrow split view's stack, where choosing opens a page over the list, it only moves the keyboard.
+        final asList = next == null && onChanged != null;
         return Semantics(
           label: semanticLabel,
           container: semanticLabel != null,
           child: FocusTraversalGroup(
             child: _Arrows(
               step: null,
-              child: KeyboardList.builder(
-                controller: controller,
-                primary: controller == null ? false : null,
-                padding: padding,
-                itemCount: items.length,
-                itemBuilder: (context, i) {
-                  final item = items[i], change = onChanged;
-                  return _ColumnRow<T>(
-                    item: item,
-                    chosen: chosen(i),
-                    lit: chosen(i) && active,
-                    ruled: i < items.length - 1 && !chosen(i) && !chosen(i + 1),
-                    onChosen: change == null || !item.enabled
+              child: _Chooses(
+                on: asList,
+                values: [
+                  for (final (i, item) in items.indexed)
+                    if (item.enabled) i,
+                ],
+                chosen: items.indexWhere((item) => item.value == value),
+                name: (i) => _plain(items[i].semanticLabel, items[i].title),
+                choose: (i) => onChanged!(items[i].value),
+                child: KeyboardList.builder(
+                  controller: controller,
+                  primary: controller == null ? false : null,
+                  padding: padding,
+                  itemCount: items.length,
+                  itemBuilder: (context, i) {
+                    final item = items[i], change = onChanged;
+                    final choose = change == null || !item.enabled
                         ? null
                         : () {
                             change(item.value);
                             next?.call();
-                          },
-                    ink: ink,
-                    fill: fill,
-                    rule: rule,
-                    strong: strong,
-                  );
-                },
+                          };
+                    Widget row([VoidCallback? press, FocusNode? node]) =>
+                        _ColumnRow<T>(
+                          item: item,
+                          chosen: chosen(i),
+                          lit: chosen(i) && active,
+                          ruled:
+                              i < items.length - 1 &&
+                              !chosen(i) &&
+                              !chosen(i + 1),
+                          onChosen: press ?? choose,
+                          node: node,
+                          ink: ink,
+                          fill: fill,
+                          rule: rule,
+                          strong: strong,
+                        );
+                    return choose == null || !asList
+                        ? row()
+                        : RawListSelectionItem<int>(
+                            value: i,
+                            builder: (context, on) =>
+                                row(on.press, on.focusNode),
+                          );
+                  },
+                ),
               ),
             ),
           ),
@@ -3731,6 +3834,7 @@ class _ColumnRow<T> extends StatefulWidget {
     required this.lit,
     required this.ruled,
     required this.onChosen,
+    this.node,
     required this.ink,
     required this.fill,
     required this.rule,
@@ -3740,6 +3844,7 @@ class _ColumnRow<T> extends StatefulWidget {
   final GlassColumnItem<T> item;
   final bool chosen, lit, ruled;
   final VoidCallback? onChosen;
+  final FocusNode? node;
   final Color ink, fill, rule;
   final double strong;
 
@@ -3773,6 +3878,7 @@ class _ColumnRowState<T> extends State<_ColumnRow<T>> {
         onTap: w.onChosen,
         child: FocusableActionDetector(
           enabled: on,
+          focusNode: w.node,
           mouseCursor: on ? SystemMouseCursors.click : MouseCursor.defer,
           onShowFocusHighlight: (v) => setState(() => _focused = v),
           actions: {
@@ -3787,8 +3893,9 @@ class _ColumnRowState<T> extends State<_ColumnRow<T>> {
               foregroundPainter: w.ruled ? _ListRule(w.rule, rows.start) : null,
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: rows.inset),
+                // The chosen row shows the keyboard by its accent alone.
                 child: Ring(
-                  shown: _focused,
+                  shown: _focused && !w.lit,
                   shape: GlassShape.rounded(rows.round),
                   lap: Ring.wide,
                   child: DecoratedBox(

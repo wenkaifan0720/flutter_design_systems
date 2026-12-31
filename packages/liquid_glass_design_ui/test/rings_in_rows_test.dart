@@ -155,7 +155,7 @@ void main() {
           .ancestor(of: find.text('Home'), matching: find.byType(DecoratedBox))
           .first,
     );
-    await go(t, find.text('Search'));
+    await go(t, find.text('Search'), then: LogicalKeyboardKey.arrowDown);
     final there = await see(t),
         fill = there.colour(home.center),
         foot = home.bottomCenter + const Offset(40, 0);
