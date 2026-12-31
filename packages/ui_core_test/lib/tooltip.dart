@@ -1,7 +1,7 @@
-/// Tests for a design system's tooltip: it must open on hover and close when
-/// the pointer leaves or something opens over the page. For an icon button, it
-/// must also open on keyboard focus, and a screen reader must say the name only
-/// once.
+/// Tests for a design system's tooltip: it must open on hover, stay while the
+/// pointer is on it, and close when the pointer leaves or something opens over
+/// the page. For an icon button, it must also open on keyboard focus, and a
+/// screen reader must say the name only once.
 ///
 /// ```dart
 /// testTooltip(
@@ -85,6 +85,26 @@ void testTooltip({
       expect(_shown, findsNothing, reason: 'The tooltip stays.');
     });
   }
+
+  testWidgets('a tooltip stays while the mouse is on it', (tester) async {
+    await show(tester, tooltip(_words, child));
+    final mouse = await rest(tester);
+    expect(_shown, findsWidgets, reason: 'The tooltip does not show.');
+
+    // Slowly across the gap, as a hand moves to read it.
+    final from = tester.getCenter(find.byKey(_tipped));
+    final way = tester.getCenter(_shown.first) - from;
+    for (var i = 1; i <= 8; i++) {
+      await mouse.moveTo(from + way * (i / 8));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await _wait(tester);
+    expect(_shown, findsWidgets, reason: 'It went as the mouse came to it.');
+
+    await mouse.moveTo(Offset.zero);
+    await _wait(tester);
+    expect(_shown, findsNothing, reason: 'The tooltip stays.');
+  });
 
   testWidgets('a tooltip goes as a page opens over it', (tester) async {
     await show(tester, tooltip(_words, child));

@@ -15,6 +15,7 @@ import 'package:ui_core_test/escape.dart';
 import 'package:ui_core_test/even_gaps.dart';
 import 'package:ui_core_test/field_height.dart';
 import 'package:ui_core_test/field_line.dart';
+import 'package:ui_core_test/field_menu.dart';
 import 'package:ui_core_test/figures.dart';
 import 'package:ui_core_test/guidelines.dart';
 import 'package:ui_core_test/hint.dart';
@@ -40,6 +41,7 @@ import 'package:ui_core_test/small_parts.dart';
 import 'package:ui_core_test/states_read.dart';
 import 'package:ui_core_test/status_bar.dart';
 import 'package:ui_core_test/swipe_back.dart';
+import 'package:ui_core_test/table_rows.dart';
 import 'package:ui_core_test/text_actions.dart';
 import 'package:ui_core_test/toast.dart';
 import 'package:ui_core_test/toolbar_keys.dart';
@@ -1266,6 +1268,34 @@ void _monthSwipe() {
   );
 }
 
+/// The field_menu library's example.
+void _fieldMenu() {
+  testFieldMenu(
+    app: (home) => PlannerApp(home: home),
+    field: (controller) => PlannerTextField(controller: controller),
+  );
+}
+
+/// The table_rows library's example.
+void _tableRows() {
+  testTableRows(
+    app: (home) => PlannerApp(home: home),
+    table: (rows) => PlannerTable(rows: rows),
+  );
+}
+
+/// A table.
+class PlannerTable extends StatelessWidget {
+  /// A table.
+  const PlannerTable({super.key, required this.rows});
+
+  /// Its rows.
+  final List<String> rows;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
+
 /// A calendar.
 class PlannerCalendar extends StatelessWidget {
   /// A calendar.
@@ -1927,6 +1957,8 @@ void main() {
     expect(_menuTab, isNotNull);
     expect(_pageKeys, isNotNull);
     expect(_monthSwipe, isNotNull);
+    expect(_fieldMenu, isNotNull);
+    expect(_tableRows, isNotNull);
     expect(_toolbarKeys, isNotNull);
     expect(_evenGaps, isNotNull);
     expect(_wholeNumbers, isNotNull);

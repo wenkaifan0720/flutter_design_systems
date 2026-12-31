@@ -23,10 +23,17 @@
 - `testTextsTranslated` in the same library: every text of a design system's `…Localizations` has a translation, and
   its own table has each of them in all 30 languages of ui_core, with the same placeholders.
 - `month_swipe.dart` with `testMonthSwipe` checks that a finger's throw turns the month of a calendar, in both text
-  directions, and that a short pull or a mouse doesn't. It needs ui_core 3.24.0.
+  directions, and that a short pull or a mouse doesn't. It also checks that Page Down and Page Up turn the month. It
+  needs ui_core 3.24.0.
 - `row_actions.dart` with `testRowMoves` and `testSwipeActions` checks that a screen reader can move a row and take its
   swipe actions, and hears the row's name with them. `testRowMoves` also checks that Escape puts back a row that a
   finger holds, which needs ui_core 3.24.0.
+- `field_menu.dart` with `testFieldMenu` checks that a right click opens the menu of a text field, and that on Windows the
+  Menu key and Shift with F10 do, where the arrow keys and Enter choose and Escape leaves the selection. It needs ui_core
+  3.24.0.
+- `table_rows.dart` with `testTableRows` checks that a click with Shift, Control or Command chooses rows in a data table,
+  and that Page Up, Page Down, Home and End move the focus in a long one, with the focused row in view. It needs ui_core
+  3.24.0.
 - `page_keys.dart` with `testPageKeys` checks that Page Up, Page Down, Home and End scroll a page of a design system, that
   Space still presses the focused button, and that nothing scrolls under a dialog. It needs ui_core 3.24.0.
 - `menu_tab.dart` with `testTabLeavesMenu` checks that Tab closes an open menu or select and goes on to the control
@@ -38,6 +45,7 @@
 
 - `testFieldHeight` also checks that a screen reader finds a text field as high as it is drawn. `border` says how thick
   the border is that it may leave out: 2 pixels, unless you give another number. A tag input passes with ui_core 3.24.0.
+- `testTooltip` also checks that a tooltip stays while the mouse is on it.
 - `testSelectKeys` also checks that a letter typed in a select goes to the option that starts with it.
 - `DesignFieldSemanticsCheck` also checks date and time fields: a screen reader must reach the day, the month, the year
   and the calendar button one by one.
