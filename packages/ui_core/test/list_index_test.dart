@@ -320,6 +320,16 @@ void main() {
     },
   );
 
+  testWidgets('it is laid out before a list whose room changes', (t) async {
+    tall(t);
+    await t.pumpWidget(page());
+    await t.tapAt(t.getCenter(marks.at(20)));
+    await t.pump();
+    await t.pumpWidget(page(padding: const EdgeInsets.only(top: 60)));
+    expect(t.takeException(), isNull);
+    expect(shown(t), all);
+  });
+
   testWidgets('from right to left it stands at the left', (t) async {
     await t.pumpWidget(page(way: TextDirection.rtl));
     expect(t.getCenter(marks.first).dx, 7.5);

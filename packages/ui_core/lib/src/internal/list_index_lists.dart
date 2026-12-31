@@ -33,26 +33,30 @@ class ListIndexLists extends ChangeNotifier {
   /// The labels of a list are others.
   void changed() => notifyListeners();
 
-  // The lists of the outermost scroll view, from its top, each with where it
-  // begins.
-  List<(double, RenderRawSliverList)> _there() {
+  // The lists of the outermost scroll view, from its top. In the order of its
+  // children, which stands before any of them is laid out.
+  List<RenderRawSliverList> _there() {
     final views = {
       for (final list in _lists)
-        if (list.attached && list.geometry != null)
-          list: RenderAbstractViewport.of(list),
+        if (list.attached) RenderAbstractViewport.of(list),
     };
     if (views.isEmpty) return const [];
-    final outer = views.values.reduce((a, b) => b.depth < a.depth ? b : a);
-    return [
-      for (final MapEntry(key: list, value: view) in views.entries)
-        if (identical(view, outer))
-          (view.getOffsetToReveal(list, 0).offset, list),
-    ]..sort((a, b) => a.$1.compareTo(b.$1));
+    final found = <RenderRawSliverList>[];
+    void look(RenderObject object) {
+      if (object is RenderRawSliverList) {
+        if (_lists.contains(object)) found.add(object);
+      } else if (object is RenderSliver) {
+        object.visitChildren(look);
+      }
+    }
+
+    views.reduce((a, b) => b.depth < a.depth ? b : a).visitChildren(look);
+    return found;
   }
 
   /// Every section with a label, from the top.
   List<ListIndexSection> sections() => [
-    for (final (_, list) in _there())
+    for (final list in _there())
       for (final row in list.indexLabels.keys.toList()..sort())
         (label: list.indexLabels[row]!, list: list, row: row),
   ];
@@ -98,7 +102,7 @@ class ListIndexLists extends ChangeNotifier {
       top + section.list.offsetOf(section.row) - under,
     );
     var after = false;
-    for (final (_, list) in there) {
+    for (final list in there) {
       if (identical(list, section.list)) {
         list.land(index: section.row);
         after = true;
@@ -117,7 +121,7 @@ class ListIndexLists extends ChangeNotifier {
     SchedulerBinding.instance
       ..addPostFrameCallback((_) {
         _jumping = false;
-        for (final (_, list) in there) {
+        for (final list in there) {
           list.landed();
         }
       })

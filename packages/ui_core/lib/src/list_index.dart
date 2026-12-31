@@ -187,6 +187,7 @@ class _MarksState extends State<_Marks> {
   void initState() {
     super.initState();
     widget.lists.addListener(_changed);
+    SemanticsBinding.instance.addSemanticsEnabledListener(_scrolled);
   }
 
   @override
@@ -199,6 +200,7 @@ class _MarksState extends State<_Marks> {
 
   @override
   void dispose() {
+    SemanticsBinding.instance.removeSemanticsEnabledListener(_scrolled);
     widget.lists.removeListener(_changed);
     _heard?.removeListener(_scrolled);
     super.dispose();
@@ -250,11 +252,22 @@ class _MarksState extends State<_Marks> {
 
   // A screen reader's value is the section at the top.
   void _scrolled() {
-    if (!SemanticsBinding.instance.semanticsEnabled) return;
+    if (!mounted || !SemanticsBinding.instance.semanticsEnabled) return;
     final phase = SchedulerBinding.instance.schedulerPhase;
-    if (phase == SchedulerPhase.persistentCallbacks) return;
+    if (phase == SchedulerPhase.persistentCallbacks) return _later();
     final now = ListIndexLists.current(_sections, _landing);
     if (now != _current) setState(() => _current = now);
+  }
+
+  // Once the list is laid out.
+  bool _waits = false;
+  void _later() {
+    if (_waits || !SemanticsBinding.instance.semanticsEnabled) return;
+    _waits = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _waits = false;
+      _scrolled();
+    });
   }
 
   void _go(int to) {
@@ -342,7 +355,8 @@ class _MarksState extends State<_Marks> {
           (sum, mark) => sum + (mark == null ? dot : index.markExtent),
         );
         _top = padding.top + (room - _height) / 2;
-        final current = _current = ListIndexLists.current(sections, _landing);
+        _later();
+        final current = math.min(_current, sections.length - 1);
         final next = current + 1 < sections.length ? current + 1 : null,
             before = current > 0 ? current - 1 : null;
         return Semantics(
