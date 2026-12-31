@@ -61,7 +61,7 @@ abstract final class Squircle {
       box.right,
       box.bottom,
       topLeft: less(box.tlRadius, _least, 0),
-      topRight: box.trRadius,
+      topRight: less(box.trRadius, 0, 0),
       bottomLeft: less(box.blRadius, _least, _least),
       bottomRight: less(box.brRadius, 0, _least),
     );
@@ -74,7 +74,12 @@ abstract final class Squircle {
   static List<ui.RRect> parts(ui.RRect of) {
     // Corners too large for the box shrink by its own sides. Those of the boxes made here are longer.
     final box = of.scaleRadii();
-    final ui.RRect(tlRadius: a, trRadius: b, blRadius: c, brRadius: d) = box;
+    // One without a width or a height is as square as one without either.
+    ui.Radius own(ui.Radius r) => math.min(r.x, r.y) > 0 ? r : ui.Radius.zero;
+    final a = own(box.tlRadius),
+        b = own(box.trRadius),
+        c = own(box.blRadius),
+        d = own(box.brRadius);
     ui.RRect past(
       ui.Radius r,
       double left,
@@ -691,9 +696,6 @@ class _Rounded extends CustomClipper<RRect> {
   bool shouldReclip(_Rounded old) =>
       old.of.runtimeType != of.runtimeType || of.shouldReclip(old.of);
 
-  /// The box round what it leaves, in one of [size].
-  Rect around(Size size) => of.getClip(size).outerRect;
-
   // The widget makes one at every build, and that of the same clipper is no other.
   @override
   bool operator ==(Object other) => other is _Rounded && other.of == of;
@@ -734,6 +736,48 @@ class _RenderRoundClip extends RenderClipRRect {
 
   final _cut = RoundCut();
 
+  // What the clipper says. Flutter's own asks it for that as seldom, but keeps the answer to itself: until the size is another, the clipper
+  // tells that its box is, or another clipper says so.
+  RRect? _box;
+  RRect? get _asked => _box ??= clipper?.getClip(size);
+  void _askAnew() => _box = null;
+
+  @override
+  set clipper(CustomClipper<RRect>? to) {
+    final had = clipper;
+    if (to == had) return;
+    if (to == null ||
+        had == null ||
+        to.runtimeType != had.runtimeType ||
+        to.shouldReclip(had)) {
+      _askAnew();
+    }
+    if (attached) {
+      had?.removeListener(_askAnew);
+      to?.addListener(_askAnew);
+    }
+    super.clipper = to;
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    clipper?.addListener(_askAnew);
+  }
+
+  @override
+  void detach() {
+    clipper?.removeListener(_askAnew);
+    super.detach();
+  }
+
+  @override
+  void performLayout() {
+    final had = hasSize ? size : null;
+    super.performLayout();
+    if (size != had) _askAnew();
+  }
+
   @override
   void dispose() {
     _cut.clear();
@@ -743,10 +787,9 @@ class _RenderRoundClip extends RenderClipRRect {
   // A ClipRSuperellipse with a clipper takes a touch in the whole box round what that leaves, a ClipRRect only within its corners.
   @override
   bool hitTest(BoxHitTestResult result, {required Offset position}) {
-    final own = clipper;
-    if (own is! _Rounded) return super.hitTest(result, position: position);
+    if (clipper is! _Rounded) return super.hitTest(result, position: position);
     if (!size.contains(position) ||
-        !own.around(size).contains(position) ||
+        !_asked!.outerRect.contains(position) ||
         !hitTestChildren(result, position: position)) {
       return false;
     }
@@ -763,8 +806,7 @@ class _RenderRoundClip extends RenderClipRRect {
     _cut.paint(
       context,
       offset,
-      clipper?.getClip(size) ??
-          borderRadius.resolve(textDirection).toRRect(Offset.zero & size),
+      _asked ?? borderRadius.resolve(textDirection).toRRect(Offset.zero & size),
       (context, offset) => context.paintChild(child!, offset),
       composited: needsCompositing,
       clipBehavior: clipBehavior,

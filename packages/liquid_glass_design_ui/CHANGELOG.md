@@ -1,4 +1,4 @@
-## 1.1.0
+## 1.2.0
 
 - **In a browser, above all on an iPhone, the first menu, sheet, page and tab open without a long pause.** The page stood still for seconds
   there, as a browser prepares a shader when something is first drawn with it. The package needs far fewer shaders now and has them prepared
@@ -12,12 +12,23 @@
 - **A page with much on it no longer fails with "Maximum call stack size exceeded"** as it first appears in an iPhone's browser.
 - **Memory no longer grows while a page scrolls or animates in a browser.** In an app built with Flutter 3.50 it grew by some 3 MB a second.
 - **Glass paints only as far as its shadow can be seen**, on every platform: about half the pixels of a button.
-- **A form in a `GlassList` goes on under an iPhone's keyboard**, in a `GlassSheet` and on a page that ends at the keyboard: its rows shine through
-  the keyboard's glass and between its round corners. They stopped there in a line. The field one types in and the last row come over the
-  keyboard, as before. A `GlassTable` and a `GlassColumnList` do the same.
+- **A button keeps the keyboard, and a press goes on, as its `GlassBadge` comes or goes.** The button was built anew when a count began or
+  ended. In a place of a given size it is also as large with a badge as without.
+- **With a Mac's sizes cards, lists and boards show on the white page of an app that gives no `pageColor`.** They were white on it.
+- **A toast that came out of a button fades as it goes.** When its time was up it was gone from one frame to the next. One that is told to go
+  while it still comes out of its button goes back into it.
+- **The Paste menu of a text field no longer stays on the screen.** If a finger beside the field was lifted within the frame in which the menu
+  went, the menu's glass stayed over every page, most often in a slow browser. It goes now, also as that finger scrolls. As on iOS, a menu
+  that is open goes for good when you scroll the page.
 - **New: `GlassLinearGradient`, `GlassRadialGradient`, `GlassSweepGradient`, `GlassRoundedSuperellipseBorder` and `GlassClipRSuperellipse`**,
   for gradients, boxes and pictures of your own. They have the parameters of Flutter's classes without `Glass` in the name. With them an
   iPhone's browser pauses much less and scrolls more smoothly. Outside a browser they are Flutter's own.
+
+## 1.1.0
+
+- **A form in a `GlassList` goes on under an iPhone's keyboard**, in a `GlassSheet` and on a page that ends at the keyboard: its rows shine through
+  the keyboard's glass and between its round corners. They stopped there in a line. The field one types in and the last row come over the
+  keyboard, as before. A `GlassTable` and a `GlassColumnList` do the same.
 - **New: `GlassList.shrinkWrap`**, for a sheet that is no higher than the form on it.
 - **New: `RawStatGroup`** round `GlassStat`s that stand beside each other draws their figures in one size. Each shrank to its own tile, so the
   longer figure was the smaller one.

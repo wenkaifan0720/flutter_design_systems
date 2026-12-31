@@ -89,6 +89,19 @@ void main() {
     expect(await look(t, page(white, desk: true)), [247, 235, 247, 247]);
   });
 
+  testWidgets('and so they are in an app that gives no page colour', (t) async {
+    expect(await look(t, page(null, desk: true)), [247, 235, 247, 247]);
+  });
+
+  testWidgets('a Mac\'s cards are white over a picture an app draws', (
+    t,
+  ) async {
+    expect(
+      (await look(t, page(const Color(0x00000000), desk: true))).first,
+      255,
+    );
+  });
+
   testWidgets('a Mac\'s cards are white on a page an app makes grey', (
     t,
   ) async {

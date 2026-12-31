@@ -7,7 +7,12 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawFocusShown, RawSegmentedButton, RawTabGroup, RawTabGroupTab;
+    show
+        RawFocusShown,
+        RawPaintsNothing,
+        RawSegmentedButton,
+        RawTabGroup,
+        RawTabGroupTab;
 
 import 'change.dart';
 import 'dim.dart' show greyShare;
@@ -1250,7 +1255,7 @@ class _Cut extends SingleChildRenderObjectWidget {
   RenderObject createRenderObject(BuildContext context) => _RenderCut(motion);
 }
 
-class _RenderCut extends RenderProxyBox {
+class _RenderCut extends RenderProxyBox implements RawPaintsNothing {
   _RenderCut(this._motion);
   final LensMotion _motion;
 
@@ -1272,8 +1277,50 @@ class _RenderCut extends RenderProxyBox {
   // Ours: how much further than its box a sign may reach, in points.
   static const _past = 1.5;
 
-  // Whether all that is drawn here lies under [lens], whether all of it lies beside it, and whether it takes its tone from the glass. What only lays
-  // out others draws nothing: those at the ends do, and a box or a painter round others. A badge is painted over the lens, not here.
+  // What only places others, fades them or gives them a name.
+  static const _places = {
+    RenderAbsorbPointer,
+    RenderAnimatedOpacity,
+    RenderAspectRatio,
+    RenderBlockSemantics,
+    RenderConstrainedBox,
+    RenderConstrainedOverflowBox,
+    RenderExcludeSemantics,
+    RenderFittedBox,
+    RenderFlex,
+    RenderFractionalTranslation,
+    RenderIgnorePointer,
+    RenderIntrinsicHeight,
+    RenderIntrinsicWidth,
+    RenderLimitedBox,
+    RenderMergeSemantics,
+    RenderOffstage,
+    RenderOpacity,
+    RenderPadding,
+    RenderPointerListener,
+    RenderPositionedBox,
+    RenderRepaintBoundary,
+    RenderSemanticsAnnotations,
+    RenderSemanticsGestureHandler,
+    RenderStack,
+    RenderTransform,
+    RenderWrap,
+  };
+
+  // Whether [it] paints a shadow, which goes on past its box.
+  static bool _shades(RenderObject it) => switch (it) {
+    RenderDecoratedBox(decoration: BoxDecoration(:final boxShadow?)) =>
+      boxShadow.isNotEmpty,
+    RenderDecoratedBox(decoration: ShapeDecoration(:final shadows?)) =>
+      shadows.isNotEmpty,
+    RenderPhysicalModel(:final elevation) ||
+    RenderPhysicalShape(:final elevation) => elevation > 0,
+    _ => false,
+  };
+
+  // Whether all that is drawn here lies under [lens], whether all of it lies beside it, and whether it takes its tone from the glass. It is neither
+  // where nobody can say. A box that holds others counts as well, but for one that is known to paint nothing. A badge is painted over the lens, not
+  // here.
   (bool under, bool beside, bool toned) _lies(RRect lens) {
     final middles = Rect.fromLTRB(
       lens.left + lens.tlRadiusX,
@@ -1291,9 +1338,13 @@ class _RenderCut extends RenderProxyBox {
         look(inner);
       });
       if (it is! RenderBox || !it.hasSize) return;
-      if (!last && it is! RenderDecoratedBox && it is! RenderCustomPaint) {
+      if (!last &&
+          (_places.contains(it.runtimeType) ||
+              it is RawPaintsNothing ||
+              it is RenderMouseRegion)) {
         return;
       }
+      if (_shades(it)) under = beside = false;
       final box = MatrixUtils.transformRect(
         it.getTransformTo(this),
         it.paintBounds,

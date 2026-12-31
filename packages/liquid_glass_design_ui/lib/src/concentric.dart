@@ -287,6 +287,13 @@ class _ShapeBox extends CustomClipper<RRect> {
 
   @override
   bool shouldReclip(_ShapeBox old) => old.shape != shape;
+
+  // The widget makes one at every build.
+  @override
+  bool operator ==(Object other) => other is _ShapeBox && other.shape == shape;
+
+  @override
+  int get hashCode => shape.hashCode;
 }
 
 /// The outline of what holds [child], for the parts in it: null where it isn't known, as a screen's, and the parts then have their own. Its widgets

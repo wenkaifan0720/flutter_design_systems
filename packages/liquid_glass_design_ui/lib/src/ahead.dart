@@ -30,15 +30,32 @@ abstract final class Ahead {
   /// Brings the layer, once. Whether it is there.
   static Future<bool> ready() => _ready ??= _guarded(() async {
     if (!may || !await layer.bring()) return false;
-    // It finds the engine by such a reading.
-    if (!layer.on) await _read(_drawing((_) {}), ahead: true);
+    // It knows the engine by these colours.
+    await _read(
+      _drawing((c) {
+        for (final (i, color) in const [_side, _middle, _side].indexed) {
+          c.drawRect(
+            ui.Rect.fromLTWH(0, i.toDouble(), 1, 1),
+            ui.Paint()
+              ..color = color
+              ..isAntiAlias = false,
+          );
+        }
+      }),
+      ahead: true,
+    );
+    // An app that never shows a page has no warm-up, which would end it.
+    if (layer.on) _unused = Timer(const Duration(seconds: 30), leave);
     return layer.on;
   });
   static Future<bool>? _ready;
+  static Timer? _unused;
+
+  static const _side = ui.Color(0xFF2F6BD1), _middle = ui.Color(0xFFD12F6B);
 
   /// Has the programs made that nearly every first page is drawn with, in three seconds at most. No longer list: an iPhone showed the page .7 s later
   /// for one of twice as many.
-  static Future<void> first() => _guarded(() async {
+  static Future<void> first() => (_first = _guarded(() async {
     if (!await ready()) return false;
     await _withPage(
       (image) => drawn([
@@ -46,29 +63,33 @@ abstract final class Ahead {
       ], ahead: true),
     );
     return _made(within: 1500);
-  }, within: const Duration(seconds: 3));
+  })).timeout(const Duration(seconds: 3), onTimeout: () => false);
+  static Future<bool>? _first;
 
   /// Has all of the list made, in its order. Once they are there each is drawn with while nobody does anything, beside the page and on it: the
   /// graphics card makes itself ready for each of the two when it is first drawn to. [trial] is drawn under the page.
   ///
   /// Tells whether the list is done with. If not, the ordinary warm-up has it.
   static Future<bool> rest(Trial trial) => _guarded(() async {
+    // One draws ahead at a time, also where the first page didn't wait for its own to end.
+    await _first;
     if (!await ready() || !layer.on) return false;
-    // The first page first: until nothing of it is on its way.
-    for (var calm = 0, i = 0; calm < 2 && i < 50; i++) {
-      await _pause(30);
-      calm = WidgetsBinding.instance.hasScheduledFrame ? 0 : calm + 1;
-    }
+    _unused?.cancel();
     // A finger, a key or words that arrive stop it until there has been none for a moment. What never rests, such as a caret or a spinner, puts
     // off what is drawn with them for three seconds at most.
     final lull = Lull(null, const Duration(seconds: 3), true);
     try {
+      // The first page first: until nothing of it is on its way.
+      for (var calm = 0, i = 0; calm < 2 && i < 50 && !lull.over; i++) {
+        await _pause(30);
+        calm = WidgetsBinding.instance.hasScheduledFrame ? 0 : calm + 1;
+      }
       return await _withPage((image) => _all(image, trial, lull));
     } finally {
       trial.value = null;
       lull.dispose();
     }
-  }).whenComplete(_leave);
+  }).whenComplete(leave);
 
   static Future<bool> _all(ui.Image image, Trial trial, Lull lull) async {
     // The picture in them is made for good first: drawn ahead it would be left empty, and it stays.
@@ -83,8 +104,9 @@ abstract final class Ahead {
       for (final (program: _, :draw, :onPage) in some) {
         // What is drawn on the page has others there, for which its frame waits.
         if (onPage) continue;
+        if (!await _made(most: _atOnce - 1)) return false;
         await lull.next(beside: true);
-        if (!await _made(most: _atOnce - 1) || lull.over) return false;
+        if (lull.over) return false;
         await drawn([
           isSoft(draw) ? (c) => draw(c..scale(_odd)) : draw,
         ], ahead: true);
@@ -106,7 +128,7 @@ abstract final class Ahead {
         if (!trial.watched) continue;
         for (final inLayer in [false, if (onPage) true]) {
           await quiet(soon: !onPage);
-          if (lull.over) return;
+          if (lull.over || !trial.watched) return;
           trial.value = (c) => underThePage(c, draw, inLayer: inLayer);
           await WidgetsBinding.instance.endOfFrame;
           await _pause(4);
@@ -129,7 +151,7 @@ abstract final class Ahead {
     await use(glass);
     if (!await ask(others)) return lull.over;
     // All are there.
-    _leave();
+    leave();
     await use(others.where((one) => !one.onPage));
     // The page itself waits for the programs of these, for a fifth of a second each. Beside a spinner that would be seen, so they wait for its end.
     await use(others.where((one) => one.onPage));
@@ -149,15 +171,9 @@ abstract final class Ahead {
     return layer.on;
   }
 
-  static Future<bool> _guarded(
-    Future<bool> Function() act, {
-    Duration? within,
-  }) async {
+  static Future<bool> _guarded(Future<bool> Function() act) async {
     try {
-      final done = act();
-      return await (within == null
-          ? done
-          : done.timeout(within, onTimeout: () => false));
+      return await act();
     } catch (error) {
       // The graphics were taken away from the page, say.
       if (kDebugMode) {
@@ -165,12 +181,14 @@ abstract final class Ahead {
           'liquid_glass_design_ui: no shaders are prepared ahead: $error',
         );
       }
-      _leave();
+      leave();
       return false;
     }
   }
 
-  static void _leave() {
+  /// Takes the layer away for good. What is still on its way is waited for by nobody.
+  static void leave() {
+    _unused?.cancel();
     try {
       layer.out();
     } catch (_) {

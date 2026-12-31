@@ -4,17 +4,22 @@
 // Each check runs in a page of its own, with the layer and without it. What WebGL answers and draws has to be the same.
 // The page has a context as Flutter's drawing engine has one, and in some a second renderer beside it.
 //
-// With --app it opens the built examples too: with the layer, without it, where the browser may not load it, and under
-// Trusted Types. The pictures have to be the same, and the layer has to be gone once all is made.
+// With --app it opens a built app of the look too: with the layer, without it, where the browser may not load it, and under
+// Trusted Types. The pictures have to be the same, and the layer has to be gone once all is made. It says so where a newer
+// Flutter's engine isn't found any more, where it waits for its programs all the same, and where it no longer needs the
+// layer, as it asks for them beside the page itself.
 //
 // Usage, from the repository root:
 //
 //   npm --prefix site/tool install
 //   npx --prefix site/tool playwright-core install webkit
-//   node site/tool/programs_ahead_test.mjs [--app http://127.0.0.1:8000/docs/examples-wasm/] [--layer path/to/a/layer.js]
+//   node site/tool/programs_ahead_test.mjs [--app http://127.0.0.1:8000/] [--layer path/to/a/layer.js]
 //
-// --app needs `bash site/tool/build.sh` and `python3 site/tool/serve.py` before. GitHub runs the first part on a Mac, as
-// WebKit elsewhere has no way to make programs beside the page. There the test ends with 1 as well: nothing was checked.
+// For --app, before: `flutter build web --wasm --no-web-resources-cdn` in packages/liquid_glass_design_ui/example, and
+// `python3 -m http.server 8000 --directory build/web` there. A page that never rests can't be compared.
+//
+// GitHub runs all of it on a Mac, on this repository's Flutter and on the latest stable one. WebKit elsewhere has no way to
+// make programs beside the page; there the test fails too, as nothing was checked.
 import fs from 'node:fs';
 import http from 'node:http';
 import {parseArgs} from 'node:util';
@@ -58,6 +63,7 @@ function tools() {
     g.readPixels(x, y, 1, 1, g.RGBA, g.UNSIGNED_BYTE, got);
     return got.join();
   };
+  window.valid = g => { const error = g.getError(); return error ? 'error ' + error : 'no error'; };
   // Has [act] drawn ahead, as the package does: into a picture of 1 by 3 pixels that is read back.
   window.ahead = (g, act) => {
     const {width, height} = g.canvas;
@@ -73,7 +79,37 @@ function tools() {
     g.viewport(0, 0, width, height);
     return got;
   };
-  window.engine = () => { const g = context(); ahead(g, () => {}); return g; };
+  // A picture of 1 by 3 pixels, from its top and its foot [side], [middle] and [side], read back as [act] tells.
+  window.three = (g, side, middle) => {
+    const {width, height} = g.canvas;
+    g.canvas.width = 1;
+    g.canvas.height = 3;
+    g.enable(g.SCISSOR_TEST);
+    [side, middle, side].forEach(([r, green, b], i) => {
+      g.scissor(0, i, 1, 1);
+      g.clearColor(r / 255, green / 255, b / 255, 1);
+      g.clear(g.COLOR_BUFFER_BIT);
+    });
+    g.disable(g.SCISSOR_TEST);
+    g.clearColor(0, 0, 0, 0);
+    const got = new Uint8Array(20);
+    g.readPixels(0, 0, 1, 3, g.RGBA, g.UNSIGNED_BYTE, got, 4);
+    g.canvas.width = width;
+    g.canvas.height = height;
+    return got.join();
+  };
+  // A context that makes itself known as the engine's: it reads the package's three colours back.
+  window.engine = () => {
+    const g = context();
+    window.programsAhead?.begin();
+    three(g, [47, 107, 209], [209, 47, 107]);
+    window.programsAhead?.end();
+    g.viewport(0, 0, g.canvas.width, g.canvas.height);
+    return g;
+  };
+  // Until the layer has gone.
+  window.gone = async () => { window.programsAhead?.out(); await made(); await pause(100); };
+  window.functions = g => Object.keys(g).filter(name => typeof g[name] === 'function');
   window.pause = ms => new Promise(done => setTimeout(done, ms));
   window.made = async () => { for (let i = 0; i < 500 && window.programsAhead?.left() > 0; i++) await pause(10); };
   window.copied = g => {
@@ -105,7 +141,7 @@ const SAME = {
       await made();
       draw(g);
       const first = pixel(g);
-      window.programsAhead?.out();
+      await gone();
       g.uniform4f(at, 0, 0, 1, 0);
       draw(g);
       return [first, pixel(g)];
@@ -149,8 +185,7 @@ const SAME = {
       const gl = WebGL2RenderingContext.prototype, own = [gl.readPixels, OffscreenCanvas.prototype.getContext, OffscreenCanvas.prototype.transferToImageBitmap];
       const before = context(), g = engine(), after = context();
       ahead(g, () => draw(g, program(g, fills('0.,0.,1.,1.'))));
-      const functions = g => Object.keys(g).filter(name => typeof g[name] === 'function').length;
-      return [functions(before), functions(after), gl.readPixels === own[0], OffscreenCanvas.prototype.getContext === own[1],
+      return [functions(before).length, functions(after).length, gl.readPixels === own[0], OffscreenCanvas.prototype.getContext === own[1],
         OffscreenCanvas.prototype.transferToImageBitmap === own[2]];
     },
   },
@@ -165,16 +200,29 @@ const SAME = {
       return [...told, g.getError()];
     },
   },
-  'a program that failed ahead is told as failed, and nothing is drawn with it': {
-    says: [false, '0,0,255,255', true],
+  'a program that failed ahead is told as failed, with WebGL\'s own error, and the one before it stays': {
+    says: [false, 'error 1282', '0,255,0,255', true, true],
     act: async () => {
-      const g = engine(), p = ahead(g, () => { const p = program(g, BROKEN); draw(g, p); return p; });
-      await made();
-      window.programsAhead?.out();
+      const g = engine(), green = program(g, fills('0.,1.,0.,1.'));
+      draw(g, green);
+      const p = ahead(g, () => { const p = program(g, BROKEN); draw(g, p); return p; });
+      await gone();
+      while (g.getError());
       g.clearColor(0, 0, 1, 1);
       g.clear(g.COLOR_BUFFER_BIT);
       draw(g, p);
-      return [g.getProgramParameter(p, g.LINK_STATUS), pixel(g), g.getProgramInfoLog(p).length > 0];
+      return [g.getProgramParameter(p, g.LINK_STATUS), valid(g), pixel(g), g.getProgramInfoLog(p).length > 0, g.getParameter(g.CURRENT_PROGRAM) === green];
+    },
+  },
+  'one that failed ahead and is drawn with at once is told the same way': {
+    says: [false, 'error 1282', '0,255,0,255'],
+    act: () => {
+      const g = engine();
+      draw(g, program(g, fills('0.,1.,0.,1.')));
+      const p = ahead(g, () => { const p = program(g, BROKEN); draw(g, p); return p; });
+      while (g.getError());
+      draw(g, p);
+      return [g.getProgramParameter(p, g.LINK_STATUS), valid(g), pixel(g)];
     },
   },
   'one that failed ahead is drawn with once it is mended': {
@@ -196,6 +244,118 @@ const SAME = {
       g.scissor(4, 0, 4, 8);
       draw(g, program(g, fills('0.,1.,0.,1.'), p));
       return [pixel(g, 1, 1), pixel(g, 6, 1)];
+    },
+  },
+  'a program chosen ahead and linked again is the one that is drawn with': {
+    says: ['0,0,255,255', true],
+    act: () => {
+      const g = engine();
+      draw(g, program(g, fills('0.,1.,0.,1.')));
+      const p = ahead(g, () => { const p = program(g, fills('1.,0.,0.,1.')); g.useProgram(p); return p; });
+      program(g, fills('0.,0.,1.,1.'), p);
+      draw(g);
+      return [pixel(g), g.getParameter(g.CURRENT_PROGRAM) === p];
+    },
+  },
+  'the program in use stays, deleted too, while others come that something was set in': {
+    says: ['0,255,0,255', 'no error', '0,0,255,255', 'no error', '[0,0,1,1]'],
+    act: async () => {
+      const g = engine(), green = program(g, fills('0.,1.,0.,1.'));
+      draw(g, green);
+      const p = ahead(g, () => {
+        const p = program(g, UNIFORMS);
+        g.useProgram(p);
+        g.uniform4f(g.getUniformLocation(p, 'c'), 0, 0, 1, 1);
+        draw(g);
+        g.useProgram(green);
+        g.deleteProgram(green);
+        return p;
+      });
+      await made();
+      draw(g);
+      const told = [pixel(g), valid(g)];
+      await gone();
+      draw(g, p);
+      return [...told, pixel(g), valid(g), JSON.stringify([...g.getUniform(p, g.getUniformLocation(p, 'c'))])];
+    },
+  },
+  'a program that failed ahead can be deleted, or linked anew while it is chosen': {
+    says: ['0,255,0,255', '0,255,0,255', '0,0,255,255'],
+    act: () => {
+      const g = engine(), got = [];
+      draw(g, program(g, fills('0.,1.,0.,1.')));
+      let p = ahead(g, () => { const p = program(g, BROKEN); draw(g, p); return p; });
+      g.deleteProgram(p);
+      draw(g);
+      got.push(pixel(g));
+      p = ahead(g, () => { const p = program(g, BROKEN); draw(g, p); return p; });
+      program(g, fills('0.,0.,1.,1.'), p);
+      draw(g);
+      got.push(pixel(g));
+      draw(g, p);
+      return [...got, pixel(g)];
+    },
+  },
+  'a program of one shader is told as it is, and a uniform that is no list has no first': {
+    says: [false, true, false],
+    act: () => {
+      const g = engine();
+      return ahead(g, () => {
+        const p = g.createProgram(), s = g.createShader(g.VERTEX_SHADER);
+        g.shaderSource(s, '#version 300 es\nvoid main(){gl_Position=vec4(0);}');
+        g.compileShader(s);
+        g.attachShader(p, s);
+        g.linkProgram(p);
+        const q = program(g, UNIFORMS);
+        return [g.getProgramParameter(p, g.LINK_STATUS), g.getUniformLocation(q, 'c') !== null, g.getUniformLocation(q, 'c[0]') !== null];
+      });
+    },
+  },
+  'what is set ahead where nothing reads it changes nothing': {
+    says: ['51,102,0,255', 'no error'],
+    act: async () => {
+      const g = engine(), text = '#version 300 es\nprecision mediump float;uniform float idle;uniform vec2 a[4];out vec4 o;void main(){o=vec4(a[0],0.,1.);}';
+      ahead(g, () => {
+        const p = program(g, text);
+        g.useProgram(p);
+        g.uniform1f(g.getUniformLocation(p, 'idle'), 1);
+        g.uniform2fv(g.getUniformLocation(p, 'a'), new Float32Array([.2, .4, 1, 1, 1, 1, 1, 1]));
+        g.uniform2f(g.getUniformLocation(p, 'a[3]'), 1, 1);
+        draw(g);
+      });
+      await made();
+      draw(g);
+      return [pixel(g), valid(g)];
+    },
+  },
+  'what can\'t be set is told, ahead too': {
+    says: ['error 1281', '0,0,0,255'],
+    act: () => {
+      const g = engine();
+      ahead(g, () => {
+        const p = program(g, UNIFORMS);
+        g.useProgram(p);
+        g.uniform1fv(g.getUniformLocation(p, 'a'), new Float32Array([.2, .4]), 1, 2);
+      });
+      draw(g);
+      return [valid(g), pixel(g)];
+    },
+  },
+  'who reads pixels for himself meanwhile goes on reading them': {
+    says: ['255,0,0,255', '255,0,0,255', 2],
+    act: () => {
+      const gl = WebGL2RenderingContext.prototype, g = context();
+      let reads = 0;
+      draw(g, program(g, fills('1.,0.,0.,1.')));
+      window.programsAhead?.begin();
+      const before = gl.readPixels;
+      gl.readPixels = function (...a) { reads++; return before.apply(this, a); };
+      const got = [pixel(g)];
+      window.programsAhead?.end();
+      got.push(pixel(g));
+      window.programsAhead?.begin();
+      window.programsAhead?.end();
+      return [...got, reads];
     },
   },
   'the uniforms of a program are WebGL\'s own': {
@@ -268,17 +428,42 @@ const LAYER = {
   'it goes, and WebGL\'s own functions are back but for those that take a uniform\'s place': async () => {
     const g = engine();
     ahead(g, () => { const p = program(g, UNIFORMS); g.useProgram(p); g.uniform4f(g.getUniformLocation(p, 'c'), 0, 0, 1, 0); draw(g); });
-    programsAhead.out();
-    const left = Object.keys(g).filter(name => typeof g[name] === 'function' && !/^(uniform(\d|Matrix)|getUniform$)/.test(name));
+    await gone();
+    const left = functions(g).filter(name => !/^(uniform(\d|Matrix)|getUniform$)/.test(name));
     if (left.length || programsAhead.on) return `left: ${left}`;
     ahead(g, () => draw(g, program(g, fills('1.,1.,1.,1.'))));
+    three(g, [47, 107, 209], [209, 47, 107]);
     if (programsAhead.on || programsAhead.left()) return 'it came back';
   },
-  'it leaves nothing at all where no place was given out': () => {
+  'it leaves nothing at all where no place was given out': async () => {
     const g = engine();
+    await gone();
+    if (functions(g).length) return `left: ${functions(g)}`;
+  },
+  'it leaves nothing where a program failed either': async () => {
+    const g = engine();
+    ahead(g, () => draw(g, program(g, BROKEN)));
+    await gone();
+    if (programsAhead.failed !== 1) return 'the program didn\'t fail';
+    if (functions(g).length) return `left: ${functions(g)}`;
+  },
+  'it goes without anybody waiting for what is on its way': async () => {
+    let asked = 0, counts = false;
+    const gl = WebGL2RenderingContext.prototype, ask = gl.getProgramParameter;
+    gl.getProgramParameter = function (p, what) {
+      if (counts && what === this.LINK_STATUS && !ask.call(this, p, 0x91B1)) asked++;
+      return ask.call(this, p, what);
+    };
+    const g = engine();
+    ahead(g, () => { for (let i = 1; i < 9; i++) draw(g, program(g, fills(`sin(${Math.random()}*o.x)+.${i},0.,1.,1.`))); });
+    const waits = programsAhead.left();
+    counts = true;
     programsAhead.out();
-    const left = Object.keys(g).filter(name => typeof g[name] === 'function');
-    if (left.length) return `left: ${left}`;
+    counts = false;
+    if (asked) return `it asks for ${asked} of ${waits} at once`;
+    if (programsAhead.on) return 'it is still there';
+    await pause(1000);
+    if (functions(g).length) return `left with ${waits} on their way: ${functions(g)}`;
   },
   'it goes with a context that is lost': async () => {
     const g = engine();
@@ -286,16 +471,18 @@ const LAYER = {
     g.getExtension('WEBGL_lose_context').loseContext();
     await pause(100);
     if (programsAhead.on || programsAhead.left()) return 'it is still there';
+    if (functions(g).length) return `left: ${functions(g)}`;
   },
-  'it takes no context by a reading of another size, or on the page': () => {
+  'it takes no context by a reading of another size, of other colours, or on the page': () => {
     const g = context(), shown = document.createElement('canvas').getContext('webgl2');
     programsAhead.begin();
     pixel(g);
-    shown.canvas.width = 1;
-    shown.canvas.height = 3;
-    pixel(shown);
+    three(g, [47, 107, 209], [209, 47, 108]);
+    three(g, [0, 0, 0], [0, 0, 0]);
+    three(shown, [47, 107, 209], [209, 47, 107]);
     programsAhead.end();
-    if (programsAhead.on) return 'it took one';
+    three(g, [47, 107, 209], [209, 47, 107]);
+    if (programsAhead.on || functions(g).length || functions(shown).length) return 'it took one';
   },
 };
 
@@ -336,13 +523,33 @@ async function open(how) {
   page.on('console', line => { if (line.type() === 'error') errors.push(line.text()); });
   await page.addInitScript(without => {
     if (without) window.programsAhead = false;
-    let last = 0;
-    const link = WebGL2RenderingContext.prototype.linkProgram;
-    WebGL2RenderingContext.prototype.linkProgram = function (p) { last = performance.now(); link.call(this, p); };
+    let last = 0, fresh = null;
+    const gl = WebGL2RenderingContext.prototype, {linkProgram, getProgramParameter} = gl;
+    // How many programs the engine makes, how many of them while it draws ahead, how many of these it waits for at once,
+    // and whether it asks by itself if one is there yet.
+    const seen = window.seen = {programs: 0, ahead: 0, waited: 0, itself: false};
+    gl.linkProgram = function (p) {
+      last = performance.now();
+      seen.programs++;
+      if (this.canvas.width === 1 && this.canvas.height === 3) {
+        seen.ahead++;
+        fresh = p;
+        queueMicrotask(() => { fresh = null; });
+      }
+      linkProgram.call(this, p);
+    };
+    gl.getProgramParameter = function (p, what) {
+      if (what === this.LINK_STATUS && p === fresh) seen.waited++;
+      if (what === 0x91B1) seen.itself = true;
+      return getProgramParameter.call(this, p, what);
+    };
     addEventListener('flutter-first-frame', () => { window.shown = last = performance.now(); });
     window.rests = () => window.shown && performance.now() - last > 4000 && !window.programsAhead?.on;
   }, how === 'without it');
   if (how === 'where its script is refused') await page.route('**/programs_ahead.js', route => route.abort());
+  const kept = {'whose gradients never come': 'ramp', 'one of whose shaders never comes': 'words'}[how];
+  if (kept) await page.route(`**/${kept}.frag`, () => {});
+  if (how === 'one of whose shaders is missing') await page.route('**/words.frag', route => route.abort());
   if (how === 'under Trusted Types') {
     await page.route(url => url.href.split(/[?#]/)[0] === args.app.split(/[?#]/)[0], async route => {
       const reply = await route.fetch();
@@ -350,10 +557,16 @@ async function open(how) {
     });
   }
   try {
-    await page.goto(args.app);
+    await page.goto(args.app, {waitUntil: 'commit'});
+    if (kept) {
+      // Without its gradients the app starts. Without one of the glass's own it waits for that one, and never shows a page.
+      const until = kept === 'ramp' ? () => window.shown : () => window.seen.ahead && !window.programsAhead.on;
+      await page.waitForFunction(until, null, {timeout: 60000, polling: 250});
+      return {seen: await page.evaluate(() => window.seen), errors};
+    }
     await page.waitForFunction(() => window.rests(), null, {timeout: 90000, polling: 250});
-    const taken = await page.evaluate(() => typeof window.programsAhead === 'object');
-    return {picture: (await page.screenshot()).toString('base64'), taken, errors};
+    const {taken, seen} = await page.evaluate(() => ({taken: typeof window.programsAhead === 'object', seen: window.seen}));
+    return {picture: (await page.screenshot()).toString('base64'), taken, seen, errors};
   } catch (error) {
     return {errors: [...errors, String(error).split('\n')[0]]};
   } finally {
@@ -377,14 +590,29 @@ async function apart(one, other) {
     await page.close();
   }
 }
+// How many programs the warm-up has made ahead at the least; it was a hundred.
+const MANY = 50;
 if (args.app) {
   const plain = await open('without it');
-  tell('the app without it', plain.errors.join('; '));
+  tell('the app without it', plain.errors.join('; ')
+    || (!plain.seen.programs && 'this Flutter draws without WebGL 2 on the page: look whether programs_ahead.js can go')
+    || (plain.seen.itself && 'this Flutter asks for its programs beside the page itself: programs_ahead.js can go'));
   for (const how of ['with it', 'where its script is refused', 'under Trusted Types']) {
     const got = await open(how), refused = how !== 'with it';
+    if (!refused && got.seen) {
+      const {ahead, waited} = got.seen;
+      tell('its programs are made beside the page', (ahead < MANY && `only ${ahead} are: this Flutter's engine isn't found by the reading any more`)
+        || (waited > ahead / 10 && `${waited} of ${ahead} are waited for: what they read isn't as plain as it was`));
+      console.log(`  ${ahead} of ${got.seen.programs}, ${waited} waited for`);
+    }
     const errors = got.errors.filter(error => !refused || !/programs_ahead|Failed to load resource|trusted/i.test(error));
     tell(`the app ${how}`, errors.join('; ') || (got.taken === refused && `the layer is ${got.taken ? '' : 'not '}there`)
       || (plain.picture && await apart(plain.picture, got.picture) > 2 && 'it looks other than without it'));
+  }
+  tell('the app whose gradients never come starts', (await open('whose gradients never come')).errors.join('; '));
+  // Its warm-up never begins, which would end the layer.
+  for (const how of ['one of whose shaders is missing', 'one of whose shaders never comes']) {
+    tell(`the layer goes in the app ${how}`, !(await open(how)).seen?.ahead && 'it never came, or it is still there');
   }
 }
 await browser.close();

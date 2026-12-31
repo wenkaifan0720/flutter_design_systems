@@ -134,16 +134,20 @@ abstract final class GlassPrograms {
           'liquid_glass_design_ui: this web build has no WebAssembly, so glass is a plain fill. To see glass: flutter run -d chrome --wasm',
         );
       }
-      // Its gradients and an app's are drawn there as well.
-      return Ramp.load();
+      // Its gradients and an app's are drawn there as well, as Flutter's own until it is there.
+      unawaited(Ramp.load());
+      return;
     }
-    // The ramp before the first frame, or its gradients would be Flutter's own.
     await Future.wait([
       bring(_first),
-      Ramp.load(),
-      if (Ahead.may) _page ??= _firstPage(),
+      _ramp(),
+      if (Ahead.may && byItself) _page ??= _firstPage(),
     ]);
   }
+
+  // The ramp before the first frame, or its gradients would be Flutter's own there. They will do where it takes long.
+  static Future<void> _ramp() =>
+      Ramp.load().timeout(const Duration(seconds: 1), onTimeout: () {});
 
   // In WebKit the programs of the first page are made while its first frame waits for the shaders anyway.
   static Future<void>? _page;
@@ -151,8 +155,14 @@ abstract final class GlassPrograms {
     pageWaits = true;
     try {
       unawaited(Ahead.ready());
-      await Future.wait([bring(_first), Ramp.load()]);
-      if (_first.every(has)) await Ahead.first();
+      await Future.wait([bring(_first), _ramp()]);
+      if (_first.every(has)) {
+        await Ahead.first();
+      } else {
+        // One that is late gets the ordinary warm-up.
+        await Ahead.ready();
+        Ahead.leave();
+      }
     } finally {
       pageWaits = false;
       _news.tell();
@@ -184,10 +194,37 @@ abstract final class GlassPrograms {
       _missed.clear();
       _news.tell();
     }
-    if (!_warmed && _first.every(has)) {
-      _warmed = true;
-      unawaited(_shown().then((_) => _warm()));
-    }
+    _warmUp();
+  }
+
+  // How often the warm-up was begun or cut off, whether it is on its way or done, and whether it is done.
+  static var _turn = 0, _through = false, _hosts = 0;
+
+  /// Whether the warm-up begins by itself: in an app, and not in an app's own widget tests, whose clock stands still. A test may say so.
+  static var byItself = WidgetsBinding.instance is WidgetsFlutterBinding;
+
+  static void _warmUp() {
+    if (_warmed || !byItself || !_first.every(has)) return;
+    _warmed = true;
+    final turn = ++_turn;
+    unawaited(
+      _shown().then((_) async {
+        if (turn != _turn) return;
+        await _warm();
+        if (turn == _turn) _through = true;
+      }),
+    );
+  }
+
+  /// Tells that a host is [there], or that it goes. The warm-up ends with the last one, and begins again with the next if it wasn't through.
+  static void hosted({required bool there}) {
+    _hosts += there ? 1 : -1;
+    if (there) return _warmUp();
+    if (_hosts > 0 || _through) return;
+    _turn++;
+    _warmed = false;
+    Lull.end();
+    Ahead.leave();
   }
 
   static void _failed(GlassProgram program, Object error, StackTrace stack) {
@@ -289,8 +326,9 @@ abstract final class GlassPrograms {
     if (!WarmUp.wanted) return;
     // In WebKit they are made beside the page instead, where that is possible.
     if (Ahead.may) {
+      final turn = _turn;
       await _page;
-      if (await Ahead.rest(trial)) return;
+      if (await Ahead.rest(trial) || turn != _turn) return;
     }
     // On the web the first use of a program costs a visitor a tenth of a second or two, as it is compiled then. The first frame compiles what
     // it shows. The others follow one by one, each in a moment in which nobody presses, scrolls or types: neither in the app nor in a page
@@ -328,6 +366,8 @@ abstract final class GlassPrograms {
           if (!has(program)) continue;
         }
         if (onPage) {
+          // The host may have gone meanwhile, and no frame would come.
+          if (!trial.watched) continue;
           trial.value = draw;
           await WidgetsBinding.instance.endOfFrame;
           // A frame that still waits to be drawn makes way for the next one.
@@ -371,7 +411,7 @@ class Trial extends ValueNotifier<void Function(ui.Canvas)?> {
 /// It never throws. If the shaders can't be loaded, that is reported through [FlutterError.onError], and glass is drawn as a plain fill until
 /// a later try brings them.
 ///
-/// In a web build without WebAssembly it loads nothing, and glass is drawn as with Reduce Transparency: that build is too slow for it. With
+/// In a web build without WebAssembly it waits for nothing, and glass is drawn as with Reduce Transparency: that build is too slow for it. With
 /// [glassWithoutWasm] glass is drawn there too.
 Future<void> loadGlass({bool glassWithoutWasm = false}) {
   WidgetsFlutterBinding.ensureInitialized();

@@ -2061,7 +2061,7 @@ class _WordsLayer extends OwnWordsLayer {
       final strips = Strips.clear(sharp.clone())..hold(),
           looks = strips.blurred(l.blur * dpr)..hold(),
           spot = looks.at.single;
-      SchedulerBinding.instance.addPostFrameCallback((_) {
+      onceDrawn(builder, () {
         looks.release();
         strips.release();
       });
@@ -2098,7 +2098,7 @@ class _WordsLayer extends OwnWordsLayer {
     final drawn = rec.endRecording();
     builder.addPicture(rect.topLeft, drawn);
     // The page draws it again for glass that comes over it later in the frame (a sheet a row opens as the menu folds): it lasts the frame.
-    SchedulerBinding.instance.addPostFrameCallback((_) => drawn.dispose());
+    onceDrawn(builder, drawn.dispose);
   }
 
   // Without the shaders the words fade and grow, but don't blur or bend.
@@ -2106,18 +2106,23 @@ class _WordsLayer extends OwnWordsLayer {
     final to = rect.center,
         from = whole.center - look.shift / look.scale,
         alpha = (255 * look.share).round();
-    if (alpha < 255) builder.pushOpacity(alpha).forOneFrame();
-    builder
-      ..pushClipRRect(
+    if (alpha < 255) forOneFrame(builder, builder.pushOpacity(alpha));
+    forOneFrame(
+      builder,
+      builder.pushClipRRect(
         Squircle.edge(RRect.fromRectAndRadius(rect, Radius.circular(radius))),
         clipBehavior: Clip.antiAlias,
-      ).forOneFrame()
-      ..pushTransform(
+      ),
+    );
+    forOneFrame(
+      builder,
+      builder.pushTransform(
         (Matrix4.translationValues(to.dx, to.dy, 0)
               ..scaleByDouble(look.scale, look.scale, 1, 1)
               ..translateByDouble(-from.dx, -from.dy, 0, 1))
             .storage,
-      ).forOneFrame();
+      ),
+    );
     addChildrenToScene(builder);
     builder
       ..pop()

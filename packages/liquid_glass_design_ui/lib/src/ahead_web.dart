@@ -82,5 +82,5 @@ void end() => _layer?.end();
 /// How many programs are still on their way. Those that have come are made ready to draw with.
 int get left => _layer?.left() ?? 0;
 
-/// Takes the layer away for good, once the programs that are still on their way are there.
+/// Takes the layer away for good, as soon as no program is on its way any more.
 void out() => _layer?.out();
