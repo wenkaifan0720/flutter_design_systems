@@ -4,6 +4,8 @@
 
 - The text in a `HologramInputGroup`, in an empty `HologramTagInput` and in an empty `HologramMultiSelect` starts 14
   px from the edge, like the text in a `HologramTextField`. It was 12, 8 and 12.
+- A widget test in a browser (`flutter test --platform chrome`) of an app with `HologramApp` ends without a pending timer. The
+  app waited for its shader, which never comes in a test.
 
 ## 5.9.0
 

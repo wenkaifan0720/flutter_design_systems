@@ -9,6 +9,8 @@
 
 - The text in an empty `StreamlineTagInput` starts 18 px from the edge, like the text in a `StreamlineTextField`. It
   was 16.
+- A widget test in a browser (`flutter test --platform chrome`) of an app with `StreamlineApp` ends without a pending timer. The
+  app waited for its shader, which never comes in a test.
 
 ## 5.9.0
 

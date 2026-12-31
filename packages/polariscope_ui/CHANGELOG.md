@@ -5,6 +5,11 @@
 - In a browser the soft space round the words of a `PolariscopeSlideToConfirm` and a `PolariscopeHoldToConfirm` is drawn
   faster. It looks the same.
 
+### Fixed
+
+- A widget test in a browser (`flutter test --platform chrome`) of an app with `PolariscopeApp` ends without a pending timer. The
+  app waited for its shader, which never comes in a test.
+
 ## 5.9.0
 
 ### Added
