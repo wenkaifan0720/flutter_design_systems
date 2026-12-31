@@ -6,6 +6,8 @@
   where it stayed open. On iOS a finger that scrolls puts it away for good, as Apple's text fields do. On Android it is
   there again when the page rests.
 - The menu of a `RawTextField` no longer stays open if the field loses the focus in the moment the menu opens.
+- The Paste button of a `RawOtpField` goes as the page scrolls, and it no longer opens after the field has lost the
+  focus.
 
 ## 3.22.0
 

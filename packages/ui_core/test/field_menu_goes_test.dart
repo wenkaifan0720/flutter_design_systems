@@ -191,4 +191,56 @@ void main() {
     await t.pumpAndSettle();
     expect(t.takeException(), isNull);
   }, variant: phones);
+
+  group('a code field\'s', () {
+    late Completer<Map<String, Object?>> clipboard;
+    Future<void> press(WidgetTester t) async {
+      clipboard = Completer();
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async => call.method == 'Clipboard.hasStrings'
+            ? await clipboard.future
+            : null,
+      );
+      addTearDown(
+        () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      instead.value = RawOtpField(
+        length: 4,
+        focusNode: focus,
+        slotBuilder: (_, _) => const SizedBox(width: 40, height: 48),
+        contextMenuBuilder: (_, _, _) => menu,
+      );
+      await pump(t);
+      await t.longPressAt(
+        t.getTopLeft(find.byKey(field)) + const Offset(20, 20),
+      );
+      await t.pump();
+      expect(focus.hasFocus, isTrue);
+    }
+
+    testWidgets('does not open once the focus has gone', (t) async {
+      await press(t);
+      focus.unfocus();
+      await t.pump();
+      clipboard.complete({'value': true});
+      await t.pumpAndSettle();
+      expect(shown, findsNothing);
+    });
+
+    testWidgets('goes as the page scrolls', (t) async {
+      await press(t);
+      clipboard.complete({'value': true});
+      await t.pumpAndSettle();
+      expect(shown, findsOneWidget);
+      await t.dragFrom(const Offset(400, 500), const Offset(0, -60));
+      await t.pumpAndSettle();
+      expect(page.offset, greaterThan(0));
+      expect(shown, findsNothing);
+      expect(focus.hasFocus, isTrue);
+    });
+  });
 }
