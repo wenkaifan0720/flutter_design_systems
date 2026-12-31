@@ -15,9 +15,9 @@ metadata:
 1. **Set up** the app once (below).
 2. **List what the screen holds**, region by region, before any code. Find each region's part in
    [references/parts.md](references/parts.md), then read that part's file in `references/parts/`: its constructors, its
-   parameters and, for most, code that runs. The names there are this version's. Write no name from memory, and read the file of a
-   part you add later too: the list alone does not say how a part is written. The examples there show only that. How a
-   page looks is said on this page: its distances, its words, and which button is the main one.
+   parameters and, for most, code that runs. The names there are this version's. Write no name from memory, and read the
+   file of a part you add later too: the list alone does not say how a part is written. The examples there show only
+   that. How a page looks is said on this page: its distances, its words, and which button is the main one.
 3. **Frame** the page: the app's places, then the page with its title and its one main act.
 4. **Fill** it with the parts, at first on a phone, 360 wide. Wire every control to real state. Give each region its
    empty, loading and failed state.
@@ -32,14 +32,14 @@ metadata:
 
 {{page}}
 
-## Which part
+{{form}}## Which part
 
 | You need | Use | Not |
 | --- | --- | --- |
 {{choices}}
 
 Every part, by group, is in [references/parts.md](references/parts.md). A part missing there is missing in the package:
-build it from the parts that exist, in the theme's colours and text styles. Paint one only for a shape that nothing else
+build it from the parts that exist, in the theme's colours and text styles. {{component}}Paint one only for a shape that nothing else
 shows, such as a tide or the plan of a garden. [references/drawing.md](references/drawing.md) says how, so that it looks
 like {{name}}'s own. A painting goes by that page, its distances and its fills too: the rules and the searches below are
 for all other code.
