@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../surface/drift.dart';
 import '../surface/sight.dart';
 import '../surface/surface.dart';
 import '../theme/scale.dart';
@@ -21,7 +20,7 @@ import 'common.dart';
 /// ```
 ///
 /// {@category Feedback}
-class SpectrumProgressCircle extends StatefulWidget {
+class SpectrumProgressCircle extends StatelessWidget {
   /// A ring for [value].
   const SpectrumProgressCircle({
     super.key,
@@ -56,43 +55,24 @@ class SpectrumProgressCircle extends StatefulWidget {
   final SpectrumStyle? style;
 
   @override
-  State<SpectrumProgressCircle> createState() => _SpectrumProgressCircleState();
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(DoubleProperty('value', value, ifNull: 'unknown'))
-      ..add(EnumProperty<SpectrumSize>('size', size))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
-  }
-}
-
-class _SpectrumProgressCircleState extends State<SpectrumProgressCircle>
-    with SingleTickerProviderStateMixin, SpectrumRunsInSight {
-  @override
-  bool get hasValue => widget.value != null;
-
-  @override
   Widget build(BuildContext context) => RawProgress(
-    value: widget.value,
+    value: value,
     semanticLabel:
-        widget.semanticLabel ??
-        RawWidgetsLocalizations.of(context).loadingLabel,
+        semanticLabel ?? RawWidgetsLocalizations.of(context).loadingLabel,
     builder: (context, details) {
       final part = SpectrumPart(context, [
-        widget.style,
+        style,
         SpectrumTheme.of(context).progressStyle,
       ], const {});
-      final own = widget.staticColor;
-      final (wide, line) = switch (widget.size) {
+      final own = staticColor;
+      final (wide, line) = switch (size) {
         SpectrumSize.xs || SpectrumSize.s => (16.0, 2.0),
         SpectrumSize.m => (32.0, 3.0),
         SpectrumSize.l || SpectrumSize.xl => (64.0, 4.0),
       };
       final fraction = details.fraction;
       Widget ring(double from, double turn) => CustomPaint(
-        size: Size.square(widget.dimension ?? part.px(wide)),
+        size: Size.square(dimension ?? part.px(wide)),
         painter: _Ring(
           from: from,
           turn: turn,
@@ -105,10 +85,11 @@ class _SpectrumProgressCircleState extends State<SpectrumProgressCircle>
       );
       if (fraction != null) return ring(0, fraction);
       if (rawReduceMotionOf(context)) return ring(0, 0.7);
-      return AnimatedBuilder(
-        animation: run,
-        builder: (context, _) {
-          final t = run.value;
+      return RawLoopBuilder(
+        time: const Duration(seconds: 1),
+        across: dimension ?? part.px(wide),
+        running: SpectrumSight.of(context),
+        builder: (context, t, _) {
           // The arc is 25 % of the ring, 80 % after 0.3 s, and 25 % again.
           final (a, b, share) = t < 0.3
               ? (0.25, 0.8, t / 0.3)
@@ -121,6 +102,15 @@ class _SpectrumProgressCircleState extends State<SpectrumProgressCircle>
       );
     },
   );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('value', value, ifNull: 'unknown'))
+      ..add(EnumProperty<SpectrumSize>('size', size))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+  }
 }
 
 class _Ring extends CustomPainter {
@@ -176,7 +166,7 @@ class _Ring extends CustomPainter {
 /// ```
 ///
 /// {@category Feedback}
-class SpectrumProgressBar extends StatefulWidget {
+class SpectrumProgressBar extends StatelessWidget {
   /// A bar for [value].
   const SpectrumProgressBar({
     super.key,
@@ -216,7 +206,33 @@ class SpectrumProgressBar extends StatefulWidget {
   final SpectrumStyle? style;
 
   @override
-  State<SpectrumProgressBar> createState() => _SpectrumProgressBarState();
+  Widget build(BuildContext context) => RawProgress(
+    value: value,
+    semanticLabel: labelText ?? semanticLabel,
+    builder: (context, details) {
+      final part = SpectrumPart(
+        context,
+        [style, SpectrumTheme.of(context).progressStyle],
+        const {},
+        size: size,
+      );
+      final fraction = details.fraction;
+      return SpectrumBar(
+        part: part,
+        labelText: labelText,
+        valueText: fraction == null
+            ? null
+            : valueText ??
+                  RawWidgetsLocalizations.of(context).formatPercent(fraction),
+        staticColor: staticColor,
+        fill:
+            part.look.foregroundColor ??
+            staticColor?[900] ??
+            part.colors.fill(part.colors.accent),
+        fraction: fraction,
+      );
+    },
+  );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -226,42 +242,6 @@ class SpectrumProgressBar extends StatefulWidget {
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
-}
-
-class _SpectrumProgressBarState extends State<SpectrumProgressBar>
-    with SingleTickerProviderStateMixin, SpectrumRunsInSight {
-  @override
-  bool get hasValue => widget.value != null;
-
-  @override
-  Widget build(BuildContext context) => RawProgress(
-    value: widget.value,
-    semanticLabel: widget.labelText ?? widget.semanticLabel,
-    builder: (context, details) {
-      final part = SpectrumPart(
-        context,
-        [widget.style, SpectrumTheme.of(context).progressStyle],
-        const {},
-        size: widget.size,
-      );
-      final fraction = details.fraction;
-      return SpectrumBar(
-        part: part,
-        labelText: widget.labelText,
-        valueText: fraction == null
-            ? null
-            : widget.valueText ??
-                  RawWidgetsLocalizations.of(context).formatPercent(fraction),
-        staticColor: widget.staticColor,
-        fill:
-            part.look.foregroundColor ??
-            widget.staticColor?[900] ??
-            part.colors.fill(part.colors.accent),
-        fraction: fraction,
-        run: rawReduceMotionOf(context) ? null : run,
-      );
-    },
-  );
 }
 
 /// The bar and the texts of a progress bar and a meter.
@@ -275,7 +255,6 @@ class SpectrumBar extends StatelessWidget {
     required this.staticColor,
     required this.fill,
     required this.fraction,
-    this.run,
   });
 
   /// The size and the style.
@@ -295,9 +274,6 @@ class SpectrumBar extends StatelessWidget {
 
   /// How much is filled, from 0 to 1; null while that isn't known.
   final double? fraction;
-
-  /// The animation while that isn't known.
-  final Animation<double>? run;
 
   @override
   Widget build(BuildContext context) {
@@ -398,78 +374,12 @@ class SpectrumBar extends StatelessWidget {
         ],
       ),
     );
-    final clock = run;
-    if (clock == null) return at(0.15);
-    return AnimatedBuilder(
-      animation: clock,
-      builder: (context, _) =>
-          at(-0.7 + 1.7 * spectrumEase.transform(clock.value)),
+    if (rawReduceMotionOf(context)) return at(0.15);
+    return RawLoopBuilder(
+      time: const Duration(seconds: 1),
+      running: SpectrumSight.of(context),
+      builder: (context, turn, _) =>
+          at(-0.7 + 1.7 * spectrumEase.transform(turn)),
     );
-  }
-}
-
-/// An animation that runs only while its widget is visible and [hasValue] is
-/// false.
-mixin SpectrumRunsInSight<T extends StatefulWidget>
-    on State<T>, SingleTickerProviderStateMixin<T> {
-  /// The animation, from 0 to 1.
-  late final AnimationController run = AnimationController(
-    vsync: this,
-    duration: turnTime,
-  )..addListener(_ran);
-
-  /// The duration of one turn.
-  Duration get turnTime => const Duration(seconds: 1);
-
-  /// Whether it stands still, because the value is known.
-  bool get hasValue;
-
-  bool _runs = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _aim();
-  }
-
-  @override
-  void didUpdateWidget(T oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _aim();
-  }
-
-  void _aim() {
-    final runs =
-        !hasValue && !rawReduceMotionOf(context) && SpectrumSight.of(context);
-    if (runs == _runs) return;
-    _runs = runs;
-    if (runs) {
-      SpectrumDrift.add(_look);
-      run.repeat();
-    } else {
-      SpectrumDrift.remove(_look);
-      run.stop();
-    }
-  }
-
-  bool get _inView => switch (context.findRenderObject()) {
-    final RenderBox box => spectrumInView(box),
-    _ => false,
-  };
-
-  // It rests while it is scrolled away, and goes on when it is back.
-  void _ran() {
-    if (!_inView) run.stop();
-  }
-
-  void _look(double ms) {
-    if (!run.isAnimating && _inView) run.repeat();
-  }
-
-  @override
-  void dispose() {
-    SpectrumDrift.remove(_look);
-    run.dispose();
-    super.dispose();
   }
 }

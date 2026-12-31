@@ -67,6 +67,7 @@ export 'src/list_row.dart';
 export 'src/list_selection.dart';
 export 'src/localizations.dart';
 export 'src/loop.dart';
+export 'src/loop_builder.dart';
 export 'src/marks.dart';
 export 'src/mentions.dart';
 export 'src/menu_route.dart';

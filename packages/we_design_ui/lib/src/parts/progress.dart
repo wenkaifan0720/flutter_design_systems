@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../surface/drift.dart';
 import '../surface/sight.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -15,7 +14,7 @@ import 'ring.dart';
 /// When [value] is null, it moves without an end.
 ///
 /// {@category Feedback}
-class WeProgressBar extends StatefulWidget {
+class WeProgressBar extends StatelessWidget {
   /// A bar with [value].
   const WeProgressBar({
     super.key,
@@ -37,84 +36,12 @@ class WeProgressBar extends StatefulWidget {
   final WeStyle? style;
 
   @override
-  State<WeProgressBar> createState() => _WeProgressBarState();
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(DoubleProperty('value', value, ifNull: 'unknown'))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
-      ..add(DiagnosticsProperty<WeStyle>('style', style, defaultValue: null));
-  }
-}
-
-class _WeProgressBarState extends State<WeProgressBar>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _run = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1500),
-  )..addListener(_ran);
-
-  // Whether a bar nobody knows the end of may run: not on a covered page.
-  bool _runs = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _aim();
-  }
-
-  @override
-  void didUpdateWidget(WeProgressBar old) {
-    super.didUpdateWidget(old);
-    _aim();
-  }
-
-  void _aim() {
-    final runs =
-        widget.value == null &&
-        !rawReduceMotionOf(context) &&
-        WeSight.of(context);
-    if (runs == _runs) return;
-    _runs = runs;
-    if (runs) {
-      WeDrift.add(_look);
-      _run.repeat();
-    } else {
-      WeDrift.remove(_look);
-      _run.stop();
-    }
-  }
-
-  bool get _inView => switch (context.findRenderObject()) {
-    final RenderBox box => weInView(box),
-    _ => false,
-  };
-
-  // It rests while it is scrolled away, and goes on when it is back.
-  void _ran() {
-    if (!_inView) _run.stop();
-  }
-
-  void _look(double ms) {
-    if (!_run.isAnimating && _inView) _run.repeat();
-  }
-
-  @override
-  void dispose() {
-    WeDrift.remove(_look);
-    _run.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => RawProgress(
-    value: widget.value,
-    semanticLabel: widget.semanticLabel,
+    value: value,
+    semanticLabel: semanticLabel,
     builder: (context, details) {
       final part = WePart(context, [
-        widget.style,
+        style,
         WeTheme.of(context).progressStyle,
       ], const {});
       final height = part.look.minimumSize?.height ?? 3;
@@ -156,13 +83,23 @@ class _WeProgressBarState extends State<WeProgressBar>
       );
     }
     if (still) return from(0.3, 0.7);
-    return AnimatedBuilder(
-      animation: _run,
-      builder: (context, _) {
-        final head = Curves.easeInOut.transform(_run.value) * 1.4;
+    return RawLoopBuilder(
+      time: const Duration(milliseconds: 1500),
+      running: WeSight.of(context),
+      builder: (context, run, _) {
+        final head = Curves.easeInOut.transform(run) * 1.4;
         return from((head - 0.4).clamp(0.0, 1.0), head.clamp(0.0, 1.0));
       },
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('value', value, ifNull: 'unknown'))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(DiagnosticsProperty<WeStyle>('style', style, defaultValue: null));
   }
 }
 

@@ -27,7 +27,7 @@ export 'package:ui_core/ui_core.dart' show RawMeterPart;
 /// ```dart
 /// MinimalCircularProgressIndicator(semanticLabel: 'Syncing')
 /// ```
-class MinimalCircularProgressIndicator extends StatefulWidget {
+class MinimalCircularProgressIndicator extends StatelessWidget {
   /// A ring for something that loads.
   const MinimalCircularProgressIndicator({
     super.key,
@@ -64,8 +64,44 @@ class MinimalCircularProgressIndicator extends StatefulWidget {
   final MinimalStyle? style;
 
   @override
-  State<MinimalCircularProgressIndicator> createState() =>
-      _MinimalCircularProgressIndicatorState();
+  Widget build(BuildContext context) {
+    final still = this.value != null || context.minimalStill;
+    final t = context.minimalTheme;
+    final so = RawStyleOf([style, t.components.spinner], const {});
+    final box = so.boxSize(Size.square(size ?? 16));
+    final value = this.value;
+    return RawProgressSemantics(
+      semanticLabel: semanticLabel ?? MinimalLocalizations.of(context).loading,
+      value: value,
+      child: SizedBox.square(
+        dimension: math.min(box.width, box.height),
+        child: RawLoopBuilder(
+          time: const Duration(seconds: 1),
+          running: !still,
+          across: math.min(box.width, box.height),
+          builder: (context, turn, _) => CustomPaint(
+            painter: _RingPainter(
+              // In dark mode the stronger hairline: a ring this thin in the
+              // hairline's grey all but sinks into the dark ground.
+              track:
+                  so.backgroundColor ??
+                  (t.isLightAppearance ? t.border : t.borderStrong),
+              // A wait is no act to take: the default ring turns in the
+              // ink, as a loading page's spinner does, never the accent.
+              arc:
+                  so.foregroundColor ??
+                  (tone == MinimalTone.primary
+                      ? t.foreground
+                      : t.tone(tone).indicator),
+              width: strokeWidth,
+              start: still ? 0 : turn,
+              sweep: value?.clamp(0.0, 1.0) ?? 0.25,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -85,74 +121,6 @@ class MinimalCircularProgressIndicator extends StatefulWidget {
           defaultValue: MinimalTone.primary,
         ),
       );
-  }
-}
-
-class _MinimalCircularProgressIndicatorState
-    extends State<MinimalCircularProgressIndicator>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _turn = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 1),
-  );
-
-  // Run from build: iOS's Reduce Motion arrives as a build, not as a
-  // change of dependencies.
-  void _run() {
-    if (widget.value != null || context.minimalStill) {
-      if (_turn.isAnimating || _turn.value != 0) {
-        _turn
-          ..stop()
-          ..value = 0;
-      }
-    } else if (!_turn.isAnimating) {
-      _turn.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _turn.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    _run();
-    final t = context.minimalTheme;
-    final so = RawStyleOf([widget.style, t.components.spinner], const {});
-    final box = so.boxSize(Size.square(widget.size ?? 16));
-    final value = widget.value;
-    return RawProgressSemantics(
-      semanticLabel:
-          widget.semanticLabel ?? MinimalLocalizations.of(context).loading,
-      value: value,
-      child: SizedBox.square(
-        dimension: math.min(box.width, box.height),
-        child: AnimatedBuilder(
-          animation: _turn,
-          builder: (context, _) => CustomPaint(
-            painter: _RingPainter(
-              // In dark mode the stronger hairline: a ring this thin in the
-              // hairline's grey all but sinks into the dark ground.
-              track:
-                  so.backgroundColor ??
-                  (t.isLightAppearance ? t.border : t.borderStrong),
-              // A wait is no act to take: the default ring turns in the
-              // ink, as a loading page's spinner does, never the accent.
-              arc:
-                  so.foregroundColor ??
-                  (widget.tone == MinimalTone.primary
-                      ? t.foreground
-                      : t.tone(widget.tone).indicator),
-              width: widget.strokeWidth,
-              start: value == null ? _turn.value : 0,
-              sweep: value?.clamp(0.0, 1.0) ?? 0.25,
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
 
@@ -211,7 +179,7 @@ class _RingPainter extends CustomPainter {
 /// ```dart
 /// MinimalSkeleton.text(lines: 3)
 /// ```
-class MinimalSkeleton extends StatefulWidget {
+class MinimalSkeleton extends StatelessWidget {
   /// A block of [width] and [height].
   const MinimalSkeleton({
     super.key,
@@ -259,7 +227,64 @@ class MinimalSkeleton extends StatefulWidget {
   final MinimalStyle? style;
 
   @override
-  State<MinimalSkeleton> createState() => _MinimalSkeletonState();
+  Widget build(BuildContext context) {
+    final still = context.minimalStill;
+    final t = context.minimalTheme;
+    final so = RawStyleOf([style, t.components.skeleton], const {});
+    final shape = circle
+        ? const CircleBorder()
+        : this.shape ?? so.outlineOr(t, RawCorner.extraSmall, t.shapes.mark);
+    // The hairline's grey, not the quiet fill: pulsed down to half, the
+    // quiet fill all but vanishes on a white page. In dark mode the stronger
+    // hairline's, for the same reason on the dark ground.
+    final fill =
+        so.backgroundColor ?? (t.isLightAppearance ? t.border : t.borderStrong);
+    final rim = so.borderSide(null, t.hairline);
+    final face = so.boxSize(Size(width ?? double.infinity, this.height ?? 12));
+    final height = this.height ?? face.height;
+    Widget block(double width) => Container(
+      width: width,
+      height: height,
+      decoration: minimalFrame(
+        shape,
+        fill: fill,
+        side: rim,
+        shadows: so.lift(t, null),
+      ),
+    );
+    final Widget body;
+    if (lines > 1) {
+      body = LayoutBuilder(
+        builder: (context, box) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var i = 0; i < lines; i++) ...[
+              if (i > 0) const SizedBox.square(dimension: MinimalSpacing.s8),
+              block(i == lines - 1 ? box.maxWidth * 0.6 : double.infinity),
+            ],
+          ],
+        ),
+      );
+    } else {
+      body = block(width ?? face.width);
+    }
+    return ExcludeSemantics(
+      child: RawLoopBuilder(
+        time: const Duration(milliseconds: 1400),
+        running: !still,
+        reverse: true,
+        builder: (context, pulse, child) => Opacity(
+          opacity: still ? 1 : 1 - 0.5 * Curves.easeInOut.transform(pulse),
+          child: child,
+        ),
+        child: LimitedBox(
+          maxWidth: width ?? (face.width.isFinite ? face.width : 160),
+          child: body,
+        ),
+      ),
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -275,103 +300,6 @@ class MinimalSkeleton extends StatefulWidget {
       )
       ..add(IntProperty('lines', lines))
       ..add(DiagnosticsProperty<bool>('circle', circle));
-  }
-}
-
-class _MinimalSkeletonState extends State<MinimalSkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1400),
-  );
-
-  late final CurvedAnimation _eased = CurvedAnimation(
-    parent: _pulse,
-    curve: Curves.easeInOut,
-  );
-
-  late final Animation<double> _opacity = Tween<double>(
-    begin: 1,
-    end: 0.5,
-  ).animate(_eased);
-
-  // Run from build: iOS's Reduce Motion arrives as a build, not as a
-  // change of dependencies.
-  void _run() {
-    if (context.minimalStill) {
-      if (_pulse.isAnimating || _pulse.value != 0) {
-        _pulse
-          ..stop()
-          ..value = 0;
-      }
-    } else if (!_pulse.isAnimating) {
-      _pulse.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _eased.dispose();
-    _pulse.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    _run();
-    final t = context.minimalTheme;
-    final so = RawStyleOf([widget.style, t.components.skeleton], const {});
-    final shape = widget.circle
-        ? const CircleBorder()
-        : widget.shape ?? so.outlineOr(t, RawCorner.extraSmall, t.shapes.mark);
-    // The hairline's grey, not the quiet fill: pulsed down to half, the
-    // quiet fill all but vanishes on a white page. In dark mode the stronger
-    // hairline's, for the same reason on the dark ground.
-    final fill =
-        so.backgroundColor ?? (t.isLightAppearance ? t.border : t.borderStrong);
-    final rim = so.borderSide(null, t.hairline);
-    final face = so.boxSize(
-      Size(widget.width ?? double.infinity, widget.height ?? 12),
-    );
-    final height = widget.height ?? face.height;
-    Widget block(double width) => Container(
-      width: width,
-      height: height,
-      decoration: minimalFrame(
-        shape,
-        fill: fill,
-        side: rim,
-        shadows: so.lift(t, null),
-      ),
-    );
-    final Widget body;
-    if (widget.lines > 1) {
-      body = LayoutBuilder(
-        builder: (context, box) => Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (var i = 0; i < widget.lines; i++) ...[
-              if (i > 0) const SizedBox.square(dimension: MinimalSpacing.s8),
-              block(
-                i == widget.lines - 1 ? box.maxWidth * 0.6 : double.infinity,
-              ),
-            ],
-          ],
-        ),
-      );
-    } else {
-      body = block(widget.width ?? face.width);
-    }
-    return ExcludeSemantics(
-      child: FadeTransition(
-        opacity: _opacity,
-        child: LimitedBox(
-          maxWidth: widget.width ?? (face.width.isFinite ? face.width : 160),
-          child: body,
-        ),
-      ),
-    );
   }
 }
 

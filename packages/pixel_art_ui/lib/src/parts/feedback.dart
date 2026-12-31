@@ -249,7 +249,7 @@ class PixelBanner extends StatelessWidget {
 /// ```
 ///
 /// {@category Feedback}
-class PixelSkeleton extends StatefulWidget {
+class PixelSkeleton extends StatelessWidget {
   /// A placeholder of [width] by [height] art pixels.
   const PixelSkeleton({
     super.key,
@@ -297,86 +297,64 @@ class PixelSkeleton extends StatefulWidget {
   final PixelStyle? style;
 
   @override
-  State<PixelSkeleton> createState() => _PixelSkeletonState();
-}
-
-class _PixelSkeletonState extends State<PixelSkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _run = AnimationController(
-    vsync: this,
-    duration: PixelMotion.standard.frames(8) * 2,
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final running = !PixelMotion.reducedIn(context);
-    if (running && !_run.isAnimating) {
-      _run.repeat();
-    } else if (!running && _run.isAnimating) {
-      _run.stop();
-    }
-  }
-
-  @override
-  void dispose() {
-    _run.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final theme = PixelTheme.of(context);
     final c = theme.colors;
     final grid = PixelGrid.of(context);
-    final look = PixelStyleOf([widget.style, theme.skeletonStyle], const {});
+    final look = PixelStyleOf([style, theme.skeletonStyle], const {});
     final base =
         look.backgroundColor ??
         Color.lerp(c.background, c.textFaint, c.isDark ? 0.5 : 0.35)!;
     final band = look.words(c.surface.light);
-    final wide = widget.width;
-    Widget block = PixelPaint(
-      repaint: _run,
-      painter: (canvas) {
-        final shape = PixelShape.box(
-          canvas.width,
-          canvas.height,
-          widget.circle
-              ? PixelCorners.circle(canvas.height)
-              : look.cornerSteps(PixelCorners.small, height: canvas.height),
-        );
-        canvas.shape(shape, base);
-        if (_run.isAnimating) {
-          final frame = (_run.value * 8).floor() % 8;
-          final w = (canvas.width / 4).ceil().clamp(2, 12);
-          final at = frame * (canvas.width + w) ~/ 8 - w;
-          final x0 = at.clamp(0, canvas.width);
-          final x1 = (at + w).clamp(0, canvas.width);
-          if (x1 > x0) {
-            final lo = canvas.rtl ? canvas.width - x1 : x0;
-            final hi = lo + x1 - x0;
-            canvas.ditherShape(
-              PixelShape(
-                shape.width,
-                shape.height,
-                [for (final start in shape.starts) start.clamp(lo, hi)],
-                [for (final end in shape.ends) end.clamp(lo, hi)],
-              ),
-              band,
-              2,
-            );
+    final wide = width;
+    final moves = !PixelMotion.reducedIn(context);
+    Widget block = RawLoopBuilder(
+      time: PixelMotion.standard.frames(8) * 2,
+      steps: 8,
+      running: moves,
+      builder: (context, run, child) => PixelPaint(
+        painter: (canvas) {
+          final shape = PixelShape.box(
+            canvas.width,
+            canvas.height,
+            circle
+                ? PixelCorners.circle(canvas.height)
+                : look.cornerSteps(PixelCorners.small, height: canvas.height),
+          );
+          canvas.shape(shape, base);
+          if (moves) {
+            final frame = (run * 8).round();
+            final w = (canvas.width / 4).ceil().clamp(2, 12);
+            final at = frame * (canvas.width + w) ~/ 8 - w;
+            final x0 = at.clamp(0, canvas.width);
+            final x1 = (at + w).clamp(0, canvas.width);
+            if (x1 > x0) {
+              final lo = canvas.rtl ? canvas.width - x1 : x0;
+              final hi = lo + x1 - x0;
+              canvas.ditherShape(
+                PixelShape(
+                  shape.width,
+                  shape.height,
+                  [for (final start in shape.starts) start.clamp(lo, hi)],
+                  [for (final end in shape.ends) end.clamp(lo, hi)],
+                ),
+                band,
+                2,
+              );
+            }
           }
-        }
-      },
+        },
+        child: child,
+      ),
       child: LimitedBox(
         maxWidth: grid.art(wide ?? 80),
         child: SizedBox(
           width: wide == null ? double.infinity : grid.art(wide),
-          height: grid.art(widget.height),
+          height: grid.art(height),
         ),
       ),
     );
-    final said = widget.semanticLabel;
+    final said = semanticLabel;
     block = said == null
         ? ExcludeSemantics(child: block)
         : Semantics(label: said, container: true, child: block);

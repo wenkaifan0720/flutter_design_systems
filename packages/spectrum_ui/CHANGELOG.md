@@ -35,6 +35,9 @@
 - A `SpectrumTooltip` lets a click, the wheel and the hover through to what is under it, and still stays while the mouse
   is on it. In a column of buttons it kept the next one from its first click and its own tooltip. One with a
   `richMessage` still takes the clicks, as it may have a link in it. It needs ui_core 3.24.0.
+- A progress circle, a progress bar without a value, a skeleton and a pixel loader rest while they are out of sight,
+  which saves battery: scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are
+  where they would be.
 
 ## 1.2.0
 

@@ -521,7 +521,7 @@ class HyperBarScope extends InheritedWidget {
 }
 
 /// A ring that turns, for work that goes on in a button.
-class HyperTurning extends StatefulWidget {
+class HyperTurning extends StatelessWidget {
   /// A ring in [color], [size] wide.
   const HyperTurning({super.key, required this.color, this.size = 20});
 
@@ -532,43 +532,22 @@ class HyperTurning extends StatefulWidget {
   final double size;
 
   @override
-  State<HyperTurning> createState() => _HyperTurningState();
-}
-
-class _HyperTurningState extends State<HyperTurning>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _turn = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 800),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (RawMotionScope.of(context) == RawMotionMode.full) {
-      if (!_turn.isAnimating) _turn.repeat();
-    } else {
-      _turn.stop();
-    }
-  }
-
-  @override
-  void dispose() {
-    _turn.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => SizedBox.square(
-    dimension: widget.size,
-    child: CustomPaint(painter: _RingPainter(_turn, widget.color)),
+    dimension: size,
+    child: RawLoopBuilder(
+      time: const Duration(milliseconds: 800),
+      across: size,
+      running: RawMotionScope.of(context) == RawMotionMode.full,
+      builder: (context, turn, _) =>
+          CustomPaint(painter: _RingPainter(turn, color)),
+    ),
   );
 }
 
 class _RingPainter extends CustomPainter {
-  const _RingPainter(this.turn, this.color) : super(repaint: turn);
+  const _RingPainter(this.turn, this.color);
 
-  final Animation<double> turn;
+  final double turn;
   final Color color;
 
   @override
@@ -585,13 +564,13 @@ class _RingPainter extends CustomPainter {
           ..strokeWidth = 2 * unit,
       )
       ..drawCircle(
-        middle +
-            Offset.fromDirection((turn.value - 0.25) * 2 * math.pi, 6 * unit),
+        middle + Offset.fromDirection((turn - 0.25) * 2 * math.pi, 6 * unit),
         2 * unit,
         ink..style = PaintingStyle.fill,
       );
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) => color != old.color;
+  bool shouldRepaint(_RingPainter old) =>
+      old.turn != turn || color != old.color;
 }

@@ -57,6 +57,11 @@
 - An `ExpressiveTooltip` stays while the mouse is on it, so its text can be read and a rich one used, and Escape closes
   it wherever the focus is. A plain one lets a click through to what is under it, and a button there shows its own
   tooltip in its place.
+- An `ExpressiveTooltip` stays while the mouse is on it, so its text can be read and a rich one used, and Escape closes
+  it wherever the focus is.
+- A loading indicator, a progress bar or ring without a value and a skeleton rest while they are out of sight, which
+  saves battery: scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are where
+  they would be.
 
 ## 5.7.0
 

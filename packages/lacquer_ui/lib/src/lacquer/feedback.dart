@@ -18,7 +18,7 @@ import 'theme.dart';
 /// ```dart
 /// const LacquerSpinner(semanticLabel: 'Loading your shelf')
 /// ```
-class LacquerSpinner extends StatefulWidget {
+class LacquerSpinner extends StatelessWidget {
   /// A spinner [size] across.
   const LacquerSpinner({
     super.key,
@@ -49,7 +49,41 @@ class LacquerSpinner extends StatefulWidget {
   final LacquerStyle? style;
 
   @override
-  State<LacquerSpinner> createState() => _LacquerSpinnerState();
+  Widget build(BuildContext context) {
+    final still = this.value != null || rawReduceMotionOf(context);
+    final theme = LacquerTheme.of(context);
+    final c = theme.colors;
+    final look = RawStyleOf([style], const {});
+    // [size] across, or the style's size.
+    final box = lacquerSizeOf(look, Size.square(size));
+    final color = this.color ?? look.sideColor ?? c.accent;
+    final value = this.value;
+    final label =
+        semanticLabel ?? RawWidgetsLocalizations.of(context).loadingLabel;
+    return RawProgressSemantics(
+      semanticLabel: label,
+      value: value,
+      child: SizedBox.fromSize(
+        size: box,
+        child: RepaintBoundary(
+          child: RawLoopBuilder(
+            time: const Duration(milliseconds: 1200),
+            running: !still,
+            across: box.shortestSide,
+            builder: (context, turn, _) => CustomPaint(
+              painter: _SpinnerPainter(
+                turn: still ? null : turn,
+                value: value,
+                color: color,
+                track: look.backgroundColor ?? c.line,
+                stroke: math.max(1.5, box.shortestSide / 12),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -63,73 +97,6 @@ class LacquerSpinner extends StatefulWidget {
   }
 }
 
-class _LacquerSpinnerState extends State<LacquerSpinner>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _turn = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1200),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _sync();
-  }
-
-  @override
-  void didUpdateWidget(LacquerSpinner old) {
-    super.didUpdateWidget(old);
-    _sync();
-  }
-
-  void _sync() {
-    final still = widget.value != null || rawReduceMotionOf(context);
-    if (still) {
-      _turn.stop();
-    } else if (!_turn.isAnimating) {
-      _turn.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _turn.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = LacquerTheme.of(context);
-    final c = theme.colors;
-    final look = RawStyleOf([widget.style], const {});
-    // [size] across, or the style's size.
-    final box = lacquerSizeOf(look, Size.square(widget.size));
-    final color = widget.color ?? look.sideColor ?? c.accent;
-    final value = widget.value;
-    final label =
-        widget.semanticLabel ??
-        RawWidgetsLocalizations.of(context).loadingLabel;
-    return RawProgressSemantics(
-      semanticLabel: label,
-      value: value,
-      child: SizedBox.fromSize(
-        size: box,
-        child: RepaintBoundary(
-          child: CustomPaint(
-            painter: _SpinnerPainter(
-              turn: _turn,
-              value: value,
-              color: color,
-              track: look.backgroundColor ?? c.line,
-              stroke: math.max(1.5, box.shortestSide / 12),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _SpinnerPainter extends CustomPainter {
   _SpinnerPainter({
     required this.turn,
@@ -137,9 +104,10 @@ class _SpinnerPainter extends CustomPainter {
     required this.color,
     required this.track,
     required this.stroke,
-  }) : super(repaint: turn);
+  });
 
-  final Animation<double> turn;
+  // How far round it is; null while it stands still.
+  final double? turn;
   final double? value;
   final Color color;
   final Color track;
@@ -171,13 +139,15 @@ class _SpinnerPainter extends CustomPainter {
       }
       return;
     }
-    final lit = turn.isAnimating ? turn.value * _ticks : 0.0;
+    final turn = this.turn;
     final tick = Paint()
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.butt;
     for (var i = 0; i < _ticks; i++) {
       // How far behind the lit tick this one is, 0 (lit) to 1.
-      final behind = turn.isAnimating ? ((lit - i) % _ticks) / _ticks : 0.5;
+      final behind = turn == null
+          ? 0.5
+          : ((turn * _ticks - i) % _ticks) / _ticks;
       tick.color = color.withValues(alpha: 0.18 + 0.82 * (1 - behind));
       final a = 2 * math.pi * i / _ticks - math.pi / 2;
       final dir = Offset(math.cos(a), math.sin(a));
@@ -191,6 +161,7 @@ class _SpinnerPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SpinnerPainter old) =>
+      old.turn != turn ||
       old.value != value ||
       old.color != color ||
       old.track != track ||

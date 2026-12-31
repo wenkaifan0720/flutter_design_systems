@@ -17,7 +17,7 @@ import 'theme.dart';
 
 /// Calls [builder] with a value that goes from 0 to 1 in each [period], or with
 /// [still] if the user asks for less motion.
-class _Turning extends StatefulWidget {
+class _Turning extends StatelessWidget {
   const _Turning({
     required this.period,
     required this.builder,
@@ -29,40 +29,11 @@ class _Turning extends StatefulWidget {
   final Widget Function(BuildContext context, double phase) builder;
 
   @override
-  State<_Turning> createState() => _TurningState();
-}
-
-class _TurningState extends State<_Turning>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: widget.period,
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final calm = rawReduceMotionOf(context);
-    if (calm) {
-      _c.stop();
-    } else if (!_c.isAnimating) {
-      _c.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _c,
-    builder: (context, _) => widget.builder(
-      context,
-      rawReduceMotionOf(context) ? widget.still : _c.value,
-    ),
+  Widget build(BuildContext context) => RawLoopBuilder(
+    time: period,
+    running: !rawReduceMotionOf(context),
+    builder: (context, turn, _) =>
+        builder(context, rawReduceMotionOf(context) ? still : turn),
   );
 }
 

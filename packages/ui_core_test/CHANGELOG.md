@@ -60,6 +60,9 @@
 - `list_keys.dart` with `testListKeys` checks that a list or a sidebar with a selection takes a click, the arrow keys and
   a typed letter as the lists of a desktop do. `RawListSelection` of ui_core 3.24.0 passes it. Set `arrowsSelect` to false
   for a list in which these keys only move.
+- `loops_rest.dart` with `testLoopsRest` checks that a spinner, a progress bar without a value and a skeleton ask for no
+  frames while they are scrolled away, in a tab that doesn't show or on a page under another, and that they are where
+  they would be when they come back.
 
 ### Changed
 
@@ -77,6 +80,7 @@
 - `testTooltip` also checks that a tooltip stays while the mouse is on it, that Escape closes it, and that a button
   under it gets its click and shows its own tooltip. If that fails, set `ignorePointer` on the `RawTooltip` in a
   `RawTooltipPlacement`. It needs ui_core 3.24.0.
+- `testTooltip` also checks that a tooltip stays while the mouse is on it and that Escape closes it.
 
 ### Fixed
 

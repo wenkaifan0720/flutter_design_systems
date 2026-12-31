@@ -25,7 +25,7 @@ bool _still(BuildContext context) => rawReduceMotionOf(context);
 /// ```dart
 /// StudioProgressBar(value: 0.4, semanticLabel: 'Uploading')
 /// ```
-class StudioProgressBar extends StatefulWidget {
+class StudioProgressBar extends StatelessWidget {
   /// A progress bar at [value], from 0 to 1.
   const StudioProgressBar({
     super.key,
@@ -52,62 +52,18 @@ class StudioProgressBar extends StatefulWidget {
   final Color? color;
 
   @override
-  State<StudioProgressBar> createState() => _StudioProgressBarState();
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(DoubleProperty('value', value, defaultValue: null));
-  }
-}
-
-class _StudioProgressBarState extends State<StudioProgressBar>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _sweep = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1400),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _run();
-  }
-
-  @override
-  void didUpdateWidget(StudioProgressBar old) {
-    super.didUpdateWidget(old);
-    _run();
-  }
-
-  void _run() {
-    final wait = widget.value == null && !_still(context);
-    if (wait && !_sweep.isAnimating) {
-      _sweep.repeat(reverse: true);
-    } else if (!wait && _sweep.isAnimating) {
-      _sweep.stop();
-    }
-  }
-
-  @override
-  void dispose() {
-    _sweep.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => studioPartStyled(
     context,
-    style: widget.style,
+    style: style,
     component: StudioTheme.of(context).components.progressBar,
     child: _build(context),
   );
 
   Widget _build(BuildContext context) {
     final c = StudioTheme.of(context).colors;
-    final value = widget.value;
+    final value = this.value;
     return RawProgressSemantics(
-      semanticLabel: widget.semanticLabel,
+      semanticLabel: semanticLabel,
       value: value,
       child: LimitedBox(
         maxWidth: 160,
@@ -116,7 +72,7 @@ class _StudioProgressBarState extends State<StudioProgressBar>
           child: StudioSurface(
             decoration:
                 RawStyleOf([
-                  widget.style,
+                  style,
                   StudioTheme.of(context).components.progressBar,
                 ], const {}).reliefOn(
                   c.readoutDecoration.copyWith(
@@ -126,15 +82,17 @@ class _StudioProgressBarState extends State<StudioProgressBar>
             child: Padding(
               padding: const EdgeInsets.all(StudioMetrics.lip),
               child: RepaintBoundary(
-                child: AnimatedBuilder(
-                  animation: _sweep,
-                  builder: (context, _) => CustomPaint(
+                child: RawLoopBuilder(
+                  time: const Duration(milliseconds: 1400),
+                  running: value == null && !_still(context),
+                  reverse: true,
+                  builder: (context, sweep, _) => CustomPaint(
                     size: Size.infinite,
                     painter: _SegmentsPainter(
-                      segments: widget.segments,
+                      segments: segments,
                       value: value,
-                      sweep: _sweep.value,
-                      lit: widget.color ?? c.readoutLit,
+                      sweep: sweep,
+                      lit: color ?? c.readoutLit,
                       off: c.lampOff.withValues(alpha: 0.35),
                       rtl: Directionality.of(context) == TextDirection.rtl,
                     ),
@@ -146,6 +104,12 @@ class _StudioProgressBarState extends State<StudioProgressBar>
         ),
       ),
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DoubleProperty('value', value, defaultValue: null));
   }
 }
 
@@ -277,7 +241,7 @@ class StudioLampRing extends StatelessWidget {
 /// ```dart
 /// const StudioSpinner(size: 24, semanticLabel: 'Loading')
 /// ```
-class StudioSpinner extends StatefulWidget {
+class StudioSpinner extends StatelessWidget {
   /// A spinner with a diameter of [size].
   const StudioSpinner({
     super.key,
@@ -298,36 +262,9 @@ class StudioSpinner extends StatefulWidget {
   final String? semanticLabel;
 
   @override
-  State<StudioSpinner> createState() => _StudioSpinnerState();
-}
-
-class _StudioSpinnerState extends State<StudioSpinner>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _turn = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_still(context)) {
-      _turn.stop();
-    } else if (!_turn.isAnimating) {
-      _turn.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _turn.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => studioPartStyled(
     context,
-    style: widget.style,
+    style: style,
     component: StudioTheme.of(context).components.spinner,
     child: _build(context),
   );
@@ -336,15 +273,17 @@ class _StudioSpinnerState extends State<StudioSpinner>
     final c = StudioTheme.of(context).colors;
     const lamps = 8;
     return Semantics(
-      label: widget.semanticLabel,
+      label: semanticLabel,
       child: RepaintBoundary(
-        child: AnimatedBuilder(
-          animation: _turn,
-          builder: (context, _) => CustomPaint(
-            size: Size.square(widget.size),
+        child: RawLoopBuilder(
+          time: const Duration(milliseconds: 900),
+          running: !_still(context),
+          steps: lamps,
+          builder: (context, turn, _) => CustomPaint(
+            size: Size.square(size),
             painter: _RingPainter(
               lamps: lamps,
-              head: (_turn.value * lamps).floor() + 1,
+              head: (turn * lamps).round() + 1,
               trail: 3,
               lit: c.indicator,
               off: c.lampOff,
@@ -425,7 +364,7 @@ class _RingPainter extends CustomPainter {
 /// ```dart
 /// const StudioSkeleton(width: 200, height: 16)
 /// ```
-class StudioSkeleton extends StatefulWidget {
+class StudioSkeleton extends StatelessWidget {
   /// A placeholder of [width] by [height], as for a line of text or a picture.
   const StudioSkeleton({
     super.key,
@@ -451,36 +390,9 @@ class StudioSkeleton extends StatefulWidget {
   final double? radius;
 
   @override
-  State<StudioSkeleton> createState() => _StudioSkeletonState();
-}
-
-class _StudioSkeletonState extends State<StudioSkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _breathe = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1300),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_still(context)) {
-      _breathe.stop();
-    } else if (!_breathe.isAnimating) {
-      _breathe.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _breathe.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => studioPartStyled(
     context,
-    style: widget.style,
+    style: style,
     component: StudioTheme.of(context).components.skeleton,
     child: _build(context),
   );
@@ -489,22 +401,24 @@ class _StudioSkeletonState extends State<StudioSkeleton>
     final c = StudioTheme.of(context).colors;
     return ExcludeSemantics(
       child: LimitedBox(
-        maxWidth: widget.width ?? 160,
+        maxWidth: width ?? 160,
         child: SizedBox(
-          width: widget.width ?? double.infinity,
-          height: widget.height,
+          width: width ?? double.infinity,
+          height: height,
           child: RepaintBoundary(
-            child: AnimatedBuilder(
-              animation: _breathe,
-              builder: (context, _) => DecoratedBox(
+            child: RawLoopBuilder(
+              time: const Duration(milliseconds: 1300),
+              running: !_still(context),
+              reverse: true,
+              builder: (context, breath, _) => DecoratedBox(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(
-                    widget.radius ?? StudioTheme.of(context).radiusSmall,
+                    radius ?? StudioTheme.of(context).radiusSmall,
                   ),
                   color: Color.lerp(
                     c.displayLow,
                     c.display,
-                    Curves.easeInOut.transform(_breathe.value),
+                    Curves.easeInOut.transform(breath),
                   ),
                   border: Border.all(color: c.displayLine),
                 ),

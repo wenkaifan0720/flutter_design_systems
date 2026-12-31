@@ -12,7 +12,7 @@ import 'slider.dart';
 /// A progress bar. Without a [value] it shows only that something is going on.
 ///
 /// {@category Feedback}
-class HyperProgressBar extends StatefulWidget {
+class HyperProgressBar extends StatelessWidget {
   /// A bar with [value], from 0 to 1.
   const HyperProgressBar({
     super.key,
@@ -33,58 +33,12 @@ class HyperProgressBar extends StatefulWidget {
   final HyperStyle? style;
 
   @override
-  State<HyperProgressBar> createState() => _HyperProgressBarState();
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(DoubleProperty('value', value, ifNull: 'unknown'))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
-      ..add(
-        DiagnosticsProperty<HyperStyle>('style', style, defaultValue: null),
-      );
-  }
-}
-
-class _HyperProgressBarState extends State<HyperProgressBar>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _run = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1250),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _aim();
-  }
-
-  @override
-  void didUpdateWidget(HyperProgressBar old) {
-    super.didUpdateWidget(old);
-    _aim();
-  }
-
-  void _aim() {
-    final runs = widget.value == null && !rawReduceMotionOf(context);
-    if (runs == _run.isAnimating) return;
-    runs ? _run.repeat() : _run.stop();
-  }
-
-  @override
-  void dispose() {
-    _run.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => RawProgress(
-    value: widget.value,
-    semanticLabel: widget.semanticLabel,
+    value: value,
+    semanticLabel: semanticLabel,
     builder: (context, details) {
       final part = HyperPart(context, [
-        widget.style,
+        style,
         HyperTheme.of(context).progressStyle,
       ], const {});
       final height = part.look.minimumSize?.height ?? 6;
@@ -120,13 +74,24 @@ class _HyperProgressBarState extends State<HyperProgressBar>
       );
     }
     if (still) return from(0.3, 0.7);
-    return AnimatedBuilder(
-      animation: _run,
-      builder: (context, _) {
-        final head = Curves.easeInOut.transform(_run.value) * 1.4;
+    return RawLoopBuilder(
+      time: const Duration(milliseconds: 1250),
+      builder: (context, run, _) {
+        final head = Curves.easeInOut.transform(run) * 1.4;
         return from((head - 0.4).clamp(0.0, 1.0), head.clamp(0.0, 1.0));
       },
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('value', value, ifNull: 'unknown'))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<HyperStyle>('style', style, defaultValue: null),
+      );
   }
 }
 

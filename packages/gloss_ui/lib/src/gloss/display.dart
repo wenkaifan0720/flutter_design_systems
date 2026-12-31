@@ -2040,7 +2040,7 @@ class GlossMedia extends StatelessWidget {
 /// ```dart
 /// const GlossSkeleton(width: 200)
 /// ```
-class GlossSkeleton extends StatefulWidget {
+class GlossSkeleton extends StatelessWidget {
   /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
@@ -2066,44 +2066,15 @@ class GlossSkeleton extends StatefulWidget {
   final double? radius;
 
   @override
-  State<GlossSkeleton> createState() => _GlossSkeletonState();
-}
-
-class _GlossSkeletonState extends State<GlossSkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _sweep = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1600),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final still = rawReduceMotionOf(context);
-    final ticking = TickerMode.valuesOf(context).enabled;
-    if (still || !ticking) {
-      _sweep.stop();
-    } else if (!_sweep.isAnimating) {
-      _sweep.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _sweep.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => glossPartBody(
     context,
-    RawStyleOf([widget.style, GlossTheme.of(context).skeletonStyle], const {}),
+    RawStyleOf([style, GlossTheme.of(context).skeletonStyle], const {}),
     _buildPart,
   );
 
   Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context), c = theme.colors;
-    final round = widget.radius ?? theme.shapeScheme.corners.fullMaxRadius;
+    final round = radius ?? theme.shapeScheme.corners.fullMaxRadius;
     final well = GlossSurfaceDecoration.well(
       c,
       radius: round,
@@ -2113,19 +2084,20 @@ class _GlossSkeletonState extends State<GlossSkeleton>
       label: RawWidgetsLocalizations.of(context).loadingLabel,
       excludeSemantics: true,
       child: LimitedBox(
-        maxWidth: widget.width ?? 160,
+        maxWidth: width ?? 160,
         child: SizedBox(
-          width: widget.width ?? double.infinity,
-          height: widget.height,
+          width: width ?? double.infinity,
+          height: height,
           child: GlossSurface(
             decoration: well,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(round ?? widget.height / 2),
-              child: AnimatedBuilder(
-                animation: _sweep,
-                builder: (context, _) {
+              borderRadius: BorderRadius.circular(round ?? height / 2),
+              child: RawLoopBuilder(
+                time: const Duration(milliseconds: 1600),
+                running: !rawReduceMotionOf(context),
+                builder: (context, sweep, _) {
                   // At one of 240 places: a browser keeps each different gradient.
-                  final at = (_sweep.value * 240).round() / 40;
+                  final at = (sweep * 240).round() / 40;
                   return DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: RawLinearGradient(

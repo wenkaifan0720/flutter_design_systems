@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../light/drift.dart';
 import '../light/face.dart';
 import '../light/sight.dart';
 import '../light/surface.dart';
@@ -14,7 +13,7 @@ import 'slider.dart';
 /// A progress bar. Without a [value] it shows only that something is going on.
 ///
 /// {@category Feedback}
-class AuroraProgressBar extends StatefulWidget {
+class AuroraProgressBar extends StatelessWidget {
   /// A bar with [value], from 0 to 1.
   const AuroraProgressBar({
     super.key,
@@ -35,86 +34,12 @@ class AuroraProgressBar extends StatefulWidget {
   final AuroraStyle? style;
 
   @override
-  State<AuroraProgressBar> createState() => _AuroraProgressBarState();
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(DoubleProperty('value', value, ifNull: 'unknown'))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
-      ..add(
-        DiagnosticsProperty<AuroraStyle>('style', style, defaultValue: null),
-      );
-  }
-}
-
-class _AuroraProgressBarState extends State<AuroraProgressBar>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _run = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1500),
-  )..addListener(_ran);
-
-  // Whether a bar nobody knows the end of may run: not on a covered page.
-  bool _runs = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _aim();
-  }
-
-  @override
-  void didUpdateWidget(AuroraProgressBar old) {
-    super.didUpdateWidget(old);
-    _aim();
-  }
-
-  void _aim() {
-    final runs =
-        widget.value == null &&
-        !rawReduceMotionOf(context) &&
-        AuroraSight.of(context);
-    if (runs == _runs) return;
-    _runs = runs;
-    if (runs) {
-      AuroraDrift.add(_look);
-      _run.repeat();
-    } else {
-      AuroraDrift.remove(_look);
-      _run.stop();
-    }
-  }
-
-  bool get _inView => switch (context.findRenderObject()) {
-    final RenderBox box => auroraInView(box),
-    _ => false,
-  };
-
-  // It rests while it is scrolled away, and goes on when it is back.
-  void _ran() {
-    if (!_inView) _run.stop();
-  }
-
-  void _look(double ms) {
-    if (!_run.isAnimating && _inView) _run.repeat();
-  }
-
-  @override
-  void dispose() {
-    AuroraDrift.remove(_look);
-    _run.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => RawProgress(
-    value: widget.value,
-    semanticLabel: widget.semanticLabel,
+    value: value,
+    semanticLabel: semanticLabel,
     builder: (context, details) {
       final part = AuroraPart(context, [
-        widget.style,
+        style,
         AuroraTheme.of(context).progressStyle,
       ], const {});
       final height = part.look.minimumSize?.height ?? 4;
@@ -151,13 +76,25 @@ class _AuroraProgressBarState extends State<AuroraProgressBar>
       );
     }
     if (still) return from(0.3, 0.7);
-    return AnimatedBuilder(
-      animation: _run,
-      builder: (context, _) {
-        final head = Curves.easeInOut.transform(_run.value) * 1.4;
+    return RawLoopBuilder(
+      time: const Duration(milliseconds: 1500),
+      running: AuroraSight.of(context),
+      builder: (context, run, _) {
+        final head = Curves.easeInOut.transform(run) * 1.4;
         return from((head - 0.4).clamp(0.0, 1.0), head.clamp(0.0, 1.0));
       },
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('value', value, ifNull: 'unknown'))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<AuroraStyle>('style', style, defaultValue: null),
+      );
   }
 }
 

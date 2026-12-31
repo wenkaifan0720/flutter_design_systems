@@ -1443,7 +1443,7 @@ class LacquerMedia extends StatelessWidget {
 /// ```dart
 /// const LacquerSkeleton(width: 160)
 /// ```
-class LacquerSkeleton extends StatefulWidget {
+class LacquerSkeleton extends StatelessWidget {
   /// A placeholder of [width] by [height].
   const LacquerSkeleton({super.key, this.width, this.height = 16, this.style});
 
@@ -1459,38 +1459,10 @@ class LacquerSkeleton extends StatefulWidget {
   final LacquerStyle? style;
 
   @override
-  State<LacquerSkeleton> createState() => _LacquerSkeletonState();
-}
-
-class _LacquerSkeletonState extends State<LacquerSkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _breath = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1400),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final still = rawReduceMotionOf(context);
-    if (still) {
-      _breath.stop();
-    } else if (!_breath.isAnimating) {
-      _breath.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _breath.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([widget.style], const {});
+    final layered = RawStyleOf([style], const {});
     final tone = layered.backgroundColor ?? c.line;
     final shape = lacquerShape(
       theme,
@@ -1501,23 +1473,24 @@ class _LacquerSkeletonState extends State<LacquerSkeleton>
       borderRadius: layered.borderRadius,
     );
     return ExcludeSemantics(
-      child: AnimatedBuilder(
-        animation: _breath,
-        builder: (context, _) => lacquerSized(
+      child: RawLoopBuilder(
+        time: const Duration(milliseconds: 1400),
+        running: !rawReduceMotionOf(context),
+        reverse: true,
+        builder: (context, breath, _) => lacquerSized(
           layered,
           LimitedBox(
-            maxWidth: widget.width ?? 160,
+            maxWidth: width ?? 160,
             child: SizedBox(
-              width: widget.width ?? double.infinity,
-              height: widget.height,
+              width: width ?? double.infinity,
+              height: height,
               child: DecoratedBox(
                 decoration: ShapeDecoration(
                   // The hairline between rows, at full and half strength: never
                   // louder than a row's own line, on whatever lacquer it stands.
                   color: tone.withValues(
                     alpha:
-                        tone.a *
-                        (1 - 0.5 * Curves.easeInOut.transform(_breath.value)),
+                        tone.a * (1 - 0.5 * Curves.easeInOut.transform(breath)),
                   ),
                   shape: shape,
                 ),

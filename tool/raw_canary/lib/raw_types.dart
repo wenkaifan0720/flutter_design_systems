@@ -214,6 +214,7 @@ const List<Type> rawTypes = [
   RawListSelectionItemDetails,
   RawLitEdge,
   RawLoop,
+  RawLoopBuilder,
   RawMarks,
   RawMention,
   RawMentionOption,

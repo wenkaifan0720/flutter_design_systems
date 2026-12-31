@@ -6,7 +6,6 @@ import 'dart:ui' show PathMetric;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import '../component_themes.dart';
@@ -28,6 +27,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../glyphs.dart';
 import '../parts/change.dart';
+import '../parts/motion/elapsed.dart';
 import '../parts/corners.dart';
 import '../parts/part_colors.dart';
 import '../parts/state_container.dart';
@@ -139,56 +139,12 @@ List<double> _linearIndeterminateEnds(Duration elapsed) {
 }
 
 // ---------------------------------------------------------------------------
-// The shared state: a frame clock for motion, a spring for the amplitude
+// The shared state: a spring for the height of the wave
 // ---------------------------------------------------------------------------
 
-/// The time since the animation has started.
-class _TimelineOrigin {
-  Duration? _origin;
-
-  Duration elapsed(Duration ticker) => ticker - (_origin ??= ticker);
-
-  void reset() => _origin = null;
-}
-
-/// The time and the height of the wave.
-class _Clock extends ChangeNotifier {
-  Duration elapsed = Duration.zero;
-  double amplitude = 0;
-
-  final _TimelineOrigin _origin = _TimelineOrigin();
-
-  void tick(Duration value) {
-    elapsed = _origin.elapsed(value);
-    notifyListeners();
-  }
-
-  void restart() {
-    _origin.reset();
-    elapsed = Duration.zero;
-    notifyListeners();
-  }
-
-  /// Stops the animation at [frame].
-  void hold(Duration frame) {
-    if (elapsed == frame) return;
-    elapsed = frame;
-    notifyListeners();
-  }
-
-  void setAmplitude(double value) {
-    if (value == amplitude) return;
-    amplitude = value;
-    notifyListeners();
-  }
-}
-
 abstract class _ProgressState<T extends StatefulWidget> extends State<T>
-    with TickerProviderStateMixin {
-  final _Clock clock = _Clock();
-  Ticker? _ticker;
-  late final AnimationController _amplitude = AnimationController(vsync: this)
-    ..addListener(() => clock.setAmplitude(_amplitude.value));
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _amplitude = AnimationController(vsync: this);
 
   /// The value that is shown, or null when it isn't known.
   double? get value;
@@ -207,51 +163,41 @@ abstract class _ProgressState<T extends StatefulWidget> extends State<T>
         : 1;
   }
 
-  /// Whether it stands still because the device reduces motion.
-  bool _still = false;
-
-  /// Whether it has checked that already.
-  bool _followed = false;
-
-  /// Stops the animation when the device reduces motion.
-  void _followReduceMotion() {
-    final still = ExpressiveMotion.of(context).reduceMotion;
-    if (_followed && still == _still) return;
-    _followed = true;
-    _still = still;
-    _syncTicker();
-  }
-
-  bool get _moves => (value == null || wavy) && !_still;
-
-  @override
-  void initState() {
-    super.initState();
-    _amplitude.value = targetAmplitude;
-    clock.amplitude = targetAmplitude;
-  }
-
-  void _syncTicker() {
-    if (_moves && _ticker == null) {
-      clock.restart();
-      _ticker = createTicker(clock.tick)..start();
-    } else if (!_moves && _ticker != null) {
-      _ticker!.dispose();
-      _ticker = null;
-      clock.restart();
-    }
-    if (!_moves && _still && value == null) clock.hold(_stillFrame);
-  }
-
   /// What it shows while it stands still.
   static const Duration _stillFrame = Duration(
     milliseconds: ExpressiveProgressIndicatorBehavior.firstLineTailDelay,
   );
 
+  /// Draws it with [draw], for the time since it started to move and the height
+  /// of the wave.
+  Widget animated(Widget Function(Duration elapsed, double amplitude) draw) =>
+      AnimatedBuilder(
+        animation: _amplitude,
+        builder: (context, _) {
+          if (ExpressiveMotion.of(context).reduceMotion) {
+            return draw(
+              value == null ? _stillFrame : Duration.zero,
+              _amplitude.value,
+            );
+          }
+          if (value != null && !wavy) {
+            return draw(Duration.zero, _amplitude.value);
+          }
+          return ExpressiveElapsed(
+            builder: (context, elapsed) => draw(elapsed, _amplitude.value),
+          );
+        },
+      );
+
+  @override
+  void initState() {
+    super.initState();
+    _amplitude.value = targetAmplitude;
+  }
+
   @override
   void didUpdateWidget(covariant T oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _syncTicker();
     final target = targetAmplitude;
     if (_amplitude.value != target || _amplitude.isAnimating) {
       _amplitude.springTo(
@@ -263,9 +209,7 @@ abstract class _ProgressState<T extends StatefulWidget> extends State<T>
 
   @override
   void dispose() {
-    _ticker?.dispose();
     _amplitude.dispose();
-    clock.dispose();
     super.dispose();
   }
 }
@@ -935,7 +879,6 @@ class _ExpressiveLinearProgressState
 
   @override
   Widget build(BuildContext context) {
-    _followReduceMotion();
     final t = context.expressiveTheme;
     final visual = t.progressIndicatorTheme.layeredUnder(widget.style);
     const states = <WidgetState>{};
@@ -973,24 +916,27 @@ class _ExpressiveLinearProgressState
               // frame for as long as it shows, and nothing around it should.
               return RepaintBoundary(
                 child: ClipRect(
-                  child: CustomPaint(
-                    size: Size(width, height),
-                    painter: widget.wavy
-                        ? _LinearWavyPainter(
-                            clock: clock,
-                            cache: _cache,
-                            value: widget.value,
-                            color: color,
-                            trackColor: track,
-                            direction: direction,
-                          )
-                        : _LinearPainter(
-                            clock: clock,
-                            value: widget.value,
-                            color: color,
-                            trackColor: track,
-                            direction: direction,
-                          ),
+                  child: animated(
+                    (elapsed, amplitude) => CustomPaint(
+                      size: Size(width, height),
+                      painter: widget.wavy
+                          ? _LinearWavyPainter(
+                              elapsed: elapsed,
+                              amplitude: amplitude,
+                              cache: _cache,
+                              value: widget.value,
+                              color: color,
+                              trackColor: track,
+                              direction: direction,
+                            )
+                          : _LinearPainter(
+                              elapsed: elapsed,
+                              value: widget.value,
+                              color: color,
+                              trackColor: track,
+                              direction: direction,
+                            ),
+                    ),
                   ),
                 ),
               );
@@ -1005,14 +951,14 @@ class _ExpressiveLinearProgressState
 /// Draws a bar.
 class _LinearPainter extends CustomPainter {
   _LinearPainter({
-    required this.clock,
+    required this.elapsed,
     required this.value,
     required this.color,
     required this.trackColor,
     required this.direction,
-  }) : super(repaint: clock);
+  });
 
-  final _Clock clock;
+  final Duration elapsed;
   final double? value;
   final Color color;
   final Color trackColor;
@@ -1052,7 +998,7 @@ class _LinearPainter extends CustomPainter {
       _stop(canvas, size);
       return;
     }
-    final ends = _linearIndeterminateEnds(clock.elapsed);
+    final ends = _linearIndeterminateEnds(elapsed);
     final firstHead = ends[0];
     final firstTail = ends[1];
     final secondHead = ends[2];
@@ -1098,6 +1044,7 @@ class _LinearPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LinearPainter old) =>
+      old.elapsed != elapsed ||
       old.value != value ||
       old.color != color ||
       old.trackColor != trackColor ||
@@ -1147,15 +1094,17 @@ class _LinearWavyCache {
 /// Draws a bar with a wave.
 class _LinearWavyPainter extends CustomPainter {
   _LinearWavyPainter({
-    required this.clock,
+    required this.elapsed,
+    required this.amplitude,
     required this.cache,
     required this.value,
     required this.color,
     required this.trackColor,
     required this.direction,
-  }) : super(repaint: clock);
+  });
 
-  final _Clock clock;
+  final Duration elapsed;
+  final double amplitude;
   final _LinearWavyCache cache;
   final double? value;
   final Color color;
@@ -1166,7 +1115,7 @@ class _LinearWavyPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     const stroke = ExpressiveLinearProgressIndicatorTokens.activeThickness;
     const trackStroke = ExpressiveLinearProgressIndicatorTokens.trackThickness;
-    final amplitude = clock.amplitude.clamp(0.0, 1.0);
+    final amplitude = this.amplitude.clamp(0.0, 1.0);
     final v = value;
     final wavelength = v == null
         ? ExpressiveLinearProgressIndicatorTokens
@@ -1175,12 +1124,12 @@ class _LinearWavyPainter extends CustomPainter {
     cache.update(size, amplitude, stroke, wavelength);
     // One wavelength per second (waveSpeed = wavelength).
     final offset = amplitude > 0
-        ? (clock.elapsed.inMicroseconds % Duration.microsecondsPerSecond) /
+        ? (elapsed.inMicroseconds % Duration.microsecondsPerSecond) /
               Duration.microsecondsPerSecond
         : 0.0;
     final List<double> fractions;
     if (v == null) {
-      final e = _linearIndeterminateEnds(clock.elapsed);
+      final e = _linearIndeterminateEnds(elapsed);
       // (start, end) pairs: each line's tail, then its head.
       fractions = <double>[e[1], e[0], e[3], e[2]];
     } else {
@@ -1276,6 +1225,8 @@ class _LinearWavyPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LinearWavyPainter old) =>
+      old.elapsed != elapsed ||
+      old.amplitude != amplitude ||
       old.value != value ||
       old.color != color ||
       old.trackColor != trackColor ||
@@ -1359,7 +1310,6 @@ class _ExpressiveCircularProgressState
 
   @override
   Widget build(BuildContext context) {
-    _followReduceMotion();
     final t = context.expressiveTheme;
     final visual = t.progressIndicatorTheme.layeredUnder(widget.style);
     const states = <WidgetState>{};
@@ -1391,22 +1341,25 @@ class _ExpressiveCircularProgressState
         label: widget.semanticLabel,
         // Its own layer: a spinning or wavy ring repaints every frame.
         child: RepaintBoundary(
-          child: CustomPaint(
-            size: Size.square(side),
-            painter: widget.wavy
-                ? _CircularWavyPainter(
-                    clock: clock,
-                    cache: _cache,
-                    value: widget.value,
-                    color: color,
-                    trackColor: track,
-                  )
-                : _CircularPainter(
-                    clock: clock,
-                    value: widget.value,
-                    color: color,
-                    trackColor: track,
-                  ),
+          child: animated(
+            (elapsed, amplitude) => CustomPaint(
+              size: Size.square(side),
+              painter: widget.wavy
+                  ? _CircularWavyPainter(
+                      elapsed: elapsed,
+                      amplitude: amplitude,
+                      cache: _cache,
+                      value: widget.value,
+                      color: color,
+                      trackColor: track,
+                    )
+                  : _CircularPainter(
+                      elapsed: elapsed,
+                      value: widget.value,
+                      color: color,
+                      trackColor: track,
+                    ),
+            ),
           ),
         ),
       ),
@@ -1419,13 +1372,13 @@ double _radians(double degrees) => degrees * math.pi / 180;
 /// Draws a ring.
 class _CircularPainter extends CustomPainter {
   _CircularPainter({
-    required this.clock,
+    required this.elapsed,
     required this.value,
     required this.color,
     required this.trackColor,
-  }) : super(repaint: clock);
+  });
 
-  final _Clock clock;
+  final Duration elapsed;
   final double? value;
   final Color color;
   final Color? trackColor;
@@ -1472,7 +1425,7 @@ class _CircularPainter extends CustomPainter {
       if (sweep > 0) _arc(canvas, size, start, sweep, active);
       return;
     }
-    final state = _circularIndeterminateState(clock.elapsed);
+    final state = _circularIndeterminateState(elapsed);
     final sweep = state.sweep * 360;
     final gap = math.min(sweep, gapSweep);
     canvas
@@ -1495,7 +1448,10 @@ class _CircularPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CircularPainter old) =>
-      old.value != value || old.color != color || old.trackColor != trackColor;
+      old.elapsed != elapsed ||
+      old.value != value ||
+      old.color != color ||
+      old.trackColor != trackColor;
 }
 
 /// Keeps the wave of a ring until its size changes.
@@ -1628,14 +1584,16 @@ class _CircularWavyCache {
 /// Draws a ring with a wave.
 class _CircularWavyPainter extends CustomPainter {
   _CircularWavyPainter({
-    required this.clock,
+    required this.elapsed,
+    required this.amplitude,
     required this.cache,
     required this.value,
     required this.color,
     required this.trackColor,
-  }) : super(repaint: clock);
+  });
 
-  final _Clock clock;
+  final Duration elapsed;
+  final double amplitude;
   final _CircularWavyCache cache;
   final double? value;
   final Color color;
@@ -1646,20 +1604,18 @@ class _CircularWavyPainter extends CustomPainter {
     const stroke = ExpressiveCircularProgressIndicatorTokens.activeThickness;
     const trackStroke =
         ExpressiveCircularProgressIndicatorTokens.trackThickness;
-    final amplitude = clock.amplitude.clamp(0.0, 1.0);
+    final amplitude = this.amplitude.clamp(0.0, 1.0);
     cache.update(size, amplitude, stroke);
     // One wavelength per second: a lap of the wave takes a second a vertex.
     final lap = Duration.microsecondsPerSecond * cache.vertices;
-    final offset = amplitude > 0
-        ? (clock.elapsed.inMicroseconds % lap) / lap
-        : 0.0;
+    final offset = amplitude > 0 ? (elapsed.inMicroseconds % lap) / lap : 0.0;
     final cap = math.max(stroke / 2, trackStroke / 2);
     final butt = StrokeCap.round;
     final v = value;
     final double end;
     var rotation = 0.0;
     if (v == null) {
-      final state = _circularIndeterminateState(clock.elapsed);
+      final state = _circularIndeterminateState(elapsed);
       end = state.sweep;
       rotation =
           state.rotation +
@@ -1696,7 +1652,11 @@ class _CircularWavyPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CircularWavyPainter old) =>
-      old.value != value || old.color != color || old.trackColor != trackColor;
+      old.elapsed != elapsed ||
+      old.amplitude != amplitude ||
+      old.value != value ||
+      old.color != color ||
+      old.trackColor != trackColor;
 }
 
 // ---------------------------------------------------------------------------

@@ -181,7 +181,7 @@ class HologramBanner extends StatelessWidget {
 /// ```
 ///
 /// {@category Feedback}
-class HologramSkeleton extends StatefulWidget {
+class HologramSkeleton extends StatelessWidget {
   /// A placeholder of [width] and [height]; without a [width] it is as wide as
   /// possible.
   const HologramSkeleton({
@@ -236,67 +236,38 @@ class HologramSkeleton extends StatefulWidget {
   final RawStyle? style;
 
   @override
-  State<HologramSkeleton> createState() => _HologramSkeletonState();
-}
-
-class _HologramSkeletonState extends State<HologramSkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _scan = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1800),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (RawMotionScope.of(context) == RawMotionMode.full) {
-      if (!_scan.isAnimating) _scan.repeat();
-    } else {
-      _scan
-        ..stop()
-        ..value = 0;
-    }
-  }
-
-  @override
-  void dispose() {
-    _scan.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final moves = RawMotionScope.of(context) == RawMotionMode.full;
     final theme = HologramTheme.of(context);
-    final own = hologramOwnEffects(theme, [
-      widget.style,
-      theme.skeletonStyle,
-    ], build);
+    final own = hologramOwnEffects(theme, [style, theme.skeletonStyle], build);
     if (own != null) return own;
     final c = theme.colors;
-    final look = RawStyleOf([widget.style, theme.skeletonStyle], const {});
+    final look = RawStyleOf([style, theme.skeletonStyle], const {});
     final body = theme.textTheme.body;
     final height =
-        widget.height ??
+        this.height ??
         MediaQuery.textScalerOf(context).scale(body.fontSize ?? 15) * 0.8;
-    final block = CustomPaint(
-      painter: _ScanPainter(
-        scan: _scan,
-        running: _scan.isAnimating,
-        plane:
-            look.backgroundColor ??
-            c.light.withValues(alpha: c.isDark ? 0.09 : 0.12),
-        line: look.foregroundColor ?? c.light,
-        radius: widget.circle
-            ? height / 2
-            : (widget.radius ?? theme.controlRadius),
-        rtl: Directionality.of(context) == TextDirection.rtl,
-      ),
-      child: LimitedBox(
-        maxWidth: widget.width ?? 160,
-        child: SizedBox(width: widget.width ?? double.infinity, height: height),
+    final block = RawLoopBuilder(
+      time: const Duration(milliseconds: 1800),
+      running: moves,
+      builder: (context, scan, _) => CustomPaint(
+        painter: _ScanPainter(
+          scan: moves ? scan : 0,
+          running: moves,
+          plane:
+              look.backgroundColor ??
+              c.light.withValues(alpha: c.isDark ? 0.09 : 0.12),
+          line: look.foregroundColor ?? c.light,
+          radius: circle ? height / 2 : (radius ?? theme.controlRadius),
+          rtl: Directionality.of(context) == TextDirection.rtl,
+        ),
+        child: LimitedBox(
+          maxWidth: width ?? 160,
+          child: SizedBox(width: width ?? double.infinity, height: height),
+        ),
       ),
     );
-    final said = widget.semanticLabel;
+    final said = semanticLabel;
     return said == null
         ? ExcludeSemantics(child: block)
         : Semantics(label: said, container: true, child: block);
@@ -311,9 +282,9 @@ class _ScanPainter extends CustomPainter {
     required this.line,
     required this.radius,
     required this.rtl,
-  }) : super(repaint: scan);
+  });
 
-  final Animation<double> scan;
+  final double scan;
   final bool running;
   final Color plane;
   final Color line;
@@ -329,7 +300,7 @@ class _ScanPainter extends CustomPainter {
     canvas.drawRRect(shape, Paint()..color = plane);
     if (!running) return;
     // A band of light behind the line, crossing in a pass and a rest.
-    final t = Curves.easeInOut.transform((scan.value * 1.4).clamp(0.0, 1.0));
+    final t = Curves.easeInOut.transform((scan * 1.4).clamp(0.0, 1.0));
     final band = math.max(24.0, size.width * 0.3);
     final at = -band + t * (size.width + band);
     final x = rtl ? size.width - at - band : at;
@@ -349,6 +320,7 @@ class _ScanPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ScanPainter old) =>
+      old.scan != scan ||
       old.running != running ||
       old.plane != plane ||
       old.line != line ||
@@ -501,7 +473,7 @@ class HologramStatusView extends StatelessWidget {
 /// ```
 ///
 /// {@category Feedback}
-class HologramSpinner extends StatefulWidget {
+class HologramSpinner extends StatelessWidget {
   /// A ring, [size] wide.
   const HologramSpinner({
     super.key,
@@ -530,68 +502,35 @@ class HologramSpinner extends StatefulWidget {
   final RawStyle? style;
 
   @override
-  State<HologramSpinner> createState() => _HologramSpinnerState();
-}
-
-class _HologramSpinnerState extends State<HologramSpinner>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _turn = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1100),
-  );
-
-  void _run() {
-    final going =
-        widget.value == null &&
-        RawMotionScope.of(context) == RawMotionMode.full;
-    if (going && !_turn.isAnimating) {
-      _turn.repeat();
-    } else if (!going && _turn.isAnimating) {
-      _turn.stop();
-    }
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _run();
-  }
-
-  @override
-  void didUpdateWidget(HologramSpinner old) {
-    super.didUpdateWidget(old);
-    _run();
-  }
-
-  @override
-  void dispose() {
-    _turn.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final turns =
+        value == null && RawMotionScope.of(context) == RawMotionMode.full;
     final theme = HologramTheme.of(context);
     final c = theme.colors;
-    final look = RawStyleOf([widget.style, theme.spinnerStyle], const {});
+    final look = RawStyleOf([style, theme.spinnerStyle], const {});
     final side =
-        widget.size ??
+        size ??
         look.minimumSize?.shortestSide ??
         hologramGlyphSize(context, 20);
-    final light = look.sideColor ?? c.toneLight(widget.tone);
+    final light = look.sideColor ?? c.toneLight(tone);
     return RawProgress(
-      value: widget.value,
-      semanticLabel: widget.semanticLabel,
+      value: value,
+      semanticLabel: semanticLabel,
       builder: (context, details) => SizedBox.square(
         dimension: side,
-        child: CustomPaint(
-          painter: _ArcPainter(
-            turn: _turn,
-            running: _turn.isAnimating,
-            fraction: details.fraction,
-            light: light,
-            core: c.isDark ? c.toneCore(widget.tone) : light,
-            track: light.withValues(alpha: c.isDark ? 0.16 : 0.22),
+        child: RawLoopBuilder(
+          time: const Duration(milliseconds: 1100),
+          across: side,
+          running: turns,
+          builder: (context, turn, _) => CustomPaint(
+            painter: _ArcPainter(
+              turn: turn,
+              running: turns,
+              fraction: details.fraction,
+              light: light,
+              core: c.isDark ? c.toneCore(tone) : light,
+              track: light.withValues(alpha: c.isDark ? 0.16 : 0.22),
+            ),
           ),
         ),
       ),
@@ -607,9 +546,9 @@ class _ArcPainter extends CustomPainter {
     required this.light,
     required this.core,
     required this.track,
-  }) : super(repaint: turn);
+  });
 
-  final Animation<double> turn;
+  final double turn;
   final bool running;
   final double? fraction;
   final Color light;
@@ -634,7 +573,7 @@ class _ArcPainter extends CustomPainter {
       start = -math.pi / 2;
       sweep = 2 * math.pi * done.clamp(0.0, 1.0);
     } else if (running) {
-      final t = turn.value;
+      final t = turn;
       // The arc grows and shrinks as it turns, as a projector's sweep.
       start = 2 * math.pi * t - math.pi / 2;
       sweep = math.pi * (0.35 + 0.9 * (0.5 - 0.5 * math.cos(2 * math.pi * t)));
@@ -662,6 +601,7 @@ class _ArcPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ArcPainter old) =>
+      old.turn != turn ||
       old.running != running ||
       old.fraction != fraction ||
       old.light != light ||

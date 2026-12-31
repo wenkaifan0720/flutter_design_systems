@@ -90,6 +90,13 @@
   that builds its rows as they come into view. The keyboard stays in the list when the page beside it has a `Navigator` of
   its own, unless something in that page asks for the focus. With `arrowsSelect` off the arrow keys only move, and Space
   or Enter chooses.
+- `RawLoop` is a clock for a motion that repeats without an end, such as a spinner or a blinking caret. It asks for
+  frames only while what it moves is on the screen, not in a part that is scrolled away, in a tab that doesn't show or
+  on a page under another. With `steps` it asks for one frame for each step. In a browser, which draws the whole page
+  again for each frame, something small that turns takes 30 frames a second. Loops that are `together` move as one.
+  `RawLoop.anyMoves` tells whether one is moving now.
+- `RawLoopBuilder` builds a spinner, a skeleton or a progress bar without a value on such a clock, without a `State` of
+  your own.
 
 ### Changed
 
