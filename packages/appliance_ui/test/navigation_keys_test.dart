@@ -1,6 +1,5 @@
 // The keys and the tabs of the navigation, alone and in the scaffold.
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ui_core_test/navigation_keys.dart';
 
 void main() {
