@@ -109,6 +109,16 @@ void main() {
         ),
       ),
     },
+    // In React Spectrum S2 a picker has no border and the same padding, so its
+    // text starts 2 earlier (Picker.tsx), and a part of a date has a padding of
+    // 2 of its own (DateField.tsx).
+    ownStart: {
+      'date field',
+      'date picker',
+      'date range picker',
+      'time field',
+      'select',
+    },
   );
 }
 

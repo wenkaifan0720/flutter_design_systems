@@ -88,8 +88,9 @@ class WeCommandPalette extends StatefulWidget {
 
   /// Its style, over [WeThemeData.commandPaletteStyle].
   ///
-  /// Uses only `side`, `shadows`, `padding`, and `foregroundColor`,
-  /// `textStyle`, `iconColor` and `iconSize` for the rows.
+  /// Uses only `backgroundColor`, the border, `borderRadius`, `shadows`,
+  /// `padding`, and `foregroundColor`, `textStyle`, `iconColor` and `iconSize`
+  /// for the rows.
   final WeStyle? style;
 
   @override
@@ -132,9 +133,11 @@ class _WeCommandPaletteState extends State<WeCommandPalette> {
     return WeGround.card(
       child: WeOpening(
         animation: open?.animation,
-        face: part.rimmed(WeFace(fill: theme.colors.card, radius: radius)),
+        face: part.face(WeFace(fill: theme.colors.card, radius: radius)),
         child: RawClipRRect(
-          borderRadius: BorderRadius.circular(radius),
+          borderRadius:
+              part.look.borderRadius?.resolve(part.direction) ??
+              BorderRadius.circular(radius),
           child: Padding(
             padding: part.padding(EdgeInsets.zero),
             child: RawCommandPalette(
@@ -332,7 +335,12 @@ Future<void> showWeCommandPalette(
                     );
                     return weIsPhone(context)
                         ? ColoredBox(
-                            color: theme.colors.card,
+                            color:
+                                WePart(context, [
+                                  style,
+                                  theme.commandPaletteStyle,
+                                ], const {}).look.backgroundColor ??
+                                theme.colors.card,
                             child: SafeArea(child: list),
                           )
                         : SafeArea(

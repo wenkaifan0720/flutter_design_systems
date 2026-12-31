@@ -9,7 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter/rendering.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'acts.dart' show retroDesktopFieldEnd;
+import 'acts.dart' show retroDesktopFieldEnd, retroDesktopFieldStart;
 import 'controls.dart';
 
 import 'glyphs.dart';
@@ -635,8 +635,12 @@ class _InputGroupState extends State<RetroDesktopInputGroup> {
                 ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: RetroDesktopSpacing.s8,
+                  padding: EdgeInsetsDirectional.only(
+                    // At the edge of the field, as in a text field.
+                    start: widget.leading == null && (stacked || prefix == null)
+                        ? retroDesktopFieldStart(t)
+                        : RetroDesktopSpacing.s8,
+                    end: RetroDesktopSpacing.s8,
                   ),
                   child: edit,
                 ),

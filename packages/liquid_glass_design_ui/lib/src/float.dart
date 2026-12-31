@@ -10,13 +10,13 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show
         RawButton,
-        RawControlActions,
         RawHaptics,
         RawMotion,
         RawPopover,
         RawPopoverPadding,
         RawPopoverPlacement,
         RawPopoverTrigger,
+        RawRowActions,
         RawWidgetsLocalizations;
 
 import 'alert.dart' show glassDimDark, glassDimLight;
@@ -807,7 +807,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
           child: region,
         );
         // What is held is one thing to a screen reader, in its own words, with its tap if it has one, and what its menu does.
-        return RawControlActions(
+        return RawRowActions(
           onLongPress: enabled ? _openFromKeys : null,
           onLongPressHint: words.showMenuTooltip,
           actions: {

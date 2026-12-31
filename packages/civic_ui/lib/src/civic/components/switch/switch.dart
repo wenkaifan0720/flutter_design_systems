@@ -92,52 +92,57 @@ class CivicSwitch extends StatelessWidget {
         final given = civicGivesOutline(so);
         final outline = civicFieldOutline(t, so, most: size.height / 4);
         final direction = Directionality.of(context);
-        Widget track = CivicSpringValue(
-          value: focused ? 1 : 0,
-          role: CivicMotionRole.focus,
-          effects: true,
-          builder: (context, focus, _) => CivicSpringValue(
-            value: value ? 1 : 0,
-            role: CivicMotionRole.state,
-            builder: (context, on, _) => CustomPaint(
-              size: size,
-              painter: CivicWellPainter(
-                fill: civicPointerFill(
-                  Color.lerp(
-                    disabled ? t.disabledFill : t.background,
-                    disabled ? t.rule : (so.backgroundColor ?? t.action),
-                    on.clamp(0, 1),
-                  )!,
-                  Color.lerp(t.textPrimary, t.onAction, on.clamp(0, 1))!,
-                  states,
+        final track = RawSwitchDrag(
+          value: value,
+          onChanged: change,
+          builder: (context, thumb) => CivicSpringValue(
+            value: focused ? 1 : 0,
+            role: CivicMotionRole.focus,
+            effects: true,
+            builder: (context, focus, _) => CivicSpringValue(
+              value: thumb.position,
+              role: CivicMotionRole.state,
+              motion: thumb.isHeld ? RawMotion.none : null,
+              builder: (context, on, _) => CustomPaint(
+                size: size,
+                painter: CivicWellPainter(
+                  fill: civicPointerFill(
+                    Color.lerp(
+                      disabled ? t.disabledFill : t.background,
+                      disabled ? t.rule : (so.backgroundColor ?? t.action),
+                      on.clamp(0, 1),
+                    )!,
+                    Color.lerp(t.textPrimary, t.onAction, on.clamp(0, 1))!,
+                    states,
+                  ),
+                  stateSide: civicSignalSide(t, so),
+                  edgeColor: disabled
+                      ? t.rule
+                      : Color.lerp(
+                          so.side?.color ?? t.border,
+                          so.backgroundColor ?? t.action,
+                          on.clamp(0, 1),
+                        )!,
+                  edge: so.side?.width ?? CivicMetrics.edge,
+                  focus: focus,
+                  focusColor: t.focus,
+                  focusEdgeColor: t.border,
+                  shape: outline,
+                  textDirection: direction,
                 ),
-                stateSide: civicSignalSide(t, so),
-                edgeColor: disabled
-                    ? t.rule
-                    : Color.lerp(
-                        so.side?.color ?? t.border,
-                        so.backgroundColor ?? t.action,
-                        on.clamp(0, 1),
-                      )!,
-                edge: so.side?.width ?? CivicMetrics.edge,
-                focus: focus,
-                focusColor: t.focus,
-                focusEdgeColor: t.border,
-                shape: outline,
-                textDirection: direction,
-              ),
-              foregroundPainter: _KnobPainter(
-                on: on,
-                // The knob turns over half way, whole: it never stands grey
-                // between its two inks.
-                knob: on < 0.5
-                    ? (disabled ? t.textDisabled : t.textPrimary)
-                    : (disabled ? t.disabledFill : t.onAction),
-                tick: disabled ? t.rule : (so.backgroundColor ?? t.action),
-                cross: disabled ? t.disabledFill : t.background,
-                direction: direction,
-                outline: outline,
-                concentric: given,
+                foregroundPainter: _KnobPainter(
+                  on: on,
+                  // The knob turns over half way, whole: it never stands grey
+                  // between its two inks.
+                  knob: on < 0.5
+                      ? (disabled ? t.textDisabled : t.textPrimary)
+                      : (disabled ? t.disabledFill : t.onAction),
+                  tick: disabled ? t.rule : (so.backgroundColor ?? t.action),
+                  cross: disabled ? t.disabledFill : t.background,
+                  direction: direction,
+                  outline: outline,
+                  concentric: given,
+                ),
               ),
             ),
           ),

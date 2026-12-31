@@ -51,6 +51,7 @@ void _test(ComicThemeData Function() theme) {
     faces: const {ComicStateDecoration},
     loadFonts: comicLoadFonts,
     app: (child) => ComicApp(theme: theme(), home: child),
+    lists: const {'select', 'combobox', 'multi-select'},
     fields: {
       'text field': () => ComicTextField(controller: _words('')),
       'text field with a sign': () =>
@@ -94,8 +95,11 @@ void _test(ComicThemeData Function() theme) {
       'number field': () => ComicNumberField(value: 2, onChanged: (_) {}),
       'date field': () =>
           ComicDateField(value: DateTime(2026, 6, 18), onChanged: (_) {}),
-      'multi-select': () =>
-          ComicMultiSelect<String>(values: const [], onChanged: (_) {}),
+      'multi-select': () => ComicMultiSelect<String>(
+        options: const ['Kitchen'],
+        values: const [],
+        onChanged: (_) {},
+      ),
       'combobox': () =>
           ComicCombobox<String>(options: const ['Hall'], onSelected: (_) {}),
       'select': () => ComicSelect<int>(

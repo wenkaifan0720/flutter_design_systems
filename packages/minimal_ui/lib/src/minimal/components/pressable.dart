@@ -307,61 +307,64 @@ class _MinimalPressableState extends State<MinimalPressable> {
           ? SemanticsValidationResult.invalid
           : SemanticsValidationResult.none,
       label: widget.semanticLabel,
-      child: _interactionScope(
-        FocusableActionDetector(
-          focusNode: widget.focusNode,
-          autofocus: widget.autofocus,
-          enabled: enabled,
-          includeFocusSemantics: widget.focusable,
-          // The arrow, as shadcn/ui's buttons keep it; the hand is a
-          // link's.
-          mouseCursor: enabled && widget.link
-              ? SystemMouseCursors.click
-              : SystemMouseCursors.basic,
-          onFocusChange: _shown.onFocusChange,
-          actions: <Type, Action<Intent>>{
-            ActivateIntent: CallbackAction<ActivateIntent>(
-              onInvoke: (_) {
-                widget.onPressed?.call();
-                return null;
-              },
-            ),
-            // In a browser Enter is a button's press alone
-            // (ButtonActivateIntent), as on the web: a button, a toggle
-            // button or a link takes it; a checkbox or a radio keeps to
-            // Space.
-            if (widget.checked == null)
-              ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
+      // In a row with swipe actions, this node offers them.
+      child: RawSwipeActionsSemantics(
+        child: _interactionScope(
+          FocusableActionDetector(
+            focusNode: widget.focusNode,
+            autofocus: widget.autofocus,
+            enabled: enabled,
+            includeFocusSemantics: widget.focusable,
+            // The arrow, as shadcn/ui's buttons keep it; the hand is a
+            // link's.
+            mouseCursor: enabled && widget.link
+                ? SystemMouseCursors.click
+                : SystemMouseCursors.basic,
+            onFocusChange: _shown.onFocusChange,
+            actions: <Type, Action<Intent>>{
+              ActivateIntent: CallbackAction<ActivateIntent>(
                 onInvoke: (_) {
                   widget.onPressed?.call();
                   return null;
                 },
               ),
-          },
-          child: GestureDetector(
-            behavior: widget.behavior,
-            onTap: enabled ? widget.onPressed : null,
-            onTapDown: enabled ? (_) => _setDown(true) : null,
-            onTapUp: enabled ? (_) => _setDown(false) : null,
-            onTapCancel: enabled ? () => _setDown(false) : null,
-            child: MinimalPressFeedback(
-              // A link stays untinted under the pointer: its underline
-              // answers.
-              states: widget.link || !widget.hovers
-                  ? states.difference(const {WidgetState.hovered})
-                  : states,
-              enabled: enabled,
-              pressed: enabled && _down,
-              focused: _focus && enabled,
-              radius: widget.radius,
-              shape: widget.shape,
-              style: widget.style,
-              focusInside: widget.focusInside,
-              backgroundColor: widget.backgroundColor,
-              foregroundColor: widget.foregroundColor,
-              outset: widget.outset,
-              invalid: widget.invalid,
-              child: child,
+              // In a browser Enter is a button's press alone
+              // (ButtonActivateIntent), as on the web: a button, a toggle
+              // button or a link takes it; a checkbox or a radio keeps to
+              // Space.
+              if (widget.checked == null)
+                ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
+                  onInvoke: (_) {
+                    widget.onPressed?.call();
+                    return null;
+                  },
+                ),
+            },
+            child: GestureDetector(
+              behavior: widget.behavior,
+              onTap: enabled ? widget.onPressed : null,
+              onTapDown: enabled ? (_) => _setDown(true) : null,
+              onTapUp: enabled ? (_) => _setDown(false) : null,
+              onTapCancel: enabled ? () => _setDown(false) : null,
+              child: MinimalPressFeedback(
+                // A link stays untinted under the pointer: its underline
+                // answers.
+                states: widget.link || !widget.hovers
+                    ? states.difference(const {WidgetState.hovered})
+                    : states,
+                enabled: enabled,
+                pressed: enabled && _down,
+                focused: _focus && enabled,
+                radius: widget.radius,
+                shape: widget.shape,
+                style: widget.style,
+                focusInside: widget.focusInside,
+                backgroundColor: widget.backgroundColor,
+                foregroundColor: widget.foregroundColor,
+                outset: widget.outset,
+                invalid: widget.invalid,
+                child: child,
+              ),
             ),
           ),
         ),

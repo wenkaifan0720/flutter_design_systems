@@ -602,13 +602,15 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
                   ): () =>
                       _remove(index),
                 },
-          child: widget.tagBuilder(
-            context,
-            value,
-            RawTagDetails(
-              focused: _focusedTag == index,
-              onDeleted: () => _remove(index),
-              index: index,
+          child: _keys.notPressed(
+            widget.tagBuilder(
+              context,
+              value,
+              RawTagDetails(
+                focused: _focusedTag == index,
+                onDeleted: () => _remove(index),
+                index: index,
+              ),
             ),
           ),
         ),
@@ -713,21 +715,20 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
               ),
             ),
           );
-          // In a field, the entry reads the field's name, error and help on
-          // one node with its text field, as a lone text field's merged node
-          // does, even where the look's entry is a field with a node of its
-          // own; the tags beside it keep theirs, each with its remove action.
+          // The entry is one node with its text field, and says the name,
+          // error and help of a field round it; the tags beside it keep their
+          // own, each with its remove action.
+          final node = RawFieldWordsEntry(
+            isInField: words != null,
+            name: words?.name,
+            hint: words?.hint,
+            invalid: words?.invalid ?? false,
+            required: words?.required ?? false,
+            child: field,
+          );
           final entry = words == null
-              ? field
-              : RawFieldWordsCarried(
-                  child: RawFieldWordsEntry(
-                    name: words.name,
-                    hint: words.hint,
-                    invalid: words.invalid,
-                    required: words.required,
-                    child: field,
-                  ),
-                );
+              ? node
+              : RawFieldWordsCarried(child: node);
           final tags = [
             for (var i = 0; i < widget.values.length; i++) _tag(context, i),
           ];
@@ -741,11 +742,11 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
               );
           // Explicit child nodes, as RawCombobox's: the OverlayPortal's
           // annotation would otherwise stretch the field's node over the tags.
-          // In a field, the room round the tags and the entry lets the entry
-          // reach a touch target's size where no tag stands.
+          // The room round the tags and the entry lets the entry's target be as
+          // high as the field where no tag stands.
           return Semantics(
             explicitChildNodes: true,
-            child: words == null ? laid : RawFieldWordsRoom(child: laid),
+            child: _keys.pressed(RawFieldWordsRoom(child: laid)),
           );
         },
         // A pick in the list is a press in a popover the field is in, which

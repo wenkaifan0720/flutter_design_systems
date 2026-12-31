@@ -205,6 +205,7 @@ class NothingListTile extends StatelessWidget {
               switchStyle,
             ], states.difference(const {WidgetState.focused})),
             value: on,
+            onChanged: change,
           ),
         ),
       ),

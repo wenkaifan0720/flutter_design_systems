@@ -1347,11 +1347,8 @@ void _drawIn(Canvas canvas, Rect box, BorderRadius? corners, Paint paint) =>
     ? canvas.drawRect(box, paint)
     : canvas.drawRRect(corners.toRRect(box), paint);
 
-/// Frost's grain ([FrostedGrain]) over a glass: one tile of speckle, light
-/// and dark, repeated at the grain's scale and laid at its amount. A speck
-/// is [FrostedGrain.scale] device pixels across, so the frost stays as fine
-/// on a sharp screen as on a coarse one, and a larger speck is smoothed into
-/// a soft grain, as sandblasted glass's is, never a block.
+/// The fine grain of frosted glass ([FrostedGrain]), which stays as fine on a
+/// sharp screen as on another.
 class _Grain extends CustomPainter {
   const _Grain(this.grain, this.devicePixelRatio, this.formed, this.corners);
 

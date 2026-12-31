@@ -4,7 +4,9 @@
 // 44), the face at its own size in the middle, so the box a screen reader outlines, the area a tap reaches and
 // the layout are one; a press in the margin reaches the control, and
 // ui_core's tap check and Flutter's tap-target guidelines both pass.
+import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart' show RawTagInput;
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 
@@ -73,11 +75,11 @@ void main() {
     expect(rung, 1);
     semantics.dispose();
   });
-  // ui_core reads the field's words on a tag input's entry, on one node
-  // round the entry's box: that box is its lane, a touch target tall, and
-  // the entry names nothing itself, so the field's name is read once.
-  testWidgets("a multi-select's entry beside its tags is one node a touch "
-      'target tall, its field named once', (t) async {
+  // ui_core reads the field's words on a tag input's entry, on one node as
+  // high as its line, down to the field's edge, and the entry names nothing
+  // itself, so the field's name is read once.
+  testWidgets("a multi-select's entry under its tags is one node a touch "
+      "target tall, down to the field's edge, its field named once", (t) async {
     final semantics = t.ensureSemantics();
     t.view.physicalSize = const Size(390, 844);
     t.view.devicePixelRatio = 1;
@@ -103,7 +105,17 @@ void main() {
     expect(t.takeException(), isNull);
     final entry = t.getSemantics(find.byType(EditableText));
     expect(entry.getSemanticsData().label, 'Tags');
-    expect(entry.rect.height, FrostedThemeData.defaultTapTargets.touch.height);
+    expect(
+      entry.rect.height,
+      greaterThanOrEqualTo(FrostedThemeData.defaultTapTargets.touch.height),
+    );
+    var bottom = entry.rect.bottomLeft;
+    for (SemanticsNode? at = entry; at != null; at = at.parent) {
+      if (at.transform case final to?) {
+        bottom = MatrixUtils.transformPoint(to, bottom);
+      }
+    }
+    expect(bottom.dy, t.getRect(find.byType(RawTagInput<String>)).bottom);
     await expectLater(t, meetsGuideline(touchFloorGuideline));
     semantics.dispose();
   });

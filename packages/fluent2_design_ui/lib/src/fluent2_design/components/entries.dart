@@ -365,6 +365,7 @@ class _Fluent2InputGroupState extends State<Fluent2InputGroup> {
     final ink = live ? c.neutralForeground3 : c.neutralForegroundDisabled;
     Widget words(Widget w) =>
         fluent2Text(w, maxLines: 1, style: t.body1.c(ink));
+    final metrics = Fluent2FieldMetrics.of(Fluent2InputSize.medium);
     return RawInputGroup(
       focusNode: _focus,
       enabled: live,
@@ -375,7 +376,15 @@ class _Fluent2InputGroupState extends State<Fluent2InputGroup> {
         enabled: live,
         invalid: states.error,
         textNode: true,
-        padding: EdgeInsets.symmetric(horizontal: t.spacing.mNudge),
+        // Text at the edge of the field is where a text field's is.
+        padding: EdgeInsetsDirectional.only(
+          start: widget.leading == null && widget.prefix == null
+              ? metrics.combined
+              : metrics.root,
+          end: widget.trailing == null && widget.suffix == null
+              ? metrics.combined
+              : metrics.root,
+        ),
         child: Row(
           spacing: t.spacing.xs,
           children: [

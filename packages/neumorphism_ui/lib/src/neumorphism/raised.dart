@@ -1030,8 +1030,7 @@ class NeumorphicMenu<T> extends StatefulWidget {
 
 class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
   final List<FocusNode> _nodes = [];
-  String _search = '';
-  Timer? _resetSearch;
+  final RawTypedLetters _letters = RawTypedLetters();
   bool _keyboardFocus = false;
 
   /// The space between the edge of the list and its rows.
@@ -1076,7 +1075,7 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
   @override
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_keys);
-    _resetSearch?.cancel();
+    _letters.dispose();
     for (final node in _nodes) {
       node.dispose();
     }
@@ -1104,26 +1103,13 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
     }
     if (key == LogicalKeyboardKey.home) target = enabled.first;
     if (key == LogicalKeyboardKey.end) target = enabled.last;
-    if (target == null &&
-        event.character != null &&
-        event.character!.trim().isNotEmpty &&
-        !HardwareKeyboard.instance.isControlPressed &&
-        !HardwareKeyboard.instance.isMetaPressed) {
-      _search += event.character!.toLowerCase();
-      _resetSearch?.cancel();
-      _resetSearch = Timer(
-        const Duration(milliseconds: 700),
-        () => _search = '',
-      );
-      for (var offset = 1; offset <= enabled.length; offset++) {
-        final candidate = enabled[(at + offset) % enabled.length];
-        if ((neumorphicStringOf(widget.items[candidate].label) ?? '')
-            .toLowerCase()
-            .startsWith(_search)) {
-          target = candidate;
-          break;
-        }
-      }
+    final letter = target == null ? RawTypedLetters.letterOf(event) : null;
+    if (letter != null) {
+      final to = _letters.next(letter, [
+        for (final i in enabled)
+          neumorphicStringOf(widget.items[i].label) ?? '',
+      ], at);
+      if (to != null) target = enabled[to];
     }
     if (target == null) return KeyEventResult.ignored;
     _nodes[target].requestFocus();

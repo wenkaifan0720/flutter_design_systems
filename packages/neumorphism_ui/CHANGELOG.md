@@ -1,3 +1,36 @@
+## 5.12.0
+
+### Added
+
+- A finger or a mouse can push the thumb of a `NeumorphicSwitch` to the other side, also in a `NeumorphicSwitchRow`.
+  Letting go past the middle turns it, and so does a quick push. A tap turns it as before.
+
+### Changed
+
+- All texts of Neumorphism are now in the 30 languages of ui_core, such as "Drop files here", "Forecast" and "4 nights".
+  Some of them were in English in every language. An app needs nothing but `RawWidgetsLocalizations.delegates`, and
+  texts you give yourself still come first. It needs ui_core 3.24.0.
+
+### Deprecated
+
+- 18 texts of `NeumorphicLocalizations` that no component shows: `create`, `pullToRefresh`, `releaseToRefresh`,
+  `refreshing`, `refreshed`, `reorder`, `moveUp`, `moveDown`, `play`, `pause`, `typeCommand`, `colour`, `hue`, `opacity`,
+  `hex`, `sortedAscending`, `sortedDescending` and `average`.
+
+### Fixed
+
+- With a mouse the text in a `NeumorphicInputGroup` starts where that in a `NeumorphicTextField` does. It was 4 px
+  further in.
+- An icon at the start of a `NeumorphicInputGroup` and the text after it are where they are in a `NeumorphicTextField`.
+  With a mouse the text was 6 px further in.
+- Page Up and Page Down move a `NeumorphicSlider` by a tenth of its range.
+- A screen reader gets the actions of a `NeumorphicSwipeActions` on the row itself.
+- In a menu the same letter typed again goes to the next item that starts with it.
+- In a `NeumorphicToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab
+  goes on to it. Before, it left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+
 ## 5.11.0
 
 ### Added

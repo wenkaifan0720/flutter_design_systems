@@ -258,10 +258,9 @@ class CivicApp extends StatefulWidget {
 }
 
 class _CivicAppState extends State<CivicApp> {
-  // Tab brings the control it goes to into view, whichever way that is.
-  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
-    requestFocusCallback: rawFocusInView,
-  );
+  // Tab goes through a page to its end before its footer, and brings each
+  // control into view.
+  final FocusTraversalPolicy _order = RawReadingOrderTraversalPolicy();
 
   final HeroController _heroes = HeroController();
 

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:flutter/rendering.dart' show SemanticsRole;
@@ -12,6 +10,7 @@ import 'package:ui_core/ui_core.dart'
         RawPopover,
         RawPopoverPlacement,
         RawPopoverTrigger,
+        RawTypedLetters,
         RawWidgetsLocalizations;
 
 import 'desk_menu.dart';
@@ -110,8 +109,7 @@ class _GlassMenuBarState extends State<GlassMenuBar> with ClosesOnResize {
   int? _open, _lit; // the title whose menu is open; the title the keys are on
   bool _keys = false; // whether the keys opened the menu
   FocusNode? _back; // what had the keys before the bar
-  String _typed = '';
-  Timer? _typing;
+  final RawTypedLetters _letters = RawTypedLetters();
 
   List<GlassMenuItem> get _menus => [
     for (final m in widget.menus)
@@ -136,7 +134,7 @@ class _GlassMenuBarState extends State<GlassMenuBar> with ClosesOnResize {
 
   @override
   void dispose() {
-    _typing?.cancel();
+    _letters.dispose();
     for (final n in _nodes) {
       n.dispose();
     }
@@ -232,21 +230,11 @@ class _GlassMenuBarState extends State<GlassMenuBar> with ClosesOnResize {
       _show(i, keys: true);
     } else if (key == LogicalKeyboardKey.escape) {
       _leave();
-    } else if (event.character case final c?
-        when c.trim().length == 1 &&
-            !HardwareKeyboard.instance.isMetaPressed &&
-            !HardwareKeyboard.instance.isControlPressed) {
-      _typing?.cancel();
-      _typing = Timer(const Duration(seconds: 1), () => _typed = '');
-      _typed += c.toLowerCase();
-      final menus = _menus;
-      for (var k = 1; k <= menus.length; k++) {
-        final j = _wrap(i + (_typed.length == 1 ? k : k - 1));
-        if (menus[j].label!.toLowerCase().startsWith(_typed)) {
-          _nodes[j].requestFocus();
-          break;
-        }
-      }
+    } else if (RawTypedLetters.letterOf(event) case final letter?) {
+      final to = _letters.next(letter, [
+        for (final menu in _menus) menu.label,
+      ], i);
+      if (to != null) _nodes[to].requestFocus();
     } else if (key != LogicalKeyboardKey.tab) {
       return KeyEventResult.ignored;
     }

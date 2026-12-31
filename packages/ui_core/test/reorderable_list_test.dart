@@ -265,6 +265,124 @@ void main() {
     expect(_host.items, ['one', 'two', 'three', 'four']);
   });
 
+  for (final (way, kind, from) in [
+    ('a mouse', PointerDeviceKind.mouse, 'drag one'),
+    ('a finger', PointerDeviceKind.touch, 'one'),
+  ]) {
+    testWidgets('Escape puts back an item that $way holds, and nothing else '
+        'hears it', (tester) async {
+      final heard = <KeyEvent>[];
+      await tester.pumpWidget(
+        harness(
+          Focus(
+            autofocus: true,
+            onKeyEvent: (_, event) {
+              heard.add(event);
+              return KeyEventResult.ignored;
+            },
+            child: const _Host(),
+          ),
+        ),
+      );
+      await tester.pump();
+      Future<TestGesture> hold() async {
+        final hand = await tester.startGesture(
+          tester.getCenter(find.text(from)),
+          kind: kind,
+        );
+        await tester.pump(const Duration(milliseconds: 600));
+        for (var i = 0; i < 5; i++) {
+          await hand.moveBy(const Offset(0, 21));
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        return hand;
+      }
+
+      final hand = await hold();
+      expect(tester.getTopLeft(find.text('two')).dy, lessThan(40));
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      expect(tester.getTopLeft(find.text('one')).dy, lessThan(40));
+      expect(tester.getTopLeft(find.text('two')).dy, greaterThan(40));
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.escape);
+      await hand.moveBy(const Offset(0, 21));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.escape);
+      await hand.up();
+      await tester.pumpAndSettle();
+      expect(_host.items, ['one', 'two', 'three', 'four']);
+      expect(heard, isEmpty);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      expect(heard, hasLength(2));
+
+      final again = await hold();
+      await again.up();
+      await tester.pumpAndSettle();
+      expect(_host.items, isNot(['one', 'two', 'three', 'four']));
+      if (kind == PointerDeviceKind.mouse) {
+        await hand.removePointer();
+        await again.removePointer();
+      }
+    });
+  }
+
+  testWidgets('Escape puts back the only item of a list', (tester) async {
+    await tester.pumpWidget(
+      harness(
+        RawReorderableList<String>(
+          items: const ['one'],
+          labelOf: (item) => item,
+          onReorder: (_, _) {},
+          itemBuilder: (context, item, reorder) =>
+              reorder.handle(SizedBox(height: 50, child: Text(item))),
+        ),
+      ),
+    );
+    final at = tester.getTopLeft(find.text('one'));
+    final finger = await tester.startGesture(
+      tester.getCenter(find.text('one')),
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+    await finger.moveBy(const Offset(0, 60));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.getTopLeft(find.text('one')), isNot(at));
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(tester.getTopLeft(find.text('one')), at);
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.text('one')), at);
+  });
+
+  testWidgets('after the system took the finger away, Escape is the page\'s '
+      'again', (tester) async {
+    var heard = 0;
+    await tester.pumpWidget(
+      harness(
+        Focus(
+          autofocus: true,
+          onKeyEvent: (_, event) {
+            heard++;
+            return KeyEventResult.ignored;
+          },
+          child: const _Host(),
+        ),
+      ),
+    );
+    final finger = await tester.startGesture(
+      tester.getCenter(find.text('drag one')),
+    );
+    await tester.pump();
+    for (var i = 0; i < 5; i++) {
+      await finger.moveBy(const Offset(0, 21));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await finger.cancel();
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    expect(heard, 2);
+  });
+
   testWidgets('a screen reader moves an item with the list\'s actions', (
     tester,
   ) async {

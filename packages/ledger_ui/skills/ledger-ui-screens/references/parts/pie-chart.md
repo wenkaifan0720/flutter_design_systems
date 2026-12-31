@@ -16,7 +16,7 @@ A pie or donut chart shows how a whole is divided.
 - `required Widget label`: What the whole is.
 - `required List<LedgerShare> shares`: The shares, the largest first.
 - `String Function(double)? format`: Writes a value, such as an amount; null writes only the number.
-- `Widget? totalLabel`: The text below the sum in the middle; null says "Total" in English, and nothing in another language.
+- `Widget? totalLabel`: The text below the sum in the middle; null says "Total" in the app's language.
 - `bool showTableToggle = false`: Whether there is a button below the chart that opens its values as a table.
 - `String? labelHeader`: The heading of the first column of that table, such as "Category"; null shows none.
 

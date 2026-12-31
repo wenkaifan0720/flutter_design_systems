@@ -50,17 +50,28 @@ For a coding agent there is a [skill](https://pub.dev/packages/skills), instruct
 ```dart
 import 'package:ant_design_ui/ant_design_ui.dart';
 
-void main() => runApp(
-  const AntApp(
-    home: AntLayout(
-      header: AntNavBar(title: Text('Books')),
-      navBar: AntNavBar(title: Text('Books')),
-      child: AntList(
-        children: [AntListItem(title: Text('Middlemarch'))],
-      ),
+void main() => runApp(const AntApp(home: BooksPage()));
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => AntLayout(
+    header: const AntNavBar(title: Text('Books')),
+    navBar: const AntNavBar(title: Text('Books')),
+    child: Column(
+      spacing: 16,
+      children: [
+        const AntList(children: [AntListItem(title: Text('Middlemarch'))]),
+        AntButton(
+          type: AntButtonType.primary,
+          onPressed: () => showAntMessage(context, const Text('Added')),
+          child: const Text('Add a book'),
+        ),
+      ],
     ),
-  ),
-);
+  );
+}
 ```
 
 `AntApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your `MaterialApp`:

@@ -57,6 +57,7 @@ void main() {
   testFieldHeight(
     loadFonts: () => loadFontManifest(package: 'appliance_ui'),
     app: (child) => ApplianceApp(home: child),
+    lists: const {'select', 'combobox', 'tag input'},
     fields: {
       'text field': () => ApplianceTextField(controller: _words('')),
       'text field with a sign': () =>
@@ -118,8 +119,11 @@ void main() {
         firstDate: DateTime(2020),
         lastDate: DateTime(2030),
       ),
-      'tag input': () =>
-          ApplianceTagInput<String>(values: const [], onChanged: (_) {}),
+      'tag input': () => ApplianceTagInput<String>(
+        options: const ['Kitchen'],
+        values: const [],
+        onChanged: (_) {},
+      ),
       'tag input with a tag': () =>
           ApplianceTagInput<String>(values: const ['Hall'], onChanged: (_) {}),
       'combobox': () => ApplianceCombobox<String>(

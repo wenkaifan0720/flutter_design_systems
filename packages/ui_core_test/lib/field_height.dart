@@ -1,12 +1,13 @@
 /// A test for a design system's fields of one line, such as a text field, a select or a date field: they must all have
-/// the same height, also with a button, an icon or a tag in them.
+/// the same height, also with a button, an icon or a tag in them, and their texts must start on one line.
 ///
 /// What is in a field must not fill its whole height. For this, a field called `text field with a button` is compared
-/// with the one called `text field`, so give both.
+/// with the one called `text field`, so give both. A screen reader must find a text field as high as it is drawn.
 ///
-/// A button with a background or a border, with an icon or a text, must have the same space after it as above and below
-/// it, in both text directions, and the text must end before it. Give an icon button a child that draws nothing, such as
-/// a `SizedBox`: only its surface is measured.
+/// A button with a background or a border must have the same space after it as above and below it, in both text
+/// directions, and the text must end before it. Give an icon button a child that draws nothing, such as a `SizedBox`.
+///
+/// Test fields with a height of their own, such as a search bar, in a second call.
 ///
 /// ```dart
 /// testFieldHeight(
@@ -29,6 +30,7 @@ library;
 
 import 'dart:math' as math;
 import 'dart:typed_data' show ByteData;
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -37,25 +39,34 @@ import 'package:ui_core/ui_core.dart' show RenderTapTargetPadding;
 
 /// Tests that all [fields] are as high as the first one, with a finger and a mouse, and with text of 200 %.
 ///
-/// Build each without a label, a help and an error. If the theme has different sizes for a finger and a mouse, make it
-/// inside [app]. Test fields with a height of their own, such as a search bar, in a second call.
+/// Build each without a label, a help and an error, and a theme with other sizes for a mouse inside [app]. [loadFonts]
+/// loads the fonts. What is in a field must be 4 pixels or more from the top or from the bottom, except in [onEdge].
 ///
-/// What is in a field must be 4 pixels or more from the top or from the bottom; one that touches only one of them isn't
-/// found. [onEdge] names the fields in which it can touch both. [loadFonts] loads the design system's fonts.
-///
-/// The surface of a button is found in the picture, by its edges. Where these are soft or many, as with a shadow or a
-/// bevel, name in [faces] the widgets that draw it: the largest of them at the end of the field is measured.
+/// A button is found by its edges. Where these are soft or many, name in [faces] the widgets that draw it.
+/// [ownStart] names the fields whose text starts elsewhere than that of the others, and [lists] those with a list of
+/// options, whose rows must start where the text does. [border] is how thick a border a screen reader may leave out.
 void testFieldHeight({
   required Widget Function(Widget child) app,
   required Map<String, Widget Function()> fields,
   required Future<void> Function() loadFonts,
   Set<String> onEdge = const {},
   Set<Type> faces = const {},
+  double border = 2,
+  Set<String> ownStart = const {},
+  Set<String> lists = const {},
 }) {
   assert(fields.length > 1, 'Name the fields that are as high as each other.');
   assert(
     onEdge.every(fields.containsKey),
     'Each name in onEdge is one of the fields.',
+  );
+  assert(
+    ownStart.every(fields.containsKey),
+    'Each name in ownStart is one of the fields.',
+  );
+  assert(
+    lists.every(fields.containsKey),
+    'Each name in lists is one of the fields.',
   );
   final first = fields.keys.first;
   setUpAll(loadFonts);
@@ -95,6 +106,29 @@ void testFieldHeight({
     }, variant: _sizes);
   }
 
+  testWidgets('a screen reader finds a text field as high as it is drawn', (
+    tester,
+  ) async {
+    final low = <String>[];
+    for (final MapEntry(key: name, value: field) in fields.entries) {
+      final box = await _show(tester, app, field, 1);
+      final found = _textFieldIn(box);
+      if (found == null) continue;
+      final high = math.min(
+        box.size.height,
+        (await _picture(tester, box)).drawnHeight,
+      );
+      if (found.height < high - 2 * border - .5) {
+        low.add(
+          '$name: ${found.height.toStringAsFixed(1)} '
+          'of ${high.toStringAsFixed(1)}',
+        );
+      }
+    }
+    await _clear(tester);
+    expect(low, isEmpty);
+  }, variant: _sizes);
+
   // Each field with something in it, and the same one without.
   final pairs = {
     for (final name in fields.keys)
@@ -133,6 +167,94 @@ void testFieldHeight({
       variant: _sizes,
     );
   }
+  for (final direction in TextDirection.values) {
+    testWidgets('the text of a field starts where the text of a $first does, '
+        '${direction.name}', (tester) async {
+      final rtl = direction == TextDirection.rtl;
+      Widget turned(Widget child) =>
+          app(Directionality(textDirection: direction, child: child));
+      final starts = <String, double>{};
+      for (final MapEntry(key: name, value: field) in fields.entries) {
+        // Its first text is the tag's.
+        if (name.endsWith(' with a tag')) continue;
+        final box = await _show(tester, turned, field, 1);
+        // An address or a number can be written from left to right in any
+        // language.
+        final reads = _entryIn(box)?.textDirection ?? direction;
+        final text = _textIn(box, fromRight: rtl);
+        if (text == null || reads != direction) continue;
+        final wide = box.size.width;
+        final start = rtl ? wide - text.right : text.left;
+        if (name != first &&
+            (await _picture(tester, box)).isMarkedBefore(text, atRight: rtl)) {
+          continue;
+        }
+        starts[name] = start;
+      }
+      await _clear(tester);
+      final line = starts[first];
+      if (line == null) return;
+      expect(
+        [
+          for (final MapEntry(key: name, value: start) in starts.entries)
+            if (!ownStart.contains(name) && (start - line).abs() > .5)
+              '$name: ${start.toStringAsFixed(1)}',
+        ],
+        isEmpty,
+        reason: 'In a $first it starts at ${line.toStringAsFixed(1)}',
+      );
+    }, variant: _sizes);
+  }
+
+  for (final direction
+      in lists.isEmpty ? const <TextDirection>[] : TextDirection.values) {
+    testWidgets('the rows of a list start where the text of its field does, '
+        '${direction.name}', (tester) async {
+      final rtl = direction == TextDirection.rtl;
+      // Away from the window's edge, where a list keeps a distance.
+      Widget turned(Widget child) => app(
+        Directionality(
+          textDirection: direction,
+          child: Padding(padding: const EdgeInsets.all(40), child: child),
+        ),
+      );
+      final apart = <String>[];
+      for (final name in lists) {
+        final box = await _show(tester, turned, fields[name]!, 1);
+        final before = _textsOutside(tester, box).keys.toSet();
+        await tester.tapAt(box.localToGlobal(box.size.center(Offset.zero)));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump(const Duration(seconds: 1));
+        final rows = [
+          for (final MapEntry(key: text, value: at) in _textsOutside(
+            tester,
+            box,
+          ).entries)
+            if (!before.contains(text))
+              rtl ? box.size.width - at.right : at.left,
+        ];
+        final text = _textIn(box, fromRight: rtl);
+        if (rows.isEmpty || text == null) {
+          apart.add(
+            '$name: ${rows.isEmpty ? 'no list opens' : 'no text in the field'}',
+          );
+          continue;
+        }
+        final row = rows.reduce(math.min);
+        final line = rtl ? box.size.width - text.right : text.left;
+        if ((row - line).abs() > .5) {
+          apart.add(
+            '$name: ${row.toStringAsFixed(1)}, '
+            'its text ${line.toStringAsFixed(1)}',
+          );
+        }
+      }
+      await _clear(tester);
+      expect(apart, isEmpty);
+    }, variant: _sizes);
+  }
+
   final buttons = {
     for (final name in fields.keys)
       if (name.split(' with a button') case [final plain, _]
@@ -205,6 +327,7 @@ void testFieldHeight({
 }
 
 const _free = 4.0;
+
 const _ratio = 2.0;
 
 // A finger's sizes and a pointer's.
@@ -342,11 +465,68 @@ Rect? _boxOf(
   return found;
 }
 
-Rect? _wordsIn(RenderBox box) {
-  Rect? found;
+// The first text in the field: what can be edited, or a tag or a prefix before it,
+// or else the first letters or figures of its lowest line. A label is above it.
+Rect? _textIn(RenderBox box, {required bool fromRight}) {
+  // Flutter leaves room for the caret at the right end of a text.
+  final entry = _wordsIn(box, caret: fromRight);
+  final lines = <Rect>[];
+  void visit(RenderObject part) {
+    if (part is RenderParagraph) {
+      final said = part.text.toPlainText();
+      if (_letters.hasMatch(said)) {
+        lines.add(part.localToGlobal(Offset.zero, ancestor: box) & part.size);
+      }
+    }
+    part.visitChildren(visit);
+  }
+
+  visit(box);
+  if (entry != null) lines.add(entry);
+  if (lines.isEmpty) return null;
+  final middle =
+      entry?.center.dy ?? lines.map((line) => line.center.dy).reduce(math.max);
+  return lines
+      .where((line) => (line.center.dy - middle).abs() < 8)
+      .reduce(
+        (a, b) => (fromRight ? b.right > a.right : b.left < a.left) ? b : a,
+      );
+}
+
+// The texts that aren't in the field, and where they are, seen from it.
+Map<RenderParagraph, Rect> _textsOutside(WidgetTester tester, RenderBox box) {
+  bool isInside(RenderObject? part) =>
+      part != null && (part == box || isInside(part.parent));
+  return {
+    for (final part in tester.allRenderObjects.whereType<RenderParagraph>())
+      if (part.hasSize &&
+          _letters.hasMatch(part.text.toPlainText()) &&
+          !isInside(part))
+        part: Rect.fromPoints(
+          box.globalToLocal(part.localToGlobal(Offset.zero)),
+          box.globalToLocal(
+            part.localToGlobal(part.size.bottomRight(Offset.zero)),
+          ),
+        ),
+  };
+}
+
+// An icon is a letter too, but in the range for private use.
+final _letters = RegExp(r'[\p{L}\p{N}–-]', unicode: true);
+
+Rect? _wordsIn(RenderBox box, {bool caret = false}) {
+  final entry = _entryIn(box);
+  if (entry == null) return null;
+  final at = entry.localToGlobal(Offset.zero, ancestor: box) & entry.size;
+  final free = caret ? entry.cursorWidth + 1 : 0.0;
+  return Rect.fromLTRB(at.left, at.top, at.right - free, at.bottom);
+}
+
+RenderEditable? _entryIn(RenderBox box) {
+  RenderEditable? found;
   void visit(RenderObject part) {
     if (part is RenderEditable) {
-      found = part.localToGlobal(Offset.zero, ancestor: box) & part.size;
+      found = part;
     } else {
       part.visitChildren(visit);
     }
@@ -354,6 +534,40 @@ Rect? _wordsIn(RenderBox box) {
 
   visit(box);
   return found;
+}
+
+// Where a screen reader finds the text field in [box]; null where there is none
+// that can be used, and where a label stands over it or a help text under it.
+Rect? _textFieldIn(RenderBox box) {
+  Rect? found;
+  final words = <Rect>[];
+  void visit(RenderObject part) {
+    if (part is RenderParagraph) {
+      words.add(part.localToGlobal(Offset.zero) & part.size);
+    }
+    final node = part.debugSemantics;
+    final flags = node?.getSemanticsData().flagsCollection;
+    if (node != null &&
+        flags!.isTextField &&
+        flags.isEnabled != Tristate.isFalse) {
+      var rect = node.rect;
+      for (SemanticsNode? at = node; at != null; at = at.parent) {
+        if (at.transform case final to?) {
+          rect = MatrixUtils.transformRect(to, rect);
+        }
+      }
+      if (found == null || rect.height > found!.height) found = rect;
+    }
+    part.visitChildren(visit);
+  }
+
+  visit(box);
+  final field = found;
+  if (field == null ||
+      words.any((w) => w.bottom <= field.top || w.top >= field.bottom)) {
+    return null;
+  }
+  return field;
 }
 
 Future<void> _clear(WidgetTester tester) async {
@@ -448,6 +662,25 @@ class _Picture {
     return across(start) &&
         (high || down(box.top)) &&
         (high && last || across(end));
+  }
+
+  /// Whether something is drawn between the edge of the field and [text], such as
+  /// an icon. The border is in the first [_free] pixels.
+  bool isMarkedBefore(Rect text, {required bool atRight}) {
+    final start = ((atRight ? text.right : text.left) * _ratio).round();
+    final edge = (_free * _ratio).round();
+    final from = atRight ? start + 2 : edge;
+    final to = atRight ? width - edge : start - 2;
+    for (
+      var y = (text.top * _ratio).ceil();
+      y < (text.bottom * _ratio).floor();
+      y++
+    ) {
+      for (var x = from; x < to - 1; x++) {
+        if (!_alike(x, y, x + 1, y)) return true;
+      }
+    }
+    return false;
   }
 
   /// Whether anything is drawn in the middle of [field]'s end.

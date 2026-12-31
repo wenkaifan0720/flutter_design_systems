@@ -27,6 +27,7 @@ import 'internal/chat_semantics.dart';
 import 'internal/face_scope.dart';
 import 'internal/focus_semantics.dart';
 import 'internal/line_target.dart';
+import 'internal/opener_focus.dart';
 import 'internal/row_actions.dart';
 import 'internal/semantics_proxy.dart';
 import 'press_reach.dart';
@@ -831,6 +832,7 @@ class RawButtonState extends State<RawButton> {
   void _press() {
     final onPressed = widget.onPressed;
     if (onPressed == null || !_enabled) return;
+    RawOpenerFocus.press(_focusNode);
     if (widget.enableFeedback) Feedback.forTap(context);
     onPressed();
   }
@@ -1066,7 +1068,7 @@ class RawButtonState extends State<RawButton> {
           : _wait,
       onLongPress: presses && enabled ? widget.onLongPress : null,
       // A button that is a swipe row's whole content offers the row's
-      // actions on its own node, and one that fills a RawControlActions those.
+      // actions on its own node, and one that fills a RawRowActions those.
       child: RowActionsScope.isIn(context)
           ? RowActionsTarget(longPress: widget.onLongPress == null, child: node)
           : node,

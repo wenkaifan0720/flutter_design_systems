@@ -32,6 +32,7 @@ value that is dragged or changed with the keyboard.
 | Pull to refresh | `RawRefreshIndicator` | `RefreshIndicator` |
 | Range slider | `RawRangeSlider` | `RangeSlider` |
 | Slider | `RawSlider`, `RawSliderInteraction` | `Slider`, `SliderInteraction` |
+| Switch (a finger or a mouse pushes its thumb; the press is `RawButton`'s) | `RawSwitchDrag`, `RawSwitchThumb` | `Switch` |
 | Ruler and dial pickers (a value on a scrolling scale or round an arc, a slider's keyboard) | `RawRulerPicker`, `RawDialPicker` | (none) |
 | Reorderable list | `RawReorderableList` | `ReorderableListView` |
 | A list's row that presses, with a control of its own at its end | `RawListRow` | `ListTile` |
@@ -42,6 +43,7 @@ value that is dragged or changed with the keyboard.
 | Split button | `RawSplitButton` | |
 | Split view | `RawSplitView` | |
 | Swipe actions | `RawSwipeActions`; `RawSwipeActionsSemantics` inside a row's own semantics node | `Dismissible` |
+| What a row does for a screen reader: the actions of a swipe of your own, the menu of a held row | `RawRowActions` | `Semantics.customSemanticsActions` |
 | Tag input | `RawTagInput` | `InputChip` |
 | Toasts | `RawToaster` | `ScaffoldMessenger` |
 | A bar toasts keep clear of | `RawToasterKeepClear` | `Scaffold.bottomNavigationBar` |
@@ -55,10 +57,12 @@ value that is dragged or changed with the keyboard.
 | A theme whose widgets measure their text again when a font arrives (on the web, after the first frame) | `RawRebuildWhenSystemFontsChangeMixin` | `RelayoutWhenSystemFontsChangeMixin` |
 | The platform the widgets behave as (a preview's, a test's) | `RawPlatformScope` | `ThemeData.platform` |
 | A status-bar tap scrolls the screen to its top (iOS, macOS) | `RawStatusBarScrollToTop` | `Scaffold`'s |
+| Page Up, Page Down, Home and End scroll the page, and in a browser Space and the arrow keys | `RawPageKeys` | `ScrollIntent` |
 | Overlay padding (a design system's bars that a surface keeps clear of) | `RawPopoverPadding` | `MediaQuery.padding` |
 | An overlay that asks before it opens or closes (`onOpenChangeRequested`) | `RawOpenChangeRequest`, `RawOpenChangeReason` | `PopScope` |
 | Context menu | `RawContextMenu` | `ContextMenuController` |
 | A row of a menu that a design system builds itself in a `RawPopover` | `RawMenuRow` | `MenuItemButton` |
+| A typed letter goes to a row of a menu or a list of your own | `RawTypeToFind`, `RawTypedLetters` | `DropdownMenu`'s |
 | Tooltip | `RawTooltipFocusTrigger`, `RawTooltipPlacement` and `RawTooltipSemantics`, round Flutter's `RawTooltip` | `Tooltip` |
 | Shortcut label (in a menu row) | `rawShortcutLabel`, `rawShortcutKeys` | `MenuItemButton`'s |
 | Bottom sheet | `RawBottomSheetRoute`, `RawBottomSheetController`, `RawBottomSheetDragHandle` | `ModalBottomSheetRoute`, `DraggableScrollableSheet` |
@@ -68,10 +72,11 @@ value that is dragged or changed with the keyboard.
 | A panel whose top stays as its list gets shorter | `RawSteadyAlign` | `Align` |
 | A title, content that scrolls and buttons (a dialog's, a sheet's) | `RawScrollingBody` | `AlertDialog.scrollable` |
 | Swipe actions, from outside | `RawSwipeActionsController` | |
-| More for a screen reader to do with a control, such as its menu | `RawControlActions` | `Semantics.customSemanticsActions` |
 | Something that goes on while a button is held, such as a recording | `RawHoldRegion` | `GestureDetector`'s long press |
 | Tabs | `RawTabController`, `RawTabBar`, `RawTabBarView`; `RawTabGroup<T>`, `RawTabGroupTab<T>` round tabs the caller lays out | `TabController`, `TabBar`, `TabBarView` |
 | A group's arrows (one tab stop) | `RawRovingFocusGroup`, `RawRovingFocusItem`, `RawRovingFocusIntent` | `RadioGroup`'s, `TabBar`'s |
+| A control of your own in a toolbar that uses the arrow keys itself, such as a dial | `RawArrowKeyControl` | (none) |
+| Tab goes through a page to its end before its footer | `RawReadingOrderTraversalPolicy` | `ReadingOrderTraversalPolicy` |
 | Tab to a control the page has been scrolled away from | `rawFocusInView`, a policy's `requestFocusCallback` | `FocusTraversalPolicy.defaultTraversalRequestFocusCallback` |
 | Adaptive shell (a bar, a rail, a sidebar or a header) | `RawAdaptiveShell`, `RawWindowSizeClass`, `RawNavigationMode` | `NavigationBar`, `NavigationRail`, `NavigationDrawer` |
 | List and detail | `RawListDetail` | |

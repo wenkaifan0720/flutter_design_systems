@@ -1,3 +1,25 @@
+## 1.3.0
+
+### Added
+
+- A finger or a mouse can push the knob of a `SpectrumSwitch` to the other side. Letting go past the middle turns it,
+  and so does a quick push. A tap turns it as before.
+
+### Fixed
+
+- In a `SpectrumToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before,
+  it left the toolbar.
+- The background, border, corners and shadows in the style of a `SpectrumReorderableList` are only for the row that is
+  moved. The handles had them too, at all times.
+- The `borderRadius` in a `SpectrumSplitButton`'s style is that of its outer corners, and its `mouseCursor` is used.
+  Neither had an effect.
+- The `foregroundColor` in a `SpectrumTour`'s style colours its text, and the `textStyle` is its title's. Neither had
+  an effect.
+- With a `backgroundColor` in its style a selected `SpectrumRadio` keeps its middle, in a `SpectrumRadioGroup` too. It
+  was a plain disc.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+
 ## 1.2.0
 
 ### Added

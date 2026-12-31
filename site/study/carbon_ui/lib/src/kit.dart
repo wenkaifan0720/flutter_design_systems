@@ -1291,9 +1291,9 @@ class _CarbonKit extends StudioKit {
             onChanged: (chosen) => onChanged([...chosen]),
           )
         : CarbonField(
+            labelText: label,
             errorText: error,
             child: CarbonTagInput<T>(
-              labelText: label,
               hintText: hint,
               options: [...names.keys],
               displayStringForOption: (value) => names[value]!,

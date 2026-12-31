@@ -32,6 +32,13 @@ A toolbar gathers the tools that work on one thing in a single strip.
 - `String? semanticLabel`: The name for a screen reader.
 - `bool? applyTextScaling`: Whether it grows with the user's text size; when null, as in the `IconTheme`.
 
+`AntIconData(path, …)`
+
+- `String path`: The SVG path data.
+- `Rect box = innerBox`: The part of the drawing that fills the icon's square.
+- `bool evenOdd = false`: Whether a shape inside another cuts a hole in it whichever way it runs.
+- `bool directional = false`: Whether it points along the reading direction, and is mirrored from right to left.
+
 `AntToolbarDivider(…)`
 
 - `Axis direction = Axis.horizontal`: The direction of the toolbar, not that of the line.
@@ -57,6 +64,24 @@ class _FormatNoteState extends State<FormatNote> {
   bool italic = false;
   bool underline = false;
 
+  // A screen reader says "selected" for a letter that is on.
+  Widget _letter(
+    AntIconData icon,
+    String name, {
+    required bool on,
+    required VoidCallback onPressed,
+  }) => MergeSemantics(
+    child: Semantics(
+      selected: on,
+      child: AntButton.icon(
+        type: on ? AntButtonType.primary : AntButtonType.text,
+        icon: AntIcon(icon),
+        semanticLabel: name,
+        onPressed: onPressed,
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
@@ -65,22 +90,22 @@ class _FormatNoteState extends State<FormatNote> {
       AntToolbar(
         semanticLabel: 'Text formatting',
         children: [
-          AntButton.icon(
-            type: bold ? AntButtonType.primary : AntButtonType.text,
-            icon: const AntIcon(AntIcons.boldOutlined),
-            semanticLabel: 'Bold',
+          _letter(
+            AntIcons.boldOutlined,
+            'Bold',
+            on: bold,
             onPressed: () => setState(() => bold = !bold),
           ),
-          AntButton.icon(
-            type: italic ? AntButtonType.primary : AntButtonType.text,
-            icon: const AntIcon(AntIcons.italicOutlined),
-            semanticLabel: 'Italic',
+          _letter(
+            AntIcons.italicOutlined,
+            'Italic',
+            on: italic,
             onPressed: () => setState(() => italic = !italic),
           ),
-          AntButton.icon(
-            type: underline ? AntButtonType.primary : AntButtonType.text,
-            icon: const AntIcon(AntIcons.underlineOutlined),
-            semanticLabel: 'Underline',
+          _letter(
+            AntIcons.underlineOutlined,
+            'Underline',
+            on: underline,
             onPressed: () => setState(() => underline = !underline),
           ),
           const AntToolbarDivider(),

@@ -2638,15 +2638,17 @@ class _ChoiceSetState extends State<_ChoiceSet> {
         widget.selectedIndex >= 0 && widget.enabled[widget.selectedIndex]
         ? widget.selectedIndex
         : widget.enabled.indexWhere((e) => e);
-    return widget.layout([
-      for (var i = 0; i < widget.enabled.length; i++)
-        Builder(
-          builder: (context) {
-            _nodes[i].skipTraversal = i != selected;
-            return widget.item(i, _nodes[i], (event) => _key(i, event));
-          },
-        ),
-    ]);
+    return RawArrowKeyControl(
+      child: widget.layout([
+        for (var i = 0; i < widget.enabled.length; i++)
+          Builder(
+            builder: (context) {
+              _nodes[i].skipTraversal = i != selected;
+              return widget.item(i, _nodes[i], (event) => _key(i, event));
+            },
+          ),
+      ]),
+    );
   }
 }
 

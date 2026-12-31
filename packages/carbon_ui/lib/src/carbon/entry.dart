@@ -450,7 +450,15 @@ class _CarbonInputGroupState extends State<CarbonInputGroup> {
               child: LayoutBuilder(
                 builder: (context, box) {
                   final field = Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    // At the edge of the field, as in a text field.
+                    padding: EdgeInsetsDirectional.only(
+                      start: widget.prefixText == null
+                          ? CarbonSpacing.spacing05
+                          : 14,
+                      end: widget.suffixText == null
+                          ? CarbonSpacing.spacing05
+                          : 14,
+                    ),
                     child: Center(child: child),
                   );
                   // Add-ons that would leave the words under 120 wide (long

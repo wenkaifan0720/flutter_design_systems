@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Stages packages as pub.dev will serve them, and checks that each stage stands on its own.
 #
-#   tool/stage.sh [--out <dir>] [--coming] <package>...
+#   tool/stage.sh [--out <dir>] [--coming] [--jobs <n>] <package>...
 #
 # For each package (packages/<package>):
 #   1. `dart pub publish --dry-run` reports 0 warnings (a hint, such as a version that is not the next one, is shown).
 #   2. `dart pub publish --to-archive` writes the archive pub would upload, and it is unpacked into <dir>/<package>: the
-#      stage. Its pubspec.yaml files lose `resolution: workspace`, so the package and its example resolve after a
+#      stage. The dry run has validated the package, so this doesn't do it again. Its pubspec.yaml files lose `resolution: workspace`, so the package and its example resolve after a
 #      download (pub get fails in a workspace member with no workspace root above it). tool/release.sh publishes the
 #      stage; pub leaves the files a check adds (pubspec.lock, pubspec_overrides.yaml, .dart_tool) out of the upload.
 #   3. A copy of the stage resolves from pub.dev alone, its example beside it, and `dart analyze --fatal-infos` passes.
@@ -17,7 +17,8 @@
 # A dependency on another package of this repository whose version is not on pub.dev yet (one the same release
 # publishes first) fails the stage, unless --coming is given: then the copy resolves it from that package's own stage,
 # through a pubspec_overrides.yaml, as it will resolve once the release has published it. The stage itself carries no
-# override. <dir> defaults to $TMPDIR/fds-stage, outside the repository, so no analysis_options.yaml of the repository's
+# override. With --jobs, the packages the others wait for are staged first, and then <n> at a time; every one is tried, also
+# after a fault in another. <dir> defaults to $TMPDIR/fds-stage, outside the repository, so no analysis_options.yaml of the repository's
 # reaches a stage. A package whose pubspec names a Flutter floor above the Flutter on PATH fails before its dry run.
 #
 # pub.dev counts as having a version once the package's listing (/api/packages/<package>) has it and pub resolves it
@@ -29,6 +30,7 @@ set -euo pipefail
 root="$(git rev-parse --show-toplevel)"
 out="${TMPDIR:-/tmp}/fds-stage"
 coming=0
+jobs=1
 names=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -40,8 +42,12 @@ while [[ $# -gt 0 ]]; do
       coming=1
       shift
       ;;
+    --jobs)
+      jobs="$2"
+      shift 2
+      ;;
     -*)
-      echo "usage: tool/stage.sh [--out <dir>] [--coming] <package>..." >&2
+      echo "usage: tool/stage.sh [--out <dir>] [--coming] [--jobs <n>] <package>..." >&2
       exit 2
       ;;
     *)
@@ -51,7 +57,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 [[ ${#names[@]} -gt 0 ]] || {
-  echo "usage: tool/stage.sh [--out <dir>] [--coming] <package>..." >&2
+  echo "usage: tool/stage.sh [--out <dir>] [--coming] [--jobs <n>] <package>..." >&2
   exit 2
 }
 mkdir -p "$out"
@@ -98,6 +104,25 @@ on_pub_dev() {
 # Whether pub resolves version $2 of package $1 from pub.dev: a throwaway resolve on a fresh listing, tried again for up
 # to five minutes (one failed fetch is not an answer: pub can be served an old listing just after a resolve passed).
 pub_resolves() { bash "$root/tool/pub_resolves.sh" --wait 300 "$1" "$2" >/dev/null 2>&1; }
+
+# Whether pub.dev has the package $1 of this repository in the version it has here, and pub resolves it. Asked once a run.
+served=" "
+unserved=" "
+from_pub_dev() {
+  local version
+  version="$(version_of "$root/packages/$1")"
+  case "$served" in *" $1 "*) return 0 ;; esac
+  case "$unserved" in *" $1 "*) return 1 ;; esac
+  if on_pub_dev "$1" "$version"; then
+    if pub_resolves "$1" "$version"; then
+      served+="$1 "
+      return 0
+    fi
+    echo "stage: pub.dev lists $1 $version, but pub does not resolve it" >&2
+  fi
+  unserved+="$1 "
+  return 1
+}
 
 # pub keeps each package's version listing in its cache ($PUB_CACHE/hosted/<host>/.cache/<package>-versions.json) and
 # can answer from it after an upload has changed it, so a resolve misses a version published minutes before. A
@@ -180,7 +205,7 @@ stage() {
   # 2. The archive, unpacked, without the workspace lines.
   local archive="$out/$name-$version.tar.gz" stage="$out/$name" log
   rm -rf "${stage:?}" "${archive:?}"
-  log="$(dart pub publish --to-archive="$archive" --directory="$dir" 2>&1)" || {
+  log="$(dart pub publish --to-archive="$archive" --skip-validation --directory="$dir" 2>&1)" || {
     echo "$log"
     fail "$name: no archive"
   }
@@ -203,10 +228,7 @@ stage() {
     [[ "$dep" != "$name" ]] && in_repo "$dep" || continue
     [[ "$local_only" != *" $dep "* ]] || continue
     v="$(version_of "$root/packages/$dep")"
-    if on_pub_dev "$dep" "$v"; then
-      pub_resolves "$dep" "$v" && continue
-      echo "stage: pub.dev lists $dep $v, but pub does not resolve it" >&2
-    fi
+    ! from_pub_dev "$dep" || continue
     [[ $coming == 1 ]] || fail "$name depends on $dep, whose version $v pub does not resolve from pub.dev yet: publish $dep first, or stage with --coming"
     stage "$dep"
     overrides+="  $dep:"$'\n'"    path: $out/$dep"$'\n'
@@ -244,6 +266,47 @@ stage() {
   echo "$name $version: $files files, 0 warnings, resolves alone${note:+ (beside the stages of$note)}, analyzes clean${tests}${hints:+; pub hints: $hints}: $stage"
 }
 
+if ((jobs == 1)); then
+  for name in "${names[@]}"; do
+    stage "$name"
+  done
+  exit 0
+fi
+
+# The packages the others wait for, one after another.
+if [[ $coming == 1 ]]; then
+  for name in "${names[@]}"; do
+    dir="$root/packages/$name"
+    for dep in $( (deps_of "$dir" && deps_of "$dir/example") | sort -u); do
+      [[ "$dep" != "$name" ]] && in_repo "$dep" && ! repo_only "$dep" || continue
+      from_pub_dev "$dep" || stage "$dep"
+    done
+  done
+fi
+
+# The rest, dealt out to <jobs> rows. Each stage is a shell of its own that ends at its first fault. (It is waited for, as a
+# shell inside `||` would go on after a fault.)
+rest=()
 for name in "${names[@]}"; do
-  stage "$name"
+  case "$staged" in *" $name "*) ;; *) rest+=("$name") ;; esac
 done
+mkdir -p "$out/.check"
+rows=()
+for ((row = 0; row < jobs; row++)); do
+  (
+    failed=0
+    for ((i = row; i < ${#rest[@]}; i += jobs)); do
+      log="$out/.check/${rest[i]}.log"
+      (stage "${rest[i]}") >"$log" 2>&1 &
+      wait "$!" || failed=1
+      cat "$log"
+    done
+    exit "$failed"
+  ) &
+  rows+=("$!")
+done
+failed=0
+for row in "${rows[@]}"; do
+  wait "$row" || failed=1
+done
+exit "$failed"

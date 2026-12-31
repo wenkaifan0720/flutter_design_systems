@@ -874,6 +874,15 @@ class RetroDesktopLink extends StatelessWidget {
   }
 }
 
+/// Where the text of a text field starts, from the inside of its border. Not
+/// exported.
+double retroDesktopFieldStart(RetroDesktopThemeData theme) => theme.density
+    .apply(
+      const EdgeInsets.only(left: RetroDesktopSpacing.s8),
+      TextDirection.ltr,
+    )
+    .left;
+
 /// The space after [child] at the end of a field that is [high] inside its
 /// border: the same as above it, when it is a button with a surface of its own.
 /// Null for any other widget. Not exported.

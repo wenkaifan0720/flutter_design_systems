@@ -15,6 +15,7 @@ import '../theme/style.dart';
 import 'button.dart';
 import 'common.dart';
 import 'field.dart';
+import 'field_rows.dart';
 import 'in_field.dart';
 import 'menus.dart';
 import 'rim_scroll.dart';
@@ -1128,13 +1129,13 @@ class StreamlineCombobox<T extends Object> extends StatelessWidget {
             child: RimScroll(
               clip: false,
               rowExtent: menuRowHeight,
-              child: list,
+              child: StreamlineFieldRows(child: list),
             ),
           ),
         ),
       ),
       emptyBuilder: (context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
         child: Text(
           RawWidgetsLocalizations.of(context).noResultsLabel,
           style: theme.textTheme.small.copyWith(color: c.inkSoft),

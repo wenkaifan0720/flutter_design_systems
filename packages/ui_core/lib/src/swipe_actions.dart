@@ -723,7 +723,7 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
     final actions = {
       for (final a in all) CustomSemanticsAction(label: a.label): a.onPressed,
     };
-    final row = RowActions(actions: actions, child: widget.child);
+    final row = RawRowActions(actions: actions, child: widget.child);
     return Focus(
       focusNode: _row,
       includeSemantics: false,
@@ -820,9 +820,85 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
 // casts. Its
 // approximate rect is the clip itself, so a reader of the paint clip (the
 // clipped-shadow check) sees where it cuts.
+/// Offers what a row does to a screen reader: the actions that a swipe shows, or
+/// the menu of a row that can be held.
+///
+/// They are on the row's own node: on its button when that is all there is in
+/// the row, or at least half of it, else on the row's texts. So the row, or a
+/// card or a button, stays one thing to hear, with its name and its tap.
+/// [RawSwipeActions] does this by itself; use it for a swipe or a menu of your
+/// own. With one [RawRowActions] in another the row has the actions of both.
+///
+/// ```dart
+/// RawRowActions(
+///   onLongPress: () => debugPrint('the menu opens'),
+///   onLongPressHint: 'Show menu',
+///   actions: {
+///     const CustomSemanticsAction(label: 'Copy'): () => debugPrint('copied'),
+///   },
+///   child: RawButton(
+///     onPressed: () => debugPrint('opened'),
+///     builder: (context, states, child) => child!,
+///     child: const Text('Canal path'),
+///   ),
+/// )
+/// ```
+///
+/// It only adds to what a screen reader can do. The gesture itself is yours.
+/// VoiceOver on iOS has no long press, so a menu's rows belong in [actions] too.
+///
+/// {@category Controls}
+class RawRowActions extends StatelessWidget {
+  /// Offers [actions] and [onLongPress] on the row in [child].
+  const RawRowActions({
+    super.key,
+    this.actions = const {},
+    this.onLongPress,
+    this.onLongPressHint,
+    required this.child,
+  });
+
+  /// The actions, each with a label. Empty offers none.
+  final Map<CustomSemanticsAction, VoidCallback> actions;
+
+  /// What a long press by a screen reader does. A button that has a long press
+  /// of its own keeps that.
+  final VoidCallback? onLongPress;
+
+  /// What a screen reader says that the long press does, such as "Show menu".
+  /// Android says it.
+  final String? onLongPressHint;
+
+  /// The row.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => RowActions(
+    actions: actions,
+    onLongPress: onLongPress,
+    onLongPressHint: onLongPressHint,
+    child: child,
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        IterableProperty<String?>('actions', [
+          for (final action in actions.keys) action.label,
+        ], ifEmpty: null),
+      )
+      ..add(ObjectFlagProperty<VoidCallback>.has('onLongPress', onLongPress))
+      ..add(
+        StringProperty('onLongPressHint', onLongPressHint, defaultValue: null),
+      );
+  }
+}
+
 /// Offers the actions of a [RawSwipeActions] to a screen reader, for a row that
 /// has a `Semantics(container: true)`. Other rows don't need it. It offers
-/// those of a `RawControlActions` too.
+/// those of a [RawRowActions] too.
 ///
 /// Put it in that `Semantics`, round the whole content of the row.
 ///

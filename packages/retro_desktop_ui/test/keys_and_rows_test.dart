@@ -1,0 +1,45 @@
+// Letters typed in a menu, the slider's keys, and what a screen reader can do with a row.
+import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:ui_core_test/row_actions.dart';
+import 'package:ui_core_test/slider_keys.dart';
+import 'package:ui_core_test/typed_letters.dart';
+
+void main() {
+  Widget app(Widget home) => RetroDesktopApp(home: home);
+
+  testTypedLetters(
+    app: app,
+    menu: (items, onChosen) => RetroDesktopMenuAnchor<String>(
+      items: [for (final sort in items) RetroDesktopMenuItem(sort, sort)],
+      builder: (_, open) =>
+          RetroDesktopButton(const Text('Sort files'), onPressed: open),
+      onSelected: onChosen,
+    ),
+  );
+
+  testSliderKeys(
+    app: app,
+    slider: (value, onChanged) => RetroDesktopSlider(
+      value: value,
+      max: 100,
+      divisions: 20,
+      label: const Text('Volume'),
+      onChanged: onChanged,
+    ),
+  );
+
+  testRowMoves(
+    app: app,
+    list: (items, onReorder) => RetroDesktopReorderableListView<String>(
+      items: items,
+      labelOf: (stop) => stop,
+      onReorder: onReorder,
+      itemBuilder: (context, stop) => RetroDesktopListTile(
+        title: Text(stop),
+        subtitle: const Text('Make first'),
+        semanticLabel: '$stop, make first',
+        onPressed: () {},
+      ),
+    ),
+  );
+}

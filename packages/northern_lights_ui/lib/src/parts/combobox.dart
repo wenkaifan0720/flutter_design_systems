@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'field_rows.dart';
 import 'option_views.dart';
 import 'select.dart';
 import 'text_field.dart';
@@ -155,11 +156,14 @@ class AuroraCombobox<T extends Object> extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: AuroraMenuPanel(
           style: menuStyle,
-          child: Padding(padding: const EdgeInsets.all(5), child: list),
+          child: Padding(
+            padding: const EdgeInsets.all(5),
+            child: AuroraFieldRows(child: list),
+          ),
         ),
       ),
       emptyBuilder: (context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 10),
         child: Text(
           RawWidgetsLocalizations.of(context).noResultsLabel,
           style: theme.textTheme.body.copyWith(color: theme.colors.inkMuted),

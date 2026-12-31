@@ -48,14 +48,21 @@ For a coding agent there is a [skill](https://pub.dev/packages/skills), instruct
 ```dart
 import 'package:lacquer_ui/lacquer_ui.dart';
 
-void main() => runApp(
-  const LacquerApp(
-    home: LacquerScreen(
-      topBar: LacquerAppBar(title: Text('Books')),
-      body: LacquerListTile(title: Text('Middlemarch')),
+void main() => runApp(const LacquerApp(home: BooksPage()));
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => LacquerScreen(
+    topBar: const LacquerAppBar(title: Text('Books')),
+    body: const LacquerListTile(title: Text('Middlemarch')),
+    footer: LacquerButton.primary(
+      onPressed: () => showLacquerToast(context, 'Added'),
+      child: const Text('Add a book'),
     ),
-  ),
-);
+  );
+}
 ```
 
 `LacquerApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your `MaterialApp`:

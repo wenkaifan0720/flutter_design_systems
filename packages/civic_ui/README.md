@@ -48,14 +48,25 @@ For a coding agent there is a [skill](https://pub.dev/packages/skills), instruct
 ```dart
 import 'package:civic_ui/civic_ui.dart';
 
-void main() => runApp(
-  const CivicApp(
-    home: CivicScreen(
-      topBar: CivicTopBar(title: Text('Books')),
-      body: CivicListGroup(children: [CivicListRow(title: Text('Middlemarch'))]),
+void main() => runApp(const CivicApp(home: BooksPage()));
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => CivicScaffold(
+    body: CivicPageBody(
+      title: const Text('Books'),
+      action: CivicButton(
+        onPressed: () => CivicToast.show(context, 'Added'),
+        child: const Text('Add a book'),
+      ),
+      children: const [
+        CivicListGroup(children: [CivicListRow(title: Text('Middlemarch'))]),
+      ],
     ),
-  ),
-);
+  );
+}
 ```
 
 `CivicApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your `MaterialApp`:

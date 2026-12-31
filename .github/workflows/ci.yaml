@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       packages:
-        description: "all, or names separated by commas; packages is every package, site the documentation and Stint"
+        description: "all, or names separated by commas; packages is every package, published their API docs and archives, site the documentation and Stint"
         default: all
 
 permissions:
@@ -33,9 +33,11 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       packages: ${{ steps.pick.outputs.packages }}
+      published: ${{ steps.pick.outputs.published }}
       previews: ${{ steps.pick.outputs.previews }}
       stint: ${{ steps.pick.outputs.stint }}
       analysis: ${{ steps.pick.outputs.analysis }}
+      webkit: ${{ steps.pick.outputs.webkit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,6 +49,33 @@ jobs:
           ONLY: ${{ inputs.packages }}
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 tool/ci_pick.py
+
+  published:
+    # What pub.dev makes of each package: its API docs, and its archive, which has to stand on its own. One job has them all,
+    # a few at a time, as the archive of a new ui_core, which the others need, is then made and checked once.
+    name: As pub.dev will serve them
+    needs: changes
+    if: needs.changes.outputs.published != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: 3.47.0
+          channel: stable
+          cache: true
+      - name: Resolve the workspace
+        run: flutter pub get
+      - name: API docs
+        # A broken [reference] in a package's own sources fails here (tool/api_docs.sh).
+        run: bash tool/api_docs.sh --jobs 4 ${{ needs.changes.outputs.published }}
+      - name: Archives
+        # tool/stage.sh: the dry run (0 warnings), then the archive pub would upload, without the workspace lines, resolved
+        # from pub.dev alone with its example and analyzed. A package of this repository that is not on pub.dev yet resolves
+        # from its own stage (--coming), as the release publishes it first.
+        if: ${{ !cancelled() }}
+        run: bash tool/stage.sh --coming --jobs 4 --out "$RUNNER_TEMP/stage" ${{ needs.changes.outputs.published }}
 
   check:
     name: ${{ matrix.label }}
@@ -94,38 +123,6 @@ jobs:
         # or a part since renamed, fails here (tool/public_names.dart). The tools have no library a page imports.
         if: matrix.shard == 0 && startsWith(matrix.dir, 'packages/')
         run: dart tool/public_names.dart ${{ matrix.dir }}
-      - name: API docs
-        # pub.dev builds the API docs with dartdoc. A broken [reference] in the package's own sources fails here. The
-        # warnings dartdoc raises on Flutter's own docs that a package re-exports (debugDisableShadows names
-        # flutter_test's matchesGoldenFile) come from Flutter's sources and do not.
-        if: matrix.shard == 0
-        run: |
-          if grep -q '^publish_to: none' ${{ matrix.dir }}/pubspec.yaml; then
-            echo "${{ matrix.dir }} is not published (publish_to: none)"
-            exit 0
-          fi
-          log="$RUNNER_TEMP/dartdoc.log"
-          dart doc --dry-run ${{ matrix.dir }} > "$log" 2>&1 || { cat "$log"; exit 1; }
-          tail -1 "$log"
-          if ! awk -v own="/${{ matrix.dir }}/" '
-            /^ *(warning|error):/ { w = $0; next }
-            w != "" && /^ *from / { if (index($0, own)) { print w; print; c++ } w = "" }
-            END { exit c > 0 }' "$log"; then
-            echo "The doc warnings above come from ${{ matrix.dir }}'s own sources."
-            exit 1
-          fi
-      - name: Stage as pub.dev will serve it
-        if: matrix.shard == 0
-        # tool/stage.sh: the dry run (0 warnings), then the archive pub would upload, without the workspace lines,
-        # resolved from pub.dev alone with its example and analyzed. A package of this repository that is not on
-        # pub.dev yet resolves from its own stage (--coming), as the release publishes it first. A package marked
-        # publish_to: none (ui_core_review, the skill's samples) is never published, so it has nothing to stage.
-        run: |
-          if grep -q '^publish_to: none' ${{ matrix.dir }}/pubspec.yaml; then
-            echo "${{ matrix.dir }} is not published (publish_to: none)"
-          else
-            bash tool/stage.sh --coming --out "$RUNNER_TEMP/stage" ${{ matrix.package }}
-          fi
 
   analysis:
     # What a change to ui_core breaks in a package shows in its analysis first. All of them in one go; the run before a
@@ -274,19 +271,19 @@ jobs:
 
   webkit:
     # What Liquid Glass sets between Flutter and WebGL in Safari while it has its shaders made (programs_ahead.js): WebGL
-    # answers and draws as without it, and so does the package's example. On Flutter's latest stable as well, and once a
-    # week, as it stands on how the engine draws: the test says when a new Flutter doesn't fit it, or doesn't need it any
-    # more. On a Mac, as WebKit elsewhere can't make a shader beside the page.
+    # answers and draws as without it, and so does the package's example. On Flutter's latest stable too once a week, before
+    # a release and when these files change (tool/ci_pick.py), as it stands on how the engine draws: the test says when a
+    # new Flutter doesn't fit it, or doesn't need it any more. On a Mac, as WebKit elsewhere can't make a shader beside the
+    # page.
     name: Shaders ahead in WebKit (${{ matrix.flutter || 'latest stable' }})
     needs: changes
-    if: github.event_name == 'schedule' || contains(needs.changes.outputs.packages, 'liquid_glass_design_ui')
+    if: needs.changes.outputs.webkit != '[]'
     runs-on: macos-15
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        # An empty one is the latest.
-        flutter: ['3.47.0', '']
+        flutter: ${{ fromJSON(needs.changes.outputs.webkit) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0

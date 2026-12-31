@@ -4,6 +4,8 @@ library;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'arrow_key_control.dart';
+
 /// Improves the keyboard in Flutter's [RadioGroup]. Put it in the group, round
 /// the radio buttons.
 ///
@@ -114,7 +116,7 @@ class _RawRadioGroupTraversalState<T> extends State<RawRadioGroupTraversal<T>> {
             _ => context,
           })?.requestFocusCallback,
         ),
-        child: widget.child,
+        child: RawArrowKeyControl(child: widget.child),
       ),
     );
   }

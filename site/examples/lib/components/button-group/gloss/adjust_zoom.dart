@@ -15,6 +15,7 @@ class _AdjustZoomState extends State<AdjustZoom> {
     mainAxisSize: MainAxisSize.min,
     children: [
       GlossButtonGroup(
+        semanticLabel: 'Zoom',
         items: [
           GlossButtonGroupItem(
             label: Text('Out'),

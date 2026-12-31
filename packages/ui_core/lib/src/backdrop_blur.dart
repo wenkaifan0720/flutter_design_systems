@@ -604,6 +604,13 @@ class RawBackdropBlurLayer extends ContainerLayer {
   /// The shape of the glass: a [Rect], an [RRect], an [RSuperellipse] or a [Path].
   Object outline = Rect.zero;
 
+  // What it is cut with: in a browser a round box always in the same way, whoever
+  // gave it. Filled, one takes few programs as it is, and has a finer edge.
+  Object get _cut => switch (outline) {
+    final RRect r => steadyRound(r),
+    final other => other,
+  };
+
   /// How much it blurs, as in [ui.ImageFilter.blur].
   double sigma = 0;
 
@@ -629,7 +636,7 @@ class RawBackdropBlurLayer extends ContainerLayer {
   };
 
   void _clip(Canvas c) {
-    switch (outline) {
+    switch (_cut) {
       case final Rect r:
         c.clipRect(r, doAntiAlias: false);
       case final RRect r:
@@ -719,7 +726,7 @@ class RawBackdropBlurLayer extends ContainerLayer {
     }
     final alpha = (opacity.clamp(0.0, 1.0) * 255).round();
     // The old layer isn't handed on: it may be one of another kind.
-    engineLayer = switch (outline) {
+    engineLayer = switch (_cut) {
       final Rect r => builder.pushClipRect(r),
       final RRect r => builder.pushClipRRect(
         r,
@@ -734,8 +741,8 @@ class RawBackdropBlurLayer extends ContainerLayer {
         clipBehavior: Clip.antiAlias,
       ),
       final Path p => builder.pushClipPath(p),
-      _ => throw ArgumentError.value(
-        outline,
+      final other => throw ArgumentError.value(
+        other,
         'outline',
         'is no Rect, RRect, RSuperellipse or Path',
       ),

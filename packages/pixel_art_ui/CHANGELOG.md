@@ -1,3 +1,28 @@
+## 5.9.0
+
+### Added
+
+- A finger or a mouse can push the thumb of a `PixelSwitch` to the other side. Letting go past the middle turns it, and
+  so does a quick push. A tap turns it as before.
+- `PixelFrames` has `heldAt`, for something under a finger: it shows the step for that place.
+
+### Changed
+
+- All texts of Pixel Art are now in the 30 languages of ui_core, such as "Play" and "Pause". Some of them were in
+  English in every language. An app needs nothing but `RawWidgetsLocalizations.delegates`, and texts you give yourself
+  still come first. It needs ui_core 3.24.0.
+
+### Fixed
+
+- The text in a `PixelTagInput` starts where that in a `PixelTextField` does. It was 4 px further out.
+- The options in the lists of `PixelSelect`, `PixelCombobox` and `PixelTagInput` start where the text in the field does.
+  They were 2 px further in.
+- A screen reader says whether a `PixelIconButton` with `isSelected` is on.
+- In a `PixelToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before, it
+  left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+
 ## 5.8.0
 
 ### Added

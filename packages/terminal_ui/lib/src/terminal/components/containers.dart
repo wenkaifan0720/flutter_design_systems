@@ -1505,6 +1505,8 @@ class TermReorderableList<T extends Object> extends StatelessWidget {
                     focus: focused ? 1 : 0,
                     child: Text(
                       '≡',
+                      // The row says its name.
+                      semanticsLabel: '',
                       style: theme.textStyle
                           .merge(own.textStyle)
                           .copyWith(

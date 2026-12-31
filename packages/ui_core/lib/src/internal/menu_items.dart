@@ -76,18 +76,10 @@ class RawMenuItems extends StatefulWidget {
   State<RawMenuItems> createState() => _RawMenuItemsState();
 }
 
-// A menu's items' focus, and its typed letters: a letter goes to the next
-// item its label starts with, round past the end, so the same letter steps
-// through the items it starts; letters typed in a run (each within [_run]
-// of the last) spell the start, the item on it kept while it fits.
 class _RawMenuItemsState extends State<RawMenuItems> {
   final List<FocusNode> _nodes = [];
-  String _typed = '';
-  Timer? _pause;
   // Where the surface's own keys go, while this panel holds them.
   ValueNotifier<FocusOnKeyEventCallback?>? _onKey;
-
-  static const Duration _run = Duration(milliseconds: 700);
 
   @override
   void didChangeDependencies() {
@@ -96,7 +88,6 @@ class _RawMenuItemsState extends State<RawMenuItems> {
     if (!identical(onKey, _onKey)) {
       _release();
       _onKey = onKey;
-      // The surface's own keys (no row lit) are typed letters too.
       onKey?.value = _key;
     }
   }
@@ -109,7 +100,6 @@ class _RawMenuItemsState extends State<RawMenuItems> {
   @override
   void dispose() {
     _release();
-    _pause?.cancel();
     for (final n in _nodes) {
       n.dispose();
     }
@@ -125,40 +115,9 @@ class _RawMenuItemsState extends State<RawMenuItems> {
     }
   }
 
-  // The letter a key types, lower case; null for a key that types none (a
-  // space presses the item) or one held with Ctrl, Alt or Cmd.
-  static String? _letter(KeyEvent event) {
-    final c = event.character;
-    if (c == null || c.trim().isEmpty || c.codeUnitAt(0) < 0x20) return null;
-    final keys = HardwareKeyboard.instance;
-    if (keys.isControlPressed || keys.isAltPressed || keys.isMetaPressed) {
-      return null;
-    }
-    return c.toLowerCase();
-  }
-
   KeyEventResult _key(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
-      return KeyEventResult.ignored;
-    }
-    widget.painters.onKeyNavigation?.call();
-    final letter = _letter(event);
-    if (letter == null) return KeyEventResult.ignored;
-    _typed += letter;
-    _pause?.cancel();
-    _pause = Timer(_run, () => _typed = '');
-    final entries = widget.entries;
-    final from = _nodes.indexWhere((n) => n.hasPrimaryFocus);
-    final start = from < 0 ? 0 : from + (_typed.length == 1 ? 1 : 0);
-    for (var k = 0; k < entries.length; k++) {
-      final i = (start + k) % entries.length;
-      final e = entries[i];
-      if (!e.divider && e.enabled && e.label.toLowerCase().startsWith(_typed)) {
-        _nodes[i].requestFocus();
-        break;
-      }
-    }
-    return KeyEventResult.handled;
+    if (event is! KeyUpEvent) widget.painters.onKeyNavigation?.call();
+    return KeyEventResult.ignored;
   }
 
   List<Widget> _rows(BuildContext context) {
@@ -235,7 +194,7 @@ class _Submenu extends StatefulWidget {
   final MenuController root;
   final VoidCallback? closeRoot;
 
-  // Its row's focus, its menu's (for the typed letters).
+  // Its row's focus.
   final FocusNode focusNode;
 
   @override

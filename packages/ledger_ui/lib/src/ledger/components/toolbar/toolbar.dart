@@ -10,6 +10,7 @@ import '../../theme.dart';
 /// A row of controls that belong together, such as those that format a text.
 ///
 /// For the keyboard it is one stop: the arrow keys move between the controls.
+/// From a search field or a slider in it, Tab goes on to the next control.
 ///
 /// ```dart
 /// LedgerToolbar(semanticLabel: 'Formatting', children: [LedgerIconButton(Icon(LucideIcons.bold), semanticLabel: 'Bold', selected: bold, onPressed: toggleBold)])

@@ -14,7 +14,8 @@ import 'common.dart';
 
 /// A row or a column of buttons for one thing, such as the text of a document.
 ///
-/// The Tab key reaches it once, and the arrow keys move inside it.
+/// The Tab key reaches it once, and the arrow keys move inside it. From a
+/// search field or a slider in it, Tab goes on to the next control.
 ///
 /// ```dart
 /// PolariscopeToolbar(

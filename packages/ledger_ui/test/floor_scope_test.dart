@@ -2,7 +2,6 @@
 // RawTapTargetScope, which every part follows, those that drew a fixed 44 or 48 before 0.7.0 too.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 import 'support/plain_page.dart';
 

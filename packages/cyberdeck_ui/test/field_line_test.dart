@@ -70,6 +70,7 @@ void _test(CyberdeckThemeData Function() theme) {
     app: (child) => CyberdeckApp(theme: theme(), home: child),
     // A button in an input group is its end piece.
     onEdge: const {'input group with a button'},
+    lists: const {'select', 'combobox', 'tag input'},
     fields: {
       'text field': () => CyberdeckTextField(controller: _words('')),
       'text field with a sign': () =>
@@ -130,8 +131,11 @@ void _test(CyberdeckThemeData Function() theme) {
         firstDate: DateTime(2020),
         lastDate: DateTime(2030),
       ),
-      'tag input': () =>
-          CyberdeckTagInput<String>(values: const [], onChanged: (_) {}),
+      'tag input': () => CyberdeckTagInput<String>(
+        options: const ['Kitchen'],
+        values: const [],
+        onChanged: (_) {},
+      ),
       'combobox': () => CyberdeckCombobox<String>(
         options: const ['Hall'],
         onSelected: (_) {},

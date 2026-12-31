@@ -1,5 +1,6 @@
 ## 1.3.0
 
+- In a menu and a menu bar of a Mac, the same letter typed again goes to the next item that starts with it.
 - **In a browser an app that awaits `loadGlass()` starts after three seconds at most.** Where the connection hung it waited for a shader for as
   long as that took. Until the shaders are there glass is a plain fill, as under a `GlassHost`.
 - **A segmented control chooses the segment the press is let go on**, as on a Mac and an iPhone. Pressed on one and dragged to another, it chose
@@ -7,8 +8,6 @@
 - **With a Mac's sizes a stepper held with the mouse steps as a Mac's**: at once, again after half a second, then ten times a second.
 - **With a Mac's sizes a switch pressed with the mouse and let go beside it stays as it was.** It turned.
 - **On a Mac and an iPad Command-Period closes a sheet, a popover and a menu and cancels an alert**, as Escape does.
-- **A page scrolls at once when it is pulled beside an open menu or popover**, and the menu closes with that same pull, as on an iPhone. It took a
-  tap to close it first. With an iPad's sizes a held part's menu does so too.
 - **In an alert and a confirmation dialog a finger can slide from one answer to another.** The one under it lights up and is chosen where the
   finger lifts, as on an iPhone. It chose none.
 - **With one row of a list swiped open, a swipe on another row opens that one at once.** The first swipe only closed the open row.
@@ -18,6 +17,10 @@
   its number and a `GlassComboBox` closes its list. If a click beside a field is to end it in your app, put an `Actions` for
   `EditableTextTapOutsideIntent` above it.
 - **With a Mac's sizes a `GlassTagInput` goes on taking letters after its first tag.** The cursor blinked on, and what one typed went nowhere.
+- **In a `GlassToolbar` the keyboard reaches the button after a search field or a slider.** Tab goes on to it. Before,
+  it left the toolbar.
+- **A page scrolls at once when it is pulled beside an open menu or popover**, and the menu closes with that same pull, as on an iPhone. It took a
+  tap to close it first. With an iPad's sizes a held part's menu does so too.
 - **`GlassRefreshControl` goes by the height of its list**, as iOS's: the refresh starts once the list is a fifth of its height down, and the
   spokes come in on the way there. It took 335 points of finger everywhere, too many on a phone on its side and too few on an iPad.
 - **As the page scrolls while a menu folds back, the glass goes along, into its button where that is by then**, as on an iPhone. It went to

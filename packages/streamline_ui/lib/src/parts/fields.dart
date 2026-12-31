@@ -17,6 +17,7 @@ import 'button.dart';
 import 'common.dart';
 import 'entries.dart';
 import 'field.dart';
+import 'field_rows.dart';
 import 'lists.dart';
 import 'menus.dart';
 import 'rim_scroll.dart';
@@ -401,7 +402,7 @@ class StreamlineTagInput<T extends Object> extends StatelessWidget {
                   child: RimScroll(
                     clip: false,
                     rowExtent: menuRowHeight,
-                    child: list,
+                    child: StreamlineFieldRows(child: list),
                   ),
                 ),
               ),
@@ -432,7 +433,11 @@ class StreamlineTagInput<T extends Object> extends StatelessWidget {
                     ),
                     child: IntrinsicWidth(
                       child: Padding(
-                        padding: const EdgeInsetsDirectional.only(start: 4),
+                        // Without tags the text starts where a text field's
+                        // does.
+                        padding: EdgeInsetsDirectional.only(
+                          start: tags.isEmpty ? 6 : 4,
+                        ),
                         child: field,
                       ),
                     ),

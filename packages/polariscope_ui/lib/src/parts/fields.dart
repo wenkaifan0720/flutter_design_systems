@@ -14,6 +14,7 @@ import '../theme/style.dart';
 import 'button.dart';
 import 'common.dart';
 import 'field.dart';
+import 'field_rows.dart';
 import 'kit.dart';
 
 /// A text field for a number, with buttons for less and more.
@@ -561,7 +562,10 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: AppContent(
               child: PolariscopeMenuSurface(
-                child: Padding(padding: const EdgeInsets.all(6), child: list),
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: PolariscopeFieldRows(child: list),
+                ),
               ),
             ),
           ),

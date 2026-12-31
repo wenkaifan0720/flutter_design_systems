@@ -6,7 +6,7 @@ A keyboard key label shows which key runs a command.
 
 ## Reset a counter
 
-Activate Count one a few times. With focus still in the example, press Escape to reset the count.
+Press Count one a few times, then press Escape to set the count back to zero.
 
 ## Shared behaviour
 

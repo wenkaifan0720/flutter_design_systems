@@ -5,13 +5,15 @@ library;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The few texts of Appliance's own, mostly for a screen reader. They are in
-/// English. For another language, extend this class and give it to the app with
-/// a `LocalizationsDelegate<ApplianceLocalizations>` in
-/// `localizationsDelegates`.
+import 'internal/texts.dart';
+
+/// The few texts that Appliance words its own way in English, mostly for a
+/// screen reader. In another language they are nearly all those of ui_core's
+/// `RawWidgetsLocalizations`.
 ///
-/// All other texts, and here [stepOf] and [pageOf], come from ui_core's
-/// `RawWidgetsLocalizations` in the user's language.
+/// For your own, extend this class and give it to the app with a
+/// `LocalizationsDelegate<ApplianceLocalizations>` in
+/// `localizationsDelegates`.
 ///
 /// ```dart
 /// Text(ApplianceLocalizations.of(context).totalLabel)
@@ -21,8 +23,8 @@ class ApplianceLocalizations {
   /// The texts in English.
   const ApplianceLocalizations();
 
-  /// The texts for [context]: those that your app gives, or else the English
-  /// ones, with ui_core's where it has them in the user's language.
+  /// The texts for the language at [context]: those that your app gives, or else
+  /// Appliance's.
   static ApplianceLocalizations of(BuildContext context) =>
       Localizations.of<ApplianceLocalizations>(
         context,
@@ -30,7 +32,10 @@ class ApplianceLocalizations {
       ) ??
       ((Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en'
           ? const ApplianceLocalizations()
-          : _ApplianceLocalizationsShared(RawWidgetsLocalizations.of(context)));
+          : _ApplianceLocalizationsShared(
+              RawWidgetsLocalizations.of(context),
+              RawTranslations.of(context, applianceTexts),
+            ));
 
   /// The label of the button of a file drop: "Choose a file".
   String get chooseFileLabel => 'Choose a file';
@@ -76,12 +81,45 @@ class ApplianceLocalizations {
   String get toComeLabel => 'to come';
 }
 
-// Appliance's words in another language when the app gives none: ui_core's
-// where it has the word, English where it has none.
+// Appliance's texts in another language when the app gives none: ui_core's
+// where it has them, or else Appliance's own.
 class _ApplianceLocalizationsShared extends ApplianceLocalizations {
-  const _ApplianceLocalizationsShared(this._shared);
+  const _ApplianceLocalizationsShared(this._shared, this._own);
 
   final RawWidgetsLocalizations _shared;
+  final RawTranslations _own;
+
+  @override
+  String get chooseFileLabel => _shared.chooseFileButtonLabel;
+
+  @override
+  String get breadcrumbLabel => _shared.breadcrumbLabel;
+
+  @override
+  String get paginationLabel => _shared.paginationLabel;
+
+  @override
+  String get totalLabel => _shared.totalLabel;
+
+  @override
+  String get doneLabel => _shared.workStateLabel(RawWorkState.done);
+
+  @override
+  String get toComeLabel => _shared.upcomingStepLabel;
+
+  @override
+  String get underWayLabel => _shared.currentStepLabel;
+
+  @override
+  String get passwordLabel => _own.text('passwordLabel', super.passwordLabel);
+
+  @override
+  String selectRowLabel(String? row) =>
+      row == null ? _shared.selectRowLabel : _shared.selectForLabel(row);
+
+  @override
+  String stepLabel(String what, {required bool up}) =>
+      up ? _shared.increaseForLabel(what) : _shared.decreaseForLabel(what);
 
   @override
   String get selectPageLabel => _shared.selectAllButtonLabel;

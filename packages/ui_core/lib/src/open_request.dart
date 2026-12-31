@@ -19,7 +19,7 @@ enum RawOpenChangeReason {
   /// the keyboard focus.
   hover,
 
-  /// A press outside it.
+  /// A press outside it, or Tab out of a menu.
   outsidePress,
 
   /// Escape, or a screen reader's dismiss gesture on a sheet.

@@ -9,6 +9,7 @@ import '../material/surface.dart';
 import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'field_rows.dart';
 import 'text_field.dart';
 
 /// The surface of a menu, a popover or the list of a select.
@@ -142,7 +143,14 @@ class HologramMenuRow extends StatelessWidget {
           constraints: BoxConstraints(minHeight: theme.density.height(40)),
           child: Padding(
             padding: theme.density.padding(
-              const EdgeInsets.fromLTRB(10, 8, 10, 8),
+              EdgeInsets.symmetric(
+                horizontal: HologramFieldRows.insetOf(
+                  context,
+                  menu: 10,
+                  field: 8,
+                ),
+                vertical: 8,
+              ),
             ),
             child: Row(
               children: [
@@ -430,9 +438,11 @@ class HologramSelect<T extends Object> extends StatelessWidget {
           animation: info.animation,
           buildDown: info.side == RawPopoverSide.below,
           style: menuStyle,
-          child: menu.buildList(
-            context,
-            padding: const EdgeInsets.symmetric(vertical: 6),
+          child: HologramFieldRows(
+            child: menu.buildList(
+              context,
+              padding: const EdgeInsets.symmetric(vertical: 6),
+            ),
           ),
         ),
       ),

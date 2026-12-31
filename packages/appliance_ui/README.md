@@ -48,14 +48,23 @@ For a coding agent there is a [skill](https://pub.dev/packages/skills), instruct
 ```dart
 import 'package:appliance_ui/appliance_ui.dart';
 
-void main() => runApp(
-  const ApplianceApp(
-    home: ApplianceScreen(
-      topBar: ApplianceAppBar(title: Text('Books')),
-      body: ApplianceListGroup(children: [ApplianceListTile(title: Text('Middlemarch'))]),
+void main() => runApp(const ApplianceApp(home: BooksPage()));
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => ApplianceScreen(
+    topBar: const ApplianceAppBar(title: Text('Books')),
+    body: const ApplianceListGroup(
+      children: [ApplianceListTile(title: Text('Middlemarch'))],
     ),
-  ),
-);
+    footer: ApplianceButton.filled(
+      onPressed: () => showApplianceToast(context, 'Added'),
+      child: const Text('Add a book'),
+    ),
+  );
+}
 ```
 
 `ApplianceApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your

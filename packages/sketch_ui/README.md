@@ -48,14 +48,21 @@ For a coding agent there is a [skill](https://pub.dev/packages/skills), instruct
 ```dart
 import 'package:sketch_ui/sketch_ui.dart';
 
-void main() => runApp(
-  const SketchApp(
-    home: SketchScreen(
-      topBar: SketchAppBar(title: Text('Books')),
-      body: SketchListTile(title: Text('Middlemarch')),
+void main() => runApp(const SketchApp(home: BooksPage()));
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => SketchScreen(
+    topBar: const SketchAppBar(title: Text('Books')),
+    body: const SketchListTile(title: Text('Middlemarch')),
+    footer: SketchButton.primary(
+      onPressed: () => showSketchToast(context, 'Added'),
+      child: const Text('Add a book'),
     ),
-  ),
-);
+  );
+}
 ```
 
 `SketchApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your `MaterialApp`:

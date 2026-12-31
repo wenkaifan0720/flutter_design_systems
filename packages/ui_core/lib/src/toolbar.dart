@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import 'arrow_key_control.dart';
 import 'backdrop_blur.dart';
 import 'internal/toolbar_scope.dart';
 import 'roving_focus.dart' show RawRovingFocusGroup;
@@ -15,15 +16,14 @@ import 'roving_focus_intent.dart';
 import 'toggle_group.dart' show RawSegmentedButton;
 
 /// A toolbar: Tab reaches it once, and the arrow keys move between the controls
-/// in [child].
+/// in [child], such as buttons, selects and a [RawSegmentedButton]. Disabled
+/// controls are passed over, and Tab comes back to the one that had the focus.
 ///
-/// Any control works in it, without a wrapper: buttons, selects, a
-/// [RawSegmentedButton]. Text fields and sliders keep the arrow keys for
-/// themselves. Disabled controls are passed over, and Tab comes back to the
-/// control that had the focus last.
+/// Tab reaches a control that needs the arrow keys itself, such as a text field,
+/// a slider or a date, on its own and goes on to the next. Put a
+/// [RawArrowKeyControl] round a control of yours that uses the arrow keys.
 ///
-/// It lays [child] out as it is. Use [RawToolbarOverflow] to move controls that
-/// don't fit into a menu.
+/// [RawToolbarOverflow] moves controls that don't fit into a menu.
 ///
 /// ```dart
 /// RawToolbar(
@@ -130,8 +130,8 @@ class _RawToolbarState extends State<RawToolbar> {
     canRequestFocus: false,
     skipTraversal: true,
   );
-  // The control that last had the focus: Tab's way back in.
-  FocusNode? _last;
+  // The controls that had the focus, the last one first: Tab's way back in.
+  final List<FocusNode> _recent = [];
   late final _ToolbarPolicy _policy = _ToolbarPolicy(this);
   // The arrows' move, which an [Actions] round the toolbar may override.
   late final Action<RawRovingFocusIntent> _move =
@@ -155,7 +155,10 @@ class _RawToolbarState extends State<RawToolbar> {
 
   void _focusMoved() {
     final focus = FocusManager.instance.primaryFocus;
-    if (focus != null && _isControl(focus)) _last = focus;
+    if (focus == null || !_isControl(focus)) return;
+    _recent
+      ..removeWhere((node) => node == focus || node.context == null)
+      ..insert(0, focus);
   }
 
   // Whether Tab could land on [node], a node under the toolbar.
@@ -176,13 +179,46 @@ class _RawToolbarState extends State<RawToolbar> {
       ReadingOrderTraversalPolicy.sort(_area.descendants.where(_isControl))
           .toList();
 
-  // The control Tab enters on: the last focused, else the first.
-  FocusNode? _entry() {
-    final last = _last;
-    if (last != null && _isControl(last)) return last;
-    final controls = _controls();
-    return controls.isEmpty ? null : controls.first;
+  // The controls Tab reaches, in reading order: each one that keeps the arrow
+  // keys, and one of the others before, between and after those. That is
+  // [current], or else the one that had the focus last, or else the first.
+  List<FocusNode> _stops(FocusNode current) {
+    final stops = <FocusNode>[];
+    final run = <FocusNode>[];
+    void endRun() {
+      if (run.isEmpty) return;
+      stops.add(
+        run.contains(current)
+            ? current
+            : _recent.firstWhere(run.contains, orElse: () => run.first),
+      );
+      run.clear();
+    }
+
+    for (final control in _controls()) {
+      if (_keepsArrows(control)) {
+        endRun();
+        stops.add(control);
+      } else {
+        run.add(control);
+      }
+    }
+    endRun();
+    return stops;
   }
+
+  // Whether the arrow keys of the toolbar do something else in [control]: move
+  // a caret, a slider or the focus between the parts of a date.
+  bool _keepsArrows(FocusNode control) {
+    if (_isText(control)) return true;
+    final mark = control.context!
+        .getInheritedWidgetOfExactType<RawArrowKeyControl>();
+    return mark != null &&
+        (mark.axis == null || mark.axis == widget.orientation);
+  }
+
+  bool _isText(FocusNode control) =>
+      control.context!.findAncestorStateOfType<EditableTextState>() != null;
 
   FocusNode? _focused() {
     final focus = FocusManager.instance.primaryFocus;
@@ -191,8 +227,10 @@ class _RawToolbarState extends State<RawToolbar> {
 
   // Whether the focused control is a text entry: its arrows, Home and End
   // move its caret (the app's text editing shortcuts, above the toolbar's).
-  bool _typing() =>
-      _focused()?.context?.findAncestorStateOfType<EditableTextState>() != null;
+  bool _typing() {
+    final focused = _focused();
+    return focused != null && _isText(focused);
+  }
 
   // Moves the focus from the focused control, into view where the controls
   // scroll; the key is taken whether or not the focus could move.
@@ -275,9 +313,9 @@ class _ToolbarMove extends Action<RawRovingFocusIntent> {
       _toolbar._moveFocus(intent.move);
 }
 
-// Reading order inside the toolbar with one stop: the focused control while
-// the focus is in it (Tab leaves from there), else the entry. A group nested
-// in it (a roving group's) stays only when it holds the stop.
+// Reading order inside the toolbar, with its stops alone. A group nested in it
+// (a roving group's) stays only when it holds a stop. The focused node always
+// stays, also one that is no control (a tag in a field): Tab leaves from it.
 class _ToolbarPolicy extends ReadingOrderTraversalPolicy {
   _ToolbarPolicy(this._toolbar)
     : super(
@@ -292,16 +330,13 @@ class _ToolbarPolicy extends ReadingOrderTraversalPolicy {
     Iterable<FocusNode> descendants,
     FocusNode currentNode,
   ) {
-    final stop = _toolbar._isControl(currentNode)
-        ? currentNode
-        : _toolbar._entry();
+    final stops = {..._toolbar._stops(currentNode), currentNode};
     return super.sortDescendants(
       descendants.where(
         (node) =>
-            node == stop ||
-            (stop != null &&
-                !node.canRequestFocus &&
-                stop.ancestors.contains(node)),
+            stops.contains(node) ||
+            (!node.canRequestFocus &&
+                stops.any((stop) => stop.ancestors.contains(node))),
       ),
       currentNode,
     );

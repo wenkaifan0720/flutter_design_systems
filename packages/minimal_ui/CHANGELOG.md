@@ -1,3 +1,32 @@
+## 5.10.0
+
+### Added
+
+- A quick push turns a `MinimalSwitch`, also when it ends before the middle.
+
+### Changed
+
+- All texts of Minimal are now in the 30 languages of ui_core, such as "Send message", "Drop files here" and the names
+  of the priorities. Some of them were in English in every language. An app needs nothing but
+  `RawWidgetsLocalizations.delegates`, and texts you give yourself still come first. It needs ui_core 3.24.0.
+
+### Fixed
+
+- The text in a `MinimalInputGroup`, in an empty `MinimalMultiSelect` and in the open list of a `MinimalMultiSelect`
+  starts where that in a `MinimalTextField` does. It was up to 4 px further in.
+- An icon at the start of a `MinimalInputGroup` is 16 px, as in a `MinimalTextField`, unless you give it a size, and the
+  text after it starts where it does there.
+- When Escape closes a menu, a select or a date picker that a finger or a mouse opened, the button that opened it gets
+  the focus, so that Tab goes on from there.
+- Page Up and Page Down move a `MinimalSlider` by a larger step.
+- A screen reader gets the actions of a `MinimalSwipeActions` on the row itself.
+- In a menu, letters typed quickly spell the start of an item.
+- In a `MinimalToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab
+  goes on to it. Before, it left the toolbar.
+- In Chinese, Japanese and Korean a screen reader said a count such as "4 of 5" as a place, "the 4th of 5".
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+
 ## 5.9.0
 
 ### Added

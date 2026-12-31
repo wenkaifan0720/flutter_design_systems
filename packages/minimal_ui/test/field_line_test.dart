@@ -47,6 +47,7 @@ void main() {
   testFieldHeight(
     loadFonts: () => loadFontManifest(package: 'minimal_ui'),
     app: (child) => MinimalApp(home: child),
+    lists: const {'combobox', 'multi-select'},
     fields: {
       'text field': () => MinimalTextField(controller: _words('')),
       'text field with a sign': () =>
@@ -89,8 +90,11 @@ void main() {
       ),
       'number field': () =>
           MinimalNumberField(value: 2, onChanged: (_) {}, min: 0, max: 9),
-      'multi-select': () =>
-          MinimalMultiSelect<String>(values: const [], onChanged: (_) {}),
+      'multi-select': () => MinimalMultiSelect<String>(
+        options: const ['Kitchen'],
+        values: const [],
+        onChanged: (_) {},
+      ),
       'multi-select with a tag': () =>
           MinimalMultiSelect<String>(values: const ['Hall'], onChanged: (_) {}),
       'combobox': () =>

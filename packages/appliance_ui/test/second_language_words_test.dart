@@ -163,10 +163,12 @@ void main() {
     expect(words.selectPageLabel, de.selectAllButtonLabel);
     expect(words.stepOf(2, 4), de.tourStepLabel(2, 4));
     expect(words.pageOf(2, 4), de.positionLabel(2, 4));
-    // ui_core has no word for these: English.
-    expect(words.passwordLabel, 'Password');
-    expect(words.totalLabel, 'Total');
+    expect(words.totalLabel, de.totalLabel);
+    // ui_core doesn't have this one: Appliance's own German.
+    expect(words.passwordLabel, 'Passwort');
     await read(const Locale('en'));
+    expect(words.totalLabel, 'Total');
+    expect(words.passwordLabel, 'Password');
     expect(words.selectPageLabel, 'Select every row on the page');
     expect(words.stepOf(2, 4), 'Step 2 of 4');
     await read(const Locale('de'), appWords: true);

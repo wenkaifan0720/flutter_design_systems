@@ -1,3 +1,21 @@
+## 1.2.0
+
+### Added
+
+- A finger or a mouse can push the knob of an `AuroraSwitch` to the other side. Letting go past the middle turns it, and
+  so does a quick push. A tap turns it as before.
+
+### Fixed
+
+- A widget test in a browser (`flutter test --platform chrome`) of an app with `AuroraApp` ends without a pending timer. The
+  app waited for its shader, which never comes in a test.
+- The options in the lists of `AuroraSelect`, `AuroraCombobox` and `AuroraTagInput` start where the text in the field
+  does. They were 3 px further in.
+- In an `AuroraToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before,
+  it left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+
 ## 1.1.0
 
 ### Added

@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 import '../feedback.dart' show StudioSpinner;
 import '../select.dart';
 import '../theme.dart';
+import 'field_rows.dart';
 
 /// [words] in place of the options.
 Widget studioNothing(BuildContext context, String words) {
@@ -19,11 +20,8 @@ Widget studioNothing(BuildContext context, String words) {
       theme.textTheme.body,
     ),
     child: Padding(
-      padding: const EdgeInsetsDirectional.only(
-        start:
-            StudioSpacing.medium +
-            StudioSpacing.hair -
-            StudioMetrics.recessInset,
+      padding: EdgeInsetsDirectional.only(
+        start: StudioFieldRows.insetOf(context),
       ),
       child: Align(
         alignment: AlignmentDirectional.centerStart,
@@ -48,11 +46,8 @@ Widget studioSearching(BuildContext context) {
       theme.textTheme.body,
     ),
     child: Padding(
-      padding: const EdgeInsetsDirectional.only(
-        start:
-            StudioSpacing.medium +
-            StudioSpacing.hair -
-            StudioMetrics.recessInset,
+      padding: EdgeInsetsDirectional.only(
+        start: StudioFieldRows.insetOf(context),
       ),
       child: Row(
         children: [

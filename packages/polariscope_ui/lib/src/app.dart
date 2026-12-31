@@ -250,10 +250,9 @@ class PolariscopeApp extends StatefulWidget {
 }
 
 class _PolariscopeAppState extends State<PolariscopeApp> {
-  // Tab brings the control it goes to into view, whichever way that is.
-  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
-    requestFocusCallback: rawFocusInView,
-  );
+  // Tab goes through a page to its end before its footer, and brings each
+  // control into view.
+  final FocusTraversalPolicy _order = RawReadingOrderTraversalPolicy();
 
   final RestingWindows _windows = RestingWindows();
 
@@ -261,7 +260,10 @@ class _PolariscopeAppState extends State<PolariscopeApp> {
   void initState() {
     super.initState();
     holdFirstFrameUntilPolariscopeIsWarm();
-    unawaited(PolariscopeMaterial.warmUp());
+    // A widget test in a browser does without: the material would never come.
+    if (!kIsWeb || polariscopeHoldsFirstFrame) {
+      unawaited(PolariscopeMaterial.warmUp());
+    }
   }
 
   List<LocalizationsDelegate<dynamic>> get _delegates => [
@@ -436,9 +438,10 @@ class _PolariscopePageTransitions extends PageTransitionsBuilder {
 }
 
 /// Whether the app shows nothing until the material is ready, which only a
-/// browser needs.
+/// browser needs. A widget test doesn't wait, as time stands still there.
 @visibleForTesting
-bool polariscopeHoldsFirstFrame = kIsWeb;
+bool polariscopeHoldsFirstFrame =
+    kIsWeb && WidgetsBinding.instance is WidgetsFlutterBinding;
 
 bool _heldFirstFrame = false;
 

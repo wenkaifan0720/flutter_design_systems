@@ -1,8 +1,8 @@
 // The keys of an open list (a select's, a menu's): a row the keyboard moves to
 // scrolls into the list's view, and a typed letter goes to the next row it
 // starts.
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// Scrolls a row into view when one of [nodes] gets the focus.
 void studioKeepInView(List<FocusNode> nodes) {
@@ -44,39 +44,12 @@ class StudioTypeAhead extends StatelessWidget {
   /// The list.
   final Widget child;
 
-  KeyEventResult _key(FocusNode _, KeyEvent event) {
-    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
-      return KeyEventResult.ignored;
-    }
-    final keys = HardwareKeyboard.instance;
-    if (keys.isControlPressed || keys.isMetaPressed || keys.isAltPressed) {
-      return KeyEventResult.ignored;
-    }
-    final char = event.character;
-    if (char == null || char.length != 1 || char.trim().isEmpty) {
-      return KeyEventResult.ignored;
-    }
-    final letter = char.toLowerCase();
-    final at = nodes.indexWhere((n) => n?.hasPrimaryFocus ?? false);
-    for (var step = 1; step <= labels.length; step++) {
-      final i = (at + step) % labels.length;
-      final node = nodes[i];
-      if (node != null &&
-          node.canRequestFocus &&
-          labels[i].toLowerCase().startsWith(letter)) {
-        FocusTraversalPolicy.defaultTraversalRequestFocusCallback(node);
-        return KeyEventResult.handled;
-      }
-    }
-    return KeyEventResult.ignored;
-  }
-
   @override
-  Widget build(BuildContext context) => Focus(
-    canRequestFocus: false,
-    skipTraversal: true,
-    includeSemantics: false,
-    onKeyEvent: _key,
+  Widget build(BuildContext context) => RawTypeToFind(
+    labelOf: (row) {
+      final i = nodes.indexOf(row);
+      return i < 0 ? null : labels[i];
+    },
     child: child,
   );
 }

@@ -1,7 +1,7 @@
 // The README's examples, as they are written there: if one stops compiling
 // or stops doing what the README says, this fails. Its first Dart block is the
 // minimal app: example/lib/minimal.dart word for word, which the example's
-// analysis compiles; 12 lines or fewer, a TermApp importing Terminal alone.
+// analysis compiles; 20 lines or fewer, a TermApp importing Terminal alone.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -136,7 +136,7 @@ void main() {
         .firstMatch(readme)!
         .group(1)!;
     expect(block, File('example/lib/minimal.dart').readAsStringSync());
-    expect(block.trimRight().split('\n').length, lessThanOrEqualTo(12));
+    expect(block.trimRight().split('\n').length, lessThanOrEqualTo(20));
     expect(block, contains("import 'package:terminal_ui/terminal_ui.dart';"));
     expect(block, contains('runApp('));
     expect(block, contains('TermApp('));

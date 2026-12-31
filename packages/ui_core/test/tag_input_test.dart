@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
@@ -674,12 +675,15 @@ void main() {
   group('in a RawInputDecorator, the entry\'s node and its tap reach a '
       'touch target', () {
     const entryKey = ValueKey('entry');
+    const roomKey = ValueKey('room');
 
     // A tag input in a field: tags 44 tall, a text line [line] tall, laid
     // out in a Wrap [pad] in from the field's edges; [floor] the look's
     // touch target, [lane] the look's own node round the line (as tall as
     // it, more above and below), if any. [lets]: the look has a region that
-    // lets a press through round them.
+    // lets a press through round them. [painted]: it paints a box behind them,
+    // which a press doesn't go through, with a small button on its corner, and
+    // [onBox] is the box's own tap.
     Future<void> pumpField(
       WidgetTester tester,
       List<String> tags, {
@@ -688,6 +692,9 @@ void main() {
       Size? floor,
       double? lane,
       bool lets = false,
+      bool painted = false,
+      VoidCallback? onCleared,
+      VoidCallback? onBox,
       List<String>? removed,
     }) {
       Widget entryLine(Widget text) => SizedBox(
@@ -723,6 +730,7 @@ void main() {
           },
           layoutBuilder: (context, tags, entry) {
             final laid = Padding(
+              key: roomKey,
               padding: EdgeInsets.symmetric(horizontal: 8, vertical: pad),
               child: Wrap(
                 spacing: 4,
@@ -731,6 +739,30 @@ void main() {
                 children: [...tags, entry],
               ),
             );
+            if (painted) {
+              final box = ColoredBox(
+                color: const Color(0xFFEEEEEE),
+                child: Stack(
+                  children: [
+                    laid,
+                    Positioned(
+                      left: 0,
+                      top: 0,
+                      child: RawButton(
+                        onPressed: onCleared,
+                        semanticLabel: 'Clear',
+                        minimumSize: const Size.square(10),
+                        builder: (context, states, _) =>
+                            const SizedBox.square(dimension: 10),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+              return onBox == null
+                  ? box
+                  : GestureDetector(onTap: onBox, child: box);
+            }
             return lets ? MouseRegion(opaque: false, child: laid) : laid;
           },
           optionBuilder: (context, option, states) => Text(option),
@@ -771,8 +803,8 @@ void main() {
       return entry.rect.shift(tester.getTopLeft(find.byKey(entryKey)));
     }
 
-    Rect tagInput(WidgetTester tester) =>
-        tester.getRect(find.byType(RawTagInput<String>));
+    // All that the layout builder lays out, without the label over it.
+    Rect room(WidgetTester tester) => tester.getRect(find.byKey(roomKey));
 
     Rect tag(WidgetTester tester, String value) => tester.getRect(
       find.ancestor(of: find.text('tag $value'), matching: find.byType(Row)),
@@ -797,10 +829,8 @@ void main() {
       }
     });
 
-    testWidgets('a line shorter than the touch target: the node is the '
-        'target, about the line, and a tap in it reaches the field', (
-      tester,
-    ) async {
+    testWidgets('a line lower than the field: the node is as high as the '
+        'field, and a tap over or under the line reaches it', (tester) async {
       final semantics = tester.ensureSemantics();
       for (final tags in [
         const <String>[],
@@ -810,18 +840,68 @@ void main() {
         final line = tester.getRect(find.byKey(entryKey));
         expect(line.height, 24);
         final reach = node(tester);
-        expect(reach.size, const Size(120, 40), reason: '${tags.length} tags');
-        expect(reach.center, line.center);
-        expect(tagInput(tester).expandToInclude(reach), tagInput(tester));
-        // Under the line, inside the target: the tap reaches the text.
-        final hits = tester.hitTestOnBinding(
-          line.bottomCenter + const Offset(0, 6),
+        final box = room(tester);
+        expect(reach.width, 120, reason: '${tags.length} tags');
+        expect(reach.top, box.top, reason: '${tags.length} tags');
+        expect(reach.bottom, box.bottom, reason: '${tags.length} tags');
+        for (final at in [
+          Offset(line.center.dx, box.top + 1),
+          Offset(line.center.dx, box.bottom - 1),
+        ]) {
+          expect(
+            tester
+                .hitTestOnBinding(at)
+                .path
+                .any((entry) => entry.target is RenderEditable),
+            isTrue,
+            reason: '${tags.length} tags, $at',
+          );
+        }
+      }
+      semantics.dispose();
+    });
+
+    testWidgets('a painted box round them: a tap on its padding reaches the '
+        'line, and a tap on its button only the button', (tester) async {
+      final semantics = tester.ensureSemantics();
+      bool isOnLine(Offset at) => tester
+          .hitTestOnBinding(at)
+          .path
+          .any((entry) => entry.target is RenderEditable);
+      for (final (tags, onBox) in [
+        (const <String>[], null),
+        (const ['Red'], null),
+        (const ['Red'], () {}),
+      ]) {
+        var cleared = 0;
+        await pumpField(
+          tester,
+          tags,
+          painted: true,
+          onCleared: () => cleared++,
+          onBox: onBox,
         );
-        expect(
-          hits.path.any((entry) => entry.target is RenderEditable),
-          isTrue,
-          reason: '${tags.length} tags',
-        );
+        final line = tester.getRect(find.byKey(entryKey));
+        final box = room(tester);
+        expect(node(tester).top, box.top, reason: '${tags.length} tags');
+        expect(node(tester).bottom, box.bottom, reason: '${tags.length} tags');
+        for (final at in [
+          Offset(line.center.dx, box.top + 1),
+          Offset(line.center.dx, box.bottom - 1),
+        ]) {
+          expect(isOnLine(at), isTrue, reason: '${tags.length} tags, $at');
+          await tester.tapAt(at);
+          await tester.pumpAndSettle();
+          expect(tester.testTextInput.hasAnyClients, isTrue, reason: '$at');
+          FocusManager.instance.primaryFocus!.unfocus();
+          await tester.pumpAndSettle();
+        }
+        final button = tester.getCenter(find.bySemanticsLabel('Clear'));
+        expect(isOnLine(button), isFalse);
+        await tester.tapAt(button);
+        await tester.pumpAndSettle();
+        expect(cleared, 1);
+        expect(tester.testTextInput.hasAnyClients, isFalse);
       }
       semantics.dispose();
     });
@@ -843,14 +923,13 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets("a look's own lane round the line is kept, larger than the "
-        'floor', (tester) async {
+    testWidgets("a look's own node round the line, higher than it, grows to "
+        "the field's height too", (tester) async {
       final semantics = tester.ensureSemantics();
       await pumpField(tester, const ['Red'], lane: 64, pad: 20);
-      final line = tester.getRect(find.byKey(entryKey));
       final reach = node(tester);
-      expect(reach.height, 64);
-      expect(reach.center.dy, line.center.dy);
+      expect(reach.top, room(tester).top);
+      expect(reach.bottom, room(tester).bottom);
       semantics.dispose();
     });
 
@@ -866,12 +945,21 @@ void main() {
         pad: 4,
         removed: removed,
       );
+      final line = tester.getRect(find.byKey(entryKey));
       final reach = node(tester);
       for (final value in const ['Red', 'Green', 'Blue']) {
         expect(reach.overlaps(tag(tester, value)), isFalse, reason: value);
       }
-      expect(tagInput(tester).expandToInclude(reach), tagInput(tester));
-      expect(reach.height, greaterThan(24));
+      // From the line of tags over it to the field's edge.
+      expect(
+        reach.top,
+        [
+          for (final value in const ['Red', 'Green', 'Blue'])
+            if (tag(tester, value) case final tag when tag.bottom <= line.top)
+              tag.bottom,
+        ].reduce(math.max),
+      );
+      expect(reach.bottom, room(tester).bottom);
       await tester.tap(find.bySemanticsLabel('Remove Blue'));
       await tester.pump();
       expect(removed, ['Blue']);
@@ -917,6 +1005,42 @@ void main() {
     expect(node.rect.size, tester.getSize(find.byKey(frame)));
     expect(node.label, isEmpty);
     expect(find.bySemanticsLabel('Colours'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('without a field round it, a text field alone is as high as the '
+      'tag input for a screen reader', (tester) async {
+    final semantics = tester.ensureSemantics();
+    const room = ValueKey('room');
+    await tester.pumpWidget(
+      _page(
+        RawTagInput<String>(
+          values: const [],
+          options: _colours,
+          onChanged: (_) {},
+          semanticLabel: 'Colours',
+          layoutBuilder: (context, tags, field) => Container(
+            key: room,
+            width: 300,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(border: Border.all(width: 4)),
+            child: field,
+          ),
+          fieldBuilder: (context, field) => Semantics(
+            label: 'Colours',
+            child: plainField(
+              controller: field.controller,
+              focusNode: field.focusNode,
+            ),
+          ),
+          optionBuilder: (context, option, states) => Text(option),
+          tagBuilder: (context, value, tag) => Text('tag $value'),
+        ),
+      ),
+    );
+    final node = textFieldNode();
+    expect(node.rect.height, tester.getSize(find.byKey(room)).height);
+    expect(node.label, 'Colours');
     semantics.dispose();
   });
 

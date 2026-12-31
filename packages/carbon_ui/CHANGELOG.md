@@ -1,3 +1,20 @@
+## 5.11.0
+
+### Added
+
+- A finger or a mouse can push the knob of a `CarbonSwitch` to the other side, also in a `CarbonSwitchListTile`. Letting
+  go past the middle turns it, and so does a quick push. A tap turns it as before.
+- `CarbonSwitchIndicator` has `onChanged`, so that a finger or a mouse can push the switch in a row of your own.
+
+### Fixed
+
+- The text in a `CarbonInputGroup` starts and ends 16 px from the edge, like the text in a `CarbonTextField`. It was
+  14.
+- In a `CarbonToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab goes
+  on to it. Before, it left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+
 ## 5.10.0
 
 ### Added

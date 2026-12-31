@@ -14,8 +14,9 @@ import 'common.dart';
 import 'rim_scroll.dart';
 
 /// A row or column of buttons on one surface, as for formatting text. The arrow
-/// keys move between them, and Tab leaves the toolbar. With an
-/// [overflowBuilder] the buttons that don't fit go into what it builds.
+/// keys move between them, and Tab leaves the toolbar. From a search field or a
+/// slider in it, Tab goes on to the next control. With an [overflowBuilder] the
+/// buttons that don't fit go into what it builds.
 ///
 /// ```dart
 /// StreamlineToolbar(

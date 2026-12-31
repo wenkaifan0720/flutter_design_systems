@@ -373,63 +373,65 @@ class _LedgerSliderState extends State<LedgerSlider> {
         // The focus says itself on the slider's own node: a focus that comes
         // through the node (the browser's on the web, a reader's anywhere)
         // reaches the slider, and the double rule shows.
-        child: Focus(
-          focusNode: _focus,
-          autofocus: widget.autofocus,
-          canRequestFocus: _live,
-          skipTraversal: !_live,
-          onKeyEvent: (node, event) {
-            if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
-              return KeyEventResult.ignored;
-            }
-            final act = keys[event.logicalKey];
-            if (!_live || act == null) return KeyEventResult.ignored;
-            act();
-            return KeyEventResult.handled;
-          },
-          child: ExcludeSemantics(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (widget.showLabel)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Expanded(
-                        child: ledgerText(
-                          widget.label,
-                          upper: true,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: so.textStyleOver(
-                            t.label.colored(t.textSecondary),
+        child: RawArrowKeyControl(
+          child: Focus(
+            focusNode: _focus,
+            autofocus: widget.autofocus,
+            canRequestFocus: _live,
+            skipTraversal: !_live,
+            onKeyEvent: (node, event) {
+              if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+                return KeyEventResult.ignored;
+              }
+              final act = keys[event.logicalKey];
+              if (!_live || act == null) return KeyEventResult.ignored;
+              act();
+              return KeyEventResult.handled;
+            },
+            child: ExcludeSemantics(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (widget.showLabel)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Expanded(
+                          child: ledgerText(
+                            widget.label,
+                            upper: true,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: so.textStyleOver(
+                              t.label.colored(t.textSecondary),
+                            ),
                           ),
                         ),
-                      ),
-                      Text.rich(
-                        TextSpan(
-                          text: _figure(value),
-                          style: so.textStyleIn(
-                            t.amount,
-                            so.foregroundColor ?? t.textPrimary,
-                          ),
-                          children: [
-                            if (widget.unit != null)
-                              TextSpan(
-                                text: ' ${widget.unit}',
-                                style: so.textStyleOver(
-                                  t.bodySmall.colored(t.textSecondary),
+                        Text.rich(
+                          TextSpan(
+                            text: _figure(value),
+                            style: so.textStyleIn(
+                              t.amount,
+                              so.foregroundColor ?? t.textPrimary,
+                            ),
+                            children: [
+                              if (widget.unit != null)
+                                TextSpan(
+                                  text: ' ${widget.unit}',
+                                  style: so.textStyleOver(
+                                    t.bodySmall.colored(t.textSecondary),
+                                  ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
+                          maxLines: 1,
                         ),
-                        maxLines: 1,
-                      ),
-                    ],
-                  ),
-                strip,
-              ],
+                      ],
+                    ),
+                  strip,
+                ],
+              ),
             ),
           ),
         ),

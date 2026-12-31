@@ -7,7 +7,11 @@ export 'neumorphism/host.dart';
 export 'neumorphism/app_host.dart';
 export 'neumorphism/app.dart';
 export 'neumorphism/controls.dart'
-    hide NeumorphicTapSurface, neumorphicFaceEnd, neumorphicFieldSize;
+    hide
+        NeumorphicTapSurface,
+        neumorphicFaceEnd,
+        neumorphicFieldSize,
+        neumorphicIconGap;
 export 'neumorphism/frames.dart'
     hide
         neumorphicForegroundOn,

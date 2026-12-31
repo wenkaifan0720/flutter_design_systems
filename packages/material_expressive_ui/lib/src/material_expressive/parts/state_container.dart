@@ -509,19 +509,18 @@ class ExpressiveBareField extends StatelessWidget {
     // field a screen reader can only hint at has no name.
     final label = semanticLabel ?? hint;
     if (label != null || expanded != null) {
-      // Merged, so the name lands on the field's own node: an annotation
-      // above a TextField names the node around it, not the field.
-      field = MergeSemantics(
-        child: Semantics(
-          label: label,
-          hint: semanticLabel == null ? null : hint,
-          textField: true,
-          expanded: expanded,
-          child: field,
-        ),
+      field = Semantics(
+        label: label,
+        hint: semanticLabel == null ? null : hint,
+        textField: true,
+        expanded: expanded,
+        child: field,
       );
     }
-    return field;
+    // Merged, so the name lands on the field's own node: an annotation above a
+    // TextField names the node around it, not the field. The node is as high as
+    // [minHeight], with a name or without.
+    return MergeSemantics(child: field);
   }
 
   @override

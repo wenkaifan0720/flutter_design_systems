@@ -662,4 +662,44 @@ void main() {
     await tester.pump();
     expect(submitted, ['ABC9']);
   });
+
+  for (final platform in [TargetPlatform.macOS, TargetPlatform.windows]) {
+    testWidgets(
+      'Up, Down, Page Up and Page Down do nothing in a code, $platform',
+      variant: TargetPlatformVariant.only(platform),
+      (tester) async {
+        final code = RawOtpController(length: 4);
+        addTearDown(code.dispose);
+        await tester.pumpWidget(
+          harness(
+            Center(
+              child: RawOtpField(controller: code, slotBuilder: _slot),
+            ),
+          ),
+        );
+        await tester.tap(find.byType(RawOtpField));
+        await tester.pump();
+        for (final typed in ['', '12', '1234']) {
+          await tester.enterText(find.byType(EditableText), typed);
+          await tester.pump();
+          for (final key in [
+            LogicalKeyboardKey.arrowUp,
+            LogicalKeyboardKey.arrowDown,
+            LogicalKeyboardKey.pageUp,
+            LogicalKeyboardKey.pageDown,
+          ]) {
+            await tester.sendKeyEvent(key);
+            await tester.pump();
+            expect(
+              tester.takeException(),
+              isNull,
+              reason: '${key.keyLabel} after "$typed"',
+            );
+            expect(code.value, typed);
+            expect(_active(), typed.length.clamp(0, 3));
+          }
+        }
+      },
+    );
+  }
 }

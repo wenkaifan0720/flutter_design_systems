@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/widgets.dart';
 
 /// The shader that draws all light. A surface without light doesn't use it.
 ///
@@ -205,8 +206,10 @@ class AuroraNumbers {
   }
 }
 
-/// Whether the first frame waits for the shader: only on the web.
-bool auroraHoldsFirstFrame = kIsWeb;
+/// Whether the first frame waits for the shader: only on the web. A widget test
+/// doesn't wait, as time stands still there.
+bool auroraHoldsFirstFrame =
+    kIsWeb && WidgetsBinding.instance is WidgetsFlutterBinding;
 
 /// How long the first frame waits at most.
 Duration auroraFirstFrameHoldLimit = const Duration(seconds: 3);
