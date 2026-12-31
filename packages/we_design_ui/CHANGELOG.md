@@ -1,3 +1,9 @@
+## 1.2.0
+
+### Fixed
+
+- A menu no longer fails to open while the widget with the focus is being removed.
+
 ## 1.1.0
 
 ### Added
