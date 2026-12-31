@@ -19,6 +19,8 @@ void main() => checkPages(
   sizesUnless: const {
     '("studio-map-proof-3.pdf")':
         "a file's kind is written in cells, and an F is narrower than its own",
+    'marks have their middle at 24 ("Done")':
+        'a mark is a character, and a check is not in the middle of its cell',
     '"Search or ask': 'its slash is taller than the brackets round it',
   },
 );

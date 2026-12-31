@@ -150,6 +150,10 @@ void checkWalk({
   required String design,
   List<String> styles = const [],
 
+  /// Styles whose letters are so large that a phone has no room for them twice as
+  /// large, and why.
+  Map<String, String> notLarge = const {},
+
   /// Whether each look opens the page anew, instead of changing the one that stands.
   bool anew = false,
 }) {
@@ -215,7 +219,14 @@ void checkWalk({
             final row = looks[i];
             final room = rooms[row[1]], language = languages[row[2]];
             final (appearance, compact) = _modes[row[3]];
-            final style = styles.length > 1 ? styles[row[4]] : null;
+            var style = styles.length > 1 ? styles[row[4]] : null;
+            if (room.letters == 2 &&
+                room.width < 600 &&
+                notLarge.containsKey(style)) {
+              style = styles.firstWhere(
+                (other) => !notLarge.containsKey(other),
+              );
+            }
             final w = StintWords(language);
             final query = [
               'page=${state.page}',

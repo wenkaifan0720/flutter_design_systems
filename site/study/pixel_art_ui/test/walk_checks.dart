@@ -10,4 +10,5 @@ void main() => checkWalk(
   loadFonts: pixelLoadFonts,
   design: 'pixel_art_ui',
   styles: siteStyles.keys.toList(),
+  notLarge: const {'chunky': 'its letters are half as large again already'},
 );
