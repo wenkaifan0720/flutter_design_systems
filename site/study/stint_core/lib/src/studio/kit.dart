@@ -569,6 +569,22 @@ abstract class StudioKit {
     ],
   );
 
+  /// [child], a list whose rows open beside it, where a system's arrow keys
+  /// choose a row of such a list: the [ids] of its rows from the top, the one
+  /// that is [open], what opens another, and what a row is called. Each row is an
+  /// [arrowsRow].
+  Widget arrowsList(
+    BuildContext context, {
+    required List<String> ids,
+    required String? open,
+    required ValueChanged<String> onOpen,
+    required String Function(String id) nameOf,
+    required Widget child,
+  }) => child;
+
+  /// The [row] of [id] in an [arrowsList], and [row] itself anywhere else.
+  Widget arrowsRow(BuildContext context, String id, Widget row) => row;
+
   /// A list of what is done, for a look that tells it apart from what is still
   /// to do.
   Widget settled(Widget list) => list;

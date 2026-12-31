@@ -2585,6 +2585,7 @@ class GlassListRow extends StatefulWidget {
     this.selected = false,
     this.enabled = true,
     this.semanticLabel,
+    this.focusNode,
     this.brightness,
   });
 
@@ -2627,6 +2628,9 @@ class GlassListRow extends StatefulWidget {
 
   /// What a screen reader reads instead of the text.
   final String? semanticLabel;
+
+  /// Its focus, while [onTap] is set. In a list whose rows the arrow keys choose, give it the one of its `RawListSelectionItem` of ui_core.
+  final FocusNode? focusNode;
 
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
@@ -2836,6 +2840,7 @@ class _GlassListRowState extends State<GlassListRow>
         : RawButton(
             reach: rowReach,
             onPressed: tap == null ? null : _tap,
+            focusNode: widget.focusNode,
             selected: selected,
             semanticSelected: selected,
             semanticLabel: widget.semanticLabel,

@@ -9,6 +9,7 @@
 - **A segmented control chooses the segment the press is let go on**, as on a Mac and an iPhone. Pressed on one and dragged to another, it chose
   none.
 - **With a Mac's sizes a stepper held with the mouse steps as a Mac's**: at once, again after half a second, then ten times a second.
+- **New: `GlassListRow.focusNode`**, so that the rows of a list of your own can stand in ui_core's `RawListSelection`, where the arrow keys choose.
 - **In a `GlassSidebar` and a `GlassColumnList` the arrow keys choose**, as in a Mac's and an iPad's lists: Up and Down the row above or below,
   Option with them the first or the last, a letter one that starts with it. Tab comes to the list once, at the chosen row, and a click of the
   mouse gives it the keyboard. The arrows moved a ring, and Return chose. `onChanged` is called for every arrow.

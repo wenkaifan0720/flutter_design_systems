@@ -8,6 +8,24 @@ abstract interface class _HasRows {
   List<Widget> rowsIn(BuildContext context);
 }
 
+/// A list whose rows the arrow keys choose, as a Mac's and an iPad's.
+class _ArrowsList extends InheritedWidget {
+  const _ArrowsList({required super.child});
+
+  @override
+  bool updateShouldNotify(_ArrowsList old) => false;
+}
+
+/// What such a list gives a row of it.
+class _ArrowsRow extends InheritedWidget {
+  const _ArrowsRow(this.on, {required super.child});
+
+  final RawListSelectionItemDetails on;
+
+  @override
+  bool updateShouldNotify(_ArrowsRow old) => on.focusNode != old.on.focusNode || on.press != old.on.press;
+}
+
 /// A row of a list: a task, a chat, a file, a teammate.
 class _Row extends StatelessWidget implements _Bleeds {
   const _Row({
@@ -42,6 +60,7 @@ class _Row extends StatelessWidget implements _Bleeds {
     final under = largeText(context) && trailing != null && act == null;
     final end = [if (!under) ?trailing, if (act != null) const StintRowSpace()];
     final edge = EdgeInsetsDirectional.only(end: faced ? _inset(context).right : 0);
+    final arrows = context.dependOnInheritedWidgetOfExactType<_ArrowsRow>()?.on;
     // What can be pressed on a row is heard, and pressed, by itself.
     final row = StintRow(
       reach: edge,
@@ -82,7 +101,8 @@ class _Row extends StatelessWidget implements _Bleeds {
         },
         // Beside the page it opens a row is marked; on a phone the circle at its start says it is picked.
         selected: selected && !context.isPhone,
-        onTap: onPressed,
+        focusNode: arrows?.focusNode,
+        onTap: arrows?.press ?? onPressed,
       ),
     );
     return faced ? Padding(padding: edge, child: row) : row;
