@@ -72,7 +72,8 @@
 - **On a phone and an iPad a large title and the `subtitle` under it stand where Apple's do**, seven points lower. The bar is as high as before, so nothing
   under it moves. On an iPad the two threw an error in a debug build.
 - **With `titleInRow` a large title over a `subtitle` is 22 points, as Apple's**, so that both fit the row of the buttons. It was 34. A title
-  alone still is.
+  alone still is. A title too long for the row is drawn smaller and the subtitle keeps its size. With larger text both grow by four points at the
+  most.
 - **New: `GlassTextStyles`**, Apple's text styles from large title to caption, a phone's or a Mac's.
 - **New: `RawHoldRegion`** tells when a button is held and let go, for a voice message that is recorded while a finger is down.
 - **An icon in a `DefaultGlassTextTone` is as faint as the words beside it.** It stayed in the full colour.

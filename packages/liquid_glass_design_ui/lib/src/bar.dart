@@ -3227,56 +3227,71 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     final size = _inRow && subtitle != null
         ? GlassNavigationBar._overSubtitle
         : GlassNavigationBar._largeWords;
-    Widget words = Semantics(
-      header: true,
-      child: DefaultTextStyle.merge(
+    // Measured on Apple's: with larger text both lines in the row grow by as many points as words of 17 do, by 4 at the most.
+    final more = _inRow
+        ? (glassScreenText(context).scale(17) - 17).clamp(0.0, 4.0)
+        : null;
+    Widget line(double size, FontWeight weight, Color ink, Widget words) {
+      final styled = DefaultTextStyle.merge(
         style: TextStyle(
           fontSize: size,
-          fontWeight: FontWeight.w700,
+          fontWeight: weight,
           height: _TitleLines.line(size),
           leadingDistribution: TextLeadingDistribution.even,
           color: ink,
         ),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        child: subtitle == null
-            ? title
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  title,
-                  // Measured on Apple's: 11 points in the subtitle grey, its line 2.67 into the title's, in the row 1.
-                  Transform.translate(
-                    offset: Offset(0, _inRow ? -1 : -2.67),
-                    child: DefaultTextStyle.merge(
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w400,
-                        height: _TitleLines.line(11),
-                        leadingDistribution: TextLeadingDistribution.even,
-                        color: soft,
-                      ),
-                      child: subtitle,
-                    ),
-                  ),
-                ],
+        child: words,
+      );
+      return more == null
+          ? styled
+          : Builder(
+              builder: (context) => MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: TextScaler.linear(1 + more / size)),
+                child: styled,
               ),
-      ),
-    );
-    if (_inRow) {
-      final full = words;
-      words = LayoutBuilder(
-        builder: (context, room) => FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: AlignmentDirectional.centerStart,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: room.maxWidth / _leastLarge),
-            child: full,
+            );
+    }
+
+    var name = line(size, FontWeight.w700, ink, title);
+    if (more != null) {
+      // Too long, it is drawn smaller in the middle of its line, and a subtitle under it stays as it is.
+      final full = name, high = (size + more) * _TitleLines.line(size);
+      name = LayoutBuilder(
+        builder: (context, room) => ConstrainedBox(
+          constraints: BoxConstraints(minHeight: high.floorToDouble()),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: room.maxWidth / _leastLarge,
+              ),
+              child: full,
+            ),
           ),
         ),
       );
     }
+    final words = Semantics(
+      header: true,
+      child: subtitle == null
+          ? name
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                name,
+                // Measured on Apple's: 11 points in the subtitle grey, its line 2.67 into the title's, in the row 1.
+                Transform.translate(
+                  offset: Offset(0, _inRow ? -1 : -2.67),
+                  child: line(11, FontWeight.w400, soft, subtitle),
+                ),
+              ],
+            ),
+    );
     // Pulled down, it comes down with the page too ("Inbox" 128 to 324.67 as the list goes 196.67); in the row it stays there as well.
     final up = _inRow ? 0.0 : _offset;
     return ListenableBuilder(
