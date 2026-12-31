@@ -317,7 +317,7 @@ class _RingPainter extends CustomPainter {
 /// ```dart
 /// const ClaySpinner(semanticLabel: 'Loading habits')
 /// ```
-class ClaySpinner extends StatefulWidget {
+class ClaySpinner extends StatelessWidget {
   /// A spinner with a width of [size].
   const ClaySpinner({
     super.key,
@@ -340,38 +340,15 @@ class ClaySpinner extends StatefulWidget {
   final ClayStyle? style;
 
   @override
-  State<ClaySpinner> createState() => _ClaySpinnerState();
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(DoubleProperty('size', size));
-  }
-}
-
-class _ClaySpinnerState extends State<ClaySpinner>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _turn = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1400),
-  )..repeat();
-
-  @override
-  void dispose() {
-    _turn.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([widget.style, theme.spinnerStyle], const {});
+    final layered = RawStyleOf([style, theme.spinnerStyle], const {});
     final still = rawReduceMotionOf(context);
-    final s = layered.squareOf(widget.size);
+    final s = layered.squareOf(size);
     final ball = s * 0.32;
     return Semantics(
-      label: widget.semanticLabel,
+      label: semanticLabel,
       // A ball stays round where a column would stretch it.
       child: Align(
         alignment: AlignmentDirectional.centerStart,
@@ -391,14 +368,15 @@ class _ClaySpinnerState extends State<ClaySpinner>
               RawCorner.full,
               alwaysRound: true,
             ),
-            child: AnimatedBuilder(
-              animation: _turn,
-              builder: (context, _) {
-                final a = still ? -math.pi / 2 : _turn.value * 2 * math.pi;
+            child: RawLoopBuilder(
+              time: const Duration(milliseconds: 1400),
+across: s,
+              builder: (context, turn, _) {
+                final a = still ? -math.pi / 2 : turn * 2 * math.pi;
                 final r = (s - ball) / 2 - 2;
                 final o = Offset(math.cos(a) * r, math.sin(a) * r);
                 final pulse = still
-                    ? 0.6 + 0.4 * math.sin(_turn.value * 2 * math.pi).abs()
+                    ? 0.6 + 0.4 * math.sin(turn * 2 * math.pi).abs()
                     : 1.0;
                 return Transform.translate(
                   offset: o,
@@ -424,5 +402,11 @@ class _ClaySpinnerState extends State<ClaySpinner>
         ),
       ),
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DoubleProperty('size', size));
   }
 }

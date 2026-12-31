@@ -8,7 +8,7 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'progress.dart' show SpectrumRunsInSight;
+import '../surface/sight.dart';
 
 // The coloured light of a prompt field. Not exported.
 
@@ -298,7 +298,7 @@ class _LightTween extends Tween<SpectrumPromptLight> {
 
 /// The background of a prompt field, with [light]. Its spots move while
 /// [isBusy].
-class SpectrumPromptGlow extends StatefulWidget {
+class SpectrumPromptGlow extends StatelessWidget {
   /// A background for [child].
   const SpectrumPromptGlow({
     super.key,
@@ -329,27 +329,13 @@ class SpectrumPromptGlow extends StatefulWidget {
   final Widget child;
 
   @override
-  State<SpectrumPromptGlow> createState() => _SpectrumPromptGlowState();
-}
-
-class _SpectrumPromptGlowState extends State<SpectrumPromptGlow>
-    with SingleTickerProviderStateMixin, SpectrumRunsInSight {
-  // Up and down in two seconds, rocking in three, stretching in four.
-  @override
-  Duration get turnTime => const Duration(seconds: 12);
-
-  @override
-  bool get hasValue => !widget.isBusy;
-
-  @override
   Widget build(BuildContext context) {
     final still = rawReduceMotionOf(context);
-    final hasRing = widget.hasRing, radius = widget.radius;
     return TweenAnimationBuilder<SpectrumPromptLight>(
-      tween: _LightTween(end: widget.light),
+      tween: _LightTween(end: light),
       duration: still ? Duration.zero : const Duration(milliseconds: 700),
       curve: const Cubic(0.32, 0.72, 0, 1),
-      child: widget.child,
+      child: child,
       builder: (context, light, child) => CustomPaint(
         painter: _GroundPainter(light, hasRing: hasRing, radius: radius),
         child: Padding(
@@ -361,10 +347,16 @@ class _SpectrumPromptGlowState extends State<SpectrumPromptGlow>
                   child: RepaintBoundary(
                     child: ClipRRect(
                       clipper: _FieldClipper(radius),
-                      child: CustomPaint(
-                        painter: _CloudPainter(
-                          light,
-                          widget.isBusy && !still ? run : null,
+                      // Up and down in two seconds, rocking in three, stretching
+                      // in four.
+                      child: RawLoopBuilder(
+                        time: const Duration(seconds: 12),
+                        running: isBusy && !still && SpectrumSight.of(context),
+                        builder: (context, turn, _) => CustomPaint(
+                          painter: _CloudPainter(
+                            light,
+                            isBusy && !still ? turn : null,
+                          ),
                         ),
                       ),
                     ),
@@ -376,7 +368,7 @@ class _SpectrumPromptGlowState extends State<SpectrumPromptGlow>
                     painter: _EdgePainter(
                       light,
                       radius: radius,
-                      outline: widget.outline,
+                      outline: outline,
                     ),
                   ),
                 ),
@@ -534,10 +526,10 @@ class _GroundPainter extends CustomPainter {
 
 // Three soft clouds at the foot, which drift while an answer is written.
 class _CloudPainter extends CustomPainter {
-  _CloudPainter(this.light, this.clock) : super(repaint: clock);
+  _CloudPainter(this.light, this.clock);
 
   final SpectrumPromptLight light;
-  final Animation<double>? clock;
+  final double? clock;
 
   // Where each cloud's middle is and how far it reaches, as shares of the
   // layer.
@@ -551,7 +543,7 @@ class _CloudPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final layer = (Offset.zero & size).inflate(44);
     if (clock case final running?) {
-      final seconds = running.value * 12;
+      final seconds = running * 12;
       final up = seconds % 2 / 2,
           rock = seconds % 3 / 3,
           wide = seconds % 4 / 4;

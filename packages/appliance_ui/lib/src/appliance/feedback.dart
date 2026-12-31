@@ -27,7 +27,7 @@ bool _still(BuildContext context) => rawReduceMotionOf(context);
 /// ```dart
 /// ApplianceProgressBar(value: 0.4, semanticLabel: 'Uploading')
 /// ```
-class ApplianceProgressBar extends StatefulWidget {
+class ApplianceProgressBar extends StatelessWidget {
   /// A bar with [value], or one that moves without it.
   const ApplianceProgressBar({
     super.key,
@@ -53,77 +53,34 @@ class ApplianceProgressBar extends StatefulWidget {
   final ApplianceStyle? style;
 
   @override
-  State<ApplianceProgressBar> createState() => _ApplianceProgressBarState();
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(DoubleProperty('value', value, defaultValue: null));
-  }
-}
-
-class _ApplianceProgressBarState extends State<ApplianceProgressBar>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _sweep = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1400),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _run();
-  }
-
-  @override
-  void didUpdateWidget(ApplianceProgressBar old) {
-    super.didUpdateWidget(old);
-    _run();
-  }
-
-  void _run() {
-    final sweeping = widget.value == null && !_still(context);
-    if (sweeping && !_sweep.isAnimating) {
-      _sweep.repeat();
-    } else if (!sweeping && _sweep.isAnimating) {
-      _sweep.stop();
-    }
-  }
-
-  @override
-  void dispose() {
-    _sweep.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([widget.style, theme.progressStyle], const {});
-    final value = widget.value;
+    final layered = RawStyleOf([style, theme.progressStyle], const {});
+    final value = this.value;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     // A style's sizes hold the slot: its height, and a width of its own.
-    final box = layered.sizeOf(Size(double.infinity, widget.height));
+    final box = layered.sizeOf(Size(double.infinity, height));
     return RawProgressSemantics(
-      semanticLabel: widget.semanticLabel,
+      semanticLabel: semanticLabel,
       value: value,
       child: LimitedBox(
         maxWidth: box.width.isFinite ? box.width : 160,
         child: SizedBox(
           width: box.width,
           height: box.height,
-          child: AnimatedBuilder(
-            animation: _sweep,
-            builder: (context, _) => CustomPaint(
+          child: RawLoopBuilder(
+            time: const Duration(milliseconds: 1400),
+            running: value == null && !_still(context),
+            builder: (context, turn, _) => CustomPaint(
               painter: _SlotBarPainter(
                 slot: layered.backgroundColor ?? c.slot,
                 light: layered.foregroundColor ?? c.signal,
                 shade: c.highlight,
                 from: value == null
-                    ? (_still(context) ? 0 : _sweep.value * 1.4 - 0.4)
+                    ? (_still(context) ? 0 : turn * 1.4 - 0.4)
                     : 0,
-                to: value ?? (_still(context) ? 0.5 : _sweep.value * 1.4),
+                to: value ?? (_still(context) ? 0.5 : turn * 1.4),
                 rtl: rtl,
               ),
             ),
@@ -131,6 +88,12 @@ class _ApplianceProgressBarState extends State<ApplianceProgressBar>
         ),
       ),
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DoubleProperty('value', value, defaultValue: null));
   }
 }
 
@@ -208,7 +171,7 @@ class _SlotBarPainter extends CustomPainter {
 /// ```dart
 /// ApplianceProgressRing(value: 0.7, semanticLabel: 'Saving')
 /// ```
-class ApplianceProgressRing extends StatefulWidget {
+class ApplianceProgressRing extends StatelessWidget {
   /// A ring with [value], or one that turns without it.
   const ApplianceProgressRing({
     super.key,
@@ -238,74 +201,38 @@ class ApplianceProgressRing extends StatefulWidget {
   final ApplianceStyle? style;
 
   @override
-  State<ApplianceProgressRing> createState() => _ApplianceProgressRingState();
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(DoubleProperty('value', value, defaultValue: null));
-  }
-}
-
-class _ApplianceProgressRingState extends State<ApplianceProgressRing>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _turn = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1100),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _run();
-  }
-
-  @override
-  void didUpdateWidget(ApplianceProgressRing old) {
-    super.didUpdateWidget(old);
-    _run();
-  }
-
-  void _run() {
-    final turning = widget.value == null && !_still(context);
-    if (turning && !_turn.isAnimating) {
-      _turn.repeat();
-    } else if (!turning && _turn.isAnimating) {
-      _turn.stop();
-    }
-  }
-
-  @override
-  void dispose() {
-    _turn.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([widget.style, theme.progressStyle], const {});
-    final value = widget.value;
+    final layered = RawStyleOf([style, theme.progressStyle], const {});
+    final value = this.value;
     return RawProgressSemantics(
-      semanticLabel: widget.semanticLabel,
+      semanticLabel: semanticLabel,
       value: value,
       child: SizedBox.square(
-        dimension: layered.squareOf(widget.size),
-        child: AnimatedBuilder(
-          animation: _turn,
-          builder: (context, _) => CustomPaint(
+        dimension: layered.squareOf(size),
+        child: RawLoopBuilder(
+          time: const Duration(milliseconds: 1100),
+across: layered.squareOf(size),
+          running: value == null && !_still(context),
+          builder: (context, turn, _) => CustomPaint(
             painter: _RingPainter(
               slot: layered.backgroundColor ?? c.slot,
               light: layered.foregroundColor ?? c.signal,
-              stroke: widget.stroke,
-              start: value == null ? _turn.value * 2 * math.pi : 0,
+              stroke: stroke,
+              start: value == null ? turn * 2 * math.pi : 0,
               sweep: value == null ? math.pi / 2 : value * 2 * math.pi,
             ),
           ),
         ),
       ),
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DoubleProperty('value', value, defaultValue: null));
   }
 }
 
@@ -365,7 +292,7 @@ class _RingPainter extends CustomPainter {
 /// ```dart
 /// const ApplianceSkeleton(width: 160, height: 14)
 /// ```
-class ApplianceSkeleton extends StatefulWidget {
+class ApplianceSkeleton extends StatelessWidget {
   /// A placeholder of [width] and [height].
   const ApplianceSkeleton({
     super.key,
@@ -392,70 +319,45 @@ class ApplianceSkeleton extends StatefulWidget {
   final ApplianceStyle? style;
 
   @override
-  State<ApplianceSkeleton> createState() => _ApplianceSkeletonState();
-}
-
-class _ApplianceSkeletonState extends State<ApplianceSkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _breath = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1600),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_still(context)) {
-      _breath.stop();
-    } else if (!_breath.isAnimating) {
-      _breath.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _breath.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
-    final look = RawStyleOf([widget.style, theme.progressStyle], const {});
+    final look = RawStyleOf([style, theme.progressStyle], const {});
     final plate = look.backgroundColor ?? c.trough;
     // A style's corners, or the plate's own: a small key's tightest, or a
     // disc.
     final own = applianceTightCorner(
       theme,
-      math.min(ApplianceSpacing.tight, widget.height / 2),
+      math.min(ApplianceSpacing.tight, height / 2),
     );
     final outer = applianceOuterCorners(
       theme,
       look,
-      widget.circle ? widget.height / 2 : own,
+      circle ? height / 2 : own,
       Directionality.of(context),
     );
     final side = look.side;
     return ExcludeSemantics(
-      child: AnimatedBuilder(
-        animation: _breath,
-        builder: (context, _) => LimitedBox(
-          maxWidth: widget.width ?? 160,
+      child: RawLoopBuilder(
+        time: const Duration(milliseconds: 1600),
+        running: !_still(context),
+        reverse: true,
+        builder: (context, breath, _) => LimitedBox(
+          maxWidth: width ?? 160,
           child: Container(
-            width: widget.width ?? double.infinity,
-            height: widget.height,
+            width: width ?? double.infinity,
+            height: height,
             decoration: RawBoxDecoration(
               color: Color.lerp(
                 plate,
                 c.well,
-                Curves.easeInOut.transform(_breath.value) * 0.45,
+                Curves.easeInOut.transform(breath) * 0.45,
               ),
-              shape: widget.circle && outer == null
+              shape: circle && outer == null
                   ? BoxShape.circle
                   : BoxShape.rectangle,
               borderRadius:
-                  outer ?? (widget.circle ? null : BorderRadius.circular(own)),
+                  outer ?? (circle ? null : BorderRadius.circular(own)),
               border: side == null
                   ? Border(
                       top: BorderSide(

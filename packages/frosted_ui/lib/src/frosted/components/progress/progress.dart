@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/widgets.dart';
 
 import '../../chrome_metrics.dart';
@@ -520,7 +519,7 @@ class FrostedSkeleton extends StatelessWidget {
 }
 
 /// One placeholder with its light.
-class _Bone extends StatefulWidget {
+class _Bone extends StatelessWidget {
   const _Bone({
     required this.width,
     required this.height,
@@ -540,83 +539,32 @@ class _Bone extends StatefulWidget {
   final Color light;
 
   @override
-  State<_Bone> createState() => _BoneState();
-}
-
-class _BoneState extends State<_Bone> with SingleTickerProviderStateMixin {
-  static const _period = Duration(milliseconds: 1600);
-
-  /// When the first placeholder on the page appeared, so that all have their
-  /// light at the same place. It starts anew when none is left.
-  static Duration? _epoch;
-  static int _shown = 0;
-
-  late final AnimationController _light = AnimationController(
-    vsync: this,
-    duration: _period,
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    _shown++;
-  }
-
-  // The light runs while anything moves, in phase with the page's other
-  // bones, and rests at its start when nothing does. Called from build:
-  // iOS's Reduce Motion builds this again but calls no
-  // didChangeDependencies.
-  void _sync() {
-    if (FrostedMotion.of(context).moves) {
-      if (!_light.isAnimating) {
-        final now = SchedulerBinding.instance.currentSystemFrameTimeStamp;
-        final since = now - (_epoch ??= now);
-        _light.value =
-            (since.inMicroseconds % _period.inMicroseconds) /
-            _period.inMicroseconds;
-        _light.repeat();
-      }
-    } else if (_light.isAnimating || _light.value != 0) {
-      _light.stop();
-      _light.value = 0;
-    }
-  }
-
-  @override
-  void dispose() {
-    if (--_shown == 0) _epoch = null;
-    _light.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    _sync();
+    final moves = FrostedMotion.of(context).moves;
     final block = DecoratedBox(
       decoration: ShapeDecoration(
-        shape: widget.shape.copyWith(side: BorderSide(color: widget.edge)),
-        color: widget.color,
+        shape: shape.copyWith(side: BorderSide(color: edge)),
+        color: color,
       ),
       child: LimitedBox(
-        maxWidth: widget.width ?? 160,
-        child: SizedBox(
-          width: widget.width ?? double.infinity,
-          height: widget.height,
-        ),
+        maxWidth: width ?? 160,
+        child: SizedBox(width: width ?? double.infinity, height: height),
       ),
     );
     return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: _light,
+      child: RawLoopBuilder(
+        time: const Duration(milliseconds: 1600),
+        // The light is at the same place in all on a page.
+        together: true,
+        running: moves,
         child: block,
-        builder: (context, block) {
-          final moving = _light.isAnimating;
-          if (!moving) return block!;
-          final x = -1.5 + 3 * _light.value;
+        builder: (context, turn, block) {
+          if (!moves) return block!;
+          final x = -1.5 + 3 * turn;
           return ClipPath(
-            clipper: ShapeBorderClipper(shape: widget.shape),
+            clipper: ShapeBorderClipper(shape: shape),
             child: CustomPaint(
-              foregroundPainter: _MovingLight(widget.light, x),
+              foregroundPainter: _MovingLight(light, x),
               child: block,
             ),
           );

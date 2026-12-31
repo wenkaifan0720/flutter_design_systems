@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -293,7 +292,7 @@ class AntSkeleton extends StatelessWidget {
   }
 }
 
-class _Grey extends StatefulWidget {
+class _Grey extends StatelessWidget {
   const _Grey(
     this.part, {
     required this.width,
@@ -308,59 +307,9 @@ class _Grey extends StatefulWidget {
   final bool active;
 
   @override
-  State<_Grey> createState() => _GreyState();
-}
-
-class _GreyState extends State<_Grey> with SingleTickerProviderStateMixin {
-  // Every one is at the same moment of the same 1.4 s.
-  static const _turn = 1400;
-  late final Ticker _ticker = createTicker(_step);
-  final ValueNotifier<double> _at = ValueNotifier(0);
-  bool _runs = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _aim();
-  }
-
-  @override
-  void didUpdateWidget(_Grey old) {
-    super.didUpdateWidget(old);
-    _aim();
-  }
-
-  void _aim() {
-    final runs =
-        widget.active && !rawReduceMotionOf(context) && AntSight.of(context);
-    if (runs == _runs) return;
-    _runs = runs;
-    if (runs) {
-      _ticker.start();
-    } else {
-      _ticker.stop();
-      _at.value = 0;
-    }
-  }
-
-  void _step(Duration _) {
-    final box = context.findRenderObject();
-    if (box is! RenderBox || !antInView(box)) return;
-    final now = SchedulerBinding.instance.currentFrameTimeStamp.inMilliseconds;
-    _at.value = Curves.ease.transform(now % _turn / _turn);
-  }
-
-  @override
-  void dispose() {
-    _ticker.dispose();
-    _at.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final part = widget.part;
     final c = part.colors;
+    final runs = active && !rawReduceMotionOf(context) && AntSight.of(context);
     final low =
         part.look.backgroundColor ??
         (part.isMobile
@@ -369,20 +318,25 @@ class _GreyState extends State<_Grey> with SingleTickerProviderStateMixin {
     return LimitedBox(
       maxWidth: 160,
       child: SizedBox(
-        width: widget.width ?? double.infinity,
-        height: widget.height,
-        child: CustomPaint(
-          painter: _Light(
-            at: _at,
-            low: low,
-            high: !_runs
-                ? low
-                : part.isMobile
-                ? const Color.fromRGBO(129, 129, 129, 0.24)
-                : c.fill,
-            corners:
-                part.look.borderRadius?.resolve(part.direction) ??
-                BorderRadius.circular(widget.radius),
+        width: width ?? double.infinity,
+        height: height,
+        child: RawLoopBuilder(
+          time: const Duration(milliseconds: 1400),
+          together: true,
+          running: runs,
+          builder: (context, turn, _) => CustomPaint(
+            painter: _Light(
+              at: Curves.ease.transform(turn),
+              low: low,
+              high: !runs
+                  ? low
+                  : part.isMobile
+                  ? const Color.fromRGBO(129, 129, 129, 0.24)
+                  : c.fill,
+              corners:
+                  part.look.borderRadius?.resolve(part.direction) ??
+                  BorderRadius.circular(radius),
+            ),
           ),
         ),
       ),
@@ -398,9 +352,9 @@ class _Light extends CustomPainter {
     required this.low,
     required this.high,
     required this.corners,
-  }) : super(repaint: at);
+  });
 
-  final ValueListenable<double> at;
+  final double at;
   final Color low, high;
   final BorderRadius corners;
 
@@ -410,7 +364,7 @@ class _Light extends CustomPainter {
     if (low == high) return canvas.drawRRect(box, Paint()..color = low);
     // The canvas moves and not the gradient, which a browser would keep once for
     // every place.
-    final moved = Offset(-3 * size.width * (1 - at.value), 0);
+    final moved = Offset(-3 * size.width * (1 - at), 0);
     canvas
       ..save()
       ..translate(moved.dx, 0)

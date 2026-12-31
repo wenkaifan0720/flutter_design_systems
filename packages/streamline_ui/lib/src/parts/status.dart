@@ -398,7 +398,7 @@ class _Porthole extends CustomPainter {
 /// ```
 ///
 /// {@category Feedback}
-class StreamlineSpinner extends StatefulWidget {
+class StreamlineSpinner extends StatelessWidget {
   /// A spinner of [size].
   const StreamlineSpinner({
     super.key,
@@ -418,57 +418,32 @@ class StreamlineSpinner extends StatefulWidget {
   final StreamlineStyle? style;
 
   @override
-  State<StreamlineSpinner> createState() => _SpinnerState();
-}
-
-class _SpinnerState extends State<StreamlineSpinner>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _chase = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1100),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final still = rawReduceMotionOf(context);
-    if (still && _chase.isAnimating) {
-      _chase
-        ..stop()
-        ..value = 0;
-    } else if (!still && !_chase.isAnimating) {
-      _chase.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _chase.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => dressed(context, [
-    widget.style,
+    style,
     StreamlineTheme.of(context).spinnerStyle,
   ], _build);
 
-  Widget _build(BuildContext context) => RawProgress(
-    semanticLabel: widget.semanticLabel,
-    builder: (context, _) {
-      final m = Metal.of(context);
-      return RepaintBoundary(
-        child: SizedBox.square(
-          dimension: widget.size,
-          child: AnimatedBuilder(
-            animation: _chase,
-            builder: (context, _) =>
-                StreamlinePaint(painter: _Ring(m, _chase.value)),
+  Widget _build(BuildContext context) {
+    final still = rawReduceMotionOf(context);
+    return RawProgress(
+      semanticLabel: semanticLabel,
+      builder: (context, _) {
+        final m = Metal.of(context);
+        return RepaintBoundary(
+          child: SizedBox.square(
+            dimension: size,
+            child: RawLoopBuilder(
+              time: const Duration(milliseconds: 1100),
+              running: !still,
+              across: size,
+              builder: (context, chase, _) =>
+                  StreamlinePaint(painter: _Ring(m, still ? 0 : chase)),
+            ),
           ),
-        ),
-      );
-    },
-  );
+        );
+      },
+    );
+  }
 }
 
 class _Ring extends CustomPainter {

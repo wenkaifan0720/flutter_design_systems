@@ -713,53 +713,27 @@ class _RenderRuledPage extends RenderBox
 }
 
 /// The row of dots that shows that something is loading.
-class _Leader extends StatefulWidget {
+class _Leader extends StatelessWidget {
   const _Leader();
 
   @override
-  State<_Leader> createState() => _LeaderState();
-}
-
-class _LeaderState extends State<_Leader> with SingleTickerProviderStateMixin {
-  late final AnimationController _draw = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1800),
-  );
-
-  // Run from build: iOS's Reduce Motion comes as a build, never as
-  // didChangeDependencies (LedgerMotion.isReduced).
-  void _sync() {
-    if (LedgerMotion.isReduced(context)) {
-      if (_draw.isAnimating || _draw.value != 1) {
-        _draw
-          ..stop()
-          ..value = 1;
-      }
-    } else if (!_draw.isAnimating) {
-      _draw.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _draw.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    _sync();
+    final still = LedgerMotion.isReduced(context);
     final t = context.ledgerTheme;
-    return CustomPaint(
-      size: const Size(
-        LedgerChromeMetrics.loadingLeader,
-        2 * LedgerChromeMetrics.leaderCentre,
-      ),
-      painter: _DrawnLeader(
-        _draw,
-        t.textSecondary,
-        t.marks.leader,
-        rtl: Directionality.of(context) == TextDirection.rtl,
+    return RawLoopBuilder(
+      time: const Duration(milliseconds: 1800),
+      running: !still,
+      builder: (context, drawn, _) => CustomPaint(
+        size: const Size(
+          LedgerChromeMetrics.loadingLeader,
+          2 * LedgerChromeMetrics.leaderCentre,
+        ),
+        painter: _DrawnLeader(
+          still ? 1 : drawn,
+          t.textSecondary,
+          t.marks.leader,
+          rtl: Directionality.of(context) == TextDirection.rtl,
+        ),
       ),
     );
   }
@@ -767,10 +741,9 @@ class _LeaderState extends State<_Leader> with SingleTickerProviderStateMixin {
 
 /// Paints the first dots, up to [drawn].
 class _DrawnLeader extends CustomPainter {
-  _DrawnLeader(this.drawn, this.color, this.leader, {required this.rtl})
-    : super(repaint: drawn);
+  _DrawnLeader(this.drawn, this.color, this.leader, {required this.rtl});
 
-  final Animation<double> drawn;
+  final double drawn;
   final Color color;
   final LedgerLeader leader;
   final bool rtl;
@@ -783,7 +756,7 @@ class _DrawnLeader extends CustomPainter {
       _ => LedgerChromeMetrics.leaderPitch,
     };
     final dots = (size.width / pitch).floor();
-    final shown = drawn.value >= 1 ? dots : (drawn.value * (dots + 1)).floor();
+    final shown = drawn >= 1 ? dots : (drawn * (dots + 1)).floor();
     if (shown <= 0) return;
     canvas.save();
     if (rtl) {

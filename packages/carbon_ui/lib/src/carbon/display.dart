@@ -26,7 +26,7 @@ export 'package:ui_core/ui_core.dart' show RawMeterPart;
 /// ```
 ///
 /// {@category Feedback}
-class CarbonSpinner extends StatefulWidget {
+class CarbonSpinner extends StatelessWidget {
   /// A spinner that turns, or that shows [value].
   const CarbonSpinner({
     super.key,
@@ -56,72 +56,31 @@ class CarbonSpinner extends StatefulWidget {
   final CarbonStyle? style;
 
   @override
-  State<CarbonSpinner> createState() => _CarbonSpinnerState();
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(DoubleProperty('value', value, defaultValue: null));
-  }
-}
-
-class _CarbonSpinnerState extends State<CarbonSpinner>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _turn = AnimationController(
-    vsync: this,
-    // Carbon's `rotate`: a turn in 690 ms, linear.
-    duration: const Duration(milliseconds: 690),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _sync();
-  }
-
-  @override
-  void didUpdateWidget(CarbonSpinner old) {
-    super.didUpdateWidget(old);
-    _sync();
-  }
-
-  void _sync() {
-    final still = widget.value != null || rawReduceMotionOf(context);
-    if (still) {
-      _turn.stop();
-    } else if (!_turn.isAnimating) {
-      _turn.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _turn.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final theme = CarbonTheme.of(context);
     final words = RawWidgetsLocalizations.of(context);
-    final layered = RawStyleOf([widget.style, theme.spinnerStyle], const {});
-    final ink =
-        widget.color ?? layered.foregroundColor ?? theme.colors.interactive;
-    final v = widget.value;
+    final layered = RawStyleOf([style, theme.spinnerStyle], const {});
+    final ink = color ?? layered.foregroundColor ?? theme.colors.interactive;
+    final v = value;
     // Carbon's `Loading`: 88 (5.5rem), or 16 `small`.
-    final box = widget.size == null
+    final box = size == null
         ? carbonIndicatorSize(layered, const Size.square(88))
-        : Size.square(widget.size!);
+        : Size.square(size!);
     final small = box.shortestSide < 32;
     final track = layered.side;
     return RawProgressSemantics(
-      semanticLabel: widget.semanticLabel ?? words.loadingLabel,
+      semanticLabel: semanticLabel ?? words.loadingLabel,
       value: v,
       child: SizedBox.fromSize(
         size: box,
-        child: AnimatedBuilder(
-          animation: _turn,
-          builder: (context, _) => CustomPaint(
+        child: RawLoopBuilder(
+          time: // Carbon's `rotate`: a turn in 690 ms, linear.
+across: box.shortestSide,
+          const Duration(
+            milliseconds: 690,
+          ),
+          running: v == null && !rawReduceMotionOf(context),
+          builder: (context, turn, _) => CustomPaint(
             painter: _SpinPainter(
               color: ink,
               // Carbon's stroke: 10 of 100 (16 small), `interactive` over
@@ -136,13 +95,19 @@ class _CarbonSpinnerState extends State<CarbonSpinner>
                               )
                             : const Color(0x00000000)),
               share: v?.clamp(0.0, 1.0) ?? (small ? 0.48 : 0.81),
-              turn: v == null ? _turn.value : 0,
+              turn: v == null ? turn : 0,
               stroke: track?.width ?? box.shortestSide * (small ? 0.16 : 0.1),
             ),
           ),
         ),
       ),
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DoubleProperty('value', value, defaultValue: null));
   }
 }
 
@@ -1167,7 +1132,7 @@ class CarbonDescriptionList extends StatelessWidget {
 /// ```
 ///
 /// {@category Feedback}
-class CarbonSkeleton extends StatefulWidget {
+class CarbonSkeleton extends StatelessWidget {
   /// A placeholder of [width] by [height].
   const CarbonSkeleton({
     super.key,
@@ -1197,51 +1162,23 @@ class CarbonSkeleton extends StatefulWidget {
   final CarbonStyle? style;
 
   @override
-  State<CarbonSkeleton> createState() => _CarbonSkeletonState();
-}
-
-class _CarbonSkeletonState extends State<CarbonSkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _sweep = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 3000),
-  );
-  bool _still = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _still = rawReduceMotionOf(context);
-    if (_still) {
-      _sweep.stop();
-    } else if (!_sweep.isAnimating) {
-      _sweep.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _sweep.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final still = rawReduceMotionOf(context);
     final theme = CarbonTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([widget.style, theme.skeletonStyle], const {});
+    final layered = RawStyleOf([style, theme.skeletonStyle], const {});
     final given = layered.fixedSize;
     final height =
-        widget.height ?? carbonIndicatorSize(layered, const Size(0, 16)).height;
-    final width = widget.round
+        this.height ?? carbonIndicatorSize(layered, const Size(0, 16)).height;
+    final width = round
         ? height
-        : widget.width ??
+        : this.width ??
               (given != null && given.width.isFinite ? given.width : null);
     final outline = carbonShaped(layered)
         ? carbonStyledDecoration(
             theme,
             layered,
-            CarbonDecoration(round: widget.round),
+            CarbonDecoration(round: round),
             corners: const RawCorners.all(RawCorner.small),
             size: Size(width ?? 160, height),
           )
@@ -1251,19 +1188,23 @@ class _CarbonSkeletonState extends State<CarbonSkeleton>
       child: SizedBox(
         width: width ?? double.infinity,
         height: height,
-        child: CustomPaint(
-          painter: _SkeletonPainter(
-            plane: layered.backgroundColor ?? c.skeletonBackground,
-            element: layered.foregroundColor ?? c.skeletonElement,
-            sweep: _still ? null : _sweep,
-            round: widget.round,
-            outline: outline,
-            direction: Directionality.of(context),
+        child: RawLoopBuilder(
+          time: const Duration(milliseconds: 3000),
+          running: !still,
+          builder: (context, sweep, _) => CustomPaint(
+            painter: _SkeletonPainter(
+              plane: layered.backgroundColor ?? c.skeletonBackground,
+              element: layered.foregroundColor ?? c.skeletonElement,
+              sweep: still ? null : sweep,
+              round: round,
+              outline: outline,
+              direction: Directionality.of(context),
+            ),
           ),
         ),
       ),
     );
-    final label = widget.semanticLabel;
+    final label = semanticLabel;
     final sized = carbonSized(layered, block);
     return label == null
         ? ExcludeSemantics(child: sized)
@@ -1279,11 +1220,11 @@ class _SkeletonPainter extends CustomPainter {
     required this.round,
     this.outline,
     this.direction = TextDirection.ltr,
-  }) : super(repaint: sweep);
+  });
 
   final Color plane;
   final Color element;
-  final Animation<double>? sweep;
+  final double? sweep;
   final bool round;
   final CarbonDecoration? outline;
   final TextDirection direction;
@@ -1328,7 +1269,7 @@ class _SkeletonPainter extends CustomPainter {
     canvas.drawRect(rect, Paint()..color = plane);
     // Still (the platform's animations off), the element covers the block,
     // as Carbon's with `animation: none`.
-    final t = sweep?.value;
+    final t = sweep;
     final share = t == null ? 1.0 : _at(_widths, t);
     if (share > 0) {
       final opacity = t == null ? 1.0 : _at(_opacities, t);

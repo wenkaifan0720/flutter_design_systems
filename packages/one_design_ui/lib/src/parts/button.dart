@@ -656,7 +656,7 @@ class OneFootScope extends InheritedWidget {
 }
 
 /// Dots that turn, for work that goes on in a button.
-class OneTurning extends StatefulWidget {
+class OneTurning extends StatelessWidget {
   /// Dots in [color], on a circle that fits into [size].
   const OneTurning({super.key, required this.color, this.lead, this.size = 18});
 
@@ -670,45 +670,22 @@ class OneTurning extends StatefulWidget {
   final double size;
 
   @override
-  State<OneTurning> createState() => _OneTurningState();
-}
-
-class _OneTurningState extends State<OneTurning>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _turn = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1060),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (RawMotionScope.of(context) == RawMotionMode.full) {
-      if (!_turn.isAnimating) _turn.repeat();
-    } else {
-      _turn.stop();
-    }
-  }
-
-  @override
-  void dispose() {
-    _turn.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => SizedBox.square(
-    dimension: widget.size,
-    child: CustomPaint(
-      painter: _DotsPainter(_turn, widget.color, widget.lead ?? widget.color),
+    dimension: size,
+    child: RawLoopBuilder(
+      time: const Duration(milliseconds: 1060),
+      running: RawMotionScope.of(context) == RawMotionMode.full,
+      across: size,
+      builder: (context, turn, _) =>
+          CustomPaint(painter: _DotsPainter(turn, color, lead ?? color)),
     ),
   );
 }
 
 class _DotsPainter extends CustomPainter {
-  const _DotsPainter(this.turn, this.color, this.lead) : super(repaint: turn);
+  const _DotsPainter(this.turn, this.color, this.lead);
 
-  final Animation<double> turn;
+  final double turn;
   final Color color, lead;
 
   static const Curve _way = Cubic(0.36, 0.05, 0.3, 1);
@@ -716,12 +693,11 @@ class _DotsPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final middle = size.center(Offset.zero);
-    final way = turn.value * 2 * math.pi;
+    final way = turn * 2 * math.pi;
     // Nearest to the middle while the first is at the left; out and back in,
     // each on the same curve.
-    final half = _way.transform(turn.value * 2 % 1);
-    final far =
-        size.width * (0.17 + 0.228 * (turn.value < 0.5 ? half : 1 - half));
+    final half = _way.transform(turn * 2 % 1);
+    final far = size.width * (0.17 + 0.228 * (turn < 0.5 ? half : 1 - half));
     for (var i = 3; i >= 0; i--) {
       final at = math.pi + way - i * math.pi / 2;
       canvas.drawCircle(
@@ -734,5 +710,5 @@ class _DotsPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DotsPainter old) =>
-      color != old.color || lead != old.lead;
+      old.turn != turn || color != old.color || lead != old.lead;
 }

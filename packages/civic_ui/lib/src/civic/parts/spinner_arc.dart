@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 /// A turning spinner. With reduced motion it stands still.
-class CivicSpinnerArc extends StatefulWidget {
+class CivicSpinnerArc extends StatelessWidget {
   /// A spinner in [color].
   const CivicSpinnerArc({
     super.key,
@@ -28,57 +28,26 @@ class CivicSpinnerArc extends StatefulWidget {
   final Color ring;
 
   @override
-  State<CivicSpinnerArc> createState() => _CivicSpinnerArcState();
-}
-
-class _CivicSpinnerArcState extends State<CivicSpinnerArc>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _turn = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 1),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _run();
-  }
-
-  @override
-  void didUpdateWidget(CivicSpinnerArc old) {
-    super.didUpdateWidget(old);
-    if ((old.filled == null) != (widget.filled == null)) _run();
-  }
-
-  void _run() {
-    if (widget.filled != null || RawMotionPolicy.of(context).reduceMotion) {
-      _turn
-        ..stop()
-        ..value = 0;
-    } else if (!_turn.isAnimating) {
-      _turn.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _turn.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: CustomPaint(
-      size: Size.square(widget.size),
-      painter: _Arc(
-        turn: _turn,
-        color: widget.color,
-        ring: widget.ring,
-        filled: widget.filled,
-        rtl: Directionality.of(context) == TextDirection.rtl,
+  Widget build(BuildContext context) {
+    final still = filled != null || RawMotionPolicy.of(context).reduceMotion;
+    return RepaintBoundary(
+      child: RawLoopBuilder(
+        time: const Duration(seconds: 1),
+across: size,
+        running: !still,
+        builder: (context, turn, _) => CustomPaint(
+          size: Size.square(size),
+          painter: _Arc(
+            turn: still ? 0 : turn,
+            color: color,
+            ring: ring,
+            filled: filled,
+            rtl: Directionality.of(context) == TextDirection.rtl,
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _Arc extends CustomPainter {
@@ -88,9 +57,9 @@ class _Arc extends CustomPainter {
     required this.ring,
     required this.filled,
     required this.rtl,
-  }) : super(repaint: turn);
+  });
 
-  final Animation<double> turn;
+  final double turn;
   final Color color;
   final Color ring;
   final double? filled;
@@ -115,9 +84,7 @@ class _Arc extends CustomPainter {
     final share = filled;
     canvas.drawArc(
       box,
-      share != null
-          ? -math.pi / 2
-          : -math.pi / 2 + along * turn.value * 2 * math.pi,
+      share != null ? -math.pi / 2 : -math.pi / 2 + along * turn * 2 * math.pi,
       along * 2 * math.pi * (share?.clamp(0.0, 1.0) ?? 0.3),
       false,
       Paint()
@@ -130,6 +97,7 @@ class _Arc extends CustomPainter {
 
   @override
   bool shouldRepaint(_Arc old) =>
+      old.turn != turn ||
       old.color != color ||
       old.ring != ring ||
       old.filled != filled ||

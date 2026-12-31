@@ -382,7 +382,7 @@ class BrutalStateView extends StatelessWidget {
 /// ```dart
 /// const BrutalSpinner(semanticLabel: 'Paying')
 /// ```
-class BrutalSpinner extends StatefulWidget {
+class BrutalSpinner extends StatelessWidget {
   /// A spinner of this [size].
   const BrutalSpinner({
     super.key,
@@ -408,7 +408,35 @@ class BrutalSpinner extends StatefulWidget {
   final BrutalStyle? style;
 
   @override
-  State<BrutalSpinner> createState() => _BrutalSpinnerState();
+  Widget build(BuildContext context) {
+    final still = rawReduceMotionOf(context);
+    final theme = BrutalTheme.of(context);
+    final ink =
+        color ??
+        RawStyleOf([style, theme.spinnerStyle], const {}).foregroundColor ??
+        DefaultTextStyle.of(context).style.color ??
+        theme.colors.foreground;
+    final spinner = SizedBox.square(
+      dimension: RawStyleOf([
+        style,
+        theme.spinnerStyle,
+      ], const {}).squareOf(size),
+      child: RepaintBoundary(
+        child: RawLoopBuilder(
+          time: const Duration(milliseconds: 1100),
+across: size,
+          running: !still,
+          builder: (context, turn, _) => CustomPaint(
+            painter: _RunPainter(still ? 0 : turn, ink, theme.borderWidth),
+          ),
+        ),
+      ),
+    );
+    final label = semanticLabel;
+    return label == null
+        ? ExcludeSemantics(child: spinner)
+        : Semantics(label: label, liveRegion: true, child: spinner);
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -417,63 +445,10 @@ class BrutalSpinner extends StatefulWidget {
   }
 }
 
-class _BrutalSpinnerState extends State<BrutalSpinner>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _turn = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1100),
-  );
-
-  // From build: iOS's Reduce Motion changes arrive as a build, never as
-  // didChangeDependencies (rawReduceMotionOf).
-  void _sync() {
-    if (!rawReduceMotionOf(context)) {
-      if (!_turn.isAnimating) _turn.repeat();
-    } else if (_turn.isAnimating || _turn.value != 0) {
-      _turn
-        ..stop()
-        ..value = 0;
-    }
-  }
-
-  @override
-  void dispose() {
-    _turn.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    _sync();
-    final theme = BrutalTheme.of(context);
-    final ink =
-        widget.color ??
-        RawStyleOf([
-          widget.style,
-          theme.spinnerStyle,
-        ], const {}).foregroundColor ??
-        DefaultTextStyle.of(context).style.color ??
-        theme.colors.foreground;
-    final spinner = SizedBox.square(
-      dimension: RawStyleOf([
-        widget.style,
-        theme.spinnerStyle,
-      ], const {}).squareOf(widget.size),
-      child: RepaintBoundary(
-        child: CustomPaint(painter: _RunPainter(_turn, ink, theme.borderWidth)),
-      ),
-    );
-    final label = widget.semanticLabel;
-    return label == null
-        ? ExcludeSemantics(child: spinner)
-        : Semantics(label: label, liveRegion: true, child: spinner);
-  }
-}
-
 class _RunPainter extends CustomPainter {
-  _RunPainter(this.turn, this.color, this.track) : super(repaint: turn);
+  _RunPainter(this.turn, this.color, this.track);
 
-  final Animation<double> turn;
+  final double turn;
   final Color color;
   final double track;
 
@@ -490,7 +465,7 @@ class _RunPainter extends CustomPainter {
     );
     final metric = (Path()..addRect(square)).computeMetrics().first;
     final length = metric.length;
-    final start = turn.value * length;
+    final start = turn * length;
     final run = length / 4;
     final bar = Paint()
       ..style = PaintingStyle.stroke
@@ -508,7 +483,7 @@ class _RunPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RunPainter old) =>
-      old.color != color || old.track != track;
+      old.turn != turn || old.color != color || old.track != track;
 }
 
 /// A bar that shows how far something has got. With [value] null a block slides
@@ -599,49 +574,21 @@ class BrutalProgressBar extends StatelessWidget {
   }
 }
 
-class _Sliding extends StatefulWidget {
+class _Sliding extends StatelessWidget {
   const _Sliding({required this.color});
 
   final Color color;
 
   @override
-  State<_Sliding> createState() => _SlidingState();
-}
-
-class _SlidingState extends State<_Sliding>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _run = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1400),
-  );
-
-  // From build: iOS's Reduce Motion changes arrive as a build, never as
-  // didChangeDependencies (rawReduceMotionOf).
-  void _sync() {
-    if (!rawReduceMotionOf(context)) {
-      if (!_run.isAnimating) _run.repeat();
-    } else if (_run.isAnimating || _run.value != 0.5) {
-      _run
-        ..stop()
-        ..value = 0.5;
-    }
-  }
-
-  @override
-  void dispose() {
-    _run.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    _sync();
+    final still = rawReduceMotionOf(context);
     return LayoutBuilder(
-      builder: (context, box) => AnimatedBuilder(
-        animation: _run,
-        builder: (context, _) {
+      builder: (context, box) => RawLoopBuilder(
+        time: const Duration(milliseconds: 1400),
+        running: !still,
+        builder: (context, run, _) {
           final block = box.maxWidth * 0.3;
-          final x = -block + (box.maxWidth + block) * _run.value;
+          final x = -block + (box.maxWidth + block) * (still ? 0.5 : run);
           return ClipRect(
             child: Stack(
               children: [
@@ -650,7 +597,7 @@ class _SlidingState extends State<_Sliding>
                   top: 0,
                   bottom: 0,
                   width: block,
-                  child: ColoredBox(color: widget.color),
+                  child: ColoredBox(color: color),
                 ),
               ],
             ),

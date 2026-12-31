@@ -21,7 +21,7 @@ import '../../theme.dart';
 ///   ),
 /// )
 /// ```
-class CivicSkeleton extends StatefulWidget {
+class CivicSkeleton extends StatelessWidget {
   /// Shapes for content that is loading.
   const CivicSkeleton({
     super.key,
@@ -42,7 +42,30 @@ class CivicSkeleton extends StatefulWidget {
   final CivicStyle? style;
 
   @override
-  State<CivicSkeleton> createState() => _CivicSkeletonState();
+  Widget build(BuildContext context) {
+    final still = RawMotionPolicy.of(context).reduceMotion;
+    final t = context.civicTheme;
+    final so = RawStyleOf([style, t.skeletonStyle], const {});
+    return Semantics(
+      container: true,
+      role: SemanticsRole.loadingSpinner,
+      label: semanticLabel ?? RawWidgetsLocalizations.of(context).loadingLabel,
+      excludeSemantics: true,
+      child: _SkeletonFill(
+        color: so.backgroundColor ?? _wash(t),
+        child: RawLoopBuilder(
+          time: const Duration(milliseconds: 1400),
+          running: !still,
+          reverse: true,
+          builder: (context, fade, child) => Opacity(
+            opacity: still ? 1 : 1 - 0.45 * Curves.easeInOut.transform(fade),
+            child: child,
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -52,56 +75,6 @@ class CivicSkeleton extends StatefulWidget {
       ..add(
         DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
       );
-  }
-}
-
-class _CivicSkeletonState extends State<CivicSkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _fade = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1400),
-  );
-  late final Animation<double> _opacity = _fade.drive(
-    Tween<double>(
-      begin: 1,
-      end: 0.55,
-    ).chain(CurveTween(curve: Curves.easeInOut)),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (RawMotionPolicy.of(context).reduceMotion) {
-      _fade
-        ..stop()
-        ..value = 0;
-    } else if (!_fade.isAnimating) {
-      _fade.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _fade.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.civicTheme;
-    final so = RawStyleOf([widget.style, t.skeletonStyle], const {});
-    return Semantics(
-      container: true,
-      role: SemanticsRole.loadingSpinner,
-      label:
-          widget.semanticLabel ??
-          RawWidgetsLocalizations.of(context).loadingLabel,
-      excludeSemantics: true,
-      child: _SkeletonFill(
-        color: so.backgroundColor ?? _wash(t),
-        child: FadeTransition(opacity: _opacity, child: widget.child),
-      ),
-    );
   }
 }
 

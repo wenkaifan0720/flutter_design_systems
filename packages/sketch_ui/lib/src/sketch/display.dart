@@ -29,7 +29,7 @@ export 'package:ui_core/ui_core.dart' show RawMeterPart;
 /// ```
 ///
 /// {@category Feedback}
-class SketchSpinner extends StatefulWidget {
+class SketchSpinner extends StatelessWidget {
   /// A spinner with a width of [size].
   const SketchSpinner({
     super.key,
@@ -58,75 +58,33 @@ class SketchSpinner extends StatefulWidget {
   final SketchStyle? style;
 
   @override
-  State<SketchSpinner> createState() => _SketchSpinnerState();
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(DoubleProperty('value', value, defaultValue: null));
-  }
-}
-
-class _SketchSpinnerState extends State<SketchSpinner>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _turn = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1400),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _sync();
-  }
-
-  @override
-  void didUpdateWidget(SketchSpinner old) {
-    super.didUpdateWidget(old);
-    _sync();
-  }
-
-  void _sync() {
-    final still = widget.value != null || rawReduceMotionOf(context);
-    if (still) {
-      _turn.stop();
-    } else if (!_turn.isAnimating) {
-      _turn.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _turn.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final words = RawWidgetsLocalizations.of(context);
-    final layered = RawStyleOf([widget.style, theme.spinnerStyle], const {});
-    final ink = widget.color ?? layered.foregroundColor ?? theme.colors.accent;
-    final v = widget.value;
-    final box = widget.size == null
+    final layered = RawStyleOf([style, theme.spinnerStyle], const {});
+    final ink = color ?? layered.foregroundColor ?? theme.colors.accent;
+    final v = value;
+    final box = size == null
         ? sketchControlSize(layered, const Size.square(28))
-        : Size.square(widget.size!);
+        : Size.square(size!);
     final track = layered.side;
     return RawProgressSemantics(
-      semanticLabel: widget.semanticLabel ?? words.loadingLabel,
+      semanticLabel: semanticLabel ?? words.loadingLabel,
       value: v,
       child: SizedBox.fromSize(
         size: box,
-        child: AnimatedBuilder(
-          animation: _turn,
-          builder: (context, _) => CustomPaint(
+        child: RawLoopBuilder(
+          time: const Duration(milliseconds: 1400),
+          running: v == null && !rawReduceMotionOf(context),
+          across: box.shortestSide,
+          builder: (context, turn, _) => CustomPaint(
             painter: _SpinPainter(
               color: ink,
               track: track?.style == BorderStyle.none
                   ? const Color(0x00000000)
                   : track?.color ?? layered.sideColor ?? theme.colors.hairline,
               share: v?.clamp(0.0, 1.0) ?? 0.7,
-              turn: v == null ? _turn.value : 0,
+              turn: v == null ? turn : 0,
               stroke: track?.width ?? math.max(2, box.shortestSide / 10),
               roughness: theme.effects.line,
             ),
@@ -134,6 +92,12 @@ class _SketchSpinnerState extends State<SketchSpinner>
         ),
       ),
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DoubleProperty('value', value, defaultValue: null));
   }
 }
 
@@ -1273,7 +1237,7 @@ class SketchDescriptionList extends StatelessWidget {
 /// ```
 ///
 /// {@category Feedback}
-class SketchSkeleton extends StatefulWidget {
+class SketchSkeleton extends StatelessWidget {
   /// A placeholder of [width] by [height], such as for a line of text or a picture.
   const SketchSkeleton({
     super.key,
@@ -1303,43 +1267,16 @@ class SketchSkeleton extends StatefulWidget {
   final SketchStyle? style;
 
   @override
-  State<SketchSkeleton> createState() => _SketchSkeletonState();
-}
-
-class _SketchSkeletonState extends State<SketchSkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _breath = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1600),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (rawReduceMotionOf(context)) {
-      _breath.stop();
-    } else if (!_breath.isAnimating) {
-      _breath.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _breath.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([widget.style, theme.skeletonStyle], const {});
+    final layered = RawStyleOf([style, theme.skeletonStyle], const {});
     final given = layered.fixedSize;
     final height =
-        widget.height ?? sketchControlSize(layered, const Size(0, 16)).height;
-    final width = widget.round
+        this.height ?? sketchControlSize(layered, const Size(0, 16)).height;
+    final width = round
         ? height
-        : widget.width ??
+        : this.width ??
               (given != null && given.width.isFinite ? given.width : null);
     final paper = layered.backgroundColor ?? c.disabledLine;
     final side = layered.side;
@@ -1350,28 +1287,26 @@ class _SketchSkeletonState extends State<SketchSkeleton>
         ? sketchDecoration(
             theme,
             layered,
-            SketchDecoration(round: widget.round),
+            SketchDecoration(round: round),
             corners: const RawCorners.all(RawCorner.small),
             size: Size(width ?? 160, height),
           )
         : null;
     final direction = Directionality.of(context);
-    final block = AnimatedBuilder(
-      animation: _breath,
-      builder: (context, _) => LimitedBox(
+    final block = RawLoopBuilder(
+      time: const Duration(milliseconds: 1600),
+      running: !rawReduceMotionOf(context),
+      reverse: true,
+      builder: (context, breath, _) => LimitedBox(
         maxWidth: width ?? 160,
         child: SizedBox(
           width: width ?? double.infinity,
           height: height,
           child: CustomPaint(
             painter: _SkeletonPainter(
-              fill: SketchColors.mix(
-                paper,
-                0.18 + 0.1 * _breath.value,
-                c.surface,
-              ),
+              fill: SketchColors.mix(paper, 0.18 + 0.1 * breath, c.surface),
               hatch: hatch ?? SketchColors.mix(c.disabledLine, 0.35, c.surface),
-              round: widget.round,
+              round: round,
               roughness: theme.effects.line,
               outline: outline,
               direction: direction,
@@ -1380,7 +1315,7 @@ class _SketchSkeletonState extends State<SketchSkeleton>
         ),
       ),
     );
-    final label = widget.semanticLabel;
+    final label = semanticLabel;
     final sized = sketchSized(layered, block);
     return label == null
         ? ExcludeSemantics(child: sized)

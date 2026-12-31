@@ -106,7 +106,7 @@ class PixelArrivingText extends StatelessWidget {
 }
 
 // Whether the triangle shows: four frames on, four off, and always under Reduce Motion.
-class _Blinking extends StatefulWidget {
+class _Blinking extends StatelessWidget {
   const _Blinking({
     required this.running,
     required this.motion,
@@ -118,53 +118,16 @@ class _Blinking extends StatefulWidget {
   final Widget Function(BuildContext context, bool shown) builder;
 
   @override
-  State<_Blinking> createState() => _BlinkingState();
-}
-
-class _BlinkingState extends State<_Blinking>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _beat = AnimationController(
-    vsync: this,
-    duration: widget.motion.frames(8),
-  )..addListener(_step);
-  bool _shown = true;
-
-  void _step() {
-    final shown = _beat.value < .5;
-    if (shown != _shown) setState(() => _shown = shown);
+  Widget build(BuildContext context) {
+    final blinks = running && !PixelMotion.reducedIn(context);
+    return RawLoopBuilder(
+      time: motion.frames(8),
+      steps: 2,
+      running: blinks,
+      builder: (context, beat, _) =>
+          builder(context, running && (!blinks || beat < .5)),
+    );
   }
-
-  void _run() {
-    if (widget.running && !PixelMotion.reducedIn(context)) {
-      if (!_beat.isAnimating) _beat.repeat();
-    } else {
-      _beat.stop();
-      _shown = true;
-    }
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _run();
-  }
-
-  @override
-  void didUpdateWidget(_Blinking old) {
-    super.didUpdateWidget(old);
-    _beat.duration = widget.motion.frames(8);
-    _run();
-  }
-
-  @override
-  void dispose() {
-    _beat.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) =>
-      widget.builder(context, widget.running && _shown);
 }
 
 // Words written letter by letter, and the triangle after them in [mark].

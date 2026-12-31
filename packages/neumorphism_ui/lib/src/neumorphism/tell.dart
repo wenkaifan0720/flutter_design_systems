@@ -4,7 +4,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawLinearGradient, RawProgress;
+import 'package:ui_core/ui_core.dart'
+    show RawLinearGradient, RawLoopBuilder, RawProgress;
 
 import 'chrome_metrics.dart';
 import 'controls.dart';
@@ -235,58 +236,23 @@ class NeumorphicBanner extends StatelessWidget {
   }
 }
 
-class _Repeat extends StatefulWidget {
+class _Repeat extends StatelessWidget {
   const _Repeat({required this.enabled, required this.builder});
   final bool enabled;
   final Widget Function(BuildContext context, double phase) builder;
-  @override
-  State<_Repeat> createState() => _RepeatState();
-}
 
-class _RepeatState extends State<_Repeat> with SingleTickerProviderStateMixin {
-  late final _controller = AnimationController(vsync: this);
-  bool _running = false;
-  void _sync() {
-    final duration = NeumorphicMotion.of(context).travel * 6;
-    final run =
-        widget.enabled &&
-        duration > Duration.zero &&
-        TickerMode.valuesOf(context).enabled;
-    if (!run) {
-      _controller.stop();
-    } else if (!_controller.isAnimating || _controller.duration != duration) {
-      _controller.duration = duration;
-      _controller.repeat();
-    }
-    _running = run;
+  @override
+  Widget build(BuildContext context) {
+    final time = NeumorphicMotion.of(context).travel * 6;
+    final runs = enabled && time > Duration.zero;
+    return RepaintBoundary(
+      child: RawLoopBuilder(
+        time: time,
+        running: runs,
+        builder: (context, phase, _) => builder(context, runs ? phase : .25),
+      ),
+    );
   }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _sync();
-  }
-
-  @override
-  void didUpdateWidget(_Repeat old) {
-    super.didUpdateWidget(old);
-    _sync();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) =>
-          widget.builder(context, _running ? _controller.value : .25),
-    ),
-  );
 }
 
 /// A ring that shows that something is loading or, with a [value], how far it is.
