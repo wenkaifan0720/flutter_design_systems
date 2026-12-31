@@ -652,6 +652,12 @@ class GlassScrollBehavior extends ScrollBehavior {
     ),
   };
 
+  @override
+  GestureVelocityTrackerBuilder velocityTrackerBuilder(BuildContext context) =>
+      getPlatform(context) == TargetPlatform.iOS
+      ? (event) => _Flick(event.kind)
+      : super.velocityTrackerBuilder(context);
+
   static ScrollController? _controllerOf(BuildContext context) =>
       switch (context) {
         Element(widget: Scrollable(:final controller)) => controller,
@@ -700,6 +706,32 @@ class GlassScrollBehavior extends ScrollBehavior {
       child: child,
     );
   }
+}
+
+// The speed a finger leaves a list with. Flutter's is nothing once it has stood still for .04 s, an iPhone's for .13 s at least. In a browser
+// that is busy the last move and the lift are often that far apart, and the list stopped dead.
+class _Flick extends IOSScrollViewFlingVelocityTracker {
+  _Flick(super.kind);
+
+  static const _still = Duration(milliseconds: 130);
+
+  final _since = GestureBinding.instance.samplingClock.stopwatch();
+  VelocityEstimate? _speed;
+
+  @override
+  void addPosition(Duration time, Offset position) {
+    super.addPosition(time, position);
+    _speed = super.getVelocityEstimate();
+    _since
+      ..start()
+      ..reset();
+  }
+
+  @override
+  VelocityEstimate getVelocityEstimate() => switch (_speed) {
+    final speed? when _since.elapsed <= _still => speed,
+    _ => super.getVelocityEstimate(),
+  };
 }
 
 /// How far iOS's list under a large title, [length] high, lies past its top once a finger has moved it by [finger].
