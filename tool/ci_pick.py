@@ -37,7 +37,7 @@ STAND_INS = ['minimal_ui', 'civic_ui', 'frosted_ui']
 
 # In how many parts a package's tests run, where one runner would take too long or has too little memory.
 PARTS = {'liquid_glass_design_ui': 10, 'material_expressive_ui': 2, 'neumorphism_ui': 2, 'comic_ui': 2,
-         'polariscope_ui': 2, 'retro_desktop_ui': 2, 'package_skills': 2}
+         'polariscope_ui': 2, 'retro_desktop_ui': 2, 'package_skills': 2, 'hologram_ui': 2, 'frosted_ui': 2}
 
 # These start first, as GitHub starts a matrix in its order and the longest job decides how long the run takes.
 LONG = ['liquid_glass_design_ui', 'material_expressive_ui', 'neumorphism_ui', 'polariscope_ui', 'fluent2_design_ui',
