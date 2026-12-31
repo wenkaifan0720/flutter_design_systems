@@ -491,9 +491,14 @@ class Untested:
             jobs = finished(run)
             if whole <= set(jobs):
                 return False
-            here = [green for job, green in jobs.items() if job.startswith(DOCS[matrix]) and
-                    name in job.removeprefix(DOCS[matrix]).removeprefix(PAGES).split(' (')[0].split(', ')]
-            if here:
+            here, parts = [], 0
+            for job, green in jobs.items():
+                its = re.fullmatch(rf'{DOCS[matrix]}(?:{PAGES})?([\w, ]+?)(?: \(\d+/(\d+)\))?', job)
+                if its and name in its[1].split(', '):
+                    here.append(green)
+                    parts = int(its[2] or 1)
+            # A run that was stopped may have only some of the parts.
+            if here and (len(here) == parts or not all(here)):
                 return not all(here)
         return True
 

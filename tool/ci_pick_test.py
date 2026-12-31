@@ -178,6 +178,14 @@ class Pick(unittest.TestCase):
             self.pick([(NEW, jobs), (OLD, self.all)], changed)
             self.assertEqual((self.docs, self.stint), (docs, []))
 
+    def test_its_pages_run_again_when_a_run_was_stopped_before_all_their_parts(self):
+        changed = {OLD: ['packages/frosted_ui/lib/src/a.dart', 'packages/liquid_glass_design_ui/lib/a.dart']}
+        parts = {'Docs pages of frosted, liquid_glass ({}/3)': 3, 'Stint, frosted_ui, liquid_glass_design_ui ({}/2)': 2}
+        for last, runs_again in [('cancelled', True), (True, False)]:
+            jobs = {name.format(part): True if part < of else last for name, of in parts.items() for part in range(1, of + 1)}
+            self.pick([(NEW, jobs), (OLD, self.all)], changed)
+            self.assertEqual([len(self.docs), len(self.stint)], [3, 2] if runs_again else [0, 0])
+
     def test_what_every_page_is_made_from_brings_them_all_back(self):
         docs, stint = ci_pick.EXAMPLES + 2, ci_pick.STINT
         for file, jobs in {'site/study/stint_core/lib/a.dart': (docs, stint), 'site/tool/generate.dart': (docs, stint),

@@ -87,7 +87,7 @@ Open `http://127.0.0.1:8000/docs/<component>/`. After a change to a text or a pa
 
 ## Check the site
 
-The browser checks read the built site. GitHub runs them whenever `site/` changes, all but `warm_up_test.mjs`. Each says at its head what it looks for, and `browser_check.mjs` which options they share. One more runs [before the docs go live](README.md#put-it-live).
+The browser checks read the built site. GitHub runs them when `site/` changes, all but `warm_up_test.mjs`. After a change to the examples or the Stint of some design systems alone, it runs those that go through their examples and pages, and not the checks of the focus, the keyboard and a slow server: run these yourself if your change can reach them, or [start CI by hand](../CONTRIBUTING.md) with `packages=site`. Each says at its head what it looks for, and `browser_check.mjs` which options they share. One more runs [before the docs go live](README.md#put-it-live).
 
 ```sh
 npm --prefix site/tool install
