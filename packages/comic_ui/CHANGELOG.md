@@ -24,6 +24,8 @@
 - `ComicAreaChart` and `ComicBarChart` have a `style`, as `ComicLineChart` has.
 - A `ComicButton` with `isDestructiveAction` takes the theme's `buttonStyle`, as every button with an outline does. It
   took `filledButtonStyle`.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 
 ## 5.12.0
 

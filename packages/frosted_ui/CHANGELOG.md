@@ -10,6 +10,8 @@
 - All texts of Frosted are now in the 30 languages of ui_core, such as "Quick actions", "Money in" and "Pull to
   refresh". Some of them were in English in every language. An app needs nothing but
   `RawWidgetsLocalizations.delegates`, and texts you give yourself still come first. It needs ui_core 3.24.0.
+- With `FrostedScaffold.maxWidth` the page is in the middle of the space beside a sidebar. It was at the sidebar, with
+  the empty space all on the other side.
 
 ### Fixed
 
@@ -21,6 +23,8 @@
 - In a `FrostedSlider` Page Up and Page Down move the value by a tenth of the range, and Home and End go to the ends.
 - In a `RawToolbar` of ui_core the keyboard reaches the control after a `FrostedSlider`: Tab goes on to it. Before, it
   left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 
 ## 5.12.0
 

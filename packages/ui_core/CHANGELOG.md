@@ -15,6 +15,8 @@
   your own class extends `RawWidgetsLocalizations`, they are in English until you override them.
 - `RawTranslations` finds a text in the app's language in a table of your own, and puts names and numbers into it. Use
   it for texts of a design system that `RawWidgetsLocalizations` doesn't have.
+- `RawReadingOrderTraversalPolicy` is the order for Tab in an app: through a page to its end, and then to its footer. With
+  Flutter's own, Tab goes from the last field in view to the footer, before the fields that are scrolled away.
 
 ### Changed
 
@@ -47,6 +49,8 @@
   While the field kept the focus, only typing and the arrow keys did.
 - In Arabic, Hebrew, Persian and Urdu a name in Latin letters took the punctuation at its end to the other side, as
   "plan (2).pdf" in "Remove plan (2).pdf". Now it stays with the name. So does that of an Arabic name in English.
+- In a `RawPopover` Tab goes through what scrolls to its end before it goes to a button below it. With a long list it
+  went to the button first.
 
 ## 3.23.0
 

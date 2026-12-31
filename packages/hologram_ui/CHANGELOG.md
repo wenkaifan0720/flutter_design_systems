@@ -16,6 +16,8 @@
   where the text in the field does. They were 2 px further in.
 - In a `HologramToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before,
   it left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 
 ## 5.9.0
 

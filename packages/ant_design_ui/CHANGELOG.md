@@ -13,6 +13,8 @@
   behind `extra`.
 - A `sideColor` alone in the style of an `AntSlideToConfirm` or an `AntSegmented` colours its border. Only `side` did.
 - The `iconColor` in an `AntSpin`'s style colours the spinner. It had no effect.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 
 ## 1.3.0
 

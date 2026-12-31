@@ -30,6 +30,8 @@
 - `testSelectKeys` also checks that a letter typed in a select goes to the option that starts with it.
 - `DesignFieldSemanticsCheck` also checks date and time fields: a screen reader must reach the day, the month, the year
   and the calendar button one by one.
+- `testPageKeyboard` also checks that Tab goes through a long page to its end before it goes to what is below it. If it
+  fails, put a `FocusTraversalGroup` with a `RawReadingOrderTraversalPolicy` (ui_core 3.24.0) round the pages of the app.
 
 ### Fixed
 

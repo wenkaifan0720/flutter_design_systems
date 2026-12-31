@@ -28,6 +28,8 @@
 - In `ExpressiveDatePicker` and `ExpressiveDateRangePicker` you typed the month first in every language, so a German
   04.05. became the 5th of April. Now a date is typed as the app's language writes it: TT.MM.JJJJ in German, DD/MM/YYYY
   in British English.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 
 ## 5.7.0
 
