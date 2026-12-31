@@ -287,7 +287,7 @@ class _Carried<T extends Object> extends Draggable<T> {
   ) => _Hands(by)..onStart = onStart;
 }
 
-// A finger carries it off after half a second, or, in a menu's hold, when the menu says so; a mouse at once.
+// A finger carries it off after half a second, or, in a menu's hold, when the menu says so; a mouse as soon as it moves.
 class _Hands extends MultiDragGestureRecognizer {
   _Hands(this.by) : super(debugOwner: null);
 
@@ -324,16 +324,28 @@ class _Hands extends MultiDragGestureRecognizer {
 class _Mouse extends MultiDragPointerState {
   _Mouse(super.initialPosition, super.kind, super.gestureSettings);
 
+  // As far as Apple's guidelines have the pointer go before the thing is lifted: a click that slips by less is a click.
+  static const _slop = 3.0;
+
+  GestureMultiDragStartCallback? _starter;
+
+  bool get _moved => pendingDelta!.distance >= _slop;
+
   @override
   void checkForResolutionAfterMove() {
-    if (pendingDelta!.distance > computeHitSlop(kind, gestureSettings)) {
+    if (!_moved) return;
+    if (_starter case final start?) {
+      _starter = null;
+      start(initialPosition);
+    } else {
       resolve(GestureDisposition.accepted);
     }
   }
 
+  // Alone it has the mouse from the press on, and still waits for it to move.
   @override
   void accepted(GestureMultiDragStartCallback starter) =>
-      starter(initialPosition);
+      _moved ? starter(initialPosition) : _starter = starter;
 }
 
 class _Finger extends MultiDragPointerState {

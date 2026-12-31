@@ -272,6 +272,8 @@ Look at these in your app after the update.
 
 ### Fixed
 
+- A click on a `GlassDraggable` no longer lifts it. With a mouse it was carried off as soon as the button came down; now the pointer has to go three
+  points first, as on a Mac.
 - Two fingers on a trackpad take a page that grew out of a card or a button (`GlassPageRoute.from`) back from where it is. It jumped, by as far
   as the pointer was from where it had last been pressed.
 - **A page that comes in covers the one before it**, also where it has no background of its own: the app's page colour comes with it. The old page
