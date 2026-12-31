@@ -12,6 +12,8 @@
 - On a closed `AntSelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that starts with
   it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
 - Escape while you drag an `AntSlider` or `AntRangeSlider` puts it back where the drag began. It needs ui_core 3.24.0.
+- An `AntMenu` in an `AntSider` is collapsed when the sider is. Give `collapsed` only to a menu that differs from its
+  sider.
 
 ### Fixed
 
