@@ -15,6 +15,7 @@ import 'squircle.dart';
 // under it. A plain plate, not glass, as its window looks captured alone.
 const double _high = 21,
     _side = 6,
+    _over = 2.5,
     _under = 26,
     _margin = 4,
     _radius = 5,
@@ -46,6 +47,9 @@ const _words = Tones(
 /// It stays while the pointer is on the control, on the tooltip or on the short way between them, so that someone who magnifies the screen can
 /// read it to its end. It takes nothing from what lies under it: a press, a wheel and a hover go through. A press closes it, and so do a wheel
 /// and Escape; over another control with a tooltip that one's shows at once instead.
+///
+/// Words that a list, a table or a sidebar has cut off need none. With a Mac's sizes they show whole by themselves while a pointer rests on them,
+/// and not where one of these lies round them.
 ///
 /// ```dart
 /// GlassTooltip(
@@ -251,9 +255,21 @@ class _GlassTooltipState extends State<GlassTooltip> {
               child: DrawnOver(
                 child: FadeTransition(
                   opacity: animation,
-                  child: _Plate(
-                    message: widget.message,
+                  child: TipPlate(
                     brightness: widget.brightness,
+                    widest: _widest,
+                    builder: (context, ink) => Text(
+                      widget.message,
+                      style: DefaultTextStyle.of(context).style.merge(
+                        TextStyle(
+                          fontSize: 11,
+                          height: 16 / 11,
+                          leadingDistribution: TextLeadingDistribution.even,
+                          color: ink,
+                          decoration: TextDecoration.none,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -302,18 +318,36 @@ class _TipState extends State<_Tip> {
   Widget build(BuildContext context) => widget.child;
 }
 
-class _Plate extends StatelessWidget {
-  const _Plate({required this.message, required this.brightness});
+/// The plate that a tooltip's words lie on.
+@internal
+class TipPlate extends StatelessWidget {
+  /// Creates it.
+  const TipPlate({
+    super.key,
+    this.brightness,
+    this.side = _side,
+    this.widest = double.infinity,
+    required this.builder,
+  });
 
-  final String message;
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
+
+  /// How far the words are from its sides, and how wide it gets at most.
+  final double side, widest;
+
+  /// Builds the words, in the colour they have on it.
+  final Widget Function(BuildContext context, Color ink) builder;
+
+  /// How far the words are under its top.
+  static const double over = _over;
 
   @override
   Widget build(BuildContext context) {
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) => ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: _high, maxWidth: _widest),
+        constraints: BoxConstraints(minHeight: _high, maxWidth: widest),
         child: DecoratedBox(
           decoration: ShapeDecoration(
             color: _plate.at(dark, strong),
@@ -335,22 +369,8 @@ class _Plate extends StatelessWidget {
             ],
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: _side,
-              vertical: 2.5,
-            ),
-            child: Text(
-              message,
-              style: DefaultTextStyle.of(context).style.merge(
-                TextStyle(
-                  fontSize: 11,
-                  height: 16 / 11,
-                  leadingDistribution: TextLeadingDistribution.even,
-                  color: _words.at(dark, strong),
-                  decoration: TextDecoration.none,
-                ),
-              ),
-            ),
+            padding: EdgeInsets.symmetric(horizontal: side, vertical: _over),
+            child: builder(context, _words.at(dark, strong)),
           ),
         ),
       ),

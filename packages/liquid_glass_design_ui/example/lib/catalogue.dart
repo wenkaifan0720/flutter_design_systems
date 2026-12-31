@@ -342,6 +342,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
 
   // Bars.
   bool _liked = false;
+  int _day = 128;
   String _commanded = '';
   int _places2 = 6;
   bool _binAsks =
@@ -431,7 +432,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
 
   // Navigation.
   int _shelfNo = 0, _stayNo = 0, _pageNo = 4;
-  bool _inspecting = false;
+  bool _inspecting = false, _sharedShow = true, _collectionsShow = true;
   GlassSplitColumns _columns = GlassSplitColumns.all,
       _pictureColumns = GlassSplitColumns.all;
   int _walkNo = 0;
@@ -445,6 +446,9 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
     DateTime(2026, 7, 9),
     DateTime(2026, 7, 14),
   );
+  Set<DateTime> _shifts = {
+    for (final day in [7, 8, 11, 17]) DateTime(2026, 7, day),
+  };
 
   // Overlays: the tour.
   int? _step;
@@ -1147,6 +1151,42 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                 ),
               ],
             ),
+          ),
+          _Tile(
+            'Button that repeats',
+            'Hold one: the days go by, slowly at first.',
+            (photo) => _card(
+              look,
+              Column(
+                spacing: 14,
+                children: [
+                  Text(
+                    'Day $_day',
+                    style: const TextStyle(
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      for (final by in const [-1, 1])
+                        GlassButton(
+                          onPressed: _day + by < 1 || _day + by > 365
+                              ? null
+                              : () => setState(() => _day += by),
+                          repeats: true,
+                          brightness: b,
+                          child: Text(by < 0 ? 'Earlier' : 'Later'),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.all(22),
+            ),
+            stage: false,
           ),
           _Tile(
             'Split button',
@@ -2240,6 +2280,9 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                             ),
                             GlassSidebarSection(
                               title: const Text('Collections'),
+                              expanded: _collectionsShow,
+                              onExpansionChanged: (show) =>
+                                  setState(() => _collectionsShow = show),
                               items: [
                                 for (final (i, name) in kept.indexed)
                                   GlassSidebarItem(
@@ -2369,8 +2412,8 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                         value: _shelfNo,
                         onChanged: (shelf) => setState(() => _shelfNo = shelf),
                         brightness: b,
-                        sections: const [
-                          GlassSidebarSection(
+                        sections: [
+                          const GlassSidebarSection(
                             items: [
                               GlassSidebarItem(
                                 value: 0,
@@ -2385,8 +2428,11 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                             ],
                           ),
                           GlassSidebarSection(
-                            title: Text('Shared'),
-                            items: [
+                            title: const Text('Shared'),
+                            expanded: _sharedShow,
+                            onExpansionChanged: (show) =>
+                                setState(() => _sharedShow = show),
+                            items: const [
                               GlassSidebarItem(
                                 value: 2,
                                 icon: _Icon(_Glyph.person),
@@ -3529,6 +3575,23 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
               ),
             ),
             off: 'range',
+          ),
+          _Tile(
+            'Calendar for several days',
+            'Each tap chooses a day more, or lets a chosen one go.',
+            (photo) => _card(
+              look,
+              GlassCalendar.multiple(
+                days: _shifts,
+                firstDate: DateTime(2026),
+                lastDate: DateTime(2028, 12, 31),
+                onDaysChanged: _offs.contains('days')
+                    ? null
+                    : (days) => setState(() => _shifts = days),
+                brightness: b,
+              ),
+            ),
+            off: 'days',
           ),
           _Tile(
             'Wheel picker',

@@ -47,6 +47,32 @@
   the first menu stood still for about half a second, measured in Chrome on a Mac.
 - **Space or Return held down presses a button, a checkbox or a row once**, as on a Mac. It pressed it again with each repeat of the key, so that a
   form could be sent ten times, and held on the button of a menu it opened the menu and chose its first row. The arrow keys go on while they are held.
+- **New: the sections of a `GlassSidebar` and a `GlassListSection` fold under their heading**, as in Apple's Mail, Files and Notes. Give a section
+  `expanded` and `onExpansionChanged`: a press anywhere on the heading, Return, the arrow keys or a screen reader folds it, and the app keeps
+  which are shut. A sidebar's heading now goes on to a second line at the largest sizes of text, where it was cut off.
+- **New: `GlassCalendar.multiple`**, for several single days: a tap chooses one more, another on it lets it go. Each has a disc of its own, also beside
+  another, as in SwiftUI's MultiDatePicker.
+- **New: `GlassButton.repeats`.** Held by a finger, a mouse, Space or Enter, the button does its action again and again, as SwiftUI's
+  `buttonRepeatBehavior(.enabled)`: after half a second, and quicker the longer it is held. A tap still does it once.
+- **A held `GlassStepper` gets quicker once more**, as Apple's: after the twentieth step it takes twenty a second. It stayed at ten.
+- **With a Mac's sizes words that are cut off show whole while a mouse rests on them**, in their place, as in a Mac's lists: in the rows and headings
+  of a `GlassTable`, a `GlassListRow`, a `GlassSidebar`, a `GlassColumnList` and a `GlassTree`. Where your app has put a tooltip round them
+  there is only that one.
+- On the accent, the subtitle, the value, the badge and the chevron of a chosen `GlassListRow` are white at .8, as in an iPad's own lists. The
+  words were a little paler, the chevron all white.
+- **A calendar stays on the month it was paged to when the app builds.** With a `selectableDayPredicate` written in place, `GlassCalendar` went back to
+  the chosen day's month each time, and one for a stretch of days did as its last day was chosen.
+- **A button whose words change with what was chosen in its `GlassMenu` or `GlassUnfold`, as a filter's, has room for them at once.** Where the
+  app set the new words only while the menu went back, they were laid out in the old button's width: longer ones didn't fit, and the glass was
+  as wide as before until the menu had closed.
+- **On an iPhone and an iPad one line of words stands on the same pixel as Apple's**, in a button, a bar, a field and a segmented control. It could
+  be a pixel too high or too low there, as Flutter draws letters up to half a point beside the baseline it tells.
+- **A wide control at the end of a `GlassListRow`, such as a date or a menu picker, goes under the title where a word of the title would break in
+  two beside it**, as Apple's does at the accessibility text sizes. Before, the title broke or the row ran over its edge. A switch stays at the
+  end. A `GlassDatePicker` too narrow for its day draws it smaller instead of cutting it off.
+- **The `badge` of a `GlassListRow` goes under the title, too, where a word of the title would break in two beside it**, as "Lent out" beside
+  "Wheelbarrow" at twice the text size on a small phone. Apple's own badge stays there and the word breaks. A switch or an icon stays at the
+  end, as Apple's.
 
 ## 1.3.0
 

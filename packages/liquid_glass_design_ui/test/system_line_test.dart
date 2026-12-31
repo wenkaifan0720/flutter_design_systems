@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -52,13 +53,16 @@ void main() {
         ),
       );
 
+  // The line's height, and where its letters stand: on the whole point next to the baseline that Flutter tells.
   (double, double) seen(WidgetTester t) {
     final box = t.renderObject<RenderBox>(find.byType(SystemLine)),
         words = t.renderObject<RenderBox>(find.byType(RichText).first);
     return (
       box.size.height,
       words.localToGlobal(Offset.zero, ancestor: box).dy +
-          words.getDryBaseline(words.constraints, TextBaseline.alphabetic)!,
+          words
+              .getDryBaseline(words.constraints, TextBaseline.alphabetic)!
+              .roundToDouble(),
     );
   }
 
@@ -89,6 +93,74 @@ void main() {
         under(const SystemLine(child: Text('Hxg')), density: 2),
       );
       expect(seen(t).$1, 20.5);
+    },
+  );
+
+  // The baseline that Flutter reports can lie between two whole points, but it draws the letters on one of them. So this looks where their feet
+  // are in a picture.
+  testWidgets(
+    "the letters stand on an iPhone's pixel, whatever height their style has",
+    skip: !there, // This computer has no system font of Apple's.
+    variant: phone,
+    (t) async {
+      const key = Key('page');
+      for (final density in [3.0, 2.0]) {
+        t.view
+          ..devicePixelRatio = density
+          ..physicalSize = const Size(200, 100) * density;
+        addTearDown(t.view.reset);
+        for (final (size, _, _) in lines) {
+          for (final height in [null, 1.2, 1.25, 1.3, 1.4, 1.5]) {
+            await t.pumpWidget(
+              RepaintBoundary(
+                key: key,
+                child: ColoredBox(
+                  color: const Color(0xFFFFFFFF),
+                  child: under(
+                    density: density,
+                    Align(
+                      alignment: Alignment.topLeft,
+                      child: SystemLine(
+                        child: Text(
+                          'HHH',
+                          style: TextStyle(
+                            fontSize: size,
+                            height: height,
+                            leadingDistribution: TextLeadingDistribution.even,
+                            color: const Color(0xFF000000),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+            final page = t.renderObject<RenderRepaintBoundary>(find.byKey(key));
+            late int foot;
+            await t.runAsync(() async {
+              final picture = await page.toImage(pixelRatio: density);
+              final bytes = (await picture.toByteData())!;
+              final wide = picture.width, high = picture.height;
+              foot = 0;
+              for (var y = 0; y < high; y++) {
+                for (var x = 0; x < wide; x++) {
+                  if (bytes.getUint8((y * wide + x) * 4) < 128) {
+                    foot = y + 1;
+                    break;
+                  }
+                }
+              }
+              picture.dispose();
+            });
+            expect(
+              foot,
+              (.9522 * size * density).round(),
+              reason: '$size points, height $height, $density pixels a point',
+            );
+          }
+        }
+      }
     },
   );
 

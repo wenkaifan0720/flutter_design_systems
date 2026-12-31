@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/tooltip.dart' show TipPlate;
 
 import 'scene.dart';
 
@@ -44,8 +45,7 @@ void main() {
     await t.pump();
   }
 
-  Finder plate() =>
-      find.byWidgetPredicate((w) => w.runtimeType.toString() == '_Plate');
+  Finder plate() => find.byType(TipPlate);
   Finder says(String name) =>
       find.descendant(of: plate(), matching: find.text(name));
 

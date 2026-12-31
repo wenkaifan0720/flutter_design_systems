@@ -9,10 +9,21 @@ import 'scene.dart';
 void main() {
   SceneBinding.instance;
 
-  Widget page(Widget child, {bool calm = false}) => RawMotionScope(
+  // Shows up to [count] frames, and no more than two once nothing moves: the rest would be the last one again.
+  Future<List<Seen>> play(WidgetTester t, int count) async {
+    final seen = <Seen>[];
+    for (var i = 0, still = 0; i < count && still < 2; i++) {
+      seen.add(await see(t));
+      still = t.binding.transientCallbackCount == 0 ? still + 1 : 0;
+    }
+    return seen;
+  }
+
+  // Each part is narrow, and on a screen no larger than it needs: a frame takes as long to draw as its glass is large.
+  Widget page(Widget child, Size size, {bool calm = false}) => RawMotionScope(
     mode: calm ? RawMotionMode.reduced : RawMotionMode.full,
     child: MediaQuery(
-      data: const MediaQueryData(size: Size(440, 480)),
+      data: MediaQueryData(size: size),
       child: Directionality(
         textDirection: TextDirection.ltr,
         child: GlassScope(
@@ -27,41 +38,56 @@ void main() {
     ),
   );
   Widget content(BuildContext context) =>
-      const SizedBox(width: 250, height: 146);
+      const SizedBox(width: 130, height: 146);
   const button = SizedBox(width: 48, height: 48);
 
-  final opens = <String, Widget Function(bool open)>{
-    'a menu': (open) => Align(
-      alignment: Alignment.topRight,
-      child: GlassUnfold(open: open, content: content, child: button),
+  final opens = <String, (Size, Widget Function(bool open))>{
+    'a menu': (
+      const Size(190, 240),
+      (open) => Align(
+        alignment: Alignment.topRight,
+        child: GlassUnfold(open: open, content: content, child: button),
+      ),
     ),
-    'a tall menu': (open) => Align(
-      alignment: Alignment.topLeft,
-      child: GlassUnfold(
+    'a tall menu': (
+      const Size(180, 480),
+      (open) => Align(
+        alignment: Alignment.topLeft,
+        child: GlassUnfold(
+          open: open,
+          content: (context) => const SizedBox(width: 112, height: 358),
+          child: button,
+        ),
+      ),
+    ),
+    'a popover': (
+      const Size(190, 280),
+      (open) => Align(
+        alignment: Alignment.topCenter,
+        child: GlassPopover(open: open, content: content, child: button),
+      ),
+    ),
+    'a sheet': (
+      const Size(180, 320),
+      (open) => GlassSheet(
         open: open,
-        content: (context) => const SizedBox(width: 224, height: 358),
+        content: (context) => const SizedBox(height: 220),
         child: button,
       ),
     ),
-    'a popover': (open) => Align(
-      alignment: Alignment.topCenter,
-      child: GlassPopover(open: open, content: content, child: button),
-    ),
-    'a sheet': (open) => GlassSheet(
-      open: open,
-      content: (context) => const SizedBox(height: 220),
-      child: button,
-    ),
-    'a row of buttons': (open) => Center(
-      child: GlassGroup(
-        spacing: 12,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
+    'a row of buttons': (
+      const Size(260, 120),
+      (open) => Center(
+        child: GlassGroup(
           spacing: 12,
-          children: [
-            for (var i = 0; i < 2; i++) Glass(shown: open, child: button),
-            const Glass(child: button),
-          ],
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 12,
+            children: [
+              for (var i = 0; i < 2; i++) Glass(shown: open, child: button),
+              const Glass(child: button),
+            ],
+          ),
         ),
       ),
     ),
@@ -69,21 +95,25 @@ void main() {
 
   for (final calm in [false, true]) {
     group(calm ? 'with less motion' : 'with all motion', () {
-      for (final MapEntry(key: what, value: part) in opens.entries) {
+      for (final MapEntry(key: what, value: (size, part)) in opens.entries) {
+        // With less motion it fades in its place, as the other menu does, which is held to closer limits.
+        if (calm && what == 'a tall menu') continue;
         testWidgets('$what opens and closes, also half-way', (t) async {
-          await ready(t);
-          await t.pumpWidget(page(const SizedBox()));
+          await ready(t, size: size);
+          await t.pumpWidget(page(const SizedBox(), size));
           final empty = await see(t);
-          await t.pumpWidget(page(part(false), calm: calm));
-          await film(t, 3);
+          await t.pumpWidget(page(part(false), size, calm: calm));
+          for (var i = 0; i < 3; i++) {
+            await pass(t);
+          }
           var open = false;
           final seen = <Seen>[], turns = <int>[];
           // Seconds are cheap, pictures aren't: it is turned round early and late on its way, and left to finish at the end.
           for (final frames in [44, 9, 5, 14, 11, 46]) {
             open = !open;
             turns.add(seen.length);
-            await t.pumpWidget(page(part(open), calm: calm));
-            seen.addAll(await film(t, frames));
+            await t.pumpWidget(page(part(open), size, calm: calm));
+            seen.addAll(await play(t, frames));
           }
           // A tall one goes fast: its lower edge dips, as it does on iOS, and it is over some points for a single frame.
           expectSteady(
@@ -99,9 +129,10 @@ void main() {
       testWidgets('tabs, a strip and segments are pulled and tapped', (
         t,
       ) async {
+        const size = Size(300, 110);
         for (final what in ['tabs', 'strip', 'segments']) {
           var chosen = 0;
-          await ready(t);
+          await ready(t, size: size);
           await t.pumpWidget(
             page(
               Center(
@@ -113,7 +144,7 @@ void main() {
                     return Glass(
                       key: ValueKey(what),
                       child: SizedBox(
-                        width: 400,
+                        width: 260,
                         height: 54,
                         child: switch (what) {
                           'tabs' => GlassChoice.tabs(
@@ -127,7 +158,7 @@ void main() {
                             chosen: chosen,
                             onChosen: choose,
                             itemBuilder: (_, i, _) =>
-                                SizedBox(width: 60.0 + 10 * i),
+                                SizedBox(width: 40.0 + 10 * i),
                           ),
                           _ => GlassChoice.segments(
                             count: 4,
@@ -142,25 +173,26 @@ void main() {
                   },
                 ),
               ),
+              size,
               calm: calm,
             ),
           );
           final before = await see(t),
               seen = [before],
               at =
-                  t.getTopLeft(find.byType(GlassChoice)) + const Offset(50, 27);
-          await t.tapAt(at + const Offset(200, 0));
-          seen.addAll(await film(t, 12));
-          await t.tapAt(at + const Offset(100, 0));
-          seen.addAll(await film(t, 34));
-          final finger = await t.startGesture(at + const Offset(100, 0));
-          seen.addAll(await film(t, 14));
+                  t.getTopLeft(find.byType(GlassChoice)) + const Offset(32, 27);
+          await t.tapAt(at + const Offset(130, 0));
+          seen.addAll(await play(t, 12));
+          await t.tapAt(at + const Offset(65, 0));
+          seen.addAll(await play(t, 34));
+          final finger = await t.startGesture(at + const Offset(65, 0));
+          seen.addAll(await play(t, 14));
           for (var i = 0; i < 12; i++) {
-            await finger.moveBy(const Offset(15, 0));
+            await finger.moveBy(const Offset(10, 0));
             seen.add(await see(t));
           }
           await finger.up();
-          seen.addAll(await film(t, 34));
+          seen.addAll(await play(t, 34));
           // The mark of segments goes out in one place and comes up in another where less is to move.
           expectSteady(
             seen,
@@ -173,9 +205,10 @@ void main() {
       });
 
       testWidgets('a switch and a slider are pulled and tapped', (t) async {
+        const size = Size(340, 100);
         for (final slider in [false, true]) {
           var value = 0.0;
-          await ready(t);
+          await ready(t, size: size);
           await t.pumpWidget(
             page(
               Center(
@@ -197,6 +230,7 @@ void main() {
                   ),
                 ),
               ),
+              size,
               calm: calm,
             ),
           );
@@ -207,16 +241,16 @@ void main() {
               t.getTopLeft(part) + Offset(20, t.getSize(part).height / 2);
           for (final frames in [8, 34]) {
             await t.tapAt(at);
-            seen.addAll(await film(t, frames));
+            seen.addAll(await play(t, frames));
           }
           final finger = await t.startGesture(at);
-          seen.addAll(await film(t, 10));
+          seen.addAll(await play(t, 10));
           for (var i = 0; i < 10; i++) {
             await finger.moveBy(const Offset(8, 0));
             seen.add(await see(t));
           }
           await finger.up();
-          seen.addAll(await film(t, 34));
+          seen.addAll(await play(t, 34));
           expectSteady(seen, before, what: slider ? 'slider' : 'switch');
         }
       });
@@ -226,8 +260,9 @@ void main() {
   testWidgets('glass that is scaled in a group leaves its neighbour as it is', (
     t,
   ) async {
-    await ready(t);
-    await t.pumpWidget(page(const SizedBox()));
+    const size = Size(240, 100);
+    await ready(t, size: size);
+    await t.pumpWidget(page(const SizedBox(), size));
     final empty = await see(t), seen = <Seen>[];
     for (final k in [.2, .6, 1.0, .5, .9]) {
       await t.pumpWidget(
@@ -248,6 +283,7 @@ void main() {
               ),
             ),
           ),
+          size,
         ),
       );
       seen.add(await see(t));

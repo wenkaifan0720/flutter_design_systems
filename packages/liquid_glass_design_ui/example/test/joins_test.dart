@@ -12,8 +12,8 @@ void main() {
     Brightness brightness = Brightness.light,
   }) async {
     t.view
-      ..physicalSize = size * 2
-      ..devicePixelRatio = 2;
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await t.runAsync(loadGlass);
     await t.pumpWidget(
@@ -27,8 +27,9 @@ void main() {
   }
 
   Future<void> settle(WidgetTester t) async {
-    for (var n = 0; n < 60; n++) {
-      await t.pump(const Duration(milliseconds: 16));
+    // The page draws its glass in each frame, and only the last is looked at.
+    for (var n = 0; n < 20; n++) {
+      await t.pump(const Duration(milliseconds: 48));
     }
   }
 

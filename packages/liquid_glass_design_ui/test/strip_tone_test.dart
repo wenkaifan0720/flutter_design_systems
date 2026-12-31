@@ -22,7 +22,8 @@ void main() {
       testWidgets(
         '${light.name}, $styleName: the strip\'s tone takes no step as the sidebar grows out of it and goes back',
         (t) async {
-          await ready(t, size: size);
+          // The strip lies along the top: the rest of the page isn't drawn.
+          await ready(t, size: size, part: const Size(834, 80));
           final page = light == Brightness.dark
               ? const Color(0xFF000000)
               : const Color(0xFFFFFFFF);

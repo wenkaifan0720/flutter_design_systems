@@ -13,8 +13,9 @@ void main() {
   const key = Key('from'), size = Size(402, 874);
   void none([Object? _]) {}
 
-  final parts = <String, Map<String, Widget>>{
-    'words and fields': {
+  // Three columns, all in one sheet: a film of it tells of every part at once.
+  final parts = <Map<String, Widget>>[
+    {
       'plain words': const Text('Harbour at dusk'),
       'second words': const DefaultGlassTextTone(
         tone: GlassTextTone.secondary,
@@ -28,7 +29,7 @@ void main() {
       'a search': const GlassSearchField(hintText: 'Search'),
       'a link': GlassLink(onPressed: none, child: const Text('Open the map')),
     },
-    'controls': {
+    {
       'segments': GlassSegmentedControl<int>(
         value: 0,
         onChanged: none,
@@ -41,7 +42,7 @@ void main() {
       'progress': const GlassProgressBar(value: .4),
       'a circle': GlassCheckCircle(value: true, onChanged: none),
     },
-    'buttons and rows': {
+    {
       'rows': GlassListSection(
         children: [
           const GlassListRow(title: Text('Taken'), trailing: Text('12')),
@@ -66,7 +67,7 @@ void main() {
       ),
       'a tag': const GlassTag(label: Text('Sea')),
     },
-  };
+  ];
 
   late bool open;
   late StateSetter set;
@@ -93,7 +94,7 @@ void main() {
             open: open,
             onOpenChanged: none,
             from: key,
-            heights: by == _From.drop ? const [.5, 1] : const [1],
+            heights: by == _From.drop ? const [.6, 1] : const [1],
             content: (context) => Align(
               alignment: Alignment.topCenter,
               child: Padding(
@@ -143,99 +144,107 @@ void main() {
   for (final by in _From.values) {
     // In the light the field alone tells the fault; in the dark all of these pass with it too, as black is hardly a step away there.
     for (final dark in [false, true]) {
-      for (final MapEntry(key: what, value: all) in parts.entries) {
-        testWidgets('$what, ${by.name}${dark ? ', dark' : ''}', (t) async {
-          await ready(t, size: size);
-          t.view
-            ..padding = const FakeViewPadding(top: 62, bottom: 34)
-            ..viewPadding = const FakeViewPadding(top: 62, bottom: 34);
-          final lies = Column(
-            children: [
-              for (final MapEntry(:key, :value) in all.entries)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
-                  child: KeyedSubtree(key: ValueKey(key), child: value),
-                ),
-            ],
-          );
-
-          // Each frame of the way out, the settled sheet and the way back, and where each part is by then.
-          Future<List<(Seen, Map<String, Rect>)>> film(bool bare) async {
-            open = false;
-            await t.pumpWidget(
-              KeyedSubtree(
-                key: ValueKey(bare),
-                child: app(
-                  by,
-                  dark,
-                  Visibility.maintain(visible: !bare, child: lies),
+      testWidgets('${by.name}${dark ? ', dark' : ''}', (t) async {
+        await ready(t, size: size);
+        t.view
+          ..padding = const FakeViewPadding(top: 62, bottom: 34)
+          ..viewPadding = const FakeViewPadding(top: 62, bottom: 34);
+        final names = [for (final column in parts) ...column.keys];
+        final lies = Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [
+            for (final column in parts)
+              Expanded(
+                child: Column(
+                  children: [
+                    for (final MapEntry(:key, :value) in column.entries)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: KeyedSubtree(key: ValueKey(key), child: value),
+                      ),
+                  ],
                 ),
               ),
+          ],
+        );
+
+        // Each frame of the way out, the settled sheet and the way back, and where each part is by then.
+        Future<List<(Seen, Map<String, Rect>)>> film(bool bare) async {
+          open = false;
+          await t.pumpWidget(
+            KeyedSubtree(
+              key: ValueKey(bare),
+              child: app(
+                by,
+                dark,
+                Visibility.maintain(visible: !bare, child: lies),
+              ),
+            ),
+          );
+          await t.pumpAndSettle();
+          final frames = <(Seen, Map<String, Rect>)>[];
+          Future<void> look(Duration after) async {
+            final now = await see(t, after);
+            frames.add((
+              now,
+              {
+                for (final name in names)
+                  if (find.byKey(ValueKey(name)).evaluate().isNotEmpty)
+                    name: t.getRect(find.byKey(ValueKey(name))),
+              },
+            ));
+          }
+
+          set(() => open = true);
+          for (var i = 0; i < _out; i++) {
+            await look(const Duration(milliseconds: 40));
+          }
+          await t.pumpAndSettle();
+          await look(const Duration(milliseconds: 16));
+          set(() => open = false);
+          for (var i = 0; i < 5; i++) {
+            await look(const Duration(milliseconds: 40));
+          }
+          await t.pumpAndSettle();
+          return frames;
+        }
+
+        final with_ = await film(false), bare = await film(true);
+        final (rest, places) = with_[_out];
+        final (glass, _) = bare[_out];
+        final faults = <String>[];
+        for (final name in names) {
+          final settled = _levels(rest, places[name]!, size),
+              under = _levels(glass, places[name]!, size);
+          for (var i = 0; i < with_.length; i++) {
+            final (now, at) = with_[i];
+            if (i == _out || at[name] == null || at[name]!.width < 24) {
+              continue;
+            }
+            final (seen, plain) = (
+              _levels(now, at[name]!, size),
+              _levels(bare[i].$1, at[name]!, size),
             );
-            await t.pumpAndSettle();
-            final frames = <(Seen, Map<String, Rect>)>[];
-            Future<void> look(Duration after) async {
-              final now = await see(t, after);
-              frames.add((
-                now,
-                {
-                  for (final name in all.keys)
-                    if (find.byKey(ValueKey(name)).evaluate().isNotEmpty)
-                      name: t.getRect(find.byKey(ValueKey(name))),
-                },
-              ));
-            }
-
-            set(() => open = true);
-            for (var i = 0; i < _out; i++) {
-              await look(const Duration(milliseconds: 40));
-            }
-            await t.pumpAndSettle();
-            await look(const Duration(milliseconds: 16));
-            set(() => open = false);
-            for (var i = 0; i < 5; i++) {
-              await look(const Duration(milliseconds: 40));
-            }
-            await t.pumpAndSettle();
-            return frames;
-          }
-
-          final with_ = await film(false), bare = await film(true);
-          final (rest, places) = with_[_out];
-          final (glass, _) = bare[_out];
-          final faults = <String>[];
-          for (final name in all.keys) {
-            final settled = _levels(rest, places[name]!, size),
-                under = _levels(glass, places[name]!, size);
-            for (var i = 0; i < with_.length; i++) {
-              final (now, at) = with_[i];
-              if (i == _out || at[name] == null || at[name]!.width < 24) {
-                continue;
-              }
-              final (seen, plain) = (
-                _levels(now, at[name]!, size),
-                _levels(bare[i].$1, at[name]!, size),
+            // Nothing of it is there to see yet.
+            if (seen.isEmpty) continue;
+            final ends = [
+              _mean(plain),
+              _mean(settled),
+              _mean(plain) + _mean(settled) - _mean(under),
+            ];
+            final m = _mean(seen),
+                low = ends.reduce(math.min) - 10,
+                high = ends.reduce(math.max) + 10;
+            if (m < low || m > high) {
+              faults.add(
+                '$name in frame $i: ${m.round()} for ${low.round()} to ${high.round()}',
               );
-              // Nothing of it is there to see yet.
-              if (seen.isEmpty) continue;
-              final ends = [
-                _mean(plain),
-                _mean(settled),
-                _mean(plain) + _mean(settled) - _mean(under),
-              ];
-              final m = _mean(seen),
-                  low = ends.reduce(math.min) - 10,
-                  high = ends.reduce(math.max) + 10;
-              if (m < low || m > high) {
-                faults.add(
-                  '$name in frame $i: ${m.round()} for ${low.round()} to ${high.round()}',
-                );
-              }
             }
           }
-          expect(faults, isEmpty, reason: faults.join('\n'));
-        });
-      }
+        }
+        expect(faults, isEmpty, reason: faults.join('\n'));
+      });
     }
   }
 }

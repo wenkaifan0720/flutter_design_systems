@@ -128,21 +128,13 @@ class ErrorLook extends StatelessWidget {
 }
 
 /// What is wrong with the control at the end of a row, under the row's line and as wide as the row, so that neither the control nor the
-/// row's words move as it comes. The control says it to a screen reader. Not exported.
+/// row's words move as it comes. The row says on which side its lines begin. The control says it to a screen reader. Not exported.
 class RowError extends StatelessWidget {
-  /// Shows [text] with [side] beside it.
-  const RowError(
-    this.text, {
-    super.key,
-    required this.side,
-    required this.brightness,
-  });
+  /// Shows [text].
+  const RowError(this.text, {super.key, required this.brightness});
 
   /// The words.
   final String text;
-
-  /// The room beside them, the row's own.
-  final EdgeInsetsDirectional side;
 
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
@@ -151,7 +143,9 @@ class RowError extends StatelessWidget {
   Widget build(BuildContext context) {
     final words = Text(text, textAlign: TextAlign.end);
     return Padding(
-      padding: side.copyWith(bottom: GlassSizes.isDesktopOf(context) ? 8 : 15),
+      padding: EdgeInsets.only(
+        bottom: GlassSizes.isDesktopOf(context) ? 8 : 15,
+      ),
       child: ErrorLook(
         brightness: brightness,
         // As ui_core does with a field's error: where it is announced as it comes, it isn't heard twice.

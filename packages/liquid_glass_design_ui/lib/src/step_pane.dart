@@ -4,6 +4,7 @@ import 'dart:ui' show ClipOp;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
+import 'again.dart';
 import 'mac_bezel.dart';
 import 'squircle.dart';
 import 'tones.dart';
@@ -43,10 +44,8 @@ const _divider = Tones(
   line: _divider.at(dark, strong),
 );
 
-// Held on a half, a finger steps after half a second and every half second, and from the sixth step on every tenth (Apple's).
-const _pace = Duration(milliseconds: 500),
-    _fast = Duration(milliseconds: 100),
-    _slow = 6;
+// How many steps a held half takes slowly, as Apple's.
+const _slow = 6;
 
 /// The grey capsule of a stepper: two halves, one that steps up and one that steps down, again and again while it is held.
 ///
@@ -125,7 +124,7 @@ class _StepPaneState extends State<StepPane> {
     if (_quick) {
       _repeat();
     } else {
-      _again = Timer(_pace, _repeat);
+      _again = Timer(againAfter(0, slow: _slow), _repeat);
     }
   }
 
@@ -133,7 +132,12 @@ class _StepPaneState extends State<StepPane> {
     _steps++;
     _go(_up!);
     if (_up == null) return;
-    _again = Timer(_steps < (_quick ? 2 : _slow) ? _pace : _fast, _repeat);
+    _again = Timer(
+      _quick
+          ? Duration(milliseconds: _steps < 2 ? 500 : 100)
+          : againAfter(_steps, slow: _slow),
+      _repeat,
+    );
   }
 
   // The finger is at [at]: the half under it is held, one that can go no further aside.

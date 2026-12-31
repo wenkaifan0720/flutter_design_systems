@@ -60,16 +60,19 @@ import 'float.dart' show GlassContextMenu, MenuChevron;
 import 'glass.dart';
 import 'ground.dart';
 import 'change.dart' show ColumnGlass, GlassFromBar, GlassPanel;
+import 'cut_words.dart' show CutWords;
 import 'dim.dart';
 import 'enter.dart' show hearKeys;
 import 'faint.dart' show Strength;
+import 'fold_section.dart';
 import 'button.dart' show GlassButton;
 import 'choice.dart' show GlassChoice;
 import 'menu.dart' show GlassMenu;
 import 'card_shape.dart';
 import 'hover.dart' show hoverShown;
 import 'laws.dart' show GlassKind;
-import 'lists.dart' show GlassList, GlassListRow, GlassListSection, RowHeld;
+import 'lists.dart'
+    show FoldChevron, GlassList, GlassListRow, GlassListSection, RowHeld;
 import 'on_glass.dart';
 import 'menu_item.dart';
 import 'ring.dart';
@@ -2197,6 +2200,9 @@ class _SideRows {
     this.headingStart = 32,
     this.headingFoot = 12,
     this.headingUnder = .5,
+    this.lead = 10,
+    this.chevron = 17,
+    this.chevronEnd = 29,
     this.badge = 17,
     this.badgeWeight = FontWeight.w400,
     double? insetEnd,
@@ -2240,6 +2246,10 @@ class _SideRows {
       headingFoot,
       headingUnder;
 
+  /// Of a heading that folds its section: the room over it that no press reaches, the size of the words its chevron goes with, and how far the
+  /// chevron's square ends before the sidebar's end.
+  final double lead, chevron, chevronEnd;
+
   /// The weight of a heading's words.
   final FontWeight headingWeight;
 
@@ -2256,6 +2266,13 @@ class _SideRows {
   // By how much a heading is higher with larger text.
   double headingGrown(TextScaler scaler) =>
       math.max(0, scaler.scale(headingWords) * 1.2 - headingLine);
+
+  // The room over a heading's words, and as much of it as lies over a heading that folds.
+  double _over(TextScaler scaler) => math.max(
+    0,
+    heading - headingLine - headingFoot - headingGrown(scaler) * headingUnder,
+  );
+  double leadAt(TextScaler scaler) => math.min(lead, _over(scaler));
 }
 
 const _splitRows = _SideRows(
@@ -2305,6 +2322,7 @@ const _tabRows = _SideRows(
   chosen: FontWeight.w500,
   headingStart: 36,
   headingWeight: FontWeight.w500,
+  chevronEnd: 30.5,
 );
 
 // A Mac's sidebar (Mail, macOS 27): places 32 high without a gap, the first 6 under the head's buttons, the chosen one 10 in from both sides
@@ -2332,6 +2350,9 @@ const _deskRows = _SideRows(
   headingStart: 18,
   headingFoot: 3.4,
   headingUnder: 0,
+  lead: 13,
+  chevron: 14.2,
+  chevronEnd: 10.5,
   badge: 10,
   badgeWeight: FontWeight.w600,
 );
@@ -2505,16 +2526,54 @@ class GlassSidebarItem<T> {
 ///   ],
 /// )
 /// ```
+///
+/// With an [onExpansionChanged] it folds under its heading, as the sections of Mail's and Files' sidebars do.
+///
+/// ```dart
+/// GlassSidebarSection(
+///   title: const Text('Tags'),
+///   expanded: tagsShow,
+///   onExpansionChanged: (show) => setState(() => tagsShow = show),
+///   items: [GlassSidebarItem(value: Box.red, icon: const Icon(Symbols.sell), label: const Text('Red'))],
+/// )
+/// ```
 @immutable
 class GlassSidebarSection<T> {
   /// Creates a section of [items].
-  const GlassSidebarSection({this.title, required this.items});
+  const GlassSidebarSection({
+    this.title,
+    required this.items,
+    this.expanded = true,
+    this.onExpansionChanged,
+  }) : assert(
+         expanded || onExpansionChanged != null,
+         'Nobody could open a section that is not expanded and has no onExpansionChanged.',
+       ),
+       assert(
+         onExpansionChanged == null || title != null,
+         'A section folds by its title.',
+       );
 
   /// Its heading; none when null.
   final Widget? title;
 
   /// Its places, in reading order.
   final List<GlassSidebarItem<T>> items;
+
+  /// Whether its places show, where [onExpansionChanged] lets a person fold them.
+  ///
+  /// A place that is chosen stays so while its section is shut, and nothing is marked then. The arrow keys and letters pass over it.
+  final bool expanded;
+
+  /// Called with the new state when a person folds the section or opens it: by a press anywhere on its heading, by the arrow keys on it or by a
+  /// screen reader. Set [expanded] to it. Null: the section doesn't fold.
+  ///
+  /// The heading has a chevron at its end then; with a Mac's sizes it shows under the pointer and while the keyboard is on the heading. Tab
+  /// comes to the headings after the chosen place.
+  ///
+  /// The app keeps which sections are shut, as SwiftUI's `isExpanded` does, also while the sidebar is hidden. To have them so at the next
+  /// start, store a name for each section that is shut.
+  final ValueChanged<bool>? onExpansionChanged;
 }
 
 /// The column of glass along the start of an iPad's screen that lists an app's places, as iPadOS's sidebar does: the chosen one lies on a
@@ -2648,7 +2707,10 @@ class GlassSidebar<T> extends StatelessWidget {
             ? _tabsTop
             : _sideHead);
     // Of a tab view's sidebar only the chosen place is on the keyboard's way, else the first that can be chosen: Tab comes to it and goes on.
-    final places = [for (final section in sections) ...section.items],
+    final places = [
+          for (final section in sections)
+            if (section.expanded) ...section.items,
+        ],
         open = [
           for (final item in places)
             if (item.enabled) item,
@@ -2701,8 +2763,7 @@ class GlassSidebar<T> extends StatelessWidget {
                   ? _deskRows
                   : _tabs
                   ? _tabRows
-                  : _splitRows,
-              grown = shape.headingGrown(MediaQuery.textScalerOf(context));
+                  : _splitRows;
           final rows = <Widget>[];
           // As an iPad's: its words from 8 above where the first place stood, the places after it.
           if (header case final header?) {
@@ -2733,79 +2794,90 @@ class GlassSidebar<T> extends StatelessWidget {
               ),
             );
           }
-          for (final section in sections) {
-            if (section.title case final heading?) {
-              rows.add(
-                SizedBox(
-                  height: shape.heading + grown,
-                  child: Align(
-                    alignment: AlignmentDirectional.bottomStart,
-                    child: Padding(
-                      padding: EdgeInsetsDirectional.only(
-                        start: shape.headingStart,
-                        end: shape.headingStart,
-                        bottom: shape.headingFoot + grown * shape.headingUnder,
-                      ),
-                      child: Semantics(
-                        container: true,
-                        header: true,
-                        child: DefaultTextStyle.merge(
-                          // In a tab view's sidebar and on a Mac the secondary tone, a step from the column's glass under it; in an iPad's
-                          // split view the plain grey, which takes no colour from the page.
-                          style:
-                              TextStyle(
-                                fontSize: shape.headingWords,
-                                fontWeight: shape.weigh(
-                                  context,
-                                  shape.headingWeight,
-                                ),
-                                height: 1.2,
-                                leadingDistribution:
-                                    TextLeadingDistribution.even,
-                              ).merge(
-                                _tabs || desk
-                                    ? glassTextStyle(
-                                        GlassTextTone.secondary,
-                                        dark,
-                                        strong,
-                                      )
-                                    : TextStyle(color: _name.at(dark, strong)),
-                              ),
-                          maxLines: 1,
-                          child: heading,
-                        ),
-                      ),
-                    ),
+          Widget place(GlassSidebarItem<T> item) {
+            final choose = onChanged == null || !item.enabled
+                ? null
+                : () => onChanged!(item.value);
+            Widget row([VoidCallback? press, FocusNode? node]) =>
+                _SidebarRow<T>(
+                  item: item,
+                  chosen: item.value == value,
+                  onChosen: press ?? choose,
+                  node: node,
+                  ink: ink,
+                  dark: dark,
+                  strong: strong,
+                  shape: shape,
+                  tabs: _tabs,
+                  traversable: asList || item.value == entry,
+                );
+            final at = open.indexOf(item);
+            // One of a section that shuts is no longer in the list the arrows go through.
+            return choose == null || !asList || at < 0
+                ? row()
+                : RawListSelectionItem<int>(
+                    value: at,
+                    builder: (context, on) => row(on.press, on.focusNode),
+                  );
+          }
+
+          // Tab comes to the chosen place first, then to the headings that fold.
+          final folds = sections.any(
+            (section) => section.onExpansionChanged != null,
+          );
+          Widget turn(double at, Widget child) => folds
+              ? FocusTraversalOrder(order: NumericFocusOrder(at), child: child)
+              : child;
+          for (final (i, section) in sections.indexed) {
+            final heading = section.title,
+                fold = section.onExpansionChanged,
+                items = [
+                  for (final item in section.items) turn(0, place(item)),
+                ];
+            Widget title({
+              Animation<double>? turn,
+              bool chevron = true,
+              bool focused = false,
+            }) => _SideHeading(
+              shape: shape,
+              dark: dark,
+              strong: strong,
+              // In a tab view's sidebar and on a Mac the secondary tone, a step from the column's glass under it; in an iPad's split view the plain
+              // grey, which takes no colour from the page.
+              style: _tabs || desk
+                  ? glassTextStyle(GlassTextTone.secondary, dark, strong)
+                  : TextStyle(color: _name.at(dark, strong)),
+              ink: _tabs || desk ? null : ink,
+              turn: turn,
+              chevron: chevron,
+              focused: focused,
+              child: heading!,
+            );
+            if (heading == null || fold == null) {
+              if (heading != null) rows.add(title());
+              rows.addAll(items);
+              continue;
+            }
+            rows.add(
+              turn(
+                i + 1,
+                FoldSection(
+                  expanded: section.expanded,
+                  onExpansionChanged: fold,
+                  above: shape.leadAt(MediaQuery.textScalerOf(context)),
+                  heading: (
+                    context, {
+                    required turn,
+                    required chevron,
+                    required focused,
+                  }) => title(turn: turn, chevron: chevron, focused: focused),
+                  body: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: items,
                   ),
                 ),
-              );
-            }
-            for (final item in section.items) {
-              final choose = onChanged == null || !item.enabled
-                  ? null
-                  : () => onChanged!(item.value);
-              Widget row([VoidCallback? press, FocusNode? node]) =>
-                  _SidebarRow<T>(
-                    item: item,
-                    chosen: item.value == value,
-                    onChosen: press ?? choose,
-                    node: node,
-                    ink: ink,
-                    dark: dark,
-                    strong: strong,
-                    shape: shape,
-                    tabs: _tabs,
-                    traversable: asList || item.value == entry,
-                  );
-              rows.add(
-                choose == null || !asList
-                    ? row()
-                    : RawListSelectionItem<int>(
-                        value: open.indexOf(item),
-                        builder: (context, on) => row(on.press, on.focusNode),
-                      ),
-              );
-            }
+              ),
+            );
           }
           // A menu from its head stays over it, as an iPad's from a sidebar's head does.
           return UnfoldColumn(
@@ -3064,12 +3136,15 @@ class GlassSidebar<T> extends StatelessWidget {
                                       open[i].label,
                                     ),
                                     choose: (i) => onChanged!(open[i].value),
-                                    child: ListView(
-                                      padding: EdgeInsets.only(
-                                        bottom: safe.bottom + _sideIn,
+                                    child: _PlacesFirst(
+                                      on: folds,
+                                      child: ListView(
+                                        padding: EdgeInsets.only(
+                                          bottom: safe.bottom + _sideIn,
+                                        ),
+                                        primary: false,
+                                        children: rows,
                                       ),
-                                      primary: false,
-                                      children: rows,
                                     ),
                                   ),
                                 ),
@@ -3085,6 +3160,110 @@ class GlassSidebar<T> extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+// The heading of a section. At the accessibility sizes its words go on to more lines, the chevron on the first.
+class _SideHeading extends StatelessWidget {
+  const _SideHeading({
+    required this.shape,
+    required this.dark,
+    required this.strong,
+    required this.style,
+    required this.ink,
+    required this.turn,
+    required this.chevron,
+    required this.focused,
+    required this.child,
+  });
+
+  final _SideRows shape;
+  final double dark, strong;
+
+  // Its words' colour or step, and its chevron's colour where that is another.
+  final TextStyle style;
+  final Color? ink;
+
+  // Where it folds the section: how far that is open, whether the chevron shows, and whether the keyboard is on it.
+  final Animation<double>? turn;
+  final bool chevron, focused;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context),
+        size = shape.headingWords,
+        wraps = scaler.scale(size) >= size * 28 / 17,
+        grown = shape.headingGrown(scaler),
+        turn = this.turn,
+        lead = turn == null ? 0.0 : shape.leadAt(scaler),
+        above = shape._over(scaler) - lead,
+        foot = shape.headingFoot + grown * shape.headingUnder;
+    final words = DefaultTextStyle.merge(
+      style: TextStyle(
+        fontSize: size,
+        fontWeight: shape.weigh(context, shape.headingWeight),
+        height: 1.2,
+        leadingDistribution: TextLeadingDistribution.even,
+      ).merge(style),
+      maxLines: wraps ? null : 1,
+      overflow: turn == null || wraps ? null : TextOverflow.ellipsis,
+      child: child,
+    );
+    final least = BoxConstraints(minHeight: shape.heading + grown - lead);
+    if (turn == null) {
+      return ConstrainedBox(
+        constraints: least,
+        child: Align(
+          alignment: AlignmentDirectional.bottomStart,
+          child: Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              shape.headingStart,
+              above,
+              shape.headingStart,
+              foot,
+            ),
+            child: Semantics(container: true, header: true, child: words),
+          ),
+        ),
+      );
+    }
+    return Padding(
+      padding: EdgeInsetsDirectional.only(
+        start: shape.inset,
+        end: shape.insetEnd,
+      ),
+      child: Ring(
+        shown: focused,
+        lap: Ring.wide,
+        shape: GlassShape.rounded(math.min(shape.round(scaler), 10)),
+        child: ConstrainedBox(
+          constraints: least,
+          child: Align(
+            alignment: AlignmentDirectional.bottomStart,
+            child: Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                shape.headingStart - shape.inset,
+                above,
+                math.max(0, shape.chevronEnd - shape.insetEnd),
+                foot,
+              ),
+              child: FoldChevron.beside(
+                words,
+                FoldChevron(
+                  side: scaler.scale(shape.chevron),
+                  line: scaler.scale(size) * 1.2,
+                  turn: turn,
+                  shown: chevron,
+                  color: ink ?? _name.at(dark, strong),
+                  tone: ink == null ? style.foreground : null,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -3128,6 +3307,39 @@ class _Arrows extends StatelessWidget {
             ),
     );
   }
+}
+
+// Where sections fold, Tab comes to the place the list has for it first, then to the headings from the top (their [FocusTraversalOrder]s).
+class _PlacesFirst extends StatelessWidget {
+  const _PlacesFirst({required this.on, required this.child});
+
+  final bool on;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => on
+      ? FocusTraversalGroup(
+          policy: _OrderedAs(FocusTraversalGroup.of(context)),
+          child: child,
+        )
+      : child;
+}
+
+// The stops that [_rows] leaves, in the order that is asked for.
+class _OrderedAs extends OrderedTraversalPolicy {
+  _OrderedAs(this._rows)
+    : super(requestFocusCallback: _rows.requestFocusCallback);
+
+  final FocusTraversalPolicy _rows;
+
+  @override
+  Iterable<FocusNode> sortDescendants(
+    Iterable<FocusNode> descendants,
+    FocusNode currentNode,
+  ) => super.sortDescendants(
+    _rows.sortDescendants(descendants, currentNode),
+    currentNode,
+  );
 }
 
 // The keys and clicks of a list where one thing is chosen: an arrow chooses the next, a letter one that starts with it.
@@ -3178,8 +3390,10 @@ class _Step extends Intent {
 }
 
 // [words] of a row called [label]: where it has one a screen reader hears that in their place.
-Widget _saidIn(String? label, Widget words) =>
-    ExcludeSemantics(excluding: label != null, child: words);
+Widget _saidIn(String? label, Widget words) => ExcludeSemantics(
+  excluding: label != null,
+  child: CutWords(child: words),
+);
 
 class _SidebarRow<T> extends StatefulWidget {
   const _SidebarRow({
@@ -3298,7 +3512,8 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
     final rows = widget.shape,
         round = rows.round(scaler),
         desk = GlassSizes.isDesktopOf(context);
-    // On the accent Apple's count is white at half; ours is easier to read.
+    // On the accent white at .8, as a label at the end of a row in UIKit's lists on an iPad, light, dark and with more contrast (204, 230, 253
+    // on 0, 129, 246); SwiftUI's `.badge` is white at half, which is harder to read. All white with more contrast: ours.
     final badgeTone = lit
         ? TextStyle(
             color: Color.fromRGBO(255, 255, 255, .8 + .2 * widget.strong),
@@ -5892,6 +6107,8 @@ class _StackedSidebarState<T> extends State<_StackedSidebar<T>> {
                 for (final section in side.sections)
                   GlassListSection(
                     header: section.title,
+                    expanded: section.expanded,
+                    onExpansionChanged: section.onExpansionChanged,
                     margin: const EdgeInsets.symmetric(horizontal: 16),
                     brightness: side.brightness,
                     children: [for (final item in section.items) place(item)],

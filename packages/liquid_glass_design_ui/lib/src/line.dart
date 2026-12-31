@@ -45,23 +45,24 @@ class _RenderSystemLine extends RenderShiftedBox implements RawPaintsNothing {
   // The font's own line and how far its baseline lies under the top, as shares of its size.
   static const _line = 1.1934, _ascent = .9522;
 
-  // How high the line is and where its baseline lies, for the first words found in [object]; null for words of another font.
-  (double, double)? _of(RenderObject? object, double density) {
-    (InlineSpan?, TextScaler)? words;
+  // How high the line is and where its baseline lies, for the first words found in [object], and those words; null for words of another font.
+  (double, double, RenderBox)? _of(RenderObject? object, double density) {
+    (InlineSpan?, TextScaler, RenderBox)? words;
     void look(RenderObject o) {
       if (words != null) return;
       switch (o) {
         case RenderParagraph(:final text, :final textScaler):
-          words = (text, textScaler);
+          words = (text, textScaler, o);
         case RenderEditable(:final text, :final textScaler):
-          words = (text, textScaler);
+          words = (text, textScaler, o);
         default:
           o.visitChildren(look);
       }
     }
 
     if (object != null) look(object);
-    final (span, scaler) = words ?? (null, TextScaler.noScaling);
+    if (words == null) return null;
+    final (span, scaler, box) = words!;
     final style = span?.style, size = style?.fontSize;
     if (style == null ||
         size == null ||
@@ -73,19 +74,25 @@ class _RenderSystemLine extends RenderShiftedBox implements RawPaintsNothing {
     return (
       (_line * shown * density - .001).ceilToDouble() / density,
       (_ascent * shown * density).roundToDouble() / density,
+      box,
     );
   }
 
-  // The size the line takes with a child of [size] whose baseline lies at [baseline], and how far down the child goes.
-  (Size, double) _place(Size size, double? baseline) {
+  // The size the line takes with a child of [size], in [room], whose baseline lies at [baseline], and how far down the child goes.
+  (Size, double) _place(BoxConstraints room, Size size, double? baseline) {
     final density = _density;
     if (density == null || baseline == null) return (size, 0);
     final line = _of(child, density);
     if (line == null) return (size, 0);
-    final (high, base) = line;
+    final (high, base, words) = line;
     // Two lines and more; and a font without the system's measures, as a test's.
     if (size.height > 1.7 * high || baseline < base - 1) return (size, 0);
-    return (Size(size.width, high), base - baseline);
+    // The letters are drawn on the whole point of their own box next to the baseline that Flutter tells, by up to half a point beside it.
+    final told = words.getDryBaseline(room, TextBaseline.alphabetic) ?? 0;
+    return (
+      Size(size.width, high),
+      base - baseline + told - (told + .5).floorToDouble(),
+    );
   }
 
   @override
@@ -103,6 +110,7 @@ class _RenderSystemLine extends RenderShiftedBox implements RawPaintsNothing {
     final room = constraints.copyWith(minHeight: 0);
     return constraints.constrain(
       _place(
+        room,
         child.getDryLayout(room),
         _density == null
             ? null
@@ -123,6 +131,7 @@ class _RenderSystemLine extends RenderShiftedBox implements RawPaintsNothing {
     if (line == null || _density == null) return line;
     return line +
         _place(
+          room,
           child.getDryLayout(room),
           child.getDryBaseline(room, TextBaseline.alphabetic),
         ).$2;
@@ -135,8 +144,10 @@ class _RenderSystemLine extends RenderShiftedBox implements RawPaintsNothing {
       size = constraints.smallest;
       return;
     }
-    child.layout(constraints.copyWith(minHeight: 0), parentUsesSize: true);
+    final room = constraints.copyWith(minHeight: 0);
+    child.layout(room, parentUsesSize: true);
     final (all, down) = _place(
+      room,
       child.size,
       _density == null
           ? null

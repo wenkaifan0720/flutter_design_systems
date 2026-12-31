@@ -1148,7 +1148,8 @@ class GlassUnfold extends StatefulWidget {
   final Widget Function(Widget all)? round;
 
   /// Where set, the button is a closed select's: Down, Up, Alt with Down and a letter open it, and Alt with Up chooses the row that the keys
-  /// are on. After a key they start on the row `value`. `shown` tells whether its rows are there, on this glass or in a Mac's menu.
+  /// are on. After a key they start on the row whose words have the key `value`. `shown` tells whether its rows are there, on this glass or in
+  /// a Mac's menu.
   @internal
   final ({bool shown, GlobalKey value})? select;
 
@@ -1322,7 +1323,12 @@ class _GlassUnfoldState extends State<GlassUnfold>
   @override
   void didUpdateWidget(GlassUnfold old) {
     super.didUpdateWidget(old);
-    if (widget.open != old.open) _go();
+    if (widget.open != old.open) {
+      _go();
+    } else if (!widget.open && _away) {
+      // The app may take a moment over what was chosen, and only then say it on the button.
+      _aim();
+    }
   }
 
   @override
@@ -1547,8 +1553,12 @@ class _GlassUnfoldState extends State<GlassUnfold>
         ),
       };
 
-  static bool _isRow(FocusNode node, GlobalKey row) =>
-      node.context?.findAncestorWidgetOfExactType<GlassRow>()?.key == row;
+  // Whether [node] is of the row whose words have the key [words].
+  static bool _isRow(FocusNode node, GlobalKey words) {
+    final row = words.currentContext?.findAncestorWidgetOfExactType<GlassRow>();
+    return row != null &&
+        row == node.context?.findAncestorWidgetOfExactType<GlassRow>();
+  }
 
   // The keyboard has gone into the open pane, and doesn't find what it came out of any more.
   bool _entered = false;
@@ -1694,7 +1704,10 @@ class _GlassUnfoldState extends State<GlassUnfold>
       child: Ring(
         shown: widget.button && _ringed && !widget.open,
         shape: _shape,
-        child: OnPane(look: look, child: widget.child),
+        child: OnPane(
+          look: look,
+          child: _AsAtHome(home: () => _ownBox, child: widget.child),
+        ),
       ),
     ),
   );
@@ -2243,6 +2256,41 @@ class _RenderHoming extends RenderProxyBox {
         ),
       ),
     );
+  }
+}
+
+// What is on the button, laid out with the room it has there on the page, whatever size the glass under it has on its way: where it has
+// just changed, the glass is still as large as with the words before.
+class _AsAtHome extends SingleChildRenderObjectWidget {
+  const _AsAtHome({required this.home, required super.child});
+
+  final ValueGetter<RenderBox?> home;
+
+  @override
+  _RenderAsAtHome createRenderObject(BuildContext context) =>
+      _RenderAsAtHome(home);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderAsAtHome renderObject) =>
+      renderObject.home = home;
+}
+
+class _RenderAsAtHome extends RenderShiftedBox {
+  _RenderAsAtHome(this.home) : super(null);
+
+  ValueGetter<RenderBox?> home;
+
+  @override
+  void performLayout() {
+    size = constraints.biggest;
+    final child = this.child, own = home();
+    if (child == null) return;
+    child.layout(
+      own != null && own.hasSize ? own.constraints : constraints,
+      parentUsesSize: true,
+    );
+    (child.parentData! as BoxParentData).offset =
+        size.center(Offset.zero) - child.size.center(Offset.zero);
   }
 }
 

@@ -16,7 +16,7 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `required ValueChanged<DateTime>? onChanged`: Called with the day a tap or a key chooses; null: the calendar can't be used, and shows it.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last day that can be chosen.
-- `DateTime? currentDate`: Today, its number in the accent colour on a faint disc of it; null: the device's today.
+- `DateTime? currentDate`: Today, its number in the accent colour, on a faint disc of it unless several days can be chosen; null: the device's today.
 - `bool Function(DateTime)? selectableDayPredicate`: Which days can be chosen, beside the bounds; null for all.
 - `bool showTime = false`: Whether a row under the weeks shows `value`'s time, in a capsule that opens its wheels on glass, as SwiftUI's graphical date picker with the hour and minute does.
 - `String? timeLabel`: The words at the start of the time's row; "Time", in the app's language, when null.
@@ -24,6 +24,8 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
 `GlassCalendar.range(…)`: Creates a calendar to choose a stretch of days in: the first tap its first day, the next its last (or, before the first, a new first day); `range` chosen, its end null while only its first day is. Also takes `required RawDateRange? range`, `required ValueChanged<RawDateRange>? onRangeChanged`, `List<RawNamedDateRange> namedRanges = const []`. Without `value`, `onChanged`, `showTime`, `timeLabel`, `alwaysUse24HourFormat`.
+
+`GlassCalendar.multiple(…)`: Creates a calendar to choose several single days in: a tap chooses a day, another one on it lets it go. Also takes `required Set<DateTime> days`, `required ValueChanged<Set<DateTime>>? onDaysChanged`. Without `value`, `onChanged`, `showTime`, `timeLabel`, `alwaysUse24HourFormat`.
 
 ## Choose a day on the calendar
 

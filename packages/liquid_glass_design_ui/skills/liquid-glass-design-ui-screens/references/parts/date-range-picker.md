@@ -17,7 +17,7 @@ A date range picker takes a first and a last day.
 - `required ValueChanged<RawDateRange>? onRangeChanged`: Called with the range the user makes: the first day alone, then the whole range. Null: it can't be used.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last day that can be chosen.
-- `DateTime? currentDate`: Today, its number in the accent colour on a faint disc of it; null: the device's today.
+- `DateTime? currentDate`: Today, its number in the accent colour, on a faint disc of it unless several days can be chosen; null: the device's today.
 - `bool Function(DateTime)? selectableDayPredicate`: Which days can be chosen, beside the bounds; null for all.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as "Last 7 days".
 - `Brightness? brightness`: Light or dark; null follows the platform.

@@ -1,4 +1,5 @@
 // Letters typed in a menu, the keys of a slider and of lists, and what a screen reader can do with a row.
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:ui_core_test/held_keys.dart';
@@ -135,6 +136,12 @@ void main() {
         onChanged: (_) => act(),
         semanticLabel: 'Guests',
       ),
+      'button that repeats': (act) => GlassButton(
+        onPressed: act,
+        repeats: true,
+        child: const Text('Later'),
+      ),
     },
+    keys: const {'button that repeats': LogicalKeyboardKey.space},
   );
 }

@@ -18,7 +18,7 @@ A list row shows one item of a list: its name, and a second line where needed.
 - `required Widget title`: What the row is.
 - `Widget? subtitle`: More about it, under the title in smaller grey words.
 - `Widget? additionalInfo`: More about it at the end in grey, such as a setting's value (under the title at the accessibility text sizes), as CupertinoListTile's additionalInfo.
-- `Widget? badge`: A count or a short word at the end in grey, as SwiftUI's `.badge` on a list row: unlike `additionalInfo` it stays on the title's line at every text size.
+- `Widget? badge`: A count or a short word at the end in grey, as SwiftUI's `.badge` on a list row: unlike `additionalInfo` it stays on the title's line at the accessibility text sizes too, and goes under the title only where one of the title's words would break in two beside it.
 - `Widget? trailing`: A control at the end, before the `accessory`.
 - `GlassRowAccessory accessory = GlassRowAccessory.none`: A chevron or a checkmark at the end.
 - `GlassRowRole role = GlassRowRole.plain`: The colour of the title: that of text, the accent colour for an action, or red for one that removes something.
