@@ -14,7 +14,7 @@ An app bar names the current page and holds its main actions.
 
 `GlassNavigationBar(…)`
 
-- `Widget? title`: The title, mostly a `Text`: 17 points semibold, or 15 over a `subtitle`; 34 points bold when `large`.
+- `Widget? title`: The title, mostly a `Text`: 17 points semibold, or 15 over a `subtitle`; 34 points bold when `large`, or 22 over a `subtitle` with `titleInRow`.
 - `Widget? subtitle`: A small grey text under the title, on one line.
 - `List<Widget> leading = const []`: What is at the start: groups of buttons.
 - `List<Widget> trailing = const []`: What is at the end: groups of buttons.

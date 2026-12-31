@@ -488,15 +488,15 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
           )
         : bordered
         ? EdgeInsets.symmetric(
-            horizontal: desk ? 8 : 7,
-            vertical: single ? 0 : 3.2,
+                horizontal: desk ? 8 : 7,
+                vertical: single ? 0 : 3.2,
               ) -
               EdgeInsets.only(bottom: low)
         : EdgeInsets.symmetric(
-            horizontal: plain ? sizes.inset : (desk ? 12 : 16),
-            vertical: single
-                ? 0
-                : (plain ? (desk ? 8 : 15) : (desk ? 10 : 13.8)),
+                horizontal: plain ? sizes.inset : (desk ? 12 : 16),
+                vertical: single
+                    ? 0
+                    : (plain ? (desk ? 8 : 15) : (desk ? 10 : 13.8)),
               ) -
               EdgeInsets.only(bottom: low);
     // One line keeps that room above and below its words alone, so that what lies beside them, as a key a finger reaches, may stand
