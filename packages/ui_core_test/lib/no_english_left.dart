@@ -179,14 +179,16 @@ final _textMember = RegExp(
 /// Returns the texts of [english] that [parts] show or read out in [app], each
 /// once, with the part it was found in first.
 ///
-/// [given] says which texts a part has from its caller. The other arguments are
-/// those of [testNoEnglishLeft].
+/// [given] says which texts a part has from its caller. [onShown] is called for
+/// each part as it is and after each press, for a check of your own on the same
+/// pages. The other arguments are those of [testNoEnglishLeft].
 Future<List<String>> englishLeft(
   WidgetTester tester, {
   required DesignTexts english,
   required Widget Function(Widget child) app,
   required Map<String, Widget Function()> parts,
   DesignTexts Function(String part)? given,
+  void Function(String part)? onShown,
   Set<String> allowed = const {},
   int presses = 3,
 }) async {
@@ -227,6 +229,7 @@ Future<List<String>> englishLeft(
         await tester.pump(_settled);
       }
       look();
+      onShown?.call(name);
     }
   }
   await tester.pumpWidget(const SizedBox());

@@ -261,16 +261,21 @@ class _RenderHintLayout extends RenderBox
     final hintConstraints = BoxConstraints(maxWidth: textSize.width);
     final hintSize = layoutChild(_hint, hintConstraints);
     final textBaseline = baselineOf(_text, loose) ?? textSize.height;
-    final hintBaseline = baselineOf(_hint, hintConstraints) ?? hintSize.height;
+    // An empty hint takes no room: its line is not shared like one with words,
+    // and made the field higher.
+    final hintHeight = hintSize.width == 0 ? 0.0 : hintSize.height;
+    final hintBaseline = hintSize.width == 0
+        ? 0.0
+        : baselineOf(_hint, hintConstraints) ?? hintSize.height;
     final baseline = textBaseline > hintBaseline ? textBaseline : hintBaseline;
     final textTop = baseline - textBaseline;
     final hintTop = baseline - hintBaseline;
     final height = _expands && constraints.hasBoundedHeight
         ? constraints.maxHeight
         : constraints.constrainHeight(
-            textTop + textSize.height > hintTop + hintSize.height
+            textTop + textSize.height > hintTop + hintHeight
                 ? textTop + textSize.height
-                : hintTop + hintSize.height,
+                : hintTop + hintHeight,
           );
     final width = constraints.constrainWidth(textSize.width);
     final hintLeft = switch (_textDirection) {
@@ -332,16 +337,18 @@ class _RenderHintLayout extends RenderBox
   @override
   double computeMinIntrinsicHeight(double width) {
     final text = _text.getMinIntrinsicHeight(width);
-    final hint = _hint.getMinIntrinsicHeight(width);
+    final hint = _hintIsEmpty ? 0.0 : _hint.getMinIntrinsicHeight(width);
     return text > hint ? text : hint;
   }
 
   @override
   double computeMaxIntrinsicHeight(double width) {
     final text = _text.getMaxIntrinsicHeight(width);
-    final hint = _hint.getMaxIntrinsicHeight(width);
+    final hint = _hintIsEmpty ? 0.0 : _hint.getMaxIntrinsicHeight(width);
     return text > hint ? text : hint;
   }
+
+  bool get _hintIsEmpty => _hint.getMaxIntrinsicWidth(double.infinity) == 0;
 
   @override
   void paint(PaintingContext context, Offset offset) {

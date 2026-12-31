@@ -268,6 +268,7 @@ class _ShapeArtPainter extends CustomPainter {
             package: icon.fontPackage,
             fontSize: iconSize,
             height: 1,
+            leadingDistribution: TextLeadingDistribution.even,
             color: color,
           ),
         ),

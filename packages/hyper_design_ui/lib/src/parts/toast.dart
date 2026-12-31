@@ -122,7 +122,11 @@ class _Toast extends StatelessWidget {
                     size: HyperButtonSize.small,
                     style: const HyperStyle(
                       textStyle: WidgetStatePropertyAll(
-                        TextStyle(fontSize: 15, height: 20 / 15),
+                        TextStyle(
+                          fontSize: 15,
+                          height: 20 / 15,
+                          leadingDistribution: TextLeadingDistribution.even,
+                        ),
                       ),
                     ),
                     onPressed: run,

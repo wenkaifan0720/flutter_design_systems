@@ -721,6 +721,40 @@ void main() {
       },
     );
 
+    testWidgets('is as high with an empty hint as with words', (tester) async {
+      const style = TextStyle(
+        fontSize: 15,
+        height: 1.6,
+        leadingDistribution: TextLeadingDistribution.even,
+      );
+      for (final lines in [1, 3]) {
+        Future<Size> field(String hint) async {
+          await tester.pumpWidget(
+            _app(
+              RawTextField(
+                hintText: hint,
+                style: style,
+                minLines: lines,
+                maxLines: lines,
+                builder: (context, field) => RawTextFieldHint(
+                  field: field,
+                  hint: Text(hint, style: style),
+                ),
+              ),
+            ),
+          );
+          final box = tester.renderObject<RenderBox>(
+            find.byType(RawTextFieldHint),
+          );
+          expect(box.getMaxIntrinsicHeight(300), box.size.height);
+          return box.size;
+        }
+
+        final named = await field('Hi');
+        expect(await field(''), named, reason: '$lines');
+      }
+    });
+
     testWidgets('keeps the text its own height at the top of a taller box', (
       tester,
     ) async {

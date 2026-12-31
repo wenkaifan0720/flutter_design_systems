@@ -108,6 +108,7 @@ class SketchCodeBlock extends StatelessWidget {
       fontFamilyFallback: theme.textTheme.body.fontFamilyFallback,
       fontSize: 15,
       height: 22 / 15,
+      leadingDistribution: TextLeadingDistribution.even,
       fontWeight: FontWeight.w400,
       color: c.text,
     ).merge(own.textStyle);

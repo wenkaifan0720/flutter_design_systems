@@ -112,6 +112,7 @@ class ExpressiveCodeBlock extends StatelessWidget {
         fontFamilyFallback: t.type.bodyMedium.fontFamilyFallback,
         fontSize: 14,
         height: 20 / 14,
+        leadingDistribution: TextLeadingDistribution.even,
         fontWeight: FontWeight.w400,
         color: c.onSurface,
       ).merge(own.textStyle),

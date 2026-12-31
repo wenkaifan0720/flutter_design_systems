@@ -174,6 +174,8 @@
   that says it already with a `Semantics` round it stays as it is.
 - A screen reader says whether a `RawPopover` is open, on the `RawButton` that opens it, when the button's `onPressed`
   is the popover's `toggle` or `open`.
+- A field with an empty hint in a `RawTextFieldHint` is as high as one with words in it or with no hint. It was up to
+  1.5 pixels higher.
 
 ## 3.23.0
 

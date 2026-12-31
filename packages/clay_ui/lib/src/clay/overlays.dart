@@ -1269,6 +1269,7 @@ class _Toast extends StatelessWidget {
                         textStyle: TextStyle(
                           fontSize: said.fontSize,
                           height: said.height,
+                          leadingDistribution: TextLeadingDistribution.even,
                         ),
                       ),
                       onPressed: details.runAction,

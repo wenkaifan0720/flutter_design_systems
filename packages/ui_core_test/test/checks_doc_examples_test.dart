@@ -52,6 +52,7 @@ import 'package:ui_core_test/switch_drag.dart';
 import 'package:ui_core_test/table_rows.dart';
 import 'package:ui_core_test/tag_input.dart';
 import 'package:ui_core_test/text_actions.dart';
+import 'package:ui_core_test/text_leading.dart';
 import 'package:ui_core_test/toast.dart';
 import 'package:ui_core_test/toolbar_keys.dart';
 import 'package:ui_core_test/tooltip.dart';
@@ -1482,6 +1483,26 @@ class PlannerSwitchRow extends StatelessWidget {
   Widget build(BuildContext context) => const SizedBox(height: 20);
 }
 
+/// The text_leading library's examples.
+void _leading() {
+  testLeading(
+    app: (home) => PlannerApp(home: home),
+    field: (hint, lines) =>
+        PlannerTextField(hintText: hint, minLines: lines, maxLines: lines),
+  );
+}
+
+void _textLeading(Map<String, Widget> pages) {
+  testWidgets('all texts share their leading', (tester) async {
+    final leadings = TextLeadings();
+    for (final MapEntry(key: name, value: page) in pages.entries) {
+      await tester.pumpWidget(PlannerApp(home: page));
+      leadings.add(tester, name);
+    }
+    expect(leadings.mixed, isEmpty);
+  });
+}
+
 /// The month_swipe library's example.
 void _monthSwipe() {
   testMonthSwipe(
@@ -2230,6 +2251,8 @@ void main() {
     expect(_navigationKeys, isNotNull);
     expect(_pageKeys, isNotNull);
     expect(_monthSwipe, isNotNull);
+    expect(_leading, isNotNull);
+    expect(_textLeading, isNotNull);
     expect(_fieldMenu, isNotNull);
     expect(_tableRows, isNotNull);
     expect(_switchDrag, isNotNull);
