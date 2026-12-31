@@ -686,7 +686,7 @@ class GlassSwitch extends StatefulWidget {
 }
 
 class _GlassSwitchState extends State<GlassSwitch>
-    with TickerProviderStateMixin, Hovers {
+    with TickerProviderStateMixin {
   late final _motion = LensMotion(this);
   late final _color = AnimationController(
     vsync: this,
@@ -735,15 +735,6 @@ class _GlassSwitchState extends State<GlassSwitch>
                     .clamp(0, 1),
               );
   }
-
-  @override
-  void initState() {
-    super.initState();
-    hover.addListener(_hovered);
-  }
-
-  // On a desktop a pointer tints the knob at once.
-  void _hovered() => _motion.tint = hover.value;
 
   @override
   void didUpdateWidget(GlassSwitch old) {
@@ -888,7 +879,6 @@ class _GlassSwitchState extends State<GlassSwitch>
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
       semanticLabel: widget.semanticLabel,
-      onStatesChanged: follow,
       // Its motion repaints only itself: the page around it, which glass elsewhere sees, stays as it is.
       builder: (context, states, _) => Scaled(
         by: Sizes.of(context).track.toggle,
@@ -1197,7 +1187,7 @@ bool _fetches(BuildContext context) =>
     presentsAsDesktop(context) || GlassSizes.isDesktopOf(context);
 
 class _GlassSliderState extends State<GlassSlider>
-    with TickerProviderStateMixin, Hovers {
+    with TickerProviderStateMixin {
   late final _motion = LensMotion(this);
   late _Stops _stops = _places();
   late double _value = widget.value;
@@ -1208,7 +1198,6 @@ class _GlassSliderState extends State<GlassSlider>
   final _line = ValueNotifier(
     false,
   ); // whether the finger has pulled the line along
-  final _states = WidgetStatesController();
   late _Form _form; // how it is drawn, as it was last built
 
   // The knob moves once the finger has gone this far, in points. Thrown, it runs on for this many seconds of its speed, if it is this fast.
@@ -1216,16 +1205,6 @@ class _GlassSliderState extends State<GlassSlider>
 
   _Stops _places() => _Stops(widget.min, widget.max, widget.step, widget.ticks);
   double get _share => _stops.place(_value);
-
-  @override
-  void initState() {
-    super.initState();
-    _states.addListener(() => follow(_states.value));
-    hover.addListener(_hovered);
-  }
-
-  // On a desktop a pointer tints the knob at once.
-  void _hovered() => _motion.tint = hover.value;
 
   @override
   void didUpdateWidget(GlassSlider old) {
@@ -1251,7 +1230,6 @@ class _GlassSliderState extends State<GlassSlider>
   void dispose() {
     _motion.dispose();
     _line.dispose();
-    _states.dispose();
     super.dispose();
   }
 
@@ -1475,7 +1453,6 @@ class _GlassSliderState extends State<GlassSlider>
         autofocus: widget.autofocus,
         mouseCursor: MouseCursor.defer,
         minimumSize: Size.zero,
-        statesController: _states,
         // Its motion repaints only itself: the page around it, which glass elsewhere sees, stays as it is.
         builder: (context, states) => RepaintBoundary(
           child: RawTapTargetPadding(
@@ -1837,20 +1814,18 @@ class GlassRangeSlider extends StatefulWidget {
 }
 
 class _GlassRangeSliderState extends State<GlassRangeSlider>
-    with TickerProviderStateMixin, Hovers {
+    with TickerProviderStateMixin {
   late final _knobs = [LensMotion(this), LensMotion(this)];
   late _Stops _stops = _places();
   late final _at = [widget.values.start, widget.values.end];
   int? _held; // the knob a finger holds
   int _top = 1; // the knob moved last, drawn over the other
-  int? _near; // the knob nearer to the pointer
   final _ring = ValueNotifier<int?>(null); // the knob the keyboard is on
   double? _base,
       _from; // the held knob's share when it was taken, and the finger
   double _way = 0; // the share the finger has it at
   bool _fetched = false;
   final _line = ValueNotifier(false);
-  final _states = WidgetStatesController();
   late _Form _form; // how it is drawn, as it was last built
 
   // As the slider's: a knob moves once the finger has gone 10 points; thrown faster than 100 a second, it runs on by .083 s of its speed.
@@ -1888,20 +1863,6 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
       : (math.min(_share(0) + _gap, 1.0), 1.0);
 
   @override
-  void initState() {
-    super.initState();
-    _states.addListener(() => follow(_states.value));
-    hover.addListener(_hovered);
-  }
-
-  // On a desktop a pointer tints the nearer knob at once.
-  void _hovered() {
-    for (var i = 0; i < 2; i++) {
-      _knobs[i].tint = i == _near ? hover.value : 0.0;
-    }
-  }
-
-  @override
   void didUpdateWidget(GlassRangeSlider old) {
     super.didUpdateWidget(old);
     final was = [_shown(0), _shown(1)];
@@ -1934,7 +1895,6 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
     }
     _ring.dispose();
     _line.dispose();
-    _states.dispose();
     super.dispose();
   }
 
@@ -2185,127 +2145,114 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
       ),
     );
 
-    return MouseRegion(
-      onEnter: (_) => follow({if (enabled) WidgetState.hovered}),
-      onHover: (event) {
-        final near = _knobs[0].room == null
+    return Grip(
+      knob: enabled ? (at) => _hits(0, at.dx) || _hits(1, at.dx) : null,
+      held: _held != null,
+      fetches: fetches,
+      child: _Pulled(
+        keeps: true,
+        pull: !enabled
             ? null
-            : _pick(event.localPosition.dx);
-        if (near != _near) {
-          _near = near;
-          _hovered();
-        }
-      },
-      onExit: (_) => follow(const {}),
-      child: Grip(
-        knob: enabled ? (at) => _hits(0, at.dx) || _hits(1, at.dx) : null,
-        held: _held != null,
-        fetches: fetches,
-        child: _Pulled(
-          keeps: true,
-          pull: !enabled
-              ? null
-              : (r) => r
-                  ..atOnce = true
-                  ..leaves = false
-                  ..rest = _rests
-                  ..reach = ((event) =>
-                      _held == null &&
-                      (event.kind == PointerDeviceKind.mouse && fetches ||
-                          _hits(0, event.localPosition.dx) ||
-                          _hits(1, event.localPosition.dx)))
-                  ..onDown = _down
-                  ..onMove = _move
-                  ..onUp = _up
-                  ..onCancel = _cancel,
-          // As high as a finger's target, without the tap target's padding, which would merge the two knobs into one for a screen reader.
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: RawTapTargets.of(context).sizeOn().height,
-            ),
-            child: Center(
-              child: _Off(
-                off: !enabled,
-                mac: form.mac,
-                builder: (on) => SizedBox(
-                  width: double.infinity,
-                  height: _bar,
-                  child: LayoutBuilder(
-                    builder: (context, box) => TonesChange(
-                      brightness: widget.brightness,
-                      builder: (context, dark, strong) => Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Positioned.fill(
-                            child: CustomPaint(
-                              painter: _RangeTrack(
-                                knobs: _knobs,
-                                pulled: _line,
-                                held: () => _held,
-                                dark: dark,
-                                color: form.fill(
-                                  greyed(
-                                    context,
-                                    widget.color ??
-                                        accentTone(context, dark, strong),
-                                  ),
-                                  dark,
-                                  strong,
-                                  on,
+            : (r) => r
+                ..atOnce = true
+                ..leaves = false
+                ..rest = _rests
+                ..reach = ((event) =>
+                    _held == null &&
+                    (event.kind == PointerDeviceKind.mouse && fetches ||
+                        _hits(0, event.localPosition.dx) ||
+                        _hits(1, event.localPosition.dx)))
+                ..onDown = _down
+                ..onMove = _move
+                ..onUp = _up
+                ..onCancel = _cancel,
+        // As high as a finger's target, without the tap target's padding, which would merge the two knobs into one for a screen reader.
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: RawTapTargets.of(context).sizeOn().height,
+          ),
+          child: Center(
+            child: _Off(
+              off: !enabled,
+              mac: form.mac,
+              builder: (on) => SizedBox(
+                width: double.infinity,
+                height: _bar,
+                child: LayoutBuilder(
+                  builder: (context, box) => TonesChange(
+                    brightness: widget.brightness,
+                    builder: (context, dark, strong) => Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned.fill(
+                          child: CustomPaint(
+                            painter: _RangeTrack(
+                              knobs: _knobs,
+                              pulled: _line,
+                              held: () => _held,
+                              dark: dark,
+                              color: form.fill(
+                                greyed(
+                                  context,
+                                  widget.color ??
+                                      accentTone(context, dark, strong),
                                 ),
-                                high: form.line,
-                                dots: form.dots(_stops, dark, strong, on: on),
+                                dark,
+                                strong,
+                                on,
                               ),
+                              high: form.line,
+                              dots: form.dots(_stops, dark, strong, on: on),
                             ),
                           ),
-                          // The one moved last lies over the other.
-                          knob(1 - _top, dark),
-                          knob(_top, dark),
-                          Positioned.fill(
+                        ),
+                        // The one moved last lies over the other.
+                        knob(1 - _top, dark),
+                        knob(_top, dark),
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            // On the knob the keyboard is on.
+                            child: ValueListenableBuilder(
+                              valueListenable: _ring,
+                              builder: (context, on, child) => Ring.along(
+                                shown: on != null,
+                                outline: (size, {required round}) =>
+                                    on == null || _knobs[on].room == null
+                                    ? null
+                                    : Squircle.path(_knobs[on].outline),
+                                follows: Listenable.merge(_knobs),
+                                child: child,
+                              ),
+                              child: const SizedBox.expand(),
+                            ),
+                          ),
+                        ),
+                        if (label != null)
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: _bar + 6,
                             child: IgnorePointer(
-                              // On the knob the keyboard is on.
-                              child: ValueListenableBuilder(
-                                valueListenable: _ring,
-                                builder: (context, on, child) => Ring.along(
-                                  shown: on != null,
-                                  outline: (size, {required round}) =>
-                                      on == null || _knobs[on].room == null
-                                      ? null
-                                      : Squircle.path(_knobs[on].outline),
-                                  follows: Listenable.merge(_knobs),
-                                  child: child,
+                              child: AnimatedOpacity(
+                                opacity: _held == null ? 0 : 1,
+                                duration: Duration(
+                                  milliseconds: moves == Moves.none ? 0 : 180,
                                 ),
-                                child: const SizedBox.expand(),
-                              ),
-                            ),
-                          ),
-                          if (label != null)
-                            Positioned(
-                              left: 0,
-                              right: 0,
-                              bottom: _bar + 6,
-                              child: IgnorePointer(
-                                child: AnimatedOpacity(
-                                  opacity: _held == null ? 0 : 1,
-                                  duration: Duration(
-                                    milliseconds: moves == Moves.none ? 0 : 180,
-                                  ),
-                                  child: Center(
-                                    child: Text(
-                                      label(_values),
-                                      maxLines: 1,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                child: Center(
+                                  child: Text(
+                                    label(_values),
+                                    maxLines: 1,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                 ),
                               ),
                             ),
-                          _handle(context, 0, box.maxWidth),
-                          _handle(context, 1, box.maxWidth),
-                        ],
-                      ),
+                          ),
+                        _handle(context, 0, box.maxWidth),
+                        _handle(context, 1, box.maxWidth),
+                      ],
                     ),
                   ),
                 ),

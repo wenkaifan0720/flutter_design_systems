@@ -33,6 +33,7 @@
   number. In a browser `onSubmitted` came after the answer, elsewhere not at all. In a field of several lines Return starts a line.
 - **With a Mac's sizes a second Escape leaves a `GlassSearchField`**, after the first has cleared it.
 - **On a Mac the keyboard goes back to the field it was in** once a menu or a popover opened with the mouse has closed. It stayed on the button.
+- **On a desktop a mouse that rests on a switch or a slider marks nothing**, as on a Mac. The knob greyed a little.
 - **A field in an alert has the keyboard as the alert opens**, as Apple's has. It did only with `autofocus: true`.
 - **Right Arrow opens a `GlassDisclosure` and Left Arrow shuts it**, as a Mac's outline rows.
 - **On a Mac and an iPad Option opens a folder of a `GlassTree` with all that is in it**, with an arrow key or a click on its chevron, and closes
