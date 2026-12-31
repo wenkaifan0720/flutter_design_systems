@@ -4,7 +4,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:flutter/services.dart'
+    show HardwareKeyboard, KeyDownEvent, LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -3672,8 +3673,8 @@ class _ChevronPainter extends CustomPainter {
 ///
 /// The [title] has a chevron at the end, in the ink, that turns to point down as it opens. Its rows ([children], [GlassListRow]s) are set in
 /// 20 points; they come into place as the rows under them move down, and fade in, on a spring of 0.3 s (also with Reduce Motion, as Apple's;
-/// at once where the device shows no animations). A tap anywhere on the title opens and shuts it; so do Enter and Space. A [controller]
-/// opens and shuts it from code.
+/// at once where the device shows no animations). A tap anywhere on the title opens and shuts it; so do Enter and Space, and the arrow
+/// keys: the one towards the end opens it, the one towards the start shuts it. A [controller] opens and shuts it from code.
 ///
 /// ```dart
 /// GlassDisclosure(
@@ -3746,6 +3747,24 @@ class GlassDisclosure extends StatelessWidget {
         headerBuilder: (context, details) => RawButton(
           reach: rowReach,
           onPressed: details.toggle,
+          onKeyEvent: (_, event) {
+            final toggle = details.toggle,
+                rtl = Directionality.of(context) == TextDirection.rtl,
+                turns = details.isExpanded == rtl
+                    ? LogicalKeyboardKey.arrowRight
+                    : LogicalKeyboardKey.arrowLeft,
+                held = HardwareKeyboard.instance;
+            if (toggle == null ||
+                event is! KeyDownEvent ||
+                event.logicalKey != turns ||
+                held.isMetaPressed ||
+                held.isControlPressed ||
+                held.isAltPressed) {
+              return KeyEventResult.ignored;
+            }
+            toggle();
+            return KeyEventResult.handled;
+          },
           builder: (context, states, _) {
             final open = details.isExpanded || details.animation.value > 0;
             return _Place(

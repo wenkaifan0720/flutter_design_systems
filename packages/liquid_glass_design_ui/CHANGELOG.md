@@ -34,6 +34,7 @@
 - **With a Mac's sizes a second Escape leaves a `GlassSearchField`**, after the first has cleared it.
 - **On a Mac the keyboard goes back to the field it was in** once a menu or a popover opened with the mouse has closed. It stayed on the button.
 - **A field in an alert has the keyboard as the alert opens**, as Apple's has. It did only with `autofocus: true`.
+- **Right Arrow opens a `GlassDisclosure` and Left Arrow shuts it**, as a Mac's outline rows.
 - **On a Mac and an iPad Option opens a folder of a `GlassTree` with all that is in it**, with an arrow key or a click on its chevron, and closes
   it so.
 - **In a browser two fingers on a trackpad open a `GlassSwipeRow`**, as they do in an app and in Apple's lists. The row stayed shut, and the
