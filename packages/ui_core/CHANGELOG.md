@@ -72,9 +72,9 @@
   divider that is dragged. It said only the value: up to Flutter 3.47 the engine writes the name beside its input and
   not on it. An app's own `Semantics` with `onIncrease` and `onDecrease` gets its name too.
 - A `RawBoard` stays where it is when a column is added or removed. Everything jumped to the side.
-- A tap or a screen reader reaches the text of a `RawTagInput` over the whole height of the field, up to the lines of
-  tags above and below it. It was only as high as its line of text, or as the smallest tap target inside a
-  `RawInputDecorator`.
+- A tap or a screen reader reaches the text of a `RawTagInput` over the whole height of the field. Under several lines
+  of tags it reaches it over as much as in a field with one line. It was only as high as its line of text, or as the
+  smallest tap target inside a `RawInputDecorator`.
 - Escape closes a `RawPopover` that a finger or a mouse opened, also when nothing in it has the focus, or when a text
   field on the page has it. The button that opened it then gets the focus, so that Tab goes on from there.
 - When Escape closes a menu, a dialog or a sheet that a finger or a mouse opened with a `RawButton`, that button gets
