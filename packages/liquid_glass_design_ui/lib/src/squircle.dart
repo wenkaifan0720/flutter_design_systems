@@ -25,7 +25,10 @@ abstract final class Squircle {
 
   /// The outline of [box].
   static ui.Path path(ui.RSuperellipse box) =>
-      own ? outline(box) : (ui.Path()..addRSuperellipse(box));
+      _bends(box) ? outline(box) : (ui.Path()..addRSuperellipse(box));
+
+  // One turned inside out, as the middle of a line thicker than its box is, has no corners to bend: Flutter's own draws it.
+  static bool _bends(ui.RSuperellipse box) => own && !box.isEmpty;
 
   /// Cuts [canvas] to [box].
   static void cut(ui.Canvas canvas, ui.RSuperellipse box) {
@@ -49,7 +52,9 @@ abstract final class Squircle {
   static ui.RRect edge(ui.RRect box) {
     if (!round || box.isRect) return box;
     ui.Radius less(ui.Radius r, double x, double y) =>
-        r.x <= _least ? ui.Radius.zero : ui.Radius.elliptical(r.x - x, r.y - y);
+        math.min(r.x, r.y) <= _least
+        ? ui.Radius.zero
+        : ui.Radius.elliptical(r.x - x, r.y - y);
     return ui.RRect.fromLTRBAndCorners(
       box.left,
       box.top,
@@ -66,7 +71,9 @@ abstract final class Squircle {
   ///
   /// That is [box] itself, but for one that is rounder at one side than at the other, as a sheet on a phone is. For that Skia has no shader. It
   /// is cut in two steps instead, to one box for each side, which goes on past the other side.
-  static List<ui.RRect> parts(ui.RRect box) {
+  static List<ui.RRect> parts(ui.RRect of) {
+    // Corners too large for the box shrink by its own sides. Those of the boxes made here are longer.
+    final box = of.scaleRadii();
     final ui.RRect(tlRadius: a, trRadius: b, blRadius: c, brRadius: d) = box;
     ui.RRect past(
       ui.Radius r,
@@ -120,7 +127,7 @@ abstract final class Squircle {
   /// In a browser its shadow is that of a box with round corners. For the blur of one Skia has a shader, or keeps the picture of it; that of
   /// another outline takes it passes each time the box is painted anew. In a blur no one tells the corners apart.
   static void draw(ui.Canvas canvas, ui.RSuperellipse box, ui.Paint paint) =>
-      !own
+      !_bends(box)
       ? canvas.drawRSuperellipse(box, paint)
       : paint.maskFilter == null
       ? canvas.drawPath(outline(box), paint)
@@ -377,7 +384,8 @@ abstract final class Squircle {
 ///
 /// It takes the same and looks the same. A browser paints Flutter's own on the processor, in every frame and once more for each glass that sees it.
 /// The graphics chip fills and draws this one, and its shadows. In an app for a phone or a desktop it is Flutter's own. It turns into another one
-/// and into a [CircleBorder] as Flutter's does, and is as cheap on the way.
+/// and into a [CircleBorder] as Flutter's does, and is as cheap on the way. One thing is different, on every platform: half-way to a circle its
+/// [getInnerPath] is the inner edge of its line, and Flutter's lies twice as far in.
 ///
 /// ```dart
 /// DecoratedBox(
@@ -536,7 +544,8 @@ class _ToCircle extends OutlinedBorder {
   _ToCircle scale(double t) => _ToCircle(
     side: side.scale(t),
     borderRadius: borderRadius * t,
-    share: share,
+    // Flutter's own is as far on its way as it is scaled, wherever it was.
+    share: t,
     eccentricity: eccentricity,
   );
 
@@ -614,7 +623,8 @@ class _ToCircle extends OutlinedBorder {
 ///
 /// A browser paints whatever is cut along Flutter's own on the processor, in every frame. Here it cuts to plain round corners of the same radius,
 /// which the graphics chip does by itself. What is cut comes past the corner by a sixtieth of the radius at most, less than half a point on a
-/// card. In an app for a phone or a desktop it is Flutter's own.
+/// card. A side without a round corner is cut at a whole pixel there, unless [clipBehavior] asks for a layer. In an app for a phone or a desktop
+/// it is Flutter's own.
 ///
 /// ```dart
 /// GlassClipRSuperellipse(
@@ -680,6 +690,16 @@ class _Rounded extends CustomClipper<RRect> {
   @override
   bool shouldReclip(_Rounded old) =>
       old.of.runtimeType != of.runtimeType || of.shouldReclip(old.of);
+
+  /// The box round what it leaves, in one of [size].
+  Rect around(Size size) => of.getClip(size).outerRect;
+
+  // The widget makes one at every build, and that of the same clipper is no other.
+  @override
+  bool operator ==(Object other) => other is _Rounded && other.of == of;
+
+  @override
+  int get hashCode => of.hashCode;
 }
 
 /// A [ClipRRect] that a browser draws in the steps of [Squircle.parts].
@@ -718,6 +738,20 @@ class _RenderRoundClip extends RenderClipRRect {
   void dispose() {
     _cut.clear();
     super.dispose();
+  }
+
+  // A ClipRSuperellipse with a clipper takes a touch in the whole box round what that leaves, a ClipRRect only within its corners.
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    final own = clipper;
+    if (own is! _Rounded) return super.hitTest(result, position: position);
+    if (!size.contains(position) ||
+        !own.around(size).contains(position) ||
+        !hitTestChildren(result, position: position)) {
+      return false;
+    }
+    result.add(BoxHitTestEntry(this, position));
+    return true;
   }
 
   @override
@@ -763,6 +797,9 @@ class RoundCut {
     void step(int i, PaintingContext context, Offset offset) {
       if (i == parts.length) return painter(context, offset);
       final part = parts[i], had = _layers[i].layer;
+      // A layer that is asked for holds what is painted, so the last step makes it. A square one is cut hard all the same.
+      final layered = clipBehavior == Clip.antiAliasWithSaveLayer,
+          how = layered && i < parts.length - 1 ? Clip.antiAlias : clipBehavior;
       void inner(PaintingContext context, Offset offset) =>
           step(i + 1, context, offset);
       _layers[i].layer = part.isRect
@@ -771,6 +808,7 @@ class RoundCut {
               offset,
               part.outerRect,
               inner,
+              clipBehavior: how == Clip.antiAlias ? Clip.hardEdge : how,
               oldLayer: had is ClipRectLayer ? had : null,
             )
           : context.pushClipRRect(
@@ -779,7 +817,7 @@ class RoundCut {
               part.outerRect,
               part,
               inner,
-              clipBehavior: clipBehavior,
+              clipBehavior: how,
               oldLayer: had is ClipRRectLayer ? had : null,
             );
     }
