@@ -1,8 +1,8 @@
 # What stint_gate.sh has to do, and about how many seconds each takes on GitHub: an edition, the name of its page, its
-# own tests, what examples/test/stint_test.dart asks of it, and in how many pieces its own tests run, if in several. An
-# edition needs a line here to be tested.
+# own tests, and what examples/test/stint_test.dart asks of it. Where several shares run side by side, tests with several
+# times, as 550+190+290, run in as many pieces, each as long as it says. An edition needs a line here to be tested.
 analysis - 210 0
-examples - 1800 0 6
+examples - 220+220+260+330+460+260 0
 stint_core - 30 0
 ant_design_ui ant 200 80
 appliance_ui appliance 200 110
@@ -21,7 +21,7 @@ hyper_design_ui hyper 200 50
 keycap_ui keycap 220 60
 lacquer_ui lacquer 200 100
 ledger_ui ledger 210 110
-liquid_glass_design_ui liquid_glass 1030 610 3
+liquid_glass_design_ui liquid_glass 550+190+290 310+300
 material_expressive_ui material_expressive 200 70
 material_ui material 170 70
 minimal_ui minimal 260 120

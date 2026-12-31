@@ -19,7 +19,8 @@
 #    examples/test/stint_test.dart, what is asked of all editions alike: its palettes, its words whole at large text,
 #    notices in their pane, tabs the same ones as their page changes, nothing at a page's foot behind the bar, every page
 #    in the middle of a wide window, and the keyboard: Tab's way through the panes and back, the shortcuts and what is
-#    heard. With everything, the tests of the documentation's own examples as well.
+#    heard. With everything, the tests of the documentation's own examples as well. Each says how long it took, which is
+#    what stint_times.txt is corrected by.
 # Then build the site and run site/tool/stint_page_test.mjs (see site/study/README.md).
 set -euo pipefail
 
@@ -48,7 +49,6 @@ fi
 
 # This share's work: the lines of stint_times.txt, the longest first, each to the share with the least so far.
 analysis=false
-examples=
 suites=()
 looks=
 for edition in $(printf '%s\n' "$@" study/*_ui); do
@@ -58,16 +58,21 @@ for edition in $(printf '%s\n' "$@" study/*_ui); do
   fi
 done
 share=$(
-  awk -v wanted=" $* " -v group="$group" '
+  awk -v wanted=" $* " -v group="$group" -v total="$total" '
+    function sum(times, each, i, all) {
+      for (i = split(times, each, "+"); i > 0; i--) all += each[i]
+      return all
+    }
     /^#/ || NF == 0 { next }
     { own = $1 == "analysis" || $1 == "examples" ? "examples" : $1 ~ /^liquid_glass/ ? "liquid_glass" : "editions" }
     group != "" && group != own { next }
     # The analysis goes with any editions, what is no edition with all of them.
     wanted !~ /[^ ]/ || $1 == "analysis" || index(wanted, " " $1 " ") {
-      if ($5 < 2) { print $3 + $4, $1, $2; next }
-      # In several pieces, and what is asked of all with the first.
-      print int($3 / $5) + $4, $1 ":1:" $5, $2
-      for (i = 2; i <= $5; i++) print int($3 / $5), $1 ":" i ":" $5, "-"
+      if (total == 1 || $3 $4 !~ /[+]/) { print sum($3) + sum($4), $1, $2; next }
+      n = split($3, own_tests, "+")
+      for (i = 1; i <= n; i++) print own_tests[i], $1 ":" i ":" n, "-"
+      n = $4 == 0 ? 0 : split($4, asked, "+")
+      for (i = 1; i <= n; i++) print asked[i], "asked:" i ":" n ":" $2, "-"
     }' tool/stint_times.txt |
     sort -k1,1nr -k2 |
     awk -v own="$index" -v total="$total" '
@@ -82,18 +87,12 @@ while read -r name look; do
   case "$name" in
     "") ;;
     analysis) analysis=true ;;
-    # All of it, or its pieces: "1:5 3:5".
-    examples) examples=1:1 ;;
-    examples:*) examples="$examples${examples:+ }${name#*:}" ;;
     *)
       suites+=("$name")
       [[ "$look" == - ]] || looks="$looks${looks:+,}$look"
       ;;
   esac
 done <<<"$share"
-# With every piece of the examples here, all of them at once.
-read -r -a pieces <<<"$examples"
-if [[ ${#pieces[@]} -gt 0 && ${#pieces[@]} == "${pieces[0]#*:}" ]]; then examples=1:1; fi
 
 docs=$(mktemp -d)
 wrote_overrides=false
@@ -133,30 +132,38 @@ run() {
   (cd "$dir" && flutter test --no-pub --concurrency=2 ${shard[@]+"${shard[@]}"} "$@")
 }
 
-# Runs one suite's tests, and says how they went once they are through.
+# Runs one suite's tests, and says how they went once they are through: an edition's own, "asked" with what is asked of
+# this share's editions alike, or "examples" with the documentation's. A piece is named so: "examples:2:6", and
+# "asked:1:2:gloss" with what is asked of one edition.
 suite() {
-  local name=$1 log="$docs/$1.txt" file files=() piece status=0
-  if [[ "$name" == examples ]]; then
-    echo "== Tests: examples${examples:+ $examples}${looks:+, Stint in $looks}" >"$log"
-    if [[ -n "$looks" ]]; then
-      run examples 1:1 --dart-define="LOOKS=$looks" test/stint_test.dart >>"$log" 2>&1 || status=1
-    fi
-    for file in examples/test/*_test.dart; do
-      [[ "$file" == */stint_test.dart ]] || files+=("${file#examples/}")
-    done
-    for piece in $examples; do run examples "$piece" "${files[@]}" >>"$log" 2>&1 || status=1; done
-  else
-    piece=${name#*:}
-    [[ "$name" == *:* ]] || piece=1:1
-    echo "== Tests: $name" >"$log"
-    run "study/${name%%:*}" "$piece" >>"$log" 2>&1 || status=1
-  fi
+  local name=$1 log="$docs/$1.txt" folder i n look file files=() status=0
+  IFS=: read -r folder i n look <<<"$name"
+  look=${look:-$looks}
+  case "$folder" in
+    asked)
+      echo "== Tests: $name, Stint in $look" >"$log"
+      files=(--dart-define="LOOKS=$look" test/stint_test.dart)
+      folder=examples
+      ;;
+    examples)
+      echo "== Tests: $name" >"$log"
+      for file in examples/test/*_test.dart; do
+        [[ "$file" == */stint_test.dart ]] || files+=("${file#examples/}")
+      done
+      ;;
+    *)
+      echo "== Tests: $name" >"$log"
+      folder=study/$folder
+      ;;
+  esac
+  run "$folder" "${i:-1}:${n:-1}" ${files[@]+"${files[@]}"} >>"$log" 2>&1 || status=1
+  echo "== $name took $SECONDS s" >>"$log"
   cat "$log"
   ((status == 0)) || touch "$docs/$name.failed"
 }
 export -f run suite
-export docs looks examples
-if [[ -n "$looks$examples" ]]; then suites=(examples ${suites[@]+"${suites[@]}"}); fi
+export docs looks
+if [[ -n "$looks" ]]; then suites=(asked ${suites[@]+"${suites[@]}"}); fi
 failed=()
 if [[ ${#suites[@]} -gt 0 ]]; then printf '%s\n' "${suites[@]}" | xargs -P 2 -I{} bash -c 'suite "$1"' _ {}; fi
 for name in ${suites[@]+"${suites[@]}"}; do
