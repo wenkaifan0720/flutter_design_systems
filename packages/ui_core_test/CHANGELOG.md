@@ -15,7 +15,8 @@
   where the text of the field does.
 - `escape.dart` with `testEscapeCloses` checks that Escape closes a menu, a select, a popover or a date field, whether a
   finger, a mouse or a key opened it, and that the button that opened it has the focus then.
-- `typed_letters.dart` with `testTypedLetters` checks that a letter typed in a menu goes to the item that starts with it.
+- `typed_letters.dart` with `testTypedLetters` checks that a letter typed in a menu goes to the item that starts with it,
+  and `testTreeLetters` that a letter typed in a tree goes to the row that does.
 - `slider_keys.dart` with `testSliderKeys` checks that a slider takes the arrow keys, Page Up, Page Down, Home and End.
 - `row_actions.dart` with `testRowMoves` and `testSwipeActions` checks that a screen reader can move a row and take its
   swipe actions, and hears the row's name with them. `testRowMoves` also checks that Escape puts back a row that a

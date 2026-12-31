@@ -7,6 +7,8 @@
   the keys that it uses, and nothing scrolls under a dialog, a sheet or a menu. `RawAdaptiveShell` and
   `RawStatusBarScrollToTop` have it, so pages of a design system with one of them need nothing more. Before, these keys
   did nothing on most pages until a control was focused. Put `RawPageKeys(enabled: false)` round an app to turn it off.
+- In a `RawTree` a typed letter goes to the next row in sight that starts with it, by its `labelOf`, and letters typed
+  quickly spell the start of a name.
 - A finger turns the month of a `RawCalendarDatePicker` by pulling its days to the side: the next month comes in beside
   the finger. A throw turns it, or a pull past the middle, and a shorter one comes back. The selected day stays. In right
   to left it goes the other way, and with Reduce Motion the month changes at once. A mouse pulls nothing, and in a list
