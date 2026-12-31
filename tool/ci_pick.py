@@ -200,9 +200,14 @@ class Pick:
             stint = [{'name': f'every look ({part}/{STINT})', 'run': f'--part {part}/{STINT}'} for part in range(1, STINT + 1)]
         elif self.systems:
             chosen = [system for system in systems if system in self.systems]
-            previews = [{'name': 'pages of ' + ', '.join(some),
-                         **dict.fromkeys(['examples', 'pages', 'presets', 'neighbours'], '--looks ' + ','.join(some))}
-                        for some in (chosen[at:at + 4] for at in range(0, len(chosen), 4))]
+            for some in (chosen[at:at + 4] for at in range(0, len(chosen), 4)):
+                # Frosted's examples take as long as those of twelve others (site/tool/browser_check.mjs).
+                parts = 3 if 'frosted' in some else 1
+                name, looks = 'pages of ' + ', '.join(some), '--looks ' + ','.join(some)
+                previews += [{'name': f'{name} ({part}/{parts})' if parts > 1 else name,
+                              'examples': f'{looks} --share {part}/{parts}',
+                              **(dict.fromkeys(['pages', 'presets', 'neighbours'], looks) if part == 1 else {})}
+                             for part in range(1, parts + 1)]
             # A job for two editions; Liquid Glass alone takes two.
             editions = [systems[system] for system in chosen]
             parts = max((len(editions) + 1) // 2, 2 if 'liquid_glass' in chosen else 1)

@@ -7,8 +7,8 @@
 //   python3 site/tool/serve.py &
 //   node site/tool/<check>.mjs [--base URL] [--looks a,b] [--share 1/4] [--pages p,q] [--jobs 4] [--browser path/to/chrome]
 //
-// --looks takes these design systems alone, --share the first of four parts of them; one that takes longer than a part is
-// split by its components, for the checks that ask for it (takes). A check prints a line for each fault,
+// --looks takes these design systems alone, --share the first of four parts of them, or of all. One that takes longer than a
+// part is split by its components, for the checks that ask for it (takes). A check prints a line for each fault,
 // FAIL <where>: <what>, and then exits with 1.
 import fs from 'node:fs';
 import {parseArgs} from 'node:util';
@@ -47,10 +47,10 @@ export function errorsOf(tab) {
 // How many times as long as the others these looks take on GitHub's computers, which draw without a graphics card.
 const TIMES = {frosted: 12, polariscope: 3, liquid_glass: 2, cupertino: 0.5, material: 0.5};
 
-// The [part]th of [parts] that take about as long: looks, each with the piece of it that is here, the first of one or more. A
-// look that takes longer than a part is in several pieces.
-function share(part, parts) {
-  const timed = Object.keys(lookData).map(look => [look, TIMES[look] ?? 1]);
+// The [part]th of [parts] of [looks] that take about as long: looks, each with the piece of it that is here, the first of one
+// or more. A look that takes longer than a part is in several pieces.
+function share(looks, part, parts) {
+  const timed = looks.map(look => [look, TIMES[look] ?? 1]);
   const most = timed.reduce((sum, [, time]) => sum + time, 0) / parts;
   const pieces = timed.flatMap(([look, time]) => {
     const all = Math.ceil(time / most);
@@ -86,7 +86,8 @@ export async function start(own = {}) {
       return one;
     };
   }
-  const dealt = args.looks ? args.looks.split(',').map(look => ({look, piece: 1, all: 1})) : share(...args.share.split('/').map(Number));
+  const wanted = Object.keys(lookData).filter(look => !args.looks || args.looks.split(',').includes(look));
+  const dealt = share(wanted, ...args.share.split('/').map(Number));
   let faults = 0;
   return {
     args,
