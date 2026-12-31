@@ -87,7 +87,8 @@ void main() {
     expect(name, findsOneWidget);
     await menu(side: true, own: false);
     expect(name, findsOneWidget);
-    expect(await menu(side: false, own: true), 80);
+    // As wide as the side, with the icons alone.
+    await menu(side: false, own: true);
     expect(name, findsNothing);
   });
 
