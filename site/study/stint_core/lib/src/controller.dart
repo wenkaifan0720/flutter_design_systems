@@ -928,6 +928,15 @@ class StintController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Picks just the tasks [ids], as a finger drawn over the rows of a list does.
+  void pickOnly(Set<String> ids) {
+    selecting = true;
+    _selected
+      ..clear()
+      ..addAll(ids);
+    notifyListeners();
+  }
+
   /// Shows Tasks as a board or a list.
   void arrange(Arrangement value) {
     arrangement = value;
