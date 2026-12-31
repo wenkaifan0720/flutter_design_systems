@@ -79,9 +79,15 @@ class MinimalChoiceRow<T> extends StatelessWidget {
     final ink = (group?.choosing ?? false) && !selected
         ? t.mutedForeground
         : t.foreground;
+    // Painted over the row's foot, so the row's words and check are centred
+    // on the whole row. Inside the press, so the focus ring goes over it;
+    // outside in a disabled row, which dims its words and keeps its rule as
+    // strong as its neighbours'.
+    final rule = BoxDecoration(border: Border(bottom: t.rule));
     final face = Semantics(
       label: content == null ? null : minimalSlotText(title),
       child: Container(
+        foregroundDecoration: enabled ? rule : const BoxDecoration(),
         constraints: BoxConstraints(minHeight: t.rowHeight),
         padding: inset.add(
           const EdgeInsets.symmetric(vertical: MinimalSpacing.s8),
@@ -123,11 +129,9 @@ class MinimalChoiceRow<T> extends StatelessWidget {
       ),
     );
     final registry = group == null ? null : RadioGroup.maybeOf<T>(context);
-    // Painted over the row's foot, so the row's words and check are centred
-    // on the whole row. Outside the press, so a disabled row dims its words
-    // and keeps its rule as strong as its neighbours'.
-    return Container(
-      foregroundDecoration: BoxDecoration(border: Border(bottom: t.rule)),
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: enabled ? const BoxDecoration() : rule,
       child: registry == null
           ? MinimalPressable(
               onPressed: null,

@@ -297,19 +297,20 @@ class _MinimalSelectState<T> extends State<MinimalSelect<T>> {
         ? so.outline(t, RawCorner.none)
         : null;
     // Painted over the row's foot: the label and value are centred on the
-    // whole row, the rule's pixel with it. Outside the press, so a disabled
-    // row dims its words and keeps its rule as strong as its neighbours'.
+    // whole row, the rule's pixel with it. Inside the press, so the focus ring
+    // goes over it; outside in a disabled row, which dims its words and keeps
+    // its rule as strong as its neighbours'.
+    final rule = BoxDecoration(
+      border: Border(
+        bottom: so.rule(wrong ? t.rule.copyWith(color: t.destructive) : t.rule),
+      ),
+    );
     return RawSelectKeys(
       isOpen: _isOpen,
       onOpen: _enabled ? _open : null,
-      child: Container(
-        foregroundDecoration: BoxDecoration(
-          border: Border(
-            bottom: so.rule(
-              wrong ? t.rule.copyWith(color: t.destructive) : t.rule,
-            ),
-          ),
-        ),
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: _enabled ? const BoxDecoration() : rule,
         child: RawOpener(
           isOpen: _isOpen,
           child: MinimalPressable(
@@ -340,6 +341,7 @@ class _MinimalSelectState<T> extends State<MinimalSelect<T>> {
                       fill: so.backgroundColor,
                       shadows: so.lift(t, null),
                     ),
+              foregroundDecoration: _enabled ? rule : const BoxDecoration(),
               // The row's own height in a loose box (a dialog, a centred
               // column), its words on its middle.
               child: Align(
