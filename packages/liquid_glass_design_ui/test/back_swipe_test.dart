@@ -341,6 +341,32 @@ void main() {
       expect(find.text('First'), findsNothing);
     });
 
+    testWidgets('what scrolls sideways takes a finger on a slider', (t) async {
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      await push(
+        t,
+        (context) => SingleChildScrollView(
+          controller: scroll,
+          scrollDirection: Axis.horizontal,
+          child: SizedBox(
+            width: 1200,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: SizedBox(
+                width: 300,
+                child: GlassSlider(value: .8, onChanged: (_) {}),
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final box = t.getRect(find.byType(GlassSlider));
+      await pull(t, Offset(box.left + 120, box.center.dy), -100);
+      expect(scroll.offset, greaterThan(60));
+    });
+
     testWidgets('right to left it goes the other way', (t) async {
       await push(t, list, way: TextDirection.rtl);
       await t.pumpAndSettle();
