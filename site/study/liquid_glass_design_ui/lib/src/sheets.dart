@@ -284,23 +284,22 @@ Future<T?> _menuAt<T>(BuildContext anchor, {required String label, required List
   await showGlassMenu(
     anchor,
     semanticLabel: label,
-    items: [
-      for (final choice in choices)
-        GlassMenuItem(
-          label: choice.label,
-          // The words say it.
-          icon: switch (choice.leading) {
-            final sign? => ExcludeSemantics(child: sign),
-            null => null,
-          },
-          checked: choice.chosen ? true : null,
-          isDestructiveAction: choice.danger,
-          onPressed: () => chosen = choice.value,
-        ),
-    ],
+    items: [for (final choice in choices) _menuItem(choice, () => chosen = choice.value)],
   );
   return chosen;
 }
+
+GlassMenuItem _menuItem(StudioChoice<Object?> choice, VoidCallback onPressed) => GlassMenuItem(
+  label: choice.label,
+  // The words say it.
+  icon: switch (choice.leading) {
+    final sign? => ExcludeSemantics(child: sign),
+    null => null,
+  },
+  checked: choice.chosen ? true : null,
+  isDestructiveAction: choice.danger,
+  onPressed: onPressed,
+);
 
 /// Asks one of [answers] on an alert.
 Future<T?> _ask<T>(BuildContext context, {required String title, String? message, required List<(T?, String, StudioAct)> answers}) async =>

@@ -140,8 +140,23 @@ class _StagesState extends State<Stages> {
     if (host.c.selecting) return TaskRow(host, task);
     return Builder(
       builder: (anchor) {
-        void menu() =>
-            openTaskMenu(host, anchor, task, host.w.text(task.title));
+        final name = host.w.text(task.title);
+        void lift() => setState(() {
+          lifted = task;
+          gone = 0;
+        });
+        void letGo() => setState(() => lifted = over = null);
+        final held = host.kit.held<Task>(
+          anchor,
+          data: task,
+          label: name,
+          choices: taskChoices(host, task),
+          onLifted: lift,
+          onLetGo: letGo,
+          child: TaskRow(host, task),
+        );
+        if (held != null) return held;
+        void menu() => openTaskMenu(host, anchor, task, name);
         final row = TaskRow(host, task, onHold: menu);
         return LongPressDraggable<Task>(
           data: task,
@@ -149,13 +164,10 @@ class _StagesState extends State<Stages> {
           hapticFeedbackOnStart: true,
           // It hangs under the finger: the stages over it stay in sight.
           dragAnchorStrategy: (_, _, _) => const Offset(130, -14),
-          onDragStarted: () => setState(() {
-            lifted = task;
-            gone = 0;
-          }),
+          onDragStarted: lift,
           onDragUpdate: (d) => gone += d.delta.distance,
           onDragEnd: (d) {
-            setState(() => lifted = over = null);
+            letGo();
             if (!d.wasAccepted && gone < 12) menu();
           },
           feedback: SizedBox(

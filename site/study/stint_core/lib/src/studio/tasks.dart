@@ -669,14 +669,24 @@ List<({String name, StudioSign sign, VoidCallback run})> _actsOn(
   ];
 }
 
-/// The menu of [task]'s row, at [anchor]. A phone has no board beside it: its
-/// menu moves the task from stage to stage.
+/// Opens the menu of [task]'s row, at [anchor].
 Future<void> openTaskMenu(
   StudioHost host,
   BuildContext anchor,
   Task task,
   String name,
 ) async {
+  final chosen = await host.kit.menu<VoidCallback>(
+    anchor,
+    label: name,
+    choices: taskChoices(host, task),
+  );
+  if (host.mounted) chosen?.call();
+}
+
+/// The menu of [task]'s row, and what each choice does. A phone has no board
+/// beside it: its menu moves the task from stage to stage.
+List<StudioChoice<VoidCallback>> taskChoices(StudioHost host, Task task) {
   final c = host.c, w = host.w, kit = host.kit, ids = {task.id};
   final phone = host.context.isPhone, own = host.crew.stageOf(task);
   final stages = [
@@ -684,40 +694,29 @@ Future<void> openTaskMenu(
       for (final stage in Stage.values)
         if (stage != own && stage != Stage.needsYou) stage,
   ];
-  final acts = _actsOn(host, ids).skip(phone ? 1 : 0).toList();
-  final chosen = await kit.menu<int>(
-    anchor,
-    label: name,
-    choices: [
-      for (final stage in stages)
-        StudioChoice(
-          -1 - stage.index,
-          w.moveToStage(stage),
-          leading: kit.state(workOf(stage), size: 16),
-        ),
-      for (final (i, act) in acts.indexed)
-        StudioChoice(
-          i,
-          act.name,
-          leading: kit.sign(act.sign),
-          danger: act.sign == StudioSign.delete,
-        ),
+  return [
+    for (final stage in stages)
       StudioChoice(
-        acts.length,
-        w.selectSeveral,
-        leading: kit.sign(StudioSign.selectSeveral),
+        () => host.moveTo(task, stage),
+        w.moveToStage(stage),
+        leading: kit.state(workOf(stage), size: 16),
       ),
-    ],
-  );
-  if (chosen == null || !host.mounted) return;
-  if (chosen < 0) {
-    host.moveTo(task, Stage.values[-1 - chosen]);
-  } else if (chosen < acts.length) {
-    acts[chosen].run();
-  } else {
-    c.toggleSelection();
-    c.toggleSelection(task.id);
-  }
+    for (final act in _actsOn(host, ids).skip(phone ? 1 : 0))
+      StudioChoice(
+        act.run,
+        act.name,
+        leading: kit.sign(act.sign),
+        danger: act.sign == StudioSign.delete,
+      ),
+    StudioChoice(
+      () {
+        c.toggleSelection();
+        c.toggleSelection(task.id);
+      },
+      w.selectSeveral,
+      leading: kit.sign(StudioSign.selectSeveral),
+    ),
+  ];
 }
 
 /// A task on the board: what it is, where it belongs, what goes on, when it is

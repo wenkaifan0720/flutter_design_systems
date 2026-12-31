@@ -862,6 +862,21 @@ class _GlassKit extends StudioKit {
   Widget lifted(BuildContext context, Widget child) => GlassCard(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12), child: child);
 
   @override
+  Widget held<T extends Object>(
+    BuildContext context, {
+    required T data,
+    required String label,
+    required List<StudioChoice<VoidCallback>> choices,
+    required VoidCallback onLifted,
+    required VoidCallback onLetGo,
+    required Widget child,
+  }) => GlassContextMenu(
+    semanticLabel: label,
+    items: [for (final choice in choices) _menuItem(choice, choice.value)],
+    child: GlassDraggable<T>(data: data, onDragStarted: onLifted, onDragEnd: (_) => onLetGo(), child: child),
+  );
+
+  @override
   Widget dropPlace(BuildContext context, String label, {required bool over, required bool shut}) => _DropPlace(label, over: over, shut: shut);
 
   @override
