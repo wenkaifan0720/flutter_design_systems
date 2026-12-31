@@ -29,7 +29,9 @@ import 'package:flutter_test/flutter_test.dart';
 /// none. The field and the footer can be up to [clearance] above the keyboard.
 ///
 /// Tab must go through a long page to its end before it goes to what is below
-/// it. An app does this with a `RawReadingOrderTraversalPolicy`.
+/// it. An app does this with a `RawReadingOrderTraversalPolicy`. This is also
+/// tested in a wide window, where [overTabBar] can have its navigation beside
+/// the page.
 void testPageKeyboard({
   required Widget Function(Widget home) app,
   required Widget Function(Widget body) page,

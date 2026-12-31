@@ -40,9 +40,13 @@ Widget _shell(Widget body, {bool resize = false}) => RawAdaptiveShell(
       SizedBox(height: 56, child: Center(child: Text(destination.label))),
   navigationBuilder: (context, details) => SafeArea(
     top: false,
-    child: Row(
-      children: [for (final d in details.destinations) Expanded(child: d)],
-    ),
+    child: details.mode == RawNavigationMode.bar
+        ? Row(
+            children: [
+              for (final d in details.destinations) Expanded(child: d),
+            ],
+          )
+        : SizedBox(width: 200, child: Column(children: details.destinations)),
   ),
   body: body,
 );
