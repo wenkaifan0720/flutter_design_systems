@@ -114,7 +114,7 @@ class DesignBlurCheck implements DesignCheck {
 }
 
 // Paints on [ear], and tells it which render object paints.
-class _BlurContext extends TestRecordingPaintingContext {
+class _BlurContext extends OnceMoreContext {
   _BlurContext(this.ear) : super(ear);
 
   final _BlurCanvas ear;

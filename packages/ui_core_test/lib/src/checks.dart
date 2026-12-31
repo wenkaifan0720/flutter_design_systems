@@ -32,7 +32,6 @@ import 'package:flutter_test/flutter_test.dart'
         Matcher,
         TestFailure,
         TestFlutterView,
-        TestRecordingPaintingContext,
         WidgetTester,
         collectAllElementsFrom,
         find;
@@ -43,6 +42,7 @@ import 'internal/clear_paint.dart';
 import 'internal/drawn_pixels.dart';
 import 'internal/drawn_shapes.dart';
 import 'internal/label_line.dart';
+import 'internal/paint_once_more.dart';
 
 part 'checks/blur_check.dart';
 part 'checks/checkable_check.dart';
