@@ -12,10 +12,13 @@ import 'package:ui_core/ui_core.dart'
         RawDialogAction,
         RawModalDialogRoute,
         RawMotion,
-        RawWidgetsLocalizations;
+        RawWidgetsLocalizations,
+        rawFocusInView;
 
+import 'built_in_words.dart';
 import 'change.dart' show GlassPanel;
 import 'dim.dart';
+import 'fields.dart' show GlassCheckbox;
 import 'glass.dart';
 import 'hover.dart' show hoverShown;
 import 'menu_panels.dart' show wideMenus;
@@ -227,6 +230,14 @@ class _Answer extends StatelessWidget {
   final double least;
   final bool filled;
 
+  // How much of black or white lies on the glass: less under a pointer, least held.
+  static double fillOf(BuildContext context, Set<WidgetState> states) =>
+      states.contains(WidgetState.pressed)
+      ? .04
+      : hoverShown(context, states)
+      ? .08
+      : .12;
+
   // Above and below the words, as a share of their size: .6 in an alert, .43 in a confirmation dialog (an alert's answers 80 and
   // 125 high at accessibility sizes 2 and 5, a dialog's 68 and 108); never under 48 high.
   final double pad;
@@ -234,8 +245,7 @@ class _Answer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final off = action.onPressed == null,
-        held = states.contains(WidgetState.pressed),
-        over = hoverShown(context, states);
+        held = states.contains(WidgetState.pressed);
     final calm = Moves.of(context) == Moves.none,
         measures = _Measures.of(context),
         desk = GlassSizes.isDesktopOf(context),
@@ -259,7 +269,7 @@ class _Answer extends StatelessWidget {
               )!;
         return TweenAnimationBuilder<double>(
           tween: Tween(
-            end: filled ? (held ? .75 : 1) : (held ? .04 : (over ? .08 : .12)),
+            end: filled ? (held ? .75 : 1) : fillOf(context, states),
           ),
           duration: calm
               ? Duration.zero
@@ -771,6 +781,9 @@ class GlassAlert extends StatelessWidget {
     required this.title,
     this.message,
     this.content,
+    this.onDontAskAgainChanged,
+    this.dontAskAgainLabel,
+    this.onHelp,
     required this.actions,
     this.brightness,
   });
@@ -784,6 +797,41 @@ class GlassAlert extends StatelessWidget {
   // Measured on Apple's.
   /// What lies under the message, such as a field to type a name in: 16 under it and 15 from the sides (a field: 290 wide, 48 high).
   final Widget? content;
+
+  // Apple's on a Mac: 22 from the side, 16 under the words or the field and 16 above the answers. An iPhone's and an iPad's are ours.
+  /// Hears whether "Don't ask again" is ticked, each time that changes. With it the alert has that checkbox above its answers.
+  ///
+  /// It is clear as the alert opens, and the alert keeps the tick by itself. Keep it for later only once an answer is given, so that Cancel leaves
+  /// everything as it was:
+  ///
+  /// ```dart
+  /// var never = false;
+  /// showGlassAlert(
+  ///   context,
+  ///   title: 'Delete this photograph?',
+  ///   onDontAskAgainChanged: (ticked) => never = ticked,
+  ///   actions: [
+  ///     GlassAlertAction(label: 'Cancel', cancel: true, onPressed: () {}),
+  ///     GlassAlertAction(
+  ///       label: 'Delete',
+  ///       isDestructiveAction: true,
+  ///       onPressed: () {
+  ///         if (never) settings.askBeforeDeleting = false;
+  ///         delete();
+  ///       },
+  ///     ),
+  ///   ],
+  /// );
+  /// ```
+  final ValueChanged<bool>? onDontAskAgainChanged;
+
+  /// Other words for that checkbox, as "Don't warn me about this list again". When null, "Don't ask again" in the app's language.
+  final String? dontAskAgainLabel;
+
+  // Apple's: 28 wide, 12 from the top and the side; the title keeps 58 from the side then.
+  /// Opens help on what the alert asks. With it an alert with a Mac's sizes has a round question mark in its top corner, at the end of the line. An
+  /// iPhone's and an iPad's alerts have none, so it isn't shown there.
+  final VoidCallback? onHelp;
 
   /// Its answers, in any order: those that [GlassAlertAction.cancel] stand first in a row and last when stacked.
   final List<GlassAlertAction> actions;
@@ -818,7 +866,17 @@ class GlassAlert extends StatelessWidget {
     final (shown: size, phone: size17) = _sizeAt(context);
     final measures = _Measures.of(context),
         desk = GlassSizes.isDesktopOf(context),
-        quiet = message == null && content == null,
+        help = desk ? onHelp : null,
+        ticked = onDontAskAgainChanged,
+        // What a click reaches of a Mac's checkbox is 24 high, 4 more than its words above and below them.
+        spare = desk
+            ? 4.0
+            : 0.0,
+        quiet =
+            message == null &&
+            content == null &&
+            ticked == null &&
+            help == null,
         large = size17 >= 17 * _large;
     // At accessibility sizes it may reach the safe area's edges (62 to 922 of 956).
     final inset = EdgeInsets.symmetric(
@@ -855,7 +913,12 @@ class GlassAlert extends StatelessWidget {
         // does: in a field the alert holds, else on no answer until Tab reaches the first. On an iPhone none of the answers of Apple's alert
         // or dialog takes focus, with Full Keyboard Access on or off, and a field's caret is in it as the alert opens. Escape still cancels.
         final answers = Padding(
-          padding: EdgeInsets.fromLTRB(16, measures.under, 16, 16),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            measures.under - (ticked == null ? 0 : spare),
+            16,
+            16,
+          ),
           child: _Answers(
             child: RawActionBar(
               expanded: true,
@@ -876,10 +939,10 @@ class GlassAlert extends StatelessWidget {
         return RawAlertDialog(
           title: title,
           titleBuilder: (context, title) => Padding(
-            padding: EdgeInsets.fromLTRB(
+            padding: EdgeInsetsDirectional.fromSTEB(
               measures.words,
               measures.top,
-              measures.words,
+              help == null ? measures.words : 58,
               0,
             ),
             child: Text(
@@ -914,6 +977,24 @@ class GlassAlert extends StatelessWidget {
                         padding: const EdgeInsets.fromLTRB(15, 16, 15, 0),
                         child: _FieldFirst(child: content),
                       ),
+                    if (ticked != null)
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          measures.words,
+                          16 - spare,
+                          measures.words,
+                          0,
+                        ),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: _DontAsk(
+                            label:
+                                dontAskAgainLabel ??
+                                BuiltInWords.of(context).dontAskAgain,
+                            onChanged: ticked,
+                          ),
+                        ),
+                      ),
                     if (together) answers,
                   ],
                 ),
@@ -935,7 +1016,10 @@ class GlassAlert extends StatelessWidget {
                 shape: measures.shape,
                 brightness: brightness,
                 touch: fingerTouch,
-                child: _Room(room: _room(size17), apart: apart, child: child),
+                child: _withHelp(
+                  help,
+                  _Room(room: _room(size17), apart: apart, child: child),
+                ),
               ),
             ),
           ),
@@ -955,6 +1039,112 @@ class GlassAlert extends StatelessWidget {
     // Space presses the answer the keyboard is on.
     return choose == null ? alert : ReturnPresses(press: choose, child: alert);
   }
+}
+
+// [alert] with [help]'s button in its corner, which Tab comes to after all that the alert asks (ours: AppKit's order wasn't to be had).
+Widget _withHelp(VoidCallback? help, Widget alert) => help == null
+    ? alert
+    : FocusTraversalGroup(
+        policy: OrderedTraversalPolicy(requestFocusCallback: rawFocusInView),
+        child: Stack(
+          children: [
+            FocusTraversalOrder(
+              order: const NumericFocusOrder(0),
+              child: FocusTraversalGroup(child: alert),
+            ),
+            PositionedDirectional(
+              top: 12,
+              end: 12,
+              child: FocusTraversalOrder(
+                order: const NumericFocusOrder(1),
+                child: _Help(onPressed: help),
+              ),
+            ),
+          ],
+        ),
+      );
+
+// An alert's checkbox, which keeps its tick: nobody builds an alert that showGlassAlert shows anew.
+class _DontAsk extends StatefulWidget {
+  const _DontAsk({required this.label, required this.onChanged});
+
+  final String label;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  State<_DontAsk> createState() => _DontAskState();
+}
+
+class _DontAskState extends State<_DontAsk> {
+  bool _ticked = false;
+
+  @override
+  Widget build(BuildContext context) => GlassCheckbox(
+    value: _ticked,
+    label: Text(widget.label),
+    onChanged: (ticked) {
+      setState(() => _ticked = ticked);
+      widget.onChanged(ticked);
+    },
+  );
+}
+
+// The round question mark in the corner of a Mac's alert, filled as its answers are.
+class _Help extends StatelessWidget {
+  const _Help({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => RawButton(
+    semanticLabel: BuiltInWords.of(context).help,
+    onPressed: onPressed,
+    builder: (context, states, _) => TonesChange(
+      brightness: null,
+      builder: (context, dark, strong) => TweenAnimationBuilder<double>(
+        tween: Tween(end: _Answer.fillOf(context, states)),
+        duration: Moves.of(context) == Moves.none
+            ? Duration.zero
+            : const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+        builder: (context, a, child) => CustomPaint(
+          painter: _AnswerFill(
+            Color.lerp(
+              const Color(0xFF000000),
+              const Color(0xFFFFFFFF),
+              dark,
+            )!.withValues(alpha: a),
+            null,
+          ),
+          child: child,
+        ),
+        child: Ring(
+          shown: states.contains(WidgetState.focused),
+          shape: const GlassShape.capsule(),
+          child: SizedBox.square(
+            dimension: 28,
+            child: Center(
+              child: ExcludeSemantics(
+                child: Text(
+                  '?',
+                  textScaler: TextScaler.noScaling,
+                  style:
+                      _answerStyle(
+                        context,
+                        pageInk(context).at(dark, strong),
+                      ).copyWith(
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.w400,
+                        height: 1,
+                      ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 // A field in an alert has the keyboard as the alert opens, as Apple's has, whether or not it asks for it (EditableText.autofocus). One that
@@ -1013,6 +1203,7 @@ class _FieldFirstState extends State<_FieldFirst> {
 /// once an answer has been chosen, as the alert starts to go, with that answer's [GlassAlertAction.value].
 ///
 /// [content] lies under the message, such as a field to type a name in. [brightness] is light or dark glass; the platform's when null.
+/// [onDontAskAgainChanged], [dontAskAgainLabel] and [onHelp] are [GlassAlert]'s; help leaves the alert open.
 ///
 /// ```dart
 /// showGlassAlert(
@@ -1030,6 +1221,9 @@ Future<Object?> showGlassAlert(
   required String title,
   String? message,
   Widget? content,
+  ValueChanged<bool>? onDontAskAgainChanged,
+  String? dontAskAgainLabel,
+  VoidCallback? onHelp,
   required List<GlassAlertAction> actions,
   Brightness? brightness,
 }) async {
@@ -1055,6 +1249,9 @@ Future<Object?> showGlassAlert(
             title: title,
             message: message,
             content: content,
+            onDontAskAgainChanged: onDontAskAgainChanged,
+            dontAskAgainLabel: dontAskAgainLabel,
+            onHelp: onHelp,
             brightness: brightness,
             actions: [
               for (final a in actions)

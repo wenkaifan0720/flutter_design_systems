@@ -73,6 +73,8 @@ void main() {
     w.replaceAll,
     w.resultOf('3', '14'),
     w.tabs('4'),
+    w.dontAskAgain,
+    w.help,
     w.halfScreen,
     w.fullScreen,
   ];

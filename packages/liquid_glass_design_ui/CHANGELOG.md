@@ -5,6 +5,9 @@
 - **A colour has a name for a screen reader**: "Light blue" and then its code, "#87CEEB", where it heard the code alone, in the colour picker's grid,
   among saved colours, on a `GlassColorWell` and under the eyedropper. 22 plain names, in the app's language. A test of your app that finds a
   colour by its code finds it as the button's `semanticValue` now, no longer as its label.
+- **New: `onDontAskAgainChanged`, `dontAskAgainLabel` and `onHelp` on `GlassAlert` and `showGlassAlert`.** The first puts a checkbox above the answers,
+  "Don't ask again" in the app's language or in words of your own, and tells your app when it is ticked. With `onHelp` an alert with a Mac's sizes has a
+  round question mark in its corner. Both stand where a Mac's alert has them.
 
 ## 1.4.0
 

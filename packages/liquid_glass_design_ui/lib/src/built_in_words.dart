@@ -4,6 +4,8 @@ import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 /// The words the parts show and say on their own that [RawWidgetsLocalizations] doesn't have, in its languages. Not exported.
 class BuiltInWords {
   const BuiltInWords._({
+    required this.dontAskAgain,
+    required this.help,
     required this.colours,
     required this.halfScreen,
     required this.fullScreen,
@@ -77,6 +79,9 @@ class BuiltInWords {
     'tl' => 'fil',
     final language => language,
   };
+
+  /// An alert's checkbox, and what a screen reader calls its round question mark.
+  final String dontAskAgain, help;
 
   /// The names of colours, in the order of PlainColour.
   final List<String> colours;
@@ -159,6 +164,8 @@ class BuiltInWords {
 
 const _all = <String, BuiltInWords>{
   'en': BuiltInWords._(
+    dontAskAgain: 'Don’t ask again',
+    help: 'Help',
     colours: [
       'White',
       'Light grey',
@@ -229,6 +236,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} tabs',
   ),
   'ar': BuiltInWords._(
+    dontAskAgain: 'عدم السؤال مجددًا',
+    help: 'مساعدة',
     colours: [
       'أبيض',
       'رمادي فاتح',
@@ -293,6 +302,8 @@ const _all = <String, BuiltInWords>{
     tabs: 'علامات التبويب: {}',
   ),
   'bn': BuiltInWords._(
+    dontAskAgain: 'আবার জিজ্ঞাসা করবেন না',
+    help: 'সহায়তা',
     colours: [
       'সাদা',
       'হালকা ধূসর',
@@ -357,6 +368,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{}টি ট্যাব',
   ),
   'cs': BuiltInWords._(
+    dontAskAgain: 'Příště se neptat',
+    help: 'Nápověda',
     colours: [
       'Bílá',
       'Světle šedá',
@@ -421,6 +434,8 @@ const _all = <String, BuiltInWords>{
     tabs: 'Panely: {}',
   ),
   'de': BuiltInWords._(
+    dontAskAgain: 'Nicht mehr fragen',
+    help: 'Hilfe',
     colours: [
       'Weiß',
       'Hellgrau',
@@ -485,6 +500,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} Tabs',
   ),
   'el': BuiltInWords._(
+    dontAskAgain: 'Να μην ερωτηθώ ξανά',
+    help: 'Βοήθεια',
     colours: [
       'Λευκό',
       'Ανοιχτό γκρι',
@@ -549,6 +566,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} καρτέλες',
   ),
   'es': BuiltInWords._(
+    dontAskAgain: 'No volver a preguntar',
+    help: 'Ayuda',
     colours: [
       'Blanco',
       'Gris claro',
@@ -613,6 +632,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} pestañas',
   ),
   'fa': BuiltInWords._(
+    dontAskAgain: 'دوباره پرسیده نشود',
+    help: 'راهنما',
     colours: [
       'سفید',
       'خاکستری روشن',
@@ -677,6 +698,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} زبانه',
   ),
   'fil': BuiltInWords._(
+    dontAskAgain: 'Huwag nang itanong muli',
+    help: 'Tulong',
     colours: [
       'Puti',
       'Mapusyaw na abo',
@@ -741,6 +764,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} tab',
   ),
   'fr': BuiltInWords._(
+    dontAskAgain: 'Ne plus demander',
+    help: 'Aide',
     colours: [
       'Blanc',
       'Gris clair',
@@ -805,6 +830,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} onglets',
   ),
   'he': BuiltInWords._(
+    dontAskAgain: 'לא לשאול שוב',
+    help: 'עזרה',
     colours: [
       'לבן',
       'אפור בהיר',
@@ -869,6 +896,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} כרטיסיות',
   ),
   'hi': BuiltInWords._(
+    dontAskAgain: 'दोबारा न पूछें',
+    help: 'सहायता',
     colours: [
       'सफ़ेद',
       'हल्का स्लेटी',
@@ -933,6 +962,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} टैब',
   ),
   'id': BuiltInWords._(
+    dontAskAgain: 'Jangan tanya lagi',
+    help: 'Bantuan',
     colours: [
       'Putih',
       'Abu-abu muda',
@@ -997,6 +1028,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} tab',
   ),
   'it': BuiltInWords._(
+    dontAskAgain: 'Non chiedere più',
+    help: 'Aiuto',
     colours: [
       'Bianco',
       'Grigio chiaro',
@@ -1061,6 +1094,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} schede',
   ),
   'ja': BuiltInWords._(
+    dontAskAgain: '今後は確認しない',
+    help: 'ヘルプ',
     colours: [
       '白',
       '明るい灰色',
@@ -1125,6 +1160,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{}個のタブ',
   ),
   'ko': BuiltInWords._(
+    dontAskAgain: '다시 묻지 않기',
+    help: '도움말',
     colours: [
       '흰색',
       '연한 회색',
@@ -1189,6 +1226,8 @@ const _all = <String, BuiltInWords>{
     tabs: '탭 {}개',
   ),
   'ms': BuiltInWords._(
+    dontAskAgain: 'Jangan tanya lagi',
+    help: 'Bantuan',
     colours: [
       'Putih',
       'Kelabu muda',
@@ -1253,6 +1292,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} tab',
   ),
   'nl': BuiltInWords._(
+    dontAskAgain: 'Niet meer vragen',
+    help: 'Help',
     colours: [
       'Wit',
       'Lichtgrijs',
@@ -1317,6 +1358,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} tabbladen',
   ),
   'pl': BuiltInWords._(
+    dontAskAgain: 'Nie pytaj ponownie',
+    help: 'Pomoc',
     colours: [
       'Biały',
       'Jasnoszary',
@@ -1381,6 +1424,8 @@ const _all = <String, BuiltInWords>{
     tabs: 'Karty: {}',
   ),
   'pt': BuiltInWords._(
+    dontAskAgain: 'Não perguntar novamente',
+    help: 'Ajuda',
     colours: [
       'Branco',
       'Cinza-claro',
@@ -1445,6 +1490,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} abas',
   ),
   'ro': BuiltInWords._(
+    dontAskAgain: 'Nu mai întreba',
+    help: 'Ajutor',
     colours: [
       'Alb',
       'Gri deschis',
@@ -1509,6 +1556,8 @@ const _all = <String, BuiltInWords>{
     tabs: 'File: {}',
   ),
   'ru': BuiltInWords._(
+    dontAskAgain: 'Больше не спрашивать',
+    help: 'Справка',
     colours: [
       'Белый',
       'Светло-серый',
@@ -1573,6 +1622,8 @@ const _all = <String, BuiltInWords>{
     tabs: 'Вкладки: {}',
   ),
   'sv': BuiltInWords._(
+    dontAskAgain: 'Fråga inte igen',
+    help: 'Hjälp',
     colours: [
       'Vit',
       'Ljusgrå',
@@ -1637,6 +1688,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} flikar',
   ),
   'th': BuiltInWords._(
+    dontAskAgain: 'ไม่ต้องถามอีก',
+    help: 'ความช่วยเหลือ',
     colours: [
       'สีขาว',
       'สีเทาอ่อน',
@@ -1701,6 +1754,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} แท็บ',
   ),
   'tr': BuiltInWords._(
+    dontAskAgain: 'Bir daha sorma',
+    help: 'Yardım',
     colours: [
       'Beyaz',
       'Açık gri',
@@ -1765,6 +1820,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} sekme',
   ),
   'uk': BuiltInWords._(
+    dontAskAgain: 'Більше не запитувати',
+    help: 'Довідка',
     colours: [
       'Білий',
       'Світло-сірий',
@@ -1829,6 +1886,8 @@ const _all = <String, BuiltInWords>{
     tabs: 'Вкладки: {}',
   ),
   'ur': BuiltInWords._(
+    dontAskAgain: 'دوبارہ نہ پوچھیں',
+    help: 'مدد',
     colours: [
       'سفید',
       'ہلکا سرمئی',
@@ -1893,6 +1952,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} ٹیبز',
   ),
   'vi': BuiltInWords._(
+    dontAskAgain: 'Không hỏi lại',
+    help: 'Trợ giúp',
     colours: [
       'Trắng',
       'Xám nhạt',
@@ -1957,6 +2018,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} tab',
   ),
   'zh': BuiltInWords._(
+    dontAskAgain: '不再询问',
+    help: '帮助',
     colours: [
       '白色',
       '浅灰色',
@@ -2021,6 +2084,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} 个标签页',
   ),
   'zh_TW': BuiltInWords._(
+    dontAskAgain: '不再詢問',
+    help: '說明',
     colours: [
       '白色',
       '淺灰色',
