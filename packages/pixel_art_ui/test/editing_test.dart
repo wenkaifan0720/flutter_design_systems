@@ -78,7 +78,10 @@ void main() {
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
       await field(tester);
-      await tester.longPress(find.byType(EditableText));
+      // A hold puts the caret at the finger there; two taps select the word.
+      await tester.tap(find.byType(EditableText));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.byType(EditableText));
       await tester.pumpAndSettle();
       final handles = find.byWidgetPredicate(
         (w) => w.runtimeType.toString() == '_Handle',

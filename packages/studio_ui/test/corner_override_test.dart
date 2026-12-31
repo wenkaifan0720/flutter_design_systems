@@ -235,6 +235,34 @@ Future<List<(Rect, StudioDecorationPainter)>> _show(
   return _faces(tester);
 }
 
+// The corners of [part]: those of its outer face. A sheet has none that stands by
+// itself; it is cut to its corners with all that is in it.
+Future<BorderRadius> _corners(
+  WidgetTester tester,
+  Widget part,
+  TextDirection direction,
+) async {
+  final faces = await _show(tester, part, direction);
+  if (part is! StudioSheet) return _radii(_outer(faces).$2);
+  final cut = tester.renderObject<RenderClipRRect>(
+    find
+        .descendant(
+          of: find.byType(StudioSheet),
+          matching: find.byType(ClipRRect),
+        )
+        .first,
+  );
+  final own = cut.clipper?.getClip(cut.size);
+  return own == null
+      ? cut.borderRadius.resolve(direction)
+      : BorderRadius.only(
+          topLeft: own.tlRadius,
+          topRight: own.trRadius,
+          bottomLeft: own.blRadius,
+          bottomRight: own.brRadius,
+        );
+}
+
 // Each corner as it reads: start and end turned to left and right.
 List<double> _reading(BorderRadius r, TextDirection d) => d == TextDirection.ltr
     ? [r.topLeft.x, r.topRight.x, r.bottomLeft.x, r.bottomRight.x]
@@ -255,13 +283,11 @@ void main() {
       ]) {
         testWidgets('$name, ${d.name}: $label', (tester) async {
           final plain = _reading(
-            _radii(
-              _outer(await _show(tester, build(const StudioStyle()), d)).$2,
-            ),
+            await _corners(tester, build(const StudioStyle()), d),
             d,
           );
           final got = _reading(
-            _radii(_outer(await _show(tester, build(_with(asked)), d)).$2),
+            await _corners(tester, build(_with(asked)), d),
             d,
           );
           final steps = [

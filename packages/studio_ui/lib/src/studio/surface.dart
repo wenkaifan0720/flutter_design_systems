@@ -549,7 +549,7 @@ Widget? _inked(StudioDecoration face, Widget? child) =>
         ),
       );
 
-/// A sheet's surface and its content, cut to [corners]. Not exported.
+/// A sheet's surface and its content, cut to round corners. Not exported.
 ///
 /// It looks like a square [StudioSurface] in a clip, but a browser would compile a program for each thing drawn in that
 /// clip as the first sheet opens. This is drawn like a panel, with what the page has already.
