@@ -18,6 +18,9 @@
 - **New: `GlassLinearGradient`, `GlassRadialGradient`, `GlassSweepGradient`, `GlassRoundedSuperellipseBorder` and `GlassClipRSuperellipse`**,
   for gradients, boxes and pictures of your own. They have the parameters of Flutter's classes without `Glass` in the name. With them an
   iPhone's browser pauses much less and scrolls more smoothly. Outside a browser they are Flutter's own.
+- **A toast that came out of a button fades as it goes.** When its time was up it was gone from one frame to the next. One that is told to go
+  while it still comes out of its button goes back into it.
+- **A button keeps the keyboard's focus, and a press on it goes on, as its `GlassBadge` comes and goes.** The button was built anew.
 
 ## 1.1.0
 
