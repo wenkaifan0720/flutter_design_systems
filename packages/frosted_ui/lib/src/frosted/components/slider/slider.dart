@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawArrowKeyControl, RawWidgetsLocalizations;
+    show RawArrowKeyControl, RawDragEscape, RawWidgetsLocalizations;
 
 import '../../chrome_metrics.dart';
 import '../../parts/dim.dart';
@@ -195,109 +195,116 @@ class FrostedSlider extends StatelessWidget {
             // value is a frame behind while the page rebuilds it.
             var last = value;
             void report(double dx) => onChanged!(last = _at(fractionAt(dx)));
-            return GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapDown: live
-                  ? (d) {
-                      onChangeStart?.call(value);
-                      report(d.localPosition.dx);
-                    }
-                  : null,
-              onTapUp: live ? (_) => onChangeEnd?.call(last) : null,
-              onHorizontalDragStart: live
-                  ? (d) {
-                      onChangeStart?.call(value);
-                      report(d.localPosition.dx);
-                    }
-                  : null,
-              onHorizontalDragUpdate: live
-                  ? (d) => report(d.localPosition.dx)
-                  : null,
-              onHorizontalDragEnd: live ? (_) => onChangeEnd?.call(last) : null,
-              child: Stack(
-                alignment: Alignment.center,
-                clipBehavior: Clip.none,
-                children: [
-                  // The tracks are paint, which no clearing reaches, and the
-                  // keyboard's light falls on the knob alone.
-                  Positioned.fill(
-                    top: trackTop,
-                    bottom: trackTop,
-                    child: FrostedClearing(
-                      level: 0,
-                      child: FrostedGlass(
-                        material: FrostedMaterial.paint,
-                        radius: const BorderRadius.all(end),
-                        color: t.glass.track,
-                        ring: t.glass.trackEdge,
+            return RawDragEscape<double>(
+              value: value,
+              onEscape: live ? (before) => onChanged!(last = before) : null,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapDown: live
+                    ? (d) {
+                        onChangeStart?.call(value);
+                        report(d.localPosition.dx);
+                      }
+                    : null,
+                onTapUp: live ? (_) => onChangeEnd?.call(last) : null,
+                onHorizontalDragStart: live
+                    ? (d) {
+                        onChangeStart?.call(value);
+                        report(d.localPosition.dx);
+                      }
+                    : null,
+                onHorizontalDragUpdate: live
+                    ? (d) => report(d.localPosition.dx)
+                    : null,
+                onHorizontalDragEnd: live
+                    ? (_) => onChangeEnd?.call(last)
+                    : null,
+                child: Stack(
+                  alignment: Alignment.center,
+                  clipBehavior: Clip.none,
+                  children: [
+                    // The tracks are paint, which no clearing reaches, and the
+                    // keyboard's light falls on the knob alone.
+                    Positioned.fill(
+                      top: trackTop,
+                      bottom: trackTop,
+                      child: FrostedClearing(
+                        level: 0,
+                        child: FrostedGlass(
+                          material: FrostedMaterial.paint,
+                          radius: const BorderRadius.all(end),
+                          color: t.glass.track,
+                          ring: t.glass.trackEdge,
+                        ),
                       ),
                     ),
-                  ),
-                  PositionedDirectional(
-                    start: 0,
-                    width: reach,
-                    top: trackTop,
-                    height: FrostedChromeMetrics.sliderTrack,
-                    child: FrostedClearing(
-                      level: 0,
-                      child: FrostedGlass(
-                        material: FrostedMaterial.paint,
-                        radius: const BorderRadius.all(end),
-                        color: active,
+                    PositionedDirectional(
+                      start: 0,
+                      width: reach,
+                      top: trackTop,
+                      height: FrostedChromeMetrics.sliderTrack,
+                      child: FrostedClearing(
+                        level: 0,
+                        child: FrostedGlass(
+                          material: FrostedMaterial.paint,
+                          radius: const BorderRadius.all(end),
+                          color: active,
+                        ),
                       ),
                     ),
-                  ),
-                  if (divisions case final steps?)
-                    for (var i = 0; i <= steps; i++)
-                      Positioned(
-                        left:
-                            (rtl ? 1 - i / steps : i / steps) * room +
-                            knob / 2 -
-                            FrostedChromeMetrics.sliderBead / 2,
-                        top: (height - FrostedChromeMetrics.sliderBead) / 2,
-                        child: SizedBox.square(
-                          dimension: FrostedChromeMetrics.sliderBead,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: (i / steps <= _fraction)
-                                  ? t.glass.plane.withValues(alpha: 0.7)
-                                  : t.colorScheme.textTertiary.withValues(
-                                      alpha: 0.35,
-                                    ),
+                    if (divisions case final steps?)
+                      for (var i = 0; i <= steps; i++)
+                        Positioned(
+                          left:
+                              (rtl ? 1 - i / steps : i / steps) * room +
+                              knob / 2 -
+                              FrostedChromeMetrics.sliderBead / 2,
+                          top: (height - FrostedChromeMetrics.sliderBead) / 2,
+                          child: SizedBox.square(
+                            dimension: FrostedChromeMetrics.sliderBead,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: (i / steps <= _fraction)
+                                    ? t.glass.plane.withValues(alpha: 0.7)
+                                    : t.colorScheme.textTertiary.withValues(
+                                        alpha: 0.35,
+                                      ),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                  Positioned(
-                    left: centre - knob / 2,
-                    top: (height - knob) / 2,
-                    child: _Knob(
-                      cursor: cursorOf(thumb: true),
-                      live: live,
-                      child: SizedBox.square(
-                        dimension: knob,
-                        child: FrostedGlass(
-                          material: FrostedMaterial.paint,
-                          radius: BorderRadius.circular(
-                            FrostedStyleLayers.radiusOf(cut, knob, knob / 2),
+                    Positioned(
+                      left: centre - knob / 2,
+                      top: (height - knob) / 2,
+                      child: _Knob(
+                        cursor: cursorOf(thumb: true),
+                        live: live,
+                        child: SizedBox.square(
+                          dimension: knob,
+                          child: FrostedGlass(
+                            material: FrostedMaterial.paint,
+                            radius: BorderRadius.circular(
+                              FrostedStyleLayers.radiusOf(cut, knob, knob / 2),
+                            ),
+                            shape: cut,
+                            // A token theme's dark knob in dark mode (made for a
+                            // switch's light ink) takes the ink on the track.
+                            color:
+                                s.foreground ??
+                                (t.colorScheme.toggleKnob.computeLuminance() >
+                                        .5
+                                    ? t.colorScheme.toggleKnob
+                                    : t.colorScheme.textPrimary),
+                            edge: thumbEdge,
+                            edges: thumbEdges,
+                            shadows: s.lift(t.shadows.toggleKnob),
                           ),
-                          shape: cut,
-                          // A token theme's dark knob in dark mode (made for a
-                          // switch's light ink) takes the ink on the track.
-                          color:
-                              s.foreground ??
-                              (t.colorScheme.toggleKnob.computeLuminance() > .5
-                                  ? t.colorScheme.toggleKnob
-                                  : t.colorScheme.textPrimary),
-                          edge: thumbEdge,
-                          edges: thumbEdges,
-                          shadows: s.lift(t.shadows.toggleKnob),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             );
           },

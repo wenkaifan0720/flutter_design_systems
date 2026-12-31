@@ -1612,28 +1612,38 @@ class _SingleSliderState extends State<_SingleSlider> {
             // The slider is told to step through its own semantics (as
             // Compose's `setProgress`): the pointer's tap and drag are not
             // actions of their own, and a disabled slider has none.
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              excludeFromSemantics: true,
-              dragStartBehavior: DragStartBehavior.down,
-              onTap: enabled ? _tap : null,
-              onTapCancel: enabled ? _up : null,
-              onHorizontalDragStart: enabled && !vertical ? _dragStart : null,
-              onHorizontalDragUpdate: enabled && !vertical ? _dragUpdate : null,
-              onHorizontalDragEnd: enabled && !vertical
-                  ? (_) => _dragEnd()
+            child: RawDragEscape<double>(
+              value: widget.value,
+              onEscape: enabled
+                  ? (before) => widget.onChanged!(_reported = before)
                   : null,
-              onHorizontalDragCancel: enabled && !vertical ? _dragEnd : null,
-              onVerticalDragStart: enabled && vertical ? _dragStart : null,
-              onVerticalDragUpdate: enabled && vertical ? _dragUpdate : null,
-              onVerticalDragEnd: enabled && vertical ? (_) => _dragEnd() : null,
-              onVerticalDragCancel: enabled && vertical ? _dragEnd : null,
-              child: Listener(
+              child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onPointerDown: _down,
-                onPointerUp: (_) => _up(),
-                onPointerCancel: (_) => _up(),
-                child: ExpressiveMinimumInteractiveSize(child: slider),
+                excludeFromSemantics: true,
+                dragStartBehavior: DragStartBehavior.down,
+                onTap: enabled ? _tap : null,
+                onTapCancel: enabled ? _up : null,
+                onHorizontalDragStart: enabled && !vertical ? _dragStart : null,
+                onHorizontalDragUpdate: enabled && !vertical
+                    ? _dragUpdate
+                    : null,
+                onHorizontalDragEnd: enabled && !vertical
+                    ? (_) => _dragEnd()
+                    : null,
+                onHorizontalDragCancel: enabled && !vertical ? _dragEnd : null,
+                onVerticalDragStart: enabled && vertical ? _dragStart : null,
+                onVerticalDragUpdate: enabled && vertical ? _dragUpdate : null,
+                onVerticalDragEnd: enabled && vertical
+                    ? (_) => _dragEnd()
+                    : null,
+                onVerticalDragCancel: enabled && vertical ? _dragEnd : null,
+                child: Listener(
+                  behavior: HitTestBehavior.opaque,
+                  onPointerDown: _down,
+                  onPointerUp: (_) => _up(),
+                  onPointerCancel: (_) => _up(),
+                  child: ExpressiveMinimumInteractiveSize(child: slider),
+                ),
               ),
             ),
           ),
@@ -2219,22 +2229,31 @@ class _RangeSliderState extends State<ExpressiveRangeSlider> {
       states: states,
       mouseCursor: widget.mouseCursor,
       onHoverChanged: (hovered) => setState(() => _hovered = hovered),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        dragStartBehavior: DragStartBehavior.down,
-        onTap: enabled ? _tap : null,
-        onTapCancel: enabled ? _up : null,
-        onHorizontalDragStart: enabled ? _dragStart : null,
-        onHorizontalDragUpdate: enabled ? _dragUpdate : null,
-        onHorizontalDragEnd: enabled ? (_) => _dragEnd() : null,
-        onHorizontalDragCancel: enabled ? _dragEnd : null,
-        child: Listener(
+      child: RawDragEscape<({double start, double end})>(
+        value: (start: widget.start, end: widget.end),
+        onEscape: enabled
+            ? (before) {
+                _reported = before;
+                widget.onChanged!(before.start, before.end);
+              }
+            : null,
+        child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onPointerDown: _down,
-          onPointerUp: (_) => _up(),
-          onPointerCancel: (_) => _up(),
-          child: _RangeTarget(child: slider),
+          excludeFromSemantics: true,
+          dragStartBehavior: DragStartBehavior.down,
+          onTap: enabled ? _tap : null,
+          onTapCancel: enabled ? _up : null,
+          onHorizontalDragStart: enabled ? _dragStart : null,
+          onHorizontalDragUpdate: enabled ? _dragUpdate : null,
+          onHorizontalDragEnd: enabled ? (_) => _dragEnd() : null,
+          onHorizontalDragCancel: enabled ? _dragEnd : null,
+          child: Listener(
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: _down,
+            onPointerUp: (_) => _up(),
+            onPointerCancel: (_) => _up(),
+            child: _RangeTarget(child: slider),
+          ),
         ),
       ),
     );

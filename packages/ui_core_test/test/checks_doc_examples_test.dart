@@ -1158,6 +1158,10 @@ void _escape() {
       ),
     },
   );
+  testEscapeClearsSearch(
+    app: (home) => PlannerApp(home: home),
+    field: (onChanged) => PlannerSearchField(onChanged: onChanged),
+  );
 }
 
 /// A button with a menu.
@@ -1193,8 +1197,9 @@ class PlannerSlider extends StatelessWidget {
     super.key,
     required this.value,
     required this.max,
-    required this.divisions,
+    this.divisions,
     required this.onChanged,
+    this.onChangeEnd,
   });
 
   /// The value.
@@ -1204,10 +1209,13 @@ class PlannerSlider extends StatelessWidget {
   final double max;
 
   /// How many steps it has.
-  final int divisions;
+  final int? divisions;
 
   /// Told of a new value.
   final ValueChanged<double> onChanged;
+
+  /// Told of the value at the end of a drag.
+  final ValueChanged<double>? onChangeEnd;
 
   @override
   Widget build(BuildContext context) => Text('$value of $max');
@@ -1222,6 +1230,15 @@ void _sliderKeys() {
       max: 100,
       divisions: 20,
       onChanged: onChanged,
+    ),
+  );
+  testSliderEscape(
+    app: (home) => PlannerApp(home: home),
+    slider: (value, onChanged, onChangeEnd) => PlannerSlider(
+      value: value,
+      max: 100,
+      onChanged: onChanged,
+      onChangeEnd: onChangeEnd,
     ),
   );
 }
@@ -1392,7 +1409,10 @@ class PlannerButton extends StatelessWidget {
 /// A field for a search.
 class PlannerSearchField extends StatelessWidget {
   /// A search field.
-  const PlannerSearchField({super.key});
+  const PlannerSearchField({super.key, this.onChanged});
+
+  /// Called with the text.
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) => const SizedBox();

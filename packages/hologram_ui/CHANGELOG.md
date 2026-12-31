@@ -11,6 +11,12 @@
 - All texts of Hologram are now in the 30 languages of ui_core, such as "Play" and "Pause". Some of them were in English
   in every language. An app needs nothing but `RawWidgetsLocalizations.delegates`, and texts you give yourself still
   come first. It needs ui_core 3.24.0.
+- Escape in a `HologramSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a
+  dialog for instance. It needs ui_core 3.24.0.
+- On a closed `HologramSelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that starts
+  with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
+- Escape while you drag a `HologramSlider` or `HologramRangeSlider` puts it back where the drag began. It needs ui_core
+  3.24.0.
 
 ### Fixed
 
@@ -24,6 +30,9 @@
   it left the toolbar.
 - Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
   that were scrolled away.
+- No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
+  palette. One that is like another is darker or lighter now, also when there are more than the theme has colours. It
+  needs ui_core 3.24.0.
 
 ## 5.9.0
 

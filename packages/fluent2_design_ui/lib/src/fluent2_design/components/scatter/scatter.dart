@@ -12,6 +12,7 @@ import '../../parts/key_focus.dart';
 import '../../parts/relief.dart';
 import '../../theme.dart';
 import '../charts/charts.dart' show Fluent2ChartHue;
+import '../charts/series_color.dart';
 
 export 'package:ui_core/ui_core.dart'
     show
@@ -97,9 +98,7 @@ class Fluent2Scatter extends StatelessWidget {
       for (var i = 0; i < series.length; i++)
         series.length == 1
             ? Fluent2ChartHue.brand.of(t)
-            : Fluent2ChartHue
-                  .categorical[i % Fluent2ChartHue.categorical.length]
-                  .of(t),
+            : fluent2SeriesColor(t, i),
     ];
     String writtenX(double v) => formatX?.call(v) ?? l.formatDecimal(v);
     String writtenY(double v) =>

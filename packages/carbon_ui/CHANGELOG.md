@@ -6,6 +6,15 @@
   go past the middle turns it, and so does a quick push. A tap turns it as before.
 - `CarbonSwitchIndicator` has `onChanged`, so that a finger or a mouse can push the switch in a row of your own.
 
+### Changed
+
+- Escape in a `CarbonSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a
+  dialog for instance. It needs ui_core 3.24.0.
+- On a closed `CarbonSelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that starts
+  with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
+- Escape while you drag a `CarbonSlider` or `CarbonRangeSlider` puts it back where the drag began. It needs ui_core
+  3.24.0.
+
 ### Fixed
 
 - The text in a `CarbonInputGroup` starts and ends 16 px from the edge, like the text in a `CarbonTextField`. It was

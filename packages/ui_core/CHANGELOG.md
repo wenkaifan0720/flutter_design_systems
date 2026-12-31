@@ -50,6 +50,15 @@
 - `RawHoldRegion` tells when a control is held and let go, for something that goes on while a finger is down, such as a
   voice message that is recorded. It also tells how far the finger has moved, so that sliding away can cancel, and
   Escape cancels too. A short press is still the button's own.
+- `RawRowActions` offers the actions of a row to a screen reader, for a swipe of your own.
+- `RawEscapeClears` round a search field: Escape clears the text, the field keeps the focus and its `onChanged` hears
+  the empty text. In an empty field, while a word is being composed and in a `RawCommandPalette` the key goes on, as to
+  close a dialog.
+- `RawSelectKeys` gives the button of your own select the keys of a closed select: Down, Up and Alt with Down open the
+  list, a letter opens it at the option that starts with it, and Alt with Up chooses the option that has the focus.
+- `RawDragEscape` round a slider or a dial of your own: Escape during a drag puts back the value from before it.
+- `RawPalette.seriesColor` gives the colours for the series of a chart: one that is nearly the same as another before it
+  is darker or lighter, also when there are more series than colours.
 
 ### Changed
 
@@ -72,6 +81,10 @@
 - The submenus of a `RawContextMenu` open and close with the `motion` of the menu. They had ui_core's own.
 - The actions of a `RawSwipeActions` are on the row's button when it fills more than half of the row or is all there is in
   it, also when it is in a `Stack` or a `Row`.
+- On a closed `RawSelect` Down, Up, Alt with Down and a letter open the list, and in the open list Alt with Up chooses
+  the option that has the focus.
+- Escape while you drag a `RawSlider` or a `RawRangeSlider` puts it back where the drag began: `onChanged` hears that
+  value and `onChangeEnd` is called once.
 
 ### Fixed
 

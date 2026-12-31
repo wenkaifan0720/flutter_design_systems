@@ -690,10 +690,12 @@ class _PartsMeter extends StatelessWidget {
   );
 
   List<Color> _lights(BuildContext context, RawPartsMeterDetails details) {
-    final lights = hologramSeriesColors(HologramTheme.of(context).colors);
+    final lights = hologramSeriesColors(
+      HologramTheme.of(context).colors,
+      count: details.parts.length,
+    );
     return [
-      for (final (i, part) in details.parts.indexed)
-        part.color ?? lights[i % lights.length],
+      for (final (i, part) in details.parts.indexed) part.color ?? lights[i],
     ];
   }
 

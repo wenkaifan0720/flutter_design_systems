@@ -1170,26 +1170,30 @@ class StudioSwipeRow extends StatelessWidget {
                             child: a.icon!,
                           ),
                         const SizedBox(height: StudioSpacing.tight),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            StudioLamp(
-                              on: details.armed,
-                              size: 5,
-                              color: action.isDestructiveAction
-                                  ? c.danger
-                                  : null,
-                            ),
-                            const SizedBox(width: StudioSpacing.tight),
-                            StudioSlotText(
-                              a.label,
-                              maxLines: 1,
-                              style: theme.textTheme.caption.copyWith(
-                                color: ink,
-                                fontWeight: FontWeight.w600,
+                        // A long word is set smaller rather than cut.
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              StudioLamp(
+                                on: details.armed,
+                                size: 5,
+                                color: action.isDestructiveAction
+                                    ? c.danger
+                                    : null,
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: StudioSpacing.tight),
+                              StudioSlotText(
+                                a.label,
+                                maxLines: 1,
+                                style: theme.textTheme.caption.copyWith(
+                                  color: ink,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),

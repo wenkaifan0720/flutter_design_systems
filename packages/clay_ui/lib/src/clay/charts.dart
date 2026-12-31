@@ -43,20 +43,33 @@ const _pastels = [
 ];
 
 /// The colour of slice or bar number [i] in a chart: first the accent colour,
-/// and then the pastel colours, in the same strength.
-Color claySliceColor(ClayColors c, int i) {
+/// and then the pastel colours, in the same strength. One that is like another
+/// is darker or lighter.
+Color claySliceColor(ClayColors c, int i) => _apart(c, i, _sliceColor);
+
+/// The colour of line number [i] in a chart: first the accent colour, and then
+/// the pastel colours.
+Color claySeriesColor(ClayColors c, int i) => _apart(c, i, _lineColor);
+
+Color _apart(ClayColors c, int i, Color Function(ClayColors c, int i) of) =>
+    RawPalette.seriesColor(
+      [for (var k = 0; k <= _pastels.length; k++) of(c, k)],
+      i,
+      on: [c.clay],
+      ratio: 3,
+    );
+
+Color _sliceColor(ClayColors c, int i) {
   if (c.brightness != Brightness.dark) return _dayColor(c, i);
   if (i == 0) return _nightAccent(c);
   final hsl = HSLColor.fromColor(c.tint(_pastels[(i - 1) % _pastels.length]));
   return hsl.withSaturation(0.5).withLightness(0.70).toColor();
 }
 
-/// The colour of line number [i] in a chart: first the accent colour, and then
-/// the pastel colours.
-Color claySeriesColor(ClayColors c, int i) {
+Color _lineColor(ClayColors c, int i) {
   if (c.brightness != Brightness.dark) return _dayColor(c, i);
   if (i == 0) return _nightAccent(c);
-  final pastel = HSLColor.fromColor(claySliceColor(c, i));
+  final pastel = HSLColor.fromColor(_sliceColor(c, i));
   return pastel.withSaturation(math.min(pastel.saturation, 0.42)).toColor();
 }
 

@@ -145,6 +145,8 @@ const double _wordsGap = 20;
 
 class _CarbonSliderState extends State<CarbonSlider> {
   bool _dragging = false;
+  // The last value of the drag, which can end before the app has shown it.
+  late double _last = widget.value;
 
   double _snap(double v) {
     final d = widget.divisions;
@@ -297,7 +299,8 @@ class _CarbonSliderState extends State<CarbonSlider> {
     return LayoutBuilder(
       builder: (context, box) {
         final width = box.maxWidth.isFinite ? box.maxWidth : 200 + 2 * _inset;
-        void drag(double dx) => widget.onChanged?.call(_at(dx, width, rtl));
+        void drag(double dx) =>
+            widget.onChanged?.call(_last = _at(dx, width, rtl));
         final layers = [widget.style, theme.sliderStyle];
         return MouseRegion(
           cursor: carbonDragCursor(
@@ -306,109 +309,116 @@ class _CarbonSliderState extends State<CarbonSlider> {
             dragging: _dragging,
             idle: SystemMouseCursors.click,
           ),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            // The thumb's handle is the slider to a screen reader.
-            excludeFromSemantics: true,
-            dragStartBehavior: DragStartBehavior.down,
-            onTapDown: enabled ? (d) => drag(d.localPosition.dx) : null,
-            onHorizontalDragStart: enabled
-                ? (d) {
-                    setState(() => _dragging = true);
-                    widget.onChangeStart?.call(widget.value);
-                    drag(d.localPosition.dx);
-                  }
+          child: RawDragEscape<double>(
+            value: widget.value,
+            onEscape: enabled
+                ? (before) => widget.onChanged!(_last = before)
                 : null,
-            onHorizontalDragUpdate: enabled
-                ? (d) => drag(d.localPosition.dx)
-                : null,
-            onHorizontalDragEnd: enabled
-                ? (_) {
-                    setState(() => _dragging = false);
-                    widget.onChangeEnd?.call(widget.value);
-                  }
-                : null,
-            onHorizontalDragCancel: enabled
-                ? () {
-                    if (!_dragging) return;
-                    setState(() => _dragging = false);
-                    widget.onChangeEnd?.call(widget.value);
-                  }
-                : null,
-            child: SizedBox(
-              width: width,
-              height: _trackHeight,
-              child: CarbonSpringValue(
-                value: fraction,
-                spring: _dragging
-                    ? CarbonMotion.of(context).pressSpring
-                    : carbonSpring(layered) ??
-                          CarbonMotion.of(context).stateSpring,
-                builder: (context, f, _) {
-                  final x = _inset + (rtl ? 1 - f : f) * (width - 2 * _inset);
-                  return Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Positioned.fill(
-                        child: CustomPaint(
-                          painter: _LinePainter(
-                            fraction: f.clamp(0.0, 1.0),
-                            line: layered.sideColor ?? c.borderSubtleAt(level),
-                            ink: ink,
-                            rtl: rtl,
-                            inset: _inset,
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: x - _inset,
-                        top: 0,
-                        width: 2 * _inset,
-                        height: _trackHeight,
-                        child: RawValueHandle(
-                          value: widget.value
-                              .clamp(widget.min, widget.max)
-                              .toDouble(),
-                          onChanged: widget.onChanged == null
-                              ? null
-                              : (v) => widget.onChanged!(_snap(v)),
-                          min: widget.min,
-                          max: widget.max,
-                          divisions: widget.divisions,
-                          step: widget.divisions == null ? span / 100 : null,
-                          dragging: _dragging,
-                          semanticLabel:
-                              widget.semanticLabel ?? widget.labelText,
-                          semanticFormatterCallback:
-                              widget.valueText ?? _plain(context),
-                          focusNode: widget.focusNode,
-                          autofocus: widget.autofocus,
-                          minimumSize: const Size(2 * _inset, _trackHeight),
-                          mouseCursor: carbonDragCursor(
-                            layers,
-                            enabled: enabled,
-                            dragging: _dragging,
-                            idle: SystemMouseCursors.grab,
-                          ),
-                          builder: (context, states) {
-                            final thumb = RawStyleOf([
-                              widget.style,
-                              theme.sliderStyle,
-                            ], states);
-                            return _thumb(
-                              context,
-                              theme,
-                              thumb,
-                              {...states, if (_dragging) WidgetState.dragged},
-                              enabled: enabled,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              // The thumb's handle is the slider to a screen reader.
+              excludeFromSemantics: true,
+              dragStartBehavior: DragStartBehavior.down,
+              onTapDown: enabled ? (d) => drag(d.localPosition.dx) : null,
+              onHorizontalDragStart: enabled
+                  ? (d) {
+                      setState(() => _dragging = true);
+                      widget.onChangeStart?.call(widget.value);
+                      drag(d.localPosition.dx);
+                    }
+                  : null,
+              onHorizontalDragUpdate: enabled
+                  ? (d) => drag(d.localPosition.dx)
+                  : null,
+              onHorizontalDragEnd: enabled
+                  ? (_) {
+                      setState(() => _dragging = false);
+                      widget.onChangeEnd?.call(_last);
+                    }
+                  : null,
+              onHorizontalDragCancel: enabled
+                  ? () {
+                      if (!_dragging) return;
+                      setState(() => _dragging = false);
+                      widget.onChangeEnd?.call(_last);
+                    }
+                  : null,
+              child: SizedBox(
+                width: width,
+                height: _trackHeight,
+                child: CarbonSpringValue(
+                  value: fraction,
+                  spring: _dragging
+                      ? CarbonMotion.of(context).pressSpring
+                      : carbonSpring(layered) ??
+                            CarbonMotion.of(context).stateSpring,
+                  builder: (context, f, _) {
+                    final x = _inset + (rtl ? 1 - f : f) * (width - 2 * _inset);
+                    return Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned.fill(
+                          child: CustomPaint(
+                            painter: _LinePainter(
+                              fraction: f.clamp(0.0, 1.0),
+                              line:
+                                  layered.sideColor ?? c.borderSubtleAt(level),
                               ink: ink,
-                            );
-                          },
+                              rtl: rtl,
+                              inset: _inset,
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
-                  );
-                },
+                        Positioned(
+                          left: x - _inset,
+                          top: 0,
+                          width: 2 * _inset,
+                          height: _trackHeight,
+                          child: RawValueHandle(
+                            value: widget.value
+                                .clamp(widget.min, widget.max)
+                                .toDouble(),
+                            onChanged: widget.onChanged == null
+                                ? null
+                                : (v) => widget.onChanged!(_snap(v)),
+                            min: widget.min,
+                            max: widget.max,
+                            divisions: widget.divisions,
+                            step: widget.divisions == null ? span / 100 : null,
+                            dragging: _dragging,
+                            semanticLabel:
+                                widget.semanticLabel ?? widget.labelText,
+                            semanticFormatterCallback:
+                                widget.valueText ?? _plain(context),
+                            focusNode: widget.focusNode,
+                            autofocus: widget.autofocus,
+                            minimumSize: const Size(2 * _inset, _trackHeight),
+                            mouseCursor: carbonDragCursor(
+                              layers,
+                              enabled: enabled,
+                              dragging: _dragging,
+                              idle: SystemMouseCursors.grab,
+                            ),
+                            builder: (context, states) {
+                              final thumb = RawStyleOf([
+                                widget.style,
+                                theme.sliderStyle,
+                              ], states);
+                              return _thumb(
+                                context,
+                                theme,
+                                thumb,
+                                {...states, if (_dragging) WidgetState.dragged},
+                                enabled: enabled,
+                                ink: ink,
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),

@@ -14,6 +14,7 @@ value that is dragged or changed with the keyboard.
 | Colour picker | `RawColorPicker`, `RawColorArea`, `RawColorSlider` | |
 | Combobox | `RawCombobox` | `RawAutocomplete` |
 | Select (one of fixed options, in a popover, a sheet or a wheel) | `RawSelect`, `RawSelectPresentation`, `RawSelectOpenPlace` | `DropdownMenu`, `DropdownButton` |
+| The keys that open a select of your own (arrows, letters, Alt with an arrow) | `RawSelectKeys` | (none) |
 | Command palette | `RawCommandPalette`, `showRawCommandPalette` | |
 | Data table | `RawDataTable`, `RawDataTableController` | `DataTable` |
 | Disclosure and accordion | `RawDisclosure`, `RawAccordion` | `ExpansionTile`, `ExpansionPanelList` |
@@ -21,6 +22,7 @@ value that is dragged or changed with the keyboard.
 | Form field | `RawInputDecorator`, `RawForm`, `RawFormField` | `InputDecorator`, `Form` |
 | Text field | `RawTextField`, `RawTextFormField`, `RawTextFieldHint` | `TextField`, `TextFormField` |
 | A text field's selection handles, menu and magnifier | `RawTextSelectionControls`, `RawTextSelectionMenu`, `RawTextSelectionMenuBar`, `RawTextMagnifier` | `TextSelectionControls`, `AdaptiveTextSelectionToolbar`, `TextMagnifier` |
+| Escape clears a search field | `RawEscapeClears` | (none) |
 | Input group | `RawInputGroup` | |
 | Menu bar | `RawMenuBar` | `MenuBar` |
 | One-time code | `RawOtpField` | |
@@ -31,6 +33,7 @@ value that is dragged or changed with the keyboard.
 | Stat (a number, its change as text, good or bad news; its units and footnote, a row aligned on the numbers, all in one size) | `RawStat`, `RawStatValue`, `RawStatGroup` | (none) |
 | Pull to refresh | `RawRefreshIndicator` | `RefreshIndicator` |
 | Range slider | `RawRangeSlider` | `RangeSlider` |
+| Escape takes back the drag of a slider or a dial of your own | `RawDragEscape` | (none) |
 | Slider | `RawSlider`, `RawSliderInteraction` | `Slider`, `SliderInteraction` |
 | Switch (a finger or a mouse pushes its thumb; the press is `RawButton`'s) | `RawSwitchDrag`, `RawSwitchThumb` | `Switch` |
 | Ruler and dial pickers (a value on a scrolling scale or round an arc, a slider's keyboard) | `RawRulerPicker`, `RawDialPicker` | (none) |

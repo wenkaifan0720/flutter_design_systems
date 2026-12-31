@@ -106,6 +106,8 @@ class SketchSlider extends StatefulWidget {
 class _SketchSliderState extends State<SketchSlider> {
   static const double _reach = 40;
   bool _dragging = false;
+  // The last value of the drag, which can end before the app has shown it.
+  late double _last = widget.value;
 
   // One cursor from the slider's state, as ui_core's RawRangeSlider: the
   // style's at the state; else the arrow while off, grabbing while dragged
@@ -157,155 +159,164 @@ class _SketchSliderState extends State<SketchSlider> {
     return LayoutBuilder(
       builder: (context, box) {
         final width = box.maxWidth.isFinite ? box.maxWidth : 240.0;
-        void drag(double dx) => widget.onChanged?.call(_at(dx, width, rtl));
+        void drag(double dx) =>
+            widget.onChanged?.call(_last = _at(dx, width, rtl));
         return MouseRegion(
           cursor: _cursor(
             sketchCursor([widget.style, theme.sliderStyle]),
             thumb: false,
           ),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            // The thumb's handle is the slider to a screen reader.
-            excludeFromSemantics: true,
-            dragStartBehavior: DragStartBehavior.down,
-            onTapDown: enabled ? (d) => drag(d.localPosition.dx) : null,
-            onHorizontalDragStart: enabled
-                ? (d) {
-                    setState(() => _dragging = true);
-                    widget.onChangeStart?.call(widget.value);
-                    drag(d.localPosition.dx);
-                  }
+          child: RawDragEscape<double>(
+            value: widget.value,
+            onEscape: enabled
+                ? (before) => widget.onChanged!(_last = before)
                 : null,
-            onHorizontalDragUpdate: enabled
-                ? (d) => drag(d.localPosition.dx)
-                : null,
-            onHorizontalDragEnd: enabled
-                ? (_) {
-                    setState(() => _dragging = false);
-                    widget.onChangeEnd?.call(widget.value);
-                  }
-                : null,
-            child: SizedBox(
-              width: width,
-              height: height,
-              child: SketchSpringValue(
-                value: fraction,
-                spring: _dragging
-                    ? SketchMotion.of(context).pressSpring
-                    : sketchSpring(layered) ??
-                          SketchMotion.of(context).stateSpring,
-                builder: (context, f, _) {
-                  final x = _reach / 2 + (rtl ? 1 - f : f) * (width - _reach);
-                  return Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Positioned.fill(
-                        child: CustomPaint(
-                          painter: _LinePainter(
-                            fraction: f.clamp(0.0, 1.0),
-                            line: enabled
-                                ? (layered.sideColor ?? c.pencil)
-                                : c.disabledLine,
-                            ink: ink,
-                            rtl: rtl,
-                            inset: _reach / 2,
-                            ticks:
-                                widget.divisions != null &&
-                                    widget.divisions! <= 20
-                                ? widget.divisions!
-                                : 0,
-                            seed: sketchSeed(widget.semanticLabel),
-                            roughness: theme.effects.line,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              // The thumb's handle is the slider to a screen reader.
+              excludeFromSemantics: true,
+              dragStartBehavior: DragStartBehavior.down,
+              onTapDown: enabled ? (d) => drag(d.localPosition.dx) : null,
+              onHorizontalDragStart: enabled
+                  ? (d) {
+                      setState(() => _dragging = true);
+                      widget.onChangeStart?.call(widget.value);
+                      drag(d.localPosition.dx);
+                    }
+                  : null,
+              onHorizontalDragUpdate: enabled
+                  ? (d) => drag(d.localPosition.dx)
+                  : null,
+              onHorizontalDragEnd: enabled
+                  ? (_) {
+                      setState(() => _dragging = false);
+                      widget.onChangeEnd?.call(_last);
+                    }
+                  : null,
+              child: SizedBox(
+                width: width,
+                height: height,
+                child: SketchSpringValue(
+                  value: fraction,
+                  spring: _dragging
+                      ? SketchMotion.of(context).pressSpring
+                      : sketchSpring(layered) ??
+                            SketchMotion.of(context).stateSpring,
+                  builder: (context, f, _) {
+                    final x = _reach / 2 + (rtl ? 1 - f : f) * (width - _reach);
+                    return Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned.fill(
+                          child: CustomPaint(
+                            painter: _LinePainter(
+                              fraction: f.clamp(0.0, 1.0),
+                              line: enabled
+                                  ? (layered.sideColor ?? c.pencil)
+                                  : c.disabledLine,
+                              ink: ink,
+                              rtl: rtl,
+                              inset: _reach / 2,
+                              ticks:
+                                  widget.divisions != null &&
+                                      widget.divisions! <= 20
+                                  ? widget.divisions!
+                                  : 0,
+                              seed: sketchSeed(widget.semanticLabel),
+                              roughness: theme.effects.line,
+                            ),
                           ),
                         ),
-                      ),
-                      Positioned(
-                        left: x - _reach / 2,
-                        top: 0,
-                        width: _reach,
-                        height: height,
-                        child: RawValueHandle(
-                          value: widget.value
-                              .clamp(widget.min, widget.max)
-                              .toDouble(),
-                          onChanged: widget.onChanged == null
-                              ? null
-                              : (v) => widget.onChanged!(_snap(v)),
-                          min: widget.min,
-                          max: widget.max,
-                          divisions: widget.divisions,
-                          step: widget.divisions == null ? span / 100 : null,
-                          dragging: _dragging,
-                          mouseCursor: _cursor(
-                            sketchCursor([widget.style, theme.sliderStyle]),
-                            thumb: true,
-                          ),
-                          semanticLabel: widget.semanticLabel,
-                          semanticFormatterCallback:
-                              widget.valueText ?? _plain(context),
-                          focusNode: widget.focusNode,
-                          autofocus: widget.autofocus,
-                          minimumSize: Size(_reach, height),
-                          builder: (context, states) {
-                            final thumb = RawStyleOf([
-                              widget.style,
-                              theme.sliderStyle,
-                            ], states);
-                            final face = sketchControlSize(
-                              thumb,
-                              Size.square(
-                                SketchMetrics.of(context).sliderThumb,
-                              ),
-                            );
-                            return Center(
-                              child: SketchStateLayer(
-                                color: !enabled
-                                    ? null
-                                    : thumb.overlayColor?.resolve(states) ??
-                                          (_dragging ||
-                                                  states.contains(
-                                                    WidgetState.pressed,
+                        Positioned(
+                          left: x - _reach / 2,
+                          top: 0,
+                          width: _reach,
+                          height: height,
+                          child: RawValueHandle(
+                            value: widget.value
+                                .clamp(widget.min, widget.max)
+                                .toDouble(),
+                            onChanged: widget.onChanged == null
+                                ? null
+                                : (v) => widget.onChanged!(_snap(v)),
+                            min: widget.min,
+                            max: widget.max,
+                            divisions: widget.divisions,
+                            step: widget.divisions == null ? span / 100 : null,
+                            dragging: _dragging,
+                            mouseCursor: _cursor(
+                              sketchCursor([widget.style, theme.sliderStyle]),
+                              thumb: true,
+                            ),
+                            semanticLabel: widget.semanticLabel,
+                            semanticFormatterCallback:
+                                widget.valueText ?? _plain(context),
+                            focusNode: widget.focusNode,
+                            autofocus: widget.autofocus,
+                            minimumSize: Size(_reach, height),
+                            builder: (context, states) {
+                              final thumb = RawStyleOf([
+                                widget.style,
+                                theme.sliderStyle,
+                              ], states);
+                              final face = sketchControlSize(
+                                thumb,
+                                Size.square(
+                                  SketchMetrics.of(context).sliderThumb,
+                                ),
+                              );
+                              return Center(
+                                child: SketchStateLayer(
+                                  color: !enabled
+                                      ? null
+                                      : thumb.overlayColor?.resolve(states) ??
+                                            (_dragging ||
+                                                    states.contains(
+                                                      WidgetState.pressed,
+                                                    )
+                                                ? c.pressOverlay
+                                                : states.contains(
+                                                    WidgetState.hovered,
                                                   )
-                                              ? c.pressOverlay
-                                              : states.contains(
-                                                  WidgetState.hovered,
-                                                )
-                                              ? c.hoverOverlay
-                                              : null),
-                                child: SizedBox.fromSize(
-                                  size: face,
-                                  child: SketchFrame(
-                                    seed: sketchSeed(
-                                      'thumb${widget.semanticLabel}',
-                                    ),
-                                    decoration: sketchOutline(
-                                      theme,
-                                      thumb,
-                                      SketchDecoration(
-                                        round: true,
-                                        fill: enabled ? ink : c.disabledFill,
-                                        edge: ink,
-                                        focus:
-                                            states.contains(WidgetState.focused)
-                                            ? c.onAccent
-                                            : null,
-                                        stroke: theme.stroke,
+                                                ? c.hoverOverlay
+                                                : null),
+                                  child: SizedBox.fromSize(
+                                    size: face,
+                                    child: SketchFrame(
+                                      seed: sketchSeed(
+                                        'thumb${widget.semanticLabel}',
                                       ),
-                                      corners: const RawCorners.all(
-                                        RawCorner.full,
+                                      decoration: sketchOutline(
+                                        theme,
+                                        thumb,
+                                        SketchDecoration(
+                                          round: true,
+                                          fill: enabled ? ink : c.disabledFill,
+                                          edge: ink,
+                                          focus:
+                                              states.contains(
+                                                WidgetState.focused,
+                                              )
+                                              ? c.onAccent
+                                              : null,
+                                          stroke: theme.stroke,
+                                        ),
+                                        corners: const RawCorners.all(
+                                          RawCorner.full,
+                                        ),
+                                        size: face,
                                       ),
-                                      size: face,
                                     ),
                                   ),
                                 ),
-                              ),
-                            );
-                          },
+                              );
+                            },
+                          ),
                         ),
-                      ),
-                    ],
-                  );
-                },
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),

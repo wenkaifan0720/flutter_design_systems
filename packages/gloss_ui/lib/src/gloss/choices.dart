@@ -2332,6 +2332,8 @@ class GlossSlider extends StatefulWidget {
 
 class _GlossSliderState extends State<GlossSlider> {
   bool _dragging = false;
+  // The last value of the drag, which can end before the app has shown it.
+  late double _last = widget.value;
 
   double _snap(double v) {
     final clamped = v.clamp(widget.min, widget.max);
@@ -2397,107 +2399,117 @@ class _GlossSliderState extends State<GlossSlider> {
         void start(Offset at) {
           setState(() => _dragging = true);
           widget.onChangeStart?.call(widget.value);
-          final v = _valueAt(at, width, bead.width);
+          final v = _last = _valueAt(at, width, bead.width);
           if (v != widget.value) widget.onChanged?.call(v);
         }
 
         void end() {
           setState(() => _dragging = false);
-          widget.onChangeEnd?.call(widget.value);
+          widget.onChangeEnd?.call(_last);
         }
 
         return SizedBox(
           width: width,
           height: slot,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            onHorizontalDragStart: enabled
-                ? (d) => start(d.localPosition)
+          child: RawDragEscape<double>(
+            value: widget.value,
+            onEscape: enabled
+                ? (before) => widget.onChanged!(_last = before)
                 : null,
-            onHorizontalDragUpdate: enabled
-                ? (d) {
-                    final v = _valueAt(d.localPosition, width, bead.width);
-                    if (v != widget.value) widget.onChanged?.call(v);
-                  }
-                : null,
-            onHorizontalDragEnd: enabled ? (_) => end() : null,
-            onTapDown: enabled ? (d) => start(d.localPosition) : null,
-            onTapUp: enabled ? (_) => end() : null,
-            onTapCancel: enabled ? end : null,
-            child: MouseRegion(
-              cursor: enabled
-                  ? (_dragging
-                        ? SystemMouseCursors.grabbing
-                        : SystemMouseCursors.click)
-                  : SystemMouseCursors.basic,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    top: (slot - grooveHeight) / 2,
-                    height: grooveHeight,
-                    child: CustomPaint(
-                      painter: _GroovePainter(
-                        colors: c,
-                        groove: trackFace,
-                        beadWidth: bead.width,
-                        fraction: fraction,
-                        rtl: rtl,
-                        enabled: enabled,
-                        light: RawStyleOf([
-                          widget.style,
-                          theme.sliderStyle,
-                        ], const {}).backgroundColor,
-                        highContrast:
-                            MediaQuery.maybeHighContrastOf(context) ?? false,
-                      ),
-                    ),
-                  ),
-                  PositionedDirectional(
-                    start: fraction * usable,
-                    top: (slot - bead.height) / 2,
-                    child: RawValueHandle(
-                      value: widget.value,
-                      min: widget.min,
-                      max: widget.max,
-                      divisions: widget.divisions,
-                      onChanged: enabled
-                          ? (v) => widget.onChanged!(_snap(v))
-                          : null,
-                      onChangeStart: widget.onChangeStart,
-                      onChangeEnd: widget.onChangeEnd,
-                      dragging: _dragging,
-                      semanticLabel: widget.semanticLabel,
-                      semanticFormatterCallback:
-                          widget.semanticFormatterCallback,
-                      focusNode: widget.focusNode,
-                      autofocus: widget.autofocus,
-                      minimumSize: bead,
-                      builder: (context, states) => SizedBox.fromSize(
-                        size: bead,
-                        child: AnimatedGlossSurface(
-                          motion: thumb.at(states).motion,
-                          decoration:
-                              glossStyledDecoration(
-                                GlossSurfaceDecoration.pearl(c),
-                                theme,
-                                thumb.at(states),
-                                direction,
-                                alwaysRound: true,
-                              ).copyWith(
-                                travel: _dragging ? 0.6 : 0,
-                                lens: enabled ? null : 0.3,
-                                lift: enabled ? null : 0.4,
-                                focus: glossGlazeOf(c, states),
-                              ),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onHorizontalDragStart: enabled
+                  ? (d) => start(d.localPosition)
+                  : null,
+              onHorizontalDragUpdate: enabled
+                  ? (d) {
+                      final v = _last = _valueAt(
+                        d.localPosition,
+                        width,
+                        bead.width,
+                      );
+                      if (v != widget.value) widget.onChanged?.call(v);
+                    }
+                  : null,
+              onHorizontalDragEnd: enabled ? (_) => end() : null,
+              onTapDown: enabled ? (d) => start(d.localPosition) : null,
+              onTapUp: enabled ? (_) => end() : null,
+              onTapCancel: enabled ? end : null,
+              child: MouseRegion(
+                cursor: enabled
+                    ? (_dragging
+                          ? SystemMouseCursors.grabbing
+                          : SystemMouseCursors.click)
+                    : SystemMouseCursors.basic,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: (slot - grooveHeight) / 2,
+                      height: grooveHeight,
+                      child: CustomPaint(
+                        painter: _GroovePainter(
+                          colors: c,
+                          groove: trackFace,
+                          beadWidth: bead.width,
+                          fraction: fraction,
+                          rtl: rtl,
+                          enabled: enabled,
+                          light: RawStyleOf([
+                            widget.style,
+                            theme.sliderStyle,
+                          ], const {}).backgroundColor,
+                          highContrast:
+                              MediaQuery.maybeHighContrastOf(context) ?? false,
                         ),
                       ),
                     ),
-                  ),
-                ],
+                    PositionedDirectional(
+                      start: fraction * usable,
+                      top: (slot - bead.height) / 2,
+                      child: RawValueHandle(
+                        value: widget.value,
+                        min: widget.min,
+                        max: widget.max,
+                        divisions: widget.divisions,
+                        onChanged: enabled
+                            ? (v) => widget.onChanged!(_snap(v))
+                            : null,
+                        onChangeStart: widget.onChangeStart,
+                        onChangeEnd: widget.onChangeEnd,
+                        dragging: _dragging,
+                        semanticLabel: widget.semanticLabel,
+                        semanticFormatterCallback:
+                            widget.semanticFormatterCallback,
+                        focusNode: widget.focusNode,
+                        autofocus: widget.autofocus,
+                        minimumSize: bead,
+                        builder: (context, states) => SizedBox.fromSize(
+                          size: bead,
+                          child: AnimatedGlossSurface(
+                            motion: thumb.at(states).motion,
+                            decoration:
+                                glossStyledDecoration(
+                                  GlossSurfaceDecoration.pearl(c),
+                                  theme,
+                                  thumb.at(states),
+                                  direction,
+                                  alwaysRound: true,
+                                ).copyWith(
+                                  travel: _dragging ? 0.6 : 0,
+                                  lens: enabled ? null : 0.3,
+                                  lift: enabled ? null : 0.4,
+                                  focus: glossGlazeOf(c, states),
+                                ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

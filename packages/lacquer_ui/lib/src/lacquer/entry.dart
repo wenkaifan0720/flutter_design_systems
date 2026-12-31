@@ -224,28 +224,32 @@ class _LacquerSearchFieldState extends State<LacquerSearchField>
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
     final hint = widget.hintText ?? words.searchFieldLabel;
-    return LacquerTextField(
-      controller: controller,
-      focusNode: focusNode,
-      hintText: hint,
-      semanticLabel: widget.semanticLabel ?? hint,
-      enabled: widget.enabled,
-      autofocus: widget.autofocus,
-      textInputAction: TextInputAction.search,
-      onChanged: widget.onChanged,
-      onSubmitted: widget.onSubmitted,
-      style: widget.style,
-      leading: lacquerGlyph(context, RawGlyph.search),
-      trailing: ListenableBuilder(
-        listenable: controller,
-        builder: (context, _) => controller.text.isEmpty || !widget.enabled
-            ? const SizedBox.shrink()
-            : LacquerIconButton(
-                icon: lacquerGlyph(context, RawGlyph.clear),
-                semanticLabel: words.clearButtonTooltip,
-                onPressed: _clear,
-                style: const LacquerStyle(iconSize: WidgetStatePropertyAll(18)),
-              ),
+    return RawEscapeClears(
+      child: LacquerTextField(
+        controller: controller,
+        focusNode: focusNode,
+        hintText: hint,
+        semanticLabel: widget.semanticLabel ?? hint,
+        enabled: widget.enabled,
+        autofocus: widget.autofocus,
+        textInputAction: TextInputAction.search,
+        onChanged: widget.onChanged,
+        onSubmitted: widget.onSubmitted,
+        style: widget.style,
+        leading: lacquerGlyph(context, RawGlyph.search),
+        trailing: ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) => controller.text.isEmpty || !widget.enabled
+              ? const SizedBox.shrink()
+              : LacquerIconButton(
+                  icon: lacquerGlyph(context, RawGlyph.clear),
+                  semanticLabel: words.clearButtonTooltip,
+                  onPressed: _clear,
+                  style: const LacquerStyle(
+                    iconSize: WidgetStatePropertyAll(18),
+                  ),
+                ),
+        ),
       ),
     );
   }

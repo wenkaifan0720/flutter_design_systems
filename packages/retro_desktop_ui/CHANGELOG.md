@@ -15,6 +15,12 @@
   `RawWidgetsLocalizations.delegates`, and texts you give yourself still come first. It needs ui_core 3.24.0.
 - Tab closes an open `RetroDesktopMenuAnchor` or a `RetroDesktopSelect` and goes on to the next control, and Shift+Tab
   goes back to the button that opened it. Tab went round in the menu before.
+- Escape in a `RetroDesktopSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close
+  a dialog for instance. It needs ui_core 3.24.0.
+- On a closed `RetroDesktopSelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that
+  starts with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
+- Escape while you drag a `RetroDesktopSlider` or `RetroDesktopRangeSlider` puts it back where the drag began. It needs
+  ui_core 3.24.0.
 
 ### Deprecated
 

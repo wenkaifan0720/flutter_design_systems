@@ -51,22 +51,29 @@ class MinimalChartSlice {
   final Color? color;
 }
 
-/// The colours that charts give their series, in order: three greys, then
-/// green, amber and red.
-List<Color> minimalChartPalette(MinimalThemeData t) => [
-  if (t.isLightAppearance) ...[
-    t.foreground,
-    t.mutedForeground,
-    t.textTertiary,
-  ] else ...[
-    Color.alphaBlend(t.foreground.withValues(alpha: 0.8), t.card),
-    t.mutedForeground,
-    Color.alphaBlend(t.foreground.withValues(alpha: 0.5), t.card),
-  ],
-  t.success,
-  t.warning,
-  t.destructive,
-];
+/// The colours that charts give their first [count] series, in order: three
+/// greys, then green, amber and red, and then darker and lighter ones of the
+/// same.
+List<Color> minimalChartPalette(MinimalThemeData t, {int count = 6}) {
+  final inks = [
+    if (t.isLightAppearance) ...[
+      t.foreground,
+      t.mutedForeground,
+      t.textTertiary,
+    ] else ...[
+      Color.alphaBlend(t.foreground.withValues(alpha: 0.8), t.card),
+      t.mutedForeground,
+      Color.alphaBlend(t.foreground.withValues(alpha: 0.5), t.card),
+    ],
+    t.success,
+    t.warning,
+    t.destructive,
+  ];
+  return [
+    for (var i = 0; i < count; i++)
+      RawPalette.seriesColor(inks, i, on: [t.card], ratio: 3),
+  ];
+}
 
 /// A round number near [rough], for the steps of a scale.
 double _nice(double rough) {
@@ -452,10 +459,9 @@ class _SeriesChartState extends State<_SeriesChart> {
     final ruleColour = so.side?.color ?? so.sideColor ?? t.border;
     final ruleWidth = so.side?.width ?? t.hairline;
     final frame = so.outlineOr(t, RawCorner.small, t.shapes.small);
-    final palette = minimalChartPalette(t);
+    final palette = minimalChartPalette(t, count: widget.series.length);
     final colours = [
-      for (var i = 0; i < widget.series.length; i++)
-        widget.series[i].color ?? palette[i % palette.length],
+      for (final (i, s) in widget.series.indexed) s.color ?? palette[i],
     ];
     final legend = widget.series.length > 1
         ? Padding(
@@ -1191,10 +1197,9 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
     final gap = so.backgroundColor;
     final l = MinimalLocalizations.of(context);
     final format = widget.format ?? (v) => minimalChartFigure(context, v);
-    final palette = minimalChartPalette(t);
+    final palette = minimalChartPalette(t, count: widget.slices.length);
     final colours = [
-      for (var i = 0; i < widget.slices.length; i++)
-        widget.slices[i].color ?? palette[i % palette.length],
+      for (final (i, s) in widget.slices.indexed) s.color ?? palette[i],
     ];
     final total = _total;
     final at = _at;

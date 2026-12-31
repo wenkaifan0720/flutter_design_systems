@@ -1924,7 +1924,8 @@ class ExpressiveSearchField extends StatefulWidget {
     this.onCancel,
     this.autofocus = false,
     super.key,
-  }) : _bare = false;
+  }) : _bare = false,
+       _inView = false;
 
   /// The field on the search page.
   const ExpressiveSearchField._view({
@@ -1939,7 +1940,8 @@ class ExpressiveSearchField extends StatefulWidget {
     required this._bare,
   }) : leading = null,
        clearable = true,
-       autofocus = true;
+       autofocus = true,
+       _inView = true;
 
   /// Its style, over [ExpressiveThemeData.searchTheme].
   final ExpressiveComponentThemeData? style;
@@ -1977,6 +1979,9 @@ class ExpressiveSearchField extends StatefulWidget {
   final bool autofocus;
 
   final bool _bare;
+
+  // Whether it is the field on the search page.
+  final bool _inView;
 
   @override
   State<ExpressiveSearchField> createState() => _ExpressiveSearchFieldState();
@@ -2056,10 +2061,14 @@ class _ExpressiveSearchFieldState extends State<ExpressiveSearchField> {
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _focus,
-    builder: (context, _) => _buildField(context),
-  );
+  Widget build(BuildContext context) {
+    final field = ListenableBuilder(
+      listenable: _focus,
+      builder: (context, _) => _buildField(context),
+    );
+    // On the search page Escape closes the page with its results.
+    return widget._inView ? field : RawEscapeClears(child: field);
+  }
 
   Widget _buildField(BuildContext context) {
     final t = context.expressiveTheme;

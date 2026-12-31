@@ -1,5 +1,5 @@
 // testEscapeCloses on a popover, a menu and a dialog drawn here, and
-// testFieldOpensAgain on a combobox and a tag input.
+// testFieldOpensAgain on a combobox and a tag input, and testEscapeClearsSearch on a text field.
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -41,6 +41,11 @@ Widget _entry(BuildContext context, RawComboboxField field) => GestureDetector(
 );
 
 void main() {
+  testEscapeClearsSearch(
+    app: _app,
+    field: (onChanged) =>
+        RawEscapeClears(child: RawTextField(onChanged: onChanged)),
+  );
   testFieldOpensAgain(
     app: _app,
     fields: {

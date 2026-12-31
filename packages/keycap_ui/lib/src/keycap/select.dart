@@ -197,146 +197,142 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
       final open = anchor?.isOpen ?? false;
       return Listener(
         onPointerDown: (_) => _byPointer = true,
-        child: RawButton(
-          mouseCursor: keycapCursor([style, theme.selectStyle]),
-          onPressed: anchor == null
-              ? null
-              : () {
-                  if (anchor.isOpen || _focus.hasPrimaryFocus) {
-                    anchor.toggle();
-                    return;
-                  }
-                  // A press focuses the key first, as a click does a native
-                  // select, and opens the list once the focus has landed, so
-                  // the list gives the keyboard back here when it closes.
-                  _focus.requestFocus();
-                  scheduleMicrotask(anchor.open);
+        child: RawSelectKeys(
+          isOpen: open,
+          onOpen: anchor?.open,
+          child: RawButton(
+            mouseCursor: keycapCursor([style, theme.selectStyle]),
+            onPressed: anchor == null
+                ? null
+                : () {
+                    if (anchor.isOpen || _focus.hasPrimaryFocus) {
+                      anchor.toggle();
+                      return;
+                    }
+                    // A press focuses the key first, as a click does a native
+                    // select, and opens the list once the focus has landed, so
+                    // the list gives the keyboard back here when it closes.
+                    _focus.requestFocus();
+                    scheduleMicrotask(anchor.open);
+                  },
+            onKeyEvent: (node, event) {
+              if (event is KeyDownEvent) _byPointer = false;
+              return KeyEventResult.ignored;
+            },
+            focusNode: _focus,
+            expanded: anchor?.isOpen,
+            // KeycapField names the key with its label.
+            semanticLabel: widget.semanticLabel,
+            semanticValue: chosen?.labelText,
+            excludeSemantics: true,
+            isError: errorText != null || widget.error != null || wrongField,
+            builder: (context, states, _) {
+              if (widget.well) {
+                return KeycapChoiceWell(
+                  states: states,
+                  open: open,
+                  enabled: enabled,
+                  wrong:
+                      errorText != null || widget.error != null || wrongField,
+                  empty: chosen == null,
+                  style: style,
+                  icon: RawGlyph.dropdown,
+                  child: chosen?.label ?? widget.hint ?? Text(hintText ?? ''),
+                );
+              }
+              final layered = RawStyleOf(
+                [style, theme.selectStyle],
+                {
+                  ...states,
+                  if (errorText != null || widget.error != null || wrongField)
+                    WidgetState.error,
                 },
-          onKeyEvent: anchor == null
-              ? null
-              : (node, event) {
-                  if (event is KeyDownEvent) _byPointer = false;
-                  final arrow =
-                      event.logicalKey == LogicalKeyboardKey.arrowDown ||
-                      event.logicalKey == LogicalKeyboardKey.arrowUp;
-                  if (event is! KeyDownEvent || !arrow || anchor.isOpen) {
-                    return KeyEventResult.ignored;
-                  }
-                  anchor.open();
-                  return KeyEventResult.handled;
-                },
-          focusNode: _focus,
-          expanded: anchor?.isOpen,
-          // KeycapField names the key with its label.
-          semanticLabel: widget.semanticLabel,
-          semanticValue: chosen?.labelText,
-          excludeSemantics: true,
-          isError: errorText != null || widget.error != null || wrongField,
-          builder: (context, states, _) {
-            if (widget.well) {
-              return KeycapChoiceWell(
-                states: states,
-                open: open,
-                enabled: enabled,
-                wrong: errorText != null || widget.error != null || wrongField,
-                empty: chosen == null,
-                style: style,
-                icon: RawGlyph.dropdown,
-                child: chosen?.label ?? widget.hint ?? Text(hintText ?? ''),
               );
-            }
-            final layered = RawStyleOf(
-              [style, theme.selectStyle],
-              {
-                ...states,
-                if (errorText != null || widget.error != null || wrongField)
-                  WidgetState.error,
-              },
-            );
-            var face = keycapKeyDecoration(
-              theme,
-              KeycapKind.alpha,
-              {...states, if (open) WidgetState.focused},
-              strength: strength,
-              ground: KeycapGroundScope.of(context),
-            );
-            if (open && !states.contains(WidgetState.pressed)) {
-              // Held down while its list is open, in its own plastic.
-              face = face.copyWith(travel: keycapLatchTravel);
-            }
-            if (!states.contains(WidgetState.focused) || open) {
-              face = face.copyWith(
-                focus: keycapFocusLight(c).withValues(alpha: 0),
+              var face = keycapKeyDecoration(
+                theme,
+                KeycapKind.alpha,
+                {...states, if (open) WidgetState.focused},
+                strength: strength,
+                ground: KeycapGroundScope.of(context),
               );
-            }
-            // Wrong: the key's own plastic takes the danger tint; the
-            // message and its lamp say why.
-            if ((errorText != null || wrongField) && enabled) {
-              face = keycapWrongFace(face, c);
-            }
-            face = layered.on(face, theme.shapeScheme.corners);
-            final words = !enabled
-                ? c.textDisabled
-                : chosen == null
-                ? c.textMuted
-                : face.legend;
-            return RawTapTargetPadding(
-              minSize: layered.tapTargetSize,
-              child: keycapSized(
-                layered,
-                SizedBox(
-                  height: height,
-                  child: AnimatedKeycapCap(
-                    motion: layered.motion,
-                    decoration: face,
-                    walls: walls,
-                    child: Padding(
-                      padding:
-                          layered.padding(Directionality.of(context)) ??
-                          EdgeInsetsDirectional.only(
-                            start:
-                                KeycapSpacing.medium +
-                                theme.density.paddingDelta / 2,
-                            end: KeycapSpacing.small + 2,
-                          ).add(keycapLegendPadding(theme, 0, strength)),
-                      child: keycapLegendPlaced(
-                        theme,
-                        Row(
-                          children: [
-                            Expanded(
-                              child: RawCapCenter(
-                                child: keycapText(
-                                  chosen?.label ??
-                                      widget.hint ??
-                                      Text(hintText ?? ''),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.body
-                                      .merge(layered.textStyle)
-                                      .copyWith(color: words),
+              if (open && !states.contains(WidgetState.pressed)) {
+                // Held down while its list is open, in its own plastic.
+                face = face.copyWith(travel: keycapLatchTravel);
+              }
+              if (!states.contains(WidgetState.focused) || open) {
+                face = face.copyWith(
+                  focus: keycapFocusLight(c).withValues(alpha: 0),
+                );
+              }
+              // Wrong: the key's own plastic takes the danger tint; the
+              // message and its lamp say why.
+              if ((errorText != null || wrongField) && enabled) {
+                face = keycapWrongFace(face, c);
+              }
+              face = layered.on(face, theme.shapeScheme.corners);
+              final words = !enabled
+                  ? c.textDisabled
+                  : chosen == null
+                  ? c.textMuted
+                  : face.legend;
+              return RawTapTargetPadding(
+                minSize: layered.tapTargetSize,
+                child: keycapSized(
+                  layered,
+                  SizedBox(
+                    height: height,
+                    child: AnimatedKeycapCap(
+                      motion: layered.motion,
+                      decoration: face,
+                      walls: walls,
+                      child: Padding(
+                        padding:
+                            layered.padding(Directionality.of(context)) ??
+                            EdgeInsetsDirectional.only(
+                              start:
+                                  KeycapSpacing.medium +
+                                  theme.density.paddingDelta / 2,
+                              end: KeycapSpacing.small + 2,
+                            ).add(keycapLegendPadding(theme, 0, strength)),
+                        child: keycapLegendPlaced(
+                          theme,
+                          Row(
+                            children: [
+                              Expanded(
+                                child: RawCapCenter(
+                                  child: keycapText(
+                                    chosen?.label ??
+                                        widget.hint ??
+                                        Text(hintText ?? ''),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.body
+                                        .merge(layered.textStyle)
+                                        .copyWith(color: words),
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: KeycapSpacing.small),
-                            KeycapListArrow(
-                              open: open,
-                              child: keycapGlyph(
-                                context,
-                                RawGlyph.dropdown,
-                                size: layered.iconSize ?? 18,
-                                color: enabled ? c.textMuted : c.textDisabled,
+                              const SizedBox(width: KeycapSpacing.small),
+                              KeycapListArrow(
+                                open: open,
+                                child: keycapGlyph(
+                                  context,
+                                  RawGlyph.dropdown,
+                                  size: layered.iconSize ?? 18,
+                                  color: enabled ? c.textMuted : c.textDisabled,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
+                          strength,
                         ),
-                        strength,
                       ),
                     ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       );
     }

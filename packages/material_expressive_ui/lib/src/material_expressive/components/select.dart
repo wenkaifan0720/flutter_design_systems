@@ -326,21 +326,17 @@ class _ExpressiveSelectState<T> extends State<ExpressiveSelect<T>>
     if (_enabled) _menu.toggle();
   }
 
-  /// Enter and Space open and close the menu, and the up and down arrows open
-  /// it.
+  void _openByKeys() {
+    _menu.open();
+    _menu.focusChosenItem();
+  }
+
+  /// Enter and Space open and close the menu.
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (!_enabled) return KeyEventResult.ignored;
-    final key = event.logicalKey;
-    if ((key == LogicalKeyboardKey.arrowDown ||
-            key == LogicalKeyboardKey.arrowUp) &&
-        !_menu.isOpen) {
-      if (event is KeyDownEvent) {
-        _menu.open();
-        _menu.focusChosenItem();
-      }
-      return KeyEventResult.handled;
+    if (!_isClickKey(event.logicalKey, space: true)) {
+      return KeyEventResult.ignored;
     }
-    if (!_isClickKey(key, space: true)) return KeyEventResult.ignored;
     // Only a key pressed here: the up of an Enter that chose an item in
     // the menu arrives here once the menu has closed.
     if (event is KeyDownEvent) _pressed = event.logicalKey;
@@ -387,40 +383,44 @@ class _ExpressiveSelectState<T> extends State<ExpressiveSelect<T>>
       ],
       builder: (context, menu) => ExpressiveFieldNodeHost(
         expanded: open,
-        child: Focus(
-          canRequestFocus: false,
-          skipTraversal: true,
-          onKeyEvent: _onKey,
-          child: expressiveWidestOption(
-            context,
-            [for (final option in widget.options) option.label],
-            ExpressiveTextField(
-              key: valueField,
-              controller: _text,
-              focusNode: widget.focusNode,
-              kind: widget.kind,
-              style: context.expressiveTheme.selectTheme.layeredUnder(
-                widget.style,
+        child: RawSelectKeys(
+          isOpen: open,
+          onOpen: _enabled ? _openByKeys : null,
+          child: Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            onKeyEvent: _onKey,
+            child: expressiveWidestOption(
+              context,
+              [for (final option in widget.options) option.label],
+              ExpressiveTextField(
+                key: valueField,
+                controller: _text,
+                focusNode: widget.focusNode,
+                kind: widget.kind,
+                style: context.expressiveTheme.selectTheme.layeredUnder(
+                  widget.style,
+                ),
+                rounded: widget.rounded,
+                tonal: widget.tonal,
+                labelText: widget.labelText,
+                hintText: widget.hintText,
+                leading: widget.leading ?? _chosenIcon,
+                trailing: ExpressiveSelectTrailingIcon(expanded: open),
+                helperText: widget.helperText,
+                errorText: widget.errorText,
+                validator: widget.validator == null
+                    ? null
+                    : (_) => widget.validator!(widget.value),
+                onSaved: widget.onSaved == null
+                    ? null
+                    : (_) => widget.onSaved!(widget.value),
+                autovalidateMode: widget.autovalidateMode,
+                enabled: _enabled,
+                readOnly: true,
+                onTap: _toggle,
+                semanticLabel: widget.semanticLabel,
               ),
-              rounded: widget.rounded,
-              tonal: widget.tonal,
-              labelText: widget.labelText,
-              hintText: widget.hintText,
-              leading: widget.leading ?? _chosenIcon,
-              trailing: ExpressiveSelectTrailingIcon(expanded: open),
-              helperText: widget.helperText,
-              errorText: widget.errorText,
-              validator: widget.validator == null
-                  ? null
-                  : (_) => widget.validator!(widget.value),
-              onSaved: widget.onSaved == null
-                  ? null
-                  : (_) => widget.onSaved!(widget.value),
-              autovalidateMode: widget.autovalidateMode,
-              enabled: _enabled,
-              readOnly: true,
-              onTap: _toggle,
-              semanticLabel: widget.semanticLabel,
             ),
           ),
         ),

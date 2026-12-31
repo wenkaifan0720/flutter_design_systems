@@ -442,30 +442,32 @@ class _SearchFieldState extends State<StreamlineSearchField> {
     final name =
         widget.semanticLabel ??
         (widget.label == null ? words.searchFieldLabel : null);
-    return StreamlineTextField(
-      style: widget.style,
-      controller: _controller,
-      focusNode: widget.focusNode,
-      label: widget.label,
-      semanticLabel: name,
-      hintText: widget.hintText,
-      enabled: widget.enabled,
-      autofocus: widget.autofocus,
-      textInputAction: TextInputAction.search,
-      onChanged: widget.onChanged,
-      onEditingComplete: widget.onEditingComplete,
-      onSubmitted: widget.onSubmitted,
-      leading: const StreamlineIcon(StreamlineIcons.search),
-      trailing: _empty || !widget.enabled
-          ? null
-          : StreamlineFieldButton(
-              icon: const StreamlineIcon(StreamlineIcons.clear),
-              semanticLabel: words.clearButtonTooltip,
-              onPressed: () {
-                _controller.clear();
-                widget.onChanged?.call('');
-              },
-            ),
+    return RawEscapeClears(
+      child: StreamlineTextField(
+        style: widget.style,
+        controller: _controller,
+        focusNode: widget.focusNode,
+        label: widget.label,
+        semanticLabel: name,
+        hintText: widget.hintText,
+        enabled: widget.enabled,
+        autofocus: widget.autofocus,
+        textInputAction: TextInputAction.search,
+        onChanged: widget.onChanged,
+        onEditingComplete: widget.onEditingComplete,
+        onSubmitted: widget.onSubmitted,
+        leading: const StreamlineIcon(StreamlineIcons.search),
+        trailing: _empty || !widget.enabled
+            ? null
+            : StreamlineFieldButton(
+                icon: const StreamlineIcon(StreamlineIcons.clear),
+                semanticLabel: words.clearButtonTooltip,
+                onPressed: () {
+                  _controller.clear();
+                  widget.onChanged?.call('');
+                },
+              ),
+      ),
     );
   }
 }

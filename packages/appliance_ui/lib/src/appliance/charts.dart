@@ -252,10 +252,9 @@ class _SeriesChartState extends State<_SeriesChart> {
   Widget _chart(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
-    final traces = applianceTraces(c);
+    final traces = applianceTraces(c, count: widget.series.length);
     final colours = [
-      for (final (i, s) in widget.series.indexed)
-        s.color ?? traces[i % traces.length],
+      for (final (i, s) in widget.series.indexed) s.color ?? traces[i],
     ];
     if (widget.loading || _empty) {
       final emptyLabel =
@@ -1228,12 +1227,9 @@ class _ApplianceDonutChartState extends State<ApplianceDonutChart> {
     final c = theme.colors;
     final t = theme.textTheme;
     final look = RawStyleOf([widget.style, theme.chartStyle], const {});
-    final traces = applianceTraces(c);
     final empty = widget.slices.isEmpty || _total <= 0;
     final at = empty ? null : _at;
-    final colours = [
-      for (var i = 0; i < widget.slices.length; i++) traces[i % traces.length],
-    ];
+    final colours = applianceTraces(c, count: widget.slices.length);
     final slices = [
       for (final (label, value) in widget.slices)
         RawPieSlice(label: label, value: math.max(0.0, value)),

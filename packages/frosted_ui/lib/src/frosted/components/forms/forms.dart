@@ -1684,62 +1684,64 @@ class _FrostedSearchFieldState extends State<FrostedSearchField>
         ),
       ),
     );
-    return _SearchPill(
-      style: widget.style,
-      typed: typed,
-      clearing: typed,
-      focused: fieldFocus.hasFocus,
-      // A form field round it in error.
-      error: RawInputDecorator.isErrorOf(context),
-      // As tall as the pill, so the line's room reaches its top and bottom.
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight: _searchHeight(context, widget.style),
-        ),
-        child: Row(
-          spacing: FrostedChromeMetrics.searchGap,
-          children: [
-            Expanded(
-              child: FrostedFieldTarget(
-                label: widget.labelText ?? hint,
-                child: DefaultTextStyle(
-                  style: frostedMaterialBodyStyle(t),
-                  child: frostedCapCentredEntry(
-                    style,
-                    RawTextField(
-                      contextMenuBuilder: FrostedTextContextMenu.editable,
-                      selectionControls: FrostedTextSelectionControls.of(
-                        RawPlatformScope.of(context),
-                      ),
-                      controller: fieldController,
-                      focusNode: fieldFocus,
-                      autofocus: widget.autofocus,
-                      onChanged: widget.onChanged,
-                      onSubmitted: widget.onSubmitted,
-                      textInputAction: TextInputAction.search,
-                      style: frostedFieldBaseStyle(t)
-                          .merge(style.c(t.colorScheme.textPrimary)),
-                      cursorColor: t.colorScheme.textPrimary,
-                      selectionColor: t.colorScheme.accent.withValues(
-                        alpha: 0.3,
-                      ),
-                      keyboardAppearance: t.brightness,
-                      magnifierConfiguration:
-                          FrostedTextMagnifier.configuration,
-                      hintText: hint,
-                      builder: frostedFieldHint(
-                        t,
+    return RawEscapeClears(
+      child: _SearchPill(
+        style: widget.style,
+        typed: typed,
+        clearing: typed,
+        focused: fieldFocus.hasFocus,
+        // A form field round it in error.
+        error: RawInputDecorator.isErrorOf(context),
+        // As tall as the pill, so the line's room reaches its top and bottom.
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: _searchHeight(context, widget.style),
+          ),
+          child: Row(
+            spacing: FrostedChromeMetrics.searchGap,
+            children: [
+              Expanded(
+                child: FrostedFieldTarget(
+                  label: widget.labelText ?? hint,
+                  child: DefaultTextStyle(
+                    style: frostedMaterialBodyStyle(t),
+                    child: frostedCapCentredEntry(
+                      style,
+                      RawTextField(
+                        contextMenuBuilder: FrostedTextContextMenu.editable,
+                        selectionControls: FrostedTextSelectionControls.of(
+                          RawPlatformScope.of(context),
+                        ),
+                        controller: fieldController,
+                        focusNode: fieldFocus,
+                        autofocus: widget.autofocus,
+                        onChanged: widget.onChanged,
+                        onSubmitted: widget.onSubmitted,
+                        textInputAction: TextInputAction.search,
+                        style: frostedFieldBaseStyle(t)
+                            .merge(style.c(t.colorScheme.textPrimary)),
+                        cursorColor: t.colorScheme.textPrimary,
+                        selectionColor: t.colorScheme.accent.withValues(
+                          alpha: 0.3,
+                        ),
+                        keyboardAppearance: t.brightness,
+                        magnifierConfiguration:
+                            FrostedTextMagnifier.configuration,
                         hintText: hint,
-                        style: style.c(t.colorScheme.textPrimary),
-                        hintStyle: style.c(t.colorScheme.textTertiary),
+                        builder: frostedFieldHint(
+                          t,
+                          hintText: hint,
+                          style: style.c(t.colorScheme.textPrimary),
+                          hintStyle: style.c(t.colorScheme.textTertiary),
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-            if (typed) clear,
-          ],
+              if (typed) clear,
+            ],
+          ),
         ),
       ),
     );
@@ -2710,25 +2712,10 @@ class _FrostedSelectState<T> extends State<FrostedSelect<T>> {
     }
 
     final field = Builder(
-      // Enter and Space open the list through the press; an arrow opens it
-      // too, as a select's field does (FrostedMenu.show: by a key, the
-      // chosen item takes the focus).
-      builder: (anchor) => Focus(
-        canRequestFocus: false,
-        skipTraversal: true,
-        includeSemantics: false,
-        onKeyEvent: (node, event) {
-          if (change == null || _open || event is! KeyDownEvent) {
-            return KeyEventResult.ignored;
-          }
-          final key = event.logicalKey;
-          if (key != LogicalKeyboardKey.arrowDown &&
-              key != LogicalKeyboardKey.arrowUp) {
-            return KeyEventResult.ignored;
-          }
-          open(anchor, change);
-          return KeyEventResult.handled;
-        },
+      // By a key, the chosen item takes the focus (FrostedMenu.show).
+      builder: (anchor) => RawSelectKeys(
+        isOpen: _open,
+        onOpen: change == null ? null : () => open(anchor, change),
         child: FrostedPressable(
           focusNode: widget.focusNode,
           autofocus: widget.autofocus,

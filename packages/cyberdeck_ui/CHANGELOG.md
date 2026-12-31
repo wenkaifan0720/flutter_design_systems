@@ -8,6 +8,15 @@
   Letting go past the middle turns it, and so does a quick push. A tap turns it as before.
 - `CyberdeckSwitchIndicator` has `onChanged`, so that a finger or a mouse can push the switch in a row of your own.
 
+### Changed
+
+- Escape in a `CyberdeckSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a
+  dialog for instance. It needs ui_core 3.24.0.
+- On a closed `CyberdeckSelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that
+  starts with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
+- Escape while you drag a `CyberdeckSlider` or `CyberdeckRangeSlider` puts it back where the drag began. It needs
+  ui_core 3.24.0.
+
 ### Fixed
 
 - A screen reader outlines the text of a `CyberdeckInputGroup` over the whole height of the group. The outline was as
@@ -24,6 +33,9 @@
   Work". A finger hits it over 40 x 32 px and a mouse over 24 x 24. It was 14 x 14.
 - Menus, selects, popovers, hover cards, date pickers and split buttons are gone as soon as you close them. They stood
   there for a quarter of a second.
+- No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
+  palette. In the ice palette the first two were the same. One that is like another is darker or lighter now, also when
+  there are more than the theme has colours. It needs ui_core 3.24.0.
 
 ## 5.12.0
 

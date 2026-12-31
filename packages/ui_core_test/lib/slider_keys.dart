@@ -1,4 +1,5 @@
-/// A test for the keyboard on a design system's slider ([testSliderKeys]).
+/// Tests for the keyboard on a design system's slider ([testSliderKeys]) and for Escape while it is dragged
+/// ([testSliderEscape]).
 ///
 /// ```dart
 /// testSliderKeys(
@@ -8,6 +9,15 @@
 ///     max: 100,
 ///     divisions: 20,
 ///     onChanged: onChanged,
+///   ),
+/// );
+/// testSliderEscape(
+///   app: (home) => PlannerApp(home: home),
+///   slider: (value, onChanged, onChangeEnd) => PlannerSlider(
+///     value: value,
+///     max: 100,
+///     onChanged: onChanged,
+///     onChangeEnd: onChangeEnd,
 ///   ),
 /// );
 /// ```
@@ -62,6 +72,66 @@ void testSliderKeys({
     expect(up, greaterThan(10), reason: 'Page Up takes a larger step.');
     expect(await press(LogicalKeyboardKey.pageDown), 5);
     expect(await press(LogicalKeyboardKey.pageDown), 0);
+  }, variant: const TargetPlatformVariant({TargetPlatform.macOS}));
+}
+
+/// Tests that Escape takes back the drag of a slider: the value is again what it was when the pointer came down, the
+/// slider says so once in `onChangeEnd`, and the pointer moves nothing more until it is pressed again.
+///
+/// [app] puts a home page in the design system's app. [slider] builds a slider from 0 to 100, with the value and the
+/// callbacks for a change and for the end of a drag. For a slider with no such end, set [tellsEnd] to false.
+void testSliderEscape({
+  required Widget Function(Widget home) app,
+  required Widget Function(
+    double value,
+    ValueChanged<double> onChanged,
+    ValueChanged<double> onChangeEnd,
+  )
+  slider,
+  bool tellsEnd = true,
+}) {
+  testWidgets('Escape takes back the drag of a slider', (tester) async {
+    var value = 40.0;
+    final ends = <double>[];
+    final room = GlobalKey();
+    await tester.pumpWidget(
+      app(
+        Center(
+          child: SizedBox(
+            key: room,
+            width: 320,
+            child: StatefulBuilder(
+              builder: (context, setState) =>
+                  slider(value, (to) => setState(() => value = to), ends.add),
+            ),
+          ),
+        ),
+      ),
+    );
+    await _rest(tester);
+    final box = tester.getRect(find.byKey(room));
+    TestGesture? drag;
+    // The track is somewhere in the slider's height, beside its label.
+    for (var y = box.top + 4; value == 40 && y < box.bottom; y += 6) {
+      await drag?.up();
+      await _rest(tester);
+      ends.clear();
+      drag = await tester.startGesture(Offset(box.left + 140, y));
+      for (var i = 0; i < 5; i++) {
+        await drag.moveBy(const Offset(20, 0));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+    }
+    expect(value, greaterThan(50), reason: 'The drag moved nothing.');
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await _rest(tester);
+    expect(value, 40, reason: 'The slider kept the value of the drag.');
+    await drag!.moveBy(const Offset(40, 0));
+    await tester.pump(const Duration(milliseconds: 16));
+    await drag.up();
+    await _rest(tester);
+    expect(value, 40, reason: 'The pointer still moved the slider.');
+    if (tellsEnd) expect(ends, [40], reason: 'What onChangeEnd heard.');
   }, variant: const TargetPlatformVariant({TargetPlatform.macOS}));
 }
 

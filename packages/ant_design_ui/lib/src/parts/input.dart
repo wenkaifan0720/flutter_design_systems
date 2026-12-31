@@ -997,16 +997,7 @@ class _AntSearchState extends State<AntSearch> {
             part.ink(part.colors.text),
           )
         : antEntryStyle(part);
-    final field = ValueListenableBuilder<TextEditingValue>(
-      valueListenable: _text,
-      builder: (context, value, child) => CallbackShortcuts(
-        bindings: {
-          // With nothing to clear, Escape goes on to what holds the field.
-          if (value.text.isNotEmpty && widget.enabled)
-            const SingleActivator(LogicalKeyboardKey.escape): _clear,
-        },
-        child: child!,
-      ),
+    final field = RawEscapeClears(
       child: RawTextField(
         controller: _text,
         focusNode: _focus,
@@ -1040,7 +1031,8 @@ class _AntSearchState extends State<AntSearch> {
         ? field
         : Row(
             children: [
-              Expanded(child: field),
+              // The text field is as high as its box for a screen reader, too.
+              Expanded(child: Semantics(container: true, child: field)),
               // One line between them, not two.
               Transform.translate(
                 offset: Offset(part.direction == TextDirection.ltr ? -1 : 1, 0),

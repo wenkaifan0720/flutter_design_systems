@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'drag_escape.dart';
 import 'internal/flutter_portal.dart';
 import 'internal/slider_track.dart';
 import 'range_slider.dart' show RawRangeSlider;
@@ -580,6 +581,11 @@ class _RawSliderState extends State<RawSlider> {
     widget.onChangeEnd?.call(last);
   }
 
+  // Escape: back to the value before the press.
+  void _undo(double before) {
+    if (_held) _set(before);
+  }
+
   void _tapCancelled() {
     _tapCancelPending = true;
     scheduleMicrotask(() {
@@ -816,28 +822,32 @@ class _RawSliderState extends State<RawSlider> {
           _dragStart(context, d.localPosition, size);
       void dragUpdate(DragUpdateDetails d) => _dragUpdate(context, d, size);
       void dragEnd(DragEndDetails _) => _end();
-      slider = GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        // The handle is the slider to a screen reader; the track's own taps
-        // and drags stay out of its node.
-        excludeFromSemantics: true,
-        onTapDown: taps
-            ? (d) => _start(
-                _fractionAt(context, d.localPosition, size),
-                relative: false,
-              )
-            : null,
-        onTapUp: taps ? (_) => _end() : null,
-        onTapCancel: taps ? _tapCancelled : null,
-        onHorizontalDragStart: drags && _along ? dragStart : null,
-        onHorizontalDragUpdate: drags && _along ? dragUpdate : null,
-        onHorizontalDragEnd: drags && _along ? dragEnd : null,
-        onHorizontalDragCancel: drags && _along ? _end : null,
-        onVerticalDragStart: drags && !_along ? dragStart : null,
-        onVerticalDragUpdate: drags && !_along ? dragUpdate : null,
-        onVerticalDragEnd: drags && !_along ? dragEnd : null,
-        onVerticalDragCancel: drags && !_along ? _end : null,
-        child: slider,
+      slider = RawDragEscape<double>(
+        value: widget.value,
+        onEscape: _undo,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          // The handle is the slider to a screen reader; the track's own taps
+          // and drags stay out of its node.
+          excludeFromSemantics: true,
+          onTapDown: taps
+              ? (d) => _start(
+                  _fractionAt(context, d.localPosition, size),
+                  relative: false,
+                )
+              : null,
+          onTapUp: taps ? (_) => _end() : null,
+          onTapCancel: taps ? _tapCancelled : null,
+          onHorizontalDragStart: drags && _along ? dragStart : null,
+          onHorizontalDragUpdate: drags && _along ? dragUpdate : null,
+          onHorizontalDragEnd: drags && _along ? dragEnd : null,
+          onHorizontalDragCancel: drags && _along ? _end : null,
+          onVerticalDragStart: drags && !_along ? dragStart : null,
+          onVerticalDragUpdate: drags && !_along ? dragUpdate : null,
+          onVerticalDragEnd: drags && !_along ? dragEnd : null,
+          onVerticalDragCancel: drags && !_along ? _end : null,
+          child: slider,
+        ),
       );
     }
 

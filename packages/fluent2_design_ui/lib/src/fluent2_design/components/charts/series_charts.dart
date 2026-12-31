@@ -15,6 +15,7 @@ import 'table_view.dart';
 import '../../parts/measure.dart';
 import '../../theme.dart';
 import 'charts.dart';
+import 'series_color.dart';
 import '../../styled.dart';
 
 /// A series of a [Fluent2LineChart] or a [Fluent2AreaChart].
@@ -49,12 +50,8 @@ double _niceTop(double v) {
 }
 
 Color _hueOf(Fluent2ThemeData t, Fluent2ChartSeries s, int i, int count) =>
-    (s.hue ??
-            (count == 1
-                ? Fluent2ChartHue.brand
-                : Fluent2ChartHue.categorical[i %
-                      Fluent2ChartHue.categorical.length]))
-        .of(t);
+    s.hue?.of(t) ??
+    (count == 1 ? Fluent2ChartHue.brand.of(t) : fluent2SeriesColor(t, i));
 
 class _Swatch extends StatelessWidget {
   const _Swatch(this.color);
@@ -973,7 +970,7 @@ class _Fluent2PieChartState extends State<Fluent2PieChart> {
     final parts = _parts(Fluent2Localizations.of(context).other);
     final colors = [
       for (final (i, s) in parts.indexed)
-        (s.hue ?? Fluent2ChartHue.categorical[i]).of(t),
+        s.hue?.of(t) ?? fluent2SeriesColor(t, i),
     ];
     final summary = [for (final s in parts) '${s.label} ${_text(s)}']
         .join(', ');

@@ -134,31 +134,34 @@ class _ApplianceSearchFieldState extends State<ApplianceSearchField> {
   }
 
   @override
-  Widget build(BuildContext context) => ApplianceTextField(
-    controller: _controller,
-    focusNode: _focus,
-    hintText: widget.hintText,
-    semanticLabel:
-        widget.semanticLabel ??
-        RawWidgetsLocalizations.of(context).searchFieldLabel,
-    leading: ApplianceTheme.of(context).glyphs.build(context, RawGlyph.search),
-    trailing: _controller.text.isEmpty || !widget.enabled
-        ? null
-        : ApplianceFieldKey(
-            style: widget.style,
-            icon: ApplianceTheme.of(context).glyphs
-                .build(context, RawGlyph.clear),
-            semanticLabel:
-                widget.clearLabel ??
-                RawWidgetsLocalizations.of(context).clearButtonTooltip,
-            onPressed: _clear,
-          ),
-    onChanged: widget.onChanged,
-    onSubmitted: widget.onSubmitted,
-    textInputAction: TextInputAction.search,
-    enabled: widget.enabled,
-    autofocus: widget.autofocus,
-    style: widget.style,
+  Widget build(BuildContext context) => RawEscapeClears(
+    child: ApplianceTextField(
+      controller: _controller,
+      focusNode: _focus,
+      hintText: widget.hintText,
+      semanticLabel:
+          widget.semanticLabel ??
+          RawWidgetsLocalizations.of(context).searchFieldLabel,
+      leading: ApplianceTheme.of(context).glyphs
+          .build(context, RawGlyph.search),
+      trailing: _controller.text.isEmpty || !widget.enabled
+          ? null
+          : ApplianceFieldKey(
+              style: widget.style,
+              icon: ApplianceTheme.of(context).glyphs
+                  .build(context, RawGlyph.clear),
+              semanticLabel:
+                  widget.clearLabel ??
+                  RawWidgetsLocalizations.of(context).clearButtonTooltip,
+              onPressed: _clear,
+            ),
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      textInputAction: TextInputAction.search,
+      enabled: widget.enabled,
+      autofocus: widget.autofocus,
+      style: widget.style,
+    ),
   );
 }
 

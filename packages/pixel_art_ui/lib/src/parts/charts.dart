@@ -16,6 +16,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'focus.dart';
+import 'part_inks.dart';
 import 'sliders.dart';
 
 /// Which touches and clicks pick a point of a chart.
@@ -109,11 +110,27 @@ double _contrast(Color a, Color b) {
 
 /// The first of [ramp]'s face, shade and light that is easy to see on [ground];
 /// [fallback] when none is.
-Color _markInk(PixelRamp ramp, Color ground, Color fallback) {
-  for (final colour in [ramp.face, ramp.shade, ramp.light]) {
-    if (_contrast(colour, ground) >= 3) return colour;
+Color _markInk(PixelRamp ramp, Color ground, Color fallback) =>
+    _markInks([ramp], ground, fallback).single;
+
+/// For each of [ramps] the first of its face, shade and light that is easy to
+/// see on [ground] and unlike those before it, or else the first that is easy to
+/// see; [fallback] when none is.
+List<Color> _markInks(List<PixelRamp> ramps, Color ground, Color fallback) {
+  final inks = <Color>[];
+  for (final ramp in ramps) {
+    final seen = [
+      for (final colour in [ramp.face, ramp.shade, ramp.light])
+        if (_contrast(colour, ground) >= 3) colour,
+    ];
+    inks.add(
+      seen.firstWhere(
+        (colour) => !inks.any((other) => pixelInksAlike(colour, other)),
+        orElse: () => seen.firstOrNull ?? fallback,
+      ),
+    );
   }
-  return fallback;
+  return inks;
 }
 
 Size _measure(BuildContext context, String text, TextStyle style) {
@@ -240,6 +257,28 @@ class _Key {
       painter = ((canvas) => canvas
         ..rect(0, 0, 5, 5, edge)
         ..rect(1, 1, 3, 3, colour));
+
+  /// A larger square in [colour] at [level], for things of one ink.
+  _Key.dithered(Color colour, Color ground, Color edge, int level)
+    : size = (7, 7),
+      painter = ((canvas) {
+        canvas
+          ..rect(0, 0, 7, 7, edge)
+          ..rect(1, 1, 5, 5, ground);
+        pixelPartInk(canvas, 1, 1, 5, 5, colour, level);
+      });
+
+  /// Squares in [colours] on [ground], dithered where some are alike.
+  static List<_Key> squares(List<Color> colours, Color ground, Color edge) {
+    final levels = pixelPartLevels(colours);
+    final whole = levels.every((level) => level == 16);
+    return [
+      for (final (i, colour) in colours.indexed)
+        whole
+            ? _Key.swatch(colour, edge)
+            : _Key.dithered(colour, ground, edge, levels[i]),
+    ];
+  }
 
   /// The mark for the points of series [index].
   _Key.point(int index, Color ink)
@@ -402,7 +441,8 @@ class _Plot extends StatelessWidget {
       for (var i = 0; i < series.length; i++)
         ramps[i] ?? defaults[i % defaults.length],
     ];
-    final inks = [for (final ramp in colours) _markInk(ramp, ground, c.text)];
+    final inks = _markInks(colours, ground, c.text);
+    final levels = pixelPartLevels([for (final ramp in colours) ramp.face]);
     String written(double v) => valueFormat?.format(v, l) ?? l.formatDecimal(v);
 
     if (series.every((s) => s.points.every((p) => p.y == null))) {
@@ -559,12 +599,21 @@ class _Plot extends StatelessWidget {
             final each = ((room - (n - 1)) ~/ n).clamp(1, 12);
             final group = each * n + (n - 1);
             // A block: the series colour inside the theme's outline, its
-            // four corners square.
-            void block(int x, int y, int w, int h, Color face, Color ink) {
+            // four corners square. It is dithered at a [level] under 16.
+            void block(
+              int x,
+              int y,
+              int w,
+              int h,
+              Color face,
+              Color ink,
+              int level,
+            ) {
               if (w > 2 && h > 2) {
                 canvas
                   ..rect(x, y, w, h, c.edge)
-                  ..rect(x + 1, y + 1, w - 2, h - 2, face);
+                  ..rect(x + 1, y + 1, w - 2, h - 2, ground);
+                pixelPartInk(canvas, x + 1, y + 1, w - 2, h - 2, face, level);
               } else {
                 canvas.rect(x, y, w, h, ink);
               }
@@ -579,6 +628,7 @@ class _Plot extends StatelessWidget {
                 final lit = picked(si, i);
                 final face = lit ? c.focus : colours[si].face;
                 final ink = lit ? c.focus : inks[si];
+                final level = lit ? 16 : levels[si];
                 final end = a(d.y.map(v));
                 if (end == zero) {
                   // Nothing: a stub on the floor, a pixel of the colour.
@@ -592,9 +642,9 @@ class _Plot extends StatelessWidget {
                 final from = end < zero ? end : zero + 1;
                 final length = (end - zero).abs();
                 if (horizontal) {
-                  block(from, at, length, each, face, ink);
+                  block(from, at, length, each, face, ink, level);
                 } else {
-                  block(at, from, each, length, face, ink);
+                  block(at, from, each, length, face, ink, level);
                 }
               }
             }
@@ -873,7 +923,7 @@ class _Plot extends StatelessWidget {
                 (
                   s.label,
                   switch (mark) {
-                    _Mark.bar => _Key.swatch(inks[i], c.edge),
+                    _Mark.bar => _Key.squares(inks, ground, c.edge)[i],
                     _Mark.area => _Key.area(i, inks[i], ground, c.edge),
                     _Mark.line || _Mark.scatter => _Key.point(i, inks[i]),
                   },
@@ -1485,6 +1535,8 @@ class PixelDonutChart extends StatelessWidget {
                 ? defaults[i].face
                 : defaults[i % defaults.length].shade),
     ];
+    final levels = pixelPartLevels(faces);
+    final keys = _Key.squares(faces, c.well.face, c.edge);
 
     final Widget ring;
     if (slices.isEmpty || total <= 0) {
@@ -1564,7 +1616,13 @@ class PixelDonutChart extends StatelessWidget {
                         ? (angle - s.startAngle) % turn
                         : (s.startAngle - angle) % turn;
                     if (along <= s.sweepAngle.abs()) {
-                      return i == active ? c.focus : faces[i];
+                      if (i == active) return c.focus;
+                      final inked = pixelPartInked(
+                        (dx + d.centre.dx / u).floor(),
+                        (dy + d.centre.dy / u).floor(),
+                        levels[i],
+                      );
+                      return inked ? faces[i] : c.well.face;
                     }
                   }
                   return null;
@@ -1601,10 +1659,7 @@ class PixelDonutChart extends StatelessWidget {
             const PixelGapY(3),
             _Legend([
               for (final (i, s) in slices.indexed)
-                (
-                  [s.label, written(s.value)].join(' '),
-                  _Key.swatch(faces[i], c.edge),
-                ),
+                ([s.label, written(s.value)].join(' '), keys[i]),
             ], small),
           ],
         ],

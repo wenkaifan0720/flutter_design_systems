@@ -178,121 +178,113 @@ class _StudioSelectState<T> extends State<StudioSelect<T>> {
 
     Widget window(RawOverlayAnchor? anchor) {
       final open = anchor?.isOpen ?? false;
-      return RawButton(
-        onPressed: anchor == null
-            ? null
-            : () {
-                if (anchor.isOpen || _focus.hasPrimaryFocus) {
-                  anchor.toggle();
-                  return;
-                }
-                // Focus first, as a click does a native select, so the list
-                // gives the keyboard back here when it closes.
-                _focus.requestFocus();
-                scheduleMicrotask(anchor.open);
-              },
-        onKeyEvent: anchor == null
-            ? null
-            : (node, event) {
-                final arrow =
-                    event.logicalKey == LogicalKeyboardKey.arrowDown ||
-                    event.logicalKey == LogicalKeyboardKey.arrowUp;
-                if (event is! KeyDownEvent || !arrow || anchor.isOpen) {
-                  return KeyEventResult.ignored;
-                }
-                anchor.open();
-                return KeyEventResult.handled;
-              },
-        focusNode: _focus,
-        expanded: anchor?.isOpen,
-        isError: invalid,
-        // Named by its field, which reads the label on this node; a name of
-        // its own would be read twice.
-        semanticValue: chosen?.label,
-        builder: (context, states, _) {
-          final layered = RawStyleOf(
-            [style, theme.components.select],
-            {...states, if (invalid) WidgetState.error},
-          );
-          final words =
-              layered.foregroundColor ??
-              (!enabled
-                  ? c.onDisplayMuted
-                  : chosen == null
-                  ? c.onDisplayMuted
-                  : c.onDisplay);
-          final face = layered.on(
-            c.displayDecoration.copyWith(
-              radius: theme.radiusKey,
-              fill: enabled ? null : Color.lerp(c.display, c.panelLow, 0.4),
-              // The window glows from inside as it opens or takes the
-              // keyboard; half lit under a finger, faintly under a pointer.
-              // In error the glow is the danger light's.
-              recessGlow: invalid
-                  ? c.danger.withValues(alpha: 0.85)
-                  : states.contains(WidgetState.pressed) && !open
-                  ? c.indicator.withValues(alpha: 0.45)
-                  : states.contains(WidgetState.hovered) && enabled && !open
-                  ? c.indicator.withValues(alpha: 0.22)
-                  : c.indicator.withValues(alpha: 0),
-              focus: states.contains(WidgetState.focused) || open
-                  ? c.focusRing
-                  : c.focusRing.withValues(alpha: 0),
-            ),
-          );
-          return SizedBox(
-            height: height,
-            child: AnimatedStudioSurface(
-              style: layered,
-              states: states,
-              decoration: face,
-              motion: StudioTheme.of(context).motion.lamp,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Padding(
-                      padding:
-                          layered.padding(Directionality.of(context)) ??
-                          const EdgeInsetsDirectional.only(
-                            start: StudioSpacing.medium + StudioSpacing.hair,
-                          ),
-                      child: RawCapCenter(
-                        capHeightFactor: theme.capHeightFactor,
-                        child: StudioSlotText(
-                          chosen != null
-                              ? widget.optionBuilder?.call(
-                                      context,
-                                      chosen.value,
-                                    ) ??
-                                    Text(chosen.label)
-                              : studioTextOr(widget.hint, hint) ??
-                                    const Text(''),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: layered.text(
-                            theme.textTheme.body.copyWith(color: words),
+      return RawSelectKeys(
+        isOpen: open,
+        onOpen: anchor?.open,
+        child: RawButton(
+          onPressed: anchor == null
+              ? null
+              : () {
+                  if (anchor.isOpen || _focus.hasPrimaryFocus) {
+                    anchor.toggle();
+                    return;
+                  }
+                  // Focus first, as a click does a native select, so the list
+                  // gives the keyboard back here when it closes.
+                  _focus.requestFocus();
+                  scheduleMicrotask(anchor.open);
+                },
+          focusNode: _focus,
+          expanded: anchor?.isOpen,
+          isError: invalid,
+          // Named by its field, which reads the label on this node; a name of
+          // its own would be read twice.
+          semanticValue: chosen?.label,
+          builder: (context, states, _) {
+            final layered = RawStyleOf(
+              [style, theme.components.select],
+              {...states, if (invalid) WidgetState.error},
+            );
+            final words =
+                layered.foregroundColor ??
+                (!enabled
+                    ? c.onDisplayMuted
+                    : chosen == null
+                    ? c.onDisplayMuted
+                    : c.onDisplay);
+            final face = layered.on(
+              c.displayDecoration.copyWith(
+                radius: theme.radiusKey,
+                fill: enabled ? null : Color.lerp(c.display, c.panelLow, 0.4),
+                // The window glows from inside as it opens or takes the
+                // keyboard; half lit under a finger, faintly under a pointer.
+                // In error the glow is the danger light's.
+                recessGlow: invalid
+                    ? c.danger.withValues(alpha: 0.85)
+                    : states.contains(WidgetState.pressed) && !open
+                    ? c.indicator.withValues(alpha: 0.45)
+                    : states.contains(WidgetState.hovered) && enabled && !open
+                    ? c.indicator.withValues(alpha: 0.22)
+                    : c.indicator.withValues(alpha: 0),
+                focus: states.contains(WidgetState.focused) || open
+                    ? c.focusRing
+                    : c.focusRing.withValues(alpha: 0),
+              ),
+            );
+            return SizedBox(
+              height: height,
+              child: AnimatedStudioSurface(
+                style: layered,
+                states: states,
+                decoration: face,
+                motion: StudioTheme.of(context).motion.lamp,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding:
+                            layered.padding(Directionality.of(context)) ??
+                            const EdgeInsetsDirectional.only(
+                              start: StudioSpacing.medium + StudioSpacing.hair,
+                            ),
+                        child: RawCapCenter(
+                          capHeightFactor: theme.capHeightFactor,
+                          child: StudioSlotText(
+                            chosen != null
+                                ? widget.optionBuilder?.call(
+                                        context,
+                                        chosen.value,
+                                      ) ??
+                                      Text(chosen.label)
+                                : studioTextOr(widget.hint, hint) ??
+                                      const Text(''),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: layered.text(
+                              theme.textTheme.body.copyWith(color: words),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(
-                    width: height,
-                    child: Center(
-                      child: StudioStepperGlyph(
-                        color: !enabled
-                            ? c.disabled
-                            : open
-                            ? c.litLegend
-                            : c.onDisplayMuted,
+                    SizedBox(
+                      width: height,
+                      child: Center(
+                        child: StudioStepperGlyph(
+                          color: !enabled
+                              ? c.disabled
+                              : open
+                              ? c.litLegend
+                              : c.onDisplayMuted,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       );
     }
 

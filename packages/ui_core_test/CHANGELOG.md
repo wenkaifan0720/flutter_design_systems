@@ -42,6 +42,12 @@
 - `tag_input.dart` with `testTagInput` checks that a finger and a mouse hit the button that removes a tag and don't
   remove the tag beside it, and that a screen reader says which tag it removes. It also checks that for a screen reader
   the text is no higher under several lines of tags than without a tag.
+- `row_actions.dart` with `testRowMoves` and `testSwipeActions` checks that a screen reader can move a row and take its
+  swipe actions, and hears the row's name with them, and that a finger, a mouse and a trackpad slide the row aside.
+  `testRowMoves` also checks that Escape puts back a row that a finger holds, which needs ui_core 3.24.0.
+- `testEscapeClearsSearch` in `escape.dart` checks that Escape clears a search field, which keeps the focus, and closes
+  the dialog round it only when there is nothing to clear. It needs ui_core 3.24.0.
+- `testSliderEscape` in `slider_keys.dart` checks that Escape takes back the drag of a slider. It needs ui_core 3.24.0.
 
 ### Changed
 
@@ -54,6 +60,9 @@
   fails, put a `FocusTraversalGroup` with a `RawReadingOrderTraversalPolicy` (ui_core 3.24.0) round the pages of the app.
 - `testRowMoves` also finds a handle in a list whose rows don't make room, and is red where a finger pulls the list out
   of its place.
+- `testSelectKeys` also checks the closed select: Down, Up and Alt with Down open it at its value, a typed letter at the
+  option that starts with it, and Alt with Up takes the option in the open list. It needs ui_core 3.24.0.
+- `testTooltip` also checks that a tooltip stays while the mouse is on it and that Escape closes it.
 
 ### Fixed
 

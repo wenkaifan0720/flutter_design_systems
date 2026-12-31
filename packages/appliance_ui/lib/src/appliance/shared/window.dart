@@ -71,7 +71,7 @@ Color applianceDisplaySlot(ApplianceColors c) =>
 
 /// The colours of the series in a chart. The accent colour isn't one of them,
 /// as it marks the picked value.
-List<Color> applianceTraces(ApplianceColors c) {
+List<Color> applianceTraces(ApplianceColors c, {int count = 4}) {
   final soft = c.display.computeLuminance() > 0.4 ? 0.34 : 0.3;
   // A softer ink still reads 3:1 on the glass, as a chart's marks must.
   Color softer(Color ink) => RawPalette.readableTone(
@@ -79,5 +79,9 @@ List<Color> applianceTraces(ApplianceColors c) {
     on: [c.display],
     ratio: 3,
   );
-  return [c.onDisplay, c.ready, softer(c.onDisplay), softer(c.ready)];
+  final traces = [c.onDisplay, c.ready, softer(c.onDisplay), softer(c.ready)];
+  return [
+    for (var i = 0; i < count; i++)
+      RawPalette.seriesColor(traces, i, on: [c.display], ratio: 3),
+  ];
 }

@@ -9,6 +9,15 @@
 - `LacquerSwitchIndicator` has `onChanged`, so that a finger or a mouse can push the switch in a row of your own, and
   `LacquerStateSprings` has `thumb` for a switch that you draw yourself.
 
+### Changed
+
+- Escape in a `LacquerSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a
+  dialog for instance. It needs ui_core 3.24.0.
+- On a closed `LacquerSelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that starts
+  with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
+- Escape while you drag a `LacquerSlider` or `LacquerRangeSlider` puts it back where the drag began. It needs ui_core
+  3.24.0.
+
 ### Fixed
 
 - With a mouse the text in a `LacquerSelect`, a `LacquerDatePicker` and a `LacquerDateRangePicker` starts where that
@@ -30,6 +39,9 @@
   x 36.
 - The menu of a `LacquerSplitButton` opens and closes with the movement of a `LacquerMenu`. It opened at once, and stood
   there for a quarter of a second when you closed it.
+- No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
+  palette. One that is like another is darker or lighter now, also when there are more than the theme has colours. It
+  needs ui_core 3.24.0.
 
 ## 5.11.0
 

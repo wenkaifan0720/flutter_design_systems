@@ -174,136 +174,130 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
     // without the overlay and says nothing about opening.
     Widget face(RawOverlayAnchor? anchor) {
       final open = anchor?.isOpen ?? false;
-      return RawButton(
-        mouseCursor: brutalCursor([style, theme.textFieldStyle]),
-        onPressed: anchor == null
-            ? null
-            : () {
-                final node = _focus;
-                if (anchor.isOpen || node.hasPrimaryFocus) {
-                  anchor.toggle();
-                  return;
-                }
-                // A press focuses the box first, as a click does a native
-                // select, and opens the list once the focus has landed: the
-                // list gives the keyboard back here when it closes.
-                node.requestFocus();
-                scheduleMicrotask(anchor.open);
-              },
-        // Down or Up opens it too, as on every platform's select.
-        onKeyEvent: anchor == null
-            ? null
-            : (node, event) {
-                final arrow =
-                    event.logicalKey == LogicalKeyboardKey.arrowDown ||
-                    event.logicalKey == LogicalKeyboardKey.arrowUp;
-                if (event is! KeyDownEvent || !arrow || anchor.isOpen) {
-                  return KeyEventResult.ignored;
-                }
-                anchor.open();
-                return KeyEventResult.handled;
-              },
-        focusNode: _focus,
-        expanded: anchor?.isOpen,
-        // Named by its field (ui_core's RawInputDecorator), with its help.
-        semanticValue: brutalTextOf(chosen?.label),
-        builder: (context, states, _) {
-          final layered = RawStyleOf(
-            [style, theme.textFieldStyle],
-            {...states, if (wrong) WidgetState.error},
-          );
-          final rule =
-              layered.ruleColor(c) ??
-              (!enabled
-                  ? c.disabled
-                  : wrong
-                  ? c.danger
-                  : c.foreground);
-          final ink =
-              layered.foregroundColor ?? (enabled ? c.foreground : c.disabled);
-          final held = enabled && states.contains(WidgetState.pressed);
-          return ConstrainedBox(
-            constraints: layered.boxOf(BoxConstraints.tightFor(height: height)),
-            child: BrutalRuledSurface(
-              states: states,
-              motion: BrutalTheme.of(context).motion.color,
-              decoration: layered.form(
-                BrutalSurfaceDecoration(
-                  fill: layered.backgroundColor ?? c.surface,
-                  border: rule,
-                  foreground: ink,
-                  // Focused and closed: open, the list says so and the
-                  // keyboard is in it (a ring would stub out beside its top).
-                  focus: states.contains(WidgetState.focused) && !open
-                      ? (wrong
-                            ? c.danger
-                            : theme.focusColorOn(
-                                layered.backgroundColor ?? c.surface,
-                              ))
-                      : rule.withValues(alpha: 0),
-                ),
+      return RawSelectKeys(
+        isOpen: open,
+        onOpen: anchor?.open,
+        child: RawButton(
+          mouseCursor: brutalCursor([style, theme.textFieldStyle]),
+          onPressed: anchor == null
+              ? null
+              : () {
+                  final node = _focus;
+                  if (anchor.isOpen || node.hasPrimaryFocus) {
+                    anchor.toggle();
+                    return;
+                  }
+                  // A press focuses the box first, as a click does a native
+                  // select, and opens the list once the focus has landed: the
+                  // list gives the keyboard back here when it closes.
+                  node.requestFocus();
+                  scheduleMicrotask(anchor.open);
+                },
+          focusNode: _focus,
+          expanded: anchor?.isOpen,
+          // Named by its field (ui_core's RawInputDecorator), with its help.
+          semanticValue: brutalTextOf(chosen?.label),
+          builder: (context, states, _) {
+            final layered = RawStyleOf(
+              [style, theme.textFieldStyle],
+              {...states, if (wrong) WidgetState.error},
+            );
+            final rule =
+                layered.ruleColor(c) ??
+                (!enabled
+                    ? c.disabled
+                    : wrong
+                    ? c.danger
+                    : c.foreground);
+            final ink =
+                layered.foregroundColor ??
+                (enabled ? c.foreground : c.disabled);
+            final held = enabled && states.contains(WidgetState.pressed);
+            return ConstrainedBox(
+              constraints: layered.boxOf(
+                BoxConstraints.tightFor(height: height),
               ),
-              clipBehavior: Clip.antiAlias,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Padding(
-                      padding:
-                          layered.padding(Directionality.of(context)) ??
-                          const EdgeInsets.symmetric(
-                            horizontal: BrutalSpacing.medium,
+              child: BrutalRuledSurface(
+                states: states,
+                motion: BrutalTheme.of(context).motion.color,
+                decoration: layered.form(
+                  BrutalSurfaceDecoration(
+                    fill: layered.backgroundColor ?? c.surface,
+                    border: rule,
+                    foreground: ink,
+                    // Focused and closed: open, the list says so and the
+                    // keyboard is in it (a ring would stub out beside its top).
+                    focus: states.contains(WidgetState.focused) && !open
+                        ? (wrong
+                              ? c.danger
+                              : theme.focusColorOn(
+                                  layered.backgroundColor ?? c.surface,
+                                ))
+                        : rule.withValues(alpha: 0),
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding:
+                            layered.padding(Directionality.of(context)) ??
+                            const EdgeInsets.symmetric(
+                              horizontal: BrutalSpacing.medium,
+                            ),
+                        child: brutalSlot(
+                          chosen?.label ?? widget.hint ?? Text(hintText ?? ''),
+                          layered.text(
+                            theme.textTheme.body.copyWith(
+                              color: !enabled
+                                  ? c.disabled
+                                  : chosen == null
+                                  ? c.textMuted
+                                  : ink,
+                            ),
                           ),
-                      child: brutalSlot(
-                        chosen?.label ?? widget.hint ?? Text(hintText ?? ''),
-                        layered.text(
-                          theme.textTheme.body.copyWith(
-                            color: !enabled
-                                ? c.disabled
-                                : chosen == null
-                                ? c.textMuted
+                          (w, s) => RawCapCenter(
+                            capHeightFactor: BrutalTheme.of(context)
+                                .capHeightFactor,
+                            child: Text(
+                              w,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: s,
+                            ),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: theme.borderWidth,
+                      child: ColoredBox(color: rule),
+                    ),
+                    // Held down, the chevron's cell turns over, as a cell does
+                    // under a press.
+                    SizedBox(
+                      width: side - 2 * theme.borderWidth,
+                      child: ColoredBox(
+                        color: held ? rule : rule.withValues(alpha: 0),
+                        child: Center(
+                          child: BrutalDropMark(
+                            open: open,
+                            color: held
+                                ? layered.backgroundColor ?? c.surface
                                 : ink,
                           ),
                         ),
-                        (w, s) => RawCapCenter(
-                          capHeightFactor: BrutalTheme.of(context)
-                              .capHeightFactor,
-                          child: Text(
-                            w,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: s,
-                          ),
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                  ),
-                  SizedBox(
-                    width: theme.borderWidth,
-                    child: ColoredBox(color: rule),
-                  ),
-                  // Held down, the chevron's cell turns over, as a cell does
-                  // under a press.
-                  SizedBox(
-                    width: side - 2 * theme.borderWidth,
-                    child: ColoredBox(
-                      color: held ? rule : rule.withValues(alpha: 0),
-                      child: Center(
-                        child: BrutalDropMark(
-                          open: open,
-                          color: held
-                              ? layered.backgroundColor ?? c.surface
-                              : ink,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       );
     }
 

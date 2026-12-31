@@ -34,6 +34,7 @@ import 'parts/corners.dart';
 import 'parts/content.dart';
 import 'parts/glyph_box.dart';
 import 'parts/glyph.dart';
+import 'parts/menu_open.dart';
 
 /// A field for several lines of text, which grows from [minLines] as they are
 /// typed.
@@ -334,38 +335,40 @@ class _ComicSearchFieldState extends State<ComicSearchField> {
   }
 
   @override
-  Widget build(BuildContext context) => ComicTextField(
-    style: widget.style,
-    controller: _controller,
-    focusNode: widget.focusNode ?? _focus,
-    labelText: widget.name,
-    showLabel: false,
-    nameOnly: true,
-    enabled: widget.enabled,
-    autofocus: widget.autofocus,
-    onEditingComplete: widget.onEditingComplete,
-    decorate: widget.decorate,
-    hintText: widget.hintText,
-    onChanged: widget.onChanged,
-    onSubmitted: widget.onSubmitted,
-    textInputAction: TextInputAction.search,
-    leading: const ComicGlyph(RawGlyph.search),
-    trailing: _controller.text.isEmpty
-        ? null
-        : ComicIconButton(
-            const ComicGlyph(RawGlyph.clear),
-            style: comicInFieldIcon,
-            semanticLabel:
-                widget.clearLabel ??
-                RawWidgetsLocalizations.of(context).clearButtonTooltip,
-            onPressed: !widget.enabled
-                ? null
-                : () {
-                    _controller.clear();
-                    widget.onChanged?.call('');
-                    (widget.focusNode ?? _focus).requestFocus();
-                  },
-          ),
+  Widget build(BuildContext context) => RawEscapeClears(
+    child: ComicTextField(
+      style: widget.style,
+      controller: _controller,
+      focusNode: widget.focusNode ?? _focus,
+      labelText: widget.name,
+      showLabel: false,
+      nameOnly: true,
+      enabled: widget.enabled,
+      autofocus: widget.autofocus,
+      onEditingComplete: widget.onEditingComplete,
+      decorate: widget.decorate,
+      hintText: widget.hintText,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      textInputAction: TextInputAction.search,
+      leading: const ComicGlyph(RawGlyph.search),
+      trailing: _controller.text.isEmpty
+          ? null
+          : ComicIconButton(
+              const ComicGlyph(RawGlyph.clear),
+              style: comicInFieldIcon,
+              semanticLabel:
+                  widget.clearLabel ??
+                  RawWidgetsLocalizations.of(context).clearButtonTooltip,
+              onPressed: !widget.enabled
+                  ? null
+                  : () {
+                      _controller.clear();
+                      widget.onChanged?.call('');
+                      (widget.focusNode ?? _focus).requestFocus();
+                    },
+            ),
+    ),
   );
 }
 
@@ -478,13 +481,17 @@ class ComicSelect<T> extends StatelessWidget {
             // In error, the field's rim in the danger tone, as a text field's.
             builder: (context, open) => comicFieldTrouble(
               error: errorText != null || comicFieldInError(context),
-              child: ComicSelectField(
-                focusNode: focusNode,
-                autofocus: autofocus,
-                style: style,
-                labelText: labelText,
-                value: text,
-                onPressed: onChanged == null ? null : open,
+              child: RawSelectKeys(
+                isOpen: ComicMenuOpen.of(context) ?? false,
+                onOpen: onChanged == null ? null : open,
+                child: ComicSelectField(
+                  focusNode: focusNode,
+                  autofocus: autofocus,
+                  style: style,
+                  labelText: labelText,
+                  value: text,
+                  onPressed: onChanged == null ? null : open,
+                ),
               ),
             ),
           ),

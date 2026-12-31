@@ -8,6 +8,12 @@
 
 - In a browser the glow of a `StreamlineGauge` and of the picked slice of a donut chart, and the shadows of needles and
   pointers, are drawn faster. They look the same.
+- Escape in a `StreamlineSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a
+  dialog for instance. It needs ui_core 3.24.0.
+- On a closed `StreamlineSelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that
+  starts with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
+- Escape while you drag a `StreamlineSlider` or `StreamlineRangeSlider` puts it back where the drag began. It needs
+  ui_core 3.24.0.
 
 ### Fixed
 
@@ -22,6 +28,9 @@
 - Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
   that were scrolled away. It does the same in each pane of a `StreamlineSplitView`.
 - A finger hits the cross of a tag in a `StreamlineTagInput` over 36 x 36 px. It was 26 x 26.
+- No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
+  palette. One that is like another is darker or lighter now, also when there are more than the theme has colours. It
+  needs ui_core 3.24.0.
 
 ## 5.9.0
 

@@ -55,34 +55,42 @@ class CivicSeriesLook {
     required this.hatch,
   });
 
-  /// How the series [index] is drawn in [t]. After four they repeat.
-  factory CivicSeriesLook.of(CivicThemeData t, int index) =>
-      switch (index % 4) {
-        0 => CivicSeriesLook(
-          color: t.action,
-          dash: null,
-          mark: CivicMarkShape.circle,
-          hatch: CivicHatch.none,
-        ),
-        1 => CivicSeriesLook(
-          color: t.textPrimary,
-          dash: const [8, 5],
-          mark: CivicMarkShape.square,
-          hatch: CivicHatch.diagonal,
-        ),
-        2 => CivicSeriesLook(
-          color: t.success,
-          dash: const [2, 4],
-          mark: CivicMarkShape.triangle,
-          hatch: CivicHatch.horizontal,
-        ),
-        _ => CivicSeriesLook(
-          color: t.danger,
-          dash: const [14, 4, 2, 4],
-          mark: CivicMarkShape.diamond,
-          hatch: CivicHatch.cross,
-        ),
-      };
+  /// How the series [index] is drawn in [t]. After four the colours start again,
+  /// darker or lighter, each with the next pattern.
+  factory CivicSeriesLook.of(CivicThemeData t, int index) {
+    final color = RawPalette.seriesColor(
+      [t.action, t.textPrimary, t.success, t.danger],
+      index,
+      on: [t.background],
+      ratio: 3,
+    );
+    return switch ((index + index ~/ 4) % 4) {
+      0 => CivicSeriesLook(
+        color: color,
+        dash: null,
+        mark: CivicMarkShape.circle,
+        hatch: CivicHatch.none,
+      ),
+      1 => CivicSeriesLook(
+        color: color,
+        dash: const [8, 5],
+        mark: CivicMarkShape.square,
+        hatch: CivicHatch.diagonal,
+      ),
+      2 => CivicSeriesLook(
+        color: color,
+        dash: const [2, 4],
+        mark: CivicMarkShape.triangle,
+        hatch: CivicHatch.horizontal,
+      ),
+      _ => CivicSeriesLook(
+        color: color,
+        dash: const [14, 4, 2, 4],
+        mark: CivicMarkShape.diamond,
+        hatch: CivicHatch.cross,
+      ),
+    };
+  }
 
   /// The colour.
   final Color color;

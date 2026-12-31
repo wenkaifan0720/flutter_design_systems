@@ -1736,7 +1736,7 @@ class GlossSparkline extends StatelessWidget {
         child: CustomPaint(
           painter: _SparkPainter(
             values,
-            color ?? glossGels(c).first,
+            color ?? glossGelAt(c, null, 0),
             Directionality.of(context),
           ),
         ),

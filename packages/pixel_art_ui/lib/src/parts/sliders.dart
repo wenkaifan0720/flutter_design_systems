@@ -14,6 +14,7 @@ import '../theme/materials.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'charts.dart' show pixelSeriesRamps;
+import 'part_inks.dart';
 import 'common.dart';
 import 'focus.dart';
 
@@ -610,40 +611,12 @@ PixelRamp _rampOf(PixelColors c, RawPartsMeterDetails details, int i) {
       : PixelRamp.shaded(own, onFace: usual.onFace, edge: usual.edge);
 }
 
-// How dense the parts after the first of one ink are drawn, in turn; 0: in
-// lines, a row on and a row off.
-const List<int> _partLevels = [16, 8, 4, 12, 0];
-
-// Draws a part's ink at [level] in the box at [x], [y].
-void _partInk(
-  PixelCanvas canvas,
-  int x,
-  int y,
-  int w,
-  int h,
-  Color ink,
-  int level,
-) {
-  if (level > 0) return canvas.dither(x, y, w, h, ink, level);
-  for (var row = 0; row < h; row += 2) {
-    canvas.rect(x, y + row, w, 1, ink);
-  }
-}
-
-// The dither of each part's blocks: whole, but where a palette gives several
-// parts one ink, or one so near that they read as one, only the first of them.
-List<int> _levelsOf(PixelColors c, RawPartsMeterDetails details) {
-  final inks = [
-    for (var i = 0; i < details.parts.length; i++) _rampOf(c, details, i).face,
-  ];
-  bool alike(Color a, Color b) =>
-      (a.r - b.r).abs() + (a.g - b.g).abs() + (a.b - b.b).abs() < 0.24;
-  return [
-    for (final (i, ink) in inks.indexed)
-      _partLevels[inks.take(i).where((other) => alike(ink, other)).length %
-          _partLevels.length],
-  ];
-}
+// How dense the blocks of each part are drawn.
+List<int> _levelsOf(PixelColors c, RawPartsMeterDetails details) =>
+    pixelPartLevels([
+      for (var i = 0; i < details.parts.length; i++)
+        _rampOf(c, details, i).face,
+    ]);
 
 class _PartsMeter extends StatelessWidget {
   const _PartsMeter(this.meter);
@@ -718,7 +691,7 @@ class _PartsMeter extends StatelessWidget {
         // Its ink in a dither, a whole line at its head and foot, so that a
         // block keeps its shape.
         final at = canvas.rtl ? canvas.width - x - 3 : x;
-        _partInk(canvas, at, 2, 3, canvas.height - 4, ramp.face, levels[i]);
+        pixelPartInk(canvas, at, 2, 3, canvas.height - 4, ramp.face, levels[i]);
         canvas
           ..startRect(x, 2, 3, 1, ramp.face)
           ..startRect(x, canvas.height - 3, 3, 1, ramp.face);
@@ -783,7 +756,15 @@ class _PartsMeter extends StatelessWidget {
                       canvas
                         ..rect(0, 0, 7, 7, c.edge)
                         ..rect(1, 1, 5, 5, c.well.face);
-                      _partInk(canvas, 1, 1, 5, 5, ink, free ? 16 : levels[i]);
+                      pixelPartInk(
+                        canvas,
+                        1,
+                        1,
+                        5,
+                        5,
+                        ink,
+                        free ? 16 : levels[i],
+                      );
                     },
                   ),
                   const PixelGapX(4),

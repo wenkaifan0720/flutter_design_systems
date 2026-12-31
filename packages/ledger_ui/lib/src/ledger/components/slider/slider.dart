@@ -272,78 +272,88 @@ class _LedgerSliderState extends State<LedgerSlider> {
     final strip = LayoutBuilder(
       builder: (context, box) => MouseRegion(
         cursor: _cursor(thumb: false),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: _live
-              ? (d) {
-                  _focus.requestFocus();
-                  _move(_valueAt(d.localPosition.dx, box.maxWidth, rtl));
+        child: RawDragEscape<double>(
+          value: widget.value,
+          onEscape: _live
+              ? (before) {
+                  setState(() => _held = before);
+                  widget.onChanged!(before);
                 }
               : null,
-          onTapUp: _live ? (_) => _settle() : null,
-          onTapCancel: _live ? _settle : null,
-          onHorizontalDragStart: _live
-              ? (d) => _move(_valueAt(d.localPosition.dx, box.maxWidth, rtl))
-              : null,
-          onHorizontalDragUpdate: _live
-              ? (d) => _move(_valueAt(d.localPosition.dx, box.maxWidth, rtl))
-              : null,
-          onHorizontalDragEnd: _live ? (_) => _settle() : null,
-          child: ConstrainedBox(
-            constraints: so.sized(
-              BoxConstraints.tightFor(
-                height: (so.tapTargetSize ?? RawTapTargets.of(context).sizeOn())
-                    .height,
-                width: double.infinity,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: _live
+                ? (d) {
+                    _focus.requestFocus();
+                    _move(_valueAt(d.localPosition.dx, box.maxWidth, rtl));
+                  }
+                : null,
+            onTapUp: _live ? (_) => _settle() : null,
+            onTapCancel: _live ? _settle : null,
+            onHorizontalDragStart: _live
+                ? (d) => _move(_valueAt(d.localPosition.dx, box.maxWidth, rtl))
+                : null,
+            onHorizontalDragUpdate: _live
+                ? (d) => _move(_valueAt(d.localPosition.dx, box.maxWidth, rtl))
+                : null,
+            onHorizontalDragEnd: _live ? (_) => _settle() : null,
+            child: ConstrainedBox(
+              constraints: so.sized(
+                BoxConstraints.tightFor(
+                  height:
+                      (so.tapTargetSize ?? RawTapTargets.of(context).sizeOn())
+                          .height,
+                  width: double.infinity,
+                ),
               ),
-            ),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                // Under a pointer the knob's paper goes toward the ink, in
-                // Ledger's one motion.
-                LedgerEase(
-                  value: _over && _live && _held == null
-                      ? LedgerPointerWash.depth
-                      : 0,
-                  builder: (context, wash, _) => CustomPaint(
-                    painter: _Track(
-                      fraction: fraction,
-                      rtl: rtl,
-                      divisions: widget.divisions,
-                      rule: so.foregroundColor ?? t.textPrimary,
-                      dots: so.sideColor ?? t.textTertiary,
-                      tick: so.side?.color ?? t.borderStrong,
-                      paper: Color.lerp(
-                        so.backgroundColor ?? t.surface,
-                        t.textPrimary,
-                        wash,
-                      )!,
-                      focus: _keyboard ? t.textPrimary : null,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  // Under a pointer the knob's paper goes toward the ink, in
+                  // Ledger's one motion.
+                  LedgerEase(
+                    value: _over && _live && _held == null
+                        ? LedgerPointerWash.depth
+                        : 0,
+                    builder: (context, wash, _) => CustomPaint(
+                      painter: _Track(
+                        fraction: fraction,
+                        rtl: rtl,
+                        divisions: widget.divisions,
+                        rule: so.foregroundColor ?? t.textPrimary,
+                        dots: so.sideColor ?? t.textTertiary,
+                        tick: so.side?.color ?? t.borderStrong,
+                        paper: Color.lerp(
+                          so.backgroundColor ?? t.surface,
+                          t.textPrimary,
+                          wash,
+                        )!,
+                        focus: _keyboard ? t.textPrimary : null,
+                      ),
                     ),
                   ),
-                ),
-                // The knob grabs: a region over it, where _Track puts it.
-                LayoutBuilder(
-                  builder: (context, track) => Stack(
-                    children: [
-                      Positioned(
-                        left:
-                            (rtl ? 1 - fraction : fraction) *
-                            (track.maxWidth - 2 * _Track.knob),
-                        width: 2 * _Track.knob,
-                        top: 0,
-                        bottom: 0,
-                        child: MouseRegion(
-                          cursor: _cursor(thumb: true),
-                          onEnter: (_) => setState(() => _over = true),
-                          onExit: (_) => setState(() => _over = false),
+                  // The knob grabs: a region over it, where _Track puts it.
+                  LayoutBuilder(
+                    builder: (context, track) => Stack(
+                      children: [
+                        Positioned(
+                          left:
+                              (rtl ? 1 - fraction : fraction) *
+                              (track.maxWidth - 2 * _Track.knob),
+                          width: 2 * _Track.knob,
+                          top: 0,
+                          bottom: 0,
+                          child: MouseRegion(
+                            cursor: _cursor(thumb: true),
+                            onEnter: (_) => setState(() => _over = true),
+                            onExit: (_) => setState(() => _over = false),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

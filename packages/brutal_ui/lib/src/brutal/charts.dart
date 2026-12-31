@@ -1073,7 +1073,8 @@ class BrutalPieChart extends StatelessWidget {
     String share(BrutalSlice s) =>
         numbers.formatPercent(total == 0 ? 0 : s.value / total);
     final colors = [
-      for (final (i, s) in slices.indexed) s.color ?? blocks[i % blocks.length],
+      for (final (i, s) in slices.indexed)
+        s.color ?? RawPalette.seriesColor(blocks, i, on: [c.surface], ratio: 3),
     ];
     final shadow = theme.shadow.offset;
     // ui_core's pie picks the slice under a pointer or a finger, steps it with

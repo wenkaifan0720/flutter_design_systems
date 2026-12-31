@@ -14,6 +14,13 @@
   and texts you give yourself still come first. It needs ui_core 3.24.0.
 - The middle of a `LedgerPieChart` says "Total" in every language. It was in English only, and other languages had no
   text there.
+- Escape in a `LedgerSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a
+  dialog for instance. It needs ui_core 3.24.0.
+- On a closed `LedgerSelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that starts
+  with it. In the open list Alt with Up chooses the option that has the focus. Letters typed quickly spell the start of
+  an option there; each went to an option of its own before. It needs ui_core 3.24.0.
+- Escape while you drag a `LedgerSlider` or `LedgerRangeSlider` puts it back where the drag began. It needs ui_core
+  3.24.0.
 
 ### Deprecated
 
@@ -29,6 +36,8 @@
   on to it. Before, it left the toolbar.
 - Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
   that were scrolled away.
+- The slices of a `LedgerPieChart` can be told apart in every style and palette, also by people who confuse red and
+  green. The second and the third had the same green.
 
 ## 5.9.0
 

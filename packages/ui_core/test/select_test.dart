@@ -616,18 +616,44 @@ void main() {
       expect(find.text('Last'), findsNothing);
     });
 
-    testWidgets('Down on the field leaves it shut: only its press opens a '
-        'route, as DropdownButton\'s', (tester) async {
+    testWidgets('Enter and Down on the field open it, on the chosen option', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         harness(_Host(initial: 'Apple', presentation: sheet())),
       );
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
-      await _key(tester, LogicalKeyboardKey.arrowDown);
+      for (final key in [
+        LogicalKeyboardKey.enter,
+        LogicalKeyboardKey.arrowDown,
+      ]) {
+        await _key(tester, key);
+        expect(find.text('Banana'), findsOneWidget);
+        expect(_focused(), 'Apple');
+        await _key(tester, LogicalKeyboardKey.escape);
+        expect(find.text('Banana'), findsNothing);
+      }
+    });
+
+    testWidgets('a letter opens it at an option, and Alt with Up takes that', (
+      tester,
+    ) async {
+      final told = <String>[];
+      await tester.pumpWidget(
+        harness(_Host(initial: 'Apple', presentation: sheet(), told: told)),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyD, character: 'd');
+      await tester.pumpAndSettle();
+      expect(_focused(), 'Date');
+      expect(told, isEmpty);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+      await _key(tester, LogicalKeyboardKey.arrowUp);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+      expect(told, ['Date']);
       expect(find.text('Banana'), findsNothing);
-      await _key(tester, LogicalKeyboardKey.enter);
-      expect(find.text('Banana'), findsOneWidget);
-      expect(_focused(), 'Apple', reason: 'opened by a key: on the chosen one');
     });
 
     testWidgets('useRootNavigator puts the route on the root navigator, over '

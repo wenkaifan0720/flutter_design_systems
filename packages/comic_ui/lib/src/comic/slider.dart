@@ -332,75 +332,81 @@ class _ComicSliderState extends State<ComicSlider> {
                 },
                 onShowHoverHighlight: (value) =>
                     setState(() => _hovered = value),
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  excludeFromSemantics: true,
-                  onTapDown: live
-                      ? (event) {
-                          _focus.requestFocus();
-                          _point(event.localPosition, width);
-                        }
+                child: RawDragEscape<double>(
+                  value: widget.value,
+                  onEscape: live
+                      ? (before) => widget.onChanged!(_moved = before)
                       : null,
-                  onTapUp: live ? (_) => _settle() : null,
-                  onTapCancel: () => _moved = null,
-                  onHorizontalDragStart: live
-                      ? (event) {
-                          _focus.requestFocus();
-                          setState(() => _dragging = true);
-                          _point(event.localPosition, width);
-                        }
-                      : null,
-                  onHorizontalDragUpdate: live
-                      ? (event) => _point(event.localPosition, width)
-                      : null,
-                  onHorizontalDragEnd: live
-                      ? (_) {
-                          setState(() => _dragging = false);
-                          _settle();
-                        }
-                      : null,
-                  onHorizontalDragCancel: () {
-                    setState(() => _dragging = false);
-                    _moved = null;
-                  },
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      AnimatedComicShape(
-                        shape: comicPartShape(t, look, RawCorner.extraSmall),
-                        builder: (context, shape) => CustomPaint(
-                          painter: _SliderInk(
-                            (widget.value - widget.min) / _span,
-                            t.colors,
-                            Directionality.of(context) == TextDirection.rtl,
-                            live,
-                            _focused,
-                            // The thumb grows under the drag, never under the pointer's approach.
-                            _dragging,
-                            t.focus,
-                            fill: look.backgroundColor,
-                            foreground: look.foregroundColor,
-                            side: comicBorderSide(
-                              t,
-                              look,
-                              t.colors.darkModeLine,
-                              2,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    excludeFromSemantics: true,
+                    onTapDown: live
+                        ? (event) {
+                            _focus.requestFocus();
+                            _point(event.localPosition, width);
+                          }
+                        : null,
+                    onTapUp: live ? (_) => _settle() : null,
+                    onTapCancel: () => _moved = null,
+                    onHorizontalDragStart: live
+                        ? (event) {
+                            _focus.requestFocus();
+                            setState(() => _dragging = true);
+                            _point(event.localPosition, width);
+                          }
+                        : null,
+                    onHorizontalDragUpdate: live
+                        ? (event) => _point(event.localPosition, width)
+                        : null,
+                    onHorizontalDragEnd: live
+                        ? (_) {
+                            setState(() => _dragging = false);
+                            _settle();
+                          }
+                        : null,
+                    onHorizontalDragCancel: () {
+                      setState(() => _dragging = false);
+                      _moved = null;
+                    },
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        AnimatedComicShape(
+                          shape: comicPartShape(t, look, RawCorner.extraSmall),
+                          builder: (context, shape) => CustomPaint(
+                            painter: _SliderInk(
+                              (widget.value - widget.min) / _span,
+                              t.colors,
+                              Directionality.of(context) == TextDirection.rtl,
+                              live,
+                              _focused,
+                              // The thumb grows under the drag, never under the pointer's approach.
+                              _dragging,
+                              t.focus,
+                              fill: look.backgroundColor,
+                              foreground: look.foregroundColor,
+                              side: comicBorderSide(
+                                t,
+                                look,
+                                t.colors.darkModeLine,
+                                2,
+                              ),
+                              shape: shape,
+                              thumb: t.shapes.full,
                             ),
-                            shape: shape,
-                            thumb: t.shapes.full,
                           ),
                         ),
-                      ),
-                      // The thumb grabs: a region over it, where _SliderInk
-                      // puts it.
-                      Positioned(
-                        left: _thumbX(width, context) - 12,
-                        width: 24,
-                        top: 0,
-                        bottom: 0,
-                        child: MouseRegion(cursor: _cursor(thumb: true)),
-                      ),
-                    ],
+                        // The thumb grabs: a region over it, where _SliderInk
+                        // puts it.
+                        Positioned(
+                          left: _thumbX(width, context) - 12,
+                          width: 24,
+                          top: 0,
+                          bottom: 0,
+                          child: MouseRegion(cursor: _cursor(thumb: true)),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

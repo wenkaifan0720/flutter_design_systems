@@ -6848,126 +6848,135 @@ class _NeumorphicSliderState extends State<NeumorphicSlider> {
                       _change(widget.value + direction * _step, commit: true);
                       return KeyEventResult.handled;
                     },
-                    child: GestureDetector(
-                      excludeFromSemantics: true,
-                      behavior: HitTestBehavior.opaque,
-                      onTapDown: enabled
-                          ? (d) {
-                              _drag(true);
-                              pick(d.localPosition.dx);
-                            }
+                    child: RawDragEscape<double>(
+                      value: widget.value,
+                      onEscape: enabled
+                          ? (before) => widget.onChanged!(_last = before)
                           : null,
-                      onTapUp: enabled ? (_) => _finish() : null,
-                      onTapCancel: enabled ? () => _drag(false) : null,
-                      onHorizontalDragStart: enabled
-                          ? (_) => _drag(true)
-                          : null,
-                      onHorizontalDragUpdate: enabled
-                          ? (d) => pick(d.localPosition.dx)
-                          : null,
-                      onHorizontalDragEnd: enabled ? (_) => _finish() : null,
-                      onHorizontalDragCancel: enabled
-                          ? () => _drag(false)
-                          : null,
-                      child: RepaintBoundary(
-                        child: TweenAnimationBuilder<double>(
-                          tween: Tween(
-                            end: _span == 0
-                                ? 0
-                                : (_snap(widget.value) - widget.min) / _span,
-                          ),
-                          duration: _dragging
-                              ? Duration.zero
-                              : NeumorphicMotion.of(context).state,
-                          curve: NeumorphicMotion.of(context).standard,
-                          builder: (context, at, child) {
-                            final states = {
-                              ...NeumorphicStatesScope.of(context),
-                              if (_dragging) WidgetState.dragged,
-                            };
-                            final look = neumorphicStyleOf([
-                              widget.style,
-                              t.sliderStyle,
-                            ], states);
-                            // Disabled reads as the other controls do: a shallow relief, its ink quiet.
-                            return NeumorphicOutOfUse(
-                              off: !enabled,
-                              child: AnimatedNeumorphicShape(
-                                shape: look.shape ?? neumorphicTrack(t),
-                                builder: (context, border) => CustomPaint(
-                                  painter: _SliderPainter(
-                                    at,
-                                    c,
-                                    NeumorphicFlatScope.of(context),
-                                    12,
-                                    26,
-                                    rtl,
-                                    border: border,
-                                    knobBorder: t.shapes.circle(26),
-                                    fill: look.backgroundColor,
-                                    foreground: look.foregroundColor,
-                                    side: neumorphicBorderSide(
-                                      t,
-                                      look,
-                                      c.edge,
-                                      1.5,
+                      child: GestureDetector(
+                        excludeFromSemantics: true,
+                        behavior: HitTestBehavior.opaque,
+                        onTapDown: enabled
+                            ? (d) {
+                                _drag(true);
+                                pick(d.localPosition.dx);
+                              }
+                            : null,
+                        onTapUp: enabled ? (_) => _finish() : null,
+                        onTapCancel: enabled ? () => _drag(false) : null,
+                        onHorizontalDragStart: enabled
+                            ? (_) => _drag(true)
+                            : null,
+                        onHorizontalDragUpdate: enabled
+                            ? (d) => pick(d.localPosition.dx)
+                            : null,
+                        onHorizontalDragEnd: enabled ? (_) => _finish() : null,
+                        onHorizontalDragCancel: enabled
+                            ? () => _drag(false)
+                            : null,
+                        child: RepaintBoundary(
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween(
+                              end: _span == 0
+                                  ? 0
+                                  : (_snap(widget.value) - widget.min) / _span,
+                            ),
+                            duration: _dragging
+                                ? Duration.zero
+                                : NeumorphicMotion.of(context).state,
+                            curve: NeumorphicMotion.of(context).standard,
+                            builder: (context, at, child) {
+                              final states = {
+                                ...NeumorphicStatesScope.of(context),
+                                if (_dragging) WidgetState.dragged,
+                              };
+                              final look = neumorphicStyleOf([
+                                widget.style,
+                                t.sliderStyle,
+                              ], states);
+                              // Disabled reads as the other controls do: a shallow relief, its ink quiet.
+                              return NeumorphicOutOfUse(
+                                off: !enabled,
+                                child: AnimatedNeumorphicShape(
+                                  shape: look.shape ?? neumorphicTrack(t),
+                                  builder: (context, border) => CustomPaint(
+                                    painter: _SliderPainter(
+                                      at,
+                                      c,
+                                      NeumorphicFlatScope.of(context),
+                                      12,
+                                      26,
+                                      rtl,
+                                      border: border,
+                                      knobBorder: t.shapes.circle(26),
+                                      fill: look.backgroundColor,
+                                      foreground: look.foregroundColor,
+                                      side: neumorphicBorderSide(
+                                        t,
+                                        look,
+                                        c.edge,
+                                        1.5,
+                                      ),
+                                      elevation: neumorphicElevation(t, look),
                                     ),
-                                    elevation: neumorphicElevation(t, look),
-                                  ),
-                                  foregroundPainter:
-                                      states.contains(WidgetState.focused) ||
-                                          (_overThumb && enabled && !_dragging)
-                                      ? _ThumbLift(
-                                          c,
-                                          neumorphicElevation(t, look),
-                                          t.shapes.circle(26),
-                                          at,
-                                          26,
-                                          rtl,
-                                          track: 12,
-                                          trackBorder: border,
-                                          pointer: !states.contains(
-                                            WidgetState.focused,
-                                          ),
-                                        )
-                                      : null,
-                                  child: SizedBox(
-                                    height: math.max(
-                                      NeumorphicChromeMetrics.targetOf(context)
-                                          .height,
-                                      look.minimumSize?.height ?? 0,
-                                    ),
-                                    width: double.infinity,
-                                    // The thumb grabs: a region over it, where
-                                    // _SliderPainter puts it.
-                                    child: LayoutBuilder(
-                                      builder: (context, box) => Stack(
-                                        children: [
-                                          Positioned.fromRect(
-                                            rect: _SliderPainter.knobRect(
-                                              box.biggest,
-                                              at,
-                                              26,
-                                              rtl,
+                                    foregroundPainter:
+                                        states.contains(WidgetState.focused) ||
+                                            (_overThumb &&
+                                                enabled &&
+                                                !_dragging)
+                                        ? _ThumbLift(
+                                            c,
+                                            neumorphicElevation(t, look),
+                                            t.shapes.circle(26),
+                                            at,
+                                            26,
+                                            rtl,
+                                            track: 12,
+                                            trackBorder: border,
+                                            pointer: !states.contains(
+                                              WidgetState.focused,
                                             ),
-                                            child: MouseRegion(
-                                              cursor: _cursor(thumb: true),
-                                              onEnter: (_) => setState(
-                                                () => _overThumb = true,
+                                          )
+                                        : null,
+                                    child: SizedBox(
+                                      height: math.max(
+                                        NeumorphicChromeMetrics.targetOf(
+                                          context,
+                                        ).height,
+                                        look.minimumSize?.height ?? 0,
+                                      ),
+                                      width: double.infinity,
+                                      // The thumb grabs: a region over it, where
+                                      // _SliderPainter puts it.
+                                      child: LayoutBuilder(
+                                        builder: (context, box) => Stack(
+                                          children: [
+                                            Positioned.fromRect(
+                                              rect: _SliderPainter.knobRect(
+                                                box.biggest,
+                                                at,
+                                                26,
+                                                rtl,
                                               ),
-                                              onExit: (_) => setState(
-                                                () => _overThumb = false,
+                                              child: MouseRegion(
+                                                cursor: _cursor(thumb: true),
+                                                onEnter: (_) => setState(
+                                                  () => _overThumb = true,
+                                                ),
+                                                onExit: (_) => setState(
+                                                  () => _overThumb = false,
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ),
-                              ),
-                            );
-                          },
+                              );
+                            },
+                          ),
                         ),
                       ),
                     ),

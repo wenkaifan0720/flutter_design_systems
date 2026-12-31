@@ -179,6 +179,24 @@ final Map<String, DocExample> _examples = {
       child: RawTextField(controller: comment),
     );
   },
+  'RawDragEscape': (context) {
+    const volume = 0.5;
+    void setVolume(double to) {}
+    void turn(DragUpdateDetails details) {}
+    final Widget dial = SizedBox(key: UniqueKey());
+    return RawDragEscape<double>(
+      value: volume,
+      onEscape: setVolume,
+      child: GestureDetector(onHorizontalDragUpdate: turn, child: dial),
+    );
+  },
+  'RawEscapeClears': (context) => RawEscapeClears(
+    child: RawTextField(
+      hintText: 'Search',
+      textInputAction: TextInputAction.search,
+      onChanged: (words) {},
+    ),
+  ),
   'RawEnterToSend': (context) {
     final draft = _own(TextEditingController());
     void send() => draft.clear();
@@ -561,6 +579,18 @@ final Map<String, DocExample> _examples = {
       onEditingComplete: field.submit,
     ),
     optionBuilder: (context, option, states) => Text(option),
+  ),
+  'RawSelectKeys': (context) => RawPopover(
+    arrowKeyNavigation: true,
+    anchorBuilder: (context, anchor) => RawSelectKeys(
+      isOpen: anchor.isOpen,
+      onOpen: anchor.open,
+      child: RawButton(
+        onPressed: anchor.toggle,
+        builder: (context, states, _) => const Text('Size'),
+      ),
+    ),
+    overlayBuilder: (context, info) => const Text('Small'),
   ),
   'RawSelect': (context) => RawSelect<String>(
     options: const ['Small', 'Medium', 'Large'],
@@ -2058,6 +2088,19 @@ final Map<String, DocExample> _examples = {
         style: TextStyle(color: words, backgroundColor: foreground),
       ),
     );
+  },
+  'RawPalette.seriesColor': (context) {
+    const accent = Color(0xFF1F3A68);
+    const blue = Color(0xFF2563EB);
+    const green = Color(0xFF16803C);
+    const page = Color(0xFFFFFFFF);
+    final second = RawPalette.seriesColor(
+      [accent, blue, green],
+      1,
+      on: [page],
+      ratio: 3,
+    );
+    return ColoredBox(color: second);
   },
   'RawPalette.lerpForeground': (context) {
     const card = Color(0xFFFFFFFF), text = Color(0xFF16181D);

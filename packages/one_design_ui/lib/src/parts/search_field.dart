@@ -155,31 +155,33 @@ class _OneSearchFieldState extends State<OneSearchField> {
   @override
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
-    final field = OneFieldShape(
-      height: widget.isFloating ? 53 : 51,
-      floats: widget.isFloating,
-      child: OneTextField(
-        controller: _text,
-        focusNode: _focus,
-        labelText: widget.labelText,
-        hintText: widget.hintText,
-        semanticLabel:
-            widget.semanticLabel ??
-            (widget.labelText == null ? words.searchFieldLabel : null),
-        enabled: widget.enabled,
-        autofocus: widget.autofocus,
-        textInputAction: TextInputAction.search,
-        onChanged: widget.onChanged,
-        onSubmitted: widget.onSubmitted,
-        style: widget.style,
-        leading: OneTheme.glyph(context, RawGlyph.search),
-        trailing: _empty || !widget.enabled
-            ? widget.trailing
-            : OneFieldButton(
-                icon: const OneClearMark(),
-                semanticLabel: words.clearButtonTooltip,
-                onPressed: _clear,
-              ),
+    final field = RawEscapeClears(
+      child: OneFieldShape(
+        height: widget.isFloating ? 53 : 51,
+        floats: widget.isFloating,
+        child: OneTextField(
+          controller: _text,
+          focusNode: _focus,
+          labelText: widget.labelText,
+          hintText: widget.hintText,
+          semanticLabel:
+              widget.semanticLabel ??
+              (widget.labelText == null ? words.searchFieldLabel : null),
+          enabled: widget.enabled,
+          autofocus: widget.autofocus,
+          textInputAction: TextInputAction.search,
+          onChanged: widget.onChanged,
+          onSubmitted: widget.onSubmitted,
+          style: widget.style,
+          leading: OneTheme.glyph(context, RawGlyph.search),
+          trailing: _empty || !widget.enabled
+              ? widget.trailing
+              : OneFieldButton(
+                  icon: const OneClearMark(),
+                  semanticLabel: words.clearButtonTooltip,
+                  onPressed: _clear,
+                ),
+        ),
       ),
     );
     if (!widget.showCancel && !widget.isFloating) return field;

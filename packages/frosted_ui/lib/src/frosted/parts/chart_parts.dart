@@ -3,10 +3,24 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawGradient;
+import 'package:ui_core/ui_core.dart' show RawGradient, RawPalette;
 
 import '../chrome_metrics.dart';
 import '../theme.dart';
+
+/// The colour of the line or the points of the series at [index], or with [pastel] of the slice of a pie. It is that of
+/// the category there, darker or lighter where it is like one before it. For Frosted's own charts.
+Color frostedSeriesInk(FrostedThemeData t, int index, {bool pastel = false}) =>
+    RawPalette.seriesColor(
+      [
+        for (final hue in t.hues.categories)
+          // The words' ink is nearly white in dark mode, in every hue.
+          pastel || t.isDark ? hue.a : hue.foreground,
+      ],
+      index,
+      on: [t.colorScheme.background],
+      ratio: 3,
+    );
 
 /// The space at the end of a chart for the numbers of its grid. For Frosted's own charts.
 enum FrostedChartGutter {

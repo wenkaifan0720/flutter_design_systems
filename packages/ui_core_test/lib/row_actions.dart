@@ -12,6 +12,7 @@
 /// ```
 library;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -124,15 +125,85 @@ void testRowMoves({
   });
 }
 
-/// Tests that a screen reader can take the swipe action of a row, on the node that says the row's name.
+/// Tests that a finger, a mouse and a trackpad can slide a row aside and press the action behind it, and that a screen
+/// reader can take that action on the node that says the row's name.
 ///
 /// [app] puts a home page in the design system's app. [row] builds a row with a title, which can be pressed, and one
-/// swipe action with its label and its callback.
+/// swipe action at its end, with its label and its callback.
 void testSwipeActions({
   required Widget Function(Widget home) app,
   required Widget Function(String title, String action, VoidCallback onAction)
   row,
 }) {
+  for (final kind in const [
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.trackpad,
+  ]) {
+    testWidgets('a row slides aside for its action, ${kind.name}', (
+      tester,
+    ) async {
+      const place = ValueKey<String>('ui_core_test swiped');
+      var taken = 0;
+      await tester.pumpWidget(
+        app(
+          Center(
+            child: SizedBox(
+              key: place,
+              width: 360,
+              child: row('Route note', 'Archive', () => taken++),
+            ),
+          ),
+        ),
+      );
+      await _rest(tester);
+      final title = find.textContaining(
+        RegExp('Route note', caseSensitive: false),
+        findRichText: true,
+      );
+      final from = tester.getCenter(title.first);
+      final gesture = await tester.createGesture(kind: kind);
+      if (kind == PointerDeviceKind.trackpad) {
+        await gesture.panZoomStart(from);
+      } else {
+        await gesture.down(from);
+      }
+      for (var step = 1; step <= 12; step++) {
+        final by = Offset(-10.0 * step, 0);
+        kind == PointerDeviceKind.trackpad
+            ? await gesture.panZoomUpdate(from, pan: by)
+            : await gesture.moveTo(from + by);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      // At rest before it is let go: the way it has come opens it, not a fling.
+      await tester.pump(const Duration(milliseconds: 200));
+      kind == PointerDeviceKind.trackpad
+          ? await gesture.panZoomEnd()
+          : await gesture.up();
+      await _rest(tester);
+      expect(
+        from.dx - tester.getCenter(title.first).dx,
+        greaterThan(24),
+        reason: 'The row does not stay open.',
+      );
+      final action = find
+          .textContaining(
+            RegExp('Archive', caseSensitive: false),
+            findRichText: true,
+          )
+          .hitTestable();
+      // Some show a sign alone, at the end of the row.
+      await tester.tapAt(
+        action.evaluate().isEmpty
+            ? tester.getRect(find.byKey(place)).centerRight -
+                  const Offset(20, 0)
+            : tester.getCenter(action.first),
+      );
+      await _rest(tester);
+      expect(taken, 1, reason: 'The action is not there to be pressed.');
+    });
+  }
+
   testWidgets("a screen reader can take a row's swipe action", (tester) async {
     final semantics = tester.ensureSemantics();
     var taken = 0;

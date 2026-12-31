@@ -9,6 +9,15 @@
 - `SketchSwitchIndicator` has `onChanged`, so that a finger or a mouse can push the switch in a row of your own.
   `SketchSpringValue` has `follows`, for something under a finger: it is at its value at once.
 
+### Changed
+
+- Escape in a `SketchSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a
+  dialog for instance. It needs ui_core 3.24.0.
+- On a closed `SketchSelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that starts
+  with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
+- Escape while you drag a `SketchSlider` or `SketchRangeSlider` puts it back where the drag began. It needs ui_core
+  3.24.0.
+
 ### Fixed
 
 - The text in an empty `SketchTagInput` starts 14 px from the edge, like the text in a `SketchTextField`. It was 8.
@@ -18,6 +27,9 @@
   on to it. Before, it left the toolbar.
 - Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
   that were scrolled away.
+- No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
+  palette. One that is like another is darker or lighter now, also when there are more than the theme has colours. It
+  needs ui_core 3.24.0.
 
 ## 5.9.0
 

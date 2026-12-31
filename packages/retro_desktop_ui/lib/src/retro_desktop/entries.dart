@@ -1162,22 +1162,24 @@ class _SearchState extends State<RetroDesktopSearchField> {
   // No field's measure: a search stands as wide as the list or table it searches, on its keylines.
   Widget build(BuildContext context) {
     final hooks = RetroDesktopFieldHooks.maybeOf(context);
-    return RetroDesktopFieldHooks(
-      nameOnly: true,
-      decorate:
-          hooks?.decorate ??
-          (editable) => Semantics(
-            label: widget.name ?? widget.hintText,
-            // Its error, else its help, read on the text field itself.
-            hint:
-                widget.errorText ??
-                retroDesktopPlainText(widget.error) ??
-                widget.helperText ??
-                retroDesktopPlainText(widget.helper),
-            child: editable,
-          ),
-      failureLine: hooks?.failureLine,
-      child: _field(context),
+    return RawEscapeClears(
+      child: RetroDesktopFieldHooks(
+        nameOnly: true,
+        decorate:
+            hooks?.decorate ??
+            (editable) => Semantics(
+              label: widget.name ?? widget.hintText,
+              // Its error, else its help, read on the text field itself.
+              hint:
+                  widget.errorText ??
+                  retroDesktopPlainText(widget.error) ??
+                  widget.helperText ??
+                  retroDesktopPlainText(widget.helper),
+              child: editable,
+            ),
+        failureLine: hooks?.failureLine,
+        child: _field(context),
+      ),
     );
   }
 
@@ -1778,121 +1780,134 @@ class _SelectState<T> extends State<RetroDesktopSelect<T>> {
         ? 2.0
         : 0.0;
     final press = Builder(
-      builder: (context) => RetroDesktopPressable(
-        focusNode: widget.focusNode,
-        autofocus: widget.autofocus,
-        label: widget.labelText ?? retroDesktopPlainText(widget.label) ?? shown,
-        value: selected?.label,
-        expanded: _opening,
-        isError:
-            widget.errorText != null ||
-            widget.error != null ||
-            RawInputDecorator.isErrorOf(context),
-        onPressed:
+      builder: (context) => RawSelectKeys(
+        isOpen: _opening,
+        onOpen:
             widget.onChanged == null || !widget.options.any((o) => o.enabled)
             ? null
             : () => _show(context),
-        // While its value is wrong (its own error, or a field's round it) the box takes the heavier edge, as a field's
-        // does.
-        builder: (context, states) => retroDesktopErrorEdge(
-          t,
-          t.chisel ? t.shapes.small : t.shapes.button,
-          on: states.contains(WidgetState.error),
-          child: t.chisel
-              // The PC's: a sunken field holding the choice, with a bevelled
-              // arrow button at its end. To the shared checks it is its box, as
-              // a Chisel button is: its shade row on top sits barely off the
-              // window's grey in dark mode, and read from the pixels the face
-              // started a row late.
-              ? RetroDesktopFaceBounds(
-                  child: retroDesktopSurface(
-                    states: states,
-                    sunken: true,
-                    component: t.optionTheme.over(
-                      RetroDesktopStyle(
-                        backgroundColor: WidgetStatePropertyAll(t.colors.paper),
+        child: RetroDesktopPressable(
+          focusNode: widget.focusNode,
+          autofocus: widget.autofocus,
+          label:
+              widget.labelText ?? retroDesktopPlainText(widget.label) ?? shown,
+          value: selected?.label,
+          expanded: _opening,
+          isError:
+              widget.errorText != null ||
+              widget.error != null ||
+              RawInputDecorator.isErrorOf(context),
+          onPressed:
+              widget.onChanged == null || !widget.options.any((o) => o.enabled)
+              ? null
+              : () => _show(context),
+          // While its value is wrong (its own error, or a field's round it) the box takes the heavier edge, as a field's
+          // does.
+          builder: (context, states) => retroDesktopErrorEdge(
+            t,
+            t.chisel ? t.shapes.small : t.shapes.button,
+            on: states.contains(WidgetState.error),
+            child: t.chisel
+                // The PC's: a sunken field holding the choice, with a bevelled
+                // arrow button at its end. To the shared checks it is its box, as
+                // a Chisel button is: its shade row on top sits barely off the
+                // window's grey in dark mode, and read from the pixels the face
+                // started a row late.
+                ? RetroDesktopFaceBounds(
+                    child: retroDesktopSurface(
+                      states: states,
+                      sunken: true,
+                      component: t.optionTheme.over(
+                        RetroDesktopStyle(
+                          backgroundColor: WidgetStatePropertyAll(
+                            t.colors.paper,
+                          ),
+                        ),
                       ),
-                    ),
-                    style: widget.style,
-                    // Its words start where a field's do (8 in).
-                    padding: const EdgeInsetsDirectional.fromSTEB(
-                      RetroDesktopSpacing.s8,
-                      RetroDesktopSpacing.s2,
-                      RetroDesktopSpacing.s2,
-                      RetroDesktopSpacing.s2,
-                    ),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(minHeight: high - 4),
-                      child: IntrinsicHeight(
-                        child: Row(
-                          mainAxisSize: MainAxisSize.max,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            choice(
-                              padding: EdgeInsets.symmetric(
-                                vertical: RetroDesktopSpacing.s6 - less,
-                              ),
-                            ),
-                            const SizedBox(width: RetroDesktopSpacing.s6),
-                            SizedBox(
-                              width: 18,
-                              child: RetroDesktopPixelPaint(
-                                painter: RetroDesktopArrowButtonPainter(
-                                  t.colors,
-                                  states.contains(WidgetState.pressed),
-                                  t.strokes.regular,
-                                  t.strokes.hairline,
+                      style: widget.style,
+                      // Its words start where a field's do (8 in).
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        RetroDesktopSpacing.s8,
+                        RetroDesktopSpacing.s2,
+                        RetroDesktopSpacing.s2,
+                        RetroDesktopSpacing.s2,
+                      ),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: high - 4),
+                        child: IntrinsicHeight(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.max,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              choice(
+                                padding: EdgeInsets.symmetric(
+                                  vertical: RetroDesktopSpacing.s6 - less,
                                 ),
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: RetroDesktopSpacing.s6),
+                              SizedBox(
+                                width: 18,
+                                child: RetroDesktopPixelPaint(
+                                  painter: RetroDesktopArrowButtonPainter(
+                                    t.colors,
+                                    states.contains(WidgetState.pressed),
+                                    t.strokes.regular,
+                                    t.strokes.hairline,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                )
-              // Platinum's: a popup button, its double arrow at its end.
-              : retroDesktopSurface(
-                  states: states,
-                  scale: RetroDesktopSurfaceScale.button,
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: states.contains(WidgetState.pressed)
-                        ? [t.colors.platinum, t.colors.platinumDark]
-                        : [t.colors.platinumLight, t.colors.platinum],
-                  ),
-                  component: t.optionTheme,
-                  style: widget.style,
-                  // Its words start where a field's do (8 in): stacked in one
-                  // column, a field and a popup read as one.
-                  padding: EdgeInsetsDirectional.fromSTEB(
-                    RetroDesktopSpacing.s8,
-                    RetroDesktopSpacing.s8 - less,
-                    RetroDesktopSpacing.s12,
-                    RetroDesktopSpacing.s8 - less,
-                  ),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: high - 16),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.max,
-                      children: [
-                        choice(),
-                        const SizedBox(width: RetroDesktopSpacing.s8),
-                        const Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            RetroDesktopTriangleMark(AxisDirection.up, size: 8),
-                            RetroDesktopTriangleMark(
-                              AxisDirection.down,
-                              size: 8,
-                            ),
-                          ],
-                        ),
-                      ],
+                  )
+                // Platinum's: a popup button, its double arrow at its end.
+                : retroDesktopSurface(
+                    states: states,
+                    scale: RetroDesktopSurfaceScale.button,
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: states.contains(WidgetState.pressed)
+                          ? [t.colors.platinum, t.colors.platinumDark]
+                          : [t.colors.platinumLight, t.colors.platinum],
+                    ),
+                    component: t.optionTheme,
+                    style: widget.style,
+                    // Its words start where a field's do (8 in): stacked in one
+                    // column, a field and a popup read as one.
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      RetroDesktopSpacing.s8,
+                      RetroDesktopSpacing.s8 - less,
+                      RetroDesktopSpacing.s12,
+                      RetroDesktopSpacing.s8 - less,
+                    ),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: high - 16),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.max,
+                        children: [
+                          choice(),
+                          const SizedBox(width: RetroDesktopSpacing.s8),
+                          const Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              RetroDesktopTriangleMark(
+                                AxisDirection.up,
+                                size: 8,
+                              ),
+                              RetroDesktopTriangleMark(
+                                AxisDirection.down,
+                                size: 8,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
+          ),
         ),
       ),
     );
@@ -3601,119 +3616,125 @@ class _SliderState extends State<RetroDesktopSlider> {
                           ? box.maxWidth
                           : widget.rowWidth;
                       // Taps and keyboard activation use RawButton. Only the drag recognizer lives here.
-                      return GestureDetector(
-                        excludeFromSemantics: true,
-                        onHorizontalDragStart: !_enabled
-                            ? null
-                            : (details) {
-                                _pointerPosition = null;
-                                _focus.requestFocus();
-                                setState(() => _dragging = true);
-                                _states.update(WidgetState.pressed, true);
-                                _pointer(details.localPosition, width);
-                              },
-                        onHorizontalDragUpdate: !_enabled
-                            ? null
-                            : (details) =>
-                                  _pointer(details.localPosition, width),
-                        onHorizontalDragEnd: !_enabled
-                            ? null
-                            : (_) {
-                                setState(() => _dragging = false);
-                                _states.update(WidgetState.pressed, false);
-                                _settle();
-                              },
-                        onHorizontalDragCancel: !_enabled
-                            ? null
-                            : () {
-                                setState(() => _dragging = false);
-                                _states.update(WidgetState.pressed, false);
-                                _moved = null;
-                              },
-                        child: Listener(
-                          onPointerDown: !_enabled
+                      return RawDragEscape<double>(
+                        value: widget.value,
+                        onEscape: _enabled
+                            ? (before) => widget.onChanged!(_moved = before)
+                            : null,
+                        child: GestureDetector(
+                          excludeFromSemantics: true,
+                          onHorizontalDragStart: !_enabled
                               ? null
-                              : (event) {
-                                  _pointerPosition = event.localPosition;
+                              : (details) {
+                                  _pointerPosition = null;
+                                  _focus.requestFocus();
+                                  setState(() => _dragging = true);
+                                  _states.update(WidgetState.pressed, true);
+                                  _pointer(details.localPosition, width);
                                 },
-                          child: RetroDesktopPressable(
-                            button: false,
-                            focusNode: _focus,
-                            autofocus: widget.autofocus,
-                            statesController: _states,
-                            cursor: _cursor(thumb: false),
-                            onPressed: !_enabled
+                          onHorizontalDragUpdate: !_enabled
+                              ? null
+                              : (details) =>
+                                    _pointer(details.localPosition, width),
+                          onHorizontalDragEnd: !_enabled
+                              ? null
+                              : (_) {
+                                  setState(() => _dragging = false);
+                                  _states.update(WidgetState.pressed, false);
+                                  _settle();
+                                },
+                          onHorizontalDragCancel: !_enabled
+                              ? null
+                              : () {
+                                  setState(() => _dragging = false);
+                                  _states.update(WidgetState.pressed, false);
+                                  _moved = null;
+                                },
+                          child: Listener(
+                            onPointerDown: !_enabled
                                 ? null
-                                : () {
-                                    final at = _pointerPosition;
-                                    _pointerPosition = null;
-                                    if (at == null) {
-                                      _stepBy(_step);
-                                    } else {
-                                      _pointer(at, width);
-                                      _settle();
-                                    }
+                                : (event) {
+                                    _pointerPosition = event.localPosition;
                                   },
-                            // The thumb is the part you move: it, not the
-                            // whole track, takes the focus ring.
-                            builder: (context, states) => Builder(
-                              builder: (context) {
-                                RetroDesktopHighlightClaim.maybeOf(context)
-                                    ?.claim(context, states);
-                                // The thumb takes a style's sizes; the part is its height and the track's.
-                                final thumb = retroDesktopStyleBox(
-                                  [widget.style, t.sliderTheme],
-                                  states,
-                                  const Size(18, 26),
-                                );
-                                return retroDesktopOwnSize(
-                                  width: width,
-                                  height: thumb.height + 6,
-                                  child: Stack(
-                                    fit: StackFit.expand,
-                                    children: [
-                                      CustomPaint(
-                                        painter: _SliderPainter(
-                                          thumb: thumb,
-                                          ring:
-                                              states.contains(
-                                                WidgetState.focused,
-                                              )
-                                              ? t.focus
-                                              : null,
-                                          hover: null,
-                                          chisel: t.chisel,
-                                          hairline: t.strokes.hairline,
-                                          ratio:
-                                              (widget.value - widget.min) /
-                                              _span,
-                                          rtl:
-                                              Directionality.of(context) ==
-                                              TextDirection.rtl,
-                                          colors: t.colors,
-                                          shapes: t.shapes,
-                                          trackShape: t.shapes.full,
-                                          stroke: t.strokes.regular,
-                                          states: states,
-                                          style: widget.style,
-                                          theme: t.sliderTheme,
+                            child: RetroDesktopPressable(
+                              button: false,
+                              focusNode: _focus,
+                              autofocus: widget.autofocus,
+                              statesController: _states,
+                              cursor: _cursor(thumb: false),
+                              onPressed: !_enabled
+                                  ? null
+                                  : () {
+                                      final at = _pointerPosition;
+                                      _pointerPosition = null;
+                                      if (at == null) {
+                                        _stepBy(_step);
+                                      } else {
+                                        _pointer(at, width);
+                                        _settle();
+                                      }
+                                    },
+                              // The thumb is the part you move: it, not the
+                              // whole track, takes the focus ring.
+                              builder: (context, states) => Builder(
+                                builder: (context) {
+                                  RetroDesktopHighlightClaim.maybeOf(context)
+                                      ?.claim(context, states);
+                                  // The thumb takes a style's sizes; the part is its height and the track's.
+                                  final thumb = retroDesktopStyleBox(
+                                    [widget.style, t.sliderTheme],
+                                    states,
+                                    const Size(18, 26),
+                                  );
+                                  return retroDesktopOwnSize(
+                                    width: width,
+                                    height: thumb.height + 6,
+                                    child: Stack(
+                                      fit: StackFit.expand,
+                                      children: [
+                                        CustomPaint(
+                                          painter: _SliderPainter(
+                                            thumb: thumb,
+                                            ring:
+                                                states.contains(
+                                                  WidgetState.focused,
+                                                )
+                                                ? t.focus
+                                                : null,
+                                            hover: null,
+                                            chisel: t.chisel,
+                                            hairline: t.strokes.hairline,
+                                            ratio:
+                                                (widget.value - widget.min) /
+                                                _span,
+                                            rtl:
+                                                Directionality.of(context) ==
+                                                TextDirection.rtl,
+                                            colors: t.colors,
+                                            shapes: t.shapes,
+                                            trackShape: t.shapes.full,
+                                            stroke: t.strokes.regular,
+                                            states: states,
+                                            style: widget.style,
+                                            theme: t.sliderTheme,
+                                          ),
                                         ),
-                                      ),
-                                      // The thumb grabs: a region over it,
-                                      // where _SliderPainter puts it.
-                                      Positioned(
-                                        left: _thumbLeft(width, thumb.width),
-                                        width: thumb.width,
-                                        top: 0,
-                                        bottom: 0,
-                                        child: MouseRegion(
-                                          cursor: _cursor(thumb: true),
+                                        // The thumb grabs: a region over it,
+                                        // where _SliderPainter puts it.
+                                        Positioned(
+                                          left: _thumbLeft(width, thumb.width),
+                                          width: thumb.width,
+                                          top: 0,
+                                          bottom: 0,
+                                          child: MouseRegion(
+                                            cursor: _cursor(thumb: true),
+                                          ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              },
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
                           ),
                         ),

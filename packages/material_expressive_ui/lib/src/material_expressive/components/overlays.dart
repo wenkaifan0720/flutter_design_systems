@@ -1415,6 +1415,45 @@ class _ExpressiveTooltipState extends State<ExpressiveTooltip> {
   bool _focused = false;
   bool _hovered = false;
 
+  // Whether the pointer has gone from the control onto the tooltip, which
+  // stays while it is there: to read it, or to magnify it.
+  bool _overTip = false;
+
+  // Runs while the pointer may be on its way between the two.
+  Timer? _leaving;
+
+  static const Duration _crossing = Duration(milliseconds: 100);
+
+  void _leave() {
+    _leaving?.cancel();
+    _leaving = Timer(_crossing, () {
+      if (_hovered || _overTip || _keyboardFocus || widget.persistent) return;
+      _presenter.hide();
+    });
+  }
+
+  // Escape takes it away, wherever the focus is, before anything it lies over
+  // hears the key.
+  KeyEventResult _escape(KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.escape ||
+        !_pageInUse) {
+      return KeyEventResult.ignored;
+    }
+    _presenter.hide();
+    widget.controller?.dismiss();
+    return KeyEventResult.handled;
+  }
+
+  void _shownChanged() {
+    if (_presenter._shown.value) {
+      FocusManager.instance.addEarlyKeyEventHandler(_escape);
+    } else {
+      _overTip = false;
+      FocusManager.instance.removeEarlyKeyEventHandler(_escape);
+    }
+  }
+
   // Whether the anchor shows its focus, as ui_core's own parts decide it:
   // after a key, not after a pointer's press. The keyboard's focus opens the
   // tooltip. Made with the tooltip, not at the anchor's first focus: it hears
@@ -1439,6 +1478,7 @@ class _ExpressiveTooltipState extends State<ExpressiveTooltip> {
   void initState() {
     super.initState();
     _focusShown = RawFocusShown(_focusShownChanged);
+    _presenter._shown.addListener(_shownChanged);
     _listen();
   }
 
@@ -1483,11 +1523,28 @@ class _ExpressiveTooltipState extends State<ExpressiveTooltip> {
   void dispose() {
     _listened?.removeListener(_follow);
     _focusShown.dispose();
+    _leaving?.cancel();
+    if (_presenter._shown.value) {
+      FocusManager.instance.removeEarlyKeyEventHandler(_escape);
+    }
     _presenter.dispose();
     super.dispose();
   }
 
-  Widget _bubble(BuildContext context, ExpressiveTooltipCaret? caret) {
+  Widget _bubble(BuildContext context, ExpressiveTooltipCaret? caret) =>
+      MouseRegion(
+        onEnter: (_) {
+          // One that fades away does not come back.
+          _overTip = _presenter._shown.value;
+        },
+        onExit: (_) {
+          _overTip = false;
+          _leave();
+        },
+        child: _tip(caret),
+      );
+
+  Widget _tip(ExpressiveTooltipCaret? caret) {
     final message = widget.message;
     if (message != null) {
       // The control says a message that is text.
@@ -1530,16 +1587,6 @@ class _ExpressiveTooltipState extends State<ExpressiveTooltip> {
         canRequestFocus: false,
         skipTraversal: true,
         onFocusChange: _focusChanged,
-        onKeyEvent: (_, event) {
-          if (event is! KeyDownEvent ||
-              event.logicalKey != LogicalKeyboardKey.escape ||
-              !_presenter._shown.value) {
-            return KeyEventResult.ignored;
-          }
-          _presenter.hide();
-          widget.controller?.dismiss();
-          return KeyEventResult.handled;
-        },
         child: MouseRegion(
           onEnter: (_) {
             _hovered = true;
@@ -1547,7 +1594,7 @@ class _ExpressiveTooltipState extends State<ExpressiveTooltip> {
           },
           onExit: (_) {
             _hovered = false;
-            if (!widget.persistent && !_keyboardFocus) _presenter.hide();
+            _leave();
           },
           child: GestureDetector(
             behavior: HitTestBehavior.translucent,

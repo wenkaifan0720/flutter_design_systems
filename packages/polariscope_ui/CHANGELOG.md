@@ -9,6 +9,12 @@
 
 - In a browser the soft space round the words of a `PolariscopeSlideToConfirm` and a `PolariscopeHoldToConfirm` is drawn
   faster. It looks the same.
+- Escape in a `PolariscopeSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close
+  a dialog for instance. It needs ui_core 3.24.0.
+- On a closed `PolariscopeSelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that
+  starts with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
+- Escape while you drag a `PolariscopeSlider` or `PolariscopeRangeSlider` puts it back where the drag began. It needs
+  ui_core 3.24.0.
 
 ### Fixed
 
@@ -23,6 +29,9 @@
   that were scrolled away.
 - A finger hits the cross of a tag in a `PolariscopeTagInput` over 32 x 32 px. It was 24 x 24.
 - A dialog and a command palette are gone as soon as they have moved away. They stood still for a moment first.
+- No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
+  palette. One that is like another is darker or lighter now, also when there are more than the theme has colours. It
+  needs ui_core 3.24.0.
 
 ## 5.9.0
 

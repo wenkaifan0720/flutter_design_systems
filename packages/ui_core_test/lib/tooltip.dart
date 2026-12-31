@@ -1,7 +1,7 @@
-/// Tests for a design system's tooltip: it must open on hover and close when
-/// the pointer leaves or something opens over the page. For an icon button, it
-/// must also open on keyboard focus, and a screen reader must say the name only
-/// once.
+/// Tests for a design system's tooltip: it must open on hover, stay while the
+/// pointer is on it, and close when the pointer leaves, on Escape or when
+/// something opens over the page. For an icon button, it must also open on
+/// keyboard focus, and a screen reader must say the name only once.
 ///
 /// ```dart
 /// testTooltip(
@@ -83,6 +83,42 @@ void testTooltip({
       await mouse.moveTo(Offset.zero);
       await _wait(tester);
       expect(_shown, findsNothing, reason: 'The tooltip stays.');
+    });
+
+    testWidgets('$name stays while the mouse is on it', (tester) async {
+      await show(tester, make());
+      final mouse = await rest(tester);
+      expect(_shown, findsWidgets, reason: 'The tooltip does not show.');
+
+      // Over the space between the two as well.
+      final from = tester.getCenter(find.byKey(_tipped));
+      final to = tester.getCenter(_shown.first);
+      for (var step = 1; step <= 10; step++) {
+        await mouse.moveTo(Offset.lerp(from, to, step / 10)!);
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+      await _wait(tester);
+      expect(
+        _shown,
+        findsWidgets,
+        reason: 'The tooltip goes as the mouse moves onto it.',
+      );
+
+      await mouse.moveTo(Offset.zero);
+      await _wait(tester);
+      expect(_shown, findsNothing, reason: 'The tooltip stays.');
+    });
+
+    testWidgets('Escape takes $name away', (tester) async {
+      await show(tester, make());
+      final mouse = await rest(tester);
+      expect(_shown, findsWidgets, reason: 'The tooltip does not show.');
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await _wait(tester);
+      expect(_shown, findsNothing, reason: 'Escape leaves the tooltip.');
+      await mouse.moveTo(Offset.zero);
+      await _wait(tester);
     });
   }
 

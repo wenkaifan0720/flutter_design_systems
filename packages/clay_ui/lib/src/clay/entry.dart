@@ -260,62 +260,65 @@ class _ClaySearchFieldState extends State<ClaySearchField>
     final theme = ClayTheme.of(context);
     final words = RawWidgetsLocalizations.of(context);
     final hintText = widget.hintText ?? words.searchFieldLabel;
-    return ClayOnFocus(
-      focusNode: focusNode,
-      builder: (context, focused) {
-        final states = {
-          if (!widget.enabled) WidgetState.disabled,
-          if (focused) WidgetState.focused,
-          // In a field in error.
-          if (RawInputDecorator.isErrorOf(context)) WidgetState.error,
-        };
-        final layered = RawStyleOf([
-          widget.style,
-          theme.searchFieldStyle,
-        ], states);
-        return ClayEntryWell(
-          focusNode: focusNode,
-          enabled: widget.enabled,
-          style: layered,
-          decoration: clayStyledDecoration(
-            clayEntryDecoration(
-              theme,
-              states,
-              fill: layered.backgroundColor,
-              edge: layered.sideColor,
-              radius: clayGrownHeight(context, theme.controlHeight) / 2,
-            ),
-            theme,
-            layered,
-            RawCorner.full,
-          ),
-          leading: clayGlyph(context, RawGlyph.search),
-          trailing: ListenableBuilder(
-            listenable: controller,
-            builder: (context, _) => controller.text.isEmpty || !widget.enabled
-                ? const SizedBox(width: ClaySpacing.small)
-                : ClayIconButton.plain(
-                    onPressed: _clear,
-                    tooltip: words.clearButtonTooltip,
-                    style: _wellKey,
-                    icon: clayGlyph(context, RawGlyph.clear),
-                  ),
-          ),
-          child: ClayEntryText(
-            controller: controller,
+    return RawEscapeClears(
+      child: ClayOnFocus(
+        focusNode: focusNode,
+        builder: (context, focused) {
+          final states = {
+            if (!widget.enabled) WidgetState.disabled,
+            if (focused) WidgetState.focused,
+            // In a field in error.
+            if (RawInputDecorator.isErrorOf(context)) WidgetState.error,
+          };
+          final layered = RawStyleOf([
+            widget.style,
+            theme.searchFieldStyle,
+          ], states);
+          return ClayEntryWell(
             focusNode: focusNode,
-            hintText: hintText,
-            hint: widget.hint,
             enabled: widget.enabled,
-            autofocus: widget.autofocus,
-            textInputAction: TextInputAction.search,
-            semanticLabel: widget.semanticLabel ?? hintText,
-            onChanged: widget.onChanged,
-            onSubmitted: widget.onSubmitted,
-            textStyle: layered.textStyle,
-          ),
-        );
-      },
+            style: layered,
+            decoration: clayStyledDecoration(
+              clayEntryDecoration(
+                theme,
+                states,
+                fill: layered.backgroundColor,
+                edge: layered.sideColor,
+                radius: clayGrownHeight(context, theme.controlHeight) / 2,
+              ),
+              theme,
+              layered,
+              RawCorner.full,
+            ),
+            leading: clayGlyph(context, RawGlyph.search),
+            trailing: ListenableBuilder(
+              listenable: controller,
+              builder: (context, _) =>
+                  controller.text.isEmpty || !widget.enabled
+                  ? const SizedBox(width: ClaySpacing.small)
+                  : ClayIconButton.plain(
+                      onPressed: _clear,
+                      tooltip: words.clearButtonTooltip,
+                      style: _wellKey,
+                      icon: clayGlyph(context, RawGlyph.clear),
+                    ),
+            ),
+            child: ClayEntryText(
+              controller: controller,
+              focusNode: focusNode,
+              hintText: hintText,
+              hint: widget.hint,
+              enabled: widget.enabled,
+              autofocus: widget.autofocus,
+              textInputAction: TextInputAction.search,
+              semanticLabel: widget.semanticLabel ?? hintText,
+              onChanged: widget.onChanged,
+              onSubmitted: widget.onSubmitted,
+              textStyle: layered.textStyle,
+            ),
+          );
+        },
+      ),
     );
   }
 }

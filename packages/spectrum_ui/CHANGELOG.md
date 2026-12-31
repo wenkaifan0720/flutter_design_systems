@@ -5,6 +5,13 @@
 - A finger or a mouse can push the knob of a `SpectrumSwitch` to the other side. Letting go past the middle turns it,
   and so does a quick push. A tap turns it as before.
 
+### Changed
+
+- On a closed `SpectrumPicker` Down, Up and Alt with Down open the list, and a letter opens it at the option that starts
+  with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
+- Escape while you drag a `SpectrumSlider` or `SpectrumRangeSlider` puts it back where the drag began. It needs ui_core
+  3.24.0.
+
 ### Fixed
 
 - In a `SpectrumToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before,
@@ -21,6 +28,7 @@
   that were scrolled away.
 - A finger hits the cross of a tag in a `SpectrumTagInput` over 40 x 40 px, or 40 x 37 in one of several lines. It was
   30 x 30.
+- Escape held down in a `SpectrumSearchField` clears it and no more. It also closed the dialog round it.
 
 ## 1.2.0
 

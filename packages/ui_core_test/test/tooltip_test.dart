@@ -6,16 +6,16 @@ import 'package:ui_core_test/tooltip.dart';
 
 Widget _tooltip(Widget words, Widget child, {String? message}) =>
     RawTooltipSemantics(
-      child: RawTooltip(
-        semanticsTooltip: message,
-        // Clear of the mouse, as a design system's is: one that lies under it
-        // comes again as it goes.
-        tooltipBuilder: (context, animation) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 32),
-          child: ExcludeSemantics(child: words),
+      // Clear of the mouse, as a design system's is: one that lies under it
+      // comes again as it goes.
+      child: RawTooltipPlacement(
+        builder: (context, positionDelegate) => RawTooltip(
+          semanticsTooltip: message,
+          positionDelegate: positionDelegate,
+          tooltipBuilder: (context, animation) =>
+              ExcludeSemantics(child: words),
+          child: RawTooltipFocusTrigger(child: child),
         ),
-        ignorePointer: true,
-        child: RawTooltipFocusTrigger(child: child),
       ),
     );
 

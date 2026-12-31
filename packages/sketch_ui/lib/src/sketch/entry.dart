@@ -122,33 +122,35 @@ class _SketchSearchFieldState extends State<SketchSearchField> {
   @override
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
-    return SketchTextField(
-      controller: _controller,
-      focusNode: widget.focusNode,
-      labelText: widget.labelText,
-      label: widget.label,
-      hintText: widget.hintText,
-      hint: widget.hint,
-      semanticLabel:
-          widget.semanticLabel ??
-          (widget.labelText == null ? words.searchFieldLabel : null),
-      enabled: widget.enabled,
-      autofocus: widget.autofocus,
-      textInputAction: TextInputAction.search,
-      style: widget.style,
-      leading: sketchGlyph(context, RawGlyph.search),
-      trailing: _controller.text.isEmpty || !widget.enabled
-          ? null
-          : SketchIconButton(
-              icon: sketchGlyph(context, RawGlyph.clear),
-              semanticLabel: words.clearButtonTooltip,
-              onPressed: () {
-                _controller.clear();
-                widget.onChanged?.call('');
-              },
-            ),
-      onChanged: widget.onChanged,
-      onSubmitted: widget.onSubmitted,
+    return RawEscapeClears(
+      child: SketchTextField(
+        controller: _controller,
+        focusNode: widget.focusNode,
+        labelText: widget.labelText,
+        label: widget.label,
+        hintText: widget.hintText,
+        hint: widget.hint,
+        semanticLabel:
+            widget.semanticLabel ??
+            (widget.labelText == null ? words.searchFieldLabel : null),
+        enabled: widget.enabled,
+        autofocus: widget.autofocus,
+        textInputAction: TextInputAction.search,
+        style: widget.style,
+        leading: sketchGlyph(context, RawGlyph.search),
+        trailing: _controller.text.isEmpty || !widget.enabled
+            ? null
+            : SketchIconButton(
+                icon: sketchGlyph(context, RawGlyph.clear),
+                semanticLabel: words.clearButtonTooltip,
+                onPressed: () {
+                  _controller.clear();
+                  widget.onChanged?.call('');
+                },
+              ),
+        onChanged: widget.onChanged,
+        onSubmitted: widget.onSubmitted,
+      ),
     );
   }
 }
@@ -1022,20 +1024,9 @@ class SketchSelect<T> extends StatelessWidget {
             margin: SketchSpacing.small,
             maxWidth: 480,
           ),
-          anchorBuilder: (context, anchor) => Focus(
-            canRequestFocus: false,
-            skipTraversal: true,
-            includeSemantics: false,
-            onKeyEvent: (node, event) {
-              if (event is! KeyDownEvent ||
-                  event.logicalKey != LogicalKeyboardKey.arrowDown ||
-                  anchor.isOpen ||
-                  change == null) {
-                return KeyEventResult.ignored;
-              }
-              anchor.open();
-              return KeyEventResult.handled;
-            },
+          anchorBuilder: (context, anchor) => RawSelectKeys(
+            isOpen: anchor.isOpen,
+            onOpen: change == null ? null : anchor.open,
             child: SketchPickerBox(
               styles: [style, theme.selectStyle, theme.textFieldStyle],
               onPressed: change == null ? null : anchor.toggle,

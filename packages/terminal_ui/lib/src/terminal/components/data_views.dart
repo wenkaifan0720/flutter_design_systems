@@ -13,6 +13,7 @@ import '../grid.dart';
 import '../primitives/control.dart' show termStrokeWidth;
 import '../theme.dart';
 import '../primitives/box.dart' show TermBlocksPainter;
+import '../primitives/series_color.dart';
 
 export 'package:ui_core/ui_core.dart'
     show
@@ -1159,14 +1160,7 @@ class _TermDataInk {
   int _step(double f, double? signed) =>
       ((signed?.abs() ?? f) * 4).ceil().clamp(0, 4);
 
-  Color _ink(int series) => [
-    theme.accent,
-    TermAnsi.magenta.of(theme.palette),
-    TermAnsi.yellow.of(theme.palette),
-    TermAnsi.green.of(theme.palette),
-    TermAnsi.blue.of(theme.palette),
-    TermAnsi.red.of(theme.palette),
-  ][series % 6];
+  Color _ink(int series) => termSeriesColor(theme, series);
 
   // A braille dot's place: two across and four down a cell.
   Offset _dot(Offset at) {

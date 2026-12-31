@@ -150,6 +150,8 @@ class Fluent2Slider extends StatefulWidget {
 class _Fluent2SliderState extends State<Fluent2Slider> {
   bool _over = false;
   bool _down = false;
+  // The last value of the drag, which can end before the app has shown it.
+  late double _last = widget.value;
 
   // One cursor from the slider's state, as ui_core's RawRangeSlider: the
   // given one at the state; else the arrow while off, grabbing while dragged
@@ -202,7 +204,7 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
   }
 
   void _set(double v) {
-    final next = _snap(v);
+    final next = _last = _snap(v);
     if (next != widget.value) widget.onChanged?.call(next);
   }
 
@@ -222,7 +224,7 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
 
   void _end() {
     if (_down) setState(() => _down = false);
-    widget.onChangeEnd?.call(widget.value);
+    widget.onChangeEnd?.call(_last);
   }
 
   /// The slider in the Windows flavor.
@@ -426,37 +428,43 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
                       ),
                     ],
                   );
-                  return GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTapDown: live
-                        ? (d) {
-                            setState(() => _down = true);
-                            at(d.localPosition);
-                          }
+                  return RawDragEscape<double>(
+                    value: widget.value,
+                    onEscape: live
+                        ? (before) => widget.onChanged!(_last = before)
                         : null,
-                    onTapUp: live ? (_) => _end() : null,
-                    onTapCancel: live
-                        ? () => setState(() => _down = false)
-                        : null,
-                    onHorizontalDragStart: live
-                        ? (d) {
-                            setState(() => _down = true);
-                            at(d.localPosition);
-                          }
-                        : null,
-                    onHorizontalDragUpdate: live
-                        ? (d) => at(d.localPosition)
-                        : null,
-                    onHorizontalDragEnd: live ? (_) => _end() : null,
-                    dragStartBehavior: DragStartBehavior.down,
-                    // The rail stands in its whole target (the floor where an
-                    // app raises it past the slider).
-                    child: SizedBox(
-                      width: width,
-                      height: face.height,
-                      child: room == null
-                          ? withThumb(rail)
-                          : Padding(padding: room, child: withThumb(rail)),
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTapDown: live
+                          ? (d) {
+                              setState(() => _down = true);
+                              at(d.localPosition);
+                            }
+                          : null,
+                      onTapUp: live ? (_) => _end() : null,
+                      onTapCancel: live
+                          ? () => setState(() => _down = false)
+                          : null,
+                      onHorizontalDragStart: live
+                          ? (d) {
+                              setState(() => _down = true);
+                              at(d.localPosition);
+                            }
+                          : null,
+                      onHorizontalDragUpdate: live
+                          ? (d) => at(d.localPosition)
+                          : null,
+                      onHorizontalDragEnd: live ? (_) => _end() : null,
+                      dragStartBehavior: DragStartBehavior.down,
+                      // The rail stands in its whole target (the floor where an
+                      // app raises it past the slider).
+                      child: SizedBox(
+                        width: width,
+                        height: face.height,
+                        child: room == null
+                            ? withThumb(rail)
+                            : Padding(padding: room, child: withThumb(rail)),
+                      ),
                     ),
                   );
                 },

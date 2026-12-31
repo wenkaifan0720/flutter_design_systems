@@ -222,45 +222,47 @@ class _NeumorphicSearchFieldState extends State<NeumorphicSearchField> {
   Widget build(BuildContext context) {
     // The search glyph and the hint say what the field is: its label names the input and is not drawn.
     final hooks = NeumorphicFieldHooks.maybeOf(context);
-    return NeumorphicFieldHooks(
-      decorate: hooks?.decorate,
-      failureLine: hooks?.failureLine,
-      nameOnly: true,
-      child: NeumorphicTextField(
-        style: widget.style,
-        controller: _text,
-        focusNode: _node,
-        autofocus: widget.autofocus,
-        enabled: widget.enabled,
-        hintText: widget.hintText,
-        labelText: widget.labelText,
-        onChanged: widget.onChanged,
-        onSubmitted: widget.onSubmitted,
-        onEditingComplete: widget.onEditingComplete,
-        errorText: widget.errorText,
-        inputFormatters: widget.inputFormatters,
-        autofillHints: widget.autofillHints,
-        keyboardType: widget.keyboardType,
-        textInputAction: TextInputAction.search,
-        leading: neumorphicGlyph(context, RawGlyph.search, size: 20),
-        // The key stands at its target in the field's key slot, which lets a target overhang the groove without
-        // growing the field: a 32-tall box round it here stopped taps 8 short of the target above and below.
-        trailing: _text.text.isEmpty
-            ? null
-            : NeumorphicRoundButton(
-                neumorphicGlyph(context, RawGlyph.close),
-                size: 32,
-                semanticLabel:
-                    widget.clearLabel ??
-                    NeumorphicLocalizations.of(context).clearSearch,
-                onPressed: !widget.enabled
-                    ? null
-                    : () {
-                        _text.clear();
-                        widget.onChanged?.call('');
-                        _node.requestFocus();
-                      },
-              ),
+    return RawEscapeClears(
+      child: NeumorphicFieldHooks(
+        decorate: hooks?.decorate,
+        failureLine: hooks?.failureLine,
+        nameOnly: true,
+        child: NeumorphicTextField(
+          style: widget.style,
+          controller: _text,
+          focusNode: _node,
+          autofocus: widget.autofocus,
+          enabled: widget.enabled,
+          hintText: widget.hintText,
+          labelText: widget.labelText,
+          onChanged: widget.onChanged,
+          onSubmitted: widget.onSubmitted,
+          onEditingComplete: widget.onEditingComplete,
+          errorText: widget.errorText,
+          inputFormatters: widget.inputFormatters,
+          autofillHints: widget.autofillHints,
+          keyboardType: widget.keyboardType,
+          textInputAction: TextInputAction.search,
+          leading: neumorphicGlyph(context, RawGlyph.search, size: 20),
+          // The key stands at its target in the field's key slot, which lets a target overhang the groove without
+          // growing the field: a 32-tall box round it here stopped taps 8 short of the target above and below.
+          trailing: _text.text.isEmpty
+              ? null
+              : NeumorphicRoundButton(
+                  neumorphicGlyph(context, RawGlyph.close),
+                  size: 32,
+                  semanticLabel:
+                      widget.clearLabel ??
+                      NeumorphicLocalizations.of(context).clearSearch,
+                  onPressed: !widget.enabled
+                      ? null
+                      : () {
+                          _text.clear();
+                          widget.onChanged?.call('');
+                          _node.requestFocus();
+                        },
+                ),
+        ),
       ),
     );
   }
@@ -1048,103 +1050,97 @@ class _NeumorphicSelectState<T> extends State<NeumorphicSelect<T>> {
     );
   }
 
-  Widget _face(NeumorphicThemeData t, Widget value) => NeumorphicTap(
-    focusNode: widget.focusNode,
-    autofocus: widget.autofocus,
-    key: _faceKey,
-    style: widget.style,
-    themeStyle: t.textFieldStyle,
-    expanded: _open,
-    // A select is a field: its focus deepens its well (below) and lights its label, as a text field's does, and never
-    // raises the face.
-    showFocus: false,
-    onStatesChanged: (states) {
-      final focused = states.contains(WidgetState.focused);
-      if (focused != _focused) setState(() => _focused = focused);
-    },
-    semanticLabel: [
-      if (widget.labelText != null) widget.labelText!,
-      ?neumorphicStringOf(value),
-    ].join(', '),
-    onPressed: widget.onChanged == null ? null : _show,
-    // The arrows open it too, as Enter and Space do: its list opens on the chosen option, or the first, and the
-    // arrows go on moving there.
-    onKeyEvent: widget.onChanged == null
-        ? null
-        : (node, event) {
-            if (event is KeyDownEvent &&
-                (event.logicalKey == LogicalKeyboardKey.arrowDown ||
-                    event.logicalKey == LogicalKeyboardKey.arrowUp)) {
-              _show();
-              return KeyEventResult.handled;
-            }
-            return KeyEventResult.ignored;
-          },
-    child: Builder(
-      builder: (context) {
-        // While its list is open the well rests: the list shows where the keys are.
-        final states = {
-          ...NeumorphicStatesScope.of(context),
-          if (widget.errorText != null || RawInputDecorator.isErrorOf(context))
-            WidgetState.error,
-        }..removeWhere((s) => _open && s == WidgetState.focused);
-        final look = neumorphicStyleOf([
-          widget.style,
-          t.textFieldStyle,
-        ], states);
-        return NeumorphicOutOfUse(
-          // Disabled reads as the other fields do.
-          off: widget.onChanged == null,
-          child: NeumorphicStatesScope(
-            states: states,
-            child: NeumorphicFieldBox(
-              style: widget.style,
+  Widget _face(NeumorphicThemeData t, Widget value) => RawSelectKeys(
+    isOpen: _open,
+    onOpen: widget.onChanged == null ? null : _show,
+    child: NeumorphicTap(
+      focusNode: widget.focusNode,
+      autofocus: widget.autofocus,
+      key: _faceKey,
+      style: widget.style,
+      themeStyle: t.textFieldStyle,
+      expanded: _open,
+      // A select is a field: its focus deepens its well (below) and lights its label, as a text field's does, and never
+      // raises the face.
+      showFocus: false,
+      onStatesChanged: (states) {
+        final focused = states.contains(WidgetState.focused);
+        if (focused != _focused) setState(() => _focused = focused);
+      },
+      semanticLabel: [
+        if (widget.labelText != null) widget.labelText!,
+        ?neumorphicStringOf(value),
+      ].join(', '),
+      onPressed: widget.onChanged == null ? null : _show,
+      child: Builder(
+        builder: (context) {
+          // While its list is open the well rests: the list shows where the keys are.
+          final states = {
+            ...NeumorphicStatesScope.of(context),
+            if (widget.errorText != null ||
+                RawInputDecorator.isErrorOf(context))
+              WidgetState.error,
+          }..removeWhere((s) => _open && s == WidgetState.focused);
+          final look = neumorphicStyleOf([
+            widget.style,
+            t.textFieldStyle,
+          ], states);
+          return NeumorphicOutOfUse(
+            // Disabled reads as the other fields do.
+            off: widget.onChanged == null,
+            child: NeumorphicStatesScope(
               states: states,
-              // The density's air, so the face keeps the control height (a button's beside it) at every density; a
-              // height the app gives sets the face itself, its words centred in it as a text field's are.
-              child: Padding(
-                padding: neumorphicGivenSize(look) != null
-                    ? EdgeInsets.zero
-                    // Its air above and below alone: the box has the sides, as every field's.
-                    : EdgeInsets.symmetric(
-                        vertical: math.min(
-                          t.density
-                              .padding(const EdgeInsets.symmetric(vertical: 10))
-                              .top,
-                          (neumorphicFieldHeight(context) -
-                                  neumorphicLineHeight(
-                                    context,
-                                    t.textTheme.body,
-                                  )) /
-                              2,
+              child: NeumorphicFieldBox(
+                style: widget.style,
+                states: states,
+                // The density's air, so the face keeps the control height (a button's beside it) at every density; a
+                // height the app gives sets the face itself, its words centred in it as a text field's are.
+                child: Padding(
+                  padding: neumorphicGivenSize(look) != null
+                      ? EdgeInsets.zero
+                      // Its air above and below alone: the box has the sides, as every field's.
+                      : EdgeInsets.symmetric(
+                          vertical: math.min(
+                            t.density
+                                .padding(
+                                  const EdgeInsets.symmetric(vertical: 10),
+                                )
+                                .top,
+                            (neumorphicFieldHeight(context) -
+                                    neumorphicLineHeight(
+                                      context,
+                                      t.textTheme.body,
+                                    )) /
+                                2,
+                          ),
+                        ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: neumorphicLabel(
+                          neumorphicText(
+                            value,
+                            style: t.textTheme.body
+                                .merge(look.textStyle)
+                                .copyWith(color: look.foregroundColor),
+                          ),
                         ),
                       ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: neumorphicLabel(
-                        neumorphicText(
-                          value,
-                          style: t.textTheme.body
-                              .merge(look.textStyle)
-                              .copyWith(color: look.foregroundColor),
-                        ),
+                      const SizedBox(width: 12),
+                      neumorphicGlyph(
+                        context,
+                        _open ? RawGlyph.collapse : RawGlyph.expand,
+                        size: look.iconSize ?? 18,
+                        color: look.foregroundColor,
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    neumorphicGlyph(
-                      context,
-                      _open ? RawGlyph.collapse : RawGlyph.expand,
-                      size: look.iconSize ?? 18,
-                      color: look.foregroundColor,
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     ),
   );
 }
