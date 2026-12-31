@@ -32,6 +32,7 @@
 - **In an alert with a field Return calls the field's `onSubmitted` before it presses the default answer**, and a `GlassNumberField` tells its
   number. In a browser `onSubmitted` came after the answer, elsewhere not at all. In a field of several lines Return starts a line.
 - **With a Mac's sizes a second Escape leaves a `GlassSearchField`**, after the first has cleared it.
+- **On a Mac the keyboard goes back to the field it was in** once a menu or a popover opened with the mouse has closed. It stayed on the button.
 - **In a browser two fingers on a trackpad open a `GlassSwipeRow`**, as they do in an app and in Apple's lists. The row stayed shut, and the
   browser could go back a page.
 - **On an iPad a mouse does what it does in Apple's apps.** Slid from one answer of an alert to another, it chooses the one it is let go on. A

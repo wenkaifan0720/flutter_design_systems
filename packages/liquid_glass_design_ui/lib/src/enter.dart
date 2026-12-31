@@ -48,6 +48,20 @@ void enter(
 /// Hears whether what was pressed last was a key: `value` says. A press gives the focus to a button too, so that what has it doesn't tell.
 RawFocusShown hearKeys() => RawFocusShown((_) {})..onFocusChange(true);
 
+/// What has the keyboard on the page, for a Mac's menu that opens now, which gives it back by [giveBack] as it closes: a Mac's menu never takes
+/// it from there. Null when nothing has.
+FocusNode? keyboardNow() => switch (FocusManager.instance.primaryFocus) {
+  FocusScopeNode() || null => null,
+  final now => now,
+};
+
+/// Gives the keyboard back to [node], if that is still there. Before the menu closes, which else gives it to its button.
+void giveBack(FocusNode? node) {
+  if (node?.context == null || !node!.canRequestFocus) return;
+  node.requestFocus();
+  FocusManager.instance.applyFocusChangesIfNeeded();
+}
+
 /// Whether [node] is a text field's.
 bool isField(FocusNode? node) => _field(node) != null;
 

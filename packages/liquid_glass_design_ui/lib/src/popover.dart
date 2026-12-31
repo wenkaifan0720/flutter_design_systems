@@ -407,10 +407,11 @@ class _GlassPopoverState extends State<GlassPopover>
   void _go() {
     if (widget.open) {
       final now = FocusManager.instance.primaryFocus;
-      _back = _anchor.hasFocus ? now : null;
+      final desk = GlassSizes.isDesktopOf(context), keyed = _anchor.hasFocus;
+      // On a Mac a click on its button leaves the keyboard in the field it is in, and there it goes back.
+      _back = keyed || desk && now is! FocusScopeNode ? now : null;
       _stays = typesOnScreen(context, now);
       if (_stays) FocusManager.instance.addEarlyKeyEventHandler(_escape);
-      final desk = GlassSizes.isDesktopOf(context);
       if (_menu.isOpen) {
         // Back out while it went home.
         _there = true;
@@ -422,7 +423,7 @@ class _GlassPopoverState extends State<GlassPopover>
             enter(
               _inside,
               may: () => mounted && widget.open && !routeOver,
-              keyed: _back != null && _keysLast.value,
+              keyed: keyed && _keysLast.value,
               desk: desk,
             );
           }

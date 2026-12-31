@@ -564,7 +564,11 @@ class _DeskMenuState extends State<DeskMenu> {
                   hole: widget.hole,
                   child: Listener(
                     behavior: HitTestBehavior.opaque,
-                    onPointerDown: (_) => widget.onClose(),
+                    // Once the whole page has heard the press: closed, the menu gives the keyboard back, and a sidebar takes that for a
+                    // press of its own while the last press it knows of is the one on its menu's button.
+                    onPointerDown: (_) => scheduleMicrotask(() {
+                      if (mounted) widget.onClose();
+                    }),
                   ),
                 ),
               ),

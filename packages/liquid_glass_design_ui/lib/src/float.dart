@@ -24,6 +24,7 @@ import 'button.dart' show GlassButtonSize;
 import 'change.dart' show clearTurnsDark, GlassPanel;
 import 'desk_menu.dart';
 import 'draggable.dart' show Carry, CarryScope;
+import 'enter.dart' show giveBack, keyboardNow;
 import 'glass.dart';
 import 'hover.dart';
 import 'laws.dart' show GlassKind;
@@ -242,6 +243,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
       _desk = false;
   DeskAnchor? _deskAt;
   Color? _ground;
+  FocusNode? _before; // what had the keyboard as a Mac's menu opened
   // Where it was in the page when it was lifted, and where that place is now.
   Rect _rest = Rect.zero, _home = Rect.zero;
 
@@ -419,6 +421,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
     final overlay = overlayOver(context).context.findRenderObject();
     if (overlay is! RenderBox) return;
     _items = widget.items;
+    if (!_desk) _before = keyboardNow();
     setState(() {
       _desk = true;
       _keys = keys;
@@ -434,6 +437,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
 
   void _closeDesk() {
     if (!_desk) return;
+    giveBack(_before);
     _menu.close();
     setState(() {
       _desk = false;
