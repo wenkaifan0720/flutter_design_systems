@@ -148,7 +148,13 @@ class _ReturnPressesState extends State<ReturnPresses> {
   @override
   Widget build(BuildContext context) => _Presses(
     state: this,
-    child: Focus(focusNode: _node, onKeyEvent: _key, child: widget.child),
+    // A screen reader hears nothing of it: as a node of its own it would take the plain lines of the content in, all as one.
+    child: Focus(
+      focusNode: _node,
+      includeSemantics: false,
+      onKeyEvent: _key,
+      child: widget.child,
+    ),
   );
 }
 
