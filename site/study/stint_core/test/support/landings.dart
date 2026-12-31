@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/src/page_turn.dart' show PlaceOfPage;
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_core/studio.dart' show Writing;
+import 'package:ui_core/ui_core.dart' show RawListSelection;
 
 import 'screen.dart';
 
@@ -14,7 +15,8 @@ import 'screen.dart';
 ///
 /// The focus is on the new page then, and Tab goes to a control in it. No button
 /// beside the page has it: Space would press it, unseen. Back gives it to the row
-/// that led there.
+/// that led there. A list beside the page that chooses as the arrows go through it
+/// keeps it, whatever page comes.
 void checkLandings(StudioTester studio) {
   const w = StintWords();
 
@@ -84,6 +86,38 @@ void checkLandings(StudioTester studio) {
     expect(pageOf(focus()), place, reason: '$way, then Tab: ${at()}');
   }
 
+  // Whether the arrows choose from where the focus is, beside the page.
+  bool walks() {
+    var walks = false;
+    focus().context?.visitAncestorElements((at) {
+      if (at.widget case RawListSelection(:final arrowsSelect)) {
+        walks = arrowsSelect;
+        return false;
+      }
+      return true;
+    });
+    return walks && pageOf(focus()) == null;
+  }
+
+  // Goes to [place] by what stands beside the page.
+  Future<void> goTo(WidgetTester tester, Place place, String way) async {
+    await enter(tester, starting(w.nameOf(place)), beside: true);
+    if (!walks()) return landed(tester, place, way);
+    // A Mac's sidebar: to the next page with an arrow, and back.
+    Place? shown() =>
+        tester.widget<PlaceOfPage>(find.byType(PlaceOfPage).first).place;
+    final row = focus();
+    expect(shown(), place, reason: way);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await settle(tester);
+    expect(walks(), isTrue, reason: '$way, then Down: ${at()}');
+    expect(shown(), isNot(place), reason: '$way, then Down');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await settle(tester);
+    expect(focus(), row, reason: '$way, then Down and Up: ${at()}');
+    expect(shown(), place, reason: '$way, then Down and Up');
+  }
+
   testWidgets('the keyboard goes along to the next page in a window', (
     tester,
   ) async {
@@ -92,12 +126,10 @@ void checkLandings(StudioTester studio) {
     // The timer's button had it before.
     await enter(tester, starting('Trail signs'));
     await landed(tester, Place.projects, 'a project in the list of all');
-    await enter(tester, starting(w.nameOf(Place.tasks)), beside: true);
-    await landed(tester, Place.tasks, 'a place');
+    await goTo(tester, Place.tasks, 'a place');
     await enter(tester, starting('Print attendance sheets'));
     await landed(tester, Place.tasks, 'a task');
-    await enter(tester, starting(w.nameOf(Place.time)), beside: true);
-    await landed(tester, Place.time, 'a place from a task');
+    await goTo(tester, Place.time, 'a place from a task');
 
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
     await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
