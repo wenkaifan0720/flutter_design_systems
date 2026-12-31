@@ -99,9 +99,10 @@ class EdgeScroll implements Drag {
             : position.maxScrollExtent - position.pixels,
         way = step.sign * math.min(step.abs(), math.max(left, 0));
     if (way == 0) return;
-    // As a finger would, so that bars and titles on the list go along and come to rest with it.
+    // As a drag, so that bars and titles on the list go along and come to rest with it. A trackpad's, as a finger's would hide the rows from
+    // what is carried over them.
     final pull = _pull ??= position.drag(
-      DragStartDetails(globalPosition: _at),
+      DragStartDetails(globalPosition: _at, kind: PointerDeviceKind.trackpad),
       () => _pull = null,
     );
     pull.update(
