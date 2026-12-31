@@ -68,6 +68,8 @@ value that is dragged or changed with the keyboard.
 | A panel whose top stays as its list gets shorter | `RawSteadyAlign` | `Align` |
 | A title, content that scrolls and buttons (a dialog's, a sheet's) | `RawScrollingBody` | `AlertDialog.scrollable` |
 | Swipe actions, from outside | `RawSwipeActionsController` | |
+| More for a screen reader to do with a control, such as its menu | `RawControlActions` | `Semantics.customSemanticsActions` |
+| Something that goes on while a button is held, such as a recording | `RawHoldRegion` | `GestureDetector`'s long press |
 | Tabs | `RawTabController`, `RawTabBar`, `RawTabBarView`; `RawTabGroup<T>`, `RawTabGroupTab<T>` round tabs the caller lays out | `TabController`, `TabBar`, `TabBarView` |
 | A group's arrows (one tab stop) | `RawRovingFocusGroup`, `RawRovingFocusItem`, `RawRovingFocusIntent` | `RadioGroup`'s, `TabBar`'s |
 | Tab to a control the page has been scrolled away from | `rawFocusInView`, a policy's `requestFocusCallback` | `FocusTraversalPolicy.defaultTraversalRequestFocusCallback` |

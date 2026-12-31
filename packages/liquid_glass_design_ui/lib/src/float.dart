@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show
         RawButton,
+        RawControlActions,
         RawHaptics,
         RawMotion,
         RawPopover,
@@ -57,6 +58,9 @@ import 'squircle.dart';
 /// one by letting go there; a tap beside them, Escape or the system's back put it all away. Where lifted [child] and the menu don't fit
 /// together, [child] moves and the rows scroll. A right click shows the menu alone at the pointer; Shift+F10 and the menu key lift [child] as
 /// a finger does, and so does a screen reader's "Show menu".
+///
+/// To a screen reader [child] stays one thing. A row, a card or a button in it keeps its name and its tap, and has the long press, the [items]
+/// and "Show menu" as actions of its own.
 ///
 /// A [preview] comes out of [child] instead, larger or smaller than it, and goes back into it: a photo's whole picture out of its square, a
 /// message out of its row. The menu is always below it. One too long for the room there goes off the screen's foot: moved up, it makes the
@@ -793,17 +797,17 @@ class _GlassContextMenuState extends State<GlassContextMenu>
           child: region,
         );
         if (MenuToldOutside._isRound(context)) return region;
-        // One node: what is held, in its own words, with the long press and the action that show the menu.
-        return Semantics(
-          container: true,
+        // What is held is one thing to a screen reader, in its own words, with its tap if it has one, and what its menu does.
+        return RawControlActions(
           onLongPress: enabled ? _openFromKeys : null,
-          onLongPressHint: enabled ? words.showMenuTooltip : null,
-          customSemanticsActions: enabled
-              ? {
-                  CustomSemanticsAction(label: words.showMenuTooltip):
-                      _openFromKeys,
-                }
-              : null,
+          onLongPressHint: words.showMenuTooltip,
+          actions: {
+            if (enabled) ...{
+              ...menuActions(context, widget.items),
+              CustomSemanticsAction(label: words.showMenuTooltip):
+                  _openFromKeys,
+            },
+          },
           child: region,
         );
       },

@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawButton;
+import 'package:ui_core/ui_core.dart' show RawButton, RawSwipeActionsSemantics;
 
 import 'card_shape.dart';
 import 'concentric.dart';
@@ -181,7 +181,12 @@ class _GlassCardState extends State<GlassCard>
   @override
   Widget build(BuildContext context) {
     final press = widget.onPressed;
-    if (press == null) return Semantics(container: true, child: _face(context));
+    if (press == null) {
+      return Semantics(
+        container: true,
+        child: RawSwipeActionsSemantics(child: _face(context)),
+      );
+    }
     return RawButton(
       onPressed: widget.enabled ? press : null,
       semanticLabel: widget.semanticLabel,

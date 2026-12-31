@@ -723,9 +723,7 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
     final actions = {
       for (final a in all) CustomSemanticsAction(label: a.label): a.onPressed,
     };
-    final row = RowActionsScope(
-      child: RowActions(actions: actions, child: widget.child),
-    );
+    final row = RowActions(actions: actions, child: widget.child);
     return Focus(
       focusNode: _row,
       includeSemantics: false,
@@ -823,10 +821,10 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
 // approximate rect is the clip itself, so a reader of the paint clip (the
 // clipped-shadow check) sees where it cuts.
 /// Offers the actions of a [RawSwipeActions] to a screen reader, for a row that
-/// has a `Semantics(container: true)`. Other rows don't need it.
+/// has a `Semantics(container: true)`. Other rows don't need it. It offers
+/// those of a `RawControlActions` too.
 ///
-/// Put it in that `Semantics`, round the whole content of the row. No `Row`,
-/// `Column` or `Stack` can stand between it and the [RawSwipeActions].
+/// Put it in that `Semantics`, round the whole content of the row.
 ///
 /// ```dart
 /// RawSwipeActions(
@@ -850,7 +848,8 @@ class RawSwipeActionsSemantics extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => RowActionsTarget(child: child);
+  Widget build(BuildContext context) =>
+      RowActionsScope.isIn(context) ? RowActionsTarget(child: child) : child;
 }
 
 class _AlongTheSwipe extends CustomClipper<Rect> {

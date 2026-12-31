@@ -31,7 +31,7 @@ A form field puts a label, a hint and an error message around one input.
 - `int? maxLength`: The most characters it takes.
 - `ValueChanged<String>? onChanged`: Called on every change of its text.
 - `ValueChanged<String>? onSubmitted`: Called by the keyboard's action key.
-- `VoidCallback? onEditingComplete`: Called when editing is done.
+- `VoidCallback? onEditingComplete`: Called when editing is done, before `onSubmitted`.
 - `String? semanticLabel`: The name for a screen reader.
 - `Widget? leading`: Comes before the text, such as a small icon.
 - `Widget? trailing`: Comes after the text, such as a button that clears it.

@@ -12,6 +12,7 @@ class StayRoute<T> extends PopupRoute<T> {
     required this.builder,
     this.dismissible = true,
     this.bars = true,
+    this.goes = const Duration(milliseconds: 500),
   });
 
   /// Puts the part in the look of the page that asked for it.
@@ -26,6 +27,9 @@ class StayRoute<T> extends PopupRoute<T> {
   /// Whether it keeps the page from being pressed and read meanwhile; off where the part does so itself.
   final bool bars;
 
+  /// As long as the slowest part takes to go: it has left the screen by then, whatever it was closed by.
+  final Duration goes;
+
   @override
   Color? get barrierColor => null;
 
@@ -39,9 +43,8 @@ class StayRoute<T> extends PopupRoute<T> {
   Widget buildModalBarrier() =>
       bars ? super.buildModalBarrier() : const SizedBox.shrink();
 
-  // As long as the slowest part takes to go: it has left the screen by then, whatever it was closed by.
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 500);
+  Duration get transitionDuration => goes;
 
   @override
   Widget buildPage(

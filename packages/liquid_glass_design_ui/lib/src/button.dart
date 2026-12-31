@@ -8,6 +8,7 @@ import 'bar.dart' show bareInBar, glassBarText, inGlassBar;
 import 'faint.dart';
 import 'style.dart' show isGlass;
 import 'change.dart';
+import 'chosen.dart';
 import 'concentric.dart';
 import 'dim.dart' show Tinted;
 import 'glass.dart';
@@ -20,6 +21,8 @@ import 'ring.dart';
 import 'run.dart';
 import 'shade.dart';
 import 'sizes.dart';
+import 'source.dart' show WordsSource;
+import 'tone.dart' show GlassStepFill, GlassWords, Toned;
 import 'tones.dart';
 import 'whole.dart';
 
@@ -77,6 +80,16 @@ class GlassButtonSize {
         padding: EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       );
 
+  // One on a pane: as high as those of a bar's group (_GlassButtonState._paneHigh), also with a small picture beside its words.
+  static const _pane = GlassButtonSize(
+        text: 17,
+        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      ),
+      _macPane = GlassButtonSize(
+        text: 13,
+        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      );
+
   // The corners a Mac's small and regular ones have off glass; the large one is a capsule.
   double? get _flatCorner => this == _macFlatSmall
       ? 5
@@ -90,6 +103,8 @@ class GlassButtonSize {
   GlassButtonSize at(BuildContext context, {bool flat = false}) =>
       !GlassSizes.isDesktopOf(context)
       ? this
+      : this == _pane
+      ? _macPane
       : inGlassBar(context)
       ? _macLarge
       : flat && this == small
@@ -157,8 +172,10 @@ class GlassButton extends StatefulWidget {
     this.icon,
     required Widget this.child,
   }) : diameter = null,
+       selected = null,
        _round = false,
-       _plain = false;
+       _plain = false,
+       _onPane = false;
 
   /// Creates a round button with an [icon] on it. Say what it does with [semanticLabel].
   const GlassButton.round({
@@ -181,8 +198,10 @@ class GlassButton extends StatefulWidget {
   }) : size = GlassButtonSize.medium,
        shape = const GlassShape.capsule(),
        child = null,
+       selected = null,
        _round = true,
-       _plain = false;
+       _plain = false,
+       _onPane = false;
 
   /// Creates a button without glass, for signs and words inside a page, as a row's key at its end or "Show all" over a list: an [icon], words
   /// ([child]) or both.
@@ -215,10 +234,61 @@ class GlassButton extends StatefulWidget {
        from = null,
        union = null,
        diameter = null,
+       selected = null,
        _round = false,
-       _plain = true;
+       _plain = true,
+       _onPane = false;
 
-  final bool _round, _plain;
+  /// Creates a button that lies on glass that is already there, as on a [Glass] of an app's own: an [icon], words ([child]) or both, without
+  /// glass of its own.
+  ///
+  /// It is in the pane's colour, or in [color], and as high as a button of a [GlassButtonGroup]. [diameter] makes one with only an [icon] larger,
+  /// for the main one of several, and [size] one with words. Under a finger the pane lights up if it answers one ([Glass.touch]); on another
+  /// what is on the button goes pale. One that has only an [icon] says what it does with [semanticLabel].
+  ///
+  /// With [selected] it is one of several to choose from, or turns something on and off: while it is true, what is on it is white on the accent.
+  ///
+  /// ```dart
+  /// Glass(
+  ///   child: GlassButton.onGlass(onPressed: play, semanticLabel: 'Play', icon: const Icon(CupertinoIcons.play_fill)),
+  /// )
+  /// ```
+  const GlassButton.onGlass({
+    super.key,
+    required this.onPressed,
+    this.onLongPress,
+    this.icon,
+    this.child,
+    this.semanticLabel,
+    this.selected,
+    this.expanded,
+    GlassButtonSize? size,
+    this.diameter,
+    this.color,
+    this.focusNode,
+    this.autofocus = false,
+  }) : assert(icon != null || child != null),
+       assert(
+         diameter == null || child == null,
+         'A diameter is for an icon alone; words have a size.',
+       ),
+       assert(
+         size == null || child != null,
+         'A size is for words; an icon alone has a diameter.',
+       ),
+       size = size ?? GlassButtonSize._pane,
+       kind = GlassKind.regular,
+       shape = const GlassShape.capsule(),
+       brightness = null,
+       tint = null,
+       shown = true,
+       from = null,
+       union = null,
+       _round = child == null,
+       _plain = false,
+       _onPane = true;
+
+  final bool _round, _plain, _onPane;
 
   /// What a tap, Enter or Space does. The button is off when this and [onLongPress] are null.
   final VoidCallback? onPressed;
@@ -229,7 +299,8 @@ class GlassButton extends StatefulWidget {
   /// How large it is.
   final GlassButtonSize size;
 
-  /// How large a round one is, at the usual size of text: 44 when null, or 36 where the parts have a Mac's sizes ([GlassSizes]). It grows with the text, but in a [GlassNavigationBar] or a [GlassToolbar] it keeps
+  /// How large a round one is, at the usual size of text: 44 when null, or 36 where the parts have a Mac's sizes ([GlassSizes]); on a pane
+  /// ([GlassButton.onGlass]) 36, or 28. It grows with the text, but in a [GlassNavigationBar] or a [GlassToolbar] it keeps
   /// this size, as a bar's buttons do, and only its symbol grows.
   final double? diameter;
 
@@ -276,6 +347,9 @@ class GlassButton extends StatefulWidget {
   /// Whether what it opens is open, for a screen reader (a button that shows more); null leaves it out.
   final bool? expanded;
 
+  /// Whether it is chosen, on a button that can be ([GlassButton.onGlass]); null for any other.
+  final bool? selected;
+
   /// Comes before the [child].
   final Widget? icon;
 
@@ -297,6 +371,7 @@ class GlassButton extends StatefulWidget {
         ),
       )
       ..add(EnumProperty('kind', kind))
+      ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(ColorProperty('tint', tint, defaultValue: null))
       ..add(ColorProperty('color', color, defaultValue: null));
   }
@@ -674,8 +749,9 @@ class _GlassButtonState extends State<GlassButton>
             to: held ? .3 + .09 * dark : 1,
             seconds: held || Moves.of(context) == Moves.none ? 0 : .5,
             curve: const _LetGo(),
-            builder: (context, there, child) =>
-                Strength(strength: there, child: child),
+            builder: (context, there, child) => WordsSource(
+              child: Strength(strength: there, child: child),
+            ),
             child: DefaultTextStyle.merge(
               style: TextStyle(
                 fontSize: size.text,
@@ -706,6 +782,132 @@ class _GlassButtonState extends State<GlassButton>
                           Flexible(child: SystemLine(child: child)),
                         ],
                       ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  // How high one on a pane is at least.
+  static double _paneHigh(BuildContext context) =>
+      GlassSizes.isDesktopOf(context) ? 28 : 36;
+
+  // The share of a round one on a pane that its icon has: 26 of 36, as in a bar's group.
+  static const _sign = 26 / 36;
+
+  // A button on a pane that is there: the same as one of a [GlassButtonGroup], in its colour, with its mark when it is chosen.
+  Widget _lying(BuildContext context, Set<WidgetState> states) {
+    final size = widget.size.at(context),
+        desk = GlassSizes.isDesktopOf(context),
+        across = widget._round ? widget.diameter ?? _paneHigh(context) : null,
+        off = states.contains(WidgetState.disabled),
+        held = states.contains(WidgetState.pressed),
+        chosen = widget.selected ?? false,
+        still = desk || Moves.of(context) == Moves.none,
+            // A pane that answers a finger lights up round it.
+            lights =
+            isGlass(context) && GlassMotion.of(context) != null;
+    return Ring(
+      shown: states.contains(WidgetState.focused),
+      // It begins where the ring of a group's button does: round the mark.
+      out: Ring.within,
+      child: TonesChange(
+        brightness: GlassWords.of(context)?.brightness,
+        builder: (context, dark, strong) {
+          final plain = Color.lerp(
+                const Color(0xFF000000),
+                const Color(0xFFFFFFFF),
+                dark,
+              )!,
+              mark = chosenMark(
+                context,
+                plain: plain,
+                night: dark,
+                strong: strong,
+                off: off,
+                own: widget.color,
+              ),
+              ink = chosen
+                  ? mark.ink
+                  : off
+                  ? plain.withValues(
+                      alpha: .32 + (.23 - .32) * dark + .12 * strong,
+                    )
+                  : widget.color ?? plain;
+          return Eased(
+            to: !chosen
+                ? 0
+                : held && !desk
+                ? 1 - .25 * (1 - dark)
+                : 1,
+            seconds: still
+                ? 0
+                : !chosen
+                ? .13
+                : held
+                ? .1
+                : .3,
+            curve: Curves.easeOut,
+            builder: (context, there, child) => GlassStepFill(
+              toned: chosen && mark.lit,
+              painter: ChosenDisc(
+                EdgeInsets.zero,
+                mark.fill,
+                mark.lit ? dark : null,
+                there,
+              ),
+              child: child,
+            ),
+            child: PointerShade(
+              over: hover,
+              path: (size) =>
+                  ButtonCell.of(Offset.zero & size, EdgeInsets.zero),
+              color: shadeOver(dark, dyed: false, bar: true),
+              held: held,
+              child: Toned(
+                on: chosen && mark.lit,
+                child: Eased(
+                  to: !held
+                      ? 1
+                      : !lights
+                      ? .3 + .09 * dark
+                      : widget.selected != null
+                      ? .9
+                      : 1,
+                  seconds: held || Moves.of(context) == Moves.none ? 0 : .5,
+                  curve: const _LetGo(),
+                  builder: (context, there, child) =>
+                      Strength(strength: there, child: child),
+                  child: DefaultTextStyle.merge(
+                    style: TextStyle(
+                      fontSize: size.text,
+                      height: !desk ? null : 16 / 13,
+                      fontWeight: FontWeight.w500,
+                      decoration: TextDecoration.none,
+                      color: ink,
+                    ),
+                    textAlign: TextAlign.center,
+                    child: IconTheme.merge(
+                      data: IconThemeData(
+                        size: across == null
+                            ? size.text * 1.25
+                            : across * _sign,
+                        color: ink,
+                        applyTextScaling: true,
+                      ),
+                      child: across != null
+                          ? _content(context, size, across)
+                          : ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight: _paneHigh(context),
+                              ),
+                              child: _content(context, size, null),
+                            ),
+                    ),
+                  ),
+                ),
               ),
             ),
           );
@@ -775,9 +977,13 @@ class _GlassButtonState extends State<GlassButton>
             autofocus: widget.autofocus,
             semanticLabel: widget.semanticLabel,
             expanded: widget.expanded,
+            semanticSelected: widget.selected,
             onStatesChanged: follow,
-            builder: (context, states, _) =>
-                widget._plain ? _bare(context, states) : _face(context, states),
+            builder: (context, states, _) => widget._plain
+                ? _bare(context, states)
+                : widget._onPane
+                ? _lying(context, states)
+                : _face(context, states),
           ),
         ),
       ),

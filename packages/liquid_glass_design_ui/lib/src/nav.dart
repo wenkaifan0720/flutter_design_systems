@@ -34,6 +34,7 @@ import 'package:ui_core/ui_core.dart'
         RawMotion,
         RawFocusShown,
         RawKeepClearEdge,
+        RawLoop,
         RawPageItem,
         RawPageWindow,
         RawSwipeAction,
@@ -49,7 +50,6 @@ import 'app.dart' show GlassPageRoute, iosPull;
 import 'bar.dart';
 import 'beside.dart';
 import 'built_in_words.dart';
-import 'endless.dart';
 import 'float.dart' show GlassContextMenu, MenuChevron;
 import 'glass.dart';
 import 'ground.dart';
@@ -1752,7 +1752,11 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
   late final _turn = AnimationController.unbounded(vsync: this);
   late final _shade = AnimationController(vsync: this, duration: _shadeIn);
   // The spinner while it refreshes; out of sight it stands still.
-  late final _spin = Endless(this, const Duration(milliseconds: _spokeStep));
+  late final _spin = RawLoop(
+    vsync: this,
+    time: const Duration(milliseconds: 8 * _spokeStep),
+    steps: 8,
+  );
   // Where the list is; an app may show something else in its place while it refreshes, or another list.
   BuildContext? _list;
   _Holding? _held;
@@ -1813,7 +1817,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
     }
     _shade.value = 0;
     unawaited(calm ? _shade.forward(from: 1) : _shade.forward());
-    _spin.start();
+    _spin.restart();
     if (_position case final position?
         when position.pixels >= position.minScrollExtent - _refreshHold &&
             !_drag) {
@@ -2069,7 +2073,7 @@ class _RefreshPainter extends CustomPainter {
   }) : super(repaint: Listenable.merge([pull, opened, turn, shade, step]));
 
   final ValueListenable<double> pull, opened, turn, shade;
-  final Endless step;
+  final RawLoop step;
   final bool refreshing;
 
   /// Whether there is a list: with none there is no gap over it.
@@ -2087,7 +2091,6 @@ class _RefreshPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final gap = pull.value;
     if (gap <= 0 || !there()) return;
-    step.drawn();
     // In the gap only.
     canvas.clipRect(Rect.fromLTWH(0, 0, size.width, gap));
     // It stays put as the gap opens; while it refreshes it goes up with a list scrolled up past the hold.
@@ -2098,7 +2101,7 @@ class _RefreshPainter extends CustomPainter {
     final paint = Paint()
       ..strokeWidth = _spokeWide
       ..strokeCap = StrokeCap.round;
-    final head = step.value % 8,
+    final head = step.step,
         mix = Curves.easeInOut.transform(shade.value.clamp(0.0, 1.0));
     for (var i = 0; i < 8; i++) {
       final shown = refreshing || shade.value > 0

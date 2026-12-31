@@ -9,6 +9,22 @@
 - `RawBoard.actionsOf` gives a screen reader more actions for a card, such as the choices of its menu, beside the moves
   to another column.
 - On macOS and iOS Command-Period closes a dialog, a sheet, a popover, a menu and an image viewer as Escape does.
+- `RawLoop` is a clock for a motion that repeats without an end, such as a spinner or a blinking caret. It asks for
+  frames only while what it moves is on the screen, not in a part that is scrolled away, in a tab that doesn't show or
+  on a page under another. With `steps` it asks for one frame for each step. In a browser, which draws the whole page
+  again for each frame, something small that turns takes 30 frames a second. `RawLoop.anyMoves` tells whether one is
+  moving now.
+- `RawControlActions` gives a control more for a screen reader to do, such as the menu of a row that can be held. The
+  control stays one thing to hear, with its name and its tap. What a swipe row does joins it there.
+- `RawHoldRegion` tells when a control is held and let go, for something that goes on while a finger is down, such as a
+  voice message that is recorded. It also tells how far the finger has moved, so that sliding away can cancel, and
+  Escape cancels too. A short press is still the button's own.
+
+### Changed
+
+- The icon of a `RawWorkMark` runs on a `RawLoop`. While work goes on it no longer asks for frames when it is out of
+  sight, and in a browser an icon of 22 pixels or less turns 30 times a second, so that a page with one on it leaves
+  a phone more rest.
 
 ## 3.23.0
 
