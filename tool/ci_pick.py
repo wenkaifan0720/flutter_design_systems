@@ -20,10 +20,11 @@
   A push to main                of what it changes, what has not passed yet with the code it has now.
   Every week                    the whole documentation and every edition of Stint, and Liquid Glass's shaders in WebKit on
                                 the latest Flutter; otherwise that runs before a release alone, with "published". And on
-                                Flutter's latest stable and its beta the tests of every design system that call a check of
-                                ui_core_test, and those of ui_core and ui_core_test. These jobs are named for their Flutter
-                                and their packages, as in "Flutter 3.50.4: clay_ui, gloss_ui". They tell what a new Flutter
-                                breaks: no release, no push and no run with packages=untested looks at them.
+                                Flutter's latest stable the tests of every design system that call a check of ui_core_test,
+                                and those of ui_core and ui_core_test; on its beta three design systems and these two. The
+                                jobs are named for their Flutter and their packages, as in "Flutter 3.50.4: clay_ui,
+                                gloss_ui". They tell what a new Flutter breaks: no release, no push and no run with
+                                packages=untested looks at them.
 
 Tests tagged `sweep` go through every combination, such as each part on six platforms. The others test each part and each
 value once, so these run before a release: with packages=all, and in a package that is named by hand. Elsewhere the jobs of
@@ -77,9 +78,9 @@ LABEL = re.compile(rf'(\w+)(?: \((\d+)/(\d+)\))?({SHORT})?({AGAIN})?')
 # What the name of a job begins with that runs some test files of the packages it names, and how many packages it takes.
 SOME, TOGETHER = 'some tests of ', 5
 
-# What the name of a job begins with that runs the shared checks on a newer Flutter, over how many jobs they are dealt for each,
-# and where Flutter lists its releases.
-AHEAD, AHEAD_JOBS = 'Flutter ', 5
+# What the name of a job begins with that runs the shared checks on a newer Flutter, over how many jobs they are dealt on the
+# latest of each channel, and where Flutter lists its releases.
+AHEAD, AHEAD_JOBS = 'Flutter ', {'stable': 5, 'beta': 2}
 RELEASES = 'https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json'
 
 # The jobs that make the API docs and the archives (tool/api_docs.sh, tool/stage.sh) of all packages picked that are published,
@@ -296,15 +297,17 @@ class Pick:
                 'ahead': self.jobs_ahead() if self.ahead else [], **self.of_site}
 
     def jobs_ahead(self):
-        """The jobs of the shared checks, for each of the newest Flutters. Each package in them is a run of its own, on a line
-        with its test files, or without any if all of them run."""
+        """The jobs of the shared checks: on the latest stable those of every design system, on the beta those of the ones that
+        stand for all. Each package in a job is a run of its own, on a line with its test files, or without any if all of them
+        run."""
         folders = self.repository.folders
         callers = {name: sorted(by_change.callers(folder)) for name, folder in folders.items()}
         some = {name: files for name, files in callers.items() if files} | dict.fromkeys(['ui_core', 'ui_core_test'], ALL)
-        hands = together(some, folders, AHEAD_JOBS)
+        on = {'stable': some, 'beta': {name: some[name] for name in ['ui_core', 'ui_core_test', *STAND_INS]}}
         return [{'name': f"{AHEAD}{version}: {', '.join(names)}", 'flutter': version, 'channel': channel,
                  'runs': '\n'.join(name if some[name] == ALL else f"{name} --files {','.join(some[name])}" for name in names)}
-                for channel, version in newest_flutters().items() for names in hands]
+                for channel, version in newest_flutters().items()
+                for names in together(on[channel], folders, AHEAD_JOBS[channel])]
 
 
 def together(some, folders, jobs=None):
