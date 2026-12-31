@@ -115,6 +115,8 @@ class _RawListSelectionState<T extends Object>
   // The row that the focus goes to once it is built.
   T? _wanted;
   final DoubleClick _clicks = DoubleClick();
+  // Whether a row was chosen and nothing else was pressed since.
+  bool _chose = false, _hears = false;
   // Has the focus on the way to a row that isn't built yet. The row it comes
   // from isn't chosen any more, so it must not show the focus or scroll back.
   final FocusNode _between = FocusNode(
@@ -133,6 +135,7 @@ class _RawListSelectionState<T extends Object>
 
   @override
   void dispose() {
+    _hear(false);
     _letters.dispose();
     _between.dispose();
     _clicks.cancel();
@@ -166,8 +169,39 @@ class _RawListSelectionState<T extends Object>
     _anchor = anchor ?? lead;
     _lead = lead;
     if (!setEquals(selected, widget.selected)) {
+      _chose = true;
       widget.onChanged?.call(selected);
     }
+  }
+
+  void _hear(bool on) {
+    if (on == _hears) return;
+    _hears = on;
+    final router = GestureBinding.instance.pointerRouter;
+    on ? router.addGlobalRoute(_pointer) : router.removeGlobalRoute(_pointer);
+  }
+
+  void _pointer(PointerEvent event) {
+    if (event is PointerDownEvent) _chose = false;
+  }
+
+  // The page of the row that was chosen may have a navigator of its own, whose
+  // first route takes the focus as it comes. On a desktop the list keeps it,
+  // unless something in that page asks for it.
+  void _focusChanged(bool focused) {
+    _hear(focused);
+    if (focused || !_chose || !mounted) return;
+    _chose = false;
+    final now = FocusManager.instance.primaryFocus;
+    if (now is! FocusScopeNode) return;
+    final page = now.context?.findAncestorStateOfType<NavigatorState>();
+    if (page == null) return;
+    var over = false;
+    context.visitAncestorElements((at) => !(over = at == page.context));
+    if (over) return;
+    _chose = true;
+    (_wanted == null ? _rows[_current]?._node ?? _between : _between)
+        .requestFocus();
   }
 
   // Chooses the row [to], or all from the anchor to it with [extend], and goes
@@ -279,9 +313,13 @@ class _RawListSelectionState<T extends Object>
       _moveTo(value, extend: true);
     } else {
       _anchor = _lead = value;
+      _chose = true;
       change({value});
       final open = widget.onActivate;
-      if (open != null && _clicks.isSecond(value, mouse: mouse)) open(value);
+      if (open != null && _clicks.isSecond(value, mouse: mouse)) {
+        _chose = false;
+        open(value);
+      }
     }
     // A click gives the list the keyboard; a finger doesn't.
     if (mouse) _rows[value]?._node.requestFocus();
@@ -296,6 +334,14 @@ class _RawListSelectionState<T extends Object>
   }
 
   KeyEventResult _key(FocusNode node, KeyEvent event) {
+    final result = _handle(event);
+    if (event is KeyDownEvent && result == KeyEventResult.ignored) {
+      _chose = false;
+    }
+    return result;
+  }
+
+  KeyEventResult _handle(KeyEvent event) {
     if (event is KeyUpEvent || !_hasKeys || widget.values.isEmpty) {
       return KeyEventResult.ignored;
     }
@@ -337,7 +383,10 @@ class _RawListSelectionState<T extends Object>
       if (open == null || current == null || shift) {
         return KeyEventResult.ignored;
       }
-      if (event is KeyDownEvent) open(current);
+      if (event is KeyDownEvent) {
+        _chose = false;
+        open(current);
+      }
       return KeyEventResult.handled;
     }
     if (_apple &&
@@ -371,6 +420,7 @@ class _RawListSelectionState<T extends Object>
     focusNode: _between,
     includeSemantics: false,
     onKeyEvent: _key,
+    onFocusChange: _focusChanged,
     child: RawRovingFocusGroup(
       shortcuts: const {},
       child: _SelectionScope<T>(

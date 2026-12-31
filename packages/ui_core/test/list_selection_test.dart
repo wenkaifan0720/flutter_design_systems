@@ -310,4 +310,139 @@ void main() {
     await key(t, LogicalKeyboardKey.keyQ);
     expect(list(t).selected, {'Lima'});
   }, variant: all);
+
+  group('with a page beside it that has a navigator of its own', () {
+    testWidgets('the keyboard stays in the list', (t) async {
+      await t.pumpWidget(const _Beside());
+      await click(t, 'Bergen');
+      await t.pumpAndSettle();
+      expect(find.text('Page of Bergen'), findsOne);
+      expect(on(t, 'Bergen'), isTrue);
+      await key(t, down);
+      await key(t, down);
+      expect(find.text('Page of Lisbon'), findsOne);
+      expect(on(t, 'Lisbon'), isTrue);
+      // Held down, to the last row and on.
+      await t.sendKeyDownEvent(down);
+      for (var i = 0; i < 8; i++) {
+        await t.sendKeyRepeatEvent(down);
+        await t.pump(const Duration(milliseconds: 30));
+      }
+      await t.sendKeyUpEvent(down);
+      await t.pumpAndSettle();
+      expect(find.text('Page of Quito'), findsOne);
+      expect(on(t, 'Quito'), isTrue);
+    }, variant: all);
+
+    testWidgets('a field there that asks for it has it', (t) async {
+      await t.pumpWidget(const _Beside(field: true));
+      await click(t, 'Bergen');
+      await t.pumpAndSettle();
+      expect(on(t, 'Bergen'), isFalse);
+      await t.sendKeyEvent(down);
+      await t.pumpAndSettle();
+      expect(find.text('Page of Bergen'), findsOne);
+      expect(
+        FocusManager.instance.primaryFocus!.context!
+            .findAncestorStateOfType<EditableTextState>(),
+        isNotNull,
+      );
+    });
+
+    testWidgets('what a click there opens takes it', (t) async {
+      await t.pumpWidget(const _Beside());
+      await click(t, 'Bergen');
+      await t.pumpAndSettle();
+      await t.tap(find.text('Page of Bergen'), kind: PointerDeviceKind.mouse);
+      await t.pumpAndSettle();
+      expect(find.text('Opened'), findsOne);
+      expect(on(t, 'Bergen'), isFalse);
+    });
+
+    testWidgets('what a choice opens over the list takes it', (t) async {
+      await t.pumpWidget(const _Beside(over: true));
+      await click(t, 'Bergen');
+      await t.pumpAndSettle();
+      expect(find.text('Opened'), findsOne);
+      expect(on(t, 'Bergen'), isFalse);
+      await key(t, down);
+      expect(find.text('Page of Bergen', skipOffstage: false), findsOne);
+    });
+  });
+}
+
+// A list and the page of what is chosen, which has a navigator of its own.
+class _Beside extends StatefulWidget {
+  const _Beside({this.field = false, this.over = false});
+
+  // Whether the page has a field that asks for the focus.
+  final bool field;
+  // Whether a choice opens a page over all of it.
+  final bool over;
+
+  @override
+  State<_Beside> createState() => _BesideState();
+}
+
+class _BesideState extends State<_Beside> {
+  String chosen = 'Porto';
+
+  Route<void> _opened() => PageRouteBuilder<void>(
+    pageBuilder: (context, _, _) => const Center(child: Text('Opened')),
+  );
+
+  @override
+  Widget build(BuildContext context) => WidgetsApp(
+    color: const Color(0xFF000000),
+    pageRouteBuilder: <T>(settings, builder) =>
+        PageRouteBuilder<T>(pageBuilder: (context, _, _) => builder(context)),
+    home: Builder(
+      builder: (home) => Row(
+        children: [
+          SizedBox(
+            width: 200,
+            child: RawListSelection<String>(
+              values: _cities,
+              selected: {chosen},
+              onChanged: (now) {
+                setState(() => chosen = now.single);
+                if (widget.over) Navigator.of(home).push(_opened());
+              },
+              child: ListView(
+                children: [
+                  for (final city in _cities)
+                    RawListSelectionItem<String>(
+                      value: city,
+                      builder: (context, row) => RawButton(
+                        focusNode: row.focusNode,
+                        onPressed: row.press,
+                        builder: (context, states, _) =>
+                            SizedBox(height: 30, child: Text(city)),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          Expanded(
+            child: Navigator(
+              key: ValueKey(chosen),
+              onGenerateRoute: (_) => PageRouteBuilder<void>(
+                pageBuilder: (context, _, _) => Column(
+                  children: [
+                    GestureDetector(
+                      onTap: () => Navigator.of(context).push(_opened()),
+                      child: Text('Page of $chosen'),
+                    ),
+                    if (widget.field)
+                      const RawTextField(autofocus: true, hintText: 'Note'),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

@@ -27,6 +27,11 @@
 - In a `RawTree` a typed letter goes to the next row in sight that starts with it, by its `labelOf`, and letters typed
   quickly spell the start of a name.
 - On macOS and iOS Command-Period closes a dialog, a sheet, a popover, a menu and an image viewer as Escape does.
+- `RawListSelection` chooses the rows of a list with the keyboard and the mouse, as the lists of a desktop do: arrows,
+  typed letters, Shift for a range, Cmd or Ctrl for single rows, and Enter or a double click to open. It works in a list
+  that builds its rows as they come into view. The keyboard stays in the list when the page beside it has a `Navigator` of
+  its own, unless something in that page asks for the focus.
+- A double click on a row of a `RawDataTable` calls `onActivate`, also when the table is `selectable`.
 - `RawLoop` is a clock for a motion that repeats without an end, such as a spinner or a blinking caret. It asks for
   frames only while what it moves is on the screen, not in a part that is scrolled away, in a tab that doesn't show or
   on a page under another. With `steps` it asks for one frame for each step. In a browser, which draws the whole page
