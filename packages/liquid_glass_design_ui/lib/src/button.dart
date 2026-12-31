@@ -271,6 +271,7 @@ class GlassButton extends StatefulWidget {
     this.color,
     this.focusNode,
     this.autofocus = false,
+    this.isDefaultAction = false,
   }) : assert(icon != null || child != null),
        assert(
          diameter == null || child == null,

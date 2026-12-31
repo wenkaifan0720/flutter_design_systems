@@ -308,6 +308,39 @@ void main() {
     },
   );
 
+  testWidgets('a button that lies on a pane of glass is its default one, too', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      GlassApp(
+        home: GlassSizes.desktop(
+          child: GlassSheet(
+            open: true,
+            onOpenChanged: (_) {},
+            content: (_) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GlassTextField(focusNode: fields['title']),
+                Glass(
+                  child: GlassButton.onGlass(
+                    isDefaultAction: true,
+                    onPressed: () => done.add('done'),
+                    child: const Text('Done'),
+                  ),
+                ),
+              ],
+            ),
+            child: const SizedBox.expand(),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await on(t, 'title');
+    await key(t, enter);
+    expect(done, ['done']);
+  });
+
   testWidgets('Return in a popover over the sheet stays there', (t) async {
     await t.pumpWidget(sheet(typed: false, inside: true));
     await t.pumpAndSettle();
