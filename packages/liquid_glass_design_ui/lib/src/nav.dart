@@ -393,10 +393,31 @@ class GlassSwipeRow extends StatefulWidget {
 
 // The open row of each list: while one is open, a finger that comes down on another row of the list closes it. As a tap it does nothing else, as
 // on iPhone, where the tap that closes an open row doesn't open the row it lands on (the next tap does); as a swipe it opens that row.
-final Expando<ValueNotifier<_GlassSwipeRowState?>> _openRows = Expando(
-  'GlassSwipeRow open rows',
-);
-final _noList = ValueNotifier<_GlassSwipeRowState?>(null);
+final Expando<_OpenRow> _openRows = Expando('GlassSwipeRow open rows');
+
+// A list can't say when it goes, so this goes with the last of its rows.
+class _OpenRow extends ValueNotifier<_GlassSwipeRowState?> {
+  _OpenRow(this._list) : super(null);
+
+  final ScrollableState _list;
+  int _rows = 0;
+
+  void come() => _rows++;
+
+  // The other rows are told after the frame: none of them can be built again while this one is moved or taken down.
+  void leave(_GlassSwipeRowState row) {
+    _rows--;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (_rows > 0) {
+        if (value == row) value = null;
+        return;
+      }
+      if (_openRows[_list] != this) return;
+      _openRows[_list] = null;
+      dispose();
+    });
+  }
+}
 
 class _GlassSwipeRowState extends State<GlassSwipeRow>
     with SingleTickerProviderStateMixin {
@@ -407,27 +428,16 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
   );
   late final _own = RawSwipeActionsController();
   RawSwipeActionsController get _controller => widget.controller ?? _own;
-  ValueNotifier<_GlassSwipeRowState?>? _list;
+  _OpenRow? _list;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final list = Scrollable.maybeOf(context);
-    final group = list == null
-        ? null
-        : (_openRows[list] ??= ValueNotifier(null));
+    final group = list == null ? null : (_openRows[list] ??= _OpenRow(list));
     if (group == _list) return;
-    _forget();
-    _list = group;
-  }
-
-  // The other rows are told after the frame: none of them can be built again while this one is moved or taken down.
-  void _forget() {
-    final list = _list;
-    if (list?.value != this) return;
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      if (list!.value == this) list.value = null;
-    });
+    _list?.leave(this);
+    _list = group?..come();
   }
 
   // Another row of the list is open.
@@ -464,7 +474,7 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
 
   @override
   void dispose() {
-    _forget();
+    _list?.leave(this);
     _card.dispose();
     _own.dispose();
     super.dispose();
@@ -726,7 +736,7 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
               card: _card,
               brightness: widget.brightness,
               child: ValueListenableBuilder(
-                valueListenable: _list ?? _noList,
+                valueListenable: _list ?? const AlwaysStoppedAnimation(null),
                 builder: (context, _, row) =>
                     IgnorePointer(ignoring: _other, child: row),
                 child: widget.child,
