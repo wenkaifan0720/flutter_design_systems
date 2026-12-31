@@ -31,7 +31,8 @@ enum GlassTextTone {
 /// Gives the words under it a [GlassTextTone].
 ///
 /// Put it on the glass, over the words that take the tone. They keep their size, weight and font; a colour set on the words themselves is set
-/// aside, since the tone is a step from the glass and not a colour.
+/// aside, since the tone is a step from the glass and not a colour. An [Icon] beside them gets a grey as strong as the tone, unless it has a
+/// colour of its own.
 ///
 /// ```dart
 /// Glass(
@@ -66,8 +67,12 @@ class DefaultGlassTextTone extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) =>
-      SoftGlassTextTone(tone: tone, opacity: opacity, child: child);
+  Widget build(BuildContext context) => SoftGlassTextTone(
+    tone: tone,
+    opacity: opacity,
+    icons: true,
+    child: child,
+  );
 }
 
 /// A [DefaultGlassTextTone] whose words can also be blurred, by [blur] points, while they come or go. Not exported.
@@ -79,6 +84,7 @@ class SoftGlassTextTone extends StatelessWidget {
     this.opacity = 1,
     this.blur = 0,
     this.ground,
+    this.icons = false,
     required this.child,
   });
 
@@ -93,6 +99,9 @@ class SoftGlassTextTone extends StatelessWidget {
 
   /// The opaque colour under them, where it is known; see [glassStepPaint].
   final Color? ground;
+
+  /// Whether icons get a colour as strong as the tone.
+  final bool icons;
 
   /// What holds the words.
   final Widget child;
@@ -115,7 +124,22 @@ class SoftGlassTextTone extends StatelessWidget {
             onGlass: words != null,
             ink: words == null ? pageInk(context) : fullInk,
           ),
-          child: child,
+          child: !icons
+              ? child
+              : IconTheme.merge(
+                  // An icon theme holds a colour and no paint: the label's, which over plain glass comes to the same step.
+                  data: IconThemeData(
+                    color: glassTextStyle(
+                      tone,
+                      dark,
+                      strong,
+                      opacity: opacity,
+                      onGlass: false,
+                      ink: words == null ? pageInk(context) : fullInk,
+                    ).color,
+                  ),
+                  child: child,
+                ),
         ),
       ),
     );

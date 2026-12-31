@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'app.dart' show markPage;
 import 'button.dart';
 import 'sizes.dart';
 
@@ -94,10 +95,27 @@ class _GlassFollowEndState extends State<GlassFollowEnd> {
   // What the capsule says: its last count still while it goes.
   late int _count = widget.newCount;
 
+  // A talk of a few words gives under a finger too.
+  @override
+  void initState() {
+    super.initState();
+    markPage(widget.controller, true);
+  }
+
   @override
   void didUpdateWidget(GlassFollowEnd old) {
     super.didUpdateWidget(old);
     if (widget.newCount > 0) _count = widget.newCount;
+    if (old.controller != widget.controller) {
+      markPage(old.controller, false);
+      markPage(widget.controller, true);
+    }
+  }
+
+  @override
+  void dispose() {
+    markPage(widget.controller, false);
+    super.dispose();
   }
 
   @override
@@ -110,6 +128,12 @@ class _GlassFollowEndState extends State<GlassFollowEnd> {
             ? ''
             : (widget.newLabel ?? words.newCountLabel)(_count),
         mac = GlassSizes.isDesktopOf(context);
+    // A talk that is all in sight and gives under a finger has no end to go to.
+    bool away(RawFollowEndDetails details) =>
+        !details.isFollowing &&
+        !widget.controller.positions.every(
+          (it) => it.hasContentDimensions && it.maxScrollExtent <= 0,
+        );
     return RawFollowEnd(
       controller: widget.controller,
       keepInView: widget.keepInView,
@@ -130,7 +154,7 @@ class _GlassFollowEndState extends State<GlassFollowEnd> {
                   alignment: details.alignment,
                   children: [
                     GlassButton.round(
-                      shown: !details.isFollowing && newCount == 0,
+                      shown: away(details) && newCount == 0,
                       diameter: mac ? 28 : 36,
                       brightness: brightness,
                       semanticLabel: name,
@@ -138,7 +162,7 @@ class _GlassFollowEndState extends State<GlassFollowEnd> {
                       icon: const _Down(),
                     ),
                     GlassButton(
-                      shown: !details.isFollowing && newCount > 0,
+                      shown: away(details) && newCount > 0,
                       brightness: brightness,
                       semanticLabel: '$count, $name',
                       onPressed: details.toEnd,

@@ -8,5 +8,32 @@
     "kind",
     "shape",
     "GlassMenuItem"
+  ],
+  "also": [
+    {
+      "widget": "GlassContextMenu",
+      "parameters": [
+        "items",
+        "child",
+        "preview",
+        "previewShape",
+        "onPreviewTap",
+        "semanticLabel"
+      ]
+    },
+    {
+      "widget": "GlassDraggable",
+      "parameters": [
+        "data",
+        "child",
+        "feedback",
+        "childWhenDragging",
+        "axis",
+        "onDragStarted",
+        "onDragEnd",
+        "onDraggableCanceled",
+        "shape"
+      ]
+    }
   ]
 }

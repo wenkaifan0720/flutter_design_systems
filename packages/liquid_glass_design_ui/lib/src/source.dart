@@ -61,8 +61,7 @@ class _Source extends SingleChildRenderObjectWidget {
       (renderObject as _RenderSource).shape = shape;
 }
 
-/// Marks words or a sign without glass, a plain button's, that a menu can come out of. Nothing finds it by a key. It has no layer of its own but
-/// while it is lent, as a list may have one in every row.
+/// Marks words or a sign without glass, a plain button's, that a menu can come out of. Nothing finds it by a key.
 class WordsSource extends SingleChildRenderObjectWidget {
   /// Marks [child].
   const WordsSource({super.key, super.child});
@@ -92,7 +91,7 @@ class _RenderSource extends RenderProxyBox implements SourceBox {
     if (value == _lent) return;
     _lent = value;
     _layer.layer?.lent = value;
-    if (!words || _over) return;
+    if (_over) return;
     if (!value) _layer.layer = null;
     markNeedsCompositingBitsUpdate();
     markNeedsPaint();
@@ -102,8 +101,9 @@ class _RenderSource extends RenderProxyBox implements SourceBox {
   @override
   ContainerLayer? get held => _layer.layer;
 
+  // A list may have one in every row: at rest it has no layer of its own.
   @override
-  bool get isRepaintBoundary => !words || _lent;
+  bool get isRepaintBoundary => _lent;
 
   @override
   OffsetLayer updateCompositedLayer({
@@ -122,7 +122,7 @@ class _RenderSource extends RenderProxyBox implements SourceBox {
   }
 }
 
-// A card's own layer: it stays where it is in the tree and is painted there, but isn't seen while it is lent.
+// Its own layer while it is lent: it stays where it is in the tree and is painted there, but isn't seen.
 class _SourceLayer extends OffsetLayer {
   bool _lent = false;
   set lent(bool value) {

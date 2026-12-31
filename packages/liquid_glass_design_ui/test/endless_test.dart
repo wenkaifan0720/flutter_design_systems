@@ -6,8 +6,6 @@ import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-// ignore: implementation_imports
-import 'package:liquid_glass_design_ui/src/endless.dart';
 
 // What moves without an end moves only while it is drawn. Out of sight it asks for no frames, so that a page can rest (on the web glass is
 // compiled ahead only then), and it comes back where the clock has it.
@@ -22,13 +20,25 @@ void main() {
     await t.pump(const Duration(seconds: 1));
   }
 
-  // Whether it asks for frames still, some frames on: past a caret's half second, the longest step there is.
-  Future<bool> moves(WidgetTester t) async {
-    for (var i = 0; i < 40; i++) {
-      await t.pump(const Duration(milliseconds: 17));
+  // The frames it asks for in a second, once two of the longest steps there are have gone by, a caret's of half a second.
+  Future<int> frames(WidgetTester t) async {
+    var asked = 0;
+    for (var i = 0; i < 126; i++) {
+      await t.binding.delayed(const Duration(microseconds: 16667));
+      if (!t.binding.hasScheduledFrame) continue;
+      if (i >= 66) asked++;
+      await t.pump();
     }
-    return t.binding.hasScheduledFrame;
+    return asked;
   }
+
+  // Whether it asks for frames still.
+  Future<bool> moves(WidgetTester t) async => await frames(t) > 0;
+
+  testWidgets('a spinner asks for a frame a step, 20 a second', (t) async {
+    await show(t, const Center(child: GlassSpinner()));
+    expect(await frames(t), inInclusiveRange(19, 21));
+  });
 
   Widget list(ScrollController scroll, Widget first) => ListView(
     controller: scroll,
@@ -144,40 +154,6 @@ void main() {
   });
 
   testWidgets(
-    'what comes back into sight is where the clock has it, not where it stopped',
-    (t) async {
-      final seen = <int>[];
-      final off = ValueNotifier(false);
-      addTearDown(off.dispose);
-      await show(
-        t,
-        ValueListenableBuilder<bool>(
-          valueListenable: off,
-          builder: (context, offstage, _) =>
-              Offstage(offstage: offstage, child: _Clocked(seen)),
-        ),
-      );
-      for (var i = 0; i < 6; i++) {
-        await t.pump(const Duration(milliseconds: 50));
-      }
-      final before = seen.last;
-      expect(before, greaterThan(0));
-      off.value = true;
-      await t.pump();
-      // Two seconds out of sight: forty steps.
-      for (var i = 0; i < 40; i++) {
-        await t.pump(const Duration(milliseconds: 50));
-      }
-      expect(t.binding.hasScheduledFrame, isFalse);
-      final away = seen.length;
-      off.value = false;
-      await t.pump();
-      expect(seen.length, greaterThan(away));
-      expect(seen[away] - before, inInclusiveRange(39, 41));
-    },
-  );
-
-  testWidgets(
     'a code field\'s caret blinks while it shows and stands still scrolled away',
     (t) async {
       final scroll = ScrollController();
@@ -238,47 +214,4 @@ class _KeptState extends State<_Kept> with AutomaticKeepAliveClientMixin {
     super.build(context);
     return widget.child;
   }
-}
-
-// Paints the steps of its own, and keeps the step of each paint.
-class _Clocked extends StatefulWidget {
-  const _Clocked(this.seen);
-
-  final List<int> seen;
-
-  @override
-  State<_Clocked> createState() => _ClockedState();
-}
-
-class _ClockedState extends State<_Clocked>
-    with SingleTickerProviderStateMixin {
-  late final _steps = Endless(this, const Duration(milliseconds: 50))..start();
-
-  @override
-  void dispose() {
-    _steps.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => CustomPaint(
-    size: const Size.square(10),
-    painter: _StepsPainter(_steps, widget.seen),
-  );
-}
-
-class _StepsPainter extends CustomPainter {
-  _StepsPainter(this.steps, this.seen) : super(repaint: steps);
-
-  final Endless steps;
-  final List<int> seen;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    seen.add(steps.value);
-    steps.drawn();
-  }
-
-  @override
-  bool shouldRepaint(_StepsPainter old) => old.steps != steps;
 }

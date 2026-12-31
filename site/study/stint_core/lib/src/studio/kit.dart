@@ -1128,6 +1128,16 @@ abstract class StudioKit {
     required WidgetBuilder builder,
   });
 
+  /// The same out of a key that is a [sign] alone, where the window has no room for
+  /// words, with a [badge] as [signButton] has it; null: a sheet comes instead.
+  Widget? signPanel(
+    BuildContext context,
+    StudioSign sign,
+    String label, {
+    (int, String)? badge,
+    required WidgetBuilder builder,
+  }) => null;
+
   // A talk.
 
   /// How wide a talk's column is.
@@ -1349,6 +1359,20 @@ abstract class StudioKit {
 
   /// A task under the finger that carries it.
   Widget lifted(BuildContext context, Widget child);
+
+  /// [child] with a menu of [choices] that opens as it is held; as the finger
+  /// goes on, the menu closes and [child] goes along, to a place that takes
+  /// [data]. Null where a hold carries it off at once, and its menu opens when
+  /// it is let go on the spot.
+  Widget? held<T extends Object>(
+    BuildContext context, {
+    required T data,
+    required String label,
+    required List<StudioChoice<VoidCallback>> choices,
+    required VoidCallback onLifted,
+    required VoidCallback onLetGo,
+    required Widget child,
+  }) => null;
 
   /// A stage as the place to let go of a task, which is [over] it. A [shut] one
   /// takes nothing.

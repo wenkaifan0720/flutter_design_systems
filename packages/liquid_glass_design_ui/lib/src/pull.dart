@@ -2,6 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/painting.dart' show Axis;
 
+/// The finger that came down last on something that keeps the page from going back with it, though it does nothing with it itself: a slider's line
+/// beside its knob. What scrolls there still takes it, as on an iPhone.
+int? keptFinger;
+
 /// One finger that pulls a lens along its row. It takes the finger at once, or as soon as it moves along the row; a list that scrolls across it wins otherwise.
 class LensPull extends OneSequenceGestureRecognizer {
   /// Creates it.

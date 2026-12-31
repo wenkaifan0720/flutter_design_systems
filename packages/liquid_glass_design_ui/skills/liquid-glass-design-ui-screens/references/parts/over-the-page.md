@@ -111,6 +111,26 @@ Commands on a right click or a long press.
 
 - `BuildContext context`
 
+## `GlassDraggable`
+
+A thing a finger holds and carries off, by itself or out of its GlassContextMenu.
+
+`GlassDraggable<T>(…)`
+
+- `required T data`: What a `DragTarget` gets.
+- `Axis? axis`: The way it can go, as `Draggable.axis`; any when null.
+- `Widget? feedback`: What goes with the finger; `child` in its own size, with a shadow round `shape`, when null.
+- `Widget? childWhenDragging`: What stands in the place of `child` meanwhile; nothing, and the place stays as large as it is, when null.
+- `Offset feedbackOffset = Offset.zero`: Where a target finds it, from the finger, as `Draggable.feedbackOffset`.
+- `ShapeBorder shape`: The outline of the shadow under `child` on its way.
+- `DragAnchorStrategy dragAnchorStrategy = childDragAnchorStrategy`: Where the finger has it, as `Draggable.dragAnchorStrategy`.
+- `VoidCallback? onDragStarted`: Called as it comes off the page.
+- `DragUpdateCallback? onDragUpdate`: Called as it moves.
+- `DragEndCallback? onDragEnd`: Called as it is let go.
+- `VoidCallback? onDragCompleted`: Called when a target has taken it.
+- `DraggableCanceledCallback? onDraggableCanceled`: Called when it was let go where nothing takes it, as it sets off back to its place.
+- `required Widget child`: What can be carried off.
+
 ## Its pieces
 
 `GlassKind`: `regular`, `clear`, `sheet`
