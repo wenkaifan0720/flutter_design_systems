@@ -13,7 +13,7 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 
 `OneCodeBlock(code, …)`
 
-- `String code`
+- `String code`: A block with `code`.
 - `String? label`: What the code is, such as its language or the name of a file.
 - `bool lineNumbers = false`: Whether the lines have numbers.
 - `bool wrap = false`: Whether a long line wraps, in place of scrolling.

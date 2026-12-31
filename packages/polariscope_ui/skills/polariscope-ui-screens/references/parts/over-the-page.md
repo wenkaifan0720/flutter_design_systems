@@ -6,11 +6,11 @@ Opens a dialog and waits for its answer.
 
 `showPolariscopeDialog<T>(…)` gives `Future<T?>`: Shows the dialog that `builder` builds.
 
-- `required BuildContext context`
-- `required WidgetBuilder builder`
-- `bool? barrierDismissible`
-- `bool isAlert = false`
-- `String? semanticLabel`
+- `required BuildContext context`: A context inside the app.
+- `required WidgetBuilder builder`: Builds what it shows.
+- `bool? barrierDismissible`: Whether a press outside closes it.
+- `bool isAlert = false`: Set `isAlert` for a question that needs an answer.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## `PolariscopeSheet`
 
@@ -48,7 +48,7 @@ Commands on a right click or a long press.
 
 ## Its pieces
 
-`PolariscopeMenuEntry(…)`
+`PolariscopeMenuEntry(…)`: An entry of a `PolariscopeMenuBar`, a `PolariscopeMenu` or a `PolariscopeContextMenu`.
 
 - `required String label`: The label.
 - `Widget? labelWidget`: Shown instead of `label`, which stays its name for a screen reader.
@@ -60,3 +60,5 @@ Commands on a right click or a long press.
 - `bool isDestructiveAction = false`: Whether the action destroys something, such as deleting.
 
 `PolariscopeMenuEntry.divider(…)`: A line between two groups of entries. Without `label`, `labelWidget`, `onPressed`, `children`, `icon`, `checked`, `shortcut`, `isDestructiveAction`.
+
+`RawSheetEdge`: `start`, `end`

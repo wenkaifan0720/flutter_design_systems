@@ -27,6 +27,8 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 - `bool live = false`: Whether it has the accent colour, for something that is on.
 - `VoidCallback? onPressed`: Called when it is pressed; null for a gauge that can't be pressed.
 
+Has to be true: `min < max`.
+
 Used with it: [`NeumorphicButton`](button.md).
 
 ## Check storage use

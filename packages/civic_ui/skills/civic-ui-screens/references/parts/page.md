@@ -6,38 +6,23 @@ The app itself: theme, dark theme, toasts, page motion.
 
 `CivicApp(…)`
 
-- `GlobalKey<NavigatorState>? navigatorKey`
-- `Widget? home`
 - `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`: The named pages.
-- `String? initialRoute`
-- `RouteFactory? onGenerateRoute`
-- `InitialRouteListFactory? onGenerateInitialRoutes`
-- `RouteFactory? onUnknownRoute`
-- `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`
-- `List<NavigatorObserver> navigatorObservers = const <NavigatorObserver>[]`
 - `TransitionBuilder? builder`: Puts a widget around the navigator.
-- `String? title`
-- `GenerateAppTitle? onGenerateTitle`
+- `String? title`: The title.
 - `Color? color`: The colour of the app for the system; the action colour of the light theme when null.
 - `CivicThemeData? theme`: The theme in light mode; the one of `palette` when null.
 - `CivicThemeData? darkTheme`: The theme in dark mode; the one of `palette` when null.
 - `RawNamedPalette? palette`: The colours for a theme that is null; Civic's own blue when null.
 - `Brightness? brightness`: Light or dark mode; the system's setting when null.
 - `TargetPlatform? platform`: The platform whose behaviour to follow; the device's when null.
-- `Locale? locale`
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The translations of the app.
-- `LocaleListResolutionCallback? localeListResolutionCallback`
 - `LocaleResolutionCallback? localeResolutionCallback`: Chooses the language, as `WidgetsApp.localeResolutionCallback`.
 - `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages of the app.
-- `bool showPerformanceOverlay = false`: As `WidgetsApp.showPerformanceOverlay`.
-- `bool showSemanticsDebugger = false`: As `WidgetsApp.showSemanticsDebugger`.
-- `bool debugShowCheckedModeBanner = true`
-- `Map<ShortcutActivator, Intent>? shortcuts`
-- `Map<Type, Action<Intent>>? actions`
-- `String? restorationScopeId`
+- `Map<Type, Action<Intent>>? actions`: The actions.
 - `ScrollBehavior? scrollBehavior`: How the scroll views behave; a `CivicScrollBehavior` when null.
+- As in `WidgetsApp`: `navigatorKey`, `home`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification`, `navigatorObservers`, `onGenerateTitle`, `locale`, `localeListResolutionCallback`, `showPerformanceOverlay`, `showSemanticsDebugger`, `debugShowCheckedModeBanner`, `shortcuts`, `restorationScopeId`.
 
-`CivicApp.router(…)`: An app with a `Router`, from `routerConfig` or `routerDelegate`. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`CivicApp.router(…)`: An app with a `Router`, from `routerConfig` or `routerDelegate`. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`. Has to be true: `routerDelegate != null || routerConfig != null`.
 
 ## `CivicScaffold`
 
@@ -99,3 +84,12 @@ The way back, above a page's heading.
 - `required VoidCallback? onPressed`: Called when pressed; null disables it.
 - `Widget? label`: The text; "Back" in the app's language when null.
 - `FocusNode? focusNode`: The focus node; null creates one.
+
+## Its pieces
+
+`RawNamedPalette(…)`: A palette of a design system that people can choose in an app, with a name and some colours to show in the list.
+
+- `required String id`: What an app saves to remember the choice, such as 'harbour'.
+- `required String label`: The name to show, such as 'Harbour'.
+- `required List<Color> swatches`: One to four colours to show in light mode, the most important first.
+- `required List<Color> darkSwatches`: The colours to show in dark mode, as many as `swatches`.

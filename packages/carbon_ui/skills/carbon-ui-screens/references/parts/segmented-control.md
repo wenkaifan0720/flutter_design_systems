@@ -11,25 +11,7 @@ A segmented control is a row of short options, one of which is always on.
 
 ## How it is made
 
-`CarbonSegmentedButton<T>(…)`
-
-- `required List<CarbonSegment<T>> segments`: The segments, at least two.
-- `required Set<T> selected`: The values of the selected segments.
-- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the values selected after a press; null disables it.
-- `bool multiSelectionEnabled = false`: Whether more than one can be selected.
-- `bool emptySelectionAllowed = false`: Whether the last one can be deselected.
-- `bool expand = true`: Whether it fills the width; otherwise it is as wide as its labels.
-- `String? semanticLabel`: The name for a screen reader.
-
-## Its pieces
-
-`CarbonSegment<T>(…)`
-
-- `required T value`: What it stands for.
-- `required String label`: Its label.
-- `Widget? icon`: An icon before the label.
-- `Widget? badge`: Something after the label, such as a `CarbonBadge`.
-- `String? semanticLabel`: The name for a screen reader, such as "Open, 4 tasks"; null uses the label.
+With the constructors and parameters on the page [Toggle group](toggle-group.md): it is the same component.
 
 ## Choose a reporting period
 

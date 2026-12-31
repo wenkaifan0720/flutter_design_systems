@@ -18,7 +18,7 @@ A description list sets labels and their values in pairs.
 
 ## Its pieces
 
-`CyberdeckDescriptionEntry(…)`
+`CyberdeckDescriptionEntry(…)`: A name and its value in a `CyberdeckDescriptionList`.
 
 - `required Widget term`: The name.
 - `required Widget value`: The value.

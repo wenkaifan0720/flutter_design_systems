@@ -28,6 +28,8 @@ A one-time code field takes a code of a known length, with a place for each char
 - `bool obscureText = false`: Whether the characters are hidden, as for a PIN.
 - `TextInputType keyboardType = TextInputType.number`: The keyboard to show; it also decides which characters can be typed.
 
+Has to be true: `length > 0`; `groupSize == null || groupSize > 0`.
+
 ## Enter a code
 
 Type or paste 1234. The text below counts the digits, and says when the code is complete. Delete a digit, and it counts again.

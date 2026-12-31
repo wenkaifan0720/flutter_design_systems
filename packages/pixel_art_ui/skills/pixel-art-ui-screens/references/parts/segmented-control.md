@@ -22,7 +22,7 @@ A segmented control is a row of short options, one of which is always on.
 
 ## Its pieces
 
-`PixelToggleOption<T>(…)`
+`PixelToggleOption<T>(…)`: An option of a `PixelToggleGroup` or a `PixelSegmentedButton`.
 
 - `required T value`: The value.
 - `required String label`: The label.

@@ -17,6 +17,8 @@ Linear progress shows how far a task has come, as a bar that fills.
 - `required Widget label`: What is going on; it is read by a screen reader and isn't shown.
 - `double? value`: How far it is, from 0 to 1; null when that isn't known.
 
+Has to be true: `value == null || (value >= 0 && value <= 1)`.
+
 Used with it: [`LedgerButton`](button.md).
 
 ## Track four uploads

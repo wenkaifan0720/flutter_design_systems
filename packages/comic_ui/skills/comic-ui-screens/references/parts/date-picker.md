@@ -27,9 +27,11 @@ A date picker takes one day, chosen from a calendar or typed.
 - `String? nextLabel`: The name of the button for the next month, for a screen reader; one in the app's language when null.
 - `bool autofocus = false`: Whether the chosen day, or else today, takes the focus when it first appears.
 
+Has to be true: `(firstWeekday ?? 1) >= 1 && (firstWeekday ?? 7) <= 7`; `monthNames == null || monthNames.length == 12`; `dayNames == null || dayNames.length == 7`.
+
 ## Set a due date
 
-Set a due date in November. Some design systems open a calendar from a field, others display it in place, and Civic takes the date as three numbers.
+Set a due date in November.
 
 ```dart
 import 'package:comic_ui/comic_ui.dart';

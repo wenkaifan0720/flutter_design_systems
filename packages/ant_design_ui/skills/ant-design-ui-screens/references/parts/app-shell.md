@@ -25,7 +25,7 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 ## Its pieces
 
-`AntIcon(icon, …)`
+`AntIcon(icon, …)`: Shows an `AntIconData` in the size and colour of the `IconTheme`.
 
 - `AntIconData icon`: The icon.
 - `double? size`: The size; that of the `IconTheme` when null.
@@ -33,7 +33,7 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `String? semanticLabel`: The name for a screen reader.
 - `bool? applyTextScaling`: Whether it grows with the user's text size; when null, as in the `IconTheme`.
 
-`AntMenuItem<T>(…)`
+`AntMenuItem<T>(…)`: An item of an `AntMenu`: a page, a submenu or a group with a title.
 
 - `required T? value`: The value it stands for.
 - `required String label`: The label.
@@ -43,9 +43,9 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `bool enabled = true`: Whether it can be selected.
 - `List<AntMenuItem<T>>? children`: The items in the submenu or the group.
 
-`AntMenuItem<T>.group(…)`: A title above `children`. Without `value`, `icon`, `extra`, `danger`, `enabled`.
+`AntMenuItem<T>.group(…)`: A title above `children`. Needs `children`. Without `value`, `icon`, `extra`, `danger`, `enabled`.
 
-`AntTabBarItem(…)`
+`AntTabBarItem(…)`: A tab of an `AntTabBar`.
 
 - `required String label`: The label.
 - `Widget? icon`: The icon above the label.
@@ -54,7 +54,7 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `String? semanticLabel`: The name for a screen reader, such as "Today, 3 questions"; the `badge` and the `label` when null.
 - `bool enabled = true`: Whether it can be selected.
 
-Used with it: [`AntMenu`](page.md), [`AntNavBar`](app-bar.md), [`AntSider`](navigation-drawer.md), [`AntTabBar`](navigation-bar.md).
+Used with it: [`AntMenu`](page.md), [`AntNavBar`](app-bar.md), [`AntSider`](navigation-rail.md), [`AntTabBar`](navigation-bar.md).
 
 ## Navigate a workspace
 

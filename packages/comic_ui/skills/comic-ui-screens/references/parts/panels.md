@@ -70,7 +70,7 @@ A drawn ground for a splash.
 
 ## Its pieces
 
-`ComicCoverBurst(number, …)`
+`ComicCoverBurst(number, …)`: The text of the star on a `ComicCover` or a `ComicSplash`.
 
 - `String number`: The number, or another very short text.
 - `String? over`: A text above the number.

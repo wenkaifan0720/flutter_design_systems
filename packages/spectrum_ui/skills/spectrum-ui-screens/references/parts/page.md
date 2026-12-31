@@ -6,15 +6,9 @@ The app itself: the look in light and dark mode, page motion, toasts.
 
 `SpectrumApp(…)`
 
-- `GlobalKey<NavigatorState>? navigatorKey`: As `WidgetsApp.navigatorKey`.
 - `Widget? home`: The first page.
 - `Map<String, Widget Function(BuildContext)> routes = const {}`: The pages by their name.
 - `String? initialRoute`: The name of the first page.
-- `RouteFactory? onGenerateRoute`: As `WidgetsApp.onGenerateRoute`.
-- `InitialRouteListFactory? onGenerateInitialRoutes`: As `WidgetsApp.onGenerateInitialRoutes`.
-- `RouteFactory? onUnknownRoute`: As `WidgetsApp.onUnknownRoute`.
-- `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`: As `WidgetsApp.onNavigationNotification`.
-- `List<NavigatorObserver> navigatorObservers = const []`: As `WidgetsApp.navigatorObservers`.
 - `TransitionBuilder? builder`: Builds something around every page, inside the theme.
 - `String title = ''`: The name of the app, for the system.
 - `GenerateAppTitle? onGenerateTitle`: The name of the app in its language, instead of `title`.
@@ -24,18 +18,11 @@ The app itself: the look in light and dark mode, page motion, toasts.
 - `Brightness? brightness`: Light or dark; when null, as on the device.
 - `Locale? locale`: The language; the device's when null.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own translations, used before those of ui_core.
-- `LocaleListResolutionCallback? localeListResolutionCallback`: As `WidgetsApp.localeListResolutionCallback`.
-- `LocaleResolutionCallback? localeResolutionCallback`: As `WidgetsApp.localeResolutionCallback`.
 - `Iterable<Locale> supportedLocales = const [Locale('en', 'US')]`: The languages of the app.
-- `bool showPerformanceOverlay = false`: As `WidgetsApp.showPerformanceOverlay`.
-- `bool showSemanticsDebugger = false`: As `WidgetsApp.showSemanticsDebugger`.
-- `bool debugShowCheckedModeBanner = true`: As `WidgetsApp.debugShowCheckedModeBanner`.
-- `Map<ShortcutActivator, Intent>? shortcuts`: As `WidgetsApp.shortcuts`.
-- `Map<Type, Action<Intent>>? actions`: As `WidgetsApp.actions`.
-- `String? restorationScopeId`: As `WidgetsApp.restorationScopeId`.
 - `ScrollBehavior scrollBehavior = const SpectrumScrollBehavior()`: How the scroll views in the app scroll.
+- As in `WidgetsApp`: `navigatorKey`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification`, `navigatorObservers`, `localeListResolutionCallback`, `localeResolutionCallback`, `showPerformanceOverlay`, `showSemanticsDebugger`, `debugShowCheckedModeBanner`, `shortcuts`, `actions`, `restorationScopeId`.
 
-`SpectrumApp.router(…)`: An app whose pages come from a router: give `routerConfig`, or `routerDelegate` and what it needs. Also takes `RouterConfig<Object>? routerConfig`, `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`SpectrumApp.router(…)`: An app whose pages come from a router: give `routerConfig`, or `routerDelegate` and what it needs. Also takes `RouterConfig<Object>? routerConfig`, `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`. Has to be true: `routerConfig != null || routerDelegate != null`.
 
 ## `SpectrumSliverAppBar`
 
@@ -55,7 +42,7 @@ What a page holds, in the middle of a wide window.
 
 `SpectrumSliverPage(…)`
 
-- `required Widget sliver`
+- `required Widget sliver`: The content `sliver`.
 - `double maxWidth = spectrumPageWidth`: The greatest width of the content, without the space at its sides.
 - `EdgeInsetsGeometry? padding`: The space around the content.
 
@@ -107,12 +94,12 @@ A picture in lines, for an empty page or a drop place.
 
 ## Its pieces
 
-`SpectrumIconData(path, …)`
+`SpectrumIconData(path, …)`: The shape of an icon, for a `SpectrumIcon`.
 
 - `String path`: The SVG path.
 - `bool directional = false`: Whether it points in the reading direction.
 
-`SpectrumIllustrationData(…)`
+`SpectrumIllustrationData(…)`: The shape of a picture, for a `SpectrumIllustration`, in a small and a large version.
 
 - `required String small`: The SVG path of the small version, in a square of 48 by 48.
 - `required String medium`: The SVG path of the large version, in a square of 96 by 96.

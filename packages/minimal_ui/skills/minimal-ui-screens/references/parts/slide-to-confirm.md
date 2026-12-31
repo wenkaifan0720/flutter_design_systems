@@ -23,11 +23,7 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
-## Its pieces
-
-`MinimalButtonVariant`: `primary`, `secondary`, `ghost`, `destructive`
-
-Used with it: [`MinimalButton`](button.md), [`MinimalHoldToConfirm`](over-the-page.md).
+Used with it: [`MinimalButton`](button.md), [`MinimalButtonVariant`](button.md), [`MinimalHoldToConfirm`](over-the-page.md).
 
 ## Pay an invoice
 

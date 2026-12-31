@@ -33,7 +33,7 @@ A count badge shows a small number beside a name or a symbol.
 
 `AntStatus`: `neutral`, `processing`, `success`, `warning`, `error`
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md).
 
 ## Read messages
 

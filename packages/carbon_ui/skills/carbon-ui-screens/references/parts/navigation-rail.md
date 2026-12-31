@@ -21,7 +21,7 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 ## Its pieces
 
-`CarbonDestination(…)`
+`CarbonDestination(…)`: One of the main pages in an app's navigation.
 
 - `required Widget icon`: Its icon.
 - `required String label`: Its label.

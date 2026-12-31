@@ -33,6 +33,8 @@ A text area takes an answer of several lines.
 - `FormFieldSetter<String>? onSaved`: Called with the text when the form is saved.
 - `AutovalidateMode? autovalidateMode`: When `validator` is called before the form is sent; null follows the form.
 
+Has to be true: `minLines > 0`; `maxLines == null || maxLines >= minLines`; `maxLength == null || maxLength > 0`.
+
 ## Write a note
 
 Write a delivery note. Press Enter to add another line and watch the line count change.

@@ -18,9 +18,7 @@ A tooltip is a few words that show while someone points at a control or reaches 
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `required Widget child`: The control it tells of.
 
-`GlassTooltip.internal(…)`: The name of a control that shows only an icon: for a resting pointer alone, not for the keys, and nothing more to a screen reader, which has it from the control. Without `brightness`.
-
-Used with it: [`GlassButton`](icon-button.md).
+Used with it: [`GlassButton`](button.md).
 
 ## Explain a bookmark
 

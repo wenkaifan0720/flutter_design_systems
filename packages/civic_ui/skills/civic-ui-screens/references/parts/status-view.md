@@ -11,15 +11,7 @@ A status view says what happened to a part of the page and what people can do ab
 
 ## How it is made
 
-`CivicEmptyState(…)`
-
-- `required Widget title`: The message, in a sentence.
-- `List<Widget> children = const []`: What it means and what to try.
-- `List<Widget> actions = const []`: Buttons and links for what the user can do.
-- `bool announce = false`: Whether a screen reader says `title` when it appears, such as when a search finds nothing.
-- `bool isPageHeading = false`: Whether `title` is the heading of the page.
-
-Used with it: [`CivicButton`](button.md).
+With the constructors and parameters on the page [Empty state](empty-state.md): it is the same component.
 
 ## Retry a file list
 

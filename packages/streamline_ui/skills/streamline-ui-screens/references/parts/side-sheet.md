@@ -23,6 +23,10 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 - `double width = 380`: The width of the sheet.
 - `bool barrierDismissible = true`: Whether a press outside closes the sheet.
 
+## Its pieces
+
+`RawSheetEdge`: `start`, `end`
+
 Used with it: [`StreamlineButton`](button.md).
 
 ## Inspect a file

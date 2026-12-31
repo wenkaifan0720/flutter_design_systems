@@ -230,6 +230,8 @@ class OneSheet extends StatelessWidget {
 /// In a window that is [dialogFrom] wide it is a dialog in the middle, with a close button; null keeps it at the
 /// bottom.
 ///
+/// [trailing] is at the end of the title, such as a button that saves, or a menu.
+///
 /// ```dart
 /// showOneBottomSheet<void>(
 ///   context: context,

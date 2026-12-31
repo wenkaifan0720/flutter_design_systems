@@ -28,7 +28,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 ## Its pieces
 
-`AuroraSelectItem<T>(…)`
+`AuroraSelectItem<T>(…)`: An option of an `AuroraSelect`.
 
 - `required T value`: The value it stands for.
 - `required String label`: Its label.

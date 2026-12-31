@@ -11,23 +11,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 ## How it is made
 
-`HologramNavigationRail(…)`
-
-- `required List<HologramDestination> destinations`: The sections.
-- `required int selectedIndex`: The index of the current section.
-- `required ValueChanged<int> onDestinationSelected`: Called with the index of the chosen section.
-- `bool extended = false`: Whether it is a sidebar.
-- `Widget? header`: What is at the top of the sidebar, such as the name of the app.
-- `Widget? action`: A button above the sections, for the main action.
-- `Widget? footer`: What is at the bottom.
-
-## Its pieces
-
-`HologramDestination(…)`
-
-- `required Widget icon`: The icon.
-- `required String label`: The name.
-- `String? semanticLabel`: What a screen reader says instead of the name, as "Today, 3 questions" for one with a badge.
+With the constructors and parameters on the page [Navigation rail](navigation-rail.md): it is the same component.
 
 ## Choose from a sidebar
 

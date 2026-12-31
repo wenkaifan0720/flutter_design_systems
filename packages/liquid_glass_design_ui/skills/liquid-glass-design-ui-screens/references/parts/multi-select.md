@@ -17,7 +17,7 @@ A multi-select is a field that holds several answers from a list.
 - `required List<T> values`: The values chosen, in order.
 - `required ValueChanged<List<T>>? onChanged`: Called with the new list when a tag is added or removed; null: it can't be used, and is faint.
 - `Iterable<T> options = const []`: What typing suggests, less what is chosen: those whose words contain what is typed.
-- `String Function(T) labelOf = _words`: A value's words, on its tag and in the list.
+- `String Function(T) labelOf`: A value's words, on its tag and in the list.
 - `Widget? Function(T)? iconOf`: A small mark before a value's words, on its tag and in the list; null: none.
 - `T? Function(String)? onCreate`: Makes a value of words typed that no suggestion is, or null to refuse them; when null only suggestions are taken.
 - `String? hintText`: Words shown while there are no tags and nothing is typed.

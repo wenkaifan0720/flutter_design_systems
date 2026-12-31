@@ -17,11 +17,7 @@ A counter rolls from one number to the next, digit by digit.
 - `TextStyle? textStyle`: The text style; when null, the style's over `MinimalThemeData.figure`.
 - `String Function(int)? format`: Makes the text for the number, such as `12d`; null shows only the number.
 
-## Its pieces
-
-`MinimalButtonVariant`: `primary`, `secondary`, `ghost`, `destructive`
-
-Used with it: [`MinimalButton`](button.md).
+Used with it: [`MinimalButton`](button.md), [`MinimalButtonVariant`](button.md).
 
 ## Choose tickets
 

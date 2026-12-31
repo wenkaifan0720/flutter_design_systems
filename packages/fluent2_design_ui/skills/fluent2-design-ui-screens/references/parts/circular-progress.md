@@ -20,6 +20,8 @@ Circular progress shows in a small space that a task is running.
 - `bool inverted = false`: Whether it is on the brand colour, which makes it light.
 - `double? value`: How far it is, from 0 to 1; null lets it turn.
 
+Has to be true: `value == null || (value >= 0 && value <= 1)`.
+
 ## Its pieces
 
 `Fluent2SpinnerSize`: `extraTiny`, `tiny`, `extraSmall`, `small`, `medium`, `large`, `extraLarge`, `huge`

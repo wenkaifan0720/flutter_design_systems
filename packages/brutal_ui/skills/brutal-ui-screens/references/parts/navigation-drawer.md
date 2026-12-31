@@ -22,7 +22,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 ## Its pieces
 
-`BrutalDestination(…)`
+`BrutalDestination(…)`: A main page of the app, for the navigation.
 
 - `required Widget icon`: The icon.
 - `Widget? selectedIcon`: The icon while the page is selected; null uses `icon`.

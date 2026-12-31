@@ -22,7 +22,7 @@ A menu is a list of commands or choices that opens from a button.
 
 ## Its pieces
 
-`LedgerMenuItem<T>(…)`
+`LedgerMenuItem<T>(…)`: An entry of a `LedgerMenu`.
 
 - `required T value`: What `LedgerMenu.onChanged` is called with.
 - `required String label`: Its label.

@@ -29,14 +29,16 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 ## Its pieces
 
-`RetroDesktopAppAction(…)`
+`RawBranchBackBehavior`: `firstDestination`, `history`, `none`
+
+`RetroDesktopAppAction(…)`: The main action of an app: a button in the middle of a phone's bar, and an icon in the menu bar of a wide window.
 
 - `required Widget icon`: Its icon.
 - `required String label`: Its name, for a tooltip and a screen reader.
 - `required VoidCallback onPressed`: Called when pressed.
 - `bool accent = false`: Whether the icon has the accent colour.
 
-`RetroDesktopUtility(text, …)`
+`RetroDesktopUtility(text, …)`: A small fact at the end of the menu bar, such as whether the app is synced.
 
 - `String text`: Its text.
 - `Widget? icon`: Its icon.

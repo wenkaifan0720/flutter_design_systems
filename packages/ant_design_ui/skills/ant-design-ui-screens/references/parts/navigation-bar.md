@@ -22,7 +22,7 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 ## Its pieces
 
-`AntIcon(icon, …)`
+`AntIcon(icon, …)`: Shows an `AntIconData` in the size and colour of the `IconTheme`.
 
 - `AntIconData icon`: The icon.
 - `double? size`: The size; that of the `IconTheme` when null.
@@ -30,7 +30,7 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 - `String? semanticLabel`: The name for a screen reader.
 - `bool? applyTextScaling`: Whether it grows with the user's text size; when null, as in the `IconTheme`.
 
-`AntTabBarItem(…)`
+`AntTabBarItem(…)`: A tab of an `AntTabBar`.
 
 - `required String label`: The label.
 - `Widget? icon`: The icon above the label.

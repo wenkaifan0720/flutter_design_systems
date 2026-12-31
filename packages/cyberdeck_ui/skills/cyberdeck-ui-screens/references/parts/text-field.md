@@ -46,6 +46,8 @@ A text field takes an answer of a few words on one line.
 - `int? minLines`: How many lines it has at least.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
+Has to be true: `label == null || labelText == null`; `hint == null || hintText == null`; `helper == null || helperText == null`; `error == null || errorText == null`.
+
 Used with it: [`CyberdeckButton`](button.md).
 
 ## Name a draft

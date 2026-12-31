@@ -1,6 +1,6 @@
 # The parts of frosted_ui
 
-Find the part, then read its file: how it is made, what each parameter does, code that runs.
+Find the part, then read its file: how it is made, what each parameter does and, for most, code that runs.
 
 ## Page
 
@@ -12,6 +12,7 @@ All in [page.md](parts/page.md).
 - `FrostedButtonRow`: Two or three buttons in a page's footer. Needs `children`. Takes `columns`.
 - `FrostedActionBar`: A footer with a sum or a summary beside the one act (a checkout). Needs `label`, `onPressed`. Takes `summary`, `detail`, `busy`, `floating`.
 - `FrostedWordmark`: The app's name at the head of the sidebar. First `name`, without its name. Takes `form`, `glyph`, `logo`.
+- `FrostedErrorState`: A pane that says what couldn't be loaded, with a button to try again. Needs `title`. Takes `message`, `onRetry`.
 
 ## Rows and forms
 
@@ -22,6 +23,7 @@ All in [rows-and-forms.md](parts/rows-and-forms.md).
 - `FrostedValueRow`: A setting that opens a page or a sheet; its answer in value, what the setting does in subtitle. Needs `title`, `onPressed`. Takes `subtitle`, `value`, `enabled`.
 - `FrostedCheckRow`: A checkbox with its words as one row. Needs `label`, `value`. Takes `note`, `onChanged`, `enabled`, `tristate`.
 - `FrostedFormSection`: The fields of a form in a pane, evenly spaced; bare on a sheet. Needs `children`. Takes `title`, `bare`.
+- `FrostedFormField`: A label, a help text and an error round an input that has none. Needs `child`. Takes `labelText`, `label`, `helperText`, `helper`, `errorText`, `error`, `required`, `enabled` and 1 more.
 - `FrostedTextFormField`: A text field that is checked in Flutter's Form. Takes `labelText`, `label`, `controller`, `initialValue`, `hintText`, `hint`, `helperText`, `helper` and 19 more.
 - `FrostedDateField`: A day in a form, chosen from a calendar. Needs `value`, `onChanged`. Takes `labelText`, `label`, `firstDate`, `lastDate`, `hintText`, `hint`, `helperText`, `helper` and 2 more.
 - `FrostedDateRangeField`: A first and a last day in a form. Needs `value`, `onChanged`, `firstDate`, `lastDate`. Takes `labelText`, `label`, `currentDate`, `namedRanges`, `hintText`, `hint`, `helperText`, `helper` and 2 more.

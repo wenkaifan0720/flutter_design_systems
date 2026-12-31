@@ -25,7 +25,7 @@ An area chart is a line chart with the space below the line filled.
 
 ## Its pieces
 
-`KeycapChartSeries(label, values, …)`
+`KeycapChartSeries(label, values, …)`: A series of a chart: a name and its values.
 
 - `String label`: Its name.
 - `List<double> values`: The values, one for each label of the chart.

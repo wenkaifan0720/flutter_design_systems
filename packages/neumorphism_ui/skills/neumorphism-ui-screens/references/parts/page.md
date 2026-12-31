@@ -37,7 +37,7 @@ The app itself: the look in light and dark mode, page motion, toasts.
 - `String? restorationScopeId`: The name under which the app's state is saved and restored; null saves nothing.
 - `ScrollBehavior? scrollBehavior`: How the app's scroll views scroll; null uses `NeumorphicScrollBehavior`.
 
-`NeumorphicApp.router(…)`: An app whose pages come from a `Router`, with a `routerConfig` or a `routerDelegate`. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`NeumorphicApp.router(…)`: An app whose pages come from a `Router`, with a `routerConfig` or a `routerDelegate`. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`. Has to be true: `routerDelegate != null || routerConfig != null`.
 
 ## `NeumorphicScaffold`
 
@@ -57,6 +57,8 @@ Every page: its bar, its scrolling body, its footer with the main act.
 - `Widget? lead`: A widget at the top of the first page on a phone or a tablet, in place of the brand, such as a back button.
 - `List<Widget> actions = const []`: Buttons at the end of the top of the first page on a phone or a tablet.
 - `double maxWidth = neumorphicPageMaxWidth`: The largest width of the page, with its margins.
+
+Has to be true: `maxWidth > 0`.
 
 ## `NeumorphicPageRoute`
 
@@ -92,6 +94,8 @@ The parts of a page under each other, at the distance their shadows need.
 - `required List<Widget> children`: The sections, from top to bottom.
 - `double gap = 28`: The space between them.
 
+Has to be true: `gap >= 0`.
+
 ## `NeumorphicRow`
 
 Parts beside each other on 12 columns; under each other on a phone.
@@ -126,11 +130,19 @@ A heading and its parts set straight on the wall, with no slab behind them.
 - `required Widget child`: The content.
 - `double gap = 14`: The space between the title and `child`.
 
+Has to be true: `gap >= 0`.
+
 ## Its pieces
 
-`NeumorphicDensity(…)`
+`NeumorphicDensity(…)`: How much space the controls take, as `VisualDensity` is in Material.
 
 - `double horizontal = 0`: The steps for the space at the sides.
 - `double vertical = 0`: The steps for the height.
 
 `NeumorphicWindow`: `compact`, `medium`, `expanded`, `large`
+
+`RawShapeScheme(…)`: The shapes of a design system's theme: its `corners`, the width of its lines and the strength of its shadows.
+
+- `RawCornerScale corners = const RawCornerScale()`: The corner sizes.
+- `double? stroke`: The width of lines and borders; null if the design system has no setting for it.
+- `double? depth`: The strength of shadows and raised edges, where 1 is the design system's own; null if it has no setting for it.

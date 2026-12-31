@@ -21,7 +21,7 @@ A menu is a list of commands or choices that opens from a button.
 
 ## Its pieces
 
-`SketchMenuItem(…)`
+`SketchMenuItem(…)`: An action in a menu.
 
 - `required String label`: Its text.
 - `required VoidCallback? onPressed`: Called when it is chosen; null disables it.

@@ -19,7 +19,7 @@ A grouped list puts rows that belong together under one name.
 
 ## Its pieces
 
-`LedgerRows(…)`
+`LedgerRows(…)`: Rows with a line between them.
 
 - `required List<Widget> children`: The rows, usually `LedgerRow`s.
 - `bool divided = true`: Whether there are lines between them.

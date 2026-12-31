@@ -25,7 +25,7 @@ An area chart is a line chart with the space below the line filled.
 
 ## Its pieces
 
-`FrostedChartSeries(label, values, …)`
+`FrostedChartSeries(label, values, …)`: A series for a `FrostedLineChart`, a `FrostedAreaChart` or a `FrostedBarChart`.
 
 - `String label`: Its name.
 - `List<double?> values`: Its values.

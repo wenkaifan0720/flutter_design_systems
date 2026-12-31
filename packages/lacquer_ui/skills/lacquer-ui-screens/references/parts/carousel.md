@@ -21,6 +21,14 @@ A carousel shows a short series of items that people move through sideways.
 - `RawCarouselController? controller`: Turns the slides from outside; null creates one.
 - `ValueChanged<int>? onPageChanged`: Called with the index of the slide when it changes.
 
+## Its pieces
+
+`RawCarouselController(…)`: Changes the slide of a `RawCarousel` from outside, and tells which one shows.
+
+- `int initialPage = 0`: The slide shown first.
+
+Has to be true: `initialPage >= 0`.
+
 Used with it: [`LacquerButton`](button.md).
 
 ## Browse the rooms

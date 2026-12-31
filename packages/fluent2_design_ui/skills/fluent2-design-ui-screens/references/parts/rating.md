@@ -23,6 +23,8 @@ A rating gives a mark on a short scale, such as one to five stars.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
+Has to be true: `max > 0`; `value >= 0 && value <= max`.
+
 ## Its pieces
 
 `Fluent2RatingColor`: `neutral`, `brand`, `marigold`

@@ -19,7 +19,7 @@ An avatar group shows several people in little room.
 - `String? semanticLabel`: The whole group as a screen reader says it ("Mira, Jon and 3 more"); each avatar, and "+3", when null.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
-Used with it: [`GlassAvatar`](avatar.md), [`GlassButton`](icon-button.md).
+Used with it: [`GlassAvatar`](avatar.md), [`GlassButton`](button.md).
 
 ## Invite a reviewer
 

@@ -44,7 +44,7 @@ An app bar names the current page and holds its main actions.
 
 `GlassScrollEdgeStyle`: `hard`, `soft`
 
-`GlassToolbarSearch(…)`
+`GlassToolbarSearch(…)`: The search among the buttons of a `GlassToolbar`, as Apple's in the bar at the foot of a screen: a field in the room its neighbours leave, or with `GlassToolbarSearch.button` a round button until it is used.
 
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.

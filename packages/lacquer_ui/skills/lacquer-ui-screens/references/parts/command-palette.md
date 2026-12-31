@@ -21,7 +21,7 @@ A command palette finds a command by its name and runs it.
 
 ## Its pieces
 
-`LacquerCommand(…)`
+`LacquerCommand(…)`: A command of a `LacquerCommandPalette`.
 
 - `required Widget label`: The label.
 - `required VoidCallback? onPressed`: Called when it is chosen; null disables it.

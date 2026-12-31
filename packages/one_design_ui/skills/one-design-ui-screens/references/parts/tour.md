@@ -22,7 +22,7 @@ A tour leads people through a screen, one part at a time.
 
 ## Its pieces
 
-`OneTourStep(…)`
+`OneTourStep(…)`: A step of a `OneTour`: something on the page and a text about it.
 
 - `GlobalKey<State<StatefulWidget>>? target`: The key of the widget it explains; null shows the card in the middle.
 - `required Widget title`: The title of the card.

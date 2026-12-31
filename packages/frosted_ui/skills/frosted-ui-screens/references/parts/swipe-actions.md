@@ -21,7 +21,7 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 ## Its pieces
 
-`FrostedSwipeAction(…)`
+`FrostedSwipeAction(…)`: An action behind a row that can be swiped.
 
 - `required Widget label`: The label, also for a screen reader.
 - `required Widget icon`: The icon.

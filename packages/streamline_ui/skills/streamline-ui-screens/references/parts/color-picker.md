@@ -19,7 +19,7 @@ A colour picker takes a colour and shows its hex code.
 
 ## Its pieces
 
-`StreamlineSwatch(…)`
+`StreamlineSwatch(…)`: A colour that a `StreamlineColorPicker` offers.
 
 - `required Color color`: The colour.
 - `required String label`: The name, which a screen reader reads.

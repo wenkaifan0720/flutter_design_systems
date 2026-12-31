@@ -5,10 +5,18 @@ import 'package:yaml/yaml.dart';
 
 import 'workspace.dart';
 
-/// One look's own pages in tool/package_skills, looks/ and drawing/: all that
-/// is written by hand for its skill.
+/// One look's own pages in tool/package_skills, looks/, drawing/, component/ and
+/// form/: all that is written by hand for its skill.
 class LookPage {
-  LookPage._(this.look, this._head, this.sections, this.drawing, this._looks);
+  LookPage._(
+    this.look,
+    this._head,
+    this.sections,
+    this.drawing,
+    this.component,
+    this.form,
+    this._looks,
+  );
 
   /// Reads [look]'s pages.
   factory LookPage.read(Workspace workspace, String look) {
@@ -20,11 +28,18 @@ class LookPage {
     ).firstMatch(text);
     if (parts == null) throw FormatException('$look.md has no front matter');
     final drawing = File(p.join(workspace.tool, 'drawing', '$look.md'));
+    Map<String, String> own(String folder) {
+      final page = File(p.join(workspace.tool, folder, '$look.md'));
+      return page.existsSync() ? split(page.readAsStringSync(), '## ') : {};
+    }
+
     return LookPage._(
       look,
       loadYaml(parts[1]!) as YamlMap,
       split(parts[2]!, '## '),
       split(drawing.readAsStringSync(), '## '),
+      own('component'),
+      own('form'),
       workspace.looks(look),
     );
   }
@@ -39,6 +54,14 @@ class LookPage {
 
   /// The sections of the look's page on drawing a widget of one's own.
   final Map<String, String> drawing;
+
+  /// The sections of the look's page on a component of one's own; none where
+  /// that page isn't written yet.
+  final Map<String, String> component;
+
+  /// The sections of the look's page on a form; none where that page isn't
+  /// written yet.
+  final Map<String, String> form;
 
   /// Every look in site/looks.json.
   final Map<String, Map<String, Object?>> _looks;

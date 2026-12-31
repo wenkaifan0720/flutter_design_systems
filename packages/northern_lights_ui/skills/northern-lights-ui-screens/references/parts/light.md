@@ -13,6 +13,8 @@ The settings of the light: how bright it is, how far it reaches, how it moves.
 - `double? drift`: How fast the colours of something that is running move; 0 for not at all.
 - `double? curtain`: How high the curtain of light on a running `AuroraCard` is, as a factor: 1 by default, 0 for none.
 
+Has to be true: `light == null || light >= 0`; `reach == null || reach >= 0`; `rise == null || rise >= 0`; `falloff == null || falloff > 0`; `drift == null || drift >= 0`; `curtain == null || curtain >= 0`.
+
 ## `AuroraLights`
 
 The colours of the light. Six sets come with the package.
@@ -28,7 +30,7 @@ The colours of the light. Six sets come with the package.
 - `required Color teal`: One of the eight colours.
 - `required Color green`: One of the eight colours.
 
-`AuroraLights.from(…)`: The eight colours from `colors`, which repeat if there are fewer. Also takes `List<Color> colors`. Without `amber`, `rose`, `magenta`, `violet`, `blue`, `sky`, `teal`, `green`.
+`AuroraLights.from(…)`: The eight colours from `colors`, which repeat if there are fewer. Also takes `List<Color> colors`. Without `amber`, `rose`, `magenta`, `violet`, `blue`, `sky`, `teal`, `green`. Has to be true: `colors.isNotEmpty`.
 
 ## `AuroraSurface`
 
@@ -62,7 +64,7 @@ An icon.
 
 ## Its pieces
 
-`AuroraFace(…)`
+`AuroraFace(…)`: How an `AuroraSurface` looks: its background, its outline, its corners and its light.
 
 - `required Color fill`: The background colour.
 - `double hairline = 0.055`: How much the outline differs from `fill`: it is lighter in dark mode and darker in light mode.
@@ -79,7 +81,7 @@ An icon.
 - `BorderSide? rim`: A border in place of the `hairline`; an `edge` sets its colour.
 - `List<BoxShadow>? shadows`: The shadows, in place of the one from `lift`.
 
-`AuroraIconData(path, …)`
+`AuroraIconData(path, …)`: An icon of Northern Lights, made of lines in a box of 24 by 24.
 
 - `String path`: The path, as in the `d` of an SVG path.
 - `bool directional = false`: Whether it is mirrored where the text runs from right to left.

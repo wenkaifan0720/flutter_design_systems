@@ -19,7 +19,7 @@ A description list sets labels and their values in pairs.
 
 ## Its pieces
 
-`WeDescription(…)`
+`WeDescription(…)`: A row of a `WeDescriptionList`, with a name and a value.
 
 - `required Widget term`: The name, such as "Order number".
 - `required Widget details`: The value.

@@ -26,6 +26,8 @@ Chips are small labels that each turn a filter on or off.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
+Has to be true: `onSelected == null || onPressed == null`.
+
 ## Filter saved items
 
 Turn Saved on to see the saved item, then turn it off to restore both items.

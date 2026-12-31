@@ -27,7 +27,7 @@ An area chart is a line chart with the space below the line filled.
 
 ## Its pieces
 
-`PixelChartSeries(label, values, …)`
+`PixelChartSeries(label, values, …)`: A series of a chart: a name and a value for each label.
 
 - `String label`: The name, below the chart and beside a picked value.
 - `List<double?> values`: The values, one for each label; null leaves a gap.

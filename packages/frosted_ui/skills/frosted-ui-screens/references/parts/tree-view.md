@@ -20,6 +20,15 @@ A tree view shows items within items, which open and close in place.
 - `ValueChanged<T>? onActivate`: Called with a node at Enter, and also at a press on a node without children.
 - `String? semanticLabel`: Its name for a screen reader.
 
+## Its pieces
+
+`RawTreeController<T>(…)`: Holds the nodes of a `RawTree`, and which are open and selected.
+
+- `required List<T> roots`: The nodes at the top.
+- `required List<T> Function(T) childrenOf`: The children of a node; empty when it has none.
+- `Iterable<T> expanded = const []`: What is open at first.
+- `bool multiSelectionEnabled = false`: Whether several nodes can be selected.
+
 ## Browse folders
 
 Open Files to see Notes and Maps. Go to Maps, then back to Files, and close it.

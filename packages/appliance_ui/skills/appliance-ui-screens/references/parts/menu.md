@@ -18,6 +18,30 @@ A menu is a list of commands or choices that opens from a button.
 - `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button; `anchor.toggle` opens and closes the menu.
 - `String? semanticLabel`: The name for a screen reader.
 
+## Its pieces
+
+`RawMenuEntry(…)`: An item of a menu: a command, a submenu with `children`, or a line between items.
+
+- `required String label`: The item's text, also its name for a screen reader and for typed letters.
+- `VoidCallback? onPressed`: Called when it is selected, after the menu has started to close.
+- `List<RawMenuEntry>? children`: The items of its submenu; null for a command.
+- `String? shortcut`: Its keyboard shortcut as text, such as "Ctrl+S".
+- `bool? checked`: Whether it has a check mark, for an item that is switched on and off; null for an item that isn't.
+- `Object? data`: Anything else your builder needs to draw it.
+- `bool isDestructiveAction = false`: Whether it deletes or removes something, for a warning colour.
+- `Widget? labelWidget`: Shown in place of `label`; null shows `label`.
+- `Widget? leading`: Shown before the label, such as an icon; null for none.
+
+`RawMenuEntry.divider(…)`: A line between items. Without `label`, `onPressed`, `children`, `shortcut`, `checked`, `data`, `isDestructiveAction`, `labelWidget`, `leading`.
+
+`RawOverlayAnchor(…)`: What `RawPopover.anchorBuilder` gets to open and close the popover.
+
+- `required MenuController controller`: The popover's controller.
+- `required bool isOpen`: Whether the popover is open; false as soon as it begins to close.
+- `required VoidCallback open`: Opens it.
+- `required VoidCallback close`: Closes it.
+- `required VoidCallback toggle`: Opens or closes it.
+
 Used with it: [`ApplianceButton`](button.md).
 
 ## Choose a sort order

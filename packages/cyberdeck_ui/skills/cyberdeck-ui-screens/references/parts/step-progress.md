@@ -19,7 +19,7 @@ Step progress shows the steps of a task and which one people are at.
 
 ## Its pieces
 
-`CyberdeckStep(…)`
+`CyberdeckStep(…)`: A step of a `CyberdeckStepProgress`.
 
 - `required Widget label`: The label.
 - `Widget? subtitle`: More text below the label.

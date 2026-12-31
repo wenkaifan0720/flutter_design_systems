@@ -17,13 +17,30 @@ A toast says that something is done, and goes away by itself.
 - `BuildContext context`: A context inside the app.
 - `RawToast toast`: The message, with one action, such as Undo.
 - `Object? from`: The tag of the `GlassToastAnchor` that the toast comes out of.
-- `Widget? icon`
+- `Widget? icon`: `icon` lies before its words.
 
-Used with it: [`GlassButton`](icon-button.md), [`GlassToastAnchor`](over-the-page.md).
+GlassToaster.show needs a GlassToaster above the context it is given.
+
+## Its pieces
+
+`RawToast(…)`: A toast: its text, its action and how long it stays.
+
+- `required String message`: The text, which a screen reader announces.
+- `String? title`: A title above `message`; null for none.
+- `String? actionLabel`: The action's label, such as "Undo"; null for none.
+- `VoidCallback? onAction`: Called when the action is pressed; then the toast closes.
+- `Duration? duration = const Duration(seconds: 4)`: How long it stays; null keeps it until it is dismissed.
+- `Object? id`: A toast with the same id replaces the one that is shown or waiting, and its time starts again.
+- `Object? data`: Anything else the design system needs to draw it, such as an icon.
+- `Widget? titleWidget`: Shown in place of `title`; null shows `title`.
+- `Widget? messageWidget`: Shown in place of `message`, such as text with a link; null shows `message`.
+- `Widget? actionWidget`: Shown in place of `actionLabel`; null shows `actionLabel`.
+
+Used with it: [`GlassButton`](button.md), [`GlassToastAnchor`](over-the-page.md).
 
 ## Confirm a save
 
-Press Save draft twice. Each message has its number, so you see whether this design system shows them together, one after the other, or the new one in place of the old.
+Press Save draft twice. Each message has its number, so you see how two of them are shown.
 
 ```dart
 import 'package:flutter/widgets.dart';

@@ -29,10 +29,12 @@ A date-time picker takes a day and a time as one answer.
 
 ## Its pieces
 
-`BrutalTime(…)`
+`BrutalTime(…)`: A time of day, for a `BrutalTimePicker`.
 
 - `required int hour`: The hour, 0 to 23.
 - `required int minute`: The minute, 0 to 59.
+
+Has to be true: `hour >= 0 && hour < 24`; `minute >= 0 && minute < 60`.
 
 ## Schedule a call
 

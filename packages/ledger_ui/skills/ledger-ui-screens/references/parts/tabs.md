@@ -21,6 +21,8 @@ Tabs switch between the sections of one page.
 - `List<Widget>? children`: The section of each tab; null shows only the tabs.
 - `EdgeInsetsGeometry padding = EdgeInsets.zero`: The space around the labels.
 
+Has to be true: `counts == null || counts.length == tabs.length`; `children == null || children.length == tabs.length`.
+
 ## Switch sections
 
 Select Overview or Activity to change the content below the tab bar.

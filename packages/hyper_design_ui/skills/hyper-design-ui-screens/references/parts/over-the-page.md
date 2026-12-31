@@ -6,11 +6,11 @@ Opens a dialog and returns what it was closed with.
 
 `showHyperDialog<T>(…)` gives `Future<T?>`: Opens the dialog of `builder`, and returns what it was closed with.
 
-- `required BuildContext context`
-- `required WidgetBuilder builder`
-- `bool? barrierDismissible`
-- `bool isAlert = false`
-- `String? semanticLabel`
+- `required BuildContext context`: A context inside the app.
+- `required WidgetBuilder builder`: Builds what it shows.
+- `bool? barrierDismissible`: Whether a press outside closes it.
+- `bool isAlert = false`: Whether a screen reader reads it as a warning.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## `HyperDialog`
 

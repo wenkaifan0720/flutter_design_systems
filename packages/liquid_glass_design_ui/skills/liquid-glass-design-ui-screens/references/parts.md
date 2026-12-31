@@ -1,6 +1,6 @@
 # The parts of liquid_glass_design_ui
 
-Find the part, then read its file: how it is made, what each parameter does, code that runs.
+Find the part, then read its file: how it is made, what each parameter does and, for most, code that runs.
 
 ## App and page
 
@@ -14,6 +14,7 @@ All in [app-and-page.md](parts/app-and-page.md).
 - `GlassSidebar`: The app's places down the side of a wide window. Needs `sections`, `value`. Takes `title`, `onChanged`, `actions`, `brightness`.
 - `GlassList`: Groups one under another, scrolling, on the grouped page colour. Needs `children`. Takes `background`, `controller`, `padding`, `shrinkWrap`, `brightness`.
 - `GlassSizes`: A finger's sizes or a computer's, for a part of the app. Needs `child`.
+- `GlassSource`: Marks a card, a picture or a row that a page or a sheet grows out of. Needs `child`. Takes `shape`.
 
 ## Glass
 
@@ -24,7 +25,10 @@ All in [glass.md](parts/glass.md).
 - `GlassStyle`: How all glass of an app looks and moves. Takes `optics`, `feel`.
 - `GlassAccent`: The app's own accent, for light and dark. Needs `light`, `dark`, `highContrastLight`, `highContrastDark`.
 - `GlassSettings`: Another style, or no glass at all, for a part of the app. Needs `child`. Takes `tintAmount`, `glass`.
-- `DefaultGlassTextTone`: Words on glass in a first, second or third strength. Needs `tone`, `child`. Takes `opacity`.
+- `DefaultGlassTextTone`: Words and icons on glass in a first, second or third strength. Needs `tone`, `child`. Takes `opacity`.
+- `GlassTextStyles`: Sizes, weights and line heights for words, a phone's or a computer's.
+- `GlassUnfold`: A button that opens into glass with anything on it. `GlassUnfold.pane` is a pill that opens while the page stays in use. Needs `open`, `content`, `child`. Takes `onOpenChanged`, `kind`, `shape`, `openShape`, `brightness`, `touch`, `margin`.
+- `RawHoldRegion`: What is held, slid and let go, as a button that records. Needs `onHoldStart`, `onHoldEnd`, `onHoldCancel`, `child`. Takes `onHoldUpdate`, `delay`, `enabled`.
 
 ## Boxes, pictures and gradients of your own
 
@@ -185,7 +189,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Skeleton](parts/skeleton.md), `GlassRedacted`: A skeleton shows the shape of content that is still loading. Use it for a page or a list that takes longer than a moment. Needs `child`. Takes `redacted`, `brightness`.
 - [Status view](parts/status-view.md), `GlassEmptyState`: A status view says what happened to a part of the page and what people can do about it. Use it in place of content that could not be shown, with a way to try again. Needs `title`. Takes `icon`, `description`, `actions`, `brightness`.
 - [Work mark](parts/work-mark.md), `GlassWorkMark`: A work mark says how a piece of work stands: waiting, working, needs you, paused, done or failed. It is small enough for a list row, a timeline, a button or a tag. Use it where several things go on beside each other, such as files being sent. Needs `state`. Takes `size`, `brightness`.
-- [Swap](parts/swap.md), `GlassSwap`: A swap changes a word, an icon or another small piece where it stands, and its width follows. Use it for the answer to a press, right where it was made, such as Copy that turns into Copied. A word that never changes is plain text. Needs `value`, `builder`. Takes `alignment`.
+- [Swap](parts/swap.md), `GlassSwap`: A swap changes a word, an icon or another small piece where it stands, and its width follows. Use it for the answer to a press, right where it was made, such as Copy that turns into Copied. A word that never changes is plain text. Needs `value`, `builder`. Takes `style`, `alignment`.
 - [Meter](parts/meter.md), `GlassMeter`: A meter shows how much of a limited amount is in use. Use it for storage, seats or another amount with a limit. Needs `value`. Takes `min`, `max`, `warningValue`, `criticalValue`, `label`, `valueLabel`, `caption`, `semanticValue` and 1 more.
 
 ## Charts
@@ -196,7 +200,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Scatter chart](parts/scatter-chart.md), `GlassScatterChart`: A scatter chart sets each item at the place of its two values, one across and one up. Use it to see over many items whether two values go together, such as age and weight. Needs `series`. Takes `includesZero`, `valueFormat`, `formatX`, `onSelected`, `calloutBuilder`, `enabled`, `brightness`.
 - [Pie or donut chart](parts/pie-chart.md), `GlassPieChart`: A pie or donut chart shows how a whole is divided. Use it for two to five parts of clearly different size. Needs `slices`. Takes `innerRadius`, `angularInset`, `cornerRadius`, `valueFormat`, `onSelected`, `centerBuilder`, `enabled`, `brightness`.
 - [Heatmap](parts/heatmap.md), `GlassHeatmap`: A heatmap shows amounts as colours in a grid of rows and columns. Use it for a pattern across two scales, such as the hours of each weekday. Needs `values`, `rowLabels`, `columnLabels`. Takes `color`, `min`, `max`, `cellRatio`, `cornerRadius`, `showLegend`, `colorOf`, `valueFormat` and 4 more.
-- [Gauge](parts/gauge.md), `GlassGauge`: A gauge shows one reading between a lowest and a highest value, as on a dial. Use it for a reading people check at a glance, such as the load of a server. Needs `value`. Takes `min`, `max`, `label`, `valueLabel`, `minLabel`, `maxLabel`, `brightness`.
+- [Gauge](parts/gauge.md), `GlassGauge`: A gauge shows one reading between a lowest and a highest value, as on a dial. Use it for a reading people check at a glance, such as the load of a server. Needs `value`. Takes `min`, `max`, `label`, `valueLabel`, `minLabel`, `maxLabel`, `style`, `brightness`.
 - [Sparkline](parts/sparkline.md), `GlassSparkline`: A sparkline is a small line without axes that shows where a value is heading. Use it beside a figure or a name. Needs `values`. Takes `color`, `showArea`, `brightness`.
 - [Stat tile](parts/stat-tile.md), `GlassStat`: A stat tile shows one figure with its name, and often its change. Use it for the few figures people open a page for. Needs `label`, `value`. Takes `change`, `trend`, `increaseIsPositive`, `comparison`, `history`, `historySummary`, `footnote`, `shadow` and 4 more.
 - [Counter](parts/counter.md), `GlassCounter`: A counter rolls from one number to the next, digit by digit. Use it for a number that changes in front of the reader, such as a total or a score. Needs `value`. Takes `format`, `stagger`.

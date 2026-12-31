@@ -17,6 +17,8 @@ Step progress shows the steps of a task and which one people are at.
 - `required List<Widget> steps`: The names of the steps, in order, usually `Text`s.
 - `required int currentStep`: The index of the current step, or the length of `steps` when all are finished.
 
+Has to be true: `currentStep >= 0`.
+
 Used with it: [`SketchButton`](button.md).
 
 ## Review an order

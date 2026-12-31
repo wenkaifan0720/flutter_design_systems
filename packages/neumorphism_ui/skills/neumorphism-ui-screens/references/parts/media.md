@@ -23,6 +23,8 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 - `AlignmentGeometry alignment = Alignment.center`: What stays in view when the picture is cropped.
 - `double? width`: The width, for a small picture in a row; null takes the width it is given.
 
+Has to be true: `aspect > 0`.
+
 Used with it: [`NeumorphicButton`](button.md), [`NeumorphicSlider`](slider.md).
 
 ## Resize a missing cover

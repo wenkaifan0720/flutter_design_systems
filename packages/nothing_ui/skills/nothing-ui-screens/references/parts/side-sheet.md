@@ -24,6 +24,10 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 - `bool barrierDismissible = true`: Whether a press outside closes the sheet.
 - `bool showCloseButton = true`: Whether the sheet has a close button.
 
+## Its pieces
+
+`RawSheetEdge`: `start`, `end`
+
 Used with it: [`NothingButton`](button.md).
 
 ## Inspect a file

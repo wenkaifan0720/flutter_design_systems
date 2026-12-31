@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`WeTimelineEntry(…)`
+`WeTimelineEntry(…)`: An event in a `WeTimeline`.
 
 - `required Widget title`: The title.
 - `Widget? time`: The time or the date.

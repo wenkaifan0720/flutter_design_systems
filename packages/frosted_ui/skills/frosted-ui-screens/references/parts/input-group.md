@@ -33,6 +33,8 @@ An input group is a field with something fixed beside the answer, such as a unit
 - `List<TextInputFormatter>? inputFormatters`: Change or refuse what is typed.
 - `bool autofocus = false`: Whether it gets the focus when it first appears.
 
+Has to be true: `labelText != null || label != null`.
+
 ## Weigh a parcel
 
 Enter the weight of a parcel. The kilogram unit stays in place when you edit the number or clear the field.

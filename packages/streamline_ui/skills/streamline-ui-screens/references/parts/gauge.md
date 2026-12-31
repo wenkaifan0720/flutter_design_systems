@@ -26,6 +26,8 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 - `String? semanticValue`: The value for a screen reader; null reads what is shown.
 - `RawChartValueFormat? valueFormat`: How the value is written; null writes it as a percentage of the scale.
 
+Has to be true: `min < max`.
+
 Used with it: [`StreamlineButton`](button.md).
 
 ## Check storage use

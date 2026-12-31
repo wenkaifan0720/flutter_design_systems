@@ -17,8 +17,9 @@ titles and buttons, and an easy one for text.
 1. **Set up** the app once (below).
 2. **List what the screen holds**, region by region, before any code. Find each region's part in
    [references/parts.md](references/parts.md), then read that part's file in `references/parts/`: its constructors, its
-   parameters and code that runs. The names there are this version's. Write no name from memory, and read the file of a
-   part you add later too: the list alone does not say how a part is written.
+   parameters and, for most, code that runs. The names there are this version's. Write no name from memory, and read the
+   file of a part you add later too: the list alone does not say how a part is written. The examples there show only
+   that. How a page looks is said on this page: its distances, its words, and which button is the main one.
 3. **Frame** the page: the app's places, then the page with its title and its one main act.
 4. **Fill** it with the parts, at first on a phone, 360 wide. Wire every control to real state. Give each region its
    empty, loading and failed state.
@@ -222,7 +223,7 @@ class _TapesPageState extends State<TapesPage> {
 | A yes or no that is sent with a form | `RetroDesktopCheckbox` | `RetroDesktopSwitch` |
 | A condition that narrows a list, on or off | `RetroDesktopChip` | `RetroDesktopTabBar`, `RetroDesktopButton` |
 | Items of one kind, one under the other | `RetroDesktopListTile` in a `RetroDesktopListSection` | a `RetroDesktopCard` for each item |
-| One subject with its own content and acts | `RetroDesktopCard` | a `RetroDesktopCard` in a `RetroDesktopCard` |
+| One subject with its own content and acts | `RetroDesktopCard` | cards inside cards |
 | The facts of one record | `RetroDesktopDescriptionList` | `RetroDesktopTable` |
 | The same facts of several records | `RetroDesktopTable`; `RetroDesktopDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `RetroDesktopCounter` | a text that jumps |
@@ -230,7 +231,8 @@ class _TapesPageState extends State<TapesPage> {
 | Commands on one thing | `RetroDesktopMenuAnchor` from its button, or a right click | buttons on every row |
 | An answer that is needed before going on (delete, discard) | `RetroDesktopDialog` | `RetroDesktopBottomSheet`, `showRetroDesktopSnackBar` |
 | A short task or form that leaves the page in place | `RetroDesktopBottomSheet` | `RetroDesktopDialog`: it is for one question |
-| Details of an item beside the page, on a desktop | `showRetroDesktopSheet` | `RetroDesktopDialog` |
+| A list and the details of one item, on a desktop | two `Expanded` in a `Row`; the main button is in the details | `showRetroDesktopSheet`: it is for a short look at an item |
+| A short look at an item, over the page | `showRetroDesktopSheet` | `RetroDesktopDialog` |
 | A few words or one small control beside what they explain | `RetroDesktopPopover` | `RetroDesktopDialog` |
 | The name of an icon | `RetroDesktopTooltip` | `RetroDesktopPopover` |
 | "Saved", "Deleted" with an Undo | `showRetroDesktopSnackBar` | `RetroDesktopDialog`; `RetroDesktopBanner` |
@@ -241,13 +243,16 @@ class _TapesPageState extends State<TapesPage> {
 | A chat, a log or a feed that grows at its end | `RetroDesktopFollowEnd` round the list | scrolling to the end by hand |
 | Words that come in pieces | `RetroDesktopArrivingText` | a new text at every piece |
 | A list with nothing in it yet | `RetroDesktopEmptyState`, with the first act on it | a blank space |
+| A search or a filter that finds nothing | `RetroDesktopEmptyState` that names what was looked for, with a button that clears the search | a blank space, a plain text |
+| Something this person may not see or change | `RetroDesktopEmptyState` that says who can, with the next step on its button; a single setting stays in view, disabled, with the reason below it | `RetroDesktopStatusView` with an error: nothing is broken |
+| A list that is loading | `RetroDesktopSkeleton` in rows as high as the real ones, so that the page doesn't jump | a `RetroDesktopCircularProgressIndicator` on an empty page |
 | A region that is loading or has failed | `RetroDesktopStatusView`, or `RetroDesktopSkeleton` in the shape of what comes | `RetroDesktopCircularProgressIndicator` alone |
 | How far a task has come | `RetroDesktopLinearProgressIndicator` | `RetroDesktopMeter` |
 | How each of several pieces of work stands (a step, an upload) | `RetroDesktopWorkMark` in its row or its `RetroDesktopTimeline` | a `RetroDesktopCircularProgressIndicator` in every row |
 | How much of a limit is used | `RetroDesktopMeter`, `RetroDesktopGauge` | `RetroDesktopLinearProgressIndicator` |
 | Values over time | `RetroDesktopLineChart`; `RetroDesktopAreaChart` for a running total | `RetroDesktopBarChart` with 30 bars |
 | Amounts side by side | `RetroDesktopBarChart` | `RetroDesktopPieChart` |
-| Shares of a whole, up to 6 | `RetroDesktopPieChart` | `RetroDesktopPieChart` with more: use `RetroDesktopBarChart` |
+| Shares of a whole, up to 6 | `RetroDesktopPieChart` | more shares than that: `RetroDesktopBarChart` shows them |
 | A trend inside a row or a tile | `RetroDesktopSparkline` | `RetroDesktopLineChart` |
 | A section of a page | a `RetroDesktopWindow` in a `RetroDesktopWindowColumn` | a `RetroDesktopCard` directly on the desktop |
 | Rows people read or press | `RetroDesktopListTile` in a `RetroDesktopList` in a `RetroDesktopWell`, or a `RetroDesktopListTable` where they have columns | rows on the window's grey |
@@ -367,20 +372,25 @@ flutter test test/screens_test.dart
 ```
 
 `test/screens_test.dart` is [assets/screens_test.dart](assets/screens_test.dart), copied into the app with your screens
-listed in it. It draws each one at 360 and 1440 wide, in light and dark, left to right and right to left, with text at
-100 % and 200 %, fails when something overflows, and saves the pictures in `build/screens/`.
+listed in it. It draws each one as a phone, 360 wide, and as a computer, 1440 wide, in light and dark, left to right and
+right to left, with text at 100 % and 200 %, and fails when something overflows. The pictures are in `build/screens/`:
+one of the window and, where the page is longer, one of the whole page (`…_whole.png`). The test also prints two things
+to read: the words that are cut short or broken in two, and the controls in the order that Tab reaches them.
 
 - [ ] `flutter analyze` prints "No issues found".
 - [ ] Both searches print nothing. (One colour is fine: the brand's, given to the theme. So is what a painting takes from
       [references/drawing.md](references/drawing.md).)
-- [ ] The test passes for every screen, and for every sheet and dialog of your own.
+- [ ] The test passes for every screen in each of its states (loading, empty, failed), and for every sheet and dialog of
+      your own.
 - [ ] Light and dark: every word and every icon can be read.
-- [ ] 200 %: no word is cut, no button or field covers another.
+- [ ] No word is "broken in two" in what the test prints, and "cut short" stands only beside text that can be read whole
+      somewhere else. At 200 % no button or field covers another.
 - [ ] Right to left: rows, icons and margins are mirrored. No `left:`, `right:`, `centerLeft` or `EdgeInsets.fromLTRB`
       with two different sides; use `EdgeInsetsDirectional`, `AlignmentDirectional` and `PositionedDirectional`.
 - [ ] 360 wide: nothing scrolls sideways that shouldn't. 1440 wide: no field, no row and no button runs the whole
       window's width.
-- [ ] Keyboard: Tab reaches every control in reading order, Enter or Space works it, Escape closes what opened.
+- [ ] Keyboard: the test prints every control, in reading order and with a name that says what it does. Enter or Space
+      works it, Escape closes what opened.
 - [ ] Every icon alone on a button has its name in `semanticLabel`.
 - [ ] What you painted yourself: nothing else shows it, and beside a chart of retro_desktop_ui it looks like one of them.
 - [ ] The ten rules above, each with its check.

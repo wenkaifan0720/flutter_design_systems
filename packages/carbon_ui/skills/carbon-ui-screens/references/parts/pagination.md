@@ -18,6 +18,8 @@ Pagination divides a long list into numbered pages.
 - `required ValueChanged<int>? onPageChanged`: Called with the number of the page that is chosen; null disables it.
 - `int itemsShown = 10`: How many numbers show at most.
 
+Has to be true: `pageCount >= 1`; `page >= 1 && page <= pageCount`; `itemsShown >= 4`.
+
 ## Browse result pages
 
 Move between three pages of notes. Each has a title of its own, shown with the number of the page.

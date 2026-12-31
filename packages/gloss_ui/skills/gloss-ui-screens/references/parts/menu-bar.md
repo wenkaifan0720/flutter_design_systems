@@ -18,22 +18,13 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 ## Its pieces
 
-`GlossMenuBarMenu(label, items, …)`
+`GlossMenuBarMenu(label, items, …)`: One menu of a `GlossMenuBar`.
 
 - `Widget label`: What the bar says.
 - `List<GlossMenuItem> items`: Its rows.
 - `String? semanticLabel`: The name for a screen reader, where the label isn't text.
 
-`GlossMenuItem(…)`
-
-- `required Widget label`: What the row says.
-- `String? semanticLabel`: The name for a screen reader, where the label isn't text.
-- `Widget? leading`: Custom leading adornment.
-- `required VoidCallback? onPressed`: Called when pressed, after the menu closes; null disables the row.
-- `Widget? icon`: An icon before the label; an `Icon` takes the row's size and colour.
-- `bool? checked`: Whether it is the option in use, which shows a check mark; null when it isn't an option.
-- `String? shortcut`: Its keyboard shortcut, shown at the end (⌘D).
-- `bool isDestructiveAction = false`: Whether it destroys something, which makes its text red.
+Used with it: [`GlossMenuItem`](menu.md).
 
 ## Run an editing command
 

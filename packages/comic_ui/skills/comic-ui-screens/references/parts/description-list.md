@@ -19,7 +19,7 @@ A description list sets labels and their values in pairs.
 
 ## Its pieces
 
-`ComicDescriptionItem(term, detail)`
+`ComicDescriptionItem(term, detail)`: A term with its description, in a `ComicDescriptionList`.
 
 - `Widget term`: What is described.
 - `Widget detail`: The description.

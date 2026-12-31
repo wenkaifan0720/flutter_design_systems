@@ -25,15 +25,17 @@ A bar chart compares amounts by the length of their bars.
 - `bool showTableToggle = false`: Whether there is a button below the chart that opens its values as a table.
 - `String? labelHeader`: The heading of the first column of that table, such as "Month"; null shows none.
 
+Has to be true: `height == null || height > 0`.
+
 ## Its pieces
 
-`LedgerChartBracket(first, last, text)`
+`LedgerChartBracket(first, last, text)`: A bracket over some of the bars of a `LedgerMonthBars`.
 
 - `int first`: The index of its first bar.
 - `int last`: The index of its last bar.
 - `String text`: The text.
 
-`LedgerChartMark(day, text, …)`
+`LedgerChartMark(day, text, …)`: A day on a chart with a text, such as a payday.
 
 - `int day`: The day of the month; in `LedgerMonthBars`, the index of a bar.
 - `String text`: The text.

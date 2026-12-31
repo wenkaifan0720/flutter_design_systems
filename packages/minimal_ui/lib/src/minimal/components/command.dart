@@ -142,7 +142,7 @@ class MinimalCommand extends StatefulWidget {
   /// Opens the palette over the app. It closes when a command is chosen, calls
   /// it, and returns it; null when nothing was chosen.
   ///
-  /// [title] is its name for a screen reader, [subtitle] a text above the
+  /// [title] is its name for a screen reader. [subtitle] is a text above the
   /// search field. The card around it uses [MinimalComponentThemes.dialog].
   static Future<MinimalCommandItem?> show(
     BuildContext context, {

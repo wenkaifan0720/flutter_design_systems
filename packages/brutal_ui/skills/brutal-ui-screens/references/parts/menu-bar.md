@@ -18,20 +18,12 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 ## Its pieces
 
-`BrutalMenuBarMenu(label, items)`
+`BrutalMenuBarMenu(label, items)`: A menu of a `BrutalMenuBar`.
 
 - `String label`: The name in the bar.
 - `List<BrutalMenuItem> items`: The items.
 
-`BrutalMenuItem(…)`
-
-- `required Widget label`: The label.
-- `required VoidCallback? onPressed`: Called when the item is chosen; null disables it.
-- `Widget? icon`: An icon before the label.
-- `bool? checked`: Whether the item is the current choice; its text is then bold, with a mark at the end.
-- `String? shortcut`: The shortcut shown at the end, as a text such as `⌘S`.
-- `MenuSerializableShortcut? activator`: The shortcut shown at the end when there is no `shortcut`, as the platform writes it: `⌘S` on a Mac and `Ctrl+S` elsewhere.
-- `bool isDestructiveAction = false`: Whether the item destroys something.
+Used with it: [`BrutalMenuItem`](split-button.md).
 
 ## Run an editing command
 

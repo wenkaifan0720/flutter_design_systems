@@ -11,17 +11,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 ## How it is made
 
-`PixelNavigationRail(…)`
-
-- `required List<PixelDestination> destinations`: The destinations, in order.
-- `required int selectedIndex`: The index of the selected destination.
-- `required ValueChanged<int> onDestinationSelected`: Called with the index of the destination the user pressed.
-- `bool extended = false`: Whether the labels are beside the icons, as in a sidebar.
-- `Widget? header`: Something above the destinations, such as the name of the app.
-- `Widget? action`: A button above the destinations, for the app's main action.
-- `Widget? footer`: Shown at the bottom.
-
-Used with it: [`PixelDestination`](page.md), [`PixelGapY`](page.md), [`PixelIcon`](drawn-in-pixels.md).
+With the constructors and parameters on the page [Navigation rail](navigation-rail.md): it is the same component.
 
 ## Choose from a sidebar
 

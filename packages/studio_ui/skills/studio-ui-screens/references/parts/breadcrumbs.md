@@ -17,7 +17,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 ## Its pieces
 
-`StudioCrumb(label, …)`
+`StudioCrumb(label, …)`: A page in a `StudioBreadcrumb`.
 
 - `Widget label`: Its label.
 - `VoidCallback? onPressed`: Called when it is pressed; null for the page the user is on.

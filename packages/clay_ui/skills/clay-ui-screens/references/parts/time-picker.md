@@ -19,9 +19,11 @@ A time picker takes a time of day.
 - `String? semanticLabel`: The name for a screen reader.
 - `String? errorText`: The error text under it.
 
+Has to be true: `minuteInterval > 0 && 60 % minuteInterval == 0`.
+
 ## Set a reminder time
 
-Move the reminder from 09:30 to another time. In some design systems the hour and the minutes are on the page, in others the picker opens from the time.
+Move the reminder from 09:30 to another time.
 
 ```dart
 import 'package:clay_ui/clay_ui.dart';

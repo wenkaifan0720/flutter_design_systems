@@ -24,7 +24,7 @@ A split button joins an action with a menu of its variants.
 
 ## Its pieces
 
-`CivicSplitAction(label, …)`
+`CivicSplitAction(label, …)`: An entry in the menu of a `CivicSplitButton`.
 
 - `String label`: The label.
 - `required VoidCallback? onPressed`: Called when it is picked, after the menu has closed; null disables it.

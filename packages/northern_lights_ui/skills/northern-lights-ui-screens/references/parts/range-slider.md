@@ -25,6 +25,8 @@ A range slider sets a lowest and a highest value on one track.
 - `ValueChanged<AuroraRangeValues>? onChangeStart`: Called when a drag starts.
 - `ValueChanged<AuroraRangeValues>? onChangeEnd`: Called when a drag ends.
 
+Has to be true: `min < max`.
+
 ## Choose a price range
 
 Move each end of the price filter. The lowest and the highest price are written out in dollars.

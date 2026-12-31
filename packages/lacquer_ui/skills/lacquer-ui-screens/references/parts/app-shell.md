@@ -12,27 +12,7 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 ## How it is made
 
-`LacquerScaffold(…)`
-
-- `required List<LacquerDestination> destinations`: The destinations, in order.
-- `required int selectedIndex`: The index of the selected destination.
-- `required ValueChanged<int> onDestinationSelected`: Called with the index of the pressed destination.
-- `required Widget body`: The current page; null with `LacquerScaffold.branches`.
-- `Widget? header`: Something at the top of the drawer, such as the name of the app.
-- `Widget? sideFooter`: Something at the bottom of the sidebar, such as the user's account.
-- `bool showNavigation = true`: Whether the bar at the bottom of a phone shows.
-- `RawNavigationModeForWidth modeForWidth = LacquerScaffold.modeFor`: Which navigation shows at which width.
-
-`LacquerScaffold.branches(…)`: Navigation that keeps a stack of pages for each destination. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
-
-## Its pieces
-
-`LacquerDestination(…)`
-
-- `required Widget icon`: The icon.
-- `required Widget label`: The label.
-
-Used with it: [`LacquerScreen`](page.md).
+With the constructors and parameters on the page [Navigation drawer](navigation-drawer.md): it is the same component.
 
 ## Navigate a workspace
 

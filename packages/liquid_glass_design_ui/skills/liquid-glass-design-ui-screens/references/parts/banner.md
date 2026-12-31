@@ -23,7 +23,7 @@ A banner is a message in the page that stays while it matters.
 - `EdgeInsetsGeometry margin = const EdgeInsets.fromLTRB(16, 4, 16, 8)`: The space around it.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
-Used with it: [`GlassButton`](icon-button.md).
+Used with it: [`GlassButton`](button.md).
 
 ## Show a connection change
 

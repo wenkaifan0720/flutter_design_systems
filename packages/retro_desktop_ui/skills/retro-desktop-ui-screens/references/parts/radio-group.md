@@ -25,7 +25,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 ## Its pieces
 
-`RetroDesktopRadio<T>(value, label, …)`
+`RetroDesktopRadio<T>(value, label, …)`: An option of a `RetroDesktopRadioGroup`.
 
 - `T value`: Its value.
 - `String label`: Its label.

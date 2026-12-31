@@ -18,7 +18,7 @@ A description list sets labels and their values in pairs.
 
 ## Its pieces
 
-`SketchDescription(term, description)`
+`SketchDescription(term, description)`: A term with its value in a `SketchDescriptionList`.
 
 - `String term`: The term.
 - `String description`: What it is.

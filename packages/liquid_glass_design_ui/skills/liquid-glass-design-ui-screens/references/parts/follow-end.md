@@ -24,7 +24,7 @@ A followed list stays at its newest row while rows come in, and lets go as soon 
 - `EdgeInsetsGeometry? margin`: How far the button is from the edges of the list.
 - `Brightness? brightness`: Light or dark glass; the platform's when null.
 
-Used with it: [`GlassButton`](icon-button.md).
+Used with it: [`GlassButton`](button.md).
 
 ## Read messages as they come
 

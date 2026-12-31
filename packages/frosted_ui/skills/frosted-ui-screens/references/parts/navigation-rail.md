@@ -21,9 +21,11 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 - `Widget? trailing`: What is at the bottom.
 - `String? semanticLabel`: Its name for a screen reader.
 
+Has to be true: `selectedIndex == null || selectedIndex >= 0`.
+
 ## Its pieces
 
-`FrostedNavItem(icon, label, …)`
+`FrostedNavItem(icon, label, …)`: A page of the navigation, for the bar at the bottom and for the sidebar: an `icon`, a `label`, and perhaps a `selectedIcon`.
 
 - `Widget icon`: Its icon.
 - `Widget label`: Its name.

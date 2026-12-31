@@ -19,11 +19,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 - `String? title`: A title above the actions.
 - `String? message`: A text below the title.
 - `String? cancelLabel`: The label of the cancel button.
-- `double? dialogFrom = 600`
+- `double? dialogFrom = 600`: From a window width of `dialogFrom` it is a dialog; with null it always comes from the bottom.
 
 ## Its pieces
 
-`Fluent2ActionSheetAction<T>(value, label, …)`
+`Fluent2ActionSheetAction<T>(value, label, …)`: An action of a `Fluent2ActionSheet`.
 
 - `T value`: The value it stands for.
 - `String label`: The label.

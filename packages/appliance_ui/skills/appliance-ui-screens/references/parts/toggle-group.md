@@ -23,7 +23,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 ## Its pieces
 
-`ApplianceToggleOption<T>(…)`
+`ApplianceToggleOption<T>(…)`: An option of an `ApplianceToggleGroup`.
 
 - `required T value`: The value it stands for.
 - `required Widget label`: Its label: a `Text` or any widget.

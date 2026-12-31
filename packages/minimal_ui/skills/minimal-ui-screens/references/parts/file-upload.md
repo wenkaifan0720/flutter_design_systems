@@ -20,7 +20,7 @@ A file upload takes a file from someone’s device.
 
 ## Its pieces
 
-`MinimalUploadFile(…)`
+`MinimalUploadFile(…)`: A file in the list of a `MinimalFileUpload`.
 
 - `required String name`: Its name.
 - `int? bytes`: Its size in bytes; null doesn't show it.

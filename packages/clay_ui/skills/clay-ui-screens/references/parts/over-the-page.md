@@ -6,10 +6,10 @@ Shows a dialog and gives back its answer.
 
 `showClayDialog<T>(…)` gives `Future<T?>`: Shows a dialog over the page and completes with the value it is closed with.
 
-- `required BuildContext context`
-- `required WidgetBuilder builder`
-- `bool isAlert = false`
-- `bool? barrierDismissible`
+- `required BuildContext context`: A context inside the app.
+- `required WidgetBuilder builder`: Builds what it shows.
+- `bool isAlert = false`: Whether a screen reader reads it as a warning.
+- `bool? barrierDismissible`: Whether a press outside closes it.
 
 ## `ClayDialogAction`
 
@@ -34,7 +34,7 @@ Commands on a right click or a long press.
 
 ## Its pieces
 
-`ClayMenuItem(…)`
+`ClayMenuItem(…)`: An item of a `ClayMenu` or a `ClayContextMenu`.
 
 - `required Widget label`: The label.
 - `required VoidCallback? onPressed`: Called when it is chosen; null disables it.

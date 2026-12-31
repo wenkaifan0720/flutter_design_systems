@@ -19,6 +19,8 @@ Step progress shows the steps of a task and which one people are at.
 - `required Widget name`: The name of the whole task, for a screen reader.
 - `Widget? phase`: The name of the current step, shown above the steps; `name` when null.
 
+Has to be true: `count > 0`; `currentStep >= 0`; `currentStep < count`.
+
 Used with it: [`ComicButton`](button.md).
 
 ## Review an order

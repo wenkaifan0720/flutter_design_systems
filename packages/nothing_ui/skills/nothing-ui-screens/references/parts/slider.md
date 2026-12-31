@@ -31,7 +31,9 @@ A slider sets a value by moving a handle along a track.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
-`NothingSlider.steps(…)`: A row of `divisions` short bars, which are filled up to `value`.
+Has to be true: `min < max`.
+
+`NothingSlider.steps(…)`: A row of `divisions` short bars, which are filled up to `value`. Needs `divisions`.
 
 `NothingSlider.thick(…)`: A high bar that is filled up to `value`. Also takes `Widget? icon`. Without `stepButtons`, `decreaseLabel`, `increaseLabel`.
 

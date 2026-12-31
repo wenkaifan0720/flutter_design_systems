@@ -23,14 +23,14 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 ## Its pieces
 
-`HyperDestination(…)`
+`HyperDestination(…)`: A destination of a `HyperScaffold`, such as "Today".
 
 - `required Widget icon`: The icon, a filled one.
 - `required String label`: The label.
 - `String? badge`: A short number: on the icon in the bar of a phone, and after the label in the sidebar.
 - `String? badgeLabel`: What a screen reader says for `badge`, such as "3 unread"; null reads the badge.
 
-`HyperIcon(icon, …)`
+`HyperIcon(icon, …)`: Shows a `HyperIconData` in the size and colour of the `IconTheme`.
 
 - `HyperIconData icon`: The icon.
 - `double? size`: Its size; null takes that of the `IconTheme`.

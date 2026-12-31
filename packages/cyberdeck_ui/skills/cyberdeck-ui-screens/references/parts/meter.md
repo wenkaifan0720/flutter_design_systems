@@ -19,7 +19,15 @@ A meter shows how much of a limited amount is in use.
 - `double warningAt = 0.7`: The value from which it has the colour `CyberdeckColors.warning`.
 - `double dangerAt = 0.9`: The value from which it has the colour `CyberdeckColors.danger`.
 
-`CyberdeckMeter.parts(…)`: A meter with a piece for each of `parts`, and their names and values below it. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `warningAt`, `dangerAt`.
+`CyberdeckMeter.parts(…)`: A meter with a piece for each of `parts`, and their names and values below it. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Needs `label`. Without `value`, `warningAt`, `dangerAt`.
+
+## Its pieces
+
+`RawMeterPart(label, value, …)`: A section of a `RawPartsMeter`, such as "Photos" on a disk.
+
+- `String label`: The name, such as "Photos".
+- `double value`: The size, in the same unit as `RawPartsMeter.total`.
+- `Color? color`: The colour; null lets the design system choose one.
 
 Used with it: [`CyberdeckButton`](button.md).
 

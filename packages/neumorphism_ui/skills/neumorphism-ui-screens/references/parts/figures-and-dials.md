@@ -21,6 +21,8 @@ A few small figures, each in a well.
 - `double gap = 10`: The space between them.
 - `double side = 14`: The space at the sides of each number.
 
+Has to be true: `gap >= 0`; `side >= 0`.
+
 ## `NeumorphicDial`
 
 The knob a page is about: something is set on it.
@@ -75,6 +77,8 @@ The small dial, to show or set one value beside others.
 - `bool live = false`: Whether it has the accent colour, for something that is on.
 - `double size = 104`: The width and height.
 
+Has to be true: `min < max`; `size > 0`.
+
 ## `NeumorphicColumnBars`
 
 A few periods as bars in a well, the current one in the accent.
@@ -92,6 +96,8 @@ A few periods as bars in a well, the current one in the accent.
 - `String? semanticSummary`: A sentence on what the data shows, for a screen reader; null says which column is the current one, with its forecast.
 - `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
 - `String? labelHeader`: The heading of the table's first column, such as "Month".
+
+Has to be true: `(now ?? 0) >= 0`.
 
 ## `NeumorphicShareBars`
 
@@ -114,6 +120,8 @@ Three shapes that tell kinds apart without a colour.
 - `NeumorphicMarkShape shape`: The shape.
 - `double size = 10`: The width and height.
 
+Has to be true: `size > 0`.
+
 ## `NeumorphicMonogram`
 
 Initials on a raised cap: a person.
@@ -124,6 +132,8 @@ Initials on a raised cap: a person.
 - `double size = 36`: The width and height.
 - `bool led = false`: Whether it has an LED, such as for a person who is online.
 
+Has to be true: `size > 0`.
+
 ## `NeumorphicLed`
 
 A small lit point: this is on.
@@ -132,18 +142,22 @@ A small lit point: this is on.
 
 - `double size = 8`: The width and height.
 
+Has to be true: `size > 0`.
+
 ## Its pieces
 
 `NeumorphicMarkShape`: `solid`, `ring`, `half`
 
-`NeumorphicShare(label, figure, share)`
+`NeumorphicShare(label, figure, share)`: A row of a `NeumorphicShareBars`.
 
 - `String label`: The label.
 - `String figure`: The value as a text.
 - `double share`: Its share of the whole, from 0 to 1.
 
-`NeumorphicStat(…)`
+`NeumorphicStat(…)`: A number in a `NeumorphicStats`.
 
 - `required Widget label`: What the number is.
 - `required Widget value`: The number, usually a `Text`.
 - `Widget? unit`: The unit after the number.
+
+`RawChartInteraction`: `tapAndDrag`, `tapOnly`, `dragOnly`, `hoverOnly`

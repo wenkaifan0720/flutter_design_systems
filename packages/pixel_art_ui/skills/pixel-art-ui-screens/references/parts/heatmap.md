@@ -30,7 +30,7 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 
 ## Its pieces
 
-`PixelRamp(…)`
+`PixelRamp(…)`: The colours of one kind of surface: the surface itself (`face`), lighter and darker ones for its edges, its outline, and the text on it (`onFace`).
 
 - `required Color light`: The light edges at the top and the start.
 - `required Color face`: The surface.

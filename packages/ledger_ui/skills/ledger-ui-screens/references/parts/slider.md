@@ -28,6 +28,8 @@ A slider sets a value by moving a handle along a track.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `MouseCursor? mouseCursor`: The mouse cursor; null is a pointing hand on the line, and a grabbing one on the thumb.
 
+Has to be true: `max > min`; `divisions == null || divisions > 0`.
+
 ## Set the volume
 
 Move the handle, and the volume changes in steps of five.

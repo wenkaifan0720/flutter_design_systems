@@ -22,7 +22,11 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `ValueChanged<int>? onDestinationSelected`: Called with the page that is chosen.
 - `Widget? title`: The title of the side bar on a wide window.
 
-`TermScaffold.branches(…)`: A frame whose `destinations` each keep their own pages. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
+`TermScaffold.branches(…)`: A frame whose `destinations` each keep their own pages. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Needs `destinations`, `selectedIndex`, `onDestinationSelected`. Without `body`.
+
+## Its pieces
+
+`RawBranchBackBehavior`: `firstDestination`, `history`, `none`
 
 Used with it: [`TermNavigationDestination`](screen.md), [`TermScreen`](screen.md).
 

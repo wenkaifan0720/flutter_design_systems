@@ -37,7 +37,7 @@ The app itself: theme, dark theme, background, toasts, page motion.
 - `String? restorationScopeId`: The id of the restoration scope, as `WidgetsApp.restorationScopeId`.
 - `ScrollBehavior? scrollBehavior`: How lists scroll and with which devices they can be dragged.
 
-`FrostedApp.router(…)`: An app with a `Router`, as `WidgetsApp.router`. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`FrostedApp.router(…)`: An app with a `Router`, as `WidgetsApp.router`. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`. Has to be true: `routerDelegate != null || routerConfig != null`.
 
 ## `FrostedScaffold`
 
@@ -98,9 +98,19 @@ The app's name at the head of the sidebar.
 - `Widget glyph = const Icon(FrostedGlyphs.triangle)`: The icon on the mark.
 - `Widget? logo`: The logo of your app instead of the mark, 28 wide and high; null draws the mark with `glyph`.
 
+## `FrostedErrorState`
+
+A pane that says what couldn't be loaded, with a button to try again.
+
+`FrostedErrorState(…)`
+
+- `required Widget title`: What went wrong, in short.
+- `Widget? message`: A sentence that helps.
+- `VoidCallback? onRetry`: Called by the button "Try again"; null leaves it out.
+
 ## Its pieces
 
-`FrostedDensity(…)`
+`FrostedDensity(…)`: How close the controls are, like Material's `VisualDensity`.
 
 - `double horizontal = 0`: The steps for the padding at the sides.
 - `double vertical = 0`: The steps for the height.

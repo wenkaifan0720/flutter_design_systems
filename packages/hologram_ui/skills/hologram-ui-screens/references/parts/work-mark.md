@@ -18,6 +18,10 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 - `double size = 20`: The width and height with a normal text size.
 - `String? semanticLabel`: What a screen reader says; null says the state in the user's language, and an empty text nothing.
 
+## Its pieces
+
+`RawWorkState`: `waiting`, `working`, `needsYou`, `paused`, `done`, `failed`
+
 Used with it: [`HologramButton`](button.md), [`HologramListRow`](list-row.md).
 
 ## Watch an upload

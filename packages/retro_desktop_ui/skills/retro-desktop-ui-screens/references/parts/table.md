@@ -22,7 +22,7 @@ A table sets the same facts of several items side by side.
 
 ## Its pieces
 
-`RetroDesktopTableColumn(label, …)`
+`RetroDesktopTableColumn(label, …)`: A column of a `RetroDesktopTable`.
 
 - `String label`: Its label.
 - `double? width`: Its width; null takes a share of the space that is left, by `flex`.

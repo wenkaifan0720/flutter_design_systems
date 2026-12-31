@@ -19,7 +19,7 @@ A description list sets labels and their values in pairs.
 
 ## Its pieces
 
-`NeumorphicDescription(…)`
+`NeumorphicDescription(…)`: A term with its value in a `NeumorphicDescriptionList`.
 
 - `required Widget term`: The term.
 - `required Widget details`: The value, usually a `Text`.

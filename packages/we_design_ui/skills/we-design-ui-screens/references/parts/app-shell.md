@@ -25,6 +25,10 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `WeScaffold.branches(…)`: A frame in which each destination has a `Navigator` of its own. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `WeBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 
+## Its pieces
+
+`RawNavigationMode`: `bar`, `rail`, `sidebar`, `top`
+
 Used with it: [`WeAvatar`](avatar.md), [`WeDestination`](page.md), [`WeIcon`](page.md).
 
 ## Navigate a workspace

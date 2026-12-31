@@ -24,7 +24,7 @@ A file upload takes a file from someone’s device.
 
 ## Its pieces
 
-`StudioFile(…)`
+`StudioFile(…)`: A file in a `StudioFileDrop`.
 
 - `required String name`: The name.
 - `required int bytes`: The size in bytes.

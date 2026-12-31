@@ -17,7 +17,7 @@ A counter rolls from one number to the next, digit by digit.
 - `String Function(num)? format`: Writes the number, such as with a unit; as the app's language does when null.
 - `TextStyle? textStyle`: The text style, over the `DefaultTextStyle`.
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md).
 
 ## Choose tickets
 

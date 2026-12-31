@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`PixelTimelineEntry(…)`
+`PixelTimelineEntry(…)`: One entry of a `PixelTimeline`.
 
 - `required String title`: The title.
 - `String? subtitle`: A line under the title.

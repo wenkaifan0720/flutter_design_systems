@@ -26,7 +26,7 @@ Tabs switch between the sections of one page.
 
 ## Its pieces
 
-`Fluent2Tab(label, …)`
+`Fluent2Tab(label, …)`: A tab with an icon, or one that can't be selected, for `Fluent2TabList.items`.
 
 - `String label`: The label.
 - `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.

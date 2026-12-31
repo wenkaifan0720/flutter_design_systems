@@ -26,7 +26,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 ## Its pieces
 
-`StreamlineSelectItem<T>(…)`
+`StreamlineSelectItem<T>(…)`: One option of a `StreamlineSelect`.
 
 - `required T value`: The value it stands for.
 - `required String label`: Its label.

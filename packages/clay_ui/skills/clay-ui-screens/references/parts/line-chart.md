@@ -27,6 +27,13 @@ A line chart shows how a value rises and falls over time.
 - `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
 - `String? labelHeader`: The heading of the first column of the table, such as "Month"; null shows none.
 
+## Its pieces
+
+`RawChartPointRef(series, index)`: A point in a chart, by its series and its place in it.
+
+- `int series`: The place of the series in `RawChart.series`.
+- `int index`: The place of the point in its series.
+
 Used with it: [`ClayButton`](button.md).
 
 ## Compare daily balances

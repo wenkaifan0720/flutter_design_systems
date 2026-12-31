@@ -22,6 +22,8 @@ A disclosure hides a detail under a line that opens it.
 - `int? headingLevel`: The level of its heading for a screen reader, from 1 to 6.
 - `String? semanticLabel`: The name for a screen reader; null reads the `title`.
 
+Has to be true: `headingLevel == null || (headingLevel >= 1 && headingLevel <= 6)`.
+
 ## Read pickup instructions
 
 Open Pickup instructions to find the collection point. Close the section and the instructions disappear.

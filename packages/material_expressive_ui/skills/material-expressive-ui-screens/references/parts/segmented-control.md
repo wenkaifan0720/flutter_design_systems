@@ -23,7 +23,7 @@ A segmented control is a row of short options, one of which is always on.
 
 ## Its pieces
 
-`ExpressiveButtonSegment<T>(value, label, …)`
+`ExpressiveButtonSegment<T>(value, label, …)`: One option of an `ExpressiveSegmentedButton`.
 
 - `T value`: The value it stands for.
 - `Widget label`: The label.

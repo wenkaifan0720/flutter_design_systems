@@ -19,6 +19,8 @@ Circular progress shows in a small space that a task is running.
 - `Color? color`: Its colour; when null, the style's `sideColor`, or else `LacquerColors.accent`.
 - `String? semanticLabel`: The name for a screen reader; "Loading" in the app's language when null.
 
+Has to be true: `value == null || (value >= 0 && value <= 1)`.
+
 Used with it: [`LacquerButton`](button.md).
 
 ## Sync a folder

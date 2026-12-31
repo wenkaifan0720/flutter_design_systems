@@ -1,5 +1,10 @@
 ## 1.3.0
 
+### Added
+
+- The skill `one-design-ui-screens` has a page on forms: how to say what is wrong, what shows while it is sent and when that
+  fails, and a whole form to start from.
+
 ### Fixed
 
 - Enter in a `OneCombobox` or a `OneTagInput` chooses an option and leaves the focus in the field, so that you can type

@@ -18,11 +18,13 @@ Pagination divides a long list into numbered pages.
 - `ValueChanged<int>? onChanged`: Called with the page that is pressed; null disables it.
 - `String? semanticLabel`: The name for a screen reader; null says "Pages" in the app's language.
 
+Has to be true: `count > 0`; `page >= 0 && page < count`.
+
 `RetroDesktopPagination.shown(count, page, …)` gives `List<int?>`: The pages that get a button, with null where some are left out.
 
 - `int count`: How many pages there are.
 - `int page`: The open page; the first is 0.
-- `int most = 7`
+- `int most = 7`: `most` is how many places there are.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

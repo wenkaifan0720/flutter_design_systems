@@ -16,6 +16,8 @@ An avatar stands for a person, with a photo or initials.
 - `required String name`: The person's name.
 - `int lines = 1`: Its height, in lines of the grid.
 
+Has to be true: `lines >= 1`.
+
 Used with it: [`TermButton`](button.md).
 
 ## Switch reviewers

@@ -22,9 +22,11 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `String? semanticLabel`: The name for a screen reader; null uses a text in the user's language.
 - `double width = 280`: The width.
 
+Has to be true: `selectedIndex >= 0`; `width > 0`.
+
 ## Its pieces
 
-`NeumorphicNavItem(…)`
+`NeumorphicNavItem(…)`: A destination in a navigation bar or a sidebar.
 
 - `required Widget label`: The label.
 - `required Widget icon`: The icon.

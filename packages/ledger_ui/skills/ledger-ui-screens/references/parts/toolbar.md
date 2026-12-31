@@ -18,11 +18,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 - `Axis direction = Axis.horizontal`: Whether they are side by side or below each other.
 - `RawToolbarOverflowBuilder? overflowBuilder`: Builds a button for the controls that don't fit, by their indexes in `children`; null makes the row scroll.
 
-## Its pieces
-
-`LedgerButtonSize`: `small`, `medium`, `large`
-
-Used with it: [`LedgerButton`](button.md), [`LedgerIconButton`](icon-button.md).
+Used with it: [`LedgerButton`](button.md), [`LedgerButtonSize`](button.md), [`LedgerIconButton`](icon-button.md).
 
 ## Format a note
 

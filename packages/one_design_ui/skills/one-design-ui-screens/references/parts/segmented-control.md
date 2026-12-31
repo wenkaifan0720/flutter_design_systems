@@ -22,7 +22,7 @@ A segmented control is a row of short options, one of which is always on.
 
 ## Its pieces
 
-`OneSegment<T>(…)`
+`OneSegment<T>(…)`: A segment of a `OneSegmentedButton` or an option of a `OneToggleGroup`.
 
 - `required T value`: The value it stands for.
 - `required String label`: Its label.

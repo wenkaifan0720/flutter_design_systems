@@ -25,7 +25,7 @@ A menu is a list of commands or choices that opens from a button.
 
 ## Its pieces
 
-`MinimalMenuItem(label, …)`
+`MinimalMenuItem(label, …)`: An item of a `MinimalMenu`.
 
 - `String label`: The label.
 - `Widget? labelWidget`: Something to show in place of `label`, which a screen reader still reads.

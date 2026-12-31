@@ -26,9 +26,17 @@ A meter shows how much of a limited amount is in use.
 - `SpectrumStaticColor? staticColor`: White or black, for a meter on a picture or a coloured background.
 - `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
 
+Has to be true: `min < max`.
+
 `SpectrumMeter.parts(…)`: A meter for several `parts` of a whole, such as what fills a disk. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `min`, `max`, `low`, `high`, `optimum`, `valueText`, `tone`, `staticColor`.
 
 ## Its pieces
+
+`RawMeterPart(label, value, …)`: A section of a `RawPartsMeter`, such as "Photos" on a disk.
+
+- `String label`: The name, such as "Photos".
+- `double value`: The size, in the same unit as `RawPartsMeter.total`.
+- `Color? color`: The colour; null lets the design system choose one.
 
 `SpectrumSize`: `xs`, `s`, `m`, `l`, `xl`
 

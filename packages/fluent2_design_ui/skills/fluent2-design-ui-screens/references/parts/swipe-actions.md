@@ -21,7 +21,7 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 ## Its pieces
 
-`Fluent2SwipeAction(…)`
+`Fluent2SwipeAction(…)`: A button behind a row in `Fluent2SwipeActions`.
 
 - `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
 - `required String label`: The label.

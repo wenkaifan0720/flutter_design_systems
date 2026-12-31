@@ -29,7 +29,7 @@ A stat tile shows one figure with its name, and often its change.
 
 ## Its pieces
 
-`Fluent2StatDelta(text, …)`
+`Fluent2StatDelta(text, …)`: How a number has changed.
 
 - `String text`: The text.
 - `Widget? child`: Shown instead of `text`, which still names it for a screen reader.

@@ -43,6 +43,8 @@ A text field takes an answer of a few words on one line.
 - `String? suggestion`: The whole text with a suggestion for how it goes on, which is grey after the cursor; null for none.
 - `TextDirection? textDirection`: The direction of the text; null uses that of the page.
 
+Has to be true: `labelText != null || label != null`.
+
 Used with it: [`FrostedButton`](button.md).
 
 ## Name a draft

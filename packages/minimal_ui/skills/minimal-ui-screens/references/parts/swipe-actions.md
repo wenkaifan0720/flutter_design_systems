@@ -21,7 +21,7 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 ## Its pieces
 
-`MinimalSwipeAction(label, …)`
+`MinimalSwipeAction(label, …)`: An action behind a row, for `MinimalSwipeActions`.
 
 - `String label`: The label.
 - `required VoidCallback onPressed`: Called when pressed; the row then closes.

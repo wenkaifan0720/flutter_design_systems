@@ -17,6 +17,8 @@ A tooltip is a few words that show while someone points at a control or reaches 
 - `Widget? richMessage`: Shown instead of `message`, such as a `Text.rich`.
 - `required Widget child`: The control.
 
+Has to be true: `message != null || richMessage != null`.
+
 Used with it: [`PixelButton`](button.md).
 
 ## Explain a bookmark

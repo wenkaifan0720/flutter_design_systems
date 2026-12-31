@@ -23,12 +23,18 @@ A colour picker takes a colour and shows its hex code.
 - `String? errorText`: The error text; null when there is no error.
 - `String? hexLabel`: The label of the field for the code; `CivicLocalizations.hexCodeLabel` when null.
 
+Has to be true: `swatches.length > 0 || showCustom`; `controller == null || value == null`.
+
 ## Its pieces
 
-`CivicColorSwatch(color, name)`
+`CivicColorSwatch(color, name)`: A colour with a name for a `CivicColorPicker`.
 
 - `Color color`: The colour.
 - `String name`: The name, shown beside it.
+
+`RawColorController(initial)`: Holds the colour of a picker, and keeps the hue when the colour is a grey.
+
+- `Color initial = const Color(0xFF000000)`: A controller that starts with `initial`.
 
 ## Choose a colour
 

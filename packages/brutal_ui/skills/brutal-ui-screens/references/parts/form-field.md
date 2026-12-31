@@ -24,7 +24,7 @@ A form field puts a label, a hint and an error message around one input.
 - `bool enabled = true`: Whether the component is enabled.
 - `bool? mergeSemantics`: Whether a screen reader gets the texts and the component as one: true always, false never.
 
-Used with it: [`BrutalTextField`](text-area.md).
+Used with it: [`BrutalTextField`](text-field.md).
 
 ## Name a project
 

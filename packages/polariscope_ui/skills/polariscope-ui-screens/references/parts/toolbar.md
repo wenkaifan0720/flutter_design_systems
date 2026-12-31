@@ -22,7 +22,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 ## Its pieces
 
-`PolariscopeToolbarDivider(…)`
+`PolariscopeToolbarDivider(…)`: A line between the groups of a `PolariscopeToolbar`.
 
 - `Axis direction = Axis.horizontal`: The toolbar's direction.
 

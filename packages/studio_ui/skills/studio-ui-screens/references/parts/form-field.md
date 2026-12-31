@@ -24,7 +24,7 @@ A form field puts a label, a hint and an error message around one input.
 - `bool enabled = true`: Whether it can be used.
 - `bool? mergeSemantics`: Whether `child` is one control named by the label (true), or a group of controls that keep their own names (false).
 
-Used with it: [`StudioTextField`](text-area.md).
+Used with it: [`StudioTextField`](text-field.md).
 
 ## Name a project
 

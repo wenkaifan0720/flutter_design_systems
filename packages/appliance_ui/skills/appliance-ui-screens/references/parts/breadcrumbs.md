@@ -18,7 +18,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 ## Its pieces
 
-`ApplianceCrumb(label, …)`
+`ApplianceCrumb(label, …)`: A page of an `ApplianceBreadcrumb`.
 
 - `Widget label`: The label: a `Text` or any widget.
 - `VoidCallback? onPressed`: Called when it is pressed; null for the current page.

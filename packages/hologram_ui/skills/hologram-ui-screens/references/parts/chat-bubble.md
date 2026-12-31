@@ -25,7 +25,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 ## Its pieces
 
-`HologramContextMenu(…)`
+`HologramContextMenu(…)`: A menu for `child` that opens with a right click, a long press, the menu key or Shift+F10.
 
 - `required List<RawMenuEntry> entries`: The entries, dividers and submenus.
 - `required Widget child`: The widget that opens it.
@@ -35,7 +35,7 @@ Used with it: [`HologramButton`](button.md), [`HologramIconButton`](icon-button.
 
 ## Read a conversation
 
-Ana sends two messages, then you reply twice. Your second reply was not sent and offers Try again. In some design systems the example also has a menu on each message, which opens with a long press or a right click: Copy, Reply, Delete, and Try again for the one that failed.
+Ana sends two messages, then you reply twice. Your second reply was not sent and offers Try again. If a message has a menu, a long press or a right click opens it: Copy, Reply, Delete, and Try again for the one that failed.
 
 ```dart
 import 'package:flutter/services.dart';

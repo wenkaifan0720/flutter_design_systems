@@ -23,11 +23,13 @@ A meter shows how much of a limited amount is in use.
 - `Widget? budgetLabel`: The text below the line of the budget.
 - `String? semanticLabel`: The name for a screen reader, which adds the share; null takes `LedgerLocalizations.spent`.
 
+Has to be true: `ratio >= 0`.
+
 ## Its pieces
 
 `LedgerGaugeTone`: `ink`, `accent`
 
-`LedgerStackBar(…)`
+`LedgerStackBar(…)`: A bar divided into shares, with a legend if they have names.
 
 - `required List<LedgerStackPart> parts`: The shares: all with a name, or none.
 - `double? total`: The whole; null is the sum of the `parts`.
@@ -37,7 +39,9 @@ A meter shows how much of a limited amount is in use.
 - `ValueChanged<int?>? onActivePartChanged`: Called with the index of the share that is picked, with the number of `parts` for what is left, or with null when none is.
 - `String? semanticLabel`: The name for a screen reader; null takes `LedgerLocalizations.allocation`.
 
-`LedgerStackPart(value, tone)`
+Has to be true: `total == null || total > 0`.
+
+`LedgerStackPart(value, tone)`: One of the shares in a `LedgerStackBar`.
 
 - `double value`: Its value; the shares divide the bar by it.
 - `LedgerStackTone tone`: Its pattern; null takes the next one.

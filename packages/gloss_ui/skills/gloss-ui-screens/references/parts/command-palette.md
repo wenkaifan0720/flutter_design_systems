@@ -21,7 +21,7 @@ A command palette finds a command by its name and runs it.
 
 ## Its pieces
 
-`GlossCommand(…)`
+`GlossCommand(…)`: One command of a `GlossCommandPalette`.
 
 - `required Widget label`: What it says.
 - `String? semanticLabel`: The name for a screen reader, where the label isn't text.

@@ -20,6 +20,16 @@ A popover is a small panel beside the thing that opened it.
 - `double width = 300`: The width.
 - `bool alignEnd = false`: Whether it lines up with the end of the button instead of its start, as for a button at the end of a page.
 
+## Its pieces
+
+`RawOverlayAnchor(…)`: What `RawPopover.anchorBuilder` gets to open and close the popover.
+
+- `required MenuController controller`: The popover's controller.
+- `required bool isOpen`: Whether the popover is open; false as soon as it begins to close.
+- `required VoidCallback open`: Opens it.
+- `required VoidCallback close`: Closes it.
+- `required VoidCallback toggle`: Opens or closes it.
+
 Used with it: [`ApplianceButton`](button.md).
 
 ## Read sharing details

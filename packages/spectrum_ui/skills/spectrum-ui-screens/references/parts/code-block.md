@@ -13,7 +13,7 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 
 `SpectrumCodeBlock(code, …)`
 
-- `String code`
+- `String code`: A block with `code`.
 - `String? label`: A title, such as the language or the name of the file.
 - `bool lineNumbers = false`: Whether the lines have numbers.
 - `bool wrap = false`: Whether long lines wrap; when false, they scroll sideways.

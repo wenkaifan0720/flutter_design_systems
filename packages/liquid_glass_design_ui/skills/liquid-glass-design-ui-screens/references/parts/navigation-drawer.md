@@ -26,7 +26,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 ## Its pieces
 
-`GlassSidebarItem<T>(…)`
+`GlassSidebarItem<T>(…)`: One place in a `GlassSidebar`: its icon and its name.
 
 - `required T value`: What choosing it chooses.
 - `required Widget icon`: Its icon, in the accent, white while it is chosen.
@@ -35,7 +35,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `bool enabled = true`: Whether it can be chosen; faint where not.
 - `String? semanticLabel`: What a screen reader calls it; its name when null.
 
-`GlassSidebarSection<T>(…)`
+`GlassSidebarSection<T>(…)`: Places of a `GlassSidebar` that belong together, under a heading.
 
 - `Widget? title`: Its heading; none when null.
 - `required List<GlassSidebarItem<T>> items`: Its places, in reading order.

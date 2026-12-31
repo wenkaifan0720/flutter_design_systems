@@ -6,10 +6,10 @@ Shows a dialog and gives back its answer.
 
 `showLacquerDialog<T>(…)` gives `Future<T?>`: Shows the dialog that `builder` builds.
 
-- `required BuildContext context`
-- `required WidgetBuilder builder`
-- `bool? barrierDismissible`
-- `bool isAlert = false`
+- `required BuildContext context`: A context inside the app.
+- `required WidgetBuilder builder`: Builds what it shows.
+- `bool? barrierDismissible`: Escape closes it, and so does a press outside, unless `barrierDismissible` is false.
+- `bool isAlert = false`: With `isAlert`, a screen reader reads it as an alert.
 
 ## `LacquerContextMenu`
 
@@ -25,7 +25,7 @@ Commands on a right click or a long press.
 
 ## Its pieces
 
-`LacquerMenuItem(…)`
+`LacquerMenuItem(…)`: An action in a menu.
 
 - `required Widget label`: Its label.
 - `required VoidCallback? onPressed`: Called when it is chosen; null disables it.

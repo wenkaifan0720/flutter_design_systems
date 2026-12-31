@@ -23,14 +23,14 @@ Step progress shows the steps of a task and which one people are at.
 
 ## Its pieces
 
-`AntStep(…)`
+`AntStep(…)`: A step of an `AntSteps`.
 
 - `required String title`: The title.
 - `String? description`: A text below the title.
 - `Widget? icon`: The icon, instead of the number.
 - `AntStepStatus? status`: The status.
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md).
 
 ## Review an order
 

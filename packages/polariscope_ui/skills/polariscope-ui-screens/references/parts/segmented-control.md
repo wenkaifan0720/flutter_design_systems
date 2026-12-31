@@ -22,7 +22,7 @@ A segmented control is a row of short options, one of which is always on.
 
 ## Its pieces
 
-`PolariscopeToggleOption<T>(…)`
+`PolariscopeToggleOption<T>(…)`: An option of a `PolariscopeSegmentedButton`.
 
 - `required T value`: The value that choosing it gives.
 - `required String label`: The label.

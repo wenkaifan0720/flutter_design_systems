@@ -19,11 +19,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 - `Widget? title`: A title above the actions.
 - `Widget? message`: A text below the title.
 - `String? cancelLabel`: The label of the cancel button.
-- `double? dialogFrom = 600`
+- `double? dialogFrom = 600`: The width of the window from which it is in the middle; null keeps it at the bottom.
 
 ## Its pieces
 
-`LacquerSheetAction<T>(…)`
+`LacquerSheetAction<T>(…)`: An action of `showLacquerActionSheet`.
 
 - `required Widget label`: Its label.
 - `required T value`: What the sheet returns when it is pressed.

@@ -20,7 +20,7 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 ## Its pieces
 
-`LacquerDestination(…)`
+`LacquerDestination(…)`: A destination of the app's navigation.
 
 - `required Widget icon`: The icon.
 - `required Widget label`: The label.

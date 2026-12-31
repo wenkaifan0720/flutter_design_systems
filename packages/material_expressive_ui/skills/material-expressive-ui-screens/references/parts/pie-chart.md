@@ -25,12 +25,14 @@ A pie or donut chart shows how a whole is divided.
 
 ## Its pieces
 
-`ExpressiveChartPoint(label, value, …)`
+`ExpressiveChartPoint(label, value, …)`: One value of a chart, with its `label`.
 
 - `String label`: The label below the chart.
 - `double value`: The value.
 - `double? at`: Where it is along the chart, such as the hour of a day; when null, its index.
 - `Color? color`: Its colour in a line chart, such as for a value that is too high; the line's when null.
+
+`RawChartInteraction`: `tapAndDrag`, `tapOnly`, `dragOnly`, `hoverOnly`
 
 Used with it: [`ExpressiveFilledButton`](button.md).
 

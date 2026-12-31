@@ -6,9 +6,9 @@ Shows a dialog and gives back its answer.
 
 `showBrutalDialog<T>(…)` gives `Future<T?>`: Shows the dialog of `builder`, usually a `BrutalDialog`, in the middle of the window over a darker page.
 
-- `required BuildContext context`
-- `required WidgetBuilder builder`
-- `bool barrierDismissible = true`
+- `required BuildContext context`: A context inside the app.
+- `required WidgetBuilder builder`: Builds what it shows.
+- `bool barrierDismissible = true`: Escape and the back button close it, and with `barrierDismissible` a tap outside it too.
 
 ## `BrutalDialogAction`
 
@@ -37,6 +37,8 @@ The sheet that showBrutalSheet raises: a title, its content, its foot.
 - `List<Widget>? slivers`: The content as slivers.
 - `List<Widget> footer = const []`: The widgets below the content, one under the other.
 
+Has to be true: `(child == null) != (slivers == null)`.
+
 ## `BrutalContextMenu`
 
 Commands on a right click or a long press.
@@ -49,7 +51,7 @@ Commands on a right click or a long press.
 
 ## Its pieces
 
-`BrutalMenuItem(…)`
+`BrutalMenuItem(…)`: An item of a `BrutalMenu`.
 
 - `required Widget label`: The label.
 - `required VoidCallback? onPressed`: Called when the item is chosen; null disables it.

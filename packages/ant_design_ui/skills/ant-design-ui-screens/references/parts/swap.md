@@ -18,7 +18,7 @@ A swap changes a word, an icon or another small piece where it stands, and its w
 - `required RawSwapBuilder<T> builder`: Builds the content for a value.
 - `AlignmentGeometry? alignment`: Where the content is while its size changes; when null, where the old one was.
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md).
 
 ## Follow a maker
 

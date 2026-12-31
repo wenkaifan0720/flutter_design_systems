@@ -27,7 +27,7 @@ Tabs switch between the sections of one page.
 
 `AntSize`: `small`, `middle`, `large`
 
-`AntTab(…)`
+`AntTab(…)`: A tab of an `AntTabs`.
 
 - `required String label`: The label.
 - `Widget? icon`: An icon before the label.

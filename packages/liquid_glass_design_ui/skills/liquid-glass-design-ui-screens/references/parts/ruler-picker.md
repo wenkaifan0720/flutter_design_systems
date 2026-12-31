@@ -31,6 +31,8 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
+Has to be true: `min < max`; `value >= min && value <= max`; `interval == null || interval > 0`; `majorEvery > 0`; `step == null || step > 0`; `origin == null || (origin >= min && origin <= max)`.
+
 ## Set your weight
 
 The scale starts at 68 kg. Drag it, or fling it and let it settle on a whole kilogram. With the picker focused, arrow keys move one kilogram and Page Up and Page Down ten.

@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`HologramTimelineEntry(…)`
+`HologramTimelineEntry(…)`: An entry of a `HologramTimeline`.
 
 - `required String title`: The title.
 - `String? subtitle`: The text below the title.

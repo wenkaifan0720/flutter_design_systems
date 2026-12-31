@@ -23,7 +23,7 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 ## Its pieces
 
-`HologramDestination(…)`
+`HologramDestination(…)`: A section of the app in the navigation, with an icon and a name.
 
 - `required Widget icon`: The icon.
 - `required String label`: The name.

@@ -22,6 +22,8 @@ A disclosure hides a detail under a line that opens it.
 - `Object? value`: What stands for it in a `ClayAccordion`.
 - `int? headingLevel`: The level of the title as a heading, from 1 to 6, for a screen reader.
 
+Has to be true: `headingLevel == null || (headingLevel >= 1 && headingLevel <= 6)`.
+
 ## Read pickup instructions
 
 Open Pickup instructions to find the collection point. Close the section and the instructions disappear.

@@ -22,7 +22,7 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 ## Its pieces
 
-`AntSwipeButton(…)`
+`AntSwipeButton(…)`: An action of an `AntSwipeAction`.
 
 - `required String label`: The label, also the name for a screen reader.
 - `required VoidCallback onPressed`: Called when it is pressed, and by a full swipe when it is at the edge.
@@ -31,7 +31,7 @@ Swipe actions are commands that appear when a row is pulled aside.
 - `bool danger = false`
 - `Widget? icon`
 
-Used with it: [`AntButton`](icon-button.md), [`AntListItem`](list-row.md).
+Used with it: [`AntButton`](button.md), [`AntListItem`](list-row.md).
 
 ## Archive a note
 

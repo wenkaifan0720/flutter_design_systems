@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`SketchTimelineEntry(…)`
+`SketchTimelineEntry(…)`: One entry of a `SketchTimeline`.
 
 - `required String title`: What happened.
 - `String? time`: The time, as text.

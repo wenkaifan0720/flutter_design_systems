@@ -11,24 +11,7 @@ A grouped list puts rows that belong together under one name.
 
 ## How it is made
 
-`CivicSummaryCard(…)`
-
-- `required Widget title`: The title.
-- `required Widget child`: The content, usually a `CivicSummaryList`.
-- `List<Widget> actions = const []`: Links after the title.
-
-## Its pieces
-
-`CivicSummaryRow(…)`
-
-- `required String label`: The label, such as "Date of birth".
-- `required Widget value`: The value.
-- `String? actionLabel`: The label of the link, such as "Change".
-- `String? actionSemanticLabel`: The name of the link for a screen reader, such as "Change your name"; `actionLabel` and `label` when null.
-- `VoidCallback? onActionPressed`: Called when the link is pressed.
-- `Uri? actionUrl`: The address of the page to change it, for the browser and a screen reader.
-
-Used with it: [`CivicSummaryList`](description-list.md).
+With the constructors and parameters on the page [Card](card.md): it is the same component.
 
 ## Choose a delivery channel
 

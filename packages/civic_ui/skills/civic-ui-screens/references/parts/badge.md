@@ -20,6 +20,8 @@ A count badge shows a small number beside a name or a symbol.
 - `bool needsAction = false`: Whether the user has to do something.
 - `int maxCount = 99`: The largest number shown; above it, "99+".
 
+Has to be true: `count >= 0 && maxCount > 0`.
+
 Used with it: [`CivicButton`](button.md).
 
 ## Read messages

@@ -201,7 +201,7 @@ class _TonightPageState extends State<TonightPage> {
 ## Choices
 
 | What the page is about (tonight's concert, the open question, the sum) | one `BrutalBlock(lead: true, color: theme.colors.lead)` with its largest words | a picture, or several coloured blocks |
-| One subject with its own content and acts | `BrutalBlock` without a colour | a `BrutalBlock` in a `BrutalBlock` |
+| One subject with its own content and acts | `BrutalBlock` without a colour | blocks inside blocks |
 | A headline figure | `BrutalStat`; two to four of them in a `Row`, all with the same parts | large text in a `BrutalBlock` |
 | Two or more tools side by side | `BrutalButtonGroup`: cells that share their rules | `BrutalIconButton`s in a `Row` |
 | A small whole number (places, copies) | `BrutalStepper` | `BrutalSlider` |

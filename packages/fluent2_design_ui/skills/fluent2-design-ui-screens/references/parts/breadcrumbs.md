@@ -20,7 +20,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 ## Its pieces
 
-`Fluent2BreadcrumbItem(label, …)`
+`Fluent2BreadcrumbItem(label, …)`: A page in a `Fluent2Breadcrumb`.
 
 - `String label`: The label.
 - `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.

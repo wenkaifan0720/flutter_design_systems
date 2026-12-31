@@ -26,7 +26,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 ## Its pieces
 
-`FrostedNavItem(icon, label, …)`
+`FrostedNavItem(icon, label, …)`: A page of the navigation, for the bar at the bottom and for the sidebar: an `icon`, a `label`, and perhaps a `selectedIcon`.
 
 - `Widget icon`: Its icon.
 - `Widget label`: Its name.

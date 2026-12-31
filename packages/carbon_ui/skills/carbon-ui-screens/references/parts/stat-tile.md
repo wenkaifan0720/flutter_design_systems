@@ -27,6 +27,12 @@ A stat tile shows one figure with its name, and often its change.
 - `String? historySummary`: What a screen reader reads for the chart, such as "rising for 6 weeks".
 - `VoidCallback? onPressed`: Called when pressed; null for a card that isn't a button.
 
+Has to be true: `change == null || trend != null`.
+
+## Its pieces
+
+`RawStatTrend`: `up`, `down`, `flat`
+
 ## Read the week's figures
 
 Three tiles. Revenue rose 12% on last month, a good change. Refunds fell 25%: a fall is good for refunds, so the tile shows it as good too. Focus time writes its units smaller beside the figure. Side by side the tiles are equally high and their numbers have one size; where there is no room, they go under each other.

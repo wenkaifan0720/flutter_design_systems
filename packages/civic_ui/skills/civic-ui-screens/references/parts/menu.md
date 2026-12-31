@@ -24,7 +24,7 @@ A menu is a list of commands or choices that opens from a button.
 
 ## Its pieces
 
-`CivicMenuItem<T>(…)`
+`CivicMenuItem<T>(…)`: A row of a `CivicMenu`.
 
 - `required T value`: The value for `CivicMenu.onSelected`.
 - `required String label`: The label.
@@ -35,6 +35,16 @@ A menu is a list of commands or choices that opens from a button.
 - `bool isDestructiveAction = false`: Whether the action is destructive, such as deleting.
 - `bool enabled = true`: Whether it can be pressed.
 - `bool startsGroup = false`: Whether a line above it starts a new group.
+
+`RawOverlayAnchor(…)`: What `RawPopover.anchorBuilder` gets to open and close the popover.
+
+- `required MenuController controller`: The popover's controller.
+- `required bool isOpen`: Whether the popover is open; false as soon as it begins to close.
+- `required VoidCallback open`: Opens it.
+- `required VoidCallback close`: Closes it.
+- `required VoidCallback toggle`: Opens or closes it.
+
+`RawPopoverAlign`: `start`, `center`, `end`
 
 Used with it: [`CivicButton`](button.md).
 

@@ -17,7 +17,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 ## Its pieces
 
-`LacquerCrumb(…)`
+`LacquerCrumb(…)`: A page in a `LacquerBreadcrumb`.
 
 - `required Widget label`: The label.
 - `VoidCallback? onPressed`: Called when pressed; null for the current page.

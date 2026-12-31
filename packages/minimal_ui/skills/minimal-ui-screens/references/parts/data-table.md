@@ -26,7 +26,7 @@ A data table is a table whose rows people can sort.
 
 ## Its pieces
 
-`MinimalDataColumn<R>(label, …)`
+`MinimalDataColumn<R>(label, …)`: A column of a `MinimalDataTable`.
 
 - `String label`: Its label, shown in capitals.
 - `required String Function(R) value`: The text of a row in this column.

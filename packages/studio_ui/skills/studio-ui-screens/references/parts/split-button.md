@@ -21,7 +21,7 @@ A split button joins an action with a menu of its variants.
 
 ## Its pieces
 
-`StudioMenuItem(…)`
+`StudioMenuItem(…)`: An action in a menu.
 
 - `required Widget label`: The label: a `Text` or any widget.
 - `required VoidCallback? onPressed`: Called when it is chosen; null disables it.

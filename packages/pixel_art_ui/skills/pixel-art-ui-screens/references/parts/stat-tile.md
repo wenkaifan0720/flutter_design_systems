@@ -26,7 +26,7 @@ A stat tile shows one figure with its name, and often its change.
 
 ## Its pieces
 
-`PixelStatGroup(…)`
+`PixelStatGroup(…)`: Shows the numbers of the `PixelStat`s in it in one size, that of the number that has to be smallest.
 
 - `required Widget child`: The stats, such as a `Row` of them.
 

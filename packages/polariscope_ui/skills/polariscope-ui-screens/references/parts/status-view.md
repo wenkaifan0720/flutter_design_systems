@@ -11,20 +11,7 @@ A status view says what happened to a part of the page and what people can do ab
 
 ## How it is made
 
-`PolariscopeStatusView(…)`
-
-- `required Widget title`: What happened, in short, usually a `Text`.
-- `Widget? message`: More about it, and what to do.
-- `Widget? icon`: The icon; that of the `tone` when null.
-- `PolariscopeTone? tone`: What the status means, which gives the icon its colour; null uses the soft text colour.
-- `List<Widget> actions = const []`: The buttons, in order.
-- `bool compact = false`: Whether it is smaller, such as for a card.
-
-## Its pieces
-
-`PolariscopeTone`: `neutral`, `info`, `success`, `warning`, `danger`
-
-Used with it: [`PolariscopeButton`](button.md).
+With the constructors and parameters on the page [Empty state](empty-state.md): it is the same component.
 
 ## Retry a file list
 

@@ -18,6 +18,8 @@ An avatar stands for a person, with a photo or initials.
 - `double size = 40`: The width and height.
 - `String? semanticLabel`: The person's name, for a screen reader.
 
+Has to be true: `initials != null || child != null`.
+
 Used with it: [`StreamlineButton`](button.md).
 
 ## Switch reviewers

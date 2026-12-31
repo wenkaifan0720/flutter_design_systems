@@ -111,7 +111,7 @@ class Fluent2Menu<T> extends StatefulWidget {
   /// Opens a menu under the button and returns the chosen value, or null when it is closed without a choice.
   ///
   /// [context] must belong to the button, as from a [Builder] around it, not to the page. [anchor] is another widget to
-  /// open under, and [align] the edge to line up with.
+  /// open under. [align] is the edge to line up with.
   ///
   /// To tell a screen reader whether the menu is open, put a [RawOpener] round the button.
   static Future<T?> show<T>(

@@ -19,9 +19,11 @@ A skeleton shows the shape of content that is still loading.
 
 ## Its pieces
 
-`CivicSkeletonText(…)`
+`CivicSkeletonText(…)`: Grey lines in a `CivicSkeleton`, for a text.
 
 - `int lines = 3`: The number of lines.
+
+Has to be true: `lines > 0`.
 
 Used with it: [`CivicButton`](button.md).
 

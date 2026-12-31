@@ -21,7 +21,7 @@ A table sets the same facts of several items side by side.
 
 ## Its pieces
 
-`GlossTableColumn(label, …)`
+`GlossTableColumn(label, …)`: A column of a `GlossTable`.
 
 - `Widget label`: Its heading.
 - `bool numeric = false`: Whether it holds numbers, which are aligned at the end.

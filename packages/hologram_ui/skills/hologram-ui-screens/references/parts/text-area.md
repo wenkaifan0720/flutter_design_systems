@@ -11,38 +11,7 @@ A text area takes an answer of several lines.
 
 ## How it is made
 
-`HologramTextField(…)`
-
-- `TextEditingController? controller`: The controller for the text; null creates one.
-- `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: The label above it.
-- `String? hintText`: Shown while it is empty.
-- `String? helperText`: The help text under it.
-- `String? errorText`: The error text under it; '' shows an error without a text.
-- `Widget? leading`: An icon at the start.
-- `Widget? trailing`: An icon or a button at the end.
-- `bool enabled = true`: Whether it can be used.
-- `bool readOnly = false`: Whether the text can be selected but not changed.
-- `bool obscureText = false`: Whether the text is hidden, as for a password.
-- `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `TextInputType? keyboardType`: The type of keyboard.
-- `TextInputAction? textInputAction`: What Enter does on a phone's keyboard, such as "Next" or "Search".
-- `TextCapitalization textCapitalization = TextCapitalization.none`: When the keyboard starts with a capital letter.
-- `List<TextInputFormatter>? inputFormatters`: Change the text while the user types.
-- `Iterable<String> autofillHints = const []`: What autofill can fill in.
-- `int? maxLines = 1`: The most lines to show; null grows with the text.
-- `int? minLines`: The fewest lines to show.
-- `int? maxLength`: The most characters.
-- `String? suggestion`: The whole text as it could go on.
-- `ValueChanged<String>? onChanged`: Called when the text changes.
-- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter.
-- `VoidCallback? onEditingComplete`: Called when the user is done.
-- `String? semanticLabel`: The name for a screen reader, for a field without a label.
-- `FormFieldValidator<String>? validator`: Checks the text in a form.
-- `FormFieldSetter<String>? onSaved`: Saves the text in a form.
-- `AutovalidateMode? autovalidateMode`: When a form checks it.
-- `bool required = false`: Whether it has to be filled in.
-- `EditableTextContextMenuBuilder? contextMenuBuilder = HologramTextContextMenu.editable`: Builds the menu for selected text; null shows none.
+With the constructors and parameters on the page [Text field](text-field.md): it is the same component.
 
 ## Write a note
 

@@ -28,7 +28,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 ## Its pieces
 
-`PixelSelectItem<T>(…)`
+`PixelSelectItem<T>(…)`: An option of a `PixelSelect`.
 
 - `required T value`: The value.
 - `required String label`: The label.

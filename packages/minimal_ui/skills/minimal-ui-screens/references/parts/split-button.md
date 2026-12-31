@@ -27,7 +27,7 @@ A split button joins an action with a menu of its variants.
 
 `MinimalButtonVariant`: `primary`, `secondary`, `ghost`, `destructive`
 
-`MinimalMenuItem(label, …)`
+`MinimalMenuItem(label, …)`: An item of a `MinimalMenu`.
 
 - `String label`: The label.
 - `Widget? labelWidget`: Something to show in place of `label`, which a screen reader still reads.

@@ -25,12 +25,16 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `bool hideBarOnPush = true`: Whether the bar is hidden while a page is open over the first one of a destination.
 - `double sidebarWidth = neumorphicPilasterWidth`: The width of the sidebar.
 
+Has to be true: `destinations.length == branches.length`.
+
 ## Its pieces
 
-`NeumorphicBrandRow(…)`
+`NeumorphicBrandRow(…)`: The name of an app with its mark, such as at the top of the sidebar.
 
 - `required Widget name`: The name of the app.
 - `Widget? mark`: The mark before the name, such as your logo; null shows Neumorphism's.
+
+`RawBranchBackBehavior`: `firstDestination`, `history`, `none`
 
 Used with it: [`NeumorphicAppBar`](app-bar.md), [`NeumorphicDestination`](page.md), [`NeumorphicScaffold`](page.md).
 

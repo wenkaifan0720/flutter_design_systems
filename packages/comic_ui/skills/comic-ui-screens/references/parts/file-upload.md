@@ -19,12 +19,14 @@ A file upload takes a file from someone’s device.
 
 ## Its pieces
 
-`ComicDroppedFile(name, …)`
+`ComicDroppedFile(name, …)`: A file in a `ComicFileUpload`.
 
 - `String name`: The name.
 - `String? size`: The size as a text, such as "2.4 MB".
 - `double? progress`: How much of it is uploaded, from 0 to 1; null shows no bar.
 - `String? error`: The error text; null when there is no error.
+
+Has to be true: `progress == null || (progress >= 0 && progress <= 1)`.
 
 ## Attach a file
 

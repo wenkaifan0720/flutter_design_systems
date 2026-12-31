@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`NothingTimelineEntry(…)`
+`NothingTimelineEntry(…)`: An event of a `NothingTimeline`.
 
 - `required Widget title`: What happened.
 - `Widget? time`: When it happened.

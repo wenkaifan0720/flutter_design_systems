@@ -29,6 +29,8 @@ A text area takes an answer of several lines.
 - `int? maxLines`: The most lines before it scrolls; null has no limit.
 - `String? suggestion`: How the text could go on: the whole text, with what is typed at its beginning.
 
+Has to be true: `minLines > 0`.
+
 ## Write a note
 
 Write a delivery note. Press Enter to add another line and watch the line count change.

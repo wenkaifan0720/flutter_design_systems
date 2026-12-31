@@ -30,7 +30,7 @@ A tag is a word or two that says what state or kind an item is.
 
 `AntTagVariant`: `filled`, `outlined`, `solid`
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md).
 
 ## Label a draft
 

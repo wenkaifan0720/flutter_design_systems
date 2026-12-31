@@ -22,19 +22,19 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 ## Its pieces
 
-`GlassEmptyStateAction(…)`
+`GlassEmptyStateAction(…)`: Words that run `onPressed` when tapped, in the accent colour and without glass, as the actions of Apple's ContentUnavailableView: fainter while held, grey when `onPressed` is null.
 
 - `required String label`: The words.
 - `required VoidCallback? onPressed`: What a tap, Enter or Space does; null: it can't be used.
 - `String? semanticLabel`: The name for a screen reader; null uses `label`.
 
-`GlassEmptyStateWords(…)`
+`GlassEmptyStateWords(…)`: The words of `GlassEmptyState.search`, where they aren't the ones it has in the app's language.
 
 - `String? noResults`: The title when nothing was searched for.
 - `String Function(String)? noResultsFor`: The title for what was searched for.
 - `String? checkSpelling`: The description under the title.
 
-Used with it: [`GlassButton`](icon-button.md).
+Used with it: [`GlassButton`](button.md).
 
 ## Start a reading list
 

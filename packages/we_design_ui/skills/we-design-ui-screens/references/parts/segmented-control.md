@@ -22,7 +22,7 @@ A segmented control is a row of short options, one of which is always on.
 
 ## Its pieces
 
-`WeSegment<T>(…)`
+`WeSegment<T>(…)`: An option of a `WeSegmentedButton`.
 
 - `required T value`: The value.
 - `required String label`: The label.

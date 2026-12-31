@@ -22,7 +22,7 @@ A description list sets labels and their values in pairs.
 
 ## Its pieces
 
-`Fluent2DescriptionItem(label, value, …)`
+`Fluent2DescriptionItem(label, value, …)`: A label with its value in a `Fluent2DescriptionList`.
 
 - `String label`: The label.
 - `String? value`: The value as text.

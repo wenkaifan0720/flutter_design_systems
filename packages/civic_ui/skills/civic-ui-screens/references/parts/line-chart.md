@@ -26,21 +26,12 @@ A line chart shows how a value rises and falls over time.
 
 ## Its pieces
 
-`CivicChartSeries(label, values)`
+`CivicChartSeries(label, values)`: A series of values in a chart, one for each label; null leaves a gap.
 
 - `String label`: The name, for the legend, the table and a screen reader.
 - `List<double?> values`: The values, in the order of the chart's labels.
 
-`CivicSegment<T>(…)`
-
-- `required T value`: The value it stands for.
-- `required String label`: The label.
-- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
-- `Widget? icon`: An icon before the label.
-- `bool enabled = true`: Whether it can be selected.
-- `String? semanticLabel`: The name for a screen reader; `label` when null.
-
-Used with it: [`CivicSegmentedControl`](segmented-control.md).
+Used with it: [`CivicSegment`](toggle-group.md), [`CivicSegmentedControl`](segmented-control.md).
 
 ## Compare daily balances
 

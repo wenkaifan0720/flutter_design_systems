@@ -24,6 +24,8 @@ A dialog puts one message or decision in front of the screen, which waits until 
 - `VoidCallback? onCancelPressed`: Called by the cancel button; null closes the dialog.
 - `List<LedgerDialogAction>? actions`: Buttons in place of the two of `type`, the main one last.
 
+Has to be true: `actions == null || (confirmLabel == null && cancelLabel == null && onConfirmPressed == null && onCancelPressed == null)`.
+
 `LedgerDialog.show(context, …)` gives `Future<bool?>`: Shows a dialog over the page.
 
 - `BuildContext context`: A context inside the app, below its navigator.
@@ -44,7 +46,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 ## Its pieces
 
-`LedgerDialogAction(label, …)`
+`LedgerDialogAction(label, …)`: A button of a `LedgerDialog` that has `LedgerDialog.actions`.
 
 - `String label`: Its label.
 - `VoidCallback? onPressed`: Called when pressed.

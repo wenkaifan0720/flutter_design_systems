@@ -20,6 +20,10 @@ A sparkline is a small line without axes that shows where a value is heading.
 - `String Function(double)? formatValue`: Writes a value for a screen reader; null reads the number in the user's language.
 - `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: What a press does.
 
+## Its pieces
+
+`RawChartInteraction`: `tapAndDrag`, `tapOnly`, `dragOnly`, `hoverOnly`
+
 Used with it: [`ClayButton`](button.md).
 
 ## Read a five-day trend

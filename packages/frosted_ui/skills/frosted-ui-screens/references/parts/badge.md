@@ -19,6 +19,8 @@ A count badge shows a small number beside a name or a symbol.
 - `int max = 99`: The highest number that is written.
 - `bool isLabelVisible = true`: Whether it is shown.
 
+Has to be true: `count >= 0`; `max > 0`.
+
 `FrostedBadge.dot(…)`: A badge with a dot. Without `count`, `max`.
 
 Used with it: [`FrostedButton`](button.md).

@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`ComicTimelineEntry(title, …)`
+`ComicTimelineEntry(title, …)`: An entry of a `ComicTimeline`.
 
 - `Widget title`: What happened.
 - `Widget? time`: The time or the date.

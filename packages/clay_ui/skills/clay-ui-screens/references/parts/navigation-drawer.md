@@ -22,7 +22,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 ## Its pieces
 
-`ClayDestination(…)`
+`ClayDestination(…)`: A destination of an app, for a `ClayNavigationBar`, a `ClayNavigationRail`, a `ClaySidebar` or a `ClayScaffold`.
 
 - `required Widget icon`: The icon.
 - `required Widget label`: The label.

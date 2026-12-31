@@ -23,6 +23,8 @@ Resizable panels are two panes with an edge between them that people can move.
 - `FocusNode? focusNode`: The focus node of the knob; null creates one.
 - `bool autofocus = false`: Whether the knob takes the focus when it first appears.
 
+Has to be true: `initialFraction >= 0 && initialFraction <= 1`.
+
 ## Resize the panes
 
 Drag the divider between Files and Notes, or move the focus to it and use the arrow keys. What one pane loses, the other gets.

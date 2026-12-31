@@ -20,7 +20,7 @@ A colour picker takes a colour and shows its hex code.
 - `bool supportsOpacity = true`: Whether the colour's opacity can be chosen too.
 - `GlassColorPickerMode mode = GlassColorPickerMode.grid`: What it shows first to choose from.
 - `ValueChanged<GlassColorPickerMode>? onModeChanged`: Called when another way to choose is shown, so that it can be shown again next time, as Apple's picker remembers it.
-- `List<Color> saved = _saved`: The saved colours, at the bottom.
+- `List<Color> saved`: The saved colours, at the bottom.
 - `ValueChanged<List<Color>>? onSavedChanged`: Called with the colours saved when the plus adds one; null: the plus keeps them only while it is there.
 - `GlassColorPickerWords words = const GlassColorPickerWords()`: Its words.
 - `Brightness? brightness`: Light or dark; null follows the platform.
@@ -29,7 +29,7 @@ A colour picker takes a colour and shows its hex code.
 
 `GlassColorPickerMode`: `grid`, `spectrum`, `sliders`
 
-`GlassColorPickerWords(…)`
+`GlassColorPickerWords(…)`: The words on a `GlassColorPicker`, where they aren't the ones it has in the app's language.
 
 - `String? grid`: The names of the three ways to choose.
 - `String? spectrum`: The names of the three ways to choose.
@@ -42,7 +42,7 @@ A colour picker takes a colour and shows its hex code.
 - `String? save`: What a screen reader calls the button that saves the colour.
 - `String? eyedropper`: What a screen reader calls the eyedropper button and the loupe it opens.
 
-`GlassColorWell(…)`
+`GlassColorWell(…)`: A colour well, as iOS draws SwiftUI's ColorPicker: the colour in a disc inside a ring of every hue, 28 points across (35.5 on a wider screen).
 
 - `required Color value`: The colour chosen.
 - `required ValueChanged<Color>? onChanged`: Called with the colour chosen in the picker; null: it can't be used.

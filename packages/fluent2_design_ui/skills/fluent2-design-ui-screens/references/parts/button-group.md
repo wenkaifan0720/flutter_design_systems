@@ -20,7 +20,7 @@ A button group joins a few buttons that act on the same thing.
 
 ## Its pieces
 
-`Fluent2ToolbarItem.button(…)`
+`Fluent2ToolbarItem.button(…)`: A button, a toggle or a divider in a `Fluent2Toolbar` or a `Fluent2ToolbarGroup`.
 
 - `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
 - `required Widget icon`: The icon; null for a divider.

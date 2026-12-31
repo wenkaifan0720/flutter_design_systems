@@ -19,7 +19,7 @@ A file upload takes a file from someone’s device.
 
 ## Its pieces
 
-`GlossFile(…)`
+`GlossFile(…)`: A file in a `GlossFileDrop`.
 
 - `required String name`: Its name.
 - `required int bytes`: Its size.

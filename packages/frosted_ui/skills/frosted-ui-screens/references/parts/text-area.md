@@ -33,6 +33,8 @@ A text area takes an answer of several lines.
 - `int maxLines = 8`: How many lines it has at most, before it scrolls.
 - `String? suggestion`: The whole text with a suggestion for how it goes on, which is grey after the cursor; null for none.
 
+Has to be true: `labelText != null || label != null`.
+
 ## Write a note
 
 Write a delivery note. Press Enter to add another line and watch the line count change.

@@ -22,16 +22,20 @@ A time picker takes a time of day.
 - `String? minuteLabel`: The label of the minute; "Minute" in the app's language when null.
 - `String? periodLabel`: The label of AM and PM; one in the app's language when null.
 
+Has to be true: `minuteStep > 0 && minuteStep <= 60 && 60 % minuteStep == 0`.
+
 ## Its pieces
 
-`ComicTime(hour, minute)`
+`ComicTime(hour, minute)`: A time of day, on a 24-hour clock.
 
 - `int hour`: The hour, from 0 to 23.
 - `int minute`: The minute, from 0 to 59.
 
+Has to be true: `hour >= 0 && hour < 24`; `minute >= 0 && minute < 60`.
+
 ## Set a reminder time
 
-Move the reminder from 09:30 to another time. In some design systems the hour and the minutes are on the page, in others the picker opens from the time.
+Move the reminder from 09:30 to another time.
 
 ```dart
 import 'package:comic_ui/comic_ui.dart';

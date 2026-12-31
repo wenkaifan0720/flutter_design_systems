@@ -19,6 +19,18 @@ A menu is a list of commands or choices that opens from a button.
 - `RawPopoverAlign align = RawPopoverAlign.end`: Whether it lines up with the start, the middle or the end of what opened it.
 - `String? semanticLabel`: The name for a screen reader.
 
+## Its pieces
+
+`RawOverlayAnchor(…)`: What `RawPopover.anchorBuilder` gets to open and close the popover.
+
+- `required MenuController controller`: The popover's controller.
+- `required bool isOpen`: Whether the popover is open; false as soon as it begins to close.
+- `required VoidCallback open`: Opens it.
+- `required VoidCallback close`: Closes it.
+- `required VoidCallback toggle`: Opens or closes it.
+
+`RawPopoverAlign`: `start`, `center`, `end`
+
 Used with it: [`OneButton`](button.md).
 
 ## Choose a sort order

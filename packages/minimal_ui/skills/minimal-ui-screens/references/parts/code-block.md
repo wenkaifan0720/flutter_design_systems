@@ -24,6 +24,15 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 
 `MinimalCodeBlock.lines(…)`: A block with `lines` that can be marked as added or removed. Also takes `List<RawCodeLine> lines`. Without `code`.
 
+## Its pieces
+
+`RawCodeLine(text, …)`: A line of a `RawCodeBlock`.
+
+- `String text`: The text, without a line break.
+- `RawLineChange? change`: Whether the line is added or removed; null for neither.
+- `int? number`: The line number; null continues from the line before.
+- `InlineSpan? span`: The same text with colours; null for none.
+
 ## Review a change
 
 One line was removed and one added. Copy the code: the numbers and the removed line stay behind.

@@ -27,7 +27,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 ## Its pieces
 
-`CyberdeckFieldLabel(label, …)`
+`CyberdeckFieldLabel(label, …)`: The label above a field.
 
 - `Widget label`: The label.
 - `bool enabled = true`: Whether the field can be used.

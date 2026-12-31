@@ -22,7 +22,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 ## Its pieces
 
-`CivicNavigationDestination(…)`
+`CivicNavigationDestination(…)`: An item of a `CivicNavigationBar`, a `CivicSideNavigation` or a `CivicAppShell`.
 
 - `required Widget icon`: The icon.
 - `required String label`: The label.

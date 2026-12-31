@@ -18,6 +18,8 @@ An avatar group shows several people in little room.
 - `int max = 4`: How many are shown at most.
 - `int? total`: How many people there are in all, when `names` has only some.
 
+Has to be true: `max > 0`.
+
 Used with it: [`FrostedButton`](button.md).
 
 ## Invite a reviewer

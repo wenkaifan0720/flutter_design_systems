@@ -27,6 +27,20 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
+Has to be true: `min < max`; `step > 0`; `majorEvery > 0`.
+
+## Its pieces
+
+`RawChartValueFormat(…)`: How a chart writes its values, such as with a unit: on the axis, for a screen reader and in its table.
+
+- `String prefix = ''`: The text before the number.
+- `String suffix = ''`: The text after the number, such as a unit, with a space before it if it needs one.
+- `int? fractionDigits`: The number of decimals; null uses as many as the ticks of the axis have, or up to 3.
+
+Has to be true: `fractionDigits == null || fractionDigits >= 0`.
+
+`RawChartValueFormat.custom(…)`: Writes what `builder` returns, such as "1.2k". Also takes `RawChartValueBuilder builder`. Without `prefix`, `suffix`.
+
 Used with it: [`RetroDesktopSurface`](page.md).
 
 ## Set your weight

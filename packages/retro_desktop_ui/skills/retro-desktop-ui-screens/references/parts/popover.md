@@ -22,6 +22,12 @@ A popover is a small panel beside the thing that opened it.
 - `RawPopoverAlign align = RawPopoverAlign.start`: The side of the button that the panel keeps to.
 - `String? semanticLabel`: The name of the panel for a screen reader; null reads the `label`.
 
+Has to be true: `label != null || anchorBuilder != null`.
+
+## Its pieces
+
+`RawPopoverAlign`: `start`, `center`, `end`
+
 Used with it: [`RetroDesktopSurface`](page.md).
 
 ## Read sharing details

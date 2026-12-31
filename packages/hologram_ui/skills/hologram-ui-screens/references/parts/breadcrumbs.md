@@ -17,7 +17,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 ## Its pieces
 
-`HologramCrumb(…)`
+`HologramCrumb(…)`: A step of a `HologramBreadcrumb`.
 
 - `required String label`: The name.
 - `VoidCallback? onPressed`: Goes back to this page; null for the current one.

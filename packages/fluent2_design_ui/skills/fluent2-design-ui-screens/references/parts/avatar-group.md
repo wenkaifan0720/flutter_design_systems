@@ -21,11 +21,13 @@ An avatar group shows several people in little room.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
+Has to be true: `max >= 1`; `size > 0`.
+
 ## Its pieces
 
 `Fluent2AvatarGroupLayout`: `stack`, `spread`
 
-`Fluent2AvatarPerson(name, …)`
+`Fluent2AvatarPerson(name, …)`: A person in a `Fluent2AvatarGroup`.
 
 - `String name`: The person's name, for the initials and for a screen reader.
 - `ImageProvider<Object>? image`: The person's picture; the initials when null.

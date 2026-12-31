@@ -19,6 +19,10 @@ A menu is a list of commands or choices that opens from a button.
 - `String? semanticLabel`: The name for a screen reader.
 - `RawPopoverAlign align = RawPopoverAlign.start`: Which side of the button it is aligned with.
 
+## Its pieces
+
+`RawPopoverAlign`: `start`, `center`, `end`
+
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md), [`PixelText`](drawn-in-pixels.md).
 
 ## Choose a sort order

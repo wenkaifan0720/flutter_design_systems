@@ -22,6 +22,8 @@ A rating gives a mark on a short scale, such as one to five stars.
 - `String? semanticLabel`: The name for a screen reader; "Rating" in the app's language when null.
 - `FocusNode? focusNode`: The focus node; null creates one.
 
+Has to be true: `itemCount > 0`.
+
 ## Rate a guide
 
 Choose a rating for the guide and read the score out of five.

@@ -22,7 +22,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 ## Its pieces
 
-`NeumorphicRadio<T>(value, …)`
+`NeumorphicRadio<T>(value, …)`: An option of a `NeumorphicRadioGroup`.
 
 - `T value`: Its value.
 - `required Widget label`: Its label.

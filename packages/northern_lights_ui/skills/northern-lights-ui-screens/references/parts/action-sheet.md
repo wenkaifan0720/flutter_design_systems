@@ -20,11 +20,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 - `Widget? message`: A text below the title.
 - `Widget? cancelLabel`: The label of the cancel button.
 - `String? semanticLabel`: The name of the sheet for a screen reader.
-- `double? dialogFrom = 600`
+- `double? dialogFrom = 600`: The width of the window from which it is in the middle; null keeps it at the bottom.
 
 ## Its pieces
 
-`AuroraSheetAction(label, …)`
+`AuroraSheetAction(label, …)`: An action of an `AuroraActionSheet`.
 
 - `String label`: Its label.
 - `required VoidCallback? onPressed`: Called after the sheet has closed; null disables it.

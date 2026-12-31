@@ -22,7 +22,7 @@ A segmented control is a row of short options, one of which is always on.
 
 ## Its pieces
 
-`StudioSegment<T>(…)`
+`StudioSegment<T>(…)`: One button of a `StudioSegmentedButton`.
 
 - `required T value`: The value it stands for.
 - `required Widget label`: Its label.

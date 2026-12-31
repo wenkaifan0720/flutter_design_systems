@@ -20,7 +20,7 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 ## Its pieces
 
-`BrutalDestination(…)`
+`BrutalDestination(…)`: A main page of the app, for the navigation.
 
 - `required Widget icon`: The icon.
 - `Widget? selectedIcon`: The icon while the page is selected; null uses `icon`.

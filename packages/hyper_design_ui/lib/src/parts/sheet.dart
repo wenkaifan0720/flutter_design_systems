@@ -238,6 +238,9 @@ class HyperSheet extends StatelessWidget {
 /// Opens a [HyperSheet] that [builder] builds, and returns what it was closed
 /// with. It can be dragged between [snapSizes], and down to close it.
 ///
+/// [trailing] is at the end of the title, such as a button that saves, or a
+/// menu.
+///
 /// ```dart
 /// showHyperBottomSheet<void>(
 ///   context: context,

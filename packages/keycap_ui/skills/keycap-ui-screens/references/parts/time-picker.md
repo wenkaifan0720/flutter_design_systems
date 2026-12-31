@@ -26,9 +26,23 @@ A time picker takes a time of day.
 - `int minuteStep = 5`: The minutes between two choices, such as 5.
 - `bool well = false`: Whether it looks like a text field and not like a button, for a form with text fields.
 
+Has to be true: `60 % minuteStep == 0`.
+
+## Its pieces
+
+`RawTimeOfDay(…)`: A time of day without a date, such as 14:30.
+
+- `required int hour`: The hour, from 0 to 23.
+- `required int minute`: The minute, from 0 to 59.
+- `int second = 0`: The second, from 0 to 59.
+
+Has to be true: `hour >= 0 && hour < 24`; `minute >= 0 && minute < 60`; `second >= 0 && second < 60`.
+
+`RawTimeOfDay.fromDateTime(…)`: The time of day of `time`. Also takes `DateTime time`. Without `hour`, `minute`, `second`.
+
 ## Set a reminder time
 
-Move the reminder from 09:30 to another time. In some design systems the hour and the minutes are on the page, in others the picker opens from the time.
+Move the reminder from 09:30 to another time.
 
 ```dart
 import 'package:keycap_ui/keycap_ui.dart';

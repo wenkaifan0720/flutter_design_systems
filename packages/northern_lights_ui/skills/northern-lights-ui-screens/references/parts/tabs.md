@@ -22,7 +22,7 @@ Tabs switch between the sections of one page.
 
 ## Its pieces
 
-`AuroraTab(…)`
+`AuroraTab(…)`: A tab of an `AuroraTabBar`.
 
 - `required String label`: Its label.
 - `Widget? icon`: The icon before the label.

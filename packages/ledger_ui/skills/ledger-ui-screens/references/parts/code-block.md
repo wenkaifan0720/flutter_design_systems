@@ -13,7 +13,7 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 
 `LedgerCodeBlock(code, …)`
 
-- `String code`
+- `String code`: A block of `code`.
 - `String? label`: What the code is, such as a language or a file's name.
 - `bool lineNumbers = false`: Whether the lines are numbered.
 - `bool wrap = false`: Whether a long line wraps instead of scrolling sideways.
@@ -24,6 +24,15 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 - `String? copiedLabel`: The label of the copy button after a press; null says "Copied" in the app's language.
 
 `LedgerCodeBlock.lines(…)`: A block of `lines`, which can be added, removed or coloured. Also takes `List<RawCodeLine> lines`. Without `code`.
+
+## Its pieces
+
+`RawCodeLine(text, …)`: A line of a `RawCodeBlock`.
+
+- `String text`: The text, without a line break.
+- `RawLineChange? change`: Whether the line is added or removed; null for neither.
+- `int? number`: The line number; null continues from the line before.
+- `InlineSpan? span`: The same text with colours; null for none.
 
 ## Review a change
 

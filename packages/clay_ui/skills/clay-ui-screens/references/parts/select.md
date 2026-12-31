@@ -29,7 +29,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 ## Its pieces
 
-`ClaySelectItem<T>(…)`
+`ClaySelectItem<T>(…)`: An option of a `ClaySelect`.
 
 - `required T value`: The value that choosing it gives.
 - `required Widget label`: The label.

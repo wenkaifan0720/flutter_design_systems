@@ -18,7 +18,7 @@ A description list sets labels and their values in pairs.
 
 ## Its pieces
 
-`MinimalProperty(…)`
+`MinimalProperty(…)`: A property in a `MinimalDescriptionList`: an icon, a label and a value.
 
 - `required Widget icon`: The icon.
 - `required String label`: The label.
@@ -33,6 +33,8 @@ A description list sets labels and their values in pairs.
 - `List<MinimalMenuItem>? items`: The values to choose from, in a menu.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
+
+Has to be true: `onPressed == null || items == null`.
 
 Used with it: [`MinimalButton`](button.md).
 

@@ -20,7 +20,9 @@ Step progress shows the steps of a task and which one people are at.
 - `bool enabled = true`: Whether it can be used; false while the task works, and it fades.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
-Used with it: [`GlassButton`](icon-button.md).
+Has to be true: `index >= 0`.
+
+Used with it: [`GlassButton`](button.md).
 
 ## Review an order
 

@@ -25,6 +25,17 @@ A range slider sets a lowest and a highest value on one track.
 - `String? startLabel`: The name of the lower knob for a screen reader; null uses `RawWidgetsLocalizations.rangeSliderStartLabel`, "Minimum".
 - `String? endLabel`: The name of the upper knob for a screen reader; null uses `RawWidgetsLocalizations.rangeSliderEndLabel`, "Maximum".
 
+Has to be true: `max > min`; `divisions == null || divisions > 0`; `minGap >= 0`.
+
+## Its pieces
+
+`RawRangeValues(start, end)`: The two ends of a range.
+
+- `double start`: The smaller value.
+- `double end`: The larger value.
+
+Has to be true: `start <= end`.
+
 ## Choose a price range
 
 Move each end of the price filter. The lowest and the highest price are written out in dollars.

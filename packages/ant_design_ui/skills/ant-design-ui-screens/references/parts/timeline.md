@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`AntTimelineItem(…)`
+`AntTimelineItem(…)`: An item of an `AntTimeline`.
 
 - `required Widget child`: The content.
 - `Widget? label`: What is on the other side of the line, such as the time.
@@ -26,7 +26,7 @@ A timeline lists events in the order they happened.
 - `bool loading = false`: Whether it is still running.
 - `String? semanticLabel`: The name of the mark for a screen reader.
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md).
 
 ## Track a parcel
 

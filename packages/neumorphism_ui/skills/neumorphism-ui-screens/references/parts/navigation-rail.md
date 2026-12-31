@@ -22,9 +22,11 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 - `String? semanticLabel`: The name for a screen reader; null uses a text in the user's language.
 - `double width = 88`: The width.
 
+Has to be true: `selectedIndex >= 0`; `width > 0`.
+
 ## Its pieces
 
-`NeumorphicNavItem(…)`
+`NeumorphicNavItem(…)`: A destination in a navigation bar or a sidebar.
 
 - `required Widget label`: The label.
 - `required Widget icon`: The icon.

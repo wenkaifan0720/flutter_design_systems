@@ -23,9 +23,11 @@ A wheel picker turns through a list of values, one step at a time.
 - `bool looping = false`: Whether the first row follows the last one again.
 - `double? width`: The width; null fills the available width.
 
+Has to be true: `(width ?? 1) > 0`; `rows >= 3 && rows % 2 == 1`.
+
 ## Choose a day with a wheel
 
-Choose a day in November. Most design systems show a wheel picker. Ledger uses a date wheel and Appliance uses a knob with stops.
+Choose a day in November.
 
 ```dart
 import 'package:neumorphism_ui/neumorphism_ui.dart';

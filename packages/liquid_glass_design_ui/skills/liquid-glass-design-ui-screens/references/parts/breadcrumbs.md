@@ -18,7 +18,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `String? semanticLabel`: What a screen reader calls the path.
 
-Used with it: [`GlassButton`](icon-button.md).
+Used with it: [`GlassButton`](button.md).
 
 ## Go up to a parent folder
 

@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`PolariscopeTimelineEntry(…)`
+`PolariscopeTimelineEntry(…)`: An entry of a `PolariscopeTimeline`.
 
 - `required String title`: What happened.
 - `String? subtitle`: A line under the title.

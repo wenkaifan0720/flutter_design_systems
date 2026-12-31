@@ -20,6 +20,8 @@ A checkbox answers one question with yes or no.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool isError = false`: Whether it has an error, which a screen reader reads.
 
+Has to be true: `tristate || value != null`.
+
 ## Request a receipt
 
 Check Email receipt, then clear it. The summary changes to show whether a receipt was requested.

@@ -22,7 +22,7 @@ A segmented control is a row of short options, one of which is always on.
 
 ## Its pieces
 
-`GlossSegment<T>(…)`
+`GlossSegment<T>(…)`: One choice of a `GlossSegmentedButton`.
 
 - `required T value`: The value it stands for.
 - `required Widget label`: Its text.

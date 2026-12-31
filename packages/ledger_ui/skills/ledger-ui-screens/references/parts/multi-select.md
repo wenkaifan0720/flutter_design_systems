@@ -27,6 +27,8 @@ A multi-select is a field that holds several answers from a list.
 - `bool enabled = true`: Whether it can be used.
 - `FocusNode? focusNode`: The focus node; null creates one.
 
+Has to be true: `maxTags == null || maxTags >= 1`.
+
 ## Tag a draft
 
 Add Home or Travel to the draft, then remove one again. The list below shows what is left.

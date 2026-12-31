@@ -18,13 +18,15 @@ A button group joins a few buttons that act on the same thing.
 
 ## Its pieces
 
-`BrutalButtonGroupItem(…)`
+`BrutalButtonGroupItem(…)`: A button of a `BrutalButtonGroup`, with a label, an icon or both.
 
 - `required VoidCallback? onPressed`: Called on a tap; null disables the button.
 - `Widget? label`: The label.
 - `Widget? icon`: The icon, before the label.
 - `String? tooltip`: The name for a screen reader of a button without a label.
 - `bool? selected`: Whether a button that can be on or off is on; it then has the colours turned over.
+
+Has to be true: `label != null || icon != null`.
 
 ## Adjust zoom
 

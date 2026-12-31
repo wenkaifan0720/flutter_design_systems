@@ -18,6 +18,8 @@ Page dots show how many pages a short series has, and which is in view.
 - `ValueChanged<int>? onPageChanged`: Called with the page before or after the current one; null shows only the dots.
 - `double? position`: Where a swipe is, in pages: 1.5 is half way from the second to the third.
 
+Has to be true: `pageCount > 0`; `page >= 0 && page < pageCount`.
+
 ## Browse three pages
 
 Choose a dot to move between Cover, Notes and Credits. The mark goes with the page.

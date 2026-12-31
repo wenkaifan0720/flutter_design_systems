@@ -24,7 +24,7 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
-Used with it: [`GlassButton`](icon-button.md), [`GlassHoldToConfirm`](rows-and-forms.md).
+Used with it: [`GlassButton`](button.md), [`GlassHoldToConfirm`](rows-and-forms.md).
 
 ## Pay an invoice
 

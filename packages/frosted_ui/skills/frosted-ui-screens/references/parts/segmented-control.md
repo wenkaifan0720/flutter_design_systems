@@ -23,7 +23,7 @@ A segmented control is a row of short options, one of which is always on.
 
 ## Its pieces
 
-`FrostedButtonSegment<T>(value, label)`
+`FrostedButtonSegment<T>(value, label)`: A segment of a `FrostedSegmentedButton`.
 
 - `T value`: The value that it stands for.
 - `Widget label`: Its label.

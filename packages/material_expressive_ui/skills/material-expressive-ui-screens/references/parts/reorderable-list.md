@@ -22,7 +22,7 @@ A reorderable list lets people put its rows in their own order.
 
 ## Its pieces
 
-`ExpressiveReorderHandle(…)`
+`ExpressiveReorderHandle(…)`: The handle to drag a row of an `ExpressiveReorderableListView`.
 
 - `required int index`: The index of the row.
 - `String? semanticLabel`: The name for a screen reader; "Reorder" when null.

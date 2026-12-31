@@ -23,7 +23,7 @@ A tag is a word or two that says what state or kind an item is.
 - `FocusNode? focusNode`: The cross's focus node.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
-Used with it: [`GlassButton`](icon-button.md).
+Used with it: [`GlassButton`](button.md).
 
 ## Label a draft
 

@@ -28,7 +28,7 @@ A button runs an action on the current screen.
 - `String? semanticLabel`: The name for a screen reader; the label when null.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
-`SpectrumButton.icon(…)`: A button with only an icon. Without `child`.
+`SpectrumButton.icon(…)`: A button with only an icon. Needs `icon`, `semanticLabel`. Without `child`.
 
 ## Its pieces
 

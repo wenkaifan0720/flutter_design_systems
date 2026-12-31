@@ -23,7 +23,7 @@ A segmented control is a row of short options, one of which is always on.
 
 ## Its pieces
 
-`AntSegment<T>(…)`
+`AntSegment<T>(…)`: An option of an `AntSegmented`, with a label, an icon or both.
 
 - `required T value`: The value it stands for.
 - `required String label`: The label.

@@ -11,19 +11,7 @@ A tag is a word or two that says what state or kind an item is.
 
 ## How it is made
 
-`PixelBadge(…)`
-
-- `String? label`: The label; null for a dot.
-- `Widget? child`: What it is at the corner of; null for a badge by itself.
-- `PixelBadgeTone tone = PixelBadgeTone.danger`: The colour.
-- `PixelIconData? icon`: An icon before the label.
-- `String? semanticLabel`: The name for a screen reader; null uses `label`.
-
-## Its pieces
-
-`PixelBadgeTone`: `fill`, `neutral`, `success`, `warning`, `danger`, `info`
-
-Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md), [`PixelIconData`](drawn-in-pixels.md).
+With the constructors and parameters on the page [Count badge](badge.md): it is the same component.
 
 ## Label a draft
 

@@ -11,13 +11,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 ## How it is made
 
-`ApplianceToolbar(…)`
-
-- `required List<Widget> children`: The buttons, in order.
-- `String? semanticLabel`: The name for a screen reader.
-- `Axis direction = Axis.horizontal`: Whether the buttons stand in a row or a column.
-
-Used with it: [`ApplianceButton`](button.md), [`ApplianceIconButton`](icon-button.md).
+With the constructors and parameters on the page [Button group](button-group.md): it is the same component.
 
 ## Format a note
 

@@ -23,9 +23,11 @@ A rating gives a mark on a short scale, such as one to five stars.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
+Has to be true: `value >= 0 && value <= count`.
+
 ## Its pieces
 
-`AntIconData(path, …)`
+`AntIconData(path, …)`: The shape of an icon, in one colour.
 
 - `String path`: The SVG path data.
 - `Rect box = innerBox`: The part of the drawing that fills the icon's square.

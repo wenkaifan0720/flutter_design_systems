@@ -22,6 +22,8 @@ A checkbox answers one question with yes or no.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
+Has to be true: `tristate || value != null`.
+
 ## Its pieces
 
 `GlassControlSize`: `mini`, `small`, `regular`, `large`

@@ -20,6 +20,8 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 - `Widget? caption`: The text below it; it is shown in capitals.
 - `String? semanticLabel`: The name for a screen reader; null: it skips the picture.
 
+Has to be true: `aspectRatio > 0`.
+
 Used with it: [`LedgerButton`](button.md), [`LedgerSlider`](slider.md).
 
 ## Resize a missing cover

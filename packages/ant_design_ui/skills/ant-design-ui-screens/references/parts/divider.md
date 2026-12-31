@@ -10,23 +10,7 @@ A divider is a line between two parts of a page.
 
 ## How it is made
 
-`AntDivider(…)`
-
-- `AntDividerAlign align = AntDividerAlign.center`: Where `child` is.
-- `bool dashed = false`: Whether the line is dashed.
-- `bool plain = false`: Whether `child` looks like normal text instead of a small heading, on a desktop.
-- `AntSize size = AntSize.large`: The size, which sets the space above and below it on a desktop.
-- `Widget? child`: The text in it.
-
-`AntDivider.vertical(…)`: A short vertical line between two texts in a row. Without `align`, `plain`, `size`, `child`.
-
-## Its pieces
-
-`AntDividerAlign`: `start`, `center`, `end`
-
-`AntSize`: `small`, `middle`, `large`
-
-Used with it: [`AntButton`](icon-button.md).
+With the constructors and parameters on the page [Section header](section-header.md): it is the same component.
 
 ## Read a receipt
 

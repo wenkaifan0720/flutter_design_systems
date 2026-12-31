@@ -23,7 +23,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## Its pieces
 
-`NeumorphicActionSheetAction<T>(value, …)`
+`NeumorphicActionSheetAction<T>(value, …)`: An action of a `NeumorphicActionSheet`.
 
 - `T value`: The value that `showNeumorphicActionSheet` returns for it.
 - `required Widget label`: The label.

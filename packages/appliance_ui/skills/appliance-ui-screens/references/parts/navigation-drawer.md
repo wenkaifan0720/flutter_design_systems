@@ -23,7 +23,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 ## Its pieces
 
-`ApplianceDestination(…)`
+`ApplianceDestination(…)`: A destination of the app's navigation.
 
 - `required Widget icon`: The icon.
 - `Widget? selectedIcon`: The icon when it is selected; null uses `icon`.

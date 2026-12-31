@@ -21,7 +21,17 @@ A meter shows how much of a limited amount is in use.
 - `String? valueLabel`: The text for the value under the bar; when null, such as "38 of 60", and nothing with `parts`.
 - `String? highLabel`: A text that is added when the value is above `high`, such as "You have 6 days left".
 
+Has to be true: `max > min`.
+
 `CivicMeter.parts(…)`: A bar with several `parts`, and their names and amounts below it. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`, `String? semanticLabel`. Without `value`, `max`, `min`, `high`, `highLabel`.
+
+## Its pieces
+
+`RawMeterPart(label, value, …)`: A section of a `RawPartsMeter`, such as "Photos" on a disk.
+
+- `String label`: The name, such as "Photos".
+- `double value`: The size, in the same unit as `RawPartsMeter.total`.
+- `Color? color`: The colour; null lets the design system choose one.
 
 Used with it: [`CivicButton`](button.md).
 

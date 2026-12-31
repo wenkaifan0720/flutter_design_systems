@@ -19,7 +19,7 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 ## Its pieces
 
-`SketchSwipeAction(…)`
+`SketchSwipeAction(…)`: An action behind a `SketchSwipeRow`.
 
 - `required String label`: Its text.
 - `required VoidCallback onPressed`: What it does.

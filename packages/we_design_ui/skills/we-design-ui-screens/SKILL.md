@@ -16,8 +16,9 @@ and a dark square that says something went well. Nothing has a shadow; quiet is 
 1. **Set up** the app once (below).
 2. **List what the screen holds**, region by region, before any code. Find each region's part in
    [references/parts.md](references/parts.md), then read that part's file in `references/parts/`: its constructors, its
-   parameters and code that runs. The names there are this version's. Write no name from memory, and read the file of a
-   part you add later too: the list alone does not say how a part is written.
+   parameters and, for most, code that runs. The names there are this version's. Write no name from memory, and read the
+   file of a part you add later too: the list alone does not say how a part is written. The examples there show only
+   that. How a page looks is said on this page: its distances, its words, and which button is the main one.
 3. **Frame** the page: the app's places, then the page with its title and its one main act.
 4. **Fill** it with the parts, at first on a phone, 360 wide. Wire every control to real state. Give each region its
    empty, loading and failed state.
@@ -209,7 +210,7 @@ class _TablePageState extends State<TablePage> {
 | A yes or no that is sent with a form | `WeCheckbox` | `WeSwitch` |
 | A condition that narrows a list, on or off | `WeChip` | `WeTabBar`, `WeButton` |
 | Items of one kind, one under the other | `WeListTile` in a `WeListGroup` | a `WeCard` for each item |
-| One subject with its own content and acts | `WeCard` | a `WeCard` in a `WeCard` |
+| One subject with its own content and acts | `WeCard` | cards inside cards |
 | The facts of one record | `WeDescriptionList` | `WeTable` |
 | The same facts of several records | `WeTable`; `WeDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `WeCounter` | a text that jumps |
@@ -217,7 +218,8 @@ class _TablePageState extends State<TablePage> {
 | Commands on one thing | `WeMenu` from its button; `showWeActionSheet` on a phone | `WeSelect`, or a row of buttons on every item |
 | An answer that is needed before going on (delete, discard) | `showWeDialog` | `showWeBottomSheet`, `showWeToast` |
 | A short task or form that leaves the page in place | `showWeBottomSheet` | `showWeDialog`: it is for one question |
-| Details of an item beside the page, on a desktop | `showWeSideSheet` | `showWeDialog` |
+| A list and the details of one item, on a desktop | two `Expanded` in a `Row`; the main button is in the details | `showWeSideSheet`: it is for a short look at an item |
+| A short look at an item, over the page | `showWeSideSheet` | `showWeDialog` |
 | A few words or one small control beside what they explain | `WePopover` | `showWeDialog` |
 | The name of an icon | `WeTooltip` | `WePopover` |
 | "Saved", "Deleted" with an Undo | `showWeToast` | `showWeDialog`; `WeBanner` |
@@ -228,13 +230,16 @@ class _TablePageState extends State<TablePage> {
 | A chat, a log or a feed that grows at its end | `WeFollowEnd` round the list | scrolling to the end by hand |
 | Words that come in pieces | `WeArrivingText` | a new text at every piece |
 | A list with nothing in it yet | `WeStatusView`, with the first act on it | a blank space |
+| A search or a filter that finds nothing | `WeStatusView` that names what was looked for, with a button that clears the search | a blank space, a plain text |
+| Something this person may not see or change | `WeStatusView` that says who can, with the next step on its button; a single setting stays in view, disabled, with the reason below it | `WeStatusView` with an error: nothing is broken |
+| A list that is loading | `WeSkeleton` in rows as high as the real ones, so that the page doesn't jump | a `WeSpinner` on an empty page |
 | A region that is loading or has failed | `WeStatusView`, or `WeSkeleton` in the shape of what comes | `WeSpinner` alone |
 | How far a task has come | `WeProgressBar` | `WeMeter` |
 | How each of several pieces of work stands (a step, an upload) | `WeTaskMark` in its row or its `WeTimeline` | a `WeSpinner` in every row |
 | How much of a limit is used | `WeMeter`, `WeGauge` | `WeProgressBar` |
 | Values over time | `WeLineChart`; `WeAreaChart` for a running total | `WeBarChart` with 30 bars |
 | Amounts side by side | `WeBarChart` | `WeDonutChart` |
-| Shares of a whole, up to 6 | `WeDonutChart` | `WeDonutChart` with more: use `WeBarChart` |
+| Shares of a whole, up to 6 | `WeDonutChart` | more shares than that: `WeBarChart` shows them |
 | A trend inside a row or a tile | `WeSparkline` | `WeLineChart` |
 | A row that opens something | `WeListTile` with its answer as `trailing:` and `showChevron: true` | a button at the end of the row |
 | One of a few things to do with one thing | `showWeActionSheet`: from the foot of a phone, a menu in a wide window | `WeMenu` on a phone |
@@ -345,20 +350,25 @@ flutter test test/screens_test.dart
 ```
 
 `test/screens_test.dart` is [assets/screens_test.dart](assets/screens_test.dart), copied into the app with your screens
-listed in it. It draws each one at 360 and 1440 wide, in light and dark, left to right and right to left, with text at
-100 % and 200 %, fails when something overflows, and saves the pictures in `build/screens/`.
+listed in it. It draws each one as a phone, 360 wide, and as a computer, 1440 wide, in light and dark, left to right and
+right to left, with text at 100 % and 200 %, and fails when something overflows. The pictures are in `build/screens/`:
+one of the window and, where the page is longer, one of the whole page (`…_whole.png`). The test also prints two things
+to read: the words that are cut short or broken in two, and the controls in the order that Tab reaches them.
 
 - [ ] `flutter analyze` prints "No issues found".
 - [ ] Both searches print nothing. (One colour is fine: the brand's, given to the theme. So is what a painting takes from
       [references/drawing.md](references/drawing.md).)
-- [ ] The test passes for every screen, and for every sheet and dialog of your own.
+- [ ] The test passes for every screen in each of its states (loading, empty, failed), and for every sheet and dialog of
+      your own.
 - [ ] Light and dark: every word and every icon can be read.
-- [ ] 200 %: no word is cut, no button or field covers another.
+- [ ] No word is "broken in two" in what the test prints, and "cut short" stands only beside text that can be read whole
+      somewhere else. At 200 % no button or field covers another.
 - [ ] Right to left: rows, icons and margins are mirrored. No `left:`, `right:`, `centerLeft` or `EdgeInsets.fromLTRB`
       with two different sides; use `EdgeInsetsDirectional`, `AlignmentDirectional` and `PositionedDirectional`.
 - [ ] 360 wide: nothing scrolls sideways that shouldn't. 1440 wide: no field, no row and no button runs the whole
       window's width.
-- [ ] Keyboard: Tab reaches every control in reading order, Enter or Space works it, Escape closes what opened.
+- [ ] Keyboard: the test prints every control, in reading order and with a name that says what it does. Enter or Space
+      works it, Escape closes what opened.
 - [ ] Every icon alone on a button has its name in `semanticLabel`.
 - [ ] What you painted yourself: nothing else shows it, and beside a chart of we_design_ui it looks like one of them.
 - [ ] The nine rules above, each by its own check.

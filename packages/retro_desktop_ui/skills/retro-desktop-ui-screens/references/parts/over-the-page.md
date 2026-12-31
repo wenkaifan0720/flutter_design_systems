@@ -6,11 +6,11 @@ Opens a dialog and returns what it was closed with.
 
 `showRetroDesktopDialog<T>(context, …)` gives `Future<T?>`: Opens a dialog and returns what it was closed with.
 
-- `BuildContext context`
-- `required WidgetBuilder builder`
-- `bool barrierDismissible = true`
+- `BuildContext context`: A context inside the app.
+- `required WidgetBuilder builder`: Builds what it shows.
+- `bool barrierDismissible = true`: Whether a press outside closes it.
 - `bool? escapeDismissible`
-- `bool useRootNavigator = true`
+- `bool useRootNavigator = true`: Whether it is over the whole app, not only over the nearest navigator.
 - `String? closeLabel`
 
 ## `RetroDesktopDialogAction`
@@ -47,9 +47,9 @@ Opens a sheet.
 
 `showRetroDesktopBottomSheet<T>(context, …)` gives `Future<T?>`: Opens a sheet at the bottom of a phone, or a window from 1024 wide, and returns what it was closed with.
 
-- `BuildContext context`
-- `required WidgetBuilder builder`
-- `bool barrierDismissible = true`
+- `BuildContext context`: A context inside the app.
+- `required WidgetBuilder builder`: Builds what it shows.
+- `bool barrierDismissible = true`: Whether a press outside closes it.
 - `bool? escapeDismissible`
-- `bool useRootNavigator = true`
+- `bool useRootNavigator = true`: Whether it is over the whole app, not only over the nearest navigator.
 - `String? closeLabel`

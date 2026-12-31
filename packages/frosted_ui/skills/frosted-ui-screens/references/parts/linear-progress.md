@@ -19,6 +19,8 @@ Linear progress shows how far a task has come, as a bar that fills.
 - `String? valueLabel`: What a screen reader reads as the value; null reads the percentage.
 - `double minHeight = FrostedChromeMetrics.sliderTrack`: The height.
 
+Has to be true: `value == null || (value >= 0 && value <= 1)`.
+
 Used with it: [`FrostedButton`](button.md).
 
 ## Track four uploads

@@ -22,7 +22,7 @@ A segmented control is a row of short options, one of which is always on.
 
 ## Its pieces
 
-`ClaySegment<T>(…)`
+`ClaySegment<T>(…)`: An option of a `ClaySegmentedButton`.
 
 - `required T value`: The value it stands for.
 - `required Widget label`: The label.

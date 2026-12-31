@@ -37,7 +37,7 @@ The app itself: Minimal in light and dark mode, page transitions, toasts.
 - `String? restorationScopeId`: The id for restoring the app's state; null restores nothing.
 - `ScrollBehavior? scrollBehavior`: How scroll views behave; `MinimalScrollBehavior` when null.
 
-`MinimalApp.router(…)`: An app with a `Router`, such as go_router. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`MinimalApp.router(…)`: An app with a `Router`, such as go_router. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`. Has to be true: `routerDelegate != null || routerConfig != null`.
 
 ## `MinimalScaffold`
 
@@ -53,6 +53,8 @@ Every page: its top bar, its body, its footer for the page's buttons.
 - `EdgeInsetsGeometry? padding`: The padding of a `body` that scrolls; `MinimalInsets.screen` when null, or a sheet's own.
 - `bool fullBleed = false`: Whether `body` reaches behind the status bar and the `topBar`, as for a picture.
 - `double? maxWidth`: The most the width of its content can be, with the padding; the content then stands in the middle.
+
+Has to be true: `footer == null || floating == null`.
 
 ## `MinimalPageRoute`
 
@@ -76,6 +78,8 @@ One of the main pages in the app shell.
 
 - `Widget icon`: The icon.
 - `String? label`: The label; null only with `MinimalNavItem.iconOnly`.
+
+Has to be true: `label != null`.
 
 `MinimalNavItem.iconOnly(…)`: A page that shows only its icon; a screen reader reads `semanticLabel`. Also takes `required String semanticLabel`, `MinimalBackground background = MinimalBackground.surface`. Without `label`.
 
@@ -110,6 +114,8 @@ A bar at the bottom of a page, with a total or a count beside the main action.
 - `Widget? busyLabel`: The label of the button while it is `busy`; `MinimalLocalizations.working` when null.
 - `bool floating = false`: Whether it stands on a card of its own, over the page.
 
+Has to be true: `action != null || label != null`.
+
 ## `MinimalLayout`
 
 The widths the layout changes at, and how wide a page's content gets.
@@ -118,7 +124,7 @@ The widths the layout changes at, and how wide a page's content gets.
 
 `MinimalBackground`: `surface`, `media`
 
-`MinimalDensity(…)`
+`MinimalDensity(…)`: How tall and wide controls are, in steps like Flutter's `VisualDensity`: each `vertical` step adds 2 to a control's height, each `horizontal` step 1 to its padding at both sides.
 
 - `double horizontal = 0`: The steps for padding at the sides.
 - `double vertical = 0`: The steps for height.

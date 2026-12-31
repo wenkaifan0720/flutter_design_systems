@@ -19,6 +19,8 @@ An avatar stands for a person, with a photo or initials.
 - `int tone = 0`: The colour, as a number: 0 is the main colour, then come those of information, success, warning and danger.
 - `String? semanticLabel`: The name for a screen reader.
 
+Has to be true: `initials != null || child != null`.
+
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md).
 
 ## Switch reviewers

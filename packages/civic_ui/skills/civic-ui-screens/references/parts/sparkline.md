@@ -19,18 +19,7 @@ A sparkline is a small line without axes that shows where a value is heading.
 - `double width = 96`: The width of the line.
 - `double height = 32`: The height of the line.
 
-## Its pieces
-
-`CivicSegment<T>(…)`
-
-- `required T value`: The value it stands for.
-- `required String label`: The label.
-- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
-- `Widget? icon`: An icon before the label.
-- `bool enabled = true`: Whether it can be selected.
-- `String? semanticLabel`: The name for a screen reader; `label` when null.
-
-Used with it: [`CivicSegmentedControl`](segmented-control.md).
+Used with it: [`CivicSegment`](toggle-group.md), [`CivicSegmentedControl`](segmented-control.md).
 
 ## Read a five-day trend
 

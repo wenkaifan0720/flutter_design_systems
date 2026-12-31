@@ -20,7 +20,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 - `bool barrierDismissible = true`: Whether a press outside closes the sheet.
 - `bool showCloseButton = true`: Whether the sheet has a close button.
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md).
 
 ## Read a delivery note
 

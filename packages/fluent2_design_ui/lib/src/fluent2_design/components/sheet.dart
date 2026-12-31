@@ -485,8 +485,8 @@ class Fluent2Sheet extends StatelessWidget {
   /// from a window width of 600. It returns the value it was closed with, or
   /// null when the user closes it without one.
   ///
-  /// [builder] gives the content and [foot] the buttons. [close] is whether it
-  /// has a close button. An empty [title] shows none.
+  /// [builder] gives the content. [foot] gives the buttons. [close] is whether
+  /// it has a close button. An empty [title] shows none.
   static Future<T?> show<T>(
     BuildContext context, {
     required String title,

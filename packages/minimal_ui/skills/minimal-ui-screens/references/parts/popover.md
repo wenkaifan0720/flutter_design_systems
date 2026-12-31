@@ -25,6 +25,8 @@ A popover is a small panel beside the thing that opened it.
 
 `MinimalSide`: `top`, `bottom`, `start`, `end`
 
+`RawPopoverAlign`: `start`, `center`, `end`
+
 Used with it: [`MinimalButton`](button.md).
 
 ## Read sharing details

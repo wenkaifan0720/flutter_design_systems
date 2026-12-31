@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`BrutalTimelineEntry(…)`
+`BrutalTimelineEntry(…)`: An entry of a `BrutalTimeline`.
 
 - `required Widget title`: The title.
 - `Widget? time`: The time, above the title.

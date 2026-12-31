@@ -19,9 +19,11 @@ Tabs switch between the sections of one page.
 - `required ValueChanged<T>? onChanged`: Called with the value of the tab the user chose; null disables it.
 - `String? semanticLabel`: The name for a screen reader.
 
+Has to be true: `tabs.length >= 2`.
+
 ## Its pieces
 
-`LacquerSegment<T>(…)`
+`LacquerSegment<T>(…)`: An option of a `LacquerSegmentedButton` or a `LacquerTabBar`.
 
 - `required T value`: What it stands for.
 - `required Widget label`: Its text.

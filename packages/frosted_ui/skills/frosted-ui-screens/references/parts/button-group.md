@@ -18,7 +18,7 @@ A button group joins a few buttons that act on the same thing.
 
 ## Its pieces
 
-`FrostedButtonGroupItem(…)`
+`FrostedButtonGroupItem(…)`: A button of a `FrostedButtonGroup`, with a `label` and perhaps an `icon`.
 
 - `required Widget label`: Its label, also for a screen reader.
 - `Widget? icon`: The icon before the label.

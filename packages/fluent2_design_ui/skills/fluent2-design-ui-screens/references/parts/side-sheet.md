@@ -25,7 +25,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 - `required String title`: The title.
 - `required List<Widget> Function(BuildContext) builder`: Builds the content of the sheet.
 - `List<Widget> Function(BuildContext)? foot`
-- `bool close = true`
+- `bool close = true`: `close` is whether it has a close button.
 
 Used with it: [`Fluent2Button`](button.md).
 

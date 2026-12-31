@@ -19,11 +19,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 - `Widget? title`: A title above the actions.
 - `Widget? message`: A text below the title.
 - `Widget? cancelLabel`: The label of the cancel button.
-- `double? dialogFrom = 600`
+- `double? dialogFrom = 600`: The width of the window from which it is in the middle; null keeps it at the bottom.
 
 ## Its pieces
 
-`GlossSheetAction<T>(…)`
+`GlossSheetAction<T>(…)`: A button in an action sheet.
 
 - `required Widget label`: Its text.
 - `String? semanticLabel`: The name for a screen reader, where the label isn't text.

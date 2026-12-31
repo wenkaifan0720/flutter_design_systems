@@ -23,7 +23,7 @@ A segmented control is a row of short options, one of which is always on.
 
 ## Its pieces
 
-`MinimalButtonSegment<T>(value, label, …)`
+`MinimalButtonSegment<T>(value, label, …)`: A segment of a `MinimalSegmentedButton`.
 
 - `T value`: Its value.
 - `Widget label`: The label: one short word.

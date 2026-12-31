@@ -19,6 +19,8 @@ Pagination divides a long list into numbered pages.
 - `int siblings = 1`: How many pages it shows on each side of the current one.
 - `String? semanticLabel`: The name for a screen reader; "Pagination" in the app's language when null.
 
+Has to be true: `pageCount >= 1`; `page >= 1 && page <= pageCount`; `siblings >= 0`.
+
 ## Browse result pages
 
 Move between three pages of notes. Each has a title of its own, shown with the number of the page.

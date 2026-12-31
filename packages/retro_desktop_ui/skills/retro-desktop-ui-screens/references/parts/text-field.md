@@ -44,6 +44,8 @@ A text field takes an answer of a few words on one line.
 - `FormFieldSetter<String>? onSaved`: Called with the text when the form is saved.
 - `AutovalidateMode? autovalidateMode`: When `validator` is called before the form is sent; null follows the form.
 
+Has to be true: `lines >= 1`; `maxLines == null || maxLines >= lines`; `!obscureText || maxLines == null || maxLines == 1`.
+
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 
 ## Name a draft

@@ -29,19 +29,21 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 ## Its pieces
 
-`ApplianceDestination(…)`
+`ApplianceDestination(…)`: A destination of the app's navigation.
 
 - `required Widget icon`: The icon.
 - `Widget? selectedIcon`: The icon when it is selected; null uses `icon`.
 - `required Widget label`: The label: a `Text` or any widget.
 - `String? badge`: A small text beside it, as a number of new things; null for none.
 
-`ApplianceShellAction(…)`
+`ApplianceShellAction(…)`: The main action of an app, as to add something: a button at the end of the bar on a phone, at the top of the rail on a tablet and at the top of the side navigation on a desktop.
 
 - `required Widget icon`: The icon.
 - `required void Function(BuildContext) onPressed`: Called when it is pressed, with a context below the app's navigator.
 - `Widget? label`: The label: a `Text` or any widget.
 - `bool accent = false`: Whether the button has the accent colour.
+
+`RawBranchBackBehavior`: `firstDestination`, `history`, `none`
 
 Used with it: [`ApplianceAppBar`](app-bar.md), [`ApplianceScreen`](page.md).
 

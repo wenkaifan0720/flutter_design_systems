@@ -30,6 +30,8 @@ A password field hides what is typed into it, and shows it when asked.
 - `bool autofocus = false`: Whether it gets the focus when it first appears.
 - `bool newPassword = false`: Whether it is for a new password.
 
+Has to be true: `labelText != null || label != null`.
+
 ## Check your typing
 
 Type a word, show it, then hide it again. The text below says whether something is entered.

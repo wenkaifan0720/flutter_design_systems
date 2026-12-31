@@ -28,12 +28,14 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 ## Its pieces
 
-`MinimalShellAction(…)`
+`MinimalShellAction(…)`: The most important action of an app, for a `MinimalAppShell`.
 
 - `required Widget icon`: The icon.
 - `required void Function(BuildContext) onPressed`: Called when pressed, with the context of the button.
 - `String? label`: The label in the sidebar, and the name for a screen reader elsewhere; `MinimalLocalizations.create` when null.
 - `bool primary = false`: Whether its button is in the accent colour.
+
+`RawBranchBackBehavior`: `firstDestination`, `history`, `none`
 
 Used with it: [`MinimalAppBar`](app-bar.md), [`MinimalNavItem`](page.md), [`MinimalScaffold`](page.md).
 

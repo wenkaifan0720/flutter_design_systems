@@ -25,7 +25,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 ## Its pieces
 
-`NothingSegment<T>(…)`
+`NothingSegment<T>(…)`: A segment of a `NothingSegmentedButton` or an option of a `NothingToggleGroup`.
 
 - `required T value`: The value it stands for.
 - `required String label`: Its label.

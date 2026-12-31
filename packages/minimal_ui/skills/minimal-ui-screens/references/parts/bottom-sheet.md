@@ -18,7 +18,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 - `Widget? title`: The title of the sheet.
 - `Widget? subtitle`
 - `required WidgetBuilder builder`: Builds the content of the sheet.
-- `bool floating = true`
+- `bool floating = true`: With `floating` false it reaches the edges of the screen.
 - `MinimalSheetAction? leading`
 - `MinimalSheetAction? trailing`
 - `Widget? accessory`
@@ -26,7 +26,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 ## Its pieces
 
-`MinimalSheetAction(label, …)`
+`MinimalSheetAction(label, …)`: A button at the bottom of a sheet.
 
 - `Widget label`: The label.
 - `required VoidCallback? onPressed`: Called when pressed; null disables it.

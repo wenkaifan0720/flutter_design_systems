@@ -20,6 +20,8 @@ A rating gives a mark on a short scale, such as one to five stars.
 - `double size = 28`: The width of a star.
 - `bool clearable = true`: Whether a press on the chosen star removes the rating.
 
+Has to be true: `value >= 0 && value <= of`.
+
 ## Rate a guide
 
 Choose a rating for the guide and read the score out of five.

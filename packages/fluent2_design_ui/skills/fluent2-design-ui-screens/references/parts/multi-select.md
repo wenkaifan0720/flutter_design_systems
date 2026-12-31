@@ -34,7 +34,7 @@ A multi-select is a field that holds several answers from a list.
 
 `Fluent2MultiSelectSize`: `medium`, `large`
 
-`Fluent2Option<T>(value, label, …)`
+`Fluent2Option<T>(value, label, …)`: An option of a `Fluent2Select` or a `Fluent2Combobox`.
 
 - `T value`: The value it stands for.
 - `String label`: The label.

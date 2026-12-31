@@ -19,6 +19,17 @@ A split button joins an action with a menu of its variants.
 - `Widget? icon`: The icon beside the label.
 - `String? menuLabel`: The name of the arrow for a screen reader; null takes one in the app's language.
 
+## Its pieces
+
+`RawSplitAction(…)`: An item in the menu of a `RawSplitButton`.
+
+- `required String label`: The name, also for a screen reader.
+- `required VoidCallback? onPressed`: Called when it is pressed, as the menu closes; null disables it.
+- `Widget? labelWidget`: Shown in place of `label`; null shows `label`.
+- `Widget? leading`: Shown before the label, such as an icon; null for none.
+- `bool? checked`: Whether it is checked, for an item that turns something on and off; null for one without a check.
+- `Object? data`: Anything else your builder needs to draw it.
+
 Used with it: [`RetroDesktopSurface`](page.md).
 
 ## Choose how to save

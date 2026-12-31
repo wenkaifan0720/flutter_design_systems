@@ -19,7 +19,7 @@ A button group joins a few buttons that act on the same thing.
 
 ## Its pieces
 
-`NeumorphicButtonGroupItem(…)`
+`NeumorphicButtonGroupItem(…)`: One button in a `NeumorphicButtonGroup`.
 
 - `required Widget label`: The label.
 - `Widget? icon`: An icon before the label.

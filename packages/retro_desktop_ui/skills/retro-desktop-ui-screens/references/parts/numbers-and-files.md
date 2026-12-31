@@ -37,6 +37,8 @@ A bar for each of a few days, with its number above it.
 - `bool showTableToggle = false`: Whether one can open a table of the values below the chart.
 - `String? labelHeader`: The title of the table's first column; null leaves it empty.
 
+Has to be true: `max == null || max > 0`.
+
 ## `RetroDesktopThumbGauge`
 
 A bar that shows how much of something is used.
@@ -75,7 +77,9 @@ Names with a bar for the share of each.
 
 ## Its pieces
 
-`RetroDesktopFile(name, …)`
+`RawChartInteraction`: `tapAndDrag`, `tapOnly`, `dragOnly`, `hoverOnly`
+
+`RetroDesktopFile(name, …)`: A file of a `RetroDesktopFileGrid`.
 
 - `String name`: Its name.
 - `required String kind`: What kind of file it is, such as "PDF", on a small label.
@@ -84,7 +88,7 @@ Names with a bar for the share of each.
 - `bool selected = false`: Whether it is selected.
 - `VoidCallback? onPressed`: Called when pressed; null disables it.
 
-`RetroDesktopFolder(name, …)`
+`RetroDesktopFolder(name, …)`: A folder of a `RetroDesktopFolderGrid`.
 
 - `String name`: Its name.
 - `Widget? icon`: The icon on the folder.
@@ -93,10 +97,12 @@ Names with a bar for the share of each.
 - `bool selected = false`: Whether it is selected.
 - `VoidCallback? onPressed`: Called when pressed; null disables it.
 
-`RetroDesktopTreeRow(name, value, …)`
+`RetroDesktopTreeRow(name, value, …)`: A row of a `RetroDesktopTreeBars`.
 
 - `String name`: Its name.
 - `String value`: Its number, as text.
 - `required double share`: Its share of the whole, from 0 to 1.
 - `int level = 0`: How far it is indented; 0 is not at all.
 - `bool? isExpanded`: Whether the triangle before it shows that it is open; null shows no triangle.
+
+Has to be true: `level >= 0`.

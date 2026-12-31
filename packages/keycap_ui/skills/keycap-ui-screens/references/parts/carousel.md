@@ -22,6 +22,14 @@ A carousel shows a short series of items that people move through sideways.
 - `ValueChanged<int>? onPageChanged`: Called with the index of the slide that comes into view.
 - `String? semanticLabel`: The name for a screen reader.
 
+## Its pieces
+
+`RawCarouselController(…)`: Changes the slide of a `RawCarousel` from outside, and tells which one shows.
+
+- `int initialPage = 0`: The slide shown first.
+
+Has to be true: `initialPage >= 0`.
+
 Used with it: [`KeycapButton`](button.md).
 
 ## Browse the rooms

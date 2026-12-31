@@ -24,15 +24,17 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `Widget? sideFooter`: A widget at the bottom of the sidebar, such as the user's account.
 - `bool showNavigation = true`: Whether the bar on a phone shows.
 
-`ClayScaffold.branches(…)`: A frame with a navigator for each destination, which begins with its page in `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`, `topBar`, `showNavigation`.
+`ClayScaffold.branches(…)`: A frame with a navigator for each destination, which begins with its page in `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Needs `destinations`, `selectedIndex`, `onDestinationSelected`. Without `body`, `topBar`, `showNavigation`.
 
 ## Its pieces
 
-`ClayDestination(…)`
+`ClayDestination(…)`: A destination of an app, for a `ClayNavigationBar`, a `ClayNavigationRail`, a `ClaySidebar` or a `ClayScaffold`.
 
 - `required Widget icon`: The icon.
 - `required Widget label`: The label.
 - `Widget? selectedIcon`: The icon while the destination is selected; null uses `icon`.
+
+`RawBranchBackBehavior`: `firstDestination`, `history`, `none`
 
 Used with it: [`ClayScreen`](page.md), [`ClayTopBar`](app-bar.md).
 

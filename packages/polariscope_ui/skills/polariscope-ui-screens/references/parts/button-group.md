@@ -21,7 +21,7 @@ A button group joins a few buttons that act on the same thing.
 
 ## Its pieces
 
-`PolariscopeButtonGroupItem(…)`
+`PolariscopeButtonGroupItem(…)`: A button of a `PolariscopeButtonGroup`.
 
 - `required String label`: The label.
 - `required VoidCallback? onPressed`: Called when pressed; null disables this button.

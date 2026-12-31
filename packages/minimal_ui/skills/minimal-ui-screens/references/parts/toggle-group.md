@@ -25,13 +25,15 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 ## Its pieces
 
-`MinimalToggleItem<T>(value, …)`
+`MinimalToggleItem<T>(value, …)`: A button of a `MinimalToggleGroup`.
 
 - `T value`: Its value.
 - `Widget? label`: The label.
 - `Widget? icon`: An icon, before the label or alone.
 - `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
 - `bool enabled = true`: Whether it can be used.
+
+Has to be true: `label != null || icon != null`.
 
 ## Choose a layout
 

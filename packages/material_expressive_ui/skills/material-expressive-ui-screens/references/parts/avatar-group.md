@@ -19,9 +19,11 @@ An avatar group shows several people in little room.
 - `ExpressiveAvatarSize size = ExpressiveAvatarSize.small`: The size of an avatar.
 - `String? semanticLabel`: The name for a screen reader; when null, it reads the names.
 
+Has to be true: `max > 0`.
+
 ## Its pieces
 
-`ExpressiveAvatarGroupMember(name, …)`
+`ExpressiveAvatarGroupMember(name, …)`: A person in an `ExpressiveAvatarGroup`.
 
 - `String name`: The person's name.
 - `ImageProvider<Object>? image`: Their picture.

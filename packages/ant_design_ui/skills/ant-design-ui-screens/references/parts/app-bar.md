@@ -22,7 +22,7 @@ An app bar names the current page and holds its main actions.
 - `Widget? backLabel`: A text beside the back button.
 - `bool line = false`: Whether there is a line below it.
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md).
 
 ## Save a note from the app bar
 

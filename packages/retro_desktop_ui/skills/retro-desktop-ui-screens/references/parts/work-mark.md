@@ -18,6 +18,10 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 - `double size = 16`: Its width and height; it grows with the text.
 - `String? semanticLabel`: The name for a screen reader; null says the state in the app's language, and an empty text says nothing.
 
+## Its pieces
+
+`RawWorkState`: `waiting`, `working`, `needsYou`, `paused`, `done`, `failed`
+
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopListTile`](list-row.md).
 
 ## Watch an upload

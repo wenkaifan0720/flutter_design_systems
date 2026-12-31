@@ -35,19 +35,19 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 - `required WidgetBuilder content`: The content of the sheet.
 - `required Widget child`: What is there before.
 
-`GlassSheet.internal(…)`: The same, as high as `content` wants to be, with what only this package's own parts set. Also takes `required double? sideWidth`. Without `from`, `shape`, `touch`, `margin`, `cardSize`, `barrierColor`, `heights`, `height`, `onHeightChanged`, `undimmedUpTo`, `dismissible`, `grabber`, `grouped`.
+Has to be true: `undimmedUpTo == null || heights != null`; `height == null || heights != null`.
 
 ## Its pieces
 
 `GlassKind`: `regular`, `clear`, `sheet`
 
-`GlassShape.capsule()`
+`GlassShape.capsule()`: The outline of a `Glass`.
 
 `GlassShape.rounded(…)`: A rectangle with corners of `radius` that ease into its sides. Also takes `double radius`, `double? bottom`.
 
 `GlassShape.concentric(…)`: Corners that follow those of what holds the part, as a button in the corner of a card has them: each is as round as the container's there less the distance to the container's sides, the larger of the two. Also takes `double? minimum`, `bool uniform = false`.
 
-`GlassTouch(…)`
+`GlassTouch(…)`: How glass answers a finger.
 
 - `double growth = 1`: How much the glass, with what is on it, grows under a finger.
 - `double stretch = 1`: How far it stretches after a finger that pulls at it.
@@ -55,7 +55,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 `GlassTouch.bar(…)`: Answers as a bar does that has controls on it.
 
-Used with it: [`GlassButton`](icon-button.md).
+Used with it: [`GlassButton`](button.md).
 
 ## Read a delivery note
 

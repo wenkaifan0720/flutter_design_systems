@@ -19,7 +19,7 @@ A command palette finds a command by its name and runs it.
 
 ## Its pieces
 
-`SpectrumCommand(…)`
+`SpectrumCommand(…)`: A command of a `SpectrumCommandPalette`.
 
 - `required String label`: The label.
 - `required VoidCallback? onPressed`: Called when the command is chosen; null disables it.

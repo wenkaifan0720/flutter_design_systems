@@ -22,6 +22,13 @@ A pie or donut chart shows how a whole is divided.
 - `bool showTableToggle = false`: Whether a button below opens the values as a table.
 - `String? labelHeader`: The title of the table's first column, such as "Month"; null for none.
 
+## Its pieces
+
+`RawPieSlice(…)`: A slice of a `RawPieChart`.
+
+- `required String label`: The name, such as "Rent".
+- `required double value`: The value.
+
 Used with it: [`CyberdeckButton`](button.md).
 
 ## Compare budget shares

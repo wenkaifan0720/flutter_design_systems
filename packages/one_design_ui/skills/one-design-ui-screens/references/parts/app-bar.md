@@ -21,7 +21,7 @@ An app bar names the current page and holds its main actions.
 - `bool isOverPage = false`: Whether the page has scrolled below it.
 - `double? maxWidth`: The largest width of the page's content: the title and the buttons are at its sides.
 
-Used with it: [`OneButton`](button.md).
+Used with it: [`OneIcon`](page.md), [`OneIconButton`](icon-button.md).
 
 ## Save a note from the app bar
 
@@ -46,9 +46,10 @@ class _SaveNoteState extends State<SaveNote> {
       OneAppBar(
         title: const Text('Notes'),
         actions: [
-          OneButton(
+          OneIconButton(
+            icon: const OneIcon(OneIcons.check),
+            semanticLabel: 'Save',
             onPressed: () => setState(() => saved = true),
-            child: const Text('Save'),
           ),
         ],
       ),

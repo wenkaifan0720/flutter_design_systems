@@ -23,6 +23,17 @@ A range slider sets a lowest and a highest value on one track.
 - `String? startLabel`: The name of the first thumb for a screen reader; null takes one in the app's language.
 - `String? endLabel`: The name of the second thumb for a screen reader; null takes one in the app's language.
 
+Has to be true: `divisions == null || divisions > 0`.
+
+## Its pieces
+
+`RawRangeValues(start, end)`: The two ends of a range.
+
+- `double start`: The smaller value.
+- `double end`: The larger value.
+
+Has to be true: `start <= end`.
+
 Used with it: [`RetroDesktopSurface`](page.md).
 
 ## Choose a price range

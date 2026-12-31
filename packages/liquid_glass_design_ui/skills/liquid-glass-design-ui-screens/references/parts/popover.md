@@ -26,13 +26,11 @@ A popover is a small panel beside the thing that opened it.
 - `required WidgetBuilder content`: The content of the popover.
 - `required Widget child`: What it points at.
 
-`GlassPopover.internal(…)`: The same, with what only this package's own parts set. Also takes `bool greysTint = true`, `bool flows = false`, `bool folds = false`.
-
 ## Its pieces
 
 `GlassKind`: `regular`, `clear`, `sheet`
 
-`GlassPopoverFeel(…)`
+`GlassPopoverFeel(…)`: How a `GlassPopover` comes and goes: how long after it is asked it sets off, and the spring it moves by then, given by its duration and its bounce.
 
 - `Duration delay = const Duration(milliseconds: 18)`: How long after it is asked to open it sets off.
 - `Duration duration = const Duration(milliseconds: 345)`: How long it takes to open, as a spring's duration.
@@ -41,13 +39,13 @@ A popover is a small panel beside the thing that opened it.
 - `Duration closeDuration = const Duration(milliseconds: 380)`: How long it takes to close, as a spring's duration.
 - `double closeBounce = .157`: How much it bounces as it closes.
 
-`GlassShape.capsule()`
+`GlassShape.capsule()`: The outline of a `Glass`.
 
 `GlassShape.rounded(…)`: A rectangle with corners of `radius` that ease into its sides. Also takes `double radius`, `double? bottom`.
 
 `GlassShape.concentric(…)`: Corners that follow those of what holds the part, as a button in the corner of a card has them: each is as round as the container's there less the distance to the container's sides, the larger of the two. Also takes `double? minimum`, `bool uniform = false`.
 
-Used with it: [`GlassButton`](icon-button.md).
+Used with it: [`GlassButton`](button.md).
 
 ## Read sharing details
 

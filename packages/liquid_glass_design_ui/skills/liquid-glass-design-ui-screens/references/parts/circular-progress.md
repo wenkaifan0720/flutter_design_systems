@@ -23,7 +23,7 @@ Circular progress shows in a small space that a task is running.
 
 `GlassSpinnerSize`: `small`, `regular`, `large`
 
-Used with it: [`GlassButton`](icon-button.md).
+Used with it: [`GlassButton`](button.md).
 
 ## Sync a folder
 

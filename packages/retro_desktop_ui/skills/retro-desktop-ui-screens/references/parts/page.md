@@ -6,18 +6,9 @@ The whole app, with light and dark mode, the desktop and toasts.
 
 `RetroDesktopApp(…)`
 
-- `GlobalKey<NavigatorState>? navigatorKey`
-- `Widget? home`
 - `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`: The pages by name, each in a `RetroDesktopPageRoute`.
-- `String? initialRoute`
-- `RouteFactory? onGenerateRoute`
-- `InitialRouteListFactory? onGenerateInitialRoutes`
-- `RouteFactory? onUnknownRoute`
-- `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`
-- `List<NavigatorObserver> navigatorObservers = const <NavigatorObserver>[]`
 - `TransitionBuilder? builder`: Builds what goes around all pages, such as a provider; it can read the theme.
-- `String? title`
-- `GenerateAppTitle? onGenerateTitle`
+- `String? title`: The title.
 - `Color? color`: The app's colour in the task switcher; null takes the theme's accent colour.
 - `RetroDesktopThemeData? theme`: The light theme; null makes it from `palette`.
 - `RetroDesktopThemeData? darkTheme`: The dark theme; null makes it from `palette`.
@@ -26,20 +17,16 @@ The whole app, with light and dark mode, the desktop and toasts.
 - `TargetPlatform? platform`: The platform the components behave like; null takes the device's.
 - `RetroDesktopDensity? density`: How much space there is in the themes you don't give; null follows the device.
 - `Duration duration = Duration.zero`: How long the change to another theme takes; it is immediate by default.
-- `Locale? locale`
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The texts of the app and of other packages.
-- `LocaleListResolutionCallback? localeListResolutionCallback`
 - `LocaleResolutionCallback? localeResolutionCallback`: As `WidgetsApp.localeResolutionCallback`; `localeListResolutionCallback` is asked first.
 - `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages of the app.
 - `bool showPerformanceOverlay = false`: Whether to show Flutter's performance overlay.
 - `bool showSemanticsDebugger = false`: Whether to show what a screen reader reads.
-- `bool debugShowCheckedModeBanner = true`
-- `Map<ShortcutActivator, Intent>? shortcuts`
-- `Map<Type, Action<Intent>>? actions`
-- `String? restorationScopeId`
+- `Map<Type, Action<Intent>>? actions`: The actions.
 - `ScrollBehavior? scrollBehavior`: How the app scrolls; null takes `RetroDesktopScrollBehavior`.
+- As in `WidgetsApp`: `navigatorKey`, `home`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification`, `navigatorObservers`, `onGenerateTitle`, `locale`, `localeListResolutionCallback`, `debugShowCheckedModeBanner`, `shortcuts`, `restorationScopeId`.
 
-`RetroDesktopApp.router(…)`: An app with a router, such as go_router: `routerConfig`, or `routerDelegate` with its parser and provider. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`RetroDesktopApp.router(…)`: An app with a router, such as go_router: `routerConfig`, or `routerDelegate` with its parser and provider. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`. Has to be true: `routerDelegate != null || routerConfig != null`.
 
 ## `RetroDesktopScaffold`
 
@@ -179,17 +166,24 @@ Small facts at the bottom of a desktop.
 
 ## Its pieces
 
-`RetroDesktopDensity(share)`
+`RawNamedPalette(…)`: A palette of a design system that people can choose in an app, with a name and some colours to show in the list.
+
+- `required String id`: What an app saves to remember the choice, such as 'harbour'.
+- `required String label`: The name to show, such as 'Harbour'.
+- `required List<Color> swatches`: One to four colours to show in light mode, the most important first.
+- `required List<Color> darkSwatches`: The colours to show in dark mode, as many as `swatches`.
+
+`RetroDesktopDensity(share)`: How much space there is in and between the components.
 
 - `double share`: What the usual space is multiplied by.
 
-`RetroDesktopStripItem(text, …)`
+`RetroDesktopStripItem(text, …)`: A fact in a `RetroDesktopDeskStrip`.
 
 - `String text`: Its text.
 - `Widget? icon`: Its icon.
 - `bool highlighted = false`: Whether it is highlighted.
 
-`RetroDesktopUtility(text, …)`
+`RetroDesktopUtility(text, …)`: A small fact at the end of the menu bar, such as whether the app is synced.
 
 - `String text`: Its text.
 - `Widget? icon`: Its icon.

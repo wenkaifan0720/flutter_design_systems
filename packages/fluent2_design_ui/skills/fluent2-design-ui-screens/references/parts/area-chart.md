@@ -24,7 +24,7 @@ An area chart is a line chart with the space below the line filled.
 
 ## Its pieces
 
-`Fluent2ChartSeries(name, values, …)`
+`Fluent2ChartSeries(name, values, …)`: A series of a `Fluent2LineChart` or a `Fluent2AreaChart`.
 
 - `String name`: The name, shown in the legend.
 - `List<double> values`: The values, one for each label of the chart.

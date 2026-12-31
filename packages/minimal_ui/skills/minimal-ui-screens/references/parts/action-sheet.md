@@ -18,11 +18,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 - `required List<MinimalActionSheetAction> actions`: The actions to choose from.
 - `Widget? title`: A title above the actions.
 - `Widget? message`: A text below the title.
-- `double? dialogFrom = 600`
+- `double? dialogFrom = 600`: In a window at least `dialogFrom` wide it stands in the middle; null keeps it at the bottom.
 
 ## Its pieces
 
-`MinimalActionSheetAction(label, …)`
+`MinimalActionSheetAction(label, …)`: An action in a `MinimalActionSheet`.
 
 - `Widget label`: The label.
 - `Widget? icon`: An icon before the label.

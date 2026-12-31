@@ -19,7 +19,7 @@ A button group joins a few buttons that act on the same thing.
 
 ## Its pieces
 
-`SketchButtonGroupItem(…)`
+`SketchButtonGroupItem(…)`: One button in a `SketchButtonGroup`.
 
 - `required String label`: The label; with `SketchButtonGroup.iconsOnly`, the name for a screen reader.
 - `required VoidCallback? onPressed`: Called when it is pressed; null disables it.

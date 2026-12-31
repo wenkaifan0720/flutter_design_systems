@@ -23,7 +23,7 @@ A form field puts a label, a hint and an error message around one input.
 - `bool required = false`: Whether it has to be filled in.
 - `bool enabled = true`: Whether it can be used.
 
-Used with it: [`CyberdeckTextField`](text-area.md).
+Used with it: [`CyberdeckTextField`](text-field.md).
 
 ## Name a project
 

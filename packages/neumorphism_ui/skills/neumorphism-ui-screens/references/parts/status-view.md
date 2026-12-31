@@ -22,7 +22,7 @@ A status view says what happened to a part of the page and what people can do ab
 
 `NeumorphicStatusView.loading(…)`: A page that is loading. Without `status`, `actionLabel`, `onAction`.
 
-`NeumorphicStatusView.error(…)`: A page that failed. Without `status`.
+`NeumorphicStatusView.error(…)`: A page that failed. Needs `title`. Without `status`.
 
 `NeumorphicStatusView.success(…)`: A page that says that something is done. Without `status`.
 

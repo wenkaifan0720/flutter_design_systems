@@ -23,9 +23,11 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 - `MinimalSheetAction? leading`
 - `MinimalSheetAction? trailing`
 
+a side sheet comes from the start or the end.
+
 ## Its pieces
 
-`MinimalSheetAction(label, …)`
+`MinimalSheetAction(label, …)`: A button at the bottom of a sheet.
 
 - `Widget label`: The label.
 - `required VoidCallback? onPressed`: Called when pressed; null disables it.

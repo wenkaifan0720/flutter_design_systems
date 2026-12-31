@@ -26,6 +26,8 @@ A number field takes a number, typed or changed in steps.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? errorText`: The error text under it.
 
+Has to be true: `step > 0`; `min == null || max == null || min <= max`.
+
 ## Choose a quantity
 
 Start with two copies. Add a copy, then lower the count to one and try to decrease it again.

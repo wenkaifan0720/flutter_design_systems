@@ -19,7 +19,7 @@ A file upload takes a file from someone’s device.
 
 ## Its pieces
 
-`LedgerFile(name, …)`
+`LedgerFile(name, …)`: A file of a `LedgerFileUpload`.
 
 - `String name`: Its name.
 - `required int bytes`: Its size in bytes.

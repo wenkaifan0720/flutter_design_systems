@@ -28,6 +28,8 @@ A number field takes a number, typed or changed in steps.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
+Fluent's SpinButton is small or medium.
+
 ## Its pieces
 
 `Fluent2InputAppearance`: `outline`, `underline`, `filledDarker`, `filledLighter`

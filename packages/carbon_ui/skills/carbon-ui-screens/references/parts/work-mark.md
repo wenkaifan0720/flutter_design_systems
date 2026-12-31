@@ -18,6 +18,10 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 - `double size = 20`: Its width and height; it grows with the reader's text size.
 - `String? semanticLabel`: The name for a screen reader; null reads the state, an empty one nothing.
 
+## Its pieces
+
+`RawWorkState`: `waiting`, `working`, `needsYou`, `paused`, `done`, `failed`
+
 Used with it: [`CarbonButton`](button.md), [`CarbonListTile`](list-row.md).
 
 ## Watch an upload

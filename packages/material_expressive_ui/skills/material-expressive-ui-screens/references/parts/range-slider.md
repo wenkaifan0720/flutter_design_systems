@@ -26,6 +26,8 @@ A range slider sets a lowest and a highest value on one track.
 - `String? endSemanticLabel`: The name of the higher handle for a screen reader.
 - `MouseCursor? mouseCursor`: The mouse cursor.
 
+Has to be true: `steps >= 0`; `min <= max`; `start <= end`; `start >= min && end <= max`.
+
 ## Its pieces
 
 `ExpressiveSliderSize`: `extraSmall`, `small`, `medium`, `large`, `extraLarge`

@@ -20,9 +20,11 @@ A file upload takes a file from someone’s device.
 - `String? errorText`: The error message below it; null for none.
 - `Widget? error`: The error message as a widget, instead of `errorText`.
 
+Has to be true: `labelText != null || label != null`.
+
 ## Its pieces
 
-`FrostedUploadFile(name, …)`
+`FrostedUploadFile(name, …)`: A file of a `FrostedFileUpload`.
 
 - `Widget name`: Its name.
 - `int? bytes`: Its size.

@@ -26,6 +26,8 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 - `String? semanticLabel`: The name for a screen reader.
 - `String? semanticValue`: The value for a screen reader, when the shown text isn't enough.
 
+Has to be true: `min < max`.
+
 `WeGauge.dial(…)`: A whole ring that is filled up to `value`, around `child`, such as for a timer. Also takes `Widget? child`. Without `low`, `high`, `optimum`, `label`, `valueFormat`.
 
 Used with it: [`WeButton`](button.md).

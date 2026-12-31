@@ -24,6 +24,8 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 - `bool showClose = true`: Whether it has a close button.
 - `bool inPlace = false`: Whether what it is in already sets its height and keeps it clear of the keyboard.
 
+Has to be true: `child == null || slivers == null`.
+
 Used with it: [`NeumorphicButton`](button.md).
 
 ## Read a delivery note

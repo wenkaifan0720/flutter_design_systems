@@ -9,27 +9,18 @@ A text field that is checked in a form.
 - `required String labelText`
 - `TextEditingController? controller`: The text; null creates a controller with the initial value.
 - `String? initialValue`: An optional value to initialize the form field to, or null otherwise.
-- `FocusNode? focusNode`
-- `String? hintText`
-- `String? helperText`
-- `Widget? leading`
-- `Widget? trailing`
-- `TextInputType? keyboardType`
-- `TextInputAction? textInputAction`
-- `bool autofocus = false`
-- `bool obscureText = false`
-- `Iterable<String>? autofillHints`
-- `List<TextInputFormatter>? inputFormatters`
-- `int? maxLength`
-- `int maxLines = 1`
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 - `ValueChanged<String>? onChanged`: Called as the text changes, also when the form is reset.
-- `ValueChanged<String>? onFieldSubmitted`
-- `VoidCallback? onEditingComplete`
+- `ValueChanged<String>? onFieldSubmitted`: Called with the text at Enter.
 - `FormFieldSetter<String>? onSaved`: An optional method to call with the final value when the form is saved via `FormState.save`.
 - `FormFieldValidator<String>? validator`: An optional method that validates an input.
 - `String? forceErrorText`: An optional property that forces the `FormFieldState` into an error state by directly setting the `FormFieldState.errorText` property without running the validator function.
 - `bool enabled = true`: Whether the form is able to receive user input.
 - `AutovalidateMode? autovalidateMode`: Used to enable/disable this form field auto validation and update its error text.
+- As in `NeumorphicTextField`: `hintText`, `helperText`, `leading`, `trailing`, `keyboardType`, `textInputAction`, `obscureText`, `autofillHints`, `inputFormatters`, `maxLength`, `maxLines`, `onEditingComplete`.
+
+Has to be true: `initialValue == null || controller == null`.
 
 ## `NeumorphicFormGroup`
 
@@ -170,7 +161,7 @@ A key that goes in and fills while it is held, for what can't be undone.
 
 ## Its pieces
 
-`NeumorphicChoice(…)`
+`NeumorphicChoice(…)`: An option of `NeumorphicChoices`.
 
 - `required Widget label`: Its label.
 - `Widget? note`: A second text below the label.

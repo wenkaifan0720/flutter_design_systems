@@ -19,6 +19,17 @@ A split button joins an action with a menu of its variants.
 - `bool filled = false`: Whether it is filled, as `TermButton.filled` is.
 - `String? menuLabel`: The name of the menu button for a screen reader.
 
+## Its pieces
+
+`RawSplitAction(…)`: An item in the menu of a `RawSplitButton`.
+
+- `required String label`: The name, also for a screen reader.
+- `required VoidCallback? onPressed`: Called when it is pressed, as the menu closes; null disables it.
+- `Widget? labelWidget`: Shown in place of `label`; null shows `label`.
+- `Widget? leading`: Shown before the label, such as an icon; null for none.
+- `bool? checked`: Whether it is checked, for an item that turns something on and off; null for one without a check.
+- `Object? data`: Anything else your builder needs to draw it.
+
 ## Choose how to save
 
 Press Save to save the draft. Open the menu beside it and choose Save a copy instead.

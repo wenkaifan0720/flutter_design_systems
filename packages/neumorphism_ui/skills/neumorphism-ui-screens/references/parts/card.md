@@ -21,6 +21,8 @@ A card holds one subject and its actions, apart from the rest of the page.
 - `List<Widget> children = const []`: The content, from top to bottom.
 - `NeumorphicMerge? merge`: How it is drawn on another surface: as one piece with it, or as on the page.
 
+Has to be true: `gap >= 0`.
+
 ## Its pieces
 
 `NeumorphicMerge`: `merge`, `separate`

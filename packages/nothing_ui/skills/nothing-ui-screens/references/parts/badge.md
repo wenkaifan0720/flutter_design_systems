@@ -19,6 +19,8 @@ A count badge shows a small number beside a name or a symbol.
 - `bool active = false`: Whether it has the accent colour, for something new or something that is running.
 - `String? semanticLabel`: The name for a screen reader; null reads the `label`.
 
+a tone has a colour of its own.
+
 ## Its pieces
 
 `NothingTone`: `neutral`, `success`, `warning`, `danger`

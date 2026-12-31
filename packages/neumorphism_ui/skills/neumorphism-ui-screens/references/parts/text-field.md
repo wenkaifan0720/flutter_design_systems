@@ -47,6 +47,8 @@ A text field takes an answer of a few words on one line.
 - `int? maxLength`: The most characters it takes; null sets no limit.
 - `(String, String)? revealLabels`: The names of the button that shows and hides a password, for a screen reader; null uses texts in the user's language.
 
+Has to be true: `maxLines > 0`; `minLines == null || minLines > 0 && minLines <= maxLines`; `!obscureText || maxLines == 1`.
+
 Used with it: [`NeumorphicButton`](button.md).
 
 ## Name a draft

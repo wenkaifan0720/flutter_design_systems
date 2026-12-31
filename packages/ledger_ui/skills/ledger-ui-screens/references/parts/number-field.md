@@ -28,6 +28,8 @@ A number field takes a number, typed or changed in steps.
 - `ValueChanged<num>? onChanged`: Called with the new number; null disables it.
 - `bool showRings = true`: Whether `LedgerStepperSize.figure` has its two buttons.
 
+Has to be true: `step > 0`; `max == null || max >= min`.
+
 ## Its pieces
 
 `LedgerStepperSize`: `figure`, `field`

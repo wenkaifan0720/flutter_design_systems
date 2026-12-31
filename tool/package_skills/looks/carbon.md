@@ -22,7 +22,7 @@ width: >-
 ## Intro
 
 Carbon is IBM's design system for work software: square backgrounds, each one step of grey from the one below it, thin lines,
-IBM Plex, and one blue for what can be pressed. Its names here are Carbon's own, so what you know of Carbon v11 is true here.
+IBM Plex, and one blue for what can be pressed.
 
 ## Set up
 
@@ -253,10 +253,10 @@ class _BackupsPageState extends State<BackupsPage> {
 | The status of something (done, failed) | `CarbonTag` with a `tone:` | coloured text |
 | What kind of thing it is (a region, a team) | `CarbonTag` with a `type:`, one colour for each kind | `CarbonTag` with a `tone:`: green says that something is well |
 | Something that stays true for now (offline, unpaid) | `CarbonBanner` with `lowContrast: true`, above what it is about | `showCarbonToast`: it is gone in seconds |
-| Where a page is, three levels down or more | `CarbonBreadcrumb` above the page's title | a row of `CarbonLink` |
-| A main number | `CarbonStat`; two to four of them in a `Row` | large text in a `CarbonCard` |
+| Where a page is, on every page below the first | `CarbonBreadcrumb` above the page's title | a row of `CarbonLink` |
+| A headline figure | `CarbonStat`; two to four of them in a `Row` | large text in a `CarbonCard` |
 | A setting with its switch | `CarbonSwitchListTile` in a `CarbonListGroup` | `CarbonSwitch` set beside a text by hand |
-| Fields of a form | Flutter's `Form` around a `Column` with `CarbonSpacing.spacing07` between them; `CarbonTextField` checks its text, `CarbonField` goes around a control without a label | labels written by hand |
+| Fields of a form | a `Column` with `CarbonSpacing.spacing07` between them; `CarbonField` goes around a control that has no label or no error of its own | labels written by hand |
 | An answer that is needed before going on (delete, discard) | `showCarbonDialog` with a `CarbonDialog`; `isDestructiveAction: true` on its last `CarbonButton.primary` where something is lost | `showCarbonBottomSheet`, `showCarbonToast` |
 
 ## Rules

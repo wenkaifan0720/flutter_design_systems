@@ -22,7 +22,7 @@ A tour leads people through a screen, one part at a time.
 
 ## Its pieces
 
-`CyberdeckTourStep(…)`
+`CyberdeckTourStep(…)`: A step of a `CyberdeckTour`.
 
 - `GlobalKey<State<StatefulWidget>>? target`: The key of what it explains; null is for none, and the card is then in the middle of the window.
 - `required String title`: The title.

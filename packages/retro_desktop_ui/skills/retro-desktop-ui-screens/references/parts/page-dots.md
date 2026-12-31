@@ -18,6 +18,8 @@ Page dots show how many pages a short series has, and which is in view.
 - `required String semanticLabel`: The name for a screen reader.
 - `ValueChanged<int>? onChanged`: Called with the new value; null disables it.
 
+Has to be true: `count > 0`; `selectedIndex >= 0 && selectedIndex < count`.
+
 Used with it: [`RetroDesktopSurface`](page.md).
 
 ## Browse three pages

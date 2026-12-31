@@ -10,17 +10,7 @@ An accordion is a stack of headings that each open their own text.
 
 ## How it is made
 
-`GlassDisclosure(…)`
-
-- `required Widget title`: What it holds.
-- `required List<Widget> children`: The rows that show while it is open.
-- `bool initiallyExpanded = false`: Whether it starts open, while `controller` is null.
-- `ValueChanged<bool>? onExpansionChanged`: Called with the new state when a person opens or shuts it.
-- `ExpansibleController? controller`: Opens and shuts it from outside.
-- `bool enabled = true`: Whether it can be used.
-- `Brightness? brightness`: Light or dark; null follows the platform.
-
-Used with it: [`GlassList`](app-and-page.md), [`GlassListRow`](list-row.md), [`GlassListSection`](section-header.md).
+With the constructors and parameters on the page [Disclosure](disclosure.md): it is the same component.
 
 ## Read delivery questions
 

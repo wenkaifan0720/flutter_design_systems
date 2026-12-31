@@ -22,7 +22,7 @@ A tour leads people through a screen, one part at a time.
 
 ## Its pieces
 
-`CivicTourStep(…)`
+`CivicTourStep(…)`: A step of a `CivicTour`.
 
 - `GlobalKey<State<StatefulWidget>>? target`: The key of the widget it points at; when null, the step is in the middle of the screen.
 - `required String title`: The title.

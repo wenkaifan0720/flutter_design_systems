@@ -19,14 +19,14 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`GlassTimelineEntry(…)`
+`GlassTimelineEntry(…)`: One moment of a `GlassTimeline`: what happened, and when.
 
 - `required Widget title`: What happened, in the page's ink; semibold while it is now.
 - `Widget? time`: When, above the `title` in the second ink and figures of one width.
 - `Widget? subtitle`: More about it, under the `title` in the second ink.
 - `VoidCallback? onTap`: Called when the moment is tapped; it is a button when it is set, its words fainter while it is held.
 
-Used with it: [`GlassButton`](icon-button.md).
+Used with it: [`GlassButton`](button.md).
 
 ## Track a parcel
 

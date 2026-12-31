@@ -33,37 +33,39 @@ A line chart shows how a value rises and falls over time.
 
 ## Its pieces
 
-`ExpressiveChartBand(low, high, …)`
+`ExpressiveChartBand(low, high, …)`: A range behind the values, such as the usual one.
 
 - `double low`: The lowest value.
 - `double high`: The highest value.
 - `required String label`: The name, in the legend and for a screen reader.
 - `Color? color`: The colour; the theme's when null.
 
-`ExpressiveChartDomain.zero()`
+`ExpressiveChartDomain.zero()`: The lowest and the highest value that a chart shows.
 
-`ExpressiveChartDomain.data(…)`: From the lowest to the highest value, with some space above and below. Also takes `double padding = 0.1`, `double? step`.
+`ExpressiveChartDomain.data(…)`: From the lowest to the highest value, with some space above and below. Also takes `double padding = 0.1`, `double? step`. Has to be true: `padding >= 0`; `step == null || step > 0`.
 
-`ExpressiveChartDomain.fixed(…)`: From `min` to `max`. Also takes `double min`, `double max`, `double? step`.
+`ExpressiveChartDomain.fixed(…)`: From `min` to `max`. Also takes `double min`, `double max`, `double? step`. Has to be true: `min <= max`; `step == null || step > 0`.
 
 `ExpressiveChartLabels`: `all`, `sparse`, `none`, `plain`
 
-`ExpressiveChartPoint(label, value, …)`
+`ExpressiveChartPoint(label, value, …)`: One value of a chart, with its `label`.
 
 - `String label`: The label below the chart.
 - `double value`: The value.
 - `double? at`: Where it is along the chart, such as the hour of a day; when null, its index.
 - `Color? color`: Its colour in a line chart, such as for a value that is too high; the line's when null.
 
-`ExpressiveChartTarget(value, …)`
+`ExpressiveChartTarget(value, …)`: A goal, drawn as a dotted line.
 
 - `double value`: The value.
 - `required String label`: The name for a screen reader.
 
-`ExpressiveChartTick(at, label)`
+`ExpressiveChartTick(at, label)`: A label below the chart at a place of its own.
 
 - `double at`: Where it is, in the unit of `ExpressiveChartPoint.at`.
 - `String label`: The label.
+
+`RawChartInteraction`: `tapAndDrag`, `tapOnly`, `dragOnly`, `hoverOnly`
 
 Used with it: [`ExpressiveFilledButton`](button.md).
 

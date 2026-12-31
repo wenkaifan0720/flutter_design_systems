@@ -11,20 +11,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 ## How it is made
 
-`FrostedButtonGroup(…)`
-
-- `required List<FrostedButtonGroupItem> items`: The buttons.
-- `String? semanticLabel`: Its name for a screen reader.
-
-## Its pieces
-
-`FrostedButtonGroupItem(…)`
-
-- `required Widget label`: Its label, also for a screen reader.
-- `Widget? icon`: The icon before the label.
-- `VoidCallback? onPressed`: Called when it is pressed; null disables it.
-- `bool? selected`: Whether it is selected; null for a button that can't be.
-- `bool showLabel = true`: Whether the label is shown.
+With the constructors and parameters on the page [Button group](button-group.md): it is the same component.
 
 ## Format a note
 

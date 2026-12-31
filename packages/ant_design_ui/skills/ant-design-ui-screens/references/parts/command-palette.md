@@ -19,7 +19,7 @@ A command palette finds a command by its name and runs it.
 
 ## Its pieces
 
-`AntCommand(…)`
+`AntCommand(…)`: A command in an `AntCommandPalette`.
 
 - `required String label`: The label.
 - `required VoidCallback? onPressed`: Called when the command is chosen; null disables it.
@@ -28,7 +28,7 @@ A command palette finds a command by its name and runs it.
 - `List<String> keywords = const []`: Other words that find it.
 - `String? shortcut`: The keyboard shortcut to show beside it on a desktop.
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md).
 
 ## Find a note command
 

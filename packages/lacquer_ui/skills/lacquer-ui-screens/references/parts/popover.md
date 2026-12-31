@@ -21,6 +21,10 @@ A popover is a small panel beside the thing that opened it.
 - `String? semanticLabel`: The name for a screen reader.
 - `bool alignEnd = false`: Whether it lines up with the button's end, as for one at the end of a page.
 
+## Its pieces
+
+`RawPopoverSide`: `below`, `above`, `start`, `end`
+
 Used with it: [`LacquerButton`](button.md).
 
 ## Read sharing details

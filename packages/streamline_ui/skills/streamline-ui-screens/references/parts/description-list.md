@@ -21,7 +21,7 @@ A description list sets labels and their values in pairs.
 
 ## Its pieces
 
-`StreamlineDescription(term, details)`
+`StreamlineDescription(term, details)`: One line of a `StreamlineDescriptionList`.
 
 - `String term`: The name of the line, as "Departs".
 - `Widget details`: What it says, usually a `Text`.

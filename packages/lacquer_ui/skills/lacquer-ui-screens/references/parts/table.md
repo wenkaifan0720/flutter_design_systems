@@ -20,7 +20,7 @@ A table sets the same facts of several items side by side.
 
 ## Its pieces
 
-`LacquerTableColumn(label, …)`
+`LacquerTableColumn(label, …)`: A column of a `LacquerTable`.
 
 - `Widget label`: The heading.
 - `bool numeric = false`: Whether it holds numbers, which are aligned at the end.

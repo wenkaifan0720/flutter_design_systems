@@ -32,6 +32,8 @@ import 'shell_frame.dart' show MinimalShellInsets;
 /// is gone. In an app without a `MinimalHost` it returns null for the first
 /// message, which is shown a frame later.
 ///
+/// [icon] is before the text.
+///
 /// ```dart
 /// showMinimalSnackBar(context, 'Habit archived', actionLabel: 'Undo', onAction: restore);
 /// ```

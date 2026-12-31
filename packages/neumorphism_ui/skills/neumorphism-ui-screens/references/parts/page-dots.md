@@ -19,6 +19,8 @@ Page dots show how many pages a short series has, and which is in view.
 - `ValueChanged<int>? onChanged`: Called with the index of the page to show; null only shows the dots.
 - `bool individualTargets = true`: Whether each dot can be pressed by itself.
 
+Has to be true: `count >= 0`; `selectedIndex >= 0`; `count == 0 || selectedIndex < count`.
+
 ## Browse three pages
 
 Choose a dot to move between Cover, Notes and Credits. The mark goes with the page.

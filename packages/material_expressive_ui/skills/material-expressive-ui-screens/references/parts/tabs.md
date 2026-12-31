@@ -21,13 +21,17 @@ Tabs switch between the sections of one page.
 - `bool scrollable = false`: Whether the tabs scroll to the side.
 - `double edgePadding`: The space before the first and after the last tab when they scroll.
 
+Has to be true: `selectedIndex >= 0`.
+
 ## Its pieces
 
-`ExpressiveTab(…)`
+`ExpressiveTab(…)`: A tab with a label, an icon or both.
 
 - `Widget? label`: The label.
 - `Widget? icon`: An icon above the label.
 - `Widget? badge`: Something at the corner of the icon, or after the label when there is no icon.
+
+Has to be true: `label != null || icon != null`.
 
 `ExpressiveTabBarVariant`: `primary`, `secondary`
 

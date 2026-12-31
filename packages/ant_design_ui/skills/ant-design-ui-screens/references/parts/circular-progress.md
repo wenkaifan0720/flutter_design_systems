@@ -24,7 +24,7 @@ Circular progress shows in a small space that a task is running.
 
 `AntSize`: `small`, `middle`, `large`
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md).
 
 ## Sync a folder
 

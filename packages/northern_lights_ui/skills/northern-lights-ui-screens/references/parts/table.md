@@ -21,11 +21,13 @@ A table sets the same facts of several items side by side.
 
 ## Its pieces
 
-`AuroraTableColumn(…)`
+`AuroraTableColumn(…)`: A column of an `AuroraTable`.
 
 - `required Widget label`: The title.
 - `bool numeric = false`: Whether it has numbers, which are aligned at the end.
 - `double flex = 1`: Its share of the width that is left when each column has what its text needs.
+
+Has to be true: `flex > 0`.
 
 Used with it: [`AuroraButton`](button.md).
 

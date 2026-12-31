@@ -23,7 +23,7 @@ A wheel picker turns through a list of values, one step at a time.
 
 ## Its pieces
 
-`FrostedSelectOption<T>(value, label, …)`
+`FrostedSelectOption<T>(value, label, …)`: An option of a `FrostedSelect`.
 
 - `T value`: The value that it stands for.
 - `Widget label`: Its label.
@@ -32,7 +32,7 @@ A wheel picker turns through a list of values, one step at a time.
 
 ## Choose a day with a wheel
 
-Choose a day in November. Most design systems show a wheel picker. Ledger uses a date wheel and Appliance uses a knob with stops.
+Choose a day in November.
 
 ```dart
 import 'package:frosted_ui/frosted_ui.dart';

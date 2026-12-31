@@ -18,7 +18,7 @@ A description list sets labels and their values in pairs.
 
 ## Its pieces
 
-`BrutalDescription(term, detail)`
+`BrutalDescription(term, detail)`: A term in a `BrutalDescriptionList` with its value.
 
 - `Widget term`: The term, in the colour of secondary text.
 - `Widget detail`: The value.

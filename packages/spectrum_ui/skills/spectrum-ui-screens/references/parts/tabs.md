@@ -23,7 +23,7 @@ Tabs switch between the sections of one page.
 
 ## Its pieces
 
-`SpectrumTab(…)`
+`SpectrumTab(…)`: A tab of a `SpectrumTabs`.
 
 - `required String label`: The label.
 - `String? semanticLabel`: The name for a screen reader, such as "Comments, 2 unread" for "Comments (2)"; the label when null.

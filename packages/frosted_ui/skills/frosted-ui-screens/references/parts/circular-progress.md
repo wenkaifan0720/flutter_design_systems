@@ -20,6 +20,8 @@ Circular progress shows in a small space that a task is running.
 - `double size = FrostedChromeMetrics.loadingRing`: The width of the ring.
 - `double strokeWidth = FrostedChromeMetrics.loadingStroke`: The width of its line.
 
+Has to be true: `value == null || (value >= 0 && value <= 1)`.
+
 Used with it: [`FrostedButton`](button.md).
 
 ## Sync a folder

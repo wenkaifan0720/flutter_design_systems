@@ -23,6 +23,8 @@ A disclosure hides a detail under a line that opens it.
 - `Object? value`: Its value in a `ComicAccordion`.
 - `int? headingLevel`: The title's heading level for a screen reader, 1 to 6.
 
+Has to be true: `headingLevel == null || (headingLevel >= 1 && headingLevel <= 6)`.
+
 ## Read pickup instructions
 
 Open Pickup instructions to find the collection point. Close the section and the instructions disappear.

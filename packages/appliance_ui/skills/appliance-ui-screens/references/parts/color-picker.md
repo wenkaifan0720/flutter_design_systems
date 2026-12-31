@@ -17,6 +17,12 @@ A colour picker takes a colour and shows its hex code.
 - `bool showAlpha = false`: Whether there is a slider for the opacity.
 - `double areaHeight = 160`: The height of the area.
 
+## Its pieces
+
+`RawColorController(initial)`: Holds the colour of a picker, and keeps the hue when the colour is a grey.
+
+- `Color initial = const Color(0xFF000000)`: A controller that starts with `initial`.
+
 ## Choose a colour
 
 Change the hue, then the shade. The code below is the new colour in hexadecimal.

@@ -21,16 +21,18 @@ A wheel picker turns through a list of values, one step at a time.
 - `double diameter = 72`: The diameter of the knob, without the labels.
 - `FocusNode? focusNode`: The focus node; null creates one.
 
+Has to be true: `options.length > 1`.
+
 ## Its pieces
 
-`ApplianceKnobOption<T>(…)`
+`ApplianceKnobOption<T>(…)`: An option of an `ApplianceKnob`.
 
 - `required T value`: The value it stands for.
 - `required Widget label`: The label beside the knob: a `Text` or any widget.
 
 ## Choose a day with a wheel
 
-Choose a day in November. Most design systems show a wheel picker. Ledger uses a date wheel and Appliance uses a knob with stops.
+Choose a day in November.
 
 ```dart
 import 'package:appliance_ui/appliance_ui.dart';

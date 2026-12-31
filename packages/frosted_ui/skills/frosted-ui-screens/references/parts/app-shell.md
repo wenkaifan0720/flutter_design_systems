@@ -25,15 +25,19 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `bool hideBarOnPush = true`: Whether the bar at the bottom goes away while another page is open in the place.
 - `double sidebarWidth = FrostedChromeMetrics.sideWidth`: The width of the sidebar.
 
+Has to be true: `destinations.length == branches.length`.
+
 ## Its pieces
 
-`FrostedNavItem(icon, label, …)`
+`FrostedNavItem(icon, label, …)`: A page of the navigation, for the bar at the bottom and for the sidebar: an `icon`, a `label`, and perhaps a `selectedIcon`.
 
 - `Widget icon`: Its icon.
 - `Widget label`: Its name.
 - `Widget? selectedIcon`: The icon while it is selected; null keeps `icon`.
 
 `FrostedNavItem.action(…)`: The main button of the app: a dark button with `label` in the bar at the bottom, as "Move", and with `actionLabel` in the sidebar, as "Move money". Also takes `required Widget actionLabel`. Without `selectedIcon`.
+
+`RawBranchBackBehavior`: `firstDestination`, `history`, `none`
 
 Used with it: [`FrostedAppBar`](app-bar.md), [`FrostedScaffold`](page.md), [`FrostedWordmark`](page.md).
 

@@ -25,12 +25,14 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 ## Its pieces
 
-`CivicSwipeAction(…)`
+`CivicSwipeAction(…)`: An action of a `CivicSwipeActions`.
 
 - `required String label`: The label, such as "Archive".
 - `required VoidCallback onPressed`: Called when pressed.
 - `Widget? icon`: An icon above the label.
 - `bool isDestructiveAction = false`: Whether the action is destructive, such as deleting.
+
+`RawSwipeActionsController()`: Opens and closes a `RawSwipeActions` from outside, and tells whether it is open.
 
 Used with it: [`CivicButton`](button.md), [`CivicListRow`](list-row.md).
 

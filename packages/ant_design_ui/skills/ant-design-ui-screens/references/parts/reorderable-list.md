@@ -23,7 +23,7 @@ A reorderable list lets people put its rows in their own order.
 - `bool shrinkWrap = true`: Whether it is as tall as its rows; when false, it fills its parent and scrolls.
 - `ScrollController? controller`: The controller for scrolling; null creates one.
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md).
 
 ## Order the stops
 

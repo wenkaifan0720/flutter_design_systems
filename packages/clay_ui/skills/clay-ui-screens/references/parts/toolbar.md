@@ -11,20 +11,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 ## How it is made
 
-`ClayButtonGroup(…)`
-
-- `required List<ClayButtonGroupItem> items`: The buttons, in order.
-- `bool iconsOnly = false`: Whether the buttons show only their icons.
-- `String? semanticLabel`: The name for a screen reader.
-
-## Its pieces
-
-`ClayButtonGroupItem(…)`
-
-- `required Widget label`: The label.
-- `required VoidCallback? onPressed`: Called when it is pressed; null disables it.
-- `Widget? icon`: An icon before the label.
-- `bool? selected`: Whether the button stays down: true or false for one that toggles, null for a plain button.
+With the constructors and parameters on the page [Button group](button-group.md): it is the same component.
 
 ## Format a note
 

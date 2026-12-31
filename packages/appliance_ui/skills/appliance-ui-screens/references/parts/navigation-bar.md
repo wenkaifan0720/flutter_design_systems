@@ -21,7 +21,7 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 ## Its pieces
 
-`ApplianceDestination(…)`
+`ApplianceDestination(…)`: A destination of the app's navigation.
 
 - `required Widget icon`: The icon.
 - `Widget? selectedIcon`: The icon when it is selected; null uses `icon`.

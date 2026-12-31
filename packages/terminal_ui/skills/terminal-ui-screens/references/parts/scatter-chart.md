@@ -27,6 +27,30 @@ A scatter chart sets each item at the place of its two values, one across and on
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Whether a finger picks a point by a tap, by dragging or not at all.
 
+## Its pieces
+
+`RawChartInteraction`: `tapAndDrag`, `tapOnly`, `dragOnly`, `hoverOnly`
+
+`RawChartPointRef(series, index)`: A point in a chart, by its series and its place in it.
+
+- `int series`: The place of the series in `RawChart.series`.
+- `int index`: The place of the point in its series.
+
+`RawChartSeries(…)`: A line, an area or a set of bars in a chart: a name and its points.
+
+- `required String label`: The name, for a legend and a screen reader.
+- `required List<RawChartPoint> points`: The points, in order of their x values.
+
+`RawChartValueFormat(…)`: How a chart writes its values, such as with a unit: on the axis, for a screen reader and in its table.
+
+- `String prefix = ''`: The text before the number.
+- `String suffix = ''`: The text after the number, such as a unit, with a space before it if it needs one.
+- `int? fractionDigits`: The number of decimals; null uses as many as the ticks of the axis have, or up to 3.
+
+Has to be true: `fractionDigits == null || fractionDigits >= 0`.
+
+`RawChartValueFormat.custom(…)`: Writes what `builder` returns, such as "1.2k". Also takes `RawChartValueBuilder builder`. Without `prefix`, `suffix`.
+
 ## Compare pets' age and weight
 
 Cats and dogs by age and weight. Point at the chart to pick the nearest pet; each series has its own mark, so colour is not the only way to tell them apart.

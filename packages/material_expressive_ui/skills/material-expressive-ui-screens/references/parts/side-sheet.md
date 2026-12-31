@@ -20,7 +20,11 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 - `List<Widget> actions = const <Widget>[]`: The buttons at the bottom.
 - `RawSheetEdge edge = RawSheetEdge.end`: The side it is on.
 - `double width = 360`: The width of the sheet.
-- `bool useRootNavigator = true`
+- `bool useRootNavigator = true`: Whether it is over the whole app, not only over the nearest navigator.
+
+## Its pieces
+
+`RawSheetEdge`: `start`, `end`
 
 Used with it: [`ExpressiveFilledButton`](button.md).
 

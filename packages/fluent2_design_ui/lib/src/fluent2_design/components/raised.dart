@@ -48,6 +48,8 @@ Future<T?> showFluent2Dialog<T>(
 /// [builder] gets a function that closes it. It is [width] wide, less in a
 /// narrow window.
 ///
+/// [edge] is the side of the window it is at.
+///
 /// ```dart
 /// showFluent2Sheet<void>(context, builder: (context, close) => Fluent2Sheet(title: Text('Filters'), onClose: close, child: filters))
 /// ```

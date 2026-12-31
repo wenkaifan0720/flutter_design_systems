@@ -1,5 +1,6 @@
 import 'library.dart';
 import 'look_page.dart';
+import 'skill.dart' show namesWhatToUse;
 
 /// What is wrong in a skill's [files]: names the package does not have, code
 /// that does not compile, links that lead nowhere, a head the format forbids.
@@ -19,10 +20,12 @@ Future<List<String>> checkSkill(
     final blocks = [
       for (final match in _dart.allMatches(text)) match[1]!.trim(),
     ];
-    // The code of SKILL.md is one app told in pieces, and that of the page on
-    // drawing one widget; elsewhere each block is a file of its own.
+    // The code of SKILL.md is one app told in pieces, and that of the pages on
+    // drawing, a component and a form one file; elsewhere each block is a file of
+    // its own.
     final units =
-        const {'SKILL.md', _drawing}.contains(path) && blocks.isNotEmpty
+        const {'SKILL.md', _drawing, _component, _form}.contains(path) &&
+            blocks.isNotEmpty
         ? [_join(blocks)]
         : blocks;
     for (final code in units) {
@@ -36,13 +39,22 @@ Future<List<String>> checkSkill(
       faults.add('$path: "$mark" is a mark for dartdoc, not text');
     }
   }
-  for (final path in ['SKILL.md', 'references/parts.md', _drawing]) {
+  for (final path in [
+    'SKILL.md',
+    'references/parts.md',
+    _drawing,
+    _component,
+    _form,
+  ]) {
     faults.addAll(await _words(page, library, path, files[path] ?? ''));
   }
+  faults.addAll(_choices(files['SKILL.md'] ?? ''));
   return faults;
 }
 
 const _drawing = 'references/drawing.md';
+const _component = 'references/components.md';
+const _form = 'references/form.md';
 
 final _mark = RegExp(r'\{@\w+[^}\n]*\}');
 final _dart = RegExp(r'```dart\n(.*?)\n```', dotAll: true);
@@ -112,7 +124,7 @@ Future<List<String>> _words(
   final imports = {
     "import 'package:${page.package}/${page.package}.dart';",
     for (final import in page.imports) 'import $import;',
-    if (path == _drawing)
+    if (const {_drawing, _component, _form}.contains(path))
       for (final line in text.split('\n'))
         if (line.startsWith('import ')) line,
   };
@@ -135,6 +147,16 @@ Future<List<String>> _words(
   }
   return faults;
 }
+
+/// The rows of the table "You need, Use, Not" whose two sides are one part.
+List<String> _choices(String skill) => [
+  for (final row in skill.split('\n'))
+    if (row.startsWith('| '))
+      if (row.split(' | ') case [final need, final use, final not])
+        for (final other in not.split(RegExp(r'(?:; |, or |, )(?=(?:an? )?`)')))
+          if (namesWhatToUse(other.replaceFirst(RegExp(r' \|$'), ''), use))
+            'SKILL.md, "${need.substring(2)}": $other is what to use',
+];
 
 List<String> _format(LookPage page, Map<String, String> files) {
   final skill = files['SKILL.md'] ?? '';

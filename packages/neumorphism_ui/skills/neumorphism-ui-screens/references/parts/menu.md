@@ -14,20 +14,20 @@ A menu is a list of commands or choices that opens from a button.
 
 `showNeumorphicMenu<T>(context, …)` gives `Future<T?>`: Opens a menu beside `anchor`, in screen coordinates, and completes with the value of the chosen option, or with null if none is chosen.
 
-- `BuildContext context`
+- `BuildContext context`: A context inside the app.
 - `required Rect anchor`: The place of the button that opens the menu, in screen coordinates.
 - `required List<NeumorphicMenuItem<T>> items`: The options of the menu; `selected` marks the current one.
 - `double? width`: The width of the menu.
 - `bool matchWidth = false`
 - `RawPopoverAlign align = RawPopoverAlign.start`
-- `bool useRootNavigator = true`
+- `bool useRootNavigator = true`: Whether it is over the whole app, not only over the nearest navigator.
 - `String? label`: The name of the menu for a screen reader.
 - `String? closeLabel`
 - `double? textStart`
 
 ## Its pieces
 
-`NeumorphicMenuItem<T>(value, …)`
+`NeumorphicMenuItem<T>(value, …)`: An option of a menu or a select, or a line between two of them.
 
 - `T value`: The value it stands for.
 - `required Widget? label`: The label.
@@ -38,6 +38,8 @@ A menu is a list of commands or choices that opens from a button.
 - `bool danger = false`: Whether it destroys something, such as deleting.
 
 `NeumorphicMenuItem<T>.divider(…)`: A line between two options. Without `value`, `label`, `icon`, `note`, `enabled`, `selected`, `danger`.
+
+`RawPopoverAlign`: `start`, `center`, `end`
 
 Used with it: [`NeumorphicButton`](button.md).
 

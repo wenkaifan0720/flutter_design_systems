@@ -19,6 +19,8 @@ A label and a help text around a control that has none of its own.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? errorText`: The error text under it, in place of `note`.
 
+Has to be true: `value == null || (controller == null && child == null)`.
+
 ## `LedgerHoldToConfirm`
 
 A button that has to be held, for an action that must not happen by accident.

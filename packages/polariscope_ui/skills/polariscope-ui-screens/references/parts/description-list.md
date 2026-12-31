@@ -21,7 +21,7 @@ A description list sets labels and their values in pairs.
 
 ## Its pieces
 
-`PolariscopeDescription(term, details)`
+`PolariscopeDescription(term, details)`: An entry of a `PolariscopeDescriptionList`.
 
 - `String term`: What is described.
 - `Widget details`: The value.

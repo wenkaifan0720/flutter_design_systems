@@ -20,7 +20,7 @@ An avatar stands for a person, with a photo or initials.
 
 ## Its pieces
 
-`MinimalPlaceholderImage(kind, index)`
+`MinimalPlaceholderImage(kind, index)`: A drawn picture for a place where a photo is still missing.
 
 - `MinimalMediaKind kind`: What it stands for.
 - `int index`: Which one it is; they differ a little in their grey.

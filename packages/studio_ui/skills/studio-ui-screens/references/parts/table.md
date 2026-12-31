@@ -19,7 +19,7 @@ A table sets the same facts of several items side by side.
 
 ## Its pieces
 
-`StudioTableColumn(label, …)`
+`StudioTableColumn(label, …)`: A column of a `StudioTable`.
 
 - `Widget label`: Its name, at the top.
 - `bool numeric = false`: Whether it holds numbers, which then stand at the end and have equal width.

@@ -22,7 +22,7 @@ Tabs switch between the sections of one page.
 
 ## Its pieces
 
-`HyperTab(…)`
+`HyperTab(…)`: A tab of a `HyperTabBar`.
 
 - `required String label`: Its label.
 - `Widget? icon`: The icon before the label.

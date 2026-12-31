@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`FrostedTimelineEntry(…)`
+`FrostedTimelineEntry(…)`: An event of a `FrostedTimeline`.
 
 - `required Widget title`: What happened.
 - `Widget? meta`: The text below the title.

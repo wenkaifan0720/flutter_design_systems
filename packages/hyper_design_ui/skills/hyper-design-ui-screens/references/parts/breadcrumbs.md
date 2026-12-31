@@ -18,7 +18,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 ## Its pieces
 
-`HyperCrumb(…)`
+`HyperCrumb(…)`: A step of a `HyperBreadcrumb`.
 
 - `required String label`: Its label.
 - `VoidCallback? onPressed`: Called when pressed; null for the current page.

@@ -25,7 +25,7 @@ An area chart is a line chart with the space below the line filled.
 
 ## Its pieces
 
-`RetroDesktopChartSeries(label, values)`
+`RetroDesktopChartSeries(label, values)`: A series in a chart.
 
 - `String label`: Its name.
 - `List<double?> values`: Its values, in their order.

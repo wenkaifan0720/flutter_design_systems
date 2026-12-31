@@ -21,7 +21,7 @@ Tabs switch between the sections of one page.
 
 ## Its pieces
 
-`PolariscopeTab(…)`
+`PolariscopeTab(…)`: A tab of a `PolariscopeTabBar`.
 
 - `required String label`: The label.
 - `Widget? icon`: An icon before the label.

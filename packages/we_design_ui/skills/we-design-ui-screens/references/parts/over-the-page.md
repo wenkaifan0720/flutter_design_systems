@@ -6,11 +6,11 @@ Opens a dialog and waits for its answer.
 
 `showWeDialog<T>(…)` gives `Future<T?>`: Opens the `WeDialog` that `builder` builds, and returns the value it is closed with.
 
-- `required BuildContext context`
-- `required WidgetBuilder builder`
-- `bool? barrierDismissible`
-- `bool isAlert = false`
-- `String? semanticLabel`
+- `required BuildContext context`: A context inside the app.
+- `required WidgetBuilder builder`: Builds what it shows.
+- `bool? barrierDismissible`: Whether a press outside closes it.
+- `bool isAlert = false`: Whether a screen reader reads it as a warning.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## `showWeActionSheet`
 
@@ -18,12 +18,12 @@ A few things to do with one thing, from the foot of a phone.
 
 `showWeActionSheet(…)` gives `Future<void>`: Opens a `WeActionSheet` with `actions`, or in a wide window a menu where the user pressed.
 
-- `required BuildContext context`
-- `required List<WeSheetAction> actions`
-- `Widget? title`
-- `Widget? message`
-- `Widget? cancelLabel`
-- `String? semanticLabel`
+- `required BuildContext context`: A context inside the app.
+- `required List<WeSheetAction> actions`: The actions.
+- `Widget? title`: The title.
+- `Widget? message`: The text below the title.
+- `Widget? cancelLabel`: The label of the button that cancels.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## `WeSheetAction`
 
@@ -42,15 +42,15 @@ Asks for a day.
 
 `showWeDatePicker(…)` gives `Future<DateTime?>`: Opens a calendar in a sheet.
 
-- `required BuildContext context`
-- `DateTime? initialDate`
-- `required DateTime firstDate`
-- `required DateTime lastDate`
-- `DateTime? currentDate`
-- `bool Function(DateTime)? selectableDayPredicate`
-- `Widget? title`
+- `required BuildContext context`: A context inside the app.
+- `DateTime? initialDate`: The day that is chosen at first.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `DateTime? currentDate`: Today; null takes the device's date.
+- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; null allows all.
+- `Widget? title`: The title.
 - `WeStyle? calendarStyle`
-- `String? semanticLabel`
+- `String? semanticLabel`: The name for a screen reader.
 
 ## `WeSideSheet`
 
@@ -74,3 +74,7 @@ Commands on a right click or a long press.
 - `required List<RawMenuEntry> entries`: The rows, in order.
 - `String? semanticLabel`: The name for a screen reader.
 - `required Widget child`: The widget that the menu is for.
+
+## Its pieces
+
+`RawSheetEdge`: `start`, `end`

@@ -25,7 +25,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 ## Its pieces
 
-`CivicSegment<T>(…)`
+`CivicSegment<T>(…)`: An option of a `CivicToggleGroup` or a `CivicSegmentedControl`.
 
 - `required T value`: The value it stands for.
 - `required String label`: The label.

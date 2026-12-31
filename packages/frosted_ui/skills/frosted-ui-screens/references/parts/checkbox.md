@@ -21,6 +21,8 @@ A checkbox answers one question with yes or no.
 - `FocusNode? focusNode`: The focus node; null uses its own.
 - `bool autofocus = false`: Whether it gets the focus when it first appears.
 
+Has to be true: `tristate || value != null`.
+
 ## Request a receipt
 
 Check Email receipt, then clear it. The summary changes to show whether a receipt was requested.

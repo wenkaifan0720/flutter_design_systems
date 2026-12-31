@@ -18,7 +18,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 ## Its pieces
 
-`AuroraCrumb(…)`
+`AuroraCrumb(…)`: A step of an `AuroraBreadcrumb`.
 
 - `required String label`: Its label.
 - `VoidCallback? onPressed`: Called when pressed; null for the current page.

@@ -19,6 +19,10 @@ A tooltip is a few words that show while someone points at a control or reaches 
 - `TooltipTriggerMode triggerMode = TooltipTriggerMode.longPress`: What a finger does to show it.
 - `bool excludeFromSemantics = false`: Whether a screen reader leaves `message` out.
 
+## Its pieces
+
+`RawPopoverSide`: `below`, `above`, `start`, `end`
+
 Used with it: [`CivicButton`](button.md).
 
 ## Explain a bookmark

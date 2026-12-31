@@ -37,7 +37,7 @@ The app itself: the page's colour under the glass, page motion, toasts.
 - `String? restorationScopeId`: The restoration scope's id.
 - `bool glassWithoutWasm = false`: See `GlassHost.glassWithoutWasm`.
 
-`GlassApp.router(…)`: An app of a router: its `routerConfig`, or its parts, of which it needs at least the `routerDelegate`. Also takes `RouterConfig<Object>? routerConfig`, `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`GlassApp.router(…)`: An app of a router: its `routerConfig`, or its parts, of which it needs at least the `routerDelegate`. Also takes `RouterConfig<Object>? routerConfig`, `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`. Has to be true: `routerConfig != null || routerDelegate != null`.
 
 ## `GlassPageRoute`
 
@@ -83,6 +83,8 @@ The app's places at a phone's foot.
 - `Widget? accessory`: What stands on glass of its own over a bar along the bottom, as wide as it, as a player of what is playing: 48 points high, 8 over the bar.
 - `GlassSearchTab? search`: A search tab at the end of a bar along the bottom.
 
+Has to be true: `!shrinksOnScroll || controller != null`.
+
 `GlassTabBar.strip(…)`: A strip of names along the top of a wide screen, as on an iPad: each tab as wide as its name, the chosen one in bold. Also takes `VoidCallback? onShowSidebar`, `String? showSidebarLabel`. Without `controller`, `shrinksOnScroll`, `backOnScrollUp`, `accessory`.
 
 `GlassTabBar.rail(…)`: A bar that stands upright at the side of a tablet's or a desktop's window, its tabs one under another: an icon above each name, all of one height. Also takes `Widget? leading`, `Widget? trailing`, `GlassShape? shape`. Without `controller`, `shrinksOnScroll`, `backOnScrollUp`, `accessory`, `search`.
@@ -101,16 +103,18 @@ A sidebar, a list and a page beside each other, for a wide window.
 - `String? showSidebarLabel`: What a screen reader says for Show Sidebar; the words of the app's language when null.
 - `String? hideSidebarLabel`: What a screen reader says for Hide Sidebar; the words of the app's language when null.
 - `String? backLabel`: What a screen reader says for Back, which goes back a column where the columns are a stack; the word of the app's language when null.
-- `double sidebarWidth = _deskWide`: How wide the sidebar is with a Mac's sizes (`GlassSizes`) until its edge is dragged, and again after a double click on the edge.
-- `double minSidebarWidth = _deskLeast`: The least width the sidebar can be dragged to with a Mac's sizes.
-- `double maxSidebarWidth = _deskMost`: The largest width the sidebar can be dragged to with a Mac's sizes.
+- `double sidebarWidth`: How wide the sidebar is with a Mac's sizes (`GlassSizes`) until its edge is dragged, and again after a double click on the edge.
+- `double minSidebarWidth`: The least width the sidebar can be dragged to with a Mac's sizes.
+- `double maxSidebarWidth`: The largest width the sidebar can be dragged to with a Mac's sizes.
 - `ValueChanged<double>? onSidebarWidthChanged`: Called with the sidebar's new width as its edge is dragged or moved by a key.
+
+Has to be true: `minSidebarWidth > 0 && minSidebarWidth <= maxSidebarWidth`.
 
 `GlassSplitView.tabs(…)`: Creates the split view of an app's tabs: `sidebar`, a `GlassSidebar.tabs` or a widget of the app's own that builds one, beside `detail`, the page of the tab chosen. Without `content`, `backLabel`.
 
 `GlassSplitView.showNext(context)` gives `void`: Where the columns are a stack, on a narrow screen, brings up the column after the one at `context`: the list after the sidebar, the page after the list.
 
-- `BuildContext context`
+- `BuildContext context`: A context inside the app.
 
 ## `GlassSidebar`
 
@@ -151,23 +155,32 @@ A finger's sizes or a computer's, for a part of the app.
 
 `GlassSizes.desktop(…)`: A Mac's sizes for `child`.
 
+## `GlassSource`
+
+Marks a card, a picture or a row that a page or a sheet grows out of.
+
+`GlassSource(…)`
+
+- `GlassShape shape = const GlassShape.rounded(0)`: The outline of `child`, whose corners what grows out of it starts with.
+- `required Widget child`: What is marked.
+
 ## Its pieces
 
 `GlassKind`: `regular`, `clear`, `sheet`
 
-`GlassSearchTab(…)`
+`GlassSearchTab(…)`: The search tab of a `GlassTabBar` along the bottom, chosen as the tab after the last of its tabs.
 
 - `String? label`: What the tab is called, and what a screen reader calls its button; "Search", in the app's language, when null.
 
 `GlassSearchTab.field(…)`: Search in the bar: a round button of its own at the bar's end, which opens into a search field with the keyboard when chosen, the tabs folding into the circle of the tab chosen before. Also takes `TextEditingController? controller`, `FocusNode? focusNode`, `String? hintText`, `ValueChanged<String>? onChanged`, `ValueChanged<String>? onSubmitted`.
 
-`GlassShape.capsule()`
+`GlassShape.capsule()`: The outline of a `Glass`.
 
 `GlassShape.rounded(…)`: A rectangle with corners of `radius` that ease into its sides. Also takes `double radius`, `double? bottom`.
 
 `GlassShape.concentric(…)`: Corners that follow those of what holds the part, as a button in the corner of a card has them: each is as round as the container's there less the distance to the container's sides, the larger of the two. Also takes `double? minimum`, `bool uniform = false`.
 
-`GlassSidebarSection<T>(…)`
+`GlassSidebarSection<T>(…)`: Places of a `GlassSidebar` that belong together, under a heading.
 
 - `Widget? title`: Its heading; none when null.
 - `required List<GlassSidebarItem<T>> items`: Its places, in reading order.
@@ -176,7 +189,7 @@ A finger's sizes or a computer's, for a part of the app.
 
 `GlassSplitColumns`: `automatic`, `all`, `doubleColumn`, `detailOnly`
 
-`GlassTab(…)`
+`GlassTab(…)`: One tab of a `GlassTabBar`.
 
 - `required String label`: Its name, which a screen reader says too.
 - `Widget? icon`: Shown above the `label` in a bar along the bottom and on a rail; a strip leaves it out.

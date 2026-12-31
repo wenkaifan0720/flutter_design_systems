@@ -28,6 +28,8 @@ A slider sets a value by moving a handle along a track.
 - `Widget? label`: What is shown above the handle while it is dragged, as Material's `Slider.label`; null for nothing.
 - `MouseCursor? mouseCursor`: The mouse pointer; a `WidgetStateMouseCursor` can change with the states.
 
+Has to be true: `min < max`.
+
 ## Set the volume
 
 Move the handle, and the volume changes in steps of five.

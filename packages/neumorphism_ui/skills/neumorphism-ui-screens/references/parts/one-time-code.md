@@ -31,6 +31,8 @@ A one-time code field takes a code of a known length, with a place for each char
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool obscure = false`: Whether the characters show as dots.
 
+Has to be true: `length > 0 && length <= 12`.
+
 ## Enter a code
 
 Type or paste 1234. The text below counts the digits, and says when the code is complete. Delete a digit, and it counts again.

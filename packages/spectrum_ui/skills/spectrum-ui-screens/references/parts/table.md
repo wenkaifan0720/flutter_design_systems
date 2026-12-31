@@ -22,11 +22,13 @@ A table sets the same facts of several items side by side.
 
 ## Its pieces
 
-`SpectrumTableColumn(…)`
+`SpectrumTableColumn(…)`: A column of a `SpectrumTable`.
 
 - `required Widget label`: The title.
 - `bool numeric = false`: Whether it has numbers, which are aligned at the end.
 - `double flex = 1`: Its share of the free width.
+
+Has to be true: `flex > 0`.
 
 `SpectrumTableDensity`: `compact`, `regular`, `spacious`
 

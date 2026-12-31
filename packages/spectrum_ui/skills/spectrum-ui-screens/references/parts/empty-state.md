@@ -21,11 +21,9 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 ## Its pieces
 
-`SpectrumButtonVariant`: `primary`, `secondary`, `accent`, `negative`, `premium`, `genai`
-
 `SpectrumSize`: `xs`, `s`, `m`, `l`, `xl`
 
-Used with it: [`SpectrumButton`](button.md), [`SpectrumIllustration`](page.md).
+Used with it: [`SpectrumButton`](button.md), [`SpectrumButtonVariant`](button.md), [`SpectrumIllustration`](page.md).
 
 ## Start a reading list
 

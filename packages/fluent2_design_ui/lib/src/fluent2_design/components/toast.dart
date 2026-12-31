@@ -76,6 +76,8 @@ _Overlaid? _up;
 ///
 /// With a [Fluent2Toaster] in the app several toasts can show at once. Without one, a new toast replaces the last.
 ///
+/// [tone] is what it is about: success, news, a warning or an error.
+///
 /// ```dart
 /// showFluent2Toast(context, 'File moved to Archive', actionLabel: 'Undo', onAction: undo)
 /// ```

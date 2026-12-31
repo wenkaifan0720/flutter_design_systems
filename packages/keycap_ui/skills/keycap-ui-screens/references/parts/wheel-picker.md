@@ -22,9 +22,23 @@ A wheel picker turns through a list of values, one step at a time.
 - `Widget? separator`: A widget between the columns, such as a colon between hours and minutes.
 - `int? separatedColumns`: How many of the first columns have the `separator` between them; null is all.
 
+## Its pieces
+
+`RawPickerColumn(…)`: A column of a `RawPicker`: its rows, and which of them can be selected.
+
+- `required int itemCount`: The number of rows.
+- `required String Function(int) itemLabel`: The name of a row, for a screen reader and for typing.
+- `String? semanticLabel`: The column's name for a screen reader, such as "Month".
+- `int minIndex = 0`: The first row that can be selected.
+- `int? maxIndex`: The last row that can be selected; null is the last row of the column.
+- `bool Function(int)? isItemEnabled`: Whether a row between `minIndex` and `maxIndex` can be selected; null allows all.
+- `bool looping = false`: Whether the rows start again after the last one, as for minutes.
+
+Has to be true: `itemCount > 0`; `minIndex >= 0 && minIndex < itemCount`; `maxIndex == null || (maxIndex >= minIndex && maxIndex < itemCount)`.
+
 ## Choose a day with a wheel
 
-Choose a day in November. Most design systems show a wheel picker. Ledger uses a date wheel and Appliance uses a knob with stops.
+Choose a day in November.
 
 ```dart
 import 'package:keycap_ui/keycap_ui.dart';

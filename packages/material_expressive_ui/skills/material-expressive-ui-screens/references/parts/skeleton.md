@@ -20,7 +20,7 @@ A skeleton shows the shape of content that is still loading.
 
 `ExpressiveSkeleton.circle(…)`: A circle with a width of `size`. Also takes `required double size`. Without `width`, `height`, `corner`.
 
-`ExpressiveSkeleton.text(…)`: A number of `lines` of text. Also takes `int lines = 3`, `TextStyle? textStyle`. Without `width`, `height`, `corner`.
+`ExpressiveSkeleton.text(…)`: A number of `lines` of text. Also takes `int lines = 3`, `TextStyle? textStyle`. Without `width`, `height`, `corner`. Has to be true: `lines > 0`.
 
 ## Its pieces
 

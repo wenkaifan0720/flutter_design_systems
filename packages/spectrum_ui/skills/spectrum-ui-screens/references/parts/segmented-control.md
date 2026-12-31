@@ -22,7 +22,7 @@ A segmented control is a row of short options, one of which is always on.
 
 ## Its pieces
 
-`SpectrumSegment<T>(…)`
+`SpectrumSegment<T>(…)`: An option of a `SpectrumSegmentedControl`.
 
 - `required T value`: The value it stands for.
 - `required String label`: The label.

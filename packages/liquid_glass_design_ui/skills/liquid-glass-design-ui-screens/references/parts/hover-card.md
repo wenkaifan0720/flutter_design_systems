@@ -31,7 +31,7 @@ A hover card previews what is behind a name while someone points at it.
 
 `GlassKind`: `regular`, `clear`, `sheet`
 
-`GlassPopoverFeel(…)`
+`GlassPopoverFeel(…)`: How a `GlassPopover` comes and goes: how long after it is asked it sets off, and the spring it moves by then, given by its duration and its bounce.
 
 - `Duration delay = const Duration(milliseconds: 18)`: How long after it is asked to open it sets off.
 - `Duration duration = const Duration(milliseconds: 345)`: How long it takes to open, as a spring's duration.
@@ -40,7 +40,7 @@ A hover card previews what is behind a name while someone points at it.
 - `Duration closeDuration = const Duration(milliseconds: 380)`: How long it takes to close, as a spring's duration.
 - `double closeBounce = .157`: How much it bounces as it closes.
 
-`GlassShape.capsule()`
+`GlassShape.capsule()`: The outline of a `Glass`.
 
 `GlassShape.rounded(…)`: A rectangle with corners of `radius` that ease into its sides. Also takes `double radius`, `double? bottom`.
 

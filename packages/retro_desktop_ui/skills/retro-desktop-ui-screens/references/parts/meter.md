@@ -18,7 +18,17 @@ A meter shows how much of a limited amount is in use.
 - `double min = 0`: The least value.
 - `double max = 1`: The greatest value.
 
+Has to be true: `max > min`; `value >= min && value <= max`.
+
 `RetroDesktopMeter.parts(…)`: A bar of several values, each with a colour and, below the bar, its name and its value. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`, `Widget? valueText`. Without `value`, `min`, `max`.
+
+## Its pieces
+
+`RawMeterPart(label, value, …)`: A section of a `RawPartsMeter`, such as "Photos" on a disk.
+
+- `String label`: The name, such as "Photos".
+- `double value`: The size, in the same unit as `RawPartsMeter.total`.
+- `Color? color`: The colour; null lets the design system choose one.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 

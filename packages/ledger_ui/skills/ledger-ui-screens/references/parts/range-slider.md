@@ -26,6 +26,8 @@ A range slider sets a lowest and a highest value on one track.
 - `String? startLabel`: The name of the lower thumb for a screen reader; null takes one in the app's language.
 - `String? endLabel`: The name of the upper thumb for a screen reader; null takes one in the app's language.
 
+Has to be true: `min < max`; `divisions == null || divisions > 0`; `minGap >= 0`.
+
 ## Choose a price range
 
 Move each end of the price filter. The lowest and the highest price are written out in dollars.

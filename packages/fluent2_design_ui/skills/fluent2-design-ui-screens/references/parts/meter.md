@@ -11,38 +11,7 @@ A meter shows how much of a limited amount is in use.
 
 ## How it is made
 
-`Fluent2Spinner(…)`
-
-- `Fluent2SpinnerSize size = Fluent2SpinnerSize.medium`: Fluent's `size`: how large it turns.
-- `Widget? label`: The text next to the ring; when null, a screen reader says "Loading" in the app's language.
-- `bool below = true`: Whether the label is below the ring; false puts it after the ring.
-- `bool inverted = false`: Whether it is on the brand colour, which makes it light.
-- `double? value`: How far it is, from 0 to 1; null lets it turn.
-
-## Its pieces
-
-`Fluent2SegmentBar(…)`
-
-- `required List<Fluent2SegmentBarPart> segments`: The segments, in order.
-- `double? total`: The whole; the sum of the segments when null.
-- `double thickness = 8`: The thickness of the bar.
-- `bool legend = true`: Whether there is a legend below the bar.
-- `String? freeLabel`: A name for what is left of `total`, such as "Free", to show it in the legend.
-- `String Function(double)? formatValue`: Writes a value as text, such as "84.2 GB", for segments without a `Fluent2SegmentBarPart.valueText`.
-- `ValueChanged<int?>? onActivePartChanged`: Called with the index of the picked segment, or null for none.
-- `String? semanticLabel`: The name for a screen reader.
-
-`Fluent2SegmentBarPart(label, value, …)`
-
-- `String label`: The name, shown in the legend.
-- `double value`: How large the segment is, in the same unit as the others.
-- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
-- `String? valueText`: The value as text in the legend, such as "3.1 GB".
-- `Fluent2ChartHue? hue`: The colour; the next colour of the charts when null.
-
-`Fluent2SpinnerSize`: `extraTiny`, `tiny`, `extraSmall`, `small`, `medium`, `large`, `extraLarge`, `huge`
-
-Used with it: [`Fluent2Button`](button.md).
+With the constructors and parameters on the page [Circular progress](circular-progress.md): it is the same component.
 
 ## Check room capacity
 

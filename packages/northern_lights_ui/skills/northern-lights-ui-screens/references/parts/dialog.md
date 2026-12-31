@@ -22,7 +22,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 ## Its pieces
 
-`AuroraDialog(…)`
+`AuroraDialog(…)`: A dialog, for a question or a short form.
 
 - `required Widget title`: The title.
 - `Widget? content`: The text or the form below the title.

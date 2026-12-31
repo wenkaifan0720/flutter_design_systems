@@ -1,5 +1,10 @@
 ## 5.14.0
 
+### Added
+
+- The skill `frosted-ui-screens` has a page on forms: how to say what is wrong, what shows while it is sent and when that
+  fails, and a whole form to start from.
+
 ### Fixed
 
 - The command palette, and an action sheet in a wide window, are glass while they open and close. They were a grey plate

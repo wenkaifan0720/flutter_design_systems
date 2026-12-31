@@ -15,6 +15,12 @@ A colour picker takes a colour and shows its hex code.
 - `required RawColorController controller`: The chosen colour.
 - `int lines = 8`: The height of the area, in lines of the grid.
 
+## Its pieces
+
+`RawColorController(initial)`: Holds the colour of a picker, and keeps the hue when the colour is a grey.
+
+- `Color initial = const Color(0xFF000000)`: A controller that starts with `initial`.
+
 ## Choose a colour
 
 Change the hue, then the shade. The code below is the new colour in hexadecimal.

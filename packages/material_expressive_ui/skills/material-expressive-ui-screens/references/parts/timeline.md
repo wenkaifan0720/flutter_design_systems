@@ -16,9 +16,11 @@ A timeline lists events in the order they happened.
 - `required List<ExpressiveTimelineEntry> entries`: The events, in order.
 - `int? currentStep`: The index of the event where things are now, whose mark stands out.
 
+Has to be true: `currentStep == null || currentStep >= 0`.
+
 ## Its pieces
 
-`ExpressiveTimelineEntry(…)`
+`ExpressiveTimelineEntry(…)`: One event of an `ExpressiveTimeline`.
 
 - `required Widget title`: The title.
 - `Widget? time`: The time or the date.

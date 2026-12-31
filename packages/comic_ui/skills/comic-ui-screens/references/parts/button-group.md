@@ -18,7 +18,7 @@ A button group joins a few buttons that act on the same thing.
 
 ## Its pieces
 
-`ComicButtonGroupItem(label, …)`
+`ComicButtonGroupItem(label, …)`: A button of a `ComicButtonGroup`.
 
 - `String label`: The label.
 - `Widget? labelWidget`: The label as a widget, shown in place of `label`.

@@ -20,11 +20,9 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 ## Its pieces
 
-`AntButtonType`: `standard`, `primary`, `dashed`, `filled`, `text`, `link`
-
 `AntEmptyImage`: `standard`, `simple`
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md), [`AntButtonType`](button.md).
 
 ## Start a reading list
 

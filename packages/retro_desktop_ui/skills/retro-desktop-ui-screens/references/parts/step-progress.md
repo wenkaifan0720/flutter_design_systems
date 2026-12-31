@@ -19,6 +19,8 @@ Step progress shows the steps of a task and which one people are at.
 - `required String name`: The name of the current step.
 - `String? phase`: A text after the name.
 
+Has to be true: `count > 0`; `currentStep >= 0 && currentStep < count`.
+
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 
 ## Review an order

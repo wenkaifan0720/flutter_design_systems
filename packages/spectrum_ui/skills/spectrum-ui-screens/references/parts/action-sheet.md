@@ -19,11 +19,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 - `Widget? title`: A title above the actions.
 - `Widget? message`: A text below the title.
 - `String? semanticLabel`: The name of the sheet for a screen reader.
-- `double? dialogFrom = 600`
+- `double? dialogFrom = 600`: In a window of `dialogFrom` or wider it is a dialog in the middle; null keeps it at the bottom.
 
 ## Its pieces
 
-`SpectrumSheetAction(label, …)`
+`SpectrumSheetAction(label, …)`: A row of `showSpectrumActionSheet`.
 
 - `String label`: The label.
 - `required VoidCallback? onPressed`: Called when pressed, after the sheet has closed; null disables it.

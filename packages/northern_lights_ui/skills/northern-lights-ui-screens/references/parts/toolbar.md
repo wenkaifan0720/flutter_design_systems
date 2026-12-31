@@ -22,7 +22,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 ## Its pieces
 
-`AuroraToolbarDivider(…)`
+`AuroraToolbarDivider(…)`: A line between two groups of an `AuroraToolbar`.
 
 - `Axis direction = Axis.horizontal`: The direction of the toolbar.
 

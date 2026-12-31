@@ -22,7 +22,7 @@ Tabs switch between the sections of one page.
 
 ## Its pieces
 
-`NothingTab(…)`
+`NothingTab(…)`: A tab of a `NothingTabBar`.
 
 - `required String label`: Its label.
 - `Widget? icon`: The icon before the label.

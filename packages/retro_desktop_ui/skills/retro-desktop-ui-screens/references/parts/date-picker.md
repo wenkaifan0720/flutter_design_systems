@@ -26,7 +26,7 @@ Used with it: [`RetroDesktopSurface`](page.md).
 
 ## Set a due date
 
-Set a due date in November. Some design systems open a calendar from a field, others display it in place, and Civic takes the date as three numbers.
+Set a due date in November.
 
 ```dart
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';

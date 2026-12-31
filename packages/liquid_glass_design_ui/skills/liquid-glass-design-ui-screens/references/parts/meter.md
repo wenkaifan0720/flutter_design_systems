@@ -25,13 +25,21 @@ A meter shows how much of a limited amount is in use.
 - `String? semanticValue`: What a screen reader hears as its level; the share of the scale when null.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
-`GlassMeter.parts(…)`: A meter whose level has several `parts`, each in a colour of its own: what fills a phone, where a budget goes. Also takes `required List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `RawChartFormat? formatValue`, `GlassMeterLegend legend`, `ValueChanged<int?>? onActivePartChanged`, `FocusNode? focusNode`, `bool autofocus`. Without `value`, `min`, `max`, `warningValue`, `criticalValue`, `semanticValue`.
+Has to be true: `min < max`.
+
+`GlassMeter.parts(…)`: A meter whose level has several `parts`, each in a colour of its own: what fills a phone, where a budget goes. Also takes `required List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `RawChartFormat? formatValue`, `GlassMeterLegend legend`, `ValueChanged<int?>? onActivePartChanged`, `FocusNode? focusNode`, `bool autofocus`. Needs `semanticLabel`. Without `value`, `min`, `max`, `warningValue`, `criticalValue`, `semanticValue`.
 
 ## Its pieces
 
 `GlassMeterLegend`: `names`, `namesAndValues`, `none`
 
-Used with it: [`GlassButton`](icon-button.md).
+`RawMeterPart(label, value, …)`: A section of a `RawPartsMeter`, such as "Photos" on a disk.
+
+- `String label`: The name, such as "Photos".
+- `double value`: The size, in the same unit as `RawPartsMeter.total`.
+- `Color? color`: The colour; null lets the design system choose one.
+
+Used with it: [`GlassButton`](button.md).
 
 ## Check room capacity
 

@@ -25,11 +25,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 - `Widget Function(BuildContext) dialog`
 - `bool isAlert = false`: Whether the dialog needs an answer before the user can go on.
 
-## Its pieces
-
-`Fluent2ButtonAppearance`: `secondary`, `primary`, `outline`, `subtle`, `transparent`
-
-Used with it: [`Fluent2Button`](button.md).
+Used with it: [`Fluent2Button`](button.md), [`Fluent2ButtonAppearance`](button.md).
 
 ## Read draft details
 

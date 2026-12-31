@@ -19,7 +19,7 @@ A button group joins a few buttons that act on the same thing.
 
 ## Its pieces
 
-`GlossButtonGroupItem(…)`
+`GlossButtonGroupItem(…)`: One button of a `GlossButtonGroup`.
 
 - `required Widget label`: The label.
 - `String? semanticLabel`: The name for a screen reader, where the label isn't text.

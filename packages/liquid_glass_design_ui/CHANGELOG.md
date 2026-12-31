@@ -73,6 +73,8 @@
 - **The `badge` of a `GlassListRow` goes under the title, too, where a word of the title would break in two beside it**, as "Lent out" beside
   "Wheelbarrow" at twice the text size on a small phone. Apple's own badge stays there and the word breaks. A switch or an icon stays at the
   end, as Apple's.
+- **New: the skill has a page on forms and one on components of your own**, each with a whole example. The second says how a control the package
+  doesn't have is made of its glass and answers a finger, a mouse and the keys as the others do.
 
 ## 1.3.0
 

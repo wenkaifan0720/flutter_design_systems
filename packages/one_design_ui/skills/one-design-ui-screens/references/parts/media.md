@@ -22,7 +22,7 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 ## Its pieces
 
-`OneIconData(path, …)`
+`OneIconData(path, …)`: An icon of One UI: rounded lines or a filled shape, in a box of 24 by 24 unless `box` says otherwise.
 
 - `String path`: The path, as in the `d` of an SVG path.
 - `Size box = const Size(24, 24)`: The box that the path is in.

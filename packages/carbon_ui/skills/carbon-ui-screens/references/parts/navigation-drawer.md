@@ -23,7 +23,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 ## Its pieces
 
-`CarbonDestination(…)`
+`CarbonDestination(…)`: One of the main pages in an app's navigation.
 
 - `required Widget icon`: Its icon.
 - `required String label`: Its label.

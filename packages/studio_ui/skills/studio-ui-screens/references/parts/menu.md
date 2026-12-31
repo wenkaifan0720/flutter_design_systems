@@ -21,7 +21,7 @@ A menu is a list of commands or choices that opens from a button.
 
 ## Its pieces
 
-`StudioMenuItem(…)`
+`StudioMenuItem(…)`: An action in a menu.
 
 - `required Widget label`: The label: a `Text` or any widget.
 - `required VoidCallback? onPressed`: Called when it is chosen; null disables it.

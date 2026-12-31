@@ -36,7 +36,7 @@ The app itself: theme, dark theme, the case, toasts, page motion.
 - `String? restorationScopeId`: The name under which the app's state is saved and restored; null saves nothing.
 - `ScrollBehavior? scrollBehavior`: How the app's scroll views scroll.
 
-`KeycapApp.router(…)`: An app whose pages come from a `Router`, with a `routerConfig` or a `routerDelegate`. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`KeycapApp.router(…)`: An app whose pages come from a `Router`, with a `routerConfig` or a `routerDelegate`. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`. Has to be true: `routerDelegate != null || routerConfig != null`.
 
 ## `KeycapScreen`
 
@@ -92,3 +92,19 @@ A hollow of your own in the case.
 - `EdgeInsetsGeometry padding = EdgeInsets.zero`: The space round `child`.
 - `bool clip = true`: Whether `child` is clipped at the corners.
 - `bool page = false`: Whether it is a light card, for something to read or to write in.
+
+## Its pieces
+
+`RawDensity(…)`: How compact controls are, as Material's `VisualDensity`: `vertical` steps change their height and `horizontal` steps their padding.
+
+- `double horizontal = 0`: How many `paddingStep`s are added to the padding at each side; negative takes them away.
+- `double vertical = 0`: How many `heightStep`s are added to the height; negative takes them away.
+- `double heightStep = 4`: How much one `vertical` step adds to the height.
+- `double paddingStep = 2`: How much one `horizontal` step adds to the padding at each side.
+
+Has to be true: `heightStep >= 0 && paddingStep >= 0`.
+
+`RawStyleOf(layers, states)`: Reads a component's styles for its current states: its own `style` first, then its component theme.
+
+- `List<RawStyle?> layers`: The styles; the first with a value wins.
+- `Set<WidgetState> states`: The component's states.

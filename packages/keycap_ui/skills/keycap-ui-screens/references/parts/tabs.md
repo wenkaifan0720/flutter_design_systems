@@ -20,9 +20,11 @@ Tabs switch between the sections of one page.
 - `bool? tray`: Whether all tabs are on one recessed surface, where only the selected one looks like a button; null uses `KeycapThemeData.tabTray`.
 - `String? semanticLabel`: The name for a screen reader.
 
+Has to be true: `tabs.length >= 2`.
+
 ## Its pieces
 
-`KeycapSegment<T>(…)`
+`KeycapSegment<T>(…)`: An option of a `KeycapSegmentedButton`, or a tab of a `KeycapTabBar`.
 
 - `required T value`: The value it stands for.
 - `required Widget label`: The label, usually a `Text`.

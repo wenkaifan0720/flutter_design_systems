@@ -8,7 +8,7 @@ Large tiles to choose from, one or several.
 
 - `required List<ExpressiveChoiceOption<T>> options`: The options, in order.
 - `required T? value`
-- `required ValueChanged<T> onChanged`
+- `required ValueChanged<T> onChanged`: It calls `onChanged` on every tap, also on the selected option.
 - `String? semanticLabel`: The name for a screen reader.
 
 `ExpressiveChoiceGroup<T>.multi(…)`: A group in which several options can be selected. Also takes `required Set<T> values`. Without `value`.
@@ -42,7 +42,7 @@ A button that fills while it is held, for what can't be undone.
 
 ## Its pieces
 
-`ExpressiveChoiceOption<T>(…)`
+`ExpressiveChoiceOption<T>(…)`: One option of an `ExpressiveChoiceGroup`.
 
 - `required T value`: The value it stands for.
 - `required Widget title`: The title.

@@ -24,6 +24,20 @@ A popover is a small panel beside the thing that opened it.
 - `RawPopoverSide side = RawPopoverSide.below`: The side of the button where it opens; the opposite one when there is no space.
 - `RawPopoverAlign align = RawPopoverAlign.start`: Which side of the button it is aligned with.
 
+## Its pieces
+
+`RawOverlayAnchor(…)`: What `RawPopover.anchorBuilder` gets to open and close the popover.
+
+- `required MenuController controller`: The popover's controller.
+- `required bool isOpen`: Whether the popover is open; false as soon as it begins to close.
+- `required VoidCallback open`: Opens it.
+- `required VoidCallback close`: Closes it.
+- `required VoidCallback toggle`: Opens or closes it.
+
+`RawPopoverAlign`: `start`, `center`, `end`
+
+`RawPopoverSide`: `below`, `above`, `start`, `end`
+
 Used with it: [`CivicButton`](button.md).
 
 ## Read sharing details

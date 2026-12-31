@@ -27,7 +27,7 @@ A scatter chart sets each item at the place of its two values, one across and on
 
 ## Its pieces
 
-`HologramScatterSeries(label, points, …)`
+`HologramScatterSeries(label, points, …)`: A series of points in a `HologramScatterChart`, with a name.
 
 - `String label`: The name.
 - `List<(double, double)> points`: The points, each with its x and y.

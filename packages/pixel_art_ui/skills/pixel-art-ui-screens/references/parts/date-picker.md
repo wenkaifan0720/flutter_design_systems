@@ -33,7 +33,7 @@ Used with it: [`PixelGapY`](page.md).
 
 ## Set a due date
 
-Set a due date in November. Some design systems open a calendar from a field, others display it in place, and Civic takes the date as three numbers.
+Set a due date in November.
 
 ```dart
 import 'package:pixel_art_ui/pixel_art_ui.dart';

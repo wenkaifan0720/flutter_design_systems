@@ -23,7 +23,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 - `bool isDismissible = true`: Whether the user can close the sheet without one of its buttons.
 - `bool enableDrag = true`
 - `bool showClose = true`
-- `bool useRootNavigator = true`
+- `bool useRootNavigator = true`: Whether it is over the whole app, not only over the nearest navigator.
 - `String? semanticLabel`: The name of the sheet for a screen reader.
 - `double? dialogFrom = 600`: The width of the window from which the sheet is a dialog in the middle; null keeps it at the bottom.
 

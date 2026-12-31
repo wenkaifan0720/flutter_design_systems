@@ -14,6 +14,8 @@ A person and what they say.
 - `int? rating`: The stars of a review, from 0 to 5.
 - `String? when`: The date of a review.
 
+Has to be true: `rating == null || (rating >= 0 && rating <= 5)`.
+
 ## `ComicBalloon`
 
 A balloon alone.

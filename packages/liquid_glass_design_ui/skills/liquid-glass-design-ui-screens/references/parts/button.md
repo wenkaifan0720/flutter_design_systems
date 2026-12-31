@@ -34,29 +34,31 @@ A button runs an action on the current screen.
 - `Widget? icon`: Comes before the `child`.
 - `required Widget child`: What is on it.
 
-`GlassButton.round(…)`: Creates a round button with an `icon` on it. Also takes `double? diameter`. Without `size`, `shape`, `child`.
+`GlassButton.round(…)`: Creates a round button with an `icon` on it. Also takes `double? diameter`. Needs `semanticLabel`, `icon`. Without `size`, `shape`, `child`.
 
-`GlassButton.plain(…)`: Creates a button without glass, for signs and words inside a page, as a row's key at its end or "Show all" over a list: an `icon`, words (`child`) or both. Without `kind`, `shape`, `tint`, `shown`, `from`, `union`.
+`GlassButton.plain(…)`: Creates a button without glass, for signs and words inside a page, as a row's key at its end or "Show all" over a list: an `icon`, words (`child`) or both. Without `kind`, `shape`, `tint`, `shown`, `from`, `union`. Has to be true: `icon != null || child != null`.
 
-`GlassButton.onGlass(…)`: Creates a button that lies on glass that is already there, as on a `Glass` of an app's own: an `icon`, words (`child`) or both, without glass of its own. Also takes `bool? selected`, `double? diameter`. Without `kind`, `shape`, `brightness`, `tint`, `shown`, `from`, `union`.
+`GlassButton.onGlass(…)`: Creates a button that lies on glass that is already there, as on a `Glass` of an app's own: an `icon`, words (`child`) or both, without glass of its own. Also takes `bool? selected`, `double? diameter`. Without `kind`, `shape`, `brightness`, `tint`, `shown`, `from`, `union`. Has to be true: `icon != null || child != null`; `diameter == null || child == null`; `size == null || child != null`.
 
 ## Its pieces
 
-`GlassButtonSize(…)`
+`GlassButtonSize(…)`: How large a `GlassButton` is, at the usual size of text.
 
 - `required double text`: The size of its words.
 - `required EdgeInsetsGeometry padding`: The room around what is on it.
 
 `GlassKind`: `regular`, `clear`, `sheet`
 
-`GlassScope(…)`
+`GlassScope(…)`: Holds the page that the glass inside it looks through: put one around each screen's content.
 
 - `bool? reduceTransparency`: Whether the glass on it lets through only a hint of what is behind it, for people who read it better that way.
 - `GlassAccent? accent`: The accent of the parts on it given no colour of their own, and of the ring that shows where the keyboard is.
 - `double? tintAmount`: How tinted the glass on it is, from -1 to 1, as Apple's Tint Amount in Settings > Appearance > Liquid Glass: -1 is its clear end, where glass lets more of the page through and frosts it less, 0 its default, and 1 its tinted end, where glass is more opaque and frosted more, so that what is on it stands out more.
 - `Widget? child`: What is on it.
 
-`GlassShape.capsule()`
+Has to be true: `tintAmount == null || (tintAmount >= -1 && tintAmount <= 1)`.
+
+`GlassShape.capsule()`: The outline of a `Glass`.
 
 `GlassShape.rounded(…)`: A rectangle with corners of `radius` that ease into its sides. Also takes `double radius`, `double? bottom`.
 
