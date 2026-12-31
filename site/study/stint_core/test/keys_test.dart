@@ -104,7 +104,6 @@ Future<_HostState> _open(WidgetTester tester, {bool typing = true}) async {
   final model = StintController(StintRepository(clock: () => studyMorning));
   final host = GlobalKey<_HostState>();
   final text = TextEditingController(text: 'One two'), focus = FocusNode();
-  addTearDown(model.dispose);
   addTearDown(text.dispose);
   addTearDown(focus.dispose);
   await tester.pumpWidget(
@@ -162,6 +161,13 @@ class _HostState extends State<_Host> with StudioHost<_Host> {
 
   @override
   Widget? get searchAct => null;
+
+  // The studio's clock runs until then: no timer may outlive the page.
+  @override
+  void dispose() {
+    widget.model.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => widget.child;
