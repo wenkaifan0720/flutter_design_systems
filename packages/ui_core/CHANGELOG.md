@@ -146,9 +146,6 @@
   or an iPad they moved it as a finger that drags it does.
 - With the pointer on the bar of a `RawScrollArea`, a wheel and two fingers scroll the page as anywhere else on it. The wheel did nothing
   there, and the page went against the fingers.
-- A tap or a screen reader reaches the text of a `RawTagInput` over the whole height of the field, up to the lines of
-  tags above and below it. It was only as high as its line of text, or as the smallest tap target inside a
-  `RawInputDecorator`.
 
 ## 3.23.0
 
