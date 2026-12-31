@@ -1,0 +1,5 @@
+# Opening a package and building its skill compiles much: a busy machine needs more than the usual 30 seconds.
+timeout: 5m
+# A file tagged `alone` keeps a program of its own when the files are run in a few (tool/test_package.dart).
+tags:
+  alone: {}
