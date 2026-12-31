@@ -12,6 +12,7 @@
 - **A page with much on it no longer fails with "Maximum call stack size exceeded"** as it first appears in an iPhone's browser.
 - **Memory no longer grows while a page scrolls or animates in a browser.** In an app built with Flutter 3.50 it grew by some 3 MB a second.
 - **Glass paints only as far as its shadow can be seen**, on every platform: about half the pixels of a button.
+- **With a Mac's sizes cards, lists and boards show on the white page of an app that gives no `pageColor`.** They were white on it.
 - **New: `GlassLinearGradient`, `GlassRadialGradient`, `GlassSweepGradient`, `GlassRoundedSuperellipseBorder` and `GlassClipRSuperellipse`**,
   for gradients, boxes and pictures of your own. They have the parameters of Flutter's classes without `Glass` in the name. With them an
   iPhone's browser pauses much less and scrolls more smoothly. Outside a browser they are Flutter's own.

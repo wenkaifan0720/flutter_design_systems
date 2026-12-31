@@ -110,24 +110,53 @@ class _Inset extends CustomClipper<RSuperellipse> {
   bool shouldReclip(_Inset old) => false;
 }
 
-// Counts how often it is asked for the clip or whether to ask anew.
+// Counts how often it is asked for its box.
 class _Asked extends CustomClipper<RSuperellipse> {
-  var times = 0;
+  _Asked(this.corner, {this.anew = false}) : super(reclip: corner);
+
+  final ValueNotifier<double> corner;
+  final bool anew;
+  static var times = 0;
 
   @override
   RSuperellipse getClip(Size size) {
     times++;
     return RSuperellipse.fromRectAndRadius(
       Offset.zero & size,
-      const Radius.circular(20),
+      Radius.circular(corner.value),
     );
   }
 
   @override
-  bool shouldReclip(_Asked old) {
-    times++;
-    return false;
-  }
+  bool shouldReclip(_Asked old) => anew;
+}
+
+class _Moves extends CustomPainter {
+  _Moves(this.at) : super(repaint: at);
+
+  final ValueNotifier<int> at;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawRect(
+    Offset.zero & size,
+    Paint()..color = const Color(0xFF0000FF),
+  );
+
+  @override
+  bool shouldRepaint(_Moves old) => old.at != at;
+}
+
+class _Past extends CustomPainter {
+  const _Past();
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawRect(
+    (Offset.zero & size).inflate(9),
+    Paint()..color = const Color(0xFF0000FF),
+  );
+
+  @override
+  bool shouldRepaint(_Past old) => false;
 }
 
 // Blue, with a hole in the middle through all that it is painted on.
@@ -370,8 +399,8 @@ void main() {
   });
 
   // What a widget shows on a red ground, 200 by 120.
-  Future<Uint8List> shown(WidgetTester t, Widget it) async {
-    final ground = GlobalKey();
+  Future<Uint8List> shown(WidgetTester t, Widget it, [GlobalKey? kept]) async {
+    final ground = kept ?? GlobalKey();
     t.view
       ..physicalSize = const Size(200, 120)
       ..devicePixelRatio = 1;
@@ -416,6 +445,11 @@ void main() {
     'without a height, two': BorderRadius.vertical(
       top: Radius.circular(12),
       bottom: Radius.elliptical(12, 0),
+    ),
+    // As a corner that springs back past none: Flutter takes it as none.
+    'below none': BorderRadius.vertical(
+      top: Radius.circular(-5),
+      bottom: Radius.circular(12),
     ),
     'without a width': BorderRadius.horizontal(
       left: Radius.elliptical(0, 12),
@@ -481,21 +515,120 @@ void main() {
     expect(taken.last, isNot(contains(const Offset(8, 8))));
   });
 
-  testWidgets(
-    'squircle: building again with the same clipper asks it nothing',
-    (t) async {
-      browser();
-      final asked = <int>[];
-      for (final make in [GlassClipRSuperellipse.new, ClipRSuperellipse.new]) {
-        final clipper = _Asked();
-        for (var i = 0; i < 3; i++) {
-          await t.pumpWidget(make(clipper: clipper, child: const SizedBox()));
-        }
-        asked.add(clipper.times);
+  testWidgets('squircle: a clipper is asked for its box when Flutter\'s is', (
+    t,
+  ) async {
+    browser();
+    final asked = <List<int>>[], shows = <List<List<int>>>[];
+    for (final make in [GlassClipRSuperellipse.new, ClipRSuperellipse.new]) {
+      _Asked.times = 0;
+      final tree = GlobalKey();
+      final times = <int>[], pictures = <List<int>>[];
+      final moves = ValueNotifier(0), corner = ValueNotifier(20.0);
+      Future<void> step(_Asked clipper, [double width = 80]) async {
+        pictures.add(
+          await shown(
+            t,
+            SizedBox(
+              width: width,
+              height: 80,
+              child: make(
+                clipper: clipper,
+                child: CustomPaint(painter: _Moves(moves)),
+              ),
+            ),
+            tree,
+          ),
+        );
+        times.add(_Asked.times);
       }
-      expect(asked.first, asked.last);
-    },
-  );
+
+      final one = _Asked(corner);
+      await step(one);
+      // Built again, painted again and touched.
+      await step(one);
+      moves.value++;
+      await step(one);
+      await t.tapAt(const Offset(40, 40));
+      await t.tapAt(const Offset(2, 2));
+      await step(one);
+      // Another that says it cuts the same, though it doesn't; then one that says it cuts anew.
+      corner.value = 40;
+      await step(one);
+      await step(_Asked(ValueNotifier(5)));
+      await step(_Asked(ValueNotifier(5), anew: true));
+      // Another size, and the same once more.
+      await step(_Asked(ValueNotifier(5)), 60);
+      await step(_Asked(ValueNotifier(5)), 60);
+      asked.add(times);
+      shows.add(pictures);
+    }
+    expect(asked.first, asked.last);
+    for (var i = 0; i < shows.first.length; i++) {
+      final a = shows.first[i], b = shows.last[i];
+      var most = 0;
+      for (var k = 0; k < a.length; k++) {
+        most = math.max(most, (a[k] - b[k]).abs());
+      }
+      expect(most, lessThan(64), reason: 'step $i');
+    }
+  });
+
+  testWidgets('squircle: two square ends given differently cut as one box', (
+    t,
+  ) async {
+    browser();
+    for (final corners in const [
+      BorderRadius.vertical(top: Radius.elliptical(0, 12)),
+      BorderRadius.vertical(
+        top: Radius.elliptical(12, 0),
+        bottom: Radius.elliptical(0, 5),
+      ),
+      BorderRadius.horizontal(right: Radius.elliptical(12, 0)),
+      BorderRadius.horizontal(
+        left: Radius.elliptical(12, 0),
+        right: Radius.circular(9),
+      ),
+    ]) {
+      // It paints past its box on every side.
+      const past = Center(
+        child: SizedBox(
+          width: 100,
+          height: 50,
+          child: CustomPaint(painter: _Past(), size: Size(100, 50)),
+        ),
+      );
+      Widget at(Widget Function(Widget child) cut) => SizedBox(
+        width: 180,
+        height: 100,
+        child: Center(
+          child: SizedBox(width: 100, height: 50, child: cut(past)),
+        ),
+      );
+      final mine = await shown(
+        t,
+        at((it) => GlassClipRSuperellipse(borderRadius: corners, child: it)),
+      );
+      final flutters = await shown(
+        t,
+        at((it) => ClipRRect(borderRadius: corners, child: it)),
+      );
+      for (var i = 0; i < mine.length; i++) {
+        expect((mine[i] - flutters[i]).abs(), lessThan(32), reason: '$corners');
+      }
+    }
+  });
+
+  test('squircle: corners too small to be seen are square, each of them', () {
+    browser();
+    const box = Rect.fromLTWH(0, 0, 90, 40);
+    expect(
+      Squircle.edge(
+        RRect.fromRectAndRadius(box, const Radius.circular(1 / 512)),
+      ).isRect,
+      isTrue,
+    );
+  });
 
   // As a small box is with a thick border, and one that shrinks to nothing. The middle of such a line has its sides the wrong way round.
   testWidgets('squircle: a line thicker than its box is drawn as Flutter\'s', (
@@ -655,6 +788,12 @@ void main() {
           at(it, CircleBorder(eccentricity: oval), .3),
           at(CircleBorder(eccentricity: oval), other, .3),
           .7,
+        ),
+        // Turned on its way to another oval, whose share it has at once.
+        'turned, $oval': at(
+          at(it, CircleBorder(eccentricity: oval), .3),
+          CircleBorder(eccentricity: 1 - oval),
+          .4,
         ),
         // As one that comes out of nothing, or goes there.
         'scaled, $oval': at(

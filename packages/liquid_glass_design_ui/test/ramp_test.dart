@@ -136,6 +136,9 @@ void main() {
         [0.0, at, at, 1.0],
         [0.0, 1.0, at, 1.0],
         [at, at, at, 1.0],
+        // Just past it, and two that are all but one.
+        [0.0, at + 5e-6, at + 5e-6, 1.0],
+        [0.0, at + 1e-6, at + 3e-6, 1.0],
       ]) {
         const colors = [
           Color(0xFF2060C0),
