@@ -144,6 +144,28 @@ void main() {
     },
   );
 
+  testWidgets('its place is empty while the menu closes', (t) async {
+    await pump(t, menu: true);
+    final finger = await held(t),
+        lifted = find.byWidgetPredicate(
+          (it) => '${it.runtimeType}' == 'LiftedBox',
+        );
+    expect(t.renderObject(lifted), isNot(paintsNothing));
+    await finger.moveBy(const Offset(0, -20));
+    await t.pump(const Duration(milliseconds: 16));
+    await finger.moveBy(const Offset(0, -20));
+    await t.pump(const Duration(milliseconds: 32));
+    expect(lifted, findsOneWidget);
+    expect(t.renderObject(lifted), paintsNothing);
+    await finger.cancel();
+    await t.pumpAndSettle();
+    // And there again the next time.
+    final again = await held(t);
+    expect(t.renderObject(lifted), isNot(paintsNothing));
+    await again.up();
+    await t.pumpAndSettle();
+  });
+
   testWidgets('it goes back when its finger is lost', (t) async {
     await pump(t, menu: true);
     final finger = await held(t);

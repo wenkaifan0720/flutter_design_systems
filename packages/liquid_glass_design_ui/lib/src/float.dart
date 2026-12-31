@@ -238,6 +238,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
       _going = false,
       _keys = false,
       _slides = false,
+      _gone = false,
       _desk = false;
   DeskAnchor? _deskAt;
   Color? _ground;
@@ -283,6 +284,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
 
   void _down(LongPressDownDetails details) {
     if (_enabled && !_menu.isOpen && Moves.of(context) == Moves.all) {
+      _gone = false;
       _hold.forward();
     }
   }
@@ -324,6 +326,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
       _carry
         ..start(e.globalPosition - e.offsetFromOrigin)
         ..move(e.globalPosition);
+      setState(() => _gone = true);
       return _menu.isOpen ? _close() : _cancel();
     }
     _slides = slides;
@@ -365,7 +368,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
     _pressed = 1 + (_press - 1) * _grown.value;
     _items = widget.items;
     _keys = keys;
-    _going = false;
+    _going = _gone = false;
     if (!_menu.isOpen) _menu.open();
     // Under Reduce Motion a preview of its own comes and goes over the page, and what was held stays in it.
     setState(() {
@@ -572,7 +575,9 @@ class _GlassContextMenuState extends State<GlassContextMenu>
     carry: _enabled ? _carry : null,
     child: CustomPaint(
       // Off its card, a row has the card's colour under it.
-      painter: RowGroundPainter(_away || _over.isShowing ? _ground : null),
+      painter: RowGroundPainter(
+        (_away || _over.isShowing) && !_gone ? _ground : null,
+      ),
       child: widget.child,
     ),
   );
@@ -656,6 +661,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
                           laid: _laid,
                           pressed: _pressed,
                           going: _going,
+                          gone: _gone,
                           from: _from,
                           point: point,
                           items: _items,
@@ -744,7 +750,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
                         ),
                         child: CustomPaint(
                           painter: HoldShadow(
-                            _grown,
+                            _gone ? kAlwaysDismissedAnimation : _grown,
                             Squircle.border(widget.previewShape),
                             Directionality.of(context),
                           ),
@@ -859,6 +865,7 @@ class _Lifted extends StatefulWidget {
     required this.laid,
     required this.pressed,
     required this.going,
+    required this.gone,
     required this.from,
     required this.point,
     required this.items,
@@ -882,6 +889,8 @@ class _Lifted extends StatefulWidget {
   final double pressed;
   // Going, and how far it had come out when it began to go.
   final bool going;
+  // Carried off by the finger.
+  final bool gone;
   final double from;
   final Offset? point;
   final List<GlassMenuItem> items;
@@ -1114,6 +1123,7 @@ class _LiftedState extends State<_Lifted>
       spot: _spot,
       rest: widget.laid,
       going: widget.going,
+      gone: widget.gone,
       from: widget.from,
       shape: widget.shape,
       came: _came,
