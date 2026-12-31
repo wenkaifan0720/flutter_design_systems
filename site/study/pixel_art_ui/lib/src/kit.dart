@@ -729,16 +729,16 @@ class _PixelKit extends StudioKit {
     required ValueChanged<bool> onChanged,
   }) => Padding(
     padding: EdgeInsets.symmetric(vertical: grid.art(3)),
-    child: Row(
-      children: [
-        Expanded(child: ExcludeSemantics(child: _TwoLines(label, note))),
-        const PixelGapX(6),
-        PixelSwitch(
-          semanticLabel: [label, ?note].join(context.words.listSeparator),
-          value: value,
-          onChanged: onChanged,
-        ),
-      ],
+    // The switch goes under the words where one would break beside it.
+    child: RawBesideOrUnder(
+      spacing: grid.art(6),
+      underSpacing: grid.art(3),
+      end: PixelSwitch(
+        semanticLabel: [label, ?note].join(context.words.listSeparator),
+        value: value,
+        onChanged: onChanged,
+      ),
+      child: ExcludeSemantics(child: _TwoLines(label, note)),
     ),
   );
 
