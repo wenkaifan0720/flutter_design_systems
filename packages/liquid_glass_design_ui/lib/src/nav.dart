@@ -45,7 +45,7 @@ import 'package:ui_core/ui_core.dart'
         RawWidgetsLocalizations,
         rawFocusInView;
 
-import 'app.dart' show GlassPageRoute;
+import 'app.dart' show GlassPageRoute, iosPull;
 import 'bar.dart';
 import 'beside.dart';
 import 'built_in_words.dart';
@@ -1633,32 +1633,17 @@ class _Platter extends StatelessWidget {
 // the finger still down, and the list holds 60 points down until it is done.
 //
 // These go by the finger's way past the top, as iOS's list would have come for it: iOS's gives way less than Flutter's, so the finger's way
-// is turned into iOS's (held: 40 points of finger took it 30, 90 took 71, 120 86.67, 150 102; on from there to 196.67 at
-// 360). The spokes start at 17, 58, 93, 111, 122, 129, 135 and 140 points of that and are full at 192 (each within
-// 11 of 255 of an ease in and out), where the refresh starts, at 335 points of finger.
+// is turned into iOS's. All of it goes by the list's height: on lists of 956, 874, 1210 and 834 points the refresh starts a fifth of the
+// height down (191, 175, 242 and 167 points; 335, 310, 455 and 290 of finger). The spokes start at the shares below and are full there (each within 11 of 255
+// of an ease in and out).
 const _gapToSpinner = 40.0,
     _spinAcross = 30.0,
     _spokeIn = 5.3,
     _spokeWide = 10 / 3,
-    _refreshAt = 335.0,
+    _refreshAt = .2,
     _refreshHold = 60.0,
     _fullSpoke = .576;
-const _spokeFrom = [17.0, 58, 93, 111, 122, 129, 135, 140], _spokeFull = 192.0;
-const _iosFinger = [0.0, 40, 90, 120, 150, 200, 250, 300, 335, 360],
-    _iosGap = [0.0, 30, 71, 86.67, 102, 131, 156, 178.6, 191, 196.67];
-
-// How far iOS's list comes down for a finger's way past the top, between the measures and on past the last at the last slope.
-double _iosPull(double finger) {
-  var i = 1;
-  while (i < _iosFinger.length - 1 && finger > _iosFinger[i]) {
-    i++;
-  }
-  final f0 = _iosFinger[i - 1],
-      f1 = _iosFinger[i],
-      g0 = _iosGap[i - 1],
-      g1 = _iosGap[i];
-  return g0 + (g1 - g0) * (finger - f0) / (f1 - f0);
-}
+const _spokeFrom = [.018, .061, .097, .116, .128, .135, .141, .146];
 
 // Let go, the list comes back to its hold quickest at first, settled in .5 s: a spring of no overshoot at ω0 17.
 final _toHold = SpringDescription.withDampingRatio(
@@ -1749,11 +1734,20 @@ class GlassRefreshControl extends StatefulWidget {
 /// ```
 class GlassRefreshControlState extends State<GlassRefreshControl>
     with TickerProviderStateMixin {
-  final _pull = ValueNotifier(0.0), _finger = ValueNotifier(0.0);
+  final _pull = ValueNotifier(0.0), _opened = ValueNotifier(0.0);
   // The finger's way past the top while it is down, from where it touched (as iOS counts it, the way before the list moves included); once it
   // lets go, its share of the list's way down is kept as the list goes back.
   double _travel = 0, _letGoTravel = 0, _letGoPull = 0, _anchor = 0;
   bool _letGo = false;
+
+  // How far iOS's list would have come down for [travel], as a share of its height. It moves once the finger is 10 points on its way.
+  double _share(double travel) {
+    final list = _position;
+    if (list == null || !list.hasViewportDimension) return 0;
+    final height = list.viewportDimension;
+    return height > 0 ? iosPull(math.max(0, travel - 10), height) / height : 0;
+  }
+
   int? _pointer;
   late final _turn = AnimationController.unbounded(vsync: this);
   late final _shade = AnimationController(vsync: this, duration: _shadeIn);
@@ -1782,7 +1776,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
     _drag = false;
     _letGo = true;
     _travel = _letGoTravel = _letGoPull = 0;
-    _finger.value = 0;
+    _opened.value = 0;
     final position = _position;
     if (position == null || !position.hasPixels) return;
     _pull.value = math.max(0, position.minScrollExtent - position.pixels);
@@ -1797,7 +1791,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
     _turn.dispose();
     _shade.dispose();
     _pull.dispose();
-    _finger.dispose();
+    _opened.dispose();
     super.dispose();
   }
 
@@ -1833,7 +1827,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
         _spin.stop();
         _shade.value = 0;
         _travel = _letGoTravel = 0;
-        _finger.value = 0;
+        _opened.value = 0;
         setState(() => _refreshing = false);
         unawaited(
           SemanticsService.sendAnnouncement(view, words.refreshedMessage, way),
@@ -1895,8 +1889,10 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
         : math.min(_anchor, e.position.dy);
     _travel = math.max(0, e.position.dy - _anchor);
     if (_letGo) return;
-    _finger.value = _travel;
-    if (!_refreshing && _drag && _travel >= _refreshAt) unawaited(refresh());
+    _opened.value = _share(_travel);
+    if (!_refreshing && _drag && _opened.value >= _refreshAt) {
+      unawaited(refresh());
+    }
   }
 
   void _lifted(PointerEvent e) {
@@ -1925,13 +1921,17 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
       _letGoPull = pull;
     }
     _pull.value = pull;
-    _finger.value = !_letGo
-        ? _travel
-        : (_letGoPull > 0 ? _letGoTravel * math.min(pull / _letGoPull, 1) : 0);
+    _opened.value = _share(
+      !_letGo
+          ? _travel
+          : (_letGoPull > 0
+                ? _letGoTravel * math.min(pull / _letGoPull, 1)
+                : 0),
+    );
     if (n is ScrollUpdateNotification &&
         n.dragDetails != null &&
         !_refreshing &&
-        _travel >= _refreshAt) {
+        _opened.value >= _refreshAt) {
       unawaited(refresh());
     } else if (_refreshing &&
         position != null &&
@@ -1984,7 +1984,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
                         child: CustomPaint(
                           painter: _RefreshPainter(
                             pull: _pull,
-                            finger: _finger,
+                            opened: _opened,
                             turn: _turn,
                             shade: _shade,
                             step: _spin,
@@ -2059,16 +2059,16 @@ class _Holding extends ScrollActivity {
 class _RefreshPainter extends CustomPainter {
   _RefreshPainter({
     required this.pull,
-    required this.finger,
+    required this.opened,
     required this.turn,
     required this.shade,
     required this.step,
     required this.refreshing,
     required this.there,
     required this.ink,
-  }) : super(repaint: Listenable.merge([pull, finger, turn, shade, step]));
+  }) : super(repaint: Listenable.merge([pull, opened, turn, shade, step]));
 
-  final ValueListenable<double> pull, finger, turn, shade;
+  final ValueListenable<double> pull, opened, turn, shade;
   final Endless step;
   final bool refreshing;
 
@@ -2076,10 +2076,10 @@ class _RefreshPainter extends CustomPainter {
   final bool Function() there;
   final Color ink;
 
-  // How dark a spoke is as the finger comes down (the first 36 of 255 and the second 9; pulled 150 points, 73 and 37).
-  static double _revealed(int spoke, double finger) {
+  // How dark a spoke is once the list is [opened] by so much of its height.
+  static double _revealed(int spoke, double opened) {
     final from = _spokeFrom[spoke],
-        t = ((_iosPull(finger) - from) / (_spokeFull - from)).clamp(0.0, 1.0);
+        t = ((opened - from) / (_refreshAt - from)).clamp(0.0, 1.0);
     return _fullSpoke * t * t * (3 - 2 * t);
   }
 
@@ -2103,7 +2103,7 @@ class _RefreshPainter extends CustomPainter {
     for (var i = 0; i < 8; i++) {
       final shown = refreshing || shade.value > 0
           ? _fullSpoke + (_trail[(head - i) % 8] - _fullSpoke) * mix
-          : _revealed(i, finger.value);
+          : _revealed(i, opened.value);
       if (shown <= 0) continue;
       final angle = turn.value + i * math.pi / 4,
           way = Offset(math.sin(angle), -math.cos(angle));
