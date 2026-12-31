@@ -168,4 +168,27 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('a count is no place in a row', (tester) async {
+    for (final (code, count, days) in const [
+      ('de', '71 von 81', 'Geschaffte Tage: 71 von 81'),
+      ('ja', '81 中 71', '達成した日数: 81 中 71'),
+      ('ko', '81 중 71', '달성한 날: 81 중 71'),
+      ('zh', '71/81', '达成天数：71/81'),
+    ]) {
+      late MinimalLocalizations words;
+      await _show(
+        tester,
+        Builder(
+          builder: (context) {
+            words = MinimalLocalizations.of(context);
+            return const SizedBox();
+          },
+        ),
+        locale: Locale(code),
+      );
+      expect(words.countOf(71, 81), count);
+      expect(words.daysKeptOf(71, 81), days);
+    }
+  });
 }

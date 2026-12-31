@@ -105,6 +105,9 @@ void main() {
     );
     expect(ar.text('by', 'By آنا.', {'name': 'آنا'}), 'بواسطة آنا.');
     expect(ar.text('by', 'By 12.', {'name': '12'}), 'بواسطة 12.');
+    // Arabic's date pattern has marks of its own, and reads as in the field.
+    const pattern = 'DD\u{200F}/MM\u{200F}/YYYY';
+    expect(ar.text('by', 'By', {'name': pattern}), 'بواسطة $pattern.');
     RawWidgetsLocalizations words(String language) =>
         RawWidgetsLocalizations.forLocale(Locale(language));
     expect(

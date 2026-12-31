@@ -460,12 +460,14 @@ class LedgerSwitch extends StatelessWidget {
   }) : _drawn = false;
 
   /// Only the picture of a switch, for a row that is pressed as a whole.
-  const LedgerSwitch._drawn({required this.value, this.semanticLabel})
-    : onChanged = null,
-      focusNode = null,
-      autofocus = false,
-      style = null,
-      _drawn = true;
+  const LedgerSwitch._drawn({
+    required this.value,
+    required this.onChanged,
+    this.semanticLabel,
+  }) : focusNode = null,
+       autofocus = false,
+       style = null,
+       _drawn = true;
 
   final bool _drawn;
 
@@ -530,18 +532,30 @@ class LedgerSwitch extends StatelessWidget {
     // The knob slides and the inks cross over the quick 120, a flick of the
     // pen (DERIVED: the source's toggle jumps), so a press and its release
     // settle within the family's 150.
-    final face = TweenAnimationBuilder<double>(
-      tween: Tween<double>(end: value ? 1 : 0),
-      duration: LedgerMotion.of(context).fastDuration,
-      curve: LedgerMotion.of(context).fastCurve,
-      builder: (context, at, _) => ConstrainedBox(
-        constraints: rest.sized(
-          BoxConstraints.tight(const Size(_width, _height)),
-        ),
-        // On is the reading end: mirrored in a right-to-left page.
-        child: Transform.flip(
-          flipX: Directionality.of(context) == TextDirection.rtl,
-          child: CustomPaint(painter: _SwitchPainter(at, inks)),
+    final motion = LedgerMotion.of(context);
+    final face = RawSwitchDrag(
+      value: value,
+      onChanged: onChanged,
+      builder: (context, thumb) => TweenAnimationBuilder<double>(
+        tween: Tween<double>(end: thumb.position),
+        duration: thumb.isHeld ? Duration.zero : motion.fastDuration,
+        curve: motion.fastCurve,
+        // The inks change over the middle: halfway between them the knob is
+        // as dark as the track.
+        builder: (context, at, _) => TweenAnimationBuilder<double>(
+          tween: Tween<double>(end: thumb.isOn ? 1 : 0),
+          duration: motion.fastDuration,
+          curve: motion.fastCurve,
+          builder: (context, on, _) => ConstrainedBox(
+            constraints: rest.sized(
+              BoxConstraints.tight(const Size(_width, _height)),
+            ),
+            // On is the reading end: mirrored in a right-to-left page.
+            child: Transform.flip(
+              flipX: Directionality.of(context) == TextDirection.rtl,
+              child: CustomPaint(painter: _SwitchPainter(at, on, inks)),
+            ),
+          ),
         ),
       ),
     );
@@ -598,10 +612,13 @@ class _SwitchInks {
 }
 
 class _SwitchPainter extends CustomPainter {
-  _SwitchPainter(this.at, this.t);
+  _SwitchPainter(this.at, this.on, this.t);
 
-  /// How far it is switched on, from 0 to 1.
+  /// Where the knob is, from 0 for off to 1 for on.
   final double at;
+
+  /// How far the colours are those of on, from 0 to 1.
+  final double on;
   final _SwitchInks t;
 
   @override
@@ -615,7 +632,7 @@ class _SwitchPainter extends CustomPainter {
     // as nothing there. Here its ring and a smaller knob are in the third
     // ink (over 4.5:1), so an off switch is seen as one (WCAG 1.4.11).
     canvas
-      ..drawRRect(box, Paint()..color = Color.lerp(t.offTrack, t.onTrack, at)!)
+      ..drawRRect(box, Paint()..color = Color.lerp(t.offTrack, t.onTrack, on)!)
       // A 1 px ring whose outer edge is the box's: a hairline (a stroke of
       // no width) is one device pixel half a pixel in, so at 2x and 3x an
       // off switch drew a device pixel smaller than an on one beside it.
@@ -624,7 +641,7 @@ class _SwitchPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1
-          ..color = Color.lerp(t.offRing, t.onRing, at)!,
+          ..color = Color.lerp(t.offRing, t.onRing, on)!,
       );
     // The knob: radial-gradient(circle at 12px 12px, #F9F6F0 8.5px, 0 at
     // 9.2px), placed from inside the 1 px ring (30px when on); off, 6 of
@@ -632,7 +649,7 @@ class _SwitchPainter extends CustomPainter {
     final h = size.height;
     final k = h / 26;
     final c = Offset(h / 2 + (size.width - h) * at, h / 2);
-    final knob = Color.lerp(t.offKnob, t.onKnob, at)!;
+    final knob = Color.lerp(t.offKnob, t.onKnob, on)!;
     final r = (6 + 2.5 * at) * k;
     final edge = r + .7 * k;
     canvas.drawCircle(
@@ -647,7 +664,8 @@ class _SwitchPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_SwitchPainter old) => old.at != at || old.t != t;
+  bool shouldRepaint(_SwitchPainter old) =>
+      old.at != at || old.on != on || old.t != t;
 }
 
 /// A row with a title and a switch; pressing anywhere on it switches it.
@@ -817,9 +835,11 @@ class LedgerToggleRow extends StatelessWidget {
               ),
             ),
             // The row is the one target and focus stop; its switch (or
-            // check) is drawn, not a second control.
+            // check) is drawn, not a second control. A finger can push the
+            // switch.
             ExcludeFocus(
               child: IgnorePointer(
+                ignoring: _check,
                 child: ExcludeSemantics(
                   child: Opacity(
                     opacity: off ? LedgerSwitch._off : 1,
@@ -829,6 +849,7 @@ class LedgerToggleRow extends StatelessWidget {
                         ? LedgerCheck(value: value)
                         : LedgerSwitch._drawn(
                             value: value,
+                            onChanged: onChanged,
                             semanticLabel: semanticLabel ?? ledgerTextOf(title),
                           ),
                   ),

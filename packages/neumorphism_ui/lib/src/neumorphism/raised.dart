@@ -150,7 +150,8 @@ mixin _EscapeCloses<T> on PopupRoute<T> {
 
 enum _RaisedKind { sheet, menu }
 
-class _RaisedRoute<T> extends PopupRoute<T> with _EscapeCloses<T> {
+class _RaisedRoute<T> extends PopupRoute<T>
+    with _EscapeCloses<T>, RawMenuRoute<T> {
   _RaisedRoute({
     required this.carried,
     required this.builder,
@@ -164,6 +165,11 @@ class _RaisedRoute<T> extends PopupRoute<T> with _EscapeCloses<T> {
   final _Carried carried;
   final WidgetBuilder builder;
   final _RaisedKind kind;
+
+  // Tab stays in a sheet.
+  @override
+  bool get tabCloses => kind == _RaisedKind.menu;
+
   final bool dismissible;
   final String closeLabel;
   CurvedAnimation? _curve;

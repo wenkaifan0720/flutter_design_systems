@@ -642,110 +642,129 @@ class TermSwitch extends StatelessWidget {
           return TermStateSprings(
             pressed: states.contains(WidgetState.pressed),
             focused: states.contains(WidgetState.focused),
-            builder: (context, press, focus) => TermSpring(
-              target: value ? 1 : 0,
-              token: context.termTheme.motion.move,
-              spatial: true,
-              builder: (context, t, _) {
-                final block =
-                    own.backgroundColor ??
+            builder: (context, press, focus) {
+              final cursor = disabled ? 0.0 : focus;
+              // Four cells on a line, or the app's size; its brackets, or
+              // the app's shape and side, the block taking the shape too.
+              final size = termControlSize(
+                own,
+                Size(grid.cols(4), grid.lineHeight),
+              );
+              final outline = termOutlineOf(own);
+              final line = termSideOf(
+                own,
+                termEdgeOf(own) ??
                     (disabled
-                        ? theme.rule.withValues(alpha: 0.5)
-                        : Color.lerp(theme.rule, theme.accent, t.clamp(0, 1))!);
-                final cursor = disabled ? 0.0 : focus;
-                // Four cells on a line, or the app's size; its brackets, or
-                // the app's shape and side, the block taking the shape too.
-                final size = termControlSize(
-                  own,
-                  Size(grid.cols(4), grid.lineHeight),
-                );
-                final outline = termOutlineOf(own);
-                final line = termSideOf(
-                  own,
-                  termEdgeOf(own) ??
-                      (disabled
-                          ? theme.rule.withValues(alpha: 0.6)
-                          : termHoverTextColor(theme, theme.rule, states)),
-                  stroke,
-                );
-                final face = CustomPaint(
-                  painter: TermBracketPainter(
-                    brackets: theme.brackets.toggle,
-                    glyphStyle: theme.textStyle,
-                    cursorShape: theme.cursor.shape,
-                    grid: grid,
-                    color: line.color,
-                    stroke: line.width,
-                    cursor: cursor,
-                    cursorColor: theme.cursorColor,
-                    knockout: theme.onAccent,
-                    spansHeight: termSizes(own),
-                    outline: outline,
-                    textDirection: direction,
-                  ),
-                  foregroundPainter: _Thumb(
-                    grid: grid,
-                    at: t,
-                    // Held, the block lights towards the words' ink; under
-                    // the cursor, block and track are cut out of it.
-                    color: termCursorTextColor(
-                      theme,
-                      own.backgroundColor != null || disabled
-                          ? block
-                          : Color.lerp(block, theme.foreground, press * 0.6)!,
-                      cursor,
-                    ),
-                    track: termCursorTextColor(theme, theme.rule, cursor),
-                    press: press,
-                    direction: direction,
-                    shape: outline,
-                    block: own.iconSize,
-                  ),
-                  child: SizedBox(width: size.width, height: size.height),
-                );
-                if (label == null) return face;
-                // The cursor takes the whole line, the label with the
-                // switch.
-                return Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    face,
-                    Flexible(
-                      child: TermCursorSpan(
-                        focus: cursor,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SizedBox(width: grid.cellWidth),
-                            Flexible(
-                              child: termLabel(
-                                context,
-                                label!,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                softWrap: false,
-                                style: theme.textStyle
-                                    .merge(own.textStyle)
-                                    .copyWith(
-                                      color: termCursorTextColor(
-                                        theme,
-                                        own.foregroundColor ??
-                                            (disabled
-                                                ? theme.rule
-                                                : theme.foreground),
-                                        cursor,
-                                      ),
-                                    ),
-                              ),
-                            ),
-                          ],
+                        ? theme.rule.withValues(alpha: 0.6)
+                        : termHoverTextColor(theme, theme.rule, states)),
+                stroke,
+              );
+              final face = RawSwitchDrag(
+                value: value,
+                onChanged: onChanged,
+                // The block goes one cell far, from one to the next.
+                travel:
+                    grid.cellWidth *
+                    math.max(1.0, size.height / grid.lineHeight),
+                builder: (context, thumb) => TermSpring(
+                  target: thumb.position,
+                  follows: thumb.isHeld,
+                  token: context.termTheme.motion.move,
+                  spatial: true,
+                  builder: (context, t, _) {
+                    final block =
+                        own.backgroundColor ??
+                        (disabled
+                            ? theme.rule.withValues(alpha: 0.5)
+                            : Color.lerp(
+                                theme.rule,
+                                theme.accent,
+                                t.clamp(0, 1),
+                              )!);
+                    return CustomPaint(
+                      painter: TermBracketPainter(
+                        brackets: theme.brackets.toggle,
+                        glyphStyle: theme.textStyle,
+                        cursorShape: theme.cursor.shape,
+                        grid: grid,
+                        color: line.color,
+                        stroke: line.width,
+                        cursor: cursor,
+                        cursorColor: theme.cursorColor,
+                        knockout: theme.onAccent,
+                        spansHeight: termSizes(own),
+                        outline: outline,
+                        textDirection: direction,
+                      ),
+                      foregroundPainter: _Thumb(
+                        grid: grid,
+                        at: t,
+                        // Held, the block lights towards the words' ink; under
+                        // the cursor, block and track are cut out of it.
+                        color: termCursorTextColor(
+                          theme,
+                          own.backgroundColor != null || disabled
+                              ? block
+                              : Color.lerp(
+                                  block,
+                                  theme.foreground,
+                                  press * 0.6,
+                                )!,
+                          cursor,
                         ),
+                        track: termCursorTextColor(theme, theme.rule, cursor),
+                        press: press,
+                        direction: direction,
+                        shape: outline,
+                        block: own.iconSize,
+                      ),
+                      child: SizedBox(width: size.width, height: size.height),
+                    );
+                  },
+                ),
+              );
+              if (label == null) return face;
+              // The cursor takes the whole line, the label with the
+              // switch.
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  face,
+                  Flexible(
+                    child: TermCursorSpan(
+                      focus: cursor,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(width: grid.cellWidth),
+                          Flexible(
+                            child: termLabel(
+                              context,
+                              label!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              softWrap: false,
+                              style: theme.textStyle
+                                  .merge(own.textStyle)
+                                  .copyWith(
+                                    color: termCursorTextColor(
+                                      theme,
+                                      own.foregroundColor ??
+                                          (disabled
+                                              ? theme.rule
+                                              : theme.foreground),
+                                      cursor,
+                                    ),
+                                  ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                );
-              },
-            ),
+                  ),
+                ],
+              );
+            },
           );
         },
       ),

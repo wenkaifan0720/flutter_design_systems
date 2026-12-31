@@ -24,6 +24,19 @@
   its own table has each of them in all 30 languages of ui_core, with the same placeholders.
 - `closing.dart` with `testClosing` checks that a menu, a popover or a dialog that opens with a movement also closes with
   one, and that it doesn't stand still before it goes. It needs ui_core 3.24.0.
+- `month_swipe.dart` with `testMonthSwipe` checks that a finger's throw turns the month of a calendar, in both text
+  directions, and that a short pull or a mouse doesn't. It needs ui_core 3.24.0.
+- `row_actions.dart` with `testRowMoves` and `testSwipeActions` checks that a screen reader can move a row and take its
+  swipe actions, and hears the row's name with them. `testRowMoves` also checks that Escape puts back a row that a
+  finger holds, which needs ui_core 3.24.0.
+- `page_keys.dart` with `testPageKeys` checks that Page Up, Page Down, Home and End scroll a page of a design system, that
+  Space still presses the focused button, and that nothing scrolls under a dialog. It needs ui_core 3.24.0.
+- `menu_tab.dart` with `testTabLeavesMenu` checks that Tab closes an open menu or select and goes on to the control
+  after its button, and that Shift+Tab goes back to the button. It needs ui_core 3.24.0.
+- `typed_letters.dart` with `testTypedLetters` checks that a letter typed in a menu goes to the item that starts with it,
+  and `testTreeLetters` that a letter typed in a tree goes to the row that does.
+- `switch_drag.dart` with `testSwitchDrag` checks that a finger and a mouse push the thumb of a switch, and that a tap
+  still turns it. `testSwitchRowDrag` does the same in a row with a switch at its end. They need ui_core 3.24.0.
 
 ### Changed
 
@@ -32,6 +45,10 @@
 - `testSelectKeys` also checks that a letter typed in a select goes to the option that starts with it.
 - `DesignFieldSemanticsCheck` also checks date and time fields: a screen reader must reach the day, the month, the year
   and the calendar button one by one.
+- `testPageKeyboard` also checks that Tab goes through a long page to its end before it goes to what is below it. If it
+  fails, put a `FocusTraversalGroup` with a `RawReadingOrderTraversalPolicy` (ui_core 3.24.0) round the pages of the app.
+- `testRowMoves` also finds a handle in a list whose rows don't make room, and is red where a finger pulls the list out
+  of its place.
 
 ### Fixed
 

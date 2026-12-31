@@ -141,8 +141,8 @@ if [[ $push == 0 ]]; then
   exit 0
 fi
 
-# 4. CI: each package that goes out has passed its tests with the very code it goes out with, in whichever run of ci.yaml
-# that was (tool/ci_pick.py --untested). The push to main runs those that have not.
+# 4. CI: each package that goes out has passed its tests, and the check of its API docs and its archive, with the very code
+# it goes out with, in whichever runs of ci.yaml that was (tool/ci_pick.py --untested). The push to main runs those that have not.
 echo "== waiting for ci.yaml: every package that goes out, with the code of $sha"
 waiting=""
 for minute in $(seq 1 180); do

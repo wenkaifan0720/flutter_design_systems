@@ -125,12 +125,13 @@ void main() {
 
   testWidgets('the words round a value', (tester) async {
     final de = await _in(tester, const Locale('de'));
-    expect(de.goToYear(2030), 'Zu 2030');
+    expect(de.goToYear(2030), 'Zum Jahr 2030');
     expect(de.datePattern, 'TT.MM.JJJJ');
     expect(de.badDatePattern, 'Format TT.MM.JJJJ verwenden');
     expect(de.increase('Menge'), 'Menge erhöhen');
     final ar = await _in(tester, const Locale('ar'));
     expect(ar.goToYear(2030), 'الانتقال إلى ٢٠٣٠');
+    expect(ar.badDatePattern, 'استخدم الصيغة ${ar.datePattern}');
     final gb = await _in(tester, const Locale('en', 'GB'));
     expect(gb.datePattern, 'DD/MM/YYYY');
     expect(gb.badDatePattern, 'Use the form DD/MM/YYYY');

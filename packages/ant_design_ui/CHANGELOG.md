@@ -1,5 +1,10 @@
 ## 1.4.0
 
+### Added
+
+- A finger or a mouse can push the knob of an `AntSwitch` to the other side. Letting go past the middle turns it, and so
+  does a quick push. A tap turns it as before.
+
 ### Changed
 
 - An `AntMenu` in an `AntSider` is collapsed when the sider is. `AntMenu.collapsed` is null by default for that; set it
@@ -15,6 +20,10 @@
 - The `iconColor` in an `AntSpin`'s style colours the spinner. It had no effect.
 - The lists of `AntAutoComplete`, `AntMultiSelect` and `AntMentions` close with the movement of Ant Design's select.
   They were gone at once.
+- An `AntSwitch` without texts is as wide as its track. In a column or in the middle of a page it was as wide as the
+  page.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 
 ## 1.3.0
 

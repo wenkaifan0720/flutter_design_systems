@@ -1,5 +1,9 @@
 ## 5.10.0
 
+### Added
+
+- A quick push turns a `StreamlineSwitch`, also when it ends before the middle.
+
 ### Changed
 
 - In a browser the glow of a `StreamlineGauge` and of the picked slice of a donut chart, and the shadows of needles and
@@ -15,6 +19,8 @@
   the field does. They were 2 px further in.
 - In a `StreamlineToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it.
   Before, it left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away. It does the same in each pane of a `StreamlineSplitView`.
 
 ## 5.9.0
 

@@ -1,4 +1,5 @@
 // A mark for work: six states that pass into each other, said in words.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -69,6 +70,59 @@ void main() {
     expect(tester.hasRunningAnimations, isFalse);
   });
 
+  testWidgets('in a browser a small one takes 30 frames a second, a large one '
+      'all, one out of sight none', (tester) async {
+    RawLoop.onWeb = true;
+    addTearDown(() => RawLoop.onWeb = kIsWeb);
+    Future<int> frames() async {
+      var asked = 0;
+      for (var i = 0; i < 60; i++) {
+        await tester.binding.delayed(const Duration(microseconds: 16667));
+        if (!tester.binding.hasScheduledFrame) continue;
+        asked++;
+        await tester.pump();
+      }
+      return asked;
+    }
+
+    final off = ValueNotifier(false), across = ValueNotifier(20.0);
+    addTearDown(off.dispose);
+    addTearDown(across.dispose);
+    await tester.pumpWidget(
+      _host(
+        ValueListenableBuilder(
+          valueListenable: off,
+          builder: (context, off, child) =>
+              Offstage(offstage: off, child: child),
+          child: RawWorkMark(
+            state: RawWorkState.working,
+            builder: (context, details) => ValueListenableBuilder(
+              valueListenable: across,
+              builder: (context, across, _) => CustomPaint(
+                size: Size.square(across),
+                painter: _Turned(details),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await frames();
+    expect(await frames(), inInclusiveRange(29, 30));
+    across.value = 80;
+    await frames();
+    expect(await frames(), 60);
+    across.value = 20;
+    await frames();
+    expect(await frames(), inInclusiveRange(29, 30));
+    off.value = true;
+    await frames();
+    expect(await frames(), 0);
+    off.value = false;
+    await tester.pump();
+    expect(await frames(), inInclusiveRange(28, 31));
+  });
+
   testWidgets('Reduce Motion: nothing turns', (tester) async {
     await tester.pumpWidget(mark(RawWorkState.working, still: true));
     await tester.pump(const Duration(milliseconds: 300));
@@ -95,4 +149,17 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('.')), findsNothing);
     handle.dispose();
   });
+}
+
+class _Turned extends CustomPainter {
+  _Turned(this.details) : super(repaint: details.repaint);
+
+  final RawWorkMarkDetails details;
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      canvas.drawArc(Offset.zero & size, details.turn * 6.28, 1, true, Paint());
+
+  @override
+  bool shouldRepaint(_Turned old) => old.details != details;
 }

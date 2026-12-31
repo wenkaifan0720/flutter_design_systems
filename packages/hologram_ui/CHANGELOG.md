@@ -1,5 +1,11 @@
 ## 5.10.0
 
+### Added
+
+- A finger or a mouse can push the knob of a `HologramSwitch` to the other side. Letting go past the middle turns it,
+  and so does a quick push. A tap turns it as before.
+- `HologramSwitchIndicator` has `onChanged`, so that a finger or a mouse can push the switch in a row of your own.
+
 ### Changed
 
 - All texts of Hologram are now in the 30 languages of ui_core, such as "Play" and "Pause". Some of them were in English
@@ -16,6 +22,8 @@
   where the text in the field does. They were 2 px further in.
 - In a `HologramToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before,
   it left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 
 ## 5.9.0
 

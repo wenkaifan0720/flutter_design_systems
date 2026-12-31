@@ -1754,16 +1754,21 @@ void _closeEnclosingMenu(BuildContext context, {bool chosen = false}) {
 }
 
 /// The route of an open menu.
-class _MenuRoute extends ExpressivePopupRoute<bool> {
+class _MenuRoute extends ExpressivePopupRoute<bool> with RawMenuRoute<bool> {
   _MenuRoute({
     required super.builder,
     required super.spring,
     required super.capturedThemes,
     required super.barrierLabel,
+    required this.tabCloses,
   }) : super(
          transitionBuilder: (context, animation, child) =>
              FadeTransition(opacity: animation, child: child),
        );
+
+  /// False where it holds something else than rows: there Tab moves on.
+  @override
+  final bool tabCloses;
 
   /// Called when it starts to close.
   VoidCallback? _onClosing;
@@ -1829,6 +1834,7 @@ Future<bool?> _showMenuRoute(
       to: navigator.context,
     ),
     barrierLabel: RawWidgetsLocalizations.of(context).modalBarrierDismissLabel,
+    tabCloses: listKeys,
     builder: (context) => _MenuPopup(
       anchor: local,
       position: position,

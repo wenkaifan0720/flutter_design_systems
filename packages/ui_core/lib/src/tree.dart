@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'internal/key_owner.dart';
 import 'localizations.dart';
 import 'pressable.dart';
+import 'type_to_find.dart';
 
 /// Holds the nodes of a [RawTree], and which are open and selected. You create
 /// it and dispose it.
@@ -208,8 +209,9 @@ class RawTreeItem<T extends Object> {
 /// opens or closes a node with children, and calls [onActivate] for one
 /// without.
 ///
-/// Tab reaches the tree once, and the arrow keys move between the rows and open
-/// and close them. It doesn't scroll and builds every row, so put it in a
+/// Tab reaches the tree once, the arrow keys move between the rows and open and
+/// close them, and a typed letter goes to the next row that starts with it, by
+/// its [labelOf]. It doesn't scroll and builds every row, so put it in a
 /// scroll view.
 ///
 /// ```dart
@@ -292,6 +294,7 @@ class RawTree<T extends Object> extends StatefulWidget {
 
 class _RawTreeState<T extends Object> extends State<RawTree<T>> {
   final Map<T, FocusNode> _nodes = {};
+  final RawTypedLetters _letters = RawTypedLetters();
   T? _current;
 
   @override
@@ -312,6 +315,7 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>> {
   @override
   void dispose() {
     widget.controller.removeListener(_changed);
+    _letters.dispose();
     for (final n in _nodes.values) {
       n.dispose();
     }
@@ -394,6 +398,11 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>> {
       for (final s in siblings) {
         c.expand(s);
       }
+    } else if (RawTypedLetters.letterOf(event) case final letter?) {
+      final to = _letters.next(letter, [
+        for (final r in rows) widget.labelOf(r.node),
+      ], index);
+      if (to != null) _focus(rows[to].node);
     } else {
       return KeyEventResult.ignored;
     }

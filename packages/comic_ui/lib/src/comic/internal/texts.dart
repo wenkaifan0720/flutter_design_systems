@@ -8,7 +8,7 @@ const Map<String, Map<String, String>> comicTexts = {
   'el': {'average': 'Μέσος όρος'},
   'es': {'average': 'Media'},
   'fa': {'average': 'میانگین'},
-  'fil': {'average': 'Katamtaman'},
+  'fil': {'average': 'Average'},
   'fr': {'average': 'Moyenne'},
   'he': {'average': 'ממוצע'},
   'hi': {'average': 'औसत'},

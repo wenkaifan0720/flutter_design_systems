@@ -331,6 +331,7 @@ class SketchSwitchIndicator extends StatelessWidget {
     this.seed = 0x5317,
     this.style,
     this.showsFocus = true,
+    this.onChanged,
   });
 
   /// The switch's states.
@@ -353,16 +354,34 @@ class SketchSwitchIndicator extends StatelessWidget {
   /// Whether it shows the keyboard focus; false if the text beside it does.
   final bool showsFocus;
 
+  /// Called with the new value when a finger or a mouse pushes the thumb to the
+  /// other side. Null when it can't be pushed.
+  final ValueChanged<bool>? onChanged;
+
+  RawStyleOf _styleOf(SketchThemeData theme, Set<WidgetState> states) =>
+      RawStyleOf([style, theme.switchStyle, theme.toggleStyle], states);
+
   @override
   Widget build(BuildContext context) {
     final theme = SketchTheme.of(context);
+    final size = sketchControlSize(
+      _styleOf(theme, {...states, if (value) WidgetState.selected}),
+      theme.metrics.switchSize,
+    );
+    return RawSwitchDrag(
+      value: value,
+      onChanged: onChanged,
+      travel: size.width - size.height,
+      builder: _build,
+    );
+  }
+
+  Widget _build(BuildContext context, RawSwitchThumb at) {
+    final value = at.isOn;
+    final theme = SketchTheme.of(context);
     final c = theme.colors;
     final given = {...states, if (value) WidgetState.selected};
-    final layered = RawStyleOf([
-      style,
-      theme.switchStyle,
-      theme.toggleStyle,
-    ], given);
+    final layered = _styleOf(theme, given);
     final off = states.contains(WidgetState.disabled);
     final size = sketchControlSize(layered, theme.metrics.switchSize);
     final thumb = layered.iconSize ?? theme.metrics.switchThumb;
@@ -398,7 +417,8 @@ class SketchSwitchIndicator extends StatelessWidget {
         width: size.width,
         height: math.max(size.height, 40),
         child: SketchSpringValue(
-          value: value ? 1 : 0,
+          value: at.position,
+          follows: at.isHeld,
           spring: sketchSpring(layered) ?? SketchMotion.of(context).stateSpring,
           builder: (context, t, _) => Stack(
             clipBehavior: Clip.none,

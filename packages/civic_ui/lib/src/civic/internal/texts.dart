@@ -22,7 +22,7 @@ const Map<String, Map<String, String>> civicTexts = {
     'tooManyCharacters': 'Znaků navíc: {count}',
   },
   'de': {
-    'reorderGripHint': 'Öffnet ein Menü zum Verschieben. Auch Alt mit dem Pfeil nach oben oder unten verschiebt es',
+    'reorderGripHint': 'Öffnet ein Menü zum Verschieben. Verschieben geht auch mit Alt und dem Pfeil nach oben oder unten',
     'showAllSectionsLabel': 'Alle Abschnitte anzeigen',
     'hideAllSectionsLabel': 'Alle Abschnitte ausblenden',
     'tooManyCharacters': 'Zeichen zu viel: {count}',
@@ -98,7 +98,7 @@ const Map<String, Map<String, String>> civicTexts = {
     'reorderGripHint': 'Membuka menu untuk mengalihkannya. Alt dengan anak panah atas atau bawah juga mengalihkannya',
     'showAllSectionsLabel': 'Tunjukkan semua bahagian',
     'hideAllSectionsLabel': 'Sembunyikan semua bahagian',
-    'tooManyCharacters': 'Aksara berlebihan: {count}',
+    'tooManyCharacters': 'Lebihan aksara: {count}',
   },
   'nl': {
     'reorderGripHint': 'Opent een menu om het te verplaatsen. Alt met pijl-omhoog of pijl-omlaag verplaatst het ook',

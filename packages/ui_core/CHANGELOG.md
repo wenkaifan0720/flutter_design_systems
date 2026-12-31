@@ -19,6 +19,30 @@
   Draw it in `surfaceBuilder` with `RawCombobox.animationOf`, or with `RawMentions.placeOf`. Without them the list
   opens and closes at once, as before.
 - `motion` and `closeMotion` on `RawSplitButton` and `RawMenuBar` say how the menu opens and closes.
+- A finger turns the month of a `RawCalendarDatePicker` by pulling its days to the side: the next month comes in beside
+  the finger. A throw turns it, or a pull past the middle, and a shorter one comes back. The selected day stays. In right
+  to left it goes the other way, and with Reduce Motion the month changes at once. A mouse pulls nothing, and in a list
+  that scrolls sideways the list takes the pull. `swipeToTurn: false` turns it off.
+- `RawPageKeys` scrolls a page with Page Up, Page Down, Home and End, and in a browser with Space and the arrow keys. It
+  scrolls the list that the user pressed, scrolled or focused last, else the largest one. A control with the focus keeps
+  those that it uses, and nothing scrolls under a dialog, a sheet or a menu. `RawAdaptiveShell` and
+  `RawStatusBarScrollToTop` have it, so pages of a design system with one of them need nothing more. Before, these keys
+  did nothing on most pages until a control was focused. Put `RawPageKeys(enabled: false)` round an app to turn it off.
+- In a `RawTree` a typed letter goes to the next row in sight that starts with it, by its `labelOf`, and letters typed
+  quickly spell the start of a name.
+- On macOS and iOS Command-Period closes a dialog, a sheet, a popover, a menu and an image viewer as Escape does.
+- `RawLoop` is a clock for a motion that repeats without an end, such as a spinner or a blinking caret. It asks for
+  frames only while what it moves is on the screen, not in a part that is scrolled away, in a tab that doesn't show or
+  on a page under another. With `steps` it asks for one frame for each step. In a browser, which draws the whole page
+  again for each frame, something small that turns takes 30 frames a second. `RawLoop.anyMoves` tells whether one is
+  moving now.
+- `RawSwitchDrag` lets a finger or a mouse push the thumb of your own switch. It calls you with where the thumb is while
+  you draw it. Letting go past the middle turns the switch, and so does a throw. In right to left it goes the other way.
+- `RawReadingOrderTraversalPolicy` is the order for Tab in an app: through a page to its end, and then to its footer. With
+  Flutter's own, Tab goes from the last field in view to the footer, before the fields that are scrolled away.
+- `RawMenuRoute` lets Tab leave a menu that you show with a route of your own: it closes the menu and goes on to the
+  control after the button that opened it, and Shift+Tab goes back to that button. The menus of a `RawPopover` do this
+  already.
 
 ### Changed
 
@@ -29,6 +53,16 @@
 - The actions of a `RawSwipeActions` are on the row's button when there is nothing else in the row, also when the button is
   in a `Stack` or a `Row`.
 - The submenus of a `RawContextMenu` open and close with the `motion` of the menu. They had ui_core's own.
+- Tab closes an open menu and goes on to the control after its button, and Shift+Tab closes it and goes back to the
+  button. This holds for a `RawSelect`, a `RawContextMenu`, a `RawMenuBar`, a `RawSplitButton` and a `RawPopover` with
+  `arrowKeyNavigation`. Tab went round among the items. With `RawPopover.tabCloses: false` it still does. In another
+  popover Tab still goes round, unless `tabCloses` is true.
+- The icon of a `RawWorkMark` runs on a `RawLoop`. While work goes on it no longer asks for frames when it is out of
+  sight, and in a browser an icon of 22 pixels or less turns 30 times a second, so that a page with one on it leaves
+  a phone more rest.
+- Escape no longer shows the focus. After a dialog, a menu or a popover that a finger or a mouse opened, the button that
+  opened it gets the focus back as before, but its focus ring shows only with the next key. If the keyboard was in use
+  already, the ring stays.
 
 ### Fixed
 
@@ -44,7 +78,6 @@
   at the end or right to left. There a debug build threw an error.
 - In a `RawOtpField` Up, Down, Page Up and Page Down do nothing. A debug build threw an error.
 - With one `RawToaster` inside another, F6 goes to the messages of the outer one when the inner one has none.
-- On macOS and iOS Command-Period closes a dialog, a sheet, a popover, a menu and an image viewer as Escape does.
 - In a `RawToolbar` the keyboard reaches the controls after a text field, a slider, a rating, a radio group or a date.
   Tab goes on from there to the next control. Before, it left the toolbar, and the arrow keys did not lead out of the
   field.
@@ -54,6 +87,10 @@
   "plan (2).pdf" in "Remove plan (2).pdf". Now it stays with the name. So does that of an Arabic name in English.
 - A `RawPopover` that closes is gone as soon as nothing more of its movement can be seen. It stood there for up to a
   sixth of a second longer.
+- Escape puts back an item of a `RawReorderableList` that a finger or a mouse holds, and a dialog round the list stays
+  open. Before, the item moved all the same as it was let go.
+- In a `RawPopover` Tab goes through what scrolls to its end before it goes to a button below it. With a long list it
+  went to the button first.
 
 ## 3.23.0
 

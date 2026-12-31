@@ -1,5 +1,11 @@
 ## 5.9.0
 
+### Added
+
+- A finger or a mouse can push the thumb of a `PixelSwitch` to the other side. Letting go past the middle turns it, and
+  so does a quick push. A tap turns it as before.
+- `PixelFrames` has `heldAt`, for something under a finger: it shows the step for that place.
+
 ### Changed
 
 - All texts of Pixel Art are now in the 30 languages of ui_core, such as "Play" and "Pause". Some of them were in
@@ -16,6 +22,8 @@
   left the toolbar.
 - When a dialog or a command palette closes, the bar at the end stands as long as every other step. It stood more than
   twice as long.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 
 ## 5.8.0
 

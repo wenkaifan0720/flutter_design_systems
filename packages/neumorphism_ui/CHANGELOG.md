@@ -1,10 +1,17 @@
 ## 5.12.0
 
+### Added
+
+- A finger or a mouse can push the thumb of a `NeumorphicSwitch` to the other side, also in a `NeumorphicSwitchRow`.
+  Letting go past the middle turns it, and so does a quick push. A tap turns it as before.
+
 ### Changed
 
 - All texts of Neumorphism are now in the 30 languages of ui_core, such as "Drop files here", "Forecast" and "4 nights".
   Some of them were in English in every language. An app needs nothing but `RawWidgetsLocalizations.delegates`, and
   texts you give yourself still come first. It needs ui_core 3.24.0.
+- Tab closes an open `NeumorphicSelect` or a menu of `showNeumorphicMenu` and goes on to the next control, and Shift+Tab
+  goes back to the button that opened it. Tab went round in the menu before.
 
 ### Deprecated
 
@@ -23,6 +30,8 @@
 - In a menu the same letter typed again goes to the next item that starts with it.
 - In a `NeumorphicToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab
   goes on to it. Before, it left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 
 ## 5.11.0
 

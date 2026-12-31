@@ -139,9 +139,13 @@ abstract final class RawFocusVisible {
       _listeners.remove(listener);
 
   // A key shows the focus, but not one pressed with Control, Alt or Meta (a
-  // shortcut, or a modifier held for a click), as browsers decide.
+  // shortcut, or a modifier held for a click), as browsers decide. Escape
+  // leaves it as it is: whoever closes with it what a press opened isn't
+  // going on with the keyboard yet.
   static bool _key(KeyEvent event) {
-    if (event is KeyUpEvent) return false;
+    if (event is KeyUpEvent || event.logicalKey == LogicalKeyboardKey.escape) {
+      return false;
+    }
     final keys = HardwareKeyboard.instance;
     if (keys.isControlPressed || keys.isAltPressed || keys.isMetaPressed) {
       return false;

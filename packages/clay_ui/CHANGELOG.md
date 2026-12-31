@@ -12,6 +12,8 @@
   whole height of the field. The outline was as high as the line of text, 24 px.
 - The menu of a `ClaySplitButton` opens and closes with the movement of a `ClayMenu`. It opened at once, and stood there
   for a quarter of a second when you closed it.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 
 ## 5.10.0
 

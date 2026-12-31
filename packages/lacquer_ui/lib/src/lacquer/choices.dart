@@ -814,7 +814,12 @@ class LacquerSwitch extends StatelessWidget {
     semanticLabel: semanticLabel,
     excludeSemantics: true,
     builder: (context, states, _) => RawTapTargetPadding(
-      child: LacquerSwitchIndicator(states: states, value: value, style: style),
+      child: LacquerSwitchIndicator(
+        states: states,
+        value: value,
+        style: style,
+        onChanged: onChanged,
+      ),
     ),
   );
 
@@ -833,6 +838,7 @@ class LacquerSwitchIndicator extends StatelessWidget {
     required this.states,
     required this.value,
     this.style,
+    this.onChanged,
   });
 
   /// The states of the control.
@@ -847,6 +853,10 @@ class LacquerSwitchIndicator extends StatelessWidget {
   /// and `iconSize`. Also uses `sideColor`.
   final LacquerStyle? style;
 
+  /// Called with the new value when a finger or a mouse pushes the knob to the
+  /// other side. Null when it can't be pushed.
+  final ValueChanged<bool>? onChanged;
+
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
@@ -858,37 +868,45 @@ class LacquerSwitchIndicator extends StatelessWidget {
     final track = lacquerSizeOf(layered, own);
     // The knob and its stops keep their share of the track's height.
     final scale = track.height / own.height;
-    return LacquerStateSprings(
-      states: states,
-      selected: value,
-      builder: (context, v, _) => SizedBox.fromSize(
-        size: track,
-        child: CustomPaint(
-          painter: _SwitchPainter(
-            colors: theme.colors,
-            v: v,
-            off: states.contains(WidgetState.disabled),
-            direction: Directionality.of(context),
-            trim: theme.trim,
-            sheen: theme.ornament.polish,
-            grain: theme.ornament.grain,
-            knob: theme.metrics.knob * scale,
-            knobStop: theme.metrics.knobStop * scale,
-            edge: layered.sideColor,
-            side: lacquerStateSide(layered, theme, fade: 0.18),
-            // A capsule unless the style gives an outline.
-            outline:
-                layered.shape != null ||
-                    layered.borderRadius != null ||
-                    layered.corners != null
-                ? lacquerShape(
-                    theme,
-                    RawCorner.full,
-                    corners: layered.corners,
-                    shape: layered.shape,
-                    borderRadius: layered.borderRadius,
-                  )
-                : null,
+    return RawSwitchDrag(
+      value: value,
+      onChanged: onChanged,
+      travel:
+          track.width -
+          (theme.metrics.knob + 2 * theme.metrics.knobStop) * scale,
+      builder: (context, thumb) => LacquerStateSprings(
+        states: states,
+        selected: thumb.isOn,
+        thumb: thumb,
+        builder: (context, v, _) => SizedBox.fromSize(
+          size: track,
+          child: CustomPaint(
+            painter: _SwitchPainter(
+              colors: theme.colors,
+              v: v,
+              off: states.contains(WidgetState.disabled),
+              direction: Directionality.of(context),
+              trim: theme.trim,
+              sheen: theme.ornament.polish,
+              grain: theme.ornament.grain,
+              knob: theme.metrics.knob * scale,
+              knobStop: theme.metrics.knobStop * scale,
+              edge: layered.sideColor,
+              side: lacquerStateSide(layered, theme, fade: 0.18),
+              // A capsule unless the style gives an outline.
+              outline:
+                  layered.shape != null ||
+                      layered.borderRadius != null ||
+                      layered.corners != null
+                  ? lacquerShape(
+                      theme,
+                      RawCorner.full,
+                      corners: layered.corners,
+                      shape: layered.shape,
+                      borderRadius: layered.borderRadius,
+                    )
+                  : null,
+            ),
           ),
         ),
       ),
@@ -1158,7 +1176,12 @@ class LacquerSwitchListTile extends StatelessWidget {
         LacquerTheme.of(context).switchStyle,
         LacquerTheme.of(context).toggleStyle,
       ],
-      face: LacquerSwitchIndicator(states: states, value: value, style: style),
+      face: LacquerSwitchIndicator(
+        states: states,
+        value: value,
+        style: style,
+        onChanged: onChanged,
+      ),
     ),
   );
 }

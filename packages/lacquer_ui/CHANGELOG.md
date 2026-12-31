@@ -4,6 +4,10 @@
 
 - The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
   don't have to import ui_core for it.
+- A finger or a mouse can push the knob of a `LacquerSwitch` to the other side, also in a `LacquerSwitchListTile`.
+  Letting go past the middle turns it, and so does a quick push. A tap turns it as before.
+- `LacquerSwitchIndicator` has `onChanged`, so that a finger or a mouse can push the switch in a row of your own, and
+  `LacquerStateSprings` has `thumb` for a switch that you draw yourself.
 
 ### Fixed
 
@@ -22,6 +26,8 @@
   theme's. They had no effect.
 - The menu of a `LacquerSplitButton` opens and closes with the movement of a `LacquerMenu`. It opened at once, and stood
   there for a quarter of a second when you closed it.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 
 ## 5.11.0
 

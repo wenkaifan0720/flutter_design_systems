@@ -9,13 +9,13 @@ import 'package:ui_core/ui_core.dart'
         RawButton,
         RawCapCenter,
         RawChartFormat,
+        RawLoop,
         RawMeter,
         RawMeterPart,
         RawPartWords,
         RawWidgetsLocalizations;
 
 import 'built_in_words.dart';
-import 'endless.dart';
 import 'faint.dart';
 import 'glass.dart';
 import 'hover.dart';
@@ -369,7 +369,11 @@ class _GlassSpinnerState extends State<GlassSpinner>
     with SingleTickerProviderStateMixin {
   // Apple's spinner changes 20 times a second (each tone holds 3 frames of 60), the darkest spoke moving on every other time. Out of sight it
   // stands still, and it comes back turned as far as it would have by then.
-  late final _turn = Endless(this, const Duration(milliseconds: 50));
+  late final _turn = RawLoop(
+    vsync: this,
+    time: const Duration(milliseconds: 800),
+    steps: 16,
+  );
 
   @override
   void initState() {
@@ -438,7 +442,7 @@ class _SpokesPainter extends CustomPainter {
   _SpokesPainter(this.turn, this.size, this.lead, this.rest)
     : super(repaint: turn);
 
-  final Endless turn;
+  final RawLoop turn;
   final GlassSpinnerSize size;
   final Color lead, rest;
 
@@ -455,7 +459,7 @@ class _SpokesPainter extends CustomPainter {
         width = wide * half;
     final near = from * half + width / 2,
         far = half - width / 2,
-        now = GlassSpinner.debugStep ?? turn.value,
+        now = GlassSpinner.debugStep ?? turn.step,
         lead = (now ~/ 2) % 8;
     final pen = Paint()
       ..strokeWidth = width
@@ -467,7 +471,6 @@ class _SpokesPainter extends CustomPainter {
       pen.color = Color.lerp(this.lead, rest, math.min(1, age / 8))!;
       canvas.drawLine(middle + way * near, middle + way * far, pen);
     }
-    turn.drawn();
   }
 
   @override

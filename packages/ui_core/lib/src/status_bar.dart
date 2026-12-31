@@ -1,6 +1,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'page_keys.dart';
 import 'platform.dart';
 
 /// Scrolls the page to its top when the user taps the status bar on iOS or macOS, as Material's `Scaffold` does. Put it
@@ -8,6 +9,8 @@ import 'platform.dart';
 ///
 /// It scrolls the page's [PrimaryScrollController], so a scroll view with a controller of its own doesn't move. Only
 /// the page in front scrolls.
+///
+/// Page Up, Page Down, Home and End scroll the page too, with any controller ([RawPageKeys]).
 ///
 /// ```dart
 /// RawStatusBarScrollToTop(
@@ -135,28 +138,30 @@ class _RawStatusBarScrollToTopState extends State<RawStatusBarScrollToTop>
       TargetPlatform.iOS || TargetPlatform.macOS => true,
       _ => false,
     };
-    return Stack(
-      // The same size as the child, so no direction is needed to align it.
-      alignment: Alignment.topLeft,
-      fit: StackFit.passthrough,
-      children: [
-        if (widget is SheetStatusBarScrollToTop)
-          _SheetTap(followers: _followers, child: widget.child)
-        else
-          widget.child,
-        if (apple)
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: MediaQuery.paddingOf(context).top,
-            child: MetaData(
-              key: _statusBar,
-              behavior: HitTestBehavior.translucent,
-              child: const SizedBox.expand(),
+    return RawPageKeys(
+      child: Stack(
+        // The same size as the child, so no direction is needed to align it.
+        alignment: Alignment.topLeft,
+        fit: StackFit.passthrough,
+        children: [
+          if (widget is SheetStatusBarScrollToTop)
+            _SheetTap(followers: _followers, child: widget.child)
+          else
+            widget.child,
+          if (apple)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: MediaQuery.paddingOf(context).top,
+              child: MetaData(
+                key: _statusBar,
+                behavior: HitTestBehavior.translucent,
+                child: const SizedBox.expand(),
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }

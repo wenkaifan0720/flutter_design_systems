@@ -4,6 +4,9 @@
 
 - The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
   don't have to import ui_core for it.
+- A finger or a mouse can push the thumb of a `CyberdeckSwitch` to the other side, also in a `CyberdeckSwitchListTile`.
+  Letting go past the middle turns it, and so does a quick push. A tap turns it as before.
+- `CyberdeckSwitchIndicator` has `onChanged`, so that a finger or a mouse can push the switch in a row of your own.
 
 ### Fixed
 
@@ -17,6 +20,8 @@
   Tab goes on to it. Before, it left the toolbar.
 - Menus, selects, popovers, hover cards, date pickers and split buttons are gone as soon as you close them. They stood
   there for a quarter of a second.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 
 ## 5.12.0
 
