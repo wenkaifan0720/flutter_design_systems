@@ -454,6 +454,7 @@ const List<Type> rawTypes = [
   RawTextSelectionMenuBar,
   RawTextSelectionMenuBarControlBuilder,
   RawTextSelectionMenuBuilder,
+  RawTextSelectionMenuControl,
   RawTextSelectionMenuDetails,
   RawTextSelectionMenuItem,
   RawTextSelectionMenuLayout,

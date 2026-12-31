@@ -127,11 +127,44 @@ void main() {
   }
 
   final shown = find.textContaining(RegExp(r'^(Cut|Copy|Paste|Select all)'));
+
+  // The menu with controls of the app's own instead of RawButtons.
+  Widget ownMenu(BuildContext context, EditableTextState field) =>
+      RawTextSelectionMenu.editable(
+        context,
+        field,
+        builder: (context, menu) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final item in menu.items)
+              RawTextSelectionMenuControl(
+                onPressed: item.onPressed,
+                builder: (context, highlighted) => GestureDetector(
+                  onTap: item.onPressed,
+                  child: Text(highlighted ? '${item.label} *' : item.label),
+                ),
+              ),
+          ],
+        ),
+      );
   const some = TextSelection(baseOffset: 7, extentOffset: 11);
   const computers = TargetPlatformVariant({
     TargetPlatform.windows,
     TargetPlatform.linux,
   });
+
+  testWidgets('the keys choose among controls of the app\'s own', (t) async {
+    await pump(t, builder: ownMenu);
+    words.selection = some;
+    await open(t);
+    expect(lit(), 'Cut');
+    await key(t, LogicalKeyboardKey.arrowDown);
+    expect(lit(), 'Copy');
+    await key(t, LogicalKeyboardKey.enter);
+    expect((copied, words.text), ('plan', 'Garden plan'));
+    expect(shown, findsNothing);
+    expect(focused, isEmpty);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
   testWidgets('the Menu key opens it, the first item highlighted, and the '
       'arrows go round', (t) async {
