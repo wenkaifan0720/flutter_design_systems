@@ -1,5 +1,10 @@
 ## 5.12.0
 
+### Added
+
+- A finger or a mouse can push the thumb of a `NeumorphicSwitch` to the other side, also in a `NeumorphicSwitchRow`.
+  Letting go past the middle turns it, and so does a quick push. A tap turns it as before.
+
 ### Changed
 
 - All texts of Neumorphism are now in the 30 languages of ui_core, such as "Drop files here", "Forecast" and "4 nights".

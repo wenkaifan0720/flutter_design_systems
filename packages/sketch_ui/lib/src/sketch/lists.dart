@@ -752,6 +752,7 @@ class SketchSwitchListTile extends StatelessWidget {
                       child: SketchSwitchIndicator(
                         states: states,
                         value: value,
+                        onChanged: onChanged,
                         showsFocus: false,
                         style: switchStyle,
                         seed: sketchSeed(

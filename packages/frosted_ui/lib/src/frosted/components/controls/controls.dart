@@ -898,26 +898,46 @@ class FrostedSwitch extends StatelessWidget {
   /// Doesn't use `iconColor` and `textStyle`. Also uses `overlayColor`.
   final FrostedStyle? style;
 
-  @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
-    final live = onChanged != null;
-    // Drawn at full strength: taking input, or reporting a setting.
-    final shown = live || readOnly;
-    void flip() => onChanged?.call(!value);
-    final motion = FrostedMotion.of(context);
-    final duration = motion.fast;
-    final s = FrostedStyleLayers(style, t.components.switchTheme, {
-      if (value) WidgetState.selected,
-      if (!shown) WidgetState.disabled,
-    }, t);
-    // The track at the style's size, else the look's (44 by 26) held within
-    // the style's least and largest.
+  // Drawn at full strength: taking input, or reporting a setting.
+  bool get _shown => onChanged != null || readOnly;
+
+  FrostedStyleLayers _styleOf(FrostedThemeData t, {required bool on}) =>
+      FrostedStyleLayers(style, t.components.switchTheme, {
+        if (on) WidgetState.selected,
+        if (!_shown) WidgetState.disabled,
+      }, t);
+
+  // The track at the style's size, else the look's (44 by 26) held within
+  // the style's least and largest.
+  static Size _sizeOf(FrostedStyleLayers s) {
     const look = Size(
       FrostedChromeMetrics.toggleWidth,
       FrostedChromeMetrics.toggleHeight,
     );
-    final size = s.sizeConstraints?.constrain(look) ?? look;
+    return s.sizeConstraints?.constrain(look) ?? look;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final size = _sizeOf(_styleOf(context.frostedTheme, on: value));
+    return RawSwitchDrag(
+      value: value,
+      onChanged: onChanged,
+      travel: size.width - size.height,
+      builder: _build,
+    );
+  }
+
+  Widget _build(BuildContext context, RawSwitchThumb thumb) {
+    final on = thumb.isOn;
+    final t = context.frostedTheme;
+    final live = onChanged != null;
+    final shown = _shown;
+    void flip() => onChanged?.call(!value);
+    final motion = FrostedMotion.of(context);
+    final duration = motion.fast;
+    final s = _styleOf(t, on: on);
+    final size = _sizeOf(s);
     final height = size.height;
     final direction = Directionality.of(context);
     // The room round the knob inside the track: 2 all round by default.
@@ -972,11 +992,9 @@ class FrostedSwitch extends StatelessWidget {
     final slide = Padding(
       padding: inset,
       child: AnimatedAlign(
-        duration: duration,
+        duration: thumb.isHeld ? Duration.zero : duration,
         curve: motion.curve,
-        alignment: value
-            ? AlignmentDirectional.centerEnd
-            : AlignmentDirectional.centerStart,
+        alignment: AlignmentDirectional(thumb.position * 2 - 1, 0),
         child: SizedBox.square(
           dimension: knobSide,
           // The knob's glass clears with the track's under a pointer (the
@@ -992,9 +1010,7 @@ class FrostedSwitch extends StatelessWidget {
                     : FrostedStyleLayers.around(cut, -inset.top - edged),
                 // In dark mode an on knob is lit whole, a disc of light at the
                 // track's end; off, and in light mode, it is the glass's milk.
-                color: knob.withValues(
-                  alpha: knob.a * (dark && value ? 1 : .62),
-                ),
+                color: knob.withValues(alpha: knob.a * (dark && on ? 1 : .62)),
                 ring: t.glass.rim,
                 shadows: s.lift(t.shadows.toggleKnob),
               ),
@@ -1022,7 +1038,7 @@ class FrostedSwitch extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.all(rim),
               child: AnimatedOpacity(
-                opacity: value ? 1 : 0,
+                opacity: on ? 1 : 0,
                 duration: duration,
                 curve: motion.curve,
                 child: DecoratedBox(
@@ -1061,7 +1077,7 @@ class FrostedSwitch extends StatelessWidget {
           bottom: 0,
           width: room,
           child: AnimatedOpacity(
-            opacity: value ? 1 : 0,
+            opacity: on ? 1 : 0,
             duration: duration,
             curve: motion.curve,
             child: FrostedGlyph(
@@ -1102,7 +1118,7 @@ class FrostedSwitch extends StatelessWidget {
             radius: BorderRadius.circular(radius),
             shape: cut,
             // Off, an empty opening: the well a step deeper in light mode.
-            color: value ? null : frostedOpening(t, enabled: shown),
+            color: on ? null : frostedOpening(t, enabled: shown),
             overlayColor: s.overlay,
             ring: frostedLitEdge(t, t.controlEdge),
             child: inside,

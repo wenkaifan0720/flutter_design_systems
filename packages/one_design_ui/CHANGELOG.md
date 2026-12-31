@@ -1,5 +1,9 @@
 ## 1.2.0
 
+### Added
+
+- A quick push turns a `OneSwitch`, also when it ends before the middle.
+
 ### Fixed
 
 - `showOneDialog` no longer fails while the widget with the focus is being removed.

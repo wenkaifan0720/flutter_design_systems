@@ -1,5 +1,10 @@
 ## 1.2.0
 
+### Added
+
+- A finger or a mouse can push the knob of a `WeSwitch` to the other side, also in a `WeListTile.toggle`. Letting go
+  past the middle turns it, and so does a quick push. A tap turns it as before.
+
 ### Fixed
 
 - A menu no longer fails to open while the widget with the focus is being removed.

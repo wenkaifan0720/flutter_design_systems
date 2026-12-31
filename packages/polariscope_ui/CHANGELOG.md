@@ -1,5 +1,10 @@
 ## 5.10.0
 
+### Added
+
+- A finger or a mouse can push the pin of a `PolariscopeSwitch` to the other side. Letting go past the middle turns it,
+  and so does a quick push. A tap turns it as before.
+
 ### Changed
 
 - In a browser the soft space round the words of a `PolariscopeSlideToConfirm` and a `PolariscopeHoldToConfirm` is drawn

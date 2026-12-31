@@ -1,5 +1,9 @@
 ## 5.10.0
 
+### Added
+
+- A finger or a mouse can push the switch in a `StudioListTile.toggle`.
+
 ### Changed
 
 - All texts of Studio are now in the 30 languages of ui_core, such as "3 rows", "Nothing to show" and "Type a command or

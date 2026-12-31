@@ -1,5 +1,10 @@
 ## 1.2.0
 
+### Added
+
+- A finger or a mouse can push the knob of an `AuroraSwitch` to the other side. Letting go past the middle turns it, and
+  so does a quick push. A tap turns it as before.
+
 ### Fixed
 
 - A widget test in a browser (`flutter test --platform chrome`) of an app with `AuroraApp` ends without a pending timer. The

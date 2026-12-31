@@ -1,7 +1,12 @@
 ## 1.2.0
 
+### Added
+
+- A quick push turns a `HyperSwitch`, also when it ends before the middle.
+
 ### Fixed
 
+- A push of a `HyperSwitch` can start anywhere on it. It did nothing when it started beside the knob.
 - In a `HyperToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before, it
   left the toolbar.
 

@@ -1,5 +1,10 @@
 ## 1.3.0
 
+### Added
+
+- A finger or a mouse can push the knob of a `SpectrumSwitch` to the other side. Letting go past the middle turns it,
+  and so does a quick push. A tap turns it as before.
+
 ### Fixed
 
 - In a `SpectrumToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before,
