@@ -19,9 +19,7 @@ import 'internal/row_actions.dart';
 /// RawControlActions(
 ///   onLongPress: () => debugPrint('the menu opens'),
 ///   onLongPressHint: 'Show menu',
-///   actions: {
-///     const CustomSemanticsAction(label: 'Copy'): () => debugPrint('copied'),
-///   },
+///   actions: {const .new(label: 'Copy'): () => debugPrint('copied')},
 ///   child: RawButton(
 ///     onPressed: () => debugPrint('opened'),
 ///     builder: (context, states, child) => child!,
@@ -50,7 +48,7 @@ class RawControlActions extends StatelessWidget {
   /// Android says it.
   final String? onLongPressHint;
 
-  /// What else can be done, by name. [CustomSemanticsAction] is in
+  /// What else can be done, by name. A [CustomSemanticsAction] comes from
   /// `package:flutter/semantics.dart`.
   final Map<CustomSemanticsAction, VoidCallback> actions;
 
