@@ -1,3 +1,14 @@
+## 1.3.0
+
+- **A page scrolls at once when it is pulled beside an open menu or popover**, and the menu closes with that same pull, as on an iPhone. It took a
+  tap to close it first. With an iPad's sizes a held part's menu does so too.
+- **In an alert and a confirmation dialog a finger can slide from one answer to another.** The one under it lights up and is chosen where the
+  finger lifts, as on an iPhone. It chose none.
+- **With one row of a list swiped open, a swipe on another row opens that one at once.** The first swipe only closed the open row.
+- **`GlassRefreshControl` goes by the height of its list**, as iOS's: the refresh starts once the list is a fifth of its height down, and the
+  spokes come in on the way there. It took 335 points of finger everywhere, too many on a phone on its side and too few on an iPad.
+- **A finger on the knob of a `GlassSlider` or a `GlassRangeSlider` keeps it.** Pulled up or down quickly, it scrolled the page instead.
+
 ## 1.2.0
 
 - **In a browser, above all on an iPhone, the first menu, sheet, page and tab open without a long pause.** The page stood still for seconds
