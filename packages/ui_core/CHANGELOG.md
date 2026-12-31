@@ -1,3 +1,12 @@
+## 3.23.0
+
+### Fixed
+
+- Escape closes a `RawPopover` that a finger or a mouse opened, also when nothing in it has the focus, or when a text
+  field on the page has it. The button that opened it then gets the focus, so that Tab goes on from there.
+- When Escape closes a menu, a dialog or a sheet that a finger or a mouse opened with a `RawButton`, that button gets
+  the focus. Nothing had it, and Tab began at the top of the page. This also works for a `PopupRoute` of your own.
+
 ## 3.22.0
 
 ### Added
