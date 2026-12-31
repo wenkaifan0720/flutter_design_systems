@@ -72,7 +72,7 @@ class _SlotPainter extends CustomPainter {
     // The plate's thickness along the groove's top inside edge.
     canvas
       ..save()
-      ..clipRRect(groove)
+      ..clipRRect(RawClipRRect.outlineOf(groove))
       ..drawPath(
         Path()
           ..fillType = PathFillType.evenOdd

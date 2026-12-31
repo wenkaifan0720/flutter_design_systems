@@ -45,6 +45,8 @@
 - A screen reader says whether a `SpectrumMenu` or a `SpectrumPopover` is open, on the button that opens it.
 - In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
   buttons.
+- A `SpectrumGauge` in a box that is wider or narrower than its size stays round, in the middle. It drew its ring past
+  its own frame.
 
 ## 1.2.0
 

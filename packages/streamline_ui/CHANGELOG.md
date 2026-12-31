@@ -49,6 +49,9 @@
 - A screen reader says whether a `StreamlineMenu` is open, on the button that opens it.
 - In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
   buttons.
+- A `StreamlineGauge` in a box that is wider or narrower than its size stays round, in the middle. It drew its ring past
+  its own frame.
+- In a browser the first date picker opens without a pause also in an app that shows Streamline from its first frame.
 
 ## 5.9.0
 

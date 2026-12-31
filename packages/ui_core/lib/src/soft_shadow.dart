@@ -9,6 +9,7 @@ import 'dart:ui' show Shader, VertexMode, Vertices;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
+import 'internal/steady_round.dart';
 import 'shapes.dart' show RawCornerBorder;
 
 /// Paints a soft shadow of [box], much faster in a browser than [Canvas.drawRRect] with a [MaskFilter.blur] of [sigma].
@@ -519,7 +520,7 @@ void paintInnerShadow(
     }
     canvas.save();
     if (round != null) {
-      canvas.clipRRect(round);
+      canvas.clipRRect(steadyRound(round));
     } else {
       canvas.clipPath(shape!.getOuterPath(area, textDirection: textDirection));
     }
@@ -899,12 +900,66 @@ class _ShapePainter extends BoxPainter {
   }
 }
 
+// An even border round equal corners, drawn as one line. Flutter's is one round box less
+// another: a browser compiles a program for that, and one more where the inner corners
+// come out uneven by a rounding error.
+class _Lined extends Border {
+  _Lined._(Border even) : super.fromBorderSide(even.top);
+
+  static BoxBorder? of(BoxBorder? border) =>
+      debugShapesAsNets &&
+          border is Border &&
+          border.isUniform &&
+          border.top.style == BorderStyle.solid &&
+          border.top.width > 0
+      ? _Lined._(border)
+      : border;
+
+  @override
+  void paint(
+    Canvas canvas,
+    Rect rect, {
+    TextDirection? textDirection,
+    BoxShape shape = BoxShape.rectangle,
+    BorderRadius? borderRadius,
+  }) {
+    if (shape == BoxShape.rectangle && borderRadius != null) {
+      final line = borderRadius
+          .toRRect(rect)
+          .inflate((top.strokeOutset - top.strokeInset) / 2)
+          .scaleRadii();
+      final r = line.tlRadius;
+      if (r.x == r.y &&
+          r.x >= top.width / 2 + 0.5 &&
+          line.trRadius == r &&
+          line.blRadius == r &&
+          line.brRadius == r) {
+        canvas.drawRRect(
+          line,
+          Paint()
+            ..color = top.color
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = top.width,
+        );
+        return;
+      }
+    }
+    super.paint(
+      canvas,
+      rect,
+      textDirection: textDirection,
+      shape: shape,
+      borderRadius: borderRadius,
+    );
+  }
+}
+
 class _BoxPainter extends BoxPainter {
   _BoxPainter(this.decoration, super.onChanged)
     : _box = BoxDecoration(
         color: decoration.color,
         image: decoration.image,
-        border: decoration.border,
+        border: _Lined.of(decoration.border),
         borderRadius: decoration.borderRadius,
         gradient: decoration.gradient,
         backgroundBlendMode: decoration.backgroundBlendMode,

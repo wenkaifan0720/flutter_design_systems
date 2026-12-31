@@ -668,23 +668,23 @@ class _BezelRimPainter extends CustomPainter {
       );
     if (over) {
       // Laid over the glass: only the ring round it.
-      canvas.drawDRRect(outline, outline.deflate(_bezelRim), metal);
+      canvas.drawRRect(
+        outline.deflate(_bezelRim / 2),
+        metal
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = _bezelRim,
+      );
     } else {
       // Under the glass: the whole plate, the glass painting the middle.
       canvas.drawRRect(outline, metal);
     }
     // The top edge catches the light: the crescent between the outline and
     // the outline a pixel lower.
-    canvas.save();
-    canvas.clipRRect(RawClipRRect.outlineOf(outline));
-    canvas.drawPath(
-      Path()
-        ..fillType = PathFillType.evenOdd
-        ..addRRect(outline)
-        ..addRRect(outline.shift(const Offset(0, 1))),
-      Paint()..color = night ? _nightEdgeLight : colors.edgeLight,
+    paintStudioEdgeLight(
+      canvas,
+      outline,
+      night ? _nightEdgeLight : colors.edgeLight,
     );
-    canvas.restore();
   }
 
   @override

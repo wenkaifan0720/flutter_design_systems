@@ -3,6 +3,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart' show RendererBinding;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
@@ -173,6 +174,8 @@ class _RawDrawAheadState extends State<RawDrawAhead> {
     ..scheduleFrame();
 
   void _step() {
+    // What is drawn while the app holds back its first frame never reaches the screen.
+    if (!RendererBinding.instance.sendFramesToEngine) return _next();
     final now = SchedulerBinding.instance.currentSystemFrameTimeStamp;
     _quick = now - _last < const Duration(milliseconds: 40) ? _quick + 1 : 0;
     _last = now;

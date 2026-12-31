@@ -512,17 +512,7 @@ class StudioSurface extends StatelessWidget {
               light.depth *
               light.keyForm.travel
         : 0.0;
-    Widget? content = child;
-    if (content != null &&
-        (face.foreground != null || face.iconColor != null)) {
-      content = IconTheme.merge(
-        data: IconThemeData(color: face.iconColor ?? face.foreground),
-        child: DefaultTextStyle.merge(
-          style: TextStyle(color: face.foreground),
-          child: content,
-        ),
-      );
-    }
+    final content = _inked(face, child);
     return CustomPaint(
       painter: StudioDecorationPainter._(
         _inBank,
@@ -545,6 +535,172 @@ class StudioSurface extends StatelessWidget {
       DiagnosticsProperty<StudioDecoration>('decoration', decoration),
     );
   }
+}
+
+// [child] in the colours of the words and signs on [face].
+Widget? _inked(StudioDecoration face, Widget? child) =>
+    child == null || (face.foreground == null && face.iconColor == null)
+    ? child
+    : IconTheme.merge(
+        data: IconThemeData(color: face.iconColor ?? face.foreground),
+        child: DefaultTextStyle.merge(
+          style: TextStyle(color: face.foreground),
+          child: child,
+        ),
+      );
+
+/// A sheet's surface and its content, cut to [corners]. Not exported.
+///
+/// It looks like a square [StudioSurface] in a clip, but a browser would compile a program for each thing drawn in that
+/// clip as the first sheet opens. This is drawn like a panel, with what the page has already.
+class StudioSheetSurface extends StatelessWidget {
+  /// The surface of a sheet.
+  const StudioSheetSurface({
+    super.key,
+    required this.decoration,
+    required this.radius,
+    required this.standing,
+    required this.clipper,
+    required this.child,
+  });
+
+  /// How the surface looks, with no corners of its own.
+  final StudioDecoration decoration;
+
+  /// The radius of the corners.
+  final double radius;
+
+  /// Whether the sheet stands on the screen's edge: its lower corners are square.
+  final bool standing;
+
+  /// The corners of a style, in place of [radius]; null for the look's own.
+  final CustomClipper<RRect>? clipper;
+
+  /// The content.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final face = decoration.resolveCorners(StudioTheme.of(context));
+    final light = StudioLight.of(context)._for(face);
+    final corner = Radius.circular(radius);
+    final corners = BorderRadius.vertical(
+      top: corner,
+      bottom: standing ? Radius.zero : corner,
+    );
+    return CustomPaint(
+      painter: _SheetFace(
+        face,
+        light,
+        MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
+        corners,
+        clipper,
+        Directionality.maybeOf(context),
+      ),
+      child: ClipRRect(
+        clipper: clipper,
+        borderRadius: corners,
+        child: _inked(face, child),
+      ),
+    );
+  }
+}
+
+class _SheetFace extends CustomPainter {
+  _SheetFace(
+    this.face,
+    this.light,
+    this.ratio,
+    this.corners,
+    this.clipper,
+    this.textDirection,
+  );
+
+  final StudioDecoration face;
+  final StudioLight light;
+  final double ratio;
+  final BorderRadius corners;
+  final CustomClipper<RRect>? clipper;
+  final TextDirection? textDirection;
+
+  // Whether it is a flat plate that covers whatever a [StudioSurface] draws under it.
+  bool get _isPlate =>
+      clipper == null &&
+      face.shape == null &&
+      face.borderRadius == null &&
+      face.radius == 0 &&
+      face.depth == StudioDepth.level &&
+      face.presence == 1 &&
+      face.fill.a == 1 &&
+      face.fillLow.a == 1 &&
+      face.edge.a == 0 &&
+      face.focus.a == 0 &&
+      !light.highContrast;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = Offset.zero & size;
+    if (!_isPlate) {
+      canvas
+        ..save()
+        ..clipRRect(clipper?.getClip(size) ?? corners.toRRect(box));
+      _paintFace(canvas, box, face, light, ratio, false, textDirection);
+      canvas.restore();
+      return;
+    }
+    final corner = corners.topLeft;
+    final standing = corners.bottomLeft == Radius.zero;
+    // Four round corners take a program that a page has; the lower two are below the
+    // screen's edge.
+    final body = RRect.fromRectAndRadius(
+      Rect.fromLTRB(0, 0, box.right, box.bottom + (standing ? corner.y : 0)),
+      corner,
+    );
+    canvas.save();
+    if (standing) {
+      canvas.clipRect(
+        Rect.fromLTRB(-1, -1, box.right + 1, box.bottom),
+        doAntiAlias: false,
+      );
+    }
+    canvas.drawRRect(
+      body,
+      Paint()
+        ..shader = RawGradient.linear(box.topCenter, box.bottomCenter, [
+          face.fill,
+          face.fillLow,
+        ]),
+    );
+    if (face.brushed) _brush(canvas, _Outline.rrect(body), light, ratio);
+    // The top edge catches the light.
+    canvas
+      ..clipRect(
+        Rect.fromLTRB(-1, -1, box.right + 1, light.stroke),
+        doAntiAlias: false,
+      )
+      ..drawRRect(body, Paint()..color = _levelEdge(face, light))
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(_SheetFace old) =>
+      old.face != face ||
+      old.light != light ||
+      old.ratio != ratio ||
+      old.corners != corners ||
+      old.textDirection != textDirection ||
+      (clipper == null
+          ? old.clipper != null
+          : old.clipper == null || clipper!.shouldReclip(old.clipper!));
+}
+
+// The light along the top edge of a level face.
+Color _levelEdge(StudioDecoration face, StudioLight light) {
+  final edge = light.colors.edgeLight;
+  final sheen = face.brushed ? light.material.sheen : 1.0;
+  return sheen == 1
+      ? edge
+      : edge.withValues(alpha: (edge.a * sheen).clamp(0.0, 1.0));
 }
 
 /// Draws a [StudioDecoration], for a component with a painter of its own.
@@ -1392,16 +1548,7 @@ void _paintBody(
       }
       _fill(canvas, body, face.fill, face.fillLow);
       if (face.brushed) _brush(canvas, body, light, ratio);
-      final sheen = face.brushed ? light.material.sheen : 1.0;
-      _edgeLine(
-        canvas,
-        body,
-        sheen == 1
-            ? edge
-            : edge.withValues(alpha: (edge.a * sheen).clamp(0.0, 1.0)),
-        top: true,
-        width: s,
-      );
+      _edgeLine(canvas, body, _levelEdge(face, light), top: true, width: s);
     case StudioDepth.sunk:
       // The lower lip catches the light below the recess: in dark mode as
       // strongly as light mode's bevel, so a well stands 3:1 from the dark
@@ -1672,6 +1819,10 @@ void _printedFrame(
       ..color = shadow.withValues(alpha: light.castStrength * 0.9),
   );
 }
+
+/// Draws the light along the top edge of [outline], a pixel wide. Not exported.
+void paintStudioEdgeLight(Canvas canvas, RRect outline, Color color) =>
+    _edgeLine(canvas, _Outline.rrect(outline), color, top: true);
 
 // A line [width] wide (a pixel by default) inside the top (or the bottom) edge, following the
 // corners: what is outside the face moved by [width], clipped to the face, which leaves the

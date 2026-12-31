@@ -177,6 +177,54 @@ void main() {
     }
   }
 
+  for (final (name, border) in [
+    ('inside', Border.all(color: _ink, width: 2)),
+    (
+      'in the middle',
+      Border.all(color: _ink, strokeAlign: BorderSide.strokeAlignCenter),
+    ),
+    (
+      'outside',
+      Border.all(
+        color: _ink,
+        width: .5,
+        strokeAlign: BorderSide.strokeAlignOutside,
+      ),
+    ),
+  ]) {
+    test('an even border $name is one line round equal corners', () async {
+      void paint(Canvas canvas, BorderRadius corners) =>
+          RawBoxDecoration(
+            border: border,
+            borderRadius: corners,
+          ).createBoxPainter().paint(
+            canvas,
+            _rect.topLeft,
+            ImageConfiguration(size: _rect.size),
+          );
+      List<Symbol> calls(BorderRadius corners) {
+        final canvas = TestRecordingCanvas();
+        paint(canvas, corners);
+        return [
+          for (final call in canvas.invocations) call.invocation.memberName,
+        ];
+      }
+
+      const even = BorderRadius.all(Radius.circular(14));
+      const top = BorderRadius.vertical(top: Radius.circular(14));
+      expect(calls(even), [#drawDRRect]);
+      final before = await _shot((canvas) => paint(canvas, even));
+      debugShapesAsNets = true;
+      expect(calls(even), [#drawRRect]);
+      expect(calls(top), [#drawDRRect]);
+      final (worst, _) = _apart(
+        await _shot((canvas) => paint(canvas, even)),
+        before,
+      );
+      expect(worst, lessThan(48));
+    });
+  }
+
   test('only an outline that a browser draws point by point is a net', () {
     final fill = Paint()..color = _ink;
     // Off the web it is the engine's own.

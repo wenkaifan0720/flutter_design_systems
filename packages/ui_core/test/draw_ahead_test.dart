@@ -70,6 +70,18 @@ Future<int> _untilDrawn(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('it waits while the app holds back its first frame', (
+    tester,
+  ) async {
+    tester.binding
+      ..resetFirstFrameSent()
+      ..deferFirstFrame();
+    await tester.pumpWidget(_app());
+    expect(await _frames(tester, 80), everyElement(isNull));
+    tester.binding.allowFirstFrame();
+    expect(await _frames(tester, 80), containsAllInOrder(['a', 'b', 'w']));
+  });
+
   testWidgets('by default a debug build draws nothing ahead', (tester) async {
     await tester.pumpWidget(_app(enabled: null));
     expect(await _frames(tester, 80), everyElement(isNull));

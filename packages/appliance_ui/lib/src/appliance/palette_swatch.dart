@@ -142,7 +142,7 @@ class _ChipPainter extends CustomPainter {
       ..drawRRect(chip.shift(const Offset(0, 1)), Paint()..color = shade)
       ..drawRRect(chip, Paint()..color = plastic)
       ..save()
-      ..clipRRect(chip)
+      ..clipRRect(RawClipRRect.outlineOf(chip))
       ..drawLine(
         Offset(body.left, body.top + 1),
         Offset(body.right, body.top + 1),

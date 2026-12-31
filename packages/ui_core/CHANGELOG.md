@@ -143,6 +143,8 @@
   screen reader too. It was a text.
 - A `RawTabGroup` with another control among its tabs is still a tab bar to a screen reader, and the control is beside it.
   It was a plain group before.
+- In a browser, a clip with round ends (`RawClipRRect`, `RawClipRRect.outlineOf`, `paintInnerShadow`) and an even border
+  of a `RawBoxDecoration` are drawn with fewer shader programs, so the page stops less often. They look the same.
 
 ### Fixed
 
@@ -206,6 +208,8 @@
   `RawInputDecorator`.
 - A tap beside the words of a row in a `RawPicker` turns the wheel to that row, as in iOS. Only the words took it, which on a
   wheel of numbers is little.
+- `RawDrawAhead` waits while an app holds back its first frame. What it drew before that was lost, and the first menu
+  was as slow as without it.
 
 ## 3.23.0
 

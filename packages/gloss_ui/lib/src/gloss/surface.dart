@@ -890,7 +890,7 @@ void paintGlossSurface(
   if (shaded > 0.01 && decoration.shade.a > 0) {
     canvas
       ..save()
-      ..clipRRect(inner);
+      ..clipRRect(RawClipRRect.outlineOf(inner));
     final shade = decoration.shade.withValues(
       alpha: (decoration.shade.a * shaded).clamp(0, 1),
     );
@@ -925,9 +925,9 @@ void paintGlossSurface(
     );
     canvas
       ..save()
-      ..clipRRect(inner)
+      ..clipRRect(RawClipRRect.outlineOf(inner))
       ..save()
-      ..clipRRect(inner.deflate(2))
+      ..clipRRect(RawClipRRect.outlineOf(inner.deflate(2)))
       ..drawRect(
         band,
         Paint()
@@ -966,7 +966,7 @@ void paintGlossSurface(
   if (raise > 0 && decoration.lift <= 0.7 && decoration.lip.a > 0) {
     canvas
       ..save()
-      ..clipRRect(inner)
+      ..clipRRect(RawClipRRect.outlineOf(inner))
       ..drawRRect(
         inner.shift(const Offset(0, 1)),
         Paint()
@@ -1020,7 +1020,7 @@ void paintGlossSurface(
     // lens never shows past its shoulders.
     canvas
       ..save()
-      ..clipRRect(inner);
+      ..clipRRect(RawClipRRect.outlineOf(inner));
     canvas.drawRRect(
       RRect.fromRectAndCorners(
         lensRect,
@@ -1183,7 +1183,7 @@ void _paintReflection(
           ..close());
   canvas
     ..save()
-    ..clipRRect(inner);
+    ..clipRRect(RawClipRRect.outlineOf(inner));
   if (pale) {
     // On white, the cool edge of the reflection makes the white streak legible.
     canvas.drawPath(
@@ -1423,7 +1423,7 @@ class _GlazePainter extends CustomPainter {
       final shade = day ? const Color(0xFF14283C) : const Color(0xFF000000);
       canvas
         ..save()
-        ..clipRRect(face)
+        ..clipRRect(RawClipRRect.outlineOf(face))
         ..drawRRect(
           face,
           Paint()

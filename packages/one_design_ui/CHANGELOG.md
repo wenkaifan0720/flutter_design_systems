@@ -41,6 +41,8 @@
   button of the test before.
 - In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
   buttons.
+- A `OneGauge` in a box that is wider or narrower than its size stays round, in the middle. It drew its ring past its
+  own frame.
 
 ## 1.1.0
 

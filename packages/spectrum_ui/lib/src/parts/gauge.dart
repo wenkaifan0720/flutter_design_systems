@@ -92,94 +92,98 @@ class SpectrumGauge extends StatelessWidget {
     final l = RawWidgetsLocalizations.of(context);
     final words = label;
     // The arc is open at the bottom, and no room is kept there.
-    return SizedBox(
-      width: size,
-      height: size * _tall,
-      child: RawGauge(
-        value: value,
-        min: min,
-        max: max,
-        low: low,
-        high: high,
-        optimum: optimum,
-        startAngle: 3 * math.pi / 4,
-        sweepAngle: 3 * math.pi / 2,
-        valueFormat: valueFormat,
-        semanticLabel: semanticLabel,
-        semanticValue: semanticValue,
-        builder: (context, d) => Stack(
-          children: [
-            Positioned.fill(
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0, end: d.fraction),
-                duration: rawReduceMotionOf(context)
-                    ? Duration.zero
-                    : const Duration(milliseconds: 750),
-                curve: spectrumDrawIn,
-                builder: (context, fraction, _) => CustomPaint(
-                  painter: _ArcPainter(
-                    fraction: fraction,
-                    marks: [
-                      if (low != null) d.lowFraction,
-                      if (high != null) d.highFraction,
-                    ],
-                    start: d.startAngle,
-                    sweep: d.sweepAngle,
-                    track: c.gray[300],
-                    value: switch (d.zone) {
-                      RawMeterZone.optimum =>
-                        part.look.backgroundColor ??
-                            SpectrumTone.informative.mark(c),
-                      RawMeterZone.suboptimal => SpectrumTone.notice.mark(c),
-                      RawMeterZone.critical => SpectrumTone.negative.mark(c),
-                    },
+    // Where the parent sets another size it stays round, in the middle.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: SizedBox(
+        width: size,
+        height: size * _tall,
+        child: RawGauge(
+          value: value,
+          min: min,
+          max: max,
+          low: low,
+          high: high,
+          optimum: optimum,
+          startAngle: 3 * math.pi / 4,
+          sweepAngle: 3 * math.pi / 2,
+          valueFormat: valueFormat,
+          semanticLabel: semanticLabel,
+          semanticValue: semanticValue,
+          builder: (context, d) => Stack(
+            children: [
+              Positioned.fill(
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0, end: d.fraction),
+                  duration: rawReduceMotionOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 750),
+                  curve: spectrumDrawIn,
+                  builder: (context, fraction, _) => CustomPaint(
+                    painter: _ArcPainter(
+                      fraction: fraction,
+                      marks: [
+                        if (low != null) d.lowFraction,
+                        if (high != null) d.highFraction,
+                      ],
+                      start: d.startAngle,
+                      sweep: d.sweepAngle,
+                      track: c.gray[300],
+                      value: switch (d.zone) {
+                        RawMeterZone.optimum =>
+                          part.look.backgroundColor ??
+                              SpectrumTone.informative.mark(c),
+                        RawMeterZone.suboptimal => SpectrumTone.notice.mark(c),
+                        RawMeterZone.critical => SpectrumTone.negative.mark(c),
+                      },
+                    ),
                   ),
                 ),
               ),
-            ),
-            Positioned.fill(
-              bottom: null,
-              child: SizedBox(
-                height: size,
-                child: ExcludeSemantics(
-                  child: Center(
-                    child: SizedBox.square(
-                      dimension: size * 0.6,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              valueFormat == null
-                                  ? l.formatPercent(d.fraction)
-                                  : d.valueLabel,
-                              style: part.text(
-                                part.type.title.l.copyWith(
-                                  fontSize: size < 120 ? 20 : size * 0.2,
-                                  height: 1.2,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
+              Positioned.fill(
+                bottom: null,
+                child: SizedBox(
+                  height: size,
+                  child: ExcludeSemantics(
+                    child: Center(
+                      child: SizedBox.square(
+                        dimension: size * 0.6,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                valueFormat == null
+                                    ? l.formatPercent(d.fraction)
+                                    : d.valueLabel,
+                                style: part.text(
+                                  part.type.title.l.copyWith(
+                                    fontSize: size < 120 ? 20 : size * 0.2,
+                                    height: 1.2,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                  part.ink(c.body),
                                 ),
-                                part.ink(c.body),
                               ),
-                            ),
-                            if (words != null)
-                              DefaultTextStyle(
-                                style: spectrumChartLabels(part),
-                                textAlign: TextAlign.center,
-                                child: words,
-                              ),
-                          ],
+                              if (words != null)
+                                DefaultTextStyle(
+                                  style: spectrumChartLabels(part),
+                                  textAlign: TextAlign.center,
+                                  child: words,
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

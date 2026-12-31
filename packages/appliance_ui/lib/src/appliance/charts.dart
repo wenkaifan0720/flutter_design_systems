@@ -759,7 +759,7 @@ class _SeriesPainter extends CustomPainter {
           if (lamp != null && cursor == i) {
             canvas
               ..save()
-              ..clipRRect(slotBox)
+              ..clipRRect(RawClipRRect.outlineOf(slotBox))
               ..drawRRect(
                 slotBox,
                 Paint()

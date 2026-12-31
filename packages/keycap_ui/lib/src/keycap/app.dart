@@ -584,7 +584,10 @@ class KeycapHost extends StatelessWidget {
                     style: eased.textTheme.body.copyWith(
                       color: eased.colors.text,
                     ),
-                    child: child,
+                    child: RawDrawAhead(
+                      windowPieces: const [_shadowAhead],
+                      child: child,
+                    ),
                   ),
                 ),
               );
@@ -681,4 +684,27 @@ class _KeycapScrollBehavior extends ScrollBehavior {
     ),
     _ => child,
   };
+}
+
+// The shadow of an open panel, too faint to see. A browser compiles a program for the
+// first soft shadow and would stop for it as the first menu or sheet opens.
+Widget _shadowAhead(BuildContext context) =>
+    const CustomPaint(painter: _ShadowPainter());
+
+class _ShadowPainter extends CustomPainter {
+  const _ShadowPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) => paintSoftShadow(
+    canvas,
+    RRect.fromRectAndRadius(
+      const Rect.fromLTWH(24, 24, 200, 160),
+      const Radius.circular(8),
+    ),
+    color: const Color(0x01000000),
+    sigma: 12,
+  );
+
+  @override
+  bool shouldRepaint(_ShadowPainter old) => false;
 }

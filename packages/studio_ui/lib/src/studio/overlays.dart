@@ -593,102 +593,99 @@ class StudioSheet extends StatelessWidget {
               ),
             ],
           ),
-          child: ClipRRect(
+          child: StudioSheetSurface(
+            decoration: layered
+                .on(c.panelDecoration.copyWith(radius: 0))
+                .copyWith(borderRadius: corners),
+            radius: theme.radiusPanel,
+            standing: !dialog,
             clipper: corners == null
                 ? null
                 : StudioCornerClipper(corners, Directionality.of(context)),
-            borderRadius: own,
-            child: StudioSurface(
-              decoration: layered
-                  .on(c.panelDecoration.copyWith(radius: 0))
-                  .copyWith(borderRadius: corners),
-              child: StudioGroundScope(
-                ground: StudioGround.plate,
-                child: SafeArea(
-                  top: false,
-                  child: Stack(
-                    children: [
-                      RawScrollingBody(
-                        padding: pad,
-                        childMayScroll: true,
-                        minChildHeight: studioFieldRoom(context),
-                        top: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            // The finger slot's room (the slot itself is the
-                            // handle over the top, below).
-                            if (!dialog) const SizedBox(height: _slotHeight),
-                            if (title != null)
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                  top: StudioSpacing.small,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: Semantics(
-                                        header: true,
-                                        child: StudioSlotText(
-                                          title!,
-                                          style: layered.text(
-                                            theme.textTheme.title.copyWith(
-                                              fontSize: 18,
-                                              height: 24 / 18,
-                                              color:
-                                                  layered.foregroundColor ??
-                                                  c.legend,
-                                            ),
+            child: StudioGroundScope(
+              ground: StudioGround.plate,
+              child: SafeArea(
+                top: false,
+                child: Stack(
+                  children: [
+                    RawScrollingBody(
+                      padding: pad,
+                      childMayScroll: true,
+                      minChildHeight: studioFieldRoom(context),
+                      top: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // The finger slot's room (the slot itself is the
+                          // handle over the top, below).
+                          if (!dialog) const SizedBox(height: _slotHeight),
+                          if (title != null)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                top: StudioSpacing.small,
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Semantics(
+                                      header: true,
+                                      child: StudioSlotText(
+                                        title!,
+                                        style: layered.text(
+                                          theme.textTheme.title.copyWith(
+                                            fontSize: 18,
+                                            height: 24 / 18,
+                                            color:
+                                                layered.foregroundColor ??
+                                                c.legend,
                                           ),
                                         ),
                                       ),
                                     ),
-                                    _CloseKey(
-                                      label: words.closeButtonLabel,
-                                      iconSize: layered.iconSize,
-                                      onPressed: () =>
-                                          Navigator.maybePop(context),
-                                    ),
-                                  ],
-                                ),
-                              )
-                            else
-                              const SizedBox(height: StudioSpacing.regular),
-                            const SizedBox(height: StudioSpacing.small),
-                          ],
-                        ),
-                        child: child,
-                      ),
-                      // The finger slot, where a hand pulls the drawer: ui_core's
-                      // drag handle (a press or Down closes a sheet of one size),
-                      // its target the tap floor over the sheet's top, never
-                      // narrower than the slot.
-                      PositionedDirectional(
-                        top: 0,
-                        start: 0,
-                        end: 0,
-                        child: Center(
-                          child: RawBottomSheetDragHandle(
-                            builder: (context, states) => SizedBox.square(
-                              dimension: math.max(
-                                RawTapTargets.of(context).sizeOn().shortestSide,
-                                _slotWidth,
+                                  ),
+                                  _CloseKey(
+                                    label: words.closeButtonLabel,
+                                    iconSize: layered.iconSize,
+                                    onPressed: () =>
+                                        Navigator.maybePop(context),
+                                  ),
+                                ],
                               ),
-                              child: Align(
-                                alignment: Alignment.topCenter,
-                                child: Padding(
-                                  padding: EdgeInsets.only(top: pad.top),
-                                  child: SizedBox(
-                                    width: _slotWidth,
-                                    height: _slotHeight,
-                                    child: AnimatedStudioSurface(
-                                      motion: StudioTheme.of(context)
-                                          .motion
-                                          .lamp,
-                                      decoration: c.recessDecoration.copyWith(
-                                        radius: _slotHeight / 2,
-                                        focus: studioEdgeLight(c, states),
-                                      ),
+                            )
+                          else
+                            const SizedBox(height: StudioSpacing.regular),
+                          const SizedBox(height: StudioSpacing.small),
+                        ],
+                      ),
+                      child: child,
+                    ),
+                    // The finger slot, where a hand pulls the drawer: ui_core's
+                    // drag handle (a press or Down closes a sheet of one size),
+                    // its target the tap floor over the sheet's top, never
+                    // narrower than the slot.
+                    PositionedDirectional(
+                      top: 0,
+                      start: 0,
+                      end: 0,
+                      child: Center(
+                        child: RawBottomSheetDragHandle(
+                          builder: (context, states) => SizedBox.square(
+                            dimension: math.max(
+                              RawTapTargets.of(context).sizeOn().shortestSide,
+                              _slotWidth,
+                            ),
+                            child: Align(
+                              alignment: Alignment.topCenter,
+                              child: Padding(
+                                padding: EdgeInsets.only(top: pad.top),
+                                child: SizedBox(
+                                  width: _slotWidth,
+                                  height: _slotHeight,
+                                  child: AnimatedStudioSurface(
+                                    motion: StudioTheme.of(context).motion.lamp,
+                                    decoration: c.recessDecoration.copyWith(
+                                      radius: _slotHeight / 2,
+                                      focus: studioEdgeLight(c, states),
                                     ),
                                   ),
                                 ),
@@ -697,8 +694,8 @@ class StudioSheet extends StatelessWidget {
                           ),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),

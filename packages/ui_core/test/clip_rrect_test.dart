@@ -1,4 +1,6 @@
 // A clip that the web engine always cuts the same way.
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/src/internal/steady_round.dart';
@@ -25,15 +27,18 @@ void main() {
           ),
         ),
       );
-      final less = Radius.elliptical(drawn - 1 / 512, drawn);
+      // Round ends leave a hair between their corners.
+      final high = math.min(drawn, 22 - 1 / 1024);
+      final full = Radius.elliptical(drawn, high);
+      final less = Radius.elliptical(drawn - 1 / 512, high);
       expect(
         find.byType(RawClipRRect),
         paints..clipRRect(
           rrect: RRect.fromRectAndCorners(
             box,
-            topLeft: Radius.circular(drawn),
+            topLeft: full,
             topRight: less,
-            bottomLeft: Radius.circular(drawn),
+            bottomLeft: full,
             bottomRight: less,
           ),
         ),
@@ -73,6 +78,24 @@ void main() {
       tester.getTopLeft(find.byType(RawClipRRect)) + const Offset(1, 1),
     );
     expect(pressed, 1);
+  });
+
+  test('corners that differ by a rounding error count as equal', () {
+    debugSteadyRounds = true;
+    const hair = 1e-6;
+    final summed = RRect.fromRectAndCorners(
+      box,
+      topLeft: const Radius.circular(18),
+      topRight: const Radius.elliptical(18 + hair, 18 - hair),
+      bottomLeft: const Radius.elliptical(18 - hair, 18),
+      bottomRight: const Radius.elliptical(18, 18 + hair),
+    );
+    expect(
+      RawClipRRect.outlineOf(summed),
+      RawClipRRect.outlineOf(
+        RRect.fromRectAndRadius(box, const Radius.circular(18)),
+      ),
+    );
   });
 
   test('square and uneven corners stay as they are', () {

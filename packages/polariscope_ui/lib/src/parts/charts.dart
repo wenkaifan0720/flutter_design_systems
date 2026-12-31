@@ -1577,80 +1577,84 @@ class PolariscopeGauge extends StatelessWidget {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final words = label;
-    return SizedBox.square(
-      dimension: size,
-      child: RawGauge(
-        value: value,
-        min: min,
-        max: max,
-        low: low,
-        high: high,
-        optimum: optimum,
-        valueFormat: valueFormat,
-        semanticLabel: semanticLabel,
-        semanticValue: semanticValue,
-        builder: (context, d) {
-          final ink = switch (d.zone) {
-            RawMeterZone.optimum => c.success,
-            RawMeterZone.suboptimal => c.warning,
-            RawMeterZone.critical => c.danger,
-          };
-          return Stack(
-            children: [
-              Positioned.fill(
-                child: Moulding(
-                  kind: PolariscopeGauge,
-                  mould: Mould(ground: groundOf(context), radius: size / 2),
+    // Where the parent sets another size it stays round, in the middle.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: SizedBox.square(
+        dimension: size,
+        child: RawGauge(
+          value: value,
+          min: min,
+          max: max,
+          low: low,
+          high: high,
+          optimum: optimum,
+          valueFormat: valueFormat,
+          semanticLabel: semanticLabel,
+          semanticValue: semanticValue,
+          builder: (context, d) {
+            final ink = switch (d.zone) {
+              RawMeterZone.optimum => c.success,
+              RawMeterZone.suboptimal => c.warning,
+              RawMeterZone.critical => c.danger,
+            };
+            return Stack(
+              children: [
+                Positioned.fill(
+                  child: Moulding(
+                    kind: PolariscopeGauge,
+                    mould: Mould(ground: groundOf(context), radius: size / 2),
+                  ),
                 ),
-              ),
-              CustomPaint(
-                size: Size.square(size),
-                painter: _Dial(
-                  details: d,
-                  ink: ink,
-                  track: c.rule,
-                  tickInk: c.inkFaint,
+                CustomPaint(
+                  size: Size.square(size),
+                  painter: _Dial(
+                    details: d,
+                    ink: ink,
+                    track: c.rule,
+                    tickInk: c.inkFaint,
+                  ),
                 ),
-              ),
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: Padding(
-                    padding: EdgeInsets.only(top: size * 0.1),
-                    // The readout keeps to the opening inside the ticks; one
-                    // too large for it (a small gauge, large text, a long
-                    // reading) is set smaller rather than run over them.
-                    child: Center(
-                      child: SizedBox(
-                        width: _Dial.opening(size) * 1.5,
-                        height: _Dial.opening(size) * 1.2,
-                        child: ExcludeSemantics(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  // Unformatted, it reads as a screen reader hears it.
-                                  valueFormat == null
-                                      ? RawWidgetsLocalizations.of(context)
-                                            .formatPercent(d.fraction)
-                                      : d.valueLabel,
-                                  style: theme.textTheme.heading.copyWith(
-                                    color: c.ink,
-                                    fontFeatures: const [
-                                      FontFeature.tabularFigures(),
-                                    ],
-                                  ),
-                                ),
-                                if (words != null)
-                                  DefaultTextStyle.merge(
-                                    style: theme.textTheme.small.copyWith(
-                                      color: c.inkSoft,
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: Padding(
+                      padding: EdgeInsets.only(top: size * 0.1),
+                      // The readout keeps to the opening inside the ticks; one
+                      // too large for it (a small gauge, large text, a long
+                      // reading) is set smaller rather than run over them.
+                      child: Center(
+                        child: SizedBox(
+                          width: _Dial.opening(size) * 1.5,
+                          height: _Dial.opening(size) * 1.2,
+                          child: ExcludeSemantics(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    // Unformatted, it reads as a screen reader hears it.
+                                    valueFormat == null
+                                        ? RawWidgetsLocalizations.of(context)
+                                              .formatPercent(d.fraction)
+                                        : d.valueLabel,
+                                    style: theme.textTheme.heading.copyWith(
+                                      color: c.ink,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
                                     ),
-                                    textAlign: TextAlign.center,
-                                    child: words,
                                   ),
-                              ],
+                                  if (words != null)
+                                    DefaultTextStyle.merge(
+                                      style: theme.textTheme.small.copyWith(
+                                        color: c.inkSoft,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                      child: words,
+                                    ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -1658,10 +1662,10 @@ class PolariscopeGauge extends StatelessWidget {
                     ),
                   ),
                 ),
-              ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }

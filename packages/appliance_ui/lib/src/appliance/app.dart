@@ -6,8 +6,10 @@ import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'material.dart' show ApplianceSurface, ApplianceSurfaceDecoration;
 import 'overlays.dart';
 import 'page_transitions.dart';
+import 'select.dart' show ApplianceMenuPlate, ApplianceMenuReveal;
 import 'theme.dart';
 
 /// Appliance in an app that isn't an [ApplianceApp]: put it in the `builder:`. It brings the theme in light or dark
@@ -70,7 +72,12 @@ class ApplianceHost extends StatelessWidget {
         child: Builder(
           builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
             value: _statusBarOver(ApplianceTheme.of(context).colors.housingTop),
-            child: ApplianceToaster(child: child),
+            child: ApplianceToaster(
+              child: RawDrawAhead(
+                pieces: const [_menuAhead, _sheetAhead],
+                child: child,
+              ),
+            ),
           ),
         ),
       ),
@@ -478,4 +485,34 @@ class _ApplianceAppState extends State<ApplianceApp> {
       child: HeroControllerScope(controller: _heroes, child: app),
     );
   }
+}
+
+// A browser compiles a program for each kind of drawing the first time it meets one, and
+// the page stops for it. These two would do so as the first menu and the first sheet open.
+
+// A menu as it grows: its corners aren't round then.
+Widget _menuAhead(BuildContext context) => const Align(
+  alignment: Alignment.topLeft,
+  child: ApplianceMenuReveal(
+    animation: AlwaysStoppedAnimation(0.5),
+    child: ApplianceMenuPlate(child: SizedBox(width: 96, height: 48)),
+  ),
+);
+
+// The face of a sheet, with round corners only at its top.
+Widget _sheetAhead(BuildContext context) {
+  final theme = ApplianceTheme.of(context);
+  return Align(
+    alignment: Alignment.topLeft,
+    child: ApplianceSurface(
+      decoration: ApplianceSurfaceDecoration(
+        top: theme.colors.keyTop,
+        bottom: theme.colors.surface,
+        lift: 1,
+        radius: BorderRadius.vertical(top: Radius.circular(theme.radiusLid)),
+        foreground: theme.colors.text,
+      ),
+      child: const SizedBox(width: 96, height: 96),
+    ),
+  );
 }
