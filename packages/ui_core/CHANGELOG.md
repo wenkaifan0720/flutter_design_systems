@@ -70,8 +70,6 @@
   the work is. In a browser it is a progress bar there too. A `RawProgress` has this already.
 - `semanticHint` of `RawProgress` and `RawProgressSemantics` is what a screen reader adds after the name and the
   value, such as "3 files left".
-- `RawSelectKeys` gives the button of your own select the keys of a closed select: Down, Up and Alt with Down open the
-  list, a letter opens it at the option that starts with it, and Alt with Up chooses the option that has the focus.
 - `RawNavigationGroup` with a `RawNavigationItem` round each destination gives a navigation bar, a rail or a sidebar that
   stands without a `RawAdaptiveShell` what the shell's has: one Tab stop, arrow keys that move, Enter that opens, and tabs
   with their position for a screen reader.
