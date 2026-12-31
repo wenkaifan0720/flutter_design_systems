@@ -3,8 +3,9 @@
 // are dealt out over a few entries, written to build/test_entries, and each entry is one program.
 //
 //     dart tool/test_package.dart packages/minimal_ui [packages/minimal_ui/example ...] [--jobs 2] [--entries 6]
-//                                 [--part 1/2] [--record] [flutter test's own arguments]
-//     dart tool/test_package.dart --browser packages/ui_core [packages/ui_core/example ...] [flutter test's own arguments]
+//                                 [--part 1/2] [--files <file>,<file>] [--record] [flutter test's own arguments]
+//     dart tool/test_package.dart --browser packages/ui_core [packages/ui_core/example ...] [--files <file>,<file>]
+//                                 [flutter test's own arguments]
 //
 // The files stay as they are: `flutter test` in the package runs the same tests, each file by itself. Those for a browser
 // alone, `@TestOn('browser')`, are left out here, as there; --browser runs them, and only them, in Chrome, and fails, too,
@@ -18,6 +19,10 @@
 //
 // --part runs one of so many parts, which take about as long as each other: the files of all the folders together are
 // dealt out by tool/test_times.json. --record, in a run of all the files, writes there how long they took.
+//
+// --files runs only these test files of the folders, such as those that tool/tests_for.py finds for a change, named as in the
+// repository: packages/minimal_ui/test/avatar_test.dart. One that isn't there fails the run; one whose tests are all left out
+// by a tag doesn't.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
@@ -33,7 +38,11 @@ void main(List<String> arguments) async {
   }
 
   final jobs = int.parse(option('--jobs') ?? '2');
-  final wanted = int.parse(option('--entries') ?? '${jobs * 3}');
+  final only = option('--files')?.split(',').toSet();
+  // A few files are through sooner with fewer starts.
+  final wanted = int.parse(
+    option('--entries') ?? '${only == null ? jobs * 3 : jobs}',
+  );
   final [part, parts] = [
     for (final n in (option('--part') ?? '1/1').split('/')) int.parse(n),
   ];
@@ -41,12 +50,27 @@ void main(List<String> arguments) async {
   final browser = rest.remove('--browser');
   final folders = [
     for (final path in rest.takeWhile((argument) => !argument.startsWith('-')))
-      _Folder(Directory(path).absolute.uri),
+      _Folder(Directory(path).absolute.uri, only),
   ];
   final own = rest.sublist(folders.length);
-  if (folders.isEmpty || part < 1 || part > parts || record && parts > 1) {
+  if (folders.isEmpty ||
+      part < 1 ||
+      part > parts ||
+      record && (parts > 1 || only != null)) {
     stderr.writeln('See the head of tool/test_package.dart.');
     exitCode = 64;
+    return;
+  }
+  final missing = {...?only};
+  for (final folder in folders) {
+    missing.removeAll([
+      for (final browser in [false, true])
+        for (final file in folder.files(browser: browser)) folder.named(file),
+    ]);
+  }
+  if (missing.isNotEmpty) {
+    stderr.writeln('No such test here: ${missing.join(', ')}');
+    exitCode = 1;
     return;
   }
   if (browser) {
@@ -104,7 +128,7 @@ const _start = 3.0;
 
 /// A package, or its example, with tests.
 class _Folder {
-  _Folder(this.root)
+  _Folder(this.root, this.only)
     : tests = root.resolve('test/'),
       shared = _names(
         root.resolve('dart_test.yaml'),
@@ -112,6 +136,9 @@ class _Folder {
       );
 
   final Uri root;
+
+  /// The names in the repository of the files to run, null for all.
+  final Set<String>? only;
   final Uri tests;
 
   /// Whether its files can share a program.
@@ -122,16 +149,21 @@ class _Folder {
       File.fromUri(file).readAsStringSync().contains(what);
 
   /// Its test files, or those for a [browser] alone.
-  List<File> files({bool browser = false}) {
-    final folder = Directory.fromUri(tests);
-    return [
-      if (folder.existsSync())
-        for (final file in folder.listSync(recursive: true).whereType<File>())
-          if (file.path.endsWith('_test.dart') &&
-              _names(file.uri, _forBrowser) == browser)
-            file,
-    ]..sort((a, b) => a.path.compareTo(b.path));
-  }
+  late final List<File> _files = [
+    if (Directory.fromUri(tests).existsSync())
+      for (final file in Directory.fromUri(
+        tests,
+      ).listSync(recursive: true).whereType<File>())
+        if (file.path.endsWith('_test.dart')) file,
+  ]..sort((a, b) => a.path.compareTo(b.path));
+
+  /// Those of its test files that are to run, or those for a [browser] alone.
+  List<File> files({bool browser = false}) => [
+    for (final file in _files)
+      if ((only?.contains(named(file)) ?? true) &&
+          _names(file.uri, _forBrowser) == browser)
+        file,
+  ];
 
   static final _forBrowser = RegExp(r"^@TestOn\('browser'\)", multiLine: true);
 
@@ -157,6 +189,9 @@ class _Folder {
   }
 
   String _name(File file) => file.uri.path.substring(root.path.length);
+
+  /// The name of [file] in the repository.
+  String named(File file) => '$_path/${_name(file)}';
 
   /// How long each file took in the last run here, if there was one.
   late final _last = File.fromUri(root.resolve('build/test_times.json'));
@@ -218,8 +253,9 @@ class _Folder {
       }
     }
     entries.sort((a, b) => b.$1.compareTo(a.$1));
+    final all = only == null ? '' : ' of ${_files.length}';
     stdout.writeln(
-      '$_path: ${files.length} files in ${entries.length} programs, $alone of them alone',
+      '$_path: ${files.length}$all files in ${entries.length} programs, $alone of them alone',
     );
     final report = File.fromUri(folder.uri.resolve('run.json'));
     final run = await Process.start(
@@ -238,7 +274,8 @@ class _Folder {
     );
     final code = await run.exitCode;
     if (report.existsSync()) _report(report);
-    return code;
+    // Of files that were asked for, a tag may leave out every test: flutter test ends so when it ran none.
+    return only != null && code == 79 ? 0 : code;
   }
 
   /// Writes an entry that runs [files], and says how long it takes.
