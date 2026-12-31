@@ -10,7 +10,7 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 ## Choose a day on the calendar
 
-Choose a day in November, then browse to December and choose another. The date below the calendar follows the selection.
+Choose a day in November, then go to December and choose another. The date below the calendar changes with it.
 
 ## Shared behaviour
 

@@ -10,7 +10,7 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 ## Update the board
 
-Pull down from the top of the board, or press Refresh. A completed update advances the issue number.
+Pull down from the top of the board, or press Refresh. After each update the number of the issue is one higher.
 
 ## Shared behaviour
 

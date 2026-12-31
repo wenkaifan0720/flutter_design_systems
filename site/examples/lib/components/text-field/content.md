@@ -12,7 +12,7 @@ A text field takes an answer of a few words on one line.
 
 ## Name a draft
 
-Type a title, then edit or erase it. The draft heading below follows your changes and returns to Untitled when the field is empty.
+Type a title, then edit or erase it. The heading below changes with it, and is Untitled while the field is empty.
 
 ## Take a suggestion
 
