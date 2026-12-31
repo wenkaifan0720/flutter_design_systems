@@ -1476,7 +1476,7 @@ class _SheetKit extends StudioKit {
     final chosen = await showNeumorphicMenu<int>(
       anchor,
       anchor: at & box.size,
-      align: RawPopoverAlign.end,
+      align: menuAlign(anchor),
       label: label,
       items: [
         for (final (i, choice) in choices.indexed)

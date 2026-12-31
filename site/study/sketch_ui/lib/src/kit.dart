@@ -1430,7 +1430,7 @@ class _SketchKit extends StudioKit {
               onPressed: () => chosen = choice.value,
             ),
         ],
-        alignEnd: true,
+        alignEnd: menuAlign(anchor) == RawPopoverAlign.end,
         builder: (context, toggle, open) => builder(
           context,
           RawOverlayAnchor(

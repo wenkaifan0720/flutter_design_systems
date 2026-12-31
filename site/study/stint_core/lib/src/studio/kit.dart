@@ -3,8 +3,10 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../stint_core.dart';
 import 'faces.dart';
+import 'menu_at_pointer.dart';
 import 'studio.dart';
 import 'talk.dart';
+import 'tasks.dart' show taskAt;
 
 /// A small picture, by what it means. Each look draws its own.
 enum StudioSign {
@@ -105,8 +107,6 @@ enum StudioCard {
 /// How much a button weighs.
 enum StudioAct { main, plain, quiet, danger }
 
-/// One of the things a menu or a field offers.
-class StudioChoice<T> {
 /// A notice on the screen, in a look with toasts of its own.
 class StudioNotice {
   const StudioNotice(this.closed, this.dismiss, {this.id});
@@ -121,6 +121,8 @@ class StudioNotice {
   final Object? id;
 }
 
+/// One of the things a menu or a field offers.
+class StudioChoice<T> {
   const StudioChoice(
     this.value,
     this.label, {
@@ -1373,6 +1375,38 @@ abstract class StudioKit {
     required Widget Function(Task task) card,
   });
 
+  /// [board] with a menu of [choices] for the card under the pointer
+  /// ([MenuAtPointer]).
+  Widget boardWithMenus(
+    BuildContext context, {
+    required String label,
+    required List<RawBoardColumn<Task>> columns,
+    required bool Function(RawBoardMove<Task> move) canMove,
+    required ValueChanged<RawBoardMove<Task>> onMove,
+    required ValueChanged<Task> onOpen,
+    required List<StudioChoice<VoidCallback>> Function(Task task) choices,
+    required Widget Function(Task task) card,
+  }) => MenuAtPointer(
+    open: (anchor, at) {
+      if (taskAt(context, at) case final task?) {
+        offer(
+          anchor,
+          label: context.words.text(task.title),
+          choices: choices(task),
+        );
+      }
+    },
+    child: board(
+      context,
+      label: label,
+      columns: columns,
+      canMove: canMove,
+      onMove: onMove,
+      onOpen: onOpen,
+      card: card,
+    ),
+  );
+
   /// A task under the finger that carries it.
   Widget lifted(BuildContext context, Widget child);
 
@@ -1389,6 +1423,20 @@ abstract class StudioKit {
     required VoidCallback onLetGo,
     required Widget child,
   }) => null;
+
+  /// [child], a row of a list, with a menu of [choices] at the pointer
+  /// ([MenuAtPointer]). In a look that has one it opens as the row is held, too.
+  Widget heldInList(
+    BuildContext context, {
+    required String label,
+    required List<StudioChoice<VoidCallback>> choices,
+    required Widget child,
+  }) => MenuAtPointer(
+    open: choices.isEmpty
+        ? null
+        : (anchor, _) => offer(anchor, label: label, choices: choices),
+    child: child,
+  );
 
   /// A stage as the place to let go of a task, which is [over] it. A [shut] one
   /// takes nothing.
@@ -1433,6 +1481,17 @@ abstract class StudioKit {
     required String label,
     required List<StudioChoice<T>> choices,
   });
+
+  /// Opens a [menu] at [anchor] and does what is chosen.
+  Future<void> offer(
+    BuildContext anchor, {
+    required String label,
+    required List<StudioChoice<VoidCallback>> choices,
+  }) async {
+    final host = anchor.host;
+    final chosen = await menu(anchor, label: label, choices: choices);
+    if (host.mounted) chosen?.call();
+  }
 
   /// A sheet under [title]; [builder]'s parts stand under each other.
   Future<T?> sheet<T>(

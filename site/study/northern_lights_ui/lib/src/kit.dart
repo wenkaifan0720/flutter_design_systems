@@ -1510,7 +1510,7 @@ class _OfficeKit extends StudioKit {
       label: label,
       menu: (context, builder) => AuroraMenu(
         semanticLabel: label,
-        align: RawPopoverAlign.end,
+        align: menuAlign(anchor),
         builder: builder,
         entries: [
           for (final choice in choices)

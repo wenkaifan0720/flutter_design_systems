@@ -16,6 +16,7 @@ export 'src/studio/fades.dart';
 export 'src/studio/filters.dart';
 export 'src/studio/keys.dart';
 export 'src/studio/kit.dart';
+export 'src/studio/menu_at_pointer.dart';
 export 'src/studio/needs.dart';
 export 'src/studio/new_project.dart';
 export 'src/studio/places.dart';

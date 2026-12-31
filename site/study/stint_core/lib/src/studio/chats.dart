@@ -92,26 +92,55 @@ class _ChatRow extends StatelessWidget {
       ),
       Message(:final text) => w.text(text),
     };
-    return kit.row(
+    return kit.heldInList(
       context,
-      leading: TalkFace(talk),
-      title: crew.titleOf(talk),
-      titleLines: 1,
-      facts: said.replaceAll('\n', ' '),
-      factLines: 1,
-      trailing: kit.ends([
-        if (last != null)
-          KitText(crew.stamp(last.at), style: kit.text(context).small),
-        if (talk.unread > 0)
-          kit.badge(talk.unread, w.unreadCount(talk.unread))
-        else if (talk.only case final who? when agentOf(who) != null)
-          if (crew.stateOf(who) case final state
-              when state != RawWorkState.waiting)
-            kit.state(state, size: 16, label: w.agentState(state)),
-      ]),
-      onPressed: () => crew.c.openChat(talk.id),
+      label: crew.titleOf(talk),
+      choices: _talkChoices(context.host, talk),
+      child: kit.row(
+        context,
+        leading: TalkFace(talk),
+        title: crew.titleOf(talk),
+        titleLines: 1,
+        facts: said.replaceAll('\n', ' '),
+        factLines: 1,
+        trailing: kit.ends([
+          if (last != null)
+            KitText(crew.stamp(last.at), style: kit.text(context).small),
+          if (talk.unread > 0)
+            kit.badge(talk.unread, w.unreadCount(talk.unread))
+          else if (talk.only case final who? when agentOf(who) != null)
+            if (crew.stateOf(who) case final state
+                when state != RawWorkState.waiting)
+              kit.state(state, size: 16, label: w.agentState(state)),
+        ]),
+        onPressed: () => crew.c.openChat(talk.id),
+      ),
     );
   }
+}
+
+/// What can be done to a chat, on its page and in the list.
+List<StudioChoice<VoidCallback>> _talkChoices(StudioHost host, Talk talk) {
+  final kit = host.kit, w = host.w, crew = host.crew;
+  final agent = talk.only == null ? null : agentOf(talk.only!);
+  return [
+    if (agent != null)
+      StudioChoice(
+        () => crew.pause(agent.id),
+        crew.isPaused(agent.id)
+            ? w.letWork(agent.name)
+            : w.pauseAgent(agent.name),
+        leading: kit.sign(
+          crew.isPaused(agent.id) ? StudioSign.play : StudioSign.pause,
+        ),
+      ),
+    StudioChoice(
+      () => host.deleteChat(talk),
+      w.deleteChat,
+      leading: kit.sign(StudioSign.delete),
+      danger: true,
+    ),
+  ];
 }
 
 /// A chat, and whom it is with.
@@ -134,37 +163,6 @@ class _ChatPageState extends State<ChatPage> {
     final host = context.host;
     about = host.about != null && host.about == widget.talk.only;
     host.about = null;
-  }
-
-  Widget _more(BuildContext context, Agent? agent) {
-    final kit = context.kit, w = context.host.w, crew = context.host.crew;
-    return kit.moreButton<int>(
-      context,
-      w.more,
-      choices: [
-        if (agent != null)
-          StudioChoice(
-            0,
-            crew.isPaused(agent.id)
-                ? w.letWork(agent.name)
-                : w.pauseAgent(agent.name),
-            leading: kit.sign(
-              crew.isPaused(agent.id) ? StudioSign.play : StudioSign.pause,
-            ),
-          ),
-        StudioChoice(
-          1,
-          w.deleteChat,
-          leading: kit.sign(StudioSign.delete),
-          danger: true,
-        ),
-      ],
-      onChosen: (chosen) {
-        if (!mounted) return;
-        if (chosen == 0) crew.pause(agent!.id);
-        if (chosen == 1) this.context.host.deleteChat(widget.talk);
-      },
-    );
   }
 
   @override
@@ -194,7 +192,14 @@ class _ChatPageState extends State<ChatPage> {
             open: about && !beside ? 1 : 0,
             onChanged: (i) => setState(() => about = i == 1),
           ),
-          act: _more(context, agent),
+          act: kit.moreButton(
+            context,
+            w.more,
+            choices: _talkChoices(context.host, talk),
+            onChosen: (act) {
+              if (mounted) act();
+            },
+          ),
           scroll: about && !beside,
           body: body,
         ),

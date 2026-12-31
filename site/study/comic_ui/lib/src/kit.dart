@@ -1523,7 +1523,7 @@ class _ComicKit extends StudioKit {
       anchor,
       anchor: box.localToGlobal(Offset.zero) & box.size,
       // What opens one stands at the end of its line.
-      align: RawPopoverAlign.end,
+      align: menuAlign(anchor),
       items: [
         for (final choice in choices)
           ComicMenuItem(

@@ -1530,6 +1530,7 @@ class _FrostedKit extends StudioKit {
   }) => FrostedMenu.show<T>(
     anchor,
     semanticLabel: label,
+    fitAnchor: menuAlign(anchor) == RawPopoverAlign.start,
     items: [
       for (final choice in choices)
         FrostedMenuItem(

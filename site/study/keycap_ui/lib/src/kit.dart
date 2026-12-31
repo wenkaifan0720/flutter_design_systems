@@ -1570,7 +1570,7 @@ class _KeycapKit extends StudioKit {
       label: label,
       menu: (context, builder) => KeycapMenu(
         semanticLabel: label,
-        align: RawPopoverAlign.end,
+        align: menuAlign(anchor),
         entries: [
           for (final choice in choices)
             RawMenuEntry(

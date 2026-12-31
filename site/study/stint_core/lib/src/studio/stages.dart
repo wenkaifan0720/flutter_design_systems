@@ -153,7 +153,7 @@ class _StagesState extends State<Stages> {
           choices: taskChoices(host, task),
           onLifted: lift,
           onLetGo: letGo,
-          child: TaskRow(host, task),
+          child: TaskRow(host, task, hasMenu: false),
         );
         if (held != null) return held;
         void menu() => openTaskMenu(host, anchor, task, name);

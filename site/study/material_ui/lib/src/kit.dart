@@ -1681,17 +1681,23 @@ class _MaterialKit extends StudioKit {
         16 +
         choices.length *
             math.max(48, MediaQuery.textScalerOf(anchor).scale(24) + 16);
+    // Under what opened it, or over it at the foot of the window.
+    final top =
+        at.top +
+        (at.bottom + high > over.size.height ? -high - 4 : at.height + 4);
+    // It grows to the side that is farther off.
+    final left = at.left, right = over.size.width - at.right;
+    final begins = menuAlign(anchor) == RawPopoverAlign.start;
+    final rtl = Directionality.of(anchor) == TextDirection.rtl;
     return showMenu<T>(
       context: anchor,
       useRootNavigator: true,
       semanticLabel: label,
-      position: RelativeRect.fromRect(
-        // Under what opened it, or over it at the foot of the window.
-        at.translate(
-          0,
-          at.bottom + high > over.size.height ? -high - 4 : at.height + 4,
-        ),
-        Offset.zero & over.size,
+      position: RelativeRect.fromLTRB(
+        begins && rtl ? right + 1 : left,
+        top,
+        begins && !rtl ? left + 1 : right,
+        over.size.height - top - at.height,
       ),
       items: [
         for (final choice in choices)

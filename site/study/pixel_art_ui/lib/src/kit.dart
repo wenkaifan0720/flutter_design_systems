@@ -1538,7 +1538,7 @@ class _PixelKit extends StudioKit {
       menu: (context, builder) => PixelMenu(
         semanticLabel: label,
         // What opens one stands at the end of its line.
-        align: RawPopoverAlign.end,
+        align: menuAlign(anchor),
         entries: [
           for (final choice in choices)
             RawMenuEntry(

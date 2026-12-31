@@ -1643,6 +1643,7 @@ class _HyperKit extends StudioKit {
       label: label,
       menu: (context, builder) => HyperMenu(
         semanticLabel: label,
+        align: menuAlign(anchor),
         entries: [
           for (final choice in choices)
             HyperMenuEntry(

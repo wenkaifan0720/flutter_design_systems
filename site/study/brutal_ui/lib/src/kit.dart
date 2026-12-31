@@ -1727,7 +1727,7 @@ class _BrutalKit extends StudioKit {
       label: label,
       menu: (context, builder) => BrutalMenu(
         semanticLabel: label,
-        alignEnd: true,
+        alignEnd: menuAlign(anchor) == RawPopoverAlign.end,
         items: [
           for (final choice in choices)
             BrutalMenuItem(
