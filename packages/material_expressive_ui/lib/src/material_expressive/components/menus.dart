@@ -2734,6 +2734,11 @@ abstract class _MenuAnchorState<W extends StatefulWidget> extends State<W>
     debugLabel: 'ExpressiveMenu items',
   );
 
+  // Hears the keys while the menu is closed. On a page with a select alone
+  // nothing else does, and after a press the key that opens the menu wouldn't
+  // show the focus in it.
+  final RawFocusShown _keysHeard = RawFocusShown((_) {});
+
   // The non-modal popup: shown through the root overlay, faded by
   // [_alpha], scaled back when [_closing] is set.
   final OverlayPortalController _portal = OverlayPortalController();
@@ -2788,6 +2793,7 @@ abstract class _MenuAnchorState<W extends StatefulWidget> extends State<W>
     _back.dispose();
     if (_controller._anchor == this) _controller._anchor = null;
     _ownController?.dispose();
+    _keysHeard.dispose();
     _itemsScope.dispose();
     _alpha.dispose();
     _closing.dispose();

@@ -1,5 +1,10 @@
 ## 5.9.0
 
+### Fixed
+
+- The list of an `ExpressiveSelect` shows which option has the focus when a key opens it after a click. On a page
+  without buttons it showed none until the next key.
+
 ## 5.8.0
 
 ### Added
