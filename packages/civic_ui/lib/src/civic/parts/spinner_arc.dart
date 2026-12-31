@@ -33,7 +33,7 @@ class CivicSpinnerArc extends StatelessWidget {
     return RepaintBoundary(
       child: RawLoopBuilder(
         time: const Duration(seconds: 1),
-across: size,
+        across: size,
         running: !still,
         builder: (context, turn, _) => CustomPaint(
           size: Size.square(size),

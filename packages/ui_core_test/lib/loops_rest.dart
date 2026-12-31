@@ -6,7 +6,6 @@
 ///   app: (home) => PlannerApp(home: home),
 ///   parts: {
 ///     'spinner': () => const PlannerSpinner(),
-///     'progress bar': () => const PlannerProgressBar(value: null),
 ///     'skeleton': () => const PlannerSkeleton(),
 ///   },
 /// );

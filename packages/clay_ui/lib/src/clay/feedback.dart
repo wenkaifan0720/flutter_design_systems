@@ -370,7 +370,7 @@ class ClaySpinner extends StatelessWidget {
             ),
             child: RawLoopBuilder(
               time: const Duration(milliseconds: 1400),
-across: s,
+              across: s,
               builder: (context, turn, _) {
                 final a = still ? -math.pi / 2 : turn * 2 * math.pi;
                 final r = (s - ball) / 2 - 2;

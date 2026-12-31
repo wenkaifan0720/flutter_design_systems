@@ -536,7 +536,7 @@ class HyperTurning extends StatelessWidget {
     dimension: size,
     child: RawLoopBuilder(
       time: const Duration(milliseconds: 800),
-across: size,
+      across: size,
       running: RawMotionScope.of(context) == RawMotionMode.full,
       builder: (context, turn, _) =>
           CustomPaint(painter: _RingPainter(turn, color)),

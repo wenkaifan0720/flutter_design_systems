@@ -520,7 +520,7 @@ class HologramSpinner extends StatelessWidget {
         dimension: side,
         child: RawLoopBuilder(
           time: const Duration(milliseconds: 1100),
-across: side,
+          across: side,
           running: turns,
           builder: (context, turn, _) => CustomPaint(
             painter: _ArcPainter(

@@ -213,7 +213,7 @@ class ApplianceProgressRing extends StatelessWidget {
         dimension: layered.squareOf(size),
         child: RawLoopBuilder(
           time: const Duration(milliseconds: 1100),
-across: layered.squareOf(size),
+          across: layered.squareOf(size),
           running: value == null && !_still(context),
           builder: (context, turn, _) => CustomPaint(
             painter: _RingPainter(

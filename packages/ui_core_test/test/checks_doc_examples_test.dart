@@ -1461,18 +1461,6 @@ class PlannerSpinner extends StatelessWidget {
   Widget build(BuildContext context) => const SizedBox.square(dimension: 20);
 }
 
-/// A bar that shows how much is done.
-class PlannerProgressBar extends StatelessWidget {
-  /// A bar for [value]; null when that isn't known.
-  const PlannerProgressBar({super.key, required this.value});
-
-  /// How much is done, from 0 to 1.
-  final double? value;
-
-  @override
-  Widget build(BuildContext context) => const SizedBox(height: 4);
-}
-
 /// A grey shape in the place of something that still loads.
 class PlannerSkeleton extends StatelessWidget {
   /// A line.
@@ -1488,7 +1476,6 @@ void _loopsRest() {
     app: (home) => PlannerApp(home: home),
     parts: {
       'spinner': () => const PlannerSpinner(),
-      'progress bar': () => const PlannerProgressBar(value: null),
       'skeleton': () => const PlannerSkeleton(),
     },
   );

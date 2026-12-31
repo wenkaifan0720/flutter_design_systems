@@ -92,10 +92,10 @@ class LedgerProgressBar extends StatelessWidget {
                     ink: ink,
                   ),
                 )
-              : AnimatedBuilder(
-                  animation: _run,
-                  builder: (context, _) {
-                    final head = Curves.easeInOut.transform(_run.value) * 1.3;
+              : RawLoopBuilder(
+                  time: const Duration(milliseconds: 1400),
+                  builder: (context, run, _) {
+                    final head = Curves.easeInOut.transform(run) * 1.3;
                     return CustomPaint(
                       painter: _Rule(
                         from: (head - .3).clamp(0.0, 1.0),
@@ -238,12 +238,13 @@ class LedgerProgressRing extends StatelessWidget {
                       )
                     : LedgerMotion.isReduced(context)
                     ? ring(0, .25)
-                    : AnimatedBuilder(
-                        animation: _turn,
-                        builder: (context, _) => ring(_turn.value, .25),
+                    : RawLoopBuilder(
+                        time: const Duration(milliseconds: 1100),
+                        across: size,
+                        builder: (context, turn, _) => ring(turn, .25),
                       ),
               ),
-              if (widget.showValue && v != null)
+              if (showValue && v != null)
                 Text(
                   RawWidgetsLocalizations.of(context)
                       .formatDecimal((v * 100).round()),

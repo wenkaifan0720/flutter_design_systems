@@ -424,7 +424,7 @@ class BrutalSpinner extends StatelessWidget {
       child: RepaintBoundary(
         child: RawLoopBuilder(
           time: const Duration(milliseconds: 1100),
-across: size,
+          across: size,
           running: !still,
           builder: (context, turn, _) => CustomPaint(
             painter: _RunPainter(still ? 0 : turn, ink, theme.borderWidth),

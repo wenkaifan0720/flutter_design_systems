@@ -251,8 +251,7 @@ class RetroDesktopCircularProgressIndicator extends StatelessWidget {
     );
     return RawProgressSemantics(
       semanticLabel:
-          semanticLabel ??
-          RawWidgetsLocalizations.of(context).loadingLabel,
+          semanticLabel ?? RawWidgetsLocalizations.of(context).loadingLabel,
       value: value,
       child: RepaintBoundary(
         child: retroDesktopOwnSize(

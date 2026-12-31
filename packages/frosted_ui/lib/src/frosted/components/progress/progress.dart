@@ -240,8 +240,7 @@ class FrostedCircularProgressIndicator extends StatelessWidget {
             builder: (context, v, _) => ring(v),
           );
     return RawProgressSemantics(
-      semanticLabel:
-          label ?? RawWidgetsLocalizations.of(context).loadingLabel,
+      semanticLabel: label ?? RawWidgetsLocalizations.of(context).loadingLabel,
       value: value,
       semanticValue: valueLabel,
       child: SizedBox.square(dimension: size, child: face),
