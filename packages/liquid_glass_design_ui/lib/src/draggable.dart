@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
 
+import 'edge_scroll.dart';
 import 'lifted.dart' show HoldShadow;
 import 'lists.dart' show RowGround, RowGroundPainter;
 import 'run.dart' show Moves;
@@ -11,9 +12,9 @@ import 'squircle.dart';
 
 /// Something a finger can hold and carry off, to a Flutter [DragTarget].
 ///
-/// Held for half a second, [child] comes off the page under the finger, with a shadow round it, and its place stays empty meanwhile. Let go where
-/// nothing takes it, it goes back there. A mouse carries it off at once, as on a Mac. This is Flutter's [Draggable] with an iPhone's hold, look
-/// and way back, and its parameters mean the same.
+/// Held for half a second, [child] comes off the page under the finger, with a shadow round it, and its place stays empty meanwhile. Near the
+/// edge of a list the list moves on, the faster the nearer. Let go where nothing takes it, [child] goes back. A mouse carries it off at once,
+/// as on a Mac. This is Flutter's [Draggable] with an iPhone's hold, look and way back, and its parameters mean the same.
 ///
 /// Inside a [GlassContextMenu] the hold opens the menu, and as the same finger goes on, the menu closes and [child] goes along.
 ///
@@ -98,13 +99,23 @@ final _back = SpringDescription.withDampingRatio(
 );
 
 class _GlassDraggableState<T extends Object> extends State<GlassDraggable<T>>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
   late final _home = AnimationController.unbounded(vsync: this)
     ..addStatusListener(_there);
   OverlayEntry? _flying;
   Size _size = Size.zero;
   CapturedThemes? _themes;
   Color? _ground;
+  bool _away = false;
+
+  // A list that moves on under the finger doesn't throw away what is carried out of it.
+  @override
+  bool get wantKeepAlive => _away || _flying != null;
+
+  void _setAway(bool away) {
+    _away = away;
+    if (mounted) updateKeepAlive();
+  }
 
   @override
   void dispose() {
@@ -123,10 +134,12 @@ class _GlassDraggableState<T extends Object> extends State<GlassDraggable<T>>
   void _there(AnimationStatus status) {
     if (status != AnimationStatus.completed || _flying == null) return;
     setState(_drop);
+    updateKeepAlive();
   }
 
   Offset _taken(Draggable<Object> it, BuildContext context, Offset at) {
     setState(_drop);
+    _setAway(true);
     _size = (context.findRenderObject()! as RenderBox).size;
     _ground = RowGround.of(this.context) ?? _ground;
     _themes = InheritedTheme.capture(
@@ -138,6 +151,7 @@ class _GlassDraggableState<T extends Object> extends State<GlassDraggable<T>>
 
   // Let go where nothing takes it, at [from] on the screen.
   void _return(Velocity velocity, Offset from) {
+    if (!mounted) return;
     widget.onDraggableCanceled?.call(velocity, from);
     if (Moves.of(context) != Moves.all) return;
     final overlay = Overlay.of(context, rootOverlay: true),
@@ -186,12 +200,15 @@ class _GlassDraggableState<T extends Object> extends State<GlassDraggable<T>>
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final empty =
         widget.childWhenDragging ??
         // It keeps its place, and its state.
         Visibility.maintain(visible: false, child: widget.child);
     return _Carried<T>(
       by: CarryScope._of(context),
+      follow: (drag, at) =>
+          EdgeScroll(drag, at, this.context, axis: widget.axis),
       data: widget.data,
       axis: widget.axis,
       feedbackOffset: widget.feedbackOffset,
@@ -200,7 +217,10 @@ class _GlassDraggableState<T extends Object> extends State<GlassDraggable<T>>
       dragAnchorStrategy: _taken,
       onDragStarted: widget.onDragStarted,
       onDragUpdate: widget.onDragUpdate,
-      onDragEnd: widget.onDragEnd,
+      onDragEnd: (details) {
+        _setAway(false);
+        widget.onDragEnd?.call(details);
+      },
       onDragCompleted: widget.onDragCompleted,
       onDraggableCanceled: _return,
       child: _flying == null ? widget.child : empty,
@@ -314,6 +334,7 @@ class _Followed extends Drag {}
 class _Carried<T extends Object> extends Draggable<T> {
   const _Carried({
     required this.by,
+    required this.follow,
     required super.data,
     super.axis,
     super.feedbackOffset,
@@ -329,11 +350,16 @@ class _Carried<T extends Object> extends Draggable<T> {
   }) : super(maxSimultaneousDrags: 1, rootOverlay: true);
 
   final Carry? by;
+  final Drag Function(Drag drag, Offset at) follow;
 
   @override
   MultiDragGestureRecognizer createRecognizer(
     GestureMultiDragStartCallback onStart,
-  ) => _Hands(by)..onStart = onStart;
+  ) => _Hands(by)
+    ..onStart = (at) => switch (onStart(at)) {
+      final drag? => follow(drag, at),
+      null => null,
+    };
 }
 
 // A finger carries it off after half a second, or, in a menu's hold, when the menu says so; a mouse at once.

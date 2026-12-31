@@ -708,8 +708,9 @@ class GlassScrollBehavior extends ScrollBehavior {
   }
 }
 
-// The speed a finger leaves a list with. Flutter's is nothing once it has stood still for .04 s, an iPhone's for .13 s at least. In a browser
-// that is busy the last move and the lift are often that far apart, and the list stopped dead.
+// The speed a finger leaves a list with. Flutter's is nothing once .04 s have gone by without a move; an iPhone's list goes on as far after .22 s
+// of that as after none. In a browser that is busy the last move and the lift are often .04 s apart, and the list stopped dead. The .13 are ours:
+// a finger that rests in a browser sends no moves either.
 class _Flick extends IOSScrollViewFlingVelocityTracker {
   _Flick(super.kind);
 

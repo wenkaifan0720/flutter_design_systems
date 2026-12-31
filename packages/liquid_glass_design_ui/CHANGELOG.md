@@ -14,12 +14,12 @@
   spokes come in on the way there. It took 335 points of finger everywhere, too many on a phone on its side and too few on an iPad.
 - **New: `GlassDraggable`**, Flutter's `Draggable` with an iPhone's hold, look and way back: held for half a second it comes off the page, let go
   where nothing takes it, it goes back to its place. In a `GlassContextMenu` the hold opens the menu, and as the finger goes on, the menu
-  closes and the thing goes along. A mouse carries it off at once.
+  closes and the thing goes along. A mouse carries it off at once. Near the edge of a list the list moves on under it, as fast as on an iPhone.
 - **New: `GlassBoard.menuOf`** gives the cards of a board a menu. A held card opens it, and as the finger goes on, the menu closes and the card
   goes along, as a row in a list does. A right click, Shift+F10 and the menu key open it too, and a screen reader has an action for each row.
 - **A list's row that is lifted by its `GlassContextMenu` takes the colour of its card along.** Its words lay on the dim alone.
-- **A page goes on when the finger has stood still for a moment before it lifts**, up to .13 s as on an iPhone, and as far as without that. It
-  stopped dead after .04 s, which a browser on a busy phone often takes between the last move and the lift.
+- **A page goes on when the finger has stood still for a moment before it lifts**, up to .13 s, and as far as without that. It stopped dead
+  after .04 s, which a browser on a busy phone often takes between the last move and the lift.
 - **A `GlassContextMenu` opens when the finger goes after .43 s**, as on an iPhone. From there to half a second it was a tap.
 - **A hold in a text field without the keyboard puts the cursor where the finger is**, as on an iPhone. It marked the word, and the next letter
   replaced it.
