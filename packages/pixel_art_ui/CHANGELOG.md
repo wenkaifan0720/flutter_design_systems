@@ -1,3 +1,9 @@
+## 5.9.0
+
+### Fixed
+
+- A screen reader says whether a `PixelIconButton` with `isSelected` is on.
+
 ## 5.8.0
 
 ### Added

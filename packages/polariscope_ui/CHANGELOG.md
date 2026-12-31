@@ -1,3 +1,9 @@
+## 5.10.0
+
+### Fixed
+
+- A screen reader reads the `semanticsLabel` of a `Text` that you give to a widget. It read the text on the screen.
+
 ## 5.9.0
 
 ### Added

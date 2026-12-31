@@ -20,6 +20,7 @@ export 'package:ui_core/ui_core.dart'
         RawStyle,
         RawStyleOf,
         RawTapTargetScope,
+        RawTapTargets,
         RawTextField,
         RawThemeExtension,
         RawThemeExtensions,

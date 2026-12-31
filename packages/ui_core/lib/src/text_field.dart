@@ -13,6 +13,7 @@ import 'backdrop_blur.dart';
 import 'form_field.dart';
 import 'internal/announce.dart';
 import 'internal/mentions_scope.dart';
+import 'internal/one_line_keys.dart';
 import 'internal/text_field_scope.dart';
 import 'internal/text_selection_gestures.dart';
 import 'internal/text_suggestion.dart';
@@ -2115,6 +2116,9 @@ class _RawTextFieldState extends State<RawTextField>
     }
     textSelectionControls ??= RawTextSelectionControls.platform(platform);
 
+    Widget oneLine(Widget editable) =>
+        OneLineKeys(enabled: widget.maxLines == 1, child: editable);
+
     // A mentions list's keys, and those that take a suggestion, come before
     // the field's own.
     Widget withKeys(Widget editable) => suggesting || _mentions != null
@@ -2147,10 +2151,10 @@ class _RawTextFieldState extends State<RawTextField>
                 ExtendSelectionVerticallyToAdjacentPageIntent:
                     _StopAtTextEnd<DirectionalCaretMovementIntent>(this),
               },
-              child: editable,
+              child: oneLine(editable),
             ),
           )
-        : editable;
+        : oneLine(editable);
 
     Widget child = RepaintBoundary(
       child: UnmanagedRestorationScope(
