@@ -363,8 +363,12 @@ void main() {
         ),
         theme: theme,
       );
-      final chosen = tester.getCenter(find.bySemanticsLabel('Today'));
-      final other = tester.getCenter(find.bySemanticsLabel('Tasks'));
+      final chosen = tester.getCenter(
+        find.bySemanticsLabel('Today\nTab 1 of 2'),
+      );
+      final other = tester.getCenter(
+        find.bySemanticsLabel('Tasks\nTab 2 of 2'),
+      );
       final disc = await pixel(tester, chosen);
       final bar = await pixel(tester, other);
       expect(disc.r, greaterThan(bar.r + 4 / 255));

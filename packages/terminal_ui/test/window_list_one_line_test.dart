@@ -87,7 +87,10 @@ void _oneLine(WidgetTester tester, List<String> names, {RegExp? label}) {
   }
   final bar = tester.getRect(find.byType(TermNavigationBar));
   for (final name in names) {
-    final target = find.bySemanticsLabel(label ?? name).hitTestable();
+    // Its name, then "Tab 1 of 3".
+    final target = find
+        .bySemanticsLabel(label ?? RegExp('^${RegExp.escape(name)}\nTab '))
+        .hitTestable();
     expect(target, findsWidgets, reason: name);
     final rect = tester.getRect(target.first);
     expect(rect.width, greaterThanOrEqualTo(40), reason: '$name: $rect');

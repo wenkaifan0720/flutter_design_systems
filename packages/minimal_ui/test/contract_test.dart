@@ -666,7 +666,7 @@ void main() {
           ),
         ),
       );
-      expect(find.semantics.byLabel('Search'), findsOne);
+      expect(find.semantics.byLabel('Search\nTab 2 of 2'), findsOne);
       handle.dispose();
     });
 

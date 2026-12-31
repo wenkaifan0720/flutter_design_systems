@@ -79,7 +79,7 @@ void main() {
     final home = tester
         .getSemantics(find.byType(Fluent2NavigationDrawerItem))
         .getSemanticsData();
-    expect(home.label, 'Home');
+    expect(home.label, 'Home\nTab 1 of 1');
     expect(home.tooltip, isEmpty);
     handle.dispose();
   });

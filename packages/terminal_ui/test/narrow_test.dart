@@ -144,8 +144,8 @@ void main() {
       );
     }
     // Each window keeps its name for a screen reader.
-    expect(find.bySemanticsLabel('home'), findsOneWidget);
-    expect(find.bySemanticsLabel('deploy'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^home\nTab ')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^deploy\nTab ')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

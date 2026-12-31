@@ -79,7 +79,7 @@ Future<PaintChange> _keyed(
   int times = 1,
 ]) async {
   final rest = await paintOf(tester, part, around: 0);
-  await tab(tester, times);
+  await (times == 0 ? readerFocus(tester, part) : tab(tester, times));
   return (await paintOf(tester, part, around: 0)).since(rest);
 }
 
@@ -133,7 +133,8 @@ final _pale = <String, (Widget Function(), Finder Function(), int)>{
 };
 
 /// Where one picks a place, the keyboard lights it as it lights a pale key;
-/// under a pointer it stays as it is.
+/// under a pointer it stays as it is. With 0 for the Tabs, as Tab goes to the
+/// chosen place alone.
 final _places = <String, (Widget Function(), Finder Function(), int)>{
   "a bar's place": (
     () => GlossNavigationBar(
@@ -145,7 +146,7 @@ final _places = <String, (Widget Function(), Finder Function(), int)>{
       onDestinationSelected: (_) {},
     ),
     () => find.byIcon(LucideIcons.search),
-    2,
+    0,
   ),
 };
 
