@@ -21,6 +21,7 @@ void main() {
     ScrollController? scroll,
     bool large = true,
     bool pad = false,
+    double text = 1,
   }) async {
     t.view
       ..physicalSize = (pad ? const Size(834, 1210) : const Size(402, 874)) * 3
@@ -32,6 +33,7 @@ void main() {
         home: Builder(
           builder: (context) => MediaQuery(
             data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(text),
               padding: EdgeInsets.only(top: pad ? 32 : 62, bottom: 34),
               viewPadding: EdgeInsets.only(top: pad ? 32 : 62, bottom: 34),
             ),
@@ -306,6 +308,48 @@ void main() {
           t.getRect(large('12 unread')).height,
           moreOrLessEquals(13.33, epsilon: .4),
         );
+      }
+    },
+  );
+
+  testWidgets(
+    'with larger text a large title and its subtitle grow as Apple\'s, and the bar with them',
+    (t) async {
+      double drawn(String words) {
+        final text = t.renderObject<RenderParagraph>(
+          find.descendant(
+            of: find.text(words).first,
+            matching: find.byType(RichText),
+          ),
+        );
+        return text.textScaler.scale(text.text.style!.fontSize!);
+      }
+
+      for (final (text, title, under, end) in [
+        (14 / 17, 31.0, 11.0, 125.33),
+        (19 / 17, 36.0, 13.0, 127.67),
+        (23 / 17, 40.0, 17.0, 134.33),
+        (33 / 17, 48.0, 24.0, 150.33),
+        (53 / 17, 60.0, 40.0, 181.0),
+      ]) {
+        // An iPad's are the same, and a title alone finds its room too.
+        await show(t, pad: true, text: text);
+        await show(t, subtitle: const Text('12 unread'), pad: true, text: text);
+        expect(t.takeException(), isNull);
+        final top = await show(
+          t,
+          subtitle: const Text('12 unread'),
+          text: text,
+        );
+        expect(drawn('Inbox'), moreOrLessEquals(title, epsilon: .01));
+        expect(drawn('12 unread'), moreOrLessEquals(under, epsilon: .01));
+        expect(top - 62, moreOrLessEquals(end, epsilon: .3));
+        // Both lie in the bar, one under the other.
+        final a = t.getRect(find.text('Inbox').first),
+            b = t.getRect(find.text('12 unread').first);
+        expect(a.top, greaterThanOrEqualTo(62 + 54));
+        expect(b.center.dy, greaterThan(a.center.dy + 20));
+        expect(b.bottom, lessThan(top));
       }
     },
   );

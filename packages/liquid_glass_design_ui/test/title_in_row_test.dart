@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -154,6 +155,50 @@ void main() {
     await show(t);
     expect(size(large('Walks')), 34);
   });
+
+  testWidgets('a long title over a subtitle is drawn smaller alone', (t) async {
+    const long = 'Walks along the northern coast in spring',
+        many =
+            '12 km in all, with a stop at the lighthouse and one at the mill';
+    double high(String words) => t.getRect(large(words)).height;
+    await show(t, subtitle: '12 km');
+    final (title, under) = (high('Walks'), high('12 km'));
+    // A long subtitle is cut, and the title over it stays as it is.
+    await show(t, subtitle: many);
+    expect((high('Walks'), high(many)), (title, under));
+    await show(t, title: long, subtitle: '12 km');
+    expect(high(long), inInclusiveRange(title * .6, title - 1));
+    expect(high('12 km'), under);
+    expect(
+      t.getRect(large('12 km')).bottom,
+      moreOrLessEquals(103, epsilon: .01),
+    );
+  });
+
+  testWidgets(
+    'with larger text the lines in the row grow by 4 points at the most',
+    (t) async {
+      double drawn(String words) {
+        final text = t.renderObject<RenderParagraph>(
+          find.descendant(of: large(words), matching: find.byType(RichText)),
+        );
+        return text.textScaler.scale(text.text.style!.fontSize!);
+      }
+
+      for (final (scale, more) in [
+        (.8, 0.0),
+        (19 / 17, 2.0),
+        (21 / 17, 4.0),
+        (53 / 17, 4.0),
+      ]) {
+        await show(t, scale: scale);
+        expect(drawn('Walks'), moreOrLessEquals(34 + more, epsilon: .01));
+        await show(t, scale: scale, subtitle: '12 km');
+        expect(drawn('Walks'), moreOrLessEquals(22 + more, epsilon: .01));
+        expect(drawn('12 km'), moreOrLessEquals(11 + more, epsilon: .01));
+      }
+    },
+  );
 
   testWidgets('after a button at the start it stands beside that', (t) async {
     await show(
