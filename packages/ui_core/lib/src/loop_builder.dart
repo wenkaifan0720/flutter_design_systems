@@ -29,8 +29,8 @@ import 'loop.dart';
 /// )
 /// ```
 ///
-/// Only its own layer is painted again. To repaint without a build, use a
-/// [RawLoop].
+/// Without [steps] it is a layer of its own, and only that is painted again. To
+/// repaint without a build, use a [RawLoop].
 ///
 /// {@category Motion & haptics}
 class RawLoopBuilder extends StatefulWidget {
@@ -149,6 +149,7 @@ class _RawLoopBuilderState extends State<RawLoopBuilder>
   @override
   Widget build(BuildContext context) => _Watched(
     loop: _loop,
+    smooth: widget.steps == null,
     onMoved: () => setState(() {}),
     child: widget.builder(context, _value, widget.child),
   );
@@ -159,27 +160,30 @@ class _RawLoopBuilderState extends State<RawLoopBuilder>
 class _Watched extends SingleChildRenderObjectWidget {
   const _Watched({
     required this.loop,
+    required this.smooth,
     required this.onMoved,
     required super.child,
   });
 
   final RawLoop loop;
+  final bool smooth;
   final VoidCallback onMoved;
 
   @override
   _RenderWatched createRenderObject(BuildContext context) =>
-      _RenderWatched(loop, onMoved);
+      _RenderWatched(loop, smooth, onMoved);
 
   @override
   void updateRenderObject(BuildContext context, _RenderWatched renderObject) {
     renderObject
       ..loop = loop
+      ..smooth = smooth
       ..onMoved = onMoved;
   }
 }
 
 class _RenderWatched extends RenderProxyBox implements RawPaintsNothing {
-  _RenderWatched(this._loop, this.onMoved);
+  _RenderWatched(this._loop, this._smooth, this.onMoved);
 
   VoidCallback onMoved;
 
@@ -194,9 +198,19 @@ class _RenderWatched extends RenderProxyBox implements RawPaintsNothing {
     markNeedsPaint();
   }
 
-  // A layer of its own: a frame of it doesn't paint what is round it again.
+  // Whether it has a layer of its own, so that a frame of it doesn't paint what
+  // is round it again. One with steps has few frames, and may paint on the
+  // pixels of the page.
+  bool _smooth;
+  set smooth(bool value) {
+    if (value == _smooth) return;
+    _smooth = value;
+    markNeedsCompositingBitsUpdate();
+    markNeedsPaint();
+  }
+
   @override
-  bool get isRepaintBoundary => true;
+  bool get isRepaintBoundary => _smooth;
 
   // Whether it was painted since it moved last.
   bool _painted = true;

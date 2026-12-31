@@ -88,6 +88,14 @@ void main() {
     );
   });
 
+  testWidgets('its steps can come and go', (tester) async {
+    await tester.pumpWidget(_bare(Center(child: loop())));
+    await tester.pumpWidget(_bare(Center(child: loop(steps: 7))));
+    expect(await _frames(tester), inInclusiveRange(6, 9));
+    await tester.pumpWidget(_bare(Center(child: loop())));
+    expect(await _frames(tester), greaterThan(57));
+  });
+
   testWidgets('it counts from the frame it is built in', (tester) async {
     await tester.pumpWidget(_bare(loop(into: seen)));
     await tester.pump(_second ~/ 4);
