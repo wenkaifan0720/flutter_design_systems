@@ -69,6 +69,8 @@
 
 ### Fixed
 
+- A screen reader hears a toast that is shown as a row of a held menu is chosen, such as "Moved. Undo". It was on the
+  screen, but the reader never found it.
 - A `RawBoard` stays where it is when a column is added or removed. Everything jumped to the side.
 - A tap or a screen reader reaches the text of a `RawTagInput` over the whole height of the field, up to the lines of
   tags above and below it. It was only as high as its line of text, or as the smallest tap target inside a

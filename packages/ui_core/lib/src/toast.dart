@@ -962,9 +962,12 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
               ),
           ],
         );
+    // Without toasts it is no node. One of no size, which gets its first toast
+    // while a menu or a dialog silences the page, would keep that size and stay
+    // silent after it.
     stack = Semantics(
-      container: true,
-      explicitChildNodes: true,
+      container: _shown.isNotEmpty,
+      explicitChildNodes: _shown.isNotEmpty,
       label: _shown.isEmpty
           ? null
           : widget.regionLabel ??
