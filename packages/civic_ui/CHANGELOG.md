@@ -19,6 +19,7 @@
 
 ### Fixed
 
+- A button or a row with a `CivicProgressBar` in it is a button for a screen reader. It was a progress bar.
 - In a theme with another border width the text in a `CivicSelect` starts where that in a `CivicTextField` does.
 - The options in the lists of `CivicSelect`, `CivicCombobox` and `CivicMultiSelect` start where the text in the field
   does. They were 1 px further out.

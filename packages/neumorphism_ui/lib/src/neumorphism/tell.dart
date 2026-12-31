@@ -1,11 +1,10 @@
 // Status carved into the same material: the mark and the words carry its meaning.
 
 import 'dart:math' as math;
-import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawLinearGradient;
+import 'package:ui_core/ui_core.dart' show RawLinearGradient, RawProgress;
 
 import 'chrome_metrics.dart';
 import 'controls.dart';
@@ -332,16 +331,10 @@ class NeumorphicCircularProgressIndicator extends StatelessWidget {
       t.progressIndicatorStyle,
     ], NeumorphicStatesScope.of(context));
     final box = neumorphicSizeOf(look, Size.square(size));
-    return Semantics(
-      role: progress == null
-          ? SemanticsRole.loadingSpinner
-          : SemanticsRole.progressBar,
-      label: semanticLabel ?? words.loading,
-      // Flutter's progress role requires a machine-readable numeric range.
-      minValue: progress == null ? null : '0',
-      maxValue: progress == null ? null : '100',
-      value: progress == null ? null : (progress * 100).round().toString(),
-      child: neumorphicOwnSize(
+    return RawProgress(
+      value: progress,
+      semanticLabel: semanticLabel ?? words.loading,
+      builder: (context, _) => neumorphicOwnSize(
         width: box.width,
         height: box.height,
         child: ExcludeSemantics(
@@ -525,16 +518,11 @@ class NeumorphicLinearProgressIndicator extends StatelessWidget {
     );
     return Semantics(
       container: true,
-      role: progress == null
-          ? SemanticsRole.loadingSpinner
-          : SemanticsRole.progressBar,
-      label: neumorphicStringOf(label),
-      hint: neumorphicStringOf(note),
-      minValue: progress == null ? null : '0',
-      maxValue: progress == null ? null : '100',
-      value: progress == null ? null : (progress * 100).round().toString(),
-      child: ExcludeSemantics(
-        child: quiet
+      child: RawProgress(
+        value: progress,
+        semanticLabel: neumorphicStringOf(label),
+        semanticHint: neumorphicStringOf(note),
+        builder: (context, _) => quiet
             ? bar
             : NeumorphicColumn(
                 gap: 8,

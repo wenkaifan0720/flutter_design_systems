@@ -27,6 +27,8 @@
 
 ### Fixed
 
+- A button or a row with a `NeumorphicLinearProgressIndicator` or a `NeumorphicCircularProgressIndicator` in it is a
+  button for a screen reader. It was a progress bar.
 - With a mouse the text in a `NeumorphicInputGroup` starts where that in a `NeumorphicTextField` does. It was 4 px
   further in.
 - An icon at the start of a `NeumorphicInputGroup` and the text after it are where they are in a `NeumorphicTextField`.

@@ -48,7 +48,8 @@
   and that Page Up, Page Down, Home and End move the focus in a long one, with the focused row in view. It needs ui_core
   3.24.0.
 - `progress_bar.dart` with `testProgressBars` checks that a screen reader hears the name of a progress bar and how far
-  the work is, and that in a browser it is a progress bar there too. It needs ui_core 3.24.0.
+  the work is, and that in a browser it is a progress bar there too. A button or a row with a bar in it must stay a
+  button. It needs ui_core 3.24.0.
 
 ### Changed
 

@@ -165,6 +165,35 @@ void main() {
       await tester.pumpWidget(ring(value: 0.4, words: '4 of 10 files'));
       expect(heard(tester).role, SemanticsRole.none);
       expect(heard(tester).value, '4 of 10 files');
+      // A browser takes only the number.
+      await tester.pumpWidget(ring(value: 0.4, words: '40%'));
+      expect(heard(tester).role, SemanticsRole.progressBar);
+      expect(heard(tester).value, '40');
+      semantics.dispose();
+    });
+
+    testWidgets('a hint is read with the name and the value', (tester) async {
+      addTearDown(() => debugRawWebSemanticsOverride = null);
+      final semantics = tester.ensureSemantics();
+      for (final inBrowser in [false, true]) {
+        debugRawWebSemanticsOverride = inBrowser;
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(
+          const Directionality(
+            textDirection: TextDirection.ltr,
+            child: Center(
+              child: RawProgressSemantics(
+                value: 0.4,
+                semanticLabel: 'Upload',
+                semanticHint: '3 files left',
+                child: SizedBox.square(dimension: 40),
+              ),
+            ),
+          ),
+        );
+        expect(heard(tester).label, 'Upload');
+        expect(heard(tester).hint, '3 files left');
+      }
       semantics.dispose();
     });
   });
@@ -212,6 +241,10 @@ void main() {
       final semantics = tester.ensureSemantics();
       await tester.pumpWidget(_progress(value: 0.4, semanticValue: '41'));
       expect(_node(tester).value, '41');
+      expect(_node(tester).role, SemanticsRole.progressBar);
+      // With a percent sign it is a number still.
+      await tester.pumpWidget(_progress(value: 0.4, semanticValue: '40%'));
+      expect(_node(tester).value, '40%');
       expect(_node(tester).role, SemanticsRole.progressBar);
       // Words: a plain value, as a progress bar's value is a number.
       await tester.pumpWidget(

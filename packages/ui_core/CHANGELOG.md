@@ -2,6 +2,8 @@
 
 ### Added
 
+- `semanticHint` of `RawProgress` and `RawProgressSemantics` is what a screen reader adds after the name and the
+  value, such as "3 files left".
 - In a `RawPopover` with `arrowKeyNavigation` a typed letter goes to the next item that starts with it, and letters typed
   quickly spell the start of an item. `typeToFind: false` turns it off.
 - `RawTypeToFind` does the same in a menu or a list of your own, and `RawTypedLetters` finds the row in a list of labels.
@@ -77,6 +79,8 @@
 
 ### Changed
 
+- A `RawProgress` whose `semanticValue` is a number with a percent sign, such as "40%", is a progress bar for a
+  screen reader too. It was a text.
 - `RawBackdropBlurLayer` cuts an `RRect` in the same way everywhere in a browser, as `RawClipRRect` does, so a page with
   glass of several sizes compiles fewer shader programs on the first visit.
 - In a `RawReorderableList` a screen reader hears the name of a row together with the actions that move it. Where the row

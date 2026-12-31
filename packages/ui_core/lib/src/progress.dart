@@ -90,6 +90,7 @@ class RawProgress extends StatefulWidget {
     this.maintainSize = false,
     this.semanticLabel,
     this.semanticValue,
+    this.semanticHint,
     super.key,
   }) : assert(min <= max, 'min passes max');
 
@@ -125,6 +126,10 @@ class RawProgress extends StatefulWidget {
   /// text that isn't a number, such as "4 of 10 files", it no longer calls it a
   /// progress bar.
   final String? semanticValue;
+
+  /// What a screen reader adds after the name and the value, such as "3 files
+  /// left".
+  final String? semanticHint;
 
   @override
   State<RawProgress> createState() => _RawProgressState();
@@ -168,7 +173,8 @@ class RawProgress extends StatefulWidget {
         ),
       )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
-      ..add(StringProperty('semanticValue', semanticValue, defaultValue: null));
+      ..add(StringProperty('semanticValue', semanticValue, defaultValue: null))
+      ..add(StringProperty('semanticHint', semanticHint, defaultValue: null));
   }
 }
 
@@ -265,6 +271,7 @@ class _RawProgressState extends State<RawProgress> {
       value: details.fraction,
       semanticLabel: widget.semanticLabel,
       semanticValue: widget.semanticValue,
+      semanticHint: widget.semanticHint,
       child: ExcludeSemantics(child: widget.builder(context, details)),
     );
   }
@@ -296,6 +303,7 @@ class RawProgressSemantics extends StatefulWidget {
     this.value,
     this.semanticLabel,
     this.semanticValue,
+    this.semanticHint,
     super.key,
   }) : _onPhones = false;
 
@@ -305,6 +313,7 @@ class RawProgressSemantics extends StatefulWidget {
     required this.value,
     required this.semanticLabel,
     required this.semanticValue,
+    required this.semanticHint,
   }) : _onPhones = true;
 
   /// What shows the progress.
@@ -321,6 +330,9 @@ class RawProgressSemantics extends StatefulWidget {
   /// in a browser.
   final String? semanticValue;
 
+  /// What a screen reader adds after the name and the value.
+  final String? semanticHint;
+
   final bool _onPhones;
 
   @override
@@ -332,7 +344,8 @@ class RawProgressSemantics extends StatefulWidget {
     properties
       ..add(DoubleProperty('value', value, ifNull: 'indeterminate'))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
-      ..add(StringProperty('semanticValue', semanticValue, defaultValue: null));
+      ..add(StringProperty('semanticValue', semanticValue, defaultValue: null))
+      ..add(StringProperty('semanticHint', semanticHint, defaultValue: null));
   }
 }
 
@@ -357,8 +370,12 @@ class _RawProgressSemanticsState extends State<RawProgressSemantics> {
     final web = RawWebSemantics.inBrowser;
     final value = widget.value?.clamp(0.0, 1.0);
     final words = widget.semanticValue;
-    // Flutter asserts that a progress bar's value is a number.
-    final number = value == null ? null : words ?? '${(value * 100).round()}';
+    final said = value == null ? null : words ?? '${(value * 100).round()}';
+    // Flutter asserts that a progress bar's value is a number, or one with a
+    // percent sign. A browser takes only the number.
+    final number = said == null || !said.endsWith('%')
+        ? said
+        : said.substring(0, said.length - 1);
     if ((web || widget._onPhones) &&
         !_inAnother &&
         number != null &&
@@ -370,7 +387,8 @@ class _RawProgressSemanticsState extends State<RawProgressSemantics> {
         label: widget.semanticLabel,
         minValue: '0',
         maxValue: '100',
-        value: number,
+        value: web ? number : said,
+        hint: widget.semanticHint,
         child: widget.child,
       );
     }
@@ -386,6 +404,7 @@ class _RawProgressSemanticsState extends State<RawProgressSemantics> {
           (value == null
               ? null
               : RawWidgetsLocalizations.of(context).formatPercent(value)),
+      hint: widget.semanticHint,
       child: widget.child,
     );
   }

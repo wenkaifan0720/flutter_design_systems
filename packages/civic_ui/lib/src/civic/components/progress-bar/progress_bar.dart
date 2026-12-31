@@ -76,53 +76,50 @@ class CivicProgressBar extends StatelessWidget {
       so,
       Semantics(
         container: true,
-        role: v == null
-            ? SemanticsRole.loadingSpinner
-            : SemanticsRole.progressBar,
-        label: heard,
-        value: v == null ? null : '${(v * 100).round()}',
-        minValue: v == null ? null : '0',
-        maxValue: v == null ? null : '100',
-        excludeSemantics: true,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            civicText(
-              label,
-              text.label.copyWith(color: t.textPrimary).merge(so.textStyle),
-            ),
-            const SizedBox(height: CivicSpacing.s8),
-            SizedBox(
-              height: high,
-              child: v == null
-                  ? _Sliding(
-                      track: track,
-                      bar: bar,
-                      rule: rule,
-                      outline: outline,
-                    )
-                  : CivicSpringValue(
-                      value: v,
-                      role: CivicMotionRole.state,
-                      builder: (context, at, _) => CustomPaint(
-                        painter: _Bar(
-                          from: 0,
-                          to: at.clamp(0.0, 1.0),
-                          track: track,
-                          bar: bar,
-                          rule: rule,
-                          outline: outline,
-                          rtl: Directionality.of(context) == TextDirection.rtl,
+        child: RawProgress(
+          value: v,
+          semanticLabel: heard,
+          builder: (context, _) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              civicText(
+                label,
+                text.label.copyWith(color: t.textPrimary).merge(so.textStyle),
+              ),
+              const SizedBox(height: CivicSpacing.s8),
+              SizedBox(
+                height: high,
+                child: v == null
+                    ? _Sliding(
+                        track: track,
+                        bar: bar,
+                        rule: rule,
+                        outline: outline,
+                      )
+                    : CivicSpringValue(
+                        value: v,
+                        role: CivicMotionRole.state,
+                        builder: (context, at, _) => CustomPaint(
+                          painter: _Bar(
+                            from: 0,
+                            to: at.clamp(0.0, 1.0),
+                            track: track,
+                            bar: bar,
+                            rule: rule,
+                            outline: outline,
+                            rtl:
+                                Directionality.of(context) == TextDirection.rtl,
+                          ),
                         ),
                       ),
-                    ),
-            ),
-            if (under != null) ...[
-              const SizedBox(height: CivicSpacing.s8),
-              Text(under, style: text.body.copyWith(color: t.textSecondary)),
+              ),
+              if (under != null) ...[
+                const SizedBox(height: CivicSpacing.s8),
+                Text(under, style: text.body.copyWith(color: t.textSecondary)),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
