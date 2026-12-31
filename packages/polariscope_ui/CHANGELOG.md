@@ -1,3 +1,9 @@
+## 5.10.0
+
+### Fixed
+
+- A dialog and a command palette are gone as soon as they have moved away. They stood still for a moment first.
+
 ## 5.9.0
 
 ### Added
