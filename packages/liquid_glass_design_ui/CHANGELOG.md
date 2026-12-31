@@ -51,6 +51,7 @@
 - **New: `RawHoldRegion`** tells when a button is held and let go, for a voice message that is recorded while a finger is down.
 - **An icon in a `DefaultGlassTextTone` is as faint as the words beside it.** It stayed in the full colour.
 - **`Glass` that isn't shown keeps the keyboard out too.** Tab still went to the buttons on it.
+- **A `GlassSource` has a layer of its own only while something has grown out of it**, so that a list may have one in every row.
 
 ## 1.2.0
 
