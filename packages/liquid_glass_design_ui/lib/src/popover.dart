@@ -528,7 +528,9 @@ class _GlassPopoverState extends State<GlassPopover>
     focusOnOpen: !_stays,
     blockSemantics: true,
     // A tap beside it only closes it, wherever it lands, as on an iPad: a place in the sidebar is not chosen. On its way back one counts again.
-    consumeOutsideTaps: widget.open && !covered,
+    // With a Mac's sizes a click closes it and does what it does there, as on a Mac.
+    consumeOutsideTaps:
+        widget.open && !covered && !GlassSizes.isDesktopOf(context),
     semanticLabel: widget.semanticLabel,
     placement: const RawPopoverPlacement(
       matchAnchorWidth: false,
@@ -570,9 +572,22 @@ class _GlassPopoverState extends State<GlassPopover>
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          Positioned.fill(
-            child: BesideOpen(onLeave: () => widget.onOpenChanged?.call(false)),
-          ),
+          // On a Mac only its own button is covered: a click there closes it too, and one elsewhere is the page's.
+          if (GlassSizes.isDesktopOf(context))
+            Positioned.fromRect(
+              rect: info.anchorRect.shift(-overlayOrigin(context)),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                onTap: () => widget.onOpenChanged?.call(false),
+              ),
+            )
+          else
+            Positioned.fill(
+              child: BesideOpen(
+                onLeave: () => widget.onOpenChanged?.call(false),
+              ),
+            ),
           // The glass is laid out where the safe area of what it points at starts.
           Positioned.fromRect(
             rect: (_inset - overlayOrigin(context)) & info.maxSize,
