@@ -21,6 +21,7 @@
 - In a menu and a select, letters typed quickly spell the start of an item.
 - In a `StudioToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab goes
   on to it. Before, it left the toolbar.
+- A long label on a `StudioSwipeAction` is set smaller. Before, it ran over the edge of its key.
 
 ## 5.9.0
 

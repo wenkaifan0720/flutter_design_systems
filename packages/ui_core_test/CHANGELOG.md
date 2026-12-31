@@ -12,7 +12,7 @@
 - `typed_letters.dart` with `testTypedLetters` checks that a letter typed in a menu goes to the item that starts with it.
 - `slider_keys.dart` with `testSliderKeys` checks that a slider takes the arrow keys, Page Up, Page Down, Home and End.
 - `row_actions.dart` with `testRowMoves` and `testSwipeActions` checks that a screen reader can move a row and take its
-  swipe actions, and hears the row's name with them.
+  swipe actions, and hears the row's name with them, and that a finger, a mouse and a trackpad slide the row aside.
 - `toolbar_keys.dart` with `testToolbarKeys` checks that the keyboard reaches every control in a toolbar, also beside a
   text field or a slider. It needs ui_core 3.24.0.
 - `testFieldOpensAgain` in the same library checks that a press on a combobox or a tag input opens its list again after
