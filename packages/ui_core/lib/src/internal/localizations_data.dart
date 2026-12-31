@@ -1,8 +1,9 @@
-// Generated from ui_core's translations: do not edit by hand. The words
-// ui_core shares with MaterialLocalizations and CupertinoLocalizations, and
-// the date data, come from Flutter (flutter_localizations and material_ui,
-// BSD-3-Clause), its dates and file-size units from Unicode CLDR
-// (Unicode-3.0); see THIRD_PARTY_NOTICES.
+// The texts of ui_core in each language, with its dates and numbers. This file
+// is their source: a text is changed here, by hand. The words ui_core shares
+// with MaterialLocalizations and CupertinoLocalizations, and the date data,
+// came from Flutter (flutter_localizations and material_ui, BSD-3-Clause), its
+// dates and file-size units from Unicode CLDR (Unicode-3.0); see
+// THIRD_PARTY_NOTICES.
 
 /// The text and formats of one language.
 class RawLocaleData {
