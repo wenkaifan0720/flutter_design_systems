@@ -124,6 +124,8 @@
   screen reader too. It was a text.
 - A `RawTabGroup` with another control among its tabs is still a tab bar to a screen reader, and the control is beside it.
   It was a plain group before.
+- In a browser, a clip with round ends (`RawClipRRect`, `RawClipRRect.outlineOf`, `paintInnerShadow`) and an even border
+  of a `RawBoxDecoration` are drawn with fewer shader programs, so the page stops less often. They look the same.
 
 ### Fixed
 
@@ -180,6 +182,8 @@
   1.5 pixels higher.
 - In a browser a `RawPopover` that Tab closes, the list of a `RawSelect` and a `RawMenuBar` are a menu with its items
   for a screen reader. An item says whether it is checked, and can be pressed.
+- `RawDrawAhead` waits while an app holds back its first frame. What it drew before that was lost, and the first menu
+  was as slow as without it.
 
 ## 3.23.0
 

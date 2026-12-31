@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -13,22 +14,31 @@ bool debugSteadyRounds = kIsWeb;
 /// equal corners come out different by a rounding error, so a page that scrolls needs
 /// both, for each kind of thing in the clip. The page stops while they are compiled.
 /// With this it always needs the second one. You can't see the difference.
+///
+/// It has none for corners that all differ a little: it draws a picture of such a clip,
+/// with three programs more. Sums of fractions differ so, and count as equal here. The
+/// corners of a round end become so where it lies between two pixels, unless they leave
+/// a hair between them.
 RRect steadyRound(RRect box) {
   if (!debugSteadyRounds) return box;
   final fits = box.scaleRadii(), r = fits.tlRadius;
+  bool isAsRound(Radius other) =>
+      (other.x - r.x).abs() < 1 / 256 && (other.y - r.y).abs() < 1 / 256;
   if (r.x <= 1 ||
       r.y <= 1 ||
-      fits.trRadius != r ||
-      fits.blRadius != r ||
-      fits.brRadius != r) {
+      !isAsRound(fits.trRadius) ||
+      !isAsRound(fits.blRadius) ||
+      !isAsRound(fits.brRadius)) {
     return box;
   }
-  final less = Radius.elliptical(r.x - 1 / 512, r.y);
+  final high = math.min(r.y, fits.height / 2 - 1 / 1024);
+  final full = Radius.elliptical(r.x, high);
+  final less = Radius.elliptical(r.x - 1 / 512, high);
   return RRect.fromRectAndCorners(
     fits.outerRect,
-    topLeft: r,
+    topLeft: full,
     topRight: less,
-    bottomLeft: r,
+    bottomLeft: full,
     bottomRight: less,
   );
 }
