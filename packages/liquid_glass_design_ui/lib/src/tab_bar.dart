@@ -135,7 +135,8 @@ class _DotsPainter extends CustomPainter {
 /// The chosen one lies on a mark; touched, the mark rises into a clear lens that can be pulled to another tab, and a touch on another tab calls
 /// it there. The arrows move along the tabs, Home and End go to the ends.
 ///
-/// Its words keep their size at every text size of the device, as on iOS. Where a word has no room, the tabs share the room by their words.
+/// Its words keep their size at every text size of the device, as on iOS. Where a word has no room, the tabs share the room by their words, and
+/// one that is still too long is set closer, then cut off.
 /// Needs a [GlassScope] above it.
 ///
 /// ```dart

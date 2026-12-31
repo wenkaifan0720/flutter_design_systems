@@ -154,10 +154,10 @@ void main() {
     );
   }
 
-  for (final (kind, build) in [
-    ('at the top', strip),
-    ('at the side', rail),
-    ('along the bottom', bar),
+  for (final (kind, build, width) in [
+    ('at the top', strip, 1200.0),
+    ('at the side', rail, 1200.0),
+    ('along the bottom', bar, 500.0),
   ]) {
     testWidgets('$kind: a pointer that rests on a cut name brings all of it', (
       t,
@@ -166,7 +166,7 @@ void main() {
         t,
         build([long, 'Places', 'You', 'All']),
         desk: true,
-        width: 500,
+        width: width,
       );
       final before = find.text(long, findRichText: true).evaluate().length;
       final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
