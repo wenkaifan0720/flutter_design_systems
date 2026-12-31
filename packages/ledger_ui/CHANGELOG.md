@@ -6,6 +6,8 @@
   don't have to import ui_core for it.
 - A finger or a mouse can push the knob of a `LedgerSwitch` to the other side, also in a `LedgerToggleRow`. Letting go
   past the middle turns it, and so does a quick push. A tap turns it as before.
+- `LedgerRow.selected` marks the selected row, such as the one whose page is open beside the list. It looks like the
+  current place in the sidebar, and a screen reader says that it is selected.
 
 ### Changed
 
