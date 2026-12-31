@@ -513,8 +513,14 @@ class RenderFieldWordsRoom extends RenderProxyBox implements RawPaintsNothing {
   // A press above or below the entry's line is a press on the line, across from
   // it: all that is round the line hears it, in the order it does there.
   @override
-  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
-      super.hitTest(result, position: _onLine(position) ?? position);
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    final before = result.path.length;
+    final hit = super.hitTest(result, position: _onLine(position) ?? position);
+    // A MouseRegion with `opaque: false` answers false also for what took the
+    // press in it. It is a press in the field all the same, which what is round
+    // the field hears.
+    return hit || result.path.length > before;
+  }
 
   // The spot on the entry's line across from [position], or null where the
   // press is on the line already, or is not the entry's.
