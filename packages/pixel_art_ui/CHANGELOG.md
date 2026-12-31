@@ -1,5 +1,9 @@
 ## 5.9.0
 
+### Fixed
+
+- The text in a `PixelTagInput` starts where that in a `PixelTextField` does. It was 4 px further out.
+
 ## 5.8.0
 
 ### Added

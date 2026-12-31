@@ -1,5 +1,9 @@
 ## 5.10.0
 
+### Fixed
+
+- The text in an empty `SketchTagInput` starts 14 px from the edge, like the text in a `SketchTextField`. It was 8.
+
 ## 5.9.0
 
 ### Added

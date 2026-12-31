@@ -1,5 +1,10 @@
 ## 5.13.0
 
+### Fixed
+
+- The text in a `ComicInputGroup` starts where that in a `ComicTextField` does, with every border width and density.
+  It was 2.5 px or more further in.
+
 ## 5.12.0
 
 ### Added

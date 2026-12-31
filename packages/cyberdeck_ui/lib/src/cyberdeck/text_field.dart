@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'cut.dart';
 import 'error_cap.dart';
+import 'field_inset.dart';
 import 'field_text.dart';
 import 'label.dart';
 import 'take_key.dart';
@@ -509,7 +510,7 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
           child: editable,
         );
         final inset = layered.padding(dir);
-        final pad = CyberdeckSpacing.medium + theme.density.paddingDelta / 2;
+        final pad = cyberdeckFieldInset(theme);
         final base =
             layered.backgroundColor ?? (widget.enabled ? c.well : c.disabled);
         final fill = cyberdeckStateFill(

@@ -317,7 +317,8 @@ Widget _well(
       decoration: face,
       child: Padding(
         padding: EdgeInsetsDirectional.only(
-          start: ApplianceSpacing.medium,
+          // The first figure starts where a text field's text does.
+          start: ApplianceSpacing.medium - _figureRoom,
           end: end == null ? ApplianceSpacing.medium : ApplianceSpacing.tight,
           top: ApplianceSpacing.tight,
           bottom: ApplianceSpacing.tight,
@@ -414,6 +415,9 @@ Widget _literal(BuildContext context, String literal) {
   );
 }
 
+// The space on both sides of a figure, for its light.
+const double _figureRoom = ApplianceSpacing.tight;
+
 // A figure: lit in the signal colour while it takes the typing, a finger's
 // floor high, the well's whole line its target.
 Widget _segment(BuildContext context, RawDateSegmentDetails segment) {
@@ -437,7 +441,7 @@ Widget _segment(BuildContext context, RawDateSegmentDetails segment) {
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: ApplianceSpacing.tight,
+            horizontal: _figureRoom,
             vertical: 2,
           ),
           child: Text(

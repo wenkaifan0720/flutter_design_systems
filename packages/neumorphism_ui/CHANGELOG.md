@@ -1,5 +1,10 @@
 ## 5.12.0
 
+### Fixed
+
+- With a mouse the text in a `NeumorphicInputGroup` starts where that in a `NeumorphicTextField` does. It was 4 px
+  further in.
+
 ## 5.11.0
 
 ### Added

@@ -1,5 +1,9 @@
 ## 5.10.0
 
+### Fixed
+
+- The text in a `GlossInputGroup` starts and ends 16 px from the edge, like the text in a `GlossTextField`. It was 12.
+
 ## 5.9.0
 
 ### Added

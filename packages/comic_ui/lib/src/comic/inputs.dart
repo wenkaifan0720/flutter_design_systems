@@ -809,9 +809,11 @@ class _ComicInputGroupState extends State<ComicInputGroup>
       t.components.textFieldStyle,
     ], const {});
     // As high as the frame inside its rim at most, a button with its target too.
-    final inside =
-        ComicTrack.fieldHeight(context) -
-        2 * comicBorderSide(t, look, c.darkModeLine).width;
+    final rim = comicBorderSide(t, look, c.darkModeLine);
+    final inside = ComicTrack.fieldHeight(context) - 2 * rim.width;
+    // The text starts and ends where a text field's does. The frame adds the
+    // border.
+    final edge = comicFieldTextStartAt(t) - rim.strokeInset;
     // The same space after a button with a surface as above it.
     final last = widget.trailing.lastOrNull;
     final after = comicFaceEnd(
@@ -859,8 +861,8 @@ class _ComicInputGroupState extends State<ComicInputGroup>
             padding:
                 look.padding(Directionality.of(context)) ??
                 EdgeInsetsDirectional.only(
-                  start: widget.leading.isEmpty ? 18.5 : 12,
-                  end: last == null ? 18.5 : 6,
+                  start: widget.leading.isEmpty ? edge : 12,
+                  end: last == null ? edge : 6,
                 ),
             after: after,
           ),

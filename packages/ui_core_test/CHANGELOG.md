@@ -1,5 +1,11 @@
 ## 2.14.0
 
+### Added
+
+- `testFieldHeight` also tests that the texts of all fields start on one line, in both text directions. A field with
+  an icon before its text or called `… with a tag` is left out. `ownStart` names those that start elsewhere on
+  purpose.
+
 ### Changed
 
 - `testFieldHeight` also checks that a screen reader finds a text field as high as it is drawn. `border` says how thick

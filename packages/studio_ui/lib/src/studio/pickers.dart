@@ -30,6 +30,9 @@ import 'pointer_light.dart';
 
 export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
+// The space on both sides of a figure, for its light.
+const double _figureRoom = 3;
+
 Color _ring(StudioColors c, Set<WidgetState> states) =>
     studioEdgeLight(c, states);
 
@@ -861,8 +864,9 @@ _segmentWindow(
             decoration: face,
             motion: theme.motion.lamp,
             child: Padding(
+              // The first figure starts where a text field's text does.
               padding: const EdgeInsetsDirectional.only(
-                start: StudioSpacing.small,
+                start: StudioSpacing.medium + StudioSpacing.hair - _figureRoom,
                 end: StudioSpacing.tight,
               ),
               child: Row(
@@ -911,7 +915,7 @@ _segmentWindow(
         child: Center(
           widthFactor: 1,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 3),
+            padding: const EdgeInsets.symmetric(horizontal: _figureRoom),
             child: Text(
               segment.text,
               style: figures.copyWith(

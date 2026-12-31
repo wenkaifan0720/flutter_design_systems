@@ -1,5 +1,10 @@
 ## 5.11.0
 
+### Fixed
+
+- With a mouse the text in an empty `KeycapTagInput` starts where that in a `KeycapTextField` does. It was 2 px
+  further in.
+
 ## 5.10.0
 
 ### Added

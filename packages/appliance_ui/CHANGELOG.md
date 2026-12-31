@@ -1,5 +1,10 @@
 ## 5.11.0
 
+### Fixed
+
+- The first digit in an `ApplianceDateTimePicker` starts where the text of an `ApplianceTextField` does, 12 px from
+  the edge. It was 4 px further in.
+
 ## 5.10.0
 
 ### Added

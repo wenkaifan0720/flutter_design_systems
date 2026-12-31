@@ -1,5 +1,10 @@
 ## 5.10.0
 
+### Fixed
+
+- The text in an empty `StreamlineTagInput` starts 18 px from the edge, like the text in a `StreamlineTextField`. It
+  was 16.
+
 ## 5.9.0
 
 ### Added

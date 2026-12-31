@@ -9,11 +9,15 @@ import 'button.dart';
 import 'cut.dart';
 import 'day_scroll.dart';
 import 'error_cap.dart';
+import 'field_inset.dart';
 import 'label.dart';
 import 'overlays.dart' show CyberdeckPopover;
 import 'pickers.dart' show CyberdeckCalendar;
 import 'text_field.dart';
 import 'theme.dart';
+
+// The space on both sides of a figure, for its light.
+const double _figureRoom = CyberdeckSpacing.tight;
 
 /// A field for a day and a time, such as when a meeting starts. They can be
 /// typed, or chosen in a panel with a calendar and the time.
@@ -289,7 +293,8 @@ Widget _well(
             if (wrong) cyberdeckErrorCap(context, border),
             Padding(
               padding: EdgeInsetsDirectional.only(
-                start: CyberdeckSpacing.small,
+                // The first figure starts where a text field's text does.
+                start: cyberdeckFieldInset(theme) - _figureRoom,
                 end: wrong
                     ? cyberdeckErrorCapWidth
                     : end == null
@@ -358,7 +363,7 @@ Widget _segment(BuildContext context, RawDateSegmentDetails segment) {
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: CyberdeckSpacing.tight,
+            horizontal: _figureRoom,
             vertical: CyberdeckSpacing.tight,
           ),
           child: Text(

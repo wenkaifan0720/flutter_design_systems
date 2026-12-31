@@ -15,6 +15,7 @@ import 'cut.dart';
 import 'value_error.dart';
 import 'error_field.dart';
 import 'error_cap.dart';
+import 'field_inset.dart';
 import 'field_text.dart';
 import 'label.dart';
 import 'message_under.dart';
@@ -519,8 +520,14 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
             child: Padding(
               padding:
                   entry.padding(Directionality.of(context)) ??
-                  const EdgeInsets.symmetric(
-                    horizontal: CyberdeckSpacing.medium,
+                  // At the edge of the field, as in a text field.
+                  EdgeInsetsDirectional.only(
+                    start: widget.prefix == null
+                        ? cyberdeckFieldInset(theme)
+                        : CyberdeckSpacing.medium,
+                    end: widget.suffix == null
+                        ? cyberdeckFieldInset(theme)
+                        : CyberdeckSpacing.medium,
                   ),
               child: RawTextField(
                 controller: _controller,
@@ -1226,8 +1233,8 @@ class CyberdeckSelect<T> extends StatelessWidget {
                           Padding(
                             padding:
                                 layered.padding(dir) ??
-                                const EdgeInsets.symmetric(
-                                  horizontal: CyberdeckSpacing.medium,
+                                EdgeInsets.symmetric(
+                                  horizontal: cyberdeckFieldInset(theme),
                                 ),
                             child: Row(
                               children: [

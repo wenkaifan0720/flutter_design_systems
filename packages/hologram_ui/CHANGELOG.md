@@ -1,5 +1,10 @@
 ## 5.10.0
 
+### Fixed
+
+- The text in a `HologramInputGroup`, in an empty `HologramTagInput` and in an empty `HologramMultiSelect` starts 14
+  px from the edge, like the text in a `HologramTextField`. It was 12, 8 and 12.
+
 ## 5.9.0
 
 ### Added
