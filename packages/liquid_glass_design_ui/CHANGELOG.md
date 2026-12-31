@@ -7,6 +7,10 @@
 - **With one row of a list swiped open, a swipe on another row opens that one at once.** The first swipe only closed the open row.
 - **`GlassRefreshControl` goes by the height of its list**, as iOS's: the refresh starts once the list is a fifth of its height down, and the
   spokes come in on the way there. It took 335 points of finger everywhere, too many on a phone on its side and too few on an iPad.
+- **New: `GlassDraggable`**, Flutter's `Draggable` with an iPhone's hold, look and way back: held for half a second it comes off the page, let go
+  where nothing takes it, it goes back to its place. In a `GlassContextMenu` the hold opens the menu, and as the finger goes on, the menu
+  closes and the thing goes along. A mouse carries it off at once.
+- **A list's row that is lifted by its `GlassContextMenu` takes the colour of its card along.** Its words lay on the dim alone.
 - **A finger on the knob of a `GlassSlider` or a `GlassRangeSlider` keeps it.** Pulled up or down quickly, it scrolled the page instead.
 
 ## 1.2.0
