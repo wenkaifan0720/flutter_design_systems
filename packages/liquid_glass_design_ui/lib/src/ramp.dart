@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show clampDouble, kIsWeb;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/widgets.dart';
 
@@ -204,8 +204,10 @@ abstract final class Ramp {
           1,
     );
     put(many.toDouble());
+    // One below the one before it counts as that, as with Skia, and none lies beyond the ends.
+    var last = 0.0;
     for (var k = 0; k < many; k++) {
-      put(stops?[k] ?? k / (many - 1));
+      put(last = clampDouble(stops?[k] ?? k / (many - 1), last, 1));
     }
     i += _most - many;
     for (final c in colors) {

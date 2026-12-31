@@ -45,7 +45,8 @@ void main() {
   vec4 ink = uInks[0];
   for (int i = 1; i < 64; i++) {
     if (float(i) >= uMany) break;
-    ink = mix(ink, uInks[i], clamp((t - uStops[i - 1]) / max(uStops[i] - uStops[i - 1], 1e-5), 0.0, 1.0));
+    // Counted back from the stop it goes to: where two lie in one place, the later colour begins there.
+    ink = mix(ink, uInks[i], clamp((t - uStops[i]) / max(uStops[i] - uStops[i - 1], 1e-5) + 1.0, 0.0, 1.0));
   }
   float first = among(pixel) + among(pixel * 0.5) * 0.25 + among(pixel * 0.25) * 0.0625 - 0.4922;
   frag = vec4(clamp(ink.rgb * ink.a + first / 255.0, 0.0, ink.a), ink.a) * seen;

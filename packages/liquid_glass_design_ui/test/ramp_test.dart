@@ -53,6 +53,20 @@ void main() {
       ],
       const [0, .5, .5, 1],
     ),
+    // Flutter takes it as at the one before.
+    'a stop below the one before': (
+      const [
+        Color(0xFF2060C0),
+        Color(0xFFE0D0B0),
+        Color(0xFFC02060),
+        Color(0xFF106040),
+      ],
+      const [0, .8, .2, 1],
+    ),
+    'stops beyond the ends': (
+      const [Color(0xFF102040), Color(0xFFE0D0B0), Color(0xFFC06020)],
+      const [-.5, .3, 1.4],
+    ),
     'thirteen': (
       [for (var i = 0; i <= 12; i++) Color.fromRGBO(255, 255, 255, i / 12)],
       null,
@@ -75,7 +89,7 @@ void main() {
             stops ??
             [for (var i = 0; i < colors.length; i++) i / (colors.length - 1)];
         // A step has its two sides on either side of a line that may lie half a pixel off: it isn't looked at there.
-        final step = name == 'a step';
+        final step = name == 'a step' || name == 'a stop below the one before';
         for (final (mine, flutters) in [
           (
             Ramp.linear(from, to, colors, stops),
@@ -100,6 +114,50 @@ void main() {
       });
     });
   }
+
+  // The middle of the 65th pixel lies on the step to the last digit.
+  testWidgets('ramp: on a step it has the colour Flutter has', (t) async {
+    await t.runAsync(() async {
+      await Ramp.load();
+      const at = 64.5 / 128;
+      for (final stops in const [
+        [0.0, at, at, 1.0],
+        [0.0, 1.0, at, 1.0],
+        [at, at, at, 1.0],
+      ]) {
+        const colors = [
+          Color(0xFF2060C0),
+          Color(0xFF20C060),
+          Color(0xFFC06020),
+          Color(0xFFE0E0E0),
+        ];
+        for (final (mine, flutters) in [
+          (
+            Ramp.linear(Offset.zero, const Offset(128, 0), colors, stops),
+            ui.Gradient.linear(
+              Offset.zero,
+              const Offset(128, 0),
+              colors,
+              stops,
+            ),
+          ),
+          (
+            Ramp.radial(const Offset(0, .5), 128, colors, stops),
+            ui.Gradient.radial(const Offset(0, .5), 128, colors, stops),
+          ),
+        ]) {
+          final a = await _drawn(mine), b = await _drawn(flutters);
+          for (var i = 0; i < 128 * 4; i++) {
+            expect(
+              a[i],
+              moreOrLessEquals(b[i].toDouble(), epsilon: 2),
+              reason: '$stops, at ${i ~/ 4}',
+            );
+          }
+        }
+      }
+    });
+  });
 
   // Every kind, drawn here and by Flutter, which take the same.
   final kinds = <String, List<_Make>>{
