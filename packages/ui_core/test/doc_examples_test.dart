@@ -6,6 +6,8 @@
 //
 // An example may name `controller` or `focusNode`: the caller's own, which
 // its entry makes first, as the docs say the caller does.
+import 'dart:math' as math;
+
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart' show LogicalKeyboardKey, rootBundle;
 import 'package:flutter/widgets.dart';
@@ -2330,6 +2332,7 @@ final Map<String, DocExample> _examples = {
     }),
     size: const Size(80, 40),
   ),
+  'RawLoop': (context) => const _Spinner(),
   'RawMarks': (context) => CustomPaint(
     painter: _Paints((canvas, size) {
       final marks = RawMarks();
@@ -2568,6 +2571,52 @@ class LookTooltip extends StatelessWidget {
       child: child,
     ),
   );
+}
+
+/// The example of [RawLoop], and what shows it, standing still so that the page settles.
+class SpinnerPainter extends CustomPainter {
+  SpinnerPainter(this.loop) : super(repaint: loop);
+
+  final RawLoop loop;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawArc(
+    Offset.zero & size,
+    loop.value * 2 * math.pi,
+    math.pi / 2,
+    false,
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2,
+  );
+
+  @override
+  bool shouldRepaint(SpinnerPainter old) => old.loop != loop;
+}
+
+class _Spinner extends StatefulWidget {
+  const _Spinner();
+
+  @override
+  State<_Spinner> createState() => _SpinnerState();
+}
+
+class _SpinnerState extends State<_Spinner>
+    with SingleTickerProviderStateMixin {
+  late final RawLoop _loop = RawLoop(
+    vsync: this,
+    time: const Duration(seconds: 1),
+  );
+
+  @override
+  void dispose() {
+    _loop.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(painter: SpinnerPainter(_loop), size: const Size.square(20));
 }
 
 /// A painter that draws an example.

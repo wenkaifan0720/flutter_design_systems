@@ -26,6 +26,12 @@
   did nothing on most pages until a control was focused. Put `RawPageKeys(enabled: false)` round an app to turn it off.
 - In a `RawTree` a typed letter goes to the next row in sight that starts with it, by its `labelOf`, and letters typed
   quickly spell the start of a name.
+- On macOS and iOS Command-Period closes a dialog, a sheet, a popover, a menu and an image viewer as Escape does.
+- `RawLoop` is a clock for a motion that repeats without an end, such as a spinner or a blinking caret. It asks for
+  frames only while what it moves is on the screen, not in a part that is scrolled away, in a tab that doesn't show or
+  on a page under another. With `steps` it asks for one frame for each step. In a browser, which draws the whole page
+  again for each frame, something small that turns takes 30 frames a second. `RawLoop.anyMoves` tells whether one is
+  moving now.
 
 ### Changed
 
@@ -39,6 +45,9 @@
   button. This holds for a `RawSelect`, a `RawContextMenu`, a `RawMenuBar`, a `RawSplitButton` and a `RawPopover` with
   `arrowKeyNavigation`. Tab went round among the items. With `RawPopover.tabCloses: false` it still does. In another
   popover Tab still goes round, unless `tabCloses` is true.
+- The icon of a `RawWorkMark` runs on a `RawLoop`. While work goes on it no longer asks for frames when it is out of
+  sight, and in a browser an icon of 22 pixels or less turns 30 times a second, so that a page with one on it leaves
+  a phone more rest.
 
 ### Fixed
 
