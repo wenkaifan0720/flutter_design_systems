@@ -108,9 +108,9 @@
   value and `onChangeEnd` is called once.
 - In the list of a `RawCombobox`, a `RawTagInput` and a `RawMentions` Page Up and Page Down go as many options on as can
   be seen, less one. They always went four on.
-
 - A `RawTabGroup` with another control among its tabs is still a tab bar to a screen reader, and the control is beside it.
   It was a plain group before.
+
 ### Fixed
 
 - In a browser a screen reader says the name of a slider, of both ends of a range slider, of a rating, a wheel and a

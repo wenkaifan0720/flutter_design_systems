@@ -137,6 +137,7 @@ class _Navigation {
     final found = <int, SemanticsData>{};
     around.clear();
     bool visit(SemanticsNode node) {
+      if (node.isMergedIntoParent) return true;
       final data = node.getSemanticsData();
       final i = _labels.indexWhere(data.label.contains);
       if (data.role == SemanticsRole.tab && i >= 0) {
