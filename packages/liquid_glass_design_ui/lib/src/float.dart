@@ -37,6 +37,7 @@ import 'nav.dart' show offWordsAt;
 import 'opened_by.dart' show openedByKeys;
 import 'over_all.dart';
 import 'resize.dart';
+import 'menu_icons.dart';
 import 'menu_item.dart';
 import 'menu_panels.dart';
 import 'menu_press.dart';
@@ -260,7 +261,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
   double _pressed = 1, _from = 1;
   List<GlassMenuItem> _items = const [];
 
-  bool get _enabled => widget.items.any((e) => e.label != null);
+  bool get _enabled => widget.items.any((e) => e.isRow || e.isIcons);
 
   // Gone from the page with its menu open: what was seen of both stays a moment, and fades.
   @override
@@ -290,6 +291,13 @@ class _GlassContextMenuState extends State<GlassContextMenu>
     _inside.dispose();
     _opener.dispose();
     super.dispose();
+  }
+
+  // What it shows changes with the app's rows while it is open.
+  @override
+  void didUpdateWidget(GlassContextMenu old) {
+    super.didUpdateWidget(old);
+    if (_menu.isOpen && !_going) _items = widget.items;
   }
 
   // Kept, but not shown, as a tab behind another is: nothing moves there.
@@ -1103,7 +1111,7 @@ class _LiftedState extends State<_Lifted>
   @override
   void didUpdateWidget(_Lifted old) {
     super.didUpdateWidget(old);
-    if (!widget.going) return;
+    if (!widget.going) return _renew(old.items, widget.items);
     subs = const [];
     _sub = null;
   }
@@ -1114,6 +1122,21 @@ class _LiftedState extends State<_Lifted>
     _given.dispose();
     _came.dispose();
     super.dispose();
+  }
+
+  // The rows have changed while it shows: a submenu that is open goes on with the ones in the same places.
+  void _renew(List<GlassMenuItem> was, List<GlassMenuItem> now) {
+    if (identical(was, now)) return;
+    renew(was, now);
+    for (final (i, item) in was.indexed) {
+      final key = _keys.remove(item);
+      if (key != null && i < now.length) _keys[now[i]] = key;
+    }
+    if (_sub case final sub?) {
+      final at = was.indexOf(sub);
+      _sub = at < 0 ? null : now.elementAtOrNull(at);
+      if (!(_sub?.opens ?? false)) _sub = null;
+    }
   }
 
   // Under a preview that hides part of it, also a menu whose rows all have room can be moved.
@@ -1148,6 +1171,12 @@ class _LiftedState extends State<_Lifted>
 
   void _shut() => setState(() => _sub = null);
 
+  VoidCallback? _does(GlassMenuItem e) => switch (e.onPressed) {
+    null => null,
+    final act when e.closeOnActivate => () => choose(act),
+    final act => () => stay(act),
+  };
+
   Widget _row(
     GlassMenuItem e, {
     required bool big,
@@ -1156,13 +1185,13 @@ class _LiftedState extends State<_Lifted>
     required TextStyle Function(double opacity) grey,
     bool heading = false,
   }) {
-    final more = e.items != null,
+    final more = e.opens,
         icon = big ? null : e.icon,
         act = heading
             ? _shut
-            : (more
-                  ? () => _open(e)
-                  : (e.onPressed == null ? null : () => choose(e.onPressed!)));
+            : more
+            ? () => _open(e)
+            : _does(e);
     return MenuRow(
       key: more && !heading ? _keys.putIfAbsent(e, GlobalKey.new) : null,
       label: e.label!,
@@ -1191,7 +1220,8 @@ class _LiftedState extends State<_Lifted>
     bool faded = false,
     Key? key,
   }) {
-    final checks = items.any((e) => e.checked != null);
+    final lines = menuLines(items, labels: !big),
+        checks = lines.any((e) => e.checked != null);
     // The rows scroll with the room over and under them, so that a long menu's foot is what is cut off.
     final rows = RowsScope(
       opened: widget.rows,
@@ -1204,27 +1234,37 @@ class _LiftedState extends State<_Lifted>
             : null,
         child: Padding(
           padding: const EdgeInsets.all(menuPad),
-          child: GlassRows(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (heading != null) ...[
-                  _row(
-                    heading,
-                    big: big,
-                    checks: checks,
-                    ink: ink,
-                    grey: grey,
-                    heading: true,
-                  ),
-                  MenuLine(ink: ink),
+          child: MenuArrows(
+            icons: lines.any((e) => e.isIcons),
+            child: GlassRows(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (heading != null) ...[
+                    _row(
+                      heading,
+                      big: big,
+                      checks: checks,
+                      ink: ink,
+                      grey: grey,
+                      heading: true,
+                    ),
+                    MenuLine(ink: ink),
+                  ],
+                  for (final e in lines)
+                    if (e.isRow)
+                      _row(e, big: big, checks: checks, ink: ink, grey: grey)
+                    else if (e.isDivider)
+                      MenuLine(ink: ink)
+                    else if (e.isHeading)
+                      MenuHeading(e.label!, checks: checks, grey: grey(1))
+                    else if (e.isIcons)
+                      MenuIcons(items: e.items!, ink: ink, onTap: _does)
+                    else
+                      SizedBox(height: menuIconsApart(wide: false)),
                 ],
-                for (final e in items)
-                  e.label == null
-                      ? MenuLine(ink: ink)
-                      : _row(e, big: big, checks: checks, ink: ink, grey: grey),
-              ],
+              ),
             ),
           ),
         ),
@@ -1785,14 +1825,12 @@ class MenuRow extends StatelessWidget {
     const places = MenuPlaces.phone;
     final scaler = MediaQuery.textScalerOf(context),
         size = scaler.scale(17),
-        shown = onTap == null ? color.withValues(alpha: color.a * .3) : color;
-    Widget inked(Widget Function(Color ink) build) => destructive
-        ? ColourOnGlass(
-            colour: menuRed,
-            opacity: onTap == null ? .3 : 1,
-            builder: build,
-          )
-        : build(shown);
+        shown = onTap == null ? color.withValues(alpha: color.a * .3) : color,
+        inked = menuInked(
+          ink: color,
+          destructive: destructive,
+          off: onTap == null,
+        );
     return GlassRow(
       onTap: onTap,
       child: MenuCheck(

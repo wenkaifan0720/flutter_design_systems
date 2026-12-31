@@ -81,6 +81,7 @@ class GlassMenu extends StatefulWidget {
        fade = null,
        onGone = null,
        keys = false,
+       onStayed = null,
        melts = false;
 
   /// The same, with what only this package's own parts set.
@@ -106,6 +107,7 @@ class GlassMenu extends StatefulWidget {
     this.tint,
     this.fade,
     this.onGone,
+    this.onStayed,
     this.melts = false,
     required this.child,
   });
@@ -187,6 +189,10 @@ class GlassMenu extends StatefulWidget {
   @internal
   final VoidCallback? onGone;
 
+  /// Told once a row has done what it is for that leaves the menu open.
+  @internal
+  final VoidCallback? onStayed;
+
   /// Whether the menu melts away as it folds, as a title's does whose place the field to rename it in has taken.
   @internal
   final bool melts;
@@ -221,7 +227,7 @@ class GlassMenu extends StatefulWidget {
 class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
   bool _open = false;
   bool _fromBar = false; // what it comes out of lies in a bar
-  late List<GlassMenuItem> _items = widget.items; // as they were when it opened
+  late List<GlassMenuItem> _items = widget.items; // as they were when it closed
   final _desk = MenuController();
   PointerDeviceKind? _kind; // what last pressed on it, until it asks to open
   DeskAnchor? _deskAt;
@@ -260,6 +266,12 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
     act();
   }
 
+  @override
+  void stay(VoidCallback act) {
+    act();
+    widget.onStayed?.call();
+  }
+
   void _set(bool open) {
     final kind = _kind;
     _kind = null;
@@ -291,6 +303,10 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
   @override
   void didUpdateWidget(GlassMenu old) {
     super.didUpdateWidget(old);
+    if (_open || _deskAt != null) {
+      renew(_items, widget.items);
+      _items = widget.items;
+    }
     final shown = widget.shown;
     if (shown == null || shown == old.shown) return;
     // An overlay may not open while widgets are built.

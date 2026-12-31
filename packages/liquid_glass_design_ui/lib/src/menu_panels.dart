@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
@@ -9,11 +10,12 @@ import 'change.dart' show GlassPanel;
 import 'float.dart' show MenuChevron, MenuLine, menuRed, menuWidth;
 import 'glass.dart';
 import 'menu.dart' show MenuCheck, MenuPlaces, MenuWords;
+import 'menu_icons.dart';
 import 'menu_item.dart';
 import 'row_picture.dart';
 import 'rows.dart';
 import 'submenu.dart';
-import 'tone.dart' show ColourOnGlass, GlassTextTone, glassTextStyle;
+import 'tone.dart' show GlassTextTone, glassTextStyle;
 import 'tones.dart';
 import 'unfold.dart' show UnfoldSide;
 
@@ -41,7 +43,7 @@ double menuWidthOn(BuildContext context, List<GlassMenuItem> items) {
   if (wideMenus(context)) {
     return large
         ? 343
-        : items.any((item) => item.items != null)
+        : items.any((item) => item.opens)
         ? 236
         : 224;
   }
@@ -63,6 +65,9 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
 
   /// Closes the menu and does what a row is for.
   void choose(VoidCallback act);
+
+  /// Does what a row is for that leaves the menu open.
+  void stay(VoidCallback act) => act();
 
   /// What the submenus lie on, as large as the screen.
   RenderObject? get subGround;
@@ -139,6 +144,25 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
     });
   }
 
+  /// The rows are [now] and [was] until here, while the menu shows: what is open goes on with the rows in the same places.
+  void renew(List<GlassMenuItem> was, List<GlassMenuItem> now) {
+    if (identical(was, now)) return;
+    final open = <OpenSub>[];
+    for (var depth = 0; ; depth++) {
+      for (final (i, item) in was.indexed) {
+        final key = _subRows.remove(item);
+        if (key != null && i < now.length) _subRows[now[i]] = key;
+      }
+      final sub = subs.elementAtOrNull(depth),
+          at = sub == null ? -1 : was.indexOf(sub.item);
+      if (at < 0 || at >= now.length || !now[at].opens) break;
+      open.add(subAt[depth] = sub!._as(now[at]));
+      was = sub.item.items!;
+      now = now[at].items!;
+    }
+    subs = open;
+  }
+
   /// Puts away the submenus from this one on.
   void shutSubs([int from = 0]) {
     if (from >= subs.length) return;
@@ -148,6 +172,12 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
       if (mounted && showing) asker?.requestFocus();
     });
   }
+
+  VoidCallback? _does(GlassMenuItem item) => switch (item.onPressed) {
+    null => null,
+    final act when item.closeOnActivate => () => choose(act),
+    final act => () => stay(act),
+  };
 
   Widget _row(
     BuildContext context,
@@ -160,26 +190,21 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
     required int depth,
     bool heading = false,
   }) {
-    final more = item.items != null, does = item.onPressed;
+    final more = item.opens;
     final act = heading
         ? shutSubs
         : more
         ? () => openSub(item, depth)
-        : does == null
-        ? null
-        : () => choose(does);
+        : _does(item);
     final color = item.isDestructiveAction
             ? menuRed.at(dark, strong)
             : menuInk.at(dark, strong),
         ink = act == null ? color.withValues(alpha: color.a * .3) : color;
-    // A row that destroys something has its icon and label in red, their shade following the glass.
-    Widget inked(Widget Function(Color ink) build) => item.isDestructiveAction
-        ? ColourOnGlass(
-            colour: menuRed,
-            opacity: act == null ? .3 : 1,
-            builder: build,
-          )
-        : build(ink);
+    final inked = menuInked(
+      ink: color,
+      destructive: item.isDestructiveAction,
+      off: act == null,
+    );
     final places = wide ? MenuPlaces.tablet : MenuPlaces.phone,
         k = MediaQuery.textScalerOf(context).scale(17) / 17;
     final content = ConstrainedBox(
@@ -309,8 +334,9 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
   }) {
     final ink = menuInk.at(dark, strong),
         line = wide ? MenuLine.wide(ink: ink) : MenuLine(ink: ink),
-        first = items.indexWhere((item) => item.checked == true),
-        checks = items.any((item) => item.checked != null);
+        lines = menuLines(items, labels: !largeWords(context)),
+        first = lines.indexWhere((item) => item.checked == true),
+        checks = lines.any((item) => item.checked != null);
     Widget row(GlassMenuItem item, {bool chosen = false}) => _row(
       context,
       item,
@@ -322,22 +348,33 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
       depth: depth,
       heading: item == heading,
     );
-    return GlassRows(
+    final all = GlassRows(
       child: _MenuColumn(
         side: order,
         head: heading == null ? 0 : 2,
+        upwards: menuUpwards(lines),
         children: [
           if (heading != null) ...[row(heading), line],
-          for (final (i, item) in items.indexed)
-            item.label == null
-                ? line
-                : row(
-                    item,
-                    chosen: depth == 0 && heading == null && i == first,
-                  ),
+          for (final (i, item) in lines.indexed)
+            if (item.isRow)
+              row(item, chosen: depth == 0 && heading == null && i == first)
+            else if (item.isDivider)
+              line
+            else if (item.isHeading)
+              MenuHeading(
+                item.label!,
+                wide: wide,
+                checks: checks,
+                grey: glassTextStyle(GlassTextTone.secondary, dark, strong),
+              )
+            else if (item.isIcons)
+              MenuIcons(items: item.items!, wide: wide, ink: ink, onTap: _does)
+            else
+              SizedBox(height: menuIconsApart(wide: wide)),
         ],
       ),
     );
+    return MenuArrows(icons: lines.any((item) => item.isIcons), child: all);
   }
 
   /// The submenus beside the menu, on a wider screen.
@@ -465,6 +502,10 @@ class OpenSub {
 
   /// The row's focus, where a key opened it.
   final FocusNode? asker;
+
+  // The same place with the rows that [item] has now.
+  OpenSub _as(GlassMenuItem item) =>
+      OpenSub(item, panel: panel, row: row, asker: asker);
 }
 
 /// How large a menu on a wider screen is while a submenu of it is open, and the submenu itself.
@@ -552,12 +593,13 @@ class _Beside extends SingleChildLayoutDelegate {
       safe != old.safe;
 }
 
-// A menu's rows, the first at the top, or on glass that lies above its button the first at the foot. The [head], a submenu's heading and the
-// line under it, stays at the top.
+// A menu's rows, the first at the top, or on glass that lies above its button the first at the foot, in the order of [upwards]. The [head], a
+// submenu's heading and the line under it, stays at the top.
 class _MenuColumn extends Column {
   const _MenuColumn({
     required this.side,
     required this.head,
+    required this.upwards,
     required super.children,
   }) : super(
          mainAxisSize: MainAxisSize.min,
@@ -566,20 +608,21 @@ class _MenuColumn extends Column {
 
   final UnfoldSide? side;
   final int head;
+  final List<int> upwards;
 
   @override
   RenderFlex createRenderObject(BuildContext context) =>
-      _RenderMenuColumn(side, head);
+      _RenderMenuColumn(side, head, upwards);
 
   @override
   void updateRenderObject(BuildContext context, RenderFlex renderObject) {
     super.updateRenderObject(context, renderObject);
-    (renderObject as _RenderMenuColumn).keep(side, head);
+    (renderObject as _RenderMenuColumn).keep(side, head, upwards);
   }
 }
 
 class _RenderMenuColumn extends RenderFlex {
-  _RenderMenuColumn(this._side, this._head)
+  _RenderMenuColumn(this._side, this._head, this._upwards)
     : super(
         direction: Axis.vertical,
         mainAxisSize: MainAxisSize.min,
@@ -588,12 +631,14 @@ class _RenderMenuColumn extends RenderFlex {
 
   UnfoldSide? _side;
   int _head;
+  List<int> _upwards;
 
-  void keep(UnfoldSide? side, int head) {
-    if (side == _side && head == _head) return;
+  void keep(UnfoldSide? side, int head, List<int> upwards) {
+    if (side == _side && head == _head && listEquals(upwards, _upwards)) return;
     if (attached) _side?.unheard(_turned);
     _side = side;
     _head = head;
+    _upwards = upwards;
     if (attached) side?.hear(_turned);
     markNeedsLayout();
   }
@@ -636,7 +681,7 @@ class _RenderMenuColumn extends RenderFlex {
     var y = 0.0;
     for (final (at, high) in [
       ..._rows.take(_head),
-      ...(_side!.above ? rest.reversed : rest),
+      ...(_side!.above ? [for (final i in _upwards) rest[i]] : rest),
     ]) {
       at.offset = Offset(at.offset.dx, y);
       y += high;
