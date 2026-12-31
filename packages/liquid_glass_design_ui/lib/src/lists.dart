@@ -2805,7 +2805,8 @@ class GlassListRow extends StatefulWidget {
   final Widget? additionalInfo;
 
   /// A count or a short word at the end in grey, as SwiftUI's `.badge` on a list row: unlike [additionalInfo] it stays on the title's line at
-  /// every text size. Leave it null for a count of 0, as Apple shows none.
+  /// the accessibility text sizes too, and goes under the title only where one of the title's words would break in two beside it. Leave it
+  /// null for a count of 0, as Apple shows none.
   final Widget? badge;
 
   /// A control at the end, before the [accessory]. A wide one, such as a [GlassDatePicker], goes under the title where one of the title's
@@ -3248,7 +3249,8 @@ class _RenderTitleValue extends RenderBox
 enum _RowPart { title, badge, control }
 
 // A row's words, and at their end a [badge] and a [control], each in the middle of the row's height. Where a wide control leaves the words so
-// little that one of them would break in two, it goes under them, at their start, as Apple's does at the accessibility text sizes.
+// little that one of them would break in two, it goes under them, at their start, as Apple's does at the accessibility text sizes. So does the
+// badge where it still doesn't fit then, as Apple's value of a row; Apple's own badge stays, and the word breaks.
 class _RowLine
     extends SlottedMultiChildRenderObjectWidget<_RowPart, RenderBox> {
   const _RowLine({
@@ -3258,6 +3260,9 @@ class _RowLine
     required this.foot,
     required this.gap,
     required this.slack,
+    required this.head,
+    required this.lead,
+    required this.badgeGap,
     this.under,
   });
 
@@ -3267,6 +3272,9 @@ class _RowLine
   // The room under the title's last line; how far under that line the control stands, and how much of its height is empty over and under
   // what one sees of it.
   final double foot, gap, slack;
+
+  // The room over the badge's words and before them, and how far under the title's last line they stand.
+  final double head, lead, badgeGap;
 
   // Told whether the control stands under the title.
   final _IsUnder? under;
@@ -3283,12 +3291,11 @@ class _RowLine
 
   @override
   _RenderRowLine createRenderObject(BuildContext context) =>
-      _RenderRowLine()
-        ..update(foot, gap, slack, under, Directionality.of(context));
+      _RenderRowLine()..update(this, Directionality.of(context));
 
   @override
   void updateRenderObject(BuildContext context, _RenderRowLine renderObject) =>
-      renderObject.update(foot, gap, slack, under, Directionality.of(context));
+      renderObject.update(this, Directionality.of(context));
 }
 
 // Whether a row's control stands under its title: known once the row is laid out.
@@ -3304,28 +3311,28 @@ class _RenderRowLine extends RenderBox
   // A switch, a checkbox or a button with an icon stays at the row's end at every text size.
   static const _wide = 70.0;
 
-  double _foot = 0, _gap = 0, _slack = 0;
+  double _foot = 0, _gap = 0, _slack = 0, _head = 0, _lead = 0, _badgeGap = 0;
   _IsUnder? _under;
   TextDirection _way = TextDirection.ltr;
 
-  void update(
-    double foot,
-    double gap,
-    double slack,
-    _IsUnder? under,
-    TextDirection way,
-  ) {
-    if (foot == _foot &&
-        gap == _gap &&
-        slack == _slack &&
-        under == _under &&
+  void update(_RowLine from, TextDirection way) {
+    if (from.foot == _foot &&
+        from.gap == _gap &&
+        from.slack == _slack &&
+        from.head == _head &&
+        from.lead == _lead &&
+        from.badgeGap == _badgeGap &&
+        from.under == _under &&
         way == _way) {
       return;
     }
-    _foot = foot;
-    _gap = gap;
-    _slack = slack;
-    _under = under;
+    _foot = from.foot;
+    _gap = from.gap;
+    _slack = from.slack;
+    _head = from.head;
+    _lead = from.lead;
+    _badgeGap = from.badgeGap;
+    _under = from.under;
     _way = way;
     markNeedsLayout();
   }
@@ -3370,10 +3377,9 @@ class _RenderRowLine extends RenderBox
     return longest;
   }
 
-  bool _goesUnder(double width, double badge, double control) =>
-      control > _wide &&
-      width.isFinite &&
-      width - badge - control - _between < _longestWord();
+  // Whether a word of the title breaks where what stands beside it takes [beside] of [width].
+  bool _breaks(double width, double beside) =>
+      width.isFinite && width - beside < _longestWord();
 
   Size _lay(
     BoxConstraints constraints,
@@ -3382,27 +3388,32 @@ class _RenderRowLine extends RenderBox
   ) {
     final loose = BoxConstraints(maxHeight: constraints.maxHeight);
     final badge = _badge, control = _control, title = _title;
-    final width = constraints.maxWidth,
-        badgeSize = badge == null ? Size.zero : lay(badge, loose);
+    final width = constraints.maxWidth;
+    var badgeSize = badge == null ? Size.zero : lay(badge, loose);
     var controlSize = control == null ? Size.zero : lay(control, loose);
     final under =
         control != null &&
-        _goesUnder(width, badgeSize.width, controlSize.width);
+        controlSize.width > _wide &&
+        _breaks(width, badgeSize.width + controlSize.width + _between);
     if (under && controlSize.width > width) {
       controlSize = lay(control, loose.copyWith(maxWidth: width));
     }
-    final beside =
-            badgeSize.width +
-            (control == null || under ? 0 : controlSize.width + _between),
+    final ends = control == null || under ? 0.0 : controlSize.width + _between,
+        badgeUnder = badge != null && _breaks(width, badgeSize.width + ends),
+        beside = ends + (badgeUnder ? 0 : badgeSize.width),
         room = math.max(0.0, width - beside);
+    if (badgeUnder && badgeSize.width > room + _lead) {
+      badgeSize = lay(badge, loose.copyWith(maxWidth: room + _lead));
+    }
     final titleSize = lay(
       title,
       width.isFinite ? loose.copyWith(minWidth: room, maxWidth: room) : loose,
     );
-    final line = math.max(
-      math.max(titleSize.height, badgeSize.height),
-      under ? 0.0 : controlSize.height,
-    );
+    final badgeDown = titleSize.height - _foot + _badgeGap - _head,
+        words = badgeUnder
+            ? badgeDown + badgeSize.height
+            : math.max(titleSize.height, badgeSize.height);
+    final line = math.max(words, under ? 0.0 : controlSize.height);
     final down = line - _foot + _gap - _slack,
         size = constraints.constrain(
           Size(
@@ -3420,8 +3431,14 @@ class _RenderRowLine extends RenderBox
           top ?? (height - its.height) / 2,
         ),
       );
-      place(title, titleSize, 0);
-      if (badge != null) place(badge, badgeSize, size.width - beside);
+      if (badgeUnder) {
+        final top = (height - words) / 2;
+        place(title, titleSize, 0, top);
+        place(badge, badgeSize, -_lead, top + badgeDown);
+      } else {
+        place(title, titleSize, 0);
+        if (badge != null) place(badge, badgeSize, size.width - beside);
+      }
       if (control != null) {
         place(
           control,
@@ -3882,6 +3899,9 @@ class _Row extends StatelessWidget {
                     foot: pads.bottom,
                     gap: plain ? 3.16 + .064 * (s - 28) : 8,
                     slack: slack,
+                    head: pads.top,
+                    lead: 8,
+                    badgeGap: desk ? 2 : 3.16 + .064 * (s - 28),
                     under: mayBeWrong ? isUnder : null,
                     title: Builder(
                       builder: (context) {
@@ -3944,7 +3964,7 @@ class _Row extends StatelessWidget {
                         );
                       },
                     ),
-                    // Apple's badge on a row: the subtitle's grey on the title's line, there at accessibility size 2 too.
+                    // Apple's badge on a row: the subtitle's grey on the title's line, there at accessibility size 2 too where it fits.
                     badge: badge == null
                         ? null
                         : Padding(

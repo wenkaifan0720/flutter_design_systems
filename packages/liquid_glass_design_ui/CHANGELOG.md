@@ -65,6 +65,9 @@
 - **A wide control at the end of a `GlassListRow`, such as a date or a menu picker, goes under the title where a word of the title would break in
   two beside it**, as Apple's does at the accessibility text sizes. Before, the title broke or the row ran over its edge. A switch stays at the
   end. A `GlassDatePicker` too narrow for its day draws it smaller instead of cutting it off.
+- **The `badge` of a `GlassListRow` goes under the title, too, where a word of the title would break in two beside it**, as "Lent out" beside
+  "Wheelbarrow" at twice the text size on a small phone. Apple's own badge stays there and the word breaks. A switch or an icon stays at the
+  end, as Apple's.
 
 ## 1.3.0
 
