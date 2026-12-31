@@ -172,11 +172,18 @@ void main() {
     return box.localToGlobal(Offset.zero) & box.size;
   }
 
-  // Where it is every 8 ms from now on, for [frames].
-  Future<List<Rect>> film(WidgetTester t, int frames) async {
+  // Where it is from now on for [frames] of 8 ms: after [each] of them, or after the first, every other one and the last, as on a screen that
+  // draws 60 a second.
+  Future<List<Rect>> film(
+    WidgetTester t,
+    int frames, {
+    bool each = false,
+  }) async {
     final all = <Rect>[];
-    for (var i = 0; i < frames; i++) {
-      await t.pump(const Duration(milliseconds: 8));
+    for (var i = 0; i < frames;) {
+      final by = each || i == 0 || i + 1 == frames ? 1 : 2;
+      await t.pump(Duration(milliseconds: 8 * by));
+      i += by;
       expect(t.takeException(), isNull, reason: 'frame $i');
       if (glass.evaluate().isNotEmpty) all.add(sheet(t));
     }
@@ -233,11 +240,12 @@ void main() {
         // What lies on it is laid out for its place all the way.
         set(() => open = false);
         await t.pump();
-        final back = await film(t, 80);
+        // One is looked at in every frame; the others go the same way.
+        final each = name == 'half', back = await film(t, 80, each: each);
         for (final (i, r) in back.indexed.skip(1)) {
           expect(
             (r.width - back[i - 1].width).abs(),
-            lessThan(size.width * .16),
+            lessThan(size.width * (each ? .16 : .32)),
             reason: 'frame $i',
           );
         }
@@ -249,6 +257,8 @@ void main() {
       });
     }
 
+    // The frame of its way back in which what it came out of is on the page again: the same in the light and in the dark.
+    int? home;
     for (final dark in [false, true]) {
       testWidgets(
         'nothing is gone or doubled for a frame: $what${dark ? ', dark' : ''}',
@@ -259,11 +269,15 @@ void main() {
           await t.pumpWidget(app(by: by, dark: dark));
           await t.pumpAndSettle();
           // Every frame of the way: it is drawn in its place, or where something comes out of it, or that has taken its place.
-          Future<void> watch(String way, int frames) async {
-            // Only the frames before it sets off and after it is back are read from the screen; the others are shown and not drawn.
-            bool read(int i) => way == 'out' ? i <= 5 : i >= 49;
-            final all = <int, Seen>{0: await see(t, Duration.zero)};
+          // Only the frames round the one in which it sets off or is back again are read from the screen; the others are shown and not drawn.
+          // Returns the one in which it is back.
+          Future<int?> watch(String way, int frames, (int, int)? looks) async {
+            bool read(int i) => looks != null && i >= looks.$1 && i <= looks.$2;
+            final all = <int, Seen>{
+              if (read(0)) 0: await see(t, Duration.zero),
+            };
             var empty = source(t).lent;
+            int? there;
             set(() => open = way == 'out');
             for (var i = 1; i <= frames; i++) {
               const frame = Duration(milliseconds: 8);
@@ -275,31 +289,47 @@ void main() {
               final carried =
                   find.byType(HeldBy).evaluate().isNotEmpty ||
                   words.evaluate().isNotEmpty;
-              // What is lent once a frame is drawn leaves its place in the next one.
-              if (empty) {
+              // What is lent once a frame is drawn leaves its place in the next one. What comes back is in its place at once: the pictures
+              // tell.
+              if (empty && source(t).lent) {
                 expect(carried, isTrue, reason: '$way, gone in frame $i');
               }
+              final was = empty;
               empty = source(t).lent;
+              if (was && !empty) there = i;
               if (!empty) {
                 expect(carried, isFalse, reason: '$way, twice in frame $i');
               }
             }
             // Nothing passes by before it sets off and after it is back.
             for (var i = 1; i < frames; i++) {
-              if (way == 'out' ? i > 4 : i < 50) continue;
+              if (!read(i - 1) || !read(i + 1)) continue;
               expect(
                 all[i]!.flash(all[i - 1]!, all[i + 1]!),
                 0,
                 reason: '$way, points that flash in frame $i',
               );
             }
+            return there;
           }
+
+          if (home == null) {
+            // Once without looking, to learn when it is back.
+            set(() => open = true);
+            await t.pumpAndSettle();
+            home = await watch('back', 140, null);
+            await t.pumpWidget(const SizedBox());
+            await t.pumpWidget(app(by: by, dark: dark));
+            await t.pumpAndSettle();
+          }
+          final at = home!;
 
           // The second time what is there from the first isn't built again.
           for (var time = 0; time < 2; time++) {
-            await watch('out', 24);
+            await watch('out', 24, (0, 5));
             await t.pumpAndSettle();
-            await watch('back', 90);
+            final back = await watch('back', at + 8, (at - 4, at + 6));
+            expect(back, closeTo(at, 2), reason: 'it was looked at');
             await t.pumpAndSettle();
           }
         },
@@ -338,8 +368,8 @@ void main() {
       screen(t);
       await t.pumpWidget(app(by: by));
       Future<void> run(int frames) async {
-        for (var i = 0; i < frames; i++) {
-          await t.pump(const Duration(milliseconds: 16));
+        for (var i = 0; i < frames; i += 2) {
+          await t.pump(const Duration(milliseconds: 32));
         }
       }
 
@@ -444,20 +474,24 @@ void main() {
 
         await t.tapAt(place(t).center);
         await t.pump();
+        // After the first 8 ms and every 16 from there.
         final free = await film(t, 90);
         await close();
-        for (final start in const [120, 320]) {
+        for (final start in const [120, 312]) {
           await t.tapAt(place(t).center);
           await t.pump();
-          var at = (await film(t, start ~/ 8)).length;
+          var at = start ~/ 8;
+          await t.pump(const Duration(milliseconds: 8));
+          await t.pump(Duration(milliseconds: 8 * (at - 1)));
           final from = Offset(sheet(t).center.dx, sheet(t).top + 60),
               finger = await t.startGesture(from);
           var way = 0.0;
           for (; at < 88; at += 2) {
             if (way < 256) await finger.moveBy(const Offset(0, 16));
             way = math.min(way + 16, 256);
-            final now = (await film(t, 2)).last,
-                then = free[at + 1],
+            await t.pump(const Duration(milliseconds: 16));
+            final now = sheet(t),
+                then = free[(at + 1) ~/ 2],
                 pulled = now.top - then.top;
             expect(
               pulled,
@@ -474,7 +508,7 @@ void main() {
           await finger.moveBy(const Offset(0, -300));
           await film(t, 1);
           await finger.up();
-          await film(t, 60);
+          await t.pumpAndSettle();
           expect(open, isTrue);
           expect(sheet(t), rectMoreOrLessEquals(free.last, epsilon: .6));
           await close();
@@ -484,13 +518,14 @@ void main() {
         for (final (quick, stays) in const [(false, true), (true, false)]) {
           await t.tapAt(place(t).center);
           await t.pump();
-          await film(t, 18);
+          await t.pump(const Duration(milliseconds: 8));
+          await t.pump(const Duration(milliseconds: 136));
           final finger = await t.startGesture(
             Offset(sheet(t).center.dx, sheet(t).top + 60),
           );
           var before = sheet(t);
           Future<void> smooth(int frames) async {
-            for (final r in await film(t, frames)) {
+            for (final r in await film(t, frames, each: true)) {
               expect((r.center - before.center).distance, lessThan(60));
               expect((r.width - before.width).abs(), lessThan(50));
               before = r;
@@ -599,7 +634,7 @@ void main() {
         await again.up();
         await t.pump();
         expect(open, isFalse);
-        final back = await film(t, 160);
+        final back = await film(t, 160, each: true);
         expect((back.first.center - held.center).distance, lessThan(6));
         expect((back.first.width - held.width).abs(), lessThan(6));
         for (final (i, r) in back.indexed.skip(1)) {
@@ -879,7 +914,8 @@ void main() {
         await t.pumpAndSettle();
         const beside = Offset(8, 200), frame = Duration(milliseconds: 16);
         Future<List<double>> levels(int frames) async => [
-          for (var i = 0; i < frames; i++) (await see(t, frame)).at(beside),
+          for (var i = 0; i < frames; i++)
+            (await see(t, frame, const Size(40, 240))).at(beside),
         ];
         set(() => open = true);
         final came = await levels(24);

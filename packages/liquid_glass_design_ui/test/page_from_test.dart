@@ -198,11 +198,15 @@ void main() {
     return box.localToGlobal(Offset.zero) & box.size;
   }
 
-  // Where it is every 8 ms from now on, as long as it is there.
-  Future<List<Rect>> film(WidgetTester t, int frames) async {
+  // Where it is from now on for [frames] of 8 ms, as long as it is there: after the first, the last and every [step]th of them, 2 being a screen
+  // that draws 60 a second. Building one takes 40 ms at a phone's size and four times that in a wide window. At rest it ends.
+  Future<List<Rect>> film(WidgetTester t, int frames, {int step = 2}) async {
     final all = <Rect>[];
-    for (var i = 0; i < frames; i++) {
-      await t.pump(frame);
+    for (var i = 0; i < frames;) {
+      if (i > 0 && !t.binding.hasScheduledFrame) break;
+      final by = i == 0 ? 1 : math.min(step, frames - i);
+      await t.pump(frame * by);
+      i += by;
       expect(t.takeException(), isNull, reason: 'frame $i');
       if (page.evaluate().isNotEmpty) all.add(box(t));
     }
@@ -228,7 +232,7 @@ void main() {
       ('dark', true, TextDirection.ltr, const Size(402, 874)),
       ('right to left', false, TextDirection.rtl, const Size(402, 874)),
       ('an iPad', false, TextDirection.ltr, const Size(834, 1210)),
-      ('a wide window', false, TextDirection.ltr, const Size(1440, 900)),
+      ('a wide window', false, TextDirection.ltr, const Size(1100, 700)),
     ]) {
       testWidgets('grows out of $what_ and goes back into it: $name', (
         t,
@@ -237,8 +241,10 @@ void main() {
         await t.pumpWidget(app(by: by, dark: dark, way: way));
         await t.pump(const Duration(seconds: 1));
         final from = place(t), whole = Offset.zero & size;
+        // One is looked at in every frame; the others go the same way.
+        final step = name == 'light' ? 2 : 4;
         nav.currentState!.push(what());
-        final out = await film(t, 90);
+        final out = await film(t, 90, step: step);
         expect(zooms(t), isTrue);
         expect((out.first.center - from.center).distance, lessThan(8));
         expect((out.first.width - from.width).abs(), lessThan(12));
@@ -258,9 +264,9 @@ void main() {
         expect(t.binding.transientCallbackCount, 0);
 
         nav.currentState!.pop();
-        final back = await film(t, 14);
+        final back = await film(t, 14, step: step);
         expect(source(t).lent, by != _Asks.bar);
-        back.addAll(await film(t, 160));
+        back.addAll(await film(t, 160, step: step));
         expect(
           (back.first.width - size.width).abs(),
           lessThan(size.width / 20),
@@ -397,7 +403,7 @@ void main() {
       await t.pumpWidget(app(by: by));
       await t.pump(const Duration(seconds: 1));
       nav.currentState!.push(what());
-      final out = await film(t, 40);
+      final out = await film(t, 40, step: 1);
       // From the first of them on, within a frame of a screen that draws 60 a second: a film doesn't tell when the finger came.
       int when(double wide) => 8 * out.indexWhere((r) => r.width >= wide);
       final (first, least) = all.first;
