@@ -1,4 +1,4 @@
-/// Command-Period, which closes what is open as Escape does on Apple's systems.
+/// Command-Period, which on macOS and iOS closes what is open as Escape does.
 /// Inside ui_core; not exported.
 library;
 
