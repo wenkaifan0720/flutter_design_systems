@@ -7,18 +7,14 @@ Future<bool> bring() async => false;
 /// Whether it stands between the engine and the graphics card.
 bool get on => false;
 
-/// Whether what is drawn is a dry pass.
-set dry(bool value) {}
+/// What is read back from here on is drawn ahead, until [end].
+void begin() {}
+
+/// Ends what [begin] began.
+void end() {}
 
 /// How many programs are still on their way.
 int get left => 0;
 
-/// How many are made at a time.
-int get atOnce => 1;
-set atOnce(int value) {}
-
-/// Whether none is begun while somebody touches the page.
-set yields(bool value) {}
-
-/// Tells whoever measures that all are there.
-void through() {}
+/// Takes the layer away for good.
+void out() {}

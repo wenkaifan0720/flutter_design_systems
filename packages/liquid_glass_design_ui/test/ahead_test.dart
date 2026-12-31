@@ -49,4 +49,28 @@ void main() {
     expect(all, contains(true));
     expect(all.where((soft) => soft).length, lessThan(all.length / 4));
   });
+
+  testWidgets('what is drawn ahead leaves no picture behind', (t) async {
+    final there = <Object>{};
+    ui.Picture.onCreate = there.add;
+    ui.Picture.onDispose = there.remove;
+    ui.Image.onCreate = there.add;
+    ui.Image.onDispose = there.remove;
+    addTearDown(() {
+      ui.Picture.onCreate = ui.Picture.onDispose = null;
+      ui.Image.onCreate = ui.Image.onDispose = null;
+    });
+    var drawn = 0;
+    void draw(ui.Canvas canvas) {
+      drawn++;
+      canvas.drawRect(box, ui.Paint());
+    }
+
+    await t.runAsync(() async {
+      await Ahead.drawn([draw]);
+      await Ahead.drawn([draw, draw, draw], ahead: true);
+    });
+    expect(drawn, 4);
+    expect(there, isEmpty);
+  });
 }

@@ -50,6 +50,10 @@ abstract final class WarmUp {
       ? _elsewhere(image)
       : const [];
 
+  /// Those of nearly every first page in a browser: its glass, words, icons and fills.
+  static List<WarmUpDrawing> firstPage(ui.Image image) =>
+      _inBrowser(image, first: true);
+
   // One program or two each, so that none can be felt. Metal makes a program ready for each way of blending when it is first drawn with, some
   // milliseconds on a phone, and does so for a picture beside the page as well as for the page.
   static List<WarmUpDrawing> _elsewhere(ui.Image image) {
@@ -144,7 +148,7 @@ abstract final class WarmUp {
   // whether that is the page itself.
   //
   // `site/tool/warm_up_test.mjs` tells which programs the parts draw with that none of these makes, and which that these make nothing draws with.
-  static List<WarmUpDrawing> _inBrowser(ui.Image image) {
+  static List<WarmUpDrawing> _inBrowser(ui.Image image, {bool first = false}) {
     const it = ui.Rect.fromLTWH(10.2, 10.2, 30, 15), middle = ui.Offset(18, 18);
     final fill = ui.Paint()..color = _black,
         faint = ui.Paint()..color = _half,
@@ -507,6 +511,15 @@ abstract final class WarmUp {
       onPage: true,
     );
     WarmUpDrawing pane(GlassProgram program) => beside(glass(program), program);
+
+    if (first) {
+      return [
+        pane(.lens),
+        pane(.still),
+        pane(.blur),
+        for (final draw in [_words, sign, signs, shape, row]) beside(draw),
+      ];
+    }
 
     return [
       // The longest: a lens, touched glass, and glass that flows together, as bars do from one page to the next.
