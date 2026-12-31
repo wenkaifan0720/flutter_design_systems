@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 import 'focus_shown.dart';
 import 'internal/announce.dart';
 import 'internal/cancel_key.dart';
+import 'internal/drags.dart' show SlopDragRecognizer;
 import 'internal/row_actions.dart';
 import 'localizations.dart';
 import 'pressable.dart';
@@ -108,6 +109,7 @@ class RawReorderableList<T extends Object> extends StatefulWidget {
     this.keyOf,
     this.proxyDecorator,
     this.longPressToDrag = true,
+    this.dragWithMouse = false,
     this.shrinkWrap = false,
     this.controller,
     this.padding,
@@ -148,6 +150,10 @@ class RawReorderableList<T extends Object> extends StatefulWidget {
   /// Whether a long press anywhere on an item drags it. When false, only its
   /// handle does.
   final bool longPressToDrag;
+
+  /// Whether a mouse drags an item from anywhere on it as soon as it moves, as
+  /// in an app on a Mac. When false, it does so on the handle only.
+  final bool dragWithMouse;
 
   /// Whether the list is only as high as its items, such as in a page that
   /// scrolls.
@@ -206,6 +212,14 @@ class RawReorderableList<T extends Object> extends StatefulWidget {
           value: longPressToDrag,
           ifFalse: 'longPressToDrag: false',
           defaultValue: true,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'dragWithMouse',
+          value: dragWithMouse,
+          ifTrue: 'dragWithMouse',
+          defaultValue: false,
         ),
       )
       ..add(
@@ -400,6 +414,43 @@ class _HandleDragStart extends ReorderableDragStartListener {
   );
 }
 
+// An item's drag start: a finger's long press, and a mouse that moves.
+class _ItemDragStart extends StatelessWidget {
+  const _ItemDragStart({
+    required this.index,
+    required this.longPress,
+    required this.mouse,
+    required this.child,
+  });
+
+  final int index;
+  final bool longPress, mouse;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (event) {
+      final list = SliverReorderableList.maybeOf(context);
+      if (list == null) return;
+      final MultiDragGestureRecognizer recognizer;
+      if (mouse && event.kind == PointerDeviceKind.mouse) {
+        recognizer = SlopDragRecognizer(debugOwner: this);
+      } else if (longPress) {
+        recognizer = DelayedMultiDragGestureRecognizer(debugOwner: this);
+      } else {
+        return;
+      }
+      list.startItemDragReorder(
+        index: index,
+        event: event,
+        recognizer: recognizer
+          ..gestureSettings = MediaQuery.maybeGestureSettingsOf(context),
+      );
+    },
+    child: child,
+  );
+}
+
 class _MoveIntent extends Intent {
   const _MoveIntent(this.by);
 
@@ -488,7 +539,7 @@ class _RawReorderableListState<T extends Object>
   // drag that starts on the handle, so it is disposed after its pointer is
   // up, once its drag has ended.
   void _handleStarted(MultiDragGestureRecognizer recognizer, int pointer) {
-    if (!widget.longPressToDrag) return;
+    if (!widget.longPressToDrag && !widget.dragWithMouse) return;
     final router = GestureBinding.instance.pointerRouter;
     late final VoidCallback letGo;
     void route(PointerEvent event) {
@@ -589,8 +640,13 @@ class _RawReorderableListState<T extends Object>
       mouseCursor: widget.mouseCursor,
     );
     Widget child = widget.itemBuilder(context, item, reorder);
-    if (widget.longPressToDrag) {
-      child = ReorderableDelayedDragStartListener(index: index, child: child);
+    if (widget.longPressToDrag || widget.dragWithMouse) {
+      child = _ItemDragStart(
+        index: index,
+        longPress: widget.longPressToDrag,
+        mouse: widget.dragWithMouse,
+        child: child,
+      );
     }
     return KeyedSubtree(
       key: ValueKey<Object>(key),

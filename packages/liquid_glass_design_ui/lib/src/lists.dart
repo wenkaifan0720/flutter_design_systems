@@ -659,7 +659,8 @@ class GlassSliverListSection<T extends Object> extends StatelessWidget {
 }
 
 /// A [GlassListSection] whose rows the reader puts in order, as SwiftUI's List with `onMove`: each row has a grabber of three lines at its
-/// end to drag it by, a finger that rests on a row lifts it too, and Alt with the up or down arrow moves the row the keyboard is in.
+/// end to drag it by, a finger that rests on a row lifts it too, a mouse drags it from anywhere on it, and Alt with the up or down arrow moves
+/// the row the keyboard is in.
 ///
 /// The section looks as a [GlassListSection] does: a header, the rows on a card with separators between them, words under it. A lifted row
 /// lies over the others on a soft shadow; where it will land the card opens a gap. [onReorder] gets the row's place `from` and its new place
@@ -764,6 +765,7 @@ class GlassReorderableSection<T extends Object> extends StatelessWidget {
                       onReorder: onReorder,
                       labelOf: labelOf,
                       keyOf: keyOf,
+                      dragWithMouse: true,
                       shrinkWrap: true,
                       padding: EdgeInsets.zero,
                       proxyDecorator: (child, index, animation) => _Lifted(

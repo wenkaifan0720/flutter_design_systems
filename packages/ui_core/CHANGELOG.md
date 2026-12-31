@@ -2,6 +2,7 @@
 
 ### Added
 
+- `RawReorderableList.dragWithMouse`: a mouse drags an item from anywhere on it as soon as it moves, as in an app on a Mac.
 - In a `RawPopover` with `arrowKeyNavigation` a typed letter goes to the next item that starts with it, and letters typed
   quickly spell the start of an item. `typeToFind: false` turns it off.
 - `RawTypeToFind` does the same in a menu or a list of your own, and `RawTypedLetters` finds the row in a list of labels.
