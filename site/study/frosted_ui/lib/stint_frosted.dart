@@ -23,7 +23,6 @@ part 'src/talk.dart';
 part 'src/today.dart';
 part 'src/projects.dart';
 part 'src/time.dart';
-part 'src/localizations.dart';
 
 final _faces = Future.wait([
   frostedLoadFonts(),
@@ -119,8 +118,6 @@ class _StintFrostedState extends State<StintFrosted> {
         debugShowCheckedModeBanner: false,
         locale: s.language.locale,
         supportedLocales: StintLanguage.locales,
-        localizationsDelegates: const [_WordsDelegate()],
-
         builder: (ctx, child) => StintTapTargets(
           settings: s,
           child: MediaQuery(

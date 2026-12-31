@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/semantics.dart' show SemanticsRole;
 import 'package:flutter/services.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
@@ -13,7 +12,6 @@ import 'design/theme.dart';
 part 'src/files.dart';
 part 'src/find.dart';
 part 'src/kit.dart';
-part 'src/localizations.dart';
 part 'src/parts.dart';
 part 'src/projects.dart';
 part 'src/shapes.dart';
@@ -87,10 +85,6 @@ class _AppState extends State<StintMaterialExpressive> {
         title: 'Stint',
         locale: prefs.language.locale,
         supportedLocales: StintLanguage.locales,
-        localizationsDelegates: const [
-          _StintControls(),
-          ExpressiveLocalizations.delegate,
-        ],
         onGenerateInitialRoutes: (_) => [route()],
         onGenerateRoute: (_) => route(),
         builder: (ctx, child) => StintTapTargets(

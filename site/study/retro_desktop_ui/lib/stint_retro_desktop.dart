@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/services.dart';
-import 'package:intl/date_symbol_data_local.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:retro_desktop_ui/retro_desktop_parts.dart'
     show RetroDesktopEqualRow, RetroDesktopOnHighlight, RetroDesktopPressable;
@@ -26,7 +25,6 @@ part 'src/files.dart';
 part 'src/today.dart';
 part 'src/projects.dart';
 part 'src/time.dart';
-part 'src/localizations.dart';
 
 /// Opens the standalone app and the documentation site's embed with the same
 /// text and icon faces.
@@ -104,7 +102,6 @@ class _AppState extends State<StintRetroDesktop> {
         title: 'Stint',
         locale: prefs.language.locale,
         supportedLocales: StintLanguage.locales,
-        localizationsDelegates: const [_DesktopWordsDelegate()],
         onGenerateInitialRoutes: (_) => [route()],
         onGenerateRoute: (_) => route(),
         builder: (ctx, child) => StintTapTargets(

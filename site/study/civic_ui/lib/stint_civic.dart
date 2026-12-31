@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:civic_ui/civic_parts.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:stint_core/stint_core.dart';
@@ -87,7 +86,6 @@ class _AppState extends State<StintCivic> {
         title: 'Stint',
         locale: prefs.language.locale,
         supportedLocales: StintLanguage.locales,
-        localizationsDelegates: const [_CivicWordsDelegate()],
         onGenerateInitialRoutes: (_) => [_root(home)],
         onGenerateRoute: (_) => _root(home),
         builder: (context, child) => StintTapTargets(

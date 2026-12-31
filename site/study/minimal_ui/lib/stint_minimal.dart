@@ -19,7 +19,6 @@ part 'src/files.dart';
 part 'src/today.dart';
 part 'src/projects.dart';
 part 'src/time.dart';
-part 'src/localizations.dart';
 
 /// Loads the bundled look typography before a host app mounts its study.
 Future<Widget> openStintMinimal(StintLaunch launch) async {
@@ -87,11 +86,6 @@ class _AppState extends State<StintMinimal> {
         title: 'Stint',
         locale: prefs.language.locale,
         supportedLocales: StintLanguage.locales,
-        localizationsDelegates: [
-          ..._stintControls,
-          MinimalLocalizations.delegate,
-        ],
-
         onGenerateInitialRoutes: (_) => [
           MinimalPageRoute<void>(builder: (_) => home()),
         ],
