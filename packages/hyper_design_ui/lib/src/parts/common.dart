@@ -349,7 +349,7 @@ class HyperTabRun extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FocusTraversalGroup(
-    policy: ReadingOrderTraversalPolicy(
+    policy: RawReadingOrderTraversalPolicy(
       requestFocusCallback: FocusTraversalGroup.maybeOf(context)
           ?.requestFocusCallback,
     ),

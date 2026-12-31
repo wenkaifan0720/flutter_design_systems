@@ -28,6 +28,7 @@ import 'internal/surface_focus.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'open_request.dart';
+import 'reading_order.dart';
 import 'type_to_find.dart';
 
 /// The side of its anchor that a popover opens on. [start] and [end] follow the
@@ -1871,7 +1872,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
         child: surface,
       );
     }
-    final order = ReadingOrderTraversalPolicy(
+    final order = RawReadingOrderTraversalPolicy(
       requestFocusCallback: FocusTraversalGroup.maybeOf(context)
           ?.requestFocusCallback,
     );

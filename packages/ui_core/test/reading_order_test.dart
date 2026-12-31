@@ -228,6 +228,33 @@ void main() {
     await expectWay(tester, ['more', ...names('a'), 'save']);
   });
 
+  testWidgets('a long list and a button below it in a popover', (tester) async {
+    await show(
+      tester,
+      RawPopover(
+        anchorBuilder: (context, anchor) =>
+            GestureDetector(onTap: anchor.toggle, child: const Text('Filter')),
+        overlayBuilder: (context, info) => SizedBox(
+          width: 200,
+          height: 300,
+          child: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(children: lines('a')),
+                ),
+              ),
+              stop('done', height: 40),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Filter'));
+    await tester.pumpAndSettle();
+    await expectWay(tester, [...names('a'), 'done']);
+  });
+
   testWidgets('without a scroll view it is the reading order', (tester) async {
     await show(
       tester,

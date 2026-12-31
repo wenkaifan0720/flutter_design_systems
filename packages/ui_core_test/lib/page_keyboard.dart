@@ -113,9 +113,20 @@ void testPageKeyboard({
           ],
         ),
       );
-  for (final (name, window) in [
-    ('on a phone', _window),
-    ('on a computer', const Size(1440, 900)),
+  Widget overBar(Widget body, Widget footer) => overTabBar(
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: SingleChildScrollView(child: body)),
+        footer,
+      ],
+    ),
+  );
+  for (final (name, window, make) in [
+    ('on a phone', _window, longPage),
+    ('on a computer', const Size(1440, 900), longPage),
+    ('on a phone, over a tab bar', _window, overBar),
+    ('on a computer, beside the navigation', const Size(1440, 900), overBar),
   ]) {
     testWidgets('Tab goes through a long page before its footer, $name', (
       tester,
@@ -136,7 +147,7 @@ void testPageKeyboard({
       await _show(
         tester,
         app(
-          longPage(
+          make(
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

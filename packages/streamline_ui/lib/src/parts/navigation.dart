@@ -294,7 +294,7 @@ class StreamlineScaffold extends StatelessWidget {
         StreamlineTheme.of(context).navigationStyle,
       ],
       (context) => FocusTraversalGroup(
-        policy: ReadingOrderTraversalPolicy(
+        policy: RawReadingOrderTraversalPolicy(
           requestFocusCallback: FocusTraversalGroup.maybeOf(context)
               ?.requestFocusCallback,
         ),
@@ -323,7 +323,7 @@ class StreamlineScaffold extends StatelessWidget {
       oneInk: true,
     ),
     body: FocusTraversalGroup(
-      policy: ReadingOrderTraversalPolicy(
+      policy: RawReadingOrderTraversalPolicy(
         requestFocusCallback: FocusTraversalGroup.maybeOf(context)
             ?.requestFocusCallback,
       ),
