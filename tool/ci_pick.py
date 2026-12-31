@@ -42,8 +42,10 @@ STAND_INS = ['minimal_ui', 'civic_ui', 'frosted_ui']
 PARTS = {'liquid_glass_design_ui': 10, 'material_expressive_ui': 2, 'neumorphism_ui': 2, 'comic_ui': 2,
          'polariscope_ui': 2, 'retro_desktop_ui': 2, 'package_skills': 2, 'hologram_ui': 2, 'frosted_ui': 2}
 
-# The job that makes the API docs and the archives (tool/api_docs.sh, tool/stage.sh) of all packages picked that are published.
-PUBLISHED = 'As pub.dev will serve them'
+# The jobs that make the API docs and the archives (tool/api_docs.sh, tool/stage.sh) of all packages picked that are published,
+# and the one that made both before.
+PUBLISHED = ('API docs', 'Archives')
+PUBLISHED_IN_ONE = 'As pub.dev will serve them'
 PUBLISHING = ('tool/api_docs.sh', 'tool/stage.sh', 'tool/pub_resolves.sh')
 
 # These start first, as GitHub starts a matrix in its order and the longest job decides how long the run takes.
@@ -254,7 +256,8 @@ def reads(folder):
 def untested(repository, packages):
     """Those of [packages] whose tests, in all their parts, no run has passed with the code they have at HEAD, or whose API
     docs and archive none has."""
-    tests, archives = set(packages), set(packages) & repository.published
+    tests = set(packages)
+    published = {job: tests & repository.published for job in PUBLISHED}
     for commit, jobs in runs_with(SHARED):
         passed, picked = {}, set()
         for name, green in jobs.items():
@@ -264,15 +267,22 @@ def untested(repository, packages):
             if label and green:
                 passed.setdefault((label[1], int(label[3] or 1)), set()).add(int(label[2] or 1))
         whole = {package for (package, parts), done in passed.items() if len(done) == parts}
-        # The archives of what the run picked, which is every package if it tested none. In a run from before they had a job of
-        # their own, each package's job had them.
-        served = whole if PUBLISHED not in jobs else picked or repository.published if jobs[PUBLISHED] else set()
-        same = {package for package in tests & whole | archives & served if same_code(commit, reads(repository.folders[package]))}
+
+        def passed_in(job):
+            """The packages that passed [job]: those the run picked, which is every one if it tested none."""
+            green = jobs.get(job, jobs.get(PUBLISHED_IN_ONE))
+            # In a run from before there were such jobs, each package's own made its API docs and its archive.
+            return whole if green is None else picked or repository.published if green else set()
+
+        done = {job: passed_in(job) for job in PUBLISHED}
+        maybe = (tests & whole).union(*(published[job] & done[job] for job in PUBLISHED))
+        same = {package for package in maybe if same_code(commit, reads(repository.folders[package]))}
         tests -= same & whole
-        archives -= same & served
-        if not tests | archives:
+        for job in PUBLISHED:
+            published[job] -= same & done[job]
+        if not tests.union(*published.values()):
             break
-    return tests | archives
+    return tests.union(*published.values())
 
 
 def site_tested():

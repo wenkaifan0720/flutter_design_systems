@@ -4,9 +4,11 @@
 //
 //     dart tool/test_package.dart packages/minimal_ui [packages/minimal_ui/example ...] [--jobs 2] [--entries 6]
 //                                 [--part 1/2] [--record] [flutter test's own arguments]
+//     dart tool/test_package.dart --browser packages/ui_core [packages/ui_core/example ...] [flutter test's own arguments]
 //
 // The files stay as they are: `flutter test` in the package runs the same tests, each file by itself. Those for a browser
-// alone are left out here, as there. A folder without tests is passed over.
+// alone, `@TestOn('browser')`, are left out here, as there; --browser runs them, and only them, in Chrome, and fails, too,
+// when one of them ran no test. A folder without tests is passed over.
 //
 // Files share a program where the folder's dart_test.yaml names the tag `alone`: there they are written for it. Elsewhere
 // each file has one of its own. A file tagged `@Tags(['alone'])` keeps its own, too: it has to come first, as one that
@@ -36,6 +38,7 @@ void main(List<String> arguments) async {
     for (final n in (option('--part') ?? '1/1').split('/')) int.parse(n),
   ];
   final record = rest.remove('--record');
+  final browser = rest.remove('--browser');
   final folders = [
     for (final path in rest.takeWhile((argument) => !argument.startsWith('-')))
       _Folder(Directory(path).absolute.uri),
@@ -44,6 +47,13 @@ void main(List<String> arguments) async {
   if (folders.isEmpty || part < 1 || part > parts || record && parts > 1) {
     stderr.writeln('See the head of tool/test_package.dart.');
     exitCode = 64;
+    return;
+  }
+  if (browser) {
+    for (final folder in folders) {
+      final code = await folder.runInBrowser(own);
+      if (code != 0) exitCode = code;
+    }
     return;
   }
   final all = [
@@ -111,16 +121,19 @@ class _Folder {
       File.fromUri(file).existsSync() &&
       File.fromUri(file).readAsStringSync().contains(what);
 
-  List<File> files() {
+  /// Its test files, or those for a [browser] alone.
+  List<File> files({bool browser = false}) {
     final folder = Directory.fromUri(tests);
     return [
       if (folder.existsSync())
         for (final file in folder.listSync(recursive: true).whereType<File>())
           if (file.path.endsWith('_test.dart') &&
-              !_names(file.uri, RegExp(r"@TestOn\('browser'\)")))
+              _names(file.uri, _forBrowser) == browser)
             file,
     ]..sort((a, b) => a.path.compareTo(b.path));
   }
+
+  static final _forBrowser = RegExp(r"^@TestOn\('browser'\)", multiLine: true);
 
   bool isAlone(File file) =>
       !shared || _names(file.uri, RegExp(r"@Tags\(\[[^\]]*'alone'"));
@@ -272,6 +285,81 @@ class _Folder {
       files.fold(0.0, (sum, file) => sum + time(file)),
       'build/test_entries/$name',
     );
+  }
+
+  /// Runs its files for a browser in Chrome.
+  Future<int> runInBrowser(List<String> own) async {
+    final left = {for (final file in files(browser: true)) _name(file)};
+    if (left.isEmpty) {
+      stdout.writeln('$_path: no tests for a browser');
+      return 0;
+    }
+    final build = Directory.fromUri(root.resolve('build/browser_tests/'))
+      ..createSync(recursive: true);
+    final report = File.fromUri(build.uri.resolve('run.json'));
+    if (report.existsSync()) report.deleteSync();
+    final run = await Process.start(
+      'flutter',
+      [
+        'test',
+        '--no-pub',
+        '--platform',
+        'chrome',
+        '--file-reporter',
+        'json:${report.path}',
+        ...own,
+        ...left,
+      ],
+      workingDirectory: root.toFilePath(),
+      environment: {
+        if (Platform.isLinux &&
+            !Platform.environment.containsKey('CHROME_EXECUTABLE'))
+          'CHROME_EXECUTABLE': _chromeWithWebGL(build),
+      },
+      mode: ProcessStartMode.inheritStdio,
+    );
+    final code = await run.exitCode;
+    if (report.existsSync()) {
+      final suites = <int, String>{};
+      final tests = <int, String>{};
+      for (final line in report.readAsLinesSync()) {
+        switch (jsonDecode(line)) {
+          case {
+            'type': 'suite',
+            'suite': {'id': final int id, 'path': final String path},
+          }:
+            suites[id] = path;
+          case {
+            'type': 'testStart',
+            'test': {'id': final int id, 'suiteID': final int suite},
+          }:
+            tests[id] = suites[suite] ?? '';
+          case {
+            'type': 'testDone',
+            'testID': final int id,
+            'hidden': false,
+            'skipped': false,
+          }:
+            left.removeWhere((name) => tests[id]!.endsWith('/$name'));
+        }
+      }
+    }
+    for (final name in left) {
+      stdout.writeln('No test of $_path/$name was run.');
+    }
+    return code == 0 && left.isNotEmpty ? 1 : code;
+  }
+
+  /// A start of Chrome that has WebGL without a graphics chip, too, as on GitHub: Flutter hands no flag on to the browser.
+  static String _chromeWithWebGL(Directory folder) {
+    final script = File.fromUri(folder.uri.resolve('chrome.sh'))
+      ..writeAsStringSync(
+        '#!/bin/sh\n'
+        r'exec google-chrome --enable-unsafe-swiftshader "$@"'
+        '\n',
+      );
+    Process.runSync('chmod', ['+x', script.path]);
+    return script.path;
   }
 
   /// Names what failed in [run], by the file it stands in, with the command that runs it alone, and keeps how long each
