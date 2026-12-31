@@ -1110,7 +1110,7 @@ void markLargeTitle(ScrollController controller, bool on) =>
 /// A page that comes in from the trailing side over the one before, which moves back by .3 of the way and darkens a little; going back
 /// does the reverse, and a finger can take it back: from the leading edge over whatever lies there, and from anywhere on the page where nothing
 /// under the finger wants to go that way. As Apple's push and back swipe measure: the page comes on a critically damped spring of 21.7 a
-/// second; under a finger it follows one to one, and when the finger lets go it finishes from 200 points on (half of a phone) or when thrown (300 points a second),
+/// second; under a finger it follows one to one, and when the finger lets go it finishes from 200 points on (half of a phone) or when thrown (750 points a second),
 /// else it goes back, on a spring of 23 a second at .88 of critical damping that carries the finger's speed. The page beneath dims by .1 of the way and a soft shadow lies along the new page's edge. On its way the page has the
 /// screen's round corners where Flutter knows them, as on Android 12 and later. On an iPhone it doesn't: there the app gives them with
 /// [MediaQueryData.applyDisplayCornerRadii], and the README has the few lines that ask iOS for the radius. With Reduce Motion it
@@ -1397,9 +1397,10 @@ class GlassPageRoute<T> extends PageRoute<T> {
     if (!_held) return;
     final c = controller!;
     // Far enough, or thrown, it goes; else it comes back. On an iPhone 402 wide, Apple's page came back from 188 points, went or came back
-    // from 208 and went from 248 on; on an iPad 834 wide it came back from 137 and went from 191 on. So 200 points, half of a phone.
+    // from 208 and went from 248 on; on an iPad 834 wide it came back from 137 and went from 191 on. So 200 points, half of a phone. Pulled
+    // by 100 points, on both it came back at 400 to 700 points a second and went at 850 and 1,000.
     final far = (1 - c.value) * width > math.min(width / 2, 200),
-        go = !lost && (speed > 300 || (speed > -300 && far)),
+        go = !lost && (speed > 750 || (speed > -300 && far)),
         sim = SpringSimulation(_release, c.value, go ? 0 : 1, -speed / width);
     _letGo(go: go);
     if (go) {

@@ -62,6 +62,10 @@
 - **A page goes on when the finger has stood still for a moment before it lifts**, up to .13 s, and as far as without that. It stopped dead
   after .04 s, which a browser on a busy phone often takes between the last move and the lift.
 - **A `GlassContextMenu` opens when the finger goes after .43 s**, as on an iPhone. From there to half a second it was a tap.
+- **A short pull takes a page back only when it is a throw**, of 750 points a second as on an iPhone and an iPad. At 300 a page went back that
+  one had only touched sideways.
+- **Something carried over a list that moves on is taken by what comes under the finger.** It had to be moved once more there.
+- **A screen reader outlines a page's title and a list's heading where their words are.** The outline went round the whole page or section.
 - **In a bar a menu opens under a finger that rests .18 s on its button**, as on an iPhone, where only what scrolls waits longer to see whether
   the touch is a scroll. It took .33 s there too.
 - **A hold in a text field without the keyboard puts the cursor where the finger is**, as on an iPhone. It marked the word, and the next letter

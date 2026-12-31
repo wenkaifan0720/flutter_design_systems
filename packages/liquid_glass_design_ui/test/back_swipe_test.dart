@@ -283,6 +283,9 @@ void main() {
     testWidgets('it goes when it is thrown', (t) async {
       await push(t, list);
       await t.pumpAndSettle();
+      // At 570 points a second it comes back, at 940 it goes.
+      await pull(t, const Offset(120, 420), 100, frames: 11, rest: 0);
+      expect(find.text('First'), findsNothing);
       await pull(t, const Offset(120, 420), 90, frames: 6, rest: 0);
       expect(find.text('First'), findsOneWidget);
     });

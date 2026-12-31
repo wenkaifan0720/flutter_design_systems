@@ -104,6 +104,7 @@ simulator.
 | `GlassBouncingScrollPhysics._quick` | b4_m, b5_rfphone, b5_frpad, b5_rfL |
 | `GlassPageRoute` | k_swipe |
 | `GlassPageRoute._swipeable` | k_swipe; its `maxFlingVelocity` lets through the thrown page, which leaves at about 9,300 points a second there |
+| `GlassPageRoute._dragEnd` | iOS 27.2 simulator, the touch probe's backs4, backs5, backspeed, backspeed2 and padquick, 45 pulls on 31 December 2026: let go at rest a page goes from 200 points on; pulled by 100 points it comes back at 400 to 700 points a second and goes at 850 and 1,000, on an iPhone and an iPad alike |
 | `GlassHost.build`, the system bars' style | native_ios_phone/00_today_light, 01_today_dark (the phone in the page's own mode; in the other one iOS draws the signs as the app says, so it is told); native_android_phone/00_today_light (Android's white icons on a light page without one) |
 
 ### background_extension.dart
@@ -1181,6 +1182,7 @@ part Apple doesn't make, from our own sketches.
 | type.dart | `systemLetterSpacing` between and past them | Ours: a straight line between two printed sizes, and from 54 points to the table's 0 at 80, within .05 of the values it prints there |  |
 | type.dart | 17 and 28 in `SystemTextStyle.getTextStyle` | Ours, measured: with Flutter's public `FontVariation.opticalSize` the same words come out within .6 points of Apple's width at 13 sizes from 11 to 34 points, regular and bold; the letters don't change under 17 points or over 28. That the letterforms follow the size is on the same page ("dynamic optical sizes") | typ_reg, typ_bold |
 | type.dart | `SystemTextStyle.nameFor` | Ours, measured on iOS 27.2 and macOS 27.3 at 11 to 34 points, regular and bold, against `NSAttributedString.size`: with the font named, Hebrew is within .1 % of Apple's width (12.5 % narrower to 5.6 % wider without) and Arabic within 1 % (1 to 10 % narrower). Chinese is 0.5 to 9 % wider without the name, Japanese 1.8 to 8 %, large words most: Apple sets their letters closer together the larger they are, and Flutter gives one spacing to all letters of a style, Latin ones too, so they stay as they are | type_rtl |
+| unfold.dart | `_rests` | Apple's: a finger on a menu's button that goes after .15 s opens nothing in a bar and after .16 s does; in what scrolls nothing at .30 and it opens at .32. Ours waits .18 and .33 | iOS 27.2 simulator, the touch probe's menuwait, menuwait2 and menuwait3, 37 holds, 31 December 2026 |
 | unfold.dart | `_long` | Code: a time long past, for a menu that has not moved yet |  |
 | unfold.dart | `_lag`, `_lagBack`, `_small`, `_wait`, `_back` | Apple's: a menu opens 35 ms after it is asked, from .77 x .92 of its button (a fit) | k_menu2 |
 | unfold.dart | the foot of a menu over a button that is nearer to it than 16 | Apple's: the find field's menu goes down to 1.3 under the field, 13 over the keyboard, where a menu elsewhere keeps 16 from it | fedit_menu |
