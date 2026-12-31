@@ -230,9 +230,7 @@ final Map<String, DocExample> _examples = {
   'RawControlActions': (context) => RawControlActions(
     onLongPress: () => debugPrint('the menu opens'),
     onLongPressHint: 'Show menu',
-    actions: {
-      const CustomSemanticsAction(label: 'Copy'): () => debugPrint('copied'),
-    },
+    actions: {const .new(label: 'Copy'): () => debugPrint('copied')},
     child: RawButton(
       onPressed: () => debugPrint('opened'),
       builder: (context, states, child) => child!,
