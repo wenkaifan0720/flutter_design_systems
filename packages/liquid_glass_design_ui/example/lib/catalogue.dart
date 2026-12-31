@@ -430,7 +430,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
 
   // Navigation.
   int _shelfNo = 0, _stayNo = 0, _pageNo = 4;
-  bool _inspecting = false;
+  bool _inspecting = false, _sharedShow = true, _collectionsShow = true;
   GlassSplitColumns _columns = GlassSplitColumns.all,
       _pictureColumns = GlassSplitColumns.all;
   int _walkNo = 0;
@@ -2239,6 +2239,9 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                             ),
                             GlassSidebarSection(
                               title: const Text('Collections'),
+                              expanded: _collectionsShow,
+                              onExpansionChanged: (show) =>
+                                  setState(() => _collectionsShow = show),
                               items: [
                                 for (final (i, name) in kept.indexed)
                                   GlassSidebarItem(
@@ -2368,8 +2371,8 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                         value: _shelfNo,
                         onChanged: (shelf) => setState(() => _shelfNo = shelf),
                         brightness: b,
-                        sections: const [
-                          GlassSidebarSection(
+                        sections: [
+                          const GlassSidebarSection(
                             items: [
                               GlassSidebarItem(
                                 value: 0,
@@ -2384,8 +2387,11 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                             ],
                           ),
                           GlassSidebarSection(
-                            title: Text('Shared'),
-                            items: [
+                            title: const Text('Shared'),
+                            expanded: _sharedShow,
+                            onExpansionChanged: (show) =>
+                                setState(() => _sharedShow = show),
+                            items: const [
                               GlassSidebarItem(
                                 value: 2,
                                 icon: _Icon(_Glyph.person),

@@ -39,6 +39,8 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 - `Widget? title`: Its heading; none when null.
 - `required List<GlassSidebarItem<T>> items`: Its places, in reading order.
+- `bool expanded = true`: Whether its places show, where `onExpansionChanged` lets a person fold them.
+- `ValueChanged<bool>? onExpansionChanged`: Called with the new state when a person folds the section or opens it: by a press anywhere on its heading, by the arrow keys on it or by a screen reader.
 
 Used with it: [`GlassBarItem`](bars.md), [`GlassNavigationBar`](app-bar.md), [`GlassSplitView`](app-and-page.md).
 
