@@ -45,6 +45,8 @@
   as the row, and nothing in the row moves as it comes. It pushed the control aside and touched the row's line.
 - **In Chrome, too, an app has its shaders ready beside a spinner or a work mark that never rests**, as since 1.2.0 in Safari. On a page with one
   the first menu stood still for about half a second, measured in Chrome on a Mac.
+- **On an iPhone and an iPad one line of words stands on the same pixel as Apple's**, in a button, a bar, a field and a segmented control. It could
+  be a pixel too high or too low there, as Flutter draws letters up to half a point beside the baseline it tells.
 
 ## 1.3.0
 
