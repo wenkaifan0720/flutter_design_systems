@@ -1128,6 +1128,16 @@ abstract class StudioKit {
     required WidgetBuilder builder,
   });
 
+  /// The same out of a key that is a [sign] alone, where the window has no room for
+  /// words, with a [badge] as [signButton] has it; null: a sheet comes instead.
+  Widget? signPanel(
+    BuildContext context,
+    StudioSign sign,
+    String label, {
+    (int, String)? badge,
+    required WidgetBuilder builder,
+  }) => null;
+
   // A talk.
 
   /// How wide a talk's column is.
