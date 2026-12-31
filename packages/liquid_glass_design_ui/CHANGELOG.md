@@ -114,6 +114,10 @@
   place as the menu folded back.
 - **After Escape the keyboard is on the button of the menu that it closed**, also where a finger had opened it and nothing had the keyboard
   before. It was nowhere.
+- A click on a `GlassDraggable` no longer lifts it. With a mouse it was carried off as soon as the button came down; now the pointer has to go three
+  points first, as on a Mac.
+- Two fingers on a trackpad take a page that grew out of a card or a button (`GlassPageRoute.from`) back from where it is. It jumped, by as far
+  as the pointer was from where it had last been pressed.
 
 ## 1.2.0
 
@@ -286,10 +290,6 @@ Look at these in your app after the update.
 
 ### Fixed
 
-- A click on a `GlassDraggable` no longer lifts it. With a mouse it was carried off as soon as the button came down; now the pointer has to go three
-  points first, as on a Mac.
-- Two fingers on a trackpad take a page that grew out of a card or a button (`GlassPageRoute.from`) back from where it is. It jumped, by as far
-  as the pointer was from where it had last been pressed.
 - **A page that comes in covers the one before it**, also where it has no background of its own: the app's page colour comes with it. The old page
   showed through until the new one stood still.
 - **A page of cards takes far less work to draw as it scrolls.** The soft shadow under a `GlassCard` and under a search field in a page was
