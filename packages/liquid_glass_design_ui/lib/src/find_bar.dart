@@ -1229,7 +1229,7 @@ class _Bar extends StatelessWidget {
                     opacity: .5,
                     builder: (ink) => CustomPaint(
                       size: Size.square((desk ? 11 : 14) * scale),
-                      painter: _Pencil(ink),
+                      painter: PencilPainter(ink),
                     ),
                   ),
                 ),
@@ -1372,9 +1372,12 @@ class _Ink extends StatelessWidget {
   );
 }
 
-class _Pencil extends CustomPainter {
-  const _Pencil(this.ink);
+/// A pencil, as a find bar's replacement and a title's Rename show it. Not exported.
+class PencilPainter extends CustomPainter {
+  /// Draws it in [ink].
+  const PencilPainter(this.ink);
 
+  /// What it is painted with.
   final Paint ink;
 
   @override
@@ -1407,7 +1410,7 @@ class _Pencil extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Pencil old) =>
+  bool shouldRepaint(PencilPainter old) =>
       old.ink.color != ink.color || old.ink.blendMode != ink.blendMode;
 }
 

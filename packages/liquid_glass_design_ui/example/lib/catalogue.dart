@@ -354,6 +354,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
   // Fields.
   final _name = TextEditingController(text: 'Mira Okafor');
   double _guests = 2, _nights = 3, _people = 2;
+  String _titled = 'Coast trip';
   double? _price = 84.5;
   List<String> _tokens = const ['Lisbon', 'Mira'];
   String? _town = 'Lisbon';
@@ -405,6 +406,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
   double _sheetHeight = .5;
   bool _pageAnswers = false, _sheetStays = false;
   String _order = 'Name'; // what Sort by is set to
+  final _shown = {'Names'}; // what is checked under Show in the menu
   int _toasts = 0;
 
   // Controls: checkboxes, radio buttons, stars.
@@ -2727,7 +2729,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
           ),
           _Tile(
             'Menu',
-            'Opens out of its button after a tap, or while a finger holds it.',
+            'Opens out of its button after a tap, or while a finger holds it. A check under Show leaves it open.',
             (photo) => Wrap(
               spacing: 16,
               runSpacing: 12,
@@ -3119,6 +3121,64 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
             ),
             stage: false,
             off: 'bar search',
+          ),
+          _Tile(
+            'A title with a menu',
+            'The disc after the title says that it opens a menu. Rename puts a field in its place: Return or a press beside it keeps the new name, Escape the old one.',
+            (photo) => ClipRRect(
+              borderRadius: BorderRadius.circular(26),
+              child: SizedBox(
+                height: 280,
+                child: MediaQuery.removePadding(
+                  context: context,
+                  removeTop: true,
+                  removeBottom: true,
+                  removeLeft: true,
+                  removeRight: true,
+                  child: GlassScope(
+                    child: ColoredBox(
+                      color: look.page,
+                      child: Stack(
+                        children: [
+                          placeList(_places),
+                          GlassNavigationBar(
+                            title: Text(_titled),
+                            scrollEdgeColor: look.page,
+                            brightness: b,
+                            titleMenu: [
+                              GlassMenuItem(
+                                label: 'Duplicate',
+                                onPressed: () =>
+                                    setState(() => _titled = '$_titled copy'),
+                              ),
+                            ],
+                            rename: GlassRename(
+                              name: _titled,
+                              onRenamed: (name) =>
+                                  setState(() => _titled = name),
+                            ),
+                            trailing: [
+                              GlassButtonGroup(
+                                kind: k,
+                                brightness: b,
+                                items: [
+                                  GlassBarItem(
+                                    icon: const _Icon(_Glyph.search),
+                                    semanticLabel: 'Search',
+                                    onPressed: () {},
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            stage: false,
           ),
           _Tile(
             'Stepper',
@@ -5652,16 +5712,24 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
   ];
 
   List<GlassMenuItem> get _menuItems => [
-    GlassMenuItem(
-      label: 'Share',
-      icon: const _Icon(_Glyph.share),
-      onPressed: () {},
-    ),
-    GlassMenuItem(
-      label: 'Duplicate',
-      icon: const _Icon(_Glyph.plus),
-      onPressed: () {},
-    ),
+    GlassMenuItem.icons([
+      GlassMenuItem(
+        label: 'Share',
+        icon: const _Icon(_Glyph.share),
+        onPressed: () {},
+      ),
+      GlassMenuItem(
+        label: 'Duplicate',
+        icon: const _Icon(_Glyph.plus),
+        onPressed: () {},
+      ),
+      GlassMenuItem(
+        label: 'Like',
+        icon: const _Icon(_Glyph.heart),
+        checked: _liked,
+        onPressed: () => setState(() => _liked = !_liked),
+      ),
+    ]),
     GlassMenuItem.submenu(
       label: 'Move to',
       icon: const _Icon(_Glyph.list),
@@ -5675,6 +5743,17 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
       icon: _Icon(_Glyph.pen),
       onPressed: null,
     ),
+    const GlassMenuItem.heading('Show'),
+    for (final what in const ['Names', 'Dates'])
+      GlassMenuItem(
+        label: what,
+        checked: _shown.contains(what),
+        closeOnActivate: false,
+        onPressed: () => setState(
+          () => _shown.contains(what) ? _shown.remove(what) : _shown.add(what),
+        ),
+      ),
+    const GlassMenuItem.divider(),
     GlassMenuItem(
       label: 'Delete',
       icon: const _Icon(_Glyph.trash),

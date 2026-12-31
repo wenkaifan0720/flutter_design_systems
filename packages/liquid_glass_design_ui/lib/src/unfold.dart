@@ -30,6 +30,7 @@ import 'group.dart';
 import 'hover.dart';
 import 'keyboard_gate.dart';
 import 'laws.dart';
+import 'menu_press.dart';
 import 'motion.dart';
 import 'over_all.dart';
 import 'page.dart';
@@ -912,6 +913,7 @@ class GlassUnfold extends StatefulWidget {
     required this.child,
   }) : _asPopover = false,
        button = true,
+       pressed = false,
        pane = false,
        bare = false,
        framed = false,
@@ -962,6 +964,7 @@ class GlassUnfold extends StatefulWidget {
   }) : openShape = openShape ?? const GlassShape.rounded(34),
        _asPopover = openShape == null,
        button = false,
+       pressed = false,
        pane = true,
        bare = false,
        framed = false,
@@ -993,6 +996,7 @@ class GlassUnfold extends StatefulWidget {
     this.margin = 14,
     this.semanticLabel,
     this.button = true,
+    this.pressed = false,
     this.pane = false,
     this.bare = false,
     this.framed = false,
@@ -1087,6 +1091,10 @@ class GlassUnfold extends StatefulWidget {
   /// focus, and a screen reader's button. Off, it is only glass under [child], whose own buttons act, and [GlassUnfold.ask] opens it.
   @internal
   final bool button;
+
+  /// Whether a mouse opens it as it presses the [button], not only as it lets go.
+  @internal
+  final bool pressed;
 
   /// See [GlassUnfold.pane].
   @internal
@@ -1636,8 +1644,13 @@ class _GlassUnfoldState extends State<GlassUnfold>
     _pulled.release(-1);
   }
 
-  // A finger opens it by a tap or by resting on it, a mouse also by pulling.
+  // A finger opens it by a tap or by resting on it, a mouse also by pulling, or by its press ([GlassUnfold.pressed]).
   late final _gestures = <Type, GestureRecognizerFactory>{
+    MenuPress: _press(
+      opens: () => widget.pressed && widget.onOpenChanged != null,
+      hold: _hold,
+      unfold: () => this,
+    ),
     TapGestureRecognizer:
         GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
           TapGestureRecognizer.new,
@@ -2736,6 +2749,21 @@ class _WordsLayer extends OwnWordsLayer {
   }
 }
 
+// A mouse's press on a menu's button: it opens the menu, as a finger does that rests there, and can go on to a row in the same way.
+GestureRecognizerFactory _press({
+  required bool Function() opens,
+  required ValueChanged<Offset> hold,
+  required _GlassUnfoldState? Function() unfold,
+}) => GestureRecognizerFactoryWithHandlers<MenuPress>(
+  MenuPress.new,
+  (r) => r
+    ..opens = ((event) => event.buttons == kPrimaryButton && opens())
+    ..onPress = hold
+    ..onMove = ((Offset at) => unfold()?._slide(at))
+    ..onUp = ((Offset at) => unfold()?._letGo(at))
+    ..onLost = () => unfold()?._lose(),
+);
+
 // How long a finger rests on a menu's button until it opens. As on an iPhone: in a page that scrolls the button gives way 390 ms into a press
 // (ours starts 30 ms after this), and a tap held 267 ms opens it only as the finger lifts. What scrolls has a touch for 150 ms first, to see
 // whether it is a scroll, so where nothing does, as in a bar, the menu opens that much sooner.
@@ -2746,12 +2774,13 @@ Duration _rests(BuildContext context) => Duration(
 );
 
 /// Round a button in the child of a [GlassUnfold] whose glass is no button ([GlassUnfold.button]), which opens it with [GlassUnfold.ask] when
-/// it is tapped: a finger that rests on the button opens it too, and can go on from there to a row and choose it by letting go.
+/// it is tapped: a finger that rests on the button opens it too, and can go on from there to a row and choose it by letting go. A mouse does
+/// so from its press on.
 class UnfoldHold extends StatelessWidget {
   /// Creates it. [mouse] is off where a mouse gets another menu.
   const UnfoldHold({super.key, this.mouse = true, required this.child});
 
-  /// Whether a mouse's button that is held opens it as a finger does.
+  /// Whether a mouse's press opens it.
   final bool mouse;
 
   /// The button.
@@ -2773,11 +2802,18 @@ class UnfoldHold extends StatelessWidget {
       child: RawGestureDetector(
         excludeFromSemantics: true,
         gestures: {
+          if (mouse)
+            MenuPress: _press(
+              opens: () => unfold()?.widget.onOpenChanged != null,
+              hold: (at) =>
+                  GlassUnfold._asked(context, () => unfold()?._hold(at)),
+              unfold: unfold,
+            ),
           LongPressGestureRecognizer:
               GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
                 () => LongPressGestureRecognizer(
                   duration: _rests(context),
-                  supportedDevices: mouse ? null : _fingers,
+                  supportedDevices: _fingers,
                 ),
                 (r) => r
                   ..onLongPressStart = ((e) => GlassUnfold._asked(

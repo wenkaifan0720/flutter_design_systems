@@ -644,7 +644,7 @@
   "radio-group": {"of":"99bd59da","seen":{"outline":"rrrr","corner":"oooo"}},
   "range-slider": {"of":"bb1a8556","seen":{"outline":"rrrr","corner":"rrrr"}},
   "rating": {"of":"5a2ef266","seen":{}},
-  "reorderable-list": {"of":"7cdae248","seen":{"outline":"rrrr","corner":"oooo"}},
+  "reorderable-list": {"of":"572dba85","seen":{"outline":"rrrr","corner":"oooo"}},
   "resizable-panels": {"of":"520cfe35","seen":{"outline":"rrrr","corner":"rrrr"}},
   "ruler-picker": {"of":"857ce12c","seen":{"outline":"rrrr","corner":"rrrr"}},
   "scatter-chart": {"of":"79b92768","seen":{"outline":"oooo","corner":"oooo","shadow":"oooo"}},

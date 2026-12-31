@@ -2,6 +2,7 @@
 // order, a shape that animates to each new one, and the ease every part's
 // face rides from one state to the next.
 import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -201,6 +202,15 @@ class _Fluent2EasedState<T> extends State<Fluent2Eased<T>>
   );
 }
 
+// As a browser does it, each counts for as much as it is seen. With Color.lerp
+// the black of a transparent one shows on the way.
+Color _mix(Color a, Color b, double t) {
+  if (a.a == b.a) return Color.lerp(a, b, t)!;
+  final now = lerpDouble(a.a, b.a, t)!;
+  if (now <= 0) return b.withValues(alpha: 0);
+  return Color.lerp(a, b, b.a * t / now)!.withValues(alpha: now.clamp(0, 1));
+}
+
 /// Animates several colours together and gives [builder] the ones of this moment, in the same order.
 Widget fluent2EasedColors(
   List<Color> colors,
@@ -209,7 +219,7 @@ Widget fluent2EasedColors(
   value: colors,
   lerp: (a, b, t) => [
     for (var i = 0; i < b.length; i++)
-      i < a.length ? Color.lerp(a[i], b[i], t)! : b[i],
+      i < a.length ? _mix(a[i], b[i], t) : b[i],
   ],
   same: (a, b) {
     if (a.length != b.length) return false;

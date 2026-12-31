@@ -10,26 +10,32 @@ import 'support/centred_host.dart';
 
 void main() {
   group('the focus ring', () {
-    /// The colours along the row through the middle of [key]'s boundary,
-    /// one per logical pixel.
-    Future<List<Color>> row(WidgetTester tester, Key key) async {
+    /// The colours along the row through the middle of [key]'s boundary, or
+    /// down its middle, one per logical pixel.
+    Future<List<Color>> row(
+      WidgetTester tester,
+      Key key, {
+      bool down = false,
+    }) async {
       final box = tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
       final shot = await tester.runAsync(() async {
         final image = await box.toImage();
         final data = (await image.toByteData(
           format: ui.ImageByteFormat.rawRgba,
         ))!;
-        final width = image.width;
-        final y = image.height ~/ 2;
+        final width = image.width, height = image.height;
         image.dispose();
+        Color at(int x, int y) => Color.fromARGB(
+          data.getUint8((y * width + x) * 4 + 3),
+          data.getUint8((y * width + x) * 4),
+          data.getUint8((y * width + x) * 4 + 1),
+          data.getUint8((y * width + x) * 4 + 2),
+        );
         return [
-          for (var x = 0; x < width; x++)
-            Color.fromARGB(
-              data.getUint8((y * width + x) * 4 + 3),
-              data.getUint8((y * width + x) * 4),
-              data.getUint8((y * width + x) * 4 + 1),
-              data.getUint8((y * width + x) * 4 + 2),
-            ),
+          if (down)
+            for (var y = 0; y < height; y++) at(width ~/ 2, y)
+          else
+            for (var x = 0; x < width; x++) at(x, height ~/ 2),
         ];
       });
       return shot!;
@@ -155,6 +161,31 @@ void main() {
           expect(words.left, box.left);
         }
         expect(words.left - reach.left, greaterThanOrEqualTo(12));
+      });
+
+      testWidgets('$name: the ring goes over the row\'s line', (tester) async {
+        final t = MinimalThemeData.standard(Brightness.light);
+        const shot = Key('shot');
+        await tester.pumpWidget(
+          centredHost(
+            RepaintBoundary(
+              key: shot,
+              child: ColoredBox(
+                color: t.background,
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: SizedBox(width: 240, child: part),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        final line = await row(tester, shot, down: true);
+        final ring = line.lastIndexWhere((c) => near(c, t.ring));
+        expect(ring, greaterThan(0));
+        expect(near(line[ring - 1], t.ring), isTrue, reason: 'two pixels');
       });
     }
 

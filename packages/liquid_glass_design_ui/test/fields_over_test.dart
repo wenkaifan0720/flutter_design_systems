@@ -85,18 +85,29 @@ void main() {
           );
   }
 
-  // For a second: the keyboard comes while a field has the focus, and goes, as on a phone.
+  // Until all is at rest, three of a screen's frames at a time, as only where it ends is asked for: the keyboard comes while a field has the
+  // focus, and goes, as on a phone. What waits longer has half a second more.
   Future<void> settle(WidgetTester t) async {
-    for (var i = 0; i < 60; i++) {
+    for (var i = 0; i < 240; i++) {
       final now = t.view.viewInsets.bottom,
-          to = t.testTextInput.isVisible ? keyboard : 0.0,
-          next = (now - to).abs() < 1 ? to : now + (to - now) * .25;
-      t.view
-        ..viewInsets = FakeViewPadding(bottom: next)
-        ..padding = FakeViewPadding(top: 62, bottom: math.max(34 - next, 0));
-      await t.pump(const Duration(milliseconds: 16));
+          to = t.testTextInput.isVisible ? keyboard : 0.0;
+      if (now == to && !t.binding.hasScheduledFrame) {
+        await t.pump(const Duration(milliseconds: 500));
+        if (t.testTextInput.isVisible == to > 0 &&
+            !t.binding.hasScheduledFrame) {
+          return;
+        }
+        continue;
+      }
+      if (now != to) {
+        final next = (now - to).abs() < 1 ? to : now + (to - now) * .58;
+        t.view
+          ..viewInsets = FakeViewPadding(bottom: next)
+          ..padding = FakeViewPadding(top: 62, bottom: math.max(34 - next, 0));
+      }
+      await t.pump(const Duration(milliseconds: 48));
     }
-    await t.pumpAndSettle();
+    fail('It never came to rest.');
   }
 
   Future<void> show(

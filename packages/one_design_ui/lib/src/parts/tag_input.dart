@@ -174,7 +174,7 @@ class _OneTagInputState<T extends Object> extends State<OneTagInput<T>> {
             hintText: widget.values.isEmpty ? widget.hintText : null,
             enabled: enabled,
             padding: EdgeInsets.symmetric(vertical: room),
-            onSubmitted: (_) => field.submit(),
+            onEditingComplete: field.submit,
           ),
           tagBuilder: (context, value, tag) => tag.withRemoveTarget(
             _tag(

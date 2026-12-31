@@ -47,8 +47,10 @@ void testRings({bool dark = false, double text = 1}) {
           own: const ['Edit menu', 'Compact date picker', 'Tree'],
           from: from == null ? null : (stop) => _heads(from, stop),
           until: until == null ? null : (stop) => _heads(until, stop),
+          // Its parts lie where they do in the light.
+          once: dark,
         );
-        expect(rings, greaterThan(50));
+        expect(rings, greaterThan(dark ? 15 : 50));
         expect(faults, isEmpty);
       },
       variant: TargetPlatformVariant.only(TargetPlatform.macOS),

@@ -121,10 +121,7 @@ class _GlassComboBoxState<T extends Object> extends State<GlassComboBox<T>> {
     return FieldWithError(
       errorText: widget.errorText,
       enabled: on,
-      start: FieldWithError.startOf(
-        context,
-        fieldStyleOf(context, widget.fieldStyle),
-      ),
+      style: fieldStyleOf(context, widget.fieldStyle),
       brightness: widget.brightness,
       child: RawCombobox<T>(
         options: widget.options,

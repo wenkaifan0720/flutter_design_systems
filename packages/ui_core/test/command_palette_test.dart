@@ -539,6 +539,55 @@ void main() {
     });
   }
 
+  testWidgets('modal: a transition of your own takes the place of the fade', (
+    tester,
+  ) async {
+    late Animation<double> way;
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+          settings: settings,
+          pageBuilder: (context, _, _) => builder(context),
+        ),
+        home: Builder(
+          builder: (context) => GestureDetector(
+            onTap: () => showRawCommandPalette(
+              context: context,
+              transitionBuilder: (context, animation, _, child) {
+                way = animation;
+                return KeyedSubtree(key: const ValueKey('mine'), child: child);
+              },
+              palette: (run) => _palette(onSelected: run),
+            ),
+            child: const Center(child: Text('Open')),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(way.value, inExclusiveRange(0, 1));
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('mine')),
+        matching: find.text('New file'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.ancestor(
+        of: find.byKey(const ValueKey('mine')),
+        matching: find.byWidgetPredicate(
+          (w) => w is FadeTransition && w.opacity == way,
+        ),
+      ),
+      findsNothing,
+    );
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('modal: Escape closes it with nothing in it focused, the '
       "focus on the route's own scope", (tester) async {
     late BuildContext app;

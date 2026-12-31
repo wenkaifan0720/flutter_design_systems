@@ -262,42 +262,44 @@ class _SideRowState extends State<_SideRow> {
     ) = widget;
     final asks = state == RawWorkState.needsYou || state == RawWorkState.paused;
     final marked = asks || state == RawWorkState.working;
-    return NothingListTile(
-      selected: isOpen,
-      onTap: onPressed,
-      semanticLabel: [
-        said ?? label,
-        if (count > 0) ?counted,
-        if (marked) context.words.agentState(state!),
-      ].join(context.words.listSeparator),
-      style: const NothingStyle(
-        minimumSize: WidgetStatePropertyAll(Size(0, 40)),
-        padding: WidgetStatePropertyAll(
-          EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+    return StintSideRow(
+      child: NothingListTile(
+        selected: isOpen,
+        onTap: onPressed,
+        semanticLabel: [
+          said ?? label,
+          if (count > 0) ?counted,
+          if (marked) context.words.agentState(state!),
+        ].join(context.words.listSeparator),
+        style: const NothingStyle(
+          minimumSize: WidgetStatePropertyAll(Size(0, 40)),
+          padding: WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          ),
         ),
-      ),
-      // One width, so that the names share an edge.
-      leading: ExcludeSemantics(
-        child: SizedBox(
-          width: math.max(28, MediaQuery.textScalerOf(context).scale(22)),
-          child: Center(heightFactor: 1, child: sign),
+        // One width, so that the names share an edge.
+        leading: ExcludeSemantics(
+          child: SizedBox(
+            width: math.max(28, MediaQuery.textScalerOf(context).scale(22)),
+            child: Center(heightFactor: 1, child: sign),
+          ),
         ),
-      ),
-      // The row's own label says it.
-      title: ExcludeSemantics(child: Text(label)),
-      trailing: !asks && count == 0
-          ? null
-          : ExcludeSemantics(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 8,
-                children: [
-                  // Its glyph plays while it works; that needs no mark.
-                  if (asks) NothingWorkMark(state: state!, size: 18),
-                  if (count > 0) _New(count),
-                ],
+        // The row's own label says it.
+        title: ExcludeSemantics(child: Text(label)),
+        trailing: !asks && count == 0
+            ? null
+            : ExcludeSemantics(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 8,
+                  children: [
+                    // Its glyph plays while it works; that needs no mark.
+                    if (asks) NothingWorkMark(state: state!, size: 18),
+                    if (count > 0) _New(count),
+                  ],
+                ),
               ),
-            ),
+      ),
     );
   }
 }

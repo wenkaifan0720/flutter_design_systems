@@ -93,14 +93,15 @@ void main() {
     );
   }
 
-  // Shows [part] and returns how it looks with nothing over it.
-  Future<Seen> show(
+  // Shows [part] with nothing over it, in a window that is no higher than it needs: drawing takes most of the time.
+  Future<void> show(
     WidgetTester t,
     Widget part,
     TargetPlatform platform,
-    bool dark,
-  ) async {
-    await ready(t);
+    bool dark, {
+    bool upright = false,
+  }) async {
+    await ready(t, size: Size(440, upright ? 300 : 210));
     await t.pumpWidget(const SizedBox());
     await t.pumpWidget(
       stage(
@@ -111,7 +112,12 @@ void main() {
               Positioned.fill(
                 child: Image(image: photo, fit: BoxFit.cover),
               ),
-              Positioned(left: 20, top: 200, width: 400, child: part),
+              Positioned(
+                left: 20,
+                top: upright ? 10 : 110,
+                width: 400,
+                child: part,
+              ),
             ],
           ),
         ),
@@ -122,7 +128,6 @@ void main() {
     );
     await t.runAsync(() => precacheImage(photo, t.element(find.byType(Image))));
     await t.pumpAndSettle();
-    return see(t);
   }
 
   // A pointer that has rested on [at] for a while.
@@ -136,9 +141,10 @@ void main() {
     return mouse;
   }
 
-  // Comes down on [at], moves by [along] and back if given, stays [hold] frames, lets go and, if [leaves], goes away: the frames from the press
-  // on, and the lens's rise in each.
-  Future<(List<Seen>, List<double>)> press(
+  // Comes down on [at], moves by [along] and back if given, stays [hold] frames, lets go and, if [leaves], goes away. Of each frame from the
+  // press on where the lens is and how far it has risen; and pictures of the first three after the press and after the release, of some
+  // on the way and of the last: a mark comes in over several frames, or stays.
+  Future<_Film> press(
     WidgetTester t,
     TestGesture g,
     Offset at, {
@@ -146,29 +152,52 @@ void main() {
     int hold = 20,
     bool leaves = false,
   }) async {
-    final frames = <Seen>[], rises = <double>[];
-    Future<void> film(int n) async {
+    final film = _Film();
+    Future<void> shoot(int n, bool Function(int i) looks) async {
       for (var i = 0; i < n; i++) {
-        frames.add(await see(t));
-        rises.add(motion(t).rise);
+        if (looks(i)) {
+          film.pictures[film.rises.length] = await see(t);
+        } else {
+          await pass(t);
+        }
+        film.rises.add(motion(t).rise);
+        film.middles.add(motion(t).middle);
       }
     }
 
+    bool some(int i, int of) =>
+        i < 3 || i == of - 1 || const {5, 9, 14, 22, 34, 50}.contains(i);
     await g.down(at);
     if (along != null) {
-      for (final step in [
+      for (final (n, step) in [
         ...List.filled(6, along / 6),
         ...List.filled(6, -along / 6),
-      ]) {
+      ].indexed) {
         await g.moveBy(step);
-        await film(1);
+        await shoot(1, (_) => n % 3 == 0);
       }
     }
-    await film(hold);
+    await shoot(hold, (i) => some(i, hold));
     await g.up();
     if (leaves) await g.removePointer();
-    await film(70);
-    return (frames, rises);
+    await shoot(70, (i) => some(i, 70));
+    return film;
+  }
+
+  // Every frame of [one] is [other]'s: the lens in all, and the pictures by no more than [by].
+  void same(_Film one, _Film other, {required int by, required String reason}) {
+    for (var i = 0; i < one.rises.length; i++) {
+      final why = 'frame $i after the press: $reason';
+      expect(one.rises[i], closeTo(other.rises[i], 1e-6), reason: why);
+      expect(one.middles[i], closeTo(other.middles[i], 1e-6), reason: why);
+      if (one.pictures[i] case final picture?) {
+        expect(
+          picture.changed(other.pictures[i]!, by: by),
+          Rect.zero,
+          reason: why,
+        );
+      }
+    }
   }
 
   // As a finger does the same, frame by frame, and nothing else shows before the press or after it.
@@ -180,29 +209,19 @@ void main() {
     String place, {
     Offset? along,
   }) async {
-    await show(t, part((_) {}), platform, dark);
-    final at = t.getCenter(find.text(place).first);
-    final (touched, _) = await press(
-      t,
-      await t.createGesture(),
-      at,
-      along: along,
-    );
-    final rest = await show(t, part((_) {}), platform, dark),
-        mouse = await point(t, at);
+    final upright = identical(part, rail);
+    await show(t, part((_) {}), platform, dark, upright: upright);
+    final rest = await see(t), at = t.getCenter(find.text(place).first);
+    final touched = await press(t, await t.createGesture(), at, along: along);
+    await show(t, part((_) {}), platform, dark, upright: upright);
+    final mouse = await point(t, at);
     expect(
       (await see(t)).changed(rest, by: 0),
       Rect.zero,
       reason: 'a resting pointer marks nothing',
     );
-    final (pointed, _) = await press(t, mouse, at, along: along);
-    for (var i = 0; i < pointed.length; i++) {
-      expect(
-        pointed[i].changed(touched[i], by: 2),
-        Rect.zero,
-        reason: 'frame $i after the press: only the press and the lens show',
-      );
-    }
+    final pointed = await press(t, mouse, at, along: along);
+    same(pointed, touched, by: 2, reason: 'only the press and the lens show');
     await mouse.removePointer();
   }
 
@@ -216,35 +235,24 @@ void main() {
     String place,
     int hold,
   ) async {
-    final runs = <List<Seen>>[], chosen = <int>[];
-    late List<double> rises;
+    final runs = <_Film>[], chosen = <int>[];
     for (final rested in [true, false]) {
-      await show(t, part(chosen.add), TargetPlatform.macOS, dark);
+      await show(
+        t,
+        part(chosen.add),
+        TargetPlatform.macOS,
+        dark,
+        upright: identical(part, rail),
+      );
       final at = t.getCenter(find.text(place).first);
       final mouse = rested
           ? await point(t, at)
           : await t.createGesture(kind: PointerDeviceKind.mouse);
-      final (frames, rise) = await press(
-        t,
-        mouse,
-        at,
-        hold: hold,
-        leaves: !rested,
-      );
-      if (rested) {
-        await mouse.removePointer();
-        rises = rise;
-      }
-      runs.add(frames);
+      runs.add(await press(t, mouse, at, hold: hold, leaves: !rested));
+      if (rested) await mouse.removePointer();
     }
-    for (var i = 0; i < runs[0].length; i++) {
-      expect(
-        runs[0][i].changed(runs[1][i], by: 0),
-        Rect.zero,
-        reason: 'frame $i after the press: no mark',
-      );
-    }
-    return (rises, chosen);
+    same(runs[0], runs[1], by: 0, reason: 'no mark');
+    return (runs[0].rises, chosen);
   }
 
   for (final dark in [false, true]) {
@@ -620,12 +628,13 @@ void main() {
               );
             }
 
-            // Each place chosen, with no pointer anywhere.
-            final rests = [
-              for (var i = 0; i < names.length; i++)
-                await show(t, at(i), platform, dark),
-            ];
-            await show(t, at(0), platform, dark);
+            final upright = what.endsWith('rail');
+            // Each place chosen, with no pointer anywhere. The first is shown last and stays.
+            final rests = <int, Seen>{};
+            for (var i = names.length - 1; i >= 0; i--) {
+              await show(t, at(i), platform, dark, upright: upright);
+              rests[i] = await see(t);
+            }
             final mouse = await point(t, Offset.zero),
                 spots = [
                   for (final name in names) t.getCenter(find.text(name).first),
@@ -637,16 +646,14 @@ void main() {
                 ];
             for (final (i, spot) in spots.indexed) {
               await mouse.moveTo(spot);
-              for (final wait in [1, 20]) {
-                for (var n = 0; n < wait; n++) {
-                  await pass(t);
-                }
-                expect(
-                  (await see(t)).changed(rests[0], by: 0),
-                  Rect.zero,
-                  reason: '$what: resting on ${names.elementAtOrNull(i)}',
-                );
+              for (var n = 0; n < 12; n++) {
+                await pass(t);
               }
+              expect(
+                (await see(t)).changed(rests[0]!, by: 0),
+                Rect.zero,
+                reason: '$what: resting on ${names.elementAtOrNull(i)}',
+              );
             }
             for (var i = names.length - 1; i >= 0; i--) {
               await mouse.moveTo(spots[i]);
@@ -656,7 +663,7 @@ void main() {
               await t.pumpAndSettle();
               // The glass keeps the picture of the page that it took on the way.
               expect(
-                (await see(t)).changed(rests[i], by: 2),
+                (await see(t)).changed(rests[i]!, by: 2),
                 Rect.zero,
                 reason: '$what: left on ${names[i]} after a click',
               );
@@ -685,4 +692,10 @@ void main() {
       expect(desktop, isTrue, reason: platform.name);
     }
   });
+}
+
+// A press as it went: of each frame how far the lens has risen and where its middle is, and pictures of some.
+class _Film {
+  final rises = <double>[], middles = <double>[];
+  final pictures = <int, Seen>{};
 }

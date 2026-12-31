@@ -5,6 +5,9 @@
 - Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
   again with each repeat of the key, so that a form could be sent ten times. The plus and the minus of a
   `ComicNumberField` go on while the key is held.
+- A `ComicReorderableListView` of `ComicListTile`s has one line between two rows. It had two, one under the other.
+- A dialog, and a sheet in the middle of a window, is gone as soon as it has closed. It stood there for a tenth of a
+  second more, over the page it had led to.
 
 ## 5.13.0
 

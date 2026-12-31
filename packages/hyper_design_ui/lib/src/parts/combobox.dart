@@ -124,7 +124,7 @@ class HyperCombobox<T extends Object> extends StatelessWidget {
         errorText: errorText,
         required: required,
         enabled: enabled,
-        onSubmitted: (_) => field.submit(),
+        onEditingComplete: field.submit,
         style: style,
         // As a select's, and where that one stands: 2 nearer to the edge than
         // another icon.

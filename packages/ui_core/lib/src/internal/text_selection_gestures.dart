@@ -10,7 +10,7 @@
 // field presents (RawPlatformScope), so an iPhone drawn on a Mac taps, drags
 // and shows its lens as an iPhone does, as TextField follows
 // ThemeData.platform for its own parts. Changes from the original: the
-// names, the platform, and the comments' links.
+// names, the platform, a Control-click on a Mac, and the comments' links.
 library;
 
 import 'dart:math' as math;
@@ -21,6 +21,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../platform.dart' show RawPlatformScope;
+import 'control_click.dart' show ControlClickGestureRecognizer;
 
 /// Builds a [SelectionGestureDetector] round an [EditableText], with the
 /// taps, long presses and drags of [platform]: Flutter's
@@ -1636,6 +1637,15 @@ class _SelectionGestureDetectorState extends State<SelectionGestureDetector> {
               ..onSecondaryTapDown = widget.onSecondaryTapDown;
           },
         );
+    if (widget.onSecondaryTap != null) {
+      gestures[ControlClickGestureRecognizer] =
+          GestureRecognizerFactoryWithHandlers<ControlClickGestureRecognizer>(
+            () => ControlClickGestureRecognizer(debugOwner: this),
+            (instance) => instance
+              ..onTapDown = widget.onSecondaryTapDown
+              ..onTap = widget.onSecondaryTap,
+          );
+    }
 
     if (widget.onSingleLongTapStart != null ||
         widget.onSingleLongTapMoveUpdate != null ||

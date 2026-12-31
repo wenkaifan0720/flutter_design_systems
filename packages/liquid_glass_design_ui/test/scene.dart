@@ -19,6 +19,7 @@ class SceneBinding extends AutomatedTestWidgetsFlutterBinding {
 
   // Drawing it takes most of a test's time, so only what is looked at is drawn.
   var _looks = false;
+  Size? _corner;
 
   /// Where the layers that begin in the scene of each frame are noted, if anywhere.
   List<ui.EngineLayer>? begun;
@@ -29,7 +30,11 @@ class SceneBinding extends AutomatedTestWidgetsFlutterBinding {
         if (!_looks) return;
         final view = platformDispatcher.implicitView!.physicalSize;
         _seen?.dispose();
-        _seen = scene.toImageSync(view.width.round(), view.height.round());
+        final size = Size(
+          math.min(view.width, _corner?.width ?? view.width),
+          math.min(view.height, _corner?.height ?? view.height),
+        );
+        _seen = scene.toImageSync(size.width.round(), size.height.round());
       });
 }
 
@@ -114,12 +119,16 @@ Future<void> ready(WidgetTester t, {Size size = const Size(440, 480)}) async {
   await t.runAsync(() => GlassPrograms.bring(GlassProgram.values));
 }
 
-/// Shows the next frame, [wait] later, and reads it from the screen.
+/// Shows the next frame, [wait] later, and reads it from the screen: all of it, or its top left [corner], where that has what is asked for. Glass
+/// takes some 100 ms to draw on a whole screen and less the less of it is drawn; within 40 of the corner's edge its blur may look otherwise.
 Future<Seen> see(
   WidgetTester t, [
   Duration wait = const Duration(microseconds: 16667),
+  Size? corner,
 ]) async {
-  final binding = SceneBinding.instance.._looks = true;
+  final binding = SceneBinding.instance
+    .._looks = true
+    .._corner = corner;
   // One at rest too.
   t.binding.scheduleFrame();
   await t.pump(wait);
@@ -144,12 +153,13 @@ Future<void> pass(
   await t.pump(wait);
 }
 
-/// Shows [count] frames and reads only the last from the screen.
-Future<Seen> seeLast(WidgetTester t, int count) async {
+/// Shows [count] frames and reads only the last from the screen, or its top left [corner].
+Future<Seen> seeLast(WidgetTester t, int count, [Size? corner]) async {
+  const frame = Duration(microseconds: 16667);
   for (var i = 1; i < count; i++) {
-    await pass(t);
+    await pass(t, frame);
   }
-  return see(t);
+  return see(t, frame, corner);
 }
 
 /// Fails if anything in [film] is there for a single frame, or any side of what looks other than on [page] goes further than [jump] and comes back.

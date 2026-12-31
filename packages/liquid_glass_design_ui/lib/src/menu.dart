@@ -17,6 +17,8 @@ import 'bar.dart' show bareInBar, glassScreenText, inGlassBar;
 import 'change.dart' show GlassPanel;
 import 'check_mark.dart';
 import 'desk_menu.dart';
+import 'enter.dart' show giveBack, keyboardNow;
+import 'faint.dart' show Strength;
 import 'float.dart' show menuPad, menuUp, tallestMenu;
 import 'glass.dart';
 import 'laws.dart';
@@ -26,6 +28,7 @@ import 'opened_by.dart' show clicked;
 import 'over_all.dart';
 import 'resize.dart';
 import 'rows.dart';
+import 'run.dart' show Eased;
 import 'source.dart' show Source;
 import 'stay_route.dart';
 import 'submenu.dart';
@@ -35,9 +38,10 @@ import 'web_focus.dart';
 
 /// A button of glass that opens a menu out of itself, and takes it back in.
 ///
-/// A tap opens it, and so does a finger that rests on the button, which can then slide on to a row and choose it by letting go. The arrows,
-/// Home and End go through the rows, Enter chooses, Escape closes; a screen reader hears a menu named [semanticLabel]. On a wide screen it has
-/// the sizes of an iPad's. What it offers stays as it was while it closes. Needs a [GlassScope] and an [Overlay] above it.
+/// A tap opens it, and so does a finger that rests on the button, which can then slide on to a row and choose it by letting go. A mouse and a
+/// trackpad open it as they press the button, and can go on to a row in the same way. The arrows, Home and End go through the rows, Enter
+/// chooses, Escape closes; a screen reader hears a menu named [semanticLabel]. On a wide screen it has the sizes of an iPad's. What it offers
+/// stays as it was while it closes. Needs a [GlassScope] and an [Overlay] above it.
 ///
 /// The first of [items] is the row nearest the button, as in Apple's: from a button in the lower half of the screen the menu opens upwards,
 /// and its rows go up from there. [fixedOrder] keeps them from the top down.
@@ -76,7 +80,9 @@ class GlassMenu extends StatefulWidget {
        tint = null,
        fade = null,
        onGone = null,
-       keys = false;
+       keys = false,
+       onStayed = null,
+       melts = false;
 
   /// The same, with what only this package's own parts set.
   @internal
@@ -101,6 +107,8 @@ class GlassMenu extends StatefulWidget {
     this.tint,
     this.fade,
     this.onGone,
+    this.onStayed,
+    this.melts = false,
     required this.child,
   });
 
@@ -181,6 +189,14 @@ class GlassMenu extends StatefulWidget {
   @internal
   final VoidCallback? onGone;
 
+  /// Told once a row has done what it is for that leaves the menu open.
+  @internal
+  final VoidCallback? onStayed;
+
+  /// Whether the menu melts away as it folds, as a title's does whose place the field to rename it in has taken.
+  @internal
+  final bool melts;
+
   /// What is on the button.
   final Widget child;
 
@@ -211,10 +227,11 @@ class GlassMenu extends StatefulWidget {
 class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
   bool _open = false;
   bool _fromBar = false; // what it comes out of lies in a bar
-  late List<GlassMenuItem> _items = widget.items; // as they were when it opened
+  late List<GlassMenuItem> _items = widget.items; // as they were when it closed
   final _desk = MenuController();
   PointerDeviceKind? _kind; // what last pressed on it, until it asks to open
   DeskAnchor? _deskAt;
+  FocusNode? _before; // what had the keyboard as it opened
   bool _deskKeys = false;
   // A mouse's press that opened a desktop's menu, while it is down: where it pressed, and whether it has moved on from there.
   final _held = DeskHeld();
@@ -249,6 +266,12 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
     act();
   }
 
+  @override
+  void stay(VoidCallback act) {
+    act();
+    widget.onStayed?.call();
+  }
+
   void _set(bool open) {
     final kind = _kind;
     _kind = null;
@@ -280,6 +303,11 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
   @override
   void didUpdateWidget(GlassMenu old) {
     super.didUpdateWidget(old);
+    // Without any it goes on with those it has, until the app closes it or it is closed.
+    if ((_open || _deskAt != null) && widget.items.isNotEmpty) {
+      renew(_items, widget.items);
+      _items = widget.items;
+    }
     final shown = widget.shown;
     if (shown == null || shown == old.shown) return;
     // An overlay may not open while widgets are built.
@@ -299,6 +327,7 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
             ? asker
             : context.findRenderObject();
     if (overlay is! RenderBox || box is! RenderBox || !box.hasSize) return;
+    _before = keyboardNow();
     setState(() {
       _items = widget.items;
       _deskKeys = keys;
@@ -316,6 +345,7 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
 
   void _closeDesk() {
     if (_deskAt == null) return;
+    giveBack(_before);
     _desk.close();
     setState(() => _deskAt = null);
     settleFocus(alive: () => mounted && !_open && _deskAt == null);
@@ -390,6 +420,7 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
                     label: widget.semanticLabel,
                     keys: _deskKeys,
                     held: _held,
+                    onStayed: widget.onStayed,
                   ),
                 ),
               ),
@@ -433,6 +464,8 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
       fade: widget.fade,
       onGone: widget.onGone,
       button: widget.button,
+      // A desktop's menu has its own ([_down]).
+      pressed: !deskMenuFor(context, PointerDeviceKind.mouse),
       // Off glass in a bar it has no background, as a bar's buttons there.
       bare: !widget.glass || widget.button && bareInBar(context),
       framed: widget.framed,
@@ -453,8 +486,18 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
           : wide
           ? subBack
           : .968,
-      round: (all) =>
-          _FoldsBack(open: _open && (widget.shown ?? true), child: all),
+      round: (all) => _FoldsBack(
+        open: _open && (widget.shown ?? true),
+        // Measured on Apple's: gone in eight pictures.
+        child: Eased(
+          to: widget.melts && !_open ? 0 : 1,
+          seconds: widget.melts && !_open ? .13 : 0,
+          curve: Curves.easeIn,
+          builder: (context, there, child) =>
+              Strength(strength: there, child: child),
+          child: all,
+        ),
+      ),
       // A picker's button takes the keys of a closed select.
       select: widget.over == null
           ? null

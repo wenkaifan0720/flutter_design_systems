@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'change.dart' show GlassLook;
 import 'glass.dart';
 import 'group.dart';
+import 'in_sight.dart';
 import 'lists.dart' show GlassBadge;
 import 'motion.dart';
 import 'run.dart';
@@ -33,6 +34,31 @@ enum BarEnd {
 
   /// The bar at the foot.
   foot,
+}
+
+/// A bar that tells its page its title.
+mixin NamedBar<T extends StatefulWidget> on State<T> {
+  BarPage? _onPage;
+
+  /// The words of its title; null when it has none.
+  String? get titleWords;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final page = _PageScope.of(context);
+    if (page == _onPage) return;
+    _onPage?._named.remove(this);
+    _onPage = page?.._named.add(this);
+  }
+
+  // What the page has let go of can't be asked any more. Where it comes back, on another page too, its dependencies change.
+  @override
+  void deactivate() {
+    _onPage?._named.remove(this);
+    _onPage = null;
+    super.deactivate();
+  }
 }
 
 /// Tells the groups of buttons in [child] where they stand.
@@ -78,11 +104,34 @@ mixin _InTree<T extends StatefulWidget> on State<T> {
 
 /// The groups of buttons in the bars of one page.
 class BarPage {
-  /// Of the page that [shown] says is on a [navigator].
-  BarPage(this.navigator);
+  /// Of the page that [shown] says is on a [navigator], over [before].
+  BarPage(this.navigator, {this.before});
 
   /// The navigator the page is on; null when it isn't on one any more.
   final NavigatorState? Function() navigator;
+
+  /// The page that Back goes to; null where that is none of glass's.
+  final BarPage? Function()? before;
+
+  final _named = <NamedBar<StatefulWidget>>{};
+  String? _name;
+
+  // What its bar says, where one shows a title: of the tabs of a page the one in sight. A page that is let go while another lies over it
+  // keeps the name it had.
+  String? get _title {
+    final page = _root.currentContext as Element?;
+    if (page == null) return _name;
+    for (final bar in _named) {
+      if (!inSight(bar.context, page: page)) continue;
+      final words = bar.titleWords;
+      if (words != null && words.isNotEmpty) return _name = words;
+    }
+    return _name;
+  }
+
+  /// The title of the page that Back goes to from the one around [context]; null where there is none.
+  static String? titleBefore(BuildContext context) =>
+      _PageScope.of(context)?.before?.call()?._title;
 
   final _pieces = <_BarPieceState>{};
   final _titles = <_BarTitleState>{};

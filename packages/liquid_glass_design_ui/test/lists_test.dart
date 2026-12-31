@@ -849,6 +849,37 @@ void main() {
     );
 
     testWidgets(
+      'the arrow towards the end opens it, the one towards the start shuts it',
+      (t) async {
+        for (final way in TextDirection.values) {
+          final into = way == TextDirection.ltr
+                  ? LogicalKeyboardKey.arrowRight
+                  : LogicalKeyboardKey.arrowLeft,
+              out = way == TextDirection.ltr
+                  ? LogicalKeyboardKey.arrowLeft
+                  : LogicalKeyboardKey.arrowRight;
+          await ready(t);
+          final changes = <bool>[];
+          await t.pumpWidget(const SizedBox());
+          await t.pumpWidget(
+            _on(
+              Directionality(
+                textDirection: way,
+                child: more(changed: changes.add),
+              ),
+            ),
+          );
+          await t.sendKeyEvent(LogicalKeyboardKey.tab);
+          for (final key in [out, into, into, out]) {
+            await t.sendKeyEvent(key);
+            await t.pumpAndSettle();
+          }
+          expect(changes, [true, false], reason: way.name);
+        }
+      },
+    );
+
+    testWidgets(
       'opens on Apple\'s spring, the rows under it moving down as its rows come in place, faded in',
       (t) async {
         await ready(t);

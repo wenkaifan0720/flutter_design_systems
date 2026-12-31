@@ -205,7 +205,7 @@ class _WeTagInputState<T extends Object> extends State<WeTagInput<T>> {
                 widget.values.isEmpty || _focus.hasFocus ? 96 : row,
                 row,
               ),
-              onSubmitted: (_) => field.submit(),
+              onEditingComplete: field.submit,
             ),
           ),
           tagBuilder: (context, value, tag) => tag.withRemoveTarget(

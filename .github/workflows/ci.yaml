@@ -303,10 +303,11 @@ jobs:
           exit $failed
 
   webkit:
-    # What Liquid Glass sets between Flutter and WebGL in Safari while it has its shaders made (programs_ahead.js): WebGL
-    # answers and draws as without it, and so does the package's example. On Flutter's latest stable too once a week and
-    # before a release (tool/ci_pick.py), as it stands on how the engine draws: the test says when a new Flutter doesn't
-    # fit it, or doesn't need it any more. On a Mac, as WebKit elsewhere can't make a shader beside the page.
+    # What Liquid Glass sets between Flutter and WebGL in Safari and Chrome while it has its shaders made
+    # (programs_ahead.js): WebGL answers and draws as without it, and so does the package's example. On Flutter's latest
+    # stable too once a week and before a release (tool/ci_pick.py), as it stands on how the engine draws: the test says
+    # when a new Flutter doesn't fit it, or doesn't need it any more. On a Mac, as WebKit elsewhere can't make a shader
+    # beside the page.
     name: Shaders ahead in WebKit (${{ matrix.flutter || 'latest stable' }})
     needs: changes
     if: needs.changes.outputs.webkit != '[]'
@@ -328,15 +329,16 @@ jobs:
       - name: Build the example
         working-directory: packages/liquid_glass_design_ui/example
         run: flutter build web --wasm --no-web-resources-cdn
-      - name: Install the browser
+      - name: Install the browsers
         run: |
           npm --prefix site/tool install --no-audit --no-fund
-          npx --prefix site/tool playwright-core install webkit
+          npx --prefix site/tool playwright-core install webkit chromium
       - name: WebGL and the example are as without it
         run: |
           python3 -m http.server 8000 --directory packages/liquid_glass_design_ui/example/build/web &
           until curl -sf http://127.0.0.1:8000/ > /dev/null; do sleep 1; done
           node site/tool/programs_ahead_test.mjs --app http://127.0.0.1:8000/
+          node site/tool/programs_ahead_test.mjs --browser chromium --app http://127.0.0.1:8000/
 
   stint:
     # Stint, the team planner the site builds in every look (site/study): strict analysis, every edition's tests and the

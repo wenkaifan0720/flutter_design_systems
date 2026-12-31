@@ -4,6 +4,10 @@
 
 - Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
   again with each repeat of the key, so that a form could be sent ten times.
+- The command palette, and an action sheet in a wide window, are glass while they open and close. They were a grey plate
+  until they were fully there.
+- An action sheet on a phone can be seen on its whole way in and out. It moved by the height of the screen, so that it was
+  gone at once, long before the page behind it was bright again.
 
 ## 5.13.0
 

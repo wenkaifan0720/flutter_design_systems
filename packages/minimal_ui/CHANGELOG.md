@@ -5,6 +5,8 @@
 - Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
   again with each repeat of the key, so that a form could be sent ten times. The plus and the minus of
   `MinimalNumberField` go on while the key is held.
+- The focus ring of a `MinimalSelect` and of a `MinimalChoiceRow` is whole at the bottom. The line at their foot was
+  drawn over it.
 
 ## 5.10.0
 

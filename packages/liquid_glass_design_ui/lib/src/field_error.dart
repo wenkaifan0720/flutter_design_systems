@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawInputDecorator;
 
 import 'fields.dart' show GlassTextFieldStyle;
+import 'lists.dart' show RowEnd;
 import 'sizes.dart';
 import 'tones.dart';
 
@@ -17,6 +18,7 @@ class FieldWithError extends StatefulWidget {
     required this.errorText,
     this.enabled = true,
     this.focusNode,
+    this.style,
     this.start = 0,
     this.brightness,
     required this.child,
@@ -31,7 +33,10 @@ class FieldWithError extends StatefulWidget {
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// How far in the words start.
+  /// The style of the text field it is, which says where the words start; null: [start] does.
+  final GlassTextFieldStyle? style;
+
+  /// How far in the words start without a [style].
   final double start;
 
   /// Light or dark; null follows the platform.
@@ -39,16 +44,6 @@ class FieldWithError extends StatefulWidget {
 
   /// The field.
   final Widget child;
-
-  /// How far in the words of a text field of this [style] start.
-  static double startOf(BuildContext context, GlassTextFieldStyle style) {
-    final desk = GlassSizes.isDesktopOf(context);
-    return switch (style) {
-      GlassTextFieldStyle.bordered => desk ? 8 : 7,
-      GlassTextFieldStyle.plain => Sizes.of(context).inset,
-      _ => desk ? 12 : 16,
-    };
-  }
 
   @override
   State<FieldWithError> createState() => _FieldWithErrorState();
@@ -58,6 +53,24 @@ class _FieldWithErrorState extends State<FieldWithError> {
   // The field is the same one with the frame that tells a screen reader of its error and without it, its cursor where it was.
   final _field = GlobalKey();
 
+  // A plain field is a row of a card and has the row's room under its line already: the words come right after it and keep the same under
+  // them, so that they don't touch the card's edge.
+  EdgeInsetsDirectional _room(BuildContext context) {
+    final desk = GlassSizes.isDesktopOf(context);
+    return switch (widget.style) {
+      null => EdgeInsetsDirectional.only(top: 8, start: widget.start),
+      GlassTextFieldStyle.bordered => EdgeInsetsDirectional.only(
+        top: 8,
+        start: desk ? 8 : 7,
+      ),
+      GlassTextFieldStyle.plain => EdgeInsetsDirectional.only(
+        start: Sizes.of(context).inset,
+        bottom: desk ? 8 : 15,
+      ),
+      _ => EdgeInsetsDirectional.only(top: 8, start: desk ? 12 : 16),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final field = KeyedSubtree(key: _field, child: widget.child);
@@ -66,29 +79,86 @@ class _FieldWithErrorState extends State<FieldWithError> {
       errorText: widget.errorText,
       enabled: widget.enabled,
       focusNode: widget.focusNode,
-      builder: (context, parts) => _Under(
-        error: Padding(
-          padding: EdgeInsetsDirectional.only(top: 8, start: widget.start),
-          child: TonesChange(
-            brightness: widget.brightness,
-            builder: (context, dark, _) => DefaultTextStyle.merge(
-              style: TextStyle(
-                fontSize: Sizes.of(context).words,
-                color: Color.lerp(
-                  const Color(0xFF000000),
-                  const Color(0xFFFFFFFF),
-                  dark,
+      // At the end of a row that shows the words itself it is the field alone, which still says that it is invalid, and why.
+      builder: (context, parts) => RowEnd.showsError(context)
+          ? parts.control
+          : _Under(
+              error: Padding(
+                padding: _room(context),
+                child: ErrorLook(
+                  brightness: widget.brightness,
+                  child: parts.error!,
                 ),
-                fontWeight: FontWeight.w500,
-                decoration: TextDecoration.none,
               ),
-              child: parts.error!,
+              field: parts.control,
             ),
-          ),
-        ),
-        field: parts.control,
-      ),
       child: field,
+    );
+  }
+}
+
+/// The type and colour of what is wrong with a field. Not exported.
+class ErrorLook extends StatelessWidget {
+  /// Sets [child] in it.
+  const ErrorLook({super.key, this.brightness, required this.child});
+
+  /// Light or dark; null follows the platform.
+  final Brightness? brightness;
+
+  /// The words.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TonesChange(
+    brightness: brightness,
+    builder: (context, dark, _) => DefaultTextStyle.merge(
+      style: TextStyle(
+        fontSize: Sizes.of(context).words,
+        color: Color.lerp(
+          const Color(0xFF000000),
+          const Color(0xFFFFFFFF),
+          dark,
+        ),
+        fontWeight: FontWeight.w500,
+        decoration: TextDecoration.none,
+      ),
+      child: child,
+    ),
+  );
+}
+
+/// What is wrong with the control at the end of a row, under the row's line and as wide as the row, so that neither the control nor the
+/// row's words move as it comes. The control says it to a screen reader. Not exported.
+class RowError extends StatelessWidget {
+  /// Shows [text] with [side] beside it.
+  const RowError(
+    this.text, {
+    super.key,
+    required this.side,
+    required this.brightness,
+  });
+
+  /// The words.
+  final String text;
+
+  /// The room beside them, the row's own.
+  final EdgeInsetsDirectional side;
+
+  /// Light or dark; null follows the platform.
+  final Brightness? brightness;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = Text(text, textAlign: TextAlign.end);
+    return Padding(
+      padding: side.copyWith(bottom: GlassSizes.isDesktopOf(context) ? 8 : 15),
+      child: ErrorLook(
+        brightness: brightness,
+        // As ui_core does with a field's error: where it is announced as it comes, it isn't heard twice.
+        child: MediaQuery.supportsAnnounceOf(context)
+            ? ExcludeSemantics(child: words)
+            : Semantics(container: true, liveRegion: true, child: words),
+      ),
     );
   }
 }

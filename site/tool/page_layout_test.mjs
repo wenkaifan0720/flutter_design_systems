@@ -624,9 +624,13 @@ async function lookPhones(tab) {
     const [first, second] = phones.map(phone => phone.querySelector('.phone-body').getBoundingClientRect());
     const frame = phones[1].querySelector('iframe');
     const news = island => new frame.contentWindow.CustomEvent('stint-phone', {detail: {island}, bubbles: true});
-    frame.dispatchEvent(news(true));
-    const heard = phones.map(phone => phone.classList.contains('island-grown')).join();
-    frame.dispatchEvent(news(false));
+    // The first may have grown its own by itself, in a system whose app shows one.
+    const grown = () => phones.map(phone => phone.classList.contains('island-grown'));
+    const [before] = grown();
+    const heard = [true, false].map(island => {
+      frame.dispatchEvent(news(island));
+      return grown().join();
+    }).join(' ');
     const styles = [...document.querySelectorAll('#styles [data-set="preset"] [role="radio"]')];
     const chosen = styles.find(style => style.getAttribute('aria-checked') === 'true');
     const credits = [...document.querySelectorAll('.style-credits li')].filter(credit => credit.getClientRects().length);
@@ -635,7 +639,7 @@ async function lookPhones(tab) {
       ...(own === styles[0].textContent.trim() ? [] : [`the first phone is called "${own}", its button "${styles[0].textContent.trim()}"`]),
       ...credits.filter(credit => credit.dataset.style !== chosen.dataset.value).map(credit => `"${credit.textContent}" stands under another style`),
       ...(Math.abs(first.top - second.top) > 1 || second.left < first.right ? ['the two phones do not stand side by side'] : []),
-      ...(heard === 'false,true' ? [] : ['a phone hears the other one\'s app']),
+      ...(heard === `${before},true ${before},false` ? [] : ['a phone hears the other one\'s app']),
     ];
   }));
   return problems;

@@ -169,7 +169,7 @@ class _HyperTagInputState<T extends Object> extends State<HyperTagInput<T>> {
             layers: layers,
             hintText: widget.values.isEmpty ? widget.hintText : null,
             enabled: enabled,
-            onSubmitted: (_) => field.submit(),
+            onEditingComplete: field.submit,
           ),
           tagBuilder: (context, value, tag) => tag.withRemoveTarget(
             _tag(

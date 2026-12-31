@@ -76,8 +76,8 @@ class RawTreeController<T extends Object> extends ChangeNotifier {
   /// Opens [node], or closes it when it is open.
   void toggle(T node) => isExpanded(node) ? collapse(node) : expand(node);
 
-  /// Opens every node.
-  void expandAll() {
+  /// Opens every node, or only [under] and every node under it.
+  void expandAll({T? under}) {
     void walk(List<T> nodes) {
       for (final n in nodes) {
         final children = childrenOf(n);
@@ -87,13 +87,18 @@ class RawTreeController<T extends Object> extends ChangeNotifier {
       }
     }
 
-    walk(_roots);
+    walk(under == null ? _roots : [under]);
     refresh();
   }
 
-  /// Closes every node.
-  void collapseAll() {
-    _expanded.clear();
+  /// Closes every node, or only [under] and every node under it.
+  void collapseAll({T? under}) {
+    void walk(T node) {
+      _expanded.remove(node);
+      childrenOf(node).forEach(walk);
+    }
+
+    under == null ? _expanded.clear() : walk(under);
     refresh();
   }
 
@@ -211,8 +216,9 @@ class RawTreeItem<T extends Object> {
 ///
 /// Tab reaches the tree once, the arrow keys move between the rows and open and
 /// close them, and a typed letter goes to the next row that starts with it, by
-/// its [labelOf]. It doesn't scroll and builds every row, so put it in a
-/// scroll view.
+/// its [labelOf]. On macOS and iOS, Option with an arrow or a press opens or
+/// closes a node with everything under it. The tree doesn't scroll and builds
+/// every row, so put it in a scroll view.
 ///
 /// ```dart
 /// RawTree<String>(
@@ -334,12 +340,33 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>> {
     });
   }
 
+  // On macOS and iOS Option opens and closes a node with all that is under it.
+  static bool get _deep {
+    final keys = HardwareKeyboard.instance;
+    return switch (defaultTargetPlatform) {
+      TargetPlatform.macOS || TargetPlatform.iOS =>
+        keys.isAltPressed && !keys.isControlPressed && !keys.isMetaPressed,
+      _ => false,
+    };
+  }
+
+  void _toggle(T node) {
+    final c = widget.controller;
+    if (!_deep) {
+      c.toggle(node);
+    } else if (c.isExpanded(node)) {
+      c.collapseAll(under: node);
+    } else {
+      c.expandAll(under: node);
+    }
+  }
+
   void _press(RawTreeRow<T> row) {
     final c = widget.controller;
     setState(() => _current = row.node);
     c.select(row.node);
     if (c.hasChildren(row.node)) {
-      c.toggle(row.node);
+      _toggle(row.node);
     } else {
       widget.onActivate?.call(row.node);
     }
@@ -350,7 +377,8 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>> {
       return KeyEventResult.ignored;
     }
     // A text field in a row (a file's new name) keeps its keys.
-    if (isShortcutHeld || isTextFocused) return KeyEventResult.ignored;
+    final deep = _deep;
+    if (isShortcutHeld && !deep || isTextFocused) return KeyEventResult.ignored;
     final c = widget.controller;
     final rows = c.rows;
     final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -362,6 +390,13 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>> {
         ? LogicalKeyboardKey.arrowRight
         : LogicalKeyboardKey.arrowLeft;
     final node = row.node;
+    if (deep) {
+      if (key != into && key != out) return KeyEventResult.ignored;
+      if (c.hasChildren(node)) {
+        key == into ? c.expandAll(under: node) : c.collapseAll(under: node);
+      }
+      return KeyEventResult.handled;
+    }
     if (key == LogicalKeyboardKey.arrowDown) {
       if (index + 1 < rows.length) _focus(rows[index + 1].node);
     } else if (key == LogicalKeyboardKey.arrowUp) {
@@ -469,7 +504,7 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>> {
               expanded: c.isExpanded(node),
               selected: c.isSelected(node),
               states: states,
-              toggle: () => c.toggle(node),
+              toggle: () => _toggle(node),
             ),
           ),
         ),

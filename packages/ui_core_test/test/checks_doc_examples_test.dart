@@ -12,6 +12,7 @@ import 'package:ui_core_test/action_sheet.dart';
 import 'package:ui_core_test/avatar_group.dart';
 import 'package:ui_core_test/closing.dart';
 import 'package:ui_core_test/drawn.dart';
+import 'package:ui_core_test/enter_in_field.dart';
 import 'package:ui_core_test/escape.dart';
 import 'package:ui_core_test/even_gaps.dart';
 import 'package:ui_core_test/field_height.dart';
@@ -1167,6 +1168,19 @@ void _closing() {
   );
 }
 
+/// The enter_in_field library's example.
+void _enterInField() {
+  testEnterKeepsField(
+    app: (home) => PlannerApp(home: home),
+    fields: {
+      'a combobox': () => PlannerCombobox(
+        options: const ['Hall', 'Garden'],
+        onSelected: (_) {},
+      ),
+    },
+  );
+}
+
 /// The escape library's example.
 void _escape() {
   testEscapeCloses(
@@ -2310,6 +2324,7 @@ void main() {
     expect(_selectBesideCombobox, isNotNull);
     expect(_selectKeys, isNotNull);
     expect(_closing, isNotNull);
+    expect(_enterInField, isNotNull);
     expect(_escape, isNotNull);
     expect(_openAndClosed, isNotNull);
     expect(_menuRoles, isNotNull);

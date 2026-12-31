@@ -207,6 +207,30 @@ class Pick(unittest.TestCase):
         with mock.patch.multiple(ci_pick, runs_with=lambda paths: [(NEW, jobs)], same_code=lambda commit, paths: True):
             self.assertEqual(ci_pick.untested(self.repository, asked), set(asked) - {'gloss_ui'})
 
+    def pushed(self, jobs, files):
+        """What a push that changes [files] picks after a run of its own commit with [jobs]."""
+        pick = ci_pick.Pick(self.repository)
+        run = [{'name': name, 'conclusion': 'success' if green else 'failure'} for name, green in jobs.items()]
+        with mock.patch.multiple(ci_pick, runs=lambda: [(NEW, NEW)], jobs_of=lambda run_: run,
+                                 changed_since=lambda commit: files, same_code=lambda commit, paths: True):
+            ci_pick.pushed(pick, OLD)
+        return pick.jobs()
+
+    def test_a_push_of_what_has_passed_tests_nothing(self):
+        files = ['packages/ui_core/lib/src/a.dart', 'packages/gloss_ui/lib/src/a.dart', 'site/study/gloss_ui/lib/app.dart',
+                 *sorted(ci_pick.PUBLISHING)[:1]]
+        jobs = self.pushed(self.all, files)
+        self.assertEqual([job for job in jobs.values() if job], [])
+        self.assertEqual([job for job in self.pushed(self.all, [*files, 'site/site.css']).values() if job], [])
+
+    def test_a_push_tests_what_was_red(self):
+        red = next(name for name in self.all if name.startswith('Stint, '))
+        jobs = self.pushed(self.all | {red: False}, ['packages/gloss_ui/lib/src/a.dart', 'site/study/gloss_ui/lib/app.dart'])
+        self.assertEqual([job['name'] for job in jobs['stint']], ['gloss_ui'])
+        self.assertEqual((jobs['packages'], jobs['published']), ([], ''))
+        jobs = self.pushed(self.all | {'gloss_ui': False}, ['packages/gloss_ui/lib/src/a.dart'])
+        self.assertEqual([job['package'] for job in jobs['packages']], ['gloss_ui'])
+
     def test_all_asks_everything(self):
         pick = ci_pick.Pick(self.repository)
         pick.everything()

@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 /// All of the screen beside an open menu or popover. A tap there closes it and goes no further. A finger that pulls there closes it too, and what
-/// scrolls under that finger goes with the same pull, as on an iPhone.
+/// scrolls under that finger goes with the same pull, as on an iPhone; so do a wheel and two fingers on a trackpad, as on an iPad.
 class BesideOpen extends StatefulWidget {
   /// Calls [onLeave] for a tap or a pull.
   const BesideOpen({super.key, required this.onLeave, this.child});
@@ -69,18 +69,26 @@ class LeaveTold extends StatelessWidget {
 class _BesideOpenState extends State<BesideOpen> {
   final _pane = GlobalKey();
 
-  // What a finger that goes down here would touch if the menu weren't open.
-  Set<HitTestTarget> _under(PointerDownEvent down) {
+  // What a pointer at [event] would touch if the menu weren't open.
+  HitTestResult _under(PointerEvent event) {
     final pane = _pane.currentContext!.findRenderObject()! as _RenderPane,
         under = HitTestResult();
     pane.away = true;
-    RendererBinding.instance.hitTestInView(under, down.position, down.viewId);
+    RendererBinding.instance.hitTestInView(under, event.position, event.viewId);
     pane.away = false;
-    return {for (final entry in under.path) entry.target};
+    return under;
   }
 
-  void _down(PointerDownEvent down) {
-    final under = _under(down), scrolls = <Axis, ScrollableState>{};
+  void _wheeled(PointerSignalEvent event) {
+    if (event is! PointerScrollEvent) return;
+    GestureBinding.instance.dispatchEvent(event, _under(event));
+    widget.onLeave();
+  }
+
+  // A finger went down, or two on a trackpad.
+  void _down(PointerEvent down) {
+    final under = {for (final entry in _under(down).path) entry.target},
+        scrolls = <Axis, ScrollableState>{};
     // The innermost of each direction that a pull with this kind of pointer moves.
     void visit(Element element) {
       if (element case StatefulElement(:final ScrollableState state)
@@ -108,6 +116,8 @@ class _BesideOpenState extends State<BesideOpen> {
     key: _pane,
     child: Listener(
       onPointerDown: _down,
+      onPointerPanZoomStart: _down,
+      onPointerSignal: _wheeled,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,
@@ -121,21 +131,30 @@ class _BesideOpenState extends State<BesideOpen> {
 // One finger that went down beside an open menu. It is on its own, since the menu is gone while the finger still pulls the page.
 class _Pull {
   _Pull(
-    PointerDownEvent down,
+    PointerEvent down,
     Map<Axis, ScrollableState> scrolls, {
     required DeviceGestureSettings? settings,
     required this.onStart,
   }) {
+    void add(DragGestureRecognizer finger) {
+      _fingers.add(finger);
+      switch (down) {
+        case PointerDownEvent():
+          finger.addPointer(down);
+        case PointerPanZoomStartEvent():
+          finger.addPointerPanZoom(down);
+      }
+    }
+
     // For a pull that moves nothing.
-    _fingers.add(
+    add(
       PanGestureRecognizer()
         ..gestureSettings = settings
-        ..onStart = ((_) => onStart())
-        ..addPointer(down),
+        ..onStart = ((_) => onStart()),
     );
     for (final MapEntry(key: axis, value: scrolled) in scrolls.entries) {
       final position = scrolled.position, physics = position.physics;
-      _fingers.add(
+      add(
         (axis == Axis.vertical
               ? VerticalDragGestureRecognizer()
               : HorizontalDragGestureRecognizer())
@@ -154,8 +173,7 @@ class _Pull {
           }
           ..onUpdate = ((details) => _drag?.update(details))
           ..onEnd = ((details) => _drag?.end(details))
-          ..onCancel = (() => _drag?.cancel())
-          ..addPointer(down),
+          ..onCancel = (() => _drag?.cancel()),
       );
     }
     GestureBinding.instance.pointerRouter.addRoute(down.pointer, _heard);
@@ -166,7 +184,11 @@ class _Pull {
   Drag? _drag;
 
   void _heard(PointerEvent event) {
-    if (event is! PointerUpEvent && event is! PointerCancelEvent) return;
+    if (event is! PointerUpEvent &&
+        event is! PointerCancelEvent &&
+        event is! PointerPanZoomEndEvent) {
+      return;
+    }
     GestureBinding.instance.pointerRouter.removeRoute(event.pointer, _heard);
     // Once they have heard it too.
     scheduleMicrotask(() {

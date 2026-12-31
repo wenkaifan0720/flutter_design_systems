@@ -130,7 +130,7 @@ class AuroraCommandPalette extends StatelessWidget {
                   hintText ??
                   RawWidgetsLocalizations.of(context).searchFieldLabel,
               leading: const AuroraIcon(AuroraIcons.search),
-              onSubmitted: (_) => field.submit(),
+              onEditingComplete: field.submit,
             ),
             groupBuilder: (context, group) => Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 12, 5),

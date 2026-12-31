@@ -347,10 +347,11 @@ class GlassLaws {
   // What large dark glass takes off dim pages, above 120 points.
   static const _deep = [0, -1, 2, -1, -1, 2, -1, 0];
 
-  // What a sheet adds to large glass.
+  // What a sheet adds to large glass, light and dark: within half a level of Apple's over seven greys from black to white in the light and ten
+  // in the dark (iPhone, iOS 27.2). In the dark it is lightest over a page of 200 and darker again towards white.
   static const _sheet = [
-    [-.0109, -.06006, .02584, .03305, -.02, .0, .0, .0],
-    [.0, .18817, -.61753, .57436, .045, .0, .0, .0],
+    [-.0121, -.053, -.0018, .0623, -.02, .0, .0, .0],
+    [.0, .1455, -.4658, .5474, .045, .0, .0, -.2284],
   ];
 
   // The same for people who increase contrast, reduce transparency, or both: small and large, light and dark.

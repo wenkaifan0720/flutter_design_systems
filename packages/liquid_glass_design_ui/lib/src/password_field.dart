@@ -224,10 +224,7 @@ class _GlassPasswordFieldState extends State<GlassPasswordField> {
       errorText: _told ? widget.errorText : null,
       enabled: widget.enabled,
       focusNode: _node,
-      start: FieldWithError.startOf(
-        context,
-        fieldStyleOf(context, widget.fieldStyle),
-      ),
+      style: fieldStyleOf(context, widget.fieldStyle),
       brightness: widget.brightness,
       child: _field(),
     );

@@ -109,6 +109,33 @@ void main() {
     expect(find.text('Two'), findsNothing);
   }, variant: mac);
 
+  // Apple's on an iPad (iOS 27.2) by 60 to 90 points: back at 450 a second, gone at 650.
+  testWidgets('on an iPad it takes it from 550 points a second on', (t) async {
+    await open(t, desk: false);
+    const from = Offset(600, 300), by = Offset(100, 0);
+    await swipe(t, from, by, steps: 14, rest: false);
+    expect(find.text('Two'), findsOneWidget, reason: 'at 450');
+    // A finger has to be faster.
+    await t.timedDragFrom(from, by, const Duration(milliseconds: 160));
+    await t.pumpAndSettle();
+    expect(find.text('Two'), findsOneWidget, reason: 'a finger at 625');
+    await swipe(t, from, by, rest: false);
+    expect(find.text('Two'), findsNothing, reason: 'at 625');
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  // An iPad tells of a stroke that is over at once only that it began and ended. Apple's page stays too, however quick it was.
+  testWidgets('a stroke that is over before it moves anything leaves it', (
+    t,
+  ) async {
+    await open(t, desk: false);
+    final g = await t.createGesture(kind: PointerDeviceKind.trackpad);
+    await g.panZoomStart(const Offset(600, 300));
+    await g.panZoomEnd(timeStamp: const Duration(milliseconds: 36));
+    await t.pumpAndSettle();
+    expect(find.text('Two'), findsOneWidget);
+    expect(at(t), 0);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   testWidgets('right to left, to the left', (t) async {
     await open(t, rtl: true);
     final way = await swipe(t, const Offset(300, 300), const Offset(-100, 0));

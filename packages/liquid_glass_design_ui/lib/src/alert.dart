@@ -21,6 +21,7 @@ import 'hover.dart' show hoverShown;
 import 'menu_panels.dart' show wideMenus;
 import 'motion.dart';
 import 'nav.dart' show PlainPress, offWordsAt;
+import 'enter.dart' show firstField;
 import 'over_all.dart' show navigatorOver;
 import 'own_keyboard.dart';
 import 'popover.dart';
@@ -28,6 +29,7 @@ import 'press_reach.dart';
 import 'return_presses.dart';
 import 'ring.dart';
 import 'run.dart';
+import 'scaled.dart' show MacScaled;
 import 'sizes.dart';
 import 'tone.dart';
 import 'tones.dart';
@@ -352,7 +354,7 @@ class _AnswerFill extends GlassStep {
 
 // Holds the answers. A finger that went down on one of them may slide on to another, which lights up and is chosen where the finger lifts; lifted
 // beside them it chooses none (Apple's alert and confirmation dialog on an iPhone, iOS 27.2). Where there are more than fit, a finger that moves
-// scrolls them and chooses none, as in a menu. A mouse chooses only what it pressed.
+// scrolls them and chooses none, as in a menu. A mouse on an iPad does as a finger; with a Mac's sizes it chooses only what it pressed.
 class _Answers extends StatefulWidget {
   const _Answers({required this.child});
 
@@ -397,7 +399,11 @@ class _AnswersState extends State<_Answers> {
   }
 
   void _down(PointerDownEvent event) {
-    if (_finger != null || event.kind == PointerDeviceKind.mouse) return;
+    if (_finger != null ||
+        event.kind == PointerDeviceKind.mouse &&
+            (GlassSizes.isDesktopOf(context) || MacScaled.isOver(context))) {
+      return;
+    }
     _pressed = _at(event.position);
     if (_pressed == null) return;
     _finger = event.pointer;
@@ -906,7 +912,7 @@ class GlassAlert extends StatelessWidget {
                     if (content case final content?)
                       Padding(
                         padding: const EdgeInsets.fromLTRB(15, 16, 15, 0),
-                        child: content,
+                        child: _FieldFirst(child: content),
                       ),
                     if (together) answers,
                   ],
@@ -949,6 +955,49 @@ class GlassAlert extends StatelessWidget {
     // Space presses the answer the keyboard is on.
     return choose == null ? alert : ReturnPresses(press: choose, child: alert);
   }
+}
+
+// A field in an alert has the keyboard as the alert opens, as Apple's has, whether or not it asks for it (EditableText.autofocus). One that
+// asks goes before.
+class _FieldFirst extends StatefulWidget {
+  const _FieldFirst({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_FieldFirst> createState() => _FieldFirstState();
+}
+
+class _FieldFirstState extends State<_FieldFirst> {
+  final _node = FocusNode(
+    debugLabel: 'GlassAlert content',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !(ModalRoute.isCurrentOf(context) ?? true)) return;
+      FocusManager.instance.applyFocusChangesIfNeeded();
+      if (_node.hasFocus) return;
+      final first = firstField(_node);
+      if (first == null) return;
+      first.requestFocus();
+      FocusManager.instance.applyFocusChangesIfNeeded();
+    });
+  }
+
+  @override
+  void dispose() {
+    _node.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      Focus(focusNode: _node, child: widget.child);
 }
 
 // Measured on Apple's.

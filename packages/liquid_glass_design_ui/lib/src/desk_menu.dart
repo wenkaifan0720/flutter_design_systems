@@ -25,9 +25,13 @@ import 'float.dart' show MenuChevron;
 import 'fonts.dart';
 import 'glass.dart';
 import 'key_cap.dart' show shortcutSign, signPen;
+import 'run.dart' show Moves;
+import 'over_all.dart' show maybeOverlayOver, sameLook;
 import 'row_picture.dart';
+import 'rows.dart' show rowMark;
 import 'sizes.dart' show GlassSizes;
 import 'tones.dart';
+import 'tooltip.dart' show GlassTooltip;
 import 'menu_item.dart';
 import 'squircle.dart';
 
@@ -125,6 +129,7 @@ class DeskAnchor {
 // button that shows a value: its checked row over the button, at least as wide as the button, and starting 12.5 before it, 24.5 before the
 // button's words. The panel is regular glass: what lies under it comes through soft, and is bent at its rim.
 // A shortcut's signs are 9.5 high, 3 apart, and its key stands in the middle of a column of its own, a wide sign such as ⌫ over both sides.
+// Icons side by side are 33 wide and 31 high, without a gap; a heading is 11 points, semibold and a row high.
 // With more contrast, ours: the capsule a step darker, shortcuts at 60 %.
 const double _row = 24,
     _pad = 5,
@@ -137,9 +142,16 @@ const double _row = 24,
     _gapAfter = 24,
     _signGap = 3,
     _keyGap = 4.5,
-    _keyWide = 9;
+    _keyWide = 9,
+    _iconHigh = 31,
+    _iconWide = 33;
 const double _below = 8, _into = 5.5, _margin = 4, _before = 24.5;
 const double _off = .25, _strongShortcut = .60;
+// Closed, it fades where it is, in .2 s along an ease; a row chosen first loses its mark for four frames, has it again, and the fade starts a tenth
+// of a second after the choice (NSMenu, macOS 27.3, at 60 frames a second).
+const _fades = Duration(milliseconds: 200),
+    _blinks = Duration(milliseconds: 60),
+    _chosenFor = Duration(milliseconds: 100);
 const _accent = Color(0xFF3478F6), _strongAccent = Color(0xFF226CF5);
 const _ink = Tones(
   Color(0xFF000000),
@@ -150,19 +162,86 @@ const _ink = Tones(
 
 double _rowHighAt(TextScaler scaler) => math.max(_row, scaler.scale(13) + 11);
 
-class _Level {
-  _Level(this.items, {this.from});
+// An icon beside others, with a larger size of text as much larger as a row's.
+double _iconHighAt(TextScaler scaler) => scaler.scale(16) + _iconHigh - 16;
+double _iconWideAt(TextScaler scaler) => scaler.scale(16) + _iconWide - 16;
 
-  final List<GlassMenuItem> items;
+class _Level {
+  _Level(this.given, {this.from}) {
+    show(given);
+  }
+
+  List<GlassMenuItem> given;
+  final items = <GlassMenuItem>[]; // each of the icons side by side for itself
+  final _beside = <int, (int, int)>{}; // the first and the last of its line
   final Rect? from; // the row that opened it, in the menu's coordinates
   final rows = <int, GlobalKey>{};
-  int? at;
+
+  // The row marked, and the icon marked last.
+  int? get at => _at;
+  int? _at, _icon;
+  set at(int? i) {
+    _at = i;
+    if (i != null && isIcon(i)) _icon = i;
+  }
+
+  // Shows [now], with the row in the same place marked.
+  void show(List<GlassMenuItem> now) {
+    given = now;
+    items.clear();
+    _beside.clear();
+    for (final e in menuLines(now, most: null)) {
+      if (!e.isIcons) {
+        items.add(e);
+        continue;
+      }
+      final first = items.length, last = first + e.items!.length - 1;
+      items.addAll(e.items!);
+      for (var i = first; i <= last; i++) {
+        _beside[i] = (first, last);
+      }
+    }
+    if (_at case final i? when i >= items.length || !canPoint(i)) _at = null;
+  }
+
+  bool isIcon(int i) => _beside.containsKey(i);
+
+  // The last of the icons that [i] is the first of; null: it is not.
+  int? lastFrom(int i) => switch (_beside[i]) {
+    (final first, final last) when first == i => last,
+    _ => null,
+  };
+
+  // The icon that the keys go to from the icon [i], a [step] along its line; null: there is none.
+  int? beside(int i, int step) {
+    final (first, last) = _beside[i] ?? (i, i);
+    for (var to = i + step; to >= first && to <= last; to += step) {
+      if (canPoint(to)) return to;
+    }
+    return null;
+  }
+
+  // The next row the keys can reach from [from] going [step], wrapping; null: there is none. Icons side by side are one row, where the keys come
+  // back to the one marked last.
+  int? next(int from, int step) {
+    final n = items.length, here = _beside[from];
+    for (var k = 1; k <= n; k++) {
+      final i = ((from + step * k) % n + n) % n, line = _beside[i];
+      if (!canPoint(i) || line != null && line == here) continue;
+      if (line == null) return i;
+      if (_icon case final icon? when _beside[icon] == line && canPoint(icon)) {
+        return icon;
+      }
+      return canPoint(line.$1) ? line.$1 : beside(line.$1, 1);
+    }
+    return null;
+  }
 
   GlobalKey keyOf(int i) =>
       rows.putIfAbsent(i, () => GlobalKey(debugLabel: 'desk row $i'));
 
   bool canPoint(int i) =>
-      items[i].label != null &&
+      items[i].isRow &&
       (items[i].onPressed != null || (items[i].items?.isNotEmpty ?? false));
 }
 
@@ -202,6 +281,7 @@ class DeskMenu extends StatefulWidget {
     this.hole,
     this.held,
     this.takesFocus = true,
+    this.onStayed,
   });
 
   /// The rows.
@@ -235,6 +315,9 @@ class DeskMenu extends StatefulWidget {
   /// goes to the menu before it.
   final bool takesFocus;
 
+  /// Told once a row has done what it is for that leaves the menu open.
+  final VoidCallback? onStayed;
+
   @override
   State<DeskMenu> createState() => _DeskMenuState();
 }
@@ -255,14 +338,12 @@ class _DeskMenuState extends State<DeskMenu> {
   bool _keyed = false;
 
   // The row that lies over the button's words: the one checked, or the first.
-  int get _overRow =>
-      math.max(widget.items.indexWhere((e) => e.checked ?? false), 0);
+  int get _overRow => math.max(_checked, 0);
+  int get _checked => _levels.first.items.indexWhere((e) => e.checked ?? false);
 
   // The value of a pop-up, or null: its keys go on from there, also after a click that left no row marked.
   int? get _value {
-    final i = widget.anchor.words == null
-        ? -1
-        : widget.items.indexWhere((e) => e.checked ?? false);
+    final i = widget.anchor.words == null ? -1 : _checked;
     return i < 0 ? null : i;
   }
 
@@ -270,7 +351,7 @@ class _DeskMenuState extends State<DeskMenu> {
   int? _start(_Level level) =>
       widget.anchor.words != null && level.canPoint(_overRow)
       ? _overRow
-      : _next(level, -1, 1);
+      : level.next(-1, 1);
 
   @override
   void initState() {
@@ -294,9 +375,20 @@ class _DeskMenuState extends State<DeskMenu> {
 
   // How high a row is, and how far down the menu row [i] starts.
   double get _rowHigh => _rowHighAt(MediaQuery.textScalerOf(context));
-  double _topOf(int i) => widget.items
-      .take(i)
-      .fold(_pad, (y, e) => y + (e.label == null ? _sepHigh : _rowHigh));
+  double _topOf(int row) {
+    final level = _levels.first;
+    var y = _pad;
+    for (var i = 0; i < row; i++) {
+      if (level.lastFrom(i) case final last?) {
+        if (last >= row) break;
+        y += _iconHighAt(MediaQuery.textScalerOf(context));
+        i = last;
+      } else {
+        y += level.items[i].isDivider ? _sepHigh : _rowHigh;
+      }
+    }
+    return y;
+  }
 
   @override
   void didUpdateWidget(DeskMenu old) {
@@ -305,9 +397,24 @@ class _DeskMenuState extends State<DeskMenu> {
       old.held?.removeListener(_lifted);
       widget.held?.addListener(_lifted);
     }
-    if (!identical(old.items, widget.items)) {
-      _levels = [_Level(widget.items)];
-      if (widget.keys) _levels.first.at = _start(_levels.first);
+    if (identical(old.items, widget.items)) return;
+    if (old.anchor == widget.anchor) return _renew();
+    _levels = [_Level(widget.items)];
+    if (widget.keys) _levels.first.at = _start(_levels.first);
+  }
+
+  // The app has given the open menu other rows: what is marked and open goes on in the same places.
+  void _renew() {
+    var items = widget.items;
+    for (var l = 0; l < _levels.length; l++) {
+      final level = _levels[l]..show(items);
+      final more = level.at == null ? null : level.items[level.at!].items;
+      if (l + 1 == _levels.length) return;
+      if (more == null || more.isEmpty) {
+        _levels = _levels.sublist(0, l + 1);
+        return;
+      }
+      items = more;
     }
   }
 
@@ -323,16 +430,6 @@ class _DeskMenuState extends State<DeskMenu> {
   }
 
   bool get _rtl => Directionality.of(context) == TextDirection.rtl;
-
-  // The next row the keys can reach from [from] going [step], wrapping; null when there is none.
-  int? _next(_Level level, int from, int step) {
-    final n = level.items.length;
-    for (var k = 1; k <= n; k++) {
-      final i = ((from + step * k) % n + n) % n;
-      if (level.canPoint(i)) return i;
-    }
-    return null;
-  }
 
   // Marks row [i] of level [l] and shows its submenu, or closes the deeper ones.
   void _mark(int l, int? i) {
@@ -425,12 +522,61 @@ class _DeskMenuState extends State<DeskMenu> {
     if (_levels[l].at != null) setState(() => _levels[l].at = null);
   }
 
-  void _choose(GlassMenuItem e) {
+  void _choose(int l, GlassMenuItem e) {
     final act = e.onPressed;
     if (act == null) return;
-    widget.onClose();
+    if (!e.closeOnActivate) {
+      act();
+      widget.onStayed?.call();
+      return;
+    }
+    _close(chosen: true);
     act();
   }
+
+  // It closes at once, and the page is in use again; what fades is a picture of it.
+  void _close({bool chosen = false}) {
+    final overlay = maybeOverlayOver(context),
+        to = overlay?.context.findRenderObject(),
+        me = context.findRenderObject();
+    if (overlay != null &&
+        to is RenderBox &&
+        me is RenderBox &&
+        me.hasSize &&
+        _place.rects.length == _levels.length &&
+        Moves.of(context) != Moves.none) {
+      final by = me.localToGlobal(Offset.zero, ancestor: to),
+          look = sameLook(context, overlay.context);
+      final panels = [
+        for (final (l, level) in _levels.indexed)
+          (
+            at: _place.rects[l].shift(by),
+            level: _Level(level.given)..at = level.at,
+            least: _leastOf(l),
+            scrolled: l == 0 && _scroll.hasClients ? _scroll.offset : 0.0,
+          ),
+      ];
+      late final OverlayEntry entry;
+      entry = OverlayEntry(
+        builder: (context) => look(
+          _Going(
+            panels: panels,
+            chosen: chosen,
+            brightness: widget.brightness,
+            onGone: () => entry
+              ..remove()
+              ..dispose(),
+          ),
+        ),
+      );
+      overlay.insert(entry);
+    }
+    widget.onClose();
+  }
+
+  // How wide the panel of level [l] is at the least.
+  double _leastOf(int l) =>
+      l == 0 && widget.anchor.words != null ? widget.anchor.rect!.width : 0;
 
   void _press(int l, int i, {bool keys = false}) {
     final level = _levels[l], e = level.items[i];
@@ -438,11 +584,12 @@ class _DeskMenuState extends State<DeskMenu> {
     if (e.items != null) {
       if (level.at != i || _levels.length == l + 1) _mark(l, i);
       if (keys && _levels.length > l + 1) {
-        setState(() => _levels[l + 1].at = _next(_levels[l + 1], -1, 1));
+        setState(() => _levels[l + 1].at = _levels[l + 1].next(-1, 1));
       }
       return;
     }
-    _choose(e);
+    setState(() => level.at = i);
+    _choose(l, e);
   }
 
   // The press that opened it let go: where it pressed, it stays open, as after a click, also with a row under the pointer; moved on to a
@@ -454,7 +601,7 @@ class _DeskMenuState extends State<DeskMenu> {
       if (_levels[l].items[at].items == null) _press(l, at);
       return;
     }
-    widget.onClose();
+    _close();
   }
 
   int get _active {
@@ -504,13 +651,17 @@ class _DeskMenuState extends State<DeskMenu> {
     }
 
     if (key == LogicalKeyboardKey.arrowDown) {
-      move(_next(level, from ?? -1, 1));
+      move(level.next(from ?? -1, 1));
     } else if (key == LogicalKeyboardKey.arrowUp) {
-      move(_next(level, from ?? level.items.length, -1));
+      move(level.next(from ?? level.items.length, -1));
     } else if (key == LogicalKeyboardKey.home) {
-      move(_next(level, -1, 1));
+      move(level.next(-1, 1));
     } else if (key == LogicalKeyboardKey.end) {
-      move(_next(level, level.items.length, -1));
+      move(level.next(level.items.length, -1));
+    } else if ((key == forward || key == back) &&
+        at != null &&
+        level.beside(at, key == forward ? 1 : -1) != null) {
+      move(level.beside(at, key == forward ? 1 : -1));
     } else if (key == forward) {
       if (at != null && level.items[at].items != null) {
         _press(l, at, keys: true);
@@ -538,7 +689,7 @@ class _DeskMenuState extends State<DeskMenu> {
       if (_levels.length > 1) {
         setState(() => _levels = _levels.sublist(0, _levels.length - 1));
       } else {
-        widget.onClose();
+        _close();
       }
     } else if (key == LogicalKeyboardKey.tab) {
       // The keys stay in the menu.
@@ -572,7 +723,11 @@ class _DeskMenuState extends State<DeskMenu> {
                   hole: widget.hole,
                   child: Listener(
                     behavior: HitTestBehavior.opaque,
-                    onPointerDown: (_) => widget.onClose(),
+                    // Once the whole page has heard the press: closed, the menu gives the keyboard back, and a sidebar takes that for a
+                    // press of its own while the last press it knows of is the one on its menu's button.
+                    onPointerDown: (_) => scheduleMicrotask(() {
+                      if (mounted) _close();
+                    }),
                   ),
                 ),
               ),
@@ -592,9 +747,7 @@ class _DeskMenuState extends State<DeskMenu> {
                       id: l,
                       child: _Panel(
                         level: _levels[l],
-                        least: l == 0 && widget.anchor.words != null
-                            ? widget.anchor.rect!.width
-                            : 0,
+                        least: _leastOf(l),
                         scroll: l == 0 ? _scroll : null,
                         ink: ink,
                         brightness: widget.brightness,
@@ -622,6 +775,107 @@ class _DeskMenuState extends State<DeskMenu> {
         ),
       },
       child: menu,
+    );
+  }
+}
+
+// A menu that has closed, on its way out: a picture of it, which takes nothing and is not heard.
+class _Going extends StatefulWidget {
+  const _Going({
+    required this.panels,
+    required this.chosen,
+    required this.brightness,
+    required this.onGone,
+  });
+
+  final List<({Rect at, _Level level, double least, double scrolled})> panels;
+  final bool chosen; // whether the row marked in the last panel was chosen
+  final Brightness? brightness;
+  final VoidCallback onGone;
+
+  @override
+  State<_Going> createState() => _GoingState();
+}
+
+class _GoingState extends State<_Going> with SingleTickerProviderStateMixin {
+  late final _wait = widget.chosen ? _chosenFor : Duration.zero;
+  late final int? _marked;
+  late final _time = AnimationController(vsync: this, duration: _wait + _fades)
+    ..addListener(_look)
+    ..addStatusListener((s) {
+      if (s.isCompleted) widget.onGone();
+    });
+  late final _shown = _time.drive(
+    Tween(begin: 1.0, end: 0.0).chain(
+      CurveTween(
+        curve: Interval(
+          _wait.inMicroseconds / (_wait + _fades).inMicroseconds,
+          1,
+          curve: Curves.ease,
+        ),
+      ),
+    ),
+  );
+  late final _scroll = ScrollController(
+    initialScrollOffset: widget.panels.first.scrolled,
+  );
+  late bool _blinking = widget.chosen;
+
+  void _look() {
+    if (!_blinking || _time.duration! * _time.value < _blinks) return;
+    setState(() => _blinking = false);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _marked = widget.panels.last.level.at;
+    _time.forward();
+  }
+
+  @override
+  void dispose() {
+    _time.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    widget.panels.last.level.at = _blinking ? null : _marked;
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: ExcludeFocus(
+          child: TonesChange(
+            brightness: widget.brightness,
+            builder: (context, dark, strong) => FadeTransition(
+              opacity: _shown,
+              child: Stack(
+                children: [
+                  for (final (l, panel) in widget.panels.indexed)
+                    Positioned.fromRect(
+                      rect: panel.at,
+                      child: _Panel(
+                        level: panel.level,
+                        least: panel.least,
+                        scroll: l == 0 ? _scroll : null,
+                        ink: _ink.at(dark, strong),
+                        brightness: widget.brightness,
+                        label: null,
+                        open: l + 1 < widget.panels.length
+                            ? panel.level.at
+                            : null,
+                        onHover: (_, _) {},
+                        onLeave: () {},
+                        onPress: (_) {},
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -747,14 +1001,19 @@ class _Panel extends StatelessWidget {
       ),
     );
     final items = level.items;
-    final checks = items.any((e) => e.checked != null),
-        icons = items.any((e) => e.icon != null);
+    // What stands in the columns.
+    final rows = [
+      for (final (i, e) in items.indexed)
+        if (e.isRow && !level.isIcon(i)) e,
+    ];
+    final checks = rows.any((e) => e.checked != null),
+        icons = rows.any((e) => e.icon != null);
     Fonts.follow(context);
     final iconSide = scaler.scale(16),
         labelAt = (checks ? _checkedAt : _labelAt) + (icons ? iconSide + 6 : 0);
-    double measure(String s) {
+    double measure(String s, [TextStyle? of]) {
       final p = TextPainter(
-        text: TextSpan(text: s, style: style),
+        text: TextSpan(text: s, style: of ?? style),
         textDirection: dir,
         textScaler: scaler,
         maxLines: 1,
@@ -777,10 +1036,34 @@ class _Panel extends StatelessWidget {
         _sign(m, platform) != null ? _signSide(m, signSide) : measure(m),
     ].fold(0.0, (a, b) => a + (a > 0 ? _signGap : 0) + b);
     var mods = 0.0, last = 0.0, words = 0.0;
-    var chevron = false;
+    var chevron = false, wide = least;
+    final headed = style.merge(
+      TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w600,
+        color: ink.withValues(
+          alpha: GlassScope.highContrastOf(context) ? _strongShortcut : .5,
+        ),
+      ),
+    );
     for (var i = 0; i < items.length; i++) {
       final e = items[i];
-      if (e.label == null) continue;
+      if (level.isIcon(i)) {
+        if (level.lastFrom(i) case final last?) {
+          wide = math.max(
+            wide,
+            2 * _pad + (last - i + 1) * _iconWideAt(scaler),
+          );
+        }
+        continue;
+      }
+      if (e.isHeading) {
+        wide = math.max(
+          wide,
+          (checks ? _checkedAt : _labelAt) + measure(e.label!, headed) + _endAt,
+        );
+      }
+      if (!e.isRow) continue;
       words = math.max(words, measure(e.label!));
       chevron = chevron || e.items != null;
       if (keys[i] case final k? when k.isNotEmpty) {
@@ -796,7 +1079,7 @@ class _Panel extends StatelessWidget {
       chevron ? 8.0 : 0.0,
     );
     final width = math.max(
-      least,
+      wide,
       labelAt + words + (trailing > 0 ? _gapAfter + trailing : 0) + _endAt,
     );
     final rowHigh = _rowHighAt(scaler);
@@ -831,7 +1114,49 @@ class _Panel extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           for (var i = 0; i < items.length; i++)
-                            if (items[i].label == null)
+                            if (level.isIcon(i)) ...[
+                              if (level.lastFrom(i) case final last?)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: _pad,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      for (var j = i; j <= last; j++)
+                                        _Icon(
+                                          key: level.keyOf(j),
+                                          entry: items[j],
+                                          marked: level.at == j,
+                                          enabled: level.canPoint(j),
+                                          ink: ink,
+                                          onHover: (at) => onHover(j, at),
+                                          onPress: () => onPress(j),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                            ] else if (items[i].isHeading)
+                              Semantics(
+                                container: true,
+                                header: true,
+                                child: Container(
+                                  height: rowHigh,
+                                  alignment: AlignmentDirectional.centerStart,
+                                  padding: EdgeInsetsDirectional.only(
+                                    start: checks ? _checkedAt : _labelAt,
+                                    end: _endAt,
+                                  ),
+                                  child: RawCapCenter(
+                                    child: Text(
+                                      items[i].label!,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: headed,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            else if (items[i].isDivider)
                               Padding(
                                 padding: EdgeInsetsDirectional.only(
                                   start: labelAt,
@@ -882,6 +1207,98 @@ class _Panel extends StatelessWidget {
   }
 }
 
+// One of the icons side by side: its name comes as a pointer rests on it.
+class _Icon extends StatelessWidget {
+  const _Icon({
+    super.key,
+    required this.entry,
+    required this.marked,
+    required this.enabled,
+    required this.ink,
+    required this.onHover,
+    required this.onPress,
+  });
+
+  final GlassMenuItem entry;
+  final bool marked, enabled;
+  final Color ink;
+  final ValueChanged<Offset> onHover;
+  final VoidCallback onPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    return Semantics(
+      role: entry.checked != null
+          ? SemanticsRole.menuItemCheckbox
+          : SemanticsRole.menuItem,
+      container: true,
+      enabled: enabled,
+      checked: entry.checked,
+      label: entry.label,
+      onTap: enabled ? onPress : null,
+      child: ExcludeSemantics(
+        child: GlassTooltip.internal(
+          message: entry.label!,
+          enabled: true,
+          child: MouseRegion(
+            cursor: enabled
+                ? SystemMouseCursors.click
+                : SystemMouseCursors.basic,
+            onEnter: (e) => onHover(e.position),
+            onHover: (e) => onHover(e.position),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: enabled ? onPress : null,
+              child: Container(
+                width: _iconWideAt(scaler),
+                height: _iconHighAt(scaler),
+                alignment: Alignment.center,
+                decoration: _markOf(
+                  context,
+                  ink,
+                  marked: marked,
+                  on: entry.checked ?? false,
+                ),
+                child: IconTheme(
+                  data: IconThemeData(
+                    size: scaler.scale(16),
+                    color: marked
+                        ? const Color(0xFFFFFFFF)
+                        : ink.withValues(alpha: enabled ? .85 : _off),
+                  ),
+                  child: RowPicture(child: entry.icon!),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// The accent under what the pointer or the keys mark, and the grey under an icon that is [on].
+Decoration _markOf(
+  BuildContext context,
+  Color ink, {
+  required bool marked,
+  bool on = false,
+}) {
+  final strong = GlassScope.highContrastOf(context),
+      accent = pageAccent(context);
+  return ShapeDecoration(
+    color: !marked
+        ? (on ? rowMark(ink) : null)
+        : accent == GlassAccent.blue
+        ? (strong ? _strongAccent : _accent)
+        : accent.chosenRow.at(ink.r, strong ? 1 : 0),
+    shape: GlassRoundedSuperellipseBorder(
+      borderRadius: BorderRadius.circular(6),
+    ),
+  );
+}
+
 class _Row extends StatelessWidget {
   const _Row({
     super.key,
@@ -920,9 +1337,7 @@ class _Row extends StatelessWidget {
     final quiet = marked
         ? white
         : ink.withValues(alpha: enabled && strong ? _strongShortcut : _off);
-    final more = entry.items != null,
-        keys = shortcut,
-        accent = pageAccent(context);
+    final more = entry.items != null, keys = shortcut;
     final platform = RawPlatformScope.of(context);
     Widget sign(String k) => IconTheme(
       data: IconThemeData(size: _signSide(k, signSide), color: quiet),
@@ -962,16 +1377,7 @@ class _Row extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: _pad),
               child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: !marked
-                      ? null
-                      : accent == GlassAccent.blue
-                      ? (strong ? _strongAccent : _accent)
-                      : accent.chosenRow.at(ink.r, strong ? 1 : 0),
-                  shape: GlassRoundedSuperellipseBorder(
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                ),
+                decoration: _markOf(context, ink, marked: marked),
                 child: Container(
                   height: high,
                   // The middle of the capitals, of the check and of the keys lies half a point under the row's, as in Apple's.

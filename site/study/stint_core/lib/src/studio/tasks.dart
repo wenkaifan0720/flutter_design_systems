@@ -450,6 +450,24 @@ class _ListPage extends StatelessWidget {
     for (final task in rows) {
       (groups[byDue ? Due.of(task) : null] ??= []).add(task);
     }
+    // Where a task opens beside the list, the arrow keys may open the next.
+    Widget arrows(Widget lists) {
+      if (!wide || c.selecting) return lists;
+      final shown = {
+        for (final tasks in groups.values)
+          for (final task in tasks) task.id: task,
+      };
+      final open = c.draft?.task.id;
+      return kit.arrowsList(
+        context,
+        ids: [...shown.keys],
+        open: shown.containsKey(open) ? open : null,
+        onOpen: (id) => host.open(shown[id]!),
+        nameOf: (id) => w.text(shown[id]!.title),
+        child: lists,
+      );
+    }
+
     return kit.page(
       context,
       title: w.tasks,
@@ -472,15 +490,24 @@ class _ListPage extends StatelessWidget {
                 onAct: narrowed ? host.resetFilters : null,
               )
             else
-              for (final MapEntry(key: due, value: tasks) in groups.entries)
-                told(
-                  kit.list(
-                    context,
-                    title: due?.name(w),
-                    aside: due == null ? null : w.number(tasks.length),
-                    rows: [for (final task in tasks) TaskRow(host, task)],
-                  ),
+              arrows(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: kit.apart(16),
+                  children: [
+                    for (final MapEntry(key: due, value: tasks)
+                        in groups.entries)
+                      told(
+                        kit.list(
+                          context,
+                          title: due?.name(w),
+                          aside: due == null ? null : w.number(tasks.length),
+                          rows: [for (final task in tasks) TaskRow(host, task)],
+                        ),
+                      ),
+                  ],
                 ),
+              ),
           ],
         ),
       ),
@@ -545,49 +572,53 @@ class TaskRow extends StatelessWidget {
     final row = SaysHowFar(
       task.id,
       // The row's own context: a kit may ask it what the row is of.
-      builder: (_) => kit.row(
+      builder: (_) => kit.arrowsRow(
         context,
-        key: ValueKey('row-${task.id}'),
-        title: w.text(task.title),
-        titleLines: 8,
-        // Large type wraps the line rather than lose its date.
-        factLines: 5,
-        facts: [
-          c.projectName(task.project),
-          if (host.crew.doingOf(task.id) case final doing?)
-            doing
-          // Under "Today" its date is said.
-          else if (task.due != studyToday || c.filters.sort != TaskSort.due)
-            w.shortDate(task.due).replaceAll(' ', '\u00a0'),
-        ].join(w.dot),
-        leading: c.selecting
-            ? kit.sign(picked ? StudioSign.picked : StudioSign.notPicked)
-            : kit.projectMark(context, task.project, small: true),
-        selected: picked || c.draft?.task.id == task.id,
-        onPressed: () =>
-            c.selecting ? c.toggleSelection(task.id) : host.open(task),
-        onHold: onHold,
-        act: c.selecting
-            ? null
-            : context.isPhone
-            ? GiveTo(task)
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: kit.along(2),
-                children: [
-                  GiveTo(task),
-                  kit.rowMenu(
-                    context,
-                    '${w.actions}${w.dot}${task.id}',
-                    open: (anchor) => openTaskMenu(
-                      host,
-                      anchor,
-                      task,
+        task.id,
+        kit.row(
+          context,
+          key: ValueKey('row-${task.id}'),
+          title: w.text(task.title),
+          titleLines: 8,
+          // Large type wraps the line rather than lose its date.
+          factLines: 5,
+          facts: [
+            c.projectName(task.project),
+            if (host.crew.doingOf(task.id) case final doing?)
+              doing
+            // Under "Today" its date is said.
+            else if (task.due != studyToday || c.filters.sort != TaskSort.due)
+              w.shortDate(task.due).replaceAll(' ', '\u00a0'),
+          ].join(w.dot),
+          leading: c.selecting
+              ? kit.sign(picked ? StudioSign.picked : StudioSign.notPicked)
+              : kit.projectMark(context, task.project, small: true),
+          selected: picked || c.draft?.task.id == task.id,
+          onPressed: () =>
+              c.selecting ? c.toggleSelection(task.id) : host.open(task),
+          onHold: onHold,
+          act: c.selecting
+              ? null
+              : context.isPhone
+              ? GiveTo(task)
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: kit.along(2),
+                  children: [
+                    GiveTo(task),
+                    kit.rowMenu(
+                      context,
                       '${w.actions}${w.dot}${task.id}',
+                      open: (anchor) => openTaskMenu(
+                        host,
+                        anchor,
+                        task,
+                        '${w.actions}${w.dot}${task.id}',
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+        ),
       ),
     );
     return hasMenu

@@ -247,6 +247,7 @@ export 'src/tree.dart' show GlassTree;
 export 'src/thumb.dart'
     show GlassRangeSlider, GlassSlider, GlassSliderTick, GlassSwitch;
 export 'src/timeline.dart' show GlassTimeline, GlassTimelineEntry;
+export 'src/title_menu.dart' show GlassRename;
 export 'src/toggle_group.dart' show GlassToggleGroup;
 export 'src/unfold.dart' show GlassUnfold;
 export 'src/upload.dart' show GlassFileDrop, GlassUploadRow;

@@ -162,6 +162,16 @@ void main() {
     return left;
   }
 
+  // Half a second later the lens has risen and rests. How it rises isn't asked here, so three of a screen's frames go by at a time.
+  Future<Seen> risen(WidgetTester t, [Size? corner]) async {
+    const frame = Duration(microseconds: 16667);
+    await pass(t, frame);
+    for (var i = 0; i < 9; i++) {
+      await pass(t, frame * 3);
+    }
+    return see(t, frame, corner);
+  }
+
   for (final MapEntry(key: name, value: form) in forms.entries) {
     final segments = name.startsWith('segments') || name == 'page switch';
     final places = name == 'strip with pages'
@@ -169,18 +179,24 @@ void main() {
         : segments
         ? [0, 1, 2]
         : [0, 1, name == 'search' || name == 'all' ? 4 : 3];
+    // The window is no higher than it needs: drawing it takes most of the time.
+    final high = switch (name) {
+      'rail' || 'segments on a sheet' => 480.0,
+      'segments in a list' || 'accessory' || 'all' || 'all, field' => 260.0,
+      _ => 160.0,
+    };
     testWidgets(
       '$name: held, the lens is larger than what it lies on and whole',
       (t) async {
         for (final way in TextDirection.values) {
           for (final i in places) {
-            await ready(t);
+            await ready(t, size: Size(440, high));
             first = i;
             await t.pumpWidget(stage(form(), way: way));
             await t.pumpAndSettle();
             final rest = await see(t),
                 finger = await t.startGesture(place(t, i));
-            final held = await seeLast(t, 30);
+            final held = await risen(t);
             final lies = t.getRect(find.byType(LensPane).first),
                 up = outline(t);
             final why = '${way.name}, place $i';
@@ -207,7 +223,7 @@ void main() {
   testWidgets(
     'the held tab of a bar that can shrink looks as one of a bar that can\'t, in every style, light and dark',
     (t) async {
-      await ready(t);
+      await ready(t, size: const Size(440, 160));
       for (final style in [
         GlassStyle.standard,
         GlassStyle.ice,
@@ -222,7 +238,7 @@ void main() {
               );
               await t.pumpAndSettle();
               final finger = await t.startGesture(place(t, i));
-              final seen = await seeLast(t, 30);
+              final seen = await risen(t);
               await finger.up();
               await t.pumpAndSettle();
               return seen;
@@ -273,7 +289,7 @@ void main() {
 
         // Held as it folds: nothing of the lens is cut, and no other tab stands outside the glass.
         final finger = await t.startGesture(place(t, 1));
-        await seeLast(t, 30);
+        await risen(t);
         expect(cut(t), Rect.largest);
         Future<void> folds({required bool held}) async {
           page.jumpTo(300);
@@ -309,7 +325,7 @@ void main() {
   testWidgets(
     'the badge of a held tab is a whole circle in its place, also while the glass passes over it, in every style, light and dark, both ways',
     (t) async {
-      await ready(t);
+      await ready(t, size: const Size(440, 160));
       for (final (name, style) in [
         ('default', GlassStyle.standard),
         ('ice', GlassStyle.ice),
@@ -364,10 +380,13 @@ void main() {
                   width: 40,
                   height: 30,
                 );
-            final (rest, _) = red(await see(t), near);
+            // Where that is, and what the blur there takes from beside it.
+            const frame = Duration(microseconds: 16667);
+            final corner = Size(near.right + 60, 160);
+            final (rest, _) = red(await see(t, frame, corner), near);
             expect(rest.width, inInclusiveRange(17, 20), reason: why);
             final finger = await t.startGesture(place(t, 0));
-            final (held, full) = red(await seeLast(t, 40), near);
+            final (held, full) = red(await risen(t, corner), near);
             // A held bar is a little larger, and all that is on it.
             for (final side in [held.width, held.height]) {
               expect(side, inInclusiveRange(15, 19), reason: '$why: $held');
@@ -382,7 +401,7 @@ void main() {
             // The rim of the glass passes over it: it stays the same whole circle.
             for (final x in [.3, .45, .6, .75, .9]) {
               await finger.moveTo(Offset.lerp(place(t, 0), place(t, 1), x)!);
-              final (passed, full) = red(await seeLast(t, 14), near);
+              final (passed, full) = red(await seeLast(t, 14, corner), near);
               final which = '$why at $x: $passed, $full';
               for (final side in [passed.width, passed.height]) {
                 expect(side, inInclusiveRange(15, 20), reason: which);

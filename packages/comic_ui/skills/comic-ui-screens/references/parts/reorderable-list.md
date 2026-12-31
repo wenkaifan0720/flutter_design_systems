@@ -51,7 +51,7 @@ class _OrderStopsState extends State<OrderStops> {
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 440),
     child: SizedBox(
-      height: 200,
+      height: 240,
       child: ComicReorderableListView<String>(
         items: stops,
         labelOf: (stop) => stop,
