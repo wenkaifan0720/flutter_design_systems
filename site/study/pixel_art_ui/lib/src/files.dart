@@ -329,20 +329,7 @@ class _ViewerState extends State<_Viewer> {
           );
           return PixelDialog(
             title: Text(w.text(a.name)),
-            content: SizedBox(
-              width: phone ? null : width,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: math.max(
-                    160,
-                    MediaQuery.sizeOf(context).height -
-                        80 -
-                        MediaQuery.textScalerOf(context).scale(184),
-                  ),
-                ),
-                child: SingleChildScrollView(child: body),
-              ),
-            ),
+            content: SizedBox(width: phone ? null : width, child: body),
             actions: phone ? const [] : [removeKey, closeKey],
           );
         },

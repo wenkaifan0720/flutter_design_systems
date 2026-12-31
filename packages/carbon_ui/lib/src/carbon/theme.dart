@@ -1006,8 +1006,8 @@ class CarbonMotion with Diagnosticable {
   )
   final RawMotion sheetExit;
 
-  /// Text that arrives in a [CarbonArrivingText]. The change from one page to
-  /// the next doesn't follow it; see [CarbonPageTransitionsBuilder].
+  /// The change from one page to the next in a [CarbonPageRoute] or a
+  /// [CarbonPage], and text that arrives in a [CarbonArrivingText].
   final RawMotion page;
 
   /// The change to another theme, in an [AnimatedCarbonTheme].

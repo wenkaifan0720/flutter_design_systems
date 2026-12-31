@@ -20,8 +20,8 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 - `TextDirection? textDirection`: The direction of the lines.
 - `bool copyable = true`: Whether it has a button that copies the code.
 - `VoidCallback? onCopy`: Called after the code was copied.
-- `String? copyLabel`: The copy button's label; ui_core's when null.
-- `String? copiedLabel`: The copy button's label just after copying; ui_core's when null.
+- `String? copyLabel`: The label of the copy button; "Copy" in the app's language when null.
+- `String? copiedLabel`: The label of the copy button just after copying; "Copied" in the app's language when null.
 
 `PixelCodeBlock.lines(…)`: A block with `lines`, such as the changes to a file or lines with colours. Also takes `List<RawCodeLine> lines`. Without `code`.
 

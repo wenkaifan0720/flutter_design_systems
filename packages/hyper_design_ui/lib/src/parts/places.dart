@@ -19,7 +19,7 @@ class HyperPlaces extends StatefulWidget {
     required this.child,
   });
 
-  /// The number of the open destination.
+  /// The index of the open destination.
   final int index;
 
   /// The colour behind the page; null if it has a backdrop of its own.

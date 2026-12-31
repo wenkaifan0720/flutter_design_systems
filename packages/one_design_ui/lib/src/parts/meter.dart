@@ -99,7 +99,7 @@ class OneMeter extends StatelessWidget {
   /// Whether there is a line for each share, with its name and its value.
   final bool legend;
 
-  /// Called with the number of the chosen share, or null for none. What is free
+  /// Called with the index of the chosen share, or null for none. What is free
   /// has the number after the last one.
   final ValueChanged<int?>? onActivePartChanged;
 

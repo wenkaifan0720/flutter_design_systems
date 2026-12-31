@@ -14,7 +14,7 @@ Mentions let people name someone, or run a command, by typing a sign such as @ o
 
 `FrostedMentions(…)`
 
-- `required List<RawMentionTrigger> triggers`: The signs with what each offers.
+- `required List<RawMentionTrigger> triggers`: The characters that open a list, such as @, and what each list offers.
 - `FrostedHue Function(RawMention)? hueOf`: The colour of a mention; null uses a blue.
 - `required Widget child`: The text field, or what contains it.
 

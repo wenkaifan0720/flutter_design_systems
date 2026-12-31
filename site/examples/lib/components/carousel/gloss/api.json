@@ -5,9 +5,7 @@
     "itemBuilder",
     "aspectRatio",
     "semanticLabel",
-    {
-      "onPageChanged": "Called with the index of the slide now shown."
-    },
+    "onPageChanged",
     "controller"
   ]
 }

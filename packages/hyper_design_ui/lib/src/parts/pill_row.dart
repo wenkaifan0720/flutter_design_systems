@@ -25,7 +25,7 @@ class HyperPillRow extends StatefulWidget {
     this.gap = 0,
   });
 
-  /// The number of the chosen one; no background if there is no such item.
+  /// The index of the chosen one; no background if there is no such item.
   final int index;
 
   /// Builds the background, as large as the chosen item. It is told whether a

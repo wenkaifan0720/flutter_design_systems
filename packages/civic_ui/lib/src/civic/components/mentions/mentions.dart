@@ -34,7 +34,7 @@ class CivicMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, each with its list.
+  /// The characters that open a list, such as @, and what each list offers.
   final List<RawMentionTrigger> triggers;
 
   /// The colour of an inserted name; the action colour when null. It is changed when it isn't readable.

@@ -19,7 +19,7 @@ A button runs an action on the current screen.
 - `VoidCallback? onLongPress`: Called on a long press.
 - `Widget? icon`: The icon before the label.
 - `bool isDestructiveAction = false`: Whether it deletes something: the label or, on a main button, the background is red.
-- `bool loading = false`: Whether the action is still running. Presses are then ignored.
+- `bool loading = false`: Whether the action is still running; presses are then ignored.
 - `HyperButtonSize size = HyperButtonSize.large`: Its size.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

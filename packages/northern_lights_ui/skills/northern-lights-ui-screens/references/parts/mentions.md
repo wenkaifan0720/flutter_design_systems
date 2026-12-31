@@ -14,7 +14,7 @@ Mentions let people name someone, or run a command, by typing a sign such as @ o
 
 `AuroraMentions(…)`
 
-- `required List<RawMentionTrigger> triggers`: The signs, and what is offered after each.
+- `required List<RawMentionTrigger> triggers`: The characters that open a list, such as @, and what each list offers.
 - `AuroraLights Function(RawMention)? lightsOf`: The colours of a mention, such as others for people than for commands; null takes the theme's.
 - `required Widget child`: What has the text field in it.
 

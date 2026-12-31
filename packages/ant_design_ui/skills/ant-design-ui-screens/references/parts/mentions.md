@@ -14,7 +14,7 @@ Mentions let people name someone, or run a command, by typing a sign such as @ o
 
 `AntMentions(…)`
 
-- `required List<RawMentionTrigger> triggers`: The signs that open a list, each with its options.
+- `required List<RawMentionTrigger> triggers`: The characters that open a list, such as @, and what each list offers.
 - `required Widget child`: The widget with the text field.
 
 Used with it: [`AntInput`](form-field.md).

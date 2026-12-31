@@ -40,7 +40,7 @@ class Fluent2Mentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs that open a list, and what each list offers.
+  /// The characters that open a list, such as @, and what each list offers.
   final List<RawMentionTrigger> triggers;
 
   /// The colour of a mention; the brand colour when null.

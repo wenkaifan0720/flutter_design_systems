@@ -30,7 +30,8 @@ class RetroDesktopWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// How far the work is.
+  /// Whether the work waits, runs, needs the user, is paused, is done or has
+  /// failed.
   final RawWorkState state;
 
   /// Its width and height; it grows with the text. It is sharpest at 16, 24 and

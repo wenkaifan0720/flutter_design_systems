@@ -112,7 +112,9 @@ class SpectrumButton extends StatelessWidget {
   /// An icon before the label.
   final Widget? icon;
 
-  /// The kind of button, which sets its colour.
+  /// What the button is for: `accent` for the one main action, `primary` and
+  /// `secondary` for others, `negative` for one that deletes something. It sets
+  /// the colour.
   final SpectrumButtonVariant variant;
 
   /// Whether it is filled or has only a border; when null,
@@ -126,7 +128,7 @@ class SpectrumButton extends StatelessWidget {
   /// White or black, for a button on a picture or a coloured background.
   final SpectrumStaticColor? staticColor;
 
-  /// Whether its action is running. It then can't be pressed, and shows a
+  /// Whether the action is still running; presses are then ignored. It shows a
   /// spinner after a second.
   final bool pending;
 

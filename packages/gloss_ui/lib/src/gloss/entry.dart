@@ -604,7 +604,7 @@ class GlossInputGroup extends StatefulWidget {
   /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Each change.
+  /// Called with the text when it changes.
   final ValueChanged<String>? onChanged;
 
   /// Enter.
@@ -1066,7 +1066,7 @@ class GlossCombobox<T extends Object> extends StatelessWidget {
   /// The option taken.
   final T? value;
 
-  /// An option taken.
+  /// Called with the option the user chose.
   final ValueChanged<T>? onSelected;
 
   /// An option's text; its `toString` when null.

@@ -101,8 +101,8 @@ class AuroraButton extends StatelessWidget {
   /// red.
   final bool isDestructiveAction;
 
-  /// Whether it is working. It keeps its width and the focus, and can't be
-  /// pressed.
+  /// Whether the action is still running; presses are then ignored. The button
+  /// keeps its width and the focus.
   final bool loading;
 
   /// The focus node; null creates one.
@@ -355,7 +355,7 @@ class AuroraIconButton extends StatelessWidget {
   /// Whether it is on; null for a button that is never on or off.
   final bool? isSelected;
 
-  /// Whether it is working.
+  /// Whether the action is still running; presses are then ignored.
   final bool loading;
 
   /// The focus node; null creates one.

@@ -447,7 +447,7 @@ class GlossSpinner extends StatelessWidget {
   /// Its width and height.
   final double size;
 
-  /// The name for a screen reader; ui_core's word for loading when null.
+  /// The name for a screen reader; "Loading" in the app's language when null.
   final String? semanticLabel;
 
   @override

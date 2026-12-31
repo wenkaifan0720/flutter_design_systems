@@ -2,9 +2,7 @@
   "widget": "GlossColorPicker",
   "parameters": [
     "value",
-    {
-      "onChanged": "Called with the chosen colour."
-    },
+    "onChanged",
     "showAlpha"
   ]
 }

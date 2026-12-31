@@ -1082,7 +1082,8 @@ class GlossCommandPalette extends StatelessWidget {
   /// Shown while the field is empty; the platform's word for search when null.
   final String? hintText;
 
-  /// The text when nothing matches; ui_core's when null.
+  /// The text when nothing matches; "No results" in the app's language when
+  /// null.
   final String? emptyText;
 
   /// Whether it takes the focus when it first appears.

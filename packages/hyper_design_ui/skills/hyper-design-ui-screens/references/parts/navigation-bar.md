@@ -15,8 +15,8 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 `HyperNavigationBar(…)`
 
 - `required List<HyperDestination> destinations`: The destinations in their order.
-- `required int selectedIndex`: The number of the open one.
-- `required ValueChanged<int>? onDestinationSelected`: Called with the number of the one that is pressed; null disables it.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the destination that is pressed; null disables it.
 - `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces

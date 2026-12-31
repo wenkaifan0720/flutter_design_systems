@@ -145,10 +145,10 @@ class OneScaffold extends StatefulWidget {
   /// The destinations in their order.
   final List<OneDestination> destinations;
 
-  /// The number of the open one.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the number of the chosen one.
+  /// Called with the index of the chosen destination.
   final ValueChanged<int> onDestinationSelected;
 
   /// The open page. It goes on below the bar of a phone, whose height is in its
@@ -559,10 +559,10 @@ class OneNavigationBar extends StatelessWidget {
   /// The destinations in their order.
   final List<OneDestination> destinations;
 
-  /// The number of the open one.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the number of the one that is pressed; null disables it.
+  /// Called with the index of the destination that is pressed; null disables it.
   final ValueChanged<int>? onDestinationSelected;
 
   /// The name for a screen reader.
@@ -646,10 +646,10 @@ class OneNavigationRail extends StatelessWidget {
   /// The destinations in their order.
   final List<OneDestination> destinations;
 
-  /// The number of the open one.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the number of the one that is pressed; null disables it.
+  /// Called with the index of the destination that is pressed; null disables it.
   final ValueChanged<int>? onDestinationSelected;
 
   /// Whether the labels are beside the icons, as in a sidebar.

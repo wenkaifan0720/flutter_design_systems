@@ -2,9 +2,7 @@
   "widget": "GlossRangeSlider",
   "parameters": [
     "values",
-    {
-      "max": "The highest value."
-    },
+    "max",
     "semanticFormatterCallback",
     "startLabel",
     "endLabel",

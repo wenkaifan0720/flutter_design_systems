@@ -15,7 +15,7 @@ A wheel picker turns through a list of values, one step at a time.
 `AuroraWheelPicker(…)`
 
 - `required List<RawPickerColumn> columns`: The wheels.
-- `required List<int> selection`: The number of the chosen row of each wheel.
+- `required List<int> selection`: The index of the chosen row of each wheel.
 - `required ValueChanged<List<int>>? onChanged`: Called with the chosen rows when a wheel stops; null disables it.
 - `String? semanticLabel`: The name for a screen reader.
 - `int visibleItemCount = 5`: How many rows of a wheel are visible.

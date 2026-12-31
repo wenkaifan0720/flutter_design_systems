@@ -82,7 +82,7 @@ class HyperDonutChart extends StatelessWidget {
   /// keys always do.
   final HyperChartInteraction interaction;
 
-  /// Called with the number of the chosen slice, or null when none is chosen
+  /// Called with the index of the chosen slice, or null when none is chosen
   /// any more.
   final ValueChanged<int?>? onActiveSliceChanged;
 

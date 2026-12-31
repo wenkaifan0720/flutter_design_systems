@@ -14,7 +14,7 @@ Mentions let people name someone, or run a command, by typing a sign such as @ o
 
 `ComicMentions(…)`
 
-- `required List<RawMentionTrigger> triggers`: The signs that open a list, and what each list offers.
+- `required List<RawMentionTrigger> triggers`: The characters that open a list, such as @, and what each list offers.
 - `Color Function(RawMention)? colorOf`: The background colour of a mention; the yellow of captions when null.
 - `required Widget child`: The widget with the text field.
 

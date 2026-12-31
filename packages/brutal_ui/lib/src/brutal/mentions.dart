@@ -42,7 +42,7 @@ class BrutalMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what each of them offers.
+  /// The characters that open a list, such as @, and what each list offers.
   final List<RawMentionTrigger> triggers;
 
   /// The colour of a mention, as for a person or a project; null uses

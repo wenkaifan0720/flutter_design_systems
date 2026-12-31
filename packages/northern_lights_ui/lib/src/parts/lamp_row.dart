@@ -20,7 +20,7 @@ class AuroraLampRow extends StatefulWidget {
     this.gap = 0,
   });
 
-  /// The number of the chosen item. Outside of the items, none is chosen.
+  /// The index of the chosen item. Outside of the items, none is chosen.
   final int index;
 
   /// The surface behind the chosen item.

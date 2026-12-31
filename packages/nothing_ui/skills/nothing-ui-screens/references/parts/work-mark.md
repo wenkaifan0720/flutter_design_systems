@@ -14,7 +14,7 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 
 `NothingWorkMark(…)`
 
-- `required NothingWorkState state`: The state.
+- `required NothingWorkState state`: Whether the work waits, runs, needs the user, is paused, is done or has failed.
 - `double size = 20`: Its size with the normal text size.
 - `String? semanticLabel`: The name for a screen reader; null reads the state, and an empty text reads nothing.
 

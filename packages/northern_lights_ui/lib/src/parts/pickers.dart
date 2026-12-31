@@ -631,7 +631,7 @@ class AuroraWheelPicker extends StatelessWidget {
   /// The wheels.
   final List<AuroraWheelColumn> columns;
 
-  /// The number of the chosen row of each wheel.
+  /// The index of the chosen row of each wheel.
   final List<int> selection;
 
   /// Called with the chosen rows when a wheel stops; null disables it.

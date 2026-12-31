@@ -38,7 +38,7 @@ class ExpressiveMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs that open a list, and what each list offers.
+  /// The characters that open a list, such as @, and what each list offers.
   final List<RawMentionTrigger> triggers;
 
   /// The colour of a mention in the text; when null, the theme's main colour.

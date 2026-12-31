@@ -15,8 +15,8 @@ An app shell holds the main places of an app and shows the navigation that fits 
 `AuroraScaffold(…)`
 
 - `required List<AuroraDestination> destinations`: The destinations in their order.
-- `required int selectedIndex`: The number of the open one.
-- `required ValueChanged<int> onDestinationSelected`: Called with the number of the chosen one.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the chosen destination.
 - `required Widget body`: The open page.
 - `Widget? header`: What is above the destinations in the sidebar, such as the app's name.
 - `Widget? footer`: What is at the bottom of the sidebar, such as the account.

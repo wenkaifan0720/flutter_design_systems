@@ -44,7 +44,7 @@ class WeMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The characters that open a list, each with its options.
+  /// The characters that open a list, such as @, and what each list offers.
   final List<RawMentionTrigger> triggers;
 
   /// Returns the colour of a mention; that of a link when null.

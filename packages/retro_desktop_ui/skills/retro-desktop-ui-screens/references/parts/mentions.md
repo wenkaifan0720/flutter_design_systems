@@ -12,7 +12,7 @@ Mentions let people name someone, or run a command, by typing a sign such as @ o
 
 `RetroDesktopMentions(…)`
 
-- `required List<RawMentionTrigger> triggers`: The signs that open a list, and what each offers.
+- `required List<RawMentionTrigger> triggers`: The characters that open a list, such as @, and what each list offers.
 - `Color Function(RawMention)? colorOf`: Returns the colour of a chosen one; null takes the accent colour.
 - `required Widget child`: What holds the text field.
 

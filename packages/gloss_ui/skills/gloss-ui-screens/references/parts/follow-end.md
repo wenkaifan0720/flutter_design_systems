@@ -20,8 +20,8 @@ A followed list stays at its newest row while rows come in, and lets go as soon 
 - `AlignmentGeometry alignment = Alignment.bottomCenter`: Where the button stands over the list.
 - `int newCount = 0`: How many rows were added since the reader scrolled away; 0 shows no number.
 - `ValueChanged<bool>? onFollowingChanged`: Called when the list stops following its end, and when it starts again.
-- `String? semanticLabel`: The button's name for a screen reader; ui_core's when null.
-- `String Function(int)? newLabel`: The button's text for a number of new rows; ui_core's when null.
+- `String? semanticLabel`: The name of the button for a screen reader; "Go to the newest" in the app's language when null.
+- `String Function(int)? newLabel`: Writes the text of the button for a number of new rows, such as "3 new"; null writes that in the app's language.
 
 Used with it: [`GlossButton`](button.md).
 

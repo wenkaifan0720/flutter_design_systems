@@ -1,5 +1,9 @@
 ## 5.14.0
 
+### Deprecated
+
+- `ComicMotion.exit`. No component uses it: what closes goes back on the curve it came with. It goes in 6.0.
+
 ### Fixed
 
 - A `ComicReorderableListView` of `ComicListTile`s has one line between two rows. It had two, one under the other.

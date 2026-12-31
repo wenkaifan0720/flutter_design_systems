@@ -38,7 +38,7 @@ class ApplianceMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, with what each offers.
+  /// The characters that open a list, such as @, and what each list offers.
   final List<RawMentionTrigger> triggers;
 
   /// The colour of a chosen name; null uses the accent colour.

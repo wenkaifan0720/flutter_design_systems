@@ -14,7 +14,7 @@ Mentions let people name someone, or run a command, by typing a sign such as @ o
 
 `CivicMentions(…)`
 
-- `required List<RawMentionTrigger> triggers`: The signs, each with its list.
+- `required List<RawMentionTrigger> triggers`: The characters that open a list, such as @, and what each list offers.
 - `Color Function(RawMention)? colorOf`: The colour of an inserted name; the action colour when null.
 - `required Widget child`: The widget with the text field.
 

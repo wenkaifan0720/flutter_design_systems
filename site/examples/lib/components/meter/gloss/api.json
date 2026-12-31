@@ -1,12 +1,8 @@
 {
   "widget": "GlossMeter",
   "parameters": [
-    {
-      "value": "How full the bar is, up to `max`."
-    },
-    {
-      "max": "The value of a full bar."
-    },
+    "value",
+    "max",
     "label",
     "high",
     "valueText",

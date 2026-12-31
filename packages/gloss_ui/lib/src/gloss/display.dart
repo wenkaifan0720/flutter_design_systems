@@ -60,13 +60,13 @@ class GlossDisclosure extends StatefulWidget {
          'a heading level is 1 to 6',
        );
 
-  /// What it is about.
+  /// The title.
   final Widget title;
 
   /// A line under the title.
   final Widget? subtitle;
 
-  /// What it opens to.
+  /// The content, shown while it is open.
   final Widget child;
 
   /// Whether it is open; null keeps the state inside.
@@ -2190,13 +2190,13 @@ class GlossMeter extends StatelessWidget {
   /// free, or null.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// How full.
+  /// How full the bar is, up to [max].
   final double value;
 
   /// What it measures.
   final Widget label;
 
-  /// Full.
+  /// The value of a full bar.
   final double max;
 
   /// The value past which it turns red; null for never.

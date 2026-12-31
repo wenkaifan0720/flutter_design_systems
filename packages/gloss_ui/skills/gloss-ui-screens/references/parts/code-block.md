@@ -20,8 +20,8 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 - `TextDirection? textDirection`: The direction of the lines, left to right when null.
 - `bool copyable = true`: Whether there is a copy button.
 - `VoidCallback? onCopy`: Called after copying.
-- `String? copyLabel`: The copy button's label; ui_core's when null.
-- `String? copiedLabel`: The copy button's label just after copying; ui_core's when null.
+- `String? copyLabel`: The label of the copy button; "Copy" in the app's language when null.
+- `String? copiedLabel`: The label of the copy button just after copying; "Copied" in the app's language when null.
 
 `GlossCodeBlock.lines(…)`: Code line by line, for a change or for colours. Also takes `List<RawCodeLine> lines`. Without `code`.
 
