@@ -383,6 +383,8 @@ const Map<String, String> _englishWords = <String, String>{
   'workWorkingLabel': 'Working',
   'zoomInTooltip': 'Zoom in',
   'zoomOutTooltip': 'Zoom out',
+  'tableColumnWiderLabel': 'Make column wider',
+  'tableColumnNarrowerLabel': 'Make column narrower',
 };
 
 // English as Material words it in Australia, Britain, Ireland, India, New
@@ -620,6 +622,8 @@ const Map<String, String> _britishWords = <String, String>{
   'workWorkingLabel': 'Working',
   'zoomInTooltip': 'Zoom in',
   'zoomOutTooltip': 'Zoom out',
+  'tableColumnWiderLabel': 'Make column wider',
+  'tableColumnNarrowerLabel': 'Make column narrower',
 };
 
 /// The English texts with a count, for all English regions.
@@ -1032,6 +1036,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': 'قيد التنفيذ',
       'zoomInTooltip': 'تكبير',
       'zoomOutTooltip': 'تصغير',
+      'tableColumnWiderLabel': 'توسيع العمود',
+      'tableColumnNarrowerLabel': 'تضييق العمود',
     },
     appleWords: <String, String>{'shareButtonLabel': 'مشاركة…'},
     plurals: <String, Map<String, String>>{
@@ -1480,6 +1486,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': 'কাজ চলছে',
       'zoomInTooltip': 'বড় করুন',
       'zoomOutTooltip': 'ছোট করুন',
+      'tableColumnWiderLabel': 'কলাম চওড়া করুন',
+      'tableColumnNarrowerLabel': 'কলাম সরু করুন',
     },
     appleWords: <String, String>{'shareButtonLabel': 'শেয়ার করুন...'},
     plurals: <String, Map<String, String>>{
@@ -1872,6 +1880,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': 'Probíhá',
       'zoomInTooltip': 'Přiblížit',
       'zoomOutTooltip': 'Oddálit',
+      'tableColumnWiderLabel': 'Rozšířit sloupec',
+      'tableColumnNarrowerLabel': 'Zúžit sloupec',
     },
     appleWords: <String, String>{'shareButtonLabel': 'Sdílet…'},
     plurals: <String, Map<String, String>>{
@@ -2274,6 +2284,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': 'In Arbeit',
       'zoomInTooltip': 'Vergrößern',
       'zoomOutTooltip': 'Verkleinern',
+      'tableColumnWiderLabel': 'Spalte verbreitern',
+      'tableColumnNarrowerLabel': 'Spalte verschmälern',
     },
     appleWords: <String, String>{'shareButtonLabel': 'Teilen…'},
     plurals: <String, Map<String, String>>{
@@ -2660,6 +2672,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': 'Σε εξέλιξη',
       'zoomInTooltip': 'Μεγέθυνση',
       'zoomOutTooltip': 'Σμίκρυνση',
+      'tableColumnWiderLabel': 'Διαπλάτυνση στήλης',
+      'tableColumnNarrowerLabel': 'Στένεμα στήλης',
     },
     appleWords: <String, String>{'shareButtonLabel': 'Κοινοποίηση…'},
     plurals: <String, Map<String, String>>{
@@ -3056,6 +3070,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': 'En curso',
       'zoomInTooltip': 'Acercar',
       'zoomOutTooltip': 'Alejar',
+      'tableColumnWiderLabel': 'Ensanchar la columna',
+      'tableColumnNarrowerLabel': 'Estrechar la columna',
     },
     appleWords: <String, String>{'shareButtonLabel': 'Compartir...'},
     plurals: <String, Map<String, String>>{
@@ -3454,6 +3470,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': 'درحال انجام',
       'zoomInTooltip': 'بزرگ‌نمایی',
       'zoomOutTooltip': 'کوچک‌نمایی',
+      'tableColumnWiderLabel': 'پهن‌تر کردن ستون',
+      'tableColumnNarrowerLabel': 'باریک‌تر کردن ستون',
     },
     appleWords: <String, String>{'shareButtonLabel': 'هم‌رسانی…'},
     plurals: <String, Map<String, String>>{
@@ -3846,6 +3864,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': 'Ginagawa',
       'zoomInTooltip': 'Palakihin',
       'zoomOutTooltip': 'Paliitin',
+      'tableColumnWiderLabel': 'Palawakin ang column',
+      'tableColumnNarrowerLabel': 'Paliitin ang column',
     },
     appleWords: <String, String>{
       'selectAllButtonLabel': 'Piliin Lahat',
@@ -4246,6 +4266,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': 'En cours',
       'zoomInTooltip': 'Zoom avant',
       'zoomOutTooltip': 'Zoom arrière',
+      'tableColumnWiderLabel': 'Élargir la colonne',
+      'tableColumnNarrowerLabel': 'Rétrécir la colonne',
     },
     appleWords: <String, String>{'shareButtonLabel': 'Partager…'},
     plurals: <String, Map<String, String>>{
@@ -4651,6 +4673,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': 'בביצוע',
       'zoomInTooltip': 'הגדלה',
       'zoomOutTooltip': 'הקטנה',
+      'tableColumnWiderLabel': 'הרחבת העמודה',
+      'tableColumnNarrowerLabel': 'הצרת העמודה',
     },
     appleWords: <String, String>{'shareButtonLabel': 'שיתוף…'},
     plurals: <String, Map<String, String>>{
@@ -5070,6 +5094,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': 'काम चल रहा है',
       'zoomInTooltip': 'ज़ूम इन करें',
       'zoomOutTooltip': 'ज़ूम आउट करें',
+      'tableColumnWiderLabel': 'कॉलम चौड़ा करें',
+      'tableColumnNarrowerLabel': 'कॉलम संकरा करें',
     },
     appleWords: <String, String>{
       'selectAllButtonLabel': 'सभी चुनें',
@@ -5475,6 +5501,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': 'Sedang dikerjakan',
       'zoomInTooltip': 'Perbesar',
       'zoomOutTooltip': 'Perkecil',
+      'tableColumnWiderLabel': 'Perlebar kolom',
+      'tableColumnNarrowerLabel': 'Persempit kolom',
     },
     appleWords: <String, String>{
       'selectAllButtonLabel': 'Pilih Semua',
@@ -5853,6 +5881,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': 'In corso',
       'zoomInTooltip': 'Ingrandisci',
       'zoomOutTooltip': 'Riduci',
+      'tableColumnWiderLabel': 'Allarga la colonna',
+      'tableColumnNarrowerLabel': 'Restringi la colonna',
     },
     appleWords: <String, String>{'shareButtonLabel': 'Condividi…'},
     plurals: <String, Map<String, String>>{
@@ -6248,6 +6278,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': '処理中',
       'zoomInTooltip': '拡大',
       'zoomOutTooltip': '縮小',
+      'tableColumnWiderLabel': '列を広げる',
+      'tableColumnNarrowerLabel': '列を狭める',
     },
     appleWords: <String, String>{'shareButtonLabel': '共有...'},
     plurals: <String, Map<String, String>>{
@@ -6602,6 +6634,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': '진행 중',
       'zoomInTooltip': '확대',
       'zoomOutTooltip': '축소',
+      'tableColumnWiderLabel': '열 넓히기',
+      'tableColumnNarrowerLabel': '열 좁히기',
     },
     appleWords: <String, String>{'shareButtonLabel': '공유...'},
     plurals: <String, Map<String, String>>{
@@ -6958,6 +6992,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': 'Sedang dijalankan',
       'zoomInTooltip': 'Zum masuk',
       'zoomOutTooltip': 'Zum keluar',
+      'tableColumnWiderLabel': 'Lebarkan lajur',
+      'tableColumnNarrowerLabel': 'Sempitkan lajur',
     },
     appleWords: <String, String>{
       'selectAllButtonLabel': 'Pilih Semua',
@@ -7338,6 +7374,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': 'Bezig',
       'zoomInTooltip': 'Inzoomen',
       'zoomOutTooltip': 'Uitzoomen',
+      'tableColumnWiderLabel': 'Kolom breder maken',
+      'tableColumnNarrowerLabel': 'Kolom smaller maken',
     },
     appleWords: <String, String>{'shareButtonLabel': 'Delen...'},
     plurals: <String, Map<String, String>>{
@@ -7722,6 +7760,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': 'W toku',
       'zoomInTooltip': 'Powiększ',
       'zoomOutTooltip': 'Pomniejsz',
+      'tableColumnWiderLabel': 'Poszerz kolumnę',
+      'tableColumnNarrowerLabel': 'Zwęź kolumnę',
     },
     appleWords: <String, String>{
       'selectAllButtonLabel': 'Wybierz wszystkie',
@@ -8152,6 +8192,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': 'Em andamento',
       'zoomInTooltip': 'Aumentar zoom',
       'zoomOutTooltip': 'Diminuir zoom',
+      'tableColumnWiderLabel': 'Alargar a coluna',
+      'tableColumnNarrowerLabel': 'Estreitar a coluna',
     },
     appleWords: <String, String>{'shareButtonLabel': 'Compartilhar…'},
     plurals: <String, Map<String, String>>{
@@ -8555,6 +8597,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': 'În curs',
       'zoomInTooltip': 'Măriți',
       'zoomOutTooltip': 'Micșorați',
+      'tableColumnWiderLabel': 'Lățește coloana',
+      'tableColumnNarrowerLabel': 'Îngustează coloana',
     },
     appleWords: <String, String>{
       'selectAllButtonLabel': 'Selectează tot',
@@ -8975,6 +9019,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': 'Выполняется',
       'zoomInTooltip': 'Увеличить',
       'zoomOutTooltip': 'Уменьшить',
+      'tableColumnWiderLabel': 'Расширить столбец',
+      'tableColumnNarrowerLabel': 'Сузить столбец',
     },
     plurals: <String, Map<String, String>>{
       'chartPointCountLabel': <String, String>{
@@ -9389,6 +9435,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': 'Pågår',
       'zoomInTooltip': 'Zooma in',
       'zoomOutTooltip': 'Zooma ut',
+      'tableColumnWiderLabel': 'Gör kolumnen bredare',
+      'tableColumnNarrowerLabel': 'Gör kolumnen smalare',
     },
     appleWords: <String, String>{'shareButtonLabel': 'Dela …'},
     plurals: <String, Map<String, String>>{
@@ -9789,6 +9837,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': 'กำลังดำเนินการ',
       'zoomInTooltip': 'ซูมเข้า',
       'zoomOutTooltip': 'ซูมออก',
+      'tableColumnWiderLabel': 'ทำให้คอลัมน์กว้างขึ้น',
+      'tableColumnNarrowerLabel': 'ทำให้คอลัมน์แคบลง',
     },
     appleWords: <String, String>{'shareButtonLabel': 'แชร์...'},
     plurals: <String, Map<String, String>>{
@@ -10164,6 +10214,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': 'Sürüyor',
       'zoomInTooltip': 'Yakınlaştır',
       'zoomOutTooltip': 'Uzaklaştır',
+      'tableColumnWiderLabel': 'Sütunu genişlet',
+      'tableColumnNarrowerLabel': 'Sütunu daralt',
     },
     appleWords: <String, String>{
       'selectAllButtonLabel': 'Tümünü Seç',
@@ -10551,6 +10603,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': 'Виконується',
       'zoomInTooltip': 'Збільшити',
       'zoomOutTooltip': 'Зменшити',
+      'tableColumnWiderLabel': 'Розширити стовпець',
+      'tableColumnNarrowerLabel': 'Звузити стовпець',
     },
     appleWords: <String, String>{
       'selectAllButtonLabel': 'Вибрати все',
@@ -10967,6 +11021,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': 'جاری ہے',
       'zoomInTooltip': 'زوم ان کریں',
       'zoomOutTooltip': 'زوم آؤٹ کریں',
+      'tableColumnWiderLabel': 'کالم چوڑا کریں',
+      'tableColumnNarrowerLabel': 'کالم تنگ کریں',
     },
     appleWords: <String, String>{
       'selectAllButtonLabel': 'سبھی منتخب کریں',
@@ -11373,6 +11429,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': 'Đang thực hiện',
       'zoomInTooltip': 'Phóng to',
       'zoomOutTooltip': 'Thu nhỏ',
+      'tableColumnWiderLabel': 'Mở rộng cột',
+      'tableColumnNarrowerLabel': 'Thu hẹp cột',
     },
     appleWords: <String, String>{'shareButtonLabel': 'Chia sẻ...'},
     plurals: <String, Map<String, String>>{
@@ -11763,6 +11821,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': '进行中',
       'zoomInTooltip': '放大',
       'zoomOutTooltip': '缩小',
+      'tableColumnWiderLabel': '加宽列',
+      'tableColumnNarrowerLabel': '缩窄列',
     },
     appleWords: <String, String>{'shareButtonLabel': '共享…'},
     plurals: <String, Map<String, String>>{
@@ -12116,6 +12176,8 @@ const Map<String, RawLocaleData> rawLocaleData = <String, RawLocaleData>{
       'workWorkingLabel': '進行中',
       'zoomInTooltip': '放大',
       'zoomOutTooltip': '縮小',
+      'tableColumnWiderLabel': '加寬欄',
+      'tableColumnNarrowerLabel': '縮窄欄',
     },
     appleWords: <String, String>{'shareButtonLabel': '分享…'},
     plurals: <String, Map<String, String>>{

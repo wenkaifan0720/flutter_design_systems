@@ -10,7 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'drag_escape.dart';
+import 'internal/announce.dart';
 import 'internal/double_click.dart';
+import 'localizations.dart';
 import 'motion.dart';
 
 /// How wide a column of a [RawTableColumns] is, and what people can do with it.
@@ -21,6 +23,7 @@ class RawTableColumn {
   /// The column [id].
   const RawTableColumn({
     required this.id,
+    this.label,
     this.width,
     this.minWidth = 40,
     this.maxWidth = double.infinity,
@@ -31,6 +34,10 @@ class RawTableColumn {
   /// Its name in a [RawTableLayout]. Keep it from one version of your app to the
   /// next, so that a layout someone saved still fits.
   final String id;
+
+  /// What a screen reader calls it when a key or an action has moved it. Null:
+  /// it says nothing.
+  final String? label;
 
   /// The width it has at first. The columns without one share what the others
   /// leave, all the same width.
@@ -55,6 +62,7 @@ class RawTableColumn {
   bool operator ==(Object other) =>
       other is RawTableColumn &&
       other.id == id &&
+      other.label == label &&
       other.width == width &&
       other.minWidth == minWidth &&
       other.maxWidth == maxWidth &&
@@ -63,7 +71,7 @@ class RawTableColumn {
 
   @override
   int get hashCode =>
-      Object.hash(id, width, minWidth, maxWidth, resizable, movable);
+      Object.hash(id, label, width, minWidth, maxWidth, resizable, movable);
 }
 
 /// The widths and the order that people gave the columns of a table.
@@ -144,7 +152,8 @@ class RawTableLayout {
 /// Its whole column goes along, and a neighbour changes places with it once half
 /// of that is covered. On a heading that has the keyboard, Alt (Option on a Mac)
 /// with the left or right arrow moves the column by one place, and Shift with
-/// them makes it 10 wider or narrower.
+/// them makes it 10 wider or narrower. A screen reader has the same as actions
+/// of the heading.
 ///
 /// While an edge or a heading is dragged no cell is built again; only the lines
 /// on the screen are laid out. [onLayoutChanged] is called once, when it is let
@@ -402,17 +411,31 @@ class _RawTableColumnsState extends State<RawTableColumns>
     return KeyEventResult.handled;
   }
 
-  void _step(int i, int by) {
+  // Whether the column can go [by] places.
+  bool _canStep(int i, int by) {
     final columns = _columns, place = columns.order.indexOf(i) + by;
-    if (place < 0 ||
-        place >= columns.order.length ||
-        !columns.columns[columns.order[place]].movable) {
-      return;
-    }
-    final from = columns.places[i]!;
+    return _canMove(i) &&
+        place >= 0 &&
+        place < columns.order.length &&
+        columns.columns[columns.order[place]].movable;
+  }
+
+  void _step(int i, int by) {
+    if (!_canStep(i, by)) return;
+    final from = _columns.places[i]!;
     _swap(i, by);
     _glide(i, from);
     _tell();
+    if (_columns.columns[i].label case final label?) {
+      rawAnnounce(
+        context,
+        RawWidgetsLocalizations.of(context).reorderableListMovedMessage(
+          label,
+          _columns.order.indexOf(i) + 1,
+          _columns.order.length,
+        ),
+      );
+    }
   }
 
   void _widen(int i, double by) {
@@ -626,7 +649,12 @@ class _Columns extends ChangeNotifier {
   double _room = 0;
 
   // The columns as they show; the width of each, and where it starts, in the app's order.
-  List<int> order = const [];
+  final orders = ValueNotifier<List<int>>(const []);
+  List<int> get order => orders.value;
+  set order(List<int> value) {
+    if (!listEquals(value, orders.value)) orders.value = value;
+  }
+
   List<double> widths = const [], starts = const [];
   double total = 0;
 
@@ -659,6 +687,7 @@ class _Columns extends ChangeNotifier {
 
   @override
   void dispose() {
+    orders.dispose();
     moves.dispose();
     super.dispose();
   }
@@ -1238,10 +1267,39 @@ class _Heading extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           excludeFromSemantics: true,
           gestures: {if (table._canMove(index)) ..._gestures()},
-          child: child,
+          child: ValueListenableBuilder(
+            valueListenable: table._columns.orders,
+            builder: (context, _, child) => MergeSemantics(
+              child: Semantics(
+                customSemanticsActions: _actions(context),
+                child: child,
+              ),
+            ),
+            child: child,
+          ),
         ),
       ),
     );
+  }
+
+  Map<CustomSemanticsAction, VoidCallback> _actions(BuildContext context) {
+    final move = WidgetsLocalizations.of(context),
+        size = RawWidgetsLocalizations.of(context),
+        left = Directionality.of(context) == TextDirection.ltr ? -1 : 1;
+    return {
+      if (table._canStep(index, left))
+        CustomSemanticsAction(label: move.reorderItemLeft): () =>
+            table._step(index, left),
+      if (table._canStep(index, -left))
+        CustomSemanticsAction(label: move.reorderItemRight): () =>
+            table._step(index, -left),
+      if (table._canSize(index)) ...{
+        CustomSemanticsAction(label: size.tableColumnWiderLabel): () =>
+            table._widen(index, 10),
+        CustomSemanticsAction(label: size.tableColumnNarrowerLabel): () =>
+            table._widen(index, -10),
+      },
+    };
   }
 
   Map<Type, GestureRecognizerFactory> _gestures() {

@@ -74,64 +74,68 @@ void main() {
       ),
     );
     await t.pumpWidget(
-      Directionality(
-        textDirection: way,
-        child: MediaQuery(
-          data: const MediaQueryData(size: Size(800, 600)),
-          child: Align(
-            alignment: Alignment.topLeft,
-            child: Focus(
-              autofocus: true,
-              child: SizedBox(
-                width: width,
-                height: 420,
-                child: StatefulBuilder(
-                  builder: (context, set) => RawTableColumns(
-                    columns: columns,
-                    layout: layout,
-                    controller: sideways,
-                    moveAfterHold: afterHold,
-                    onLayoutChanged: !changes
-                        ? null
-                        : (now) {
-                            told.add(now);
-                            if (takes) set(() => layout = now);
-                          },
-                    child: Column(
-                      children: [
-                        RawTableLine(
-                          child: SizedBox(
-                            height: 20,
-                            child: RawTableHeadings(
-                              children: [
-                                for (final column in columns)
-                                  Focus(
-                                    focusNode: heads[column.id],
-                                    child: GestureDetector(
-                                      onTap: () => pressed.add(column.id),
-                                      child: Text(column.id),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          child: ListView.builder(
-                            controller: down,
-                            itemExtent: 20,
-                            itemCount: rows,
-                            itemBuilder: (context, row) => RawTableLine(
-                              child: RawTableCells(
+      Localizations(
+        locale: const Locale('en'),
+        delegates: const [DefaultWidgetsLocalizations.delegate],
+        child: Directionality(
+          textDirection: way,
+          child: MediaQuery(
+            data: const MediaQueryData(size: Size(800, 600)),
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: Focus(
+                autofocus: true,
+                child: SizedBox(
+                  width: width,
+                  height: 420,
+                  child: StatefulBuilder(
+                    builder: (context, set) => RawTableColumns(
+                      columns: columns,
+                      layout: layout,
+                      controller: sideways,
+                      moveAfterHold: afterHold,
+                      onLayoutChanged: !changes
+                          ? null
+                          : (now) {
+                              told.add(now);
+                              if (takes) set(() => layout = now);
+                            },
+                      child: Column(
+                        children: [
+                          RawTableLine(
+                            child: SizedBox(
+                              height: 20,
+                              child: RawTableHeadings(
                                 children: [
                                   for (final column in columns)
-                                    cell('${column.id} $row'),
+                                    Focus(
+                                      focusNode: heads[column.id],
+                                      child: GestureDetector(
+                                        onTap: () => pressed.add(column.id),
+                                        child: Text(column.id),
+                                      ),
+                                    ),
                                 ],
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                          Expanded(
+                            child: ListView.builder(
+                              controller: down,
+                              itemExtent: 20,
+                              itemCount: rows,
+                              itemBuilder: (context, row) => RawTableLine(
+                                child: RawTableCells(
+                                  children: [
+                                    for (final column in columns)
+                                      cell('${column.id} $row'),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -580,6 +584,50 @@ void main() {
       expect(told, hasLength(before));
       expect(t.takeException(), isNull);
     }
+  });
+
+  testWidgets('a screen reader moves and sizes a column by its heading', (
+    t,
+  ) async {
+    final semantics = t.ensureSemantics();
+    for (final way in TextDirection.values) {
+      layout = const RawTableLayout();
+      told.clear();
+      await show(t, rows: 1, way: way);
+      Set<String?> actions(String id) => {
+        for (final action
+            in t
+                    .getSemantics(find.text(id))
+                    .getSemanticsData()
+                    .customSemanticsActionIds ??
+                const <int>[])
+          CustomSemanticsAction.getAction(action)!.label,
+      };
+      Future<void> act(String id, String label) async {
+        t.semantics.customAction(
+          find.semantics.byLabel(id),
+          CustomSemanticsAction(label: label),
+        );
+        await t.pumpAndSettle();
+      }
+
+      const size = {'Make column wider', 'Make column narrower'};
+      final ltr = way == TextDirection.ltr;
+      final later = ltr ? 'Move right' : 'Move left',
+          sooner = ltr ? 'Move left' : 'Move right';
+      expect(actions('name'), {later, ...size});
+      expect(actions('date'), {later, sooner, ...size});
+      expect(actions('kind'), {sooner, ...size});
+      await act('name', later);
+      expect(told.last.order, ['date', 'name', 'size', 'kind']);
+      expect(actions('name'), {later, sooner, ...size});
+      expect(actions('date'), {later, ...size});
+      await act('name', 'Make column wider');
+      await act('name', 'Make column wider');
+      await act('name', 'Make column narrower');
+      expect(told.last.widths['name'], 160);
+    }
+    semantics.dispose();
   });
 
   testWidgets('a move the app refuses goes back', (t) async {
