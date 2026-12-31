@@ -386,6 +386,24 @@ abstract final class LedgerSheet {
     List<Widget> Function(BuildContext context)? foot,
     bool close = true,
     bool confirm = false,
+  }) => _showSheet(
+    context,
+    title: title,
+    confirm: confirm,
+    builder: (sheetContext) => LedgerSheetShell(
+      title: Text(title),
+      showClose: close,
+      useSafeArea: true,
+      foot: foot?.call(sheetContext) ?? const [],
+      children: builder(sheetContext),
+    ),
+  );
+
+  static Future<T?> _showSheet<T>(
+    BuildContext context, {
+    required String title,
+    required WidgetBuilder builder,
+    bool confirm = false,
   }) {
     final t = context.ledgerTheme;
     final navigator = LedgerHost.navigatorOf(context);
@@ -394,13 +412,7 @@ abstract final class LedgerSheet {
     final most = maxHeight(context);
     Widget shell(BuildContext sheetContext) => RawRoutePresentationScope(
       presentation: RawRoutePresentation.sheet,
-      child: LedgerSheetShell(
-        title: Text(title),
-        showClose: close,
-        useSafeArea: true,
-        foot: foot?.call(sheetContext) ?? const [],
-        children: builder(sheetContext),
-      ),
+      child: builder(sheetContext),
     );
     if (LedgerLayout.isWide(context)) {
       return navigator.push(
@@ -500,6 +512,65 @@ abstract final class LedgerSheet {
       ),
     );
   }
+}
+
+/// Shows a sheet whose content and buttons share a value, [initial] at first,
+/// that is lost when the sheet goes without them: a day before Done.
+///
+/// The sheet owns it, so it goes with the sheet even when the page under it is
+/// taken away.
+Future<T?> ledgerShowDraftSheet<T, D>(
+  BuildContext context, {
+  required String title,
+  required D initial,
+  required Widget Function(ValueNotifier<D> draft) builder,
+  required List<Widget> Function(BuildContext context, ValueNotifier<D> draft)
+  foot,
+}) => LedgerSheet._showSheet(
+  context,
+  title: title,
+  builder: (context) => _DraftSheet<D>(
+    title: title,
+    initial: initial,
+    builder: builder,
+    foot: foot,
+  ),
+);
+
+class _DraftSheet<D> extends StatefulWidget {
+  const _DraftSheet({
+    required this.title,
+    required this.initial,
+    required this.builder,
+    required this.foot,
+  });
+
+  final String title;
+  final D initial;
+  final Widget Function(ValueNotifier<D> draft) builder;
+  final List<Widget> Function(BuildContext context, ValueNotifier<D> draft)
+  foot;
+
+  @override
+  State<_DraftSheet<D>> createState() => _DraftSheetState<D>();
+}
+
+class _DraftSheetState<D> extends State<_DraftSheet<D>> {
+  late final _draft = ValueNotifier<D>(widget.initial);
+
+  @override
+  void dispose() {
+    _draft.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => LedgerSheetShell(
+    title: Text(widget.title),
+    useSafeArea: true,
+    foot: widget.foot(context, _draft),
+    children: [widget.builder(_draft)],
+  );
 }
 
 /// The greatest size of a phone's sheet.

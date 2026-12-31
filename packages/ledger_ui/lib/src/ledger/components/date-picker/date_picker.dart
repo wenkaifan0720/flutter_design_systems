@@ -203,33 +203,28 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
     // A day's sheet stands on the chosen day; with none chosen it opens on
     // the current date (or today) with no day struck, and Done keeps it
     // unset until a day is picked. A clock's wheels always stand on a time.
-    final draft = ValueNotifier<DateTime?>(
-      part == LedgerDatePickerMode.date ? widget.value : _shown,
-    );
     final onClear = widget.onClear;
-    final picked = await LedgerSheet.show<DateTime>(
+    final picked = await ledgerShowDraftSheet<DateTime, DateTime?>(
       context,
       title: (widget.labelText ?? LedgerLocalizations.of(context).date),
-      builder: (sheetContext) => [
-        ValueListenableBuilder<DateTime?>(
-          valueListenable: draft,
-          builder: (context, value, _) => LedgerDatePicker(
-            value: value,
-            labelText:
-                (widget.labelText ?? LedgerLocalizations.of(context).date),
-            mode: part,
-            presentation: part == LedgerDatePickerMode.date
-                ? LedgerDatePickerPresentation.inline
-                : LedgerDatePickerPresentation.wheel,
-            firstDate: widget.firstDate,
-            lastDate: widget.lastDate,
-            currentDate: widget.currentDate,
-            use24hFormat: widget.use24hFormat,
-            onChanged: (next) => draft.value = next,
-          ),
+      initial: part == LedgerDatePickerMode.date ? widget.value : _shown,
+      builder: (draft) => ValueListenableBuilder<DateTime?>(
+        valueListenable: draft,
+        builder: (context, value, _) => LedgerDatePicker(
+          value: value,
+          labelText: (widget.labelText ?? LedgerLocalizations.of(context).date),
+          mode: part,
+          presentation: part == LedgerDatePickerMode.date
+              ? LedgerDatePickerPresentation.inline
+              : LedgerDatePickerPresentation.wheel,
+          firstDate: widget.firstDate,
+          lastDate: widget.lastDate,
+          currentDate: widget.currentDate,
+          use24hFormat: widget.use24hFormat,
+          onChanged: (next) => draft.value = next,
         ),
-      ],
-      foot: (sheetContext) => [
+      ),
+      foot: (sheetContext, draft) => [
         if (onClear != null && widget.value != null)
           LedgerButton(
             Text(RawWidgetsLocalizations.of(sheetContext).clearButtonTooltip),
@@ -246,7 +241,6 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
         ),
       ],
     );
-    draft.dispose();
     if (picked != null && mounted) _set(picked);
   }
 
@@ -1593,28 +1587,26 @@ class _LedgerDateFieldState extends State<LedgerDateField> {
   // The month in a sheet, as the picker's day pill raises it: it stands on
   // the chosen day, or, with none, on the current date with no day struck.
   Future<void> _raise() async {
-    final draft = ValueNotifier<DateTime?>(widget.value);
     final onClear = widget.onClear;
     final title = widget.labelText ?? LedgerLocalizations.of(context).date;
     setState(() => _open = true);
-    final picked = await LedgerSheet.show<DateTime>(
+    final picked = await ledgerShowDraftSheet<DateTime, DateTime?>(
       context,
       title: title,
-      builder: (sheetContext) => [
-        ValueListenableBuilder<DateTime?>(
-          valueListenable: draft,
-          builder: (context, value, _) => LedgerDatePicker(
-            value: value,
-            labelText: title,
-            presentation: LedgerDatePickerPresentation.inline,
-            firstDate: widget.firstDate,
-            lastDate: widget.lastDate,
-            currentDate: widget.currentDate,
-            onChanged: (next) => draft.value = next,
-          ),
+      initial: widget.value,
+      builder: (draft) => ValueListenableBuilder<DateTime?>(
+        valueListenable: draft,
+        builder: (context, value, _) => LedgerDatePicker(
+          value: value,
+          labelText: title,
+          presentation: LedgerDatePickerPresentation.inline,
+          firstDate: widget.firstDate,
+          lastDate: widget.lastDate,
+          currentDate: widget.currentDate,
+          onChanged: (next) => draft.value = next,
         ),
-      ],
-      foot: (sheetContext) => [
+      ),
+      foot: (sheetContext, draft) => [
         if (onClear != null && widget.value != null)
           LedgerButton(
             Text(RawWidgetsLocalizations.of(sheetContext).clearButtonTooltip),
@@ -1631,7 +1623,6 @@ class _LedgerDateFieldState extends State<LedgerDateField> {
         ),
       ],
     );
-    draft.dispose();
     if (!mounted) return;
     setState(() => _open = false);
     if (picked != null) widget.onChanged?.call(picked);
@@ -1810,45 +1801,43 @@ class _LedgerDateRangeFieldState extends State<LedgerDateRangeField> {
   // The month in a sheet, standing on the span: a press there starts a new
   // one, the next ends it, and Done takes it once both ends are struck.
   Future<void> _raise() async {
-    final draft = ValueNotifier<LedgerDateRange?>(widget.value);
     final title =
         widget.labelText ??
         RawWidgetsLocalizations.of(context).dateRangePickerHelpText;
     setState(() => _open = true);
-    final picked = await LedgerSheet.show<LedgerDateRange>(
-      context,
-      title: title,
-      builder: (sheetContext) => [
-        // The draft goes back in, so the month keeps a half-chosen span
-        // whenever the sheet builds again.
-        ValueListenableBuilder<LedgerDateRange?>(
-          valueListenable: draft,
-          builder: (context, span, _) => LedgerDateRangePicker(
-            value: span,
-            firstDate: widget.firstDate,
-            lastDate: widget.lastDate,
-            currentDate: widget.currentDate,
-            namedRanges: widget.namedRanges,
-            unit: widget.unit,
-            spanLabel: widget.spanLabel,
-            onChanged: (next) => draft.value = next,
+    final picked =
+        await ledgerShowDraftSheet<LedgerDateRange, LedgerDateRange?>(
+          context,
+          title: title,
+          initial: widget.value,
+          // The draft goes back in, so the month keeps a half-chosen span
+          // whenever the sheet builds again.
+          builder: (draft) => ValueListenableBuilder<LedgerDateRange?>(
+            valueListenable: draft,
+            builder: (context, span, _) => LedgerDateRangePicker(
+              value: span,
+              firstDate: widget.firstDate,
+              lastDate: widget.lastDate,
+              currentDate: widget.currentDate,
+              namedRanges: widget.namedRanges,
+              unit: widget.unit,
+              spanLabel: widget.spanLabel,
+              onChanged: (next) => draft.value = next,
+            ),
           ),
-        ),
-      ],
-      foot: (sheetContext) => [
-        ValueListenableBuilder<LedgerDateRange?>(
-          valueListenable: draft,
-          builder: (context, span, _) => LedgerButton.filled(
-            Text(RawWidgetsLocalizations.of(sheetContext).doneButtonLabel),
-            expand: true,
-            onPressed: span?.end == null
-                ? null
-                : () => Navigator.of(sheetContext).pop(span),
-          ),
-        ),
-      ],
-    );
-    draft.dispose();
+          foot: (sheetContext, draft) => [
+            ValueListenableBuilder<LedgerDateRange?>(
+              valueListenable: draft,
+              builder: (context, span, _) => LedgerButton.filled(
+                Text(RawWidgetsLocalizations.of(sheetContext).doneButtonLabel),
+                expand: true,
+                onPressed: span?.end == null
+                    ? null
+                    : () => Navigator.of(sheetContext).pop(span),
+              ),
+            ),
+          ],
+        );
     if (!mounted) return;
     setState(() => _open = false);
     if (picked != null) widget.onChanged?.call(picked);

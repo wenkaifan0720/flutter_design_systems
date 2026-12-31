@@ -102,7 +102,7 @@ export 'ledger/components/scroll-area/scroll_area.dart';
 export 'ledger/components/seal/seal.dart';
 export 'ledger/components/search-entry/search_entry.dart';
 export 'ledger/components/select/select.dart';
-export 'ledger/components/sheet.dart';
+export 'ledger/components/sheet.dart' hide ledgerShowDraftSheet;
 export 'ledger/components/sheet_page.dart';
 export 'ledger/components/side-sheet/side_sheet.dart';
 export 'ledger/components/side_bar.dart';
