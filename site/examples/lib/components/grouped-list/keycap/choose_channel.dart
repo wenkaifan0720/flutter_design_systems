@@ -21,10 +21,12 @@ class _ChooseChannelState extends State<ChooseChannel> {
             children: [
               KeycapListTile(
                 title: Text('Email'),
+                selected: channel == 'Email',
                 onTap: () => setState(() => channel = 'Email'),
               ),
               KeycapListTile(
                 title: Text('Post'),
+                selected: channel == 'Post',
                 onTap: () => setState(() => channel = 'Post'),
               ),
             ],

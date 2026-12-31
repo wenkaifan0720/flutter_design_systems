@@ -22,10 +22,12 @@ class _ChooseChannelState extends State<ChooseChannel> {
               children: [
                 LedgerRow(
                   title: Text('Email'),
+                  value: channel == 'Email' ? const Text('Selected') : null,
                   onTap: () => setState(() => channel = 'Email'),
                 ),
                 LedgerRow(
                   title: Text('Post'),
+                  value: channel == 'Post' ? const Text('Selected') : null,
                   onTap: () => setState(() => channel = 'Post'),
                 ),
               ],

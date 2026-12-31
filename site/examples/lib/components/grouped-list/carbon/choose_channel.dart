@@ -22,6 +22,7 @@ class _ChooseChannelState extends State<ChooseChannel> {
               for (final name in ['Email', 'Post'])
                 CarbonListTile(
                   title: Text(name),
+                  selected: channel == name,
                   onTap: () => setState(() => channel = name),
                 ),
             ],

@@ -21,10 +21,12 @@ class _ChooseChannelState extends State<ChooseChannel> {
             children: [
               ApplianceListTile(
                 title: Text('Email'),
+                selected: channel == 'Email',
                 onTap: () => setState(() => channel = 'Email'),
               ),
               ApplianceListTile(
                 title: Text('Post'),
+                selected: channel == 'Post',
                 onTap: () => setState(() => channel = 'Post'),
               ),
             ],

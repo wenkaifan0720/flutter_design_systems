@@ -22,6 +22,7 @@ class _ChooseChannelState extends State<ChooseChannel> {
               for (final name in ['Email', 'Post'])
                 FrostedListTile(
                   title: Text(name),
+                  selected: channel == name,
                   onPressed: () => setState(() => channel = name),
                 ),
             ],
