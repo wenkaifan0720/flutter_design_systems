@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:ui' show clampDouble;
 
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show rawReduceMotionOf;
+import 'package:ui_core/ui_core.dart'
+    show RawListSelection, RawListSelectionItem, rawReduceMotionOf;
 
 import 'closes_with_escape.dart';
 import 'models.dart' show Place;
@@ -230,6 +231,9 @@ class _KeptState extends State<_Kept> {
 /// Space would press it, unseen. With the focus on the page, and on nothing in it,
 /// Tab goes to its first control. A page that comes back gives it to the control
 /// that had it there.
+///
+/// A list beside the page that chooses as the arrows go through it, such as a
+/// Mac's sidebar, keeps the focus while the pages follow its rows.
 class PageFocus extends StatefulWidget {
   /// Round the page [child].
   const PageFocus({super.key, required this.child});
@@ -263,12 +267,35 @@ class PageFocusState extends State<PageFocus> {
   }
 
   void _takeAfterFrame() => WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (!mounted) return;
+    if (!mounted || _isFollowing) return;
     // Under a dialog the page has it once that closes.
     _isCovered
         ? _scope.enclosingScope?.setFirstFocus(_scope)
         : _scope.requestFocus();
   });
+
+  // Whether the page is what a list beside it chose, by an arrow or a click, and
+  // the next arrow goes on there. One opened otherwise, as from Search, has
+  // another row than the one with the focus.
+  static bool get _isFollowing {
+    final focus = FocusManager.instance.primaryFocus, at = focus?.context;
+    if (at?.findAncestorWidgetOfExactType<PageFocus>() != null) return false;
+    Object? row;
+    var follows = false;
+    at?.visitAncestorElements((element) {
+      switch (element.widget) {
+        case RawListSelectionItem(:final value):
+          row ??= value;
+        case RawListSelection(:final selected, arrowsSelect: true):
+          // On the way to a row that isn't built yet the list has it, no stop
+          // for Tab.
+          follows = row == null ? focus!.skipTraversal : selected.contains(row);
+          return false;
+      }
+      return true;
+    });
+    return follows;
+  }
 
   bool get _isCovered {
     ModalRoute<Object?>? route = ModalRoute.of(context);

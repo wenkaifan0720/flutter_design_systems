@@ -1,7 +1,11 @@
 // What is opened from a page comes in over that page, and uncovers it again.
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/src/page_turn.dart';
+import 'package:ui_core/ui_core.dart'
+    show RawButton, RawListSelection, RawListSelectionItem;
 
 class _Page extends StatelessWidget {
   const _Page(this.name) : super(key: null);
@@ -156,6 +160,77 @@ void main() {
     app.close();
     await tester.pumpAndSettle();
     expect(board, findsOneWidget);
+  });
+
+  testWidgets('the next page takes the keyboard, but not from a list that it '
+      'follows', (tester) async {
+    final place = ValueNotifier('today');
+    addTearDown(place.dispose);
+    Widget button(String text, VoidCallback act, [FocusNode? focus]) =>
+        RawButton(
+          focusNode: focus,
+          onPressed: act,
+          builder: (_, _, _) => Text(text),
+        );
+    await tester.pumpWidget(
+      appOf(
+        ValueListenableBuilder(
+          valueListenable: place,
+          builder: (context, now, _) => Row(
+            children: [
+              SizedBox(
+                width: 200,
+                child: Column(
+                  children: [
+                    button('open today', () => place.value = 'today'),
+                    RawListSelection<String>(
+                      values: const ['today', 'time', 'team'],
+                      selected: {now},
+                      onChanged: (chosen) => place.value = chosen.single,
+                      child: Column(
+                        children: [
+                          for (final name in ['today', 'time', 'team'])
+                            RawListSelectionItem<String>(
+                              value: name,
+                              builder: (_, row) =>
+                                  button('to $name', row.press, row.focusNode),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: PageTurn(
+                  child: KeyedSubtree(key: ValueKey(now), child: _Page(now)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    Future<(String, bool)> after(LogicalKeyboardKey? key) async {
+      if (key != null) await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+      final at = FocusManager.instance.primaryFocus!.context!;
+      return (
+        place.value,
+        at.findAncestorWidgetOfExactType<PageTurn>() != null,
+      );
+    }
+
+    await tester.tap(find.text('to time'), kind: PointerDeviceKind.mouse);
+    expect(await after(null), ('time', false));
+    expect(await after(LogicalKeyboardKey.arrowDown), ('team', false));
+    expect(await after(LogicalKeyboardKey.arrowUp), ('time', false));
+    // From elsewhere, as Search does it, with the focus on another row.
+    place.value = 'team';
+    expect(await after(null), ('team', true));
+    Focus.of(tester.element(find.text('open today'))).requestFocus();
+    await tester.pump();
+    expect(await after(LogicalKeyboardKey.enter), ('today', true));
   });
 
   testWidgets('another opened while it stands takes its place', (tester) async {
