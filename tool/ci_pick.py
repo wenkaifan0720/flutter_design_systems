@@ -5,12 +5,13 @@
   By hand with packages=a,b     these packages, their pages of the documentation and their editions of Stint.
                                 "packages" is every package without them, "site" the whole documentation and every
                                 edition: the two halves of a run of everything, but for the tests named below.
-                                "published" is only what pub.dev makes of every package, its API docs and its archive.
+                                "published" is only what pub.dev makes of every package, its API docs and its archive, and
+                                Liquid Glass's shaders in WebKit on the latest Flutter.
   A pull request, a push        what it changes. If that is ui_core or ui_core_test, every package is analyzed too, and
                                 three design systems run their tests; the release's run has them all.
   A push to main                of what it changes, what has not passed yet with the code it has now.
   Every week                    the whole documentation and every edition of Stint, and Liquid Glass's shaders in WebKit on
-                                the latest Flutter; otherwise that runs before a release and when its files change.
+                                the latest Flutter; otherwise that runs before a release alone, with "published".
 
 Tests tagged `sweep` go through every combination, such as each part on six platforms. The others test each part and each
 value once, so these run before a release: with packages=all, and in a package that is named by hand. Elsewhere the jobs of
@@ -78,8 +79,6 @@ PICTURES = ':(exclude,glob)packages/*/screenshots/**'
 # What the documentation and Stint are built from.
 SITE = ['site', 'packages', 'pubspec.yaml', PICTURES, ':(exclude,glob)packages/*/test/**',
         ':(exclude,glob)packages/*/CHANGELOG.md', ':(exclude,glob)packages/*/lib/fix_data/**']
-# What Liquid Glass sets between Flutter's engine and WebGL, and the shaders it does that for.
-AHEAD = re.compile(r'packages/liquid_glass_design_ui/(assets/programs_ahead\.js$|lib/src/ahead\w*\.dart$|shaders/)')
 CORE = re.compile(r'(packages/ui_core(_test)?|tool/ui_core_review)/')
 
 
@@ -125,7 +124,7 @@ class Pick:
 
     def everything(self):
         self.packages.update(self.repository.folders)
-        self.site = self.newest = True
+        self.site = True
 
     def named(self, names):
         for name in names:
@@ -135,6 +134,7 @@ class Pick:
                 self.packages.update(self.repository.folders)
             elif name == 'published':
                 self.published.update(self.repository.published)
+                self.newest = True
             elif name in self.repository.folders:
                 self.packages.add(name)
                 self.whole.add(name)
@@ -166,7 +166,6 @@ class Pick:
                     self.site = True
             elif member and member[2] in folders:
                 self.packages.add(member[2])
-                self.newest = self.newest or bool(AHEAD.match(file))
             elif member and os.path.exists(os.path.join(ROOT, member[0], 'pubspec.yaml')):
                 sys.exit(f'{member[0]} is not in the workspace, so nothing here would test it. Add it to pubspec.yaml.')
             if CORE.match(file):
@@ -218,8 +217,9 @@ class Pick:
             parts = max((len(editions) + 1) // 2, 2 if 'liquid_glass' in chosen else 1)
             stint = [{'name': ', '.join(editions) + (f' ({part}/{parts})' if parts > 1 else ''),
                       'run': f"--part {part}/{parts} {' '.join(editions)}"} for part in range(1, parts + 1)]
-        # On a Mac, of which GitHub has few: the latest Flutter only where it can tell something new. An empty one is the latest.
-        webkit = ['3.47.0', ''] if self.newest else ['3.47.0'] if 'liquid_glass_design_ui' in self.packages else []
+        # On a Mac, of which GitHub has few and loses some: the latest Flutter, the empty one, only weekly and before a release.
+        weekly = self.newest and self.site
+        webkit = ['3.47.0'] * (weekly or 'liquid_glass_design_ui' in self.packages) + [''] * self.newest
         published = sorted((self.packages | self.published) & self.repository.published)
         return {'packages': packages, 'published': ' '.join(published), 'previews': previews, 'apps': apps, 'stint': stint,
                 'webkit': webkit, 'analysis': self.analysis and not self.packages >= set(self.repository.folders)}
@@ -347,7 +347,6 @@ def main():
         pick.everything() if files is None else pick.changed(files)
         pick.packages = untested(pick.repository, pick.packages, short=True)
         pick.analysis = pick.analysis and 'ui_core' in pick.packages
-        pick.newest = pick.newest and 'liquid_glass_design_ui' in pick.packages
         pick.site = pick.site and not site_tested()
 
     jobs = pick.jobs()
