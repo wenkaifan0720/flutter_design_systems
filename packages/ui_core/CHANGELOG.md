@@ -20,6 +20,7 @@
   close a dialog.
 - `RawSelectKeys` gives the button of your own select the keys of a closed select: Down, Up and Alt with Down open the
   list, a letter opens it at the option that starts with it, and Alt with Up chooses the option that has the focus.
+- `RawDragEscape` round a slider or a dial of your own: Escape during a drag puts back the value from before it.
 
 ### Changed
 
@@ -31,6 +32,8 @@
   in a `Stack` or a `Row`.
 - On a closed `RawSelect` Down, Up, Alt with Down and a letter open the list, and in the open list Alt with Up chooses
   the option that has the focus.
+- Escape while you drag a `RawSlider` or a `RawRangeSlider` puts it back where the drag began: `onChanged` hears that
+  value and `onChangeEnd` is called once.
 
 ### Fixed
 

@@ -269,6 +269,8 @@ class KeycapSlider extends StatefulWidget {
 
 class _KeycapSliderState extends State<KeycapSlider> {
   bool _dragging = false;
+  // The last value of the drag, which can end before the app has shown it.
+  late double _last = widget.value;
 
   // One cursor from the slider's state, as ui_core's RawRangeSlider: the
   // given one at the state; else the arrow while off, grabbing while dragged
@@ -317,109 +319,116 @@ class _KeycapSliderState extends State<KeycapSlider> {
     return LayoutBuilder(
       builder: (context, box) {
         final width = box.maxWidth.isFinite ? box.maxWidth : 240.0;
-        void drag(double dx) => widget.onChanged?.call(_at(dx, width, rtl));
+        void drag(double dx) =>
+            widget.onChanged?.call(_last = _at(dx, width, rtl));
         return MouseRegion(
           cursor: _cursor(thumb: false),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            // The key's handle is the slider to a screen reader.
-            excludeFromSemantics: true,
-            dragStartBehavior: DragStartBehavior.down,
-            onTapDown: enabled ? (d) => drag(d.localPosition.dx) : null,
-            onHorizontalDragStart: enabled
-                ? (d) {
-                    setState(() => _dragging = true);
-                    widget.onChangeStart?.call(widget.value);
-                    drag(d.localPosition.dx);
-                  }
+          child: RawDragEscape<double>(
+            value: widget.value,
+            onEscape: enabled
+                ? (before) => widget.onChanged!(_last = before)
                 : null,
-            onHorizontalDragUpdate: enabled
-                ? (d) => drag(d.localPosition.dx)
-                : null,
-            onHorizontalDragEnd: enabled
-                ? (_) {
-                    setState(() => _dragging = false);
-                    widget.onChangeEnd?.call(widget.value);
-                  }
-                : null,
-            child: SizedBox(
-              width: width,
-              height: theme.controlHeight,
-              child: KeycapSpringValue(
-                value: fraction,
-                spring: _dragging
-                    ? KeycapTheme.of(context).motion.press
-                    : KeycapTheme.of(context).motion.release,
-                builder: (context, f, _) {
-                  final x =
-                      _reach(context) / 2 +
-                      (rtl ? 1 - f : f) * (width - _reach(context));
-                  return Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Positioned(
-                        left: _reach(context) / 2 - _capSize.width / 2,
-                        right: _reach(context) / 2 - _capSize.width / 2,
-                        top: 0,
-                        bottom: 0,
-                        child: CustomPaint(
-                          painter: _SlotPainter(
-                            colors: c,
-                            start: 0,
-                            end: f,
-                            enabled: enabled,
-                            rtl: rtl,
-                            fill: layered.backgroundColor ?? c.accent.top,
-                            depth: theme.wellDepth,
-                            ticks:
-                                widget.divisions != null &&
-                                    widget.divisions! <= 20
-                                ? widget.divisions!
-                                : 0,
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: x - _reach(context) / 2,
-                        top: 0,
-                        width: _reach(context),
-                        height: theme.controlHeight,
-                        child: RawValueHandle(
-                          value: widget.value
-                              .clamp(widget.min, widget.max)
-                              .toDouble(),
-                          onChanged: widget.onChanged == null
-                              ? null
-                              : (v) => widget.onChanged!(_snap(v)),
-                          min: widget.min,
-                          max: widget.max,
-                          divisions: widget.divisions,
-                          step: widget.divisions == null ? span / 100 : null,
-                          dragging: _dragging,
-                          mouseCursor: _cursor(thumb: true),
-                          semanticLabel: widget.semanticLabel,
-                          semanticFormatterCallback:
-                              widget.valueText ?? _plain(context),
-                          focusNode: widget.focusNode,
-                          autofocus: widget.autofocus,
-                          minimumSize: Size(
-                            _reach(context),
-                            theme.controlHeight,
-                          ),
-                          builder: (context, states) => Center(
-                            child: _Cap(
-                              states: states,
-                              held:
-                                  _dragging ||
-                                  states.contains(WidgetState.pressed),
-                              styles: [widget.style, theme.sliderStyle],
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              // The key's handle is the slider to a screen reader.
+              excludeFromSemantics: true,
+              dragStartBehavior: DragStartBehavior.down,
+              onTapDown: enabled ? (d) => drag(d.localPosition.dx) : null,
+              onHorizontalDragStart: enabled
+                  ? (d) {
+                      setState(() => _dragging = true);
+                      widget.onChangeStart?.call(widget.value);
+                      drag(d.localPosition.dx);
+                    }
+                  : null,
+              onHorizontalDragUpdate: enabled
+                  ? (d) => drag(d.localPosition.dx)
+                  : null,
+              onHorizontalDragEnd: enabled
+                  ? (_) {
+                      setState(() => _dragging = false);
+                      widget.onChangeEnd?.call(_last);
+                    }
+                  : null,
+              child: SizedBox(
+                width: width,
+                height: theme.controlHeight,
+                child: KeycapSpringValue(
+                  value: fraction,
+                  spring: _dragging
+                      ? KeycapTheme.of(context).motion.press
+                      : KeycapTheme.of(context).motion.release,
+                  builder: (context, f, _) {
+                    final x =
+                        _reach(context) / 2 +
+                        (rtl ? 1 - f : f) * (width - _reach(context));
+                    return Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned(
+                          left: _reach(context) / 2 - _capSize.width / 2,
+                          right: _reach(context) / 2 - _capSize.width / 2,
+                          top: 0,
+                          bottom: 0,
+                          child: CustomPaint(
+                            painter: _SlotPainter(
+                              colors: c,
+                              start: 0,
+                              end: f,
+                              enabled: enabled,
+                              rtl: rtl,
+                              fill: layered.backgroundColor ?? c.accent.top,
+                              depth: theme.wellDepth,
+                              ticks:
+                                  widget.divisions != null &&
+                                      widget.divisions! <= 20
+                                  ? widget.divisions!
+                                  : 0,
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  );
-                },
+                        Positioned(
+                          left: x - _reach(context) / 2,
+                          top: 0,
+                          width: _reach(context),
+                          height: theme.controlHeight,
+                          child: RawValueHandle(
+                            value: widget.value
+                                .clamp(widget.min, widget.max)
+                                .toDouble(),
+                            onChanged: widget.onChanged == null
+                                ? null
+                                : (v) => widget.onChanged!(_snap(v)),
+                            min: widget.min,
+                            max: widget.max,
+                            divisions: widget.divisions,
+                            step: widget.divisions == null ? span / 100 : null,
+                            dragging: _dragging,
+                            mouseCursor: _cursor(thumb: true),
+                            semanticLabel: widget.semanticLabel,
+                            semanticFormatterCallback:
+                                widget.valueText ?? _plain(context),
+                            focusNode: widget.focusNode,
+                            autofocus: widget.autofocus,
+                            minimumSize: Size(
+                              _reach(context),
+                              theme.controlHeight,
+                            ),
+                            builder: (context, states) => Center(
+                              child: _Cap(
+                                states: states,
+                                held:
+                                    _dragging ||
+                                    states.contains(WidgetState.pressed),
+                                styles: [widget.style, theme.sliderStyle],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),

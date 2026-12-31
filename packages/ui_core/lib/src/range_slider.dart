@@ -4,6 +4,7 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'drag_escape.dart';
 import 'internal/slider_track.dart';
 import 'localizations.dart';
 import 'value_handle.dart';
@@ -268,9 +269,19 @@ class _RawRangeSliderState extends State<RawRangeSlider> {
   // the drag recognizer, dropped as the tree builds, cancels even a press
   // that never moved.
   void _endDrag() {
+    final last = _last ?? widget.values;
+    _last = null;
     if (widget.onChanged == null) return;
     setState(() => _dragging = null);
-    widget.onChangeEnd?.call(widget.values);
+    widget.onChangeEnd?.call(last);
+  }
+
+  // The last values of the drag, which can end before the app has shown them.
+  RawRangeValues? _last;
+
+  // Escape: back to the values before the press.
+  void _undo(RawRangeValues before) {
+    if (_dragging != null) widget.onChanged?.call(_last = before);
   }
 
   void _moving(int index) {
@@ -299,6 +310,7 @@ class _RawRangeSliderState extends State<RawRangeSlider> {
     final next = index == 0
         ? RawRangeValues(value, r.end)
         : RawRangeValues(r.start, value);
+    if (_dragging != null) _last = next;
     if (next != r) widget.onChanged?.call(next);
   }
 
@@ -401,73 +413,77 @@ class _RawRangeSliderState extends State<RawRangeSlider> {
         );
         return MouseRegion(
           cursor: track,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            onHorizontalDragStart: !enabled
-                ? null
-                : (d) {
-                    final v = _valueAt(d.localPosition.dx, width);
-                    final i = _nearer(v);
-                    setState(() {
-                      _dragging = i;
-                      _onTop = i;
-                    });
-                    widget.onChangeStart?.call(widget.values);
-                    _setFromTrack(i, v);
-                  },
-            onHorizontalDragUpdate: !enabled
-                ? null
-                : (d) {
-                    final i = _dragging;
-                    if (i != null) {
-                      _setFromTrack(i, _valueAt(d.localPosition.dx, width));
-                    }
-                  },
-            onHorizontalDragEnd: !enabled ? null : (_) => _endDrag(),
-            onHorizontalDragCancel: !enabled ? null : _endDrag,
-            onTapUp: !enabled
-                ? null
-                : (d) {
-                    final v = _valueAt(d.localPosition.dx, width);
-                    final i = _nearer(v);
-                    _moving(i);
-                    _thumbNodes[i].requestFocus();
-                    _setFromTrack(i, v);
-                  },
-            child: SizedBox(
-              height: thumb.height,
-              width: width,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned(
-                    left: thumb.width / 2,
-                    right: thumb.width / 2,
-                    top: 0,
-                    bottom: 0,
-                    // The track spans the row; its own height, centred.
-                    child: Center(
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: ExcludeSemantics(
-                          child: widget.trackBuilder(
-                            context,
-                            RawRangeSliderTrackDetails(
-                              start: _fraction(r.start),
-                              end: _fraction(r.end),
-                              enabled: enabled,
+          child: RawDragEscape<RawRangeValues>(
+            value: r,
+            onEscape: enabled ? _undo : null,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onHorizontalDragStart: !enabled
+                  ? null
+                  : (d) {
+                      final v = _valueAt(d.localPosition.dx, width);
+                      final i = _nearer(v);
+                      setState(() {
+                        _dragging = i;
+                        _onTop = i;
+                      });
+                      widget.onChangeStart?.call(widget.values);
+                      _setFromTrack(i, v);
+                    },
+              onHorizontalDragUpdate: !enabled
+                  ? null
+                  : (d) {
+                      final i = _dragging;
+                      if (i != null) {
+                        _setFromTrack(i, _valueAt(d.localPosition.dx, width));
+                      }
+                    },
+              onHorizontalDragEnd: !enabled ? null : (_) => _endDrag(),
+              onHorizontalDragCancel: !enabled ? null : _endDrag,
+              onTapUp: !enabled
+                  ? null
+                  : (d) {
+                      final v = _valueAt(d.localPosition.dx, width);
+                      final i = _nearer(v);
+                      _moving(i);
+                      _thumbNodes[i].requestFocus();
+                      _setFromTrack(i, v);
+                    },
+              child: SizedBox(
+                height: thumb.height,
+                width: width,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned(
+                      left: thumb.width / 2,
+                      right: thumb.width / 2,
+                      top: 0,
+                      bottom: 0,
+                      // The track spans the row; its own height, centred.
+                      child: Center(
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: ExcludeSemantics(
+                            child: widget.trackBuilder(
+                              context,
+                              RawRangeSliderTrackDetails(
+                                start: _fraction(r.start),
+                                end: _fraction(r.end),
+                                enabled: enabled,
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  // The one moved last on top, so a thumb dragged over the
-                  // other stays in front of it.
-                  handle(1 - _onTop),
-                  handle(_onTop),
-                ],
+                    // The one moved last on top, so a thumb dragged over the
+                    // other stays in front of it.
+                    handle(1 - _onTop),
+                    handle(_onTop),
+                  ],
+                ),
               ),
             ),
           ),

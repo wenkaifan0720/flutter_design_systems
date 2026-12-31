@@ -234,94 +234,103 @@ class _CivicSliderState extends State<CivicSlider> {
         final width = box.maxWidth;
         final inset = thumb.width / 2;
         final x = inset + (rtl ? 1 - f : f) * (width - 2 * inset);
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          excludeFromSemantics: true,
-          onTapDown: live
-              ? (d) {
-                  _focus.requestFocus();
-                  _start(value);
-                  _move(_at(d.localPosition.dx, width, rtl, inset));
-                }
+        return RawDragEscape<double>(
+          value: widget.value,
+          onEscape: live
+              ? (before) => widget.onChanged!(_moved = before)
               : null,
-          onTapUp: live ? (_) => _end() : null,
-          onHorizontalDragStart: live
-              ? (d) {
-                  _focus.requestFocus();
-                  setState(() => _dragging = true);
-                  _start(value);
-                  _move(_at(d.localPosition.dx, width, rtl, inset));
-                }
-              : null,
-          onHorizontalDragUpdate: live
-              ? (d) => _move(_at(d.localPosition.dx, width, rtl, inset))
-              : null,
-          onHorizontalDragEnd: live
-              ? (_) {
-                  setState(() => _dragging = false);
-                  _end();
-                }
-              : null,
-          child: MouseRegion(
-            cursor: _cursor(thumb: false),
-            child: SizedBox(
-              height: high,
-              width: width,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned.fill(
-                    child: CustomPaint(
-                      painter: CivicTrackPainter(
-                        stateSide: trackSide,
-                        from: 0,
-                        to: f,
-                        inset: inset,
-                        rtl: rtl,
-                        well: live ? t.background : t.disabledFill,
-                        edge: hasError
-                            ? t.danger
-                            : live
-                            ? t.border
-                            : t.textDisabled,
-                        fill: live ? t.action : t.textDisabled,
-                        ticks: widget.divisions ?? 0,
-                        tick: live ? t.textSecondary : t.textDisabled,
-                        height: civicSliderTrack(thumb),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    // The thumb's target is a finger's 48 (or an app's
-                    // taller thumb), its face in the middle of it.
-                    left: x - high / 2,
-                    top: 0,
-                    width: high,
-                    height: high,
-                    child: RawValueHandle(
-                      value: value,
-                      onChanged: live ? (v) => _move(_snap(v)) : null,
-                      min: widget.min,
-                      max: widget.max,
-                      divisions: widget.divisions,
-                      onChangeStart: _start,
-                      onChangeEnd: _end,
-                      dragging: _dragging,
-                      mouseCursor: _cursor(thumb: true),
-                      semanticLabel: widget.labelText,
-                      semanticFormatterCallback: _say,
-                      focusNode: _focus,
-                      autofocus: widget.autofocus,
-                      minimumSize: Size.square(high),
-                      builder: (context, states) => Center(
-                        child: CivicSliderThumb(
-                          states: {...states, if (hasError) WidgetState.error},
-                          styles: [widget.style, t.sliderStyle],
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTapDown: live
+                ? (d) {
+                    _focus.requestFocus();
+                    _start(value);
+                    _move(_at(d.localPosition.dx, width, rtl, inset));
+                  }
+                : null,
+            onTapUp: live ? (_) => _end() : null,
+            onHorizontalDragStart: live
+                ? (d) {
+                    _focus.requestFocus();
+                    setState(() => _dragging = true);
+                    _start(value);
+                    _move(_at(d.localPosition.dx, width, rtl, inset));
+                  }
+                : null,
+            onHorizontalDragUpdate: live
+                ? (d) => _move(_at(d.localPosition.dx, width, rtl, inset))
+                : null,
+            onHorizontalDragEnd: live
+                ? (_) {
+                    setState(() => _dragging = false);
+                    _end();
+                  }
+                : null,
+            child: MouseRegion(
+              cursor: _cursor(thumb: false),
+              child: SizedBox(
+                height: high,
+                width: width,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned.fill(
+                      child: CustomPaint(
+                        painter: CivicTrackPainter(
+                          stateSide: trackSide,
+                          from: 0,
+                          to: f,
+                          inset: inset,
+                          rtl: rtl,
+                          well: live ? t.background : t.disabledFill,
+                          edge: hasError
+                              ? t.danger
+                              : live
+                              ? t.border
+                              : t.textDisabled,
+                          fill: live ? t.action : t.textDisabled,
+                          ticks: widget.divisions ?? 0,
+                          tick: live ? t.textSecondary : t.textDisabled,
+                          height: civicSliderTrack(thumb),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                    Positioned(
+                      // The thumb's target is a finger's 48 (or an app's
+                      // taller thumb), its face in the middle of it.
+                      left: x - high / 2,
+                      top: 0,
+                      width: high,
+                      height: high,
+                      child: RawValueHandle(
+                        value: value,
+                        onChanged: live ? (v) => _move(_snap(v)) : null,
+                        min: widget.min,
+                        max: widget.max,
+                        divisions: widget.divisions,
+                        onChangeStart: _start,
+                        onChangeEnd: _end,
+                        dragging: _dragging,
+                        mouseCursor: _cursor(thumb: true),
+                        semanticLabel: widget.labelText,
+                        semanticFormatterCallback: _say,
+                        focusNode: _focus,
+                        autofocus: widget.autofocus,
+                        minimumSize: Size.square(high),
+                        builder: (context, states) => Center(
+                          child: CivicSliderThumb(
+                            states: {
+                              ...states,
+                              if (hasError) WidgetState.error,
+                            },
+                            styles: [widget.style, t.sliderStyle],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

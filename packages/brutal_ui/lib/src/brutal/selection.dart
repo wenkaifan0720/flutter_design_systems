@@ -269,75 +269,81 @@ class _BrutalSliderState extends State<BrutalSlider> {
           final left = (rtl ? 1 - _fraction : _fraction) * usable;
           void set(double dx) =>
               widget.onChanged!(_last = _valueAt(dx, width, reach, rtl));
-          return GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            // A tap moves it there and ends there, as Flutter's own.
-            onTapUp: enabled
-                ? (d) {
-                    set(d.localPosition.dx);
-                    widget.onChangeEnd?.call(_last ?? widget.value);
-                    _last = null;
-                  }
+          return RawDragEscape<double>(
+            value: widget.value,
+            onEscape: enabled
+                ? (before) => widget.onChanged!(_last = before)
                 : null,
-            onHorizontalDragDown: enabled ? (_) => _setPressed(true) : null,
-            onHorizontalDragCancel: enabled ? () => _setPressed(false) : null,
-            onHorizontalDragStart: enabled
-                ? (d) => set(d.localPosition.dx)
-                : null,
-            onHorizontalDragUpdate: enabled
-                ? (d) => set(d.localPosition.dx)
-                : null,
-            onHorizontalDragEnd: enabled
-                ? (_) {
-                    _setPressed(false);
-                    widget.onChangeEnd?.call(_last ?? widget.value);
-                    _last = null;
-                  }
-                : null,
-            // The whole slider is the one control the keyboard and a screen
-            // reader find, as Flutter's own; the thumb is its face.
-            child: RawValueHandle(
-              value: widget.value.clamp(widget.min, widget.max),
-              min: widget.min,
-              max: widget.max,
-              divisions: widget.divisions,
-              dragging: _pressed,
-              minimumSize: Size(width, reach),
-              mouseCursor: _cursor(thumb: false),
-              semanticLabel: widget.semanticLabel,
-              semanticFormatterCallback: widget.semanticFormatterCallback,
-              onChanged: widget.onChanged,
-              onChangeEnd: widget.onChangeEnd,
-              builder: (context, states) => SizedBox(
-                height: reach,
-                width: width,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    // The track meets the column's edges; its ink runs from
-                    // the start to the thumb's centre.
-                    Positioned.fill(
-                      child: Center(
-                        child: _Track(
-                          start: 0,
-                          end: (reach / 2 + _fraction * usable) / width,
-                          enabled: enabled,
-                          layers: layers,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              // A tap moves it there and ends there, as Flutter's own.
+              onTapUp: enabled
+                  ? (d) {
+                      set(d.localPosition.dx);
+                      widget.onChangeEnd?.call(_last ?? widget.value);
+                      _last = null;
+                    }
+                  : null,
+              onHorizontalDragDown: enabled ? (_) => _setPressed(true) : null,
+              onHorizontalDragCancel: enabled ? () => _setPressed(false) : null,
+              onHorizontalDragStart: enabled
+                  ? (d) => set(d.localPosition.dx)
+                  : null,
+              onHorizontalDragUpdate: enabled
+                  ? (d) => set(d.localPosition.dx)
+                  : null,
+              onHorizontalDragEnd: enabled
+                  ? (_) {
+                      _setPressed(false);
+                      widget.onChangeEnd?.call(_last ?? widget.value);
+                      _last = null;
+                    }
+                  : null,
+              // The whole slider is the one control the keyboard and a screen
+              // reader find, as Flutter's own; the thumb is its face.
+              child: RawValueHandle(
+                value: widget.value.clamp(widget.min, widget.max),
+                min: widget.min,
+                max: widget.max,
+                divisions: widget.divisions,
+                dragging: _pressed,
+                minimumSize: Size(width, reach),
+                mouseCursor: _cursor(thumb: false),
+                semanticLabel: widget.semanticLabel,
+                semanticFormatterCallback: widget.semanticFormatterCallback,
+                onChanged: widget.onChanged,
+                onChangeEnd: widget.onChangeEnd,
+                builder: (context, states) => SizedBox(
+                  height: reach,
+                  width: width,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      // The track meets the column's edges; its ink runs from
+                      // the start to the thumb's centre.
+                      Positioned.fill(
+                        child: Center(
+                          child: _Track(
+                            start: 0,
+                            end: (reach / 2 + _fraction * usable) / width,
+                            enabled: enabled,
+                            layers: layers,
+                          ),
                         ),
                       ),
-                    ),
-                    Positioned(
-                      left: left,
-                      top: 0,
-                      width: reach,
-                      height: reach,
-                      child: MouseRegion(
-                        cursor: _cursor(thumb: true),
-                        child: _thumbFace(theme, states, _pressed, layers),
+                      Positioned(
+                        left: left,
+                        top: 0,
+                        width: reach,
+                        height: reach,
+                        child: MouseRegion(
+                          cursor: _cursor(thumb: true),
+                          child: _thumbFace(theme, states, _pressed, layers),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

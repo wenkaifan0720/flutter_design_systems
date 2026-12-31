@@ -124,6 +124,8 @@ class CyberdeckSlider extends StatefulWidget {
 
 class _CyberdeckSliderState extends State<CyberdeckSlider> {
   bool _dragging = false;
+  // The last value of the drag, which can end before the app has shown it.
+  late double _last = widget.value;
   FocusNode? _ownNode;
 
   // One cursor from the slider's state, as ui_core's RawRangeSlider: the
@@ -229,118 +231,125 @@ class _CyberdeckSliderState extends State<CyberdeckSlider> {
         LayoutBuilder(
           builder: (context, box) {
             final width = box.maxWidth.isFinite ? box.maxWidth : 240.0;
-            void drag(double dx) => widget.onChanged?.call(_at(dx, width, rtl));
+            void drag(double dx) =>
+                widget.onChanged?.call(_last = _at(dx, width, rtl));
             final x =
                 _reach / 2 + (rtl ? 1 - fraction : fraction) * (width - _reach);
             return MouseRegion(
               cursor: _cursor(thumb: false),
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                excludeFromSemantics: true,
-                dragStartBehavior: DragStartBehavior.down,
-                onTapDown: enabled
-                    ? (d) {
-                        _takeFocus();
-                        drag(d.localPosition.dx);
-                      }
+              child: RawDragEscape<double>(
+                value: widget.value,
+                onEscape: enabled
+                    ? (before) => widget.onChanged!(_last = before)
                     : null,
-                onHorizontalDragStart: enabled
-                    ? (d) {
-                        setState(() => _dragging = true);
-                        widget.onChangeStart?.call(widget.value);
-                        drag(d.localPosition.dx);
-                      }
-                    : null,
-                onHorizontalDragUpdate: enabled
-                    ? (d) => drag(d.localPosition.dx)
-                    : null,
-                onHorizontalDragEnd: enabled
-                    ? (_) {
-                        setState(() => _dragging = false);
-                        widget.onChangeEnd?.call(widget.value);
-                      }
-                    : null,
-                child: SizedBox(
-                  width: width,
-                  height: sliderHeight,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Positioned(
-                        left: _reach / 2,
-                        right: _reach / 2,
-                        top: 0,
-                        bottom: 0,
-                        child: CustomPaint(
-                          painter: _RulerPainter(
-                            line: trackLine,
-                            lineWidth: layered.side?.width ?? 2,
-                            bar: bar,
-                            fraction: fraction,
-                            rtl: rtl,
-                            showTicks: theme.effects.rulerTicks,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  excludeFromSemantics: true,
+                  dragStartBehavior: DragStartBehavior.down,
+                  onTapDown: enabled
+                      ? (d) {
+                          _takeFocus();
+                          drag(d.localPosition.dx);
+                        }
+                      : null,
+                  onHorizontalDragStart: enabled
+                      ? (d) {
+                          setState(() => _dragging = true);
+                          widget.onChangeStart?.call(widget.value);
+                          drag(d.localPosition.dx);
+                        }
+                      : null,
+                  onHorizontalDragUpdate: enabled
+                      ? (d) => drag(d.localPosition.dx)
+                      : null,
+                  onHorizontalDragEnd: enabled
+                      ? (_) {
+                          setState(() => _dragging = false);
+                          widget.onChangeEnd?.call(_last);
+                        }
+                      : null,
+                  child: SizedBox(
+                    width: width,
+                    height: sliderHeight,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned(
+                          left: _reach / 2,
+                          right: _reach / 2,
+                          top: 0,
+                          bottom: 0,
+                          child: CustomPaint(
+                            painter: _RulerPainter(
+                              line: trackLine,
+                              lineWidth: layered.side?.width ?? 2,
+                              bar: bar,
+                              fraction: fraction,
+                              rtl: rtl,
+                              showTicks: theme.effects.rulerTicks,
+                            ),
                           ),
                         ),
-                      ),
-                      Positioned(
-                        left: x - _reach / 2,
-                        top: 0,
-                        width: _reach,
-                        height: sliderHeight,
-                        child: RawValueHandle(
-                          value: widget.value
-                              .clamp(widget.min, widget.max)
-                              .toDouble(),
-                          onChanged: widget.onChanged == null
-                              ? null
-                              : (v) => widget.onChanged!(_snap(v)),
-                          min: widget.min,
-                          max: widget.max,
-                          divisions: widget.divisions,
-                          step: widget.divisions == null ? span / 100 : null,
-                          dragging: _dragging,
-                          mouseCursor: _cursor(thumb: true),
-                          semanticLabel: widget.semanticLabel,
-                          semanticFormatterCallback:
-                              widget.valueText ?? _plain(context),
-                          focusNode: _node,
-                          autofocus: widget.autofocus,
-                          minimumSize: Size(_reach, sliderHeight),
-                          builder: (context, states) {
-                            final held =
-                                _dragging ||
-                                states.contains(WidgetState.pressed);
-                            final thumb = Center(
-                              child: _Thumb(
-                                states: states,
-                                held: held,
-                                color: bar,
-                                shape: thumbShape,
-                              ),
-                            );
-                            final label = widget.label;
-                            if (label == null || !held || !enabled) {
-                              return thumb;
-                            }
-                            return Stack(
-                              clipBehavior: Clip.none,
-                              alignment: Alignment.center,
-                              children: [
-                                thumb,
-                                Positioned(
-                                  bottom: sliderHeight / 2 + 18,
-                                  child: _ValuePlate(
-                                    label: label,
-                                    color: bar,
-                                    style: layered.textStyle,
-                                  ),
+                        Positioned(
+                          left: x - _reach / 2,
+                          top: 0,
+                          width: _reach,
+                          height: sliderHeight,
+                          child: RawValueHandle(
+                            value: widget.value
+                                .clamp(widget.min, widget.max)
+                                .toDouble(),
+                            onChanged: widget.onChanged == null
+                                ? null
+                                : (v) => widget.onChanged!(_snap(v)),
+                            min: widget.min,
+                            max: widget.max,
+                            divisions: widget.divisions,
+                            step: widget.divisions == null ? span / 100 : null,
+                            dragging: _dragging,
+                            mouseCursor: _cursor(thumb: true),
+                            semanticLabel: widget.semanticLabel,
+                            semanticFormatterCallback:
+                                widget.valueText ?? _plain(context),
+                            focusNode: _node,
+                            autofocus: widget.autofocus,
+                            minimumSize: Size(_reach, sliderHeight),
+                            builder: (context, states) {
+                              final held =
+                                  _dragging ||
+                                  states.contains(WidgetState.pressed);
+                              final thumb = Center(
+                                child: _Thumb(
+                                  states: states,
+                                  held: held,
+                                  color: bar,
+                                  shape: thumbShape,
                                 ),
-                              ],
-                            );
-                          },
+                              );
+                              final label = widget.label;
+                              if (label == null || !held || !enabled) {
+                                return thumb;
+                              }
+                              return Stack(
+                                clipBehavior: Clip.none,
+                                alignment: Alignment.center,
+                                children: [
+                                  thumb,
+                                  Positioned(
+                                    bottom: sliderHeight / 2 + 18,
+                                    child: _ValuePlate(
+                                      label: label,
+                                      color: bar,
+                                      style: layered.textStyle,
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

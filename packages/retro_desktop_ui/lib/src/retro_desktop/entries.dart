@@ -3586,119 +3586,125 @@ class _SliderState extends State<RetroDesktopSlider> {
                           ? box.maxWidth
                           : widget.rowWidth;
                       // Taps and keyboard activation use RawButton. Only the drag recognizer lives here.
-                      return GestureDetector(
-                        excludeFromSemantics: true,
-                        onHorizontalDragStart: !_enabled
-                            ? null
-                            : (details) {
-                                _pointerPosition = null;
-                                _focus.requestFocus();
-                                setState(() => _dragging = true);
-                                _states.update(WidgetState.pressed, true);
-                                _pointer(details.localPosition, width);
-                              },
-                        onHorizontalDragUpdate: !_enabled
-                            ? null
-                            : (details) =>
-                                  _pointer(details.localPosition, width),
-                        onHorizontalDragEnd: !_enabled
-                            ? null
-                            : (_) {
-                                setState(() => _dragging = false);
-                                _states.update(WidgetState.pressed, false);
-                                _settle();
-                              },
-                        onHorizontalDragCancel: !_enabled
-                            ? null
-                            : () {
-                                setState(() => _dragging = false);
-                                _states.update(WidgetState.pressed, false);
-                                _moved = null;
-                              },
-                        child: Listener(
-                          onPointerDown: !_enabled
+                      return RawDragEscape<double>(
+                        value: widget.value,
+                        onEscape: _enabled
+                            ? (before) => widget.onChanged!(_moved = before)
+                            : null,
+                        child: GestureDetector(
+                          excludeFromSemantics: true,
+                          onHorizontalDragStart: !_enabled
                               ? null
-                              : (event) {
-                                  _pointerPosition = event.localPosition;
+                              : (details) {
+                                  _pointerPosition = null;
+                                  _focus.requestFocus();
+                                  setState(() => _dragging = true);
+                                  _states.update(WidgetState.pressed, true);
+                                  _pointer(details.localPosition, width);
                                 },
-                          child: RetroDesktopPressable(
-                            button: false,
-                            focusNode: _focus,
-                            autofocus: widget.autofocus,
-                            statesController: _states,
-                            cursor: _cursor(thumb: false),
-                            onPressed: !_enabled
+                          onHorizontalDragUpdate: !_enabled
+                              ? null
+                              : (details) =>
+                                    _pointer(details.localPosition, width),
+                          onHorizontalDragEnd: !_enabled
+                              ? null
+                              : (_) {
+                                  setState(() => _dragging = false);
+                                  _states.update(WidgetState.pressed, false);
+                                  _settle();
+                                },
+                          onHorizontalDragCancel: !_enabled
+                              ? null
+                              : () {
+                                  setState(() => _dragging = false);
+                                  _states.update(WidgetState.pressed, false);
+                                  _moved = null;
+                                },
+                          child: Listener(
+                            onPointerDown: !_enabled
                                 ? null
-                                : () {
-                                    final at = _pointerPosition;
-                                    _pointerPosition = null;
-                                    if (at == null) {
-                                      _stepBy(_step);
-                                    } else {
-                                      _pointer(at, width);
-                                      _settle();
-                                    }
+                                : (event) {
+                                    _pointerPosition = event.localPosition;
                                   },
-                            // The thumb is the part you move: it, not the
-                            // whole track, takes the focus ring.
-                            builder: (context, states) => Builder(
-                              builder: (context) {
-                                RetroDesktopHighlightClaim.maybeOf(context)
-                                    ?.claim(context, states);
-                                // The thumb takes a style's sizes; the part is its height and the track's.
-                                final thumb = retroDesktopStyleBox(
-                                  [widget.style, t.sliderTheme],
-                                  states,
-                                  const Size(18, 26),
-                                );
-                                return retroDesktopOwnSize(
-                                  width: width,
-                                  height: thumb.height + 6,
-                                  child: Stack(
-                                    fit: StackFit.expand,
-                                    children: [
-                                      CustomPaint(
-                                        painter: _SliderPainter(
-                                          thumb: thumb,
-                                          ring:
-                                              states.contains(
-                                                WidgetState.focused,
-                                              )
-                                              ? t.focus
-                                              : null,
-                                          hover: null,
-                                          chisel: t.chisel,
-                                          hairline: t.strokes.hairline,
-                                          ratio:
-                                              (widget.value - widget.min) /
-                                              _span,
-                                          rtl:
-                                              Directionality.of(context) ==
-                                              TextDirection.rtl,
-                                          colors: t.colors,
-                                          shapes: t.shapes,
-                                          trackShape: t.shapes.full,
-                                          stroke: t.strokes.regular,
-                                          states: states,
-                                          style: widget.style,
-                                          theme: t.sliderTheme,
+                            child: RetroDesktopPressable(
+                              button: false,
+                              focusNode: _focus,
+                              autofocus: widget.autofocus,
+                              statesController: _states,
+                              cursor: _cursor(thumb: false),
+                              onPressed: !_enabled
+                                  ? null
+                                  : () {
+                                      final at = _pointerPosition;
+                                      _pointerPosition = null;
+                                      if (at == null) {
+                                        _stepBy(_step);
+                                      } else {
+                                        _pointer(at, width);
+                                        _settle();
+                                      }
+                                    },
+                              // The thumb is the part you move: it, not the
+                              // whole track, takes the focus ring.
+                              builder: (context, states) => Builder(
+                                builder: (context) {
+                                  RetroDesktopHighlightClaim.maybeOf(context)
+                                      ?.claim(context, states);
+                                  // The thumb takes a style's sizes; the part is its height and the track's.
+                                  final thumb = retroDesktopStyleBox(
+                                    [widget.style, t.sliderTheme],
+                                    states,
+                                    const Size(18, 26),
+                                  );
+                                  return retroDesktopOwnSize(
+                                    width: width,
+                                    height: thumb.height + 6,
+                                    child: Stack(
+                                      fit: StackFit.expand,
+                                      children: [
+                                        CustomPaint(
+                                          painter: _SliderPainter(
+                                            thumb: thumb,
+                                            ring:
+                                                states.contains(
+                                                  WidgetState.focused,
+                                                )
+                                                ? t.focus
+                                                : null,
+                                            hover: null,
+                                            chisel: t.chisel,
+                                            hairline: t.strokes.hairline,
+                                            ratio:
+                                                (widget.value - widget.min) /
+                                                _span,
+                                            rtl:
+                                                Directionality.of(context) ==
+                                                TextDirection.rtl,
+                                            colors: t.colors,
+                                            shapes: t.shapes,
+                                            trackShape: t.shapes.full,
+                                            stroke: t.strokes.regular,
+                                            states: states,
+                                            style: widget.style,
+                                            theme: t.sliderTheme,
+                                          ),
                                         ),
-                                      ),
-                                      // The thumb grabs: a region over it,
-                                      // where _SliderPainter puts it.
-                                      Positioned(
-                                        left: _thumbLeft(width, thumb.width),
-                                        width: thumb.width,
-                                        top: 0,
-                                        bottom: 0,
-                                        child: MouseRegion(
-                                          cursor: _cursor(thumb: true),
+                                        // The thumb grabs: a region over it,
+                                        // where _SliderPainter puts it.
+                                        Positioned(
+                                          left: _thumbLeft(width, thumb.width),
+                                          width: thumb.width,
+                                          top: 0,
+                                          bottom: 0,
+                                          child: MouseRegion(
+                                            cursor: _cursor(thumb: true),
+                                          ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              },
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
                           ),
                         ),

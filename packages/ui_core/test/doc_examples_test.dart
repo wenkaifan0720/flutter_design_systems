@@ -177,6 +177,17 @@ final Map<String, DocExample> _examples = {
       child: RawTextField(controller: comment),
     );
   },
+  'RawDragEscape': (context) {
+    const volume = 0.5;
+    void setVolume(double to) {}
+    void turn(DragUpdateDetails details) {}
+    final Widget dial = SizedBox(key: UniqueKey());
+    return RawDragEscape<double>(
+      value: volume,
+      onEscape: setVolume,
+      child: GestureDetector(onHorizontalDragUpdate: turn, child: dial),
+    );
+  },
   'RawEscapeClears': (context) => RawEscapeClears(
     child: RawTextField(
       hintText: 'Search',

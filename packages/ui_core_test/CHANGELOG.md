@@ -24,6 +24,7 @@
   its own table has each of them in all 30 languages of ui_core, with the same placeholders.
 - `testEscapeClearsSearch` in `escape.dart` checks that Escape clears a search field, which keeps the focus, and closes
   the dialog round it only when there is nothing to clear. It needs ui_core 3.24.0.
+- `testSliderEscape` in `slider_keys.dart` checks that Escape takes back the drag of a slider. It needs ui_core 3.24.0.
 
 ### Changed
 

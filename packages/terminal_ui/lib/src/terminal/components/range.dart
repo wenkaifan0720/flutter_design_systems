@@ -153,123 +153,127 @@ class _TermSliderState extends State<TermSlider> {
           change(_at(dx, width));
         }
 
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          // The handle is what a screen reader hears; the rail's own taps
-          // and drags stay out of its tree, so no box round it says it
-          // takes a tap.
-          excludeFromSemantics: true,
-          // A finger held on the rail has the block in hand, as a drag
-          // does: the handle shows it pressed until the finger lifts.
-          onTapDown: change == null
-              ? null
-              : (d) {
-                  setState(() => _dragging = true);
-                  put(d.localPosition);
-                },
-          onTapUp: change == null
-              ? null
-              : (_) => setState(() => _dragging = false),
-          onTapCancel: change == null
-              ? null
-              : () => setState(() => _dragging = false),
-          onHorizontalDragStart: change == null
-              ? null
-              : (d) {
-                  setState(() => _dragging = true);
-                  put(d.localPosition);
-                },
-          onHorizontalDragUpdate: change == null
-              ? null
-              : (d) => put(d.localPosition),
-          onHorizontalDragEnd: change == null
-              ? null
-              : (_) => setState(() => _dragging = false),
-          onHorizontalDragCancel: change == null
-              ? null
-              : () => setState(() => _dragging = false),
-          child: RawValueHandle(
-            value: widget.value,
-            onChanged: change,
-            min: widget.min,
-            max: widget.max,
-            step: widget.step,
-            divisions: widget.divisions,
-            dragging: _dragging,
-            semanticLabel: widget.semanticLabel,
-            semanticFormatterCallback: widget.semanticFormatterCallback,
-            focusNode: widget.focusNode,
-            autofocus: widget.autofocus,
-            mouseCursor: _cursor(thumb: false),
-            minimumSize: Size(width, floor.height),
-            builder: (context, states) {
-              final own = RawStyleOf([
-                widget.style,
-                theme.components.slider,
-              ], states);
-              final face = termControlSize(own, Size(width, grid.lineHeight));
-              // The block grabs: a region over its cell, where the painter
-              // puts it.
-              final block = _RailPainter.cellOf(
-                f.clamp(0.0, 1.0),
-                face,
-                grid.cellWidth,
-                Directionality.of(context),
-              );
-              return TermStateSprings(
-                pressed: states.contains(WidgetState.pressed),
-                focused: states.contains(WidgetState.focused),
-                builder: (context, press, focus) => SizedBox(
-                  width: face.width,
-                  height: face.height,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      CustomPaint(
-                        painter: _RailPainter(
-                          grid: grid,
-                          start: 0,
-                          end: f.clamp(0.0, 1.0),
-                          thumbs: [f.clamp(0.0, 1.0)],
-                          focused: [focus],
-                          pressed: [press],
-                          thumbShape: termOutlineOf(own),
-                          rule:
-                              termSideGiven(own)?.color ??
-                              own.sideColor ??
+        return RawDragEscape<double>(
+          value: widget.value,
+          onEscape: change,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            // The handle is what a screen reader hears; the rail's own taps
+            // and drags stay out of its tree, so no box round it says it
+            // takes a tap.
+            excludeFromSemantics: true,
+            // A finger held on the rail has the block in hand, as a drag
+            // does: the handle shows it pressed until the finger lifts.
+            onTapDown: change == null
+                ? null
+                : (d) {
+                    setState(() => _dragging = true);
+                    put(d.localPosition);
+                  },
+            onTapUp: change == null
+                ? null
+                : (_) => setState(() => _dragging = false),
+            onTapCancel: change == null
+                ? null
+                : () => setState(() => _dragging = false),
+            onHorizontalDragStart: change == null
+                ? null
+                : (d) {
+                    setState(() => _dragging = true);
+                    put(d.localPosition);
+                  },
+            onHorizontalDragUpdate: change == null
+                ? null
+                : (d) => put(d.localPosition),
+            onHorizontalDragEnd: change == null
+                ? null
+                : (_) => setState(() => _dragging = false),
+            onHorizontalDragCancel: change == null
+                ? null
+                : () => setState(() => _dragging = false),
+            child: RawValueHandle(
+              value: widget.value,
+              onChanged: change,
+              min: widget.min,
+              max: widget.max,
+              step: widget.step,
+              divisions: widget.divisions,
+              dragging: _dragging,
+              semanticLabel: widget.semanticLabel,
+              semanticFormatterCallback: widget.semanticFormatterCallback,
+              focusNode: widget.focusNode,
+              autofocus: widget.autofocus,
+              mouseCursor: _cursor(thumb: false),
+              minimumSize: Size(width, floor.height),
+              builder: (context, states) {
+                final own = RawStyleOf([
+                  widget.style,
+                  theme.components.slider,
+                ], states);
+                final face = termControlSize(own, Size(width, grid.lineHeight));
+                // The block grabs: a region over its cell, where the painter
+                // puts it.
+                final block = _RailPainter.cellOf(
+                  f.clamp(0.0, 1.0),
+                  face,
+                  grid.cellWidth,
+                  Directionality.of(context),
+                );
+                return TermStateSprings(
+                  pressed: states.contains(WidgetState.pressed),
+                  focused: states.contains(WidgetState.focused),
+                  builder: (context, press, focus) => SizedBox(
+                    width: face.width,
+                    height: face.height,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        CustomPaint(
+                          painter: _RailPainter(
+                            grid: grid,
+                            start: 0,
+                            end: f.clamp(0.0, 1.0),
+                            thumbs: [f.clamp(0.0, 1.0)],
+                            focused: [focus],
+                            pressed: [press],
+                            thumbShape: termOutlineOf(own),
+                            rule:
+                                termSideGiven(own)?.color ??
+                                own.sideColor ??
+                                theme.rule,
+                            fill: change == null
+                                ? theme.rule
+                                : own.backgroundColor ?? theme.accent,
+                            // Under the pointer the block takes the accent.
+                            thumb: change == null
+                                ? theme.rule
+                                : own.foregroundColor ??
+                                      termHoverTextColor(
+                                        theme,
+                                        theme.foreground,
+                                        states,
+                                      ),
+                            cursor: theme.accent,
+                            knockout: theme.onAccent,
+                            stroke: termSideOf(
+                              own,
                               theme.rule,
-                          fill: change == null
-                              ? theme.rule
-                              : own.backgroundColor ?? theme.accent,
-                          // Under the pointer the block takes the accent.
-                          thumb: change == null
-                              ? theme.rule
-                              : own.foregroundColor ??
-                                    termHoverTextColor(
-                                      theme,
-                                      theme.foreground,
-                                      states,
-                                    ),
-                          cursor: theme.accent,
-                          knockout: theme.onAccent,
-                          stroke: termSideOf(
-                            own,
-                            theme.rule,
-                            termStrokeWidth(theme, grid),
-                          ).width,
-                          textDirection: Directionality.of(context),
-                          inset: 0,
+                              termStrokeWidth(theme, grid),
+                            ).width,
+                            textDirection: Directionality.of(context),
+                            inset: 0,
+                          ),
                         ),
-                      ),
-                      Positioned.fromRect(
-                        rect: block,
-                        child: MouseRegion(cursor: _cursor(thumb: true)),
-                      ),
-                    ],
+                        Positioned.fromRect(
+                          rect: block,
+                          child: MouseRegion(cursor: _cursor(thumb: true)),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
         );
       },
