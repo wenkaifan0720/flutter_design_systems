@@ -6,5 +6,5 @@
     "endIndent",
     "style"
   ],
-  "keyboardNote": "`HologramDivider.vertical` runs down, between panes or toolbar groups."
+  "keyboardNote": "`HologramDivider.vertical` is for panes and for groups of tools."
 }

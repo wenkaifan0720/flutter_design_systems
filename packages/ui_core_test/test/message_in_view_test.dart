@@ -5,8 +5,7 @@ import 'package:ui_core_test/message_in_view.dart';
 
 Widget _app(Widget child) => WidgetsApp(
   color: const Color(0xFFFFFFFF),
-  builder: (context, _) =>
-      Overlay(initialEntries: [OverlayEntry(builder: (context) => child)]),
+  builder: (context, _) => Overlay.wrap(child: child),
 );
 
 Widget _field(TextEditingController words) => Column(

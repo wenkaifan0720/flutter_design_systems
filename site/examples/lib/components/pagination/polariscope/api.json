@@ -6,5 +6,5 @@
     "onChanged",
     "semanticLabel"
   ],
-  "keyboardNote": "The current page is printed. In a narrow space fewer pages stand beside it, so the keys keep one row."
+  "keyboardNote": "In a narrow space it shows fewer pages, so that the buttons stay on one line."
 }

@@ -1,6 +1,9 @@
 // neumorphicLoadFonts loads the icon font the look's glyphs are drawn in (Lucide) as well as Manrope, so on the web a
 // glyph is drawn on the first frame and never comes up as an empty box. A family that was never loaded falls back to
 // the test font, whose glyphs are filled squares; once Lucide is loaded, its minus is a thin bar.
+@Tags(['alone'])
+library;
+
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -25,6 +26,7 @@ import 'opened_by.dart' show clicked;
 import 'over_all.dart';
 import 'resize.dart';
 import 'rows.dart';
+import 'stay_route.dart';
 import 'submenu.dart';
 import 'tones.dart';
 import 'unfold.dart';
@@ -416,11 +418,14 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
           : wide
           ? subBack
           : .968,
-      content: (context) => TonesChange(
-        brightness: widget.brightness,
-        builder: (context, dark, strong) => SizedBox(
-          width: menuWidthOn(context, _items),
-          child: _menuBody(context, wide, dark, strong),
+      content: (context) => _FoldsBack(
+        open: _open && (widget.shown ?? true),
+        child: TonesChange(
+          brightness: widget.brightness,
+          builder: (context, dark, strong) => SizedBox(
+            width: menuWidthOn(context, _items),
+            child: _menuBody(context, wide, dark, strong),
+          ),
         ),
       ),
       child: widget.child,
@@ -829,4 +834,54 @@ class _MenuScrollState extends State<_MenuScroll> {
       child: widget.child,
     ),
   );
+}
+
+// Lets the menu of [showGlassMenu] fold back into the widget it came out of. Its route is over as soon as it closes, and a popover shuts at once
+// when its route is no longer the one on top.
+class _FoldsBack extends StatefulWidget {
+  const _FoldsBack({required this.open, required this.child});
+
+  final bool open;
+  final Widget child;
+
+  @override
+  State<_FoldsBack> createState() => _FoldsBackState();
+}
+
+class _FoldsBackState extends State<_FoldsBack> {
+  Completer<void>? _folding;
+
+  void _hold() {
+    final route = ModalRoute.of(context);
+    if (widget.open ||
+        _folding != null ||
+        route is! StayRoute ||
+        route.isActive) {
+      return;
+    }
+    _folding = Completer();
+    RawPopover.stayOpenWhile(context, _folding!.future);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _hold();
+  }
+
+  @override
+  void didUpdateWidget(_FoldsBack old) {
+    super.didUpdateWidget(old);
+    _hold();
+  }
+
+  // Folded back, the menu is built no more.
+  @override
+  void dispose() {
+    _folding?.complete();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

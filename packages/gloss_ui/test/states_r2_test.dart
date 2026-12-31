@@ -54,14 +54,22 @@ Widget _list() => GlossWell(
 Widget _tree() => SizedBox(
   height: 200,
   child: GlossTree<String>(
-    controller: GlossTreeController<String>(
-      roots: const ['Projects', 'Archive'],
-      childrenOf: (_) => const [],
+    controller: _forThisTest(
+      GlossTreeController<String>(
+        roots: const ['Projects', 'Archive'],
+        childrenOf: (_) => const [],
+      ),
     ),
     labelOf: (n) => n,
     semanticLabel: 'Files',
   ),
 );
+
+/// [made], disposed of when the test is over.
+T _forThisTest<T extends ChangeNotifier>(T made) {
+  addTearDown(made.dispose);
+  return made;
+}
 
 void main() {
   for (final direction in TextDirection.values) {

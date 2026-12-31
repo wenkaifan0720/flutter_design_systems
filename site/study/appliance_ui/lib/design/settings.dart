@@ -33,12 +33,15 @@ final siteSettings = LookSettings<ApplianceThemeData>([
     name: 'Surface',
     options: const {
       'smooth': 'Smooth',
+      'satin': 'Satin',
       'grain': 'Grain',
+      'stipple': 'Stippled',
       'ribbed': 'Ribbed',
       'perforated': 'Perforated',
     },
-    read: _surface,
-    set: (theme, value) => value == _surface(theme)
+    styleOnly: const {'satin', 'stipple'},
+    read: (theme) => theme.texture.kind.name,
+    set: (theme, value) => value == theme.texture.kind.name
         ? theme
         : theme.copyWith(
             texture: ApplianceTexture(
@@ -51,14 +54,6 @@ final siteSettings = LookSettings<ApplianceThemeData>([
 
 /// Under words these are drawn weaker.
 const _loud = {'ribbed', 'perforated'};
-
-/// What a style's surface looks like from where a reader sits: a stipple is a
-/// grain, and satin is smooth.
-String _surface(ApplianceThemeData theme) => switch (theme.texture.kind) {
-  ApplianceTextureKind.stipple => 'grain',
-  ApplianceTextureKind.satin => 'smooth',
-  final kind => kind.name,
-};
 
 RawCornerScale _corners(ApplianceThemeData theme, double value) => cornersAt(
   theme.shapeScheme.corners,

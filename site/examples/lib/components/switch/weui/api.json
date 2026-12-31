@@ -6,5 +6,5 @@
     "label",
     "semanticLabel"
   ],
-  "keyboardNote": "For a row of a list that switches, take a `WeListTile.toggle`."
+  "keyboardNote": "For a row with a switch, use `WeListTile.toggle`."
 }

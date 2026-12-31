@@ -1,4 +1,7 @@
 // Polariscope's own figures, in a language with digits of its own.
+@Tags(['alone'])
+library;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 import 'package:polariscope_ui/src/material/program.dart';

@@ -5,6 +5,5 @@
     "helperText",
     "errorText",
     "onChanged"
-  ],
-  "keyboardNote": "An error lights the red jewel at the end of the window and shows the message and its icon under the field."
+  ]
 }

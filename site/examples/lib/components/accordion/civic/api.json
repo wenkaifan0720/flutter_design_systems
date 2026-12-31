@@ -7,5 +7,5 @@
     "onExpandedChanged",
     "headingLevel"
   ],
-  "keyboardNote": "{civic} keeps every section a reader opens, as GOV.UK's accordion does, and adds Show all sections over them; the arrows move between the section headings, not to Show all sections."
+  "keyboardNote": "Civic keeps open every section that was opened, and has a Show all sections button above them. The arrow keys move between the headings, not to that button."
 }

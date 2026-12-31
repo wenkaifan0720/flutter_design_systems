@@ -9,5 +9,5 @@
     "semanticLabel",
     "style"
   ],
-  "keyboardNote": "`HologramButton.primary` is the dense projection for a screen's main action; `HologramButton.text` is words of light with no plane."
+  "keyboardNote": "`HologramButton.primary` is for the main action of a screen; `HologramButton.text` has no background."
 }

@@ -2,6 +2,7 @@
   "order": 87,
   "group": "Overlays",
   "title": "Side sheet",
+  "opens": "click",
   "lookPreviewHeights": {
     "liquid_glass": {
       "previewHeight": 310,

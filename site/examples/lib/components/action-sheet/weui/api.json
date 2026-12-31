@@ -8,5 +8,5 @@
     "cancelLabel",
     "semanticLabel"
   ],
-  "keyboardNote": "The sheet closes first, then the chosen action runs. In a wide window it is a menu at the pointer."
+  "keyboardNote": "The sheet closes first, then the action runs. In a wide window it is a menu at the pointer."
 }

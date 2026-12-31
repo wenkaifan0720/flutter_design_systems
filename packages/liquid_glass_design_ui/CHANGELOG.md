@@ -22,6 +22,7 @@
   a light grey line.
 - **A Mac's `GlassMenuPicker` opened with a click goes on from its value** at the first press of Up or Down, as it does opened with Return.
   Down went to the first option and Up to the last.
+- **A menu that `showGlassMenu` opens folds back into its widget as it closes**, as a `GlassMenu`'s does. It was gone at once.
 - **A `GlassTagInput` has its ring as Tab comes from a tag to the words**, as it does in a browser with a screen reader on. It had only its caret
   there on a phone and an iPad.
 - **Right to left a field's words and its hint begin at its edge**, in line with what stands over it. Both began 3 px further in.

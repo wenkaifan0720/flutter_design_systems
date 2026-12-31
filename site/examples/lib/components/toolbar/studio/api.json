@@ -6,5 +6,5 @@
     "direction",
     "overflowBuilder"
   ],
-  "keyboardNote": "The bold, italic and underline keys are Studio icon keys that latch in while on (`selected`), their lamps lit."
+  "keyboardNote": "Bold, Italic and Underline are icon buttons that stay on with `selected`."
 }

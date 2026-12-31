@@ -8,6 +8,33 @@ void main() {
   setUp(() => RawBackdropScope.debugShares = true);
   tearDown(() => RawBackdropScope.debugShares = null);
 
+  testWidgets('a round piece may grow, and its corners with it', (t) async {
+    for (final height in [40.0, 60.0, 140.0, 40.0]) {
+      await t.pumpWidget(
+        HyperApp(
+          home: Center(
+            child: SizedBox(
+              width: 200,
+              height: height,
+              child: const HyperSurface(
+                face: HyperFace(
+                  fill: Color(0x80FFFFFF),
+                  material: HyperMaterial.glass,
+                  lift: HyperLift.high,
+                  radius: 20,
+                  smooth: HyperFace.soft,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(t.takeException(), isNull, reason: '$height high');
+    }
+    final cost = RawBackdropScope.debugFrame;
+    expect(cost.blurs + cost.kept, greaterThan(0));
+  });
+
   for (final onPicture in [false, true]) {
     testWidgets(
       'a page scrolls under its bars${onPicture ? ', on a picture' : ''}',

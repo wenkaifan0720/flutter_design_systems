@@ -103,7 +103,9 @@ Future<Uint8List> _pixels(
 ) async {
   final recorder = ui.PictureRecorder();
   paint(Canvas(recorder));
-  final image = recorder.endRecording().toImageSync(like.width, like.height);
+  final picture = recorder.endRecording();
+  final image = picture.toImageSync(like.width, like.height);
+  picture.dispose();
   final data = await t.runAsync(image.toByteData);
   image.dispose();
   return data!.buffer.asUint8List();

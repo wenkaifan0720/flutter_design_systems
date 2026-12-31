@@ -4,5 +4,5 @@
     "child",
     "onTap"
   ],
-  "keyboardNote": "A card with `onTap` shrinks a little while it is pressed."
+  "keyboardNote": "A card with `onTap` gets a little smaller while it is pressed."
 }

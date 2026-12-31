@@ -10,5 +10,5 @@
       "loading": "Whether the action is still running. Presses are then ignored."
     }
   ],
-  "keyboardNote": "`OneButton.primary` is for the main action and has the accent. `OneButton.text` has no background until you point at it."
+  "keyboardNote": "`OneButton.primary` is for the main action and has the accent colour. `OneButton.text` has no background until the pointer is on it."
 }

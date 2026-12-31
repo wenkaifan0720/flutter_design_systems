@@ -4,5 +4,5 @@
     "title",
     "actions"
   ],
-  "keyboardNote": "On a phone, the root bar shows the app title from the surrounding preview. The desktop masthead shows Notes."
+  "keyboardNote": "On the first page of a phone, the bar shows the name of the app in place of the title."
 }

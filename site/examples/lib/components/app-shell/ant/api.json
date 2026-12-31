@@ -15,7 +15,7 @@
     "hideBarOnPush",
     "showBack"
   ],
-  "keyboardNote": "In a wide window it has the header and the list at its side, on a phone the two bars.",
+  "keyboardNote": "In a wide window it has the header and the menu at the side, on a phone the two bars.",
   "also": [
     {
       "widget": "AntSider",

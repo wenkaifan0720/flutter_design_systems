@@ -3,9 +3,7 @@
 // pages whole, previews and overlays included. A failure names the widget that overflowed and where it is built.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 
-import 'flutter_test_config.dart' show pageWalkLeakTesting;
 import 'gallery_support.dart';
 import 'support/tiers.dart';
 import 'palette_fixtures.dart';
@@ -25,7 +23,6 @@ Future<void> _expectClean(Future<void> Function() pump) async {
 }
 
 void main() {
-  LeakTesting.settings = pageWalkLeakTesting;
   setUpAll(loadExpressiveFonts);
 
   final preset = testThemeIds.first;

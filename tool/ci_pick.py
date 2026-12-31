@@ -3,7 +3,8 @@
 
   By hand with packages=all     everything. A release waits for this run.
   By hand with packages=a,b     these packages, their pages of the documentation and their editions of Stint.
-                                "site" is the whole documentation and every edition.
+                                "packages" is every package without them, "site" the whole documentation and every
+                                edition: the two halves of a run of everything.
   A pull request, a push        what it changes. If that is ui_core or ui_core_test, every package is analyzed too, and
                                 three design systems run their tests; the release's run has them all.
   A push to main                of what it changes, what has not passed yet with the code it has now.
@@ -34,12 +35,15 @@ SKILL, SKILL_DIR = 'ui_core_design_system', 'tool/skill_evals/samples'
 STAND_INS = ['minimal_ui', 'civic_ui', 'frosted_ui']
 
 # In how many parts a package's tests run, where one runner would take too long or has too little memory.
-PARTS = {'liquid_glass_design_ui': 8, 'material_expressive_ui': 4, 'polariscope_ui': 2, 'comic_ui': 2,
-         'fluent2_design_ui': 2, 'neumorphism_ui': 2, 'frosted_ui': 2, 'retro_desktop_ui': 2, 'package_skills': 2}
+PARTS = {'liquid_glass_design_ui': 8, 'material_expressive_ui': 2, 'neumorphism_ui': 2, 'comic_ui': 2,
+         'polariscope_ui': 2, 'retro_desktop_ui': 2, 'package_skills': 2}
 
 # These start first, as GitHub starts a matrix in its order and the longest job decides how long the run takes.
-LONG = ['liquid_glass_design_ui', 'polariscope_ui', 'comic_ui', 'fluent2_design_ui', 'neumorphism_ui', 'frosted_ui',
-        'ledger_ui', 'material_expressive_ui', 'retro_desktop_ui', 'appliance_ui', 'ui_core']
+LONG = ['liquid_glass_design_ui', 'material_expressive_ui', 'neumorphism_ui', 'polariscope_ui', 'fluent2_design_ui',
+        'frosted_ui', 'comic_ui', 'hologram_ui', 'streamline_ui', 'package_skills', 'ledger_ui', 'retro_desktop_ui']
+
+# In how many parts the browser checks of the documentation's examples run.
+EXAMPLES = 8
 
 # A change to one of these can break every package.
 WORKSPACE = re.compile(r'(pubspec\.yaml|analysis_options\.yaml)$')
@@ -93,6 +97,8 @@ class Pick:
         for name in names:
             if name == 'site':
                 self.site = True
+            elif name == 'packages':
+                self.packages.update(self.repository.folders)
             elif name in self.repository.folders:
                 self.packages.add(name)
                 self.systems.update(system for system, package in self.repository.systems.items() if package == name)
@@ -146,18 +152,20 @@ class Pick:
         systems = self.repository.systems
         previews, stint = [], []
         if self.site:
-            shares = [list(systems)[share::5] for share in range(5)]
-            previews = [{'name': f'previews fit their frames and log no errors ({share + 1}/5)', 'looks': ','.join(looks)}
-                        for share, looks in enumerate(shares)]
-            previews.append({'name': 'pages keep their rows, their focus and their settings', 'looks': ''})
+            # The browser checks share the design systems themselves: Liquid Glass counts for four.
+            previews = [{'name': f'examples fit their frames and log no errors ({share}/{EXAMPLES})',
+                         'examples': f'--share {share}/{EXAMPLES}'} for share in range(1, EXAMPLES + 1)]
+            previews += [{'name': 'pages keep their rows and their lines', 'pages': '--share 1/2', 'neighbours': '--jobs 4'},
+                         {'name': 'pages keep their rows, their focus and their settings', 'pages': '--share 2/2', 'rest': 'yes'}]
             stint = [{'name': f'its code, words and keyboard in every look ({part}/4)', 'run': f'--part examples:{part}/4'}
                      for part in range(1, 5)]
             stint += [{'name': f'every look but Liquid Glass ({part}/8)', 'run': f'--part editions:{part}/8'}
                       for part in range(1, 9)]
         elif self.systems:
             chosen = [system for system in systems if system in self.systems]
-            previews = [{'name': 'previews of ' + ', '.join(chosen[at:at + 7]), 'looks': ','.join(chosen[at:at + 7])}
-                        for at in range(0, len(chosen), 7)]
+            previews = [{'name': 'pages of ' + ', '.join(some),
+                         **dict.fromkeys(['examples', 'pages', 'presets', 'neighbours'], '--looks ' + ','.join(some))}
+                        for some in (chosen[at:at + 4] for at in range(0, len(chosen), 4))]
             editions = [systems[system] for system in chosen if system != 'liquid_glass']
             stint = [{'name': ', '.join(editions[at:at + 3]), 'run': ' '.join(editions[at:at + 3])}
                      for at in range(0, len(editions), 3)]

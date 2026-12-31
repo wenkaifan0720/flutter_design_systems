@@ -3,6 +3,9 @@
 // CivicTheme builds again when the platform says its fonts changed, so the
 // words take their width in the font that came, as a fresh layout gives them.
 // CivicTheme alone does it, with no CivicApp above.
+@Tags(['alone'])
+library;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:civic_ui/civic_ui.dart';

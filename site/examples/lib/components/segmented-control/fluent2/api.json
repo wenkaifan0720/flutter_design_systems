@@ -4,5 +4,6 @@
     "segments",
     "value",
     "onChanged"
-  ]
+  ],
+  "keyboardNote": "Each option is a Tab stop, and Enter or Space chooses it."
 }

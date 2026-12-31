@@ -48,9 +48,13 @@ class _TestImage extends ImageProvider<_TestImage> {
 void main() {
   // The image cache lets go of its pictures a frame after it is cleared, and
   // the last test has none.
-  LeakTesting.settings = LeakTesting.settings.withIgnored(
-    notDisposed: {'ImageStreamCompleterHandle': null},
-  );
+  final own = LeakTesting.settings;
+  setUpAll(() {
+    LeakTesting.settings = own.withIgnored(
+      notDisposed: {'ImageStreamCompleterHandle': null},
+    );
+  });
+  tearDownAll(() => LeakTesting.settings = own);
 
   late ui.Image wide;
   late List<_TestImage> loaded;
