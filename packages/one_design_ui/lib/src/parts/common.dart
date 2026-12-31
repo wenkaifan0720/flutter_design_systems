@@ -755,11 +755,16 @@ class OnePressable extends StatelessWidget {
 abstract final class OnePressedPlace {
   static Rect? _place;
   static final Stopwatch _since = Stopwatch();
+  // The app it was pressed in, whose place is forgotten once it is gone.
+  static WeakReference<BuildContext>? _app;
 
   static void _note(BuildContext context) {
     final box = context.findRenderObject();
     if (box is! RenderBox || !box.hasSize) return;
     _place = box.localToGlobal(Offset.zero) & box.size;
+    _app = WeakReference(
+      Navigator.maybeOf(context, rootNavigator: true)?.context ?? context,
+    );
     _since
       ..reset()
       ..start();
@@ -767,7 +772,8 @@ abstract final class OnePressedPlace {
 
   /// The place; null if nothing was just pressed.
   static Rect? get now {
-    if (_place != null && _since.elapsedMilliseconds < 1500) return _place;
+    final isThere = _app?.target?.mounted ?? false;
+    if (isThere && _since.elapsedMilliseconds < 1500) return _place;
     // With the keyboard it is what has the focus.
     final focus = FocusManager.instance.primaryFocus;
     // What has just left the app has no place.
