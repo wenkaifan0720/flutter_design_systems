@@ -122,6 +122,8 @@ void main() {
           .painter;
       expect(painter().box, base);
       expect(painter().stroke, 3);
+      // The focus shows once a key was the last thing used.
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       focus.requestFocus();
       await tester.pumpAndSettle();
       expect(painter().box, focused);

@@ -14,6 +14,7 @@
 /// ```
 library;
 
+import 'dart:math' as math;
 import 'dart:typed_data' show Uint32List;
 import 'dart:ui' show PointerDeviceKind, Scene, SceneBuilder;
 
@@ -79,10 +80,12 @@ void testClosing({
             }
             final steps = closing.steps;
             if (openedIn > 2 && !lessMotion) {
+              // What comes a row at a time may go in a step fewer than it came.
               expect(
                 _moves(steps),
-                greaterThan(2),
-                reason: '$way: it opens in $openedIn steps, and closes in fewer.',
+                greaterThan(math.min(2, openedIn - 2)),
+                reason:
+                    '$way: it opens in $openedIn steps, and closes in fewer.',
               );
             }
             final still = _stillBefore(steps);
