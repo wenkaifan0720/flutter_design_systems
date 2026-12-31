@@ -10,8 +10,11 @@ import 'sizes.dart' show GlassSizes;
 import 'source.dart';
 import 'stay_route.dart';
 
-/// Opens a menu of [items] out of the widget at [context], and ends once the menu closes: after the item that was chosen has been called, or
-/// after a tap beside it, Escape or the system's back.
+/// Opens a menu of [items], or of what [itemBuilder] gives, out of the widget at [context], and ends once the menu closes: after the item that
+/// was chosen has been called, or after a tap beside it, Escape or the system's back.
+///
+/// Give one of the two. With [itemBuilder] the menu asks for its rows again after one of them was chosen that leaves it open
+/// ([GlassMenuItem.closeOnActivate]), and shows what they are now, as which of them is checked. With [items] they stay as they are.
 ///
 /// It is for a menu that something other than its button opens, as a row's own key, a shortcut or a link in a text. A button that has a menu
 /// is a [GlassMenu], and a long press on a card or a picture a `GlassContextMenu`.
@@ -46,11 +49,17 @@ import 'stay_route.dart';
 /// ```
 Future<void> showGlassMenu(
   BuildContext context, {
-  required List<GlassMenuItem> items,
+  List<GlassMenuItem>? items,
+  List<GlassMenuItem> Function(BuildContext context)? itemBuilder,
   bool fixedOrder = false,
   String? semanticLabel,
   Brightness? brightness,
 }) {
+  assert(
+    (items == null) != (itemBuilder == null),
+    'showGlassMenu takes items or an itemBuilder, one of the two.',
+  );
+  var rows = items ?? itemBuilder!(context);
   final (navigator, look) = navigatorOver(context);
   final keys = openedByKeys(context),
       desk = GlassSizes.isDesktopOf(context),
@@ -92,18 +101,27 @@ Future<void> showGlassMenu(
       builder: (open, onOpenChanged) => _At(
         place: () => from()?.box ?? asker(),
         stage: navigator.overlay!.context,
-        child: GlassMenu.internal(
-          items: items,
-          fixedOrder: fixedOrder,
-          semanticLabel: semanticLabel,
-          brightness: brightness,
-          glass: false,
-          button: false,
-          shown: open,
-          onShownChanged: onOpenChanged,
-          from: from,
-          keys: keys,
-          child: const SizedBox.expand(),
+        child: StatefulBuilder(
+          builder: (_, setState) => GlassMenu.internal(
+            items: rows,
+            onStayed: itemBuilder == null
+                ? null
+                : () {
+                    if (context.mounted) {
+                      setState(() => rows = itemBuilder(context));
+                    }
+                  },
+            fixedOrder: fixedOrder,
+            semanticLabel: semanticLabel,
+            brightness: brightness,
+            glass: false,
+            button: false,
+            shown: open,
+            onShownChanged: onOpenChanged,
+            from: from,
+            keys: keys,
+            child: const SizedBox.expand(),
+          ),
         ),
       ),
     ),

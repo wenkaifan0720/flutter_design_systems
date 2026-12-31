@@ -27,23 +27,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 - `String? semanticLabel`: The sentence a screen reader hears instead of the one made of the sender, `text`, the time and the status.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
-## Its pieces
-
-`GlassMenuItem(…)`
-
-- `required String label`: What the row says, and what a screen reader says; null for a divider.
-- `String? subtitle`: A second line under the `label`, smaller and grey, as an iOS menu's subtitle: what the row stands for now, such as how many filters are on.
-- `Widget? icon`: Comes before the `label`.
-- `required VoidCallback? onPressed`: Called when the row is chosen, once the menu has begun to close.
-- `bool isDestructiveAction = false`: Whether it destroys something: it is red in the iOS menu; a desktop's menu draws it as any row, as a Mac does.
-- `bool? checked`: Whether it is on, for a row that toggles: a check before it, and a screen reader hears it checked.
-- `MenuSerializableShortcut? shortcut`: Its keys, which a desktop's menu shows at its end ("⌘ R" on a Mac).
-
-`GlassMenuItem.submenu(…)`: A row named `label` that opens `items`: over a phone's menu, under a heading of the same name; on a wider screen and on a desktop, beside the row. Also takes `required List<GlassMenuItem> items`. Without `onPressed`, `isDestructiveAction`, `checked`, `shortcut`.
-
-`GlassMenuItem.divider(…)`: A line that sets the rows before it apart from the rows after it. Without `label`, `subtitle`, `icon`, `onPressed`, `isDestructiveAction`, `checked`, `shortcut`.
-
-Used with it: [`GlassButton`](icon-button.md).
+Used with it: [`GlassButton`](icon-button.md), [`GlassMenuItem`](over-the-page.md).
 
 ## Read a conversation
 

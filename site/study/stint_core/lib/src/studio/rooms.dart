@@ -354,16 +354,18 @@ class GiveTo extends StatelessWidget {
             anchor,
             label: w.giveTo,
             choices: [
-              for (final id in [
-                for (final agent in agents) agent.id,
-                for (final person in team) person.id,
+              for (final (group, ids) in [
+                (w.agentsTitle, [for (final agent in agents) agent.id]),
+                (w.people, [for (final person in team) person.id]),
               ])
-                StudioChoice(
-                  id,
-                  c.personName(id),
-                  leading: kit.quietFace(context, id, size: 24),
-                  chosen: id == who,
-                ),
+                for (final id in ids)
+                  StudioChoice(
+                    id,
+                    c.personName(id),
+                    leading: kit.quietFace(context, id, size: 24),
+                    chosen: id == who,
+                    group: id == ids.first ? group : null,
+                  ),
             ],
           );
           if (to != null) await crew.give(task, to);

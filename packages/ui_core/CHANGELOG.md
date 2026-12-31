@@ -1,7 +1,5 @@
 ## 3.25.0
 
-## 3.24.0
-
 ### Added
 
 - In a `RawPopover` with `arrowKeyNavigation` a typed letter goes to the next item that starts with it, and letters typed
@@ -106,6 +104,9 @@
 - `RawBoard.useRootOverlay` shows a dragged card in the root overlay, such as over a menu that opens there.
 - `RawBoard.actionsOf` gives a screen reader more actions for a card, such as the choices of its menu, beside the moves
   to another column.
+- `RawReorderableList.dragWithMouse`: a mouse drags an item from anywhere on it as soon as it moves, as in an app on a Mac.
+- In a `RawTree` on macOS and iOS, Option with an arrow key or a press opens or closes a node with everything under it.
+  `expandAll` and `collapseAll` of `RawTreeController` take `under` for one node.
 
 ### Changed
 
@@ -200,6 +201,13 @@
   wheel of numbers is little.
 - `RawDrawAhead` waits while an app holds back its first frame. What it drew before that was lost, and the first menu
   was as slow as without it.
+- In a browser two fingers on a trackpad open the row of a `RawSwipeActions`, as they do in an app. The row stayed shut, and the browser could go
+  back a page. `onSwipingChanged` tells when a finger, or two on a trackpad, start to move the row and when they let go.
+- On a Mac a click with Control opens a `RawContextMenu` and the menu of a field, as a right click does. It pressed what was
+  under it, or put the caret there.
+- In a browser blurred glass is drawn with fewer programs for the graphics card, so that a page with it opens a little
+  sooner. Where a page ends between two pixels, the last line of glass that reaches past it no longer changes when the
+  glass comes to rest.
 
 ## 3.23.0
 

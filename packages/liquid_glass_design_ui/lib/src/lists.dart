@@ -5,7 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
-import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:flutter/services.dart'
+    show HardwareKeyboard, KeyDownEvent, LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -16,15 +17,18 @@ import 'check_mark.dart';
 import 'choice.dart' show OverLens;
 import 'concentric.dart';
 import 'faint.dart';
-import 'fields.dart' show GlassTextField, firstLetterWay;
+import 'field_error.dart' show RowError;
+import 'fields.dart' show GlassNumberField, GlassTextField, firstLetterWay;
 import 'float.dart' show MenuChevron;
 import 'glass.dart';
 import 'ground.dart';
 import 'margin.dart';
+import 'menu_picker.dart' show GlassMenuPicker;
 import 'bar.dart' show ColumnRows, RenderBadgeRoom, inGlassBar;
 import 'fonts.dart';
 import 'nav.dart' show GlassSplitView, GlassSwipeRow, columnIdle, columnRule;
 import 'on_glass.dart';
+import 'pickers.dart' show GlassDatePicker;
 import 'press_reach.dart';
 import 'ring.dart';
 import 'row_exit.dart';
@@ -660,7 +664,8 @@ class GlassSliverListSection<T extends Object> extends StatelessWidget {
 }
 
 /// A [GlassListSection] whose rows the reader puts in order, as SwiftUI's List with `onMove`: each row has a grabber of three lines at its
-/// end to drag it by, a finger that rests on a row lifts it too, and Alt with the up or down arrow moves the row the keyboard is in.
+/// end to drag it by, a finger that rests on a row lifts it too, a mouse drags it from anywhere on it, and Alt with the up or down arrow moves
+/// the row the keyboard is in.
 ///
 /// The section looks as a [GlassListSection] does: a header, the rows on a card with separators between them, words under it. A lifted row
 /// lies over the others on a soft shadow; where it will land the card opens a gap. [onReorder] gets the row's place `from` and its new place
@@ -765,6 +770,7 @@ class GlassReorderableSection<T extends Object> extends StatelessWidget {
                       onReorder: onReorder,
                       labelOf: labelOf,
                       keyOf: keyOf,
+                      dragWithMouse: true,
                       shrinkWrap: true,
                       padding: EdgeInsets.zero,
                       proxyDecorator: (child, index, animation) => _Lifted(
@@ -1028,14 +1034,21 @@ class RowGroundPainter extends CustomPainter {
 // Measured on an iPhone at accessibility size 2.
 class RowEnd extends InheritedWidget {
   /// Marks [child] as in a row.
-  const RowEnd({super.key, required super.child});
+  const RowEnd({super.key, this.error = false, required super.child});
+
+  /// Whether the row shows what is wrong with the control, which then doesn't.
+  final bool error;
 
   /// Whether [context] is in a list's row or at the end of a [GlassListRow].
   static bool of(BuildContext context) =>
       context.getInheritedWidgetOfExactType<RowEnd>() != null;
 
+  /// Whether [context] is at the end of a row that shows what is wrong there.
+  static bool showsError(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<RowEnd>()?.error ?? false;
+
   @override
-  bool updateShouldNotify(RowEnd old) => false;
+  bool updateShouldNotify(RowEnd old) => error != old.error;
 }
 
 // The words over a section and under it: its rows' [edge] in.
@@ -3232,7 +3245,22 @@ class _Row extends StatelessWidget {
                 top: 14.5 + .04 * (s - 17) - less,
                 bottom: 14.3 - less,
               );
-        final content = ConstrainedBox(
+        // What is wrong with the control at the end stands under the whole row.
+        final (
+          bool mayBeWrong,
+          String? error,
+          Brightness? errorIn,
+        ) = switch (trailing) {
+          GlassMenuPicker(:final errorText, :final brightness) ||
+          GlassDatePicker(:final errorText, :final brightness) ||
+          GlassNumberField(
+            label: null,
+            :final errorText,
+            :final brightness,
+          ) => (true, errorText, brightness),
+          _ => (false, null, null),
+        };
+        Widget content = ConstrainedBox(
           // Apple's rows: 52 points at 17, the line and 29.9 above that (59 at 23, 93.3 at 53).
           constraints: BoxConstraints(
             minHeight: subtitle == null ? sizes.row : sizes.rowTwo,
@@ -3339,7 +3367,7 @@ class _Row extends StatelessWidget {
                 if (trailing case final trailing?)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(start: 8),
-                    child: RowEnd(child: trailing),
+                    child: RowEnd(error: error != null, child: trailing),
                   ),
                 if (glyph != null)
                   Padding(
@@ -3350,6 +3378,22 @@ class _Row extends StatelessWidget {
             ),
           ),
         );
+        // The column is there without an error too, so that the control stays the same one as it comes.
+        if (mayBeWrong) {
+          content = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              content,
+              if (error != null)
+                RowError(
+                  error,
+                  side: EdgeInsetsDirectional.only(start: before, end: edge),
+                  brightness: errorIn ?? brightness,
+                ),
+            ],
+          );
+        }
         final line = place.rules(context, dark, strong);
         final rule = selected || place.rule == 0
             ? null
@@ -3712,8 +3756,8 @@ class _ChevronPainter extends CustomPainter {
 ///
 /// The [title] has a chevron at the end, in the ink, that turns to point down as it opens. Its rows ([children], [GlassListRow]s) are set in
 /// 20 points; they come into place as the rows under them move down, and fade in, on a spring of 0.3 s (also with Reduce Motion, as Apple's;
-/// at once where the device shows no animations). A tap anywhere on the title opens and shuts it; so do Enter and Space. A [controller]
-/// opens and shuts it from code.
+/// at once where the device shows no animations). A tap anywhere on the title opens and shuts it; so do Enter and Space, and the arrow
+/// keys: the one towards the end opens it, the one towards the start shuts it. A [controller] opens and shuts it from code.
 ///
 /// ```dart
 /// GlassDisclosure(
@@ -3786,6 +3830,24 @@ class GlassDisclosure extends StatelessWidget {
         headerBuilder: (context, details) => RawButton(
           reach: rowReach,
           onPressed: details.toggle,
+          onKeyEvent: (_, event) {
+            final toggle = details.toggle,
+                rtl = Directionality.of(context) == TextDirection.rtl,
+                turns = details.isExpanded == rtl
+                    ? LogicalKeyboardKey.arrowRight
+                    : LogicalKeyboardKey.arrowLeft,
+                held = HardwareKeyboard.instance;
+            if (toggle == null ||
+                event is! KeyDownEvent ||
+                event.logicalKey != turns ||
+                held.isMetaPressed ||
+                held.isControlPressed ||
+                held.isAltPressed) {
+              return KeyEventResult.ignored;
+            }
+            toggle();
+            return KeyEventResult.handled;
+          },
           builder: (context, states, _) {
             final open = details.isExpanded || details.animation.value > 0;
             return _Place(

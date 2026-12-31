@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 import 'anchored_overlay.dart';
 import 'haptics.dart';
 import 'internal/browser_menu.dart';
+import 'internal/control_click.dart';
 import 'internal/key_owner.dart';
 import 'internal/menu_items.dart';
 import 'internal/surface_focus.dart';
@@ -21,8 +22,8 @@ import 'menubar.dart';
 import 'motion.dart' show RawMotion;
 import 'open_request.dart';
 
-/// Opens a menu of [menuChildren] over [child] with a right click, a long
-/// press, Shift+F10 or the Menu key.
+/// Opens a menu of [menuChildren] over [child] with a right click, on a Mac also
+/// a click with Control, a long press, Shift+F10 or the Menu key.
 ///
 /// A screen reader gets a "Show menu" action; name the area with [regionLabel],
 /// or set [mergeSemantics] when [child] is a single thing, such as a message.
@@ -416,7 +417,9 @@ class _RawContextMenuState extends State<RawContextMenu> {
     _holdBrowser();
     // A press that is not a right click, in the region, closes the menu, as
     // a tap outside it does.
-    if (_controller.isOpen && event.buttons & kSecondaryButton == 0) {
+    if (_controller.isOpen &&
+        event.buttons & kSecondaryButton == 0 &&
+        !ControlClickGestureRecognizer.begins(event)) {
       if (_open && !_allows(false, RawOpenChangeReason.outsidePress)) return;
       _controller.close();
     }
@@ -453,7 +456,10 @@ class _RawContextMenuState extends State<RawContextMenu> {
       behavior: HitTestBehavior.translucent,
       excludeFromSemantics: true,
       onSecondaryTapUp: enabled ? _secondaryTap : null,
-      child: region,
+      child: ControlClicks(
+        onTapUp: enabled ? _secondaryTap : null,
+        child: region,
+      ),
     );
     region = Listener(
       behavior: HitTestBehavior.translucent,

@@ -104,7 +104,7 @@ void main() {
   testWidgets(
     'a click on the line fetches the knob, which stays with the mouse; a finger takes only the knob',
     (t) async {
-      await t.pumpWidget(stage(one()));
+      await t.pumpWidget(GlassSizes.touch(child: stage(one())));
       final line = t.getCenter(it), far = Offset(placeOf(t, .9), line.dy);
       await t.tapAt(far);
       await t.pumpAndSettle();
@@ -133,6 +133,8 @@ void main() {
       expect(knob(t), closeTo(far.dx - 120, .1));
       expect(told, ['start 0.50', 'end ${value.toStringAsFixed(2)}']);
     },
+    // On an iPad a click on the line moves nothing (pad_pointer_test).
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
   );
 
   testWidgets('a finger finds it 40 points high, and feels either end once', (

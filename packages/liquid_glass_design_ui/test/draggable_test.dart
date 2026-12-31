@@ -121,6 +121,23 @@ void main() {
       expect(t.getCenter(find.text('Carry me')).dy, lessThan(from.dy - 60));
     });
 
+    testWidgets('$where a click that slips by a point or two lifts nothing', (
+      t,
+    ) async {
+      await pump(t, menu: menu);
+      final at = t.getCenter(find.text('Carry me')),
+          mouse = await t.startGesture(at, kind: PointerDeviceKind.mouse);
+      await t.pump(const Duration(milliseconds: 700));
+      expect(told, isEmpty, reason: 'pressed and still');
+      await mouse.moveBy(const Offset(2, 1));
+      await t.pump();
+      expect(told, isEmpty, reason: 'slipped');
+      expect(find.text('Carry me'), findsOne);
+      await mouse.up();
+      await t.pumpAndSettle();
+      expect(told, isEmpty);
+    });
+
     testWidgets('$where a mouse carries it off at once', (t) async {
       await pump(t, menu: menu);
       final from = t.getCenter(find.text('Carry me')),

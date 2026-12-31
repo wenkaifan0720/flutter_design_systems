@@ -8,6 +8,8 @@ import 'package:liquid_glass_design_ui/src/choice.dart' show GlassChoice;
 import 'package:ui_core/ui_core.dart'
     show RawPlatformScope, RawRangeValues, RawValueHandle;
 
+bool get desk => defaultTargetPlatform != TargetPlatform.iOS;
+
 // The cursor a mouse shows on the parts with more than one place in them, at rest, held and off, on a desktop and on an iPad.
 void main() {
   const arrow = SystemMouseCursors.basic,
@@ -94,12 +96,15 @@ void main() {
     final box = t.getRect(find.byType(GlassSlider)),
         line = box.centerLeft + const Offset(30, 0);
     expect(await at(t, box.center), open);
-    expect(await at(t, line), hand);
+    // On an iPad a click on the line moves nothing.
+    expect(await at(t, line), desk ? hand : arrow);
     expect(await dragged(t, box.center, const Offset(100, 0)), {closed});
     expect(value, greaterThan(.6));
     // The knob is still under the pointer.
     expect(shown(), open);
-    expect(await dragged(t, line, const Offset(100, 0)), {closed});
+    expect(await dragged(t, line, const Offset(100, 0)), {
+      desk ? closed : arrow,
+    });
     await show(t, slider(on: false));
     expect(await at(t, box.center), arrow);
     expect(await at(t, line), arrow);
@@ -117,8 +122,8 @@ void main() {
     );
     await show(t, slider());
     final box = t.getRect(find.byType(GlassSlider));
-    // A click anywhere on it fetches the line.
-    expect(await at(t, box.center), hand);
+    // A click anywhere on it fetches the line; on an iPad it is pulled from anywhere.
+    expect(await at(t, box.center), desk ? hand : open);
     expect(await dragged(t, box.center, const Offset(100, 0)), {closed});
     expect(value, greaterThan(.6));
     await show(t, slider(on: false));
@@ -140,7 +145,7 @@ void main() {
         Offset(box.left + 18.5 + (box.width - 37) * x, box.center.dy);
     expect(await at(t, spot(.25)), open);
     expect(await at(t, spot(.75)), open);
-    expect(await at(t, spot(.5)), hand);
+    expect(await at(t, spot(.5)), desk ? hand : arrow);
     expect(await dragged(t, spot(.75), const Offset(-60, 0)), {closed});
     expect(await dragged(t, spot(.25), const Offset(30, 0)), {closed});
     await show(t, slider(on: false));

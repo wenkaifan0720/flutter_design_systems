@@ -1625,6 +1625,7 @@ class _ScopeLayer extends ContainerLayer {
       ..saveLayer(
         all,
         Paint()
+          ..isAntiAlias = false
           ..blendMode = blend
           ..imageFilter = small == 1
               ? filter
@@ -1696,7 +1697,11 @@ class _ScopeLayer extends ContainerLayer {
       image,
       Offset.zero & Size(w.toDouble(), h.toDouble()),
       of.topLeft & Size(w / fine, h / fine),
-      Paint()..filterQuality = FilterQuality.low,
+      // The pane's own outline cuts it: a soft edge of its own would be drawn for
+      // nothing, and is a program more for the graphics card.
+      Paint()
+        ..filterQuality = FilterQuality.low
+        ..isAntiAlias = false,
     );
     kept.picture = whole.endRecording();
     _made++;

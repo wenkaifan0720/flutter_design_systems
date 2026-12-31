@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -41,9 +42,19 @@ bool _allowed(String part, String problem) =>
     problem.startsWith('a control "Total"') ||
     // What VoiceOver finds beside something open, to close it. To a pointer it is the page there, which has the arrow, as on an iPad.
     problem.startsWith('a control "Dismiss"') ||
+    // On an iPad only its knob takes a mouse, so that the line beside it has the arrow.
+    defaultTargetPlatform == TargetPlatform.iOS && _besideKnob(problem) ||
     // A click just above or under a stepper's capsule, in the room round it, steps nothing.
     RegExp(r'^a slider "(Guests|Nights|People)" .*\(4 of the 8 spots')
         .hasMatch(problem);
+
+// Some of the slider shows its cursor: the knob.
+bool _besideKnob(String problem) {
+  final spots = RegExp(
+    r'^a slider ".*" shows the arrow cursor .*\((\d+) of the (\d+) spots',
+  ).firstMatch(problem);
+  return spots != null && int.parse(spots[1]!) < int.parse(spots[2]!);
+}
 
 void main() {
   final platforms = TargetPlatformVariant({

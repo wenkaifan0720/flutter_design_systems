@@ -211,14 +211,17 @@ void main() {
     await t.pumpWidget(stage(menu(live: names)));
     await t.tap(button);
     await t.pumpAndSettle();
+    await t.tap(find.text('Dark'));
+    // The choice gives the app other rows.
     names = ['Light', 'Clear'];
     await t.pumpWidget(stage(menu(live: names)));
-    await t.tap(find.text('Dark'));
-    await t.pump();
     await t.pump(const Duration(milliseconds: 50));
     expect(find.text('Dark'), findsOneWidget);
     expect(find.text('Light'), findsNothing);
     await t.pumpAndSettle();
+    await t.tap(button);
+    await t.pumpAndSettle();
+    expect(find.text('Light'), findsOneWidget);
   });
 
   testWidgets('a row off is grey and chooses nothing; Delete is red', (
