@@ -1,5 +1,8 @@
 ## 1.3.0
 
+- **Page Up, Page Down, Home and End scroll the page, and in a browser Space and the arrow keys too**, on every page under a `GlassHost` or a
+  `GlassApp`, also in a `GlassSplitView`. Before, they did nothing until a control had been used. A field, a slider and a list keep the keys they
+  use, and nothing scrolls under a menu, a popover, a sheet or an alert. Put `RawPageKeys(enabled: false)` of ui_core round your app to turn it off.
 - In a menu and a menu bar of a Mac, the same letter typed again goes to the next item that starts with it.
 - **In a browser an app that awaits `loadGlass()` starts after three seconds at most.** Where the connection hung it waited for a shader for as
   long as that took. Until the shaders are there glass is a plain fill, as under a `GlassHost`.

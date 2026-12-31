@@ -1424,6 +1424,8 @@ class _GlassUnfoldState extends State<GlassUnfold>
       useRootOverlay: goesOver(context),
       trigger: RawPopoverTrigger.manual,
       arrowKeyNavigation: true,
+      // Until it is measured what Tab does in a menu of Apple's, it goes from row to row.
+      tabCloses: false,
       focusOnOpen: false,
       // As it folds back the page is heard again at once, and what folds no longer. Closed it is as while open, so that nothing changes on the
       // page as it opens.

@@ -659,6 +659,8 @@ class _GlassContextMenuState extends State<GlassContextMenu>
       useRootOverlay: goesOver(context),
       trigger: RawPopoverTrigger.manual,
       arrowKeyNavigation: true,
+      // As in a [GlassMenu].
+      tabCloses: false,
       focusOnOpen: false,
       blockSemantics: true,
       // A tap beside it only closes it; on its way back one counts again.
