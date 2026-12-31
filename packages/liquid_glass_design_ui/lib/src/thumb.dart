@@ -595,7 +595,7 @@ class _Pulled extends StatelessWidget {
   });
   final void Function(LensPull pull)? pull;
 
-  /// Whether a finger that goes sideways beside the thumb stays here and does nothing, so that one who misses a knob doesn't swipe the page away.
+  /// Whether a finger beside the thumb doesn't take the page back, so that one who misses a knob doesn't lose the page.
   final bool keeps;
   final Widget child;
 
@@ -611,19 +611,13 @@ class _Pulled extends StatelessWidget {
             () => LensPull(debugOwner: this),
             pull,
           ),
-        if (pull != null && keeps)
-          HorizontalDragGestureRecognizer:
-              GestureRecognizerFactoryWithHandlers<
-                HorizontalDragGestureRecognizer
-              >(
-                () => HorizontalDragGestureRecognizer(
-                  debugOwner: this,
-                  supportedDevices: const {PointerDeviceKind.touch},
-                ),
-                (r) => r.onStart = (_) {},
-              ),
       },
-      child: child,
+      child: Listener(
+        onPointerDown: keeps && pull != null
+            ? (event) => keptFinger = event.pointer
+            : null,
+        child: child,
+      ),
     );
   }
 }

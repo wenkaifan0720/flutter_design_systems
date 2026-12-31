@@ -18,6 +18,7 @@ import 'over_all.dart' show HostLook;
 import 'page_beneath.dart';
 import 'page_zoom.dart';
 import 'programs.dart';
+import 'pull.dart' show keptFinger;
 import 'ramp.dart';
 import 'run.dart';
 import 'scroll_owner.dart';
@@ -2040,7 +2041,9 @@ class _BackSwipe extends HorizontalDragGestureRecognizer with _Losable {
 
   @override
   bool isPointerAllowed(PointerEvent event) =>
-      _allowed() && super.isPointerAllowed(event);
+      _allowed() &&
+      event.pointer != keptFinger &&
+      super.isPointerAllowed(event);
 }
 
 class _PullDown extends VerticalDragGestureRecognizer with _Losable {
