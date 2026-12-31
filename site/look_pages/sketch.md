@@ -54,6 +54,7 @@ A component that shows an icon takes its `IconData` and draws it in pencil. `Ske
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- To say one text in other words and keep all others in the user's language, extend `DefaultRawWidgetsLocalizations` with its `forLocale` constructor. Load your class with a `LocalizationsDelegate<RawWidgetsLocalizations>` in `localizationsDelegates`.
 - Give every control without text a `semanticLabel`.
 - A focused control is drawn differently instead of having a ring.
 - The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.

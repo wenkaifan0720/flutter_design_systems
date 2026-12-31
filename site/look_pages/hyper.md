@@ -135,6 +135,7 @@ The glass of every bar, menu and floating button is blurred by itself, which tak
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- To say one text in other words and keep all others in the user's language, extend `DefaultRawWidgetsLocalizations` with its `forLocale` constructor. Load your class with a `LocalizationsDelegate<RawWidgetsLocalizations>` in `localizationsDelegates`.
 - Give every control without text a `semanticLabel`.
 - A ring around the control shows the focus.
 - The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.

@@ -47,7 +47,8 @@ Icons are characters too, such as `✓` or `›`, so no icon package is needed.
 
 ## Languages and accessibility
 
-- Most texts of the components come in 30 languages, and dates and numbers follow. The few that only Terminal has are in English, Arabic and German; extend `DefaultTermLocalizations` for another language. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. `RawWidgetsLocalizations` comes with the package.
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. `RawWidgetsLocalizations` comes with the package.
+- To say one text in other words and keep all others in the user's language, extend `DefaultTermLocalizations` with its `forLocale` constructor. Load your class with a `LocalizationsDelegate<TermLocalizations>` in `localizationsDelegates`.
 - Give every control without text a `semanticLabel`.
 - The cursor shows the focus: a block over the control.
 - Success, errors and warnings have a sign as well as a colour.
