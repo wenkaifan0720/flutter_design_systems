@@ -1,6 +1,5 @@
 // The keys and the tabs of the navigation, alone and in the scaffold.
 import 'package:carbon_ui/carbon_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:ui_core_test/navigation_keys.dart';
 
 void main() {

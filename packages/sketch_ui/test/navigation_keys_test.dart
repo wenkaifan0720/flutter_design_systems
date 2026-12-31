@@ -1,5 +1,4 @@
 // The keys and the tabs of the navigation, alone and in the scaffold.
-import 'package:flutter/widgets.dart';
 import 'package:sketch_ui/sketch_ui.dart';
 import 'package:ui_core_test/navigation_keys.dart';
 
