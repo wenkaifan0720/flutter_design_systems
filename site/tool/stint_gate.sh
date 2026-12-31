@@ -57,22 +57,18 @@ for edition in $(printf '%s\n' "$@" study/*_ui); do
     exit 2
   fi
 done
-while read -r name look; do
-  case "$name" in
-    analysis) analysis=true ;;
-    examples) examples=true ;;
-    *)
-      suites+=("$name")
-      [[ "$look" == - ]] || looks="$looks${looks:+,}$look"
-      ;;
-  esac
-done < <(
+share=$(
   awk -v wanted=" $* " -v group="$group" '
     /^#/ || NF == 0 { next }
     { own = $1 == "analysis" || $1 == "examples" ? "examples" : $1 ~ /^liquid_glass/ ? "liquid_glass" : "editions" }
     group != "" && group != own { next }
     # The analysis goes with any editions, what is no edition with all of them.
-    wanted !~ /[^ ]/ || $1 == "analysis" || index(wanted, " " $1 " ") { print $3 + $4, $1, $2 }' tool/stint_times.txt |
+    wanted !~ /[^ ]/ || $1 == "analysis" || index(wanted, " " $1 " ") {
+      if ($5 < 2) { print $3 + $4, $1, $2; next }
+      # In several pieces, and what is asked of all with the first.
+      print int($3 / $5) + $4, $1 ":1:" $5, $2
+      for (i = 2; i <= $5; i++) print int($3 / $5), $1 ":" i ":" $5, "-"
+    }' tool/stint_times.txt |
     sort -k1,1nr -k2 |
     awk -v own="$index" -v total="$total" '
       {
@@ -82,6 +78,17 @@ done < <(
         if (least == own) print $2, $3
       }'
 )
+while read -r name look; do
+  case "$name" in
+    "") ;;
+    analysis) analysis=true ;;
+    examples) examples=true ;;
+    *)
+      suites+=("$name")
+      [[ "$look" == - ]] || looks="$looks${looks:+,}$look"
+      ;;
+  esac
+done <<<"$share"
 
 docs=$(mktemp -d)
 wrote_overrides=false
@@ -115,7 +122,11 @@ fi
 
 # Runs one suite's tests, and says how they went once they are through.
 suite() {
-  local name=$1 status=0 dir=study/$1 tests=()
+  local name=$1 status=0 dir=study/${1%%:*} tests=() piece
+  if [[ "$name" == *:* ]]; then
+    IFS=: read -r -a piece <<<"$name"
+    tests+=(--shard-index $((piece[1] - 1)) --total-shards "${piece[2]}")
+  fi
   if [[ "$name" == examples ]]; then
     dir=examples
     if [[ -n "$looks" ]]; then tests+=(--dart-define="LOOKS=$looks" test/stint_test.dart); fi
