@@ -682,7 +682,8 @@ void main() {
     // touch target, [lane] the look's own node round the line (as tall as
     // it, more above and below), if any. [lets]: the look has a region that
     // lets a press through round them. [painted]: it paints a box behind them,
-    // which a press doesn't go through, with a small button on its corner.
+    // which a press doesn't go through, with a small button on its corner, and
+    // [onBox] is the box's own tap.
     Future<void> pumpField(
       WidgetTester tester,
       List<String> tags, {
@@ -693,6 +694,7 @@ void main() {
       bool lets = false,
       bool painted = false,
       VoidCallback? onCleared,
+      VoidCallback? onBox,
       List<String>? removed,
     }) {
       Widget entryLine(Widget text) => SizedBox(
@@ -738,7 +740,7 @@ void main() {
               ),
             );
             if (painted) {
-              return ColoredBox(
+              final box = ColoredBox(
                 color: const Color(0xFFEEEEEE),
                 child: Stack(
                   children: [
@@ -757,6 +759,9 @@ void main() {
                   ],
                 ),
               );
+              return onBox == null
+                  ? box
+                  : GestureDetector(onTap: onBox, child: box);
             }
             return lets ? MouseRegion(opaque: false, child: laid) : laid;
           },
@@ -863,9 +868,10 @@ void main() {
           .hitTestOnBinding(at)
           .path
           .any((entry) => entry.target is RenderEditable);
-      for (final tags in [
-        const <String>[],
-        const ['Red'],
+      for (final (tags, onBox) in [
+        (const <String>[], null),
+        (const ['Red'], null),
+        (const ['Red'], () {}),
       ]) {
         var cleared = 0;
         await pumpField(
@@ -873,6 +879,7 @@ void main() {
           tags,
           painted: true,
           onCleared: () => cleared++,
+          onBox: onBox,
         );
         final line = tester.getRect(find.byKey(entryKey));
         final box = room(tester);
