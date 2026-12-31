@@ -1775,6 +1775,13 @@ class _GlassUnfoldState extends State<GlassUnfold>
         if (widget.pane && request.reason == RawOpenChangeReason.outsidePress) {
           return false;
         }
+        // So is Escape while the keyboard is there: refused here, it goes on to the page.
+        if (widget.pane &&
+            request.reason == RawOpenChangeReason.escape &&
+            !_inside.hasFocus &&
+            !_button.hasFocus) {
+          return false;
+        }
         if (request.open != widget.open) {
           _escaped = request.reason == RawOpenChangeReason.escape;
           choose?.call(request.open);

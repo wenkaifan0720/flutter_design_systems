@@ -24,6 +24,7 @@ void main() {
     Size size = const Size(440, 480),
     double keyboard = 0,
     bool app = false,
+    Widget? first,
   }) => stage(
     size: size,
     Overlay.wrap(
@@ -37,6 +38,7 @@ void main() {
                 ListView(
                   controller: scroll,
                   children: [
+                    ?first,
                     for (var i = 0; i < 40; i++)
                       GlassButton.plain(
                         onPressed: () => rows++,
@@ -101,9 +103,9 @@ void main() {
     ),
   );
 
-  Future<void> show(WidgetTester t, {bool app = false}) async {
+  Future<void> show(WidgetTester t, {bool app = false, Widget? first}) async {
     await ready(t);
-    await t.pumpWidget(player(app: app));
+    await t.pumpWidget(player(app: app, first: first));
     await t.pumpAndSettle();
   }
 
@@ -209,6 +211,48 @@ void main() {
     await t.sendKeyEvent(LogicalKeyboardKey.escape);
     await t.pumpAndSettle();
     expect((open, focused()), (true, 'Row 1'));
+  });
+
+  testWidgets('Escape in a search on the page clears it once, and the pane '
+      'stays', (t) async {
+    final told = <String>[];
+    await show(t, first: GlassSearchField(onChanged: told.add));
+    await t.tap(find.text('Morning Walk'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(EditableText), 'Lisbon');
+    await t.pumpAndSettle();
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pumpAndSettle();
+    expect(told, ['Lisbon', '']);
+    expect(open, isTrue);
+    expect(find.byKey(pane), findsOneWidget);
+  });
+
+  testWidgets('Escape closes a menu of the page, and the pane stays', (
+    t,
+  ) async {
+    await show(
+      t,
+      first: GlassMenu(
+        semanticLabel: 'Sort',
+        items: [GlassMenuItem(label: 'Name', onPressed: () {})],
+        child: const SizedBox(height: 44, child: Text('Sort')),
+      ),
+    );
+    await t.tap(find.text('Morning Walk'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Sort'));
+    await t.pumpAndSettle();
+    expect(find.text('Name'), findsOneWidget);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pumpAndSettle();
+    expect(find.text('Name'), findsNothing);
+    expect(open, isTrue);
+    expect(find.byKey(pane), findsOneWidget);
+    // The keyboard is back in the pane, so the next one is the pane's.
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pumpAndSettle();
+    expect(open, isFalse);
   });
 
   for (final (what, by, speed, closes) in const [
