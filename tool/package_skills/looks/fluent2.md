@@ -206,7 +206,7 @@ class _TimeOffPageState extends State<TimeOffPage> {
 | Commands on what is open or chosen | `Fluent2Toolbar` over it | buttons spread over the page |
 | Fields of a form | `Fluent2Form` with `Fluent2TextFormField`s, in `Fluent2FormSection`s where they fall into groups | labels written by hand |
 | A short task or form that leaves the page in place | `Fluent2Sheet.show`: from the foot of a phone, in the middle of a computer | `Fluent2Dialog`: it is for one question |
-| Details of an item beside the page, on a desktop | `showFluent2Sheet` with a `Fluent2Sheet` | `Fluent2Dialog` |
+| A short look at an item, over the page | `showFluent2Sheet` with a `Fluent2Sheet` | `Fluent2Dialog` |
 | An answer that is needed before going on (delete, discard) | `showFluent2Dialog` with a `Fluent2Dialog` | `Fluent2BottomSheet`, `showFluent2Toast` |
 
 ## Rules
