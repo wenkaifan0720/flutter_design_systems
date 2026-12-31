@@ -146,10 +146,22 @@ abstract final class GlassPrograms {
   }
 
   // The ramp before the first frame, or its gradients would be Flutter's own there. They will do where it takes long.
-  // Not in a test's own time, which would end with this wait still on.
-  static Future<void> _ramp() => Zone.root.run(
-    () => Ramp.load().timeout(const Duration(seconds: 1), onTimeout: () {}),
-  );
+  static Future<void> _ramp() =>
+      within(const Duration(seconds: 1), Ramp.load());
+
+  /// Waits for [load], for [limit] at most, and says whether it came by then.
+  ///
+  /// The clock isn't a test's own, which would end with this wait still on. The wait is the caller's: a future of another zone never comes
+  /// back into the body of a widget test that waits for it.
+  static Future<bool> within(Duration limit, Future<void> load) {
+    final came = Completer<bool>();
+    final clock = Zone.root.createTimer(limit, () => came.complete(false));
+    load.whenComplete(() {
+      clock.cancel();
+      if (!came.isCompleted) came.complete(true);
+    });
+    return came.future;
+  }
 
   // In WebKit the programs of the first page are made while its first frame waits for the shaders anyway.
   static Future<void>? _page;
