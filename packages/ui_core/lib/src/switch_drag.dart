@@ -7,6 +7,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/drags.dart' show controlDragDevices;
+
 /// Lets a finger or a mouse push the thumb of a switch to the other side.
 ///
 /// Letting go past the middle, or with a throw, turns the switch, and a shorter
@@ -159,6 +161,7 @@ class _RawSwitchDragState extends State<RawSwitchDrag> {
   Widget build(BuildContext context) {
     final enabled = widget.onChanged != null;
     return GestureDetector(
+      supportedDevices: controlDragDevices,
       // Also between the thumb and the ends, where a track may have nothing to
       // hit.
       behavior: HitTestBehavior.opaque,
