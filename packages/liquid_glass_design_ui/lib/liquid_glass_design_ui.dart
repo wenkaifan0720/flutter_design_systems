@@ -136,6 +136,7 @@ export 'src/key_cap.dart' show GlassKeyCap, GlassShortcut;
 export 'src/keyboard_toolbar.dart' show GlassKeyboardToolbar;
 export 'src/laws.dart' show GlassKind;
 export 'src/link.dart' show GlassLink, GlassLinkSpan;
+export 'src/list_index.dart' show GlassListIndex;
 export 'src/lists.dart'
     show
         GlassBadge,

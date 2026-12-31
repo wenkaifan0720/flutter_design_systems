@@ -21,12 +21,18 @@ void main() {
     bool enabled = true,
     double? dotExtent,
     int rows = 3,
+    double from = 0,
+    double keyboard = 0,
   }) => Directionality(
     textDirection: way,
     child: MediaQuery(
-      data: const MediaQueryData(size: Size(400, 800)),
-      child: Align(
+      data: MediaQueryData(
+        size: const Size(400, 800),
+        viewInsets: EdgeInsets.only(bottom: keyboard),
+      ),
+      child: Container(
         alignment: Alignment.topLeft,
+        padding: EdgeInsets.only(top: from),
         child: SizedBox(
           width: 400,
           height: height,
@@ -280,6 +286,39 @@ void main() {
       moreOrLessEquals(310, epsilon: .001),
     );
   });
+
+  testWidgets(
+    'the letters stand above the keyboard, as far as it lies over the '
+    'list',
+    (t) async {
+      tall(t);
+      double middle() =>
+          (t.getCenter(marks.first).dy + t.getCenter(marks.last).dy) / 2;
+      await t.pumpWidget(page(height: 800));
+      expect(middle(), 400);
+      await t.pumpWidget(page(height: 800, keyboard: 300));
+      expect(middle(), 250);
+      // A bar at the foot is under it.
+      const bar = EdgeInsets.only(bottom: 80);
+      await t.pumpWidget(page(height: 800, keyboard: 300, padding: bar));
+      expect(middle(), 250);
+      await t.pumpWidget(page(height: 800, padding: bar));
+      expect(middle(), 360);
+      // A list that ends at the keyboard has none of it over itself.
+      await t.pumpWidget(page(height: 500, keyboard: 300));
+      expect(middle(), 250);
+      // One that begins further down.
+      await t.pumpWidget(page(from: 100, height: 700, keyboard: 300));
+      await t.pump();
+      expect(middle(), 300);
+      // And one that comes while the keyboard is there.
+      await t.pumpWidget(const SizedBox());
+      await t.pumpWidget(page(from: 100, height: 700, keyboard: 300));
+      await t.pump();
+      expect(middle(), 300);
+      expect(t.binding.hasScheduledFrame, isFalse);
+    },
+  );
 
   testWidgets('from right to left it stands at the left', (t) async {
     await t.pumpWidget(page(way: TextDirection.rtl));

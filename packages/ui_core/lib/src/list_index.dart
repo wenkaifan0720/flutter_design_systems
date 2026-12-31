@@ -103,8 +103,8 @@ class RawListIndex extends StatefulWidget {
   /// How wide the index is at least, from the side: where a finger finds it.
   final double minWidth;
 
-  /// The room at the top and the bottom that bars and the keyboard take of the
-  /// scroll view.
+  /// The room at the top and the bottom that bars take of the scroll view. The
+  /// on-screen keyboard's is left free as well, as far as it lies over it.
   final EdgeInsetsGeometry padding;
 
   /// How far under the top of the scroll view a section begins that was jumped
@@ -202,6 +202,33 @@ class _MarksState extends State<_Marks> {
     widget.lists.removeListener(_changed);
     _heard?.removeListener(_scrolled);
     super.dispose();
+  }
+
+  // Where it began on its page when it was last looked at, for the keyboard.
+  double _from = 0;
+  bool _laid = false;
+
+  double get _place {
+    final box = context.findRenderObject(),
+        page = ModalRoute.of(context)?.subtreeContext?.findRenderObject();
+    if (box is! RenderBox || !box.attached) return 0;
+    return MatrixUtils.transformPoint(box.getTransformTo(page), Offset.zero).dy;
+  }
+
+  // How much of the lower end of [height] the keyboard covers.
+  double _covered(double height) {
+    final keyboard = MediaQuery.maybeViewInsetsOf(context)?.bottom ?? 0;
+    if (keyboard == 0) return 0;
+    // Before its first frame it has no place yet, and a page that moves with
+    // the keyboard is a step behind.
+    if (_laid) _from = _place;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _laid = true;
+      if ((_place - _from).abs() > .5) setState(() {});
+    });
+    final page = MediaQuery.sizeOf(context).height;
+    return math.max(0, _from + height - (page - keyboard));
   }
 
   // The lists say so as they are built or taken down, when nothing else can be.
@@ -306,7 +333,8 @@ class _MarksState extends State<_Marks> {
         );
         if (sections.isEmpty) return const SizedBox.shrink();
         final padding = index.padding.resolve(Directionality.of(context)),
-            room = math.max(0.0, box.maxHeight - padding.vertical),
+            foot = math.max(padding.bottom, _covered(box.maxHeight)),
+            room = math.max(0.0, box.maxHeight - padding.top - foot),
             marks = _fit(sections.length, room),
             dot = index.dotExtent ?? index.markExtent;
         _height = marks.fold(
