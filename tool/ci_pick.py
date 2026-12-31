@@ -24,6 +24,8 @@ import os
 import re
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -181,8 +183,24 @@ def github(path):
     request = urllib.request.Request(
         f"{os.environ.get('GITHUB_API_URL', 'https://api.github.com')}/repos/{repository}/{path}",
         headers={'Accept': 'application/vnd.github+json', 'Authorization': f"Bearer {os.environ['GITHUB_TOKEN']}"})
-    with urllib.request.urlopen(request, timeout=30) as answer:
-        return json.load(answer)
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(request, timeout=30) as answer:
+                return json.load(answer)
+        except urllib.error.HTTPError as error:
+            if error.code < 500 or attempt == 3:
+                raise
+            time.sleep(5 * 2 ** attempt)
+
+
+def jobs_of(run):
+    """The jobs of a run, 25 at a time: GitHub answers 502 when it is asked for all of a large run at once."""
+    jobs = []
+    while True:
+        some = github(f'actions/runs/{run}/jobs?per_page=25&page={len(jobs) // 25 + 1}')['jobs']
+        jobs += some
+        if len(some) < 25:
+            return jobs
 
 
 def known(commit):
@@ -204,8 +222,7 @@ def runs_with(paths):
         commit = run['head_sha']
         # A pull request is tested merged with its base, which is another commit than the run names.
         if run['event'] != 'pull_request' and known(commit) and same_code(commit, paths) and set(flutter(commit)) == set(flutter('HEAD')):
-            jobs = github(f"actions/runs/{run['id']}/jobs?per_page=100")['jobs']
-            yield commit, {job['name']: job['conclusion'] == 'success' for job in jobs}
+            yield commit, {job['name']: job['conclusion'] == 'success' for job in jobs_of(run['id'])}
 
 
 def reads(folder):
