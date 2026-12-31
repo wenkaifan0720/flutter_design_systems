@@ -12,6 +12,8 @@ import 'package:liquid_glass_design_ui/src/ring.dart' show Ring;
 /// at each stop: the sides on which it is cut off or covered, or that there is none. [name] says where a stop is. Stops whose name starts with one
 /// of [covered] may have something over their ring, and those with one of [own] show the keyboard in a way of their own.
 ///
+/// A row that is chosen may have no ring, as in a Mac's lists: then it is in the accent while the keyboard is on it, and only then.
+///
 /// It can go a part of the way: on from a stop that [from] is true of, and as far as the first one that [until] is true of, or the page's first.
 /// Parts that begin where others end go all the way round together.
 ///
@@ -28,6 +30,8 @@ Future<({int rings, List<String> faults})> walkRings(
 }) async {
   final faults = <String>[], met = <Element>{};
   var rings = 0;
+  // The chosen row without a ring that the keyboard was on last.
+  (Element, String)? left;
   if (from != null) {
     final focus = FocusManager.instance;
     await t.sendKeyEvent(LogicalKeyboardKey.tab);
@@ -42,6 +46,12 @@ Future<({int rings, List<String> faults})> walkRings(
     // A ring that a part shows a frame later still has its .28 s to come.
     for (var n = 0; n < 6; n++) {
       await t.pump(const Duration(milliseconds: 100));
+    }
+    if (left case (final row, final where)) {
+      if (row.mounted && await _inAccent(t, row, accent, window)) {
+        faults.add('$where: in the accent without the keyboard too');
+      }
+      left = null;
     }
     final at = FocusManager.instance.primaryFocus?.context as Element?;
     if (at == null || !met.add(at)) return (rings: rings, faults: faults);
@@ -58,7 +68,12 @@ Future<({int rings, List<String> faults})> walkRings(
       }
     }
     if (shown.isEmpty && !own.any(name(at).startsWith)) {
-      faults.add('${name(at)}: no ring, stop ${met.length}');
+      final where = '${name(at)}, stop ${met.length}';
+      if (_isChosen(at) && await _inAccent(t, at, accent, window)) {
+        left = (at, where);
+        continue;
+      }
+      faults.add('$where: no ring');
       if (at.renderObject case final RenderBox box) {
         await t.runAsync(() => _keep(t, _rectOf(box, Offset.zero & box.size)));
       }
@@ -66,6 +81,52 @@ Future<({int rings, List<String> faults})> walkRings(
     if (until != null && until(at)) return (rings: rings, faults: faults);
   }
 }
+
+// Whether a screen reader hears of the row at [stop] that it is chosen.
+bool _isChosen(Element stop) {
+  bool? chosen;
+  stop.visitAncestorElements((a) {
+    if (a.widget case Semantics(:final properties)) {
+      chosen = properties.selected;
+    }
+    return chosen == null;
+  });
+  return chosen ?? false;
+}
+
+// Whether at least half of the row at [stop] is in the accent.
+Future<bool> _inAccent(
+  WidgetTester t,
+  Element stop,
+  Color accent,
+  Size window,
+) async {
+  final box = stop.renderObject! as RenderBox;
+  final seen = _rectOf(
+    box,
+    Offset.zero & box.size,
+  ).intersect(Offset.zero & window);
+  if (seen.isEmpty) return false;
+  var lit = 0, all = 0;
+  await t.runAsync(() async {
+    final picture = await _picture(t, seen);
+    final bytes = (await picture.toByteData(
+      format: ui.ImageByteFormat.rawStraightRgba,
+    ))!;
+    all = bytes.lengthInBytes ~/ 4;
+    for (var i = 0; i < all; i++) {
+      if (_off(bytes, i * 4, accent) <= 100) lit++;
+    }
+    picture.dispose();
+  });
+  return 2 * lit >= all;
+}
+
+// How far the pixel at [i] is from [color], in the channel that is furthest.
+double _off(ByteData bytes, int i, Color color) => [
+  for (final (n, level) in [color.r, color.g, color.b].indexed)
+    (bytes.getUint8(i + n) - level * 255).abs(),
+].reduce(math.max);
 
 // The sides on which the ring [e] doesn't show the accent where it runs: none where it is whole, null where it has no outline.
 Future<String?> _hidden(
@@ -122,10 +183,7 @@ Future<String?> _hidden(
       var off = 255.0, there = 'past the window';
       if ((Offset.zero & window).contains(spot)) {
         final i = (y * picture.width + x) * 4;
-        off = [
-          for (final (n, level) in [accent.r, accent.g, accent.b].indexed)
-            (bytes.getUint8(i + n) - level * 255).abs(),
-        ].reduce(math.max);
+        off = _off(bytes, i, accent);
         there = [for (var n = 0; n < 3; n++) bytes.getUint8(i + n)].join('/');
       }
       if (off > 100) (sides[side] ??= []).add(there);

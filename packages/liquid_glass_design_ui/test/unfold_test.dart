@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -54,6 +55,25 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(menu), findsNothing);
     expect(t.getSize(find.byKey(button)), const Size(52, 42));
+  });
+
+  testWidgets('kept open at Escape and closed later, it takes no keyboard', (
+    t,
+  ) async {
+    final had = FocusManager.instance.primaryFocus, asked = <bool>[];
+    await t.pumpWidget(page(open: false, onOpenChanged: asked.add));
+    await t.tap(find.byKey(button));
+    await t.pumpWidget(page(open: true, onOpenChanged: asked.add));
+    await t.pumpAndSettle();
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pumpAndSettle();
+    expect(asked, [true, false]);
+    expect(find.byKey(menu), findsOne);
+    // The app closes it for a reason of its own.
+    await t.pumpWidget(page(open: false, onOpenChanged: asked.add));
+    await t.pumpAndSettle();
+    final has = FocusManager.instance.primaryFocus;
+    expect(has is FocusScopeNode || has == had, isTrue, reason: '$has');
   });
 
   testWidgets('a tall menu goes past its place no further than a low one', (

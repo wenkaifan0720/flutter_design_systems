@@ -108,6 +108,52 @@ void main() {
 
   const enter = LogicalKeyboardKey.enter;
 
+  for (final (what, over) in <(String, Widget Function(Widget))>[
+    (
+      'sheet',
+      (words) => GlassSheet(
+        open: true,
+        semanticLabel: 'Details',
+        content: (_) => words,
+        child: const SizedBox.expand(),
+      ),
+    ),
+    (
+      'popover',
+      (words) => Center(
+        child: GlassPopover(
+          open: true,
+          onOpenChanged: (_) {},
+          content: (_) => words,
+          child: const SizedBox(width: 40, height: 40),
+        ),
+      ),
+    ),
+  ]) {
+    testWidgets('a screen reader finds each line of a $what by itself', (
+      t,
+    ) async {
+      final reader = t.ensureSemantics();
+      await t.pumpWidget(
+        stage(
+          Overlay.wrap(
+            child: over(
+              const Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [Text('Owner: Mara'), Text('Edited: 14 June')],
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      for (final line in ['Owner: Mara', 'Edited: 14 June']) {
+        expect(find.semantics.byLabel(line), findsOne);
+      }
+      reader.dispose();
+    });
+  }
+
   testWidgets('with nothing in it that takes the keyboard Return presses it', (
     t,
   ) async {
