@@ -13,7 +13,8 @@
 - **`GlassRefreshControl` goes by the height of its list**, as iOS's: the refresh starts once the list is a fifth of its height down, and the
   spokes come in on the way there. It took 335 points of finger everywhere, too many on a phone on its side and too few on an iPad.
 - **A finger on the knob of a `GlassSlider` or a `GlassRangeSlider` keeps it.** Pulled up or down quickly, it scrolled the page instead.
-- **A `GlassSource` has a layer of its own only while something has grown out of it**, so that a list may have one in every row.
+- **A `GlassSource` has a layer of its own only while something has grown out of it**, so that a list may have one in every row. Put a
+  `RepaintBoundary` round what moves by itself in a card, such as a video: the page round the card is painted with it otherwise.
 - **A menu or a popover opens from a bar's button that lies over a `GlassInspector`.** In a debug build it threw "The paint transform cannot be
   reliably computed because of RenderFollowerLayer(s)".
 
