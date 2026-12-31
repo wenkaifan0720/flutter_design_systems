@@ -48,6 +48,7 @@ class _AdjustZoomState extends State<AdjustZoom> {
     mainAxisSize: MainAxisSize.min,
     children: [
       ClayButtonGroup(
+        semanticLabel: 'Zoom',
         items: [
           ClayButtonGroupItem(
             label: Text('Out'),

@@ -74,13 +74,13 @@ class _FormatNoteState extends State<FormatNote> {
             semanticLabel: 'Text formatting',
             children: [
               HyperIconButton.plain(
-                icon: const Text('B'),
+                icon: const Text('B', semanticsLabel: ''),
                 semanticLabel: 'Bold',
                 isSelected: bold,
                 onPressed: () => setState(() => bold = !bold),
               ),
               HyperIconButton.plain(
-                icon: const Text('I'),
+                icon: const Text('I', semanticsLabel: ''),
                 semanticLabel: 'Italic',
                 isSelected: italic,
                 onPressed: () => setState(() => italic = !italic),
@@ -88,6 +88,7 @@ class _FormatNoteState extends State<FormatNote> {
               HyperIconButton.plain(
                 icon: const Text(
                   'U',
+                  semanticsLabel: '',
                   style: TextStyle(decoration: TextDecoration.underline),
                 ),
                 semanticLabel: 'Underline',
