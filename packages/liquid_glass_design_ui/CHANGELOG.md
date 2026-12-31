@@ -111,6 +111,8 @@
   controller the edge was there from the start, and nothing followed the page.
 - **In a browser a screen reader hears which row of a menu is checked**, also on an iPhone and an iPad: the value of a `GlassMenuPicker` and a
   `GlassMenuItem` with `checked`. It heard the names alone.
+- **A tap beside the words of a row turns a wheel to it**, as on an iPhone: in a `GlassPicker`, a `GlassDateWheel` and a wheel of times. Only the
+  words took the tap.
 
 ## 1.2.0
 
