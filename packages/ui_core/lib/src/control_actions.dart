@@ -11,7 +11,7 @@ import 'internal/row_actions.dart';
 /// has [onLongPress] and [actions] there too. The control is the `RawButton`
 /// that fills at least half of [child]; what else is on it, such as a small
 /// button at the end of a row, stays a control of its own. Without such a
-/// control all of [child] is one node with its words, and has them.
+/// control all of [child] is one node with its text, and has them.
 ///
 /// It only adds to what a screen reader can do. The gesture itself is yours.
 ///
