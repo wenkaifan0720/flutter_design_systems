@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart'
     show KeyDownEvent, KeyEvent, LogicalKeyboardKey;
@@ -350,21 +351,159 @@ class _AnswerFill extends GlassStep {
       old.tint != tint || old.levels != levels || old.strength != strength;
 }
 
-// An answer of a confirmation dialog, which lays its answers out itself.
-class _DialogButton extends StatelessWidget {
-  const _DialogButton({required this.action, required this.onChosen});
+// Holds the answers. A finger that went down on one of them may slide on to another, which lights up and is chosen where the finger lifts; lifted
+// beside them it chooses none (Apple's alert and confirmation dialog on an iPhone, iOS 27.2). Where there are more than fit, a finger that moves
+// scrolls them and chooses none, as in a menu. A mouse chooses only what it pressed.
+class _Answers extends StatefulWidget {
+  const _Answers({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_Answers> createState() => _AnswersState();
+}
+
+class _AnswersState extends State<_Answers> {
+  final _all = <_AnswerButtonState>{};
+  final _over = ValueNotifier<_AnswerButtonState?>(null);
+  _AnswerButtonState? _pressed;
+  int? _finger;
+  Offset _from = Offset.zero;
+
+  // Whether there are more answers than fit.
+  bool get _scrolls {
+    final list = Scrollable.maybeOf(context)?.position;
+    return list != null &&
+        list.hasContentDimensions &&
+        list.maxScrollExtent > 0;
+  }
+
+  @override
+  void dispose() {
+    _over.dispose();
+    super.dispose();
+  }
+
+  _AnswerButtonState? _at(Offset at) {
+    for (final answer in _all) {
+      final box = answer.context.findRenderObject();
+      if (answer._chosen != null &&
+          box is RenderBox &&
+          box.hasSize &&
+          (Offset.zero & box.size).contains(box.globalToLocal(at))) {
+        return answer;
+      }
+    }
+    return null;
+  }
+
+  void _down(PointerDownEvent event) {
+    if (_finger != null || event.kind == PointerDeviceKind.mouse) return;
+    _pressed = _at(event.position);
+    if (_pressed == null) return;
+    _finger = event.pointer;
+    _from = event.position;
+  }
+
+  void _move(PointerMoveEvent event) {
+    if (event.pointer != _finger) return;
+    if ((event.position - _from).distance > 10 && _scrolls) return _leave();
+    _over.value = _at(event.position);
+  }
+
+  void _up(PointerUpEvent event) {
+    if (event.pointer != _finger) return;
+    final over = _over.value, pressed = _pressed;
+    _leave();
+    // The one it went down on answers by itself.
+    if (over != null && over != pressed) over._chosen?.call();
+  }
+
+  void _leave() {
+    _finger = _pressed = null;
+    if (mounted) _over.value = null;
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: _down,
+    onPointerMove: _move,
+    onPointerUp: _up,
+    onPointerCancel: (event) => event.pointer == _finger ? _leave() : null,
+    child: _AnswersIn(answers: this, child: widget.child),
+  );
+}
+
+class _AnswersIn extends InheritedWidget {
+  const _AnswersIn({required this.answers, required super.child});
+
+  final _AnswersState answers;
+
+  @override
+  bool updateShouldNotify(_AnswersIn old) => answers != old.answers;
+}
+
+// One of the [_Answers].
+class _AnswerButton extends StatefulWidget {
+  const _AnswerButton({
+    required this.action,
+    required this.onChosen,
+    this.least = 0,
+    this.pad = .6,
+    this.filled = false,
+  });
 
   final GlassAlertAction action;
   final VoidCallback onChosen;
+  final double least, pad;
+  final bool filled;
+
+  @override
+  State<_AnswerButton> createState() => _AnswerButtonState();
+}
+
+class _AnswerButtonState extends State<_AnswerButton> {
+  late _AnswersState _in;
+
+  // What a finger that lifts on it does.
+  VoidCallback? get _chosen =>
+      widget.action.onPressed == null ? null : widget.onChosen;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _in = context.dependOnInheritedWidgetOfExactType<_AnswersIn>()!.answers
+      .._all.add(this);
+  }
+
+  @override
+  void deactivate() {
+    _in._all.remove(this);
+    super.deactivate();
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    _in._all.add(this);
+  }
 
   @override
   Widget build(BuildContext context) => RawButton(
     reach: rowReach,
-    onPressed: action.onPressed == null ? null : onChosen,
-    semanticLabel: action.label,
+    onPressed: _chosen,
+    semanticLabel: widget.action.label,
     excludeSemantics: true,
-    builder: (context, states, _) =>
-        _Answer(action: action, states: states, pad: .43),
+    builder: (context, states, _) => ValueListenableBuilder(
+      valueListenable: _in._over,
+      builder: (context, over, _) => _Answer(
+        action: widget.action,
+        states: {...states, if (over == this) WidgetState.pressed},
+        least: widget.least,
+        pad: widget.pad,
+        filled: widget.filled,
+      ),
+    ),
   );
 }
 
@@ -712,25 +851,21 @@ class GlassAlert extends StatelessWidget {
         // or dialog takes focus, with Full Keyboard Access on or off, and a field's caret is in it as the alert opens. Escape still cancels.
         final answers = Padding(
           padding: EdgeInsets.fromLTRB(16, measures.under, 16, 16),
-          child: RawActionBar(
-            expanded: true,
-            spacing: measures.between,
-            overflowSpacing: measures.between,
-            children: [
-              for (final a in order)
-                RawButton(
-                  reach: rowReach,
-                  onPressed: a.onPressed,
-                  semanticLabel: a.label,
-                  excludeSemantics: true,
-                  builder: (context, states, _) => _Answer(
+          child: _Answers(
+            child: RawActionBar(
+              expanded: true,
+              spacing: measures.between,
+              overflowSpacing: measures.between,
+              children: [
+                for (final a in order)
+                  _AnswerButton(
                     action: a,
-                    states: states,
+                    onChosen: () => a.onPressed?.call(),
                     least: order.length > 2 ? _stack : 0,
                     filled: a.isDefaultAction,
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         );
         return RawAlertDialog(
@@ -1176,20 +1311,23 @@ class GlassConfirmationDialog extends StatelessWidget {
                       16,
                       16,
                     ),
-                    child: Column(
-                      spacing: measures.between,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final a in actions)
-                          if (!a.cancel)
-                            _DialogButton(
-                              action: a,
-                              onChosen: () {
-                                _close();
-                                a.onPressed?.call();
-                              },
-                            ),
-                      ],
+                    child: _Answers(
+                      child: Column(
+                        spacing: measures.between,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final a in actions)
+                            if (!a.cancel)
+                              _AnswerButton(
+                                action: a,
+                                pad: .43,
+                                onChosen: () {
+                                  _close();
+                                  a.onPressed?.call();
+                                },
+                              ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
