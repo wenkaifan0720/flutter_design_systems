@@ -26,6 +26,8 @@
   the key, so that a form could be sent ten times. The same goes for a day of a `RawCalendarDatePicker`, a node of a
   `RawTree`, a row of a `RawDataTable` and Enter in a `RawDateField`. A key that is still down as a dialog opens doesn't
   press the dialog's button either. The arrow keys go on while they are held, as before.
+- On the coming Flutter 3.52 a `RawBottomSheetRoute` that is dragged away gives the focus back to the button that opened
+  it, as on earlier versions.
 
 ## 3.24.0
 
