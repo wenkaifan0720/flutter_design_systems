@@ -9,6 +9,5 @@
     "onOpenChanged",
     "controller",
     "style"
-  ],
-  "keyboardNote": "With the row focused, Left shows the end's actions and focuses the first, Right the start's (mirrored right to left); Escape closes them and puts focus back on the row."
+  ]
 }

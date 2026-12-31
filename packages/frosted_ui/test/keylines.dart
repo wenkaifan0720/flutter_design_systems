@@ -329,10 +329,9 @@ Future<void> writeKeylines(
     for (final (x, rect) in lines) {
       canvas.drawLine(Offset(x, rect.top), Offset(x, rect.bottom), pen);
     }
-    final image = await recorder.endRecording().toImage(
-      shot.width,
-      shot.height,
-    );
+    final picture = recorder.endRecording();
+    final image = await picture.toImage(shot.width, shot.height);
+    picture.dispose();
     final png = await image.toByteData(format: ui.ImageByteFormat.png);
     image.dispose();
     final file = File('$dir/$name.png');

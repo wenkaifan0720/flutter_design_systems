@@ -9,5 +9,5 @@
     "hintText",
     "style"
   ],
-  "keyboardNote": "`HologramTagInput` takes typed tags, new ones too, where the options are open."
+  "keyboardNote": "Where people can add new answers, use a `HologramTagInput`, which takes typed ones."
 }

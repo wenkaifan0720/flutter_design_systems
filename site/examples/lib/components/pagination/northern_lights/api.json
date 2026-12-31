@@ -6,5 +6,5 @@
     "onChanged",
     "semanticLabel"
   ],
-  "keyboardNote": "The current page lights up. On a narrow screen fewer page numbers show, so the buttons stay on one line."
+  "keyboardNote": "In a narrow space it shows fewer pages, so that the buttons stay on one line."
 }

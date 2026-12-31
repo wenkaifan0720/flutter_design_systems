@@ -155,7 +155,9 @@ class NestedStrip extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         LedgerComposer(
-          controller: TextEditingController(text: 'Paid, thank you'),
+          controller: _forThisTest(
+            TextEditingController(text: 'Paid, thank you'),
+          ),
           hintText: 'Write a reply',
           onSubmitted: () {},
         ),
@@ -189,6 +191,12 @@ Future<void> _pumpStrip(
   );
   await t.pump();
   await t.pump(const Duration(seconds: 1));
+}
+
+/// [made], disposed of when the test is over.
+T _forThisTest<T extends ChangeNotifier>(T made) {
+  addTearDown(made.dispose);
+  return made;
 }
 
 void main() {

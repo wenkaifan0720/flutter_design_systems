@@ -7,6 +7,5 @@
     "size",
     "valueFormat",
     "onActiveSliceChanged"
-  ],
-  "keyboardNote": "Point at a part to read it. The other parts step back."
+  ]
 }

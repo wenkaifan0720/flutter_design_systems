@@ -1,4 +1,11 @@
 import 'package:ant_design_ui/ant_design_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// [made], disposed of when the test that asks for it is over.
+T _forThisTest<T extends ChangeNotifier>(T made) {
+  addTearDown(made.dispose);
+  return made;
+}
 
 void none() {}
 void any(Object? value) {}
@@ -39,22 +46,23 @@ const List<AntMenuItem<String>> _places = [
   ),
 ];
 
-final _jobs =
-    AntDataTableController<String>(
-        rows: const ['Harbour film', 'Studio map'],
-        columns: [
-          AntDataColumn(id: 'name', label: 'Project', sortKey: (row) => row),
-          AntDataColumn(
-            id: 'letters',
-            label: 'Letters',
-            numeric: true,
-            sortKey: (row) => row.length,
-          ),
-        ],
-      )
-      ..sort('name')
-      ..toggle('Studio map')
-      ..toggleExpanded('Harbour film');
+AntDataTableController<String> _jobs() => _forThisTest(
+  AntDataTableController<String>(
+      rows: const ['Harbour film', 'Studio map'],
+      columns: [
+        AntDataColumn(id: 'name', label: 'Project', sortKey: (row) => row),
+        AntDataColumn(
+          id: 'letters',
+          label: 'Letters',
+          numeric: true,
+          sortKey: (row) => row.length,
+        ),
+      ],
+    )
+    ..sort('name')
+    ..toggle('Studio map')
+    ..toggleExpanded('Harbour film'),
+);
 
 const _week = ['Mon', 'Tue', 'Wed'];
 const _visits = AntChartSeries(
@@ -65,8 +73,6 @@ const _sales = AntChartSeries(
   label: 'Sales',
   points: [AntChartPoint(0, 20), AntChartPoint(1, 31), AntChartPoint(2, 28)],
 );
-
-final _comment = RawMentionsController(text: 'Ask ');
 
 const _files = [
   AntUploadFile(name: 'Script.pdf', onPressed: none, onRemove: none),
@@ -101,11 +107,13 @@ const _commands = [
   AntCommand(label: 'Archive', group: 'Tasks', onPressed: null),
 ];
 
-final _folders = AntTreeController<String>(
-  roots: const ['Films', 'Guides'],
-  childrenOf: (node) =>
-      node == 'Films' ? const ['Harbour', 'Studio'] : const [],
-)..expandAll();
+AntTreeController<String> _folders() => _forThisTest(
+  AntTreeController<String>(
+    roots: const ['Films', 'Guides'],
+    childrenOf: (node) =>
+        node == 'Films' ? const ['Harbour', 'Studio'] : const [],
+  )..expandAll(),
+);
 
 /// Every part by its name, as an app would have it on a page.
 final Map<String, Widget Function()> everyPart = {
@@ -566,13 +574,13 @@ final Map<String, Widget Function()> everyPart = {
       ],
     ),
   'data table': () => AntDataTable<String>(
-    controller: _jobs,
+    controller: _jobs(),
     detailBuilder: (context, row) => const Text('Cut by hand'),
     cellBuilder: (context, row, column) =>
         Text(column.id == 'name' ? row : '${row.length}'),
   ),
   'tree': () => AntTree<String>(
-    controller: _folders,
+    controller: _folders(),
     labelOf: (node) => node,
     checked: const {'Harbour'},
     onCheckedChanged: any,
@@ -717,7 +725,7 @@ final Map<String, Widget Function()> everyPart = {
     ],
   ),
   'scroll area': () {
-    final scroll = ScrollController();
+    final scroll = _forThisTest(ScrollController());
     return SizedBox(
       height: 160,
       child: AntScrollArea(
@@ -737,7 +745,10 @@ final Map<String, Widget Function()> everyPart = {
         options: [RawMentionOption('@Ada Lovelace')],
       ),
     ],
-    child: AntInput(labelText: 'Comment', controller: _comment),
+    child: AntInput(
+      labelText: 'Comment',
+      controller: _forThisTest(RawMentionsController(text: 'Ask ')),
+    ),
   ),
   'upload zone': () => const AntUploadZone(
     title: 'Click or drag a file here',
@@ -864,7 +875,7 @@ final Map<String, Widget Function()> everyPart = {
   ),
   'arriving text': () => AntArrivingText('The first train leaves', done: true),
   'follow end': () {
-    final scroll = ScrollController();
+    final scroll = _forThisTest(ScrollController());
     return SizedBox(
       height: 160,
       child: AntFollowEnd(

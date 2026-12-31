@@ -9,6 +9,5 @@
     "onFollowingChanged",
     "newLabel",
     "semanticLabel"
-  ],
-  "keyboardNote": "The block over the foot of the list says how many rows are new, and goes back to the newest."
+  ]
 }

@@ -5,6 +5,5 @@
     "onChanged",
     "showAlpha",
     "style"
-  ],
-  "keyboardNote": "In the field of shades, Left and Right change the saturation and Up and Down the brightness, ten steps with Shift; on the hue strip the arrow keys step the hue."
+  ]
 }

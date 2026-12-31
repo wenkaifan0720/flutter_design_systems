@@ -1,6 +1,9 @@
 // rawLoadFonts: every file for itself, so one that can't be fetched is
 // reported by name and the rest are registered; the future always completes,
 // or an app that waits for it before runApp never starts.
+@Tags(['alone'])
+library;
+
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';

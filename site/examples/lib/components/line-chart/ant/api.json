@@ -8,6 +8,5 @@
     "yIncludesZero",
     "height",
     "onActivePointChanged"
-  ],
-  "keyboardNote": "Point at the chart to pick a point and read its value. The arrow keys move from point to point."
+  ]
 }

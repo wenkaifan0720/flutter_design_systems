@@ -456,10 +456,9 @@ Future<void> _sheet(WidgetTester tester, List<_Box> boxes, String path) async {
         canvas.drawLine(Offset(x, r.top - 2), Offset(x, r.bottom + 2), off);
       }
     }
-    final drawn = await recorder.endRecording().toImage(
-      image.width,
-      image.height,
-    );
+    final picture = recorder.endRecording();
+    final drawn = await picture.toImage(image.width, image.height);
+    picture.dispose();
     final png = await drawn.toByteData(format: ui.ImageByteFormat.png);
     File(path)
       ..parent.createSync(recursive: true)

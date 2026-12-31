@@ -7,5 +7,5 @@
     "isAlert",
     "semanticLabel"
   ],
-  "keyboardNote": "Escape closes the dialog, and the focus returns to the button that opened it. Two `NothingButton.soft(expand: true)` stand under each other, for a question with two equal answers. A text field in a dialog is a line under its words."
+  "keyboardNote": "Two `NothingButton.soft(expand: true)`, one below the other, suit a question with two equal answers."
 }

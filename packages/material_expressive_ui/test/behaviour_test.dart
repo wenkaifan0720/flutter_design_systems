@@ -1159,6 +1159,7 @@ Finder _live() => find
     .first;
 
 void main() {
+  tearDownAll(_followed.dispose);
   test('every part that takes a callback is named in the table', () {
     final found = _interactive();
     // A key names a class, or a class's named constructor (`.extended`).

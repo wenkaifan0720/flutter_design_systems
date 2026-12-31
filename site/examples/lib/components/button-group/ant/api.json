@@ -3,5 +3,5 @@
   "parameters": [
     "children"
   ],
-  "keyboardNote": "Fields can stand in it too: a select, a text field and the button that sends them."
+  "keyboardNote": "It can also join a select, a text field and the button that sends them."
 }

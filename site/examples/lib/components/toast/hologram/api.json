@@ -11,6 +11,5 @@
     },
     "duration",
     "persist"
-  ],
-  "keyboardNote": "A screen reader hears the toast as it comes; hovering or focusing it holds it."
+  ]
 }

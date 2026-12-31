@@ -10,12 +10,10 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 
 // The gallery is the example app; a test reads its pages from there.
 // ignore_for_file: avoid_relative_lib_imports
 import '../example/lib/gallery.dart';
-import 'flutter_test_config.dart' show pageWalkLeakTesting;
 import 'gallery_support.dart';
 
 final List<String> _pages = <String>[
@@ -27,7 +25,6 @@ final List<String> _pages = <String>[
 ];
 
 void main() {
-  LeakTesting.settings = pageWalkLeakTesting;
   for (final size in const <Size>[Size(1440, 1600), Size(390, 900)]) {
     for (final id in _pages) {
       testWidgets('$id at ${size.width.round()}: every text in view is in the '

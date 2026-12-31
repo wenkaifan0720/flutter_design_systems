@@ -5,6 +5,5 @@
     "onPressed",
     "semanticLabel",
     "label"
-  ],
-  "keyboardNote": "This is the main action of the page: a white button that floats over it."
+  ]
 }

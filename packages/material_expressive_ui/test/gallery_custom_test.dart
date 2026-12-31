@@ -3,13 +3,11 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 
 // The gallery is the example app; a test reads its pages from there.
 // ignore_for_file: avoid_relative_lib_imports
 import '../example/lib/gallery.dart';
 import '../example/lib/kit_gallery/kit.dart';
-import 'flutter_test_config.dart' show pageWalkLeakTesting;
 import 'gallery_guidelines_test.dart' show galleryGuidelineFailures;
 import 'gallery_support.dart';
 import 'support/tiers.dart';
@@ -32,7 +30,6 @@ final settings = <String, GalleryCustom>{
 };
 
 void main() {
-  LeakTesting.settings = pageWalkLeakTesting;
   setUpAll(() async {
     await loadExpressiveFonts();
     await loadBundledFonts();

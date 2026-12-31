@@ -23,7 +23,9 @@ Future<Uint8List> _ink(WidgetTester tester, TextStyle style) async {
     )..layout();
     tp.paint(canvas, Offset.zero);
     tp.dispose();
-    final image = await recorder.endRecording().toImage(400, 80);
+    final picture = recorder.endRecording();
+    final image = await picture.toImage(400, 80);
+    picture.dispose();
     final bytes = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
     image.dispose();
     return bytes!.buffer.asUint8List();

@@ -72,6 +72,7 @@ double _rowLeft(WidgetTester tester) =>
     tester.getTopLeft(find.text('Message')).dx;
 
 void main() {
+  tearDownAll(_rowNode.dispose);
   setUp(() {
     _ran.clear();
     _seen.clear();

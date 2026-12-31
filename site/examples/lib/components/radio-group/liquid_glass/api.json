@@ -1,6 +1,6 @@
 {
   "widget": "GlassRadioGroup",
-  "keyboardNote": "A Mac’s radio buttons, larger on a phone. The group is one Tab stop, and the arrow keys move the choice, as on a Mac.",
+  "keyboardNote": "These are the radio buttons of a Mac; on a phone they are larger.",
   "parameters": [
     "groupValue",
     "onChanged",

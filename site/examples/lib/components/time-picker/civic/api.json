@@ -7,5 +7,5 @@
     "helperText",
     "alwaysUse24HourFormat"
   ],
-  "keyboardNote": "{civic} asks for the time in boxes, the hour and the minutes, typed as the reader knows it."
+  "keyboardNote": "Civic takes the time in two boxes, for the hour and the minutes."
 }

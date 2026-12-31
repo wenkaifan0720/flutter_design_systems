@@ -5,5 +5,5 @@
     "selectedIndex",
     "onDestinationSelected"
   ],
-  "keyboardNote": "CivicRailScope gives CivicNavigationBar its vertical layout. The same destinations power the bottom bar."
+  "keyboardNote": "`CivicRailScope` makes a `CivicNavigationBar` vertical, so one widget serves both."
 }

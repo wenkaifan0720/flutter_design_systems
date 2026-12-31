@@ -16,5 +16,5 @@
     "onChangeStart",
     "onChangeEnd"
   ],
-  "keyboardNote": "Without `divisions` it is a thin line with a round knob. With them it is a thick track with a dot at each step. `NothingSlider.steps` is a row of short bars for a few values. `NothingSlider.thick` is a tall pill that fills up, with an icon in it."
+  "keyboardNote": "Without `divisions` it is a thin line with a round knob, with them a thick track with a dot at each step. `NothingSlider.steps` is a row of short bars for a few values, and `NothingSlider.thick` a tall pill that fills up, with an icon in it."
 }

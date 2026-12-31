@@ -10,5 +10,5 @@
     "valueFormat",
     "onActiveSliceChanged"
   ],
-  "keyboardNote": "Point at a part to pick it. The other parts fade. With an `innerRadius` it is a ring."
+  "keyboardNote": "With an `innerRadius` it is a ring."
 }

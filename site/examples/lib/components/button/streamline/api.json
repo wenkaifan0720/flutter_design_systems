@@ -8,5 +8,5 @@
     "isDestructiveAction",
     "small"
   ],
-  "keyboardNote": "`StreamlineButton.primary` is a catalin key in the accent; `.chrome` a mirror chrome key; `.text` a flush plate. A press travels the key into its bezel."
+  "keyboardNote": "`StreamlineButton.primary` is for the main action, in the accent colour; `StreamlineButton.chrome` is of chrome, and `StreamlineButton.text` is flat."
 }
