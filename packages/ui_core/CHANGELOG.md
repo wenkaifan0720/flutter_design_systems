@@ -12,6 +12,9 @@
   back a page. `onSwipingChanged` tells when a finger, or two on a trackpad, start to move the row and when they let go.
 - On a Mac a click with Control opens a `RawContextMenu` and the menu of a field, as a right click does. It pressed what was
   under it, or put the caret there.
+- In a browser blurred glass is drawn with fewer programs for the graphics card, so that a page with it opens a little
+  sooner. Where a page ends between two pixels, the last line of glass that reaches past it no longer changes when the
+  glass comes to rest.
 
 ## 3.24.0
 
