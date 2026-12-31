@@ -3,11 +3,11 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
 import 'adaptive_shell.dart';
 import 'internal/navigation_tab.dart';
+import 'internal/tab_bar_semantics.dart';
 import 'localizations.dart';
 import 'pressable.dart';
 import 'roving_focus.dart';
@@ -66,30 +66,37 @@ class RawNavigationGroup extends StatelessWidget {
   /// that it is the navigation menu, and a bar and a rail say nothing.
   final String? semanticLabel;
 
-  /// The navigation, with a [RawNavigationItem] round each destination. In a
-  /// bar it holds nothing else that can be pressed.
+  /// The navigation, with a [RawNavigationItem] round each destination.
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     if (ShellNavigation.isIn(context)) return child;
+    final group = RawRovingFocusGroup(
+      orientation: mode.isHorizontal ? Axis.horizontal : Axis.vertical,
+      child: _GroupScope(
+        selectedIndex: selectedIndex,
+        count: count,
+        child: child,
+      ),
+    );
+    if (mode.isHorizontal) {
+      return TabBarSemantics(
+        label: semanticLabel,
+        textDirection: Directionality.maybeOf(context),
+        explicitChildNodes: true,
+        child: group,
+      );
+    }
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      role: mode.isHorizontal ? SemanticsRole.tabBar : null,
       label:
           semanticLabel ??
           (mode == RawNavigationMode.sidebar
               ? RawWidgetsLocalizations.of(context).drawerLabel
               : null),
-      child: RawRovingFocusGroup(
-        orientation: mode.isHorizontal ? Axis.horizontal : Axis.vertical,
-        child: _GroupScope(
-          selectedIndex: selectedIndex,
-          count: count,
-          child: child,
-        ),
-      ),
+      child: group,
     );
   }
 

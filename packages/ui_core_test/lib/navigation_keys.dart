@@ -114,6 +114,11 @@ void testNavigationKeys(
       );
       expect(tab.label, '${_labels[i]}\nTab ${i + 1} of 3');
     }
+    if (axis == Axis.horizontal) {
+      expect(navigation.around, {
+        SemanticsRole.tabBar,
+      }, reason: 'The tabs are in a tab bar.');
+    }
     semantics.dispose();
   });
 }
@@ -124,13 +129,20 @@ class _Navigation {
   final WidgetTester tester;
   int selected = 1;
 
+  // The roles of the nodes that the tabs are in.
+  final Set<SemanticsRole?> around = {};
+
   // The destinations that a screen reader hears as tabs.
   Map<int, SemanticsData> tabs() {
     final found = <int, SemanticsData>{};
+    around.clear();
     bool visit(SemanticsNode node) {
       final data = node.getSemanticsData();
       final i = _labels.indexWhere(data.label.contains);
-      if (data.role == SemanticsRole.tab && i >= 0) found[i] = data;
+      if (data.role == SemanticsRole.tab && i >= 0) {
+        found[i] = data;
+        around.add(node.parent?.role);
+      }
       node.visitChildren(visit);
       return true;
     }

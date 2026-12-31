@@ -112,6 +112,48 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a button between the tabs of a bar stands beside the tab bar', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    Widget bar({required bool button}) => harness(
+      RawNavigationGroup(
+        mode: RawNavigationMode.bar,
+        selectedIndex: 1,
+        count: 2,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (i, name) in ['Home', 'Search'].indexed) ...[
+              if (button && i == 1)
+                RawButton(
+                  onPressed: () {},
+                  builder: (context, states, _) => const Text('New'),
+                ),
+              RawNavigationItem(
+                index: i,
+                child: RawButton(
+                  onPressed: () {},
+                  builder: (context, states, _) => Text(name),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+    SemanticsRole? around(String name) =>
+        tester.getSemantics(find.text(name)).parent?.role;
+    for (final button in [false, true, false]) {
+      await tester.pumpWidget(bar(button: button));
+      expect(tester.takeException(), isNull);
+      expect(around('Home'), SemanticsRole.tabBar);
+      expect(around('Search'), SemanticsRole.tabBar);
+      if (button) expect(around('New'), isNot(SemanticsRole.tabBar));
+    }
+    semantics.dispose();
+  });
+
   testWidgets('a button in a destination stays a button, with its own focus', (
     tester,
   ) async {

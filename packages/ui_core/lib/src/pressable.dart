@@ -1180,7 +1180,7 @@ class _FaceSemantics extends SingleChildRenderObjectWidget {
           locale: Localizations.maybeLocaleOf(context),
         )
         ..after = after
-        ..textDirection = Directionality.maybeOf(context);
+        ..afterDirection = Directionality.maybeOf(context);
 
   @override
   void updateRenderObject(
@@ -1191,7 +1191,7 @@ class _FaceSemantics extends SingleChildRenderObjectWidget {
       ..label = label
       ..value = value
       ..after = after
-      ..textDirection = Directionality.maybeOf(context)
+      ..afterDirection = Directionality.maybeOf(context)
       ..locale = Localizations.maybeLocaleOf(context);
   }
 }
@@ -1241,11 +1241,11 @@ class _RenderFaceSemantics extends RenderSemanticsProxy {
   }
 
   // The direction of [after].
-  TextDirection? get textDirection => _textDirection;
-  TextDirection? _textDirection;
-  set textDirection(TextDirection? value) {
-    if (_textDirection == value) return;
-    _textDirection = value;
+  TextDirection? get afterDirection => _afterDirection;
+  TextDirection? _afterDirection;
+  set afterDirection(TextDirection? value) {
+    if (_afterDirection == value) return;
+    _afterDirection = value;
     markNeedsSemanticsUpdate();
   }
 
@@ -1283,7 +1283,7 @@ class _RenderFaceSemantics extends RenderSemanticsProxy {
       result.markAsMergeUp(
         SemanticsConfiguration()
           ..label = after
-          ..textDirection = textDirection,
+          ..textDirection = afterDirection,
       );
     }
     return result.build();
