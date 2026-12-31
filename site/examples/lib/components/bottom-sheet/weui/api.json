@@ -13,6 +13,5 @@
     {
       "flush": "Whether the content reaches the edges, as a list does."
     }
-  ],
-  "keyboardNote": "Drag the sheet down, press Escape or tap outside it to close it."
+  ]
 }

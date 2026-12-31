@@ -6,6 +6,5 @@
     "valueLabel",
     "label",
     "onChanged"
-  ],
-  "keyboardNote": "The sentence below the range gives both price endpoints."
+  ]
 }

@@ -1,6 +1,6 @@
 {
   "widget": "GlassBoard",
-  "keyboardNote": "A heading has no count of its own. A `labelWidget` on a column shows one.",
+  "keyboardNote": "A heading has no count of its own; a `labelWidget` on the column can show one.",
   "parameters": [
     {
       "columns": "The columns with their cards."

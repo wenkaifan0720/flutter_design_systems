@@ -9,7 +9,7 @@
     "footer",
     "child"
   ],
-  "keyboardNote": "Drawn in, the list shows its icons only. Rest the pointer on one, or tab to it, to read its name.",
+  "keyboardNote": "When it is narrow, the list shows only icons. Rest the pointer on one, or Tab to it, to read its name.",
   "also": [
     {
       "widget": "AntMenu",

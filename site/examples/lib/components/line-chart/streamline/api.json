@@ -12,6 +12,5 @@
     "semanticSummary",
     "onActivePointChanged",
     "emptyLabel"
-  ],
-  "keyboardNote": "A needle stands at the picked value, as on a radio dial, and the markers it crosses light up. The arrow keys move it."
+  ]
 }

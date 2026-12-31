@@ -9,6 +9,5 @@
     "onActivePointChanged",
     "horizontal",
     "limit"
-  ],
-  "keyboardNote": "The columns are made of dots. Point at one to see its value above it while the others turn faint. The arrow keys move from column to column."
+  ]
 }

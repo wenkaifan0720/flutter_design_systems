@@ -5,6 +5,5 @@
     "options",
     "values",
     "onChanged"
-  ],
-  "keyboardNote": "Type Ho in the empty field, press Down and then Enter to add Home. Press Backspace twice to focus and remove the last tag."
+  ]
 }

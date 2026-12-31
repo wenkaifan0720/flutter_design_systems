@@ -7,5 +7,5 @@
     "overflowBuilder",
     "framed"
   ],
-  "keyboardNote": "The toggles are icon keys with `selected`: a key that is on has its face printed."
+  "keyboardNote": "Bold, Italic and Underline are icon buttons that stay on with `selected`."
 }

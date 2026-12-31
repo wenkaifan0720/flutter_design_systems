@@ -6,6 +6,5 @@
     "builder",
     "semanticLabel",
     "align"
-  ],
-  "keyboardNote": "Enter or Space opens the menu on its first choice; the arrow keys move, Enter chooses and Escape closes it with the focus back on Sort files."
+  ]
 }

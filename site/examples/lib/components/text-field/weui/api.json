@@ -31,5 +31,5 @@
     "onSaved",
     "autovalidateMode"
   ],
-  "keyboardNote": "Its name stands before what is typed. For several lines it stands over them."
+  "keyboardNote": "The label is before the text, and above it in a field of several lines."
 }

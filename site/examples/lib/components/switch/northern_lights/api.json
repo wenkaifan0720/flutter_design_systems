@@ -5,6 +5,5 @@
     "onChanged",
     "label",
     "semanticLabel"
-  ],
-  "keyboardNote": "A switch that is on has coloured light along its lower edge."
+  ]
 }

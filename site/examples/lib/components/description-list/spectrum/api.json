@@ -5,5 +5,5 @@
     "child",
     "size"
   ],
-  "keyboardNote": "A list is a `Column` of these."
+  "keyboardNote": "Put several `SpectrumLabeledValue`s in a `Column`."
 }

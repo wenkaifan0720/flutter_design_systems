@@ -7,6 +7,5 @@
     "formatY",
     "height",
     "onActivePointChanged"
-  ],
-  "keyboardNote": "The nearest point is picked; its stress shows round it on the plot's plate."
+  ]
 }

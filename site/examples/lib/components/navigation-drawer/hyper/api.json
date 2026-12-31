@@ -9,5 +9,5 @@
     "footer",
     "style"
   ],
-  "keyboardNote": "In this design system the drawer is the navigation rail with `extended: true`. `HyperScaffold` shows it in a wide window."
+  "keyboardNote": "The drawer is the navigation rail with `extended: true`. `HyperScaffold` shows it in a wide window."
 }

@@ -5,6 +5,5 @@
     "firstDate",
     "lastDate",
     "onChanged"
-  ],
-  "keyboardNote": "After opening the field, Tab past the month controls into the day grid. Move with the arrows and press Enter to apply the date."
+  ]
 }

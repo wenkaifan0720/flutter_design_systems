@@ -6,5 +6,5 @@
     "tone",
     "onSelected"
   ],
-  "keyboardNote": "A chip with no `onSelected` is a tag: no tab stop, read as its words."
+  "keyboardNote": "A `HologramChip` without `onSelected` is a tag."
 }

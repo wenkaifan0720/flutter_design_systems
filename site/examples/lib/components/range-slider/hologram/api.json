@@ -13,6 +13,5 @@
     "endLabel",
     "semanticFormatterCallback",
     "style"
-  ],
-  "keyboardNote": "Each knob is a Tab stop: the arrow keys step it, Page Up and Page Down move a tenth of the range, Home and End go to the ends. The knobs never cross."
+  ]
 }

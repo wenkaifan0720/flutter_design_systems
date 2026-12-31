@@ -7,5 +7,5 @@
     "counts",
     "padding"
   ],
-  "keyboardNote": "LedgerTabs builds the tab strip. Place the content for the selected tab below it."
+  "keyboardNote": "`LedgerTabs` is only the row of tabs; put the content of the open one below it."
 }

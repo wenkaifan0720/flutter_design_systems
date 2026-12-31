@@ -7,5 +7,5 @@
     "message",
     "cancelLabel"
   ],
-  "keyboardNote": "The chosen action runs after the sheet has closed."
+  "keyboardNote": "The sheet closes first, then the action runs."
 }

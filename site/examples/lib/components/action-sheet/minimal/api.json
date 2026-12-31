@@ -4,6 +4,5 @@
     "title",
     "actions",
     "message"
-  ],
-  "keyboardNote": "Press Tab to focus an action, then press Enter or Space to choose it."
+  ]
 }

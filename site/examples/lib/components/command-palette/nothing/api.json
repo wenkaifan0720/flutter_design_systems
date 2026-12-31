@@ -4,6 +4,5 @@
     "context",
     "commands",
     "hintText"
-  ],
-  "keyboardNote": "Type to filter the commands, move with the arrow keys and press Enter to run one. The palette closes first."
+  ]
 }

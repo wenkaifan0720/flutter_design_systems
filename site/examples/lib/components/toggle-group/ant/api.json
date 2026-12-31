@@ -10,5 +10,5 @@
     "size",
     "semanticLabel"
   ],
-  "keyboardNote": "One of them is on. Where several can be on, use `AntCheckableTag`s."
+  "keyboardNote": "Exactly one is on. Where several can be on, use `AntCheckableTag`s."
 }

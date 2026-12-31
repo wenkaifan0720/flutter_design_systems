@@ -9,5 +9,5 @@
     "duration",
     "persist"
   ],
-  "keyboardNote": "`HyperToaster.style` has the feel for every toast: `corners` is how round it is, `lift` how strong its shadow is, and `glass` changes it over a picture."
+  "keyboardNote": "`HyperToaster.style` changes how every toast looks: `corners` how round it is, `lift` how strong its shadow is, and `glass` its glass over a picture."
 }

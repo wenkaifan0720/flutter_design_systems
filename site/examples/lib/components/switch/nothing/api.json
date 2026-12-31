@@ -6,5 +6,5 @@
     "label",
     "semanticLabel"
   ],
-  "keyboardNote": "To make a whole row switch, use `NothingListTile.toggle`. With `isMain` it is the one switch a page is about, on a card of its own."
+  "keyboardNote": "To make a whole row switch, use `NothingListTile.toggle`. With `isMain` it is the one switch that a page is about, on a card of its own."
 }

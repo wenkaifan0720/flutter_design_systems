@@ -6,5 +6,5 @@
     "semanticLabel",
     "items"
   ],
-  "keyboardNote": "The button shows the current order and carries the accessible name Sort files."
+  "keyboardNote": "The button shows the current order; its name for a screen reader is Sort files."
 }
