@@ -45,6 +45,8 @@
   and the calendar button one by one.
 - `testPageKeyboard` also checks that Tab goes through a long page to its end before it goes to what is below it. If it
   fails, put a `FocusTraversalGroup` with a `RawReadingOrderTraversalPolicy` (ui_core 3.24.0) round the pages of the app.
+- `testRowMoves` also finds a handle in a list whose rows don't make room, and is red where a finger pulls the list out
+  of its place.
 
 ### Fixed
 

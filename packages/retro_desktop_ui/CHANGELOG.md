@@ -6,6 +6,7 @@
   don't have to import ui_core for it.
 - A finger or a mouse can push the lever of a `RetroDesktopSwitch` to the other side, also in a `RetroDesktopSwitchRow`.
   Letting go past the middle turns it, and so does a quick push. A tap turns it as before.
+- Escape puts back a row of a `RetroDesktopReorderableListView` that a finger or the mouse holds.
 
 ### Changed
 

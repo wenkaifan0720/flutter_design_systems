@@ -32,6 +32,8 @@
   in British English.
 - Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
   that were scrolled away.
+- A finger no longer pulls an `ExpressiveReorderableListView` out of its place. In a box of its own height the list
+  followed the finger and stayed where it was let go; there it scrolls now when its rows don't fit.
 
 ## 5.7.0
 
