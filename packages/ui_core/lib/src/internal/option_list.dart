@@ -7,7 +7,12 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart'
     show PointerDeviceKind, computeHitSlop, kLongPressTimeout, kPrimaryButton;
-import 'package:flutter/rendering.dart' show RenderAbstractViewport;
+import 'package:flutter/rendering.dart'
+    show
+        HitTestBehavior,
+        HitTestEntry,
+        RenderAbstractViewport,
+        RenderProxyBoxWithHitTestBehavior;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -135,16 +140,19 @@ class RawListKeys {
 
   /// Opens the list again at a press on [child], the field with all in it, while
   /// the field has the focus.
-  Widget pressed(Widget child) => Listener(
-    onPointerDown: _pressed,
-    onPointerUp: _released,
-    onPointerCancel: (_) => _notPressed(),
+  ///
+  /// It hears each press in its box, also where a MouseRegion with
+  /// `opaque: false` in [child] says that nothing was hit.
+  Widget pressed(Widget child) => _PressHeard(
+    onDown: _pressed,
+    onUp: _released,
+    onCancel: _notPressed,
     child: child,
   );
 
   /// Leaves the list as it is at a press on [child], a tag in the field.
   Widget notPressed(Widget child) =>
-      Listener(onPointerDown: (event) => _onTag = event.pointer, child: child);
+      _PressHeard(onDown: (event) => _onTag = event.pointer, child: child);
 
   // The last press on a tag, which hears it before the field does.
   int? _onTag;
@@ -324,6 +332,55 @@ class RawListKeys {
   void _detach(_KeyedRows list) {
     if (identical(_list, list)) _list = null;
     _syncBack();
+  }
+}
+
+// Hears each press in its box, whatever takes it. Not a Listener: a test of the
+// tap targets, as in ui_core_test, reads one as a control that a press acts on.
+class _PressHeard extends SingleChildRenderObjectWidget {
+  const _PressHeard({
+    required this.onDown,
+    this.onUp,
+    this.onCancel,
+    required super.child,
+  });
+
+  final ValueChanged<PointerDownEvent> onDown;
+  final ValueChanged<PointerUpEvent>? onUp;
+  final VoidCallback? onCancel;
+
+  @override
+  _RenderPressHeard createRenderObject(BuildContext context) =>
+      _RenderPressHeard(onDown, onUp, onCancel);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderPressHeard renderObject,
+  ) => renderObject
+    ..onDown = onDown
+    ..onUp = onUp
+    ..onCancel = onCancel;
+}
+
+class _RenderPressHeard extends RenderProxyBoxWithHitTestBehavior {
+  _RenderPressHeard(this.onDown, this.onUp, this.onCancel)
+    : super(behavior: HitTestBehavior.translucent);
+
+  ValueChanged<PointerDownEvent> onDown;
+  ValueChanged<PointerUpEvent>? onUp;
+  VoidCallback? onCancel;
+
+  @override
+  void handleEvent(PointerEvent event, HitTestEntry entry) {
+    switch (event) {
+      case PointerDownEvent():
+        onDown(event);
+      case PointerUpEvent():
+        onUp?.call(event);
+      case PointerCancelEvent():
+        onCancel?.call();
+    }
   }
 }
 

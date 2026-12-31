@@ -319,15 +319,18 @@ class _Bar extends StatelessWidget {
     final needs = _needs(context);
     final open = context.crew.c.place.inBar, tight = isTight(context);
     // Each name the pixels it needs, and an even part of what is left.
+    final room = grid.floor(MediaQuery.sizeOf(context).width) - 4;
+    // The others leave the open place's name its room.
+    final least = math.min(
+      18,
+      (room - needs[places.indexOf(open)]) ~/ (places.length - 1),
+    );
     final shares = [
       for (final (i, place) in places.indexed)
-        tight && place != open ? 18 : needs[i],
+        tight && place != open ? least : needs[i],
     ];
     final spare =
-        (grid.floor(MediaQuery.sizeOf(context).width) -
-            4 -
-            shares.fold(0, (sum, share) => sum + share)) ~/
-        places.length;
+        (room - shares.fold(0, (sum, share) => sum + share)) ~/ places.length;
     return PixelPaint(
       painter: (canvas) => canvas
         ..rect(0, 0, canvas.width, canvas.height, c.surface.face)

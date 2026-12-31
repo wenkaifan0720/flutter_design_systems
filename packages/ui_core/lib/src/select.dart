@@ -567,6 +567,7 @@ class _RawSelectState<T extends Object> extends State<RawSelect<T>> {
     useRootOverlay: p.useRootOverlay,
     consumeOutsideTaps: p.consumeOutsideTaps,
     semanticLabel: widget.semanticLabel,
+    tabCloses: true,
     onOpenChangeRequested: widget.onOpenChangeRequested,
     anchorBuilder: (context, anchor) => _field(
       context,

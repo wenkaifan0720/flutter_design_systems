@@ -11,8 +11,6 @@
   finger, a mouse or a key opened it, and that the button that opened it has the focus then.
 - `typed_letters.dart` with `testTypedLetters` checks that a letter typed in a menu goes to the item that starts with it.
 - `slider_keys.dart` with `testSliderKeys` checks that a slider takes the arrow keys, Page Up, Page Down, Home and End.
-- `row_actions.dart` with `testRowMoves` and `testSwipeActions` checks that a screen reader can move a row and take its
-  swipe actions, and hears the row's name with them, and that a finger, a mouse and a trackpad slide the row aside.
 - `toolbar_keys.dart` with `testToolbarKeys` checks that the keyboard reaches every control in a toolbar, also beside a
   text field or a slider. It needs ui_core 3.24.0.
 - `testFieldOpensAgain` in the same library checks that a press on a combobox or a tag input opens its list again after
@@ -22,6 +20,21 @@
   that are, for a page of your own.
 - `testTextsTranslated` in the same library: every text of a design system's `…Localizations` has a translation, and
   its own table has each of them in all 30 languages of ui_core, with the same placeholders.
+- `month_swipe.dart` with `testMonthSwipe` checks that a finger's throw turns the month of a calendar, in both text
+  directions, and that a short pull or a mouse doesn't. It needs ui_core 3.24.0.
+- `row_actions.dart` with `testRowMoves` and `testSwipeActions` checks that a screen reader can move a row and take its
+  swipe actions, and hears the row's name with them, and that a finger, a mouse and a trackpad slide the row aside.
+  `testRowMoves` also checks that Escape puts back a row that a finger holds, which needs ui_core 3.24.0.
+- `page_keys.dart` with `testPageKeys` checks that Page Up, Page Down, Home and End scroll a page of a design system, that
+  Space still presses the focused button, and that nothing scrolls under a dialog. It needs ui_core 3.24.0.
+- `menu_tab.dart` with `testTabLeavesMenu` checks that Tab closes an open menu or select and goes on to the control
+  after its button, and that Shift+Tab goes back to the button. It needs ui_core 3.24.0.
+- `typed_letters.dart` with `testTypedLetters` checks that a letter typed in a menu goes to the item that starts with it,
+  and `testTreeLetters` that a letter typed in a tree goes to the row that does.
+- `switch_drag.dart` with `testSwitchDrag` checks that a finger and a mouse push the thumb of a switch, and that a tap
+  still turns it. `testSwitchRowDrag` does the same in a row with a switch at its end. They need ui_core 3.24.0.
+- `tag_remove.dart` with `testTagRemove` checks that a finger and a mouse hit the button that removes a tag and don't
+  remove the tag beside it, and that a screen reader says which tag it removes.
 - `testEscapeClearsSearch` in `escape.dart` checks that Escape clears a search field, which keeps the focus, and closes
   the dialog round it only when there is nothing to clear. It needs ui_core 3.24.0.
 - `testSliderEscape` in `slider_keys.dart` checks that Escape takes back the drag of a slider. It needs ui_core 3.24.0.
@@ -33,6 +46,10 @@
 - `testSelectKeys` also checks that a letter typed in a select goes to the option that starts with it.
 - `DesignFieldSemanticsCheck` also checks date and time fields: a screen reader must reach the day, the month, the year
   and the calendar button one by one.
+- `testPageKeyboard` also checks that Tab goes through a long page to its end before it goes to what is below it. If it
+  fails, put a `FocusTraversalGroup` with a `RawReadingOrderTraversalPolicy` (ui_core 3.24.0) round the pages of the app.
+- `testRowMoves` also finds a handle in a list whose rows don't make room, and is red where a finger pulls the list out
+  of its place.
 - `testSelectKeys` also checks the closed select: Down, Up and Alt with Down open it at its value, a typed letter at the
   option that starts with it, and Alt with Up takes the option in the open list. It needs ui_core 3.24.0.
 - `testTooltip` also checks that a tooltip stays while the mouse is on it and that Escape closes it.

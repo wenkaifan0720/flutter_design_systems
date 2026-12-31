@@ -176,11 +176,13 @@ class _OneTagInputState<T extends Object> extends State<OneTagInput<T>> {
             padding: EdgeInsets.symmetric(vertical: room),
             onSubmitted: (_) => field.submit(),
           ),
-          tagBuilder: (context, value, tag) => _tag(
-            context,
-            widget.displayStringForOption(value),
-            focused: tag.focused,
-            onDeleted: tag.onDeleted,
+          tagBuilder: (context, value, tag) => tag.withRemoveTarget(
+            _tag(
+              context,
+              widget.displayStringForOption(value),
+              focused: tag.focused,
+              onDeleted: tag.onDeleted,
+            ),
           ),
           highlightFollowsPointer: true,
           focusedByKeysOnly: true,

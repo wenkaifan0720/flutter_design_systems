@@ -6,6 +6,8 @@
 //
 // An example may name `controller` or `focusNode`: the caller's own, which
 // its entry makes first, as the docs say the caller does.
+import 'dart:math' as math;
+
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart' show LogicalKeyboardKey, rootBundle;
 import 'package:flutter/widgets.dart';
@@ -795,6 +797,7 @@ final Map<String, DocExample> _examples = {
     transitionsBuilder: const FadeUpwardsPageTransitionsBuilder(),
     builder: (context) => const Text('Recipe'),
   ),
+  'RawMenuRoute': (context) => PlannerMenuRoute<void>(const Text('Sort')),
   'RawPageRouteTimes': (context) =>
       NotesPageRoute<void>(builder: (context) => const Text('Recipe')),
   'RawRoutePresentation': (context) => Builder(
@@ -965,6 +968,27 @@ final Map<String, DocExample> _examples = {
       height: 32,
       child: Center(
         child: Text(details.step == RawPageStep.previous ? '‹' : '›'),
+      ),
+    ),
+  ),
+  'RawSwitchDrag': (context) => RawButton(
+    role: RawButtonRole.toggleSwitch,
+    checked: true,
+    onPressed: () {},
+    builder: (context, states, _) => RawSwitchDrag(
+      value: true,
+      onChanged: (value) {},
+      builder: (context, thumb) => SizedBox(
+        width: 44,
+        height: 24,
+        child: AnimatedAlign(
+          // While it is pushed, the thumb is where the finger is.
+          duration: thumb.isHeld
+              ? Duration.zero
+              : const Duration(milliseconds: 150),
+          alignment: AlignmentDirectional(2 * thumb.position - 1, 0),
+          child: const Text('●'),
+        ),
       ),
     ),
   ),
@@ -1333,6 +1357,12 @@ final Map<String, DocExample> _examples = {
       itemBuilder: (context, index) => Text('Row $index'),
     ),
   ),
+  'RawPageKeys': (context) => RawPageKeys(
+    child: ListView.builder(
+      itemCount: 50,
+      itemBuilder: (context, index) => Text('Row $index'),
+    ),
+  ),
   'RawHapticsScope': (context) =>
       const RawHapticsScope(haptics: RawHaptics.silent(), child: Text('Quiet')),
   'RawPickerColumn': (context) => RawPickerColumn(
@@ -1665,6 +1695,10 @@ final Map<String, DocExample> _examples = {
     child: SafeArea(
       child: RawSteadyAlign(alignment: Alignment(0, -0.6), child: SizedBox()),
     ),
+  ),
+  'RawReadingOrderTraversalPolicy': (context) => FocusTraversalGroup(
+    policy: RawReadingOrderTraversalPolicy(),
+    child: const SizedBox(),
   ),
   'rawFocusInView': (context) => FocusTraversalGroup(
     policy: ReadingOrderTraversalPolicy(requestFocusCallback: rawFocusInView),
@@ -2367,6 +2401,7 @@ final Map<String, DocExample> _examples = {
     }),
     size: const Size(80, 40),
   ),
+  'RawLoop': (context) => const _Spinner(),
   'RawMarks': (context) => CustomPaint(
     painter: _Paints((canvas, size) {
       final marks = RawMarks();
@@ -2607,6 +2642,52 @@ class LookTooltip extends StatelessWidget {
   );
 }
 
+/// The example of [RawLoop], and what shows it, standing still so that the page settles.
+class SpinnerPainter extends CustomPainter {
+  SpinnerPainter(this.loop) : super(repaint: loop);
+
+  final RawLoop loop;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawArc(
+    Offset.zero & size,
+    loop.value * 2 * math.pi,
+    math.pi / 2,
+    false,
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2,
+  );
+
+  @override
+  bool shouldRepaint(SpinnerPainter old) => old.loop != loop;
+}
+
+class _Spinner extends StatefulWidget {
+  const _Spinner();
+
+  @override
+  State<_Spinner> createState() => _SpinnerState();
+}
+
+class _SpinnerState extends State<_Spinner>
+    with SingleTickerProviderStateMixin {
+  late final RawLoop _loop = RawLoop(
+    vsync: this,
+    time: const Duration(seconds: 1),
+  );
+
+  @override
+  void dispose() {
+    _loop.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(painter: SpinnerPainter(_loop), size: const Size.square(20));
+}
+
 /// A painter that draws an example.
 class _Paints extends CustomPainter {
   const _Paints(this.draw);
@@ -2618,6 +2699,31 @@ class _Paints extends CustomPainter {
 
   @override
   bool shouldRepaint(_Paints old) => old.draw != draw;
+}
+
+class PlannerMenuRoute<T> extends PopupRoute<T> with RawMenuRoute<T> {
+  PlannerMenuRoute(this.menu);
+
+  final Widget menu;
+
+  @override
+  Color? get barrierColor => null;
+
+  @override
+  bool get barrierDismissible => true;
+
+  @override
+  String get barrierLabel => 'Close the menu';
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 120);
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => Center(child: menu);
 }
 
 class NotesPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {

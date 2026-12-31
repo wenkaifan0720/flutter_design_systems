@@ -1961,12 +1961,39 @@ class _SelectChoice<T> extends StatelessWidget {
 
 /// Draws a switch.
 class _SwitchFace extends StatelessWidget {
-  const _SwitchFace({required this.value, required this.states, this.style});
+  const _SwitchFace({
+    required this.value,
+    required this.states,
+    required this.onChanged,
+    this.style,
+  });
   final bool value;
   final Set<WidgetState> states;
   final RetroDesktopStyle? style;
+  final ValueChanged<bool>? onChanged;
+
+  // Its own size (48 by 28, or a style's), at the start, even when a stretching column hands it a tight width: a
+  // switch never grows into a bar. The lever keeps its share of the track's height.
+  Size _track(BuildContext context) => retroDesktopStyleBox(
+    [style, RetroDesktopTheme.of(context).switchTheme],
+    states,
+    const Size(48, 28),
+  );
+
   @override
   Widget build(BuildContext context) {
+    final track = _track(context);
+    return RawSwitchDrag(
+      value: value,
+      onChanged: onChanged,
+      // The lever is 18 wide in a track 28 high, 4 in at each end.
+      travel: track.width - 8 - 18 * track.height / 28,
+      builder: _build,
+    );
+  }
+
+  Widget _build(BuildContext context, RawSwitchThumb thumb) {
+    final value = thumb.isOn;
     final t = RetroDesktopTheme.of(context);
     final leverInk = RetroDesktopStyle.first<Color>(
       [style, t.switchTheme],
@@ -1996,13 +2023,7 @@ class _SwitchFace extends StatelessWidget {
       trackShape,
       t.strokes.regular + t.strokes.hairline + 2,
     );
-    // Its own size (48 by 28, or a style's), at the start, even when a stretching column hands it a tight width: a
-    // switch never grows into a bar. The lever keeps its share of the track's height.
-    final track = retroDesktopStyleBox(
-      [style, t.switchTheme],
-      states,
-      const Size(48, 28),
-    );
+    final track = _track(context);
     final lever = track.height / 28;
     return Align(
       alignment: AlignmentDirectional.centerStart,
@@ -2025,11 +2046,11 @@ class _SwitchFace extends StatelessWidget {
           style: style,
           padding: const EdgeInsets.all(RetroDesktopSpacing.s2),
           child: AnimatedAlign(
-            duration: RetroDesktopMotion.of(context).state,
+            duration: thumb.isHeld
+                ? Duration.zero
+                : RetroDesktopMotion.of(context).state,
             curve: RetroDesktopMotion.of(context).stateCurve,
-            alignment: value
-                ? AlignmentDirectional.centerEnd
-                : AlignmentDirectional.centerStart,
+            alignment: AlignmentDirectional(thumb.position * 2 - 1, 0),
             // The lever is a small raised button in the track, concentric
             // with it: Platinum's grey face, Chisel's grey bevelled block.
             // Held, it shows the press its appearance's buttons show: Platinum's
@@ -2113,8 +2134,12 @@ class RetroDesktopSwitch extends StatelessWidget {
     focusNode: focusNode,
     autofocus: autofocus,
     onPressed: onChanged == null ? null : () => onChanged!(!value),
-    builder: (context, states) =>
-        _SwitchFace(value: value, states: states, style: style),
+    builder: (context, states) => _SwitchFace(
+      value: value,
+      states: states,
+      style: style,
+      onChanged: onChanged,
+    ),
   );
 
   @override
@@ -2217,7 +2242,12 @@ class RetroDesktopSwitchRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: RetroDesktopSpacing.s16),
-          _SwitchFace(value: value, states: states, style: style),
+          _SwitchFace(
+            value: value,
+            states: states,
+            style: style,
+            onChanged: onChanged,
+          ),
         ],
       ),
     ),

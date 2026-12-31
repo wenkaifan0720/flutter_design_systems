@@ -303,6 +303,7 @@ class CarbonSwitchIndicator extends StatelessWidget {
     this.style,
     this.showsFocus = true,
     this.small = false,
+    this.onChanged,
   });
 
   /// The switch's states.
@@ -324,8 +325,16 @@ class CarbonSwitchIndicator extends StatelessWidget {
   /// Whether it is 32 by 16 in place of 48 by 24.
   final bool small;
 
+  /// Called with the new value when a finger or a mouse pushes the thumb to the
+  /// other side. Null when it can't be pushed.
+  final ValueChanged<bool>? onChanged;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      RawSwitchDrag(value: value, onChanged: onChanged, builder: _build);
+
+  Widget _build(BuildContext context, RawSwitchThumb at) {
+    final value = at.isOn;
     final theme = CarbonTheme.of(context);
     final c = theme.colors;
     final given = {...states, if (value) WidgetState.selected};
@@ -340,7 +349,8 @@ class CarbonSwitchIndicator extends StatelessWidget {
     final focused =
         !off &&
         (showsFocus && states.contains(WidgetState.focused) ||
-            states.contains(WidgetState.pressed));
+            states.contains(WidgetState.pressed) ||
+            at.isHeld);
     final size = carbonIndicatorSize(
       layered,
       small ? const Size(32, 16) : theme.metrics.switchSize,
@@ -376,8 +386,8 @@ class CarbonSwitchIndicator extends StatelessWidget {
               ? _RingPainter(c.focus, track, Directionality.of(context))
               : null,
           child: TweenAnimationBuilder<double>(
-            tween: Tween(end: value ? 1 : 0),
-            duration: rawReduceMotionOf(context)
+            tween: Tween(end: at.position),
+            duration: at.isHeld || rawReduceMotionOf(context)
                 ? Duration.zero
                 : CarbonMotion.fast01,
             curve: CarbonMotion.exitCurve,

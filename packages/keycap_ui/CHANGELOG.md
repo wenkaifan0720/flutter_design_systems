@@ -4,6 +4,8 @@
 
 - The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
   don't have to import ui_core for it.
+- A finger or a mouse can push the key of a `KeycapSwitch` to the other side, also in a `KeycapSwitchListTile`. Letting
+  go past the middle turns it, and so does a quick push. A tap turns it as before.
 - `keycapSeriesInks` in `keycap_parts.dart` takes a `count`: the colours for so many series, no two of them alike.
 
 ### Changed
@@ -26,6 +28,8 @@
 - In a select, letters typed quickly spell the start of an option.
 - In a `KeycapToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab goes
   on to it. Before, it left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 - No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
   palette. One that is like another is darker or lighter now, also when there are more than the theme has colours. It
   needs ui_core 3.24.0.

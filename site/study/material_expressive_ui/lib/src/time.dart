@@ -112,7 +112,10 @@ class _WeekCardState extends State<_WeekCard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(w.weekTotal, style: text.quiet),
-                Text(w.duration(total), style: type.displaySmallEmphasized),
+                Text(
+                  w.duration(total).onOneLine,
+                  style: type.displaySmallEmphasized,
+                ),
               ],
             ),
           ),

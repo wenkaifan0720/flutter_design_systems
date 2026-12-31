@@ -15,7 +15,7 @@ import 'package:ui_core/ui_core.dart';
 /// ```
 ///
 /// {@category Navigation}
-class WeTraversalPolicy extends ReadingOrderTraversalPolicy {
+class WeTraversalPolicy extends RawReadingOrderTraversalPolicy {
   /// The order. [requestFocusCallback] scrolls to the widget that gets the
   /// focus.
   WeTraversalPolicy({super.requestFocusCallback = rawFocusInView});

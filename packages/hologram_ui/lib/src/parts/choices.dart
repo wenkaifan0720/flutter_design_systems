@@ -572,6 +572,7 @@ class HologramSwitch extends StatelessWidget {
           states: states,
           color: look.sideColor,
           effects: look.effects,
+          onChanged: change,
         );
         if (label == null) {
           return RawTapTargetPadding(
@@ -621,6 +622,7 @@ class HologramSwitchIndicator extends StatelessWidget {
     required this.states,
     this.color,
     this.effects,
+    this.onChanged,
   });
 
   /// Whether it is on.
@@ -635,8 +637,16 @@ class HologramSwitchIndicator extends StatelessWidget {
   /// Its effects, instead of the theme's.
   final HologramEffects? effects;
 
+  /// Called with the new value when a finger or a mouse pushes the knob to the
+  /// other side. Null when it can't be pushed.
+  final ValueChanged<bool>? onChanged;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      RawSwitchDrag(value: value, onChanged: onChanged, builder: _build);
+
+  Widget _build(BuildContext context, RawSwitchThumb thumb) {
+    final value = thumb.isOn;
     final theme = HologramTheme.of(context);
     final lit = {...states, if (value) WidgetState.selected};
     // The knob takes the press; the track the rest.
@@ -655,10 +665,8 @@ class HologramSwitchIndicator extends StatelessWidget {
         width: 46,
         height: 26,
         child: AnimatedAlign(
-          alignment: value
-              ? AlignmentDirectional.centerEnd
-              : AlignmentDirectional.centerStart,
-          duration: duration,
+          alignment: AlignmentDirectional(thumb.position * 2 - 1, 0),
+          duration: thumb.isHeld ? Duration.zero : duration,
           curve: Curves.easeOutCubic,
           child: Padding(
             padding: const EdgeInsets.all(4),

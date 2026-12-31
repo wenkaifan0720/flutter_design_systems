@@ -8,8 +8,8 @@ import 'package:ui_core/ui_core.dart'
     show
         RawNamedPalette,
         RawPlatformScope,
-        RawWidgetsLocalizations,
-        rawFocusInView;
+        RawReadingOrderTraversalPolicy,
+        RawWidgetsLocalizations;
 
 import 'behavior.dart' show RetroDesktopPageRoute;
 import 'localizations.dart' show RetroDesktopLocalizations;
@@ -602,10 +602,9 @@ class RetroDesktopApp extends StatefulWidget {
 }
 
 class _RetroDesktopAppState extends State<RetroDesktopApp> {
-  // Tab brings the control it goes to into view, whichever way that is.
-  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
-    requestFocusCallback: rawFocusInView,
-  );
+  // Tab goes through a page to its end before its footer, and brings each
+  // control into view.
+  final FocusTraversalPolicy _order = RawReadingOrderTraversalPolicy();
 
   final HeroController _heroes = HeroController();
 

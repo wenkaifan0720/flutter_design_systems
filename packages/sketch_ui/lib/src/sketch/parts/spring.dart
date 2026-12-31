@@ -12,6 +12,7 @@ class SketchSpringValue extends StatefulWidget {
     required this.value,
     required this.builder,
     this.spring = (dampingRatio: 1, stiffness: 1600),
+    this.follows = false,
     this.child,
   });
 
@@ -20,6 +21,9 @@ class SketchSpringValue extends StatefulWidget {
 
   /// The spring.
   final ({double dampingRatio, double stiffness}) spring;
+
+  /// Whether it is at [value] at once, as for a thumb under a finger.
+  final bool follows;
 
   /// Builds the widget for the current number.
   final Widget Function(BuildContext context, double value, Widget? child)
@@ -43,7 +47,7 @@ class _SketchSpringValueState extends State<SketchSpringValue>
   void didUpdateWidget(SketchSpringValue old) {
     super.didUpdateWidget(old);
     if (widget.value == old.value) return;
-    if (rawReduceMotionOf(context)) {
+    if (widget.follows || rawReduceMotionOf(context)) {
       _t.value = widget.value;
       return;
     }

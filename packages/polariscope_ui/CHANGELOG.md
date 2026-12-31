@@ -1,5 +1,10 @@
 ## 5.10.0
 
+### Added
+
+- A finger or a mouse can push the pin of a `PolariscopeSwitch` to the other side. Letting go past the middle turns it,
+  and so does a quick push. A tap turns it as before.
+
 ### Changed
 
 - In a browser the soft space round the words of a `PolariscopeSlideToConfirm` and a `PolariscopeHoldToConfirm` is drawn
@@ -20,6 +25,9 @@
 - A screen reader reads the `semanticsLabel` of a `Text` that you give to a widget. It read the text on the screen.
 - In a `PolariscopeToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it.
   Before, it left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+- A finger hits the cross of a tag in a `PolariscopeTagInput` over 32 x 32 px. It was 24 x 24.
 - No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
   palette. One that is like another is darker or lighter now, also when there are more than the theme has colours. It
   needs ui_core 3.24.0.

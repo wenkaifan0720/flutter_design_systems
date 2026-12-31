@@ -4,9 +4,11 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import 'localizations.dart';
+import 'loop.dart';
 import 'motion.dart';
 
 /// How far a piece of work is.
@@ -47,7 +49,8 @@ abstract interface class RawWorkMarkDetails {
   double shareOf(RawWorkState state);
 
   /// How far the icon for [RawWorkState.working] has turned, from 0 to 1.
-  /// Always 0 with Reduce Motion.
+  /// Always 0 with Reduce Motion. It turns while you read this as you paint,
+  /// and stands still while the icon is out of sight.
   double get turn;
 
   /// The question mark in the user's language, for [RawWorkState.needsYou].
@@ -132,10 +135,7 @@ class _RawWorkMarkState extends State<RawWorkMark>
     vsync: this,
     value: 1,
   );
-  late final AnimationController _turn = AnimationController(
-    vsync: this,
-    duration: widget.turnTime,
-  );
+  late final RawLoop _turn = RawLoop(vsync: this, time: widget.turnTime);
   late List<double> _from = _only(widget.state);
   bool _still = false;
 
@@ -175,7 +175,7 @@ class _RawWorkMarkState extends State<RawWorkMark>
   @override
   void didUpdateWidget(RawWorkMark oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _turn.duration = widget.turnTime;
+    _turn.time = widget.turnTime;
     if (widget.state == oldWidget.state) return;
     // The shares as they are now, still told by the old state.
     final at = _change.value;
@@ -201,8 +201,7 @@ class _RawWorkMarkState extends State<RawWorkMark>
         (widget.state == RawWorkState.working ||
             (widget.state != RawWorkState.paused &&
                 shareOf(RawWorkState.working) > 0));
-    if (turns == _turn.isAnimating) return;
-    turns ? _turn.repeat() : _turn.stop();
+    turns ? _turn.start() : _turn.stop();
   }
 
   @override
@@ -224,7 +223,32 @@ class _RawWorkMarkState extends State<RawWorkMark>
         RawWidgetsLocalizations.of(context).workStateLabel(widget.state);
     return Semantics(
       label: label.isEmpty ? null : label,
-      child: ExcludeSemantics(child: widget.builder(context, this)),
+      child: ExcludeSemantics(
+        child: _Across(_turn, child: widget.builder(context, this)),
+      ),
     );
+  }
+}
+
+// Tells the clock how large the icon is.
+class _Across extends SingleChildRenderObjectWidget {
+  const _Across(this.turn, {super.child});
+
+  final RawLoop turn;
+
+  @override
+  RenderProxyBox createRenderObject(BuildContext context) =>
+      _RenderAcross(turn);
+}
+
+class _RenderAcross extends RenderProxyBox {
+  _RenderAcross(this.turn);
+
+  final RawLoop turn;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    turn.across = size.longestSide;
   }
 }

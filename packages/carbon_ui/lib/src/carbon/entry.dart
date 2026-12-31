@@ -1594,66 +1594,71 @@ class _CarbonTagInputState<T extends Object> extends State<CarbonTagInput<T>> {
                 [theme.tagStyle],
                 {if (tag.focused) WidgetState.focused},
               );
-              return CarbonFrame(
-                decoration: carbonStyledDecoration(
-                  theme,
-                  chip,
-                  CarbonDecoration(
-                    fill: CarbonColors.mix(c.interactive, 0.1, c.layer01),
-                    edge: c.interactive,
-                    stroke: 1.2,
+              return tag.withRemoveTarget(
+                CarbonFrame(
+                  decoration: carbonStyledDecoration(
+                    theme,
+                    chip,
+                    CarbonDecoration(
+                      fill: CarbonColors.mix(c.interactive, 0.1, c.layer01),
+                      edge: c.interactive,
+                      stroke: 1.2,
+                    ),
+                    corners: const RawCorners.all(RawCorner.none),
+                    size: const Size(80, 30),
                   ),
-                  corners: const RawCorners.all(RawCorner.none),
-                  size: const Size(80, 30),
-                ),
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 10),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CarbonFocusBorder(
-                        shown: tag.focused,
-                        child: RawCapCenter(
-                          capHeightFactor: theme.textTheme.textCapHeightFactor,
-                          child: Text(
-                            label,
-                            style: theme.textTheme.helperText01
-                                .merge(chip.textStyle)
-                                .copyWith(
-                                  color: chip.foregroundColor ?? c.textPrimary,
-                                ),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 10),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        CarbonFocusBorder(
+                          shown: tag.focused,
+                          child: RawCapCenter(
+                            capHeightFactor:
+                                theme.textTheme.textCapHeightFactor,
+                            child: Text(
+                              label,
+                              style: theme.textTheme.helperText01
+                                  .merge(chip.textStyle)
+                                  .copyWith(
+                                    color:
+                                        chip.foregroundColor ?? c.textPrimary,
+                                  ),
+                            ),
                           ),
                         ),
-                      ),
-                      RawButton(
-                        onPressed: tag.onDeleted,
-                        semanticLabel: '${words.deleteButtonTooltip} $label',
-                        excludeSemantics: true,
-                        mouseCursor: carbonCursor(const []),
-                        // Carbon's `.cds--tag__close-icon`: a wash under a
-                        // pointer, deeper while held.
-                        builder: (context, states, _) => RawTapTargetPadding(
-                          child: ColoredBox(
-                            color: states.contains(WidgetState.pressed)
-                                ? c.backgroundActive
-                                : states.contains(WidgetState.hovered)
-                                ? c.backgroundHover
-                                : const Color(0x00000000),
-                            child: SizedBox.square(
-                              dimension: 30,
-                              child: carbonGlyph(
-                                context,
-                                RawGlyph.clear,
-                                size: chip.iconSize ?? 14,
-                                color: chip.iconColor ?? c.textSecondary,
+                        RawButton(
+                          onPressed: tag.onDeleted,
+                          semanticLabel: '${words.deleteButtonTooltip} $label',
+                          excludeSemantics: true,
+                          mouseCursor: carbonCursor(const []),
+                          // Carbon's `.cds--tag__close-icon`: a wash under a
+                          // pointer, deeper while held.
+                          builder: (context, states, _) => RawTapTargetPadding(
+                            child: ColoredBox(
+                              color: states.contains(WidgetState.pressed)
+                                  ? c.backgroundActive
+                                  : states.contains(WidgetState.hovered)
+                                  ? c.backgroundHover
+                                  : const Color(0x00000000),
+                              child: SizedBox.square(
+                                dimension: 30,
+                                child: carbonGlyph(
+                                  context,
+                                  RawGlyph.clear,
+                                  size: chip.iconSize ?? 14,
+                                  color: chip.iconColor ?? c.textSecondary,
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
+                minSize: Size.square(theme.metrics.smallButtonHeight),
               );
             },
             // A list box's field takes `field-hover` under a pointer

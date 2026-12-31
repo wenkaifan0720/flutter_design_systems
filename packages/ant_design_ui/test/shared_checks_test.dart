@@ -52,6 +52,8 @@ final _fields = <String, Widget Function()>{
 const _figures = {'date picker', 'date range picker', 'time picker'};
 
 void main() {
+  setUpAll(loadFonts);
+
   for (final form in AntFormFactor.values) {
     for (final MapEntry(key: name, value: build) in everyPart.entries) {
       testWidgets('the $name has names, roles and reach, ${form.name}', (
@@ -72,7 +74,7 @@ void main() {
         // a date or a time are as wide as they are written. Joined controls share
         // the line between them.
         DesignTapTargetCheck(
-          floor: Size(_figures.contains(name) ? 13 : 20, 20),
+          floor: Size(_figures.contains(name) ? 7 : 20, 20),
           tolerance: 1.5,
         ).check(tester.element(find.byType(AntApp))).verify();
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));

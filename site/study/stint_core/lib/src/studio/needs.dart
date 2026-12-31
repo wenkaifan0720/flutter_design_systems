@@ -49,6 +49,17 @@ class NeedsYou extends StatelessWidget {
   }
 }
 
+/// Who is at work, for which project and how far an agent is.
+String factsOfWork(StintCrew crew, AtWork now) {
+  final c = crew.c, w = c.words;
+  final task = c.data.tasks.where((t) => t.id == now.task).firstOrNull;
+  return [
+    crew.shortName(now.who),
+    if (task != null) c.projectName(task.project),
+    if (now.of case final of?) w.countOf(now.done!, of),
+  ].join(w.dot);
+}
+
 /// Everybody at work right now, people and agents in one list; a press opens
 /// what they are at.
 class AtWorkNow extends StatelessWidget {
@@ -73,11 +84,7 @@ class AtWorkNow extends StatelessWidget {
               context,
               who: now.who,
               title: w.text(task.title),
-              facts: [
-                crew.shortName(now.who),
-                c.projectName(task.project),
-                if (now.of case final of?) w.countOf(now.done!, of),
-              ].join(w.dot),
+              facts: factsOfWork(crew, now),
               time: ValueListenableBuilder(
                 valueListenable: crew.seconds,
                 builder: (context, _, _) => KitText(

@@ -14,7 +14,6 @@ Widget _tooltip(Widget words, Widget child, {String? message}) =>
           positionDelegate: positionDelegate,
           tooltipBuilder: (context, animation) =>
               ExcludeSemantics(child: words),
-          ignorePointer: false,
           child: RawTooltipFocusTrigger(child: child),
         ),
       ),

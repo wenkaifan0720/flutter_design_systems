@@ -166,12 +166,12 @@ class DesignFieldPartsCheck {
       box.attached && box.hasSize && _isShown(box) && box.size.width >= 4;
 
   // A date or time field's segments: each one ui_core lays out as a
-  // Semantics round its Focus (date_field.dart).
+  // Semantics round its Focus, marked for a toolbar (date_field.dart).
   static List<RenderBox> _segmentsIn(Element field) {
     final found = <RenderBox>[];
     void visit(Element e) {
       final w = e.widget;
-      if (w is Semantics && w.child is Focus) {
+      if (w is Semantics && _isSegment(w.child)) {
         final box = e.findRenderObject();
         if (box is RenderBox && _readable(box)) found.add(box);
         return;
@@ -182,6 +182,9 @@ class DesignFieldPartsCheck {
     field.visitChildElements(visit);
     return found;
   }
+
+  static bool _isSegment(Widget? child) =>
+      child is RawArrowKeyControl && child.child is Focus;
 
   // A number field's two step buttons (number_field.dart's _StepButton: a
   // pointer's only, so not in the semantics tree).

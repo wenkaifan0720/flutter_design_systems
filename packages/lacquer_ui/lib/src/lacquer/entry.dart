@@ -1351,8 +1351,10 @@ class LacquerTagInput<T extends Object> extends StatelessWidget {
       ),
       optionBuilder: (context, option, states) =>
           _option(words(option), states),
-      tagBuilder: (context, value, tag) =>
-          _Tag(label: words(value), tag: tag, enabled: enabled),
+      tagBuilder: (context, value, tag) {
+        final drawn = _Tag(label: words(value), tag: tag, enabled: enabled);
+        return enabled ? tag.withRemoveTarget(drawn) : drawn;
+      },
       surfaceBuilder: _optionPanel,
       loadingBuilder: lacquerSearching,
       errorBuilder: lacquerSearchFailed,

@@ -6049,54 +6049,63 @@ class NeumorphicSwitch extends StatelessWidget {
             final look = neumorphicStyleOf([style, t.switchStyle], states);
             // The track is the switch's face, whichever end its thumb stands at: marked for ui_core's checks, which
             // would read an off switch's ground-coloured track by its thumb alone.
-            final paint = RepaintBoundary(
-              child: AnimatedNeumorphicShape(
-                shape: look.shape ?? neumorphicTrack(t),
-                builder: (context, border) => TweenAnimationBuilder<double>(
-                  tween: Tween(
-                    end: focused
-                        ? 1
-                        : hovered
-                        ? neumorphicHoverDepth
-                        : 0,
-                  ),
-                  duration: motion.state,
-                  curve: motion.enter,
-                  builder: (context, focus, _) => TweenAnimationBuilder<double>(
-                    tween: Tween(end: value ? 1 : 0),
-                    duration: motion.state,
-                    curve: motion.standard,
-                    builder: (context, position, _) => CustomPaint(
-                      painter: _SwitchPainter(
-                        value,
-                        t.colors,
-                        NeumorphicFlatScope.of(context),
-                        size,
-                        position,
-                        focus: focus.clamp(0.0, 1.0),
-                        border: border,
-                        // The thumb is the track moved in by its inset: round in a capsule, square in a square track,
-                        // concentric either way.
-                        knobBorder: NeumorphicShapes.inset(
-                          border ??
-                              NeumorphicRoundedBorder(radius: size.height / 2),
-                          size.height * .125,
-                        ),
-                        fill: look.backgroundColor,
-                        foreground: look.foregroundColor,
-                        side:
-                            look.side ??
-                            (look.sideColor != null || t.highContrast
-                                ? BorderSide(
-                                    color: look.sideColor ?? t.colors.edge,
-                                    width: neumorphicEdgeWidth,
-                                  )
-                                : BorderSide.none),
-                        elevation: neumorphicElevation(t, look),
-                        rule: neumorphicRuleWidth,
-                        rtl: rtl,
-                      ),
+            final paint = RawSwitchDrag(
+              value: value,
+              onChanged: onChanged,
+              travel: size.width - size.height,
+              builder: (context, thumb) => RepaintBoundary(
+                child: AnimatedNeumorphicShape(
+                  shape: look.shape ?? neumorphicTrack(t),
+                  builder: (context, border) => TweenAnimationBuilder<double>(
+                    tween: Tween(
+                      end: focused
+                          ? 1
+                          : hovered
+                          ? neumorphicHoverDepth
+                          : 0,
                     ),
+                    duration: motion.state,
+                    curve: motion.enter,
+                    builder: (context, focus, _) =>
+                        TweenAnimationBuilder<double>(
+                          tween: Tween(end: thumb.position),
+                          duration: thumb.isHeld ? Duration.zero : motion.state,
+                          curve: motion.standard,
+                          builder: (context, position, _) => CustomPaint(
+                            painter: _SwitchPainter(
+                              thumb.isOn,
+                              t.colors,
+                              NeumorphicFlatScope.of(context),
+                              size,
+                              position,
+                              focus: focus.clamp(0.0, 1.0),
+                              border: border,
+                              // The thumb is the track moved in by its inset: round in a capsule, square in a square track,
+                              // concentric either way.
+                              knobBorder: NeumorphicShapes.inset(
+                                border ??
+                                    NeumorphicRoundedBorder(
+                                      radius: size.height / 2,
+                                    ),
+                                size.height * .125,
+                              ),
+                              fill: look.backgroundColor,
+                              foreground: look.foregroundColor,
+                              side:
+                                  look.side ??
+                                  (look.sideColor != null || t.highContrast
+                                      ? BorderSide(
+                                          color:
+                                              look.sideColor ?? t.colors.edge,
+                                          width: neumorphicEdgeWidth,
+                                        )
+                                      : BorderSide.none),
+                              elevation: neumorphicElevation(t, look),
+                              rule: neumorphicRuleWidth,
+                              rtl: rtl,
+                            ),
+                          ),
+                        ),
                   ),
                 ),
               ),
@@ -6286,11 +6295,11 @@ class NeumorphicSwitchRow extends StatelessWidget {
                   ),
                   ExcludeFocus(
                     child: ExcludeSemantics(
-                      child: IgnorePointer(
-                        child: _check
-                            // The box answers the row as the switch does: a press, and the focus and pointer of a
-                            // row with no band of its own.
-                            ? NeumorphicStatesScope(
+                      child: _check
+                          // The box answers the row as the switch does: a press, and the focus and pointer of a
+                          // row with no band of its own.
+                          ? IgnorePointer(
+                              child: NeumorphicStatesScope(
                                 states: {
                                   for (final s in NeumorphicStatesScope.of(
                                     context,
@@ -6305,17 +6314,18 @@ class NeumorphicSwitchRow extends StatelessWidget {
                                   enabled: onChanged != null,
                                   style: style,
                                 ),
-                              )
-                            : _SwitchRowFocus(
-                                focused: rowFocus,
-                                hovered: rowHover,
-                                child: NeumorphicSwitch(
-                                  value: value,
-                                  style: style,
-                                  onChanged: onChanged == null ? null : (_) {},
-                                ),
                               ),
-                      ),
+                            )
+                          // A finger can push the switch; the row is what the keyboard and a screen reader find.
+                          : _SwitchRowFocus(
+                              focused: rowFocus,
+                              hovered: rowHover,
+                              child: NeumorphicSwitch(
+                                value: value,
+                                style: style,
+                                onChanged: onChanged,
+                              ),
+                            ),
                     ),
                   ),
                 ],

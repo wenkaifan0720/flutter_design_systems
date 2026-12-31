@@ -95,10 +95,12 @@ void main() {
           ),
         );
         await t.pumpAndSettle();
-        await t.tap(find.text('Button'));
-        await t.pumpAndSettle();
-        await t.tap(find.text('Title'));
-        await t.pumpAndSettle();
+        for (final next in ['Search button', 'Search under the title']) {
+          await t.tap(find.bySemanticsLabel('Where to search'));
+          await t.pumpAndSettle();
+          await t.tap(find.text(next));
+          await t.pumpAndSettle();
+        }
         await t.drag(find.byType(ListView), const Offset(0, 120));
         await t.pumpAndSettle();
         await t.tap(find.byType(EditableText));
@@ -193,7 +195,13 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    for (final next in ['Button', 'Title', 'Middle']) {
+    for (final next in [
+      'Search button',
+      'Search under the title',
+      'Search in the middle',
+    ]) {
+      await t.tap(find.bySemanticsLabel('Where to search'));
+      await t.pumpAndSettle();
       await t.tap(find.text(next));
       await t.pumpAndSettle();
     }

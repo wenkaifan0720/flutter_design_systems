@@ -110,8 +110,22 @@ Widget spectrumSwitchFace(
   BuildContext context,
   SpectrumPart part, {
   required bool value,
+  required ValueChanged<bool>? onChanged,
+  required bool emphasized,
+}) => RawSwitchDrag(
+  value: value,
+  onChanged: onChanged,
+  builder: (context, thumb) =>
+      _switchFace(context, part, thumb, emphasized: emphasized),
+);
+
+Widget _switchFace(
+  BuildContext context,
+  SpectrumPart part,
+  RawSwitchThumb thumb, {
   required bool emphasized,
 }) {
+  final value = thumb.isOn;
   final tones = _tones(part, emphasized: emphasized);
   final width = part.em * 26 / 14;
   final height = part.box;
@@ -135,15 +149,13 @@ Widget spectrumSwitchFace(
       child: Padding(
         padding: const EdgeInsets.all(2),
         child: AnimatedAlign(
-          duration: duration,
+          duration: thumb.isHeld ? Duration.zero : duration,
           curve: spectrumEase,
-          alignment: value
-              ? AlignmentDirectional.centerEnd
-              : AlignmentDirectional.centerStart,
+          alignment: AlignmentDirectional(thumb.position * 2 - 1, 0),
           child: SizedBox.square(
             dimension: room,
             child: SpectrumSink(
-              pressed: part.isPressed && !part.isDisabled,
+              pressed: (part.isPressed || thumb.isHeld) && !part.isDisabled,
               child: Center(
                 child: AnimatedContainer(
                   duration: duration,
@@ -740,6 +752,7 @@ class SpectrumSwitch extends StatelessWidget {
             context,
             part,
             value: value,
+            onChanged: change,
             emphasized: SpectrumFormScope.emphasizedOf(context, emphasized),
           ),
         );

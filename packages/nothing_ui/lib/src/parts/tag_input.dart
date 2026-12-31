@@ -196,11 +196,13 @@ class _NothingTagInputState<T extends Object>
             minSize: Size(96, touch ? 44 : 28),
             onSubmitted: (_) => field.submit(),
           ),
-          tagBuilder: (context, value, tag) => _tag(
-            context,
-            widget.displayStringForOption(value),
-            focused: tag.focused,
-            onDeleted: tag.onDeleted,
+          tagBuilder: (context, value, tag) => tag.withRemoveTarget(
+            _tag(
+              context,
+              widget.displayStringForOption(value),
+              focused: tag.focused,
+              onDeleted: tag.onDeleted,
+            ),
           ),
           highlightFollowsPointer: true,
           focusedByKeysOnly: true,

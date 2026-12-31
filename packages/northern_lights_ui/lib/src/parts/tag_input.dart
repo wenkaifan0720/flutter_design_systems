@@ -197,11 +197,13 @@ class _AuroraTagInputState<T extends Object> extends State<AuroraTagInput<T>> {
             minSize: Size(96, touch ? 44 : 28),
             onSubmitted: (_) => field.submit(),
           ),
-          tagBuilder: (context, value, tag) => _tag(
-            context,
-            widget.displayStringForOption(value),
-            focused: tag.focused,
-            onDeleted: tag.onDeleted,
+          tagBuilder: (context, value, tag) => tag.withRemoveTarget(
+            _tag(
+              context,
+              widget.displayStringForOption(value),
+              focused: tag.focused,
+              onDeleted: tag.onDeleted,
+            ),
           ),
           optionBuilder: (context, option, states) => AuroraMenuRow(
             label: Text(widget.displayStringForOption(option)),

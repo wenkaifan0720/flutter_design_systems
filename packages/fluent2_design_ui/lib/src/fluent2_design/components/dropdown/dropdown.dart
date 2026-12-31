@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -264,6 +265,28 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
     child: list,
   );
 
+  // Tab closes the list and goes on from the field, Shift+Tab goes back to it.
+  KeyEventResult _tab(FocusNode node, KeyEvent event) {
+    final keys = HardwareKeyboard.instance;
+    if (event is KeyUpEvent ||
+        event.logicalKey != LogicalKeyboardKey.tab ||
+        !_portal.isShowing ||
+        keys.isControlPressed ||
+        keys.isAltPressed ||
+        keys.isMetaPressed) {
+      return KeyEventResult.ignored;
+    }
+    final back = keys.isShiftPressed;
+    _close(refocus: true);
+    if (!back) {
+      // Once the options no longer take the focus.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focus.nextFocus();
+      });
+    }
+    return KeyEventResult.handled;
+  }
+
   void _close({required bool refocus}) {
     if (_portal.isShowing) setState(_portal.hide);
     if (refocus) _focus.requestFocus();
@@ -393,27 +416,33 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
         onDismiss: () =>
             _close(refocus: !covered && _nodes.any((n) => n.hasFocus)),
         popover: (context) => Fluent2PopoverSurface(
-          child: _keys(
-            FocusTraversalGroup(
-              policy: ReadingOrderTraversalPolicy(
-                requestFocusCallback: FocusTraversalGroup.maybeOf(context)
-                    ?.requestFocusCallback,
-              ),
-              child: Fluent2ListboxColumn(
-                children: [
-                  for (var i = 0; i < widget.options.length; i++)
-                    Fluent2OptionRow(
-                      content: widget.options[i].labelWidget,
-                      label: widget.options[i].label,
-                      icon: widget.options[i].icon,
-                      secondary: widget.options[i].secondary,
-                      selected: widget.options[i].value == widget.value,
-                      focusNode: _nodes[i],
-                      onPressed: widget.options[i].enabled
-                          ? () => _pick(widget.options[i].value)
-                          : null,
-                    ),
-                ],
+          child: Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            includeSemantics: false,
+            onKeyEvent: _tab,
+            child: _keys(
+              FocusTraversalGroup(
+                policy: ReadingOrderTraversalPolicy(
+                  requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                      ?.requestFocusCallback,
+                ),
+                child: Fluent2ListboxColumn(
+                  children: [
+                    for (var i = 0; i < widget.options.length; i++)
+                      Fluent2OptionRow(
+                        content: widget.options[i].labelWidget,
+                        label: widget.options[i].label,
+                        icon: widget.options[i].icon,
+                        secondary: widget.options[i].secondary,
+                        selected: widget.options[i].value == widget.value,
+                        focusNode: _nodes[i],
+                        onPressed: widget.options[i].enabled
+                            ? () => _pick(widget.options[i].value)
+                            : null,
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

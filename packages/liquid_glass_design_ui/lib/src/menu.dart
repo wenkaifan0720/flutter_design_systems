@@ -26,6 +26,7 @@ import 'opened_by.dart' show clicked;
 import 'over_all.dart';
 import 'resize.dart';
 import 'rows.dart';
+import 'source.dart' show Source;
 import 'stay_route.dart';
 import 'submenu.dart';
 import 'tones.dart';
@@ -71,6 +72,7 @@ class GlassMenu extends StatefulWidget {
        framed = false,
        shown = null,
        onShownChanged = null,
+       from = null,
        keys = false;
 
   /// The same, with what only this package's own parts set.
@@ -91,6 +93,7 @@ class GlassMenu extends StatefulWidget {
     this.framed = false,
     this.shown,
     this.onShownChanged,
+    this.from,
     this.keys = false,
     required this.child,
   });
@@ -152,6 +155,10 @@ class GlassMenu extends StatefulWidget {
   @internal
   final ValueChanged<bool>? onShownChanged;
 
+  /// With [shown], gives what is on the page there that the menu comes out of; see [GlassUnfold.from].
+  @internal
+  final ValueGetter<Source?>? from;
+
   /// With [shown], whether a key or a screen reader opened it: a desktop's menu then starts on its first row.
   @internal
   final bool keys;
@@ -185,6 +192,7 @@ class GlassMenu extends StatefulWidget {
 
 class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
   bool _open = false;
+  bool _fromBar = false; // what it comes out of lies in a bar
   late List<GlassMenuItem> _items = widget.items; // as they were when it opened
   final _desk = MenuController();
   PointerDeviceKind? _kind; // what last pressed on it, until it asks to open
@@ -239,7 +247,9 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
     setState(() {
       _open = open;
       subs = const [];
-      if (open) _items = widget.items;
+      if (!open) return;
+      _items = widget.items;
+      _fromBar = widget.from?.call()?.bar ?? false;
     });
     if (!open) _told();
   }
@@ -407,25 +417,28 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
       framed: widget.framed,
       below: widget.below,
       // Measured on Apple's, two phones: past the button by 1.7 at the start and 3.7 at the end. On an iPad 2 at its sides and 1.5 over it.
-      past: !inGlassBar(context)
+      past: !_fromBar && !inGlassBar(context)
           ? null
           : wide
           ? (start: 2, end: 2, over: 1.5)
           : (start: 1.7, end: 3.7, over: 0),
       side: _side,
+      from: switch (widget.from) {
+        null => null,
+        final from => () => from()?.box,
+      },
       back: subs.isEmpty
           ? 1
           : wide
           ? subBack
           : .968,
-      content: (context) => _FoldsBack(
-        open: _open && (widget.shown ?? true),
-        child: TonesChange(
-          brightness: widget.brightness,
-          builder: (context, dark, strong) => SizedBox(
-            width: menuWidthOn(context, _items),
-            child: _menuBody(context, wide, dark, strong),
-          ),
+      round: (all) =>
+          _FoldsBack(open: _open && (widget.shown ?? true), child: all),
+      content: (context) => TonesChange(
+        brightness: widget.brightness,
+        builder: (context, dark, strong) => SizedBox(
+          width: menuWidthOn(context, _items),
+          child: _menuBody(context, wide, dark, strong),
         ),
       ),
       child: widget.child,

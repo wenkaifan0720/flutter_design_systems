@@ -13,6 +13,7 @@ class ApplianceSpringValue extends StatefulWidget {
     required this.spring,
     required this.builder,
     this.spatial = true,
+    this.follows = false,
     this.child,
   });
 
@@ -25,6 +26,9 @@ class ApplianceSpringValue extends StatefulWidget {
   /// Whether it moves something, which doesn't bounce with Reduce Motion, or
   /// only changes a colour.
   final bool spatial;
+
+  /// Whether it is at [value] at once, as while a finger pushes it.
+  final bool follows;
 
   /// Builds the widget for the current number.
   final Widget Function(BuildContext context, double value, Widget? child)
@@ -48,6 +52,10 @@ class _ApplianceSpringValueState extends State<ApplianceSpringValue>
   void didUpdateWidget(ApplianceSpringValue old) {
     super.didUpdateWidget(old);
     if (old.value == widget.value) return;
+    if (widget.follows) {
+      _t.value = widget.value;
+      return;
+    }
     final policy = RawMotionPolicy.of(context);
     final s = widget.spring;
     _t.springTo(

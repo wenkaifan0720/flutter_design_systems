@@ -4,6 +4,8 @@
 
 - The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
   don't have to import ui_core for it.
+- A finger or a mouse can push the knob of a `LedgerSwitch` to the other side, also in a `LedgerToggleRow`. Letting go
+  past the middle turns it, and so does a quick push. A tap turns it as before.
 
 ### Changed
 
@@ -32,6 +34,8 @@
 - In a `LedgerMenu` a typed letter goes to the next entry that starts with it.
 - In a `LedgerToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab goes
   on to it. Before, it left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 - The slices of a `LedgerPieChart` can be told apart in every style and palette, also by people who confuse red and
   green. The second and the third had the same green.
 

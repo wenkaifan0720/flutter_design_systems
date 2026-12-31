@@ -702,6 +702,10 @@ class GlassScrollBehavior extends ScrollBehavior {
   }
 }
 
+/// How far iOS's list under a large title, [length] high, lies past its top once a finger has moved it by [finger].
+double iosPull(double finger, double length) =>
+    GlassBouncingScrollPhysics._past(finger, length, true);
+
 /// The give of a list pulled past its edge, as Apple's lists measure on an iPhone and an iPad, upright and on its side. When the finger
 /// has gone f points past the edge of a list d points long on screen, the list lies
 ///

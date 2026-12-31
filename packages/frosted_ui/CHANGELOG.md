@@ -4,6 +4,8 @@
 
 - The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
   don't have to import ui_core for it.
+- A finger or a mouse can push the knob of a `FrostedSwitch` to the other side, also in a `FrostedSwitchRow`. Letting go
+  past the middle turns it, and so does a quick push. A tap turns it as before.
 - `frostedSeriesInk` in `frosted_parts.dart`: the colour of a series, for a chart of your own.
 
 ### Changed
@@ -11,6 +13,10 @@
 - All texts of Frosted are now in the 30 languages of ui_core, such as "Quick actions", "Money in" and "Pull to
   refresh". Some of them were in English in every language. An app needs nothing but
   `RawWidgetsLocalizations.delegates`, and texts you give yourself still come first. It needs ui_core 3.24.0.
+- With `FrostedScaffold.maxWidth` the page is in the middle of the space beside a sidebar. It was at the sidebar, with
+  the empty space all on the other side.
+- Tab closes an open `FrostedMenu` or a `FrostedSelect` and goes on to the next control, and Shift+Tab goes back to the
+  button that opened it. Tab went round in the menu before.
 - Escape in a `FrostedSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a
   dialog for instance. It needs ui_core 3.24.0.
 - On a closed `FrostedSelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that starts
@@ -28,6 +34,10 @@
 - In a `FrostedSlider` Page Up and Page Down move the value by a tenth of the range, and Home and End go to the ends.
 - In a `RawToolbar` of ui_core the keyboard reaches the control after a `FrostedSlider`: Tab goes on to it. Before, it
   left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+- The buttons of a `FrostedButtonRow` that nearly fill the width fill it, such as in the footer of a page with a
+  `maxWidth` of 760. There 30 px were left on one side and 10 on the other.
 - No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
   palette. One that is like another is darker or lighter now, also when there are more than the theme has colours. It
   needs ui_core 3.24.0.

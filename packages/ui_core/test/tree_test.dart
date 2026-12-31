@@ -212,6 +212,47 @@ void main() {
     expect(_states.values.any((s) => s.contains(WidgetState.focused)), isFalse);
   });
 
+  testWidgets(
+    'a typed letter goes to the row in sight that starts with it, and '
+    'selects and opens nothing',
+    (tester) async {
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTraditional;
+      addTearDown(
+        () => FocusManager.instance.highlightStrategy =
+            FocusHighlightStrategy.automatic,
+      );
+      final c = _controller()..expand('test');
+      addTearDown(c.dispose);
+      await tester.pumpWidget(_tree(c));
+      Future<void> type(String letters) async {
+        for (final letter in letters.split('')) {
+          await tester.sendKeyEvent(
+            LogicalKeyboardKey(letter.toLowerCase().codeUnitAt(0)),
+            character: letter,
+          );
+          await tester.pump();
+        }
+        await tester.pump();
+      }
+
+      await _key(tester, LogicalKeyboardKey.tab);
+      expect(_lit('src'), isTrue);
+      await type('r');
+      expect(_lit('README.md'), isTrue);
+      await tester.pump(const Duration(seconds: 1));
+      await type('a');
+      expect(_lit('a_test.dart'), isTrue);
+      await tester.pump(const Duration(seconds: 1));
+      // "main.dart" is in a closed folder.
+      await type('m');
+      expect(_lit('a_test.dart'), isTrue);
+      expect(c.selected, isEmpty);
+      expect(c.isExpanded('src'), isFalse);
+      await tester.pump(const Duration(seconds: 1));
+    },
+  );
+
   testWidgets('right to left: Left steps in; a press on a folder opens it '
       'and selects it', (tester) async {
     final c = _controller();

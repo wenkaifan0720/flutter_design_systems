@@ -925,13 +925,14 @@ class _RenderButtonRow extends RenderBox
   double _gaps(int n) => _gap * math.max(0, n - 1);
 
   /// The width of each button: equal shares, or the smallest width a button needs when that is more. When even those
-  /// don't fit, all become narrower.
+  /// don't fit, all become narrower. In a wide window a share is at most [_cap], but where the row would then end a
+  /// little short of the edge, the shares grow to fill it.
   List<double> _widths(double given) {
     final kids = getChildrenAsList();
     final shares = math.max(kids.length, _columns ?? 0);
-    final width = _cap.isFinite
-        ? math.min(given, _cap * shares + _gaps(shares))
-        : given;
+    final width = given <= _cap * 1.25 * shares + _gaps(shares)
+        ? given
+        : _cap * shares + _gaps(shares);
     if (kids.isEmpty || !width.isFinite) {
       return [for (final c in kids) c.getMaxIntrinsicWidth(double.infinity)];
     }

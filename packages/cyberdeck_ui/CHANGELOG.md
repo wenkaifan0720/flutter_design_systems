@@ -4,6 +4,9 @@
 
 - The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
   don't have to import ui_core for it.
+- A finger or a mouse can push the thumb of a `CyberdeckSwitch` to the other side, also in a `CyberdeckSwitchListTile`.
+  Letting go past the middle turns it, and so does a quick push. A tap turns it as before.
+- `CyberdeckSwitchIndicator` has `onChanged`, so that a finger or a mouse can push the switch in a row of your own.
 
 ### Changed
 
@@ -24,6 +27,10 @@
   field does. They were 4 px further in, or 6 with a mouse.
 - In a `CyberdeckButtonGroup` the keyboard reaches the button after a search field, a slider or a segmented control:
   Tab goes on to it. Before, it left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+- The cross of a tag in a `CyberdeckTagInput` is a button of its own for a screen reader, with a name such as "Remove
+  Work". A finger hits it over 40 x 32 px and a mouse over 24 x 24. It was 14 x 14.
 - No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
   palette. In the ice palette the first two were the same. One that is like another is darker or lighter now, also when
   there are more than the theme has colours. It needs ui_core 3.24.0.

@@ -1,5 +1,9 @@
 ## 1.2.0
 
+### Added
+
+- A quick push turns a `OneSwitch`, also when it ends before the middle.
+
 ### Changed
 
 - Escape in an `OneSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a
@@ -13,6 +17,10 @@
 - `showOneDialog` no longer fails while the widget with the focus is being removed.
 - In a `OneToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before, it
   left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+- A finger hits the cross of a tag in a `OneTagInput` over 44 x 44 px, or 44 x 38 in one of several lines. It was 28 x
+  28.
 - No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
   palette. One that is like another is darker or lighter now, also when there are more than the theme has colours. It
   needs ui_core 3.24.0.

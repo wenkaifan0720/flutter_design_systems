@@ -183,7 +183,7 @@ mixin _EscapeCloses<T> on PopupRoute<T> {
 
 // The look's menus and its bottom sheet: timed by the theme's raise and leave (zero, at once).
 class _RaisedRoute<T> extends PopupRoute<T>
-    with _EscapeCloses<T>, RetroDesktopModalRoute<T> {
+    with _EscapeCloses<T>, RetroDesktopModalRoute<T>, RawMenuRoute<T> {
   _RaisedRoute({
     required this.carried,
     required this.builder,
@@ -204,6 +204,10 @@ class _RaisedRoute<T> extends PopupRoute<T>
   final bool modal;
   @override
   bool get listsAsModal => modal;
+
+  // Tab stays in a window; it leaves a menu.
+  @override
+  bool get tabCloses => !modal;
   @override
   final bool escapeDismissible;
   final String label;
@@ -233,7 +237,7 @@ class _RaisedRoute<T> extends PopupRoute<T>
     Animation<double> secondaryAnimation,
   ) => carried.wrap(
     FocusTraversalGroup(
-      policy: ReadingOrderTraversalPolicy(
+      policy: RawReadingOrderTraversalPolicy(
         requestFocusCallback: FocusTraversalGroup.maybeOf(context)
             ?.requestFocusCallback,
       ),
@@ -290,7 +294,7 @@ class _RaisedDialogRoute<T> extends RawModalDialogRoute<T>
          builder: (context, details) {
            final page = carried.wrap(
              FocusTraversalGroup(
-               policy: ReadingOrderTraversalPolicy(
+               policy: RawReadingOrderTraversalPolicy(
                  requestFocusCallback: FocusTraversalGroup.maybeOf(context)
                      ?.requestFocusCallback,
                ),
@@ -346,7 +350,7 @@ class _RaisedSheetRoute<T> extends RawBottomSheetRoute<T>
          ),
          builder: (context, details) => carried.wrap(
            FocusTraversalGroup(
-             policy: ReadingOrderTraversalPolicy(
+             policy: RawReadingOrderTraversalPolicy(
                requestFocusCallback: FocusTraversalGroup.maybeOf(context)
                    ?.requestFocusCallback,
              ),
