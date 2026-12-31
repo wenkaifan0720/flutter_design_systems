@@ -22,16 +22,12 @@ import 'package:flutter_test/flutter_test.dart';
 /// bar, and that a field keeps its focus and its text.
 ///
 /// [app] puts a home page in the design system's app. [page] builds a page
-/// round a body, and [overTabBar] the same above a tab bar; the page must not
-/// scroll by itself. [field] is a text field.
+/// round a body that doesn't scroll by itself, and [overTabBar] the same above a
+/// tab bar, or beside its navigation in a wide window. [footerPage] builds one
+/// that scrolls, with a footer. The [field] and the footer can be up to
+/// [clearance] above the keyboard.
 ///
-/// [footerPage] builds a page that scrolls, with a footer; null if there is
-/// none. The field and the footer can be up to [clearance] above the keyboard.
-///
-/// Tab must go through a long page to its end before it goes to what is below
-/// it. An app does this with a `RawReadingOrderTraversalPolicy`. This is also
-/// tested in a wide window, where [overTabBar] can have its navigation beside
-/// the page.
+/// Tab must go through a long page to its end before what is below it.
 void testPageKeyboard({
   required Widget Function(Widget home) app,
   required Widget Function(Widget body) page,

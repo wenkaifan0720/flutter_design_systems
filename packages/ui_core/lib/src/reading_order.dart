@@ -9,14 +9,10 @@ import 'focus_in_view.dart';
 /// The order in which Tab goes through a page: from top to bottom in the
 /// reading direction, and through a scroll view to its end before it goes on.
 ///
-/// Flutter's [ReadingOrderTraversalPolicy] goes by where a control is now. In a
-/// long form with a button below it, Tab goes from the last field in view to
-/// the button, and then to the fields that are scrolled away. This one goes to
-/// the button last. Of two lists beside each other it finishes the first before
-/// it goes to the second.
-///
-/// What lies over a scroll view comes before it at the top, like a bar, and
-/// after it at the bottom, like a footer or a round button.
+/// With Flutter's [ReadingOrderTraversalPolicy], Tab goes from the last field in
+/// view to the button below a long form, and only then to the fields that are
+/// scrolled away. Here the button comes last. A bar over the top of a scroll
+/// view comes before it, a footer after it.
 ///
 /// Put it round the pages of the app:
 ///
