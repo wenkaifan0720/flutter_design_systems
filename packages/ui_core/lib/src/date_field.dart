@@ -1206,7 +1206,7 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
       _set(type, null);
     } else if (key == LogicalKeyboardKey.enter ||
         key == LogicalKeyboardKey.numpadEnter) {
-      _done();
+      if (event is KeyDownEvent) _done();
     } else {
       final character = event.character;
       if (character == null || character.isEmpty) {

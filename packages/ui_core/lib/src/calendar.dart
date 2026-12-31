@@ -1400,7 +1400,7 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
     } else if (key == LogicalKeyboardKey.enter ||
         key == LogicalKeyboardKey.numpadEnter ||
         key == LogicalKeyboardKey.space) {
-      _select(day);
+      if (event is KeyDownEvent) _select(day);
     } else {
       return KeyEventResult.ignored;
     }

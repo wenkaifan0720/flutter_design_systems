@@ -28,7 +28,9 @@ ui_core splits the work in two:
 Do not rebuild what ui_core carries: a hand-rolled `FocusableActionDetector`
 or `GestureDetector` button misses the semantics, the focus-visible rule, the
 press-inside-a-scroll rule and the tap-target floor that `RawButton` and
-`RawTapTargetPadding` already hold, and the checks will find it.
+`RawTapTargetPadding` already hold, and the checks will find it. Where a
+control does need a detector of its own, give it a `RawPressAction` for its
+`ActivateIntent`, so that Space or Enter held down presses it once.
 
 To install the skill, copy this folder into the project's `.claude/skills/`
 (or `~/.claude/skills/` for every project). The app takes:

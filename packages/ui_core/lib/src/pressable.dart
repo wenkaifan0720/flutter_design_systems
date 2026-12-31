@@ -35,6 +35,7 @@ import 'internal/row_actions.dart';
 import 'internal/semantics_proxy.dart';
 import 'menu_semantics.dart';
 import 'navigation_group.dart' show RawNavigationItemDetails;
+import 'press_action.dart';
 import 'press_reach.dart';
 import 'tap_target.dart' show RawTapTargets;
 import 'upper_case.dart';
@@ -1011,10 +1012,9 @@ class RawButtonState extends State<RawButton> {
   /// The press of a busy control: it does nothing.
   void _wait() {}
 
-  Object? _activate(Intent _) {
-    _press();
-    return null;
-  }
+  // A held key presses once.
+  late final _onKey = RawPressAction<ActivateIntent>(_press),
+      _onButtonKey = RawPressAction<ButtonActivateIntent>(_press);
 
   @override
   Widget build(BuildContext context) {
@@ -1112,10 +1112,8 @@ class RawButtonState extends State<RawButton> {
       // between the control and one inside it.
       onFocusChange: (_) => _focusMoved(),
       actions: {
-        ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: _activate),
-        ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
-          onInvoke: _activate,
-        ),
+        ActivateIntent: _onKey,
+        ButtonActivateIntent: _onButtonKey,
         ...?widget.actions,
       },
       child: node,

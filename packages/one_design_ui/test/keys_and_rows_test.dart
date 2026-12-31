@@ -1,5 +1,6 @@
 // Letters typed in a menu, the slider's keys, and what a screen reader can do with a row.
 import 'package:one_design_ui/one_design_ui.dart';
+import 'package:ui_core_test/held_keys.dart';
 import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/slider_keys.dart';
@@ -61,6 +62,31 @@ void main() {
           OneProgressBar(value: value, semanticLabel: label),
       'a ring': (value, label) =>
           OneProgressRing(value: value, semanticLabel: label),
+    },
+  );
+
+  testHeldKeys(
+    app: app,
+    once: {
+      'button': (act) => OneButton(onPressed: act, child: const Text('Send')),
+      'checkbox': (act) => OneCheckbox(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'switch': (act) => OneSwitch(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'row': (act) => OneListTile(title: const Text('Letters'), onTap: act),
+    },
+    again: {
+      'number field': (act) => OneNumberField(
+        value: 2,
+        onChanged: (_) => act(),
+        semanticLabel: 'Guests',
+      ),
     },
   );
 }

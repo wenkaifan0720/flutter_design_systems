@@ -1,5 +1,6 @@
 // Letters typed in a menu, the slider's keys, and what a screen reader can do with a row.
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+import 'package:ui_core_test/held_keys.dart';
 import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/slider_keys.dart';
@@ -73,6 +74,33 @@ void main() {
       'a ring': (value, label) => NeumorphicCircularProgressIndicator(
         value: value,
         semanticLabel: label,
+      ),
+    },
+  );
+
+  testHeldKeys(
+    app: app,
+    once: {
+      'button': (act) =>
+          NeumorphicButton(onPressed: act, child: const Text('Send')),
+      'checkbox': (act) => NeumorphicCheckbox(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'switch': (act) => NeumorphicSwitch(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'row': (act) =>
+          NeumorphicListTile(title: const Text('Letters'), onPressed: act),
+    },
+    again: {
+      'number field': (act) => NeumorphicNumberField(
+        value: 2,
+        onChanged: (_) => act(),
+        labelText: 'Guests',
       ),
     },
   );

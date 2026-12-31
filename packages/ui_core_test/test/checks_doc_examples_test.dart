@@ -21,6 +21,7 @@ import 'package:ui_core_test/field_line.dart';
 import 'package:ui_core_test/field_menu.dart';
 import 'package:ui_core_test/figures.dart';
 import 'package:ui_core_test/guidelines.dart';
+import 'package:ui_core_test/held_keys.dart';
 import 'package:ui_core_test/hint.dart';
 import 'package:ui_core_test/key_signs.dart';
 import 'package:ui_core_test/loops_rest.dart';
@@ -1346,6 +1347,22 @@ class PlannerSlider extends StatelessWidget {
   Widget build(BuildContext context) => Text('$value of $max');
 }
 
+/// The held_keys library's example.
+void _heldKeys() {
+  testHeldKeys(
+    app: (home) => PlannerApp(home: home),
+    once: {
+      'button': (act) =>
+          PlannerButton(onPressed: act, child: const Text('Send')),
+      'switch': (act) => PlannerSwitch(value: true, onChanged: (_) => act()),
+    },
+    again: {
+      'number field': (act) =>
+          PlannerNumberField(value: 2, min: 1, max: 9, onChanged: (_) => act()),
+    },
+  );
+}
+
 /// The slider_keys library's example.
 void _sliderKeys() {
   testSliderKeys(
@@ -2352,6 +2369,7 @@ void main() {
     expect(_menuRoles, isNotNull);
     expect(_typedLetters, isNotNull);
     expect(_listKeys, isNotNull);
+    expect(_heldKeys, isNotNull);
     expect(_sliderKeys, isNotNull);
     expect(_progressBars, isNotNull);
     expect(_rowMoves, isNotNull);

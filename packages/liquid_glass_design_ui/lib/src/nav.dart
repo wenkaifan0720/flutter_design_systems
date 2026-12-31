@@ -41,6 +41,7 @@ import 'package:ui_core/ui_core.dart'
         RawLoop,
         RawPageItem,
         RawPageWindow,
+        RawPressAction,
         RawSwipeAction,
         RawSwipeActionDetails,
         RawSwipeActions,
@@ -3330,14 +3331,7 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
           focusNode: _node,
           mouseCursor: on ? SystemMouseCursors.click : MouseCursor.defer,
           onShowFocusHighlight: (v) => setState(() => _focused = v),
-          actions: {
-            ActivateIntent: CallbackAction<ActivateIntent>(
-              onInvoke: (_) {
-                _choose();
-                return null;
-              },
-            ),
-          },
+          actions: {ActivateIntent: RawPressAction<ActivateIntent>(_choose)},
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTapDown: fades ? (_) => _hold(true) : null,
@@ -3937,8 +3931,8 @@ class _ColumnRowState<T> extends State<_ColumnRow<T>> {
           mouseCursor: on ? SystemMouseCursors.click : MouseCursor.defer,
           onShowFocusHighlight: (v) => setState(() => _focused = v),
           actions: {
-            ActivateIntent: CallbackAction<ActivateIntent>(
-              onInvoke: (_) => w.onChosen?.call(),
+            ActivateIntent: RawPressAction<ActivateIntent>(
+              () => w.onChosen?.call(),
             ),
           },
           child: GestureDetector(

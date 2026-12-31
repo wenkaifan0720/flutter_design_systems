@@ -9,6 +9,9 @@
   fade.
 - `RawRadioButton` is Flutter's `RawRadio` for a design system: its builder gets the states to draw, with `focused` only
   while the focus should show, so after a key and not after a click.
+- `RawPressAction` is the action for a control that you build with a `FocusableActionDetector` of your own: Space or
+  Enter presses it once, however long the key is held.
+- `RawStepButtons` round the plus and the minus of a stepper lets them go on while the key is held.
 
 ### Fixed
 
@@ -19,6 +22,10 @@
 - In a browser blurred glass is drawn with fewer programs for the graphics card, so that a page with it opens a little
   sooner. Where a page ends between two pixels, the last line of glass that reaches past it no longer changes when the
   glass comes to rest.
+- Space or Enter held down presses a `RawButton` once, as in an app on a Mac. It pressed it again with each repeat of
+  the key, so that a form could be sent ten times. The same goes for a day of a `RawCalendarDatePicker`, a node of a
+  `RawTree`, a row of a `RawDataTable` and Enter in a `RawDateField`. A key that is still down as a dialog opens doesn't
+  press the dialog's button either. The arrow keys go on while they are held, as before.
 
 ## 3.24.0
 

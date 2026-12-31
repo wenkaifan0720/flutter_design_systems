@@ -1,5 +1,6 @@
 // The slider's keys, and what a screen reader can do with a row.
 import 'package:carbon_ui/carbon_ui.dart';
+import 'package:ui_core_test/held_keys.dart';
 import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/slider_keys.dart';
@@ -51,6 +52,32 @@ void main() {
       'a bar': (value, label) => CarbonProgressBar(value: value, label: label),
       'a ring': (value, label) =>
           CarbonSpinner(value: value, semanticLabel: label),
+    },
+  );
+
+  testHeldKeys(
+    app: app,
+    once: {
+      'button': (act) =>
+          CarbonButton(onPressed: act, child: const Text('Send')),
+      'checkbox': (act) => CarbonCheckbox(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'switch': (act) => CarbonSwitch(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'row': (act) => CarbonListTile(title: const Text('Letters'), onTap: act),
+    },
+    again: {
+      'number field': (act) => CarbonNumberField(
+        value: 2,
+        onChanged: (_) => act(),
+        semanticLabel: 'Guests',
+      ),
     },
   );
 }

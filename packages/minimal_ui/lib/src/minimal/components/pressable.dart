@@ -259,6 +259,8 @@ class _MinimalPressableState extends State<MinimalPressable> {
   bool _hover = false;
   bool _focus = false;
 
+  void _press() => widget.onPressed?.call();
+
   void _setDown(bool down) {
     if (_down != down) setState(() => _down = down);
   }
@@ -359,22 +361,14 @@ class _MinimalPressableState extends State<MinimalPressable> {
                 : SystemMouseCursors.basic,
             onFocusChange: _shown.onFocusChange,
             actions: <Type, Action<Intent>>{
-              ActivateIntent: CallbackAction<ActivateIntent>(
-                onInvoke: (_) {
-                  widget.onPressed?.call();
-                  return null;
-                },
-              ),
+              ActivateIntent: RawPressAction<ActivateIntent>(_press),
               // In a browser Enter is a button's press alone
               // (ButtonActivateIntent), as on the web: a button, a toggle
               // button or a link takes it; a checkbox or a radio keeps to
               // Space.
               if (widget.checked == null)
-                ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
-                  onInvoke: (_) {
-                    widget.onPressed?.call();
-                    return null;
-                  },
+                ButtonActivateIntent: RawPressAction<ButtonActivateIntent>(
+                  _press,
                 ),
             },
             child: GestureDetector(

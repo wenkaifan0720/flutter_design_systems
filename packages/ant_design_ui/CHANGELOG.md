@@ -7,6 +7,8 @@
   text; it had the new colour at once, and white on white it couldn't be seen.
 - Enter in an `AntAutoComplete` or an `AntMultiSelect` chooses an option and leaves the focus in the field, so that you
   can type the next one. The field lost the focus and the keyboard.
+- Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
+  again with each repeat of the key, so that a form could be sent ten times.
 
 ## 1.4.0
 

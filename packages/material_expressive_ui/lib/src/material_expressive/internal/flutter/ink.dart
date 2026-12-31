@@ -13,8 +13,9 @@
 // [inkControllerOf] and [debugCheckHasInkLayer] stand for `Material.of` and
 // `debugCheckHasMaterial`; the colours and splash an ink response falls back
 // to are those of Material's default light `ThemeData`; the sparkle's centre
-// tweens as an [Offset]; [InkResponse.showsFocus] is new; [InkWell] and the
-// doc examples that name Material's buttons are left out. Not exported.
+// tweens as an [Offset]; [InkResponse.showsFocus] is new; Enter or Space held
+// down presses once; [InkWell] and the doc examples that name Material's
+// buttons are left out. Not exported.
 library;
 
 // The copy keeps Flutter's code as written, under Flutter's lints.
@@ -29,6 +30,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPressAction;
 
 // ---- The ink layer: Material(type: MaterialType.transparency) ----
 
@@ -1288,9 +1290,11 @@ class _InkResponseState extends State<_InkResponseStateWidget>
   final Map<_HighlightType, InkHighlight?> _highlights =
       <_HighlightType, InkHighlight?>{};
   late final Map<Type, Action<Intent>> _actionMap = <Type, Action<Intent>>{
-    ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: activateOnIntent),
-    ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
-      onInvoke: activateOnIntent,
+    ActivateIntent: RawPressAction<ActivateIntent>(
+      () => activateOnIntent(null),
+    ),
+    ButtonActivateIntent: RawPressAction<ButtonActivateIntent>(
+      () => activateOnIntent(null),
     ),
   };
   WidgetStatesController? internalStatesController;

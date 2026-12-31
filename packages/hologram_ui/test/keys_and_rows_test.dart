@@ -1,5 +1,6 @@
 // Letters typed in a menu, the slider's keys, and what a screen reader can do with a row.
 import 'package:hologram_ui/hologram_ui.dart';
+import 'package:ui_core_test/held_keys.dart';
 import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/slider_keys.dart';
@@ -63,6 +64,32 @@ void main() {
           HologramProgress(value: value, semanticLabel: label),
       'a ring': (value, label) =>
           HologramSpinner(value: value, semanticLabel: label),
+    },
+  );
+
+  testHeldKeys(
+    app: app,
+    once: {
+      'button': (act) =>
+          HologramButton(onPressed: act, child: const Text('Send')),
+      'checkbox': (act) => HologramCheckbox(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'switch': (act) => HologramSwitch(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'row': (act) => HologramListRow(title: const Text('Letters'), onTap: act),
+    },
+    again: {
+      'number field': (act) => HologramNumberField(
+        value: 2,
+        onChanged: (_) => act(),
+        semanticLabel: 'Guests',
+      ),
     },
   );
 }

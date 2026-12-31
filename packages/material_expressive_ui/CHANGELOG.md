@@ -10,6 +10,9 @@
   focus moved on.
 - The list of an `ExpressiveMultiSelect` opens and closes with a movement, as that of an `ExpressiveCombobox` does. It
   was there and gone at once.
+- Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
+  again with each repeat of the key, so that a form could be sent ten times. The plus and the minus of
+  `ExpressiveNumberField` go on while the key is held.
 
 ## 5.8.0
 

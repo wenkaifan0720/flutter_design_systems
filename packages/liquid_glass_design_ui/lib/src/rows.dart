@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart' show SemanticsRole;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPressAction;
 
 import 'hover.dart' show presentsAsDesktop, presentsAsPhone;
 import 'run.dart';
@@ -350,9 +351,7 @@ class _GlassRowState extends State<GlassRow> {
             SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
           },
           actions: {
-            ActivateIntent: CallbackAction<ActivateIntent>(
-              onInvoke: (_) => tap?.call(),
-            ),
+            ActivateIntent: RawPressAction<ActivateIntent>(() => tap?.call()),
           },
           onFocusChange: (on) => _in?._focused(this, on),
           child: widget.child,

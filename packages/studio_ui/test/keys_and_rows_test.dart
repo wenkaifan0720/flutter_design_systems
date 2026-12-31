@@ -1,5 +1,6 @@
 // Letters typed in a menu, the slider's keys, and what a screen reader can do with a row.
 import 'package:studio_ui/studio_ui.dart';
+import 'package:ui_core_test/held_keys.dart';
 import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/slider_keys.dart';
@@ -65,6 +66,31 @@ void main() {
           StudioProgressBar(value: value, semanticLabel: label),
       'a ring': (value, label) =>
           StudioLampRing(lit: value, semanticLabel: label),
+    },
+  );
+
+  testHeldKeys(
+    app: app,
+    once: {
+      'button': (act) => StudioButton(const Text('Send'), onPressed: act),
+      'checkbox': (act) => StudioCheckbox(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'switch': (act) => StudioSwitch(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'row': (act) => StudioListTile(title: const Text('Letters'), onTap: act),
+    },
+    again: {
+      'stepper': (act) => StudioStepper(
+        value: 2,
+        onChanged: (_) => act(),
+        semanticLabel: 'Guests',
+      ),
     },
   );
 }

@@ -11,6 +11,8 @@
   the focus moved on.
 - The list of a `HologramCombobox` and of a `HologramTagInput` opens and closes with a movement, as that of a
   `HologramSelect` does. It was there and gone at once.
+- Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
+  again with each repeat of the key, so that a form could be sent ten times.
 
 ## 5.10.0
 

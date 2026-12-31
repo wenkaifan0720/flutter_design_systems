@@ -1,5 +1,6 @@
 // Letters typed in a menu, the slider's keys, and what a screen reader can do with a row.
 import 'package:keycap_ui/keycap_ui.dart';
+import 'package:ui_core_test/held_keys.dart';
 import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/slider_keys.dart';
@@ -63,6 +64,32 @@ void main() {
           KeycapProgressBar(value: value, semanticLabel: label),
       'a ring': (value, label) =>
           KeycapSpinner(value: value, semanticLabel: label),
+    },
+  );
+
+  testHeldKeys(
+    app: app,
+    once: {
+      'button': (act) =>
+          KeycapButton(onPressed: act, child: const Text('Send')),
+      'checkbox': (act) => KeycapCheckbox(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'switch': (act) => KeycapSwitch(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'row': (act) => KeycapListTile(title: const Text('Letters'), onTap: act),
+    },
+    again: {
+      'stepper': (act) => KeycapStepper(
+        value: 2,
+        onChanged: (_) => act(),
+        semanticLabel: 'Guests',
+      ),
     },
   );
 }
