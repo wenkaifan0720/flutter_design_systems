@@ -6,6 +6,8 @@
   field on the page has it. The button that opened it then gets the focus, so that Tab goes on from there.
 - When Escape closes a menu, a dialog or a sheet that a finger or a mouse opened with a `RawButton`, that button gets
   the focus. Nothing had it, and Tab began at the top of the page. This also works for a `PopupRoute` of your own.
+- A press on the field of a `RawCombobox` or a `RawTagInput` opens its list again after Escape or a choice closed it.
+  While the field kept the focus, only typing and the arrow keys did.
 
 ## 3.22.0
 

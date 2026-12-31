@@ -602,13 +602,15 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
                   ): () =>
                       _remove(index),
                 },
-          child: widget.tagBuilder(
-            context,
-            value,
-            RawTagDetails(
-              focused: _focusedTag == index,
-              onDeleted: () => _remove(index),
-              index: index,
+          child: _keys.notPressed(
+            widget.tagBuilder(
+              context,
+              value,
+              RawTagDetails(
+                focused: _focusedTag == index,
+                onDeleted: () => _remove(index),
+                index: index,
+              ),
             ),
           ),
         ),
@@ -745,7 +747,9 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
           // reach a touch target's size where no tag stands.
           return Semantics(
             explicitChildNodes: true,
-            child: words == null ? laid : RawFieldWordsRoom(child: laid),
+            child: _keys.pressed(
+              words == null ? laid : RawFieldWordsRoom(child: laid),
+            ),
           );
         },
         // A pick in the list is a press in a popover the field is in, which
