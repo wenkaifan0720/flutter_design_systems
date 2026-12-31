@@ -22,6 +22,7 @@
 - **A segmented control chooses the segment the press is let go on.** Pressed on one and dragged to another, it chose none.
 - **With a Mac's sizes a stepper held with the mouse steps as a Mac's**: at once, again after half a second, then ten times a second.
 - **With a Mac's sizes a switch pressed with the mouse and let go beside it stays as it was.** It turned.
+- **On a Mac and an iPad Command-Period closes a sheet, a popover and a menu and cancels an alert**, as Escape does.
 
 ## 1.1.0
 

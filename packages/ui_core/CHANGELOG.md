@@ -2,7 +2,7 @@
 
 - In a browser the processor painted a part of a `RawArrivingText` anew in every frame while its words arrived, which is
   slow on a phone. Now the graphics chip draws all of it.
-- On macOS and iOS Command-Period closes a dialog, a sheet and an image viewer as Escape does.
+- On macOS and iOS Command-Period closes a dialog, a sheet, a popover, a menu and an image viewer as Escape does.
 
 ## 3.22.0
 
