@@ -1,5 +1,12 @@
 ## 5.12.0
 
+### Changed
+
+- `CarbonMotion.page` also sets the duration and the curve of a `CarbonPageRoute` and a `CarbonPage`; with
+  `CarbonMotion.off` a new page is there at once. A page took 300 ms to open and 260 ms to close whatever the theme
+  said. It now takes 240 ms, Carbon's `duration-moderate-02`, unless the theme says otherwise.
+- With Reduce Motion a `CarbonPage` fades within 100 ms, as a `CarbonPageRoute` does.
+
 ## 5.11.0
 
 ### Added

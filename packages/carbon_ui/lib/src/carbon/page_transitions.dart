@@ -1,8 +1,6 @@
 /// How one page changes to the next.
 library;
 
-import 'dart:math' as math;
-
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -10,6 +8,9 @@ import 'theme.dart';
 
 /// Carbon's animation from one page to the next, for a `PageTransitionsTheme`: the background covers the old page, then
 /// the new one fades in. When animations are off it only fades.
+///
+/// Its curve is that of [CarbonMotion.page] in the theme. In a [CarbonPageRoute] and a [CarbonPage] its duration is too;
+/// in a route of Material it is always 240 ms.
 ///
 /// ```dart
 /// ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: carbonPageTransitions))
@@ -27,10 +28,11 @@ class CarbonPageTransitionsBuilder extends PageTransitionsBuilder {
   static const double backgroundShare = 0.35;
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 300);
+  Duration get transitionDuration => _timeOf(CarbonMotion.standard.page);
 
   @override
-  Duration get reverseTransitionDuration => const Duration(milliseconds: 260);
+  Duration get reverseTransitionDuration =>
+      _timeOf(CarbonMotion.standard.page, back: true);
 
   @override
   Widget buildTransitions<T>(
@@ -65,18 +67,21 @@ const Map<TargetPlatform, PageTransitionsBuilder> carbonPageTransitions = {
   TargetPlatform.windows: CarbonPageTransitionsBuilder(),
 };
 
-// A critically damped spring's way from 0 to 1, as a curve over the
-// route's fixed duration: no overshoot, settled by the end.
-class _SpringCurve extends Curve {
-  const _SpringCurve(this.omega);
+// How long a page takes to come, or to go [back].
+Duration _timeOf(RawMotion page, {bool back = false}) => switch (page) {
+  RawTimedMotion(:final reverseDuration?) when back => reverseDuration,
+  _ => RawMotion.durationOf(page),
+};
 
-  final double omega;
-
-  double _x(double t) => 1 - (1 + omega * t) * math.exp(-omega * t);
-
-  @override
-  double transformInternal(double t) => _x(t) / _x(1);
-}
+// The theme's motion for the pages of [navigator]. A route asks for it as it comes and goes, so the navigator doesn't
+// rebuild with the theme.
+RawMotion _pageMotion(NavigatorState? navigator) =>
+    (navigator?.context
+                .findAncestorWidgetOfExactType<CarbonTheme>()
+                ?.data
+                .motion ??
+            CarbonMotion.standard)
+        .page;
 
 class _PageSettle extends StatefulWidget {
   const _PageSettle({
@@ -94,23 +99,34 @@ class _PageSettle extends StatefulWidget {
 }
 
 class _PageSettleState extends State<_PageSettle> {
-  // ω 8 over 0.3 s: settled by the end, never past it.
-  static const _curve = _SpringCurve(8);
+  RawMotion? _motion;
+  late CurvedAnimation _travel;
 
-  late CurvedAnimation _travel = _curved(widget.animation);
-
-  CurvedAnimation _curved(Animation<double> parent) => CurvedAnimation(
-    parent: parent,
-    curve: _curve,
-    reverseCurve: _curve.flipped,
+  CurvedAnimation _curved(RawMotion motion) => CurvedAnimation(
+    parent: widget.animation,
+    curve: RawMotion.curveOf(motion),
+    reverseCurve: switch (motion) {
+      RawTimedMotion(:final reverseCurve) => reverseCurve,
+      _ => null,
+    },
   );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final motion = CarbonTheme.of(context).motion.page;
+    if (motion == _motion) return;
+    if (_motion != null) _travel.dispose();
+    _motion = motion;
+    _travel = _curved(motion);
+  }
 
   @override
   void didUpdateWidget(_PageSettle old) {
     super.didUpdateWidget(old);
     if (old.animation != widget.animation) {
       _travel.dispose();
-      _travel = _curved(widget.animation);
+      _travel = _curved(_motion!);
     }
   }
 
@@ -193,9 +209,16 @@ class CarbonPageRoute<T> extends RawPageRoute<T> {
     super.requestFocus,
     super.barrierDismissible,
   }) : super(transitionsBuilder: const CarbonPageTransitionsBuilder());
+
+  @override
+  Duration get motionDuration => _timeOf(_pageMotion(navigator));
+
+  @override
+  Duration get reverseMotionDuration =>
+      _timeOf(_pageMotion(navigator), back: true);
 }
 
-class _CarbonPageRoute<T> extends PageRoute<T> {
+class _CarbonPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
   _CarbonPageRoute(CarbonPage<T> page) : super(settings: page);
 
   static const _builder = CarbonPageTransitionsBuilder();
@@ -210,10 +233,11 @@ class _CarbonPageRoute<T> extends PageRoute<T> {
   bool get maintainState => true;
 
   @override
-  Duration get transitionDuration => _builder.transitionDuration;
+  Duration get motionDuration => _timeOf(_pageMotion(navigator));
 
   @override
-  Duration get reverseTransitionDuration => _builder.reverseTransitionDuration;
+  Duration get reverseMotionDuration =>
+      _timeOf(_pageMotion(navigator), back: true);
 
   @override
   Widget buildPage(
