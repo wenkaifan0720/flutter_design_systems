@@ -1157,26 +1157,31 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
             'Hold one: the days go by, slowly at first.',
             (photo) => _card(
               look,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Column(
+                spacing: 14,
                 children: [
-                  for (final by in const [-1, 1]) ...[
-                    if (by == 1)
-                      Text(
-                        'Day $_day',
-                        style: const TextStyle(
-                          fontFeatures: [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    GlassButton(
-                      onPressed: _day + by < 1 || _day + by > 365
-                          ? null
-                          : () => setState(() => _day += by),
-                      repeats: true,
-                      brightness: b,
-                      child: Text(by < 0 ? 'Earlier' : 'Later'),
+                  Text(
+                    'Day $_day',
+                    style: const TextStyle(
+                      fontFeatures: [FontFeature.tabularFigures()],
                     ),
-                  ],
+                  ),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      for (final by in const [-1, 1])
+                        GlassButton(
+                          onPressed: _day + by < 1 || _day + by > 365
+                              ? null
+                              : () => setState(() => _day += by),
+                          repeats: true,
+                          brightness: b,
+                          child: Text(by < 0 ? 'Earlier' : 'Later'),
+                        ),
+                    ],
+                  ),
                 ],
               ),
               padding: const EdgeInsets.all(22),
