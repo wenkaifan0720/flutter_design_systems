@@ -9,7 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawBoard, RawDateField, RawDateTimeField, RawTimeField;
+    show RawBoard, RawDateField, RawDateTimeField, RawTagInput, RawTimeField;
 
 import 'screen.dart';
 import 'walk.dart' show pageFaults;
@@ -285,6 +285,14 @@ class DrawnPage {
           field = true;
         }
       }
+      // The entry of a tag input has the room that the tags leave. Without tags
+      // it is measured by its field, which is as high as any other.
+      if (data.flagsCollection.isTextField) {
+        if (_tagInput(under.first) case (final input, final tags)?) {
+          if (tags) continue;
+          box = _placed(input.renderObject! as RenderBox);
+        }
+      }
       // What scrolls is not at rest under a bar that floats, and may get fainter
       // there.
       if (_scrolls(node, scrolls) &&
@@ -442,6 +450,18 @@ Element? _typedField(Element element) {
     return true;
   });
   return field;
+}
+
+// The tag input that [element] is a part of, and whether it has tags.
+(Element, bool)? _tagInput(Element element) {
+  (Element, bool)? input;
+  element.visitAncestorElements((up) {
+    if (up.widget case RawTagInput(:final values)) {
+      input = (up, values.isNotEmpty);
+    }
+    return input == null;
+  });
+  return input;
 }
 
 bool _onBoard(Element element) {
