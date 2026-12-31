@@ -72,6 +72,8 @@
   comes out of that glass or goes into it, the words of a `GlassBarStatus` change through each other, and the title glides to its new place.
   They stood there at once. Nothing to do in your app; with no animations they still do.
 - **A menu whose row changes the bar folds into what takes its button's place**, as Select in a ··· menu, into Done. The menu was gone at once.
+- **What lies on a button that other glass comes out of blurs once on the way, as Apple's does.** Tapped with a finger, a button that stood just
+  within its `GlassGroup`'s reach was sharp again for a moment half-way, which looked like a flash.
 - **An icon that becomes another one on a bar's button turns into it by itself**, as SF Symbols replace each other. It took a `GlassSwap`.
 - **A page opened while a bar's menu still folds up turns the bar's buttons into its own**, as any other does. They stood still, with an error in
   the console.
