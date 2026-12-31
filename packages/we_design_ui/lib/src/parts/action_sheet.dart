@@ -310,7 +310,8 @@ Future<void> showWeActionSheet({
         : PageRouteBuilder<WeSheetAction>(
             opaque: false,
             transitionDuration: Duration.zero,
-            reverseTransitionDuration: Duration.zero,
+            // The menu in it fades out in this time.
+            reverseTransitionDuration: weQuick,
             pageBuilder: (context, _, _) => dressed(
               _ActionMenu(
                 actions: actions,

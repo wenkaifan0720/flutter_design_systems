@@ -1,3 +1,10 @@
+## 1.2.0
+
+### Fixed
+
+- In a wide window an action sheet fades out when it closes. It was gone at once.
+- On a phone the whole page of a command palette fades in and out. Only its text did.
+
 ## 1.1.0
 
 ### Added
