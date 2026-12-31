@@ -94,8 +94,11 @@ void _expectMatrix(Map<String, (Size, Uint8List)> looks) {
   }
 }
 
-WidgetStatesController _with(WidgetState state) =>
-    WidgetStatesController({state});
+WidgetStatesController _with(WidgetState state) {
+  final controller = WidgetStatesController({state});
+  addTearDown(controller.dispose);
+  return controller;
+}
 
 void main() {
   for (final brightness in Brightness.values) {

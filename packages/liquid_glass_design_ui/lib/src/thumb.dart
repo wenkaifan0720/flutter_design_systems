@@ -587,7 +587,7 @@ class _Track extends StatelessWidget {
 
 /// A finger on [child] moves the thumb.
 class _Pulled extends StatelessWidget {
-  const _Pulled({required this.pull, required this.child});
+  const _Pulled({super.key, required this.pull, required this.child});
   final void Function(LensPull pull)? pull;
   final Widget child;
 
@@ -688,6 +688,10 @@ class _GlassSwitchState extends State<GlassSwitch>
   double? _base, _from; // the thumb is held: where it was, and the finger
   double? _far; // a pull has begun: from where the finger has to go over to turn the switch
   bool _turned = false;
+  // A mouse that went down on it is beside it now, seen from its place. A finger is never let go of.
+  bool _beside = false;
+  final _place = GlobalKey();
+  LensPull? _pull;
   // Drawn as a Mac's, which a pull turns as it passes the middle, and the share of its points it is drawn at.
   bool _mac = false;
   double _by = 1;
@@ -774,12 +778,18 @@ class _GlassSwitchState extends State<GlassSwitch>
     _from = at.dx;
     _far = null;
     _turned = false;
+    _beside = false;
     _motion.lift();
   }
 
   void _move(Offset at) {
     final room = _motion.room!, base = _base;
     if (base == null) return;
+    final box = _place.currentContext?.findRenderObject();
+    _beside =
+        _pull?.kind == PointerDeviceKind.mouse &&
+        box is RenderBox &&
+        !box.size.contains(at);
     final x = base + at.dx - _from!,
         first = room.middle(room.rtl ? 1 : 0),
         last = room.middle(room.rtl ? 0 : 1);
@@ -823,9 +833,10 @@ class _GlassSwitchState extends State<GlassSwitch>
     if (_base == null) return;
     _base = null;
     if (_mac) {
-      // A click turns a Mac's; a pull leaves it on the side it is let go on.
-      if (_far == null) _tick();
-      _turn(_far == null ? !_on : _on);
+      // A click turns a Mac's; a pull leaves it on the side it is let go on, and a press let go beside it leaves it as it was.
+      final click = _far == null && !_beside;
+      if (click) _tick();
+      _turn(click ? !_on : _on);
     } else {
       // Where it wasn't pulled over, any touch turns it.
       if (!_turned) _tick();
@@ -870,9 +881,10 @@ class _GlassSwitchState extends State<GlassSwitch>
         by: Sizes.of(context).track.toggle,
         child: RepaintBoundary(
           child: _Pulled(
+            key: _place,
             pull: change == null
                 ? null
-                : (r) => r
+                : (r) => (_pull = r)
                     ..leaves = false
                     ..onDown = _down
                     ..onMove = _move

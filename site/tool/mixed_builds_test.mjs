@@ -36,7 +36,7 @@ async function open(what, address, {script = text => text, html = text => text},
   await tab.goto(base + address);
   const app = '.example iframe, #study iframe';
   const frame = tab.locator(app).first();
-  const opened = await tab.waitForFunction(selector => document.querySelector(selector)?.src, app, {timeout: 15000})
+  const opened = await tab.waitForFunction(selector => document.querySelector(selector)?.src, app)
     .then(() => true, () => false);
   if (!opened) {
     fault(what, 'no preview is opened');

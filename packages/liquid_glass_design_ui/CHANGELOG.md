@@ -17,6 +17,18 @@
   closes and the thing goes along. A mouse carries it off at once.
 - **A list's row that is lifted by its `GlassContextMenu` takes the colour of its card along.** Its words lay on the dim alone.
 - **A finger on the knob of a `GlassSlider` or a `GlassRangeSlider` keeps it.** Pulled up or down quickly, it scrolled the page instead.
+- **In a browser an app that awaits `loadGlass()` starts after three seconds at most.** Where the connection hung it waited for a shader for as
+  long as that took. Until the shaders are there glass is a plain fill, as under a `GlassHost`.
+- **A segmented control chooses the segment the press is let go on**, as on a Mac and an iPhone. Pressed on one and dragged to another, it chose
+  none.
+- **With a Mac's sizes a stepper held with the mouse steps as a Mac's**: at once, again after half a second, then ten times a second.
+- **With a Mac's sizes a switch pressed with the mouse and let go beside it stays as it was.** It turned.
+- **On a Mac and an iPad Command-Period closes a sheet, a popover and a menu and cancels an alert**, as Escape does.
+- **With a Mac's sizes a field keeps the keyboard, as a Mac's does.** A click on an empty place took it away, and so did Return. Now Return
+  chooses all the words of a field of one line, unless your `onSubmitted` goes on to something else. At such a click a `GlassNumberField` tells
+  its number and a `GlassComboBox` closes its list. If a click beside a field is to end it in your app, put an `Actions` for
+  `EditableTextTapOutsideIntent` above it.
+- **With a Mac's sizes a `GlassTagInput` goes on taking letters after its first tag.** The cursor blinked on, and what one typed went nowhere.
 
 ## 1.2.0
 

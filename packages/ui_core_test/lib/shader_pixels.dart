@@ -16,6 +16,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'src/internal/paint_once_more.dart';
+
 /// How often the pixels of the window are drawn with a fragment shader when the
 /// page in [tester] is painted once: 1 if one shader covers the window, 2 if a
 /// second one covers it too.
@@ -41,7 +43,7 @@ double shaderScreens(
   return canvas.pixels / (view.size.width * view.size.height);
 }
 
-class _Context extends TestRecordingPaintingContext {
+class _Context extends OnceMoreContext {
   _Context(super.canvas);
 
   @override

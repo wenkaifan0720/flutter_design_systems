@@ -34,6 +34,12 @@ ImageProvider _shown(WidgetTester tester, Type part) => tester
 
 void main() {
   setUpAll(applianceLoadFonts);
+  // An image that hasn't arrived by the end of a test stays in the cache.
+  tearDown(
+    () => PaintingBinding.instance.imageCache
+      ..clear()
+      ..clearLiveImages(),
+  );
 
   testWidgets('an avatar shows the image it is given', (tester) async {
     final semantics = tester.ensureSemantics();

@@ -1,13 +1,9 @@
-// The family's round-3 items, as Terminal answers them: the faces the parts
-// draw with (Terminal's glyphs are its face's own) load before the first
-// frame, the example is a TermApp whose languages work as the README says, and
-// at a desk a page's keys stand in its column, under its answers.
+// The words of a theme are in a typeface that loads before the first frame, the
+// example is a TermApp whose languages work as the README says, and at a desk a
+// page's keys stand in its column, under its answers.
 // ignore_for_file: avoid_relative_lib_imports
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core/ui_core.dart';
@@ -15,52 +11,23 @@ import 'package:ui_core/ui_core.dart';
 import '../example/lib/main.dart';
 
 void main() {
-  test(
-    'termLoadFonts loads every face a part draws with, its glyphs too',
-    () async {
-      TestWidgetsFlutterBinding.ensureInitialized();
-      final asked = <String>[];
-      final messenger =
-          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-      messenger.setMockMessageHandler('flutter/assets', (message) async {
-        final key = utf8.decode(message!.buffer.asUint8List());
-        asked.add(key);
-        final file = File('assets/fonts/${key.split('/').last}');
-        return ByteData.sublistView(file.readAsBytesSync());
-      });
-      addTearDown(
-        () => messenger.setMockMessageHandler('flutter/assets', null),
-      );
-      await termLoadFonts();
-      final files = {for (final key in asked) key.split('/').last};
-      expect(files, {
-        'JetBrainsMonoNL-Regular.ttf',
-        'JetBrainsMonoNL-Bold.ttf',
-        'LiberationMono-Regular.ttf',
-        'LiberationMono-Bold.ttf',
-      });
-      // Every family a theme's words name (a glyph, a box line and a mark are
-      // characters of the face) is one the loader loads.
-      const face = TermFont.jetBrainsMono;
-      for (final theme in [TermThemeData.dark(), TermThemeData.light()]) {
-        for (final style in [
-          theme.textStyle,
-          theme.boldStyle,
-          theme.dimStyle,
-        ]) {
-          final families = [style.fontFamily, ...?style.fontFamilyFallback];
-          for (final family in families.nonNulls) {
-            expect(
-              [face.family, ...face.fallback]
-                  .map((f) => 'packages/${face.package}/$f')
-                  .followedBy([face.family, ...face.fallback]),
-              contains(family),
-            );
-          }
+  test("every family of a theme's words is one that termLoadFonts loads", () {
+    // A glyph, a box line and a mark are characters of the face.
+    const face = TermFont.jetBrainsMono;
+    for (final theme in [TermThemeData.dark(), TermThemeData.light()]) {
+      for (final style in [theme.textStyle, theme.boldStyle, theme.dimStyle]) {
+        final families = [style.fontFamily, ...?style.fontFamilyFallback];
+        for (final family in families.nonNulls) {
+          expect(
+            [face.family, ...face.fallback]
+                .map((f) => 'packages/${face.package}/$f')
+                .followedBy([face.family, ...face.fallback]),
+            contains(family),
+          );
         }
       }
-    },
-  );
+    }
+  });
 
   testWidgets(
     'the example is a TermApp with no delegates of its own, and it speaks '

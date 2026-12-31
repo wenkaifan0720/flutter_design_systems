@@ -152,8 +152,8 @@ check('A component’s page: in place, without a step in the history', 'button/s
   for (let i = 1; i <= 20; i++) await page.mouse.move(box.x + 8 + i * (box.width - 16) / 20, box.y + box.height / 2);
   await page.mouse.up();
   const example = await frame.contentFrame();
-  await page.waitForFunction(() => new URL(location).searchParams.get('adjust') === 'line-200', null, {timeout: 15000}).catch(() => {});
-  await example.waitForFunction(() => /adjust=line-200/.test(location.hash), null, {timeout: 15000}).catch(() => {});
+  await page.waitForFunction(() => new URL(location).searchParams.get('adjust') === 'line-200').catch(() => {});
+  await example.waitForFunction(() => /adjust=line-200/.test(location.hash)).catch(() => {});
   const at = await example.evaluate(() => [location.hash, document.body.dataset.kept]);
   assert.match(at[0], /adjust=line-200/);
   assert.equal(at[1], 'yes', 'the example was loaded again');
@@ -169,7 +169,7 @@ check('What an address names and the look doesn’t have is dropped', 'stint/?lo
   assert.equal(await words(page, 'border'), '2 px');
   for (const address of ['stint/?look=minimal&adjust=corners-24', 'stint/?look=ledger&adjust=corner-4', 'card/minimal/?adjust=corners-24', 'presets/minimal/bento/?adjust=corners-24']) {
     await page.goto(base + address);
-    await page.waitForFunction(() => !new URL(location).searchParams.has('adjust'), null, {timeout: 20000}).catch(() => { throw new Error(address + ' keeps it'); });
+    await page.waitForFunction(() => !new URL(location).searchParams.has('adjust')).catch(() => { throw new Error(address + ' keeps it'); });
     assert.equal(await page.locator('.adjust-reset').isVisible(), false, address);
   }
   // With a style that the look doesn't have, the app has its default one.

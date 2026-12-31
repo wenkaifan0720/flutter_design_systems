@@ -33,14 +33,31 @@ Future<(Set<String>, List<FlutterErrorDetails>)> _load(
   return (asked, errors);
 }
 
+// How wide a word is in the theme's type.
+double _width() {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: 'Hologram',
+      style: HologramThemeData.dark().textTheme.label,
+    ),
+    textDirection: TextDirection.ltr,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
+}
+
 void main() {
   testWidgets('one that fails is reported by name and stops no other, and the '
       'next call loads it', (tester) async {
+    final before = _width();
     final (asked, errors) = await _load(tester, blockFirst: true);
     expect('${errors.single.context}', contains(asked.first));
     // What has loaded isn't asked for again.
     final (again, none) = await _load(tester);
     expect(again, {asked.first});
     expect(none, isEmpty);
+    // The family that the theme names is the one that was loaded.
+    expect(_width(), isNot(before));
   });
 }

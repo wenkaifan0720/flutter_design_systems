@@ -92,7 +92,9 @@ void main() {
           ..physicalSize = Size(width, 900)
           ..devicePixelRatio = 1;
         addTearDown(tester.view.reset);
-        await tester.pumpWidget(ShelfApp());
+        final app = ShelfApp();
+        addTearDown(app.library.dispose);
+        await tester.pumpWidget(app);
         await tester.pumpAndSettle();
         final add = find.byWidgetPredicate(
           (w) => w is MinimalIconButton && w.semanticLabel == 'Add a book',

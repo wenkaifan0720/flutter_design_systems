@@ -126,6 +126,37 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
+  testWidgets('on a Mac a press let go beside it leaves it as it was', (
+    t,
+  ) async {
+    final told = <bool>[];
+    await t.pumpWidget(stage(GlassSizes.desktop(child: one(told: told.add))));
+    final knob = t.getRect(it).centerLeft + const Offset(14, 0);
+    // AppKit's, measured: pressed, let go 100 below, it stays; back on it, it turns.
+    var hold = await t.startGesture(knob, kind: PointerDeviceKind.mouse);
+    await t.pump(const Duration(milliseconds: 100));
+    await hold.moveTo(knob + const Offset(0, 100));
+    await t.pump(const Duration(milliseconds: 100));
+    await hold.up();
+    await t.pumpAndSettle();
+    expect(told, isEmpty);
+    hold = await t.startGesture(knob, kind: PointerDeviceKind.mouse);
+    await hold.moveTo(knob + const Offset(0, 100));
+    await t.pump(const Duration(milliseconds: 100));
+    await hold.moveTo(knob);
+    await t.pump(const Duration(milliseconds: 100));
+    await hold.up();
+    await t.pumpAndSettle();
+    expect(told, [true]);
+    // UIKit's, filmed: a finger is never let go of, however far off it is lifted.
+    hold = await t.startGesture(knob);
+    await hold.moveTo(knob + const Offset(0, 100));
+    await t.pump(const Duration(milliseconds: 100));
+    await hold.up();
+    await t.pumpAndSettle();
+    expect(told, [true, false]);
+  });
+
   testWidgets('disabled, it is seen at half its strength and stays as it is', (
     t,
   ) async {

@@ -518,7 +518,7 @@ mixin _Searches<T extends StatefulWidget> on State<T> {
           onSubmitted: search.onSubmitted,
           onFocusChange: _focusChanged,
           onEscape: _end,
-          // Apple's: a touch on the page leaves it the keyboard. Flutter's fields let go of it in a browser.
+          // Apple's: a touch on the page leaves it the keyboard. Flutter's fields let go of it in a browser. With a Mac's sizes it does so itself.
           onTapOutside: GlassSizes.isDesktopOf(context) ? null : (_) {},
           glows: way.glows,
           hintWay: folds ? way : null,

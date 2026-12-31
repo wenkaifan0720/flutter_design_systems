@@ -1,5 +1,8 @@
 // Loading the look's faces never stops an app: a face that cannot load is
 // reported and the rest load.
+@Tags(['alone'])
+library;
+
 import 'dart:convert';
 import 'dart:io';
 
