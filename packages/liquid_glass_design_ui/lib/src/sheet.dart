@@ -1357,7 +1357,7 @@ class _GlassSheetState extends State<GlassSheet>
     if (from == null || GlassSizes.isDesktopOf(context)) return;
     final found = sourceOf(from, context);
     if (found == null) return;
-    final (box: source, :bar) = found;
+    final (box: source, :bar, over: _) = found;
     _source = source;
     // Apple's runs out of a button in a bar as a drop where it leaves some of the page to see, and else is carried out of it.
     final Passage passage = bar && _leavesPage

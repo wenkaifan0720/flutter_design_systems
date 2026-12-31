@@ -41,6 +41,8 @@
   goes for buttons with and without glass, and for whatever you put in a `GlassSource`. A Mac's menu leaves its button where it is.
 - **A menu closed while it is still opening goes back as the drop it is**, on its button all the way, as on an iPhone. It turned into a small
   square for a moment, away from its button, and its words came out more strongly before they went.
+- **A page can grow out of what stands over a tab bar, and goes back into it**, as a player of what is playing on an iPhone: give the
+  `accessory` of a `GlassTabBar` a key and name it in `GlassPageRoute.from`. The glass goes along and draws together on its way.
 - **`showGlassSheet` with `from` grows out of what that names, and goes back into it.** It came up from the foot of the screen; only a
   `GlassSheet` round the page did it.
 - **A menu or a popover opens from a bar's button that lies over a `GlassInspector`.** In a debug build it threw "The paint transform cannot be

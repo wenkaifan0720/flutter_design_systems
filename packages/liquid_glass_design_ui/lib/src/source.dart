@@ -206,8 +206,8 @@ SourceBox? _loneUnder(RenderObject? box) {
   return all.length == 1 && all.single.hasSize ? all.single : null;
 }
 
-/// See [sourceOf]: the piece, and whether it is a button in a bar.
-typedef Source = ({SourceBox box, bool bar});
+/// See [sourceOf]: the piece, whether it is a button in a bar, and whether it is the glass over a tab bar.
+typedef Source = ({SourceBox box, bool bar, bool over});
 
 /// What a menu that is asked for from a widget comes out of, by the [asker] that it lays out: the glass, the marked card or the plain button in
 /// it, where nothing else is. Null for a row with a button in it, say, which isn't what was pressed.
@@ -257,7 +257,11 @@ Source? sourceIn(Key key, BuildContext page, RenderObject over) {
     if (its != key) return element.visitChildren(visit);
     final box = _loneUnder(element.findRenderObject());
     if (box != null && _seen(box, over)) {
-      found.add((box: box, bar: liesInGlassBar(element)));
+      found.add((
+        box: box,
+        bar: liesInGlassBar(element),
+        over: element.widget is SourceUnder,
+      ));
     }
   }
 
