@@ -8,6 +8,8 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui_example/catalogue.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
+import 'support/lots.dart';
+
 // With Increase Contrast on, every word and icon of every part of the catalogue reads well. With it off the look keeps Apple's own greys
 // and blues, some of which are fainter, as Apple's are.
 //
@@ -60,44 +62,31 @@ void main() {
           failUnder: DesignContrastLevels(words: 4.5, largeWords: 3, icons: 3),
           pixelRatio: 2,
         );
-        final parts = [
-          for (final w
-              in find
-                  .byWidgetPredicate(
-                    (w) => w.key is ValueKey<(String, String)>,
-                    skipOffstage: false,
-                  )
-                  .evaluate()
-                  .map((e) => e.widget))
-            if ((w.key! as ValueKey<(String, String)>).value case (
-              'part',
-              final name,
-            ))
-              name,
-        ];
+        final parts = catalogueParts();
         expect(parts, hasLength(greaterThan(60)));
         final problems = <String>{};
-        for (final part in parts) {
-          final at = find.byKey(ValueKey(('part', part)), skipOffstage: false);
-          await Scrollable.ensureVisible(t.element(at), alignment: .5);
-          await t.pump(const Duration(milliseconds: 600));
-          // Words over a glass face, and words drawn as a step from what lies under them, which the check reads as the step's own grey (the
-          // tone test holds those with more contrast).
+        // The words of a problem, without what is cut off at their end; null for one of another kind.
+        String? wordsOf(String problem) =>
+            RegExp(r'(?:words|a hint) "([^"]+)"')
+                .firstMatch(problem)?[1]
+                ?.replaceFirst(RegExp(r'…$'), '');
+        Iterable<Element> under(String part) =>
+            collectAllElementsFrom(parts[part]!, skipOffstage: true);
+        Iterable<RenderParagraph> textIn(String part) =>
+            under(part)
+                .where((e) => e.widget is RichText)
+                .map((e) => e.renderObject! as RenderParagraph);
+        // Words over a glass face, and words drawn as a step from what lies under them, which the check reads as the step's own grey (the
+        // tone test holds those with more contrast).
+        Set<String> setAside(String part) {
           final faces = [
-            for (final face in const [Glass, GlassGroup])
-              for (final e
-                  in find
-                      .descendant(of: at, matching: find.byType(face))
-                      .evaluate())
+            for (final e in under(part))
+              if (e.widget is Glass || e.widget is GlassGroup)
                 if (e.renderObject case final RenderBox box when box.hasSize)
                   box.localToGlobal(Offset.zero) & box.size,
           ];
-          final setAside = {
-            for (final p
-                in find
-                    .descendant(of: at, matching: find.byType(RichText))
-                    .evaluate()
-                    .map((e) => e.renderObject! as RenderParagraph))
+          return {
+            for (final p in textIn(part))
               if (faces.any(
                     (f) =>
                         f.contains(p.localToGlobal(p.size.center(Offset.zero))),
@@ -108,22 +97,38 @@ void main() {
                   ].contains(p.text.style?.foreground?.blendMode))
                 p.text.toPlainText(),
           };
-          bool aside(String problem) {
-            final words = RegExp(r'(?:words|a hint) "([^"]+)"')
-                .firstMatch(problem)?[1];
-            if (words == null) return false;
-            final start = words.endsWith('…')
-                ? words.substring(0, words.length - 1)
-                : words;
-            return setAside.any((w) => w.startsWith(start));
+        }
+
+        await lookAtLots(t, parts, size, (lot) async {
+          final aside = {for (final part in lot.keys) part: setAside(part)};
+          bool stands(String part, String problem) {
+            final words = wordsOf(problem);
+            return words == null ||
+                !aside[part]!.any((w) => w.startsWith(words));
           }
 
-          final report = await check.checkOn(t, at: at);
+          final found = await findIn(
+            t,
+            check,
+            lot,
+            // Those that have the words of a problem, and don't set them aside.
+            asks: (part, all) => all.any((problem) {
+              final words = wordsOf(problem);
+              return words == null ||
+                  stands(part, problem) &&
+                      textIn(part).any(
+                        (p) => p.text
+                            .toPlainText(includeSemanticsLabels: false)
+                            .contains(words),
+                      );
+            }),
+          );
           problems.addAll([
-            for (final p in report.problems)
-              if (!aside(p)) '$part: $p',
+            for (final MapEntry(key: part, value: all) in found.entries)
+              for (final p in all)
+                if (stands(part, p)) '$part: $p',
           ]);
-        }
+        });
         const out = String.fromEnvironment('OUT');
         if (out.isNotEmpty) {
           File(out).writeAsStringSync(
