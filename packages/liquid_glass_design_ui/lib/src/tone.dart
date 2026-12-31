@@ -731,7 +731,7 @@ class GlassStepLayer extends GlassToneLayer {
 
 /// What lies on glass and draws all it holds itself while it moves or fades, as a menu's rows while the menu folds up. Toned words in it are
 /// part of that drawing: the glass doesn't take them out of it to add them alone, where they would show at their full strength.
-abstract class OwnWordsLayer extends ContainerLayer {
+abstract class OwnWordsLayer extends ContainerLayer with OneFrame {
   /// Whether it does so now; at rest its words lie on the glass as any do.
   bool get draws;
 
@@ -747,7 +747,7 @@ abstract class OwnWordsLayer extends ContainerLayer {
 }
 
 /// Toned words on glass; see [GlassToned].
-class GlassToneLayer extends ContainerLayer {
+class GlassToneLayer extends ContainerLayer with OneFrame {
   /// Whether toned words are left out where they are added, while the glass adds the rest of its words under a layer of their own.
   static bool hidden = false;
 
@@ -763,7 +763,9 @@ class GlassToneLayer extends ContainerLayer {
   void addToScene(ui.SceneBuilder builder) {
     if (hidden) return;
     final faded = strength < 1;
-    if (faded) builder.pushOpacity((255 * strength).round()).forOneFrame();
+    if (faded) {
+      forOneFrame(builder, builder.pushOpacity((255 * strength).round()));
+    }
     addChildrenToScene(builder);
     if (faded) builder.pop();
   }

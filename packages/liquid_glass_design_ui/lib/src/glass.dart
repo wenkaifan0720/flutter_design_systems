@@ -1492,7 +1492,7 @@ class GlassLayer extends PaneLayer {
     if (whole == 0 && content == 0) return;
     void part(int share, VoidCallback draw) {
       if (share == 0) return;
-      if (share < 255) builder.pushOpacity(share).forOneFrame();
+      if (share < 255) forOneFrame(builder, builder.pushOpacity(share));
       draw();
       if (share < 255) builder.pop();
     }
@@ -1554,18 +1554,19 @@ class GlassLayer extends PaneLayer {
         255,
         1 - (1 - pose.lift) * (1 - pose.light * math.exp(-r * r / 2)),
       );
-      builder
-          .pushShaderMask(
-            Ramp.radial(
-              at,
-              3 * pose.spread * pose.scale,
-              [for (var i = 0; i <= 12; i++) white(i / 4)],
-              [for (var i = 0; i <= 12; i++) i / 12],
-            ),
-            _rect,
-            BlendMode.srcATop,
-          )
-          .forOneFrame();
+      forOneFrame(
+        builder,
+        builder.pushShaderMask(
+          Ramp.radial(
+            at,
+            3 * pose.spread * pose.scale,
+            [for (var i = 0; i <= 12; i++) white(i / 4)],
+            [for (var i = 0; i <= 12; i++) i / 12],
+          ),
+          _rect,
+          BlendMode.srcATop,
+        ),
+      );
     }
     // Toned words are a step from the glass under them, and the light's layer would part them from it: they are left out of it and added
     // after it, where they take the light that is on the glass.
@@ -1581,7 +1582,7 @@ class GlassLayer extends PaneLayer {
   void addToned(ui.SceneBuilder builder) => _addToned(this, builder);
 
   // The toned words in [layer], each in what moves and clips it there, the rest left out.
-  static void _addToned(ContainerLayer layer, ui.SceneBuilder builder) {
+  void _addToned(ContainerLayer layer, ui.SceneBuilder builder) {
     for (
       var child = layer.firstChild;
       child != null;
@@ -1622,7 +1623,7 @@ class GlassLayer extends PaneLayer {
             builder.pushTransform(child.getLastTransform()!.storage),
           _ => null,
         };
-        begun?.forOneFrame();
+        if (begun != null) forOneFrame(builder, begun);
         _addToned(child, builder);
         if (begun != null) builder.pop();
       }
