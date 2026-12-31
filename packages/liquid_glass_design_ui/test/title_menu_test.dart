@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -255,6 +256,27 @@ void main() {
     await t.pumpAndSettle();
     expect(typed(t).text, 'Letters');
   });
+
+  testWidgets(
+    'a mouse pressed on the title goes on to Rename and lets go there',
+    (t) async {
+      await show(t, size: pad);
+      final mouse = await t.startGesture(
+        t.getCenter(find.text('Letters')),
+        kind: PointerDeviceKind.mouse,
+      );
+      await t.pumpAndSettle();
+      await mouse.moveTo(t.getCenter(find.text('Rename')));
+      await t.pump(const Duration(milliseconds: 100));
+      await mouse.up();
+      await t.pumpAndSettle();
+      expect(field, findsOne);
+      await t.enterText(find.byType(EditableText), 'Parcels');
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      await t.pumpAndSettle();
+      expect(told, ['Parcels']);
+    },
+  );
 
   testWidgets('by keys alone, and the title has the keyboard after it', (
     t,
