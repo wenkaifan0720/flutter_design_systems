@@ -9,8 +9,7 @@ import 'package:flutter/scheduler.dart';
 /// The clock of a motion that repeats without an end, such as a spinner or a
 /// blinking caret.
 ///
-/// Make one in a `State`, [start] it, and [dispose] it there. Repaint with it,
-/// and read [value] or [step] while painting:
+/// [start] and [dispose] it in a `State`. Read [value] or [step] as you paint:
 ///
 /// ```dart
 /// class SpinnerPainter extends CustomPainter {
@@ -34,14 +33,12 @@ import 'package:flutter/scheduler.dart';
 /// }
 /// ```
 ///
-/// It runs only while what it moves is on the screen. In a part that is
-/// scrolled away, in a tab that doesn't show or on a page under another it
-/// asks for no frames. When it comes back, it is where it would be by then.
+/// It asks for frames only while what it moves is on the screen, not when that
+/// is scrolled away, in a hidden tab or under another page. Back in sight, it
+/// is where it would be by then.
 ///
-/// With [steps] it moves in steps, and asks for no frame between two of them.
-/// Without, it moves with every frame. A browser draws the whole page again for
-/// each frame, so there something small that turns moves only 30 times a
-/// second, which is still smooth: tell its size with [across].
+/// With [steps] it asks for one frame a step, and in a browser for 30 a second
+/// where what turns is small: see [across].
 ///
 /// {@category Motion & haptics}
 class RawLoop extends ChangeNotifier {
@@ -87,7 +84,8 @@ class RawLoop extends ChangeNotifier {
   final int? steps;
 
   /// How large what turns with it is, in logical pixels; null where nothing
-  /// turns. Only a browser uses it.
+  /// turns. A browser draws the whole page again for each frame, so there
+  /// something small moves only 30 times a second, which is still smooth.
   double? across;
 
   late final Ticker _ticker;
