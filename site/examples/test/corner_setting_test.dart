@@ -82,6 +82,7 @@ void main() {
     ) as LookSlider<Object?>;
     final least = setting.values.first, most = setting.values.last;
     for (final style in settings.styles) {
+      // Without semantics: only a press asks for them, by itself.
       testWidgets('$id, $style: the corner radius reaches every control', (
         tester,
       ) async {
@@ -101,13 +102,18 @@ void main() {
         final roundEnd = 24 * asked / double.parse(own);
         final wrong = <String>{};
         final shown = <String>{};
+        // One app for all of them, as a reader has it: the corners change while it runs.
+        final navigator = GlobalKey<NavigatorState>();
         for (final MapEntry(key: route, value: example)
             in look.examples.entries) {
           final component = route.split('/').first;
           // Of a component's examples the default shows all, a preset one.
           if (!shown.add(component) && style != 'default') continue;
 
+          final opens = _opened.contains(component);
           Future<List<_Shape>> at(String value) async {
+            // What has opened stands over the page until the app is gone.
+            if (opens) await _close(tester);
             await tester.pumpWidget(
               LookAdjustments(
                 values: {if (value != own) setting.id: value},
@@ -115,21 +121,20 @@ void main() {
                   Brightness.light,
                   style,
                   null,
-                  GlobalKey<NavigatorState>(),
+                  navigator,
                   (_, child) => child!,
-                  _Example(example),
+                  _Example(example, key: ValueKey(route)),
                 ),
               ),
             );
             await _rest(tester);
-            if (_opened.contains(component)) await _press(tester);
+            if (opens) await _press(tester);
             return _drawn(tester);
           }
 
           bool stays(_Shape shape) =>
               shape.stays(id) || component == _knobs && shape.isKnob;
           final before = await at(own);
-          await _close(tester);
           if (own != least) {
             final now = await at(least);
             for (final shape in now) {
@@ -146,7 +151,6 @@ void main() {
                 wrong.add('$route at $least: $shape');
               }
             }
-            await _close(tester);
           }
           // A corner a style fixes shows at the least; the default is held to
           // both ends, and so is a tick box, which is no radio.
@@ -166,11 +170,12 @@ void main() {
                 wrong.add('$route at $most: $shape, was ${was.least.round()}');
               }
             }
-            await _close(tester);
           }
+          if (opens) await _close(tester);
         }
+        await _close(tester);
         expect(wrong, isEmpty);
-      });
+      }, semanticsEnabled: false);
     }
   }
 }
@@ -202,7 +207,7 @@ Future<void> _close(WidgetTester tester) async {
 
 /// One example in the middle of the page.
 class _Example extends StatelessWidget {
-  const _Example(this.builder);
+  const _Example(this.builder, {super.key});
 
   final WidgetBuilder builder;
 
