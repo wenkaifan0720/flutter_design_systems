@@ -47,8 +47,9 @@ if [[ "${1:-}" == --part ]]; then
   shift 2
 fi
 
-# This share's work: the lines of stint_times.txt, the longest first, each to the share that is through first with it. The
-# suites of one folder run one after the other, and what is asked of an edition runs in examples/.
+# This share's work: the suites of stint_times.txt, the longest first, each to the share that is through first with it. The
+# suites of one folder run one after the other. What is asked of all editions alike compiles every one of them, however few
+# it asks: as few shares as can do it in their time ask it, each of several editions.
 analysis=false
 suites=()
 looks=
@@ -68,28 +69,46 @@ share=$(
     { own = $1 == "analysis" || $1 == "examples" ? "examples" : $1 ~ /^liquid_glass/ ? "liquid_glass" : "editions" }
     group != "" && group != own { next }
     # The analysis goes with any editions, what is no edition with all of them.
-    wanted !~ /[^ ]/ || $1 == "analysis" || index(wanted, " " $1 " ") {
-      if (total == 1 || $3 $4 !~ /[+]/) { print sum($3) + sum($4), $1, $2, sum($4); next }
-      n = split($3, own_tests, "+")
-      for (i = 1; i <= n; i++) print own_tests[i], $1 ":" i ":" n, "-", 0
-      n = $4 == 0 ? 0 : split($4, asked, "+")
-      for (i = 1; i <= n; i++) print asked[i], "asked:" i ":" n ":" $2, "-", 0
+    wanted !~ /[^ ]/ || $1 ~ /^(analysis|asked)$/ || index(wanted, " " $1 " ") {
+      n = total == 1 ? 1 : split($3, own_tests, "+")
+      if (n == 1) print sum($3), $1
+      else for (i = 1; i <= n; i++) print own_tests[i], $1 ":" i ":" n
+      n = total == 1 ? 1 : split($4, asked, "+")
+      if (n > 1) for (i = 1; i <= n; i++) print asked[i], "asked:" i ":" n ":" $2
+      else if ($4 != 0) print sum($4), "asked", $2
     }' tool/stint_times.txt |
+    sort -k1,1nr -k2 |
+    awk -v total="$total" '
+      # The line "asked" itself is the time until the first edition is asked.
+      $2 == "asked" && $3 == "" { start = $1; next }
+      { all += $1 }
+      $2 != "asked" { print; next }
+      { asked += time[++n] = $1; look[n] = $3 }
+      END {
+        for (shares = 1; shares < total && shares < n; shares++)
+          if (start + asked / shares <= (all + start * shares) / total / 2) break
+        for (i = 1; i <= n; i++) {
+          least = 1
+          for (s = 2; s <= shares; s++) if (sum[s] < sum[least]) least = s
+          sum[least] += time[i]
+          looks[least] = looks[least] (looks[least] == "" ? "" : ",") look[i]
+        }
+        for (s = 1; s <= shares && n > 0; s++) print start + sum[s], "asked", looks[s]
+      }' |
     sort -k1,1nr -k2 |
     awk -v own="$index" -v total="$total" '
       function longer(a, b) { return a > b ? a : b }
       {
         folder = $2
         sub(/:.*/, "", folder)
-        examples = folder ~ /^(asked|examples)$/ ? $1 : $4
+        if (folder == "asked") folder = "examples"
         least = -1
         for (i = 0; i < total; i++) {
-          time = longer(sum[i] + $1, 2 * longer(busy[i, "examples"] + examples, busy[i, folder] + $1 - examples))
+          time = longer(sum[i] + $1, 2 * (busy[i, folder] + $1))
           if (least < 0 || time < shortest) { least = i; shortest = time }
         }
         sum[least] += $1
-        busy[least, "examples"] += examples
-        if ($1 > examples) busy[least, folder] += $1 - examples
+        busy[least, folder] += $1
         if (least == own) print $2, $3
       }'
 )
@@ -97,10 +116,8 @@ while read -r name look; do
   case "$name" in
     "") ;;
     analysis) analysis=true ;;
-    *)
-      suites+=("$name")
-      [[ "$look" == - ]] || looks="$looks${looks:+,}$look"
-      ;;
+    asked) looks="$looks${looks:+,}$look" ;;
+    *) suites+=("$name") ;;
   esac
 done <<<"$share"
 
