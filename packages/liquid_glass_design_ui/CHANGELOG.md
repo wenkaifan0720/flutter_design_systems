@@ -51,7 +51,8 @@
 - **New: `RawHoldRegion`** tells when a button is held and let go, for a voice message that is recorded while a finger is down.
 - **An icon in a `DefaultGlassTextTone` is as faint as the words beside it.** It stayed in the full colour.
 - **`Glass` that isn't shown keeps the keyboard out too.** Tab still went to the buttons on it.
-- **A `GlassSource` has a layer of its own only while something has grown out of it**, so that a list may have one in every row.
+- **A `GlassSource` has a layer of its own only while something has grown out of it**, so that a list may have one in every row. Put a
+  `RepaintBoundary` round what moves by itself in a card, such as a video: the page round the card is painted with it otherwise.
 
 
 ## 1.2.0
