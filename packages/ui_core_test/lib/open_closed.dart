@@ -64,6 +64,11 @@ void testOpenAndClosed({
         await tester.pumpWidget(app(Center(child: part())));
         await restOf(tester);
         final before = saidOn(tester).keys.toSet();
+        expect(
+          idleOpensOn(tester),
+          isEmpty,
+          reason: 'An element beside the button says it, not the button.',
+        );
         final button = opensOn(tester).keys.firstOrNull;
         expect(
           button,
@@ -137,6 +142,11 @@ void testFieldOpenAndClosed({
         );
         await restOf(tester);
         final before = saidOn(tester).keys.toSet();
+        expect(
+          idleOpensOn(tester),
+          isEmpty,
+          reason: 'An element beside the text field says it too.',
+        );
         expect(
           fieldOpenOn(tester),
           isFalse,
