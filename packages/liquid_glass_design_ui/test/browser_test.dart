@@ -16,6 +16,15 @@ void main() {
     skip: kIsWasm, // which shows glass
   );
 
+  testWidgets('an app with glass that is seen once leaves no timer behind', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      const GlassApp(glassWithoutWasm: true, home: Text('Hello')),
+    );
+    expect(find.text('Hello'), findsOneWidget);
+  });
+
   testWidgets('an app with glass comes to rest, and leaves nothing behind', (
     t,
   ) async {
