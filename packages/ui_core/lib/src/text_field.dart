@@ -12,6 +12,7 @@ import 'anchored_overlay.dart' show RawPopoverTapRegion;
 import 'backdrop_blur.dart';
 import 'form_field.dart';
 import 'internal/announce.dart';
+import 'internal/caret_fade.dart';
 import 'internal/mentions_scope.dart';
 import 'internal/text_field_scope.dart';
 import 'internal/text_selection_gestures.dart';
@@ -736,7 +737,9 @@ class RawTextField extends StatefulWidget {
   /// elsewhere.
   final Radius? cursorRadius;
 
-  /// Whether the caret fades when it blinks; null does on iOS.
+  /// Whether the caret fades when it blinks; null does on iOS, except in a
+  /// browser: the fade draws the page 60 times a second there while the field
+  /// has the focus.
   final bool? cursorOpacityAnimates;
 
   /// Moves the caret; null is two device pixels to the left on iOS and macOS,
@@ -2084,7 +2087,7 @@ class _RawTextFieldState extends State<RawTextField>
       case TargetPlatform.iOS:
         forcePressEnabled = true;
         paintCursorAboveText = true;
-        cursorOpacityAnimates ??= true;
+        cursorOpacityAnimates ??= RawCaretFade.iOS;
         cursorRadius ??= const Radius.circular(2.0);
         cursorOffset ??= Offset(
           _iOSHorizontalOffset / MediaQuery.devicePixelRatioOf(context),

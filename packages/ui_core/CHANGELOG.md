@@ -1,3 +1,12 @@
+## 3.23.0
+
+### Fixed
+
+- In a browser on an iPhone, an app no longer draws its page 60 times a second for as long as a text field has the
+  focus. The caret faded there as it blinked, and Flutter drew a frame at every step of the clock for it. Now it blinks
+  without a fade, as on other systems, and asks for a frame only as it comes or goes. `cursorOpacityAnimates: true`
+  brings the fade back. In an app on an iPhone the caret fades as before.
+
 ## 3.22.0
 
 ### Added
