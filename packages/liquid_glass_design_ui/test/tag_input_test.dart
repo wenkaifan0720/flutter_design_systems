@@ -392,4 +392,30 @@ void main() {
     );
     sem.dispose();
   });
+
+  testWidgets(
+    'with a Mac\'s sizes the keyboard stays as the first tag comes and '
+    'the last one goes',
+    (t) async {
+      await show(t, values: const [], desk: true);
+      final words = find.byType(EditableText);
+      await t.tap(words);
+      await t.pumpAndSettle();
+      final field = t.state(words);
+      Future<void> still(List<String> values) async {
+        await t.pumpAndSettle();
+        expect(chosen, values);
+        // The same field all along: one that is built anew has the keyboard's focus, and no keyboard.
+        expect(t.state(words), field);
+        expect(t.testTextInput.isVisible, true);
+      }
+
+      await t.enterText(words, 'Mira');
+      await t.pumpAndSettle();
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      await still(['Mira']);
+      await t.sendKeyEvent(LogicalKeyboardKey.backspace);
+      await still([]);
+    },
+  );
 }
