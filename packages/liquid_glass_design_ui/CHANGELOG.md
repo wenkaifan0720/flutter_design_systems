@@ -11,6 +11,9 @@
   they kept those they had opened with. For `showGlassMenu` there is a new `itemBuilder`, which it asks again after such a row.
   On an iPhone and an iPad all of this is laid out as Apple's. For a Mac's sizes the heights are Apple's, but we haven't seen such a menu on a
   Mac's screen: its colours and what its keys do are ours.
+- **New: the sections of a `GlassSidebar` and a `GlassListSection` fold under their heading**, as in Apple's Mail, Files and Notes. Give a section
+  `expanded` and `onExpansionChanged`: a press anywhere on the heading, Return, the arrow keys or a screen reader folds it, and the app keeps
+  which are shut. A sidebar's heading now goes on to a second line at the largest sizes of text, where it was cut off.
 - **On an iPad a mouse and a trackpad open a menu as they press**, as in Apple's apps: a `GlassMenu`, the menu of a bar's button and of a
   `GlassSplitButton`, and with the second button a `GlassContextMenu`. Kept down, moved on to a row and let go there, it chooses that row; a
   click leaves the menu open. It opened only as the button was let go. A finger opens it as before.
@@ -37,6 +40,8 @@
   at once. It was gone from one frame to the next. What the row does still happens at once, and the page is in use while the menu fades.
 - A click on a `GlassDraggable` no longer lifts it. With a mouse it was carried off as soon as the button came down; now the pointer has to go three
   points first, as on a Mac.
+- On the accent, the subtitle, the value, the badge and the chevron of a chosen `GlassListRow` are white at .8, as in an iPad's own lists. The
+  words were a little paler, the chevron all white.
 - On an iPad two fingers on a trackpad take a page back from 550 points a second on, as on Apple's; it was 750, as for a finger.
 - **A dark `GlassSheet` over a bright page that isn't dimmed (`undimmedUpTo`) is as dark as Apple's.** It got lighter with the page: over white it
   was a mid grey, a good deal lighter than a menu or a popover there. Over a dimmed page a sheet looks as before.

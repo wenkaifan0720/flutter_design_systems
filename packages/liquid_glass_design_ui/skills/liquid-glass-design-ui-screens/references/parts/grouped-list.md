@@ -16,6 +16,8 @@ A grouped list puts rows that belong together under one name.
 - `Widget? header`: A short title above the rows, in semibold grey; a screen reader hears it as a heading.
 - `Widget? footer`: Words under the rows, in small grey.
 - `required List<Widget> children`: The rows.
+- `bool expanded = true`: Whether its rows and its `footer` show, where `onExpansionChanged` lets a person fold them.
+- `ValueChanged<bool>? onExpansionChanged`: Called with the new state when a person folds the section or opens it: by a press anywhere on the `header`, which has a chevron at its end then, by the arrow keys on it or by a screen reader.
 - `EdgeInsetsGeometry? margin`: The room beside the rows.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 

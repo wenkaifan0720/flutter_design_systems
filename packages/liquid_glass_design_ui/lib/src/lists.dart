@@ -5,8 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
-import 'package:flutter/services.dart'
-    show HardwareKeyboard, KeyDownEvent, LogicalKeyboardKey;
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -20,6 +19,7 @@ import 'faint.dart';
 import 'field_error.dart' show RowError;
 import 'fields.dart' show GlassNumberField, GlassTextField, firstLetterWay;
 import 'float.dart' show MenuChevron;
+import 'fold_section.dart';
 import 'glass.dart';
 import 'ground.dart';
 import 'margin.dart';
@@ -460,9 +460,19 @@ class GlassListSection extends StatelessWidget {
     this.header,
     this.footer,
     required this.children,
+    this.expanded = true,
+    this.onExpansionChanged,
     this.margin,
     this.brightness,
-  }) : _onCard = true;
+  }) : assert(
+         expanded || onExpansionChanged != null,
+         'Nobody could open a section that is not expanded and has no onExpansionChanged.',
+       ),
+       assert(
+         onExpansionChanged == null || header != null,
+         'A section folds by its header.',
+       ),
+       _onCard = true;
 
   /// Creates a section whose [children] lie on the page itself with no card, as iPadOS draws a list in the middle column of a
   /// [GlassSplitView]: hairlines between them, and a row that is [GlassListRow.selected] on a rounded card of its own. For rows that fold
@@ -472,9 +482,19 @@ class GlassListSection extends StatelessWidget {
     this.header,
     this.footer,
     required this.children,
+    this.expanded = true,
+    this.onExpansionChanged,
     this.margin,
     this.brightness,
-  }) : _onCard = false;
+  }) : assert(
+         expanded || onExpansionChanged != null,
+         'Nobody could open a section that is not expanded and has no onExpansionChanged.',
+       ),
+       assert(
+         onExpansionChanged == null || header != null,
+         'A section folds by its header.',
+       ),
+       _onCard = false;
 
   final bool _onCard;
 
@@ -486,6 +506,16 @@ class GlassListSection extends StatelessWidget {
 
   /// The rows.
   final List<Widget> children;
+
+  /// Whether its rows and its [footer] show, where [onExpansionChanged] lets a person fold them.
+  final bool expanded;
+
+  /// Called with the new state when a person folds the section or opens it: by a press anywhere on the [header], which has a chevron at its
+  /// end then, by the arrow keys on it or by a screen reader. Set [expanded] to it. Null: the section doesn't fold.
+  ///
+  /// The app keeps which sections are shut, as SwiftUI's `isExpanded` does. To have them so at the next start, store a name for each section
+  /// that is shut.
+  final ValueChanged<bool>? onExpansionChanged;
 
   /// The room beside the rows. When null, [marginOf] beside a card, and in a column 16 points on each side or, where its rows stand as a
   /// Mac's, 10. Within a page that has its own room, less.
@@ -513,6 +543,33 @@ class GlassListSection extends StatelessWidget {
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {
+        final ground = column == null
+            ? _cardColor(context, dark, strong)
+            : null;
+        // Whatever lies in its rows lies as it does in a list: a menu picker there opens over itself, stacked under its name or not.
+        final rows = RowEnd(
+          child: RowGround(
+            color: ground,
+            child: FormRows(
+              form: _onCard,
+              child: _Card(
+                column: column,
+                color: ground,
+                step: column == null ? _cardStep(context, dark, strong) : null,
+                children: children,
+              ),
+            ),
+          ),
+        );
+        final under = switch (footer) {
+          final footer? => _Footer(
+            edge: edge,
+            dark: dark,
+            strong: strong,
+            child: footer,
+          ),
+          null => null,
+        };
         return Padding(
           padding:
               margin ??
@@ -522,41 +579,56 @@ class GlassListSection extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (header case final header?)
-                _Header(
-                  edge: edge,
-                  onCard: _onCard,
-                  dark: dark,
-                  strong: strong,
-                  child: header,
-                )
-              else if (_onCard)
-                SizedBox(height: _cardGap(context)),
-              // Whatever lies in its rows lies as it does in a list: a menu picker there opens over itself, stacked under its name or not.
-              RowEnd(
-                child: RowGround(
-                  color: column == null
-                      ? _cardColor(context, dark, strong)
-                      : null,
-                  child: FormRows(
-                    form: _onCard,
-                    child: _Card(
-                      column: column,
-                      color: column == null
-                          ? _cardColor(context, dark, strong)
-                          : null,
-                      step: column == null
-                          ? _cardStep(context, dark, strong)
-                          : null,
-                      children: children,
-                    ),
+              if (onExpansionChanged case final fold? when header != null) ...[
+                FoldSection(
+                  expanded: expanded,
+                  onExpansionChanged: fold,
+                  heading:
+                      (
+                        context, {
+                        required turn,
+                        required chevron,
+                        required focused,
+                      }) => _Header(
+                        edge: edge,
+                        onCard: _onCard,
+                        dark: dark,
+                        strong: strong,
+                        turn: turn,
+                        chevron: chevron,
+                        focused: focused,
+                        child: header!,
+                      ),
+                  body: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [rows, ?under],
                   ),
                 ),
-              ),
-              if (footer case final footer?)
-                _Footer(edge: edge, dark: dark, strong: strong, child: footer)
-              else if (_onCard)
-                SizedBox(height: _cardGap(context)),
+                // The room to what comes next stays; a footer brings its own, so it comes as that goes.
+                if (_onCard)
+                  Eased(
+                    to: under != null && expanded ? 0 : _cardGap(context),
+                    seconds: Moves.of(context) == Moves.all ? .3 : 0,
+                    curve: Curves.easeOut,
+                    builder: (context, room, _) => SizedBox(height: room),
+                  ),
+              ] else ...[
+                if (header case final header?)
+                  _Header(
+                    edge: edge,
+                    onCard: _onCard,
+                    dark: dark,
+                    strong: strong,
+                    child: header,
+                  )
+                else if (_onCard)
+                  SizedBox(height: _cardGap(context)),
+                rows,
+                if (under != null)
+                  under
+                else if (_onCard)
+                  SizedBox(height: _cardGap(context)),
+              ],
             ],
           ),
         );
@@ -1058,11 +1130,18 @@ class _Header extends StatelessWidget {
     this.onCard = true,
     required this.dark,
     required this.strong,
+    this.turn,
+    this.chevron = true,
+    this.focused = false,
     required this.child,
   });
 
   final double edge, dark, strong;
   final bool onCard;
+
+  // Where it folds its section: how far that is open, whether its chevron shows, and whether the keyboard is on it.
+  final Animation<double>? turn;
+  final bool chevron, focused;
   final Widget child;
 
   @override
@@ -1082,36 +1161,123 @@ class _Header extends StatelessWidget {
       ),
       (false, false) => (39.0, 17.5),
     };
-    final words = _lines(sizes.body, body, desk: desk);
-    return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(edge, above, edge, under),
-      child: Semantics(
+    final style = _lines(sizes.body, body, desk: desk),
+        ink = pageInk(context).at(dark, strong);
+    final words = DefaultTextStyle.merge(
+      // A Mac's Headline: bold, in the ink.
+      style: desk
+          ? style.copyWith(fontWeight: FontWeight.w700, color: ink)
+          : style
+                .copyWith(fontWeight: FontWeight.w600)
+                .merge(
+                  _grey(
+                    context,
+                    GlassTextTone.secondary,
+                    _second.at(dark, strong),
+                    dark,
+                    strong,
+                  ),
+                ),
+      child: _Own(child),
+    );
+    final turn = this.turn;
+    if (turn == null) {
+      return Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(edge, above, edge, under),
         // Its own, or a screen reader would take the whole section for the heading.
-        container: true,
-        header: true,
-        child: DefaultTextStyle.merge(
-          // A Mac's Headline: bold, in the ink.
-          style: desk
-              ? words.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: pageInk(context).at(dark, strong),
-                )
-              : words
-                    .copyWith(fontWeight: FontWeight.w600)
-                    .merge(
-                      _grey(
-                        context,
-                        GlassTextTone.secondary,
-                        _second.at(dark, strong),
-                        dark,
-                        strong,
-                      ),
-                    ),
-          child: _Own(child),
+        child: Semantics(container: true, header: true, child: words),
+      );
+    }
+    // A Mac's chevron is 10 by 6 beside words of 11, an iPhone's 12 by 7 beside words of 17, where a disclosure's is.
+    final side = desk ? body * 14.2 / 13 : body;
+    return Ring(
+      shown: focused,
+      lap: Ring.wide,
+      shape: GlassShape.rounded(desk ? 6 : 10),
+      child: Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          edge,
+          above,
+          edge - .197 * side,
+          under,
+        ),
+        child: FoldChevron.beside(
+          words,
+          FoldChevron(
+            side: side,
+            line: style.height! * body,
+            turn: turn,
+            shown: chevron,
+            color: desk ? _second.at(dark, strong) : ink,
+          ),
         ),
       ),
     );
   }
+}
+
+/// The chevron of a heading that folds its section: a disclosure's, on the middle of the words' first line.
+class FoldChevron extends StatelessWidget {
+  /// Creates it.
+  const FoldChevron({
+    super.key,
+    required this.side,
+    required this.line,
+    required this.turn,
+    this.shown = true,
+    required this.color,
+    this.tone,
+  });
+
+  /// The [words] of the heading with the [chevron] after them at the line's end, which leaves them as high as they are.
+  static Widget beside(Widget words, FoldChevron chevron) => SizedBox(
+    width: double.infinity,
+    child: Stack(
+      children: [
+        Padding(
+          padding: EdgeInsetsDirectional.only(end: chevron.side + 8),
+          child: words,
+        ),
+        PositionedDirectional(top: 0, end: 0, child: chevron),
+      ],
+    ),
+  );
+
+  /// The size of the words it goes with, which is its width too, and the height of their line.
+  final double side, line;
+
+  /// How far the section is open: 0 points along the line, 1 down.
+  final Animation<double> turn;
+
+  /// Whether it shows; its room stays.
+  final bool shown;
+
+  /// Its colour.
+  final Color color;
+
+  /// A step from the glass it lies on, in place of the [color].
+  final Paint? tone;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: side,
+    height: line,
+    child: shown
+        ? CustomPaint(
+            painter: _ChevronPainter(
+              color,
+              side,
+              Directionality.of(context),
+              turn: turn,
+              tone: tone,
+              // Apple's in a heading: on the middle of the words' line (a Mac's half a point over it), .7 of a point after the one it turns
+              // round at 17.
+              low: GlassSizes.isDesktopOf(context) ? -.045 : 0,
+              after: .04,
+            ),
+          )
+        : null,
+  );
 }
 
 class _Footer extends StatelessWidget {
@@ -3564,6 +3730,11 @@ class _Row extends StatelessWidget {
                 choice != _Choice.grey &&
                 GlassSplitView.activeOf(context),
             onLit = lit ? _white : null,
+            // What is grey elsewhere (a subtitle, a value, a badge, the chevron) is white at .8 on the accent, as in UIKit's lists on an iPad
+            // (204, 230, 253 on 0, 129, 246; SwiftUI's has it at half); with more contrast all white: ours.
+            pale = _white.withValues(
+              alpha: .8 + .2 * strong,
+            ),
             chosen = !selected
                 ? null
                 : lit
@@ -3602,7 +3773,7 @@ class _Row extends StatelessWidget {
           ),
           (GlassRowAccessory.chevron, _) => _Glyph.chevron(
             s,
-            onLit ?? _third.at(dark, strong),
+            lit ? pale : _third.at(dark, strong),
             way,
             tone: (OnGlass.of(context) || OnSheet.glassOf(context)) && !lit
                 ? glassStepPaint(glassTertiaryStep, dark, strong)
@@ -3614,10 +3785,8 @@ class _Row extends StatelessWidget {
           ),
           _ => null,
         };
-        // On the accent a grey word is white at .7, as the date on a chosen conversation of Apple's Messages (179, 219, 255 on 0, 136, 255);
-        // with more contrast all white.
         TextStyle greyed(Color grey, {bool value = false}) => lit
-            ? TextStyle(color: _white.withValues(alpha: .7 + .3 * strong))
+            ? TextStyle(color: pale)
             : _grey(
                 context,
                 GlassTextTone.secondary,
@@ -4110,8 +4279,15 @@ class _Glyph extends StatelessWidget {
 }
 
 class _ChevronPainter extends CustomPainter {
-  _ChevronPainter(this.color, this.s, this.way, {this.turn, this.tone})
-    : super(repaint: turn);
+  _ChevronPainter(
+    this.color,
+    this.s,
+    this.way, {
+    this.turn,
+    this.tone,
+    this.low = 1 / 34,
+    this.after = 1 / 17,
+  }) : super(repaint: turn);
 
   final Color color;
 
@@ -4120,6 +4296,10 @@ class _ChevronPainter extends CustomPainter {
   final double s;
   final TextDirection way;
   final Animation<double>? turn;
+
+  // How far under the middle it stands, and how far after the point it turns round, in shares of [s]: Apple's in a row, half a point and a
+  // point at 17.
+  final double low, after;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -4131,10 +4311,9 @@ class _ChevronPainter extends CustomPainter {
       ..strokeWidth = t
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    // Apple's sits half a point under the row's middle.
     canvas
       ..save()
-      ..translate(0, s / 34);
+      ..translate(0, low * s);
     if (way == TextDirection.rtl) {
       canvas
         ..translate(size.width, 0)
@@ -4142,13 +4321,13 @@ class _ChevronPainter extends CustomPainter {
     }
     final Offset middle;
     if (turn case final turn?) {
-      // Round the middle of the square, the chevron's own middle a point after it.
+      // Round the middle of the square, the chevron's own middle a little after it.
       final pivot = size.center(Offset.zero);
       canvas
         ..translate(pivot.dx, pivot.dy)
         ..rotate(clampDouble(turn.value, 0, 1.2) * math.pi / 2)
         ..translate(-pivot.dx, -pivot.dy);
-      middle = pivot + Offset(s / 17, 0);
+      middle = pivot + Offset(after * s, 0);
     } else {
       middle = size.center(Offset.zero);
     }
@@ -4174,6 +4353,8 @@ class _ChevronPainter extends CustomPainter {
       old.s != s ||
       old.way != way ||
       old.turn != turn ||
+      old.low != low ||
+      old.after != after ||
       old.tone?.color != tone?.color ||
       old.tone?.blendMode != tone?.blendMode;
 }
@@ -4228,9 +4409,6 @@ class GlassDisclosure extends StatelessWidget {
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  // Apple's: critically damped with a response of 0.30 s (four runs, open and shut, light and dark; rms 0.005 to 0.02).
-  static const _stiffness = (2 * math.pi / .3) * (2 * math.pi / .3);
-
   // Its motion repaints only itself: the page around it, which glass elsewhere sees, stays as it is.
   @override
   Widget build(BuildContext context) => RepaintBoundary(
@@ -4249,31 +4427,12 @@ class GlassDisclosure extends StatelessWidget {
         controller: controller,
         enabled: enabled,
         // Without animations it is at once as it will be; with Reduce Motion it moves, as Apple's.
-        motion: Moves.of(context) == Moves.none
-            ? RawMotion.none
-            : const RawMotion.spring(dampingRatio: 1, stiffness: _stiffness),
+        motion: Moves.of(context) == Moves.none ? RawMotion.none : foldSpring,
         followsReduceMotion: false,
         headerBuilder: (context, details) => RawButton(
           reach: rowReach,
           onPressed: details.toggle,
-          onKeyEvent: (_, event) {
-            final toggle = details.toggle,
-                rtl = Directionality.of(context) == TextDirection.rtl,
-                turns = details.isExpanded == rtl
-                    ? LogicalKeyboardKey.arrowRight
-                    : LogicalKeyboardKey.arrowLeft,
-                held = HardwareKeyboard.instance;
-            if (toggle == null ||
-                event is! KeyDownEvent ||
-                event.logicalKey != turns ||
-                held.isMetaPressed ||
-                held.isControlPressed ||
-                held.isAltPressed) {
-              return KeyEventResult.ignored;
-            }
-            toggle();
-            return KeyEventResult.handled;
-          },
+          onKeyEvent: (_, event) => foldByArrow(context, event, details),
           builder: (context, states, _) {
             final open = details.isExpanded || details.animation.value > 0;
             return _Place(
@@ -6412,8 +6571,8 @@ class _TreeListRowState extends State<TreeListRow>
         SpringSimulation(
           SpringDescription(
             mass: 1,
-            stiffness: GlassDisclosure._stiffness,
-            damping: 2 * math.sqrt(GlassDisclosure._stiffness),
+            stiffness: foldStiffness,
+            damping: 2 * math.sqrt(foldStiffness),
           ),
           _turn.value,
           open ? 1 : 0,
