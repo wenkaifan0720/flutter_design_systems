@@ -569,7 +569,7 @@ abstract final class WarmUp {
       beside(oval),
       beside(sheet((c) => layer(c, whole))),
       beside(card((c) => layer(c, faint))),
-      beside(card(glass(.lens))),
+      beside(card(glass(.lens)), .lens),
       for (final draw in [shape, _words, box]) beside(card(draw)),
       onPage(sheet(tonedShape)),
       // A page and its cards as glass over them reads them, and the edge under its bar as it goes. Where a point has two pixels, a thin curve is
@@ -612,7 +612,7 @@ abstract final class WarmUp {
       beside((c) => c.drawRect(it, shade(ui.BlendMode.dstIn))),
       // On glass that is held or grows, and what is cut there.
       for (final draw in [tonedShape, tonedWords]) beside(draw),
-      beside(sheet(glass(.glass))),
+      beside(sheet(glass(.glass)), .glass),
       beside(small((c) => layer(c, whole))),
       // A popover with its tail, and a bar.
       pane(.tail),
