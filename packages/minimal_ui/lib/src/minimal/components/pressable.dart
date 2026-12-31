@@ -287,9 +287,6 @@ class _MinimalPressableState extends State<MinimalPressable> {
         ? RawOpener.maybeOf(context, onPressed: widget.onPressed)
         : null;
     if (widget.enabled && widget.onPressed == null) return child;
-    // The tap target is the outermost layer: laid out at the floor, so the
-    // area a tap reaches is the box a screen reader outlines (the node
-    // below spans it).
     // In a menu in a browser, an item of it.
     final itemChecked = widget.checked ?? widget.toggled ?? widget.selected;
     final item = RawMenuSemantics.itemRoleOf(
@@ -300,6 +297,9 @@ class _MinimalPressableState extends State<MinimalPressable> {
           widget.checked == null && widget.toggled == null,
     );
     final isItem = item != null;
+    // The tap target is the outermost layer: laid out at the floor, so the
+    // area a tap reaches is the box a screen reader outlines (the node
+    // below spans it).
     final control = Semantics(
       container: true,
       role: item,

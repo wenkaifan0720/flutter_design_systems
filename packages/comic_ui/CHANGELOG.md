@@ -21,6 +21,7 @@
 
 ### Fixed
 
+- A screen reader no longer says "not selected" on every row of a menu that has no choice.
 - In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
   buttons.
 - A screen reader says whether a `ComicMenuAnchor` or a `ComicPopover` is open, on the button that opens it.

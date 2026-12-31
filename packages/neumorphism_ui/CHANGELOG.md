@@ -27,6 +27,7 @@
 
 ### Fixed
 
+- A screen reader no longer says "not selected" on every row of a menu that has no choice.
 - In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
   buttons.
 - For a screen reader the button of a `NeumorphicPopover` says itself whether the popover is open, not an element
