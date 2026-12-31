@@ -34,6 +34,8 @@
 - In `ExpressiveDatePicker` and `ExpressiveDateRangePicker` you typed the month first in every language, so a German
   04.05. became the 5th of April. Now a date is typed as the app's language writes it: TT.MM.JJJJ in German, DD/MM/YYYY
   in British English.
+- An `ExpressiveTooltip` stays while the mouse is on it, so its text can be read and a rich one used, and Escape closes
+  it wherever the focus is.
 
 ## 5.7.0
 

@@ -35,6 +35,7 @@
   and the calendar button one by one.
 - `testSelectKeys` also checks the closed select: Down, Up and Alt with Down open it at its value, a typed letter at the
   option that starts with it, and Alt with Up takes the option in the open list. It needs ui_core 3.24.0.
+- `testTooltip` also checks that a tooltip stays while the mouse is on it and that Escape closes it.
 
 ### Fixed
 
