@@ -298,12 +298,20 @@ class _RawListSelectionState<T extends Object>
     _ => false,
   };
 
+  static bool get _desktop => switch (defaultTargetPlatform) {
+    TargetPlatform.macOS ||
+    TargetPlatform.windows ||
+    TargetPlatform.linux => true,
+    _ => false,
+  };
+
   static bool get _commandPressed => _apple
       ? HardwareKeyboard.instance.isMetaPressed
       : HardwareKeyboard.instance.isControlPressed;
 
   // What a click on the row [value] does.
-  void _press(T value, {required bool mouse}) {
+  void _press(T value, {required PointerDeviceKind? by}) {
+    final mouse = by == PointerDeviceKind.mouse;
     final change = widget.onChanged;
     if (change == null) return;
     if (widget.multiple && _commandPressed) {
@@ -324,8 +332,10 @@ class _RawListSelectionState<T extends Object>
         open(value);
       }
     }
-    // A click gives the list the keyboard; a finger doesn't.
-    if (mouse) _rows[value]?._node.requestFocus();
+    // A click gives the list the keyboard; a finger doesn't. On a desktop a
+    // screen reader's press does too, and in a browser with one on every click
+    // is such a press.
+    if (mouse || by == null && _desktop) _rows[value]?._node.requestFocus();
   }
 
   // Whether the focus is on one of the rows or on the way to one, not on
@@ -524,7 +534,10 @@ class _RawListSelectionItemState<T extends Object>
     with AutomaticKeepAliveClientMixin {
   final FocusNode _node = FocusNode(debugLabel: 'RawListSelectionItem');
   _RawListSelectionState<T>? _list;
-  bool _mouse = false;
+
+  // What pointer pressed it; null once a press is through, so a press without
+  // one is a key's or a screen reader's.
+  PointerDeviceKind? _by;
 
   // The row with the focus stays built as the list scrolls on, so that the keys
   // go on from it.
@@ -583,9 +596,9 @@ class _RawListSelectionItemState<T extends Object>
   }
 
   void _press() {
-    final mouse = _mouse;
-    _mouse = false;
-    _list?._press(widget.value, mouse: mouse);
+    final by = _by;
+    _by = null;
+    _list?._press(widget.value, by: by);
   }
 
   @override
@@ -594,7 +607,8 @@ class _RawListSelectionItemState<T extends Object>
     final scope = context
         .dependOnInheritedWidgetOfExactType<_SelectionScope<T>>();
     return Listener(
-      onPointerDown: (down) => _mouse = down.kind == PointerDeviceKind.mouse,
+      onPointerDown: (down) => _by = down.kind,
+      onPointerCancel: (_) => _by = null,
       child: RawRovingFocusItem(
         focusNode: _node,
         selected: scope?.entry == widget.value,

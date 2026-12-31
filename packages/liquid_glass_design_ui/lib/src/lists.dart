@@ -3085,6 +3085,15 @@ class _Row extends StatelessWidget {
   final bool off;
   final Brightness? brightness;
 
+  // Whether it stands in a list whose rows the arrow keys choose.
+  static bool _byArrows(BuildContext context) {
+    var found = false;
+    context.visitAncestorElements(
+      (e) => !(found = e.widget is RawListSelectionItem),
+    );
+    return found;
+  }
+
   @override
   Widget build(BuildContext context) {
     final place = _Place.of(context),
@@ -3337,7 +3346,8 @@ class _Row extends StatelessWidget {
               );
         final held = this.held;
         return Ring(
-          shown: focused,
+          // In a list whose rows the arrow keys choose, the accent says it, as in a sidebar.
+          shown: focused && !(lit && _byArrows(context)),
           shape: place.shape(context),
           // Within the row: round it, it would lie on the rows beside it, or under a ground of theirs.
           lap: Ring.wide,
@@ -4077,6 +4087,9 @@ class GlassTable extends StatelessWidget {
           Object valueOf(int i) => rows[i].key ?? i;
           bool chosenAt(int i) =>
               own ? selected?.contains(rows[i].key) ?? false : rows[i].selected;
+          // The accent says where the keyboard is, unless it is on several rows.
+          final alone =
+              Iterable<int>.generate(rows.length).where(chosenAt).length == 1;
           bool choosable(int i) =>
               enabled &&
               (own
@@ -4092,6 +4105,7 @@ class GlassTable extends StatelessWidget {
             _TableRow face({VoidCallback? press, FocusNode? node}) => _TableRow(
               row: rows[i],
               chosen: chosenAt(i),
+              ringed: !(alone && chosenAt(i)),
               chooses: own || rows[i].onSelectChanged != null,
               press: press,
               node: node,
@@ -4529,6 +4543,7 @@ class _TableRow extends StatefulWidget {
   const _TableRow({
     required this.row,
     required this.chosen,
+    required this.ringed,
     required this.chooses,
     required this.press,
     required this.node,
@@ -4545,6 +4560,8 @@ class _TableRow extends StatefulWidget {
   final GlassTableRow row;
   // Whether it is chosen, and whether rows like it can be.
   final bool chosen, chooses;
+  // Whether the keyboard's ring shows on its capsule.
+  final bool ringed;
   // Chooses or opens it, and the keyboard's place on it.
   final VoidCallback? press;
   final FocusNode? node;
@@ -4850,7 +4867,7 @@ class _TableRowState extends State<_TableRow>
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: side),
           child: Ring(
-            shown: _focused,
+            shown: _focused && w.ringed,
             shape: GlassShape.rounded(desk ? 8 : height / 2),
             lap: Ring.wide,
             child: desk
