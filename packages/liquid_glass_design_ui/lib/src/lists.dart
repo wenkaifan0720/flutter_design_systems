@@ -22,6 +22,7 @@ import 'fields.dart' show GlassNumberField, GlassTextField, firstLetterWay;
 import 'float.dart' show MenuChevron;
 import 'fold_section.dart';
 import 'glass.dart';
+import 'list_index.dart';
 import 'ground.dart';
 import 'margin.dart';
 import 'menu_picker.dart' show GlassMenuPicker;
@@ -362,6 +363,8 @@ const _sheetPage = Tones(
 /// last row come over that, and the rows go on under it and shine through, as an iPhone's do. In a sheet that is no higher than the form,
 /// take [shrinkWrap].
 ///
+/// With a [GlassListSection.indexLabel] on its sections an index of letters stands at its side, as beside an iPhone's contacts.
+///
 /// ```dart
 /// GlassList(
 ///   children: [
@@ -409,13 +412,28 @@ class GlassList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget list([Color? ground]) => KeyboardList(
-      controller: controller,
-      padding: padding,
-      shrinkWrap: shrinkWrap,
-      ground: ground,
-      children: children,
-    );
+    final labels = {
+      for (final (i, child) in children.indexed)
+        if (child case GlassListSection(indexLabel: final label?)) i: label,
+    };
+    Widget list([Color? ground]) {
+      final list = KeyboardList(
+        controller: controller,
+        padding: padding,
+        shrinkWrap: shrinkWrap,
+        ground: ground,
+        indexLabels: labels,
+        children: children,
+      );
+      return labels.isEmpty
+          ? list
+          : GlassListIndex(
+              padding: padding,
+              brightness: brightness,
+              child: list,
+            );
+    }
+
     // A grouped sheet has that colour itself, and is glass short of its full height.
     if (!background || OnSheet.groundOf(context) != null) return list();
     return TonesChange(
@@ -463,6 +481,7 @@ class GlassListSection extends StatelessWidget {
     required this.children,
     this.expanded = true,
     this.onExpansionChanged,
+    this.indexLabel,
     this.margin,
     this.brightness,
   }) : assert(
@@ -485,6 +504,7 @@ class GlassListSection extends StatelessWidget {
     required this.children,
     this.expanded = true,
     this.onExpansionChanged,
+    this.indexLabel,
     this.margin,
     this.brightness,
   }) : assert(
@@ -517,6 +537,12 @@ class GlassListSection extends StatelessWidget {
   /// The app keeps which sections are shut, as SwiftUI's `isExpanded` does. To have them so at the next start, store a name for each section
   /// that is shut.
   final ValueChanged<bool>? onExpansionChanged;
+
+  /// Its letter in the index at the side of the [GlassList] that has it among its [GlassList.children]: 'A', or a few letters such as 'Jan'. The
+  /// index is there as soon as one section has a letter. With a Mac's sizes ([GlassSizes.desktop]) there is none, as on a Mac.
+  ///
+  /// For several hundred rows take a [GlassListIndex] with a [GlassSliverListSection] for each letter.
+  final String? indexLabel;
 
   /// The room beside the rows. When null, [marginOf] beside a card, and in a column 16 points on each side or, where its rows stand as a
   /// Mac's, 10. Within a page that has its own room, less.
@@ -673,6 +699,7 @@ class GlassSliverListSection<T extends Object> extends StatelessWidget {
     required this.items,
     required this.itemBuilder,
     this.keyOf,
+    this.indexLabel,
     this.margin,
     this.brightness,
   });
@@ -691,6 +718,9 @@ class GlassSliverListSection<T extends Object> extends StatelessWidget {
 
   /// Tells items apart as they come and go; the item itself when null.
   final Object Function(T item)? keyOf;
+
+  /// Its letter in the [GlassListIndex] around the scroll view, as a [GlassListSection.indexLabel].
+  final String? indexLabel;
 
   /// The room beside the rows, as a [GlassListSection]'s.
   final EdgeInsetsGeometry? margin;
@@ -2047,6 +2077,7 @@ class _SliverCardState<T extends Object> extends State<_SliverCard<T>>
     );
     return _SliverCardBody(
       look: look,
+      indexLabel: widget.section.indexLabel,
       delegate: SliverChildBuilderDelegate(
         (context, i) {
           if (i == 0) return KeyedSubtree(key: _above, child: widget.above);
@@ -2117,9 +2148,16 @@ class _CardBody extends MultiChildRenderObjectWidget {
 
 // The same of which only the rows on the screen are built, between what stands above the card and what stands under it.
 class _SliverCardBody extends SliverMultiBoxAdaptorWidget {
-  const _SliverCardBody({required this.look, required super.delegate});
+  const _SliverCardBody({
+    required this.look,
+    required this.indexLabel,
+    required super.delegate,
+  });
 
   final _CardLook look;
+  final String? indexLabel;
+
+  Map<int, String> get _labels => {0: ?indexLabel};
 
   @override
   SliverMultiBoxAdaptorElement createElement() =>
@@ -2128,13 +2166,16 @@ class _SliverCardBody extends SliverMultiBoxAdaptorWidget {
   @override
   _RenderSliverCard createRenderObject(BuildContext context) =>
       _RenderSliverCard(childManager: context as SliverMultiBoxAdaptorElement)
-        ..look = look;
+        ..look = look
+        ..join(context, _labels);
 
   @override
   void updateRenderObject(
     BuildContext context,
     _RenderSliverCard renderObject,
-  ) => renderObject.look = look;
+  ) => renderObject
+    ..look = look
+    ..join(context, _labels);
 }
 
 mixin _SlotData on ParentData {
@@ -2580,7 +2621,7 @@ class _RenderCardBody extends RenderBox
       );
 }
 
-class _RenderSliverCard extends RenderSliverList with _CardPaint {
+class _RenderSliverCard extends RenderRawSliverList with _CardPaint {
   _RenderSliverCard({required super.childManager});
 
   @override

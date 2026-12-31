@@ -1185,6 +1185,38 @@ final Map<String, DocExample> _examples = {
       ],
     ),
   ),
+  'RawListIndex': (context) {
+    const people = [
+      ('A', ['Ada', 'Ann']),
+      ('B', ['Bo']),
+    ];
+    return RawListIndex(
+      markExtent: 14,
+      markBuilder: (context, mark) => Text(mark.label ?? '•'),
+      child: CustomScrollView(
+        slivers: [
+          for (final (letter, names) in people)
+            RawSliverList(
+              indexLabels: {0: letter},
+              delegate: SliverChildListDelegate([
+                Text(letter),
+                for (final name in names) Text(name),
+              ]),
+            ),
+        ],
+      ),
+    );
+  },
+  'RawSliverList': (context) => CustomScrollView(
+    slivers: [
+      RawSliverList(
+        delegate: SliverChildBuilderDelegate(
+          (context, i) => Text('Row $i'),
+          childCount: 5000,
+        ),
+      ),
+    ],
+  ),
   'RawListSelection': (context) => RawListSelection<String>(
     values: const ['Lima', 'Lisbon', 'Oslo'],
     selected: const {'Lima'},
