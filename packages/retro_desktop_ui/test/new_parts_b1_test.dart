@@ -89,7 +89,6 @@ void main() {
                 value: '4',
                 delta: '2',
                 deltaUp: false,
-                deltaGood: true,
               ),
               RetroDesktopStat(label: 'Seats', value: '40'),
             ],

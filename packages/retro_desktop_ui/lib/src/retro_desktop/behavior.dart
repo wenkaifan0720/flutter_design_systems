@@ -160,6 +160,10 @@ class RetroDesktopTimings {
     this.raise = Duration.zero,
     this.travel = Duration.zero,
     this.leave = Duration.zero,
+    @Deprecated(
+      'A press is at once. This has no effect. '
+      'This was deprecated in retro_desktop_ui 5.12.0 and goes in 6.0.',
+    )
     this.pressCurve = Curves.linear,
     this.stateCurve = Curves.linear,
     this.moveCurve = Curves.linear,
@@ -190,6 +194,10 @@ class RetroDesktopTimings {
   final Duration leave;
 
   /// The curve of [press].
+  @Deprecated(
+    'A press is at once. This has no effect. '
+    'This was deprecated in retro_desktop_ui 5.12.0 and goes in 6.0.',
+  )
   final Curve pressCurve;
 
   /// The curve of [state].

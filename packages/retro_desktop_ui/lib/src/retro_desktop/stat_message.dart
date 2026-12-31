@@ -38,6 +38,10 @@ class RetroDesktopStat extends StatelessWidget {
     this.valueParts,
     this.delta,
     this.deltaUp = true,
+    @Deprecated(
+      'Good and bad changes have the same colour. This has no effect. '
+      'This was deprecated in retro_desktop_ui 5.12.0 and goes in 6.0.',
+    )
     this.deltaGood,
     this.detail,
     this.footnote,
@@ -64,6 +68,10 @@ class RetroDesktopStat extends StatelessWidget {
 
   /// Whether the change is a good one; null takes [deltaUp]. Retro Desktop
   /// shows good and bad changes in the same colour.
+  @Deprecated(
+    'Good and bad changes have the same colour. This has no effect. '
+    'This was deprecated in retro_desktop_ui 5.12.0 and goes in 6.0.',
+  )
   final bool? deltaGood;
 
   /// What the change is compared with, such as "vs last month".

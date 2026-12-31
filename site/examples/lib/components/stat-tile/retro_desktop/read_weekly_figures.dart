@@ -17,7 +17,6 @@ class ReadWeeklyFigures extends StatelessWidget {
       value: r'$310',
       delta: '25%',
       deltaUp: false,
-      deltaGood: true,
       detail: 'vs last month',
     ),
     RetroDesktopStat(
