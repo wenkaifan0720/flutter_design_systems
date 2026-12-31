@@ -892,8 +892,6 @@ class _OpenerState<T extends Object> extends State<_Opener<T>> {
       controller: _menu,
       motion: antPopoverMotion,
       arrowKeyNavigation: true,
-      // Ant's own menu has no such key.
-      typeToFind: false,
       semanticLabel: item.label,
       placement: RawPopoverPlacement(
         side: widget.flat ? RawPopoverSide.below : RawPopoverSide.end,
