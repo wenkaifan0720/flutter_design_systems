@@ -28,6 +28,7 @@
   at once. It was gone from one frame to the next. What the row does still happens at once, and the page is in use while the menu fades.
 - A click on a `GlassDraggable` no longer lifts it. With a mouse it was carried off as soon as the button came down; now the pointer has to go three
   points first, as on a Mac.
+- On an iPad two fingers on a trackpad take a page back from 550 points a second on, as on Apple's; it was 750, as for a finger.
 
 ## 1.3.0
 
