@@ -47,6 +47,9 @@
   the first menu stood still for about half a second, measured in Chrome on a Mac.
 - **On an iPhone and an iPad one line of words stands on the same pixel as Apple's**, in a button, a bar, a field and a segmented control. It could
   be a pixel too high or too low there, as Flutter draws letters up to half a point beside the baseline it tells.
+- **A wide control at the end of a `GlassListRow`, such as a date or a menu picker, goes under the title where a word of the title would break in
+  two beside it**, as Apple's does at the accessibility text sizes. Before, the title broke or the row ran over its edge. A switch stays at the
+  end. A `GlassDatePicker` too narrow for its day draws it smaller instead of cutting it off.
 
 ## 1.3.0
 

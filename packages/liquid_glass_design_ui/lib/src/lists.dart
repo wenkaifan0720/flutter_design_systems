@@ -2642,7 +2642,8 @@ class GlassListRow extends StatefulWidget {
   /// every text size. Leave it null for a count of 0, as Apple shows none.
   final Widget? badge;
 
-  /// A control at the end, before the [accessory].
+  /// A control at the end, before the [accessory]. A wide one, such as a [GlassDatePicker], goes under the title where one of the title's
+  /// words would break in two beside it, as Apple's does at the accessibility text sizes; a switch stays at the end.
   final Widget? trailing;
 
   /// A chevron or a checkmark at the end.
@@ -3078,6 +3079,422 @@ class _RenderTitleValue extends RenderBox
   }
 }
 
+enum _RowPart { title, badge, control }
+
+// A row's words, and at their end a [badge] and a [control], each in the middle of the row's height. Where a wide control leaves the words so
+// little that one of them would break in two, it goes under them, at their start, as Apple's does at the accessibility text sizes.
+class _RowLine
+    extends SlottedMultiChildRenderObjectWidget<_RowPart, RenderBox> {
+  const _RowLine({
+    required this.title,
+    this.badge,
+    this.control,
+    required this.foot,
+    required this.gap,
+    required this.slack,
+    this.under,
+  });
+
+  final Widget title;
+  final Widget? badge, control;
+
+  // The room under the title's last line; how far under that line the control stands, and how much of its height is empty over and under
+  // what one sees of it.
+  final double foot, gap, slack;
+
+  // Told whether the control stands under the title.
+  final _IsUnder? under;
+
+  @override
+  Iterable<_RowPart> get slots => _RowPart.values;
+
+  @override
+  Widget? childForSlot(_RowPart slot) => switch (slot) {
+    _RowPart.title => title,
+    _RowPart.badge => badge,
+    _RowPart.control => control,
+  };
+
+  @override
+  _RenderRowLine createRenderObject(BuildContext context) =>
+      _RenderRowLine()
+        ..update(foot, gap, slack, under, Directionality.of(context));
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderRowLine renderObject) =>
+      renderObject.update(foot, gap, slack, under, Directionality.of(context));
+}
+
+// Whether a row's control stands under its title: known once the row is laid out.
+class _IsUnder {
+  bool value = false;
+}
+
+class _RenderRowLine extends RenderBox
+    with SlottedContainerRenderObjectMixin<_RowPart, RenderBox> {
+  // Between the words, or the badge, and the control.
+  static const _between = 8.0;
+
+  // A switch, a checkbox or a button with an icon stays at the row's end at every text size.
+  static const _wide = 70.0;
+
+  double _foot = 0, _gap = 0, _slack = 0;
+  _IsUnder? _under;
+  TextDirection _way = TextDirection.ltr;
+
+  void update(
+    double foot,
+    double gap,
+    double slack,
+    _IsUnder? under,
+    TextDirection way,
+  ) {
+    if (foot == _foot &&
+        gap == _gap &&
+        slack == _slack &&
+        under == _under &&
+        way == _way) {
+      return;
+    }
+    _foot = foot;
+    _gap = gap;
+    _slack = slack;
+    _under = under;
+    _way = way;
+    markNeedsLayout();
+  }
+
+  RenderBox get _title => childForSlot(_RowPart.title)!;
+  RenderBox? get _badge => childForSlot(_RowPart.badge);
+  RenderBox? get _control => childForSlot(_RowPart.control);
+
+  @override
+  Iterable<RenderBox> get children => [
+    ?childForSlot(_RowPart.title),
+    ?_badge,
+    ?_control,
+  ];
+
+  static final _noSpaces = RegExp(
+    r'[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]',
+    unicode: true,
+  );
+
+  // The width under which one of the title's words breaks. Chinese and Japanese may break anywhere: four letters stay together.
+  double _longestWord() {
+    var longest = 0.0;
+    void look(RenderObject node) {
+      if (node is RenderParagraph) {
+        var word = node.getMinIntrinsicWidth(double.infinity);
+        if (_noSpaces.hasMatch(node.text.toPlainText())) {
+          word = math.max(
+            word,
+            math.min(
+              node.getMaxIntrinsicWidth(double.infinity),
+              4 * node.textScaler.scale(node.text.style?.fontSize ?? 14),
+            ),
+          );
+        }
+        longest = math.max(longest, word);
+      }
+      node.visitChildren(look);
+    }
+
+    look(_title);
+    return longest;
+  }
+
+  bool _goesUnder(double width, double badge, double control) =>
+      control > _wide &&
+      width.isFinite &&
+      width - badge - control - _between < _longestWord();
+
+  Size _lay(
+    BoxConstraints constraints,
+    Size Function(RenderBox child, BoxConstraints constraints) lay,
+    void Function(RenderBox child, Offset at)? put,
+  ) {
+    final loose = BoxConstraints(maxHeight: constraints.maxHeight);
+    final badge = _badge, control = _control, title = _title;
+    final width = constraints.maxWidth,
+        badgeSize = badge == null ? Size.zero : lay(badge, loose);
+    var controlSize = control == null ? Size.zero : lay(control, loose);
+    final under =
+        control != null &&
+        _goesUnder(width, badgeSize.width, controlSize.width);
+    if (under && controlSize.width > width) {
+      controlSize = lay(control, loose.copyWith(maxWidth: width));
+    }
+    final beside =
+            badgeSize.width +
+            (control == null || under ? 0 : controlSize.width + _between),
+        room = math.max(0.0, width - beside);
+    final titleSize = lay(
+      title,
+      width.isFinite ? loose.copyWith(minWidth: room, maxWidth: room) : loose,
+    );
+    final line = math.max(
+      math.max(titleSize.height, badgeSize.height),
+      under ? 0.0 : controlSize.height,
+    );
+    final down = line - _foot + _gap - _slack,
+        size = constraints.constrain(
+          Size(
+            width.isFinite ? width : titleSize.width + beside,
+            under ? down + controlSize.height - _slack + _foot : line,
+          ),
+        );
+    if (put != null) {
+      _under?.value = under;
+      final height = under ? line : size.height;
+      void place(RenderBox child, Size its, double start, [double? top]) => put(
+        child,
+        Offset(
+          _way == TextDirection.ltr ? start : size.width - start - its.width,
+          top ?? (height - its.height) / 2,
+        ),
+      );
+      place(title, titleSize, 0);
+      if (badge != null) place(badge, badgeSize, size.width - beside);
+      if (control != null) {
+        place(
+          control,
+          controlSize,
+          under ? 0 : size.width - controlSize.width,
+          under ? down : null,
+        );
+      }
+    }
+    return size;
+  }
+
+  double _widths(double Function(RenderBox child) of) => children.fold(
+    _control == null ? 0.0 : _between,
+    (sum, child) => sum + of(child),
+  );
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      _widths((child) => child.getMinIntrinsicWidth(height));
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _widths((child) => child.getMaxIntrinsicWidth(height));
+
+  // As high as it is laid out at [width], each child as high as [of] says.
+  double _height(double width, double Function(RenderBox child, double w) of) =>
+      _lay(BoxConstraints(maxWidth: width), (child, constraints) {
+        final wide = constraints.hasTightWidth
+            ? constraints.maxWidth
+            : math.min(
+                child.getMaxIntrinsicWidth(double.infinity),
+                constraints.maxWidth,
+              );
+        return Size(wide, of(child, wide));
+      }, null).height;
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _height(width, (child, w) => child.getMinIntrinsicHeight(w));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _height(width, (child, w) => child.getMaxIntrinsicHeight(w));
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _lay(constraints, (child, c) => child.getDryLayout(c), null);
+
+  @override
+  void performLayout() => size = _lay(
+    constraints,
+    (child, c) => (child..layout(c, parentUsesSize: true)).size,
+    (child, at) => (child.parentData! as BoxParentData).offset = at,
+  );
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) {
+    final at = _title.getDistanceToActualBaseline(baseline);
+    return at == null
+        ? null
+        : at + (_title.parentData! as BoxParentData).offset.dy;
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    for (final child in children) {
+      context.paintChild(
+        child,
+        offset + (child.parentData! as BoxParentData).offset,
+      );
+    }
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    for (final child in children) {
+      if (result.addWithPaintOffset(
+        offset: (child.parentData! as BoxParentData).offset,
+        position: position,
+        hitTest: (result, local) => child.hitTest(result, position: local),
+      )) {
+        return true;
+      }
+    }
+    return false;
+  }
+}
+
+enum _ErrorPart { row, error }
+
+// A row, and under it what is wrong with its control: at the row's end as the control is, or at the words' start where that stands under them.
+class _WithError
+    extends SlottedMultiChildRenderObjectWidget<_ErrorPart, RenderBox> {
+  const _WithError({
+    required this.row,
+    required this.error,
+    required this.start,
+    required this.end,
+    required this.wordsAt,
+    required this.under,
+  });
+
+  final Widget row;
+  final Widget? error;
+
+  // The room beside the words of a row without a picture.
+  final double start, end;
+  final _WordsAt wordsAt;
+  final _IsUnder under;
+
+  @override
+  Iterable<_ErrorPart> get slots => _ErrorPart.values;
+
+  @override
+  Widget? childForSlot(_ErrorPart slot) => slot == _ErrorPart.row ? row : error;
+
+  @override
+  _RenderWithError createRenderObject(BuildContext context) =>
+      _RenderWithError()
+        ..update(start, end, wordsAt, under, Directionality.of(context));
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderWithError renderObject,
+  ) => renderObject.update(
+    start,
+    end,
+    wordsAt,
+    under,
+    Directionality.of(context),
+  );
+}
+
+class _RenderWithError extends RenderBox
+    with SlottedContainerRenderObjectMixin<_ErrorPart, RenderBox> {
+  double _start = 0, _end = 0;
+  late _WordsAt _wordsAt;
+  late _IsUnder _under;
+  TextDirection _way = TextDirection.ltr;
+
+  void update(
+    double start,
+    double end,
+    _WordsAt wordsAt,
+    _IsUnder under,
+    TextDirection way,
+  ) {
+    _start = start;
+    _end = end;
+    _wordsAt = wordsAt;
+    _under = under;
+    _way = way;
+    markNeedsLayout();
+  }
+
+  RenderBox get _row => childForSlot(_ErrorPart.row)!;
+  RenderBox? get _error => childForSlot(_ErrorPart.error);
+
+  @override
+  Iterable<RenderBox> get children => [?childForSlot(_ErrorPart.row), ?_error];
+
+  double _wide(double width, double start) => math.max(0, width - start - _end);
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      _row.getMinIntrinsicWidth(height);
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _row.getMaxIntrinsicWidth(height);
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _row.getMinIntrinsicHeight(width) +
+      (_error?.getMinIntrinsicHeight(_wide(width, _start)) ?? 0);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _row.getMaxIntrinsicHeight(width) +
+      (_error?.getMaxIntrinsicHeight(_wide(width, _start)) ?? 0);
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final row = _row.getDryLayout(constraints),
+        error = _error?.getDryLayout(
+          BoxConstraints.tightFor(width: _wide(row.width, _start)),
+        );
+    return constraints.constrain(
+      Size(row.width, row.height + (error?.height ?? 0)),
+    );
+  }
+
+  @override
+  void performLayout() {
+    final row = _row..layout(constraints, parentUsesSize: true), error = _error;
+    var height = row.size.height;
+    (row.parentData! as BoxParentData).offset = Offset.zero;
+    if (error != null) {
+      final under = _under.value, start = under ? _wordsAt.value : _start;
+      invokeLayoutCallback<BoxConstraints>((_) {
+        void look(RenderObject node) => node is RenderParagraph
+            ? node.textAlign = under ? TextAlign.start : TextAlign.end
+            : node.visitChildren(look);
+        look(error);
+      });
+      error.layout(
+        BoxConstraints.tightFor(width: _wide(row.size.width, start)),
+        parentUsesSize: true,
+      );
+      (error.parentData! as BoxParentData).offset = Offset(
+        _way == TextDirection.ltr ? start : _end,
+        height,
+      );
+      height += error.size.height;
+    }
+    size = constraints.constrain(Size(row.size.width, height));
+  }
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) =>
+      _row.getDistanceToActualBaseline(baseline);
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    for (final child in children) {
+      context.paintChild(
+        child,
+        offset + (child.parentData! as BoxParentData).offset,
+      );
+    }
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      _row.hitTest(result, position: position);
+}
+
 // The layout and painting a [GlassListRow] and a [GlassDisclosure]'s header share.
 class _Row extends StatelessWidget {
   const _Row({
@@ -3260,6 +3677,13 @@ class _Row extends StatelessWidget {
           ) => (true, errorText, brightness),
           _ => (false, null, null),
         };
+        // A menu picker's words stand under the title as a value does, and a finger's room lies round them.
+        final plain = switch (trailing) {
+              GlassMenuPicker(glass: false) => !desk,
+              _ => false,
+            },
+            slack = plain ? math.max(0.0, (44 - 1.194 * s) / 2) : 0.0,
+            isUnder = _IsUnder();
         Widget content = ConstrainedBox(
           // Apple's rows: 52 points at 17, the line and 29.9 above that (59 at 23, 93.3 at 53).
           constraints: BoxConstraints(
@@ -3285,90 +3709,95 @@ class _Row extends StatelessWidget {
                     child: leading,
                   ),
                 Expanded(
-                  child: Builder(
-                    builder: (context) {
-                      final named = Padding(
-                        padding: pads,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            DefaultTextStyle.merge(
+                  child: _RowLine(
+                    foot: pads.bottom,
+                    gap: plain ? 3.16 + .064 * (s - 28) : 8,
+                    slack: slack,
+                    under: mayBeWrong ? isUnder : null,
+                    title: Builder(
+                      builder: (context) {
+                        final named = Padding(
+                          padding: pads,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              DefaultTextStyle.merge(
+                                style: _lines(
+                                  sizes.body,
+                                  s,
+                                  desk: desk,
+                                ).copyWith(color: words),
+                                child: _Own(title, said: said),
+                              ),
+                              if (subtitle case final subtitle?)
+                                MediaQuery(
+                                  data: MediaQuery.of(context)
+                                      .copyWith(textScaler: under),
+                                  child: second(
+                                    subtitle,
+                                    sizes.second,
+                                    under.scale(sizes.second),
+                                    _half.at(dark, strong),
+                                    desk ? 0 : .13 * (s - 17),
+                                  ),
+                                ),
+                              // Apple's: a value under its title 3.2 points further than the line (4.8 at 53).
+                              if (value != null && big)
+                                second(
+                                  value,
+                                  sizes.body,
+                                  s,
+                                  _second.at(dark, strong),
+                                  desk ? 2 : 3.16 + .064 * (s - 28),
+                                  value: true,
+                                ),
+                            ],
+                          ),
+                        );
+                        if (value == null || big) return named;
+                        return _TitleValue(
+                          title: named,
+                          value: Padding(
+                            padding: EdgeInsetsDirectional.only(
+                              start: 8,
+                              top: pads.top,
+                              bottom: pads.bottom,
+                            ),
+                            child: DefaultTextStyle.merge(
+                              style: _lines(sizes.body, s, desk: desk).merge(
+                                greyed(_second.at(dark, strong), value: true),
+                              ),
+                              textAlign: TextAlign.end,
+                              child: _Own(value, said: said),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    // Apple's badge on a row: the subtitle's grey on the title's line, there at accessibility size 2 too.
+                    badge: badge == null
+                        ? null
+                        : Padding(
+                            padding: EdgeInsetsDirectional.only(
+                              start: 8,
+                              top: pads.top,
+                              bottom: pads.bottom,
+                            ),
+                            child: DefaultTextStyle.merge(
                               style: _lines(
                                 sizes.body,
                                 s,
                                 desk: desk,
-                              ).copyWith(color: words),
-                              child: _Own(title, said: said),
+                              ).merge(greyed(_half.at(dark, strong))),
+                              child: _Own(badge!, said: said),
                             ),
-                            if (subtitle case final subtitle?)
-                              MediaQuery(
-                                data: MediaQuery.of(context)
-                                    .copyWith(textScaler: under),
-                                child: second(
-                                  subtitle,
-                                  sizes.second,
-                                  under.scale(sizes.second),
-                                  _half.at(dark, strong),
-                                  desk ? 0 : .13 * (s - 17),
-                                ),
-                              ),
-                            // Apple's: a value under its title 3.2 points further than the line (4.8 at 53).
-                            if (value != null && big)
-                              second(
-                                value,
-                                sizes.body,
-                                s,
-                                _second.at(dark, strong),
-                                desk ? 2 : 3.16 + .064 * (s - 28),
-                                value: true,
-                              ),
-                          ],
-                        ),
-                      );
-                      if (value == null || big) return named;
-                      return _TitleValue(
-                        title: named,
-                        value: Padding(
-                          padding: EdgeInsetsDirectional.only(
-                            start: 8,
-                            top: pads.top,
-                            bottom: pads.bottom,
                           ),
-                          child: DefaultTextStyle.merge(
-                            style: _lines(sizes.body, s, desk: desk).merge(
-                              greyed(_second.at(dark, strong), value: true),
-                            ),
-                            textAlign: TextAlign.end,
-                            child: _Own(value, said: said),
-                          ),
-                        ),
-                      );
-                    },
+                    control: trailing == null
+                        ? null
+                        : RowEnd(error: error != null, child: trailing!),
                   ),
                 ),
-                // Apple's badge on a row: the subtitle's grey on the title's line, there at accessibility size 2 too.
-                if (badge case final badge?)
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: 8,
-                      top: pads.top,
-                      bottom: pads.bottom,
-                    ),
-                    child: DefaultTextStyle.merge(
-                      style: _lines(
-                        sizes.body,
-                        s,
-                        desk: desk,
-                      ).merge(greyed(_half.at(dark, strong))),
-                      child: _Own(badge, said: said),
-                    ),
-                  ),
-                if (trailing case final trailing?)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 8),
-                    child: RowEnd(error: error != null, child: trailing),
-                  ),
                 if (glyph != null)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(start: 10),
@@ -3378,20 +3807,17 @@ class _Row extends StatelessWidget {
             ),
           ),
         );
-        // The column is there without an error too, so that the control stays the same one as it comes.
+        // It is there without an error too, so that the control stays the same one as it comes.
         if (mayBeWrong) {
-          content = Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              content,
-              if (error != null)
-                RowError(
-                  error,
-                  side: EdgeInsetsDirectional.only(start: before, end: edge),
-                  brightness: errorIn ?? brightness,
-                ),
-            ],
+          content = _WithError(
+            row: content,
+            error: error == null
+                ? null
+                : RowError(error, brightness: errorIn ?? brightness),
+            start: before,
+            end: edge,
+            wordsAt: wordsAt,
+            under: isUnder,
           );
         }
         final line = place.rules(context, dark, strong);

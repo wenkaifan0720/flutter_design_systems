@@ -2497,37 +2497,43 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
                             // A screen reader hears the label and the whole day or time as its value, not the capsule's words.
                             child: Center(
                               widthFactor: 1,
-                              child: ExcludeSemantics(
-                                child: Eased(
-                                  to:
-                                      !desk &&
-                                          states.contains(WidgetState.pressed)
-                                      ? _held.light +
-                                            (_held.dark - _held.light) * dark
-                                      : 1,
-                                  seconds: _heldTime,
-                                  curve: const CriticalSpring(14.3 * _heldTime),
-                                  builder: (context, left, _) {
-                                    final ink = _open == which[i]
-                                        ? controlTone(
-                                            context,
-                                            dark,
-                                            strong,
-                                            Tinted.words,
-                                          )
-                                        : pageInk(context).at(dark, strong);
-                                    return Text(
-                                      words[i],
-                                      textDirection: _ownWay(words[i]),
-                                      maxLines: 1,
-                                      softWrap: false,
-                                      textScaler: TextScaler.noScaling,
-                                      style: _words(
-                                        body,
-                                        ink.withValues(alpha: ink.a * left),
-                                      ),
-                                    );
-                                  },
+                              // In a row too narrow for them, as with the largest text on a phone, they are drawn smaller and not cut.
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: ExcludeSemantics(
+                                  child: Eased(
+                                    to:
+                                        !desk &&
+                                            states.contains(WidgetState.pressed)
+                                        ? _held.light +
+                                              (_held.dark - _held.light) * dark
+                                        : 1,
+                                    seconds: _heldTime,
+                                    curve: const CriticalSpring(
+                                      14.3 * _heldTime,
+                                    ),
+                                    builder: (context, left, _) {
+                                      final ink = _open == which[i]
+                                          ? controlTone(
+                                              context,
+                                              dark,
+                                              strong,
+                                              Tinted.words,
+                                            )
+                                          : pageInk(context).at(dark, strong);
+                                      return Text(
+                                        words[i],
+                                        textDirection: _ownWay(words[i]),
+                                        maxLines: 1,
+                                        softWrap: false,
+                                        textScaler: TextScaler.noScaling,
+                                        style: _words(
+                                          body,
+                                          ink.withValues(alpha: ink.a * left),
+                                        ),
+                                      );
+                                    },
+                                  ),
                                 ),
                               ),
                             ),
