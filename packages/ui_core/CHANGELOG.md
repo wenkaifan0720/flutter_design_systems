@@ -22,6 +22,10 @@
 
 ### Changed
 
+- Tab closes an open menu and goes on to the control after its button, and Shift+Tab closes it and goes back to the
+  button. This holds for a `RawSelect`, a `RawContextMenu`, a `RawMenuBar`, a `RawSplitButton` and a `RawPopover` with
+  `arrowKeyNavigation`. Tab went round among the items. With `RawPopover.tabCloses: false` it still does. In another
+  popover Tab still goes round, unless `tabCloses` is true.
 - `RawBackdropBlurLayer` cuts an `RRect` in the same way everywhere in a browser, as `RawClipRRect` does, so a page with
   glass of several sizes compiles fewer shader programs on the first visit.
 - In a `RawReorderableList` a screen reader hears the name of a row together with the actions that move it. Where the row

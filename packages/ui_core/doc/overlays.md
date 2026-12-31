@@ -18,7 +18,9 @@ keyboard, a screen reader and their motion, and paint nothing: your builders dra
 `trigger` says what opens it (a press on the anchor, or for a hover card a pointer resting on it, keyboard focus, a
 long press or a screen reader's action "Show more") and `placement` where it stands. `RawPopoverPadding` keeps every
 popover under it clear of a design system's own chrome, such as a top bar. A popover takes focus when it opens
-(`focusOnOpen`), Escape and a tap outside close it, and focus goes back to the anchor.
+(`focusOnOpen`), Escape and a tap outside close it, and focus goes back to the anchor. Tab closes a menu
+(`arrowKeyNavigation`) and goes on to the control after its anchor. In another popover it goes round, unless `tabCloses`
+is true.
 
 A list opened from inside a popover, such as a select in a filter popover, leaves the popover open, and a pick in it
 is not a tap outside. A `RawPopover` opened from inside another, `RawSelect`, `RawCombobox`, `RawTagInput` and a

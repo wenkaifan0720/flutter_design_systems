@@ -2,6 +2,8 @@
 
 ### Added
 
+- `menu_tab.dart` with `testTabLeavesMenu` checks that Tab closes an open menu or select and goes on to the control
+  after its button, and that Shift+Tab goes back to the button. It needs ui_core 3.24.0.
 - `month_swipe.dart` with `testMonthSwipe` checks that a finger's throw turns the month of a calendar, in both text
   directions, and that a short pull or a mouse doesn't. It needs ui_core 3.24.0.
 - `testFieldHeight` also tests that the texts of all fields start on one line, in both text directions. A field with
