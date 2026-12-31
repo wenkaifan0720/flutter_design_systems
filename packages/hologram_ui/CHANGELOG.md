@@ -1,5 +1,10 @@
 ## 5.11.0
 
+### Deprecated
+
+- `HologramThemeData.checkboxGroupStyle`. No component uses it: a `HologramCheckboxGroup` uses `checkboxStyle`. It goes
+  in 6.0.
+
 ## 5.10.0
 
 ### Added

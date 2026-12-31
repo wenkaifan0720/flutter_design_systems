@@ -183,6 +183,10 @@ class HologramThemeData with Diagnosticable {
     this.numberFieldStyle,
     this.fileUploadStyle,
     this.tagInputStyle,
+    @Deprecated(
+      'A checkbox group uses checkboxStyle. This has no effect. '
+      'This was deprecated in hologram_ui 5.11.0 and goes in 6.0.',
+    )
     this.checkboxGroupStyle,
     this.multiSelectStyle,
     this.inputGroupStyle,
@@ -546,8 +550,12 @@ class HologramThemeData with Diagnosticable {
   /// The style of `HologramTagInput`, before [textFieldStyle].
   final RawStyle? tagInputStyle;
 
-  /// For `HologramCheckboxGroup`, which doesn't use it yet. Its checkboxes use
+  /// For `HologramCheckboxGroup`, which doesn't use it. Its checkboxes use
   /// [checkboxStyle].
+  @Deprecated(
+    'A checkbox group uses checkboxStyle. This has no effect. '
+    'This was deprecated in hologram_ui 5.11.0 and goes in 6.0.',
+  )
   final RawStyle? checkboxGroupStyle;
 
   /// The style of `HologramMultiSelect`, before [textFieldStyle].
@@ -786,6 +794,10 @@ class HologramThemeData with Diagnosticable {
     RawStyle? numberFieldStyle,
     RawStyle? fileUploadStyle,
     RawStyle? tagInputStyle,
+    @Deprecated(
+      'A checkbox group uses checkboxStyle. This has no effect. '
+      'This was deprecated in hologram_ui 5.11.0 and goes in 6.0.',
+    )
     RawStyle? checkboxGroupStyle,
     RawStyle? multiSelectStyle,
     RawStyle? inputGroupStyle,
