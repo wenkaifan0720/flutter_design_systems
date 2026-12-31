@@ -1,3 +1,10 @@
+## 5.9.1
+
+### Fixed
+
+- A widget test in a browser (`flutter test --platform chrome`) of an app with `StreamlineApp` ends without a pending timer. The
+  app waited for its shader, which never comes in a test.
+
 ## 5.9.0
 
 ### Added

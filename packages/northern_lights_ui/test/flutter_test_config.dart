@@ -17,13 +17,14 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     LeakTesting.settings = LeakTesting.settings.withIgnored(
       createdByTestHelpers: true,
     );
+    // The program's one drawing off screen is over before a test begins: a short
+    // first test would otherwise end while it still reads its picture. A browser
+    // has none.
+    setUpAll(() async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      await warmUpNorthernLights();
+    });
   }
-  // The program's one drawing off screen is over before a test begins: a short
-  // first test would otherwise end while it still reads its picture.
-  setUpAll(() async {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    await warmUpNorthernLights();
-  });
   answerTextActions();
   await testMain();
 }

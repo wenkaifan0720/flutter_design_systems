@@ -450,13 +450,19 @@ abstract final class InkProgram {
   // Whether it draws recesses alone.
   static bool _recessesOnly = !kIsWeb;
 
+  // A widget test in a browser does without: time stands still there, and the
+  // shader would never come.
+  static final bool _isLeftOut =
+      kIsWeb && WidgetsBinding.instance is! WidgetsFlutterBinding;
+
   /// Whether components can be drawn: the shader is loaded, isn't needed, or
   /// couldn't be loaded.
   static bool get isReady => _ready;
-  static bool _ready = !kIsWeb;
+  static bool _ready = !kIsWeb || _isLeftOut;
 
   /// Loads the shader, once. When it completes, [isReady] is true.
-  static Future<void> load() => _loading ??= _load();
+  static Future<void> load() =>
+      _loading ??= _isLeftOut ? Future<void>.value() : _load();
 
   static Future<void> _load() async {
     try {
