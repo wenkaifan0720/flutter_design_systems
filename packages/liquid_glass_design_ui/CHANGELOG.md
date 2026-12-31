@@ -85,6 +85,22 @@
   the screen, and a finger that a browser takes for a way back of its own leaves the page where it was.
 - Two fingers on a trackpad take a page that grew out of a card or a button (`GlassPageRoute.from`) back from where it is. It jumped, by as far
   as the pointer was from where it had last been pressed.
+- **Page Up, Page Down, Home and End scroll the page, and in a browser Space and the arrow keys too**, on every page under a `GlassHost` or a
+  `GlassApp`, also in a `GlassSplitView`. Before, they did nothing until a control had been used. A field, a slider and a list keep the keys they
+  use, and nothing scrolls under a menu, a popover, a sheet or an alert. Put `RawPageKeys(enabled: false)` of ui_core round your app to turn it off.
+- **With a Mac's sizes and on an iPad the one chosen row of a `GlassTable` has no ring on its accent**, as in a sidebar: the accent says where the
+  keyboard is. Where several rows are chosen the ring shows which one the keys go on from.
+- **New: `GlassListRow.focusNode`**, so that the rows of a list of your own can stand in ui_core's `RawListSelection`, where the arrow keys choose.
+- **In a `GlassSidebar` and a `GlassColumnList` the arrow keys choose**, as in a Mac's and an iPad's lists: Up and Down the row above or below,
+  Option with them the first or the last, a letter one that starts with it. Tab comes to the list once, at the chosen row, and a click of the
+  mouse gives it the keyboard. The arrows moved a ring, and Return chose. `onChanged` is called for every arrow.
+- **With a Mac's sizes the edge of a `GlassSplitView`'s sidebar can be dragged**, by the mouse, a finger or the arrow keys. It stops at
+  `minSidebarWidth` and `maxSidebarWidth` (144 and 400), dragged well past the least it folds away, and a double click gives back
+  `sidebarWidth` (220, as until now). `onSidebarWidthChanged` tells the app, so that it can keep the width.
+- **New in `GlassTable`: `selected`, `onSelectionChanged` and `multipleSelection`**, for rows chosen as in a Mac's table: Tab comes to the rows once,
+  arrows and letters choose, Shift chooses up to a row, Command adds one or takes it away, Command-A chooses all. With
+  `GlassTableRow.onActivate` Return and a double click open a row; where rows can't be chosen a click does, and the arrows only move the
+  keyboard. In a table with `onSelectChanged` on its rows Tab now comes to the rows once too, and the arrows go on from the chosen one.
 
 ## 1.2.0
 

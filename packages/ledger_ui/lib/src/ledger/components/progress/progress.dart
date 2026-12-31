@@ -19,7 +19,7 @@ import '../../parts/styled.dart';
 /// ```dart
 /// LedgerProgressBar(value: .6, label: Text('Uploading the statement'))
 /// ```
-class LedgerProgressBar extends StatefulWidget {
+class LedgerProgressBar extends StatelessWidget {
   /// A bar filled to [value].
   const LedgerProgressBar({
     required this.label,
@@ -51,44 +51,15 @@ class LedgerProgressBar extends StatefulWidget {
   }
 
   @override
-  State<LedgerProgressBar> createState() => _LedgerProgressBarState();
-}
-
-class _LedgerProgressBarState extends State<LedgerProgressBar>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _run = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1400),
-  );
-
-  // Run from build: iOS's Reduce Motion comes as a build, never as
-  // didChangeDependencies (LedgerMotion.isReduced).
-  void _sync() {
-    final runs = widget.value == null && !LedgerMotion.isReduced(context);
-    if (runs && !_run.isAnimating) {
-      _run.repeat();
-    } else if (!runs && _run.isAnimating) {
-      _run.stop();
-    }
-  }
-
-  @override
-  void dispose() {
-    _run.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    _sync();
     final t = context.ledgerTheme;
-    final v = widget.value;
+    final v = value;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final so = LedgerStyleOf([widget.style, t.components.progress], const {});
+    final so = LedgerStyleOf([style, t.components.progress], const {});
     final track = so.sideColor ?? t.border;
     final ink = so.foregroundColor ?? t.textPrimary;
     return RawProgressSemantics(
-      semanticLabel: ledgerTextOf(widget.label),
+      semanticLabel: ledgerTextOf(label),
       value: v,
       child: ExcludeSemantics(
         child: ConstrainedBox(
@@ -121,10 +92,10 @@ class _LedgerProgressBarState extends State<LedgerProgressBar>
                     ink: ink,
                   ),
                 )
-              : AnimatedBuilder(
-                  animation: _run,
-                  builder: (context, _) {
-                    final head = Curves.easeInOut.transform(_run.value) * 1.3;
+              : RawLoopBuilder(
+                  time: const Duration(milliseconds: 1400),
+                  builder: (context, run, _) {
+                    final head = Curves.easeInOut.transform(run) * 1.3;
                     return CustomPaint(
                       painter: _Rule(
                         from: (head - .3).clamp(0.0, 1.0),
@@ -195,7 +166,7 @@ class _Rule extends CustomPainter {
 /// ```dart
 /// LedgerProgressRing(value: .4, label: Text('Saving the budget'), showValue: true)
 /// ```
-class LedgerProgressRing extends StatefulWidget {
+class LedgerProgressRing extends StatelessWidget {
   /// A ring filled to [value].
   const LedgerProgressRing({
     required this.label,
@@ -237,39 +208,10 @@ class LedgerProgressRing extends StatefulWidget {
   }
 
   @override
-  State<LedgerProgressRing> createState() => _LedgerProgressRingState();
-}
-
-class _LedgerProgressRingState extends State<LedgerProgressRing>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _turn = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1100),
-  );
-
-  // Run from build: iOS's Reduce Motion comes as a build, never as
-  // didChangeDependencies (LedgerMotion.isReduced).
-  void _sync() {
-    final runs = widget.value == null && !LedgerMotion.isReduced(context);
-    if (runs && !_turn.isAnimating) {
-      _turn.repeat();
-    } else if (!runs && _turn.isAnimating) {
-      _turn.stop();
-    }
-  }
-
-  @override
-  void dispose() {
-    _turn.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    _sync();
     final t = context.ledgerTheme;
-    final v = widget.value;
-    final so = LedgerStyleOf([widget.style, t.components.progress], const {});
+    final v = value;
+    final so = LedgerStyleOf([style, t.components.progress], const {});
     Widget ring(double start, double sweep) => CustomPaint(
       painter: _Ring(
         start: start,
@@ -279,11 +221,11 @@ class _LedgerProgressRingState extends State<LedgerProgressRing>
       ),
     );
     return RawProgressSemantics(
-      semanticLabel: ledgerTextOf(widget.label),
+      semanticLabel: ledgerTextOf(label),
       value: v,
       child: ExcludeSemantics(
         child: ConstrainedBox(
-          constraints: so.sized(BoxConstraints.tight(Size.square(widget.size))),
+          constraints: so.sized(BoxConstraints.tight(Size.square(size))),
           child: Stack(
             alignment: Alignment.center,
             children: [
@@ -296,12 +238,13 @@ class _LedgerProgressRingState extends State<LedgerProgressRing>
                       )
                     : LedgerMotion.isReduced(context)
                     ? ring(0, .25)
-                    : AnimatedBuilder(
-                        animation: _turn,
-                        builder: (context, _) => ring(_turn.value, .25),
+                    : RawLoopBuilder(
+                        time: const Duration(milliseconds: 1100),
+                        across: size,
+                        builder: (context, turn, _) => ring(turn, .25),
                       ),
               ),
-              if (widget.showValue && v != null)
+              if (showValue && v != null)
                 Text(
                   RawWidgetsLocalizations.of(context)
                       .formatDecimal((v * 100).round()),
@@ -378,7 +321,7 @@ class _Ring extends CustomPainter {
 /// ```dart
 /// LedgerSkeleton(lines: 2, avatar: true)
 /// ```
-class LedgerSkeleton extends StatefulWidget {
+class LedgerSkeleton extends StatelessWidget {
   /// A place for [lines] lines.
   const LedgerSkeleton({
     this.lines = 3,
@@ -410,37 +353,9 @@ class LedgerSkeleton extends StatefulWidget {
   }
 
   @override
-  State<LedgerSkeleton> createState() => _LedgerSkeletonState();
-}
-
-class _LedgerSkeletonState extends State<LedgerSkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _sheen = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1600),
-  );
-
-  // Run from build: iOS's Reduce Motion comes as a build, never as
-  // didChangeDependencies (LedgerMotion.isReduced).
-  void _sync() {
-    if (LedgerMotion.isReduced(context)) {
-      _sheen.stop();
-    } else if (!_sheen.isAnimating) {
-      _sheen.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _sheen.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    _sync();
     final t = context.ledgerTheme;
-    final so = LedgerStyleOf([widget.style, t.components.progress], const {});
+    final so = LedgerStyleOf([style, t.components.progress], const {});
     final wash = so.backgroundColor ?? t.selectedFill;
     Widget bar(double widthFactor, double height) => FractionallySizedBox(
       alignment: AlignmentDirectional.centerStart,
@@ -462,7 +377,7 @@ class _LedgerSkeletonState extends State<LedgerSkeleton>
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: LedgerSpacing.s12,
           children: [
-            if (widget.avatar)
+            if (avatar)
               Container(
                 constraints: so.sized(
                   BoxConstraints.tight(const Size.square(_disc)),
@@ -480,9 +395,9 @@ class _LedgerSkeletonState extends State<LedgerSkeleton>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: LedgerSpacing.s8,
                 children: [
-                  for (var i = 0; i < widget.lines; i++)
+                  for (var i = 0; i < lines; i++)
                     bar(
-                      i == widget.lines - 1 && widget.lines > 1 ? .6 : 1,
+                      i == lines - 1 && lines > 1 ? .6 : 1,
                       i == 0 ? _first : _line,
                     ),
                 ],
@@ -495,13 +410,14 @@ class _LedgerSkeletonState extends State<LedgerSkeleton>
     return Semantics(
       label: RawWidgetsLocalizations.of(context).loadingLabel,
       excludeSemantics: true,
-      child: AnimatedBuilder(
-        animation: _sheen,
+      child: RawLoopBuilder(
+        time: const Duration(milliseconds: 1600),
+        running: !LedgerMotion.isReduced(context),
         child: body,
-        builder: (context, child) => ShaderMask(
+        builder: (context, sheen, child) => ShaderMask(
           blendMode: BlendMode.srcATop,
           shaderCallback: (rect) {
-            final at = _sheen.value * 2 - .5;
+            final at = sheen * 2 - .5;
             return LinearGradient(
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,

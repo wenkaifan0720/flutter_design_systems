@@ -15,7 +15,7 @@ import 'slider.dart';
 /// A progress bar. Without a [value] it shows only that something is going on.
 ///
 /// {@category Feedback}
-class OneProgressBar extends StatefulWidget {
+class OneProgressBar extends StatelessWidget {
   /// A bar with [value], from 0 to 1.
   const OneProgressBar({
     super.key,
@@ -36,60 +36,16 @@ class OneProgressBar extends StatefulWidget {
   final OneStyle? style;
 
   @override
-  State<OneProgressBar> createState() => _OneProgressBarState();
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(DoubleProperty('value', value, ifNull: 'unknown'))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
-      ..add(DiagnosticsProperty<OneStyle>('style', style, defaultValue: null));
-  }
-}
-
-class _OneProgressBarState extends State<OneProgressBar>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _run = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1980),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _aim();
-  }
-
-  @override
-  void didUpdateWidget(OneProgressBar old) {
-    super.didUpdateWidget(old);
-    _aim();
-  }
-
-  void _aim() {
-    final runs = widget.value == null && !rawReduceMotionOf(context);
-    if (runs == _run.isAnimating) return;
-    runs ? _run.repeat() : _run.stop();
-  }
-
-  @override
-  void dispose() {
-    _run.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => RawProgress(
-    value: widget.value,
-    semanticLabel: widget.semanticLabel,
+    value: value,
+    semanticLabel: semanticLabel,
     builder: (context, details) {
       final part = OnePart(context, [
-        widget.style,
+        style,
         OneTheme.of(context).progressStyle,
       ], const {});
       final height =
-          part.look.minimumSize?.height ?? (widget.value == null ? 2.2 : 3.9);
+          part.look.minimumSize?.height ?? (value == null ? 2.2 : 3.9);
       return ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: part.look.minimumSize?.width ?? 40,
@@ -127,16 +83,28 @@ class _OneProgressBarState extends State<OneProgressBar>
       fit: StackFit.expand,
       children: [
         from(0, 0),
-        CustomPaint(
-          painter: _RunsPainter(
-            _run,
-            part.look.backgroundColor ?? part.accent,
-            part.direction,
-            isRound: part.feel.corners != 0,
+        RawLoopBuilder(
+          time: const Duration(milliseconds: 1980),
+          builder: (context, run, _) => CustomPaint(
+            painter: _RunsPainter(
+              run,
+              part.look.backgroundColor ?? part.accent,
+              part.direction,
+              isRound: part.feel.corners != 0,
+            ),
           ),
         ),
       ],
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('value', value, ifNull: 'unknown'))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(DiagnosticsProperty<OneStyle>('style', style, defaultValue: null));
   }
 }
 
@@ -148,9 +116,9 @@ class _RunsPainter extends CustomPainter {
     this.color,
     this.direction, {
     required this.isRound,
-  }) : super(repaint: run);
+  });
 
-  final Animation<double> run;
+  final double run;
   final Color color;
   final TextDirection direction;
   final bool isRound;
@@ -168,7 +136,7 @@ class _RunsPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final now = run.value * 1980;
+    final now = run * 1980;
     double at((double, double) end) =>
         _way.transform(((now - end.$1) / end.$2).clamp(0.0, 1.0)) * size.width;
     final radius = Radius.circular(isRound ? size.height / 2 : 0);
@@ -189,6 +157,7 @@ class _RunsPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RunsPainter old) =>
+      old.run != run ||
       color != old.color ||
       direction != old.direction ||
       isRound != old.isRound;

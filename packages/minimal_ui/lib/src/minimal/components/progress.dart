@@ -16,7 +16,7 @@ import 'tag.dart';
 /// ```dart
 /// MinimalLinearProgressIndicator(value: 0.62, semanticLabel: 'Upload')
 /// ```
-class MinimalLinearProgressIndicator extends StatefulWidget {
+class MinimalLinearProgressIndicator extends StatelessWidget {
   /// A bar that shows [value].
   const MinimalLinearProgressIndicator({
     super.key,
@@ -53,69 +53,18 @@ class MinimalLinearProgressIndicator extends StatefulWidget {
   static const Duration sweep = Duration(milliseconds: 1600);
 
   @override
-  State<MinimalLinearProgressIndicator> createState() =>
-      _MinimalLinearProgressIndicatorState();
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(DoubleProperty('value', value, defaultValue: null))
-      ..add(StringProperty('semanticLabel', semanticLabel))
-      ..add(
-        EnumProperty<MinimalTone>(
-          'tone',
-          tone,
-          defaultValue: MinimalTone.primary,
-        ),
-      )
-      ..add(DoubleProperty('height', height, defaultValue: null))
-      ..add(
-        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
-      );
-  }
-}
-
-class _MinimalLinearProgressIndicatorState
-    extends State<MinimalLinearProgressIndicator>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _sweep = AnimationController(
-    vsync: this,
-    duration: MinimalLinearProgressIndicator.sweep,
-  );
-
-  /// Moves only when there is no value and motion isn't reduced.
-  void _run() {
-    if (widget.value != null || context.minimalStill) {
-      if (_sweep.isAnimating || _sweep.value != 0) {
-        _sweep
-          ..stop()
-          ..value = 0;
-      }
-    } else if (!_sweep.isAnimating) {
-      _sweep.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _sweep.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    _run();
+    final still = context.minimalStill;
     final t = context.minimalTheme;
-    final so = RawStyleOf([widget.style, t.components.progress], const {});
+    final so = RawStyleOf([style, t.components.progress], const {});
     final size = so.boxSize(
       Size(
         double.infinity,
-        widget.height ?? MinimalLinearProgressIndicator.thickness,
+        this.height ?? MinimalLinearProgressIndicator.thickness,
       ),
     );
     final height = size.height;
-    final fill = so.foregroundColor ?? t.tone(widget.tone).indicator;
+    final fill = so.foregroundColor ?? t.tone(tone).indicator;
     final track = so.backgroundColor ?? t.border;
     final shape = minimalTrackOutline(t, so);
     final ring = so.borderSide(null, t.hairline);
@@ -126,19 +75,20 @@ class _MinimalLinearProgressIndicatorState
             decoration: ShapeDecoration(shape: shape.copyWith(side: ring)),
             child: bar,
           );
-    final value = widget.value;
+    final value = this.value;
     if (value == null) {
       final rtl = Directionality.of(context) == TextDirection.rtl;
       return Semantics(
-        label: widget.semanticLabel,
+        label: semanticLabel,
         child: ringed(
           SizedBox(
             height: height,
             width: size.width,
-            child: AnimatedBuilder(
-              animation: _sweep,
-              builder: (context, _) {
-                final head = _sweep.value * 4 / 3;
+            child: RawLoopBuilder(
+              time: MinimalLinearProgressIndicator.sweep,
+              running: !still,
+              builder: (context, turn, _) {
+                final head = (still ? 0 : turn) * 4 / 3;
                 return CustomPaint(
                   painter: _SweepPainter(
                     from: head - 1 / 3,
@@ -158,7 +108,7 @@ class _MinimalLinearProgressIndicatorState
     final v = value.clamp(0.0, 1.0);
     final duration = MinimalMotion.of(context).base;
     return RawProgressSemantics(
-      semanticLabel: widget.semanticLabel,
+      semanticLabel: semanticLabel,
       value: v,
       // A capsule by role, in the scale's own family; the fill clips to it.
       child: ringed(
@@ -184,6 +134,25 @@ class _MinimalLinearProgressIndicatorState
         ),
       ),
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('value', value, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(
+        EnumProperty<MinimalTone>(
+          'tone',
+          tone,
+          defaultValue: MinimalTone.primary,
+        ),
+      )
+      ..add(DoubleProperty('height', height, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      );
   }
 }
 

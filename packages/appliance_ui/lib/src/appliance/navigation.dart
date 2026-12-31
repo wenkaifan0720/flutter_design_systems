@@ -467,17 +467,26 @@ class ApplianceNavigationBar extends StatelessWidget {
       context,
       [
         for (final (i, d) in destinations.indexed)
-          _NavKey(
-            destination: d,
-            current: i == selectedIndex,
-            onPressed: () => onSelected(i),
-            layers: layers,
-            builder: (context, face, layered) =>
-                _stackedKey(context, d, i == selectedIndex, face, layered),
+          RawNavigationItem(
+            index: i,
+            child: _NavKey(
+              destination: d,
+              current: i == selectedIndex,
+              onPressed: () => onSelected(i),
+              layers: layers,
+              builder: (context, face, layered) =>
+                  _stackedKey(context, d, i == selectedIndex, face, layered),
+            ),
           ),
       ],
       minWidth: _navigationKeyWidth(context, destinations, layers),
       trailing: trailing,
+      group: (keys) => RawNavigationGroup(
+        mode: RawNavigationMode.bar,
+        selectedIndex: selectedIndex,
+        count: destinations.length,
+        child: keys,
+      ),
     );
   }
 
@@ -871,8 +880,8 @@ Widget _barFrame(
                           SizedBox(width: width, child: key),
                       ],
                     );
-                    // The shell's tab bar round the places alone: the act
-                    // beside them is a button of its own.
+                    // The tab bar round the places alone: the act beside them
+                    // is a button of its own.
                     return group?.call(strip) ?? strip;
                   },
                 ),
@@ -1079,27 +1088,35 @@ class ApplianceNavigationRail extends StatelessWidget {
     if (keys != null) {
       return _railFrame(context, keys, keyWidth: keyWidth, leading: leading);
     }
-    return _railFrame(
-      context,
-      [
-        for (final (i, d) in destinations.indexed)
-          _NavKey(
-            destination: d,
-            current: i == selectedIndex,
-            onPressed: () => onSelected(i),
-            layers: layers,
-            builder: (context, face, layered) => _stackedKey(
-              context,
-              d,
-              i == selectedIndex,
-              face,
-              layered,
-              rail: true,
+    return RawNavigationGroup(
+      mode: RawNavigationMode.rail,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
+      child: _railFrame(
+        context,
+        [
+          for (final (i, d) in destinations.indexed)
+            RawNavigationItem(
+              index: i,
+              child: _NavKey(
+                destination: d,
+                current: i == selectedIndex,
+                onPressed: () => onSelected(i),
+                layers: layers,
+                builder: (context, face, layered) => _stackedKey(
+                  context,
+                  d,
+                  i == selectedIndex,
+                  face,
+                  layered,
+                  rail: true,
+                ),
+              ),
             ),
-          ),
-      ],
-      keyWidth: keyWidth,
-      leading: leading,
+        ],
+        keyWidth: keyWidth,
+        leading: leading,
+      ),
     );
   }
 
@@ -1191,22 +1208,30 @@ class ApplianceSideNavigation extends StatelessWidget {
       );
     }
     final layers = [style, ApplianceTheme.of(context).navigationStyle];
-    return _sideFrame(
-      context,
-      [
-        for (final (i, d) in destinations.indexed)
-          _NavKey(
-            destination: d,
-            current: i == selectedIndex,
-            onPressed: () => onSelected(i),
-            layers: layers,
-            builder: (context, face, layered) =>
-                _rowKey(context, d, i == selectedIndex, face, layered),
-          ),
-      ],
-      header: header,
-      footer: footer,
-      legend: legend,
+    return RawNavigationGroup(
+      mode: RawNavigationMode.sidebar,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
+      child: _sideFrame(
+        context,
+        [
+          for (final (i, d) in destinations.indexed)
+            RawNavigationItem(
+              index: i,
+              child: _NavKey(
+                destination: d,
+                current: i == selectedIndex,
+                onPressed: () => onSelected(i),
+                layers: layers,
+                builder: (context, face, layered) =>
+                    _rowKey(context, d, i == selectedIndex, face, layered),
+              ),
+            ),
+        ],
+        header: header,
+        footer: footer,
+        legend: legend,
+      ),
     );
   }
 

@@ -164,6 +164,7 @@ class StreamlineTooltip extends StatelessWidget {
         semanticsTooltip: message,
         hoverDelay: const Duration(milliseconds: 500),
         positionDelegate: positionDelegate,
+        ignorePointer: richMessage == null,
         tooltipBuilder: (context, animation) => ExcludeSemantics(
           excluding: message != null,
           child: _dressedPlate(

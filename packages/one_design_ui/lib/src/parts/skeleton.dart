@@ -1,8 +1,6 @@
-import 'dart:async' show unawaited;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -26,7 +24,7 @@ import 'common.dart';
 /// ```
 ///
 /// {@category Feedback}
-class OneSkeleton extends StatefulWidget {
+class OneSkeleton extends StatelessWidget {
   /// A rectangle of [width] and [height], for a picture or a card.
   const OneSkeleton({
     super.key,
@@ -71,7 +69,57 @@ class OneSkeleton extends StatefulWidget {
   final _Kind _kind;
 
   @override
-  State<OneSkeleton> createState() => _OneSkeletonState();
+  Widget build(BuildContext context) {
+    final part = OnePart(context, [
+      style,
+      OneTheme.of(context).skeletonStyle,
+    ], const {});
+    final c = part.colors;
+    final still = rawReduceMotionOf(context);
+    final mirrored = part.direction == TextDirection.rtl;
+    final words = _kind == _Kind.text;
+    final height = words
+        ? MediaQuery.textScalerOf(context).scale(this.height)
+        : this.height;
+    final base = part.look.backgroundColor ?? part.ground.fillColor(c);
+    final block = SizedBox(
+      width: width ?? double.infinity,
+      height: height,
+      // One wave goes through all of them.
+      child: RawLoopBuilder(
+        time: const Duration(milliseconds: 1600),
+        together: true,
+        running: !still,
+        builder: (context, turn, _) => CustomPaint(
+          painter: _BlockPainter(
+            wave: still ? 0 : turn + (mirrored ? 1 : -1) * _startOf(context),
+            low: Color.lerp(part.ground.cardColor(c), base, 0.5)!,
+            high: base,
+            radius:
+                part.look.borderRadius?.resolve(part.direction).topLeft.x ??
+                switch (_kind) {
+                  _Kind.block => 16,
+                  _Kind.text => height / 2,
+                  _Kind.circle => height / 2,
+                },
+            mirrored: mirrored,
+          ),
+        ),
+      ),
+    );
+    final label = semanticLabel;
+    return label == null
+        ? ExcludeSemantics(child: block)
+        : Semantics(label: label, child: block);
+  }
+
+  // How far across the screen its left edge is, in waves.
+  static double _startOf(BuildContext context) =>
+      switch (context.findRenderObject()) {
+        final RenderBox box when box.hasSize =>
+          box.localToGlobal(Offset.zero).dx / _length,
+        _ => 0,
+      };
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -86,79 +134,6 @@ class OneSkeleton extends StatefulWidget {
 
 enum _Kind { block, text, circle }
 
-class _OneSkeletonState extends State<OneSkeleton>
-    with SingleTickerProviderStateMixin {
-  // Where the wave is at the skeleton's left edge, in turns.
-  final ValueNotifier<double> _wave = ValueNotifier(0);
-  late final Ticker _ticker = createTicker(_step);
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final runs = !rawReduceMotionOf(context);
-    if (runs == _ticker.isActive) return;
-    if (runs) {
-      unawaited(_ticker.start());
-    } else {
-      _ticker.stop();
-    }
-  }
-
-  void _step(Duration _) {
-    final box = context.findRenderObject();
-    if (box is! RenderBox || !box.hasSize) return;
-    final x = box.localToGlobal(Offset.zero).dx / _length;
-    final mirrored = Directionality.of(context) == TextDirection.rtl;
-    // Every skeleton reads the same clock, so that one wave goes through all.
-    final time = SchedulerBinding.instance.currentFrameTimeStamp;
-    _wave.value = time.inMilliseconds / 1600 + (mirrored ? x : -x);
-  }
-
-  @override
-  void dispose() {
-    _ticker.dispose();
-    _wave.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final part = OnePart(context, [
-      widget.style,
-      OneTheme.of(context).skeletonStyle,
-    ], const {});
-    final c = part.colors;
-    final words = widget._kind == _Kind.text;
-    final height = words
-        ? MediaQuery.textScalerOf(context).scale(widget.height)
-        : widget.height;
-    final base = part.look.backgroundColor ?? part.ground.fillColor(c);
-    final block = SizedBox(
-      width: widget.width ?? double.infinity,
-      height: height,
-      child: CustomPaint(
-        painter: _BlockPainter(
-          wave: _wave,
-          low: Color.lerp(part.ground.cardColor(c), base, 0.5)!,
-          high: base,
-          radius:
-              part.look.borderRadius?.resolve(part.direction).topLeft.x ??
-              switch (widget._kind) {
-                _Kind.block => 16,
-                _Kind.text => height / 2,
-                _Kind.circle => height / 2,
-              },
-          mirrored: part.direction == TextDirection.rtl,
-        ),
-      ),
-    );
-    final label = widget.semanticLabel;
-    return label == null
-        ? ExcludeSemantics(child: block)
-        : Semantics(label: label, child: block);
-  }
-}
-
 // How far apart two crests of the wave are.
 const double _length = 900;
 
@@ -169,16 +144,16 @@ class _BlockPainter extends CustomPainter {
     required this.high,
     required this.radius,
     required this.mirrored,
-  }) : super(repaint: wave);
+  });
 
-  final ValueListenable<double> wave;
+  final double wave;
   final Color low, high;
   final double radius;
   final bool mirrored;
 
   Color _tone(double x) {
     // One of 240 moments: a browser keeps each different gradient.
-    final now = (wave.value * 240).round() / 240;
+    final now = (wave * 240).round() / 240;
     final at = now + (mirrored ? x : -x) / _length;
     return Color.lerp(low, high, 0.5 + 0.5 * math.cos(2 * math.pi * at))!;
   }

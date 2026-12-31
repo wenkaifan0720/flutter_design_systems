@@ -74,10 +74,11 @@ class Fluent2NavigationRail extends StatelessWidget {
     // Under a finger a destination spans the rail (48, past the floor's
     // 40) wide; the end stroke is drawn over the rail, not beside its items.
     final touch = Fluent2Layout.padded(context);
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: semanticLabel,
+    return RawNavigationGroup(
+      mode: RawNavigationMode.rail,
+      selectedIndex: selectedIndex,
+      count: items.length,
+      semanticLabel: semanticLabel,
       child: Container(
         width: 48,
         padding: EdgeInsets.symmetric(vertical: t.spacing.xs),
@@ -103,14 +104,17 @@ class Fluent2NavigationRail extends StatelessWidget {
                         Fluent2Tooltip(
                           message: item.label,
                           position: Fluent2TooltipPosition.after,
-                          child: Fluent2NavigationDrawerItem(
-                            key: item.key,
-                            icon: item.icon,
-                            selectedIcon: item.selectedIcon,
-                            label: item.label,
-                            selected: i == selectedIndex,
-                            collapsed: true,
-                            onPressed: go == null ? null : () => go(i),
+                          child: RawNavigationItem(
+                            index: i,
+                            child: Fluent2NavigationDrawerItem(
+                              key: item.key,
+                              icon: item.icon,
+                              selectedIcon: item.selectedIcon,
+                              label: item.label,
+                              selected: i == selectedIndex,
+                              collapsed: true,
+                              onPressed: go == null ? null : () => go(i),
+                            ),
                           ),
                         ),
                     ],

@@ -1,7 +1,3 @@
-// Opening a package and building its skill compiles much: a busy machine needs more than the usual 30 seconds.
-@Timeout(Duration(minutes: 5))
-library;
-
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';

@@ -19,6 +19,8 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   @override
   StudioKit get kit => const _FluentKit();
 
+  final _page = GlobalKey();
+
   // What the tour points at on Today.
   final needsSpot = GlobalKey(),
       timerSpot = GlobalKey(),
@@ -147,7 +149,10 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
           ),
         );
       }
+      // Under one key, it keeps what is open as the window changes and as the bar
+      // goes from under what one opens.
       final page = Semantics(
+        key: _page,
         container: true,
         child: StintPane.body(
           child: switch (c.place) {

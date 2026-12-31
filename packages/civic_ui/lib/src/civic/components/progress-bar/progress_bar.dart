@@ -139,7 +139,7 @@ class CivicProgressBar extends StatelessWidget {
 }
 
 /// The moving bar while it isn't known how far the task is.
-class _Sliding extends StatefulWidget {
+class _Sliding extends StatelessWidget {
   const _Sliding({
     required this.track,
     required this.bar,
@@ -153,56 +153,32 @@ class _Sliding extends StatefulWidget {
   final OutlinedBorder outline;
 
   @override
-  State<_Sliding> createState() => _SlidingState();
-}
-
-class _SlidingState extends State<_Sliding>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _run = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1600),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (RawMotionPolicy.of(context).reduceMotion) {
-      _run
-        ..stop()
-        ..value = 0.5;
-    } else if (!_run.isAnimating) {
-      _run.repeat();
-    }
+  Widget build(BuildContext context) {
+    final still = RawMotionPolicy.of(context).reduceMotion;
+    return RepaintBoundary(
+      child: RawLoopBuilder(
+        time: const Duration(milliseconds: 1600),
+        running: !still,
+        builder: (context, run, _) {
+          // A third of the track, coming in at one end and going out at the
+          // other; in the middle when it stands still.
+          final at =
+              Curves.easeInOut.transform(still ? 0.5 : run) * (4 / 3) - 1 / 3;
+          return CustomPaint(
+            painter: _Bar(
+              from: at,
+              to: at + 1 / 3,
+              track: track,
+              bar: bar,
+              rule: rule,
+              outline: outline,
+              rtl: Directionality.of(context) == TextDirection.rtl,
+            ),
+          );
+        },
+      ),
+    );
   }
-
-  @override
-  void dispose() {
-    _run.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: AnimatedBuilder(
-      animation: _run,
-      builder: (context, _) {
-        // A third of the track, coming in at one end and going out at the
-        // other; in the middle when it stands still.
-        final at = Curves.easeInOut.transform(_run.value) * (4 / 3) - 1 / 3;
-        return CustomPaint(
-          painter: _Bar(
-            from: at,
-            to: at + 1 / 3,
-            track: widget.track,
-            bar: widget.bar,
-            rule: widget.rule,
-            outline: widget.outline,
-            rtl: Directionality.of(context) == TextDirection.rtl,
-          ),
-        );
-      },
-    ),
-  );
 }
 
 class _Bar extends CustomPainter {

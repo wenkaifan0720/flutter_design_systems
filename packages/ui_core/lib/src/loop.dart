@@ -46,6 +46,7 @@ class RawLoop extends ChangeNotifier {
     required this.time,
     this.steps,
     this.across,
+    this.together = false,
   }) : assert(time > Duration.zero, 'A round takes some time.'),
        assert(steps == null || steps > 0, 'A round has a step at least.') {
     _ticker = vsync.createTicker(_tick);
@@ -85,6 +86,11 @@ class RawLoop extends ChangeNotifier {
   /// turns. A browser draws the whole page again for each frame, so there
   /// something small moves only 30 times a second, which is still smooth.
   double? across;
+
+  /// Whether it goes along with the others that are together and have the same
+  /// [time]: it starts where they are in their round. Use it for what moves as
+  /// one, such as the skeletons on a page.
+  final bool together;
 
   late final Ticker _ticker;
   Timer? _next;
@@ -156,8 +162,18 @@ class RawLoop extends ChangeNotifier {
   void start() {
     if (_runs) return;
     _runs = true;
-    _before = _told;
-    _from = null;
+    final other = together
+        ? _all.where((loop) => loop.together && loop.time == time).firstOrNull
+        : null;
+    _before = other?._before ?? _told;
+    // Started in a frame it counts from that one, as an AnimationController.
+    final binding = SchedulerBinding.instance;
+    _from =
+        other?._from ??
+        switch (binding.schedulerPhase) {
+          SchedulerPhase.idle || SchedulerPhase.postFrameCallbacks => null,
+          _ => binding.currentFrameTimeStamp,
+        };
     _unread = false;
     _all.add(this);
     _go();

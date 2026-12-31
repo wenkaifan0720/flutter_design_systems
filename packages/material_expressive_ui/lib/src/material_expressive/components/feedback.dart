@@ -447,58 +447,39 @@ class ExpressiveSkeleton extends StatelessWidget {
 }
 
 /// Fades the placeholder out and in while it is shown.
-class _Pulse extends StatefulWidget {
+class _Pulse extends StatelessWidget {
   const _Pulse({required this.child});
 
   final Widget child;
 
-  @override
-  State<_Pulse> createState() => _PulseState();
-}
-
-class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
   /// The least opacity.
   static const double _dim = 0.5;
 
-  late final AnimationController _opacity = AnimationController(
-    vsync: this,
-    value: 1,
-  );
-  bool _running = false;
-
-  /// Stops the fading when the device reduces motion.
-  void _followReduceMotion() {
-    if (ExpressiveMotion.of(context).reduceMotion) {
-      if (!_running && _opacity.value == 1) return;
-      _running = false;
-      _opacity
-        ..stop()
-        ..value = 1;
-    } else if (!_running) {
-      _running = true;
-      _swing(_dim);
+  /// The way from full to [_dim] on [spring], and the time it takes.
+  static (Simulation, double) _swing(SpringDescription spring) {
+    final way = rawSpringSimulation(spring, from: 1, to: _dim, velocity: 0);
+    var seconds = 0.0;
+    while (!way.isDone(seconds) && seconds < 10) {
+      seconds += 0.001;
     }
-  }
-
-  void _swing(double target) {
-    if (!mounted || !_running) return;
-    _opacity
-        .springTo(target, ExpressiveMotion.of(context).slowEffects)
-        .then((_) => _swing(target == 1 ? _dim : 1))
-        .ignore();
-  }
-
-  @override
-  void dispose() {
-    _running = false;
-    _opacity.dispose();
-    super.dispose();
+    return (way, seconds);
   }
 
   @override
   Widget build(BuildContext context) {
-    _followReduceMotion();
-    return FadeTransition(opacity: _opacity, child: widget.child);
+    final motion = ExpressiveMotion.of(context);
+    if (motion.reduceMotion) return child;
+    final (way, seconds) = _swing(motion.slowEffects);
+    return RawLoopBuilder(
+      time: Duration(microseconds: (seconds * 2e6).round()),
+      builder: (context, turn, child) => Opacity(
+        opacity: turn < 0.5
+            ? way.x(turn * 2 * seconds)
+            : 1 + _dim - way.x((turn * 2 - 1) * seconds),
+        child: child,
+      ),
+      child: child,
+    );
   }
 }
 

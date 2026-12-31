@@ -12,6 +12,9 @@
 - On a closed `WeSelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that starts with
   it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
 - Escape while you drag a `WeSlider` or `WeRangeSlider` puts it back where the drag began. It needs ui_core 3.24.0.
+- Tab reaches a `WeNavigationBar` and a `WeNavigationRail` once, at the selected destination, the arrow keys, Home and
+  End move between the destinations, and a screen reader hears tabs with their position, as in a `WeScaffold`. It needs
+  ui_core 3.24.0.
 
 ### Fixed
 
@@ -34,6 +37,11 @@
 - No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
   palette. With a blue, an indigo or an orange accent two were the same. One that is like another is darker or lighter
   now, also when there are more than the theme has colours. It needs ui_core 3.24.0.
+- A `WeTooltip` lets a click, the wheel and the hover through to what is under it, and still stays while the mouse is on
+  it. In a column of buttons it kept the next one from its first click and its own tooltip. One with a `richMessage`
+  still takes the clicks, as it may have a link in it. It needs ui_core 3.24.0.
+- A spinner and a progress bar without a value rest while they are out of sight, which saves battery: scrolled away, in
+  a tab that doesn't show or on a page under another. Back in sight, they are where they would be.
 
 ## 1.1.0
 

@@ -410,44 +410,17 @@ class GlossStateView extends StatelessWidget {
 }
 
 /// Turns [builder]'s child once every [period]; still with Reduce Motion on.
-class _Turning extends StatefulWidget {
+class _Turning extends StatelessWidget {
   const _Turning({required this.period, required this.builder});
 
   final Duration period;
   final Widget Function(BuildContext context, double t) builder;
 
   @override
-  State<_Turning> createState() => _TurningState();
-}
-
-class _TurningState extends State<_Turning>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _turn = AnimationController(
-    vsync: this,
-    duration: widget.period,
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final still = rawReduceMotionOf(context);
-    if (still || !TickerMode.valuesOf(context).enabled) {
-      _turn.stop();
-    } else if (!_turn.isAnimating) {
-      _turn.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _turn.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _turn,
-    builder: (context, _) => widget.builder(context, _turn.value),
+  Widget build(BuildContext context) => RawLoopBuilder(
+    time: period,
+    running: !rawReduceMotionOf(context),
+    builder: (context, turn, _) => builder(context, turn),
   );
 }
 

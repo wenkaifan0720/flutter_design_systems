@@ -789,38 +789,21 @@ class _Centred extends StatelessWidget {
 }
 
 /// A ring that turns once a second. Under Reduce Motion it stays still.
-class _Ring extends StatefulWidget {
+class _Ring extends StatelessWidget {
   const _Ring();
-
-  @override
-  State<_Ring> createState() => _RingState();
-}
-
-class _RingState extends State<_Ring> with SingleTickerProviderStateMixin {
-  late final AnimationController _turn = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 1),
-  );
-
-  @override
-  void dispose() {
-    _turn.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     // Turning while anything moves. Here, not in didChangeDependencies:
     // iOS's Reduce Motion builds this again but calls no
     // didChangeDependencies.
-    if (!FrostedMotion.of(context).moves) {
-      _turn.stop();
-    } else if (!_turn.isAnimating) {
-      _turn.repeat();
-    }
     final t = context.frostedTheme;
-    return RotationTransition(
-      turns: _turn,
+    return RawLoopBuilder(
+      time: const Duration(seconds: 1),
+      across: FrostedChromeMetrics.loadingRing,
+      running: FrostedMotion.of(context).moves,
+      builder: (context, turn, child) =>
+          Transform.rotate(angle: turn * 2 * math.pi, child: child),
       child: CustomPaint(
         size: const Size.square(FrostedChromeMetrics.loadingRing),
         painter: _RingPainter(

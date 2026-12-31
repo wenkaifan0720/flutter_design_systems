@@ -435,35 +435,38 @@ class RetroDesktopNavigationBar extends StatelessWidget {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
     Widget destination(RetroDesktopNavItem item, int index) =>
-        RetroDesktopPressable(
-          key: item.key,
-          label: item.label,
-          value: item.badgeLabel,
-          selected: index == selectedIndex,
-          onPressed: onDestinationSelected == null
-              ? item.onPressed
-              : () => onDestinationSelected!(index),
-          builder: (context, states) => retroDesktopSurface(
-            states: states,
-            style: style,
-            component: t.navigationBarTheme.over(
-              RetroDesktopStyle(
-                textStyle: WidgetStatePropertyAll(t.textTheme.pixel(16, 14)),
-                minimumSize: const WidgetStatePropertyAll(Size(0, 50)),
+        RawNavigationItem(
+          index: index,
+          child: RetroDesktopPressable(
+            key: item.key,
+            label: item.label,
+            value: item.badgeLabel,
+            selected: index == selectedIndex,
+            onPressed: onDestinationSelected == null
+                ? item.onPressed
+                : () => onDestinationSelected!(index),
+            builder: (context, states) => retroDesktopSurface(
+              states: states,
+              style: style,
+              component: t.navigationBarTheme.over(
+                RetroDesktopStyle(
+                  textStyle: WidgetStatePropertyAll(t.textTheme.pixel(16, 14)),
+                  minimumSize: const WidgetStatePropertyAll(Size(0, 50)),
+                ),
               ),
-            ),
-            padding: const EdgeInsets.symmetric(
-              horizontal: RetroDesktopSpacing.s2,
-              vertical: RetroDesktopSpacing.s4,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                retroDesktopGlyph(item.icon),
-                const SizedBox(height: RetroDesktopSpacing.s4),
-                Text(item.short, textAlign: TextAlign.center),
-              ],
+              padding: const EdgeInsets.symmetric(
+                horizontal: RetroDesktopSpacing.s2,
+                vertical: RetroDesktopSpacing.s4,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  retroDesktopGlyph(item.icon),
+                  const SizedBox(height: RetroDesktopSpacing.s4),
+                  Text(item.short, textAlign: TextAlign.center),
+                ],
+              ),
             ),
           ),
         );
@@ -485,8 +488,10 @@ class RetroDesktopNavigationBar extends StatelessWidget {
     }
     // Notices stand above the bar (ui_core's RawToasterKeepClear), and follow it as it comes and goes.
     return RawToasterKeepClear(
-      child: Semantics(
-        container: true,
+      child: RawNavigationGroup(
+        mode: RawNavigationMode.bar,
+        selectedIndex: selectedIndex,
+        count: items.length,
         child: retroDesktopSurface(
           states: const {},
           style: style,

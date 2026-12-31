@@ -16,7 +16,7 @@ sizes for a finger and for a mouse.
 | `swipe_back.dart` | `testSwipeBack` | An iPhone's swipe from the edge takes a page back, and a page that may not be left stays. |
 | `page_time.dart` | `testPageTime` | With Reduce Motion a page comes and goes within 100 ms. |
 | `action_sheet.dart` | `testActionSheet`, `testMenuSheet` | A sheet with more actions than fit scrolls, below the status bar and above the home indicator. |
-| `tooltip.dart` | `testTooltip` | A tooltip shows while the mouse is on its child. |
+| `tooltip.dart` | `testTooltip` | A tooltip shows while the mouse is on its child or on itself, goes on Escape, and leaves a button under it its click and its own tooltip. |
 | `select_beside_combobox.dart` | `testSelectBesideCombobox` | A combobox and a tag input mark their rows as the select does, and a menu marks one row at most. |
 | `select_keys.dart` | `testSelectKeys` | The arrow keys start at a select's value, and a letter goes to the option that starts with it, however its list was opened. On the closed select the arrow keys and a letter open the list, and Alt with Up takes the option and closes it. |
 | `escape.dart` | `testEscapeCloses` | Escape closes a menu, a select, a popover and a date field, whether a finger, a mouse or a key opened it, and the button that opened it has the focus. |
@@ -25,6 +25,7 @@ sizes for a finger and for a mouse.
 | `menu_tab.dart` | `testTabLeavesMenu` | Tab closes an open menu or select and goes on to the control after its button, and Shift+Tab goes back to the button. |
 | `page_keys.dart` | `testPageKeys` | Page Up, Page Down, Home and End scroll a page, also with a button focused, and on iOS the arrow keys. Space presses the button, and nothing scrolls under a dialog. |
 | `typed_letters.dart` | `testTypedLetters`, `testTreeLetters` | A letter typed in a menu goes to the item that starts with it, and one typed in a tree to the row. |
+| `list_keys.dart` | `testListKeys` | In a list or sidebar with a selection a click gives it the keyboard, Up and Down select, a letter goes to a row, and Tab leaves it. |
 | `slider_keys.dart` | `testSliderKeys` | A slider takes the arrow keys, Page Up, Page Down, Home and End. |
 | `slider_keys.dart` | `testSliderEscape` | Escape takes back the drag of a slider: its value is again what it was, `onChangeEnd` hears it once, and the pointer moves nothing more. |
 | `progress_bar.dart` | `testProgressBars` | A screen reader hears a progress bar's name and how far the work is, and in a browser it is a progress bar there too. |
@@ -34,6 +35,7 @@ sizes for a finger and for a mouse.
 | `toolbar_keys.dart` | `testToolbarKeys` | The keyboard reaches every control in a toolbar, also beside a text field or a slider. |
 | `closing.dart` | `testClosing` | A menu, a popover or a dialog that opens with a movement closes with one too, and doesn't stand still before it goes. |
 | `tag_input.dart` | `testTagInput` | In a tag input a finger and a mouse hit the button that removes a tag and don't remove the tag beside it, and a screen reader says which tag it removes. For a screen reader the text is no higher under several lines of tags. |
+| `loops_rest.dart` | `testLoopsRest` | A spinner, a skeleton and what else moves without an end rest while they are scrolled away, in a tab that doesn't show or on a page under another. |
 | `field_line.dart` | `testFieldLine` | A line of text is in the middle of its field, and a button beside it has the same middle. |
 | `field_height.dart` | `testFieldHeight` | Text field, search field, select, tag input and date field have the same height, for a screen reader too. |
 | `whole_numbers.dart` | `testWholeNumbers` | A number field shows its whole number, however narrow it is. |

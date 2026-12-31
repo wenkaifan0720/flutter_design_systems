@@ -20,6 +20,9 @@
   starts with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
 - Escape while you drag an `ExpressiveSlider`, `ExpressiveVerticalSlider` or `ExpressiveRangeSlider` puts it back where
   the drag began. It needs ui_core 3.24.0.
+- Tab reaches an `ExpressiveNavigationBar`, an `ExpressiveNavigationRail` and an `ExpressiveNavigationDrawer` once, at
+  the selected destination, the arrow keys, Home and End move between the destinations, and a screen reader hears tabs
+  with their position, as in an `ExpressiveAppShell`. It needs ui_core 3.24.0.
 
 ### Fixed
 
@@ -45,8 +48,6 @@
   followed the finger and stayed where it was let go; there it scrolls now when its rows don't fit.
 - The menu of an `ExpressiveSplitButton` opens and closes with the movement of an `ExpressiveMenu`. It came and went at
   once.
-- An `ExpressiveTooltip` stays while the mouse is on it, so its text can be read and a rich one used, and Escape closes
-  it wherever the focus is.
 - No two slices of an `ExpressivePieChart` or parts of an `ExpressiveMeter` have the same colour, or nearly, in any
   scheme. In a quiet one all five could be nearly the same brown. One that is like another is darker or lighter now,
   also when there are more than the scheme has colours. It needs ui_core 3.24.0.
@@ -54,6 +55,12 @@
   focus ring.
 - In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
   there. On a phone nothing changes.
+- An `ExpressiveTooltip` stays while the mouse is on it, so its text can be read and a rich one used, and Escape closes
+  it wherever the focus is. A plain one lets a click through to what is under it, and a button there shows its own
+  tooltip in its place.
+- A loading indicator, a progress bar or ring without a value and a skeleton rest while they are out of sight, which
+  saves battery: scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are where
+  they would be.
 
 ## 5.7.0
 

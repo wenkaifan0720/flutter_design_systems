@@ -135,8 +135,9 @@ class LedgerSideBar extends StatelessWidget {
     // destinations (one tab stop, the arrows along them) and the bar paints
     // them.
     final built = LedgerShellDestinations.maybeOf(context);
-    Widget dest(int i, Widget own) =>
-        built != null && i < built.length ? built[i] : own;
+    Widget dest(int i, Widget own) => built != null && i < built.length
+        ? built[i]
+        : RawNavigationItem(index: i, child: own);
     final Widget? green = act != null
         ? _SideAct(
             key: act.key,
@@ -169,7 +170,14 @@ class LedgerSideBar extends StatelessWidget {
           ? _side(context, account, green, disc, current, name, dest)
           : _rail(context, account, act, disc, current, name, dest),
     );
-    if (built == null) return bar;
+    if (built == null) {
+      return RawNavigationGroup(
+        mode: extended ? RawNavigationMode.sidebar : RawNavigationMode.rail,
+        selectedIndex: current < 0 ? null : current,
+        count: items.length,
+        child: bar,
+      );
+    }
     return LedgerDestinationFaces(
       paint: (context, i, states) {
         final item = items[i];

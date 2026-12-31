@@ -1,6 +1,7 @@
 /// Tests for a design system's tooltip: it must open on hover, stay while the
-/// pointer is on it, and close when the pointer leaves, on Escape or when
-/// something opens over the page. For an icon button, it must also open on
+/// pointer is on it, leave a button under it its click and its own tooltip, and
+/// close when the pointer leaves, on Escape or when something opens over the
+/// page. For an icon button, it must also open on
 /// keyboard focus, and a screen reader must say the name only once.
 ///
 /// ```dart
@@ -119,6 +120,64 @@ void testTooltip({
       expect(_shown, findsNothing, reason: 'Escape leaves the tooltip.');
       await mouse.moveTo(Offset.zero);
       await _wait(tester);
+    });
+  }
+
+  // Buttons side by side, as in a toolbar, and one under the other, as in a
+  // rail, where the tooltip of one lies over the next.
+  for (final axis in Axis.values) {
+    testWidgets('a tooltip leaves the next button in a ${axis.name} row its '
+        'click and its tooltip', (tester) async {
+      const next = ValueKey<String>('ui_core_test next');
+      await tester.pumpWidget(
+        app(
+          Center(
+            child: Flex(
+              direction: axis,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                KeyedSubtree(key: _tipped, child: iconButton(_words)),
+                KeyedSubtree(key: next, child: iconButton(_others)),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      for (final (from, to, tip, nextTip) in [
+        (_tipped, next, _shown, _otherShown),
+        (next, _tipped, _otherShown, _shown),
+      ]) {
+        final start = tester.getCenter(find.byKey(from));
+        final end = tester.getCenter(find.byKey(to));
+        await mouse.moveTo(start);
+        await _wait(tester);
+        expect(tip, findsWidgets, reason: 'The tooltip does not show.');
+
+        for (var step = 1; step <= 6; step++) {
+          await mouse.moveTo(Offset.lerp(start, end, step / 6)!);
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        expect(
+          _isHit(tester, find.byKey(to), end),
+          isTrue,
+          reason:
+              'The tooltip takes the click on the next button. Set '
+              'ignorePointer on its RawTooltip.',
+        );
+        await _wait(tester);
+        expect(tip, findsNothing, reason: 'The tooltip stays.');
+        expect(
+          nextTip,
+          findsWidgets,
+          reason: 'The next button does not show its tooltip.',
+        );
+        await mouse.moveTo(Offset.zero);
+        await _wait(tester);
+      }
     });
   }
 
@@ -305,6 +364,24 @@ final Finder _shown = find.textContaining(
   RegExp(_words, caseSensitive: false),
   findRichText: true,
 );
+
+final Finder _otherShown = find.textContaining(
+  RegExp(_others, caseSensitive: false),
+  findRichText: true,
+);
+
+// Whether a click at [at] comes to [part].
+bool _isHit(WidgetTester tester, Finder part, Offset at) {
+  final box = tester.renderObject(part);
+  bool isIn(Object? target) {
+    for (var o = target; o is RenderObject; o = o.parent) {
+      if (o == box) return true;
+    }
+    return false;
+  }
+
+  return tester.hitTestOnBinding(at).path.any((entry) => isIn(entry.target));
+}
 
 // What a screen reader hears on the page: each node's name, then its tooltip.
 List<String> _heard(WidgetTester tester) {

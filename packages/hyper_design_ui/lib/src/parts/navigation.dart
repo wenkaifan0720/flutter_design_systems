@@ -567,15 +567,23 @@ class _HyperScaffoldState extends State<HyperScaffold> {
                         index: widget.selectedIndex,
                         isChosen: (place) =>
                             place is RawButton && place.selected,
-                        child: HyperPillRow(
-                          index: widget.selectedIndex,
-                          pill: (context, held) =>
-                              _pill(part, layers, held: held),
-                          children: [
-                            for (final (index, d)
-                                in widget.destinations.indexed)
-                              _smallPlace(d, index, layers),
-                          ],
+                        child: RawNavigationGroup(
+                          mode: RawNavigationMode.top,
+                          selectedIndex: widget.selectedIndex,
+                          count: widget.destinations.length,
+                          child: HyperPillRow(
+                            index: widget.selectedIndex,
+                            pill: (context, held) =>
+                                _pill(part, layers, held: held),
+                            children: [
+                              for (final (index, d)
+                                  in widget.destinations.indexed)
+                                RawNavigationItem(
+                                  index: index,
+                                  child: _smallPlace(d, index, layers),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -1161,10 +1169,11 @@ class HyperNavigationBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final layers = [style, HyperTheme.of(context).navigationStyle];
     final choose = onDestinationSelected;
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: semanticLabel,
+    return RawNavigationGroup(
+      mode: RawNavigationMode.bar,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
+      semanticLabel: semanticLabel,
       child: Center(
         heightFactor: 1,
         child: _BarPiece(
@@ -1174,19 +1183,25 @@ class HyperNavigationBar extends StatelessWidget {
           names: [for (final place in destinations) place.label],
           places: [
             for (final (index, destination) in destinations.indexed)
-              RawButton(
-                onPressed: choose == null ? null : () => choose(index),
-                selected: index == selectedIndex,
-                semanticSelected: index == selectedIndex,
-                semanticLabel: destination._spoken,
-                excludeSemantics: true,
-                mouseCursor: HyperPart.cursor(layers, enabled: choose != null),
-                builder: (context, states, _) => _Place(
-                  destination: destination,
-                  open: index == selectedIndex,
-                  wide: false,
-                  states: states,
-                  layers: layers,
+              RawNavigationItem(
+                index: index,
+                child: RawButton(
+                  onPressed: choose == null ? null : () => choose(index),
+                  selected: index == selectedIndex,
+                  semanticSelected: index == selectedIndex,
+                  semanticLabel: destination._spoken,
+                  excludeSemantics: true,
+                  mouseCursor: HyperPart.cursor(
+                    layers,
+                    enabled: choose != null,
+                  ),
+                  builder: (context, states, _) => _Place(
+                    destination: destination,
+                    open: index == selectedIndex,
+                    wide: false,
+                    states: states,
+                    layers: layers,
+                  ),
                 ),
               ),
           ],
@@ -1255,10 +1270,11 @@ class HyperNavigationRail extends StatelessWidget {
     final layers = [style, HyperTheme.of(context).navigationStyle];
     final part = HyperPart(context, layers, const {});
     final choose = onDestinationSelected;
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: semanticLabel,
+    return RawNavigationGroup(
+      mode: extended ? RawNavigationMode.sidebar : RawNavigationMode.rail,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
+      semanticLabel: semanticLabel,
       child: SizedBox(
         width: extended ? null : 76,
         child: Column(
@@ -1274,23 +1290,28 @@ class HyperNavigationRail extends StatelessWidget {
                   pill: (context, held) => _pill(part, layers, held: held),
                   children: [
                     for (final (index, destination) in destinations.indexed)
-                      RawButton(
-                        onPressed: choose == null ? null : () => choose(index),
-                        selected: index == selectedIndex,
-                        semanticSelected: index == selectedIndex,
-                        semanticLabel: destination._spoken,
-                        excludeSemantics: true,
-                        mouseCursor: HyperPart.cursor(
-                          layers,
-                          enabled: choose != null,
-                        ),
-                        builder: (context, states, _) => _Place(
-                          destination: destination,
-                          open: index == selectedIndex,
-                          wide: extended,
-                          least: 60,
-                          states: states,
-                          layers: layers,
+                      RawNavigationItem(
+                        index: index,
+                        child: RawButton(
+                          onPressed: choose == null
+                              ? null
+                              : () => choose(index),
+                          selected: index == selectedIndex,
+                          semanticSelected: index == selectedIndex,
+                          semanticLabel: destination._spoken,
+                          excludeSemantics: true,
+                          mouseCursor: HyperPart.cursor(
+                            layers,
+                            enabled: choose != null,
+                          ),
+                          builder: (context, states, _) => _Place(
+                            destination: destination,
+                            open: index == selectedIndex,
+                            wide: extended,
+                            least: 60,
+                            states: states,
+                            layers: layers,
+                          ),
                         ),
                       ),
                   ],

@@ -588,7 +588,7 @@ class PolariscopeStatusView extends StatelessWidget {
 /// A round loading indicator, for work that takes an unknown time.
 ///
 /// {@category Feedback}
-class PolariscopeSpinner extends StatefulWidget {
+class PolariscopeSpinner extends StatelessWidget {
   /// A spinner [size] across.
   const PolariscopeSpinner({
     super.key,
@@ -609,57 +609,25 @@ class PolariscopeSpinner extends StatefulWidget {
   final PolariscopeStyle? style;
 
   @override
-  State<PolariscopeSpinner> createState() => _SpinnerState();
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(DoubleProperty('size', size));
-  }
-}
-
-class _SpinnerState extends State<PolariscopeSpinner>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _turn = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1100),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final still = rawReduceMotionOf(context);
-    if (still) {
-      _turn.stop();
-    } else if (!_turn.isAnimating) {
-      _turn.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _turn.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => dressed(context, [
-    widget.style,
+    style,
     PolariscopeTheme.of(context).spinnerStyle,
   ], _build);
 
   Widget _build(BuildContext context) {
-    final s = widget.size;
+    final s = size;
     final band = math.max(4.0, s * 0.2);
     final mid = s / 2 - band / 2;
     return RawProgress(
-      semanticLabel: widget.semanticLabel,
+      semanticLabel: semanticLabel,
       builder: (context, _) => SizedBox.square(
         dimension: s,
-        child: AnimatedBuilder(
-          animation: _turn,
-          builder: (context, _) {
-            final a = -math.pi / 2 + _turn.value * 2 * math.pi;
+        child: RawLoopBuilder(
+          time: const Duration(milliseconds: 1100),
+          running: !rawReduceMotionOf(context),
+          across: s,
+          builder: (context, turn, _) {
+            final a = -math.pi / 2 + turn * 2 * math.pi;
             final at = Offset(
               s / 2 + mid * math.cos(a),
               s / 2 + mid * math.sin(a),
@@ -678,6 +646,12 @@ class _SpinnerState extends State<PolariscopeSpinner>
         ),
       ),
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DoubleProperty('size', size));
   }
 }
 

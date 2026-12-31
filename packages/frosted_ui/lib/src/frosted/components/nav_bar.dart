@@ -1,9 +1,16 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart' show SemanticsRole;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawLinearGradient, RawCorner;
+import 'package:ui_core/ui_core.dart'
+    show
+        RawCorner,
+        RawLinearGradient,
+        RawNavigationGroup,
+        RawNavigationItem,
+        RawNavigationMode;
 
 import '../chrome_metrics.dart';
 import '../parts/chosen_plate.dart';
@@ -162,22 +169,28 @@ class FrostedNavigationBar extends StatelessWidget {
       for (final (i, item) in items.indexed)
         if (i == actTab)
           _ActCell(
-            child: FrostedNavAction(
-              key: item.key,
-              icon: item.icon,
-              label: item.label,
-              selected: i == selectedIndex,
-              onPressed: go == null ? null : () => go(i),
+            child: RawNavigationItem(
+              index: i,
+              child: FrostedNavAction(
+                key: item.key,
+                icon: item.icon,
+                label: item.label,
+                selected: i == selectedIndex,
+                onPressed: go == null ? null : () => go(i),
+              ),
             ),
           )
         else
           Expanded(
-            child: _Tab(
-              item: item,
-              selected: i == selectedIndex,
-              onTap: go == null ? null : () => go(i),
-              textStyle: s.textStyle,
-              iconSize: s.iconSize,
+            child: RawNavigationItem(
+              index: i,
+              child: _Tab(
+                item: item,
+                selected: i == selectedIndex,
+                onTap: go == null ? null : () => go(i),
+                textStyle: s.textStyle,
+                iconSize: s.iconSize,
+              ),
             ),
           ),
     ];
@@ -208,16 +221,21 @@ class FrostedNavigationBar extends StatelessWidget {
             s.padding?.resolve(Directionality.of(context)) ??
             // FrostedChromeMetrics.slabInset: none.
             EdgeInsets.zero,
-        child: _SlidingSelection(
-          selected: selectedIndex,
-          act: actTab,
-          tabs: cellTabs,
-          solid: solid,
-          // The plate follows the slab's outline, set in by its inset and
-          // the slab's edge (which takes room inside the face).
-          radius: math.max(0, radius - plateInset),
-          shape: FrostedStyleLayers.around(cut, -plateInset),
-          children: cells,
+        child: RawNavigationGroup(
+          mode: RawNavigationMode.bar,
+          selectedIndex: selectedIndex,
+          count: items.length,
+          child: _SlidingSelection(
+            selected: selectedIndex,
+            act: actTab,
+            tabs: cellTabs,
+            solid: solid,
+            // The plate follows the slab's outline, set in by its inset and
+            // the slab's edge (which takes room inside the face).
+            radius: math.max(0, radius - plateInset),
+            shape: FrostedStyleLayers.around(cut, -plateInset),
+            children: cells,
+          ),
         ),
       ),
     );
@@ -396,19 +414,23 @@ class _Tab extends StatelessWidget {
         ? t.colorScheme.textPrimary
         : t.colorScheme.textTertiary;
     final tap = onTap;
+    final place = RawNavigationItem.maybeOf(context);
     final tab = FrostedFocusHeard(
       builder: (context, focused) => Semantics(
         focusable: tap != null,
         focused: tap != null ? focused : null,
-
-        button: true,
+        role: SemanticsRole.tab,
         selected: selected,
-        label: frostedPlainText(item.label),
+        label: [
+          ?frostedPlainText(item.label),
+          ?place?.label(context),
+        ].join('\n'),
         excludeSemantics: true,
         onTap: tap,
-        // Tab reaches each destination; Enter or Space goes there. The ring
-        // stands inside the cell, so the slab never clips it.
+        // Enter or Space goes there. The ring stands inside the cell, so the
+        // slab never clips it.
         child: FrostedKeyFocus(
+          focusNode: place?.focusNode,
           enabled: tap != null,
           radius: t.corner(RawCorner.small, FrostedCorners.r10),
           ringInsets: const EdgeInsets.all(FrostedStrokes.heavy),
@@ -598,19 +620,21 @@ class FrostedNavAction extends StatelessWidget {
       end: FrostedChromeMetrics.movePillInsetEnd,
     ).resolve(Directionality.of(context));
     final press = onPressed;
+    // A destination of the bar, or a button of its own.
+    final place = RawNavigationItem.maybeOf(context);
     return FrostedFocusHeard(
       builder: (context, focused) => Semantics(
         focusable: press != null,
         focused: press != null ? focused : null,
-
-        button: true,
+        role: place == null ? null : SemanticsRole.tab,
+        button: place == null ? true : null,
         selected: selected,
-        label: frostedPlainText(label),
+        label: [?frostedPlainText(label), ?place?.label(context)].join('\n'),
         excludeSemantics: true,
         onTap: press,
         // Tab reaches the act; Enter or Space presses it.
         child: FrostedKeyFocus(
-          focusNode: focusNode,
+          focusNode: focusNode ?? place?.focusNode,
           autofocus: autofocus,
           enabled: press != null,
           radius: t.roundEnd(h / 2),

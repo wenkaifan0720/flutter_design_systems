@@ -319,6 +319,7 @@ class ClayListTile extends StatelessWidget {
     this.isDestructiveAction = false,
     this.enabled = true,
     this.semanticLabel,
+    this.focusNode,
     this.style,
   });
 
@@ -372,6 +373,9 @@ class ClayListTile extends StatelessWidget {
 
   /// The name for a screen reader; null reads the texts of the row.
   final String? semanticLabel;
+
+  /// {@macro design.focusNode}
+  final FocusNode? focusNode;
 
   /// The style; it overrides [ClayThemeData.listTileStyle].
   ///
@@ -736,6 +740,7 @@ class ClayListTile extends StatelessWidget {
     }
     return RawButton(
       onPressed: enabled ? onTap : null,
+      focusNode: focusNode,
       selected: selected,
       semanticSelected: selected ? true : null,
       role: toggled != null

@@ -459,15 +459,18 @@ List<Widget> _ownPlaces(
   for (final (i, d) in destinations.indexed)
     KeyedSubtree(
       key: d.key,
-      child: RawButton(
-        mouseCursor: pixelPressCursor(layers),
-        onPressed: () => onSelected(i),
-        selected: i == selectedIndex,
-        semanticSelected: i == selectedIndex,
-        semanticLabel: d.label,
-        excludeSemantics: true,
-        builder: (context, states, _) =>
-            face(context, d, states, i == selectedIndex),
+      child: RawNavigationItem(
+        index: i,
+        child: RawButton(
+          mouseCursor: pixelPressCursor(layers),
+          onPressed: () => onSelected(i),
+          selected: i == selectedIndex,
+          semanticSelected: i == selectedIndex,
+          semanticLabel: d.label,
+          excludeSemantics: true,
+          builder: (context, states, _) =>
+              face(context, d, states, i == selectedIndex),
+        ),
       ),
     ),
 ];
@@ -595,7 +598,12 @@ class PixelNavigationBar extends StatelessWidget {
       ),
     );
     if (_items != null) return strip;
-    return Semantics(container: true, explicitChildNodes: true, child: strip);
+    return RawNavigationGroup(
+      mode: RawNavigationMode.bar,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
+      child: strip,
+    );
   }
 
   @override
@@ -809,7 +817,12 @@ class PixelNavigationRail extends StatelessWidget {
       ),
     );
     if (_items != null) return rail;
-    return Semantics(container: true, explicitChildNodes: true, child: rail);
+    return RawNavigationGroup(
+      mode: extended ? RawNavigationMode.sidebar : RawNavigationMode.rail,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
+      child: rail,
+    );
   }
 
   @override

@@ -17,6 +17,9 @@
   with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
 - Escape while you drag a `MinimalSlider` or `MinimalRangeSlider` puts it back where the drag began. It needs ui_core
   3.24.0.
+- Tab reaches a `MinimalNavigationBar`, a `MinimalNavigationRail` and a `MinimalNavigationDrawer` once, at the selected
+  destination, the arrow keys, Home and End move between the destinations, and a screen reader hears tabs with their
+  position, as in a `MinimalAppShell`. It needs ui_core 3.24.0.
 
 ### Fixed
 
@@ -44,6 +47,11 @@
   highlighted.
 - In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
   there. On a phone nothing changes.
+- A `MinimalTooltip` lets a click, the wheel and the hover through to what is under it, and still stays while the mouse
+  is on it. In a column of buttons it kept the next one from its first click and its own tooltip. It needs ui_core
+  3.24.0.
+- A spinner, a progress bar without a value and a skeleton rest while they are out of sight, which saves battery:
+  scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are where they would be.
 
 ## 5.9.0
 

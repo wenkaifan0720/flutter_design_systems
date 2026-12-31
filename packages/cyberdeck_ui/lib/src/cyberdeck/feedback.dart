@@ -350,7 +350,7 @@ class CyberdeckEmptyState extends StatelessWidget {
 /// ```dart
 /// const CyberdeckSpinner()
 /// ```
-class CyberdeckSpinner extends StatefulWidget {
+class CyberdeckSpinner extends StatelessWidget {
   /// A spinner with the width [size].
   const CyberdeckSpinner({
     super.key,
@@ -378,65 +378,33 @@ class CyberdeckSpinner extends StatefulWidget {
   final CyberdeckStyle? style;
 
   @override
-  State<CyberdeckSpinner> createState() => _CyberdeckSpinnerState();
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(DoubleProperty('size', size, defaultValue: 28));
-  }
-}
-
-class _CyberdeckSpinnerState extends State<CyberdeckSpinner>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 960),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (rawReduceMotionOf(context)) {
-      _controller.stop();
-    } else if (!_controller.isAnimating) {
-      _controller.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([
-      widget.style,
+      style,
       theme.spinnerStyle,
       theme.progressStyle,
     ], const {});
     final ink =
-        widget.color ??
+        color ??
         layered.foregroundColor ??
         (c.brightness == Brightness.dark ? c.fill : c.fillEdge);
     final label =
-        widget.semanticLabel ??
-        RawWidgetsLocalizations.of(context).loadingLabel;
+        semanticLabel ?? RawWidgetsLocalizations.of(context).loadingLabel;
     return cyberdeckSized(
       layered,
       Semantics(
         label: label,
         child: SizedBox.square(
-          dimension: widget.size,
-          child: AnimatedBuilder(
-            animation: _controller,
-            builder: (context, _) => CustomPaint(
+          dimension: size,
+          child: RawLoopBuilder(
+            time: const Duration(milliseconds: 960),
+            running: !rawReduceMotionOf(context),
+            steps: 8,
+            builder: (context, turn, _) => CustomPaint(
               painter: _OctagonSpinnerPainter(
-                step: (_controller.value * 8).floor() % 8,
+                step: (turn * 8).round(),
                 activeColor: ink,
                 trackColor: layered.sideColor ?? c.rule,
                 strokeWidth: layered.side?.width,
@@ -446,6 +414,12 @@ class _CyberdeckSpinnerState extends State<CyberdeckSpinner>
         ),
       ),
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DoubleProperty('size', size, defaultValue: 28));
   }
 }
 
@@ -512,7 +486,7 @@ class _OctagonSpinnerPainter extends CustomPainter {
 /// ```dart
 /// const CyberdeckSkeleton(width: 180, height: 18)
 /// ```
-class CyberdeckSkeleton extends StatefulWidget {
+class CyberdeckSkeleton extends StatelessWidget {
   /// A block of [width] by [height].
   const CyberdeckSkeleton({
     super.key,
@@ -533,47 +507,12 @@ class CyberdeckSkeleton extends StatefulWidget {
   final CyberdeckStyle? style;
 
   @override
-  State<CyberdeckSkeleton> createState() => _CyberdeckSkeletonState();
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(DoubleProperty('width', width, defaultValue: null))
-      ..add(DoubleProperty('height', height, defaultValue: 16));
-  }
-}
-
-class _CyberdeckSkeletonState extends State<CyberdeckSkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1200),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (rawReduceMotionOf(context)) {
-      _pulse.stop();
-      _pulse.value = 0.5;
-    } else if (!_pulse.isAnimating) {
-      _pulse.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _pulse.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final still = rawReduceMotionOf(context);
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([
-      widget.style,
+      style,
       theme.skeletonStyle,
       theme.cardStyle,
     ], const {});
@@ -587,17 +526,23 @@ class _CyberdeckSkeletonState extends State<CyberdeckSkeleton>
     return cyberdeckSized(
       layered,
       ExcludeSemantics(
-        child: AnimatedBuilder(
-          animation: _pulse,
-          builder: (context, _) {
+        child: RawLoopBuilder(
+          time: const Duration(milliseconds: 1200),
+          running: !still,
+          reverse: true,
+          builder: (context, pulse, _) {
             final color =
                 layered.backgroundColor ??
-                Color.lerp(c.well, c.rule, 0.35 + _pulse.value * 0.45)!;
+                Color.lerp(
+                  c.well,
+                  c.rule,
+                  0.35 + (still ? 0.5 : pulse) * 0.45,
+                )!;
             return LimitedBox(
-              maxWidth: widget.width ?? 160,
+              maxWidth: width ?? 160,
               child: SizedBox(
-                width: widget.width ?? double.infinity,
-                height: widget.height,
+                width: width ?? double.infinity,
+                height: height,
                 child: DecoratedBox(
                   decoration: ShapeDecoration(
                     color: color,
@@ -612,6 +557,14 @@ class _CyberdeckSkeletonState extends State<CyberdeckSkeleton>
         ),
       ),
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('width', width, defaultValue: null))
+      ..add(DoubleProperty('height', height, defaultValue: 16));
   }
 }
 

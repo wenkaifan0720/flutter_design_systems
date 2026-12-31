@@ -11,6 +11,7 @@ import 'package:stint_core/stint_core.dart';
 import 'columns.dart';
 import 'entries.dart';
 import 'field_edges.dart';
+import 'landings.dart';
 import 'menus.dart';
 import 'rows.dart';
 import 'screen.dart';
@@ -96,6 +97,7 @@ void checkPages({
   checkTurns(studio, unless: turnsUnless);
   checkEscape(studio);
   checkEntries(studio);
+  checkLandings(studio);
   checkMenus(studio);
 
   // What the studio holds now, as the app reads it.

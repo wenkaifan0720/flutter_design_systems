@@ -55,12 +55,10 @@ class PlaceThatOpens extends StatelessWidget {
     opened: opened,
     builder: (context, id) {
       if (host.beside) {
-        return id == null
-            ? list()
-            : KeyedSubtree(
-                key: ValueKey(id),
-                child: OpenedPage(child: page(id, null)),
-              );
+        return PageFocus(
+          key: ValueKey(id),
+          child: id == null ? list() : OpenedPage(child: page(id, null)),
+        );
       }
       return OpensOver(
         place: this,

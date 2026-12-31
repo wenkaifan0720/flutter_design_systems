@@ -2,6 +2,8 @@ import 'dart:ui' show Tristate;
 
 import 'package:material_ui/material_ui.dart'
     show Checkbox, Material, MaterialApp;
+import 'package:flutter/gestures.dart'
+    show PointerDeviceKind, kDoubleTapTimeout;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -205,6 +207,42 @@ void main() {
     expect(c.selectedCount, 4);
     c.clearSelection();
     expect(c.selectedRows, isEmpty);
+  });
+
+  test('a Shift run that is taken back leaves out what it had added', () {
+    final c = _controller()
+      ..toggle(_people[1])
+      ..toggle(_people[4], extend: true);
+    expect(_names(c.selectedRows), ['Bo', 'Cy', 'Di', 'Ed']);
+    c.toggle(_people[2], extend: true);
+    expect(_names(c.selectedRows), ['Bo', 'Cy']);
+    c.toggle(_people[0], extend: true);
+    expect(_names(c.selectedRows), ['Ada', 'Bo'], reason: 'the other way');
+  });
+
+  testWidgets('a double click by the mouse opens a row and leaves it selected '
+      'as it was; two taps of a finger only select', (tester) async {
+    final c = _controller();
+    addTearDown(c.dispose);
+    final opened = <String>[];
+    await tester.pumpWidget(_table(c, onActivate: (p) => opened.add(p.name)));
+    Future<void> press(String name, PointerDeviceKind kind) async {
+      await tester.tap(find.text(name), kind: kind);
+      await tester.pump(const Duration(milliseconds: 80));
+    }
+
+    await press('Bo', PointerDeviceKind.mouse);
+    expect(_names(c.selectedRows), ['Bo'], reason: 'at the first click');
+    expect(opened, isEmpty);
+    await press('Bo', PointerDeviceKind.mouse);
+    expect(opened, ['Bo']);
+    expect(c.selectedRows, isEmpty);
+    await press('Cy', PointerDeviceKind.mouse);
+    await press('Di', PointerDeviceKind.mouse);
+    await press('Ada', PointerDeviceKind.touch);
+    await press('Ada', PointerDeviceKind.touch);
+    expect(opened, ['Bo']);
+    await tester.pump(kDoubleTapTimeout);
   });
 
   testWidgets('the rows sit beside the headers under the table\'s node, with '

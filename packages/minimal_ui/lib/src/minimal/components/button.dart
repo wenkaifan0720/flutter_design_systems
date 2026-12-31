@@ -244,51 +244,26 @@ class MinimalButton extends StatelessWidget {
 }
 
 /// The spinner of a busy button.
-class _BusyMark extends StatefulWidget {
+class _BusyMark extends StatelessWidget {
   const _BusyMark({required this.size, required this.ink});
 
   final double size;
   final Color ink;
 
   @override
-  State<_BusyMark> createState() => _BusyMarkState();
-}
-
-class _BusyMarkState extends State<_BusyMark>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _turn = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 1),
-  );
-
-  // Run from build: iOS's Reduce Motion arrives as a build, not as a
-  // change of dependencies.
-  void _run() {
-    if (context.minimalStill) {
-      if (_turn.isAnimating || _turn.value != 0) {
-        _turn
-          ..stop()
-          ..value = 0;
-      }
-    } else if (!_turn.isAnimating) {
-      _turn.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _turn.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    _run();
+    final still = context.minimalStill;
     return SizedBox.square(
-      dimension: widget.size,
-      child: RotationTransition(
-        turns: _turn,
-        child: CustomPaint(painter: _BusyPainter(widget.ink)),
+      dimension: size,
+      child: RawLoopBuilder(
+        time: const Duration(seconds: 1),
+        running: !still,
+        across: size,
+        builder: (context, turn, child) => Transform.rotate(
+          angle: (still ? 0 : turn) * 2 * math.pi,
+          child: child,
+        ),
+        child: CustomPaint(painter: _BusyPainter(ink)),
       ),
     );
   }

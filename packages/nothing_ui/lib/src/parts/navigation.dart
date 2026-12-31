@@ -582,26 +582,29 @@ List<Widget> _places(
   required bool wide,
 }) => [
   for (final (index, destination) in destinations.indexed)
-    RawButton(
-      onPressed: onSelected == null ? null : () => onSelected(index),
-      selected: index == selected,
-      semanticSelected: index == selected,
-      semanticLabel: _spoken(destination),
-      excludeSemantics: true,
-      mouseCursor: NothingPart.cursor(layers, enabled: onSelected != null),
-      builder: (context, states, _) => wide
-          ? _Name(
-              destination: destination,
-              open: index == selected,
-              states: states,
-              layers: layers,
-            )
-          : _Disc(
-              destination: destination,
-              open: index == selected,
-              states: states,
-              layers: layers,
-            ),
+    RawNavigationItem(
+      index: index,
+      child: RawButton(
+        onPressed: onSelected == null ? null : () => onSelected(index),
+        selected: index == selected,
+        semanticSelected: index == selected,
+        semanticLabel: _spoken(destination),
+        excludeSemantics: true,
+        mouseCursor: NothingPart.cursor(layers, enabled: onSelected != null),
+        builder: (context, states, _) => wide
+            ? _Name(
+                destination: destination,
+                open: index == selected,
+                states: states,
+                layers: layers,
+              )
+            : _Disc(
+                destination: destination,
+                open: index == selected,
+                states: states,
+                layers: layers,
+              ),
+      ),
     ),
 ];
 
@@ -649,24 +652,25 @@ class NothingNavigationBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final layers = [style, NothingTheme.of(context).navigationStyle];
     final change = onDestinationSelected;
-    return RawTabGroup<int>(
-      groupValue: selectedIndex,
-      onChanged: change,
+    return RawNavigationGroup(
+      mode: RawNavigationMode.bar,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
       child: _discs(context, layers, [
         for (final (index, destination) in destinations.indexed)
-          RawTabGroupTab<int>(
-            value: index,
-            enabled: change != null,
-            mouseCursor: NothingPart.cursor(layers, enabled: change != null),
-            builder: (context, states, _) => Semantics(
-              label: _spoken(destination),
-              child: ExcludeSemantics(
-                child: _Disc(
-                  destination: destination,
-                  open: index == selectedIndex,
-                  states: states,
-                  layers: layers,
-                ),
+          RawNavigationItem(
+            index: index,
+            child: RawButton(
+              onPressed: change == null ? null : () => change(index),
+              selected: index == selectedIndex,
+              semanticLabel: _spoken(destination),
+              excludeSemantics: true,
+              mouseCursor: NothingPart.cursor(layers, enabled: change != null),
+              builder: (context, states, _) => _Disc(
+                destination: destination,
+                open: index == selectedIndex,
+                states: states,
+                layers: layers,
               ),
             ),
           ),
@@ -727,9 +731,10 @@ class NothingNavigationRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final layers = [style, NothingTheme.of(context).navigationStyle];
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
+    return RawNavigationGroup(
+      mode: extended ? RawNavigationMode.sidebar : RawNavigationMode.rail,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
       child: SizedBox(
         width: extended ? null : _barHeight,
         child: Column(

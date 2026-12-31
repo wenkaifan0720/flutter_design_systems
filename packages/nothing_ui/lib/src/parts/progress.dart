@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../surface/drift.dart';
 import '../surface/sight.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -15,7 +14,7 @@ import 'dots.dart';
 /// something is going on.
 ///
 /// {@category Feedback}
-class NothingProgressBar extends StatefulWidget {
+class NothingProgressBar extends StatelessWidget {
   /// A bar with [value], from 0 to 1.
   const NothingProgressBar({
     super.key,
@@ -36,86 +35,12 @@ class NothingProgressBar extends StatefulWidget {
   final NothingStyle? style;
 
   @override
-  State<NothingProgressBar> createState() => _NothingProgressBarState();
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(DoubleProperty('value', value, ifNull: 'unknown'))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
-      ..add(
-        DiagnosticsProperty<NothingStyle>('style', style, defaultValue: null),
-      );
-  }
-}
-
-class _NothingProgressBarState extends State<NothingProgressBar>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _run = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1500),
-  )..addListener(_ran);
-
-  // Whether a bar nobody knows the end of may run: not on a covered page.
-  bool _runs = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _aim();
-  }
-
-  @override
-  void didUpdateWidget(NothingProgressBar old) {
-    super.didUpdateWidget(old);
-    _aim();
-  }
-
-  void _aim() {
-    final runs =
-        widget.value == null &&
-        !rawReduceMotionOf(context) &&
-        NothingSight.of(context);
-    if (runs == _runs) return;
-    _runs = runs;
-    if (runs) {
-      NothingDrift.add(_look);
-      _run.repeat();
-    } else {
-      NothingDrift.remove(_look);
-      _run.stop();
-    }
-  }
-
-  bool get _inView => switch (context.findRenderObject()) {
-    final RenderBox box => nothingInView(box),
-    _ => false,
-  };
-
-  // It rests while it is scrolled away, and goes on when it is back.
-  void _ran() {
-    if (!_inView) _run.stop();
-  }
-
-  void _look(double ms) {
-    if (!_run.isAnimating && _inView) _run.repeat();
-  }
-
-  @override
-  void dispose() {
-    NothingDrift.remove(_look);
-    _run.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => RawProgress(
-    value: widget.value,
-    semanticLabel: widget.semanticLabel,
+    value: value,
+    semanticLabel: semanticLabel,
     builder: (context, details) {
       final part = NothingPart(context, [
-        widget.style,
+        style,
         NothingTheme.of(context).progressStyle,
       ], const {});
       final height = part.look.minimumSize?.height ?? 8;
@@ -156,13 +81,25 @@ class _NothingProgressBarState extends State<NothingProgressBar>
       );
     }
     if (still) return from(0.3, 0.7);
-    return AnimatedBuilder(
-      animation: _run,
-      builder: (context, _) {
-        final head = Curves.easeInOut.transform(_run.value) * 1.4;
+    return RawLoopBuilder(
+      time: const Duration(milliseconds: 1500),
+      running: NothingSight.of(context),
+      builder: (context, run, _) {
+        final head = Curves.easeInOut.transform(run) * 1.4;
         return from((head - 0.4).clamp(0.0, 1.0), head.clamp(0.0, 1.0));
       },
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('value', value, ifNull: 'unknown'))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<NothingStyle>('style', style, defaultValue: null),
+      );
   }
 }
 

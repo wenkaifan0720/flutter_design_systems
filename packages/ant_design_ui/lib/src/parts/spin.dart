@@ -5,7 +5,6 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons/icons.dart';
-import '../surface/drift.dart';
 import '../surface/sight.dart';
 import '../theme/metrics.dart';
 import '../theme/style.dart';
@@ -135,7 +134,7 @@ class AntSpin extends StatelessWidget {
 
 /// Builds with a value that goes from 0 to 1 again and again. It stops while it
 /// isn't visible, and is 0 with reduced motion.
-class AntTurning extends StatefulWidget {
+class AntTurning extends StatelessWidget {
   /// Calls [builder] with the value.
   const AntTurning({super.key, required this.duration, required this.builder});
 
@@ -146,57 +145,10 @@ class AntTurning extends StatefulWidget {
   final Widget Function(BuildContext context, double turn) builder;
 
   @override
-  State<AntTurning> createState() => _AntTurningState();
-}
-
-class _AntTurningState extends State<AntTurning>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _run = AnimationController(
-    vsync: this,
-    duration: widget.duration,
-  )..addListener(_ran);
-  bool _runs = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final runs = !rawReduceMotionOf(context) && AntSight.of(context);
-    if (runs == _runs) return;
-    _runs = runs;
-    if (runs) {
-      AntDrift.add(_look);
-      _run.repeat();
-    } else {
-      AntDrift.remove(_look);
-      _run.stop();
-    }
-  }
-
-  bool get _inView => switch (context.findRenderObject()) {
-    final RenderBox box => antInView(box),
-    _ => false,
-  };
-
-  // It rests while it is scrolled away, and goes on when it is back.
-  void _ran() {
-    if (!_inView) _run.stop();
-  }
-
-  void _look(double ms) {
-    if (!_run.isAnimating && _inView) _run.repeat();
-  }
-
-  @override
-  void dispose() {
-    AntDrift.remove(_look);
-    _run.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _run,
-    builder: (context, _) => widget.builder(context, _run.value),
+  Widget build(BuildContext context) => RawLoopBuilder(
+    time: duration,
+    running: !rawReduceMotionOf(context) && AntSight.of(context),
+    builder: (context, turn, _) => builder(context, turn),
   );
 }
 

@@ -80,6 +80,7 @@ class CivicTooltip extends StatelessWidget {
           hoverDelay: const Duration(milliseconds: 500),
           triggerMode: triggerMode,
           positionDelegate: positionDelegate,
+          ignorePointer: true,
           animationStyle: _TipSpring.life,
           // Under a control whose menu or popover is open the tip paints
           // nothing (CivicTipHold).

@@ -17,6 +17,8 @@
   with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
 - Escape while you drag a `CivicSlider` or `CivicRangeSlider` puts it back where the drag began. It needs ui_core
   3.24.0.
+- Tab reaches a `CivicNavigationBar` and a `CivicSideNavigation` once, at the selected destination, the arrow keys, Home
+  and End move between the destinations, and a screen reader hears tabs, as in a `CivicAppShell`. It needs ui_core 3.24.0.
 
 ### Fixed
 
@@ -34,6 +36,10 @@
   palette. The fifth slice of a pie had the colour and the pattern of the first; it has another pattern now. One that is
   like another is darker or lighter now, also when there are more than the theme has colours. It needs ui_core 3.24.0.
 - A button or a row with a `CivicProgressBar` in it is a button for a screen reader. It was a progress bar.
+- A `CivicTooltip` lets a click, the wheel and the hover through to what is under it, and still stays while the mouse is
+  on it. In a column of buttons it kept the next one from its first click and its own tooltip. It needs ui_core 3.24.0.
+- A spinner, a progress bar without a value and a skeleton rest while they are out of sight, which saves battery:
+  scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are where they would be.
 
 ## 5.10.0
 

@@ -354,7 +354,7 @@ class _Rise extends StatelessWidget {
 /// ```
 ///
 /// {@category Feedback}
-class StreamlineProgressBar extends StatefulWidget {
+class StreamlineProgressBar extends StatelessWidget {
   /// A progress bar at [value], or with running lights when it is null.
   const StreamlineProgressBar({
     super.key,
@@ -374,91 +374,57 @@ class StreamlineProgressBar extends StatefulWidget {
   final StreamlineStyle? style;
 
   @override
-  State<StreamlineProgressBar> createState() => _ProgressState();
-}
-
-class _ProgressState extends State<StreamlineProgressBar>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _chase = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1700),
-    value: 0.45,
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _sync();
-  }
-
-  @override
-  void didUpdateWidget(StreamlineProgressBar old) {
-    super.didUpdateWidget(old);
-    _sync();
-  }
-
-  void _sync() {
-    final busy = widget.value == null && !rawReduceMotionOf(context);
-    if (busy && !_chase.isAnimating) {
-      _chase.repeat();
-    } else if (!busy && _chase.isAnimating) {
-      _chase
-        ..stop()
-        ..value = 0.45;
-    }
-  }
-
-  @override
-  void dispose() {
-    _chase.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => dressed(context, [
-    widget.style,
+    style,
     StreamlineTheme.of(context).progressStyle,
   ], _build);
 
-  Widget _build(BuildContext context) => RawProgress(
-    value: widget.value,
-    semanticLabel: widget.semanticLabel,
-    builder: (context, details) {
-      final m = Metal.of(context);
-      final seated = streamlineSeated(context, StreamlineProgressBar);
-      final rtl = Directionality.of(context) == TextDirection.rtl;
-      final f = details.fraction;
-      return SizedBox(
-        height: 16,
-        width: double.infinity,
-        child: RepaintBoundary(
-          child: f != null
-              ? TweenAnimationBuilder<double>(
-                  tween: Tween(end: f.clamp(0.0, 1.0)),
-                  duration: rawReduceMotionOf(context)
-                      ? Duration.zero
-                      : const Duration(milliseconds: 600),
-                  curve: Curves.easeOut,
-                  builder: (context, t, _) => StreamlinePaint(
-                    painter: _Strip(m, seated, rtl, (i, n) {
-                      return (t * n - i).clamp(0.0, 1.0);
-                    }),
+  Widget _build(BuildContext context) {
+    final still = rawReduceMotionOf(context);
+    return RawProgress(
+      value: value,
+      semanticLabel: semanticLabel,
+      builder: (context, details) {
+        final m = Metal.of(context);
+        final seated = streamlineSeated(context, StreamlineProgressBar);
+        final rtl = Directionality.of(context) == TextDirection.rtl;
+        final f = details.fraction;
+        return SizedBox(
+          height: 16,
+          width: double.infinity,
+          child: RepaintBoundary(
+            child: f != null
+                ? TweenAnimationBuilder<double>(
+                    tween: Tween(end: f.clamp(0.0, 1.0)),
+                    duration: rawReduceMotionOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 600),
+                    curve: Curves.easeOut,
+                    builder: (context, t, _) => StreamlinePaint(
+                      painter: _Strip(m, seated, rtl, (i, n) {
+                        return (t * n - i).clamp(0.0, 1.0);
+                      }),
+                    ),
+                  )
+                : RawLoopBuilder(
+                    time: const Duration(milliseconds: 1700),
+                    running: !still,
+                    // The first of them are in the middle, where they stay
+                    // when they stand still.
+                    builder: (context, chase, _) => StreamlinePaint(
+                      painter: _Strip(m, seated, rtl, (i, n) {
+                        final first = still ? 0.45 : (0.45 + chase) % 1;
+                        final d = first * (n + 8) - 4 - i;
+                        if (d < 0) return 0;
+                        return d < 1 ? d : (1 - (d - 1) / 4).clamp(0.0, 1.0);
+                      }),
+                    ),
                   ),
-                )
-              : AnimatedBuilder(
-                  animation: _chase,
-                  builder: (context, _) => StreamlinePaint(
-                    painter: _Strip(m, seated, rtl, (i, n) {
-                      final d = _chase.value * (n + 8) - 4 - i;
-                      if (d < 0) return 0;
-                      return d < 1 ? d : (1 - (d - 1) / 4).clamp(0.0, 1.0);
-                    }),
-                  ),
-                ),
-        ),
-      );
-    },
-  );
+          ),
+        );
+      },
+    );
+  }
 }
 
 class _Strip extends CustomPainter {

@@ -462,6 +462,7 @@ class ApplianceListTile extends StatelessWidget {
     this.isDestructiveAction = false,
     this.enabled = true,
     this.semanticLabel,
+    this.focusNode,
     this.style,
   });
 
@@ -498,6 +499,9 @@ class ApplianceListTile extends StatelessWidget {
 
   /// The name for a screen reader, in place of the text.
   final String? semanticLabel;
+
+  /// {@macro design.focusNode}
+  final FocusNode? focusNode;
 
   /// Its style, over [ApplianceThemeData.listTileStyle].
   ///
@@ -778,6 +782,7 @@ class ApplianceListTile extends StatelessWidget {
           controller.value,
           under: RawButton(
             onPressed: enabled ? onTap : null,
+            focusNode: focusNode,
             statesController: controller,
             selected: selected,
             semanticSelected: selected ? true : null,
@@ -791,6 +796,7 @@ class ApplianceListTile extends StatelessWidget {
     }
     return RawButton(
       onPressed: enabled ? onTap : null,
+      focusNode: focusNode,
       selected: selected,
       semanticSelected: selected ? true : null,
       semanticLabel: semanticLabel,

@@ -280,8 +280,20 @@ class _MinimalPressableState extends State<MinimalPressable> {
           widget.mixed,
       error: widget.invalid,
     );
-    final child = widget.child ?? widget.builder!(context, states);
+    var child = widget.child ?? widget.builder!(context, states);
     if (widget.enabled && widget.onPressed == null) return child;
+    // A destination of a navigation is a tab, and says its place after its
+    // name.
+    final tab = RawNavigationItem.maybeOf(context);
+    if (tab != null) {
+      child = Stack(
+        fit: StackFit.passthrough,
+        children: [
+          child,
+          Semantics(label: tab.label(context)),
+        ],
+      );
+    }
     // The tap target is the outermost layer: laid out at the floor, so the
     // area a tap reaches is the box a screen reader outlines (the node
     // below spans it).
@@ -289,8 +301,10 @@ class _MinimalPressableState extends State<MinimalPressable> {
       container: true,
       // A switch, a checkbox or a radio is that control alone, as Flutter's
       // are; the rest are buttons, or links.
+      role: tab == null ? null : SemanticsRole.tab,
       button:
-          !widget.link &&
+          tab == null &&
+              !widget.link &&
               widget.checked == null &&
               widget.toggled == null &&
               !widget.inMutuallyExclusiveGroup
@@ -298,7 +312,7 @@ class _MinimalPressableState extends State<MinimalPressable> {
           : null,
       link: widget.link,
       enabled: enabled,
-      selected: widget.selected,
+      selected: widget.selected ?? tab?.selected,
       toggled: widget.toggled,
       checked: widget.checked,
       mixed: widget.mixed ? true : null,
@@ -311,7 +325,7 @@ class _MinimalPressableState extends State<MinimalPressable> {
       child: RawSwipeActionsSemantics(
         child: _interactionScope(
           FocusableActionDetector(
-            focusNode: widget.focusNode,
+            focusNode: widget.focusNode ?? tab?.focusNode,
             autofocus: widget.autofocus,
             enabled: enabled,
             includeFocusSemantics: widget.focusable,
