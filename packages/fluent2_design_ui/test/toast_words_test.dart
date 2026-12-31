@@ -13,6 +13,7 @@ void main() {
       actionLabel: action,
       onAction: () {},
     ),
+    showWithoutAction: showFluent2Toast,
     oneWidth: (window) => window < 600,
   );
 

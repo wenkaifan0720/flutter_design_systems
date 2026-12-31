@@ -66,6 +66,8 @@
 - The icon that an `ExpressiveMedia` shows in place of a small picture stands in the middle. It was two pixels too high.
 - In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
   buttons.
+- `showExpressiveTimePicker` lets go of its controller when the page goes away while the dialog is open. It kept it in
+  memory.
 
 ## 5.7.0
 

@@ -7,5 +7,6 @@ void main() {
     app: (home) => SketchApp(home: home),
     show: (context, message, action) =>
         showSketchToast(context, message, actionLabel: action, onAction: () {}),
+    showWithoutAction: showSketchToast,
   );
 }

@@ -13,6 +13,7 @@ void main() {
       actionLabel: action,
       onActionPressed: () {},
     ),
+    showWithoutAction: LedgerToast.show,
   );
 
   for (final width in [834.0, 1440.0]) {

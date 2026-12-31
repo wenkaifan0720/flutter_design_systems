@@ -16,6 +16,8 @@ void main() {
   testToast(
     app: (home) => PolariscopeApp(home: home),
     show: show,
+    showWithoutAction: (context, message) =>
+        showPolariscopeToast(context, Text(message)),
   );
 
   testWidgets('the action is as large as the words beside it', (tester) async {

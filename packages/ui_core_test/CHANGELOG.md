@@ -70,6 +70,8 @@
   your own; `englishLeft` calls `onShown` for each part it shows, so one walk does for both.
 - `menu_roles.dart` with `testMenuRoles` checks that a screen reader in a browser finds a menu with its items, without a
   browser. It needs ui_core 3.24.0.
+- `testToast` has `showWithoutAction`. With it, the test also checks that a toast without an action has as much room
+  after its text as before its icon or its text.
 
 ### Changed
 

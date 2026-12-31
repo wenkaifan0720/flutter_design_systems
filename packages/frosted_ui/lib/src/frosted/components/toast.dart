@@ -189,10 +189,13 @@ class FrostedSnackBar extends StatelessWidget {
               shadows: s.lift(t.shadows.toast),
               padding:
                   (s.padding ??
-                          const EdgeInsetsDirectional.fromSTEB(
+                          EdgeInsetsDirectional.fromSTEB(
                             FrostedChromeMetrics.toastInsetStart,
                             FrostedChromeMetrics.toastInset,
-                            FrostedChromeMetrics.toastInset,
+                            // Words at the end need the room of the start.
+                            actionLabel == null
+                                ? FrostedChromeMetrics.toastInsetStart
+                                : FrostedChromeMetrics.toastInset,
                             FrostedChromeMetrics.toastInset,
                           ))
                       .resolve(Directionality.of(context)),

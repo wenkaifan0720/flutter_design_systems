@@ -59,6 +59,7 @@
 - In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
   buttons.
 - In light mode a selected `FrostedListTile` on a card is darker than the card, so that it can be told from the others.
+- A `FrostedSnackBar` without an action has as much room after its text as before its icon. It had 4 px less.
 
 ## 5.12.0
 

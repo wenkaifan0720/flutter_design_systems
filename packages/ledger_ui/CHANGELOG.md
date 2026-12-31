@@ -53,6 +53,9 @@
   scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are where they would be.
 - A screen reader says whether a `LedgerPopover` is open, on the button that opens it.
 - In a browser a screen reader finds a menu and the list of a select as a menu with its items, not as buttons.
+- The sheet of a `LedgerDatePicker`, a `LedgerDateField` or a `LedgerDateRangeField` lets go of its value when the
+  page goes away while it is open, for instance because the app signs out. It kept it in memory.
+- A toast without an action has as much room after its text as before its icon. It had 4 px less.
 
 ## 5.9.0
 

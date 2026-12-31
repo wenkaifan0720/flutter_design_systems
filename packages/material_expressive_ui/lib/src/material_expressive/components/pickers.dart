@@ -7165,60 +7165,104 @@ Future<({int hour, int minute})?> showExpressiveTimePicker({
   String? dismissLabel,
 }) {
   final strings = ExpressiveLocalizations.of(context);
-  final controller = ExpressiveTimePickerController(
-    hour: initialHour,
-    minute: initialMinute,
-    is24Hour: is24Hour ?? MediaQuery.alwaysUse24HourFormatOf(context),
-  );
-  final scroll = initialMode == ExpressiveTimePickerMode.scroll;
-  final isVibrant = vibrant || scroll;
-  var mode = initialMode;
+  final hours24 = is24Hour ?? MediaQuery.alwaysUse24HourFormatOf(context);
   return showExpressiveDialog<({int hour, int minute})>(
     context: context,
-    builder: (context) => StatefulBuilder(
-      builder: (context, update) => ExpressiveTimePickerDialog(
-        style: style,
-        vibrant: isVibrant,
-        title: Text(
-          mode == ExpressiveTimePickerMode.input
-              ? ExpressiveLocalizations.of(context).enterTime
-              : ExpressiveLocalizations.of(context).selectTime,
-        ),
-        modeToggle: ExpressiveTimePickerModeToggle(
-          mode: mode,
-          scroll: scroll,
-          onChanged: (m) => update(() => mode = m),
-        ),
-        dismiss: ExpressiveTextButton(
-          child: Text(dismissLabel ?? strings.cancel),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        confirm: ExpressiveTextButton(
-          child: Text(confirmLabel ?? strings.ok),
-          onPressed: () =>
-              Navigator.of(context)
-                  .pop((hour: controller.hour, minute: controller.minute)),
-        ),
-        child: switch (mode) {
-          ExpressiveTimePickerMode.dial => ExpressiveTimePicker(
-            style: style,
-            controller: controller,
-            vibrant: isVibrant,
-            layout: ExpressiveTimePickerLayout.vertical,
-          ),
-          ExpressiveTimePickerMode.input => ExpressiveTimeInput(
-            style: style,
-            controller: controller,
-            vibrant: isVibrant,
-          ),
-          ExpressiveTimePickerMode.scroll => ExpressiveTimeScroll(
-            style: style,
-            controller: controller,
-          ),
-        },
-      ),
+    builder: (context) => _TimeDialog(
+      initialHour: initialHour,
+      initialMinute: initialMinute,
+      is24Hour: hours24,
+      vibrant: vibrant || initialMode == ExpressiveTimePickerMode.scroll,
+      initialMode: initialMode,
+      style: style,
+      confirmLabel: confirmLabel ?? strings.ok,
+      dismissLabel: dismissLabel ?? strings.cancel,
     ),
-  ).whenComplete(controller.dispose);
+  );
+}
+
+// The dialog owns the controller, so that it goes with the dialog also when the
+// page under it is taken away.
+class _TimeDialog extends StatefulWidget {
+  const _TimeDialog({
+    required this.initialHour,
+    required this.initialMinute,
+    required this.is24Hour,
+    required this.vibrant,
+    required this.initialMode,
+    required this.style,
+    required this.confirmLabel,
+    required this.dismissLabel,
+  });
+  final int initialHour, initialMinute;
+  final bool is24Hour, vibrant;
+  final ExpressiveTimePickerMode initialMode;
+  final ExpressiveComponentThemeData? style;
+  final String confirmLabel, dismissLabel;
+  @override
+  State<_TimeDialog> createState() => _TimeDialogState();
+}
+
+class _TimeDialogState extends State<_TimeDialog> {
+  late final _controller = ExpressiveTimePickerController(
+    hour: widget.initialHour,
+    minute: widget.initialMinute,
+    is24Hour: widget.is24Hour,
+  );
+  late var _mode = widget.initialMode;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final style = widget.style;
+    final vibrant = widget.vibrant;
+    return ExpressiveTimePickerDialog(
+      style: style,
+      vibrant: vibrant,
+      title: Text(
+        _mode == ExpressiveTimePickerMode.input
+            ? ExpressiveLocalizations.of(context).enterTime
+            : ExpressiveLocalizations.of(context).selectTime,
+      ),
+      modeToggle: ExpressiveTimePickerModeToggle(
+        mode: _mode,
+        scroll: widget.initialMode == ExpressiveTimePickerMode.scroll,
+        onChanged: (mode) => setState(() => _mode = mode),
+      ),
+      dismiss: ExpressiveTextButton(
+        child: Text(widget.dismissLabel),
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+      confirm: ExpressiveTextButton(
+        child: Text(widget.confirmLabel),
+        onPressed: () =>
+            Navigator.of(context)
+                .pop((hour: _controller.hour, minute: _controller.minute)),
+      ),
+      child: switch (_mode) {
+        ExpressiveTimePickerMode.dial => ExpressiveTimePicker(
+          style: style,
+          controller: _controller,
+          vibrant: vibrant,
+          layout: ExpressiveTimePickerLayout.vertical,
+        ),
+        ExpressiveTimePickerMode.input => ExpressiveTimeInput(
+          style: style,
+          controller: _controller,
+          vibrant: vibrant,
+        ),
+        ExpressiveTimePickerMode.scroll => ExpressiveTimeScroll(
+          style: style,
+          controller: _controller,
+        ),
+      },
+    );
+  }
 }
 
 // A picker plate owns its padding, minimum size and shape. Its private controls

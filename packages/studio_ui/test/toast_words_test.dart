@@ -7,5 +7,6 @@ void main() {
     app: (home) => StudioApp(home: home),
     show: (context, message, action) =>
         showStudioToast(context, message, actionLabel: action, onAction: () {}),
+    showWithoutAction: showStudioToast,
   );
 }

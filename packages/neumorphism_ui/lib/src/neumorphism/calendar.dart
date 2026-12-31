@@ -897,41 +897,80 @@ Future<RawDateRange?> showNeumorphicDateRangePicker(
   String? doneLabel,
   String Function(int nights)? nightsLabel,
 }) {
-  final controller = RawCalendarController(
-    firstDate: firstDate,
-    lastDate: lastDate,
-    mode: RawCalendarMode.range,
-    selectedRange: initialDateRange,
-    currentDate: currentDate,
-  );
   final words = NeumorphicLocalizations.of(context);
   return showNeumorphicDialog<RawDateRange>(
     context,
-    builder: (context) => NeumorphicDialog(
-      style: _rangeDialogStyle(context, _besideOf(namedRanges)),
-      title: Text(title ?? words.chooseDates),
-      content: [
-        NeumorphicDateRangePicker(
-          controller: controller,
-          namedRanges: namedRanges,
-          nightsLabel: nightsLabel,
-        ),
-      ],
-      actions: [
-        NeumorphicButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(words.cancel),
-        ),
-        ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) => NeumorphicButton.filled(
-            onPressed: controller.selectedRange?.isComplete ?? false
-                ? () => Navigator.of(context).pop(controller.selectedRange)
-                : null,
-            child: Text(doneLabel ?? words.done),
-          ),
-        ),
-      ],
+    builder: (context) => _RangeDialog(
+      controller: () => RawCalendarController(
+        firstDate: firstDate,
+        lastDate: lastDate,
+        mode: RawCalendarMode.range,
+        selectedRange: initialDateRange,
+        currentDate: currentDate,
+      ),
+      namedRanges: namedRanges,
+      nightsLabel: nightsLabel,
+      title: title ?? words.chooseDates,
+      cancelLabel: words.cancel,
+      doneLabel: doneLabel ?? words.done,
     ),
-  ).whenComplete(controller.dispose);
+  );
+}
+
+// The dialog owns the controller, so that it goes with the dialog also when the page under it is taken away.
+class _RangeDialog extends StatefulWidget {
+  const _RangeDialog({
+    required this.controller,
+    required this.namedRanges,
+    required this.nightsLabel,
+    required this.title,
+    required this.cancelLabel,
+    required this.doneLabel,
+  });
+
+  final RawCalendarController Function() controller;
+  final List<RawNamedDateRange> namedRanges;
+  final String Function(int nights)? nightsLabel;
+  final String title, cancelLabel, doneLabel;
+
+  @override
+  State<_RangeDialog> createState() => _RangeDialogState();
+}
+
+class _RangeDialogState extends State<_RangeDialog> {
+  late final _controller = widget.controller();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => NeumorphicDialog(
+    style: _rangeDialogStyle(context, _besideOf(widget.namedRanges)),
+    title: Text(widget.title),
+    content: [
+      NeumorphicDateRangePicker(
+        controller: _controller,
+        namedRanges: widget.namedRanges,
+        nightsLabel: widget.nightsLabel,
+      ),
+    ],
+    actions: [
+      NeumorphicButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: Text(widget.cancelLabel),
+      ),
+      ListenableBuilder(
+        listenable: _controller,
+        builder: (context, _) => NeumorphicButton.filled(
+          onPressed: _controller.selectedRange?.isComplete ?? false
+              ? () => Navigator.of(context).pop(_controller.selectedRange)
+              : null,
+          child: Text(widget.doneLabel),
+        ),
+      ),
+    ],
+  );
 }

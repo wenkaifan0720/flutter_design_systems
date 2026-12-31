@@ -47,7 +47,7 @@ sizes for a finger and for a mouse.
 | `states_read.dart` | `testStatesRead` | Rows, selects, menus and tabs can be read in every state, in light, dark and high contrast. |
 | `panel_theme.dart` | `testPanelTheme` | An open dialog, sheet or menu follows the app from light to dark. |
 | `round_ends.dart` | `testRoundEnds` | No control is rounder than the corner scale's `fullMaxRadius`. |
-| `toast.dart` | `testToast` | A toast is as wide as its text and its action, and long text wraps. |
+| `toast.dart` | `testToast` | A toast is as wide as its text and its action, and long text wraps. Without an action it has as much room after its text as before it. |
 | `hint.dart` | `testHint` | A hint that is too long stays inside its field. |
 | `no_english_left.dart` | `testNoEnglishLeft`, `testTextsTranslated` | In another language no text from your own code is left in English, shown or read out, also in what a button opens. Every text of your `…Localizations` has a translation. |
 | `text_leading.dart` | `testLeading` | All texts share the height of their line in one way, an app's own too, or the same words stand now higher and now lower. A text field is as high without a hint as with one. |

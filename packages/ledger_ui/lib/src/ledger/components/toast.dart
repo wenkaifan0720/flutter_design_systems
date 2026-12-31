@@ -285,9 +285,10 @@ class LedgerToastCard extends StatelessWidget {
           EdgeInsetsDirectional.fromSTEB(
             LedgerChromeMetrics.toastStart,
             LedgerChromeMetrics.toastPad,
-            // The action's word ends as far from the edge as the mark begins.
+            // The last word ends as far from the edge as the mark begins, the
+            // action's too.
             actionLabel == null
-                ? LedgerChromeMetrics.toastPad
+                ? LedgerChromeMetrics.toastStart
                 : LedgerChromeMetrics.toastStart -
                       LedgerChromeMetrics.toastActionPadding,
             LedgerChromeMetrics.toastPad,

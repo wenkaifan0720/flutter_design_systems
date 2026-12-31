@@ -7,5 +7,6 @@ void main() {
     app: (home) => BrutalApp(home: home),
     show: (context, message, action) =>
         showBrutalToast(context, message, actionLabel: action, onAction: () {}),
+    showWithoutAction: showBrutalToast,
   );
 }

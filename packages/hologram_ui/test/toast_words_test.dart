@@ -16,6 +16,8 @@ void main() {
   testToast(
     app: (home) => HologramApp(home: home),
     show: show,
+    showWithoutAction: (context, message) =>
+        showHologramToast(context, Text(message)),
   );
 
   testWidgets('the action is as large as the words beside it', (tester) async {
