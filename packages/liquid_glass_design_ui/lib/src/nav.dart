@@ -3255,15 +3255,20 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
     final item = widget.item,
         chosen = widget.chosen,
         on = widget.onChosen != null,
-        fades = on && widget.tabs && !GlassSizes.isDesktopOf(context),
+        desk = GlassSizes.isDesktopOf(context),
+        fades = on && widget.tabs && !desk,
         tint = controlTone(context, widget.dark, widget.strong);
-    final fillTint = accentUnderWhite(context, widget.dark, widget.strong);
+    final fillTint = desk && systemBlue(context)
+        ? greyed(context, _macPlace.at(widget.dark, widget.strong))
+        : accentUnderWhite(context, widget.dark, widget.strong);
     // In another column than the one in use the chosen place is grey; with more contrast the accent is Apple's darker blue.
     final lit = chosen && GlassSplitView.activeOf(context);
     // The chosen place's capsule is the accent, flat, with no rim (0, 129, 246); in the dark a little lighter (20,
-    // 165, 255 over black). In the system's blue, without more contrast or less transparency, it is a colour of the column behind it.
+    // 165, 255 over black). In the system's blue, without more contrast or less transparency, it is a colour of the column behind it. On a Mac
+    // it is the accent alone, whatever lies behind the column.
     final vibrant =
         lit &&
+        !desk &&
         widget.strong == 0 &&
         !GlassScope.reduceTransparencyOf(context) &&
         systemBlue(context) &&
@@ -3275,7 +3280,7 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
         ? Color.lerp(
             fillTint,
             Color.lerp(fillTint, const Color(0xFFFFFFFF), .1),
-            widget.dark * (1 - widget.strong),
+            desk ? 0 : widget.dark * (1 - widget.strong),
           )!
         : chosen
         ? widget.shape.idle.at(widget.dark, widget.strong)
@@ -3287,16 +3292,14 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
         size = widget.shape.words,
         grown = _sideGrown(scaler, size),
         // As high as the words' line, which is a whole number of points on a Mac ([macLineHeight]).
-        line = GlassSizes.isDesktopOf(context)
+        line = desk
             ? (scaler.scale(size) * widget.shape.line).roundToDouble()
             : scaler.scale(size) * widget.shape.line,
         wraps = scaler.scale(size) >= size * 28 / 17,
             // The room an icon has and what it is drawn at, against an iPad's of 24.
             icon =
             widget.shape.icon / 24;
-    final rows = widget.shape,
-        round = rows.round(scaler),
-        desk = GlassSizes.isDesktopOf(context);
+    final rows = widget.shape, round = rows.round(scaler);
     // On the accent Apple's count is white at half; ours is easier to read.
     final badgeTone = lit
         ? TextStyle(
@@ -3649,6 +3652,14 @@ const _vibrantDark = <double>[
   1,
   0,
 ];
+
+// The chosen place on a Mac where the app keeps the system's blue: the Mac's own blue, a little deeper in the light. With more contrast ours.
+const _macPlace = Tones(
+  Color(0xFF0070F5),
+  Color(0xFF007AFF),
+  Color(0xFF1E6EF4),
+  Color(0xFF1E6EF4),
+);
 
 final _identity = Matrix4.identity().storage;
 

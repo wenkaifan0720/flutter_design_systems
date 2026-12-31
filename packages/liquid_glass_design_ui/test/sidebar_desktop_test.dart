@@ -223,13 +223,20 @@ void main() {
           'More': find.bySemanticsLabel('More'),
           'Today': find.text('Today'),
         };
-        bool accent() => find
-            .ancestor(
-              of: find.text('Today'),
-              matching: find.byType(BackdropFilter),
+        bool accent() => t
+            .widgetList<DecoratedBox>(
+              find.ancestor(
+                of: find.text('Today'),
+                matching: find.byType(DecoratedBox),
+              ),
             )
-            .evaluate()
-            .isNotEmpty;
+            .any(
+              (box) => switch (box.decoration) {
+                ShapeDecoration(:final color) =>
+                  color == const Color(0xFF0070F5),
+                _ => false,
+              },
+            );
         Future<(String?, bool)> step({bool back = false}) async {
           if (back) await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
           await t.sendKeyEvent(LogicalKeyboardKey.tab);
