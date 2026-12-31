@@ -15,18 +15,30 @@ import 'package:ui_core/ui_core.dart'
 
 import 'internal/texts.dart';
 
-/// The texts that Neumorphism's components show when you give none, such as "Drop files here".
+/// The texts that Neumorphism's components show when you give none, such as "Drop files here". They are in the 30
+/// languages of `RawWidgetsLocalizations`, which has the common ones, such as Cancel and Close. Numbers and dates are
+/// in the language of the app when it has [NeumorphicLocalizations.delegate], as `NeumorphicApp` does.
 ///
-/// They are in the 30 languages of `RawWidgetsLocalizations`, which has the common ones, such as Cancel and Close. For
-/// another text or another language, extend this class and load it with a `LocalizationsDelegate` of your own. Numbers
-/// and dates are in the language of the app.
+/// To change some of them and keep the others in the user's language, extend [NeumorphicLocalizationsEn] with
+/// [NeumorphicLocalizationsEn.forLocale]. Load your class with a `LocalizationsDelegate<NeumorphicLocalizations>` in
+/// the app's `localizationsDelegates`.
 ///
 /// ```dart
-/// MaterialApp(localizationsDelegates: const [NeumorphicLocalizations.delegate], home: home)
+/// class AppTexts extends NeumorphicLocalizationsEn {
+///   AppTexts(super.locale) : super.forLocale();
+///
+///   @override
+///   String get nothingToShow => 'No steps yet';
+/// }
 /// ```
 abstract class NeumorphicLocalizations {
   /// For a class that extends it.
-  const NeumorphicLocalizations();
+  const NeumorphicLocalizations() : _translated = null;
+
+  const NeumorphicLocalizations._(this._translated);
+
+  // The texts in another language, for a subclass that changes some of them.
+  final NeumorphicLocalizations? _translated;
 
   /// The texts at [context].
   static NeumorphicLocalizations of(BuildContext context) {
@@ -42,29 +54,42 @@ abstract class NeumorphicLocalizations {
       context,
       WidgetsLocalizations,
     );
-    final design = RawWidgetsLocalizations.of(context);
-    final own = RawTranslations.of(context, neumorphicTexts);
-    final localeName = installed?.localeName ?? 'en_US';
-    return own.isEnglish
-        ? _FallbackLocalizations(
-            widgets,
-            design,
-            english: true,
-            localeName: localeName,
-          )
-        : _TranslatedLocalizations(
-            widgets,
-            design,
-            own,
-            localeName: localeName,
-          );
+    return _in(
+      widgets,
+      RawWidgetsLocalizations.of(context),
+      RawTranslations.of(context, neumorphicTexts),
+      installed?.localeName ?? 'en_US',
+    );
   }
+
+  /// Neumorphism's own texts for [locale], with the numbers and dates of its language.
+  static NeumorphicLocalizations forLocale(Locale locale) => _in(
+    null,
+    RawWidgetsLocalizations.forLocale(locale),
+    RawTranslations.forLocale(locale, neumorphicTexts),
+    locale.toString(),
+  );
+
+  static NeumorphicLocalizations _in(
+    WidgetsLocalizations? widgets,
+    RawWidgetsLocalizations design,
+    RawTranslations own,
+    String localeName,
+  ) => own.isEnglish
+      ? _FallbackLocalizations(
+          widgets,
+          design,
+          english: true,
+          localeName: localeName,
+        )
+      : _TranslatedLocalizations(widgets, design, own, localeName: localeName);
 
   /// The language and the country of the numbers and dates, such as "en_US" or "de".
   String get localeName => 'en_US';
 
   // The dates and numbers below are ui_core's, in [localeName].
   RawWidgetsLocalizations get _shared =>
+      _translated?._shared ??
       RawWidgetsLocalizations.forLocale(_localeFromName(localeName));
 
   /// A number, such as "1,234.5" in English, with at most [maximumFractionDigits] digits after the point.
@@ -97,72 +122,79 @@ abstract class NeumorphicLocalizations {
   );
 
   /// Shown in a chart without data.
-  String get nothingToShow => 'Nothing to show yet';
+  String get nothingToShow =>
+      _translated?.nothingToShow ?? 'Nothing to show yet';
 
   /// The label of a field for a code that has none.
-  String get verificationCode => 'Verification code';
+  String get verificationCode =>
+      _translated?.verificationCode ?? 'Verification code';
 
   /// The title of a message that informs.
-  String get information => 'Information';
+  String get information => _translated?.information ?? 'Information';
 
   /// The title of a message that something worked.
-  String get success => 'Success';
+  String get success => _translated?.success ?? 'Success';
 
   /// The title of a warning.
-  String get warning => 'Warning';
+  String get warning => _translated?.warning ?? 'Warning';
 
   /// The title of an error message.
-  String get error => 'Error';
+  String get error => _translated?.error ?? 'Error';
 
   /// The current day.
-  String get today => 'Today';
+  String get today => _translated?.today ?? 'Today';
 
   /// The name of the area with the snack bars, for a screen reader.
-  String get notifications => 'Notifications';
+  String get notifications => _translated?.notifications ?? 'Notifications';
 
   /// The name of a menu bar, for a screen reader.
-  String get menu => 'Menu';
+  String get menu => _translated?.menu ?? 'Menu';
 
   /// The place of a page among all pages, for a screen reader.
   String pageOf(int page, int count) =>
+      _translated?.pageOf(page, count) ??
       'Page ${formatNumber(page)} of ${formatNumber(count)}';
 
   /// The place in a series of steps, from 1: "Step 2 of 4".
   String stepOf(int step, int count) =>
+      _translated?.stepOf(step, count) ??
       'Step ${formatNumber(step)} of ${formatNumber(count)}';
 
   /// How long a range of days is, such as "4 nights". Give every plural form that your language has.
-  String nights(int count) => count == 1
-      ? '${formatNumber(count)} night'
-      : '${formatNumber(count)} nights';
+  String nights(int count) =>
+      _translated?.nights(count) ??
+      (count == 1
+          ? '${formatNumber(count)} night'
+          : '${formatNumber(count)} nights');
 
   /// The button for the previous page.
-  String get previousPage => 'Previous page';
+  String get previousPage => _translated?.previousPage ?? 'Previous page';
 
   /// The button for the next page.
-  String get nextPage => 'Next page';
+  String get nextPage => _translated?.nextPage ?? 'Next page';
 
   /// The button for the previous slide of a carousel.
-  String get previous => 'Previous';
+  String get previous => _translated?.previous ?? 'Previous';
 
   /// The button for the next slide of a carousel.
-  String get next => 'Next';
+  String get next => _translated?.next ?? 'Next';
 
   /// The name of a breadcrumb for a screen reader.
-  String get breadcrumbs => 'Breadcrumbs';
+  String get breadcrumbs => _translated?.breadcrumbs ?? 'Breadcrumbs';
 
   /// A rating for a screen reader, such as "3 of 5".
   String ratingOf(num value, int count) =>
+      _translated?.ratingOf(value, count) ??
       '${formatNumber(value)} of ${formatNumber(count)}';
 
   /// The button of a file upload.
-  String get chooseFiles => 'Choose files';
+  String get chooseFiles => _translated?.chooseFiles ?? 'Choose files';
 
   /// The title of a file upload.
-  String get dropFiles => 'Drop files here';
+  String get dropFiles => _translated?.dropFiles ?? 'Drop files here';
 
   /// The title of a file upload while a file is held over it.
-  String get releaseToAdd => 'Release to add';
+  String get releaseToAdd => _translated?.releaseToAdd ?? 'Release to add';
 
   /// The first day of the week, [DateTime.monday] to [DateTime.sunday], for a calendar that sets none.
   int get firstDayOfWeek => _shared.firstDayOfWeek;
@@ -170,22 +202,22 @@ abstract class NeumorphicLocalizations {
   // The words of the action and overlay parts. Concrete, so a delegate written before them still builds.
 
   /// The marked bar in the legend of a bar chart.
-  String get now => 'Now';
+  String get now => _translated?.now ?? 'Now';
 
   /// The forecast in the legend of a bar chart.
-  String get forecast => 'Forecast';
+  String get forecast => _translated?.forecast ?? 'Forecast';
 
   /// The action that removes a tag, for a screen reader.
-  String remove(String label) => 'Remove $label';
+  String remove(String label) => _translated?.remove(label) ?? 'Remove $label';
 
   /// The second half of a split button, and a button that opens a menu.
-  String get moreOptions => 'More options';
+  String get moreOptions => _translated?.moreOptions ?? 'More options';
 
   /// The hint of a search field.
-  String get search => 'Search';
+  String get search => _translated?.search ?? 'Search';
 
   /// Shown in a list without results.
-  String get noResults => 'No results';
+  String get noResults => _translated?.noResults ?? 'No results';
 
   /// The text for adding [text] to a list.
   @Deprecated('No component of Neumorphism shows it.')
@@ -201,17 +233,17 @@ abstract class NeumorphicLocalizations {
 
   /// The text "Refreshing".
   @Deprecated('No component of Neumorphism shows it.')
-  String get refreshing => 'Refreshing';
+  String get refreshing => _translated?.refreshing ?? 'Refreshing';
 
   /// The text "Up to date".
   @Deprecated('No component of Neumorphism shows it.')
-  String get refreshed => 'Up to date';
+  String get refreshed => _translated?.refreshed ?? 'Up to date';
 
   /// The button that opens a row of a tree, or a section.
-  String get expand => 'Expand';
+  String get expand => _translated?.expand ?? 'Expand';
 
   /// The button that closes a row of a tree, or a section.
-  String get collapse => 'Collapse';
+  String get collapse => _translated?.collapse ?? 'Collapse';
 
   /// The text "Drag to reorder".
   @Deprecated('No component of Neumorphism shows it.')
@@ -226,7 +258,7 @@ abstract class NeumorphicLocalizations {
   String get moveDown => 'Move down';
 
   /// The name of the knob between two panes, for a screen reader.
-  String get resize => 'Resize';
+  String get resize => _translated?.resize ?? 'Resize';
 
   /// The text "Play".
   @Deprecated('No component of Neumorphism shows it.')
@@ -241,13 +273,13 @@ abstract class NeumorphicLocalizations {
   String get typeCommand => 'Type a command or search';
 
   /// Read for a field that must be filled in.
-  String get requiredField => 'Required';
+  String get requiredField => _translated?.requiredField ?? 'Required';
 
   /// The first day of a range.
-  String get startDate => 'Start';
+  String get startDate => _translated?.startDate ?? 'Start';
 
   /// The last day of a range.
-  String get endDate => 'End';
+  String get endDate => _translated?.endDate ?? 'End';
 
   /// The text "Colour".
   @Deprecated('No component of Neumorphism shows it.')
@@ -266,36 +298,38 @@ abstract class NeumorphicLocalizations {
   String get hex => 'Hex';
 
   /// The checkbox of a row in a table, for a screen reader.
-  String select(String label) => 'Select $label';
+  String select(String label) => _translated?.select(label) ?? 'Select $label';
 
   /// The checkbox for all rows of a table's page.
-  String get selectAllRows => 'Select all rows';
+  String get selectAllRows => _translated?.selectAllRows ?? 'Select all rows';
 
   /// The text "Sorted ascending".
   @Deprecated('No component of Neumorphism shows it.')
-  String get sortedAscending => 'Sorted ascending';
+  String get sortedAscending =>
+      _translated?.sortedAscending ?? 'Sorted ascending';
 
   /// The text "Sorted descending".
   @Deprecated('No component of Neumorphism shows it.')
-  String get sortedDescending => 'Sorted descending';
+  String get sortedDescending =>
+      _translated?.sortedDescending ?? 'Sorted descending';
 
   /// The title of a success page.
-  String get done => 'Done';
+  String get done => _translated?.done ?? 'Done';
 
   /// The lower knob of a range slider, read after its label.
-  String get minimum => 'Minimum';
+  String get minimum => _translated?.minimum ?? 'Minimum';
 
   /// The upper knob of a range slider, read after its label.
-  String get maximum => 'Maximum';
+  String get maximum => _translated?.maximum ?? 'Maximum';
 
   /// The current step of a timeline, for a screen reader.
-  String get current => 'Current';
+  String get current => _translated?.current ?? 'Current';
 
   /// A step of a timeline that is still to come, for a screen reader.
-  String get upcoming => 'Upcoming';
+  String get upcoming => _translated?.upcoming ?? 'Upcoming';
 
   /// Read when the value of a meter is outside its usual range.
-  String get outOfRange => 'Outside the usual range';
+  String get outOfRange => _translated?.outOfRange ?? 'Outside the usual range';
 
   /// Loads Neumorphism's texts for every language, with the numbers and dates of that language.
   static const LocalizationsDelegate<NeumorphicLocalizations> delegate =
@@ -320,10 +354,10 @@ abstract class NeumorphicLocalizations {
   String get send;
 
   /// The button for a smaller value on a [NeumorphicDial].
-  String get less => 'Less';
+  String get less => _translated?.less ?? 'Less';
 
   /// The button for a larger value on a [NeumorphicDial].
-  String get more => 'More';
+  String get more => _translated?.more ?? 'More';
 
   /// The button that clears a search field.
   String get clearSearch;
@@ -418,99 +452,101 @@ abstract class NeumorphicLocalizations {
 class NeumorphicLocalizationsEn extends NeumorphicLocalizations {
   /// The English texts, with the numbers and dates of [localeName].
   const NeumorphicLocalizationsEn({this.localeName = 'en_US'});
+
+  /// The texts in the language of [locale], for a subclass that changes some of them.
+  NeumorphicLocalizationsEn.forLocale(Locale locale)
+    : localeName = locale.toString(),
+      super._(NeumorphicLocalizations.forLocale(locale));
+
   @override
   final String localeName;
   @override
-  String get close => 'Close';
+  String get close => _translated?.close ?? 'Close';
   @override
-  String get back => 'Back';
+  String get back => _translated?.back ?? 'Back';
   @override
-  String get dismiss => 'Dismiss';
+  String get dismiss => _translated?.dismiss ?? 'Dismiss';
   @override
-  String get loading => 'Loading';
+  String get loading => _translated?.loading ?? 'Loading';
   @override
-  String get tryAgain => 'Try again';
+  String get tryAgain => _translated?.tryAgain ?? 'Try again';
   @override
-  String get send => 'Send';
+  String get send => _translated?.send ?? 'Send';
   @override
-  String get clearSearch => 'Clear search';
+  String get clearSearch => _translated?.clearSearch ?? 'Clear search';
   @override
-  String get choose => 'Choose';
+  String get choose => _translated?.choose ?? 'Choose';
   @override
-  String get cancel => 'Cancel';
+  String get cancel => _translated?.cancel ?? 'Cancel';
   @override
-  String get showPassword => 'Show password';
+  String get showPassword => _translated?.showPassword ?? 'Show password';
   @override
-  String get hidePassword => 'Hide password';
+  String get hidePassword => _translated?.hidePassword ?? 'Hide password';
   @override
-  String get chooseDate => 'Choose a date';
+  String get chooseDate => _translated?.chooseDate ?? 'Choose a date';
   @override
-  String get chooseDates => 'Choose dates';
+  String get chooseDates => _translated?.chooseDates ?? 'Choose dates';
   @override
-  String get previousMonth => 'Previous month';
+  String get previousMonth => _translated?.previousMonth ?? 'Previous month';
   @override
-  String get nextMonth => 'Next month';
+  String get nextMonth => _translated?.nextMonth ?? 'Next month';
   @override
-  String get chooseTime => 'Choose a time';
+  String get chooseTime => _translated?.chooseTime ?? 'Choose a time';
   @override
-  String get hour => 'Hour';
+  String get hour => _translated?.hour ?? 'Hour';
   @override
-  String get minute => 'Minute';
+  String get minute => _translated?.minute ?? 'Minute';
   @override
-  String get period => 'Morning or evening';
+  String get period => _translated?.period ?? 'Morning or evening';
   @override
-  String get am => 'AM';
+  String get am => _translated?.am ?? 'AM';
   @override
-  String get pm => 'PM';
+  String get pm => _translated?.pm ?? 'PM';
   @override
-  String get mainNavigation => 'Main';
+  String get mainNavigation => _translated?.mainNavigation ?? 'Main';
   @override
-  String get tabs => 'Tabs';
+  String get tabs => _translated?.tabs ?? 'Tabs';
   @override
   String get average => 'Average';
   @override
-  String get cut => 'Cut';
+  String get cut => _translated?.cut ?? 'Cut';
   @override
-  String get copy => 'Copy';
+  String get copy => _translated?.copy ?? 'Copy';
   @override
-  String get paste => 'Paste';
+  String get paste => _translated?.paste ?? 'Paste';
   @override
-  String get selectAll => 'Select all';
+  String get selectAll => _translated?.selectAll ?? 'Select all';
   @override
-  String get delete => 'Delete';
+  String get delete => _translated?.delete ?? 'Delete';
   @override
-  String get lookUp => 'Look up';
+  String get lookUp => _translated?.lookUp ?? 'Look up';
   @override
-  String get searchWeb => 'Search the web';
+  String get searchWeb => _translated?.searchWeb ?? 'Search the web';
   @override
-  String get share => 'Share';
+  String get share => _translated?.share ?? 'Share';
   @override
-  String get scanText => 'Scan text';
+  String get scanText => _translated?.scanText ?? 'Scan text';
   @override
-  List<String> get months => const [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
+  List<String> get months =>
+      _translated?.months ??
+      const [
+        'January',
+        'February',
+        'March',
+        'April',
+        'May',
+        'June',
+        'July',
+        'August',
+        'September',
+        'October',
+        'November',
+        'December',
+      ];
   @override
-  List<String> get weekdaysShort => const [
-    'Mo',
-    'Tu',
-    'We',
-    'Th',
-    'Fr',
-    'Sa',
-    'Su',
-  ];
+  List<String> get weekdaysShort =>
+      _translated?.weekdaysShort ??
+      const ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 }
 
 class _NeumorphicLocalizationsDelegate
@@ -660,19 +696,21 @@ class _FallbackLocalizations extends NeumorphicLocalizationsEn {
   @override
   String get hidePassword => design.hidePasswordLabel;
   @override
-  String get cut => widgets?.cutButtonLabel ?? super.cut;
+  String get cut => widgets?.cutButtonLabel ?? design.cutButtonLabel;
   @override
-  String get copy => widgets?.copyButtonLabel ?? super.copy;
+  String get copy => widgets?.copyButtonLabel ?? design.copyButtonLabel;
   @override
-  String get paste => widgets?.pasteButtonLabel ?? super.paste;
+  String get paste => widgets?.pasteButtonLabel ?? design.pasteButtonLabel;
   @override
-  String get selectAll => widgets?.selectAllButtonLabel ?? super.selectAll;
+  String get selectAll =>
+      widgets?.selectAllButtonLabel ?? design.selectAllButtonLabel;
   @override
-  String get lookUp => widgets?.lookUpButtonLabel ?? super.lookUp;
+  String get lookUp => widgets?.lookUpButtonLabel ?? design.lookUpButtonLabel;
   @override
-  String get searchWeb => widgets?.searchWebButtonLabel ?? super.searchWeb;
+  String get searchWeb =>
+      widgets?.searchWebButtonLabel ?? design.searchWebButtonLabel;
   @override
-  String get share => widgets?.shareButtonLabel ?? super.share;
+  String get share => widgets?.shareButtonLabel ?? design.shareButtonLabel;
 }
 
 /// The texts in another language than English: ui_core's where it has them, or else Neumorphism's own.
