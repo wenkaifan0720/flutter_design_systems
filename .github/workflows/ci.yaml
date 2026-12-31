@@ -35,6 +35,7 @@ jobs:
       packages: ${{ steps.pick.outputs.packages }}
       published: ${{ steps.pick.outputs.published }}
       previews: ${{ steps.pick.outputs.previews }}
+      apps: ${{ steps.pick.outputs.apps }}
       stint: ${{ steps.pick.outputs.stint }}
       analysis: ${{ steps.pick.outputs.analysis }}
       webkit: ${{ steps.pick.outputs.webkit }}
@@ -213,8 +214,9 @@ jobs:
         run: dart tool/public_api.dart
 
   site:
-    # The documentation site, built once for the checks after it. It stands on the packages in this commit while any of them
-    # has a version pub.dev doesn't (a release on its way), and otherwise on the released ones, as it is deployed.
+    # The documentation site, built once for the checks after it, for a change to a few design systems with their previews
+    # alone (tool/ci_pick.py). It stands on the packages in this commit while any of them has a version pub.dev doesn't (a
+    # release on its way), and otherwise on the released ones, as it is deployed.
     name: Docs built
     needs: changes
     if: needs.changes.outputs.previews != '[]'
@@ -228,7 +230,7 @@ jobs:
           channel: stable
           cache: true
       - name: Build the site
-        run: bash site/tool/build.sh --unreleased
+        run: bash site/tool/build.sh --unreleased ${{ needs.changes.outputs.apps }}
       - name: Pack it
         run: tar --zstd -cf site.tar.zst build/site build/site-adjust.json site/examples/lib/generated
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

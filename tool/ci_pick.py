@@ -62,6 +62,9 @@ LONG = ['liquid_glass_design_ui', 'material_expressive_ui', 'neumorphism_ui', 'p
 # In how many parts the browser checks of the documentation's examples run.
 EXAMPLES = 8
 
+# Up to so many design systems, the documentation is built with their previews alone.
+FEW = 8
+
 # In how many parts Stint's tests run, those of every edition.
 STINT = 15
 
@@ -190,7 +193,7 @@ class Pick:
                                  'label': label + SHORT if short else label,
                                  'tests': '--exclude-tags sweep' if short else ''})
         systems = self.repository.systems
-        previews, stint = [], []
+        previews, stint, apps = [], [], ''
         if self.site:
             # The browser checks share the design systems themselves, by how long each takes.
             previews = [{'name': f'examples fit their frames and log no errors ({share}/{EXAMPLES})',
@@ -200,6 +203,8 @@ class Pick:
             stint = [{'name': f'every look ({part}/{STINT})', 'run': f'--part {part}/{STINT}'} for part in range(1, STINT + 1)]
         elif self.systems:
             chosen = [system for system in systems if system in self.systems]
+            # The site is built with the previews and the Stint of these alone.
+            apps = '--looks ' + ','.join(chosen) if len(chosen) <= FEW else ''
             for some in (chosen[at:at + 4] for at in range(0, len(chosen), 4)):
                 # Frosted's examples take as long as those of twelve others (site/tool/browser_check.mjs).
                 parts = 3 if 'frosted' in some else 1
@@ -216,8 +221,8 @@ class Pick:
         # On a Mac, of which GitHub has few: the latest Flutter only where it can tell something new. An empty one is the latest.
         webkit = ['3.47.0', ''] if self.newest else ['3.47.0'] if 'liquid_glass_design_ui' in self.packages else []
         published = sorted((self.packages | self.published) & self.repository.published)
-        return {'packages': packages, 'published': ' '.join(published), 'previews': previews, 'stint': stint, 'webkit': webkit,
-                'analysis': self.analysis and not self.packages >= set(self.repository.folders)}
+        return {'packages': packages, 'published': ' '.join(published), 'previews': previews, 'apps': apps, 'stint': stint,
+                'webkit': webkit, 'analysis': self.analysis and not self.packages >= set(self.repository.folders)}
 
 
 def github(path):

@@ -764,9 +764,12 @@ bool _cornersMove(Json look) {
       settings.readAsStringSync().contains(RegExp("id: '(corner|cut)'"));
 }
 
-/// Writes the example app's routes, for every look or for those of one build.
-void generateRoutes([String build = 'all']) {
-  bool built(String id) => build == 'all' || examplesOf(looks[id]!) == build;
+/// Writes the example app's routes, for every look or for those of one build,
+/// of which [some] can name a few.
+void generateRoutes([String build = 'all', Set<String>? some]) {
+  bool built(String id) =>
+      (build == 'all' || examplesOf(looks[id]!) == build) &&
+      (some == null || some.contains(id));
   final imports = <String>[];
   final loaders = <String>[];
   write(
@@ -1222,18 +1225,21 @@ void renderComponent(String slug, String root, String relativeFile) {
 
 /// Writes the example app's routes, and the site's pages into a directory.
 /// `--routes examples-wasm` writes the routes alone, for the looks of that
-/// build; `--routes all`, for every look.
+/// build; `--routes all`, for every look; with `--looks a,b`, for these of them.
+/// `--pages` after the directory writes the pages alone.
 Future<void> main(List<String> args) async {
-  if (args case ['--routes', final build]) {
-    generateRoutes(build);
-    return;
+  switch (args) {
+    case ['--routes', final build]:
+      return generateRoutes(build);
+    case ['--routes', final build, '--looks', final some]:
+      return generateRoutes(build, some.split(',').toSet());
   }
   output = args.isEmpty
       ? Directory.fromUri(site.parent.uri.resolve('build/site/docs/'))
-      : Directory(args.single);
+      : Directory(args.first);
   final timer = Stopwatch()..start();
   await readComments();
-  generateRoutes();
+  if (!args.contains('--pages')) generateRoutes();
   final assets = Directory.fromUri(output.uri.resolve('assets/'))
     ..createSync(recursive: true);
   final own = Directory.fromUri(site.uri.resolve('assets/'));

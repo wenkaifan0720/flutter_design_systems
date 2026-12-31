@@ -26,6 +26,10 @@ some 1800 small parts; `tool/join_parts.dart` joins them, so that a preview asks
 before, in about half the time. That is enough for a change to the generator, a template, a script or a text. A change
 to an example, a look or Stint needs the whole build.
 
+`bash site/tool/build.sh --looks gloss,minimal` writes every page, but compiles the previews and Stint of these looks
+alone, by their names in `looks.json`. That is enough to try a change to them. The other previews stay empty, so
+`tool/pages.sh` doesn't take such a build.
+
 The looks' versions are the ones in `examples/pubspec.yaml` and `study/*/pubspec.yaml`. To see a change to a package
 before it is released, point the site at it in a `site/pubspec_overrides.yaml` of your own (git ignores it), for
 example `dependency_overrides: {minimal_ui: {path: ../packages/minimal_ui}}`, with every look it needs on the same
