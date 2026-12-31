@@ -742,6 +742,13 @@ void main() {
     testWidgets('a picture still loading holds its place at its ratio', (
       tester,
     ) async {
+      // It never arrives, and the cache would wait for it.
+      final cache = PaintingBinding.instance.imageCache;
+      addTearDown(
+        () => cache
+          ..clear()
+          ..clearLiveImages(),
+      );
       await _app(
         tester,
         const SizedBox(
