@@ -68,15 +68,6 @@
   an app's own too, and that a text field is as high without a hint as with one. With both leading distributions Flutter
   shows the same words now higher and now lower, by what was shown first. `TextLeadings` finds such styles on pages of
   your own; `englishLeft` calls `onShown` for each part it shows, so one walk does for both.
-- `list_keys.dart` with `testListKeys` checks that a list or a sidebar with a selection takes a click, the arrow keys and
-  a typed letter as the lists of a desktop do. `RawListSelection` of ui_core 3.24.0 passes it.
-- `testFieldOpensAgain` in the same library checks that a press on a combobox or a tag input opens its list again after
-  Escape.
-- `month_swipe.dart` with `testMonthSwipe` checks that a finger's throw turns the month of a calendar, in both text
-  directions, and that a short pull or a mouse doesn't. It needs ui_core 3.24.0.
-- `row_actions.dart` with `testRowMoves` and `testSwipeActions` checks that a screen reader can move a row and take its
-  swipe actions, and hears the row's name with them. `testRowMoves` also checks that Escape puts back a row that a
-  finger holds, which needs ui_core 3.24.0.
 
 ### Changed
 
