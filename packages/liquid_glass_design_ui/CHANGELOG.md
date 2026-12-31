@@ -41,6 +41,10 @@
   goes for buttons with and without glass, and for whatever you put in a `GlassSource`. A Mac's menu leaves its button where it is.
 - **A menu or a popover opens from a bar's button that lies over a `GlassInspector`.** In a debug build it threw "The paint transform cannot be
   reliably computed because of RenderFollowerLayer(s)".
+- **On an iPhone and an iPad a bar's buttons turn into others as your page changes them**: Select becomes Done on its glass, a group beside it
+  comes out of that glass or goes into it, the words of a `GlassBarStatus` change through each other, and the title glides to its new place.
+  They stood there at once. Nothing to do in your app; with no animations they still do.
+- **An icon that becomes another one on a bar's button turns into it by itself**, as SF Symbols replace each other. It took a `GlassSwap`.
 - **A page opened while a bar's menu still folds up turns the bar's buttons into its own**, as any other does. They stood still, with an error in
   the console.
 - **A page with a spinner on it draws far fewer frames.** A `GlassSpinner`, the spinner of a pull to refresh and the cursor of a `GlassOtpField`

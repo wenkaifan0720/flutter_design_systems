@@ -33,14 +33,23 @@ class Run {
   /// How fast it moves, in its unit a second.
   double v = 0;
 
+  // How far all of its way has been moved since it set off.
+  double _off = 0;
   double _goal = 0, _t = 0;
   SpringSimulation? _run;
 
   /// Puts it somewhere at once, to stay there.
   void put(double to) {
     x = _goal = to;
-    v = 0;
+    v = _off = 0;
     _run = null;
+  }
+
+  /// Moves all of its way by [by], where it is and where it is heading.
+  void shift(double by) {
+    x += by;
+    _goal += by;
+    _off += by;
   }
 
   /// Heads for [goal] with [speed] shares of the way per second, or with the speed it has, plus [push].
@@ -51,7 +60,7 @@ class Run {
     double push = 0,
   }) {
     _goal = goal;
-    _t = 0;
+    _t = _off = 0;
     _run = SpringSimulation(
       spring,
       x,
@@ -77,7 +86,7 @@ class Run {
     if (run.isDone(_t)) {
       end();
     } else {
-      x = run.x(_t);
+      x = run.x(_t) + _off;
       v = run.dx(_t);
     }
     return true;
@@ -134,6 +143,12 @@ class Fade {
   /// Shows all of it or nothing, at once.
   void put({required bool shown}) {
     _x = shown ? 1 : 0;
+    _curve = null;
+  }
+
+  /// Is as much there as [other] is, and stays so.
+  void take(Fade other) {
+    _x = other._x;
     _curve = null;
   }
 
