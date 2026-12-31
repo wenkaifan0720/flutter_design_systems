@@ -113,6 +113,7 @@ class StudioChoice<T> {
     this.leading,
     this.chosen = false,
     this.danger = false,
+    this.group,
   });
 
   final T value;
@@ -122,6 +123,10 @@ class StudioChoice<T> {
   /// Whether it is the one in force.
   final bool chosen;
   final bool danger;
+
+  /// Where it begins a group of a menu's choices, what the group is called, for
+  /// a look whose menus have headings.
+  final String? group;
 }
 
 /// The views of a page, and the one that is open.

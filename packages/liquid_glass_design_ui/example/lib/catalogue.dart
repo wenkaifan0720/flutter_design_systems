@@ -406,6 +406,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
   double _sheetHeight = .5;
   bool _pageAnswers = false, _sheetStays = false;
   String _order = 'Name'; // what Sort by is set to
+  final _shown = {'Names'}; // what is checked under Show in the menu
   int _toasts = 0;
 
   // Controls: checkboxes, radio buttons, stars.
@@ -2728,7 +2729,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
           ),
           _Tile(
             'Menu',
-            'Opens out of its button after a tap, or while a finger holds it.',
+            'Opens out of its button after a tap, or while a finger holds it. A check under Show leaves it open.',
             (photo) => Wrap(
               spacing: 16,
               runSpacing: 12,
@@ -5711,16 +5712,24 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
   ];
 
   List<GlassMenuItem> get _menuItems => [
-    GlassMenuItem(
-      label: 'Share',
-      icon: const _Icon(_Glyph.share),
-      onPressed: () {},
-    ),
-    GlassMenuItem(
-      label: 'Duplicate',
-      icon: const _Icon(_Glyph.plus),
-      onPressed: () {},
-    ),
+    GlassMenuItem.icons([
+      GlassMenuItem(
+        label: 'Share',
+        icon: const _Icon(_Glyph.share),
+        onPressed: () {},
+      ),
+      GlassMenuItem(
+        label: 'Duplicate',
+        icon: const _Icon(_Glyph.plus),
+        onPressed: () {},
+      ),
+      GlassMenuItem(
+        label: 'Like',
+        icon: const _Icon(_Glyph.heart),
+        checked: _liked,
+        onPressed: () => setState(() => _liked = !_liked),
+      ),
+    ]),
     GlassMenuItem.submenu(
       label: 'Move to',
       icon: const _Icon(_Glyph.list),
@@ -5734,6 +5743,17 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
       icon: _Icon(_Glyph.pen),
       onPressed: null,
     ),
+    const GlassMenuItem.heading('Show'),
+    for (final what in const ['Names', 'Dates'])
+      GlassMenuItem(
+        label: what,
+        checked: _shown.contains(what),
+        closeOnActivate: false,
+        onPressed: () => setState(
+          () => _shown.contains(what) ? _shown.remove(what) : _shown.add(what),
+        ),
+      ),
+    const GlassMenuItem.divider(),
     GlassMenuItem(
       label: 'Delete',
       icon: const _Icon(_Glyph.trash),
