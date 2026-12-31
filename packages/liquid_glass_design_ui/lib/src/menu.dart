@@ -73,6 +73,9 @@ class GlassMenu extends StatefulWidget {
        shown = null,
        onShownChanged = null,
        from = null,
+       tint = null,
+       fade = null,
+       onGone = null,
        keys = false;
 
   /// The same, with what only this package's own parts set.
@@ -95,6 +98,9 @@ class GlassMenu extends StatefulWidget {
     this.onShownChanged,
     this.from,
     this.keys = false,
+    this.tint,
+    this.fade,
+    this.onGone,
     required this.child,
   });
 
@@ -162,6 +168,18 @@ class GlassMenu extends StatefulWidget {
   /// With [shown], whether a key or a screen reader opened it: a desktop's menu then starts on its first row.
   @internal
   final bool keys;
+
+  /// See [GlassUnfold.tint].
+  @internal
+  final Color? tint;
+
+  /// See [GlassUnfold.tint].
+  @internal
+  final GlassFade? fade;
+
+  /// See [GlassUnfold.onGone].
+  @internal
+  final VoidCallback? onGone;
 
   /// What is on the button.
   final Widget child;
@@ -411,6 +429,9 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
       margin: wide ? 8 : 16,
       openShape: GlassShape.rounded(wide ? 28 : 34),
       semanticLabel: widget.semanticLabel,
+      tint: widget.tint,
+      fade: widget.fade,
+      onGone: widget.onGone,
       button: widget.button,
       // Off glass in a bar it has no background, as a bar's buttons there.
       bare: !widget.glass || widget.button && bareInBar(context),

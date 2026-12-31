@@ -79,7 +79,7 @@ Future<void> showGlassMenu(
         all = desk || left ? null : asker();
     return switch (all == null ? null : sourceIsAll(all)) {
       null => null,
-      final source => (box: source, bar: bar),
+      final source => (box: source, bar: bar, over: false),
     };
   }
 

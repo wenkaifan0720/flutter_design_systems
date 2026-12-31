@@ -40,6 +40,7 @@ import 'shade.dart';
 import 'sizes.dart';
 import 'source.dart' show WordsSource;
 import 'status_bar.dart';
+import 'swap.dart';
 import 'toggle_group.dart';
 import 'tone.dart' show GlassStepFill, Toned;
 import 'tones.dart';
@@ -262,8 +263,9 @@ class GlassBarItem {
   /// What a screen reader calls it; when null its words, or Back and Show Sidebar in the app's language.
   final String? semanticLabel;
 
-  /// The same on two pages for what is one button on both, as Edit is that becomes Done: it changes at once as the other page comes in. A
-  /// button with the same icon, the same words and the same [semanticLabel] is one without it; any other blurs into the one in its place.
+  /// The same on two pages, or on one before and after it changes its bar, for what is one button on both, as Edit is that becomes Done: it
+  /// changes at once. A button with the same icon, the same words and the same [semanticLabel] is one without it; any other blurs into the
+  /// one in its place.
   final Object? tag;
 
   // What Back and Show Sidebar are called without a [semanticLabel].
@@ -361,6 +363,13 @@ class _PlaceScope extends InheritedWidget {
   @override
   bool updateShouldNotify(_PlaceScope old) => old.place != place;
 }
+
+// Whether the glass at [context] stands in a page's bar and stays over the pages as another one comes in: not on a Mac, nor without glass.
+bool _flies(BuildContext context) =>
+    isGlass(context) &&
+    inGlassBar(context) &&
+    !GlassSizes.isDesktopOf(context) &&
+    BarSlot.of(context) != null;
 
 /// Whether [context] lies in a bar's row of buttons ([GlassNavigationBar], [GlassToolbar]): what is there keeps the bar's size. Not exported.
 bool inGlassBar(BuildContext context) => _Place.of(context) != null;
@@ -546,6 +555,10 @@ TextScaler glassScreenText(BuildContext context) {
 /// on its glass, in a bar at the top; on a circle of its own beside the glass in a toolbar at the bottom. The menu lists them in the bar's
 /// order, then [overflow]. A group with a [GlassBarItem.menu] puts them in that menu instead.
 ///
+/// On an iPhone and an iPad, as a page gives its bar other buttons, Select becomes Done on its glass, and a group beside it comes out of
+/// that glass or goes into it. An icon that becomes another one on its button turns into it, on a Mac too. Of two icons that are neither an
+/// [Icon] nor of different kinds only their [GlassBarItem.semanticLabel] tells that they aren't the same.
+///
 /// Glass that comes out of it, or turns into it, names it by its key: see [Glass.from].
 ///
 /// ```dart
@@ -685,6 +698,18 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
   );
   (bool, bool)? _wrapped;
 
+  // What its menu is, or was as long as that folds back: the glass goes on into what has taken the place of the button that opened it.
+  (List<GlassMenuItem>, String?)? _menu;
+
+  // Whether it has got or lost its colour in this build.
+  bool _dyes = false;
+
+  @override
+  void didUpdateWidget(GlassButtonGroup old) {
+    super.didUpdateWidget(old);
+    _dyes = (old.tint == null) != (widget.tint == null);
+  }
+
   void _node(int place, FocusNode node, {required bool live}) =>
       live ? (_live[place] ??= {}).add(node) : _live[place]?.remove(node);
 
@@ -800,8 +825,15 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
     // Where the buttons don't all fit, those that go are rows of the group's own menu, or of a ··· menu at its end: on its glass, or in a
     // toolbar along the bottom of a phone or tablet on a circle of its own beside it, as on iOS.
     final host = items.where((item) => item.menu != null).firstOrNull,
+            // The one that it had until now is still out, or on its way back.
+            keeps =
+            host == null &&
+            widget.shown &&
+            (_wrapped?.$1 ?? false) &&
+            GlassUnfold.anyOpenIn(context),
         apart =
             host == null &&
+            !keeps &&
             place == GlassBarPlace.bottom &&
             !GlassSizes.isDesktopOf(context),
         rows = [
@@ -852,6 +884,8 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
       brightness: tint != null && on
           ? words
           : (shade ? Brightness.dark : widget.brightness),
+      // In a page's bar the new words come in as they will be, over the old ones.
+      still: _dyes && !shared && _flies(context),
       builder: (context, night, strong) => SizedBox(
         height: keys.height,
         width: round ? keys.height : null,
@@ -929,12 +963,14 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
             : controlFade(context, tint, strongest ? ink : null);
     // With a menu the glass is the menu's: the button asks it to open, and the whole group grows into the menu and goes back into it.
     Widget group;
-    final wrapped =
-        widget.shown &&
-        (host != null ||
-            more != null &&
-                !apart &&
-                (overflow.isNotEmpty || _folded.isNotEmpty));
+    final has =
+            widget.shown &&
+            (host != null ||
+                more != null &&
+                    !apart &&
+                    (overflow.isNotEmpty || _folded.isNotEmpty)),
+        wrapped = has || keeps;
+    if (has) _menu = (rows, (host ?? more)!.semanticLabel);
     // Where a menu comes round the glass or goes, the buttons are built anew: the one that has the focus takes it again.
     final glass = (wrapped, shared);
     if (_wrapped != null && _wrapped != glass) {
@@ -947,12 +983,16 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
     if (wrapped) {
       group = GlassMenu.internal(
         glass: !shared && glassy,
-        items: rows,
+        items: _menu!.$1,
         kind: widget.kind,
         brightness: widget.brightness,
-        semanticLabel: (host ?? more)!.semanticLabel,
+        semanticLabel: _menu!.$2,
         button: false,
         underAsker: true,
+        tint: dye,
+        fade: fade,
+        // One that it had until now goes with it.
+        onGone: has ? null : () => mounted ? setState(() {}) : null,
         child: row,
       );
     } else if (shared || !glassy && dye == null) {
@@ -989,14 +1029,7 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
       ),
     );
     // In a page's bar it stays in its place as another page comes in, and becomes that page's.
-    final slot =
-        shared ||
-            !glassy ||
-            _Place.of(context) == null ||
-            GlassSizes.isDesktopOf(context)
-        ? null
-        : BarSlot.of(context);
-    if (slot != null) {
+    if (!shared && _flies(context)) {
       group = BarPiece(
         look: lookOf(context, widget.kind, widget.brightness, dye, null, fade),
         signs: {
@@ -1057,6 +1090,21 @@ class _NewState extends State<_New> {
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+// What a button shows: another only where that can be told.
+@immutable
+class _Shown {
+  const _Shown(this.sign);
+
+  final BarSignId sign;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _Shown && other.sign.seemsIcon(sign);
+
+  @override
+  int get hashCode => 0;
 }
 
 // One button on a group's glass.
@@ -1208,7 +1256,15 @@ class _ButtonState extends State<_Button>
         ? mark.ink
         : plain.withValues(alpha: off ? faint : 1);
     final label = item.label,
-        icon = item.icon,
+        // One icon turns into another as SF Symbols replace each other.
+        icon = item.icon == null
+            ? null
+            : GlassSwap<_Shown>.symbol(
+                value: _Shown(item._sign),
+                // The same icon with another badge, or in another colour, is there at once.
+                builder: (context, shown) =>
+                    shown == _Shown(item._sign) ? item.icon! : shown.sign.icon!,
+              ),
         lone = widget.first && widget.last,
         desk = GlassSizes.isDesktopOf(context);
     Widget face = DefaultTextStyle.merge(
@@ -2605,6 +2661,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
       _mark(old, false);
       _mark(widget, true);
     }
+    BarOwnFlight.before(context);
     _scrolled();
     _followPage();
   }
@@ -2789,17 +2846,25 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     });
   }
 
-  static Widget _row(BuildContext context, List<Widget> children) => _flowsHeld(
+  // Each keeps its state by its place from the [end] where more come and go before it.
+  static Widget _row(
+    BuildContext context,
+    List<Widget> children, {
+    bool end = false,
+  }) => _flowsHeld(
     context,
     Row(
       mainAxisSize: MainAxisSize.min,
       spacing: _betweenIn(context),
       children: [
         // A group whose buttons may go into a menu has the room the others leave.
-        for (final child in children)
-          _folds(child)
-              ? Flexible(child: BesideGlass(child: child))
-              : BesideGlass(child: child),
+        for (final (i, child) in children.indexed)
+          Flexible(
+            // Not a bare number, which an app may use itself.
+            key: ValueKey(('group', end ? children.length - i : i)),
+            flex: _folds(child) ? 1 : 0,
+            child: BesideGlass(child: child),
+          ),
       ],
     ),
   );
@@ -3075,8 +3140,14 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                     end: BarEnd.trailing,
                                     shown: shown,
                                     child: beyond > 0
-                                        ? _Lift(child: _row(context, trailing))
-                                        : _row(context, trailing),
+                                        ? _Lift(
+                                            child: _row(
+                                              context,
+                                              trailing,
+                                              end: true,
+                                            ),
+                                          )
+                                        : _row(context, trailing, end: true),
                                   ),
                                 ),
                             ],
@@ -3214,6 +3285,15 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                         ),
                                       ),
                                     row,
+                                    Positioned.fill(
+                                      child: BarOwnFlight(
+                                        bar: bar,
+                                        ends: const {
+                                          BarEnd.leading,
+                                          BarEnd.trailing,
+                                        },
+                                      ),
+                                    ),
                                     Column(
                                       mainAxisSize: MainAxisSize.min,
                                       crossAxisAlignment:
@@ -4398,40 +4478,48 @@ class GlassBarStatus extends StatelessWidget {
   Widget build(BuildContext context) {
     final keys = _Keys.of(context, _Place.of(context) ?? GlassBarPlace.bottom);
     final shade = clearTurnsDark(context, kind);
-    return _capped(
-      context,
-      Glass(
-        kind: kind,
-        brightness: brightness,
-        child: TonesChange(
-          brightness: shade ? Brightness.dark : brightness,
-          builder: (context, night, _) => SizedBox(
-            height: keys.height,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: keys.edge),
-              child: Center(
-                widthFactor: 1,
-                child: DefaultTextStyle.merge(
-                  style: TextStyle(
-                    fontSize: 13,
-                    height: 1.2,
-                    color: Color.lerp(
-                      const Color(0xFF000000),
-                      const Color(0xFFFFFFFF),
-                      night,
-                    ),
-                    decoration: TextDecoration.none,
+    Widget status = Glass(
+      kind: kind,
+      brightness: brightness,
+      child: TonesChange(
+        brightness: shade ? Brightness.dark : brightness,
+        builder: (context, night, _) => SizedBox(
+          height: keys.height,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: keys.edge),
+            child: Center(
+              widthFactor: 1,
+              child: DefaultTextStyle.merge(
+                style: TextStyle(
+                  fontSize: 13,
+                  height: 1.2,
+                  color: Color.lerp(
+                    const Color(0xFF000000),
+                    const Color(0xFFFFFFFF),
+                    night,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  child: child,
+                  decoration: TextDecoration.none,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                child: BarSign(index: 0, child: child),
               ),
             ),
           ),
         ),
       ),
     );
+    // As the page changes them they change through each other, and their glass with them, as a group's buttons do.
+    if (_flies(context)) {
+      status = BarPiece(
+        look: lookOf(context, kind, brightness, null, null, null),
+        signs: {0: BarSignId(label: child)},
+        press: (_) {},
+        words: true,
+        child: status,
+      );
+    }
+    return _capped(context, status);
   }
 }
 
@@ -4809,7 +4897,11 @@ class GlassToolbar extends StatelessWidget {
               ),
             ),
           );
-    final bar = _flowsHeld(context, row0);
+    final bar = BarOwnFlight(
+      bar: this,
+      ends: const {BarEnd.foot},
+      child: _flowsHeld(context, row0),
+    );
     return _Place(
       place: place,
       child: BarSlot(

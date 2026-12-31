@@ -8,8 +8,8 @@ import 'run.dart';
 import 'source.dart';
 import 'soft.dart';
 
-/// What a [ZoomMotion] comes out of: a card, a button in the page, or one in a bar. A card is carried along with its picture; a button grows
-/// itself, and only what lies on it is carried.
+/// What a [ZoomMotion] comes out of: a card, a button in the page, one in a bar, or the glass over a tab bar. A card is carried along with
+/// its picture; a button grows itself, and only what lies on it is carried.
 enum ZoomFrom {
   /// See above.
   card,
@@ -19,6 +19,9 @@ enum ZoomFrom {
 
   /// See above.
   bar,
+
+  /// See above.
+  over,
 }
 
 /// Carries a sheet or a page out of a card or a button and back: both grow and go together, each as wide as the whole is now, and the one
@@ -53,13 +56,18 @@ class ZoomMotion extends Passage {
 
   // The size of what comes out and its middle, and how wide the card is.
   final _w = _Late(), _h = _Late(), _x = _Late(), _y = _Late(), _wide = _Late();
+
+  // The glass over a tab bar draws together as it sets off, all of it about its middle, and is as large as the rest says again on its way.
+  final _drawn = Run()..put(1);
   final _page = Fade(shown: false), _card = Fade(shown: true);
 
   _Way get _way => switch ((sheet, out, half)) {
     (false, ZoomFrom.card, _) => _asked ? _Way.page : _Way.pageBack,
     (false, ZoomFrom.button, _) => _asked ? _Way.asked : _Way.askedBack,
     (false, ZoomFrom.bar, _) => _asked ? _Way.barPage : _Way.barPageBack,
+    (false, ZoomFrom.over, _) => _asked ? _Way.overPage : _Way.overPageBack,
     (_, ZoomFrom.bar, _) => _asked ? _Way.bar : _Way.barBack,
+    (_, ZoomFrom.over, _) => _asked ? _Way.overHigh : _Way.overHighBack,
     (_, _, false) => _asked ? _Way.high : _Way.highBack,
     (_, ZoomFrom.button, _) => _asked ? _Way.button : _Way.buttonBack,
     _ => _asked ? _Way.half : _Way.halfBack,
@@ -99,7 +107,7 @@ class ZoomMotion extends Passage {
                   ? _to.width
                   : _held != null
                   ? rect.width
-                  : _w.x) *
+                  : _w.x * _drawn.x) *
               pulledScale /
               size.width,
     blur: 0,
@@ -110,21 +118,23 @@ class ZoomMotion extends Passage {
     final whole = _to.width - _from.width;
     return whole.abs() < 1
         ? page
-        : ((free.width - _from.width) / whole).clamp(0.0, 1.0);
+        : ((math.max(_w.x, _wide.x) - _from.width) / whole).clamp(0.0, 1.0);
   }
 
   @override
   Rect get goal => _to;
 
   @override
-  Rect get free => _fades
-      ? _to
-      : Rect.fromLTWH(
-          _x.x - _w.x / 2,
-          _y.x - _h.x / 2,
-          math.max(math.max(_w.x, _wide.x), 1),
-          math.max(_h.x, 1),
-        );
+  Rect get free {
+    if (_fades) return _to;
+    final by = _drawn.x;
+    return Rect.fromLTWH(
+      _x.x - _w.x * by / 2,
+      _y.x - _h.x * by / 2,
+      math.max(math.max(_w.x, _wide.x) * by, 1),
+      math.max(_h.x * by, 1),
+    );
+  }
 
   // Where a finger has it, while one does; see [hold].
   Rect? _held;
@@ -172,7 +182,7 @@ class ZoomMotion extends Passage {
   }
 
   // How much rounder its corners are half way.
-  double get _rounder => out == ZoomFrom.bar
+  double get _rounder => out == ZoomFrom.bar || out == ZoomFrom.over
       ? (_asked ? 45 : 25)
       : half
       ? 45
@@ -278,6 +288,7 @@ class ZoomMotion extends Passage {
     _h.put(r.height);
     _x.put(r.center.dx);
     _y.put(r.center.dy);
+    _drawn.put(1);
   }
 
   @override
@@ -310,6 +321,13 @@ class ZoomMotion extends Passage {
     way.h.on(_h, to.height, late: fresh);
     (way.x ?? way.w).on(_x, c.dx, late: fresh);
     way.y.on(_y, c.dy, late: fresh);
+    if (way.draws case (:final rate, :final push)?) {
+      final spring = SpringDescription.withDampingRatio(
+        mass: 1,
+        stiffness: rate * rate,
+      );
+      _drawn.go(1, spring, null, push: fresh ? -push : 0);
+    }
   }
 
   void _start() {
@@ -342,7 +360,7 @@ class ZoomMotion extends Passage {
     var busy = _page.step(dt);
     busy = _card.step(dt) || busy;
     if (_fades) return busy;
-    for (final v in [_w, _wide, _h, _x, _y]) {
+    for (final v in [_w, _wide, _h, _x, _y, _drawn]) {
       busy = v.step(dt) || busy;
     }
     return busy;
@@ -398,11 +416,15 @@ class _Way {
     required this.y,
     required this.whole,
     required this.small,
+    this.draws,
   });
 
   final _Go w, h, y;
   final _Go? wide, x;
   final _Mix whole, small;
+
+  // See [ZoomMotion._drawn]: the rate of its spring, and how hard it is pushed.
+  final ({double rate, double push})? draws;
 
   // A page out of a card.
   static const page = _Way(
@@ -452,6 +474,24 @@ class _Way {
     small: _Mix(0, .01, Curves.linear),
   );
 
+  // One out of the glass over a tab bar, which goes along.
+  static const overPage = _Way(
+    w: _Go(0, 18.7, 1),
+    h: _Go(.013, 18, 1),
+    y: _Go(0, 18.7, 1),
+    whole: _Mix(.02, .13, Curves.linear),
+    small: _Mix(0, .07, Curves.linear),
+    draws: (rate: 10, push: 7.1),
+  );
+  static const overPageBack = _Way(
+    w: _Go(0, 17.8, .9),
+    h: _Go(0, 17.8, .9),
+    y: _Go(0, 17.8, .9),
+    whole: _Mix(0, .12, Curves.linear),
+    small: _Mix(.05, .12, Curves.linear),
+    draws: (rate: 16, push: 15),
+  );
+
   // A sheet of the whole height out of a card.
   static const high = _Way(
     w: _Go(.017, 18.7, 1),
@@ -466,6 +506,24 @@ class _Way {
     y: _Go(.032, 17.6, .9),
     whole: _Mix(.096, .14, Curves.linear),
     small: _Mix(.045, .1, Curves.linear),
+  );
+
+  // One out of the glass over a tab bar.
+  static const overHigh = _Way(
+    w: _Go(.017, 18.7, 1),
+    h: _Go(.03, 18, 1),
+    y: _Go(.017, 18.7, 1),
+    whole: _Mix(.03, .08, Curves.linear),
+    small: _Mix(.03, .1, Curves.linear),
+    draws: (rate: 10, push: 5.4),
+  );
+  static const overHighBack = _Way(
+    w: _Go(.032, 17.6, .9),
+    h: _Go(.032, 17.6, .9),
+    y: _Go(.032, 17.6, .9),
+    whole: _Mix(.09, .14, Curves.linear),
+    small: _Mix(.08, .1, Curves.linear),
+    draws: (rate: 11, push: 7.6),
   );
 
   // A lower one out of a card, which runs ahead of it.

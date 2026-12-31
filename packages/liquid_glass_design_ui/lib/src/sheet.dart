@@ -234,6 +234,9 @@ class SheetMotion extends ChangeNotifier {
   bool _carried = false;
   set carried(bool value) {
     if (value == _carried) return;
+    // On its way back the shade goes with it from where it is, or from where a finger let go of it. One that turns round half-way hasn't all
+    // of its shade yet, and goes on from there.
+    if (value && _open && shrinks) _shadeFrom = _fromHere;
     _carried = value;
     if (!value && _open) {
       _y.put(_rest + _tug.x);
@@ -304,6 +307,7 @@ class SheetMotion extends ChangeNotifier {
 
   // From how far below its place the shade goes with it, as it closes: from where a finger let go of it.
   double? _shadeFrom;
+  double get _fromHere => math.max(_y.x, _rests.last);
 
   /// How far it has been pulled up.
   double get grown => _carried ? 0 : math.max(-_y.x, 0);
@@ -601,7 +605,7 @@ class SheetMotion extends ChangeNotifier {
     } else {
       _leftAt = _y.x;
     }
-    if (!open && shrinks) _shadeFrom = math.max(_y.x, _rests.last);
+    if (!open && shrinks && !_carried) _shadeFrom = _fromHere;
     if (_placed && !_carried) _aim(still: still);
     if (still) {
       _ticker.stop();
@@ -1357,17 +1361,20 @@ class _GlassSheetState extends State<GlassSheet>
     if (from == null || GlassSizes.isDesktopOf(context)) return;
     final found = sourceOf(from, context);
     if (found == null) return;
-    final (box: source, :bar) = found;
+    final (box: source, :bar, :over) = found;
     _source = source;
-    // Apple's runs out of a button in a bar as a drop where it leaves some of the page to see, and else is carried out of it.
-    final Passage passage = bar && _leavesPage
-        ? UnfoldMotion(this, sheet: true)
+    // Apple's runs out of a button in a bar and out of the glass over a tab bar as a drop where it leaves some of the page to see, and else
+    // is carried out of it.
+    final Passage passage = (bar || over) && _leavesPage
+        ? UnfoldMotion(this, sheet: true, wide: over)
         : ZoomMotion(
             this,
             corner: source.shape.resolve(source.size),
             sheet: true,
             out: bar
                 ? ZoomFrom.bar
+                : over
+                ? ZoomFrom.over
                 : source is GlassSourceBox
                 ? ZoomFrom.button
                 : ZoomFrom.card,
@@ -2696,7 +2703,7 @@ class _Place extends SingleChildRenderObjectWidget {
           centred: centred,
         )
         .._heights = heights
-        .._passage = passage;
+        ..passage = passage;
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) =>
@@ -2713,7 +2720,7 @@ class _Place extends SingleChildRenderObjectWidget {
           still: still,
           centred: centred,
         )
-        .._passage = passage;
+        ..passage = passage;
 }
 
 // What lies on a sheet, laid out as wide as the screen and drawn as large as the sheet is wide (see [SheetMotion.drawn]).
@@ -2856,7 +2863,18 @@ class _RenderPlace extends RenderShiftedBox {
   bool _still, _centred;
   Size? _card;
   List<double>? _heights;
+
+  // It can set off before the sheet's own motion does.
   Passage? _passage;
+  set passage(Passage? value) {
+    if (value == _passage) return;
+    if (attached) {
+      _passage?.removeListener(markNeedsLayout);
+      value?.addListener(markNeedsLayout);
+    }
+    _passage = value;
+    markNeedsLayout();
+  }
 
   // Lays the sheet out in [box] and puts it where [at] says. On its way out of what asked for it and back it is where that has come, and what
   // lies on it is laid out for its place.
@@ -2941,6 +2959,7 @@ class _RenderPlace extends RenderShiftedBox {
   void attach(PipelineOwner owner) {
     super.attach(owner);
     _motion.addListener(markNeedsLayout);
+    _passage?.addListener(markNeedsLayout);
     _motion.cover.addListener(markNeedsPaint);
     _under?.addListener(markNeedsLayout);
   }
@@ -2948,6 +2967,7 @@ class _RenderPlace extends RenderShiftedBox {
   @override
   void detach() {
     _motion.removeListener(markNeedsLayout);
+    _passage?.removeListener(markNeedsLayout);
     _motion.cover.removeListener(markNeedsPaint);
     _under?.removeListener(markNeedsLayout);
     _under?.cover.put(null);

@@ -57,8 +57,22 @@
 - **What `showGlassMenu` opens from becomes the menu on an iPhone and an iPad**, as the button of a `GlassMenu` does. It stayed on the page
   under the menu. Now it isn't there while the menu is out, and is back as the menu folds in, also where the page has scrolled meanwhile. This
   goes for buttons with and without glass, and for whatever you put in a `GlassSource`. A Mac's menu leaves its button where it is.
+- **A menu closed while it is still opening goes back as the drop it is**, on its button all the way, as on an iPhone. It turned into a small
+  square for a moment, away from its button, and its words came out more strongly before they went.
+- **A page can grow out of what stands over a tab bar, and goes back into it**, as a player of what is playing on an iPhone: give the
+  `accessory` of a `GlassTabBar` a key and name it in `GlassPageRoute.from`. The glass goes along and draws together on its way.
+- **`showGlassSheet` with `from` grows out of what that names, and goes back into it.** It came up from the foot of the screen; only a
+  `GlassSheet` round the page did it. Out of what stands over a tab bar a low sheet comes as a drop, as on an iPhone.
+- **As a sheet goes back into what it came out of, its glass sets off with what lies on it.** It followed two frames later.
+- **What `showGlassSheet` or `showGlassMenu` brings up goes all the way back also when it is closed while it still opens.** It was gone half-way,
+  and a sheet that came out of something darkened the page all at once first.
 - **A menu or a popover opens from a bar's button that lies over a `GlassInspector`.** In a debug build it threw "The paint transform cannot be
   reliably computed because of RenderFollowerLayer(s)".
+- **On an iPhone and an iPad a bar's buttons turn into others as your page changes them**: Select becomes Done on its glass, a group beside it
+  comes out of that glass or goes into it, the words of a `GlassBarStatus` change through each other, and the title glides to its new place.
+  They stood there at once. Nothing to do in your app; with no animations they still do.
+- **A menu whose row changes the bar folds into what takes its button's place**, as Select in a ··· menu, into Done. The menu was gone at once.
+- **An icon that becomes another one on a bar's button turns into it by itself**, as SF Symbols replace each other. It took a `GlassSwap`.
 - **A page opened while a bar's menu still folds up turns the bar's buttons into its own**, as any other does. They stood still, with an error in
   the console.
 - **A page with a spinner on it draws far fewer frames.** A `GlassSpinner`, the spinner of a pull to refresh and the cursor of a `GlassOtpField`

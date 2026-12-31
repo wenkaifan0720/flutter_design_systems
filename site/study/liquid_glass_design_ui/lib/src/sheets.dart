@@ -12,9 +12,10 @@ class _SheetBar extends InheritedWidget {
   bool updateShouldNotify(_SheetBar old) => ways != old.ways;
 }
 
-/// Raises a sheet of glass under [title] with what [builder] makes, and hears what it was closed with.
-Future<T?> _raise<T>(BuildContext context, {required String title, required List<Widget> Function(BuildContext context) builder}) => showGlassSheet<T>(
+/// Raises a sheet of glass under [title] with what [builder] makes, out of what has the key [from], and hears what it was closed with.
+Future<T?> _raise<T>(BuildContext context, {Key? from, required String title, required List<Widget> Function(BuildContext context) builder}) => showGlassSheet<T>(
   context,
+  from: from,
   cardSize: _cardSize(context),
   grouped: true,
   semanticLabel: title,
