@@ -44,10 +44,6 @@
 - `RawHoldRegion` tells when a control is held and let go, for something that goes on while a finger is down, such as a
   voice message that is recorded. It also tells how far the finger has moved, so that sliding away can cancel, and
   Escape cancels too. A short press is still the button's own.
-- `RawListSelection` chooses the rows of a list with the keyboard and the mouse, as the lists of a desktop do: arrows,
-  typed letters, Shift for a range, Cmd or Ctrl for single rows, and Enter or a double click to open. It works in a list
-  that builds its rows as they come into view.
-- A double click on a row of a `RawDataTable` calls `onActivate`, also when the table is `selectable`.
 
 ### Changed
 
