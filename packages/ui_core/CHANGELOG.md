@@ -10,6 +10,11 @@
   to another column.
 - On macOS and iOS Command-Period closes a dialog, a sheet, a popover, a menu and an image viewer as Escape does.
 
+### Fixed
+
+- On iOS a hold in a `RawTextField` that hasn't the focus puts the cursor where the finger is, inside the word, as Apple's
+  text fields do. It selected the word, and the next letter replaced it.
+
 ## 3.23.0
 
 ### Fixed
