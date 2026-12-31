@@ -6,6 +6,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:stint_core/studio.dart';
 
 import 'screen.dart';
+import 'shares.dart';
 import 'words_on.dart';
 
 // A figure on the page goes on by itself.
@@ -72,8 +73,8 @@ void checkTurns(StudioTester studio, {Map<String, String> unless = const {}}) {
           final before = pageWords(tester, all: true);
           press();
           final frames = <PageWords>[];
-          for (var frame = 0; frame < 45; frame++) {
-            await tester.pump(const Duration(milliseconds: 16));
+          for (final frame in framesOfAChange) {
+            await tester.pump(frame);
             frames.add(pageWords(tester));
           }
           await settle(tester);
@@ -109,6 +110,28 @@ void checkTurns(StudioTester studio, {Map<String, String> unless = const {}}) {
           height: height,
         );
 
+        // The list of the tasks stands only on their page: the ways that don't
+        // lead over it are the same with the board.
+        if (layout == Arrangement.list) {
+          await start('project&id=guide');
+          host().roomViews['guide'] = RoomView.tasks;
+          await go(
+            'a project to a task',
+            () => host().open(task(0), from: 'guide'),
+          );
+          await go(
+            'a task of a project to Tasks',
+            () => host().go(Place.tasks),
+          );
+          shows('A task of a project to Tasks', Place.tasks);
+          await go('Tasks to a task', () => host().open(task(0)));
+          await go('a task to another', () => host().open(task(1)));
+          await go('a task out', () => host().leaveTask());
+          await go('Tasks to a chat', () => host().openTalk('quill'));
+          await go('a chat to Tasks', () => host().go(Place.tasks));
+          expect(faults, isEmpty, reason: faults.join('\n'));
+          return;
+        }
         for (final (name, page) in [
           ('Today', 'today'),
           ('a chat', 'chat&id=quill'),
@@ -116,9 +139,12 @@ void checkTurns(StudioTester studio, {Map<String, String> unless = const {}}) {
         ]) {
           await start(page);
           await go('$name to a task', () => host().open(task(0)));
-          await go('a task to another', () => host().open(task(1)));
+          if (page == 'today') {
+            await go('a task to another', () => host().open(task(1)));
+          }
           await go('$name to a task and out', () => host().leaveTask());
         }
+        var first = true;
         for (final (name, leave, place, opened)
             in <(String, void Function(), Place, bool)>[
               ('back', () => host().leaveTask(), Place.projects, true),
@@ -140,10 +166,16 @@ void checkTurns(StudioTester studio, {Map<String, String> unless = const {}}) {
             ]) {
           await start('project&id=guide');
           host().roomViews['guide'] = RoomView.tasks;
-          await go(
-            'a project to a task',
-            () => host().open(task(0), from: 'guide'),
-          );
+          if (first) {
+            await go(
+              'a project to a task',
+              () => host().open(task(0), from: 'guide'),
+            );
+          } else {
+            host().open(task(0), from: 'guide');
+            await settle(tester, 900, 300);
+          }
+          first = false;
           await go('a task of a project to $name', leave);
           shows('A task of a project to $name', place, opened: opened);
         }

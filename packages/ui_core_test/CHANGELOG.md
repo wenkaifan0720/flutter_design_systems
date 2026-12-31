@@ -40,6 +40,10 @@
   after its button, and that Shift+Tab goes back to the button. It needs ui_core 3.24.0.
 - `typed_letters.dart` with `testTypedLetters` checks that a letter typed in a menu goes to the item that starts with it,
   and `testTreeLetters` that a letter typed in a tree goes to the row that does.
+- `switch_drag.dart` with `testSwitchDrag` checks that a finger and a mouse push the thumb of a switch, and that a tap
+  still turns it. `testSwitchRowDrag` does the same in a row with a switch at its end. They need ui_core 3.24.0.
+- `tag_remove.dart` with `testTagRemove` checks that a finger and a mouse hit the button that removes a tag and don't
+  remove the tag beside it, and that a screen reader says which tag it removes.
 
 ### Changed
 
@@ -49,6 +53,10 @@
 - `testSelectKeys` also checks that a letter typed in a select goes to the option that starts with it.
 - `DesignFieldSemanticsCheck` also checks date and time fields: a screen reader must reach the day, the month, the year
   and the calendar button one by one.
+- `testPageKeyboard` also checks that Tab goes through a long page to its end before it goes to what is below it. If it
+  fails, put a `FocusTraversalGroup` with a `RawReadingOrderTraversalPolicy` (ui_core 3.24.0) round the pages of the app.
+- `testRowMoves` also finds a handle in a list whose rows don't make room, and is red where a finger pulls the list out
+  of its place.
 
 ### Fixed
 

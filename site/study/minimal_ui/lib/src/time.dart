@@ -80,7 +80,14 @@ extension _Time on _WorkspaceState {
       Flexible(
         child: Semantics(
           header: true,
-          child: Text(w.weekRange(c.week), style: context.minimalTheme.h2),
+          child: Text(
+            w.weekRange(c.week),
+            // Joiners keep a Chinese date whole over two lines, and what follows
+            // one is cut where the letters are set close.
+            style: context.minimalTheme.h2.copyWith(
+              letterSpacing: w.language == StintLanguage.zh ? 0 : null,
+            ),
+          ),
         ),
       ),
       const SizedBox(width: MinimalSpacing.s4),
@@ -133,7 +140,7 @@ class _WeekSheetState extends State<_WeekSheet> {
               children: [
                 Text(w.weekTotal, style: text.quiet),
                 const SizedBox(height: MinimalSpacing.s4),
-                Text(w.duration(total), style: t.display),
+                Text(w.duration(total).onOneLine, style: t.display),
               ],
             ),
           ),

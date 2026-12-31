@@ -14,7 +14,7 @@ import 'internal/dates.dart';
 import 'internal/focus_leaving.dart';
 import 'internal/joined_segments.dart';
 import 'internal/key_owner.dart';
-import 'internal/range_cursor.dart';
+import 'internal/web_semantics.dart';
 import 'internal/segments.dart';
 import 'localizations.dart';
 import 'tap_target.dart'
@@ -958,7 +958,7 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
     super.initState();
     load();
     sent = compose();
-    RawRangeCursor.ensure();
+    RawWebSemantics.ensure();
   }
 
   @override

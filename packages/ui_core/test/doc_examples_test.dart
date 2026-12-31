@@ -777,6 +777,7 @@ final Map<String, DocExample> _examples = {
     transitionsBuilder: const FadeUpwardsPageTransitionsBuilder(),
     builder: (context) => const Text('Recipe'),
   ),
+  'RawMenuRoute': (context) => PlannerMenuRoute<void>(const Text('Sort')),
   'RawPageRouteTimes': (context) =>
       NotesPageRoute<void>(builder: (context) => const Text('Recipe')),
   'RawRoutePresentation': (context) => Builder(
@@ -947,6 +948,27 @@ final Map<String, DocExample> _examples = {
       height: 32,
       child: Center(
         child: Text(details.step == RawPageStep.previous ? '‹' : '›'),
+      ),
+    ),
+  ),
+  'RawSwitchDrag': (context) => RawButton(
+    role: RawButtonRole.toggleSwitch,
+    checked: true,
+    onPressed: () {},
+    builder: (context, states, _) => RawSwitchDrag(
+      value: true,
+      onChanged: (value) {},
+      builder: (context, thumb) => SizedBox(
+        width: 44,
+        height: 24,
+        child: AnimatedAlign(
+          // While it is pushed, the thumb is where the finger is.
+          duration: thumb.isHeld
+              ? Duration.zero
+              : const Duration(milliseconds: 150),
+          alignment: AlignmentDirectional(2 * thumb.position - 1, 0),
+          child: const Text('●'),
+        ),
       ),
     ),
   ),
@@ -1653,6 +1675,10 @@ final Map<String, DocExample> _examples = {
     child: SafeArea(
       child: RawSteadyAlign(alignment: Alignment(0, -0.6), child: SizedBox()),
     ),
+  ),
+  'RawReadingOrderTraversalPolicy': (context) => FocusTraversalGroup(
+    policy: RawReadingOrderTraversalPolicy(),
+    child: const SizedBox(),
   ),
   'rawFocusInView': (context) => FocusTraversalGroup(
     policy: ReadingOrderTraversalPolicy(requestFocusCallback: rawFocusInView),
@@ -2640,6 +2666,31 @@ class _Paints extends CustomPainter {
 
   @override
   bool shouldRepaint(_Paints old) => old.draw != draw;
+}
+
+class PlannerMenuRoute<T> extends PopupRoute<T> with RawMenuRoute<T> {
+  PlannerMenuRoute(this.menu);
+
+  final Widget menu;
+
+  @override
+  Color? get barrierColor => null;
+
+  @override
+  bool get barrierDismissible => true;
+
+  @override
+  String get barrierLabel => 'Close the menu';
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 120);
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => Center(child: menu);
 }
 
 class NotesPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {

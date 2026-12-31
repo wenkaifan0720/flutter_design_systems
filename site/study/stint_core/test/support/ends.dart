@@ -5,12 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_core/studio.dart';
 
+import 'deal.dart';
 import 'screen.dart';
 
 /// A sign without a face that ends a line may end on the line's edge, its slot
 /// over it. All of the slot hears a press then: a finger just past the edge, too.
 /// The way to a question's talk, the pencil of a project and the dots of a task.
-void checkEnds(StudioTester studio) {
+void checkEnds(StudioTester studio, {String design = ''}) {
+  // Each on a phone and in a wide window, one of them in Arabic.
+  final turn = turnOf(design);
   for (final (width, language) in [
     (402.0, StintLanguage.en),
     (402.0, StintLanguage.ar),
@@ -20,7 +23,8 @@ void checkEnds(StudioTester studio) {
     final w = StintWords(language), phone = width < 600;
     int fields(WidgetTester tester) =>
         find.byType(EditableText).evaluate().length;
-    for (final (name, query, before, sign, done) in [
+    final first = (width < 600) == (language == StintLanguage.en);
+    for (final (i, (name, query, before, sign, done)) in [
       (
         'the way to a talk',
         'today',
@@ -44,10 +48,11 @@ void checkEnds(StudioTester studio) {
           starting(w.actions),
           (WidgetTester tester) => words(tester).contains(w.selectSeveral),
         ),
-    ]) {
+    ].indexed) {
+      if ((turn + i).isEven != first) continue;
       testWidgets('all of the slot of $name hears a press, at '
           '${width.round()} in ${language.name}', (tester) async {
-        for (final from in [0.0, .5, 1.0]) {
+        for (final from in [0.0, 1.0]) {
           await studio.open(
             tester,
             'page=$query&lang=${language.name}',

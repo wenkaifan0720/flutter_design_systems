@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
 import 'screen.dart';
+import 'shares.dart';
 import 'words_on.dart';
 
 // The nearest element round all of [elements].
@@ -78,27 +79,44 @@ void checkSwitches(
         final body = find.byWidgetPredicate(
           (pane) => pane is StintPane && pane.kind == StintPaneKind.body,
         );
-        // The list at the side has some of these names, too.
-        List<SemanticsNode> keysOf(String name) {
+        // The keys of the page that have one of [names]; the list at the side has some
+        // of these names, too. One search for all of them: it is asked in every frame.
+        Map<String, List<SemanticsNode>> keysOf(List<String> names) {
           final room = body.evaluate().isEmpty
               ? Offset.zero & tester.view.physicalSize
               : tester.getRect(body.last);
-          return [
-            for (final node in control(tab(name)).evaluate())
-              if (room.contains(placeOf(node).center) &&
-                  placeOf(node).height <= 64)
-                node,
-          ]..sort((a, b) => placeOf(a).top.compareTo(placeOf(b).top));
+          final found = {for (final name in names) name: <SemanticsNode>[]};
+          final said = {for (final name in names) name: tab(name)};
+          for (final node in heard(tester)) {
+            final data = node.getSemanticsData();
+            if (!data.hasAction(SemanticsAction.tap)) continue;
+            final label = (data.label.isEmpty ? data.tooltip : data.label)
+                .trim();
+            for (final name in names) {
+              if (!label.contains(said[name]!) &&
+                  !'$label: ${data.value}'.contains(said[name]!)) {
+                continue;
+              }
+              final place = placeOf(node);
+              if (room.contains(place.center) && place.height <= 64) {
+                found[name]!.add(node);
+              }
+            }
+          }
+          for (final nodes in found.values) {
+            nodes.sort((a, b) => placeOf(a).top.compareTo(placeOf(b).top));
+          }
+          return found;
         }
 
         final views = [
-          for (final name in all)
-            if (keysOf(name).isNotEmpty) name,
+          for (final MapEntry(key: name, value: nodes) in keysOf(all).entries)
+            if (nodes.isNotEmpty) name,
         ];
         // So has a bar of places over the page: the switch has all of them on one
         // line.
         Map<String, SemanticsNode> theSwitch() {
-          final found = [for (final name in views) keysOf(name)];
+          final found = keysOf(views).values;
           bool onLine(SemanticsNode node, SemanticsNode other) =>
               (placeOf(other).center.dy - placeOf(node).center.dy).abs() < 12;
           for (final first in found.first) {
@@ -154,8 +172,8 @@ void checkSwitches(
           tester.semantics.tap(
             find.semantics.byPredicate((other) => other == node),
           );
-          for (var frame = 0; frame < 45; frame++) {
-            await tester.pump(const Duration(milliseconds: 16));
+          for (final frame in framesOfAChange) {
+            await tester.pump(frame);
             final now = wordsOn(tester);
             for (final (said, was) in before) {
               final off = [

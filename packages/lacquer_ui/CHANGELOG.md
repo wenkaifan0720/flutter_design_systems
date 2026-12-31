@@ -4,6 +4,10 @@
 
 - The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
   don't have to import ui_core for it.
+- A finger or a mouse can push the knob of a `LacquerSwitch` to the other side, also in a `LacquerSwitchListTile`.
+  Letting go past the middle turns it, and so does a quick push. A tap turns it as before.
+- `LacquerSwitchIndicator` has `onChanged`, so that a finger or a mouse can push the switch in a row of your own, and
+  `LacquerStateSprings` has `thumb` for a switch that you draw yourself.
 
 ### Fixed
 
@@ -20,6 +24,10 @@
   showed only while the file drop was disabled or had an error.
 - A `LacquerSelect` and a `LacquerListTile` use the `backgroundColor` and `foregroundColor` in their style and in the
   theme's. They had no effect.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+- A finger hits the cross of a tag in a `LacquerTagInput` over 40 x 40 px, or 40 x 38 in one of several lines. It was 36
+  x 36.
 
 ## 5.11.0
 

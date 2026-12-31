@@ -476,6 +476,49 @@ class RawFieldWordsTag extends SingleChildRenderObjectWidget {
 
 class _RenderTag extends RenderProxyBox {}
 
+/// Marks a tag as drawn, whose end removes it: a press beside it, up to [size],
+/// is a press on the end.
+class RawFieldWordsRemove extends SingleChildRenderObjectWidget {
+  /// Marks [child].
+  const RawFieldWordsRemove({
+    super.key,
+    required this.size,
+    required super.child,
+  });
+
+  /// The size of the area to press.
+  final Size size;
+
+  @override
+  RenderProxyBox createRenderObject(BuildContext context) =>
+      _RenderRemove(size, Directionality.of(context));
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    (renderObject as _RenderRemove)
+      ..target = size
+      ..textDirection = Directionality.of(context);
+  }
+}
+
+class _RenderRemove extends RenderProxyBox {
+  _RenderRemove(this.target, this.textDirection);
+
+  Size target;
+  TextDirection textDirection;
+
+  // The area to press, at the end of the tag's [box].
+  Rect areaIn(Rect box) {
+    final width = math.min(target.width, box.width);
+    return Rect.fromLTWH(
+      textDirection == TextDirection.ltr ? box.right - width : box.left,
+      box.center.dy - math.max(target.height, box.height) / 2,
+      width,
+      math.max(target.height, box.height),
+    );
+  }
+}
+
 /// The render object of [RawFieldWordsRoom].
 class RenderFieldWordsRoom extends RenderProxyBox implements RawPaintsNothing {
   /// The tags in it, in paint order.
@@ -511,15 +554,94 @@ class RenderFieldWordsRoom extends RenderProxyBox implements RawPaintsNothing {
   }
 
   // A press above or below the entry's line is a press on the line, across from
-  // it: all that is round the line hears it, in the order it does there.
+  // it: all that is round the line hears it, in the order it does there. So is
+  // one above or below the end of a tag that removes it.
   @override
   bool hitTest(BoxHitTestResult result, {required Offset position}) {
     final before = result.path.length;
-    final hit = super.hitTest(result, position: _onLine(position) ?? position);
+    final hit = super.hitTest(
+      result,
+      position: _onTag(position) ?? _onLine(position) ?? position,
+    );
     // A MouseRegion with `opaque: false` answers false also for what took the
     // press in it. It is a press in the field all the same, which what is round
     // the field hears.
     return hit || result.path.length > before;
+  }
+
+  // The spot on the end of a tag across from [position], or null where the press
+  // is on a tag already, or as near to another tag or to the entry.
+  Offset? _onTag(Offset position) {
+    if (!size.contains(position)) return null;
+    Rect boxOf(RenderBox part) =>
+        MatrixUtils.transformRect(part.getTransformTo(this), part.paintBounds);
+    double from(Rect box) => Offset(
+      math.max(0, math.max(box.left - position.dx, position.dx - box.right)),
+      math.max(0, math.max(box.top - position.dy, position.dy - box.bottom)),
+    ).distance;
+    final entry = _entry();
+    var near = double.infinity;
+    if (entry != null && entry.hasSize) {
+      // What a screen reader outlines as the entry is the entry's.
+      final reach = MatrixUtils.transformRect(
+        entry.getTransformTo(this),
+        entry.reach,
+      );
+      if (reach.contains(position)) return null;
+      near = from(boxOf(entry));
+    }
+    Offset? spot;
+    RenderBox? nearest;
+    for (final tag in tags) {
+      final mark = _removeIn(tag);
+      final box = boxOf(mark ?? tag);
+      final distance = from(box);
+      if (box.contains(position)) return null;
+      if (distance > near) continue;
+      if (distance == near) {
+        spot = null;
+        continue;
+      }
+      near = distance;
+      nearest = tag;
+      spot = mark == null || !mark.areaIn(box).contains(position)
+          ? null
+          : Offset(
+              position.dx,
+              position.dy < box.top ? box.top + .5 : box.bottom - .5,
+            );
+    }
+    if (spot == null) return null;
+    // A button beside the tag keeps its press.
+    final round = <RenderObject>{};
+    for (var up = nearest?.parent; up != null && up != this; up = up.parent) {
+      round.add(up);
+    }
+    final met = BoxHitTestResult();
+    super.hitTest(met, position: position);
+    return met.path.any((e) {
+          final t = e.target;
+          return t is RenderObject &&
+              RenderFieldWordsEntry._acts(t) &&
+              !round.contains(t);
+        })
+        ? null
+        : spot;
+  }
+
+  static _RenderRemove? _removeIn(RenderBox tag) {
+    _RenderRemove? found;
+    void visit(RenderObject n) {
+      if (found != null) return;
+      if (n is _RenderRemove) {
+        found = n;
+        return;
+      }
+      n.visitChildren(visit);
+    }
+
+    tag.visitChildren(visit);
+    return found;
   }
 
   // The spot on the entry's line across from [position], or null where the

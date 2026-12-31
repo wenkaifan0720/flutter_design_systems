@@ -1,11 +1,19 @@
 ## 1.2.0
 
+### Added
+
+- A finger or a mouse can push the knob of a `NothingSwitch` to the other side, also in a `NothingListTile.toggle`.
+  Letting go past the middle turns it, and so does a quick push. A tap turns it as before.
+
 ### Fixed
 
 - The options in the lists of `NothingCombobox`, while nothing is chosen, and `NothingTagInput` start where the text in
   the field does. On a phone they were 6 px further in.
 - In a `NothingToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before,
   it left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+- A finger hits the cross of a tag in a `NothingTagInput` over 40 x 36 px. It was 28 x 28.
 
 ## 1.1.0
 

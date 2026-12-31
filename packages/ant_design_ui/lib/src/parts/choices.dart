@@ -961,15 +961,27 @@ class AntSwitch extends StatelessWidget {
         builder: (context, states, _) {
           final part = AntPart(context, layers, states, size: size);
           return AntPressable(
-            child: part.isMobile ? _phone(part) : _track(part, wave),
+            child: RawSwitchDrag(
+              value: value,
+              onChanged: change == null
+                  ? null
+                  : (value) {
+                      wave.play();
+                      change(value);
+                    },
+              builder: (context, thumb) => part.isMobile
+                  ? _phone(part, thumb)
+                  : _track(part, wave, thumb),
+            ),
           );
         },
       ),
     );
   }
 
-  Widget _track(AntPart part, AntWaveState wave) {
+  Widget _track(AntPart part, AntWaveState wave, RawSwitchThumb thumb) {
     final c = part.colors;
+    final value = thumb.isOn;
     final small = size == AntSize.small;
     const pad = 2.0;
     final own = small
@@ -1019,34 +1031,42 @@ class AntSwitch extends StatelessWidget {
           height: height,
           child: Stack(
             children: [
-              DefaultTextStyle(
-                style: words,
-                child: IconTheme.merge(
-                  data: IconThemeData(color: words.color, size: words.fontSize),
-                  child: Stack(
-                    children: [
-                      if (checkedChild case final on?) inside(on, shows: value),
-                      if (uncheckedChild case final off?)
-                        inside(off, shows: !value),
-                    ],
+              // Without words an empty box: a Stack without one is as wide as the
+              // page.
+              if (checkedChild == null && uncheckedChild == null)
+                const SizedBox()
+              else
+                DefaultTextStyle(
+                  style: words,
+                  child: IconTheme.merge(
+                    data: IconThemeData(
+                      color: words.color,
+                      size: words.fontSize,
+                    ),
+                    child: Stack(
+                      children: [
+                        if (checkedChild case final on?)
+                          inside(on, shows: value),
+                        if (uncheckedChild case final off?)
+                          inside(off, shows: !value),
+                      ],
+                    ),
                   ),
                 ),
-              ),
               Positioned.fill(
                 child: AnimatedPadding(
                   duration: still ? Duration.zero : antMid,
                   curve: Curves.easeInOut,
                   padding: const EdgeInsets.all(pad),
                   child: AnimatedAlign(
-                    duration: still ? Duration.zero : antMid,
+                    duration: still || thumb.isHeld ? Duration.zero : antMid,
                     curve: Curves.easeInOut,
-                    alignment: value
-                        ? AlignmentDirectional.centerEnd
-                        : AlignmentDirectional.centerStart,
+                    alignment: AlignmentDirectional(thumb.position * 2 - 1, 0),
                     child: AnimatedContainer(
                       duration: still ? Duration.zero : antMid,
                       curve: Curves.easeInOut,
-                      width: part.isPressed && !part.isDisabled
+                      width:
+                          (part.isPressed || thumb.isHeld) && !part.isDisabled
                           ? knob * 1.3
                           : knob,
                       height: knob,
@@ -1094,8 +1114,9 @@ class AntSwitch extends StatelessWidget {
   }
 
   // The phone's: white in a grey edge, which grows inwards until all is blue.
-  Widget _phone(AntPart part) {
+  Widget _phone(AntPart part, RawSwitchThumb thumb) {
     final c = part.colors;
+    final value = thumb.isOn;
     final still = rawReduceMotionOf(part.context);
     final duration = still ? Duration.zero : antMid;
     final inside = value ? checkedChild : uncheckedChild;
@@ -1149,11 +1170,9 @@ class AntSwitch extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(2),
                   child: AnimatedAlign(
-                    duration: duration,
+                    duration: thumb.isHeld ? Duration.zero : duration,
                     curve: Curves.ease,
-                    alignment: value
-                        ? AlignmentDirectional.centerEnd
-                        : AlignmentDirectional.centerStart,
+                    alignment: AlignmentDirectional(thumb.position * 2 - 1, 0),
                     child: SizedBox.square(
                       dimension: 27,
                       child: DecoratedBox(

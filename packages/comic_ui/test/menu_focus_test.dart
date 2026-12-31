@@ -185,8 +185,8 @@ void main() {
   );
 
   testWidgets(
-    'a menu the pointer opened shows no row until a key: its first Tab lights the row the keys stand on and takes '
-    'nothing, the next moves on, and a first Shift+Tab lights the last',
+    'a menu the pointer opened shows no row until a key: its first Down lights the row the keys stand on and takes '
+    'nothing, the next moves on, a first Up lights the last, and Tab closes it',
     (tester) async {
       final taken = <String>[];
       await tester.pumpWidget(
@@ -222,22 +222,24 @@ void main() {
 
       await open();
       expect(_marks(tester), (shaded: '', printed: ''));
-      await _key(tester, LogicalKeyboardKey.tab);
+      await _key(tester, LogicalKeyboardKey.arrowDown);
       expect(_marks(tester), (
         shaded: 'Save',
         printed: 'Save',
-      ), reason: "the first Tab passed over the row the keys stood on");
+      ), reason: "the first Down passed over the row the keys stood on");
       expect(taken, isEmpty);
-      await _key(tester, LogicalKeyboardKey.tab);
+      await _key(tester, LogicalKeyboardKey.arrowDown);
       expect(_marks(tester), (shaded: 'Share', printed: 'Share'));
-      await _key(tester, LogicalKeyboardKey.tab, shift: true);
+      await _key(tester, LogicalKeyboardKey.arrowUp);
       expect(_marks(tester), (shaded: 'Save', printed: 'Save'));
       await _key(tester, LogicalKeyboardKey.escape);
       expect(find.byType(ComicMenu<String>), findsNothing);
 
       await open();
-      await _key(tester, LogicalKeyboardKey.tab, shift: true);
+      await _key(tester, LogicalKeyboardKey.arrowUp);
       expect(_marks(tester), (shaded: 'Delete', printed: 'Delete'));
+      await _key(tester, LogicalKeyboardKey.tab);
+      expect(find.byType(ComicMenu<String>), findsNothing);
       expect(taken, isEmpty);
     },
   );

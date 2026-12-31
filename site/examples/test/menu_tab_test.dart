@@ -390,24 +390,8 @@ final Map<String, (_Wrap, Map<String, ValueGetter<Widget>>)> _looks = {
   ),
 };
 
-// Menus that a look opens as a route of its own. Tab goes round in them.
-const _routes = {
-  'comic a menu',
-  'comic a select',
-  'fluent2 a menu',
-  'fluent2 a select',
-  'frosted a menu',
-  'frosted a select',
-  'ledger a menu',
-  'material_expressive a menu',
-  'material_expressive a select',
-  'minimal a menu',
-  'minimal a select',
-  'neumorphism a menu',
-  'neumorphism a select',
-  'retro_desktop a menu',
-  'retro_desktop a select',
-};
+// Ledger's choices are in a sheet, where Tab stays.
+const _sheets = {'ledger a menu'};
 
 void main() {
   for (final MapEntry(key: look, value: (wrap, menus)) in _looks.entries) {
@@ -423,7 +407,7 @@ void main() {
         ),
         menus: {
           for (final MapEntry(key: name, value: menu) in menus.entries)
-            if (!_routes.contains('$look $name')) name: menu,
+            if (!_sheets.contains('$look $name')) name: menu,
         },
       );
     });

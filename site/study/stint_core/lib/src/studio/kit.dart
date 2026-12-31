@@ -815,6 +815,8 @@ abstract class StudioKit {
     leading: face(context, who),
     title: title,
     facts: facts,
+    // Large type wraps the line rather than lose how far it is.
+    factLines: 5,
     trailing: time,
     onPressed: onPressed,
   );

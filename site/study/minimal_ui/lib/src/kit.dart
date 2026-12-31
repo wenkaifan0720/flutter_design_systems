@@ -1272,7 +1272,7 @@ class _MinimalKit extends StudioKit {
   Widget figures(BuildContext context, List<StudioFigure> figures) {
     final t = context.minimalTheme, w = context.words;
     String value(StudioFigure figure) =>
-        figure.value ?? w.duration(figure.minutes!);
+        (figure.value ?? w.duration(figure.minutes!)).onOneLine;
     // Each on a line of its own: where one is wider than its share, all of them
     // are set smaller, so that their notes stand on one line too.
     double size(double width) {

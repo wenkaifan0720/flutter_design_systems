@@ -1,7 +1,8 @@
 // The period's drag: a row dragged by its grip
 // leaves a dotted outline under the pointer and a line where it will land; no
 // row moves until the drop; the drop reports the move; a drop off the list
-// changes nothing.
+// changes nothing; Escape puts the row back.
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
@@ -96,4 +97,39 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('Escape puts the row back while the finger is still down', (
+    tester,
+  ) async {
+    final moves = await _host(tester);
+    final grip = tester.getCenter(find.byType(Draggable<Object>).first);
+    Future<TestGesture> drag() async {
+      final finger = await tester.startGesture(grip);
+      for (var i = 1; i <= 8; i++) {
+        await finger.moveTo(grip + Offset(0, i * 8));
+        await tester.pump();
+      }
+      expect(_outline(), findsOneWidget);
+      expect(_line(), findsOneWidget);
+      return finger;
+    }
+
+    final finger = await drag();
+    expect(await tester.sendKeyEvent(LogicalKeyboardKey.escape), isTrue);
+    await tester.pump();
+    expect(_outline(), findsNothing);
+    expect(_line(), findsNothing);
+    await finger.moveBy(const Offset(0, 8));
+    await tester.pump();
+    expect(_outline(), findsNothing);
+    expect(_line(), findsNothing);
+    await finger.up();
+    await tester.pump();
+    expect(moves, isEmpty);
+    // The next one is held as ever, and Escape is free again after it.
+    await (await drag()).up();
+    await tester.pump();
+    expect(moves, [(0, 1)]);
+    expect(await tester.sendKeyEvent(LogicalKeyboardKey.escape), isFalse);
+  });
 }

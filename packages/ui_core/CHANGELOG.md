@@ -21,7 +21,7 @@
   that scrolls sideways the list takes the pull. `swipeToTurn: false` turns it off.
 - `RawPageKeys` scrolls a page with Page Up, Page Down, Home and End, and in a browser with Space and the arrow keys. It
   scrolls the list that the user pressed, scrolled or focused last, else the largest one. A control with the focus keeps
-  the keys that it uses, and nothing scrolls under a dialog, a sheet or a menu. `RawAdaptiveShell` and
+  those that it uses, and nothing scrolls under a dialog, a sheet or a menu. `RawAdaptiveShell` and
   `RawStatusBarScrollToTop` have it, so pages of a design system with one of them need nothing more. Before, these keys
   did nothing on most pages until a control was focused. Put `RawPageKeys(enabled: false)` round an app to turn it off.
 - The Menu key, or Shift with F10, opens the menu of a `RawTextField` at the caret or the selected text, with its first
@@ -44,6 +44,15 @@
   on a page under another. With `steps` it asks for one frame for each step. In a browser, which draws the whole page
   again for each frame, something small that turns takes 30 frames a second. `RawLoop.anyMoves` tells whether one is
   moving now.
+- `RawSwitchDrag` lets a finger or a mouse push the thumb of your own switch. It calls you with where the thumb is while
+  you draw it. Letting go past the middle turns the switch, and so does a throw. In right to left it goes the other way.
+- `RawReadingOrderTraversalPolicy` is the order for Tab in an app: through a page to its end, and then to its footer. With
+  Flutter's own, Tab goes from the last field in view to the footer, before the fields that are scrolled away.
+- `RawMenuRoute` lets Tab leave a menu that you show with a route of your own: it closes the menu and goes on to the
+  control after the button that opened it, and Shift+Tab goes back to that button. The menus of a `RawPopover` do this
+  already.
+- `RawTagDetails.withRemoveTarget` gives the small button at the end of a tag in a `RawTagInput` a larger area for a
+  press. The tag looks the same and takes no more space. A press nearer to another tag or to the text doesn't remove it.
 
 ### Changed
 
@@ -62,9 +71,15 @@
 - The icon of a `RawWorkMark` runs on a `RawLoop`. While work goes on it no longer asks for frames when it is out of
   sight, and in a browser an icon of 22 pixels or less turns 30 times a second, so that a page with one on it leaves
   a phone more rest.
+- Escape no longer shows the focus. After a dialog, a menu or a popover that a finger or a mouse opened, the button that
+  opened it gets the focus back as before, but its focus ring shows only with the next key. If the keyboard was in use
+  already, the ring stays.
 
 ### Fixed
 
+- In a browser a screen reader says the name of a slider, of both ends of a range slider, of a rating, a wheel and a
+  divider that is dragged. It said only the value: up to Flutter 3.47 the engine writes the name beside its input and
+  not on it. An app's own `Semantics` with `onIncrease` and `onDecrease` gets its name too.
 - A `RawBoard` stays where it is when a column is added or removed. Everything jumped to the side.
 - In a `RawDataTable` the arrow keys, Home and End scroll to the row they go to. In a table higher than the window the
   focus went out of sight.
@@ -79,7 +94,6 @@
   at the end or right to left. There a debug build threw an error.
 - In a `RawOtpField` Up, Down, Page Up and Page Down do nothing. A debug build threw an error.
 - With one `RawToaster` inside another, F6 goes to the messages of the outer one when the inner one has none.
-- On macOS and iOS Command-Period closes a dialog, a sheet, a popover, a menu and an image viewer as Escape does.
 - In a `RawToolbar` the keyboard reaches the controls after a text field, a slider, a rating, a radio group or a date.
   Tab goes on from there to the next control. Before, it left the toolbar, and the arrow keys did not lead out of the
   field.
@@ -89,6 +103,10 @@
   "plan (2).pdf" in "Remove plan (2).pdf". Now it stays with the name. So does that of an Arabic name in English.
 - Escape puts back an item of a `RawReorderableList` that a finger or a mouse holds, and a dialog round the list stays
   open. Before, the item moved all the same as it was let go.
+- In a `RawPopover` Tab goes through what scrolls to its end before it goes to a button below it. With a long list it
+  went to the button first.
+- In a browser a screen reader says the title of a dialog or an alert as its name. Flutter's web engine makes it the
+  description, and some screen readers leave that out. On a phone nothing changes.
 
 ## 3.23.0
 

@@ -3,12 +3,16 @@
 ### Added
 
 - `onEscape` on `ExpressiveBackHandle` closes a part of your own on Escape, wherever the focus is.
+- A quick push turns an `ExpressiveSwitch`, also when it ends before the middle. In an `ExpressiveSwitchRow` a finger or
+  a mouse can push the switch too, and `ExpressiveSwitch.mark` has `onChanged` for a row of your own.
 
 ### Changed
 
 - All texts of Material Expressive are now in the 30 languages of ui_core, such as "Quantity", "Selected date" and "Show
   suggestions". Some of them were in English in every language. An app needs nothing but
   `RawWidgetsLocalizations.delegates`, and texts you give yourself still come first. It needs ui_core 3.24.0.
+- Tab closes an open `ExpressiveMenu` or an `ExpressiveSelect` and goes on to the next control, and Shift+Tab goes back
+  to the button that opened it. Tab went round in the menu before.
 
 ### Fixed
 
@@ -30,6 +34,10 @@
 - In `ExpressiveDatePicker` and `ExpressiveDateRangePicker` you typed the month first in every language, so a German
   04.05. became the 5th of April. Now a date is typed as the app's language writes it: TT.MM.JJJJ in German, DD/MM/YYYY
   in British English.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+- A finger no longer pulls an `ExpressiveReorderableListView` out of its place. In a box of its own height the list
+  followed the finger and stayed where it was let go; there it scrolls now when its rows don't fit.
 
 ## 5.7.0
 

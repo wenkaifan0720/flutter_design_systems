@@ -10,7 +10,7 @@ sizes for a finger and for a mouse.
 | `large_parts.dart` | `testLargeParts` | Confirming by a slide or a hold, mentions, the image viewer, the board, suggested text, a table's rows that open and a meter with several colours. Where nothing fills behind the knob of a slide, set `slideFillInset: null`. |
 | `avatar_group.dart` | `testAvatarGroup` | No avatar covers a letter of its neighbour. |
 | `status_bar.dart` | `testStatusBar`, `testStatusBarTap` | The phone's status bar can be read over the page in light and dark mode, and a tap on an iPhone's takes the page to its top. |
-| `page_keyboard.dart` | `testPageKeyboard`, `testSheetKeyboard` | A field at the bottom of a page or a sheet, and the page's footer, stay above the on-screen keyboard. |
+| `page_keyboard.dart` | `testPageKeyboard`, `testSheetKeyboard` | A field at the bottom of a page or a sheet, and the page's footer, stay above the on-screen keyboard. Tab goes through a long page before it goes to the footer. |
 | `sheet.dart` | `testSheetPlace`, `testActionSheetPlace`, `testSheetOverBar` | A sheet comes from the bottom of a narrow window and opens in the middle of a wide one. Escape and a press beside it close it, and a field in it keeps its text as the width changes. On a phone it covers the navigation bar. |
 | `swipe_back.dart` | `testSwipeBack` | An iPhone's swipe from the edge takes a page back, and a page that may not be left stays. |
 | `page_time.dart` | `testPageTime` | With Reduce Motion a page comes and goes within 100 ms. |
@@ -26,7 +26,9 @@ sizes for a finger and for a mouse.
 | `slider_keys.dart` | `testSliderKeys` | A slider takes the arrow keys, Page Up, Page Down, Home and End. |
 | `row_actions.dart` | `testRowMoves`, `testSwipeActions` | A screen reader can move a row and take its swipe actions, and hears the row's name with them. Escape puts back a row that a finger holds. |
 | `month_swipe.dart` | `testMonthSwipe` | A finger's throw turns the month of a calendar, right to left the other way, and a mouse turns nothing. |
+| `switch_drag.dart` | `testSwitchDrag`, `testSwitchRowDrag` | A finger and a mouse push the thumb of a switch past the middle or with a throw, right to left the other way, and a tap still turns it; also in a row with a switch at its end. |
 | `toolbar_keys.dart` | `testToolbarKeys` | The keyboard reaches every control in a toolbar, also beside a text field or a slider. |
+| `tag_remove.dart` | `testTagRemove` | A finger and a mouse hit the button that removes a tag and don't remove the tag beside it, and a screen reader says which tag it removes. |
 | `field_line.dart` | `testFieldLine` | A line of text is in the middle of its field, and a button beside it has the same middle. |
 | `field_height.dart` | `testFieldHeight` | Text field, search field, select, tag input and date field have the same height, for a screen reader too. |
 | `whole_numbers.dart` | `testWholeNumbers` | A number field shows its whole number, however narrow it is. |

@@ -1,5 +1,10 @@
 ## 1.2.0
 
+### Added
+
+- A finger or a mouse can push the knob of an `AuroraSwitch` to the other side. Letting go past the middle turns it, and
+  so does a quick push. A tap turns it as before.
+
 ### Fixed
 
 - A widget test in a browser (`flutter test --platform chrome`) of an app with `AuroraApp` ends without a pending timer. The
@@ -8,6 +13,10 @@
   does. They were 3 px further in.
 - In an `AuroraToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before,
   it left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+- A finger hits the cross of a tag in an `AuroraTagInput` over 44 x 44 px, or 44 x 40 in one of several lines. It was 28
+  x 28.
 
 ## 1.1.0
 

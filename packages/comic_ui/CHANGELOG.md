@@ -1,10 +1,17 @@
 ## 5.13.0
 
+### Added
+
+- A finger or a mouse can push the knob of a `ComicSwitch` to the other side, also in a `ComicSwitchRow`. Letting go
+  past the middle turns it, and so does a quick push. A tap turns it as before.
+
 ### Changed
 
 - All texts of Comic are now in the 30 languages of ui_core, such as "Drop files here", "You are here" and "Average".
   Some of them were in English in every language. An app needs nothing but `RawWidgetsLocalizations.delegates`, and
   texts you give yourself still come first. It needs ui_core 3.24.0.
+- Tab closes an open `ComicMenuAnchor`, a `ComicSelect` or a menu of `showComicMenu` and goes on to the next control,
+  and Shift+Tab goes back to the button that opened it. Tab went round in the menu before.
 
 ### Fixed
 
@@ -24,6 +31,10 @@
 - `ComicAreaChart` and `ComicBarChart` have a `style`, as `ComicLineChart` has.
 - A `ComicButton` with `isDestructiveAction` takes the theme's `buttonStyle`, as every button with an outline does. It
   took `filledButtonStyle`.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+- A finger or a mouse hits the cross of a tag in a `ComicMultiSelect` over 40 x 36 px, or 40 x 40 between two lines of
+  tags. It was 32 x 32.
 
 ## 5.12.0
 

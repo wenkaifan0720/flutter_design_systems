@@ -39,6 +39,7 @@ class LacquerStateSprings extends StatefulWidget {
     required this.states,
     required this.builder,
     this.selected,
+    this.thumb,
     this.child,
   });
 
@@ -47,6 +48,10 @@ class LacquerStateSprings extends StatefulWidget {
 
   /// Whether it is selected, in place of [WidgetState.selected] in [states].
   final bool? selected;
+
+  /// Where a finger or a mouse holds the knob of a switch, which it follows at
+  /// once.
+  final RawSwitchThumb? thumb;
 
   /// Builds the control with the current values.
   final Widget Function(
@@ -84,7 +89,10 @@ class _LacquerStateSpringsState extends State<LacquerStateSprings>
   double _target(WidgetState s) => !_off && widget.states.contains(s) ? 1 : 0;
 
   double get _selected =>
-      (widget.selected ?? widget.states.contains(WidgetState.selected)) ? 1 : 0;
+      widget.thumb?.position ??
+      ((widget.selected ?? widget.states.contains(WidgetState.selected))
+          ? 1
+          : 0);
 
   void _to(
     AnimationController c,
@@ -127,6 +135,10 @@ class _LacquerStateSpringsState extends State<LacquerStateSprings>
       _target(WidgetState.focused),
       LacquerMotion.of(context).focusSpring,
     );
+    if (widget.thumb?.isHeld ?? false) {
+      _select.value = _selected;
+      return;
+    }
     _to(
       _select,
       _selected,

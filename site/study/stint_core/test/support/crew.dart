@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart' show RawFollowEnd, RawMotion;
 
 import 'figures.dart';
 import 'screen.dart';
+import 'shares.dart';
 
 // Everybody's name, as a screen reader says it.
 final _everyName = {
@@ -23,6 +24,7 @@ final _everyName = {
 void checkCrew({
   required Widget Function(StintLaunch launch, StintRepository repository) app,
   required Future<void> Function() loadFonts,
+  String design = '',
 
   /// Whether a form's button sleeps until the form has what it can't do
   /// without ([StudioKit.until]).
@@ -35,78 +37,6 @@ void checkCrew({
   Task taskOf(StintRepository kept, String id) =>
       kept.snapshot.tasks.firstWhere((t) => t.id == id);
   Task seed(String title) => seedTasks().firstWhere((t) => t.title.$1 == title);
-
-  // Every page there is, and what opens over them.
-  const pages = [
-    'today',
-    'tasks',
-    'tasks&layout=list',
-    'detail',
-    'comments',
-    'time',
-    'report',
-    'projects',
-    'team',
-    'project&id=guide',
-    'project&id=workshops',
-    'chats',
-    'chat&id=quill',
-    'chat&id=tally',
-    'chat&id=pin',
-    'chat&id=noor',
-    'chat&id=chat-1',
-    'chat&id=new',
-    'settings',
-  ];
-  // A project's own tabs, not the places of the same name.
-  Pattern tab(StintWords w, String name) =>
-      RegExp('^${RegExp.escape(name)}(\$|[,،]|\n)');
-  List<(String page, List<Pattern> presses)> opened(StintWords w) => [
-    ('today', [w.startNew]),
-    ('today', [w.startNew, w.aProject]),
-    ('today', [starting(w.searchOrAsk)]),
-    ('today', [w.sendNow]),
-    ('tasks', [starting(w.filters)]),
-    ('tasks', [w.newTask]),
-    ('project&id=guide', [tab(w, w.tasks)]),
-    ('project&id=guide', [starting(w.files)]),
-    ('project&id=guide', [w.editProject]),
-    ('chat&id=pin', [starting(w.aboutIt)]),
-    ('chat&id=noor', [starting(w.aboutIt)]),
-    ('chat&id=pin', [w.more]),
-    ('time', [w.addEntry]),
-    ('settings', [w.takeTour]),
-  ];
-
-  for (final width in [phone, 834.0, desktop, 1920.0]) {
-    for (final (name, options) in [
-      ('English', ''),
-      ('English at 200%', '&scale=2'),
-      ('Arabic, dark, at 200%', '&lang=ar&theme=night&scale=2'),
-      ('Spanish at 150%', '&lang=es&scale=1.5'),
-      ('Chinese, compact', '&lang=zh&density=compact'),
-    ]) {
-      testWidgets('every page fits ${width.round()}, $name', (tester) async {
-        final own = StintWords(
-          StintLaunch.fromUri(Uri.parse('?x$options')).language,
-        );
-        for (final page in pages) {
-          await studio.open(tester, 'page=$page$options', width: width);
-          fits(tester, page);
-        }
-        for (final (page, presses) in opened(own)) {
-          await studio.open(tester, 'page=$page$options', width: width);
-          for (final name in presses) {
-            // Some of it stands open on a wide window, or on a tab of its own
-            // on a phone.
-            if (control(name).evaluate().isEmpty) break;
-            await press(tester, name);
-            fits(tester, '$page, $name');
-          }
-        }
-      });
-    }
-  }
 
   testWidgets('a name keeps its words whole beside its control', (
     tester,
@@ -427,58 +357,17 @@ void checkCrew({
     expect(pale, isEmpty, reason: '$pale of $seen');
   });
 
-  for (final language in ['ar', 'zh', 'es']) {
-    testWidgets('nothing is said in English in $language', (tester) async {
-      final own = StintWords(
-        StintLaunch.fromUri(Uri.parse('?lang=$language')).language,
-      );
-      // Names that stay as they are.
-      final names = RegExp(
-        r'\b(Stint|Quill|Tally|Pin|ST-\d+|ID|English|Español|Control|Command|'
-        r'Ctrl|Cmd|Alt|PDF|HEIC|KB|MB|Pasarela, 200 m|'
-        r'Ranunculus ficaria|Ficaria verna|Epilobium angustifolium|'
-        r'Chamaenerion angustifolium|Polygonum amphibium|Persicaria amphibia)\b'
-        r'|\.(png|jpe?g|heic|pdf)\b|_v\d',
-        caseSensitive: false,
-      );
-      // Spanish is told from English by words only English has.
-      final english = language == 'es'
-          ? RegExp(
-              r'.*\b(the|and|of|to|is|with|for|your|you|task|tasks|open|close|'
-              r'more|send|message|page|week|play|pause|unread|working|back|'
-              r'select|attach|search|sort|tab|next|previous|remove)\b.*',
-              caseSensitive: false,
-            )
-          : RegExp('.*[A-Za-z]{2,}.*');
-      final said = <String>{};
-      void hear(String where) => said.addAll([
-        for (final line in english.allMatches(
-          words(tester).replaceAll(names, ''),
-        ))
-          '$where: ${line[0]}',
-      ]);
-      for (final width in [phone, desktop]) {
-        for (final page in pages) {
-          await studio.open(tester, 'page=$page&lang=$language', width: width);
-          hear(page);
-        }
-        for (final (page, presses) in opened(own)) {
-          await studio.open(tester, 'page=$page&lang=$language', width: width);
-          for (final name in presses) {
-            if (control(name).evaluate().isEmpty) break;
-            await press(tester, name);
-            hear('$page, $name');
-          }
-        }
-      }
-      expect(said, isEmpty, reason: said.join('\n'));
-    });
-  }
-
   for (final width in [phone, desktop]) {
     final at = 'at ${width.round()}';
 
-    testWidgets('a question is answered on Today, and taken back, $at', (
+    void walk(String name, WidgetTesterCallback body) {
+      final tried = name.replaceAll(at, '');
+      if (walksAt(design, tried, phone: width == phone)) {
+        testWidgets(name, body);
+      }
+    }
+
+    walk('a question is answered on Today, and taken back, $at', (
       tester,
     ) async {
       final kept = await studio.open(tester, 'page=today', width: width);
@@ -494,7 +383,7 @@ void checkCrew({
       expect(taskOf(kept, 'ST-142').done, isFalse);
     });
 
-    testWidgets('and in its talk, where the answer stays, $at', (tester) async {
+    walk('and in its talk, where the answer stays, $at', (tester) async {
       // Tall enough for the whole talk.
       final kept = await studio.open(
         tester,
@@ -511,7 +400,7 @@ void checkCrew({
       expect(taskOf(kept, 'ST-142').done, isFalse);
     });
 
-    testWidgets('a chat is begun from New, and the agent answers, $at', (
+    walk('a chat is begun from New, and the agent answers, $at', (
       tester,
     ) async {
       await studio.open(tester, 'page=today', width: width, height: 1000);
@@ -525,7 +414,7 @@ void checkCrew({
       expect(words(tester).length, greaterThan(before.length));
     });
 
-    testWidgets('a first line is for whom it names, and stays until it is '
+    walk('a first line is for whom it names, and stays until it is '
         'for somebody, $at', (tester) async {
       await studio.open(tester, 'page=chat&id=new', width: width, height: 1000);
       final field = find.descendant(
@@ -549,9 +438,7 @@ void checkCrew({
       await letWork(tester);
     });
 
-    testWidgets('whoever writes a first line goes on writing, $at', (
-      tester,
-    ) async {
+    walk('whoever writes a first line goes on writing, $at', (tester) async {
       await studio.open(tester, 'page=chat&id=new', width: width, height: 1000);
       Finder field() => find.descendant(
         of: find.byType(Writing).last,
@@ -574,7 +461,7 @@ void checkCrew({
       await letWork(tester);
     });
 
-    testWidgets('a project is begun, with a plan by Pin, $at', (tester) async {
+    walk('a project is begun, with a plan by Pin, $at', (tester) async {
       final kept = await studio.open(
         tester,
         'page=today',
@@ -608,7 +495,7 @@ void checkCrew({
       expect(kept.snapshot.tasks, hasLength(before));
     });
 
-    testWidgets('a task is begun, and left unsaved it asks first, $at', (
+    walk('a task is begun, and left unsaved it asks first, $at', (
       tester,
     ) async {
       final kept = await studio.open(tester, 'page=tasks', width: width);
@@ -625,9 +512,7 @@ void checkCrew({
       expect(kept.snapshot.tasks.last.title.$1, 'Hang the guide proofs');
     });
 
-    testWidgets('a task there keeps what is changed by itself, $at', (
-      tester,
-    ) async {
+    walk('a task there keeps what is changed by itself, $at', (tester) async {
       final kept = await studio.open(tester, 'page=detail', width: width);
       await write(tester, w.title, 'Hang the courtyard map');
       // It outlives a change of the window's width.
@@ -642,7 +527,7 @@ void checkCrew({
       expect(taskOf(kept, 'ST-101').title.$1, 'Hang the courtyard map');
     });
 
-    testWidgets('a title just typed is kept however its task is left, $at', (
+    walk('a title just typed is kept however its task is left, $at', (
       tester,
     ) async {
       final ways = <String, Future<void> Function(StudioHost host)>{
@@ -673,7 +558,7 @@ void checkCrew({
       }
     });
 
-    testWidgets('a task given to an agent comes back with a question, $at', (
+    walk('a task given to an agent comes back with a question, $at', (
       tester,
     ) async {
       final given = seedTasks().firstWhere((t) => t.id == 'ST-106');
@@ -707,7 +592,7 @@ void checkCrew({
       expect(taskOf(kept, given.id).done, isFalse);
     });
 
-    testWidgets('the files are slid to the printer, $at', (tester) async {
+    walk('the files are slid to the printer, $at', (tester) async {
       final kept = await studio.open(
         tester,
         'page=today',
@@ -738,9 +623,7 @@ void checkCrew({
       expect(words(tester), isNot(contains(w.questionOn(CardKind.print))));
     });
 
-    testWidgets('the week is read as its days and their hours, $at', (
-      tester,
-    ) async {
+    walk('the week is read as its days and their hours, $at', (tester) async {
       final kept = await studio.open(tester, 'page=time', width: width);
       final model = StintController(kept)..data = kept.snapshot;
       final days = [...model.crew.daysOf('maya')];
@@ -757,7 +640,7 @@ void checkCrew({
       }
     });
 
-    testWidgets('Today is heard from what waits to what is at work, $at', (
+    walk('Today is heard from what waits to what is at work, $at', (
       tester,
     ) async {
       await studio.open(tester, 'page=today', width: width, height: 3000);

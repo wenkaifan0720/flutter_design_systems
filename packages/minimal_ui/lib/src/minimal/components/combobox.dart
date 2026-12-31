@@ -719,8 +719,12 @@ class _MinimalMultiSelectState<T extends Object>
       errorText: widget.errorText,
       enabled: _enabled,
       focusNode: _focus,
-      // At a finger the field stands in a band as tall as the floor.
-      child: minimalTapStrip(context, input),
+      // For a finger there is space above and below the field, also with
+      // several rows of tags: those at its edges need it as one row does.
+      child: MinimalTapBand(
+        childHeight: tagHeight + 2 * inset,
+        child: minimalInlineTargets(context, input),
+      ),
       builder: (context, parts) {
         final name = parts.label;
         final message = parts.error ?? parts.helper;

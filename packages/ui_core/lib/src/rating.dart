@@ -13,7 +13,7 @@ import 'form_field.dart' show RawInputDecorator;
 import 'haptics.dart';
 import 'internal/decimal.dart' show digitValue;
 import 'internal/key_owner.dart';
-import 'internal/range_cursor.dart';
+import 'internal/web_semantics.dart';
 import 'localizations.dart';
 
 /// What [RawRating.itemBuilder] gets to draw an item, such as a star.
@@ -259,7 +259,7 @@ class _RawRatingState extends State<RawRating> {
       if (mounted && on != _focused) setState(() => _focused = on);
     });
     _node.addListener(_focusChanged);
-    RawRangeCursor.ensure();
+    RawWebSemantics.ensure();
   }
 
   @override

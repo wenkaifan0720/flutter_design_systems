@@ -1,5 +1,10 @@
 ## 1.3.0
 
+### Added
+
+- A finger or a mouse can push the knob of a `SpectrumSwitch` to the other side. Letting go past the middle turns it,
+  and so does a quick push. A tap turns it as before.
+
 ### Fixed
 
 - In a `SpectrumToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before,
@@ -12,6 +17,10 @@
   an effect.
 - With a `backgroundColor` in its style a selected `SpectrumRadio` keeps its middle, in a `SpectrumRadioGroup` too. It
   was a plain disc.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+- A finger hits the cross of a tag in a `SpectrumTagInput` over 40 x 40 px, or 40 x 37 in one of several lines. It was
+  30 x 30.
 
 ## 1.2.0
 
