@@ -2,8 +2,9 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart' show Matrix4, WidgetsBinding;
+import 'package:flutter/widgets.dart' show Matrix4;
 
+import 'points.dart';
 import 'programs.dart';
 import 'squircle.dart';
 import 'ramp.dart';
@@ -382,13 +383,7 @@ abstract final class WarmUp {
     // Cut to round corners. Skia has a program for those of up to 64 pixels and another for larger ones. In the small picture of the page that
     // glass reads they are small. A card's are large where a point has three pixels and small where it has two, a sheet's are large on both.
     // What lies clear of the corners isn't cut, so these begin at one.
-    final dpr =
-        WidgetsBinding
-            .instance
-            .platformDispatcher
-            .implicitView
-            ?.devicePixelRatio ??
-        _scale;
+    final dpr = pixelsToAPoint();
     void Function(ui.Canvas) within(
       double corner,
       void Function(ui.Canvas) draw,
