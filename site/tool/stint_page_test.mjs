@@ -133,8 +133,7 @@ const parts = {
       ['Close', () => page.click('#settings .drawer-close')]]) {
       if ((await at()).startsWith('shut')) await page.click('#customise');
       await shut();
-      await page.waitForFunction(() => !document.querySelector('#settings').classList.contains('open') && document.activeElement.id === 'customise',
-        null, {timeout: 15000}).catch(() => {});
+      await page.waitForFunction(() => !document.querySelector('#settings').classList.contains('open') && document.activeElement.id === 'customise').catch(() => {});
       if (await at() !== 'shut, customise') wrong(`after ${how} it is ${await at()}`);
     }
   },
