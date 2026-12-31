@@ -32,6 +32,18 @@ void main() {
   setUp(() => Ramp.own = true);
   tearDown(() => Ramp.own = own);
 
+  // First of all, as the shader stays for all the others.
+  testWidgets('ramp: a gradient sees to its shader by itself', (t) async {
+    const it = GlassLinearGradient(colors: [_black, _white]);
+    expect(it.createShader(Offset.zero & _size), _flutters);
+    await t.runAsync(() async {
+      for (var i = 0; i < 100 && !Ramp.ready; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
+    expect(it.createShader(Offset.zero & _size), isNot(_flutters));
+  });
+
   // What the parts have: a veil, a light, a switch's track, a chart's fill, and more colours than it takes.
   final some = <String, (List<Color>, List<double>?)>{
     'two colours': (const [Color(0xFF102040), Color(0xFFE0D0B0)], null),
@@ -52,6 +64,20 @@ void main() {
         Color(0xFFC06020),
       ],
       const [0, .5, .5, 1],
+    ),
+    // Flutter takes it as at the one before.
+    'a stop below the one before': (
+      const [
+        Color(0xFF2060C0),
+        Color(0xFFE0D0B0),
+        Color(0xFFC02060),
+        Color(0xFF106040),
+      ],
+      const [0, .8, .2, 1],
+    ),
+    'stops beyond the ends': (
+      const [Color(0xFF102040), Color(0xFFE0D0B0), Color(0xFFC06020)],
+      const [-.5, .3, 1.4],
     ),
     'thirteen': (
       [for (var i = 0; i <= 12; i++) Color.fromRGBO(255, 255, 255, i / 12)],
@@ -75,7 +101,7 @@ void main() {
             stops ??
             [for (var i = 0; i < colors.length; i++) i / (colors.length - 1)];
         // A step has its two sides on either side of a line that may lie half a pixel off: it isn't looked at there.
-        final step = name == 'a step';
+        final step = name == 'a step' || name == 'a stop below the one before';
         for (final (mine, flutters) in [
           (
             Ramp.linear(from, to, colors, stops),
@@ -100,6 +126,66 @@ void main() {
       });
     });
   }
+
+  // The middle of the 65th pixel lies on the step to the last digit.
+  testWidgets('ramp: on a step it has the colour Flutter has', (t) async {
+    await t.runAsync(() async {
+      await Ramp.load();
+      const at = 64.5 / 128;
+      for (final stops in const [
+        [0.0, at, at, 1.0],
+        [0.0, 1.0, at, 1.0],
+        [at, at, at, 1.0],
+      ]) {
+        const colors = [
+          Color(0xFF2060C0),
+          Color(0xFF20C060),
+          Color(0xFFC06020),
+          Color(0xFFE0E0E0),
+        ];
+        for (final (mine, flutters) in [
+          (
+            Ramp.linear(Offset.zero, const Offset(128, 0), colors, stops),
+            ui.Gradient.linear(
+              Offset.zero,
+              const Offset(128, 0),
+              colors,
+              stops,
+            ),
+          ),
+          (
+            Ramp.radial(const Offset(0, .5), 128, colors, stops),
+            ui.Gradient.radial(const Offset(0, .5), 128, colors, stops),
+          ),
+        ]) {
+          final a = await _drawn(mine), b = await _drawn(flutters);
+          for (var i = 0; i < 128 * 4; i++) {
+            expect(
+              a[i],
+              moreOrLessEquals(b[i].toDouble(), epsilon: 2),
+              reason: '$stops, at ${i ~/ 4}',
+            );
+          }
+        }
+      }
+    });
+  });
+
+  // No angle leads to the point it turns round. A graphics chip gives that the middle of the gradient, as Skia's own shader has it.
+  testWidgets('ramp: a sweep has a colour in its very middle', (t) async {
+    await t.runAsync(() async {
+      await Ramp.load();
+      final all = await _drawn(
+        Ramp.sweep(const Offset(80.5, 40.5), const [
+          Color(0xFFC00000),
+          Color(0xFF00C000),
+          Color(0xFF0000C0),
+        ]),
+      );
+      final i = (40 * _size.width.toInt() + 80) * 4;
+      expect(all.sublist(i, i + 4), [0, closeTo(192, 1), 0, 255]);
+    });
+  });
 
   // Every kind, drawn here and by Flutter, which take the same.
   final kinds = <String, List<_Make>>{
@@ -202,6 +288,11 @@ void main() {
       Ramp.sweep(a, many),
       Ramp.linear(a, a, two),
       Ramp.radial(a, 0, two),
+      for (final space in [ui.ColorSpace.displayP3, ui.ColorSpace.extendedSRGB])
+        Ramp.linear(a, b, [
+          _black,
+          Color.from(alpha: 1, red: .9, green: .5, blue: .2, colorSpace: space),
+        ]),
       for (final matrix in [leaning, flat])
         Ramp.linear(a, b, two, null, TileMode.clamp, matrix),
     ]) {
