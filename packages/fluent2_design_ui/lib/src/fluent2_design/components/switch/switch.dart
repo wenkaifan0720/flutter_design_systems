@@ -259,6 +259,10 @@ class _Track extends StatelessWidget {
     }
     final c = t.colors;
     final off = press == Fluent2Press.disabled;
+    // What comes or goes has its own colour from the start, as in a browser:
+    // the black of a transparent one would show on the way.
+    Color clear(Color color, Color other) =>
+        color.a == 0 ? other.withValues(alpha: 0) : color;
     // Fluent: the track 40 by 20 (32 by 16), the thumb CircleFilled at the
     // track's height less 2 (a disc 0.8 of that: 14, 11), sliding by the
     // width less the thumb's box less 2.
@@ -287,14 +291,17 @@ class _Track extends StatelessWidget {
               c.compoundBrandBackgroundHover,
               c.compoundBrandBackgroundPressed,
             );
-      stroke = off
-          ? c.transparentStrokeDisabled
-          : press == Fluent2Press.rest
-          ? c.transparentStroke
-          : c.transparentStrokeInteractive;
+      stroke = clear(
+        off
+            ? c.transparentStrokeDisabled
+            : press == Fluent2Press.rest
+            ? c.transparentStroke
+            : c.transparentStrokeInteractive,
+        c.neutralStrokeAccessible,
+      );
       knob = off ? c.neutralForegroundDisabled : c.neutralForegroundInverted;
     } else {
-      fill = c.transparentBackground;
+      fill = clear(c.transparentBackground, c.compoundBrandBackground);
       stroke = press.pick(
         c.neutralStrokeAccessible,
         c.neutralStrokeAccessibleHover,
