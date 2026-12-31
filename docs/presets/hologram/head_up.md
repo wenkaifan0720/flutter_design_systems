@@ -8,7 +8,8 @@ Like the display in a pilot’s windscreen: one thin green line, square corners 
 ## What it changes
 
 - Typeface: Sora → B612
-- Light lines: 100% → 0%
+- Corner radius: 14 px → 0 px
+- Light lines: Normal → Off
 - Glow: 100% → 60%
 - Depth: 100% → 0%
 - Light at the lower edge: 100% → 0%

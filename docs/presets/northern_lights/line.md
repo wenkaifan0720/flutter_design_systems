@@ -8,7 +8,7 @@ Only the thin bright line on the edges, without the colours that rise from it.
 ## What it changes
 
 - Reach: 100% → 0%
-- Height: 100% → 0%
+- Height: 100% → Rim only
 - Curtains: 100% → 0%
 
 ## Its code

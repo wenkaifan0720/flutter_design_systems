@@ -61,4 +61,4 @@ API: [CarbonPageDots](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/C
 
 - **Keyboard and focus.** Where the dots can be pressed, the keyboard reaches them and opens another page.
 - **Screen readers.** The dots are read with the page that is open. Give the pages headings, so that a turn can be heard.
-- **Direction and type.** The first dot stands at the reading start. Dots keep their size when the text grows.
+- **Direction and type.** The first dot is at the reading start. Dots keep their size when the text grows.

@@ -14,7 +14,7 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Switch sections
 
-iOS shows a page’s sections with a segmented control; GlassTabBar.strip is the app’s own tabs along the top of an iPad.
+iOS shows the sections of a page with a segmented control. `GlassTabBar.strip` has the tabs of the app along the top of an iPad.
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -70,6 +70,6 @@ API: [GlassSegmentedControl](https://pub.dev/documentation/liquid_glass_design_u
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The bar is one Tab stop, on the open tab. The arrow keys go along it and round the ends, and Home and End to the first and the last tab.
-- **Screen readers.** Each tab is read as a tab, with its words and whether it is open.
-- **Direction and type.** The first tab stands at the reading start, and Left and Right follow the reading direction.
+- **Keyboard and focus.** In most design systems the bar is one Tab stop, on the open tab. The arrow keys go along it and round the ends, and Home and End to the first and the last tab.
+- **Screen readers.** Each tab is read as a tab, with its label and whether it is open.
+- **Direction and type.** The first tab is at the reading start, and Left and Right follow the reading direction.

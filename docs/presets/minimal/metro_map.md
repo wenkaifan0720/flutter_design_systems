@@ -9,10 +9,11 @@ Like a map of the metro: a thick coloured line runs along every page, and an opt
 ## What it changes
 
 - Corner radius: 8 px → 20 px
-- Button shape: rounded → pills
-- Tag shape: rounded → pills
+- Shadows: On → Off
+- Button shape: Rounded → Pills
+- Tag shape: Rounded → Pills
 - Heading typeface: Geist → Cabin
-- Icon line width: 1.8 px → 2 px
+- Icon line width: 1.75 px → 2 px
 
 ## Its code
 

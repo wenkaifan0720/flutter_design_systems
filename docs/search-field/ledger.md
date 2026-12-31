@@ -14,7 +14,7 @@ Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter 
 
 ## Find a title
 
-Activate Search titles to open the editor, then type a title.
+The field is folded into a button: press Search titles, then type.
 
 ```dart
 import 'package:ledger_ui/ledger_ui.dart';
@@ -83,4 +83,4 @@ API: [LedgerSearchField](https://pub.dev/documentation/ledger_ui/latest/ledger_u
 
 - **Keyboard and focus.** The focus stays in the field while the list under it gets shorter. Where a design system folds the field into a button, Enter opens it.
 - **Screen readers.** Say in words how many matches there are, and that there are none.
-- **Direction and type.** The field’s icon stands at the reading start.
+- **Direction and type.** The field’s icon is at the reading start.

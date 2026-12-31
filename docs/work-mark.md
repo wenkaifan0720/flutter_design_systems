@@ -14,8 +14,6 @@ The code and the parameters below are those of [Ant Design](https://wenkaifan072
 
 ## Watch an upload
 
-The states are told apart by their shape and not only by colour.
-
 ```dart
 import 'dart:async';
 

@@ -14,8 +14,6 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 
 ## Name a draft
 
-While you type, a line in the accent stands round the field.
-
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';
 
@@ -57,8 +55,6 @@ void main() => runApp(
 ```
 
 ## Take a suggestion
-
-While you type, a line in the accent stands round the field.
 
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';
@@ -110,8 +106,6 @@ void main() => runApp(
 ```
 
 ## Edit in place
-
-While you type, a line in the accent stands round the field.
 
 ```dart
 import 'package:flutter/services.dart' show LogicalKeyboardKey;

@@ -8,12 +8,12 @@
   <title>Bottom sheet in Northern Lights · Flutter Design Systems</title>
   <meta name="description" content="A bottom sheet slides up from the bottom of the screen and keeps the page in place behind it.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=5c73357846444">
+  <link rel="stylesheet" href="../../site.css?v=fdde93a662fe7">
   <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
-  <script defer src="../../adjust.js?v=ee8de3212dc8e"></script>
+  <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="bottom-sheet" data-default-look="ant" data-fixed-look="" data-build="6e18f08fa2a2">
+<body tabindex="-1" data-root="../../" data-page="bottom-sheet" data-default-look="ant" data-fixed-look="" data-build="ef5a474460f5">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -58,7 +58,7 @@
   <div class="section-title"><h2>Read a delivery note</h2><a class="permalink" href="#read-delivery-note" aria-label="Link to Read a delivery note">#</a></div>
   <p>Open Delivery note to read where the parcel will be left. Close the sheet to return to the page.</p>
 
-  <p class="keyboard-note">Drag the sheet down, press Escape or tap outside it to close it.</p>
+  <p class="keyboard-note" hidden></p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Read a delivery note example">
       <button type="button" role="tab" id="read-delivery-note-preview-tab" aria-selected="true" aria-controls="read-delivery-note-preview">Preview</button>
@@ -107,7 +107,7 @@
   <dl><div><dt><code>context</code></dt><dd>A context inside the app, below its navigator.</dd></div><div><dt><code>builder</code></dt><dd>Builds the content of the sheet.</dd></div><div><dt><code>title</code></dt><dd>The title of the sheet.</dd></div><div><dt><code>snap<wbr>Sizes</code></dt><dd>The heights the sheet can stop at, as fractions of the screen&#39;s height.</dd></div><div><dt><code>barrier<wbr>Dismissible</code></dt><dd>Whether a press outside closes the sheet.</dd></div><div><dt><code>max<wbr>Width</code></dt><dd>The largest width of the sheet, on a wide screen.</dd></div><div><dt><code>actions</code></dt><dd>The buttons at the bottom of the sheet.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
-<li><strong>Keyboard and focus.</strong> The focus goes into the sheet as it opens, and back to where it was as it closes. Escape closes it. With the focus on its handle, Up and Down make the sheet taller or lower.</li>
+<li><strong>Keyboard and focus.</strong> The focus goes into the sheet as it opens, and back to where it was as it closes. Escape, a tap outside or a drag down closes it. With the focus on its handle, Up and Down make the sheet taller or lower.</li>
 <li><strong>Screen readers.</strong> Give the sheet a name or a heading, which is read as it opens. The page behind is left out until it closes.</li>
 <li><strong>Direction and type.</strong> Give it content that can scroll, for text at 200% and for the keyboard on the screen. In a wide window some design systems show the same content in a dialog.</li>
 </ul>

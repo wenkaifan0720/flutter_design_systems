@@ -67,4 +67,4 @@ API: [ApplianceAvatarGroup](https://pub.dev/documentation/appliance_ui/latest/ap
 
 - **Keyboard and focus.** The group takes no focus. Put one that opens a list of its people in a button.
 - **Screen readers.** Give the group a name that says how many people are in it. A count such as "+3" doesn’t say who the others are: name them beside it, or one press away.
-- **Direction and type.** The pictures run from the reading start, and the count of the others stands at the end.
+- **Direction and type.** The pictures run from the reading start, and the count of the others is at the end.

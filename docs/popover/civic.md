@@ -14,8 +14,6 @@ Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pu
 
 ## Read sharing details
 
-Enter or Space opens it with the focus inside; Escape closes it and the focus goes back to Sharing details.
-
 ```dart
 import 'package:civic_ui/civic_ui.dart';
 

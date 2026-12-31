@@ -65,6 +65,6 @@ API: [StreamlineAccordion](https://pub.dev/documentation/streamline_ui/latest/st
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab reaches each heading, and then the controls inside an open answer. With a heading focused, Up and Down arrows move to the previous and next heading and wrap at the ends; Home and End jump to the first and last. Space or Enter opens and closes the focused section.
-- **Screen readers.** Each heading reads as a heading with its expanded or collapsed state; an open answer is a region named by its heading. A closed answer is left out of the reading order.
-- **Direction and type.** The headings' chevrons move to the left in right-to-left text. At 200% text the headings wrap and the answers grow; nothing is clipped.
+- **Keyboard and focus.** Tab goes from heading to heading, and through the controls in an open answer. Up and Down go from heading to heading too, Home and End to the first and the last. Enter or Space opens and closes one.
+- **Screen readers.** Each heading is read with whether it is open. A closed answer isn’t read.
+- **Direction and type.** In right-to-left text the arrow of a heading is at the left. Long headings wrap.

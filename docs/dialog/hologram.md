@@ -14,8 +14,6 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Read draft details
 
-Focus moves into the dialog and stays there; Escape closes it and returns focus to the key that opened it.
-
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 

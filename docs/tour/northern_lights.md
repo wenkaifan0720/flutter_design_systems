@@ -13,8 +13,6 @@ Package: [`northern_lights_ui`](https://pub.dev/packages/northern_lights_ui), ad
 
 ## Take a quick tour
 
-The page is dimmed except for the part being explained. Next, Back, Skip and Escape move through the tour.
-
 ```dart
 import 'package:northern_lights_ui/northern_lights_ui.dart';
 
@@ -93,6 +91,6 @@ API: [AuroraTour](https://pub.dev/documentation/northern_lights_ui/latest/northe
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Focus moves into the card, on Next; Tab stays inside the card until the tour ends, then focus returns to where it was. Escape skips the tour.
-- **Screen readers.** Each step is announced with its title and its place, such as "Search, Step 1 of 3"; the screen behind the card is hidden until the tour ends.
-- **Direction and type.** In right-to-left text the card mirrors its place beside the target. At 200% text the card grows and stays inside the screen, flipping to the other side of a target when there is no room.
+- **Keyboard and focus.** The focus goes into the card, to Next, and Tab stays inside. Escape ends the tour, and the focus goes back to where it was.
+- **Screen readers.** Each step is read with its title and its place, such as "Search, Step 1 of 3". What is behind the card isn’t read until the tour ends.
+- **Direction and type.** The card takes the side of its target that has room, and grows with larger text.

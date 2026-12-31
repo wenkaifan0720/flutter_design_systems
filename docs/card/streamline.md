@@ -14,8 +14,6 @@ Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `
 
 ## Pin a note
 
-A card is an enamel panel in a chrome frame; keys on it sit in seats cut into the enamel.
-
 ```dart
 import 'package:streamline_ui/streamline_ui.dart';
 

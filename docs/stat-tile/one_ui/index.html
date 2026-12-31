@@ -8,12 +8,12 @@
   <title>Stat tile in One UI · Flutter Design Systems</title>
   <meta name="description" content="A stat tile shows one figure with its name, and often its change.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=5c73357846444">
+  <link rel="stylesheet" href="../../site.css?v=fdde93a662fe7">
   <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
-  <script defer src="../../adjust.js?v=ee8de3212dc8e"></script>
+  <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="stat-tile" data-default-look="ant" data-fixed-look="" data-build="6e18f08fa2a2">
+<body tabindex="-1" data-root="../../" data-page="stat-tile" data-default-look="ant" data-fixed-look="" data-build="ef5a474460f5">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -122,9 +122,9 @@
   <dl><div><dt><code>label</code></dt><dd>The name of the number.</dd></div><div><dt><code>value</code></dt><dd>The number as text.</dd></div><div><dt><code>change</code></dt><dd>How much it has changed, without a plus or a minus: those come from <code>trend</code>.</dd></div><div><dt><code>trend</code></dt><dd>Whether it went up or down.</dd></div><div><dt><code>increase<wbr>Is<wbr>Positive</code></dt><dd>Whether going up is good; false for costs or errors.</dd></div><div><dt><code>comparison</code></dt><dd>What it is compared with, such as &quot;last week&quot;.</dd></div><div><dt><code>footnote</code></dt><dd>A note below it.</dd></div><div><dt><code>history</code></dt><dd>The last values, the oldest first, shown as a line.</dd></div><div><dt><code>history<wbr>Summary</code></dt><dd>The description of that line for a screen reader.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
-<li><strong>Keyboard and focus.</strong> A tile is a readout and takes no focus; a tile that opens a detail is a button.</li>
-<li><strong>Screen readers.</strong> Each tile is one sentence: its name, then its figure, its change in words and the period it compares with, such as &quot;Revenue, $12,400, up 12%, vs last month&quot;. The change never relies on colour alone: it has a sign or an arrow, and words.</li>
-<li><strong>Direction and type.</strong> In right-to-left text the tiles run from the right; the arrows still point up and down. At 200% text names and comparisons wrap, and a figure shrinks to fit rather than clip.</li>
+<li><strong>Keyboard and focus.</strong> A tile takes no focus. One that opens something is a button.</li>
+<li><strong>Screen readers.</strong> Each tile is read as one sentence, such as &quot;Revenue, $12,400, up 12%, vs last month&quot;. A change has a sign or an arrow, so that it isn’t told by colour alone.</li>
+<li><strong>Direction and type.</strong> In right-to-left text the first tile is at the right. Names and comparisons wrap, and a figure gets smaller where it doesn’t fit.</li>
 </ul>
 <a href="https://pub.dev/packages/ui_core">Read the ui_core documentation <span aria-hidden="true">↗</span></a></section>
 

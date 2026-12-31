@@ -13,8 +13,6 @@ Package: [`polariscope_ui`](https://pub.dev/packages/polariscope_ui), added with
 
 ## Name a project
 
-An error shows as stress concentrated in a notch of the window's rim, with the message and its icon under the field.
-
 ```dart
 import 'package:polariscope_ui/polariscope_ui.dart';
 
@@ -61,4 +59,4 @@ API: [PolariscopeTextField](https://pub.dev/documentation/polariscope_ui/latest/
 
 - **Keyboard and focus.** The focus stays in the field as the message under it changes. When a form is sent with mistakes, the focus goes to the first field that is wrong.
 - **Screen readers.** The field is read with its label, its help and its error.
-- **Direction and type.** Label, help and error stand at the reading start and wrap.
+- **Direction and type.** Label, help and error are at the reading start and wrap.

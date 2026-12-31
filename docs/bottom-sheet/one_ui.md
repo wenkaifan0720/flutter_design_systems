@@ -14,8 +14,6 @@ Package: [`one_design_ui`](https://pub.dev/packages/one_design_ui), added with `
 
 ## Read a delivery note
 
-Drag the sheet down, press Escape or tap outside it to close it.
-
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';
 
@@ -54,6 +52,6 @@ API: [showOneBottomSheet](https://pub.dev/documentation/one_design_ui/latest/one
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The focus goes into the sheet as it opens, and back to where it was as it closes. Escape closes it. With the focus on its handle, Up and Down make the sheet taller or lower.
+- **Keyboard and focus.** The focus goes into the sheet as it opens, and back to where it was as it closes. Escape, a tap outside or a drag down closes it. With the focus on its handle, Up and Down make the sheet taller or lower.
 - **Screen readers.** Give the sheet a name or a heading, which is read as it opens. The page behind is left out until it closes.
 - **Direction and type.** Give it content that can scroll, for text at 200% and for the keyboard on the screen. In a wide window some design systems show the same content in a dialog.

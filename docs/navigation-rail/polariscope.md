@@ -80,4 +80,4 @@ API: [PolariscopeNavigationRail](https://pub.dev/documentation/polariscope_ui/la
 
 - **Keyboard and focus.** In an app shell the rail is one Tab stop: Up and Down go along it, and Enter or Space opens a place. A rail on its own has a stop for each place in most design systems.
 - **Screen readers.** Each place is read with its label and whether it is open.
-- **Direction and type.** The rail stands at the reading start, on the right in right-to-left text.
+- **Direction and type.** The rail is at the reading start, on the right in right-to-left text.

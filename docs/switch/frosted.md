@@ -62,5 +62,5 @@ API: [FrostedSwitch](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab reaches it, and Space turns it on or off.
-- **Screen readers.** It is read with its words and whether it is on.
+- **Screen readers.** It is read with its label and whether it is on.
 - **Direction and type.** In right-to-left text on and off change sides.

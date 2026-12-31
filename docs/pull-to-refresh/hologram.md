@@ -12,8 +12,6 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Update the board
 
-A screen reader offers the refresh as an action of the list.
-
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 

@@ -14,7 +14,7 @@ Package: [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `
 
 ## Choose a layout
 
-One of them is on. Where several can be on, use `AntCheckableTag`s.
+Exactly one is on. Where several can be on, use `AntCheckableTag`s.
 
 ```dart
 import 'package:ant_design_ui/ant_design_ui.dart';

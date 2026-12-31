@@ -13,7 +13,7 @@ Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pu
 
 ## Set a reminder time
 
-Civic asks for the time in boxes, the hour and the minutes, typed as the reader knows it.
+Civic takes the time in two boxes, for the hour and the minutes.
 
 ```dart
 import 'package:civic_ui/civic_ui.dart';
@@ -67,6 +67,6 @@ API: [CivicTimeInput](https://pub.dev/documentation/civic_ui/latest/civic_ui/Civ
 
 ## Shared behaviour
 
-- **Keyboard and focus.** In a field each part of the time is a Tab stop: type its digits, or step it with Up and Down. On a wheel or a dial the arrow keys move it.
+- **Keyboard and focus.** In most design systems each part of the time in a field is a Tab stop: type its digits, or step it with Up and Down. On a wheel or a dial the arrow keys move it.
 - **Screen readers.** The hour and the minutes are read with their names and values.
 - **Direction and type.** The clock has 12 or 24 hours, as the reader’s device or language has it.

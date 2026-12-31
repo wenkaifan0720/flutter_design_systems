@@ -13,8 +13,6 @@ Package: [`polariscope_ui`](https://pub.dev/packages/polariscope_ui), added with
 
 ## Find a note command
 
-The palette slides in on a raised plate; typing filters the commands, arrows move through them, and Enter runs one after the palette closes.
-
 ```dart
 import 'package:polariscope_ui/polariscope_ui.dart';
 
@@ -70,6 +68,6 @@ API: [showPolariscopeCommandPalette](https://pub.dev/documentation/polariscope_u
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The focus stays in the field. Up and Down go through the commands, round the ends, Enter runs the marked one, and Escape closes the palette. The focus then goes back to where it was.
+- **Keyboard and focus.** The focus stays in the field. Up and Down go through the commands, round the ends, Enter closes the palette and runs the marked one, and Escape closes it. The focus then goes back to where it was.
 - **Screen readers.** Each command is read as the arrow keys reach it, and the number of results as it changes.
 - **Direction and type.** With the keyboard on the screen the list gets lower, so that the field stays in sight.

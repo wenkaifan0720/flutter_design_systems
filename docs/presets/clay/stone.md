@@ -10,8 +10,8 @@ Calm and matt: flatter shapes with grey shadows, smaller corners and compact con
 - Corner radius: 9 px → 7 px
 - Puffiness: 100% → 60%
 - Shadow: 100% → 70%
-- Surface: satin → matte
-- Control size: standard → compact
+- Surface: Satin → Matte
+- Control size: Standard → Compact
 
 ## Its code
 

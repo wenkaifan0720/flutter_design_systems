@@ -8,8 +8,9 @@ Like an e-reader: a book typeface, dark outlines, no shadows, no animation, and 
 ## What it changes
 
 - Corner radius: 8 px → 10 px
+- Shadows: On → Off
 - Heading typeface: Geist → Literata
-- Icon line width: 1.8 px → 2 px
+- Icon line width: 1.75 px → 2 px
 
 ## Its code
 

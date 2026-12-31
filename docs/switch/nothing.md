@@ -13,7 +13,7 @@ Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui), added with `flutte
 
 ## Set reminders
 
-To make a whole row switch, use `NothingListTile.toggle`. With `isMain` it is the one switch a page is about, on a card of its own.
+To make a whole row switch, use `NothingListTile.toggle`. With `isMain` it is the one switch that a page is about, on a card of its own.
 
 ```dart
 import 'package:nothing_ui/nothing_ui.dart';
@@ -63,5 +63,5 @@ API: [NothingSwitch](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab reaches it, and Space turns it on or off.
-- **Screen readers.** It is read with its words and whether it is on.
+- **Screen readers.** It is read with its label and whether it is on.
 - **Direction and type.** In right-to-left text on and off change sides.

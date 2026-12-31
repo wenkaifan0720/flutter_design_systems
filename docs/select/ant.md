@@ -14,7 +14,7 @@ Package: [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `
 
 ## Choose a paper size
 
-On a computer the list opens at the field, on a phone the choices are on a wheel.
+On a desktop the list opens at the field; on a phone the options are on a wheel.
 
 ```dart
 import 'package:ant_design_ui/ant_design_ui.dart';
@@ -75,6 +75,6 @@ API: [AntSelect](https://pub.dev/documentation/ant_design_ui/latest/ant_design_u
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Enter or Space opens the list. Up and Down go through it, a letter goes to the next answer that begins with it, Enter chooses, and Escape leaves the answer as it was.
+- **Keyboard and focus.** Enter or Space opens the list. Up and Down go through it, Enter chooses, and Escape leaves the answer as it was. In most design systems a letter goes to the next answer that begins with it.
 - **Screen readers.** It is read with its label and its answer, and whether the list is open.
 - **Direction and type.** The list opens at the field, over it where there is no room below.

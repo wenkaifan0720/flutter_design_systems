@@ -13,8 +13,6 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 
 ## Name a project
 
-With an error the field gets a red outline and the message stands under it.
-
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';
 
@@ -62,4 +60,4 @@ API: [HyperTextField](https://pub.dev/documentation/hyper_design_ui/latest/hyper
 
 - **Keyboard and focus.** The focus stays in the field as the message under it changes. When a form is sent with mistakes, the focus goes to the first field that is wrong.
 - **Screen readers.** The field is read with its label, its help and its error.
-- **Direction and type.** Label, help and error stand at the reading start and wrap.
+- **Direction and type.** Label, help and error are at the reading start and wrap.

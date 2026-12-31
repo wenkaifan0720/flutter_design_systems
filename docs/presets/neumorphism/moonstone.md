@@ -8,8 +8,8 @@ Made for dark mode first: buttons and fields that curve inwards, with a cool blu
 ## What it changes
 
 - Corner radius: 12 px → 16 px
-- Surface: as each component has it → concave
-- Shadow strength: 100% → 110%
+- Surface: As each component has it → Concave
+- Shadow strength: 100% → 115%
 
 ## Its code
 

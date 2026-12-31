@@ -13,7 +13,7 @@ Package: [`polariscope_ui`](https://pub.dev/packages/polariscope_ui), added with
 
 ## Browse result pages
 
-The current page is printed. In a narrow space fewer pages stand beside it, so the keys keep one row.
+In a narrow space it shows fewer pages, so that the buttons stay on one line.
 
 ```dart
 import 'package:polariscope_ui/polariscope_ui.dart';

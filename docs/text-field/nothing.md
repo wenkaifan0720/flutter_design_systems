@@ -14,8 +14,6 @@ Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui), added with `flutte
 
 ## Name a draft
 
-The edge turns black while you type, or white on a dark page.
-
 ```dart
 import 'package:nothing_ui/nothing_ui.dart';
 
@@ -57,8 +55,6 @@ void main() => runApp(
 ```
 
 ## Take a suggestion
-
-The edge turns black while you type, or white on a dark page.
 
 ```dart
 import 'package:nothing_ui/nothing_ui.dart';
@@ -110,8 +106,6 @@ void main() => runApp(
 ```
 
 ## Edit in place
-
-The edge turns black while you type, or white on a dark page.
 
 ```dart
 import 'package:flutter/services.dart' show LogicalKeyboardKey;

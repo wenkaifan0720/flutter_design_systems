@@ -13,8 +13,6 @@ Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), adde
 
 ## Check your typing
 
-Tab from the input to the eye button and press Space to show or hide the password.
-
 ```dart
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
@@ -67,4 +65,4 @@ API: [Fluent2TextField](https://pub.dev/documentation/fluent2_design_ui/latest/f
 
 - **Keyboard and focus.** The button that shows the password is a Tab stop after the field. The caret keeps its place as the words are shown and hidden.
 - **Screen readers.** It is read as a password field, and its letters aren’t while they are hidden. The button is read by what it does.
-- **Direction and type.** The button stands at the reading end of the field.
+- **Direction and type.** The button is at the reading end of the field.

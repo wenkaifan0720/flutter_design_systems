@@ -13,7 +13,7 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 
 ## Create a note
 
-This is the main action of the page, so it has the accent. Beside a phone's floating bar in a `HyperScaffold` it is glass, as the bar is.
+Beside the floating bar of a phone in a `HyperScaffold` it is glass, as the bar is.
 
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';
@@ -74,4 +74,4 @@ API: [HyperFloatingActionButton](https://pub.dev/documentation/hyper_design_ui/l
 
 - **Keyboard and focus.** It is a Tab stop, and keeps the focus after a press.
 - **Screen readers.** Give one that only shows an icon a name, such as "Add note".
-- **Direction and type.** It stands at the lower right, and in right-to-left text at the lower left. Leave room at the end of the page, so that it covers no row.
+- **Direction and type.** It is at the lower right, and in right-to-left text at the lower left. Leave room at the end of the page, so that it covers no row.

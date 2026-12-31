@@ -14,8 +14,6 @@ Package: [`northern_lights_ui`](https://pub.dev/packages/northern_lights_ui), ad
 
 ## Choose a reporting period
 
-The chosen segment lights up, and the light moves along when you choose another.
-
 ```dart
 import 'package:northern_lights_ui/northern_lights_ui.dart';
 
@@ -69,5 +67,5 @@ API: [AuroraSegmentedButton](https://pub.dev/documentation/northern_lights_ui/la
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab reaches the control. In most design systems it is one stop, and the arrow keys choose another option.
-- **Screen readers.** Each option is read with its words and whether it is chosen.
+- **Screen readers.** Each option is read with its label and whether it is chosen.
 - **Direction and type.** The options run from the reading start. They share one width, so keep their words short.

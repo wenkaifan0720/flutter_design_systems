@@ -8,7 +8,7 @@ Like a receipt: one colour on plain paper. What is selected is filled, and every
 
 ## What it changes
 
-- Shading: bands and bevels → on buttons only
+- Card height: 2 → Flat
 - Page colour: #efe6cf → #f2efe6
 - Main colour: #4660e6 → #0a0a0a
 

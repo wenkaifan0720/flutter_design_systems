@@ -14,7 +14,7 @@ Package: [`polariscope_ui`](https://pub.dev/packages/polariscope_ui), added with
 
 ## Choose a file action
 
-The chosen action runs after the sheet has closed.
+The sheet closes first, then the action runs.
 
 ```dart
 import 'package:polariscope_ui/polariscope_ui.dart';
@@ -74,5 +74,5 @@ API: [showPolariscopeActionSheet](https://pub.dev/documentation/polariscope_ui/l
 ## Shared behaviour
 
 - **Keyboard and focus.** The focus goes into the sheet as it opens, and back to where it was as it closes. Tab goes through the actions, Enter or Space runs one, and Escape closes the sheet.
-- **Screen readers.** Each action is read as a button with its words, Cancel too. The page behind is left out until the sheet closes.
+- **Screen readers.** Each action is read as a button with its label, Cancel too. The page behind is left out until the sheet closes.
 - **Direction and type.** The actions follow the reading direction. Long words wrap, so name an action in two or three.

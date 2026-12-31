@@ -8,9 +8,9 @@ Like the console of a cloud service: a dark bar at the top, white panels with ro
 
 ## What it changes
 
-- Button shape: rounded → pills
+- Button shape: Rounded → Pills
 - Heading typeface: Geist → Open Sans
-- Icon line width: 1.8 px → 2 px
+- Icon line width: 1.75 px → 2 px
 
 ## Its code
 

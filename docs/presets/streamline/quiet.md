@@ -7,8 +7,8 @@ Satin chrome with soft reflections.
 
 ## What it changes
 
-- Chrome: mirror → satin
-- Reflection: 50% → 30%
+- Chrome: Mirror → Satin
+- Reflection: 50% → 33%
 - Lamp glow: 100% → 60%
 
 ## Its code

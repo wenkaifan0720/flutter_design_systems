@@ -13,8 +13,6 @@ Package: [`spectrum_ui`](https://pub.dev/packages/spectrum_ui), added with `flut
 
 ## Compare budget shares
 
-Point at a part to pick it. The other parts fade.
-
 ```dart
 import 'package:spectrum_ui/spectrum_ui.dart';
 

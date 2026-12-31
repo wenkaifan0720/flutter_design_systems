@@ -13,7 +13,7 @@ Package: [`northern_lights_ui`](https://pub.dev/packages/northern_lights_ui), ad
 
 ## Browse result pages
 
-The current page lights up. On a narrow screen fewer page numbers show, so the buttons stay on one line.
+In a narrow space it shows fewer pages, so that the buttons stay on one line.
 
 ```dart
 import 'package:northern_lights_ui/northern_lights_ui.dart';

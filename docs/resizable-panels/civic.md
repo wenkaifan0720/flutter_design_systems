@@ -13,7 +13,7 @@ Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pu
 
 ## Resize the panes
 
-Tab reaches the divider; the left and right arrows move it. On a phone the panes show one at a time, with a back link to the first.
+On a phone it shows one pane at a time, with a link back to the first.
 
 ```dart
 import 'package:civic_ui/civic_ui.dart';
@@ -56,4 +56,4 @@ API: [CivicSplitView](https://pub.dev/documentation/civic_ui/latest/civic_ui/Civ
 
 - **Keyboard and focus.** The divider is a Tab stop. The arrow keys move it by a step. Enter folds the first pane away and brings it back.
 - **Screen readers.** The divider is read as a slider, with a name and its value.
-- **Direction and type.** The first pane stands at the reading start, on the right in right-to-left text.
+- **Direction and type.** The first pane is at the reading start, on the right in right-to-left text.

@@ -7,7 +7,7 @@ Greys in place of the rainbow colours. Outlines and a press still show.
 
 ## What it changes
 
-- Colour: 60% → 0%
+- Colour: 55% → None
 - Rainbows when pressed: 2.4 → 0.4
 
 ## Its code

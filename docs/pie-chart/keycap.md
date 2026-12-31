@@ -13,8 +13,6 @@ Package: [`keycap_ui`](https://pub.dev/packages/keycap_ui), added with `flutter 
 
 ## Compare budget shares
 
-Read each category’s amount in the chart summary.
-
 ```dart
 import 'package:keycap_ui/keycap_ui.dart';
 

@@ -13,8 +13,6 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Choose how to save
 
-`HologramSplitButton.primary` is the dense projection for a screen's main action.
-
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 
@@ -73,6 +71,6 @@ API: [HologramSplitButton](https://pub.dev/documentation/hologram_ui/latest/holo
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Enter or Space runs the action. Down opens the menu from either half, the arrow keys go through it, and Escape closes it. The focus goes back to the half that opened it.
-- **Screen readers.** The two halves are read apart: the action by its words, and the other as the button of a menu.
-- **Direction and type.** The half with the menu stands at the reading end.
+- **Keyboard and focus.** Enter or Space runs the action. In most design systems Down opens the menu from either half. The arrow keys go through it, and Escape closes it. The focus goes back to the half that opened it.
+- **Screen readers.** The two halves are read apart: the action by its label, and the other as the button of a menu.
+- **Direction and type.** The half with the menu is at the reading end.

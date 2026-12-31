@@ -13,8 +13,6 @@ Package: [`one_design_ui`](https://pub.dev/packages/one_design_ui), added with `
 
 ## Compare budget shares
 
-Point at a part to read it. The other parts step back.
-
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';
 

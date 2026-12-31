@@ -13,8 +13,6 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Choose a price range
 
-Each knob is a Tab stop: the arrow keys step it, Page Up and Page Down move a tenth of the range, Home and End go to the ends. The knobs never cross.
-
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 
@@ -57,8 +55,6 @@ void main() => runApp(
 ```
 
 ## Show bars above the track
-
-Each knob is a Tab stop: the arrow keys step it, Page Up and Page Down move a tenth of the range, Home and End go to the ends. The knobs never cross.
 
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
@@ -164,4 +160,4 @@ API: [HologramRangeSlider](https://pub.dev/documentation/hologram_ui/latest/holo
 
 - **Keyboard and focus.** Each end is a Tab stop, and the arrow keys move it by a step.
 - **Screen readers.** Each end is read with a name and its value. Give the value words where a number says too little, such as "40 euros".
-- **Direction and type.** The lowest value stands at the reading start, on the right in right-to-left text.
+- **Direction and type.** The lowest value is at the reading start, on the right in right-to-left text.

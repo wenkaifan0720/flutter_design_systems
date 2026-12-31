@@ -13,8 +13,6 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Explain a bookmark
 
-It shows on hover, on keyboard focus and on a long press, and Escape hides it.
-
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 

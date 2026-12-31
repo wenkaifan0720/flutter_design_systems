@@ -7,11 +7,11 @@ Like a PC of the 1990s: square buttons with a double bevel on a teal desktop, an
 
 ## What it changes
 
-- Title bar: pinstripes → band
-- Title position: centred → at the start
-- Window buttons: boxes → buttons
-- Bevel: soft → hard
-- Scroll arrows: none → split
+- Title bar: Pinstripes → Solid
+- Title position: Centred → At the start
+- Window buttons: Boxes → Buttons
+- Bevel: Soft → Chiselled
+- Scroll arrows: None → Split
 
 ## Its code
 

@@ -14,8 +14,6 @@ Package: [`northern_lights_ui`](https://pub.dev/packages/northern_lights_ui), ad
 
 ## Sync a folder
 
-Light moves round the ring. With Reduce Motion it stays in one place.
-
 ```dart
 import 'package:northern_lights_ui/northern_lights_ui.dart';
 
@@ -60,4 +58,5 @@ API: [AuroraSpinner](https://pub.dev/documentation/northern_lights_ui/latest/nor
 
 - **Keyboard and focus.** It takes no focus.
 - **Screen readers.** Give it a name that says what is under way. With a value it is read as a percentage, without one as loading.
+- **Motion.** With Reduce Motion it stands still.
 - **Direction and type.** Where the wait is longer than a moment, put words beside it. They follow the reading direction and the text size.

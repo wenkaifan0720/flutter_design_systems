@@ -63,4 +63,4 @@ API: [StudioAppBar](https://pub.dev/documentation/studio_ui/latest/studio_ui/Stu
 
 - **Keyboard and focus.** The bar takes no focus of its own. Its actions are Tab stops, in reading order.
 - **Screen readers.** Give every action that only shows an icon a name: the name is what is read.
-- **Direction and type.** The actions stand at the reading end, so they change sides in right-to-left text. At 200% text they share the width with the title: keep the title short and the actions few.
+- **Direction and type.** The actions are at the reading end, so they change sides in right-to-left text. At 200% text they share the width with the title: keep the title short and the actions few.

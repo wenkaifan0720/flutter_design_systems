@@ -11,8 +11,8 @@ Milky glass: nothing behind it has a sharp edge.
 - Blurs the page: 100% → 200%
 - Milkiness: 0% → 60%
 - Shadow: 100% → 80%
-- Rim: a fine bright line → a soft glow
-- Under a finger: stretches → keeps its shape
+- Rim: A fine bright line → A soft glow
+- Under a finger: Stretches → Keeps its shape
 
 ## Its code
 

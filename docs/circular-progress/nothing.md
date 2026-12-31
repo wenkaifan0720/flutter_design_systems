@@ -14,8 +14,6 @@ Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui), added with `flutte
 
 ## Sync a folder
 
-Nine dots light up in turn. With Reduce Motion they stand still.
-
 ```dart
 import 'package:nothing_ui/nothing_ui.dart';
 
@@ -60,4 +58,5 @@ API: [NothingSpinner](https://pub.dev/documentation/nothing_ui/latest/nothing_ui
 
 - **Keyboard and focus.** It takes no focus.
 - **Screen readers.** Give it a name that says what is under way. With a value it is read as a percentage, without one as loading.
+- **Motion.** With Reduce Motion it stands still.
 - **Direction and type.** Where the wait is longer than a moment, put words beside it. They follow the reading direction and the text size.

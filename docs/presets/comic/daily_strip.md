@@ -7,12 +7,12 @@ Thin lines, shade drawn with lines, a small shadow, small corners and compact co
 
 ## What it changes
 
-- Corner radius: square → 4 px
+- Corner radius: 0 px → 4 px
 - Outline: 2.5 px → 2 px
-- Pen: technical → nib
+- Pen: Technical → Nib
 - Dot spacing: 9 px → 5 px
 - Shadow: 100% → 60%
-- Focus: pop → ring
+- Focus: Pop → Ring
 
 ## Its code
 

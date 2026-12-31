@@ -65,4 +65,4 @@ API: [PolariscopeBadge](https://pub.dev/documentation/polariscope_ui/latest/pola
 
 - **Keyboard and focus.** A badge takes no focus. The control it stands on does.
 - **Screen readers.** Where a number alone says too little, give the badge words, such as "3 unread".
-- **Direction and type.** The badge stands at the end of its control, so it changes sides in right-to-left text.
+- **Direction and type.** The badge is at the end of its control, so it changes sides in right-to-left text.

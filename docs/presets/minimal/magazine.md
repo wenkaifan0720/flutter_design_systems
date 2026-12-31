@@ -8,10 +8,11 @@ Like a printed page: large headings in Bodoni Moda, square corners, a lot of spa
 
 ## What it changes
 
-- Corner radius: 8 px → square
+- Corner radius: 8 px → 0 px
+- Shadows: On → Off
 - Heading typeface: Geist → Bodoni Moda
-- Control size: standard → roomy
-- Icon line width: 1.8 px → 1.5 px
+- Control size: Standard → Roomy
+- Icon line width: 1.75 px → 1.5 px
 
 ## Its code
 

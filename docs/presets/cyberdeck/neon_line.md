@@ -7,10 +7,10 @@ Like neon tubes in dark mode: glowing edges, brackets at the corners of cards, a
 
 ## What it changes
 
-- Grid: lines → hex
-- Line style: solid → glow
-- Selected: filled → underlined
-- Control size: standard → roomy
+- Grid: Lines → Hex
+- Line style: Solid → Glow
+- Selected: Filled → Underlined
+- Control size: Standard → Roomy
 
 ## Its code
 

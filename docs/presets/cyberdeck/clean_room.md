@@ -7,12 +7,12 @@ Square corners, thicker lines and no patterns over the page.
 
 ## What it changes
 
-- Corner cut: 10 px → square
-- Grid: lines → none
+- Corner cut: 10 px → None
+- Grid: Lines → None
 - Outline width: 1 px → 1.5 px
-- Selected: filled → in brackets
-- Focus: pips → outline
-- Hazard stripes: on → off
+- Decoration: Full → Plain
+- Selected: Filled → In brackets
+- Focus: Pips → Outline
 
 ## Its code
 

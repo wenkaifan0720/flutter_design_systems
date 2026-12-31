@@ -7,8 +7,8 @@ Rounded frames, round brackets, a cursor like a bar and more space between lines
 
 ## What it changes
 
-- Corners: square → rounded
-- Cursor: block → bar
+- Box lines: Light → Rounded
+- Cursor: Block → Bar
 - Line height: 24 px → 26 px
 
 ## Its code

@@ -13,8 +13,6 @@ Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `
 
 ## Compare budget shares
 
-Picking a slice lights the lamp behind it and prints its share in the middle. The arrow keys move the pick.
-
 ```dart
 import 'package:streamline_ui/streamline_ui.dart';
 

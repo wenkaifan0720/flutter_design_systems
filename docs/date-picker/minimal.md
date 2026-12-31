@@ -14,8 +14,6 @@ Package: [`minimal_ui`](https://pub.dev/packages/minimal_ui), added with `flutte
 
 ## Set a due date
 
-After opening the field, Tab past the month controls into the day grid. Move with the arrows and press Enter to apply the date.
-
 ```dart
 import 'package:minimal_ui/minimal_ui.dart';
 
@@ -72,6 +70,6 @@ API: [MinimalDatePicker](https://pub.dev/documentation/minimal_ui/latest/minimal
 
 ## Shared behaviour
 
-- **Keyboard and focus.** In a calendar the days are one Tab stop: the arrow keys go by a day or a week, Page Up and Page Down by a month, and Enter chooses. In a field each part of the date is a stop: type its digits, or step it with Up and Down.
+- **Keyboard and focus.** In most design systems the days of a calendar are one Tab stop: the arrow keys go by a day or a week, Page Up and Page Down by a month, and Enter chooses. In a field with parts each part is a stop: type its digits, or in most design systems step it with Up and Down.
 - **Screen readers.** A day is read as its whole date. In a field each part is read with its name and value, and a date outside `firstDate` and `lastDate` as not valid.
 - **Direction and type.** The parts of a date stand in the order of the reader’s language. In right-to-left text the calendar runs from the right.

@@ -8,8 +8,8 @@ Like toy bricks: small round corners and a short black shadow, on a page in a pa
 
 ## What it changes
 
-- Corner radius: square → 5 px
-- Lettering: capitals → as written
+- Corner radius: 0 px → 5 px
+- Lettering: Capitals → As written
 
 ## Its code
 

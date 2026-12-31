@@ -13,8 +13,6 @@ Package: [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `
 
 ## Read live captions
 
-New words fade in where they stand.
-
 ```dart
 import 'dart:async';
 import 'dart:math';

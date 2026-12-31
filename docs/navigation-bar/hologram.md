@@ -14,7 +14,7 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Switch destinations
 
-`HologramScaffold` shows its places as this bar on a phone, a rail on a tablet and a sidebar on a desktop.
+`HologramScaffold` shows this bar on a phone, a rail on a tablet and a sidebar on a desktop.
 
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
@@ -74,4 +74,4 @@ API: [HologramNavigationBar](https://pub.dev/documentation/hologram_ui/latest/ho
 
 - **Keyboard and focus.** In an app shell the bar is one Tab stop: the arrow keys go along it, and Enter or Space opens a place. A bar on its own has a stop for each place in most design systems.
 - **Screen readers.** Each place is read with its label and whether it is open.
-- **Direction and type.** The first place stands at the reading start. Keep labels to a word: at 200% text they share the width of a phone.
+- **Direction and type.** The first place is at the reading start. Keep labels to a word: at 200% text they share the width of a phone.

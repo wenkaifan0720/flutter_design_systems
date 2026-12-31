@@ -9,11 +9,11 @@ Like a code review: lists in boxes with a grey header, an orange line under the 
 ## What it changes
 
 - Corner radius: 8 px → 6 px
-- Main button: the accent → green
-- Delete button: red → red text
-- Tag shape: rounded → pills
-- Control size: standard → compact
-- Icon line width: 1.8 px → 1.5 px
+- Main button: The accent → Green
+- Delete button: Red → Red text
+- Tag shape: Rounded → Pills
+- Control size: Standard → Compact
+- Icon line width: 1.75 px → 1.5 px
 
 ## Its code
 

@@ -14,8 +14,6 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 
 ## Choose a sort order
 
-The button turns into its menu and back. Move through the items with the arrow keys, press Enter to choose one and Escape to close the menu.
-
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';
 
@@ -87,6 +85,6 @@ API: [HyperMenu](https://pub.dev/documentation/hyper_design_ui/latest/hyper_desi
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Enter or Space opens the menu. Up and Down go through it, a letter goes to the next command that begins with it, Enter runs one, and Escape closes the menu. The focus goes back to the button.
-- **Screen readers.** Each command is read with its words. Name the button by what the menu is for.
+- **Keyboard and focus.** Enter or Space opens the menu. Up and Down go through it, Enter runs a command, and Escape closes the menu. The focus goes back to the button. In some design systems a letter goes to the next command that begins with it.
+- **Screen readers.** Each command is read with its label. Name the button by what the menu is for.
 - **Direction and type.** The menu begins at the reading start of its button, and takes the side with room.

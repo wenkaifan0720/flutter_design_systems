@@ -14,8 +14,6 @@ Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter 
 
 ## Tag a draft
 
-Type Ho in the empty field, press Down and then Enter to add Home. Press Backspace twice to focus and remove the last tag.
-
 ```dart
 import 'package:ledger_ui/ledger_ui.dart';
 
@@ -69,6 +67,6 @@ API: [LedgerMultiSelect](https://pub.dev/documentation/ledger_ui/latest/ledger_u
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The focus stays in the field. Typing narrows the list, and Enter adds the marked answer. Backspace in the empty field goes to the answers, and once more removes one.
+- **Keyboard and focus.** In most design systems the focus stays in the field: typing narrows the list, and Enter adds the marked answer. Backspace in the empty field goes to the answers, and once more removes one. In the others the list is one of rows to check, without typing.
 - **Screen readers.** Each answer is read with its name and can be removed.
 - **Direction and type.** The answers run from the reading start and take more lines as they are added.

@@ -14,7 +14,7 @@ Package: [`retro_desktop_ui`](https://pub.dev/packages/retro_desktop_ui), added 
 
 ## Confirm a save
 
-Retro Desktop shows one notice window at a time. Saving again replaces the previous confirmation.
+Retro Desktop shows one toast at a time: a new one takes the place of the one before.
 
 ```dart
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
@@ -56,6 +56,6 @@ API: [showRetroDesktopSnackBar](https://pub.dev/documentation/retro_desktop_ui/l
 
 ## Shared behaviour
 
-- **Keyboard and focus.** A toast doesn’t take the focus. F6 goes to the newest one, and Escape there closes it and goes back. A toast waits while the pointer or the focus is on it.
+- **Keyboard and focus.** A toast doesn’t take the focus. In most design systems F6 goes to the newest one, and Escape there closes it and goes back. A toast waits while the pointer or the focus is on it.
 - **Screen readers.** Its words are read out as it appears. What it offers, such as Undo, has to be possible elsewhere too.
 - **Direction and type.** Its words follow the reading direction and wrap.

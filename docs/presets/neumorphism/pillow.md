@@ -8,11 +8,11 @@ Soft and round: buttons, chips and fields with round ends, wide soft shadows, ta
 ## What it changes
 
 - Corner radius: 12 px → 18 px
-- Control size: standard → roomy
+- Control size: Standard → Roomy
 - Depth: 100% → 110%
-- Surface: as each component has it → convex
-- Softness: 100% → 140%
-- Shadow strength: 100% → 90%
+- Surface: As each component has it → Convex
+- Softness: 100% → 135%
+- Shadow strength: 100% → 95%
 
 ## Its code
 

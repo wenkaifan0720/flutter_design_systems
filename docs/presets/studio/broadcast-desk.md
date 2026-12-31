@@ -7,11 +7,12 @@ Like a desk in a radio station: blue-grey metal, amber light, a glowing display,
 
 ## What it changes
 
-- Labels: printed → engraved
-- Lamps: round → square
-- Knob mark: line → dot
+- Display: Glass → Tubes
+- Keys: Cap → Mechanical
+- Labels: Printed → Engraved
+- Lamps: Round → Square
+- Knob mark: Line → Dot
 - Button travel: 100% → 130%
-- Control size: standard → compact
 
 ## Its code
 

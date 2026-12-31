@@ -13,8 +13,6 @@ Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive
 
 ## Check room capacity
 
-The caption gives the number of places used and the total capacity.
-
 ```dart
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
@@ -59,8 +57,6 @@ void main() => runApp(
 ```
 
 ## Show what uses the storage
-
-The caption gives the number of places used and the total capacity.
 
 ```dart
 import 'package:material_expressive_ui/material_expressive_ui.dart';

@@ -14,7 +14,7 @@ Package: [`one_design_ui`](https://pub.dev/packages/one_design_ui), added with `
 
 ## Sync a folder
 
-Four dots go round, one of them green. With Reduce Motion they stand still. Once the end is known, OneProgressRing shows how far it has come.
+When it is known how much is left, use a `OneProgressRing`.
 
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';
@@ -78,4 +78,5 @@ API: [OneSpinner](https://pub.dev/documentation/one_design_ui/latest/one_design_
 
 - **Keyboard and focus.** It takes no focus.
 - **Screen readers.** Give it a name that says what is under way. With a value it is read as a percentage, without one as loading.
+- **Motion.** With Reduce Motion it stands still.
 - **Direction and type.** Where the wait is longer than a moment, put words beside it. They follow the reading direction and the text size.

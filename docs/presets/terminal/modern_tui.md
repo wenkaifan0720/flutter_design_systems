@@ -7,7 +7,7 @@ Like today’s terminal apps: solid buttons without brackets, round switches and
 
 ## What it changes
 
-- Cursor: block → bar
+- Cursor: Block → Bar
 
 ## Its code
 

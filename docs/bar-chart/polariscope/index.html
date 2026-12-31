@@ -8,12 +8,12 @@
   <title>Bar chart in Polariscope · Flutter Design Systems</title>
   <meta name="description" content="A bar chart compares amounts by the length of their bars.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=5c73357846444">
+  <link rel="stylesheet" href="../../site.css?v=fdde93a662fe7">
   <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
-  <script defer src="../../adjust.js?v=ee8de3212dc8e"></script>
+  <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="bar-chart" data-default-look="ant" data-fixed-look="" data-build="6e18f08fa2a2">
+<body tabindex="-1" data-root="../../" data-page="bar-chart" data-default-look="ant" data-fixed-look="" data-build="ef5a474460f5">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -58,7 +58,7 @@
   <div class="section-title"><h2>Compare monthly orders</h2><a class="permalink" href="#compare-quarters" aria-label="Link to Compare monthly orders">#</a></div>
   <p>Compare orders in the first and second quarters. The second month has the most orders in the first quarter and the fewest in the second.</p>
 
-  <p class="keyboard-note">The picked value loads the plot&#39;s plate, so its stress shows round the point; the readout rises beside it. Arrow keys move the pick.</p>
+  <p class="keyboard-note" hidden></p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Compare monthly orders example">
       <button type="button" role="tab" id="compare-quarters-preview-tab" aria-selected="true" aria-controls="compare-quarters-preview">Preview</button>
@@ -141,9 +141,9 @@
   <dl><div><dt><code>series</code></dt><dd>The series.</dd></div><div><dt><code>categories</code></dt><dd>The categories, in order.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>format<wbr>Y</code></dt><dd>Writes a value.</dd></div><div><dt><code>height</code></dt><dd>Its height.</dd></div><div><dt><code>on<wbr>Active<wbr>Point<wbr>Changed</code></dt><dd>Called with the picked bar, or with null when none is picked any more.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
-<li><strong>Keyboard and focus.</strong> The chart is one Tab stop. Left and Right go from point to point, Up and Down from one series to the other, and Home and End to the first and the last point. Escape lets the point go.</li>
-<li><strong>Screen readers.</strong> Give the chart a name. It is read with a summary of its data, then with the point that is picked. &quot;Show data table&quot; opens the values as a table.</li>
-<li><strong>Direction and type.</strong> In right-to-left text the values run from the right, and Left and Right follow them. At 200% text the labels on the axes grow.</li>
+<li><strong>Keyboard and focus.</strong> The chart is one Tab stop. Left and Right go from bar to bar, Up and Down from one series to the other, and Home and End to the first and the last bar. In a chart with horizontal bars the arrow keys change places. Escape lets the bar go.</li>
+<li><strong>Screen readers.</strong> Give the chart a name. It is read with a summary of its data, then with the point that is picked. In most design systems an action, &quot;Show data table&quot;, opens the values as a table.</li>
+<li><strong>Direction and type.</strong> In right-to-left text the values run from the right, and Left and Right follow them. The labels on the axes grow with larger text.</li>
 </ul>
 <a href="https://pub.dev/packages/ui_core">Read the ui_core documentation <span aria-hidden="true">↗</span></a></section>
 

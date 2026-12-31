@@ -61,5 +61,5 @@ API: [PixelChip](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/
 ## Shared behaviour
 
 - **Keyboard and focus.** Each chip is a Tab stop. Enter or Space chooses it, and a second press lets it go.
-- **Screen readers.** A chip is read with its words and whether it is chosen. If it filters a list, say in words what is left of the list.
+- **Screen readers.** A chip is read with its label and whether it is chosen. If it filters a list, say in words what is left of the list.
 - **Direction and type.** The chips run from the reading start and wrap onto more lines.

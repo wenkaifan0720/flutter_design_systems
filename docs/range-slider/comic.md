@@ -13,8 +13,6 @@ Package: [`comic_ui`](https://pub.dev/packages/comic_ui), added with `flutter pu
 
 ## Choose a price range
 
-The sentence below the range gives both price endpoints.
-
 ```dart
 import 'package:comic_ui/comic_ui.dart';
 
@@ -56,8 +54,6 @@ void main() => runApp(
 ```
 
 ## Show bars above the track
-
-The sentence below the range gives both price endpoints.
 
 ```dart
 import 'package:comic_ui/comic_ui.dart';
@@ -155,4 +151,4 @@ API: [ComicRangeSlider](https://pub.dev/documentation/comic_ui/latest/comic_ui/C
 
 - **Keyboard and focus.** Each end is a Tab stop, and the arrow keys move it by a step.
 - **Screen readers.** Each end is read with a name and its value. Give the value words where a number says too little, such as "40 euros".
-- **Direction and type.** The lowest value stands at the reading start, on the right in right-to-left text.
+- **Direction and type.** The lowest value is at the reading start, on the right in right-to-left text.

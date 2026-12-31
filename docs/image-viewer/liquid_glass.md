@@ -13,7 +13,7 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Open a photo
 
-A tap takes the bars away and leaves the picture alone on black. `showGlassImageViewer` opens the viewer from a button of your own and takes your own buttons for its bar.
+A tap hides the bars and leaves the picture alone on black. `showGlassImageViewer` opens the viewer from a button of your own and takes your own buttons for its bar.
 
 ```dart
 import 'package:flutter/widgets.dart';

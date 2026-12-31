@@ -14,7 +14,7 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 
 ## Read sharing details
 
-Over a picture a popover is glass. Press Escape or tap outside it to close it.
+Over a picture a popover is glass.
 
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';

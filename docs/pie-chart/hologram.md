@@ -13,8 +13,6 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Compare budget shares
 
-With the chart focused, the arrow keys step from share to share, Home and End go to the first and last; Escape lets go.
-
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 

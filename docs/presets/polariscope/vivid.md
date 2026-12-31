@@ -7,7 +7,7 @@ The most colour: a press goes through many bands, from yellow to pale green and 
 
 ## What it changes
 
-- Colour: 60% → 100%
+- Colour: 55% → 100%
 - Coloured area: 60% → 100%
 - Rainbows when pressed: 2.4 → 5
 - Movement: 0% → 100%

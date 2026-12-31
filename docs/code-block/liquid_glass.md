@@ -13,7 +13,7 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Review a change
 
-On an iPhone, an iPad and a Mac the code is in the system’s own fixed-width font. For a browser, name one your app ships in `style`.
+On an iPhone, an iPad and a Mac the code is in the system’s own monospaced font. For a browser, name one your app ships in `style`.
 
 ```dart
 import 'package:flutter/widgets.dart';

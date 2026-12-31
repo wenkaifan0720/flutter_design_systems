@@ -7,11 +7,12 @@ Brushed aluminium: grey panels, small corners, no ornament and one accent colour
 
 ## What it changes
 
-- Chrome: mirror → satin
+- Corner radius: 22 px → 10 px
+- Chrome rim: 3 px → 1.4 px
+- Chrome: Mirror → Satin
 - Reflection: 50% → 0%
 - Lamp glow: 100% → 40%
-- Ornament: on → off
-- Main colour: #ae2529 → #c63f0a
+- Ornament: On → Off
 
 ## Its code
 

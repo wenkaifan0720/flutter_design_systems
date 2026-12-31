@@ -14,8 +14,6 @@ Package: [`one_design_ui`](https://pub.dev/packages/one_design_ui), added with `
 
 ## Review an order
 
-Finished steps have a check, and the current step has the accent.
-
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';
 
@@ -68,4 +66,4 @@ API: [OneStepProgress](https://pub.dev/documentation/one_design_ui/latest/one_de
 
 - **Keyboard and focus.** It takes no focus where it only shows how far one is.
 - **Screen readers.** The steps are read with their names. Say the current one in the heading of the page as well.
-- **Direction and type.** The first step stands at the reading start.
+- **Direction and type.** The first step is at the reading start.

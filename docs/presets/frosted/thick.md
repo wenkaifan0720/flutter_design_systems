@@ -7,9 +7,9 @@ Thick glass with a fine grain and a soft edge, and tall controls that stand out 
 
 ## What it changes
 
-- Corner radius: 10 px → 13 px
-- Glass: regular → thick
-- Grain: 0% → 10%
+- Corner radius: 10 px → 12.5 px
+- Glass: Regular → Thick
+- Grain: 0% → 6%
 - Rim: 100% → 60%
 
 ## Its code

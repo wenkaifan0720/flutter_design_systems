@@ -14,7 +14,7 @@ Package: [`spectrum_ui`](https://pub.dev/packages/spectrum_ui), added with `flut
 
 ## Show a connection change
 
-A screen reader says a negative alert by itself when it appears.
+A screen reader reads a negative alert as soon as it appears.
 
 ```dart
 import 'package:spectrum_ui/spectrum_ui.dart';

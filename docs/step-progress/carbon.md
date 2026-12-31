@@ -74,4 +74,4 @@ API: [CarbonStepProgress](https://pub.dev/documentation/carbon_ui/latest/carbon_
 
 - **Keyboard and focus.** It takes no focus where it only shows how far one is.
 - **Screen readers.** The steps are read with their names. Say the current one in the heading of the page as well.
-- **Direction and type.** The first step stands at the reading start.
+- **Direction and type.** The first step is at the reading start.

@@ -14,7 +14,7 @@ Package: [`neumorphism_ui`](https://pub.dev/packages/neumorphism_ui), added with
 
 ## Read a message
 
-Neumorphism takes the pressed row’s title as its accessible name. This example keeps the read status in the title so it is also spoken.
+A screen reader reads the title of a row that can be pressed, so the example keeps the state of the message in it.
 
 ```dart
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -67,4 +67,4 @@ API: [NeumorphicListTile](https://pub.dev/documentation/neumorphism_ui/latest/ne
 
 - **Keyboard and focus.** The row is one Tab stop. A control at its end, such as a switch, is another.
 - **Screen readers.** The words of the row are read together, then a control at its end with a name of its own.
-- **Direction and type.** What stands at the start and at the end changes sides in right-to-left text. The row grows with larger text.
+- **Direction and type.** What is at the start and at the end changes sides in right-to-left text. The row grows with larger text.

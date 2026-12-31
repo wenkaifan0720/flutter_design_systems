@@ -14,8 +14,6 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Browse folders
 
-Up and Down move between rows, Home and End to the first and last. Right opens a branch and Left closes it (mirrored right to left); Enter opens or closes it, Space chooses it.
-
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 

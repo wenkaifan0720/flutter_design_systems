@@ -14,7 +14,7 @@ Package: [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `
 
 ## Sync a folder
 
-Use `AntSpin` where nobody knows how long it takes, and `AntProgress.circle` where the share is known.
+Use `AntSpin` when nobody knows how long it takes, and `AntProgress.circle` when the share is known.
 
 ```dart
 import 'package:ant_design_ui/ant_design_ui.dart';
@@ -73,4 +73,5 @@ API: [AntProgress.circle](https://pub.dev/documentation/ant_design_ui/latest/ant
 
 - **Keyboard and focus.** It takes no focus.
 - **Screen readers.** Give it a name that says what is under way. With a value it is read as a percentage, without one as loading.
+- **Motion.** With Reduce Motion it stands still.
 - **Direction and type.** Where the wait is longer than a moment, put words beside it. They follow the reading direction and the text size.

@@ -8,7 +8,7 @@ Package: [`spectrum_ui`](https://pub.dev/packages/spectrum_ui), added with `flut
 
 ## Attach a file
 
-Files that are dropped come from a package of your choice; the zone shows the state you give it.
+To take files that people drop, use a package of your choice; the area shows the state you give it.
 
 ```dart
 import 'package:spectrum_ui/spectrum_ui.dart';

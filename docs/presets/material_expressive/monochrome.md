@@ -7,8 +7,9 @@ Only black, white and greys, with small square corners, headings in Jost and bla
 
 ## What it changes
 
+- Scheme variant: Tonal spot → Monochrome
 - Corner radius: 12 px → 8 px
-- Motion: expressive → standard
+- Motion scheme: Expressive → Standard
 - Heading typeface: Roboto Flex → Jost
 
 ## Its code

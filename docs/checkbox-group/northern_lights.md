@@ -93,6 +93,6 @@ API: [AuroraCheckboxGroup](https://pub.dev/documentation/northern_lights_ui/late
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Each box is its own Tab stop, the select-all box first; Space checks or clears the focused box.
-- **Screen readers.** The group reads its legend, then its help or error, and is marked invalid while the error shows. Each box reads its label and checked state; the select-all box reads mixed while only some boxes are checked.
-- **Direction and type.** Boxes sit at the start of their labels and move to the right in right-to-left text. At 200% text long labels wrap beside their box.
+- **Keyboard and focus.** Each box is a Tab stop, the one for all of them first. Space checks or clears it.
+- **Screen readers.** The group is read with its question and its help or error. Each box is read with its label and whether it is checked, and the one for all as mixed while only some are.
+- **Direction and type.** Each box is at the start of its label, on the right in right-to-left text. Long labels wrap beside it.

@@ -14,8 +14,6 @@ Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pu
 
 ## Choose a quantity
 
-Type the number, or use the up and down arrows while the box has the focus.
-
 ```dart
 import 'package:civic_ui/civic_ui.dart';
 
@@ -67,6 +65,6 @@ API: [CivicNumberField](https://pub.dev/documentation/civic_ui/latest/civic_ui/C
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The field is one Tab stop. Up and Down change the number by a step. In most design systems Page Up and Page Down change it by a larger one.
+- **Keyboard and focus.** In most design systems the field is one Tab stop; in the others its buttons are stops too. Up and Down change the number by a step. In most design systems Page Up and Page Down change it by a larger one.
 - **Screen readers.** It is read with its label and its number, which a screen reader can raise and lower.
 - **Direction and type.** The number is written with the digits and signs of the reader’s language.

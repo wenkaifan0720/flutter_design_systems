@@ -64,5 +64,5 @@ API: [TermCheckbox](https://pub.dev/documentation/terminal_ui/latest/terminal_ui
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab reaches the box, and Space checks or clears it.
-- **Screen readers.** The box is read with its words and whether it is checked.
-- **Direction and type.** The box stands at the start of its words, on the right in right-to-left text. Long words wrap beside it.
+- **Screen readers.** The box is read with its label and whether it is checked.
+- **Direction and type.** The box is at the start of its label, on the right in right-to-left text. Long labels wrap beside it.

@@ -65,5 +65,5 @@ API: [CivicSectionHeader](https://pub.dev/documentation/civic_ui/latest/civic_ui
 ## Shared behaviour
 
 - **Keyboard and focus.** The heading takes no focus. An action beside it is a Tab stop.
-- **Screen readers.** It is read as a heading, so people can go from section to section.
-- **Direction and type.** The heading stands at the reading start and an action at the end.
+- **Screen readers.** In most design systems it is read as a heading, so people can go from section to section.
+- **Direction and type.** The heading is at the reading start and an action at the end.

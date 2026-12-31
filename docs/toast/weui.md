@@ -14,7 +14,7 @@ Package: [`we_design_ui`](https://pub.dev/packages/we_design_ui), added with `fl
 
 ## Confirm a save
 
-It is a dark block in the middle of the window, with a sign over its words.
+It is a dark box in the middle of the window, with an icon above the text.
 
 ```dart
 import 'package:we_design_ui/we_design_ui.dart';
@@ -67,6 +67,6 @@ API: [showWeToast](https://pub.dev/documentation/we_design_ui/latest/we_design_u
 
 ## Shared behaviour
 
-- **Keyboard and focus.** A toast doesn’t take the focus. F6 goes to the newest one, and Escape there closes it and goes back. A toast waits while the pointer or the focus is on it.
+- **Keyboard and focus.** A toast doesn’t take the focus. In most design systems F6 goes to the newest one, and Escape there closes it and goes back. A toast waits while the pointer or the focus is on it.
 - **Screen readers.** Its words are read out as it appears. What it offers, such as Undo, has to be possible elsewhere too.
 - **Direction and type.** Its words follow the reading direction and wrap.

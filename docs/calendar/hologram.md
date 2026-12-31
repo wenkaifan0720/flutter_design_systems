@@ -12,8 +12,6 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Choose a day on the calendar
 
-With the days focused, the arrows move the day, Home and End go to the week's ends, Page Up and Page Down turn the month (with Shift, the year), and Enter or Space chooses it.
-
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 

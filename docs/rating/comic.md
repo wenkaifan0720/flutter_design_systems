@@ -13,6 +13,8 @@ Package: [`comic_ui`](https://pub.dev/packages/comic_ui), added with `flutter pu
 
 ## Rate a guide
 
+Each star is a Tab stop, and Enter or Space sets the rating.
+
 ```dart
 import 'package:comic_ui/comic_ui.dart';
 
@@ -57,6 +59,6 @@ API: [ComicRating](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicR
 
 ## Shared behaviour
 
-- **Keyboard and focus.** It is one Tab stop in most design systems. The arrow keys change it by a step, Home clears it, End gives the most, and a digit gives that many.
+- **Keyboard and focus.** In most design systems it is one Tab stop: the arrow keys change it by a step, Home clears it, End gives the most, and a digit gives that many. In the others each mark is a stop.
 - **Screen readers.** It is read with its value, such as "Rating, 3 of 5". One that only shows a rating is read as text.
 - **Direction and type.** The marks run from the reading start.

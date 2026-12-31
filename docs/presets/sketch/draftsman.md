@@ -7,10 +7,10 @@ Like a technical drawing: thin steady lines on squared paper, square corners, cr
 
 ## What it changes
 
-- Line thickness: 100% → 80%
-- Line wobble: 100% → 30%
-- Fill: hatched → cross-hatched
-- Paper: plain → grid
+- Line thickness: 100% → 75%
+- Line wobble: 100% → 35%
+- Fill: Hatched → Cross-hatched
+- Paper: Plain → Grid
 - Button height: 44 px → 36 px
 - Lines past a corner: 100% → 0%
 

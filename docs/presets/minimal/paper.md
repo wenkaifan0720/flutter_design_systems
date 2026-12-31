@@ -8,8 +8,8 @@ A cream page with terracotta as the accent, round corners, tall controls, and sp
 ## What it changes
 
 - Corner radius: 8 px → 12 px
-- Control size: standard → large
-- Between rows: a line → space
+- Control size: Standard → Large
+- Between rows: A line → Space
 
 ## Its code
 

@@ -13,8 +13,6 @@ Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui), added with `flutte
 
 ## Name a project
 
-With an error the edge turns red and the message shows under the field.
-
 ```dart
 import 'package:nothing_ui/nothing_ui.dart';
 
@@ -61,4 +59,4 @@ API: [NothingTextField](https://pub.dev/documentation/nothing_ui/latest/nothing_
 
 - **Keyboard and focus.** The focus stays in the field as the message under it changes. When a form is sent with mistakes, the focus goes to the first field that is wrong.
 - **Screen readers.** The field is read with its label, its help and its error.
-- **Direction and type.** Label, help and error stand at the reading start and wrap.
+- **Direction and type.** Label, help and error are at the reading start and wrap.

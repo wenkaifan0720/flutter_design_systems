@@ -14,8 +14,6 @@ The code and the parameters below are those of [Ant Design](https://wenkaifan072
 
 ## Read draft details
 
-Escape closes the dialog, and the focus returns to the button that opened it.
-
 ```dart
 import 'package:ant_design_ui/ant_design_ui.dart';
 

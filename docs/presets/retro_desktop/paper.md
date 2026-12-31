@@ -7,7 +7,7 @@ Softer: warm paper colours with terracotta, rounder corners, plain title bars, o
 
 ## What it changes
 
-- Title bar: pinstripes → plain
+- Title bar: Pinstripes → Plain
 - Bevel width: 1 px → 2 px
 
 ## Its code

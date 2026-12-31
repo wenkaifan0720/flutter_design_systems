@@ -13,7 +13,7 @@ Package: [`we_design_ui`](https://pub.dev/packages/we_design_ui), added with `fl
 
 ## Browse result pages
 
-Where there is little room it leaves out the pages far from the open one.
+In a narrow space it shows fewer pages, so that the buttons stay on one line.
 
 ```dart
 import 'package:we_design_ui/we_design_ui.dart';

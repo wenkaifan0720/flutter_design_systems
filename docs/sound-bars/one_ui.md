@@ -13,8 +13,6 @@ Package: [`one_design_ui`](https://pub.dev/packages/one_design_ui), added with `
 
 ## Play a voice message
 
-The part that has played is in the accent, the rest is grey.
-
 ```dart
 import 'dart:async';
 
@@ -115,6 +113,6 @@ API: [OneSoundBars](https://pub.dev/documentation/one_design_ui/latest/one_desig
 ## Shared behaviour
 
 - **Keyboard and focus.** The bars are one Tab stop. The arrow keys move through the message; Home and End go to its start and its end.
-- **Screen readers.** It is a slider named "Voice message" that says the time played and the whole length.
-- **Motion.** The bars take their new size at once with Reduce Motion.
+- **Screen readers.** They are read as a slider, "Voice message", with the time played and the whole length.
+- **Motion.** With Reduce Motion the bars change their size at once.
 - **Direction and type.** In right-to-left text the message plays from the right. As many bars are drawn as fit the width.

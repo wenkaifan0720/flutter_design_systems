@@ -13,8 +13,6 @@ Package: [`we_design_ui`](https://pub.dev/packages/we_design_ui), added with `fl
 
 ## Read live captions
 
-New words fade in where they stand.
-
 ```dart
 import 'dart:async';
 import 'dart:math';

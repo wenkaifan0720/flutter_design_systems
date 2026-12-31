@@ -8,9 +8,9 @@ Black and white, with square corners, solid bars and no glass.
 ## What it changes
 
 - Corner radius: 100% → 0%
-- Navigation bar: floating → fixed
-- Glass: clear → solid
-- Pressed: sinks and tilts → stays
+- Navigation bar: Floating → Fixed
+- Glass: Clear → Solid
+- Pressed: Sinks and tilts → Stays
 
 ## Its code
 

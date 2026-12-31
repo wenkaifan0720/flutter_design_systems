@@ -75,4 +75,4 @@ API: [CarbonPasswordField](https://pub.dev/documentation/carbon_ui/latest/carbon
 
 - **Keyboard and focus.** The button that shows the password is a Tab stop after the field. The caret keeps its place as the words are shown and hidden.
 - **Screen readers.** It is read as a password field, and its letters aren’t while they are hidden. The button is read by what it does.
-- **Direction and type.** The button stands at the reading end of the field.
+- **Direction and type.** The button is at the reading end of the field.

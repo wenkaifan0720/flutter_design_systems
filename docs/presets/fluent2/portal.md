@@ -8,8 +8,8 @@ For a company’s customers, in green: very round corners, tall controls and fil
 ## What it changes
 
 - Corner radius: 4 px → 8 px
-- Control size: standard → roomy
-- Filled icons: when selected → always
+- Control size: Standard → Roomy
+- Filled icons: When selected → Always
 
 ## Its code
 

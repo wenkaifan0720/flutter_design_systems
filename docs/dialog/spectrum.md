@@ -14,8 +14,6 @@ Package: [`spectrum_ui`](https://pub.dev/packages/spectrum_ui), added with `flut
 
 ## Read draft details
 
-Escape closes the dialog, and the focus returns to the button that opened it.
-
 ```dart
 import 'package:spectrum_ui/spectrum_ui.dart';
 

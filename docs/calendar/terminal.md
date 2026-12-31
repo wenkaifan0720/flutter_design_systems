@@ -12,8 +12,6 @@ Package: [`terminal_ui`](https://pub.dev/packages/terminal_ui), added with `flut
 
 ## Choose a day on the calendar
 
-The day grid takes one tab stop. Move by a day with the arrows, select with Enter, and change months with Page Up or Page Down.
-
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';
 

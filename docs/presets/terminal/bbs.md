@@ -7,10 +7,10 @@ Drawn with plain keyboard characters (ASCII): angle brackets, bars made of # and
 
 ## What it changes
 
-- Cursor: block → underline
+- Box lines: Light → ASCII
+- Cursor: Block → Underline
 - Text size: 15 px → 16 px
 - Line height: 24 px → 22 px
-- Box characters: lines → +
 
 ## Its code
 

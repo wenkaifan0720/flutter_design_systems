@@ -7,9 +7,9 @@ Square corners, thicker lines, plum as the accent and filled icons.
 
 ## What it changes
 
-- Corner radius: 4 px → square
+- Corner radius: 4 px → 0 px
 - Outline: 1 px → 2 px
-- Filled icons: when selected → always
+- Filled icons: When selected → Always
 
 ## Its code
 

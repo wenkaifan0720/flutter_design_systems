@@ -7,9 +7,9 @@ Like an old monitor: one glowing colour on black in dark mode, and printer paper
 
 ## What it changes
 
-- Line width: 1 px → 2 px
+- Box lines: Light → Heavy
 - Text size: 15 px → 16 px
-- Glow: 0% → 20%
+- Tube: Off → Subtle in dark mode
 
 ## Its code
 

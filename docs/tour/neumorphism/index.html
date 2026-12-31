@@ -8,12 +8,12 @@
   <title>Tour in Neumorphism · Flutter Design Systems</title>
   <meta name="description" content="A tour leads people through a screen, one part at a time.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=5c73357846444">
+  <link rel="stylesheet" href="../../site.css?v=fdde93a662fe7">
   <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
-  <script defer src="../../adjust.js?v=ee8de3212dc8e"></script>
+  <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="tour" data-default-look="ant" data-fixed-look="" data-build="6e18f08fa2a2">
+<body tabindex="-1" data-root="../../" data-page="tour" data-default-look="ant" data-fixed-look="" data-build="ef5a474460f5">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -149,9 +149,9 @@
   <dl><div><dt><code>steps</code></dt><dd>The steps, in order.</dd></div><div><dt><code>step</code></dt><dd>The index of the step that shows; null shows no tour.</dd></div><div><dt><code>on<wbr>Step<wbr>Changed</code></dt><dd>Called with the index of the step to show, or with null when the tour ends.</dd></div><div><dt><code>on<wbr>Finish</code></dt><dd>Called when the tour ends with &quot;Done&quot; on the last step.</dd></div><div><dt><code>on<wbr>Skip</code></dt><dd>Called when the tour ends with &quot;Skip&quot; or Escape.</dd></div><div><dt><code>width</code></dt><dd>The largest width of a step.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
-<li><strong>Keyboard and focus.</strong> Focus moves into the card, on Next; Tab stays inside the card until the tour ends, then focus returns to where it was. Escape skips the tour.</li>
-<li><strong>Screen readers.</strong> Each step is announced with its title and its place, such as &quot;Search, Step 1 of 3&quot;; the screen behind the card is hidden until the tour ends.</li>
-<li><strong>Direction and type.</strong> In right-to-left text the card mirrors its place beside the target. At 200% text the card grows and stays inside the screen, flipping to the other side of a target when there is no room.</li>
+<li><strong>Keyboard and focus.</strong> The focus goes into the card, to Next, and Tab stays inside. Escape ends the tour, and the focus goes back to where it was.</li>
+<li><strong>Screen readers.</strong> Each step is read with its title and its place, such as &quot;Search, Step 1 of 3&quot;. What is behind the card isn’t read until the tour ends.</li>
+<li><strong>Direction and type.</strong> The card takes the side of its target that has room, and grows with larger text.</li>
 </ul>
 <a href="https://pub.dev/packages/ui_core">Read the ui_core documentation <span aria-hidden="true">↗</span></a></section>
 

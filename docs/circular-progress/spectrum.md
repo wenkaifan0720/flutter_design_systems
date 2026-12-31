@@ -14,8 +14,6 @@ Package: [`spectrum_ui`](https://pub.dev/packages/spectrum_ui), added with `flut
 
 ## Sync a folder
 
-With Reduce Motion the ring stands still.
-
 ```dart
 import 'package:spectrum_ui/spectrum_ui.dart';
 
@@ -62,4 +60,5 @@ API: [SpectrumProgressCircle](https://pub.dev/documentation/spectrum_ui/latest/s
 
 - **Keyboard and focus.** It takes no focus.
 - **Screen readers.** Give it a name that says what is under way. With a value it is read as a percentage, without one as loading.
+- **Motion.** With Reduce Motion it stands still.
 - **Direction and type.** Where the wait is longer than a moment, put words beside it. They follow the reading direction and the text size.

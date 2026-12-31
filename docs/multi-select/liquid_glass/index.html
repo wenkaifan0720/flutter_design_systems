@@ -8,12 +8,12 @@
   <title>Multi-select in Liquid Glass · Flutter Design Systems</title>
   <meta name="description" content="A multi-select is a field that holds several answers from a list.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=5c73357846444">
+  <link rel="stylesheet" href="../../site.css?v=fdde93a662fe7">
   <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
-  <script defer src="../../adjust.js?v=ee8de3212dc8e"></script>
+  <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="multi-select" data-default-look="ant" data-fixed-look="" data-build="6e18f08fa2a2">
+<body tabindex="-1" data-root="../../" data-page="multi-select" data-default-look="ant" data-fixed-look="" data-build="ef5a474460f5">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -126,7 +126,7 @@
   <dl><div><dt><code>values</code></dt><dd>The values chosen, in order.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the new list when a tag is added or removed; null: it can&#39;t be used, and is faint.</dd></div><div><dt><code>options</code></dt><dd>What typing suggests, less what is chosen: those whose words contain what is typed.</dd></div><div><dt><code>on<wbr>Create</code></dt><dd>Makes a value of words typed that no suggestion is, or null to refuse them; when null only suggestions are taken.</dd></div><div><dt><code>label<wbr>Of</code></dt><dd>A value&#39;s words, on its tag and in the list.</dd></div><div><dt><code>hint<wbr>Text</code></dt><dd>Words shown while there are no tags and nothing is typed.</dd></div><div><dt><code>max<wbr>Tags</code></dt><dd>The most tags it takes; null for no limit.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
-<li><strong>Keyboard and focus.</strong> The focus stays in the field. Typing narrows the list, and Enter adds the marked answer. Backspace in the empty field goes to the answers, and once more removes one.</li>
+<li><strong>Keyboard and focus.</strong> In most design systems the focus stays in the field: typing narrows the list, and Enter adds the marked answer. Backspace in the empty field goes to the answers, and once more removes one. In the others the list is one of rows to check, without typing.</li>
 <li><strong>Screen readers.</strong> Each answer is read with its name and can be removed.</li>
 <li><strong>Direction and type.</strong> The answers run from the reading start and take more lines as they are added.</li>
 </ul>

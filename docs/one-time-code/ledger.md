@@ -13,8 +13,6 @@ Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter 
 
 ## Enter a code
 
-Enter the four digits in a single editable field.
-
 ```dart
 import 'package:ledger_ui/ledger_ui.dart';
 

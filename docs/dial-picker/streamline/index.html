@@ -8,12 +8,12 @@
   <title>Dial picker in Streamline · Flutter Design Systems</title>
   <meta name="description" content="A dial picker sets a number by turning a knob, as on a thermostat.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=5c73357846444">
+  <link rel="stylesheet" href="../../site.css?v=fdde93a662fe7">
   <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
-  <script defer src="../../adjust.js?v=ee8de3212dc8e"></script>
+  <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="dial-picker" data-default-look="ant" data-fixed-look="" data-build="6e18f08fa2a2">
+<body tabindex="-1" data-root="../../" data-page="dial-picker" data-default-look="ant" data-fixed-look="" data-build="ef5a474460f5">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -115,9 +115,9 @@
   <dl><div><dt><code>value</code></dt><dd>The value it points to.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with each new value; null disables it.</dd></div><div><dt><code>min</code></dt><dd>The least value.</dd></div><div><dt><code>max</code></dt><dd>The largest value.</dd></div><div><dt><code>step</code></dt><dd>The distance between two values it can have, from <code>min</code> on.</dd></div><div><dt><code>tick<wbr>Count</code></dt><dd>About how many numbers the scale has.</dd></div><div><dt><code>size</code></dt><dd>The width and height.</dd></div><div><dt><code>format</code></dt><dd>Writes a value for the scale, for the box below and for a screen reader.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>on<wbr>Change<wbr>Start</code></dt><dd>Called when a drag or a key begins to change the value.</dd></div><div><dt><code>on<wbr>Change<wbr>End</code></dt><dd>Called when a drag ends, or after a key changed the value.</dd></div><div><dt><code>focus<wbr>Node</code></dt><dd>The focus node; null creates one.</dd></div><div><dt><code>autofocus</code></dt><dd>Whether it takes the focus when it first appears.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
-<li><strong>Keyboard and focus.</strong> The dial is one Tab stop. Arrow keys move one step, Page Up and Page Down a larger step, Home and End to the ends.</li>
-<li><strong>Screen readers.</strong> The dial is a slider: its name, its value as the page writes it, such as &quot;21.5 °C&quot;, and increase and decrease actions.</li>
-<li><strong>Direction and type.</strong> In right-to-left text the arc turns the other way, rising from the right. At 200% text the value in the middle scales down to fit.</li>
+<li><strong>Keyboard and focus.</strong> The dial is one Tab stop. The arrow keys go one step, Page Up and Page Down a larger one, and Home and End to the ends.</li>
+<li><strong>Screen readers.</strong> It is read as a slider, with its name and its value as your app writes it, such as &quot;21.5 °C&quot;.</li>
+<li><strong>Direction and type.</strong> In most design systems the arc runs from the right in right-to-left text. The value in the middle gets smaller where it doesn’t fit.</li>
 </ul>
 <a href="https://pub.dev/packages/ui_core">Read the ui_core documentation <span aria-hidden="true">↗</span></a></section>
 

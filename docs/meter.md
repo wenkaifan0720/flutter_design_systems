@@ -13,7 +13,7 @@ The code and the parameters below are those of [Ant Design](https://wenkaifan072
 
 ## Check room capacity
 
-Use `AntMeter` for the parts of one whole and `AntProgress` for a single share.
+Use `AntMeter` for the shares of one whole and `AntProgress` for a single share.
 
 ```dart
 import 'package:ant_design_ui/ant_design_ui.dart';
@@ -60,7 +60,7 @@ void main() => runApp(
 
 ## Show what uses the storage
 
-Use `AntMeter` for the parts of one whole and `AntProgress` for a single share.
+Use `AntMeter` for the shares of one whole and `AntProgress` for a single share.
 
 ```dart
 import 'package:ant_design_ui/ant_design_ui.dart';

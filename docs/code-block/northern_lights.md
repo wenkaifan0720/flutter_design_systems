@@ -13,7 +13,7 @@ Package: [`northern_lights_ui`](https://pub.dev/packages/northern_lights_ui), ad
 
 ## Review a change
 
-The code is set in Geist Mono, which comes with the package. A font family in `style` replaces it.
+The code is in Geist Mono, which comes with the package. A font family in `style` replaces it.
 
 ```dart
 import 'package:northern_lights_ui/northern_lights_ui.dart';

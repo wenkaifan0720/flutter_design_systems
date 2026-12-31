@@ -13,8 +13,6 @@ Package: [`spectrum_ui`](https://pub.dev/packages/spectrum_ui), added with `flut
 
 ## Read live captions
 
-New words fade in where they stand.
-
 ```dart
 import 'dart:async';
 import 'dart:math';

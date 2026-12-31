@@ -14,7 +14,7 @@ Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `
 
 ## Tag a draft
 
-Each row is a push-latch: a press, Space or Enter flips it and the list stays open; Escape or a press outside closes it.
+A press on a row checks or clears it, and the list stays open until Escape or a press outside.
 
 ```dart
 import 'package:streamline_ui/streamline_ui.dart';
@@ -77,6 +77,6 @@ API: [StreamlineMultiSelect](https://pub.dev/documentation/streamline_ui/latest/
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The focus stays in the field. Typing narrows the list, and Enter adds the marked answer. Backspace in the empty field goes to the answers, and once more removes one.
+- **Keyboard and focus.** In most design systems the focus stays in the field: typing narrows the list, and Enter adds the marked answer. Backspace in the empty field goes to the answers, and once more removes one. In the others the list is one of rows to check, without typing.
 - **Screen readers.** Each answer is read with its name and can be removed.
 - **Direction and type.** The answers run from the reading start and take more lines as they are added.

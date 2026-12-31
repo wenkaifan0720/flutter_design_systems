@@ -14,8 +14,6 @@ Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pu
 
 ## Inspect a file
 
-The focus moves into the sheet as it opens; Escape or Close shuts it and the focus goes back to File details.
-
 ```dart
 import 'package:civic_ui/civic_ui.dart';
 

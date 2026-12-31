@@ -9,7 +9,7 @@ Like a newspaper: only the colours of ink and paper, with double lines and a sha
 
 - Outline: 2 px → 3 px
 - Shadow: 4 px → 6 px
-- Shadow fill: solid → dotted
+- Shadow fill: Solid → Dotted
 
 ## Its code
 

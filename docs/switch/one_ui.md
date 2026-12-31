@@ -13,7 +13,7 @@ Package: [`one_design_ui`](https://pub.dev/packages/one_design_ui), added with `
 
 ## Set reminders
 
-A switch that is on has the accent. A finger can also drag the knob.
+A finger can also drag the knob.
 
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';
@@ -63,5 +63,5 @@ API: [OneSwitch](https://pub.dev/documentation/one_design_ui/latest/one_design_u
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab reaches it, and Space turns it on or off.
-- **Screen readers.** It is read with its words and whether it is on.
+- **Screen readers.** It is read with its label and whether it is on.
 - **Direction and type.** In right-to-left text on and off change sides.

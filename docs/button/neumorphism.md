@@ -65,5 +65,5 @@ API: [NeumorphicButton](https://pub.dev/documentation/neumorphism_ui/latest/neum
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab moves the focus to a button that is on. Enter or Space presses it. One that is off is passed over.
-- **Screen readers.** A button is read with its words, and as dimmed while it is off. Give one that only shows an icon a name.
+- **Screen readers.** A button is read with its label, and as dimmed while it is off. Give one that only shows an icon a name.
 - **Direction and type.** Buttons in a row follow the reading direction. At larger text sizes they can wrap onto lines of their own.

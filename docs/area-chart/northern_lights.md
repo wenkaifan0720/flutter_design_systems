@@ -13,8 +13,6 @@ Package: [`northern_lights_ui`](https://pub.dev/packages/northern_lights_ui), ad
 
 ## Track cumulative spending
 
-Point at the chart to pick a point: the line lights up there and its value shows beside it. The arrow keys move from point to point.
-
 ```dart
 import 'package:northern_lights_ui/northern_lights_ui.dart';
 
@@ -85,5 +83,5 @@ API: [AuroraAreaChart](https://pub.dev/documentation/northern_lights_ui/latest/n
 ## Shared behaviour
 
 - **Keyboard and focus.** The chart is one Tab stop. Left and Right go from point to point, Up and Down from one series to the other, and Home and End to the first and the last point. Escape lets the point go.
-- **Screen readers.** Give the chart a name. It is read with a summary of its data, then with the point that is picked. "Show data table" opens the values as a table.
-- **Direction and type.** In right-to-left text the values run from the right, and Left and Right follow them. At 200% text the labels on the axes grow.
+- **Screen readers.** Give the chart a name. It is read with a summary of its data, then with the point that is picked. In most design systems an action, "Show data table", opens the values as a table.
+- **Direction and type.** In right-to-left text the values run from the right, and Left and Right follow them. The labels on the axes grow with larger text.

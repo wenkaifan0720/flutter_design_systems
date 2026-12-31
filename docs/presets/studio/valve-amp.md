@@ -7,8 +7,8 @@ Like a valve amplifier: cream metal between wooden sides, large knobs and switch
 
 ## What it changes
 
-- Panel: brushed → stippled
-- Knobs: round → chicken-head
+- Panel: Brushed → Stippled
+- Knobs: Round → Chicken-head
 
 ## Its code
 

@@ -7,10 +7,10 @@ For work: a plain background, compact controls, smaller corners, one typeface an
 
 ## What it changes
 
-- Corner radius: 10 px → 8 px
-- Glass: regular → thin
-- Background: light → one colour
-- Control size: standard → compact
+- Corner radius: 10 px → 7.5 px
+- Glass: Regular → Thin
+- Background: Dawn → Plain
+- Control size: Standard → Compact
 - Heading typeface: Bricolage Grotesque → DM Sans
 
 ## Its code

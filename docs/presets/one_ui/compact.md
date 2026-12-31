@@ -9,7 +9,7 @@ Smaller corners, no empty space above the titles, and a bar that is fixed to the
 
 - Corner radius: 100% → 60%
 - Space above a title: 100% → 0%
-- Navigation bar: floating → fixed
+- Navigation bar: Floating → Fixed
 
 ## Its code
 

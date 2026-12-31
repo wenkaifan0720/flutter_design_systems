@@ -8,9 +8,9 @@ Corners half as round, lower controls and a bar that is fixed to the bottom edge
 ## What it changes
 
 - Corner radius: 100% → 50%
-- Control size: standard → compact
-- Navigation bar: floating → fixed
-- Pressed: sinks and tilts → stays
+- Control size: Standard → Compact
+- Navigation bar: Floating → Fixed
+- Pressed: Sinks and tilts → Stays
 
 ## Its code
 

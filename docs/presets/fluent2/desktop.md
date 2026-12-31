@@ -7,7 +7,7 @@ Like a Windows app: the Windows typeface, a deeper blue, smaller corners and com
 
 ## What it changes
 
-- Control size: standard → compact
+- Control size: Standard → Compact
 - Typeface: Fluent2 Text → Segoe UI Variable Text
 - Based on: Fluent on the web → Windows
 

@@ -14,7 +14,7 @@ Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui), added with `flutte
 
 ## Pin a note
 
-A card with `onTap` shrinks a little while it is pressed.
+A card with `onTap` gets a little smaller while it is pressed.
 
 ```dart
 import 'package:nothing_ui/nothing_ui.dart';

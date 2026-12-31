@@ -74,4 +74,4 @@ API: [ApplianceTimeline](https://pub.dev/documentation/appliance_ui/latest/appli
 
 - **Keyboard and focus.** It takes no focus. Only controls in its entries do.
 - **Screen readers.** The entries are read in order, each with its time.
-- **Direction and type.** The line stands at the reading start. The entries keep their order from top to bottom.
+- **Direction and type.** The line is at the reading start. The entries keep their order from top to bottom.

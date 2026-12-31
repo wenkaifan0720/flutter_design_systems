@@ -8,7 +8,7 @@ Package: [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `
 
 ## Attach a file
 
-Files that are dropped come from a package of your choice; the zone shows the state you give it.
+To take files that people drop, use a package of your choice; the area shows the state you give it.
 
 ```dart
 import 'package:ant_design_ui/ant_design_ui.dart';

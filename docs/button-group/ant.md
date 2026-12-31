@@ -14,7 +14,7 @@ Package: [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `
 
 ## Adjust zoom
 
-Fields can stand in it too: a select, a text field and the button that sends them.
+It can also join a select, a text field and the button that sends them.
 
 ```dart
 import 'package:ant_design_ui/ant_design_ui.dart';
@@ -68,6 +68,6 @@ API: [AntCompact](https://pub.dev/documentation/ant_design_ui/latest/ant_design_
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab reaches the group. In some design systems the arrow keys then go from button to button, in others Tab does. Enter or Space presses the one with the focus.
+- **Keyboard and focus.** In most design systems Tab goes from button to button. In the others the group is one Tab stop, and the arrow keys do. Enter or Space presses the one with the focus.
 - **Screen readers.** Each button is read with a name of its own. Give one that only shows a sign, such as a plus, a name too.
-- **Direction and type.** The first button stands at the reading start, on the right in right-to-left text.
+- **Direction and type.** The first button is at the reading start, on the right in right-to-left text.

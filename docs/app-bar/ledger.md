@@ -14,7 +14,7 @@ Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter 
 
 ## Save a note from the app bar
 
-On a phone, the root bar shows the app title from the surrounding preview. The desktop masthead shows Notes.
+On the first page of a phone, the bar shows the name of the app in place of the title.
 
 ```dart
 import 'package:ledger_ui/ledger_ui.dart';
@@ -66,4 +66,4 @@ API: [LedgerTopBar](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/Led
 
 - **Keyboard and focus.** The bar takes no focus of its own. Its actions are Tab stops, in reading order.
 - **Screen readers.** Give every action that only shows an icon a name: the name is what is read.
-- **Direction and type.** The actions stand at the reading end, so they change sides in right-to-left text. At 200% text they share the width with the title: keep the title short and the actions few.
+- **Direction and type.** The actions are at the reading end, so they change sides in right-to-left text. At 200% text they share the width with the title: keep the title short and the actions few.

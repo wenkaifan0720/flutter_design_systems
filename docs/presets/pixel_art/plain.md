@@ -7,7 +7,9 @@ Flat shapes and outlines, without shading or light.
 
 ## What it changes
 
-- Shading: bands and bevels → none
+- Key height: 2 → Flat
+- Card height: 2 → Flat
+- Shading: On → Off
 
 ## Its code
 

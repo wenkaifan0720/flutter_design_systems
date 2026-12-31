@@ -8,12 +8,12 @@
   <title>Multi-select in Fluent · Flutter Design Systems</title>
   <meta name="description" content="A multi-select is a field that holds several answers from a list.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=5c73357846444">
+  <link rel="stylesheet" href="../../site.css?v=fdde93a662fe7">
   <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
-  <script defer src="../../adjust.js?v=ee8de3212dc8e"></script>
+  <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="multi-select" data-default-look="ant" data-fixed-look="" data-build="6e18f08fa2a2">
+<body tabindex="-1" data-root="../../" data-page="multi-select" data-default-look="ant" data-fixed-look="" data-build="ef5a474460f5">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -128,7 +128,7 @@
   <dl><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader; when null, the surrounding form field&#39;s label.</dd></div><div><dt><code>options</code></dt><dd>The options, in order.</dd></div><div><dt><code>selected</code></dt><dd>The values of the chosen options, in the order they were chosen.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the new values; null disables the field.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
-<li><strong>Keyboard and focus.</strong> The focus stays in the field. Typing narrows the list, and Enter adds the marked answer. Backspace in the empty field goes to the answers, and once more removes one.</li>
+<li><strong>Keyboard and focus.</strong> In most design systems the focus stays in the field: typing narrows the list, and Enter adds the marked answer. Backspace in the empty field goes to the answers, and once more removes one. In the others the list is one of rows to check, without typing.</li>
 <li><strong>Screen readers.</strong> Each answer is read with its name and can be removed.</li>
 <li><strong>Direction and type.</strong> The answers run from the reading start and take more lines as they are added.</li>
 </ul>

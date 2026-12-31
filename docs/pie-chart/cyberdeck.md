@@ -13,8 +13,6 @@ Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `fl
 
 ## Compare budget shares
 
-Read each category’s amount in the chart summary.
-
 ```dart
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 

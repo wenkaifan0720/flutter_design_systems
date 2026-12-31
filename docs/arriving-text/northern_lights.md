@@ -13,8 +13,6 @@ Package: [`northern_lights_ui`](https://pub.dev/packages/northern_lights_ui), ad
 
 ## Read live captions
 
-New words arrive in the colours of the light and turn to the colour of the text.
-
 ```dart
 import 'dart:async';
 import 'dart:math';

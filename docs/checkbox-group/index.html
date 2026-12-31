@@ -8,12 +8,12 @@
   <title>Checkbox group · Flutter Design Systems</title>
   <meta name="description" content="A checkbox group is one question with several answers, any number of which can be chosen.">
   <link rel="icon" href="../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../site.css?v=5c73357846444">
+  <link rel="stylesheet" href="../site.css?v=fdde93a662fe7">
   <script defer src="../navigation.js?v=b5486eb6c7248"></script>
-  <script defer src="../adjust.js?v=ee8de3212dc8e"></script>
+  <script defer src="../adjust.js?v=dbed349097072"></script>
   <script defer src="../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../" data-page="checkbox-group" data-default-look="ant" data-fixed-look="" data-build="6e18f08fa2a2">
+<body tabindex="-1" data-root="../" data-page="checkbox-group" data-default-look="ant" data-fixed-look="" data-build="ef5a474460f5">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -132,9 +132,9 @@
   <dl><div><dt><code>options</code></dt><dd>The options, in order.</dd></div><div><dt><code>label<wbr>Of</code></dt><dd>The label of an option.</dd></div><div><dt><code>value</code></dt><dd>The checked options.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the checked options; null disables all of them.</dd></div><div><dt><code>is<wbr>Enabled</code></dt><dd>Whether an option can be selected; all can when null.</dd></div><div><dt><code>direction</code></dt><dd>Whether the checkboxes are in a row or below each other.</dd></div><div><dt><code>label<wbr>Text</code></dt><dd>The label.</dd></div><div><dt><code>helper<wbr>Text</code></dt><dd>The help text under it.</dd></div><div><dt><code>error<wbr>Text</code></dt><dd>The error text, shown instead of <code>helperText</code>; null when there is no error.</dd></div><div><dt><code>required</code></dt><dd>Whether at least one must be checked.</dd></div><div><dt><code>select<wbr>All<wbr>Label</code></dt><dd>The label of a checkbox above the others that checks or clears all of them; null for none.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
-<li><strong>Keyboard and focus.</strong> Each box is its own Tab stop, the select-all box first; Space checks or clears the focused box.</li>
-<li><strong>Screen readers.</strong> The group reads its legend, then its help or error, and is marked invalid while the error shows. Each box reads its label and checked state; the select-all box reads mixed while only some boxes are checked.</li>
-<li><strong>Direction and type.</strong> Boxes sit at the start of their labels and move to the right in right-to-left text. At 200% text long labels wrap beside their box.</li>
+<li><strong>Keyboard and focus.</strong> Each box is a Tab stop, the one for all of them first. Space checks or clears it.</li>
+<li><strong>Screen readers.</strong> The group is read with its question and its help or error. Each box is read with its label and whether it is checked, and the one for all as mixed while only some are.</li>
+<li><strong>Direction and type.</strong> Each box is at the start of its label, on the right in right-to-left text. Long labels wrap beside it.</li>
 </ul>
 <a href="https://pub.dev/packages/ui_core">Read the ui_core documentation <span aria-hidden="true">↗</span></a></section>
 

@@ -68,5 +68,5 @@ API: [PixelSegmentedButton](https://pub.dev/documentation/pixel_art_ui/latest/pi
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab reaches the control. In most design systems it is one stop, and the arrow keys choose another option.
-- **Screen readers.** Each option is read with its words and whether it is chosen.
+- **Screen readers.** Each option is read with its label and whether it is chosen.
 - **Direction and type.** The options run from the reading start. They share one width, so keep their words short.

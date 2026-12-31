@@ -13,7 +13,7 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Name a project
 
-As in an iOS form, a field lies plain in its section’s card, named by the header above it; help or a fault goes in the footer.
+As in an iOS form, a field is a row in the card of its section and gets its name from the header above. Help and errors go in the footer.
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -83,4 +83,4 @@ API: [GlassTextField](https://pub.dev/documentation/liquid_glass_design_ui/lates
 
 - **Keyboard and focus.** The focus stays in the field as the message under it changes. When a form is sent with mistakes, the focus goes to the first field that is wrong.
 - **Screen readers.** The field is read with its label, its help and its error.
-- **Direction and type.** Label, help and error stand at the reading start and wrap.
+- **Direction and type.** Label, help and error are at the reading start and wrap.

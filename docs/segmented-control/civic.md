@@ -14,8 +14,6 @@ Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pu
 
 ## Choose a reporting period
 
-Tab reaches the chosen answer; the arrow keys move to the next and choose it.
-
 ```dart
 import 'package:civic_ui/civic_ui.dart';
 
@@ -67,5 +65,5 @@ API: [CivicSegmentedControl](https://pub.dev/documentation/civic_ui/latest/civic
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab reaches the control. In most design systems it is one stop, and the arrow keys choose another option.
-- **Screen readers.** Each option is read with its words and whether it is chosen.
+- **Screen readers.** Each option is read with its label and whether it is chosen.
 - **Direction and type.** The options run from the reading start. They share one width, so keep their words short.

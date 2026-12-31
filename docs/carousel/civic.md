@@ -14,8 +14,6 @@ Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pu
 
 ## Browse the rooms
 
-The Previous and Next buttons under the slides move one at a time, so no one has to drag.
-
 ```dart
 import 'package:civic_ui/civic_ui.dart';
 
@@ -102,7 +100,7 @@ API: [CivicCarousel](https://pub.dev/documentation/civic_ui/latest/civic_ui/Civi
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The slides are one Tab stop: the arrow keys turn them, Home and End go to the ends. Buttons and dots, where a design system shows them, are stops of their own.
+- **Keyboard and focus.** In most design systems the slides are one Tab stop: the arrow keys turn them, Home and End go to the first and the last. Buttons and dots, where a design system shows them, are stops of their own.
 - **Screen readers.** Each slide is read with its place, such as "Slide 2 of 5". Give every slide something to read: a picture needs a description.
 - **Motion.** Slides that turn by themselves wait under a pointer or the keyboard, and stand still with Reduce Motion.
 - **Direction and type.** In right-to-left text the next slide comes from the left.

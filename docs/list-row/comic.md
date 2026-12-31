@@ -14,7 +14,7 @@ Package: [`comic_ui`](https://pub.dev/packages/comic_ui), added with `flutter pu
 
 ## Read a message
 
-Comic uses the row’s title as its default accessible name. The example supplies label so a screen reader also gets the updated read status.
+A screen reader reads the title. The example sets `label` as well, so that it also reads whether the message is read.
 
 ```dart
 import 'package:comic_ui/comic_ui.dart';
@@ -69,4 +69,4 @@ API: [ComicListTile](https://pub.dev/documentation/comic_ui/latest/comic_ui/Comi
 
 - **Keyboard and focus.** The row is one Tab stop. A control at its end, such as a switch, is another.
 - **Screen readers.** The words of the row are read together, then a control at its end with a name of its own.
-- **Direction and type.** What stands at the start and at the end changes sides in right-to-left text. The row grows with larger text.
+- **Direction and type.** What is at the start and at the end changes sides in right-to-left text. The row grows with larger text.

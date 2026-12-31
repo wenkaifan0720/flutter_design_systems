@@ -13,7 +13,7 @@ Package: [`spectrum_ui`](https://pub.dev/packages/spectrum_ui), added with `flut
 
 ## Book a date range
 
-Both days can be typed, or chosen in the calendar behind the button at the end.
+Both days can be typed, or chosen in the calendar that the button at the end opens.
 
 ```dart
 import 'package:spectrum_ui/spectrum_ui.dart';
@@ -66,7 +66,7 @@ void main() => runApp(
 
 ## Choose a period by its name
 
-Both days can be typed, or chosen in the calendar behind the button at the end.
+Both days can be typed, or chosen in the calendar that the button at the end opens.
 
 ```dart
 import 'package:spectrum_ui/spectrum_ui.dart';
@@ -145,6 +145,6 @@ API: [SpectrumDateRangePicker](https://pub.dev/documentation/spectrum_ui/latest/
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The days are one Tab stop. The arrow keys go by a day or a week, also over the end of a month, and Page Up and Page Down by a month. Enter chooses the first day, then the last.
+- **Keyboard and focus.** In most design systems the days are one Tab stop. The arrow keys go by a day or a week, also over the end of a month, and Page Up and Page Down by a month. Enter chooses the first day, then the last.
 - **Screen readers.** Each day is read as its whole date, with whether it is chosen.
 - **Direction and type.** In right-to-left text the weeks run from the right, and the range with them.

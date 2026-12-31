@@ -13,8 +13,6 @@ Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pu
 
 ## Choose a price range
 
-Tab reaches each end in turn; the arrow keys move it a step.
-
 ```dart
 import 'package:civic_ui/civic_ui.dart';
 
@@ -46,8 +44,6 @@ void main() => runApp(
 ```
 
 ## Show bars above the track
-
-Tab reaches each end in turn; the arrow keys move it a step.
 
 ```dart
 import 'package:civic_ui/civic_ui.dart';
@@ -146,4 +142,4 @@ API: [CivicRangeSlider](https://pub.dev/documentation/civic_ui/latest/civic_ui/C
 
 - **Keyboard and focus.** Each end is a Tab stop, and the arrow keys move it by a step.
 - **Screen readers.** Each end is read with a name and its value. Give the value words where a number says too little, such as "40 euros".
-- **Direction and type.** The lowest value stands at the reading start, on the right in right-to-left text.
+- **Direction and type.** The lowest value is at the reading start, on the right in right-to-left text.

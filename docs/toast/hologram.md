@@ -14,8 +14,6 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Confirm a save
 
-A screen reader hears the toast as it comes; hovering or focusing it holds it.
-
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 
@@ -65,6 +63,6 @@ API: [showHologramToast](https://pub.dev/documentation/hologram_ui/latest/hologr
 
 ## Shared behaviour
 
-- **Keyboard and focus.** A toast doesn’t take the focus. F6 goes to the newest one, and Escape there closes it and goes back. A toast waits while the pointer or the focus is on it.
+- **Keyboard and focus.** A toast doesn’t take the focus. In most design systems F6 goes to the newest one, and Escape there closes it and goes back. A toast waits while the pointer or the focus is on it.
 - **Screen readers.** Its words are read out as it appears. What it offers, such as Undo, has to be possible elsewhere too.
 - **Direction and type.** Its words follow the reading direction and wrap.

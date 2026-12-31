@@ -14,8 +14,6 @@ Package: [`spectrum_ui`](https://pub.dev/packages/spectrum_ui), added with `flut
 
 ## Watch an upload
 
-The states are told apart by their shape and not only by colour.
-
 ```dart
 import 'dart:async';
 

@@ -67,4 +67,4 @@ API: [PixelKbd](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/P
 
 - **Keyboard and focus.** The label takes no focus. The shortcut itself is the app’s to set up.
 - **Screen readers.** Put the name of the command beside the key, so that the two are read together.
-- **Direction and type.** The key stands beside its command in reading order.
+- **Direction and type.** The key is beside its command in reading order.

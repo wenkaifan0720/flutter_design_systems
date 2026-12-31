@@ -7,12 +7,12 @@ The thickest glass over a picture, with tall controls, rounder corners and the t
 
 ## What it changes
 
-- Corner radius: 10 px → 13 px
-- Glass: regular → thickest
-- Background: light → a picture
-- Control size: standard → roomy
+- Corner radius: 10 px → 12.5 px
+- Glass: Regular → Milky
+- Background: Dawn → Wash
+- Control size: Standard → Roomy
 - Typeface: DM Sans → Bricolage Grotesque
-- Grain: 0% → 10%
+- Grain: 0% → 9%
 
 ## Its code
 

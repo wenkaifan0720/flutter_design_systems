@@ -13,8 +13,6 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 
 ## Compare budget shares
 
-Point at a part to read it. The other parts step back.
-
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';
 

@@ -13,7 +13,7 @@ Package: [`spectrum_ui`](https://pub.dev/packages/spectrum_ui), added with `flut
 
 ## Review a change
 
-The code is set in Geist Mono, which comes with the package. A font family in `style` replaces it.
+The code is in Geist Mono, which comes with the package. A font family in `style` replaces it.
 
 ```dart
 import 'package:spectrum_ui/spectrum_ui.dart';

@@ -14,7 +14,7 @@ Package: [`one_design_ui`](https://pub.dev/packages/one_design_ui), added with `
 
 ## Save a draft
 
-`OneButton.primary` is for the main action and has the accent. `OneButton.text` has no background until you point at it.
+`OneButton.primary` is for the main action and has the accent colour. `OneButton.text` has no background until the pointer is on it.
 
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';
@@ -67,5 +67,5 @@ API: [OneButton](https://pub.dev/documentation/one_design_ui/latest/one_design_u
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab moves the focus to a button that is on. Enter or Space presses it. One that is off is passed over.
-- **Screen readers.** A button is read with its words, and as dimmed while it is off. Give one that only shows an icon a name.
+- **Screen readers.** A button is read with its label, and as dimmed while it is off. Give one that only shows an icon a name.
 - **Direction and type.** Buttons in a row follow the reading direction. At larger text sizes they can wrap onto lines of their own.

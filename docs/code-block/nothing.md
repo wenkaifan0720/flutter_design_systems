@@ -13,7 +13,7 @@ Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui), added with `flutte
 
 ## Review a change
 
-The code is set in Geist Mono, which comes with the package. A font family in `style` replaces it.
+The code is in Geist Mono, which comes with the package. A font family in `style` replaces it.
 
 ```dart
 import 'package:nothing_ui/nothing_ui.dart';

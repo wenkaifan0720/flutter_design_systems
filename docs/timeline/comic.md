@@ -67,4 +67,4 @@ API: [ComicTimeline](https://pub.dev/documentation/comic_ui/latest/comic_ui/Comi
 
 - **Keyboard and focus.** It takes no focus. Only controls in its entries do.
 - **Screen readers.** The entries are read in order, each with its time.
-- **Direction and type.** The line stands at the reading start. The entries keep their order from top to bottom.
+- **Direction and type.** The line is at the reading start. The entries keep their order from top to bottom.

@@ -17,7 +17,7 @@ Cupertino has no counter.
 
 ## Shared behaviour
 
-- **Keyboard and focus.** A counter is a readout and takes no focus.
+- **Keyboard and focus.** It takes no focus.
 - **Screen readers.** The new number is there at once and is read once, never the digits on their way.
 - **Motion.** With Reduce Motion the digits fade and don’t roll.
 - **Direction and type.** A number with units stands as it does in a sentence of the reader's language, and `format` writes it with that language's digits.

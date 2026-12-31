@@ -13,7 +13,7 @@ Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pu
 
 ## Track cumulative spending
 
-Tab reaches the chart; the arrow keys step from point to point, and each is read with its day and value. The table under it gives every value.
+The table below the chart gives every value.
 
 ```dart
 import 'package:civic_ui/civic_ui.dart';
@@ -86,5 +86,5 @@ API: [CivicAreaChart](https://pub.dev/documentation/civic_ui/latest/civic_ui/Civ
 ## Shared behaviour
 
 - **Keyboard and focus.** The chart is one Tab stop. Left and Right go from point to point, Up and Down from one series to the other, and Home and End to the first and the last point. Escape lets the point go.
-- **Screen readers.** Give the chart a name. It is read with a summary of its data, then with the point that is picked. "Show data table" opens the values as a table.
-- **Direction and type.** In right-to-left text the values run from the right, and Left and Right follow them. At 200% text the labels on the axes grow.
+- **Screen readers.** Give the chart a name. It is read with a summary of its data, then with the point that is picked. In most design systems an action, "Show data table", opens the values as a table.
+- **Direction and type.** In right-to-left text the values run from the right, and Left and Right follow them. The labels on the axes grow with larger text.

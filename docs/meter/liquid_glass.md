@@ -61,7 +61,7 @@ void main() => runApp(
 
 ## Show what uses the storage
 
-Here a bubble over the part gives its name and its size, in place of a line above.
+A bubble above the share gives its name and its size, in place of a line above the meter.
 
 ```dart
 import 'package:flutter/widgets.dart';

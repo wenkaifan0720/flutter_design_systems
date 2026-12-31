@@ -14,8 +14,6 @@ Package: [`northern_lights_ui`](https://pub.dev/packages/northern_lights_ui), ad
 
 ## Watch an upload
 
-Only the working mark has moving light. The others are told apart by their shape.
-
 ```dart
 import 'dart:async';
 

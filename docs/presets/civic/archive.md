@@ -7,7 +7,7 @@ Like an archive: serif headings, square corners, large checkboxes, and thin line
 
 ## What it changes
 
-- Corner radius: 8 px → square
+- Corner radius: 8 px → 0 px
 - Button edge: 4 px → 2 px
 - Link underline: 1.2 px → 1 px
 - Notice line: 4 px → 6 px

@@ -14,8 +14,6 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 
 ## Read messages as they come
 
-The button back to the newest row says how many new rows there are.
-
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';
 

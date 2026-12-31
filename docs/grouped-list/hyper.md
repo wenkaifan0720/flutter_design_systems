@@ -14,7 +14,7 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 
 ## Choose a delivery channel
 
-The group is one white card, and glass over a picture. `HyperSliverListGroup` is the same card for a long list: it builds only the rows in view.
+`HyperSliverListGroup` is the same card for a long list: it builds only the rows in view.
 
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';

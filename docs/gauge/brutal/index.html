@@ -8,12 +8,12 @@
   <title>Gauge in Brutalism · Flutter Design Systems</title>
   <meta name="description" content="A gauge shows one reading between a lowest and a highest value, as on a dial.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=5c73357846444">
+  <link rel="stylesheet" href="../../site.css?v=fdde93a662fe7">
   <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
-  <script defer src="../../adjust.js?v=ee8de3212dc8e"></script>
+  <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="gauge" data-default-look="ant" data-fixed-look="" data-build="6e18f08fa2a2">
+<body tabindex="-1" data-root="../../" data-page="gauge" data-default-look="ant" data-fixed-look="" data-build="ef5a474460f5">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -126,9 +126,9 @@
   <dl><div><dt><code>value</code></dt><dd>The value, kept between <code>min</code> and <code>max</code>.</dd></div><div><dt><code>min</code></dt><dd>The least value.</dd></div><div><dt><code>max</code></dt><dd>The greatest value.</dd></div><div><dt><code>low</code></dt><dd>Where the low zone ends; null for none.</dd></div><div><dt><code>high</code></dt><dd>Where the high zone starts; null for none.</dd></div><div><dt><code>optimum</code></dt><dd>The best value, which says which zone is good; null uses the middle.</dd></div><div><dt><code>label</code></dt><dd>The label below the value.</dd></div><div><dt><code>value<wbr>Format</code></dt><dd>How the value and the ends of the scale are written.</dd></div><div><dt><code>size</code></dt><dd>The width.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
-<li><strong>Keyboard and focus.</strong> A gauge is a readout and takes no focus.</li>
-<li><strong>Screen readers.</strong> The gauge reads as one item: its name and its reading as the page writes it, such as &quot;Storage, 72 GB&quot;.</li>
-<li><strong>Direction and type.</strong> In right-to-left text the arc fills from the right. At 200% text the reading in the middle scales down to fit the dial.</li>
+<li><strong>Keyboard and focus.</strong> It takes no focus.</li>
+<li><strong>Screen readers.</strong> It is read with its name and its value as your app writes it, such as &quot;Storage, 72 GB&quot;.</li>
+<li><strong>Direction and type.</strong> In right-to-left text the arc fills from the right. The value in the middle gets smaller where it doesn’t fit.</li>
 </ul>
 <a href="https://pub.dev/packages/ui_core">Read the ui_core documentation <span aria-hidden="true">↗</span></a></section>
 

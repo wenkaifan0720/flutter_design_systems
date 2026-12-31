@@ -8,12 +8,12 @@
   <title>Ruler picker in Brutalism · Flutter Design Systems</title>
   <meta name="description" content="A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape measure.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=5c73357846444">
+  <link rel="stylesheet" href="../../site.css?v=fdde93a662fe7">
   <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
-  <script defer src="../../adjust.js?v=ee8de3212dc8e"></script>
+  <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="ruler-picker" data-default-look="ant" data-fixed-look="" data-build="6e18f08fa2a2">
+<body tabindex="-1" data-root="../../" data-page="ruler-picker" data-default-look="ant" data-fixed-look="" data-build="ef5a474460f5">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -117,9 +117,9 @@
   <dl><div><dt><code>value</code></dt><dd>The value, from <code>min</code> to <code>max</code>.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with each new value; null disables the ruler.</dd></div><div><dt><code>min</code></dt><dd>The least value.</dd></div><div><dt><code>max</code></dt><dd>The greatest value.</dd></div><div><dt><code>step</code></dt><dd>The value of a tick, and the step of dragging and the arrow keys.</dd></div><div><dt><code>major<wbr>Every</code></dt><dd>How many steps there are from one number to the next.</dd></div><div><dt><code>format</code></dt><dd>Writes the value above the ruler, the numbers on it, and the value for a screen reader; null writes the number alone.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
-<li><strong>Keyboard and focus.</strong> The picker is one Tab stop. Arrow keys move one step, Page Up and Page Down a major step, Home and End to the ends; the scale glides to the new value.</li>
-<li><strong>Screen readers.</strong> The picker is a slider: its name, its value as the page writes it, such as &quot;68 kg&quot;, and increase and decrease actions.</li>
-<li><strong>Direction and type.</strong> In right-to-left text the values grow to the left. At 200% text the labels and the value grow. Under Reduce Motion the scale moves without overshoot.</li>
+<li><strong>Keyboard and focus.</strong> The picker is one Tab stop. The arrow keys go one step, Page Up and Page Down to the next long mark, and Home and End to the ends.</li>
+<li><strong>Screen readers.</strong> It is read as a slider, with its name and its value as your app writes it, such as &quot;68 kg&quot;.</li>
+<li><strong>Direction and type.</strong> In right-to-left text the values run from the right. The labels and the value grow with larger text.</li>
 </ul>
 <a href="https://pub.dev/packages/ui_core">Read the ui_core documentation <span aria-hidden="true">↗</span></a></section>
 

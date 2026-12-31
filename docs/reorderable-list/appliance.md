@@ -14,8 +14,6 @@ Package: [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `fl
 
 ## Order the stops
 
-Drag the grip to reorder a row, or activate Move first down with the keyboard.
-
 ```dart
 import 'package:appliance_ui/appliance_ui.dart';
 
@@ -81,6 +79,6 @@ API: [ApplianceReorderableList](https://pub.dev/documentation/appliance_ui/lates
 ## Shared behaviour
 
 - **Keyboard and focus.** Alt with Up or Down moves the row that has the focus, and the focus stays in it.
-- **Touch.** Hold a row for a moment, then drag it.
-- **Screen readers.** Give each row a name. It offers Move up, Move down, Move to start and Move to end, and each move is read out.
+- **Touch.** In most design systems you hold a row for a moment, then drag it. In the others you drag its handle.
+- **Screen readers.** Give each row a name. In most design systems it offers Move up, Move down, Move to the start and Move to the end, and each move is read out.
 - **Direction and type.** Rows grow with larger text, and the handle changes sides in right-to-left text.

@@ -14,8 +14,6 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 
 ## Choose a paper size
 
-The list opens below the field, or above it when there is more room. The chosen item has a check.
-
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';
 
@@ -71,6 +69,6 @@ API: [HyperSelect](https://pub.dev/documentation/hyper_design_ui/latest/hyper_de
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Enter or Space opens the list. Up and Down go through it, a letter goes to the next answer that begins with it, Enter chooses, and Escape leaves the answer as it was.
+- **Keyboard and focus.** Enter or Space opens the list. Up and Down go through it, Enter chooses, and Escape leaves the answer as it was. In most design systems a letter goes to the next answer that begins with it.
 - **Screen readers.** It is read with its label and its answer, and whether the list is open.
 - **Direction and type.** The list opens at the field, over it where there is no room below.

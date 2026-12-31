@@ -8,12 +8,12 @@
   <title>App shell in Liquid Glass · Flutter Design Systems</title>
   <meta name="description" content="An app shell holds the main places of an app and shows the navigation that fits the window: a bar on a phone, a rail or a sidebar on a wider one.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=5c73357846444">
+  <link rel="stylesheet" href="../../site.css?v=fdde93a662fe7">
   <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
-  <script defer src="../../adjust.js?v=ee8de3212dc8e"></script>
+  <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="app-shell" data-default-look="ant" data-fixed-look="" data-build="6e18f08fa2a2">
+<body tabindex="-1" data-root="../../" data-page="app-shell" data-default-look="ant" data-fixed-look="" data-build="ef5a474460f5">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -58,7 +58,7 @@
   <div class="section-title"><h2>Navigate a workspace</h2><a class="permalink" href="#navigate-workspace" aria-label="Link to Navigate a workspace">#</a></div>
   <p>Choose Search, then switch between phone and desktop. See where the design system puts the navigation, and that the page stays open.</p>
 
-  <p class="keyboard-note">Liquid Glass has no scaffold: a page under a tab bar of glass, as an iPhone app is laid out.</p>
+  <p class="keyboard-note">Liquid Glass has no app shell. The example is a page with a glass tab bar over its lower end, as in an iPhone app.</p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Navigate a workspace example">
       <button type="button" role="tab" id="navigate-workspace-preview-tab" aria-selected="true" aria-controls="navigate-workspace-preview">Preview</button>
@@ -133,9 +133,9 @@
   <dl><div><dt><code>tabs</code></dt><dd>The tabs, at least two.</dd></div><div><dt><code>index</code></dt><dd>The chosen tab.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called when a finger, a key or a screen reader chooses another tab.</dd></div><div><dt><code>kind</code></dt><dd>Regular or clear glass.</dd></div><div><dt><code>color</code></dt><dd>The colour of the chosen tab: the page&#39;s accent when null, and on a <code>tint</code> of at least half its strength the names&#39; colour.</dd></div><div><dt><code>tint</code></dt><dd>The colour of the glass; plain glass when null.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>Glass<wbr>Tab</code></dt><dd>One tab of a <code>GlassTabBar</code>.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
-<li><strong>Keyboard and focus.</strong> The places are one Tab stop, on the one that is open. The arrow keys go along them, Home and End to the ends, and Enter or Space opens one. F6 moves the focus between the navigation and the page.</li>
-<li><strong>Screen readers.</strong> Each place is read as a tab, with its label, its place in the row, such as &quot;Tab 1 of 3&quot;, and whether it is open. Give each a label, also where only its icon shows.</li>
-<li><strong>Direction and type.</strong> A rail or a sidebar stands at the reading start. The width of the window decides between it and a bar.</li>
+<li><strong>Keyboard and focus.</strong> In most design systems the places are one Tab stop, on the one that is open. The arrow keys go along them, Home and End to the ends, and Enter or Space opens one. In most design systems F6 moves the focus between the navigation and the page.</li>
+<li><strong>Screen readers.</strong> Each place is read with its label and whether it is open, in most design systems as a tab, such as &quot;Tab 1 of 3&quot;. Give each a label, also where only its icon shows.</li>
+<li><strong>Direction and type.</strong> A rail or a sidebar is at the reading start. The width of the window decides between it and a bar.</li>
 </ul>
 <a href="https://pub.dev/packages/ui_core">Read the ui_core documentation <span aria-hidden="true">↗</span></a></section>
 

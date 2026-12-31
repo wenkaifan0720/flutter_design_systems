@@ -13,7 +13,7 @@ Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pu
 
 ## Archive a note
 
-The actions are also behind a button on the row, so Tab and Enter reach Archive without a swipe.
+The actions are also behind a button on the row.
 
 ```dart
 import 'package:civic_ui/civic_ui.dart';
@@ -77,5 +77,5 @@ API: [CivicSwipeActions](https://pub.dev/documentation/civic_ui/latest/civic_ui/
 ## Shared behaviour
 
 - **Keyboard and focus.** In most design systems the arrow key towards the start of the line opens the actions at its end, and the focus goes to the first. Escape closes them.
-- **Screen readers.** The row offers each action by its name, without a swipe. On the web each is a button after the row.
+- **Screen readers.** In most design systems the row offers each action by its name, without a swipe; on the web each is a button after the row.
 - **Direction and type.** The actions at the end of the row come with a swipe to the left, in right-to-left text to the right.

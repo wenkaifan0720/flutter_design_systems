@@ -13,8 +13,6 @@ Package: [`pixel_art_ui`](https://pub.dev/packages/pixel_art_ui), added with `fl
 
 ## Compare budget shares
 
-Read each category’s amount in the legend under the ring.
-
 ```dart
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 

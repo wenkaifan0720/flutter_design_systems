@@ -7,11 +7,12 @@ Like a synthesizer: dark plastic, red digits, small knobs and large rubber butto
 
 ## What it changes
 
-- Panel: brushed → smooth
-- Labels: printed → backlit
-- Lamps: round → bar
-- Numbers: typeset → in segments
-- Button travel: 100% → 160%
+- Display: Glass → LED
+- Keys: Cap → Rubber
+- Panel: Brushed → Smooth
+- Labels: Printed → Backlit
+- Lamps: Round → Bar
+- Numbers: Typeset → In segments
 
 ## Its code
 

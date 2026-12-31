@@ -14,8 +14,6 @@ Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pu
 
 ## Browse folders
 
-The up and down arrows move between branches; right opens a branch and left closes it or goes to its parent.
-
 ```dart
 import 'package:civic_ui/civic_ui.dart';
 

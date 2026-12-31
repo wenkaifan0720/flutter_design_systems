@@ -101,6 +101,6 @@ API: [KeycapStat](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/Keyca
 
 ## Shared behaviour
 
-- **Keyboard and focus.** A tile is a readout and takes no focus; a tile that opens a detail is a button.
-- **Screen readers.** Each tile is one sentence: its name, then its figure, its change in words and the period it compares with, such as "Revenue, $12,400, up 12%, vs last month". The change never relies on colour alone: it has a sign or an arrow, and words.
-- **Direction and type.** In right-to-left text the tiles run from the right; the arrows still point up and down. At 200% text names and comparisons wrap, and a figure shrinks to fit rather than clip.
+- **Keyboard and focus.** A tile takes no focus. One that opens something is a button.
+- **Screen readers.** Each tile is read as one sentence, such as "Revenue, $12,400, up 12%, vs last month". A change has a sign or an arrow, so that it isn’t told by colour alone.
+- **Direction and type.** In right-to-left text the first tile is at the right. Names and comparisons wrap, and a figure gets smaller where it doesn’t fit.

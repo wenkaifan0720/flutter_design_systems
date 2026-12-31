@@ -7,8 +7,9 @@ Like a school notebook: lined paper with a margin, ballpoint, and cards with a h
 
 ## What it changes
 
-- Line thickness: 100% → 80%
-- Paper: plain → ruled
+- Line thickness: 100% → 85%
+- Line curve: 0% → 100%
+- Paper: Plain → Ruled
 - Button height: 44 px → 40 px
 
 ## Its code

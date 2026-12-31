@@ -8,10 +8,10 @@ Clear blue buttons with fully round corners, on a page with thin stripes.
 ## What it changes
 
 - Corner radius: 12 px → 24 px
-- Shine: glossy → candy
-- Page texture: plain → pinstripes
+- Shine: Glossy → Candy
+- Page texture: Plain → Pinstripes
 - Depth: 100% → 110%
-- Text weight: semibold → bold
+- Text weight: Semibold → Bold
 
 ## Its code
 

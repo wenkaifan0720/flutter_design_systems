@@ -13,8 +13,6 @@ Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter 
 
 ## Book a date range
 
-Use the calendar arrows to reach later dates.
-
 ```dart
 import 'package:brutal_ui/brutal_ui.dart';
 
@@ -141,6 +139,6 @@ API: [BrutalDateRangePicker](https://pub.dev/documentation/brutal_ui/latest/brut
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The days are one Tab stop. The arrow keys go by a day or a week, also over the end of a month, and Page Up and Page Down by a month. Enter chooses the first day, then the last.
+- **Keyboard and focus.** In most design systems the days are one Tab stop. The arrow keys go by a day or a week, also over the end of a month, and Page Up and Page Down by a month. Enter chooses the first day, then the last.
 - **Screen readers.** Each day is read as its whole date, with whether it is chosen.
 - **Direction and type.** In right-to-left text the weeks run from the right, and the range with them.

@@ -11,7 +11,7 @@ Like a stitched cushion: a seam at the top and the bottom of everything, a wide 
 - Corner radius: 9 px → 12 px
 - Puffiness: 100% → 60%
 - Shadow: 100% → 80%
-- Light from: the corner → the top
+- Light from: The corner → The top
 
 ## Its code
 

@@ -9,8 +9,8 @@ Like a building plan: on white in light mode and on blue in dark mode, with a gr
 
 - Line thickness: 100% → 140%
 - Line wobble: 100% → 50%
-- Fill: hatched → dashed
-- Paper: plain → grid
+- Fill: Hatched → Dashed
+- Paper: Plain → Grid
 - Lines past a corner: 100% → 160%
 
 ## Its code

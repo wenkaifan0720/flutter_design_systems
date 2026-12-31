@@ -10,9 +10,9 @@ Like layers of card: thin shapes with sharp dark shadows, light from above, smal
 - Corner radius: 9 px → 6 px
 - Puffiness: 100% → 40%
 - Shadow: 100% → 160%
-- Surface: satin → matte
-- Pressed: sinks → stays
-- Light from: the corner → the top
+- Surface: Satin → Matte
+- Pressed: Sinks → Stays
+- Light from: The corner → The top
 
 ## Its code
 

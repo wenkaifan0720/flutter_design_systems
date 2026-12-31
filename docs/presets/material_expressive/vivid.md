@@ -7,8 +7,9 @@ Strong orange, rounder corners, heavy headings, and buttons and avatars in the s
 
 ## What it changes
 
+- Scheme variant: Tonal spot → Vibrant
 - Corner radius: 12 px → 14 px
-- Avatars: round → shaped
+- Avatars: Round → Shaped
 
 ## Its code
 

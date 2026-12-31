@@ -14,7 +14,7 @@ Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui), added with `flutte
 
 ## Read draft details
 
-Escape closes the dialog, and the focus returns to the button that opened it. Two `NothingButton.soft(expand: true)` stand under each other, for a question with two equal answers. A text field in a dialog is a line under its words.
+Two `NothingButton.soft(expand: true)`, one below the other, suit a question with two equal answers.
 
 ```dart
 import 'package:nothing_ui/nothing_ui.dart';

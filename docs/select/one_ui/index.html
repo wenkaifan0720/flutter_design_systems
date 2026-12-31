@@ -8,12 +8,12 @@
   <title>Select in One UI · Flutter Design Systems</title>
   <meta name="description" content="A select holds one answer from a fixed list that opens when it is pressed.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=5c73357846444">
+  <link rel="stylesheet" href="../../site.css?v=fdde93a662fe7">
   <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
-  <script defer src="../../adjust.js?v=ee8de3212dc8e"></script>
+  <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="select" data-default-look="ant" data-fixed-look="" data-build="6e18f08fa2a2">
+<body tabindex="-1" data-root="../../" data-page="select" data-default-look="ant" data-fixed-look="" data-build="ef5a474460f5">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -58,7 +58,7 @@
   <div class="section-title"><h2>Choose a paper size</h2><a class="permalink" href="#choose-paper" aria-label="Link to Choose a paper size">#</a></div>
   <p>Open Paper size and choose A5 or Letter. The print summary reflects the committed choice.</p>
 
-  <p class="keyboard-note">The list opens below the field, or above it when there is more room. The chosen item has a check.</p>
+  <p class="keyboard-note" hidden></p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Choose a paper size example">
       <button type="button" role="tab" id="choose-paper-preview-tab" aria-selected="true" aria-controls="choose-paper-preview">Preview</button>
@@ -124,7 +124,7 @@
   <dl><div><dt><code>items</code></dt><dd>The options in their order.</dd></div><div><dt><code>value</code></dt><dd>The chosen value; null for none.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the new value; null disables it.</dd></div><div><dt><code>label<wbr>Text</code></dt><dd>The label above it.</dd></div><div><dt><code>hint<wbr>Text</code></dt><dd>Shown while nothing is chosen.</dd></div><div><dt><code>error<wbr>Text</code></dt><dd>The error text under it, in place of <code>helperText</code>.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
-<li><strong>Keyboard and focus.</strong> Enter or Space opens the list. Up and Down go through it, a letter goes to the next answer that begins with it, Enter chooses, and Escape leaves the answer as it was.</li>
+<li><strong>Keyboard and focus.</strong> Enter or Space opens the list. Up and Down go through it, Enter chooses, and Escape leaves the answer as it was. In most design systems a letter goes to the next answer that begins with it.</li>
 <li><strong>Screen readers.</strong> It is read with its label and its answer, and whether the list is open.</li>
 <li><strong>Direction and type.</strong> The list opens at the field, over it where there is no room below.</li>
 </ul>

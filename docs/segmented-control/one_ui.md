@@ -14,7 +14,7 @@ Package: [`one_design_ui`](https://pub.dev/packages/one_design_ui), added with `
 
 ## Choose a reporting period
 
-A grey pill lies under the chosen segment. It glides along when you choose another, and a finger can carry it.
+A finger can also drag the pill to another segment.
 
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';
@@ -69,5 +69,5 @@ API: [OneSegmentedButton](https://pub.dev/documentation/one_design_ui/latest/one
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab reaches the control. In most design systems it is one stop, and the arrow keys choose another option.
-- **Screen readers.** Each option is read with its words and whether it is chosen.
+- **Screen readers.** Each option is read with its label and whether it is chosen.
 - **Direction and type.** The options run from the reading start. They share one width, so keep their words short.

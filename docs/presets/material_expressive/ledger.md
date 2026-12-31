@@ -7,9 +7,11 @@ For work: small corners, thin outlines on cards and rows, less space between row
 
 ## What it changes
 
+- Scheme variant: Tonal spot → Fidelity
+- Contrast: Standard → Medium
 - Corner radius: 12 px → 8 px
-- Control size: standard → a little closer
-- Motion: expressive → standard
+- Control size: Standard → A little closer
+- Motion scheme: Expressive → Standard
 
 ## Its code
 

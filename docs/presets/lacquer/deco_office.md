@@ -10,9 +10,9 @@ For work, with the least ornament: dark grey and silver-grey, plain lines, squar
 - Heading typeface: Marcellus → Inter
 - Typeface: Jost → Inter
 - Button height: 44 px → 40 px
-- Frame: ribbed → plain
-- Corner shape: setback → notch
-- After a title: speed lines → none
+- Frame: Ribbed → Plain
+- Corner shape: Setback → Notch
+- After a title: Speed lines → None
 
 ## Its code
 

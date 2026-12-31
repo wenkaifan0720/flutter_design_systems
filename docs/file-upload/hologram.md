@@ -8,8 +8,6 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Attach a file
 
-The frame is one key: Enter or Space opens the picker. The app opens the platform's own picker.
-
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 import 'package:web/web.dart' as web;

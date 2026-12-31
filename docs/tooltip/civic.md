@@ -13,8 +13,6 @@ Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pu
 
 ## Explain a bookmark
 
-The tip opens on hover, on a long press and while the button has the keyboard focus; the button’s own label says what it does.
-
 ```dart
 import 'package:civic_ui/civic_ui.dart';
 

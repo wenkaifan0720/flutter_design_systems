@@ -14,8 +14,6 @@ Package: [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `
 
 ## Read draft details
 
-Escape closes the dialog, and the focus returns to the button that opened it.
-
 ```dart
 import 'package:ant_design_ui/ant_design_ui.dart';
 

@@ -7,9 +7,10 @@ Like a typewriter: round cream keys with nickel rings in a sand-coloured case, a
 
 ## What it changes
 
+- Key shape: Classic → Low
 - Corner radius: 8 px → 10 px
-- Top of the keys: hollow → flat
-- Light: around the key → off
+- Top of the keys: Hollow → Flat
+- Light: Around the key → Off
 
 ## Its code
 

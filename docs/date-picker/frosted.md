@@ -14,8 +14,6 @@ Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutte
 
 ## Set a due date
 
-Tab through the month controls and then the individual dates. Press Enter on a day to set the due date.
-
 ```dart
 import 'package:frosted_ui/frosted_ui.dart';
 
@@ -70,6 +68,6 @@ API: [FrostedDatePicker](https://pub.dev/documentation/frosted_ui/latest/frosted
 
 ## Shared behaviour
 
-- **Keyboard and focus.** In a calendar the days are one Tab stop: the arrow keys go by a day or a week, Page Up and Page Down by a month, and Enter chooses. In a field each part of the date is a stop: type its digits, or step it with Up and Down.
+- **Keyboard and focus.** In most design systems the days of a calendar are one Tab stop: the arrow keys go by a day or a week, Page Up and Page Down by a month, and Enter chooses. In a field with parts each part is a stop: type its digits, or in most design systems step it with Up and Down.
 - **Screen readers.** A day is read as its whole date. In a field each part is read with its name and value, and a date outside `firstDate` and `lastDate` as not valid.
 - **Direction and type.** The parts of a date stand in the order of the reader’s language. In right-to-left text the calendar runs from the right.

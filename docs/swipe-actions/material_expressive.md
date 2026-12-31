@@ -13,7 +13,7 @@ Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive
 
 ## Archive a note
 
-Tab to Archive note to archive the row. Activate Restore note to bring it back.
+The actions are also behind a button on the row.
 
 ```dart
 import 'package:material_expressive_ui/material_expressive_ui.dart';
@@ -90,5 +90,5 @@ API: [ExpressiveSwipeActions](https://pub.dev/documentation/material_expressive_
 ## Shared behaviour
 
 - **Keyboard and focus.** In most design systems the arrow key towards the start of the line opens the actions at its end, and the focus goes to the first. Escape closes them.
-- **Screen readers.** The row offers each action by its name, without a swipe. On the web each is a button after the row.
+- **Screen readers.** In most design systems the row offers each action by its name, without a swipe; on the web each is a button after the row.
 - **Direction and type.** The actions at the end of the row come with a swipe to the left, in right-to-left text to the right.

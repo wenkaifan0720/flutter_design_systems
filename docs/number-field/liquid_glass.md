@@ -14,7 +14,7 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Choose a quantity
 
-The field is the one Tab stop: Up and Down step it, and Enter takes a number that is typed. The stepper beside it is for a finger or a mouse.
+Type in the field, or use the stepper beside it with a finger or a mouse. Only the field is a Tab stop.
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -74,6 +74,6 @@ API: [GlassNumberField](https://pub.dev/documentation/liquid_glass_design_ui/lat
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The field is one Tab stop. Up and Down change the number by a step. In most design systems Page Up and Page Down change it by a larger one.
+- **Keyboard and focus.** In most design systems the field is one Tab stop; in the others its buttons are stops too. Up and Down change the number by a step. In most design systems Page Up and Page Down change it by a larger one.
 - **Screen readers.** It is read with its label and its number, which a screen reader can raise and lower.
 - **Direction and type.** The number is written with the digits and signs of the reader’s language.

@@ -9,9 +9,9 @@ Like a parcel in brown paper: typewriter text under serif headings, dashes in pl
 ## What it changes
 
 - Corner radius: 6 px → 4 px
-- Slip edge: perforated → torn
-- Leaders: dots → dashes
-- Stamp: round → box
+- Slip edge: Perforated → Torn
+- Leaders: Dots → Dashes
+- Stamp: Round → Box
 
 ## Its code
 

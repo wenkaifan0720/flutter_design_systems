@@ -12,8 +12,6 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Choose a colour
 
-In the field of shades, Left and Right change the saturation and Up and Down the brightness, ten steps with Shift; on the hue strip the arrow keys step the hue.
-
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 

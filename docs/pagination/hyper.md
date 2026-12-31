@@ -13,7 +13,7 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 
 ## Browse result pages
 
-A grey pill lies under the current page. On a narrow screen fewer page numbers show, so the buttons stay on one line.
+In a narrow space it shows fewer pages, so that the buttons stay on one line.
 
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';

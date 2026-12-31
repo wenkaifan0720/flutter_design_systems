@@ -14,7 +14,7 @@ Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui), added with `flutte
 
 ## Choose from a sidebar
 
-In this design system the drawer is the navigation rail with `extended: true`. `NothingScaffold` shows it in a wide window.
+The drawer is the navigation rail with `extended: true`. `NothingScaffold` shows it in a wide window.
 
 ```dart
 import 'package:nothing_ui/nothing_ui.dart';
@@ -81,4 +81,4 @@ API: [NothingNavigationRail](https://pub.dev/documentation/nothing_ui/latest/not
 
 - **Keyboard and focus.** A drawer that opens over the page takes the focus, and Escape closes it. The focus then goes back to where it was.
 - **Screen readers.** Each place is read with its label and whether it is open.
-- **Direction and type.** The drawer stands at the reading start, on the right in right-to-left text.
+- **Direction and type.** The drawer is at the reading start, on the right in right-to-left text.

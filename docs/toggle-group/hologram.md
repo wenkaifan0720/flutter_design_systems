@@ -14,8 +14,6 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Choose a layout
 
-The group is one tab stop: the arrow keys move the light between options and Space turns one on or off.
-
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

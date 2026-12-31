@@ -14,7 +14,7 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Label a draft
 
-A chip with no `onSelected` is a tag: no tab stop, read as its words.
+A `HologramChip` without `onSelected` is a tag.
 
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';

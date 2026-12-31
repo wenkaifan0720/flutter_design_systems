@@ -7,8 +7,9 @@ Like an old crime comic: crossed lines for shade, heavy brush lines and deep sha
 
 ## What it changes
 
-- Corner radius: square → 2 px
-- Pen: technical → brush
+- Corner radius: 0 px → 2 px
+- Outline: 2.5 px → 3 px
+- Pen: Technical → Brush
 - Dot spacing: 9 px → 7 px
 
 ## Its code

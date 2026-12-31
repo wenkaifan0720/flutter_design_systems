@@ -7,8 +7,10 @@ For long texts: smaller corners, calm animations, light headings and more space 
 
 ## What it changes
 
+- Scheme variant: Tonal spot → Content
+- Contrast: Standard → High
 - Corner radius: 12 px → 10 px
-- Motion: expressive → standard
+- Motion scheme: Expressive → Standard
 
 ## Its code
 

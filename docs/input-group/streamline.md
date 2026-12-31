@@ -13,8 +13,6 @@ Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `
 
 ## Weigh a parcel
 
-A press anywhere on the window, the nameplates too, puts the caret in the line.
-
 ```dart
 import 'package:streamline_ui/streamline_ui.dart';
 

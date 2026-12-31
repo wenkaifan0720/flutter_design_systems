@@ -13,7 +13,7 @@ Package: [`one_design_ui`](https://pub.dev/packages/one_design_ui), added with `
 
 ## Review a change
 
-The code is set in Geist Mono, which comes with the package. A font family in `style` replaces it.
+The code is in Geist Mono, which comes with the package. A font family in `style` replaces it.
 
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';

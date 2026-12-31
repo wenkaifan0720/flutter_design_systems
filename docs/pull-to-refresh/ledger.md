@@ -12,8 +12,6 @@ Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter 
 
 ## Update the board
 
-Pull down until the fetch prompt appears, or activate Refresh to update the issue.
-
 ```dart
 import 'package:ledger_ui/ledger_ui.dart';
 

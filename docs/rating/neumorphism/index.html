@@ -8,12 +8,12 @@
   <title>Rating in Neumorphism · Flutter Design Systems</title>
   <meta name="description" content="A rating gives a mark on a short scale, such as one to five stars.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=5c73357846444">
+  <link rel="stylesheet" href="../../site.css?v=fdde93a662fe7">
   <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
-  <script defer src="../../adjust.js?v=ee8de3212dc8e"></script>
+  <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="rating" data-default-look="ant" data-fixed-look="" data-build="6e18f08fa2a2">
+<body tabindex="-1" data-root="../../" data-page="rating" data-default-look="ant" data-fixed-look="" data-build="ef5a474460f5">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -58,7 +58,7 @@
   <div class="section-title"><h2>Rate a guide</h2><a class="permalink" href="#rate-guide" aria-label="Link to Rate a guide">#</a></div>
   <p>Choose a rating for the guide and read the score out of five.</p>
 
-  <p class="keyboard-note">Read the score out of five below the stars.</p>
+  <p class="keyboard-note" hidden></p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Rate a guide example">
       <button type="button" role="tab" id="rate-guide-preview-tab" aria-selected="true" aria-controls="rate-guide-preview">Preview</button>
@@ -117,7 +117,7 @@
   <dl><div><dt><code>value</code></dt><dd>The number of filled stars, from 0 to <code>count</code>.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the new rating; null only shows it.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
-<li><strong>Keyboard and focus.</strong> It is one Tab stop in most design systems. The arrow keys change it by a step, Home clears it, End gives the most, and a digit gives that many.</li>
+<li><strong>Keyboard and focus.</strong> In most design systems it is one Tab stop: the arrow keys change it by a step, Home clears it, End gives the most, and a digit gives that many. In the others each mark is a stop.</li>
 <li><strong>Screen readers.</strong> It is read with its value, such as &quot;Rating, 3 of 5&quot;. One that only shows a rating is read as text.</li>
 <li><strong>Direction and type.</strong> The marks run from the reading start.</li>
 </ul>

@@ -13,8 +13,6 @@ Package: [`minimal_ui`](https://pub.dev/packages/minimal_ui), added with `flutte
 
 ## Find a note command
 
-With an empty query, the first Escape leaves the search field. A second Escape closes the palette and returns focus to Commands.
-
 ```dart
 import 'package:minimal_ui/minimal_ui.dart';
 
@@ -69,6 +67,6 @@ API: [MinimalCommand](https://pub.dev/documentation/minimal_ui/latest/minimal_ui
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The focus stays in the field. Up and Down go through the commands, round the ends, Enter runs the marked one, and Escape closes the palette. The focus then goes back to where it was.
+- **Keyboard and focus.** The focus stays in the field. Up and Down go through the commands, round the ends, Enter closes the palette and runs the marked one, and Escape closes it. The focus then goes back to where it was.
 - **Screen readers.** Each command is read as the arrow keys reach it, and the number of results as it changes.
 - **Direction and type.** With the keyboard on the screen the list gets lower, so that the field stays in sight.

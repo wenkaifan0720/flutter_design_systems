@@ -14,8 +14,6 @@ Package: [`northern_lights_ui`](https://pub.dev/packages/northern_lights_ui), ad
 
 ## Review an order
 
-Finished steps have a check, and the current step lights up.
-
 ```dart
 import 'package:northern_lights_ui/northern_lights_ui.dart';
 
@@ -68,4 +66,4 @@ API: [AuroraStepProgress](https://pub.dev/documentation/northern_lights_ui/lates
 
 - **Keyboard and focus.** It takes no focus where it only shows how far one is.
 - **Screen readers.** The steps are read with their names. Say the current one in the heading of the page as well.
-- **Direction and type.** The first step stands at the reading start.
+- **Direction and type.** The first step is at the reading start.

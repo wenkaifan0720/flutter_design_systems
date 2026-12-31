@@ -13,8 +13,6 @@ Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive
 
 ## Choose how to save
 
-Open Save options to choose a format. Escape closes the menu and returns focus to Save options.
-
 ```dart
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
@@ -74,6 +72,6 @@ API: [ExpressiveSplitButton](https://pub.dev/documentation/material_expressive_u
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Enter or Space runs the action. Down opens the menu from either half, the arrow keys go through it, and Escape closes it. The focus goes back to the half that opened it.
-- **Screen readers.** The two halves are read apart: the action by its words, and the other as the button of a menu.
-- **Direction and type.** The half with the menu stands at the reading end.
+- **Keyboard and focus.** Enter or Space runs the action. In most design systems Down opens the menu from either half. The arrow keys go through it, and Escape closes it. The focus goes back to the half that opened it.
+- **Screen readers.** The two halves are read apart: the action by its label, and the other as the button of a menu.
+- **Direction and type.** The half with the menu is at the reading end.

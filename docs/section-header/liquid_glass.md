@@ -14,7 +14,7 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Browse the agenda
 
-A section’s header is its title, above its card: Liquid Glass has no header apart from the section.
+A header is the title of a section, above its card. Liquid Glass has none apart from a section.
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -83,5 +83,5 @@ API: [GlassListSection](https://pub.dev/documentation/liquid_glass_design_ui/lat
 ## Shared behaviour
 
 - **Keyboard and focus.** The heading takes no focus. An action beside it is a Tab stop.
-- **Screen readers.** It is read as a heading, so people can go from section to section.
-- **Direction and type.** The heading stands at the reading start and an action at the end.
+- **Screen readers.** In most design systems it is read as a heading, so people can go from section to section.
+- **Direction and type.** The heading is at the reading start and an action at the end.

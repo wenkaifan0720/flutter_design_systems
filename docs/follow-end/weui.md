@@ -14,8 +14,6 @@ Package: [`we_design_ui`](https://pub.dev/packages/we_design_ui), added with `fl
 
 ## Read messages as they come
 
-The block over the foot of the list says how many rows are new, and goes back to the newest.
-
 ```dart
 import 'package:we_design_ui/we_design_ui.dart';
 

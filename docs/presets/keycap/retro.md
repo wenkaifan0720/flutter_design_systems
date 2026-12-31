@@ -7,12 +7,12 @@ Like an early computer: tall beige keys with round tops in a grey-beige case, an
 
 ## What it changes
 
+- Key shape: Classic → Tall
 - Corner radius: 8 px → 4 px
-- Top of the keys: hollow → dished
-- Light: around the key → off
-- Label position: centred → in the corner
+- Top of the keys: Hollow → Dished
+- Light: Around the key → Off
+- Label position: Centred → In the corner
 - Grain: 0% → 60%
-- Control size: standard → roomy
 
 ## Its code
 

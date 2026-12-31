@@ -8,7 +8,7 @@ For people who come back often: compact controls, small checkboxes, thin lines a
 ## What it changes
 
 - Corner radius: 8 px → 12 px
-- Control size: standard → compact
+- Control size: Standard → Compact
 - Button edge: 4 px → 2 px
 - Link underline: 1.2 px → 1 px
 - Text width: 640 px → 600 px

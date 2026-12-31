@@ -7,10 +7,10 @@ Like a felt marker on white paper: broad lines that you can see through, flat fi
 
 ## What it changes
 
-- Corner radius: square → 10 px
+- Corner radius: Square → 10 px
 - Line thickness: 100% → 190%
 - Line wobble: 100% → 60%
-- Fill: hatched → flat
+- Fill: Hatched → Flat
 - Button height: 44 px → 48 px
 - Lines past a corner: 100% → 40%
 

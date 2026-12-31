@@ -8,12 +8,12 @@
   <title>Command palette in Minimal · Flutter Design Systems</title>
   <meta name="description" content="A command palette finds a command by its name and runs it.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=5c73357846444">
+  <link rel="stylesheet" href="../../site.css?v=fdde93a662fe7">
   <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
-  <script defer src="../../adjust.js?v=ee8de3212dc8e"></script>
+  <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="command-palette" data-default-look="ant" data-fixed-look="" data-build="6e18f08fa2a2">
+<body tabindex="-1" data-root="../../" data-page="command-palette" data-default-look="ant" data-fixed-look="" data-build="ef5a474460f5">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -58,7 +58,7 @@
   <div class="section-title"><h2>Find a note command</h2><a class="permalink" href="#find-command" aria-label="Link to Find a note command">#</a></div>
   <p>Open Commands and search for Review. Run Review note to change the note’s status. The Reset note command restores the draft.</p>
 
-  <p class="keyboard-note">With an empty query, the first Escape leaves the search field. A second Escape closes the palette and returns focus to Commands.</p>
+  <p class="keyboard-note" hidden></p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Find a note command example">
       <button type="button" role="tab" id="find-command-preview-tab" aria-selected="true" aria-controls="find-command-preview">Preview</button>
@@ -128,7 +128,7 @@
   <dl><div><dt><code>actions</code></dt><dd>The commands.</dd></div><div><dt><code>hint<wbr>Text</code></dt><dd>Shown while the search field is empty; <code>MinimalLocalizations<wbr>.commandHint</code> when null.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
-<li><strong>Keyboard and focus.</strong> The focus stays in the field. Up and Down go through the commands, round the ends, Enter runs the marked one, and Escape closes the palette. The focus then goes back to where it was.</li>
+<li><strong>Keyboard and focus.</strong> The focus stays in the field. Up and Down go through the commands, round the ends, Enter closes the palette and runs the marked one, and Escape closes it. The focus then goes back to where it was.</li>
 <li><strong>Screen readers.</strong> Each command is read as the arrow keys reach it, and the number of results as it changes.</li>
 <li><strong>Direction and type.</strong> With the keyboard on the screen the list gets lower, so that the field stays in sight.</li>
 </ul>

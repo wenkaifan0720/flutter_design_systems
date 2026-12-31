@@ -9,8 +9,8 @@ For a finance app without the account book: white, a sans-serif typeface, no dot
 
 - Corner radius: 6 px → 10 px
 - Heading typeface: Instrument Serif → Inter Tight
-- Slip edge: perforated → straight
-- Leaders: dots → none
+- Slip edge: Perforated → Straight
+- Leaders: Dots → None
 
 ## Its code
 

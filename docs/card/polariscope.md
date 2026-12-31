@@ -14,7 +14,7 @@ Package: [`polariscope_ui`](https://pub.dev/packages/polariscope_ui), added with
 
 ## Pin a note
 
-A card is a plate of the same plastic: a key on it shares its stress, so a press on the key spreads into the card.
+A press on a button in a card shows in the card too.
 
 ```dart
 import 'package:polariscope_ui/polariscope_ui.dart';

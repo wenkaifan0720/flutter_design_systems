@@ -13,7 +13,7 @@ Package: [`we_design_ui`](https://pub.dev/packages/we_design_ui), added with `fl
 
 ## Set reminders
 
-For a row of a list that switches, take a `WeListTile.toggle`.
+For a row with a switch, use `WeListTile.toggle`.
 
 ```dart
 import 'package:we_design_ui/we_design_ui.dart';
@@ -63,5 +63,5 @@ API: [WeSwitch](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/W
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab reaches it, and Space turns it on or off.
-- **Screen readers.** It is read with its words and whether it is on.
+- **Screen readers.** It is read with its label and whether it is on.
 - **Direction and type.** In right-to-left text on and off change sides.

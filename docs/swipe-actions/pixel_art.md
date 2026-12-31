@@ -73,5 +73,5 @@ API: [PixelSwipeActions](https://pub.dev/documentation/pixel_art_ui/latest/pixel
 ## Shared behaviour
 
 - **Keyboard and focus.** In most design systems the arrow key towards the start of the line opens the actions at its end, and the focus goes to the first. Escape closes them.
-- **Screen readers.** The row offers each action by its name, without a swipe. On the web each is a button after the row.
+- **Screen readers.** In most design systems the row offers each action by its name, without a swipe; on the web each is a button after the row.
 - **Direction and type.** The actions at the end of the row come with a swipe to the left, in right-to-left text to the right.

@@ -14,7 +14,7 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 
 ## Read a message
 
-Put rows in a `HyperListGroup`, which gives them their card. `HyperListTile.choice` shows what is chosen and opens the choice over itself, and `HyperListTile.link` does something at once.
+Put rows in a `HyperListGroup`, which gives them their card. `HyperListTile.choice` shows what is chosen and opens the options over itself; `HyperListTile.link` does something at once.
 
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';
@@ -88,4 +88,4 @@ API: [HyperListTile](https://pub.dev/documentation/hyper_design_ui/latest/hyper_
 
 - **Keyboard and focus.** The row is one Tab stop. A control at its end, such as a switch, is another.
 - **Screen readers.** The words of the row are read together, then a control at its end with a name of its own.
-- **Direction and type.** What stands at the start and at the end changes sides in right-to-left text. The row grows with larger text.
+- **Direction and type.** What is at the start and at the end changes sides in right-to-left text. The row grows with larger text.

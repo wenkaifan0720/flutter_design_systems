@@ -8,12 +8,12 @@
   <title>Chat bubble in Hologram · Flutter Design Systems</title>
   <meta name="description" content="A chat bubble holds one message of a conversation, on the side of the person who sent it.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=5c73357846444">
+  <link rel="stylesheet" href="../../site.css?v=fdde93a662fe7">
   <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
-  <script defer src="../../adjust.js?v=ee8de3212dc8e"></script>
+  <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="chat-bubble" data-default-look="ant" data-fixed-look="" data-build="6e18f08fa2a2">
+<body tabindex="-1" data-root="../../" data-page="chat-bubble" data-default-look="ant" data-fixed-look="" data-build="ef5a474460f5">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -58,7 +58,7 @@
   <div class="section-title"><h2>Read a conversation</h2><a class="permalink" href="#read-conversation" aria-label="Link to Read a conversation">#</a></div>
   <p>Ana sends two messages, then you reply twice. Your second reply was not sent and offers Try again. Long press or right click a message to open its menu: Copy, Reply, Delete, and Try again for the one that failed.</p>
 
-  <p class="keyboard-note">A long press, a right click or the menu key opens a message&#39;s <code>HologramContextMenu</code>.</p>
+  <p class="keyboard-note" hidden></p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Read a conversation example">
       <button type="button" role="tab" id="read-conversation-preview-tab" aria-selected="true" aria-controls="read-conversation-preview">Preview</button>
@@ -216,7 +216,7 @@
   <div class="section-title"><h2>Compare answers</h2><a class="permalink" href="#compare-answers" aria-label="Link to Compare answers">#</a></div>
   <p>An answer from an assistant keeps its earlier versions. Try again adds one and shows it, and the arrows under the message go between them. Your app decides what a version is; the row is a few buttons and a text.</p>
 
-  <p class="keyboard-note">A long press, a right click or the menu key opens a message&#39;s <code>HologramContextMenu</code>.</p>
+  <p class="keyboard-note" hidden></p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Compare answers example">
       <button type="button" role="tab" id="compare-answers-preview-tab" aria-selected="true" aria-controls="compare-answers-preview">Preview</button>
@@ -330,9 +330,9 @@
   <dl><div><dt><code>side</code></dt><dd>Whether it was sent or received.</dd></div><div><dt><code>text</code></dt><dd>The text.</dd></div><div><dt><code>position</code></dt><dd>Its position among several messages of the same person.</dd></div><div><dt><code>sender</code></dt><dd>The name of the person, shown above the first of several received messages.</dd></div><div><dt><code>time</code></dt><dd>When it was sent.</dd></div><div><dt><code>status</code></dt><dd>The status of a sent message.</dd></div><div><dt><code>on<wbr>Retry</code></dt><dd>Called by the button to try again, for a message that failed.</dd></div><div><dt><code>style</code></dt><dd>Its style, over <code>HologramThemeData<wbr>.chatBubbleStyle</code>, with <code>WidgetState<wbr>.selected</code> for a sent message.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
-<li><strong>Keyboard and focus.</strong> Each message opens its menu from the keyboard with Shift+F10 or the Menu key; Escape closes it.</li>
-<li><strong>Screen readers.</strong> Each message is one sentence: who sent it, the words, the time, and for your own its status, such as &quot;You, See you at six, 6:02 PM, Read&quot;. A message that was not sent offers Try again as an action. The row under an answer says which version shows, such as &quot;Answer 2 of 3&quot;, each time it changes.</li>
-<li><strong>Direction and type.</strong> In right-to-left text your messages sit on the left and others' on the right. At 200% text the bubbles grow and wrap; none is wider than about four fifths of the thread.</li>
+<li><strong>Keyboard and focus.</strong> A button of a message, such as Try again, is a Tab stop. If you put your design system’s context menu round a message, Shift+F10 or the Menu key opens it, and Escape closes it.</li>
+<li><strong>Screen readers.</strong> Each message is read as one sentence: who sent it, the words, the time, and for your own its status, such as &quot;You, See you at six, 6:02 PM, Read&quot;. A message that was not sent offers Try again as an action. The row under an answer says which version shows, such as &quot;Answer 2 of 3&quot;, each time it changes.</li>
+<li><strong>Direction and type.</strong> In right-to-left text your messages are on the left and those of others on the right. The bubbles grow with larger text; none is wider than about four fifths of the chat.</li>
 </ul>
 <a href="https://pub.dev/packages/ui_core">Read the ui_core documentation <span aria-hidden="true">↗</span></a></section>
 

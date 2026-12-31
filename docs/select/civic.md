@@ -68,6 +68,6 @@ API: [CivicSelect](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicS
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Enter or Space opens the list. Up and Down go through it, a letter goes to the next answer that begins with it, Enter chooses, and Escape leaves the answer as it was.
+- **Keyboard and focus.** Enter or Space opens the list. Up and Down go through it, Enter chooses, and Escape leaves the answer as it was. In most design systems a letter goes to the next answer that begins with it.
 - **Screen readers.** It is read with its label and its answer, and whether the list is open.
 - **Direction and type.** The list opens at the field, over it where there is no room below.

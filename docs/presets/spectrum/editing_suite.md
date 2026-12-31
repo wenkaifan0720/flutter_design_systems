@@ -10,7 +10,7 @@ For an app that edits pictures: grey square panels with gaps between them, sunke
 
 - Corner radius: 8 px → 4 px
 - Panel corners: 16 px → 4 px
-- Other buttons: filled → outlined
+- Other buttons: Filled → Outlined
 - Frame colour: #f8f8f8 → #cfcfcf
 - Page colour: #ffffff → #f0f0f0
 - Accent colour: #3b63fb → #0265dc

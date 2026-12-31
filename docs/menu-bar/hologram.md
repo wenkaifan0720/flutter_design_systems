@@ -14,8 +14,6 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Run an editing command
 
-The bar is one tab stop: the arrow keys move along it and Down opens a menu; Escape or a choice closes it.
-
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 
@@ -78,4 +76,4 @@ API: [HologramMenuBar](https://pub.dev/documentation/hologram_ui/latest/hologram
 
 - **Keyboard and focus.** The bar is one Tab stop. Left and Right go along it, and Down, Enter or Space opens a menu. In a menu Up and Down go through the commands, a letter goes to the next that begins with it, Right opens a menu inside it or the next one, and Escape closes it.
 - **Screen readers.** The bar, its menus and their commands are read by their names.
-- **Direction and type.** In right-to-left text the first menu stands at the right, and Left and Right change places.
+- **Direction and type.** In right-to-left text the first menu is at the right, and Left and Right change places.

@@ -13,8 +13,6 @@ Package: [`we_design_ui`](https://pub.dev/packages/we_design_ui), added with `fl
 
 ## Compare budget shares
 
-Point at a part to pick it. The other parts fade.
-
 ```dart
 import 'package:we_design_ui/we_design_ui.dart';
 

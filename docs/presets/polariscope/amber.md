@@ -7,7 +7,8 @@ Amber for the main button, what is selected and the focus, with calm bands.
 
 ## What it changes
 
-- Colour: 60% → 40%
+- Colour: 55% → 40%
+- Dye: Clear → Amber
 - Coloured area: 60% → 30%
 - Main colour: #16191c → #ffa826
 

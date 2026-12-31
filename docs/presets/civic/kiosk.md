@@ -8,11 +8,11 @@ For a touch screen in a public place: large text, very large controls and checkb
 ## What it changes
 
 - Corner radius: 8 px → 10 px
-- Control size: standard → large
+- Control size: Standard → Large
 - Button edge: 4 px → 6 px
+- Outline: 2 px → 3 px
 - Link underline: 1.2 px → 2 px
 - Notice line: 4 px → 8 px
-- Text width: 640 px → 880 px
 
 ## Its code
 

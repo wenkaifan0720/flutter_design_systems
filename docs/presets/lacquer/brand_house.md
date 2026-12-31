@@ -10,7 +10,7 @@ Dark green lacquer and gold, with other typefaces, another pattern along the edg
 - Heading typeface: Marcellus → Playfair Display
 - Typeface: Jost → Inter
 - Button height: 44 px → 48 px
-- Frame: ribbed → stepped
+- Frame: Ribbed → Stepped
 - Checkbox size: 22 px → 24 px
 
 ## Its code

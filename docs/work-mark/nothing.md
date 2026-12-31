@@ -14,8 +14,6 @@ Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui), added with `flutte
 
 ## Watch an upload
 
-The marks are told apart by their shape. With Reduce Motion none of them moves.
-
 ```dart
 import 'dart:async';
 

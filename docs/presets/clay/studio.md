@@ -7,8 +7,8 @@ For a design tool: light straight from above, a lighter shadow and wider buttons
 
 ## What it changes
 
-- Shadow: 100% → 80%
-- Light from: the corner → the top
+- Shadow: 100% → 85%
+- Light from: The corner → The top
 
 ## Its code
 

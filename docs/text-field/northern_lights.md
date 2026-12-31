@@ -14,8 +14,6 @@ Package: [`northern_lights_ui`](https://pub.dev/packages/northern_lights_ui), ad
 
 ## Name a draft
 
-While you type, coloured light follows the cursor along the lower edge.
-
 ```dart
 import 'package:northern_lights_ui/northern_lights_ui.dart';
 
@@ -57,8 +55,6 @@ void main() => runApp(
 ```
 
 ## Take a suggestion
-
-While you type, coloured light follows the cursor along the lower edge.
 
 ```dart
 import 'package:northern_lights_ui/northern_lights_ui.dart';
@@ -110,8 +106,6 @@ void main() => runApp(
 ```
 
 ## Edit in place
-
-While you type, coloured light follows the cursor along the lower edge.
 
 ```dart
 import 'package:northern_lights_ui/northern_lights_ui.dart';

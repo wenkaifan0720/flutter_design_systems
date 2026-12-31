@@ -13,8 +13,6 @@ Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `
 
 ## Choose how to save
 
-Two keys in one bezel: the main action and a chevron key that opens its menu.
-
 ```dart
 import 'package:streamline_ui/streamline_ui.dart';
 
@@ -68,6 +66,6 @@ API: [StreamlineSplitButton](https://pub.dev/documentation/streamline_ui/latest/
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Enter or Space runs the action. Down opens the menu from either half, the arrow keys go through it, and Escape closes it. The focus goes back to the half that opened it.
-- **Screen readers.** The two halves are read apart: the action by its words, and the other as the button of a menu.
-- **Direction and type.** The half with the menu stands at the reading end.
+- **Keyboard and focus.** Enter or Space runs the action. In most design systems Down opens the menu from either half. The arrow keys go through it, and Escape closes it. The focus goes back to the half that opened it.
+- **Screen readers.** The two halves are read apart: the action by its label, and the other as the button of a menu.
+- **Direction and type.** The half with the menu is at the reading end.

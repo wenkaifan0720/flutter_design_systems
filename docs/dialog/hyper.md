@@ -14,7 +14,7 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 
 ## Read draft details
 
-Escape closes the dialog, and the focus returns to the button that opened it. `HyperDialog.style` has the feel: `corners` is how round it is, `lift` how strong its shadow is, and `glass` changes it over a picture.
+`HyperDialog.style` changes how it looks: `corners` how round it is, `lift` how strong its shadow is, and `glass` its glass over a picture.
 
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';

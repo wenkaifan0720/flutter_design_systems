@@ -64,6 +64,6 @@ API: [NeumorphicWheelPicker](https://pub.dev/documentation/neumorphism_ui/latest
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Each column is a Tab stop. Up and Down go by a row, Page Up and Page Down by five, and Home and End to the ends. A letter or a digit goes to the next row that begins with it, and Left and Right go to the next column.
+- **Keyboard and focus.** Each column is a Tab stop. Up and Down go by a row, Page Up and Page Down by five, and Home and End to the ends. Left and Right go to the next column. In most design systems a letter or a digit goes to the next row that begins with it.
 - **Screen readers.** Each column is read with its name and its row, and can be raised and lowered.
 - **Direction and type.** The columns run from the reading start.

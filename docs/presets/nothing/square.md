@@ -7,7 +7,7 @@ Small corners everywhere, also on buttons.
 
 ## What it changes
 
-- Button corners: round → 4 px
+- Button corners: Round → 4 px
 - Card corners: 24 px → 4 px
 - Field corners: 11 px → 4 px
 - Dialog corners: 28 px → 4 px

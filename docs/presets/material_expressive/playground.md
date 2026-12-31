@@ -7,11 +7,12 @@ The largest corners, more space between rows, the typeface Jost, and avatars in 
 
 ## What it changes
 
+- Scheme variant: Tonal spot → Expressive
 - Corner radius: 12 px → 16 px
-- Control size: standard → roomy
+- Control size: Standard → Roomy
 - Heading typeface: Roboto Flex → Jost
 - Typeface: Roboto Flex → Jost
-- Avatars: round → shaped
+- Avatars: Round → Shaped
 
 ## Its code
 

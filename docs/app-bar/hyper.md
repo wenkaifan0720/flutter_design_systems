@@ -14,7 +14,7 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 
 ## Save a note from the app bar
 
-It is the first sliver of a `CustomScrollView`, with a `HyperSliverPage` after it. `HyperAppBar` is the small bar alone, for a page that does not scroll as a whole.
+The example’s bar is the first sliver of a `CustomScrollView`, with a `HyperSliverPage` after it. `HyperAppBar` is the small bar alone, for a page that doesn’t scroll as a whole.
 
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';
@@ -79,4 +79,4 @@ API: [HyperSliverAppBar](https://pub.dev/documentation/hyper_design_ui/latest/hy
 
 - **Keyboard and focus.** The bar takes no focus of its own. Its actions are Tab stops, in reading order.
 - **Screen readers.** Give every action that only shows an icon a name: the name is what is read.
-- **Direction and type.** The actions stand at the reading end, so they change sides in right-to-left text. At 200% text they share the width with the title: keep the title short and the actions few.
+- **Direction and type.** The actions are at the reading end, so they change sides in right-to-left text. At 200% text they share the width with the title: keep the title short and the actions few.

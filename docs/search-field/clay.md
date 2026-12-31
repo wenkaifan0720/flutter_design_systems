@@ -73,4 +73,4 @@ API: [ClaySearchField](https://pub.dev/documentation/clay_ui/latest/clay_ui/Clay
 
 - **Keyboard and focus.** The focus stays in the field while the list under it gets shorter. Where a design system folds the field into a button, Enter opens it.
 - **Screen readers.** Say in words how many matches there are, and that there are none.
-- **Direction and type.** The field’s icon stands at the reading start.
+- **Direction and type.** The field’s icon is at the reading start.

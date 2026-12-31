@@ -13,8 +13,6 @@ Package: [`one_design_ui`](https://pub.dev/packages/one_design_ui), added with `
 
 ## Name a project
 
-With an error the line under the field turns red and the message shows below it.
-
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';
 
@@ -61,4 +59,4 @@ API: [OneTextField](https://pub.dev/documentation/one_design_ui/latest/one_desig
 
 - **Keyboard and focus.** The focus stays in the field as the message under it changes. When a form is sent with mistakes, the focus goes to the first field that is wrong.
 - **Screen readers.** The field is read with its label, its help and its error.
-- **Direction and type.** Label, help and error stand at the reading start and wrap.
+- **Direction and type.** Label, help and error are at the reading start and wrap.

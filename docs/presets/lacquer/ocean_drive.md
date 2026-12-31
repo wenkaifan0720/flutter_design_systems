@@ -9,7 +9,7 @@ Like the hotels at Miami Beach: pastel colours in light mode and neon lines in d
 
 - Corner size: 12 px → 18 px
 - Heading typeface: Marcellus → Poiret One
-- Frame: ribbed → three strips
+- Frame: Ribbed → Three strips
 - Line width: 1 px → 2 px
 - Polish: 100% → 0%
 

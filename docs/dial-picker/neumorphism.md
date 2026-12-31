@@ -14,7 +14,7 @@ Package: [`neumorphism_ui`](https://pub.dev/packages/neumorphism_ui), added with
 
 ## Set the thermostat
 
-Neumorphism's dial is its knob: a value from 0 to 1, turned by a press, a drag or the arrows.
+Neumorphism has a knob for this, with values from 0 to 1.
 
 ```dart
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -67,6 +67,6 @@ API: [NeumorphicKnob](https://pub.dev/documentation/neumorphism_ui/latest/neumor
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The dial is one Tab stop. Arrow keys move one step, Page Up and Page Down a larger step, Home and End to the ends.
-- **Screen readers.** The dial is a slider: its name, its value as the page writes it, such as "21.5 °C", and increase and decrease actions.
-- **Direction and type.** In right-to-left text the arc turns the other way, rising from the right. At 200% text the value in the middle scales down to fit.
+- **Keyboard and focus.** The dial is one Tab stop. The arrow keys go one step, Page Up and Page Down a larger one, and Home and End to the ends.
+- **Screen readers.** It is read as a slider, with its name and its value as your app writes it, such as "21.5 °C".
+- **Direction and type.** In most design systems the arc runs from the right in right-to-left text. The value in the middle gets smaller where it doesn’t fit.

@@ -13,8 +13,6 @@ Package: [`polariscope_ui`](https://pub.dev/packages/polariscope_ui), added with
 
 ## Compare budget shares
 
-A moulded ring with each part printed on it; the picked part presses the ring.
-
 ```dart
 import 'package:polariscope_ui/polariscope_ui.dart';
 

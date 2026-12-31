@@ -7,12 +7,12 @@ Like a measuring instrument: beige metal, a grey-green display, knobs with a sca
 
 ## What it changes
 
-- Panel: brushed → stippled
-- Lamps: round → ring
-- Knob mark: line → notch
-- Numbers: typeset → in segments
-- Button travel: 100% → 30%
-- Control size: standard → a little closer
+- Display: Glass → LCD
+- Keys: Cap → Flat
+- Panel: Brushed → Stippled
+- Lamps: Round → Ring
+- Knob mark: Line → Notch
+- Numbers: Typeset → In segments
 
 ## Its code
 

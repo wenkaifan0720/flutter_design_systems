@@ -8,9 +8,9 @@ For work with tables all day: indigo, compact controls, small corners, a flat pa
 ## What it changes
 
 - Corner radius: 4 px → 2 px
-- Control size: standard → compact
-- Filled icons: when selected → never
-- Motion: on → none
+- Control size: Standard → Compact
+- Filled icons: When selected → Never
+- Motion: On → None
 
 ## Its code
 

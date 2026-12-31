@@ -13,7 +13,7 @@ Package: [`spectrum_ui`](https://pub.dev/packages/spectrum_ui), added with `flut
 
 ## Go up to a parent folder
 
-Where the path has no room, the first steps go into a menu behind a folder.
+When there is no space for the whole path, the first steps go into a menu behind a folder.
 
 ```dart
 import 'package:spectrum_ui/spectrum_ui.dart';

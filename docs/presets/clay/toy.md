@@ -7,10 +7,10 @@ The roundest and thickest clay, with strong light, a soft shadow and buttons tha
 
 ## What it changes
 
-- Corner radius: 9 px → 14 px
+- Corner radius: 9 px → 13.5 px
 - Puffiness: 100% → 160%
 - Shadow: 100% → 120%
-- Pressed: sinks → squashes
+- Pressed: Sinks → Squashes
 
 ## Its code
 

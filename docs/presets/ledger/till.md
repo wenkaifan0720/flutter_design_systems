@@ -10,9 +10,9 @@ Like a shop receipt: a monospaced typeface, dashes in place of dots, torn edges 
 - Corner radius: 6 px → 2 px
 - Typeface: Inter Tight → Plex Mono
 - Heading typeface: Instrument Serif → Plex Mono
-- Slip edge: perforated → pinked
-- Leaders: dots → dashes
-- Control size: standard → compact
+- Slip edge: Perforated → Pinked
+- Leaders: Dots → Dashes
+- Control size: Standard → Compact
 
 ## Its code
 

@@ -13,8 +13,6 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Enter a code
 
-One field under the cells: typing fills them in turn, Backspace steps back, and a pasted code fills them all.
-
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 

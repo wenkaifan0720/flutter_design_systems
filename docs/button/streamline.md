@@ -14,7 +14,7 @@ Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `
 
 ## Save a draft
 
-`StreamlineButton.primary` is a catalin key in the accent; `.chrome` a mirror chrome key; `.text` a flush plate. A press travels the key into its bezel.
+`StreamlineButton.primary` is for the main action, in the accent colour; `StreamlineButton.chrome` is of chrome, and `StreamlineButton.text` is flat.
 
 ```dart
 import 'package:streamline_ui/streamline_ui.dart';
@@ -67,5 +67,5 @@ API: [StreamlineButton](https://pub.dev/documentation/streamline_ui/latest/strea
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab moves the focus to a button that is on. Enter or Space presses it. One that is off is passed over.
-- **Screen readers.** A button is read with its words, and as dimmed while it is off. Give one that only shows an icon a name.
+- **Screen readers.** A button is read with its label, and as dimmed while it is off. Give one that only shows an icon a name.
 - **Direction and type.** Buttons in a row follow the reading direction. At larger text sizes they can wrap onto lines of their own.

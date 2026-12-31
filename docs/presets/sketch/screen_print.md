@@ -8,10 +8,10 @@ Like a poster in three colours: blue lines and text, yellow buttons, mint tags, 
 
 ## What it changes
 
-- Corner radius: square → 14 px
+- Corner radius: Square → 14 px
 - Line thickness: 100% → 180%
 - Line wobble: 100% → 50%
-- Fill: hatched → flat
+- Fill: Hatched → Flat
 - Lines past a corner: 100% → 0%
 
 ## Its code

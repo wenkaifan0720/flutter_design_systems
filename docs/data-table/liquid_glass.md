@@ -13,7 +13,7 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Sort the stock list
 
-On a phone the table shows its first column alone, as a list without titles to tap. This example puts the units under the name there, and a menu sorts the rows.
+On a phone the table shows its first column alone, as a list without headings to press. The example puts the units below the name there, and a menu sorts the rows.
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -123,7 +123,7 @@ void main() => runApp(
 
 ## Open a row
 
-On a phone the table shows its first column alone, with the arrow at the end of the row; this example puts the total under the order there. Your code keeps which rows are open, with `expanded` and `onExpansionChanged`.
+On a phone the table shows its first column alone, with the arrow at the end of the row. The example puts the total below the order there. Your code keeps which rows are open, with `expanded` and `onExpansionChanged`.
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -229,5 +229,5 @@ API: [GlassTable](https://pub.dev/documentation/liquid_glass_design_ui/latest/li
 
 - **Keyboard and focus.** A heading that sorts is a Tab stop. The rows are one more: Up and Down go from row to row, Home and End to the ends, Space chooses a row, with Shift a run of rows, and Enter opens one.
 - **Screen readers.** A heading is read with whether its column is sorted, and which way. A row is read with whether it is chosen.
-- **Direction and type.** The first column stands at the reading start, on the right in right-to-left text. Rows grow with larger text.
+- **Direction and type.** The first column is at the reading start, on the right in right-to-left text. Rows grow with larger text.
 - **Rows that open.** The right arrow key opens the focused row and the left one closes it, the other way round in right-to-left text. A screen reader hears whether a row is open.

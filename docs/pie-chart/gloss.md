@@ -13,8 +13,6 @@ Package: [`gloss_ui`](https://pub.dev/packages/gloss_ui), added with `flutter pu
 
 ## Compare budget shares
 
-Read each category’s amount in the chart summary.
-
 ```dart
 import 'package:gloss_ui/gloss_ui.dart';
 

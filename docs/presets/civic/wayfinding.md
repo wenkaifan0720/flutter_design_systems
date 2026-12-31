@@ -8,10 +8,10 @@ Like the signs in an airport: black text on yellow, square black and yellow butt
 ## What it changes
 
 - Corner radius: 8 px → 2 px
-- Button edge: 4 px → none
+- Button edge: 4 px → None
 - Typeface: Atkinson Next → Overpass
-- Tabs: underlined → boxed
-- Tags: tinted → solid
+- Tabs: Underlined → Boxed
+- Tags: Tinted → Solid
 - Notice line: 4 px → 8 px
 
 ## Its code

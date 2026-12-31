@@ -7,9 +7,9 @@ Like a pocket calculator: grey-beige plastic, round buttons, square lamps and an
 
 ## What it changes
 
-- Surface: grain → satin
-- Lamps: dot → square
-- Display: LCD → e-ink
+- Surface: Grain → Satin
+- Lamps: Dot → Square
+- Display: LCD → E-ink
 
 ## Its code
 

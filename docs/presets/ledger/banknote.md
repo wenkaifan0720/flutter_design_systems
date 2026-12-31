@@ -8,10 +8,10 @@ Like a banknote: fine wave patterns, an oval stamp, the roundest corners, tall c
 ## What it changes
 
 - Corner radius: 6 px → 12 px
-- Paper: plain → laid
-- Slip edge: perforated → deckle
-- Stamp: round → oval
-- Control size: standard → roomy
+- Paper: Plain → Laid
+- Slip edge: Perforated → Deckle
+- Stamp: Round → Oval
+- Control size: Standard → Roomy
 
 ## Its code
 

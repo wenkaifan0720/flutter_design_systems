@@ -14,8 +14,6 @@ Package: [`one_design_ui`](https://pub.dev/packages/one_design_ui), added with `
 
 ## Watch an upload
 
-Only the working mark moves. The others are told apart by their shape.
-
 ```dart
 import 'dart:async';
 

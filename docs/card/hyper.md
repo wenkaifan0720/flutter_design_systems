@@ -14,7 +14,7 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 
 ## Pin a note
 
-On a plain page a card is white and solid. On a `HyperScene` it is clear glass whose edge bends the picture behind it. A card with `onTap` sinks under a finger and tilts towards it.
+On a plain page a card is white. On a `HyperScene` it is clear glass whose edge bends the picture behind it. A card with `onTap` gets a little smaller under a finger and tilts towards it.
 
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';

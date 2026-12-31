@@ -13,8 +13,6 @@ Package: [`we_design_ui`](https://pub.dev/packages/we_design_ui), added with `fl
 
 ## Name a project
 
-With an error the words turn red, and a line under them says what to do.
-
 ```dart
 import 'package:we_design_ui/we_design_ui.dart';
 
@@ -86,4 +84,4 @@ API: [WeTextField](https://pub.dev/documentation/we_design_ui/latest/we_design_u
 
 - **Keyboard and focus.** The focus stays in the field as the message under it changes. When a form is sent with mistakes, the focus goes to the first field that is wrong.
 - **Screen readers.** The field is read with its label, its help and its error.
-- **Direction and type.** Label, help and error stand at the reading start and wrap.
+- **Direction and type.** Label, help and error are at the reading start and wrap.

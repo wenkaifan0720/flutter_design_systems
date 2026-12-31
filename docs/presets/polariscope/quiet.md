@@ -7,7 +7,7 @@ Fewer and softer bands of colour.
 
 ## What it changes
 
-- Colour: 60% → 40%
+- Colour: 55% → 40%
 - Coloured area: 60% → 30%
 - Rainbows when pressed: 2.4 → 1.2
 

@@ -14,8 +14,6 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Choose a delivery method
 
-The group is one tab stop: the arrow keys move the choice, wrapping at the ends.
-
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 
@@ -81,5 +79,5 @@ API: [HologramRadioGroup](https://pub.dev/documentation/hologram_ui/latest/holog
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab reaches the group once, at the chosen answer, and the arrow keys choose another.
-- **Screen readers.** Give the group its question as a name. Each answer is read with its words and whether it is chosen.
-- **Direction and type.** Each circle stands at the start of its words, on the right in right-to-left text.
+- **Screen readers.** Give the group its question as a name. Each answer is read with its label and whether it is chosen.
+- **Direction and type.** Each circle is at the start of its label, on the right in right-to-left text.

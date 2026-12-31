@@ -80,7 +80,7 @@ API: [SketchCarousel](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/S
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The slides are one Tab stop: the arrow keys turn them, Home and End go to the ends. Buttons and dots, where a design system shows them, are stops of their own.
+- **Keyboard and focus.** In most design systems the slides are one Tab stop: the arrow keys turn them, Home and End go to the first and the last. Buttons and dots, where a design system shows them, are stops of their own.
 - **Screen readers.** Each slide is read with its place, such as "Slide 2 of 5". Give every slide something to read: a picture needs a description.
 - **Motion.** Slides that turn by themselves wait under a pointer or the keyboard, and stand still with Reduce Motion.
 - **Direction and type.** In right-to-left text the next slide comes from the left.

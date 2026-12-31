@@ -8,7 +8,7 @@ Like smooth stones: round checkboxes, tall rounded buttons and deep shadows.
 ## What it changes
 
 - Corner radius: 12 px → 22 px
-- Depth: 100% → 140%
+- Depth: 100% → 135%
 - Shadow strength: 100% → 110%
 
 ## Its code

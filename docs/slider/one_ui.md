@@ -14,8 +14,6 @@ Package: [`one_design_ui`](https://pub.dev/packages/one_design_ui), added with `
 
 ## Set the volume
 
-The track is coloured up to the knob.
-
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';
 
@@ -69,6 +67,6 @@ API: [OneSlider](https://pub.dev/documentation/one_design_ui/latest/one_design_u
 
 ## Shared behaviour
 
-- **Keyboard and focus.** It is one Tab stop. The arrow keys move it by a step, Page Up and Page Down by a larger one, and Home and End to the ends.
+- **Keyboard and focus.** The arrow keys move it by a step. In most design systems it is one Tab stop, Page Up and Page Down move it by a larger step, and Home and End to the ends.
 - **Screen readers.** It is read with its label and its value. Give the value words where a percentage says too little, such as "12 books".
-- **Direction and type.** The low end stands at the reading start, so in right-to-left text Left raises the value.
+- **Direction and type.** The low end is at the reading start, so in right-to-left text Left raises the value.

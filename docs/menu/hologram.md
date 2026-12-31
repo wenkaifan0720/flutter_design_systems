@@ -14,8 +14,6 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Choose a sort order
 
-The arrow keys move between rows and Enter chooses one; Escape closes the menu and returns focus to its control.
-
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -74,6 +72,6 @@ API: [HologramMenu](https://pub.dev/documentation/hologram_ui/latest/hologram_ui
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Enter or Space opens the menu. Up and Down go through it, a letter goes to the next command that begins with it, Enter runs one, and Escape closes the menu. The focus goes back to the button.
-- **Screen readers.** Each command is read with its words. Name the button by what the menu is for.
+- **Keyboard and focus.** Enter or Space opens the menu. Up and Down go through it, Enter runs a command, and Escape closes the menu. The focus goes back to the button. In some design systems a letter goes to the next command that begins with it.
+- **Screen readers.** Each command is read with its label. Name the button by what the menu is for.
 - **Direction and type.** The menu begins at the reading start of its button, and takes the side with room.

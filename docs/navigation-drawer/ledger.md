@@ -73,4 +73,4 @@ API: [LedgerSideBar](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/Le
 
 - **Keyboard and focus.** A drawer that opens over the page takes the focus, and Escape closes it. The focus then goes back to where it was.
 - **Screen readers.** Each place is read with its label and whether it is open.
-- **Direction and type.** The drawer stands at the reading start, on the right in right-to-left text.
+- **Direction and type.** The drawer is at the reading start, on the right in right-to-left text.

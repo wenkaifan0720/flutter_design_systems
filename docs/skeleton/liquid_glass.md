@@ -14,7 +14,7 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Load file details
 
-Like SwiftUI’s redacted placeholder, the blocks take the shape of the words they stand for.
+As with `redacted` in SwiftUI, the grey shapes have the size of the text they replace.
 
 ```dart
 import 'package:flutter/widgets.dart';

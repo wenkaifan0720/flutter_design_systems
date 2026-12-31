@@ -13,8 +13,6 @@ Package: [`polariscope_ui`](https://pub.dev/packages/polariscope_ui), added with
 
 ## Set reminders
 
-The knob is a disc in a moulded track; on, the track is printed in the key ink.
-
 ```dart
 import 'package:polariscope_ui/polariscope_ui.dart';
 
@@ -63,5 +61,5 @@ API: [PolariscopeSwitch](https://pub.dev/documentation/polariscope_ui/latest/pol
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab reaches it, and Space turns it on or off.
-- **Screen readers.** It is read with its words and whether it is on.
+- **Screen readers.** It is read with its label and whether it is on.
 - **Direction and type.** In right-to-left text on and off change sides.

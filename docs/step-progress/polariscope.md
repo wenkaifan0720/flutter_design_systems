@@ -14,8 +14,6 @@ Package: [`polariscope_ui`](https://pub.dev/packages/polariscope_ui), added with
 
 ## Review an order
 
-Steps done are printed with a check; the current step's disc carries a pin, its stress ringing round it.
-
 ```dart
 import 'package:polariscope_ui/polariscope_ui.dart';
 
@@ -68,4 +66,4 @@ API: [PolariscopeStepProgress](https://pub.dev/documentation/polariscope_ui/late
 
 - **Keyboard and focus.** It takes no focus where it only shows how far one is.
 - **Screen readers.** The steps are read with their names. Say the current one in the heading of the page as well.
-- **Direction and type.** The first step stands at the reading start.
+- **Direction and type.** The first step is at the reading start.

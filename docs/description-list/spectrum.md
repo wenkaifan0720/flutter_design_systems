@@ -14,7 +14,7 @@ Package: [`spectrum_ui`](https://pub.dev/packages/spectrum_ui), added with `flut
 
 ## Inspect a booking
 
-A list is a `Column` of these.
+Put several `SpectrumLabeledValue`s in a `Column`.
 
 ```dart
 import 'package:spectrum_ui/spectrum_ui.dart';
@@ -81,4 +81,4 @@ API: [SpectrumLabeledValue](https://pub.dev/documentation/spectrum_ui/latest/spe
 
 - **Keyboard and focus.** It takes no focus. Only controls among the facts do.
 - **Screen readers.** Each label is read before its value.
-- **Direction and type.** The label stands at the reading start. Where there is little room, the value can move under it.
+- **Direction and type.** The label is at the reading start. Where there is little room, the value can move under it.

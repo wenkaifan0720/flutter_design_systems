@@ -67,6 +67,6 @@ API: [Fluent2AppShell](https://pub.dev/documentation/fluent2_design_ui/latest/fl
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The places are one Tab stop, on the one that is open. The arrow keys go along them, Home and End to the ends, and Enter or Space opens one. F6 moves the focus between the navigation and the page.
-- **Screen readers.** Each place is read as a tab, with its label, its place in the row, such as "Tab 1 of 3", and whether it is open. Give each a label, also where only its icon shows.
-- **Direction and type.** A rail or a sidebar stands at the reading start. The width of the window decides between it and a bar.
+- **Keyboard and focus.** In most design systems the places are one Tab stop, on the one that is open. The arrow keys go along them, Home and End to the ends, and Enter or Space opens one. In most design systems F6 moves the focus between the navigation and the page.
+- **Screen readers.** Each place is read with its label and whether it is open, in most design systems as a tab, such as "Tab 1 of 3". Give each a label, also where only its icon shows.
+- **Direction and type.** A rail or a sidebar is at the reading start. The width of the window decides between it and a bar.

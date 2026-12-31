@@ -14,8 +14,6 @@ Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `
 
 ## Review an order
 
-The slot lights up to the current step; the studs of the steps done are held down with a check engraved on them.
-
 ```dart
 import 'package:streamline_ui/streamline_ui.dart';
 
@@ -68,4 +66,4 @@ API: [StreamlineStepProgress](https://pub.dev/documentation/streamline_ui/latest
 
 - **Keyboard and focus.** It takes no focus where it only shows how far one is.
 - **Screen readers.** The steps are read with their names. Say the current one in the heading of the page as well.
-- **Direction and type.** The first step stands at the reading start.
+- **Direction and type.** The first step is at the reading start.

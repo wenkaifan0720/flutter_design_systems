@@ -9,8 +9,8 @@ Steel blue on brushed metal, with low buttons and small corners.
 
 - Corner radius: 12 px → 4 px
 - Button height: 48 px → 40 px
-- Shine: glossy → satin
-- Page texture: plain → brushed metal
+- Shine: Glossy → Satin
+- Page texture: Plain → Brushed metal
 - Depth: 100% → 82%
 - Typeface: Plus Jakarta Sans → IBM Plex Sans
 

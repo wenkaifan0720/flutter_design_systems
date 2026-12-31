@@ -8,9 +8,9 @@ Calm and roomy: tall controls, small corners, low soft shadows, and slim checkbo
 ## What it changes
 
 - Corner radius: 12 px → 8 px
-- Control size: standard → large
+- Control size: Standard → Large
 - Depth: 100% → 60%
-- Surface: as each component has it → flat
+- Surface: As each component has it → Flat
 - Softness: 100% → 120%
 - Shadow strength: 100% → 70%
 

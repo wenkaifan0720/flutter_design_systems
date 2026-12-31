@@ -88,4 +88,4 @@ API: [GlassDescriptionList](https://pub.dev/documentation/liquid_glass_design_ui
 
 - **Keyboard and focus.** It takes no focus. Only controls among the facts do.
 - **Screen readers.** Each label is read before its value.
-- **Direction and type.** The label stands at the reading start. Where there is little room, the value can move under it.
+- **Direction and type.** The label is at the reading start. Where there is little room, the value can move under it.

@@ -8,11 +8,11 @@ Calm: small cut corners, a faint grid of dots, and labels that aren’t in capit
 ## What it changes
 
 - Corner cut: 10 px → 4 px
-- Grid: lines → dots
-- Selected: filled → underlined
-- Focus: pips → outline
-- Hazard stripes: on → off
-- Control size: standard → a little closer
+- Grid: Lines → Dots
+- Decoration: Full → Quiet
+- Selected: Filled → Underlined
+- Focus: Pips → Outline
+- Hazard stripes: On → Off
 
 ## Its code
 

@@ -13,8 +13,6 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Preview a file owner
 
-The card opens on hover or keyboard focus and is a preview only: everything in it is also on the page it links to.
-
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 

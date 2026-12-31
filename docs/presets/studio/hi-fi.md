@@ -7,7 +7,8 @@ Like a hi-fi system: brushed silver metal between wooden sides, a cyan display, 
 
 ## What it changes
 
-- Labels: printed → engraved
+- Display: Glass → Tubes
+- Labels: Printed → Engraved
 
 ## Its code
 

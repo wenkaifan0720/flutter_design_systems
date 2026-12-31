@@ -7,10 +7,10 @@ Like a laboratory instrument: smooth white plastic with cobalt blue as the accen
 
 ## What it changes
 
-- Corner radius: 10 px → 8 px
-- Control size: standard → compact
-- Surface: grain → smooth
-- Lamps: dot → ring
+- Corner radius: 10 px → 7.5 px
+- Control size: Standard → Compact
+- Surface: Grain → Smooth
+- Lamps: Dot → Ring
 
 ## Its code
 

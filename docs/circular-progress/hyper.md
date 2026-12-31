@@ -14,8 +14,6 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 
 ## Sync a folder
 
-A dot goes round in the ring. With Reduce Motion it stays in one place.
-
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';
 
@@ -61,4 +59,5 @@ API: [HyperSpinner](https://pub.dev/documentation/hyper_design_ui/latest/hyper_d
 
 - **Keyboard and focus.** It takes no focus.
 - **Screen readers.** Give it a name that says what is under way. With a value it is read as a percentage, without one as loading.
+- **Motion.** With Reduce Motion it stands still.
 - **Direction and type.** Where the wait is longer than a moment, put words beside it. They follow the reading direction and the text size.

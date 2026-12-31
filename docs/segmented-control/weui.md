@@ -14,8 +14,6 @@ Package: [`we_design_ui`](https://pub.dev/packages/we_design_ui), added with `fl
 
 ## Choose a reporting period
 
-The chosen segment is a darker grey.
-
 ```dart
 import 'package:we_design_ui/we_design_ui.dart';
 
@@ -69,5 +67,5 @@ API: [WeSegmentedButton](https://pub.dev/documentation/we_design_ui/latest/we_de
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab reaches the control. In most design systems it is one stop, and the arrow keys choose another option.
-- **Screen readers.** Each option is read with its words and whether it is chosen.
+- **Screen readers.** Each option is read with its label and whether it is chosen.
 - **Direction and type.** The options run from the reading start. They share one width, so keep their words short.

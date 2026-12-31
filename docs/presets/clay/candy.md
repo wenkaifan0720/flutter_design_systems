@@ -8,7 +8,7 @@ Like sweets: glossy shapes with a bright reflection, shadows in the button’s o
 ## What it changes
 
 - Puffiness: 100% → 120%
-- Surface: satin → glossy
+- Surface: Satin → Glossy
 
 ## Its code
 

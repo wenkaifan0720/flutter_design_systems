@@ -8,12 +8,12 @@
   <title>Action sheet in Minimal · Flutter Design Systems</title>
   <meta name="description" content="An action sheet lists a few commands for one item, with a way to cancel.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=5c73357846444">
+  <link rel="stylesheet" href="../../site.css?v=fdde93a662fe7">
   <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
-  <script defer src="../../adjust.js?v=ee8de3212dc8e"></script>
+  <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="action-sheet" data-default-look="ant" data-fixed-look="" data-build="6e18f08fa2a2">
+<body tabindex="-1" data-root="../../" data-page="action-sheet" data-default-look="ant" data-fixed-look="" data-build="ef5a474460f5">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -58,7 +58,7 @@
   <div class="section-title"><h2>Choose a file action</h2><a class="permalink" href="#file-actions" aria-label="Link to Choose a file action">#</a></div>
   <p>Open File actions and choose Pin or Unpin. The page shows the result after the sheet closes. Reopen it and cancel to keep the current state.</p>
 
-  <p class="keyboard-note">Press Tab to focus an action, then press Enter or Space to choose it.</p>
+  <p class="keyboard-note" hidden></p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Choose a file action example">
       <button type="button" role="tab" id="file-actions-preview-tab" aria-selected="true" aria-controls="file-actions-preview">Preview</button>
@@ -130,7 +130,7 @@
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
 <li><strong>Keyboard and focus.</strong> The focus goes into the sheet as it opens, and back to where it was as it closes. Tab goes through the actions, Enter or Space runs one, and Escape closes the sheet.</li>
-<li><strong>Screen readers.</strong> Each action is read as a button with its words, Cancel too. The page behind is left out until the sheet closes.</li>
+<li><strong>Screen readers.</strong> Each action is read as a button with its label, Cancel too. The page behind is left out until the sheet closes.</li>
 <li><strong>Direction and type.</strong> The actions follow the reading direction. Long words wrap, so name an action in two or three.</li>
 </ul>
 <a href="https://pub.dev/packages/ui_core">Read the ui_core documentation <span aria-hidden="true">↗</span></a></section>

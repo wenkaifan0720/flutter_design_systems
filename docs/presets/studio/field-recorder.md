@@ -7,7 +7,9 @@ Like a portable recorder: black metal, violet light, small smooth knobs and rubb
 
 ## What it changes
 
-- Labels: printed → backlit
+- Display: Glass → OLED
+- Keys: Cap → Rubber
+- Labels: Printed → Backlit
 - Button travel: 100% → 160%
 
 ## Its code

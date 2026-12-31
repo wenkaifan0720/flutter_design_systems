@@ -13,8 +13,6 @@ Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter 
 
 ## Rate a guide
 
-Read the score out of five below the stars.
-
 ```dart
 import 'package:brutal_ui/brutal_ui.dart';
 
@@ -59,6 +57,6 @@ API: [BrutalRating](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/Bru
 
 ## Shared behaviour
 
-- **Keyboard and focus.** It is one Tab stop in most design systems. The arrow keys change it by a step, Home clears it, End gives the most, and a digit gives that many.
+- **Keyboard and focus.** In most design systems it is one Tab stop: the arrow keys change it by a step, Home clears it, End gives the most, and a digit gives that many. In the others each mark is a stop.
 - **Screen readers.** It is read with its value, such as "Rating, 3 of 5". One that only shows a rating is read as text.
 - **Direction and type.** The marks run from the reading start.

@@ -8,8 +8,8 @@ Solid panels on a plain background, in porcelain blue, with smaller corners and 
 ## What it changes
 
 - Corner radius: 10 px → 5 px
-- Background: light → one colour
-- Panels: clear → solid
+- Background: Dawn → Plain
+- Panels: Clear → Solid
 
 ## Its code
 

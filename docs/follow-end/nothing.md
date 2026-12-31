@@ -14,8 +14,6 @@ Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui), added with `flutte
 
 ## Read messages as they come
 
-The button back to the newest row shows how many new rows there are.
-
 ```dart
 import 'package:nothing_ui/nothing_ui.dart';
 

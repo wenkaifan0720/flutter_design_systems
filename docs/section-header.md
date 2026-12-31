@@ -14,8 +14,6 @@ The code and the parameters below are those of [Ant Design](https://wenkaifan072
 
 ## Browse the agenda
 
-A line with the name of what follows it.
-
 ```dart
 import 'package:ant_design_ui/ant_design_ui.dart';
 
@@ -73,5 +71,5 @@ API: [AntDivider](https://pub.dev/documentation/ant_design_ui/latest/ant_design_
 ## Shared behaviour
 
 - **Keyboard and focus.** The heading takes no focus. An action beside it is a Tab stop.
-- **Screen readers.** It is read as a heading, so people can go from section to section.
-- **Direction and type.** The heading stands at the reading start and an action at the end.
+- **Screen readers.** In most design systems it is read as a heading, so people can go from section to section.
+- **Direction and type.** The heading is at the reading start and an action at the end.

@@ -10,8 +10,8 @@ Thin, clear glass, with the colours of a soap bubble along its edge while it is 
 - Bends the page: 100% → 25%
 - Blurs the page: 100% → 45%
 - Shadow: 100% → 20%
-- Rim: a fine bright line → a film’s colours when pressed
-- Under a finger: stretches → swings past its place, once
+- Rim: A fine bright line → A film’s colours when pressed
+- Under a finger: Stretches → Swings past its place, once
 
 ## Its code
 

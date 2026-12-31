@@ -13,8 +13,6 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 
 ## Read live captions
 
-New words come in clear and take the colour of the text.
-
 ```dart
 import 'dart:async';
 import 'dart:math';

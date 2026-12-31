@@ -7,10 +7,10 @@ Brushed chrome without reflections or ornament.
 
 ## What it changes
 
-- Chrome: mirror → brushed
+- Chrome: Mirror → Brushed
 - Reflection: 50% → 0%
 - Lamp glow: 100% → 30%
-- Ornament: on → off
+- Ornament: On → Off
 
 ## Its code
 

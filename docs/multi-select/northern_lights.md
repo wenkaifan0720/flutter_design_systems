@@ -78,6 +78,6 @@ API: [AuroraTagInput](https://pub.dev/documentation/northern_lights_ui/latest/no
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The focus stays in the field. Typing narrows the list, and Enter adds the marked answer. Backspace in the empty field goes to the answers, and once more removes one.
+- **Keyboard and focus.** In most design systems the focus stays in the field: typing narrows the list, and Enter adds the marked answer. Backspace in the empty field goes to the answers, and once more removes one. In the others the list is one of rows to check, without typing.
 - **Screen readers.** Each answer is read with its name and can be removed.
 - **Direction and type.** The answers run from the reading start and take more lines as they are added.

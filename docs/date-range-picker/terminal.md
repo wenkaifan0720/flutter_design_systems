@@ -13,8 +13,6 @@ Package: [`terminal_ui`](https://pub.dev/packages/terminal_ui), added with `flut
 
 ## Book a date range
 
-Open Stay with Enter. Use the arrows and Enter to choose the arrival date, then the departure date.
-
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';
 
@@ -141,6 +139,6 @@ API: [TermDateRangePicker](https://pub.dev/documentation/terminal_ui/latest/term
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The days are one Tab stop. The arrow keys go by a day or a week, also over the end of a month, and Page Up and Page Down by a month. Enter chooses the first day, then the last.
+- **Keyboard and focus.** In most design systems the days are one Tab stop. The arrow keys go by a day or a week, also over the end of a month, and Page Up and Page Down by a month. Enter chooses the first day, then the last.
 - **Screen readers.** Each day is read as its whole date, with whether it is chosen.
 - **Direction and type.** In right-to-left text the weeks run from the right, and the range with them.

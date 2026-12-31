@@ -14,7 +14,7 @@ Package: [`one_design_ui`](https://pub.dev/packages/one_design_ui), added with `
 
 ## Choose a file action
 
-The sheet closes first, then the chosen action runs.
+The sheet closes first, then the action runs.
 
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';
@@ -74,5 +74,5 @@ API: [showOneActionSheet](https://pub.dev/documentation/one_design_ui/latest/one
 ## Shared behaviour
 
 - **Keyboard and focus.** The focus goes into the sheet as it opens, and back to where it was as it closes. Tab goes through the actions, Enter or Space runs one, and Escape closes the sheet.
-- **Screen readers.** Each action is read as a button with its words, Cancel too. The page behind is left out until the sheet closes.
+- **Screen readers.** Each action is read as a button with its label, Cancel too. The page behind is left out until the sheet closes.
 - **Direction and type.** The actions follow the reading direction. Long words wrap, so name an action in two or three.

@@ -13,8 +13,6 @@ Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub 
 
 ## Compare budget shares
 
-Read each category’s amount in the chart summary.
-
 ```dart
 import 'package:clay_ui/clay_ui.dart';
 

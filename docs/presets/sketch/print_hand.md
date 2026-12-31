@@ -7,11 +7,12 @@ Neat printed letters in ballpoint on dotted paper, with round corners and dotted
 
 ## What it changes
 
-- Corner radius: square → 6 px
-- Line thickness: 100% → 80%
+- Corner radius: Square → 6 px
+- Line thickness: 100% → 85%
 - Line wobble: 100% → 80%
-- Fill: hatched → dots
-- Paper: plain → dots
+- Line curve: 0% → 60%
+- Fill: Hatched → Dots
+- Paper: Plain → Dots
 
 ## Its code
 

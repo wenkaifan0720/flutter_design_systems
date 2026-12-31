@@ -8,12 +8,12 @@
   <title>Ruler picker in Hologram · Flutter Design Systems</title>
   <meta name="description" content="A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape measure.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=5c73357846444">
+  <link rel="stylesheet" href="../../site.css?v=fdde93a662fe7">
   <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
-  <script defer src="../../adjust.js?v=ee8de3212dc8e"></script>
+  <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="ruler-picker" data-default-look="ant" data-fixed-look="" data-build="6e18f08fa2a2">
+<body tabindex="-1" data-root="../../" data-page="ruler-picker" data-default-look="ant" data-fixed-look="" data-build="ef5a474460f5">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -58,7 +58,7 @@
   <div class="section-title"><h2>Set your weight</h2><a class="permalink" href="#set-weight" aria-label="Link to Set your weight">#</a></div>
   <p>The scale starts at 68 kg. Drag it, or fling it and let it settle on a whole kilogram. With the picker focused, arrow keys move one kilogram and Page Up and Page Down ten.</p>
 
-  <p class="keyboard-note">The arrow keys step it (Right and Up raise it; Left raises it right to left), Page Up and Page Down move a long tick, Home and End go to its ends.</p>
+  <p class="keyboard-note" hidden></p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Set your weight example">
       <button type="button" role="tab" id="set-weight-preview-tab" aria-selected="true" aria-controls="set-weight-preview">Preview</button>
@@ -117,9 +117,9 @@
   <dl><div><dt><code>value</code></dt><dd>The value.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the value while it moves; null disables it.</dd></div><div><dt><code>min</code></dt><dd>The smallest value.</dd></div><div><dt><code>max</code></dt><dd>The largest value.</dd></div><div><dt><code>step</code></dt><dd>The distance between two lines.</dd></div><div><dt><code>major<wbr>Every</code></dt><dd>The number of steps between two long lines.</dd></div><div><dt><code>format</code></dt><dd>The text for a value; null uses the number format of the user&#39;s language.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>on<wbr>Change<wbr>Start</code></dt><dd>Called when a drag starts.</dd></div><div><dt><code>on<wbr>Change<wbr>End</code></dt><dd>Called when a drag ends.</dd></div><div><dt><code>style</code></dt><dd>Its style, over <code>HologramThemeData<wbr>.rulerPickerStyle</code>.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
-<li><strong>Keyboard and focus.</strong> The picker is one Tab stop. Arrow keys move one step, Page Up and Page Down a major step, Home and End to the ends; the scale glides to the new value.</li>
-<li><strong>Screen readers.</strong> The picker is a slider: its name, its value as the page writes it, such as &quot;68 kg&quot;, and increase and decrease actions.</li>
-<li><strong>Direction and type.</strong> In right-to-left text the values grow to the left. At 200% text the labels and the value grow. Under Reduce Motion the scale moves without overshoot.</li>
+<li><strong>Keyboard and focus.</strong> The picker is one Tab stop. The arrow keys go one step, Page Up and Page Down to the next long mark, and Home and End to the ends.</li>
+<li><strong>Screen readers.</strong> It is read as a slider, with its name and its value as your app writes it, such as &quot;68 kg&quot;.</li>
+<li><strong>Direction and type.</strong> In right-to-left text the values run from the right. The labels and the value grow with larger text.</li>
 </ul>
 <a href="https://pub.dev/packages/ui_core">Read the ui_core documentation <span aria-hidden="true">↗</span></a></section>
 

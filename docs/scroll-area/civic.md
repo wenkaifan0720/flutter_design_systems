@@ -14,8 +14,6 @@ Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pu
 
 ## Browse the stops
 
-Tab reaches the region; the arrow keys, Page Up and Page Down scroll it.
-
 ```dart
 import 'package:civic_ui/civic_ui.dart';
 

@@ -14,7 +14,7 @@ Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `
 
 ## Choose from a sidebar
 
-Streamline's drawer is its rail extended: `StreamlineScaffold` shows it from 1024 px wide.
+The drawer is the navigation rail with `extended: true`. `StreamlineScaffold` shows it from a width of 1024.
 
 ```dart
 import 'package:streamline_ui/streamline_ui.dart';
@@ -87,4 +87,4 @@ API: [StreamlineNavigationRail](https://pub.dev/documentation/streamline_ui/late
 
 - **Keyboard and focus.** A drawer that opens over the page takes the focus, and Escape closes it. The focus then goes back to where it was.
 - **Screen readers.** Each place is read with its label and whether it is open.
-- **Direction and type.** The drawer stands at the reading start, on the right in right-to-left text.
+- **Direction and type.** The drawer is at the reading start, on the right in right-to-left text.

@@ -13,7 +13,7 @@ The code and the parameters below are those of [Ant Design](https://wenkaifan072
 
 ## Compare budget shares
 
-Point at a part to pick it. The other parts fade. With an `innerRadius` it is a ring.
+With an `innerRadius` it is a ring.
 
 ```dart
 import 'package:ant_design_ui/ant_design_ui.dart';

@@ -7,7 +7,7 @@ No coloured light at all.
 
 ## What it changes
 
-- Light: 100% → 0%
+- Light: 100% → None
 
 ## Its code
 

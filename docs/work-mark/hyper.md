@@ -14,8 +14,6 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 
 ## Watch an upload
 
-Only the working mark moves. The others are told apart by their shape.
-
 ```dart
 import 'dart:async';
 

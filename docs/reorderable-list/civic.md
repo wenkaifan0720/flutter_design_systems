@@ -14,7 +14,7 @@ Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pu
 
 ## Order the stops
 
-Enter or Space on a row’s grip opens a menu with Move up and Move down. Alt with an arrow key moves the row at once.
+Enter or Space on the grip of a row opens a menu with Move up and Move down.
 
 ```dart
 import 'package:civic_ui/civic_ui.dart';
@@ -58,6 +58,6 @@ API: [CivicReorderableList](https://pub.dev/documentation/civic_ui/latest/civic_
 ## Shared behaviour
 
 - **Keyboard and focus.** Alt with Up or Down moves the row that has the focus, and the focus stays in it.
-- **Touch.** Hold a row for a moment, then drag it.
-- **Screen readers.** Give each row a name. It offers Move up, Move down, Move to start and Move to end, and each move is read out.
+- **Touch.** In most design systems you hold a row for a moment, then drag it. In the others you drag its handle.
+- **Screen readers.** Give each row a name. In most design systems it offers Move up, Move down, Move to the start and Move to the end, and each move is read out.
 - **Direction and type.** Rows grow with larger text, and the handle changes sides in right-to-left text.

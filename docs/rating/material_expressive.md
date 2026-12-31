@@ -13,7 +13,7 @@ Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive
 
 ## Rate a guide
 
-Tab to a star and press Enter or Space to set the score.
+Each star is a Tab stop, and Enter or Space sets the rating.
 
 ```dart
 import 'package:material_expressive_ui/material_expressive_ui.dart';
@@ -59,6 +59,6 @@ API: [ExpressiveRating](https://pub.dev/documentation/material_expressive_ui/lat
 
 ## Shared behaviour
 
-- **Keyboard and focus.** It is one Tab stop in most design systems. The arrow keys change it by a step, Home clears it, End gives the most, and a digit gives that many.
+- **Keyboard and focus.** In most design systems it is one Tab stop: the arrow keys change it by a step, Home clears it, End gives the most, and a digit gives that many. In the others each mark is a stop.
 - **Screen readers.** It is read with its value, such as "Rating, 3 of 5". One that only shows a rating is read as text.
 - **Direction and type.** The marks run from the reading start.

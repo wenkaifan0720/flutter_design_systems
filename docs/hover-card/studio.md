@@ -13,8 +13,6 @@ Package: [`studio_ui`](https://pub.dev/packages/studio_ui), added with `flutter 
 
 ## Preview a file owner
 
-Activate the owner link to open the profile with a keyboard or screen reader.
-
 ```dart
 import 'package:studio_ui/studio_ui.dart';
 

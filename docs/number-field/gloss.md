@@ -66,6 +66,6 @@ API: [GlossStepper](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/Gloss
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The field is one Tab stop. Up and Down change the number by a step. In most design systems Page Up and Page Down change it by a larger one.
+- **Keyboard and focus.** In most design systems the field is one Tab stop; in the others its buttons are stops too. Up and Down change the number by a step. In most design systems Page Up and Page Down change it by a larger one.
 - **Screen readers.** It is read with its label and its number, which a screen reader can raise and lower.
 - **Direction and type.** The number is written with the digits and signs of the reader’s language.

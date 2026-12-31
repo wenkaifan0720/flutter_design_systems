@@ -13,7 +13,7 @@ Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter 
 
 ## Sort the stock list
 
-LedgerPagination uses one-based page numbers. The example connects it to the table controller’s zero-based page index.
+`LedgerPagination` counts pages from 1 and the table’s controller from 0; the example converts between them.
 
 ```dart
 import 'package:ledger_ui/ledger_ui.dart';
@@ -82,7 +82,7 @@ void main() => runApp(
 
 ## Open a row
 
-LedgerPagination uses one-based page numbers. The example connects it to the table controller’s zero-based page index.
+`LedgerPagination` counts pages from 1 and the table’s controller from 0; the example converts between them.
 
 ```dart
 import 'package:ledger_ui/ledger_ui.dart';
@@ -157,5 +157,5 @@ API: [LedgerDataTable](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/
 
 - **Keyboard and focus.** A heading that sorts is a Tab stop. The rows are one more: Up and Down go from row to row, Home and End to the ends, Space chooses a row, with Shift a run of rows, and Enter opens one.
 - **Screen readers.** A heading is read with whether its column is sorted, and which way. A row is read with whether it is chosen.
-- **Direction and type.** The first column stands at the reading start, on the right in right-to-left text. Rows grow with larger text.
+- **Direction and type.** The first column is at the reading start, on the right in right-to-left text. Rows grow with larger text.
 - **Rows that open.** The right arrow key opens the focused row and the left one closes it, the other way round in right-to-left text. A screen reader hears whether a row is open.

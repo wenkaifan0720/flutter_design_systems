@@ -12,8 +12,6 @@ Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `
 
 ## Read the guide
 
-Words in the accent; the lamp behind them lights under the pointer and the keyboard focus.
-
 ```dart
 import 'package:streamline_ui/streamline_ui.dart';
 

@@ -14,8 +14,6 @@ Package: [`we_design_ui`](https://pub.dev/packages/we_design_ui), added with `fl
 
 ## Review an order
 
-The dots are green as far as the step that is under way.
-
 ```dart
 import 'package:we_design_ui/we_design_ui.dart';
 
@@ -68,4 +66,4 @@ API: [WeStepProgress](https://pub.dev/documentation/we_design_ui/latest/we_desig
 
 - **Keyboard and focus.** It takes no focus where it only shows how far one is.
 - **Screen readers.** The steps are read with their names. Say the current one in the heading of the page as well.
-- **Direction and type.** The first step stands at the reading start.
+- **Direction and type.** The first step is at the reading start.

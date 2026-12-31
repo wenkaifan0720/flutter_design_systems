@@ -7,9 +7,9 @@ Like a mixing desk: dark grey plastic with holes, red as the accent, lamps like 
 
 ## What it changes
 
-- Control size: standard → compact
-- Surface: grain → perforated
-- Lamps: dot → bar
+- Control size: Standard → Compact
+- Surface: Grain → Perforated
+- Lamps: Dot → Bar
 - Button travel: 1.5 px → 1 px
 
 ## Its code

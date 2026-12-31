@@ -8,12 +8,12 @@
   <title>Accordion in Gloss · Flutter Design Systems</title>
   <meta name="description" content="An accordion is a stack of headings that each open their own text.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=5c73357846444">
+  <link rel="stylesheet" href="../../site.css?v=fdde93a662fe7">
   <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
-  <script defer src="../../adjust.js?v=ee8de3212dc8e"></script>
+  <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="accordion" data-default-look="ant" data-fixed-look="" data-build="6e18f08fa2a2">
+<body tabindex="-1" data-root="../../" data-page="accordion" data-default-look="ant" data-fixed-look="" data-build="ef5a474460f5">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -120,9 +120,9 @@
   <dl><div><dt><code>children</code></dt><dd>The disclosures, each with a value.</dd></div><div><dt><code>multiple</code></dt><dd>Whether several can be open.</dd></div><div><dt><code>initially<wbr>Expanded</code></dt><dd>The values of those open at first.</dd></div><div><dt><code>expanded</code></dt><dd>The values of the open ones; null keeps them inside, from <code>initiallyExpanded</code>.</dd></div><div><dt><code>on<wbr>Expansion<wbr>Changed</code></dt><dd>Called with the values of the open ones.</dd></div><div><dt><code>collapsible</code></dt><dd>Whether the last open one can be closed.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
-<li><strong>Keyboard and focus.</strong> Tab reaches each heading, and then the controls inside an open answer. With a heading focused, Up and Down arrows move to the previous and next heading and wrap at the ends; Home and End jump to the first and last. Space or Enter opens and closes the focused section.</li>
-<li><strong>Screen readers.</strong> Each heading reads as a heading with its expanded or collapsed state; an open answer is a region named by its heading. A closed answer is left out of the reading order.</li>
-<li><strong>Direction and type.</strong> The headings' chevrons move to the left in right-to-left text. At 200% text the headings wrap and the answers grow; nothing is clipped.</li>
+<li><strong>Keyboard and focus.</strong> Tab goes from heading to heading, and through the controls in an open answer. Up and Down go from heading to heading too, Home and End to the first and the last. Enter or Space opens and closes one.</li>
+<li><strong>Screen readers.</strong> Each heading is read with whether it is open. A closed answer isn’t read.</li>
+<li><strong>Direction and type.</strong> In right-to-left text the arrow of a heading is at the left. Long headings wrap.</li>
 </ul>
 <a href="https://pub.dev/packages/ui_core">Read the ui_core documentation <span aria-hidden="true">↗</span></a></section>
 

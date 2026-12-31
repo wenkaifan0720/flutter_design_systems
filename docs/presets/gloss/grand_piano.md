@@ -8,7 +8,7 @@ Like a grand piano: glossy black, ivory and brass, small corners, and red for wh
 ## What it changes
 
 - Corner radius: 12 px → 3 px
-- Shine: glossy → lacquer
+- Shine: Glossy → Lacquer
 
 ## Its code
 

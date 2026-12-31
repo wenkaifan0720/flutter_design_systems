@@ -8,7 +8,7 @@ For long texts: larger letters, more space, smooth corners and a deep red.
 ## What it changes
 
 - Corner radius: 4 px → 6 px
-- Filled icons: when selected → never
+- Filled icons: When selected → Never
 
 ## Its code
 

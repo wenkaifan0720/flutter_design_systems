@@ -14,8 +14,6 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Read a delivery note
 
-Escape or a downward drag closes it; focus returns to the key that opened it.
-
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 
@@ -53,6 +51,6 @@ API: [showHologramBottomSheet](https://pub.dev/documentation/hologram_ui/latest/
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The focus goes into the sheet as it opens, and back to where it was as it closes. Escape closes it. With the focus on its handle, Up and Down make the sheet taller or lower.
+- **Keyboard and focus.** The focus goes into the sheet as it opens, and back to where it was as it closes. Escape, a tap outside or a drag down closes it. With the focus on its handle, Up and Down make the sheet taller or lower.
 - **Screen readers.** Give the sheet a name or a heading, which is read as it opens. The page behind is left out until it closes.
 - **Direction and type.** Give it content that can scroll, for text at 200% and for the keyboard on the screen. In a wide window some design systems show the same content in a dialog.

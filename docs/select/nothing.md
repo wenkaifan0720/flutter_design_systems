@@ -14,7 +14,7 @@ Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui), added with `flutte
 
 ## Choose a paper size
 
-`NothingSelect.pill` is a button instead of a field, for what a list shows or how it is sorted. The chosen item is a pill with a tick before its words.
+`NothingSelect.pill` is a button in place of a field, for what a list shows or how it is sorted.
 
 ```dart
 import 'package:nothing_ui/nothing_ui.dart';
@@ -72,6 +72,6 @@ API: [NothingSelect](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Enter or Space opens the list. Up and Down go through it, a letter goes to the next answer that begins with it, Enter chooses, and Escape leaves the answer as it was.
+- **Keyboard and focus.** Enter or Space opens the list. Up and Down go through it, Enter chooses, and Escape leaves the answer as it was. In most design systems a letter goes to the next answer that begins with it.
 - **Screen readers.** It is read with its label and its answer, and whether the list is open.
 - **Direction and type.** The list opens at the field, over it where there is no room below.

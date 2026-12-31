@@ -9,10 +9,10 @@ Without gloss: a warm brown on linen, flatter shapes and lighter text.
 
 - Corner radius: 12 px → 7 px
 - Button height: 48 px → 44 px
-- Shine: glossy → matte
-- Page texture: plain → linen
+- Shine: Glossy → Matte
+- Page texture: Plain → Linen
 - Depth: 100% → 55%
-- Text weight: semibold → medium
+- Text weight: Semibold → Medium
 
 ## Its code
 

@@ -14,8 +14,6 @@ Package: [`polariscope_ui`](https://pub.dev/packages/polariscope_ui), added with
 
 ## Read draft details
 
-The dialog rises on a raised plate and never fades; Escape closes it and focus returns to the key that opened it.
-
 ```dart
 import 'package:polariscope_ui/polariscope_ui.dart';
 

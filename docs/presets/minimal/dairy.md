@@ -10,7 +10,7 @@ Like a milk carton: headings, labels and buttons in blue on butter yellow, or in
 
 - Corner radius: 8 px → 10 px
 - Heading typeface: Geist → Outfit
-- Icon line width: 1.8 px → 2 px
+- Icon line width: 1.75 px → 2 px
 
 ## Its code
 

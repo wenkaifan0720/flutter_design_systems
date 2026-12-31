@@ -14,7 +14,7 @@ Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter 
 
 ## Switch sections
 
-LedgerTabs builds the tab strip. Place the content for the selected tab below it.
+`LedgerTabs` is only the row of tabs; put the content of the open one below it.
 
 ```dart
 import 'package:ledger_ui/ledger_ui.dart';
@@ -63,6 +63,6 @@ API: [LedgerTabs](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/Ledge
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The bar is one Tab stop, on the open tab. The arrow keys go along it and round the ends, and Home and End to the first and the last tab.
-- **Screen readers.** Each tab is read as a tab, with its words and whether it is open.
-- **Direction and type.** The first tab stands at the reading start, and Left and Right follow the reading direction.
+- **Keyboard and focus.** In most design systems the bar is one Tab stop, on the open tab. The arrow keys go along it and round the ends, and Home and End to the first and the last tab.
+- **Screen readers.** Each tab is read as a tab, with its label and whether it is open.
+- **Direction and type.** The first tab is at the reading start, and Left and Right follow the reading direction.

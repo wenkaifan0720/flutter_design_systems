@@ -7,7 +7,7 @@ The four greens of an old handheld console, with flat windows.
 
 ## What it changes
 
-- Shading: bands and bevels → on buttons only
+- Card height: 2 → Flat
 - Page colour: #efe6cf → #9bbc0f
 - Main colour: #4660e6 → #1f4d1f
 

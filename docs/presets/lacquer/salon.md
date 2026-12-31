@@ -10,7 +10,7 @@ The richest one: dark red lacquer and gold, a pattern around every panel, and ev
 - Corner size: 12 px → 14 px
 - Heading typeface: Marcellus → Playfair Display
 - Button height: 44 px → 52 px
-- Frame: ribbed → Greek key
+- Frame: Ribbed → Meander
 - Checkbox size: 22 px → 26 px
 
 ## Its code

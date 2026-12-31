@@ -14,7 +14,7 @@ Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive
 
 ## Order the stops
 
-The handle starts a pointer drag. With the keyboard, focus the row you want first and activate it.
+A row is dragged by its handle.
 
 ```dart
 import 'package:material_expressive_ui/material_expressive_ui.dart';
@@ -73,6 +73,6 @@ API: [ExpressiveReorderableListView](https://pub.dev/documentation/material_expr
 ## Shared behaviour
 
 - **Keyboard and focus.** Alt with Up or Down moves the row that has the focus, and the focus stays in it.
-- **Touch.** Hold a row for a moment, then drag it.
-- **Screen readers.** Give each row a name. It offers Move up, Move down, Move to start and Move to end, and each move is read out.
+- **Touch.** In most design systems you hold a row for a moment, then drag it. In the others you drag its handle.
+- **Screen readers.** Give each row a name. In most design systems it offers Move up, Move down, Move to the start and Move to the end, and each move is read out.
 - **Direction and type.** Rows grow with larger text, and the handle changes sides in right-to-left text.

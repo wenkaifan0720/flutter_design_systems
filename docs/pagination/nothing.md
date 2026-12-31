@@ -13,7 +13,7 @@ Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui), added with `flutte
 
 ## Browse result pages
 
-The current page is filled. On a narrow screen fewer page numbers show, so the buttons stay on one line.
+In a narrow space it shows fewer pages, so that the buttons stay on one line.
 
 ```dart
 import 'package:nothing_ui/nothing_ui.dart';

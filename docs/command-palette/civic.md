@@ -13,8 +13,6 @@ Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pu
 
 ## Find a note command
 
-Type to narrow the list; the up and down arrows move through it, Enter runs the command and Escape closes the palette.
-
 ```dart
 import 'package:civic_ui/civic_ui.dart';
 
@@ -74,6 +72,6 @@ API: [showCivicCommandPalette](https://pub.dev/documentation/civic_ui/latest/civ
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The focus stays in the field. Up and Down go through the commands, round the ends, Enter runs the marked one, and Escape closes the palette. The focus then goes back to where it was.
+- **Keyboard and focus.** The focus stays in the field. Up and Down go through the commands, round the ends, Enter closes the palette and runs the marked one, and Escape closes it. The focus then goes back to where it was.
 - **Screen readers.** Each command is read as the arrow keys reach it, and the number of results as it changes.
 - **Direction and type.** With the keyboard on the screen the list gets lower, so that the field stays in sight.

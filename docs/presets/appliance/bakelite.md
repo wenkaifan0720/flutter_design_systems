@@ -9,10 +9,10 @@ Like a radio of the 1940s: polished plastic, golden brown in light mode and dark
 ## What it changes
 
 - Corner radius: 10 px → 14 px
-- Surface: grain → smooth
-- Lamps: dot → pill
-- Display: LCD → fluorescent
-- Knobs: knurled → smooth
+- Surface: Grain → Smooth
+- Lamps: Dot → Pill
+- Display: LCD → Fluorescent
+- Knobs: Knurled → Smooth
 
 ## Its code
 

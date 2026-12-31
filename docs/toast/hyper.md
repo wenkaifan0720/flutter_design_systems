@@ -14,7 +14,7 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 
 ## Confirm a save
 
-`HyperToaster.style` has the feel for every toast: `corners` is how round it is, `lift` how strong its shadow is, and `glass` changes it over a picture.
+`HyperToaster.style` changes how every toast looks: `corners` how round it is, `lift` how strong its shadow is, and `glass` its glass over a picture.
 
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';
@@ -62,6 +62,6 @@ API: [showHyperToast](https://pub.dev/documentation/hyper_design_ui/latest/hyper
 
 ## Shared behaviour
 
-- **Keyboard and focus.** A toast doesn’t take the focus. F6 goes to the newest one, and Escape there closes it and goes back. A toast waits while the pointer or the focus is on it.
+- **Keyboard and focus.** A toast doesn’t take the focus. In most design systems F6 goes to the newest one, and Escape there closes it and goes back. A toast waits while the pointer or the focus is on it.
 - **Screen readers.** Its words are read out as it appears. What it offers, such as Undo, has to be possible elsewhere too.
 - **Direction and type.** Its words follow the reading direction and wrap.

@@ -14,8 +14,6 @@ Package: [`one_design_ui`](https://pub.dev/packages/one_design_ui), added with `
 
 ## Read draft details
 
-Escape closes the dialog, and the focus returns to the button that opened it.
-
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';
 

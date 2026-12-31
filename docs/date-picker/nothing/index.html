@@ -8,12 +8,12 @@
   <title>Date picker in Nothing OS · Flutter Design Systems</title>
   <meta name="description" content="A date picker takes one day, chosen from a calendar or typed.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=5c73357846444">
+  <link rel="stylesheet" href="../../site.css?v=fdde93a662fe7">
   <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
-  <script defer src="../../adjust.js?v=ee8de3212dc8e"></script>
+  <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="date-picker" data-default-look="ant" data-fixed-look="" data-build="6e18f08fa2a2">
+<body tabindex="-1" data-root="../../" data-page="date-picker" data-default-look="ant" data-fixed-look="" data-build="ef5a474460f5">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -58,7 +58,7 @@
   <div class="section-title"><h2>Set a due date</h2><a class="permalink" href="#set-due-date" aria-label="Link to Set a due date">#</a></div>
   <p>Set a due date in November. Some design systems open a calendar from a field, others display it in place, and Civic takes the date as three numbers.</p>
 
-  <p class="keyboard-note">The calendar opens under a band with the year and the chosen day.</p>
+  <p class="keyboard-note" hidden></p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Set a due date example">
       <button type="button" role="tab" id="set-due-date-preview-tab" aria-selected="true" aria-controls="set-due-date-preview">Preview</button>
@@ -127,7 +127,7 @@
   <dl><div><dt><code>value</code></dt><dd>The chosen day; null for none.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the new day, or with null when it is cleared; null disables it.</dd></div><div><dt><code>first<wbr>Date</code></dt><dd>The first day that can be chosen.</dd></div><div><dt><code>last<wbr>Date</code></dt><dd>The last day that can be chosen.</dd></div><div><dt><code>label<wbr>Text</code></dt><dd>The label above it.</dd></div><div><dt><code>hint<wbr>Text</code></dt><dd>Shown while it is empty.</dd></div><div><dt><code>helper<wbr>Text</code></dt><dd>The help text under it.</dd></div><div><dt><code>error<wbr>Text</code></dt><dd>The error text under it, in place of <code>helperText</code>.</dd></div><div><dt><code>current<wbr>Date</code></dt><dd>The day marked as today; null takes that of the device.</dd></div><div><dt><code>selectable<wbr>Day<wbr>Predicate</code></dt><dd>Whether a day can be chosen; null allows all.</dd></div><div><dt><code>clearable</code></dt><dd>Whether the calendar has a button that clears the day.</dd></div><div><dt><code>focus<wbr>Node</code></dt><dd>The focus node; null creates one.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
-<li><strong>Keyboard and focus.</strong> In a calendar the days are one Tab stop: the arrow keys go by a day or a week, Page Up and Page Down by a month, and Enter chooses. In a field each part of the date is a stop: type its digits, or step it with Up and Down.</li>
+<li><strong>Keyboard and focus.</strong> In most design systems the days of a calendar are one Tab stop: the arrow keys go by a day or a week, Page Up and Page Down by a month, and Enter chooses. In a field with parts each part is a stop: type its digits, or in most design systems step it with Up and Down.</li>
 <li><strong>Screen readers.</strong> A day is read as its whole date. In a field each part is read with its name and value, and a date outside <code>firstDate</code> and <code>lastDate</code> as not valid.</li>
 <li><strong>Direction and type.</strong> The parts of a date stand in the order of the reader’s language. In right-to-left text the calendar runs from the right.</li>
 </ul>

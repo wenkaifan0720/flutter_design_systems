@@ -14,8 +14,6 @@ Package: [`one_design_ui`](https://pub.dev/packages/one_design_ui), added with `
 
 ## Read messages as they come
 
-The button back to the newest row says how many new rows there are.
-
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';
 

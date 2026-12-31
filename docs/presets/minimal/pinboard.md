@@ -8,12 +8,12 @@ Soft boxes the colour of sand on white, without lines, black for the page you ar
 
 ## What it changes
 
-- Border thickness: 1 px → none
-- Cards: outlined → filled
+- Divider lines: 1 px → None
+- Cards: Outlined → Filled
 - Corner radius: 8 px → 16 px
-- Delete button: red → red text
+- Delete button: Red → Red text
 - Heading typeface: Geist → Plus Jakarta Sans
-- Between rows: a line → space
+- Between rows: A line → Space
 
 ## Its code
 

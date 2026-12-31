@@ -13,7 +13,7 @@ Package: [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `
 
 ## Read pickup instructions
 
-This is an `AntCollapse` with one panel. `ghost` takes its ground and its lines away.
+This is an `AntCollapse` with one section. `ghost` takes away its background and its lines.
 
 ```dart
 import 'package:ant_design_ui/ant_design_ui.dart';

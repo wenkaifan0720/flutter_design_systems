@@ -13,7 +13,7 @@ Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `
 
 ## Set reminders
 
-A rocker switch: the side that is down is the state, and the O and I engraved on it say it without colour.
+The lower side of the rocker is the state, and the O and the I on it say it without colour.
 
 ```dart
 import 'package:streamline_ui/streamline_ui.dart';
@@ -63,5 +63,5 @@ API: [StreamlineSwitch](https://pub.dev/documentation/streamline_ui/latest/strea
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab reaches it, and Space turns it on or off.
-- **Screen readers.** It is read with its words and whether it is on.
+- **Screen readers.** It is read with its label and whether it is on.
 - **Direction and type.** In right-to-left text on and off change sides.

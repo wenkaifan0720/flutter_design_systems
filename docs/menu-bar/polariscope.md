@@ -14,8 +14,6 @@ Package: [`polariscope_ui`](https://pub.dev/packages/polariscope_ui), added with
 
 ## Run an editing command
 
-Arrows move along the bar and through an open menu; each item is a `PolariscopeMenuEntry` with `onPressed`, an optional `shortcut` and `isDestructiveAction`.
-
 ```dart
 import 'package:polariscope_ui/polariscope_ui.dart';
 
@@ -76,4 +74,4 @@ API: [PolariscopeMenuBar](https://pub.dev/documentation/polariscope_ui/latest/po
 
 - **Keyboard and focus.** The bar is one Tab stop. Left and Right go along it, and Down, Enter or Space opens a menu. In a menu Up and Down go through the commands, a letter goes to the next that begins with it, Right opens a menu inside it or the next one, and Escape closes it.
 - **Screen readers.** The bar, its menus and their commands are read by their names.
-- **Direction and type.** In right-to-left text the first menu stands at the right, and Left and Right change places.
+- **Direction and type.** In right-to-left text the first menu is at the right, and Left and Right change places.

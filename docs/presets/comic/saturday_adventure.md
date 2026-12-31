@@ -7,9 +7,9 @@ Thick marker lines, flat colours, a deep shadow straight down, jagged balloons a
 
 ## What it changes
 
-- Corner radius: square → 16 px
+- Corner radius: 0 px → 16 px
 - Outline: 2.5 px → 3.5 px
-- Pen: technical → marker
+- Pen: Technical → Marker
 - Shadow: 100% → 140%
 - Title typeface: Bangers → Shantell Sans
 

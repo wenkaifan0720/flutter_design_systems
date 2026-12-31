@@ -14,7 +14,7 @@ Package: [`we_design_ui`](https://pub.dev/packages/we_design_ui), added with `fl
 
 ## Choose a file action
 
-The sheet closes first, then the chosen action runs. In a wide window it is a menu at the pointer.
+The sheet closes first, then the action runs. In a wide window it is a menu at the pointer.
 
 ```dart
 import 'package:we_design_ui/we_design_ui.dart';
@@ -75,5 +75,5 @@ API: [showWeActionSheet](https://pub.dev/documentation/we_design_ui/latest/we_de
 ## Shared behaviour
 
 - **Keyboard and focus.** The focus goes into the sheet as it opens, and back to where it was as it closes. Tab goes through the actions, Enter or Space runs one, and Escape closes the sheet.
-- **Screen readers.** Each action is read as a button with its words, Cancel too. The page behind is left out until the sheet closes.
+- **Screen readers.** Each action is read as a button with its label, Cancel too. The page behind is left out until the sheet closes.
 - **Direction and type.** The actions follow the reading direction. Long words wrap, so name an action in two or three.

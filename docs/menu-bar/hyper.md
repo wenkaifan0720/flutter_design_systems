@@ -14,8 +14,6 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 
 ## Run an editing command
 
-The arrow keys move along the bar and through an open menu.
-
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';
 
@@ -77,4 +75,4 @@ API: [HyperMenuBar](https://pub.dev/documentation/hyper_design_ui/latest/hyper_d
 
 - **Keyboard and focus.** The bar is one Tab stop. Left and Right go along it, and Down, Enter or Space opens a menu. In a menu Up and Down go through the commands, a letter goes to the next that begins with it, Right opens a menu inside it or the next one, and Escape closes it.
 - **Screen readers.** The bar, its menus and their commands are read by their names.
-- **Direction and type.** In right-to-left text the first menu stands at the right, and Left and Right change places.
+- **Direction and type.** In right-to-left text the first menu is at the right, and Left and Right change places.

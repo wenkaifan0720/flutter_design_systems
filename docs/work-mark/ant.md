@@ -14,8 +14,6 @@ Package: [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `
 
 ## Watch an upload
 
-The states are told apart by their shape and not only by colour.
-
 ```dart
 import 'dart:async';
 

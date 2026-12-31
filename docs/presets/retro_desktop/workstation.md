@@ -8,10 +8,10 @@ Like a Unix workstation of the 1990s: clay-coloured panels with a hard bevel, or
 
 ## What it changes
 
-- Title bar: pinstripes → band
-- Bevel: soft → hard
+- Title bar: Pinstripes → Solid
+- Bevel: Soft → Chiselled
 - Bevel width: 1 px → 2 px
-- Scroll arrows: none → split
+- Scroll arrows: None → Split
 
 ## Its code
 

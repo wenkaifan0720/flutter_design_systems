@@ -13,8 +13,6 @@ Package: [`one_design_ui`](https://pub.dev/packages/one_design_ui), added with `
 
 ## Create a note
 
-This is the main action of the page: a white button that floats over it.
-
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';
 
@@ -73,4 +71,4 @@ API: [OneFloatingActionButton](https://pub.dev/documentation/one_design_ui/lates
 
 - **Keyboard and focus.** It is a Tab stop, and keeps the focus after a press.
 - **Screen readers.** Give one that only shows an icon a name, such as "Add note".
-- **Direction and type.** It stands at the lower right, and in right-to-left text at the lower left. Leave room at the end of the page, so that it covers no row.
+- **Direction and type.** It is at the lower right, and in right-to-left text at the lower left. Leave room at the end of the page, so that it covers no row.

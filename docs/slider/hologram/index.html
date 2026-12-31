@@ -8,12 +8,12 @@
   <title>Slider in Hologram · Flutter Design Systems</title>
   <meta name="description" content="A slider sets a value by moving a handle along a track.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=5c73357846444">
+  <link rel="stylesheet" href="../../site.css?v=fdde93a662fe7">
   <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
-  <script defer src="../../adjust.js?v=ee8de3212dc8e"></script>
+  <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="slider" data-default-look="ant" data-fixed-look="" data-build="6e18f08fa2a2">
+<body tabindex="-1" data-root="../../" data-page="slider" data-default-look="ant" data-fixed-look="" data-build="ef5a474460f5">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -58,7 +58,7 @@
   <div class="section-title"><h2>Set the volume</h2><a class="permalink" href="#set-volume" aria-label="Link to Set the volume">#</a></div>
   <p>Move the thumb and watch the volume readout change in five-point steps.</p>
 
-  <p class="keyboard-note">The arrow keys move it a step.</p>
+  <p class="keyboard-note" hidden></p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Set the volume example">
       <button type="button" role="tab" id="set-volume-preview-tab" aria-selected="true" aria-controls="set-volume-preview">Preview</button>
@@ -123,9 +123,9 @@
   <dl><div><dt><code>value</code></dt><dd>The value.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the new value while it moves; null disables it.</dd></div><div><dt><code>min</code></dt><dd>The smallest value.</dd></div><div><dt><code>max</code></dt><dd>The largest value.</dd></div><div><dt><code>divisions</code></dt><dd>The number of steps; null allows any value.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>style</code></dt><dd>Its style, over <code>HologramThemeData<wbr>.sliderStyle</code>.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
-<li><strong>Keyboard and focus.</strong> It is one Tab stop. The arrow keys move it by a step, Page Up and Page Down by a larger one, and Home and End to the ends.</li>
+<li><strong>Keyboard and focus.</strong> The arrow keys move it by a step. In most design systems it is one Tab stop, Page Up and Page Down move it by a larger step, and Home and End to the ends.</li>
 <li><strong>Screen readers.</strong> It is read with its label and its value. Give the value words where a percentage says too little, such as &quot;12 books&quot;.</li>
-<li><strong>Direction and type.</strong> The low end stands at the reading start, so in right-to-left text Left raises the value.</li>
+<li><strong>Direction and type.</strong> The low end is at the reading start, so in right-to-left text Left raises the value.</li>
 </ul>
 <a href="https://pub.dev/packages/ui_core">Read the ui_core documentation <span aria-hidden="true">↗</span></a></section>
 

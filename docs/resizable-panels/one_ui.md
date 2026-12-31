@@ -60,4 +60,4 @@ API: [OneSplitView](https://pub.dev/documentation/one_design_ui/latest/one_desig
 
 - **Keyboard and focus.** The divider is a Tab stop. The arrow keys move it by a step. Enter folds the first pane away and brings it back.
 - **Screen readers.** The divider is read as a slider, with a name and its value.
-- **Direction and type.** The first pane stands at the reading start, on the right in right-to-left text.
+- **Direction and type.** The first pane is at the reading start, on the right in right-to-left text.

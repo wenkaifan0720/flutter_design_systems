@@ -13,8 +13,6 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Book a date range
 
-Enter or Space opens the calendar with the keys on its days: the arrows move the day, Page Up and Page Down the month, and Enter picks the first day, then the last. Escape closes it and gives focus back to the field.
-
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 
@@ -65,8 +63,6 @@ void main() => runApp(
 ```
 
 ## Choose a period by its name
-
-Enter or Space opens the calendar with the keys on its days: the arrows move the day, Page Up and Page Down the month, and Enter picks the first day, then the last. Escape closes it and gives focus back to the field.
 
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
@@ -151,6 +147,6 @@ API: [HologramDateRangePicker](https://pub.dev/documentation/hologram_ui/latest/
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The days are one Tab stop. The arrow keys go by a day or a week, also over the end of a month, and Page Up and Page Down by a month. Enter chooses the first day, then the last.
+- **Keyboard and focus.** In most design systems the days are one Tab stop. The arrow keys go by a day or a week, also over the end of a month, and Page Up and Page Down by a month. Enter chooses the first day, then the last.
 - **Screen readers.** Each day is read as its whole date, with whether it is chosen.
 - **Direction and type.** In right-to-left text the weeks run from the right, and the range with them.

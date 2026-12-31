@@ -14,8 +14,6 @@ Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `
 
 ## Compare daily balances
 
-A needle stands at the picked value, as on a radio dial, and the markers it crosses light up. The arrow keys move it.
-
 ```dart
 import 'package:streamline_ui/streamline_ui.dart';
 
@@ -91,5 +89,5 @@ API: [StreamlineLineChart](https://pub.dev/documentation/streamline_ui/latest/st
 ## Shared behaviour
 
 - **Keyboard and focus.** The chart is one Tab stop. Left and Right go from point to point, Up and Down from one series to the other, and Home and End to the first and the last point. Escape lets the point go.
-- **Screen readers.** Give the chart a name. It is read with a summary of its data, then with the point that is picked. "Show data table" opens the values as a table.
-- **Direction and type.** In right-to-left text the values run from the right, and Left and Right follow them. At 200% text the labels on the axes grow.
+- **Screen readers.** Give the chart a name. It is read with a summary of its data, then with the point that is picked. In most design systems an action, "Show data table", opens the values as a table.
+- **Direction and type.** In right-to-left text the values run from the right, and Left and Right follow them. The labels on the axes grow with larger text.

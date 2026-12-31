@@ -8,12 +8,12 @@
   <title>Ruler picker in Liquid Glass · Flutter Design Systems</title>
   <meta name="description" content="A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape measure.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=5c73357846444">
+  <link rel="stylesheet" href="../../site.css?v=fdde93a662fe7">
   <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
-  <script defer src="../../adjust.js?v=ee8de3212dc8e"></script>
+  <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="ruler-picker" data-default-look="ant" data-fixed-look="" data-build="6e18f08fa2a2">
+<body tabindex="-1" data-root="../../" data-page="ruler-picker" data-default-look="ant" data-fixed-look="" data-build="ef5a474460f5">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -58,7 +58,7 @@
   <div class="section-title"><h2>Set your weight</h2><a class="permalink" href="#set-weight" aria-label="Link to Set your weight">#</a></div>
   <p>The scale starts at 68 kg. Drag it, or fling it and let it settle on a whole kilogram. With the picker focused, arrow keys move one kilogram and Page Up and Page Down ten.</p>
 
-  <p class="keyboard-note">In Liquid Glass it stops where a pull or a throw leaves it, as the scale in Photos does, and Page Up and Page Down go a tenth of the way.</p>
+  <p class="keyboard-note">It stops where a drag or a fling leaves it, as the scale in Photos does, and Page Up and Page Down move it by a tenth of the range.</p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Set your weight example">
       <button type="button" role="tab" id="set-weight-preview-tab" aria-selected="true" aria-controls="set-weight-preview">Preview</button>
@@ -126,9 +126,9 @@
   <dl><div><dt><code>value</code></dt><dd>The value under the fixed place, from <code>min</code> to <code>max</code>.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called as the scale slides, by a finger, a mouse, a wheel or a throw, and for keys and screen readers.</dd></div><div><dt><code>min</code></dt><dd>The lowest value.</dd></div><div><dt><code>max</code></dt><dd>The highest value.</dd></div><div><dt><code>interval</code></dt><dd>How far apart two marks are, in the ruler&#39;s values; a fortieth of the way when null, as the 41 marks of Photos&#39; scale.</dd></div><div><dt><code>major<wbr>Every</code></dt><dd>Every how many marks one is darker, counted from <code>min</code>.</dd></div><div><dt><code>step</code></dt><dd>How far an arrow key or a screen reader goes at once; <code>interval</code> when null.</dd></div><div><dt><code>origin</code></dt><dd>A value marked with a dot beside the scale, as Photos marks no turn at all; shown while the lit mark is another.</dd></div><div><dt><code>axis</code></dt><dd>Which way the scale runs.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>semantic<wbr>Formatter<wbr>Callback</code></dt><dd>What a screen reader hears for a value; the last <code>step</code> passed, written with as many decimals as <code>step</code> has, when null.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
-<li><strong>Keyboard and focus.</strong> The picker is one Tab stop. Arrow keys move one step, Page Up and Page Down a major step, Home and End to the ends; the scale glides to the new value.</li>
-<li><strong>Screen readers.</strong> The picker is a slider: its name, its value as the page writes it, such as &quot;68 kg&quot;, and increase and decrease actions.</li>
-<li><strong>Direction and type.</strong> In right-to-left text the values grow to the left. At 200% text the labels and the value grow. Under Reduce Motion the scale moves without overshoot.</li>
+<li><strong>Keyboard and focus.</strong> The picker is one Tab stop. The arrow keys go one step, Page Up and Page Down to the next long mark, and Home and End to the ends.</li>
+<li><strong>Screen readers.</strong> It is read as a slider, with its name and its value as your app writes it, such as &quot;68 kg&quot;.</li>
+<li><strong>Direction and type.</strong> In right-to-left text the values run from the right. The labels and the value grow with larger text.</li>
 </ul>
 <a href="https://pub.dev/packages/ui_core">Read the ui_core documentation <span aria-hidden="true">↗</span></a></section>
 

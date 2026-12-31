@@ -12,8 +12,6 @@ Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pu
 
 ## Choose a day on the calendar
 
-Tab reaches the month’s days; the arrow keys move a day or a week, Page Up and Page Down a month, and Enter or Space chooses.
-
 ```dart
 import 'package:civic_ui/civic_ui.dart';
 

@@ -14,7 +14,7 @@ Package: [`spectrum_ui`](https://pub.dev/packages/spectrum_ui), added with `flut
 
 ## Navigate along a rail
 
-The rail is the side navigation without its names. Rest the pointer on an icon, or tab to it, to read its name.
+The rail is the side navigation without labels. Rest the pointer on an icon, or Tab to it, to read its name.
 
 ```dart
 import 'package:spectrum_ui/spectrum_ui.dart';
@@ -79,4 +79,4 @@ API: [SpectrumSideNavigation](https://pub.dev/documentation/spectrum_ui/latest/s
 
 - **Keyboard and focus.** In an app shell the rail is one Tab stop: Up and Down go along it, and Enter or Space opens a place. A rail on its own has a stop for each place in most design systems.
 - **Screen readers.** Each place is read with its label and whether it is open.
-- **Direction and type.** The rail stands at the reading start, on the right in right-to-left text.
+- **Direction and type.** The rail is at the reading start, on the right in right-to-left text.

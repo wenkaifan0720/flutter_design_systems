@@ -70,4 +70,4 @@ API: [StudioFloatingKey](https://pub.dev/documentation/studio_ui/latest/studio_u
 
 - **Keyboard and focus.** It is a Tab stop, and keeps the focus after a press.
 - **Screen readers.** Give one that only shows an icon a name, such as "Add note".
-- **Direction and type.** It stands at the lower right, and in right-to-left text at the lower left. Leave room at the end of the page, so that it covers no row.
+- **Direction and type.** It is at the lower right, and in right-to-left text at the lower left. Leave room at the end of the page, so that it covers no row.

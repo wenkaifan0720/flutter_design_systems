@@ -7,8 +7,8 @@ Titles and numbers in one plain typeface, without dots.
 
 ## What it changes
 
-- Titles: slab serif → plain
-- Numbers: in dots → plain
+- Titles: Slab serif → Plain
+- Numbers: In dots → Plain
 
 ## Its code
 

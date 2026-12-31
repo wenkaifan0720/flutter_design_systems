@@ -13,8 +13,6 @@ Package: [`northern_lights_ui`](https://pub.dev/packages/northern_lights_ui), ad
 
 ## Set reminders
 
-A switch that is on has coloured light along its lower edge.
-
 ```dart
 import 'package:northern_lights_ui/northern_lights_ui.dart';
 
@@ -63,5 +61,5 @@ API: [AuroraSwitch](https://pub.dev/documentation/northern_lights_ui/latest/nort
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab reaches it, and Space turns it on or off.
-- **Screen readers.** It is read with its words and whether it is on.
+- **Screen readers.** It is read with its label and whether it is on.
 - **Direction and type.** In right-to-left text on and off change sides.

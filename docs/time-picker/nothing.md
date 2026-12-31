@@ -70,6 +70,6 @@ API: [NothingTimeField](https://pub.dev/documentation/nothing_ui/latest/nothing_
 
 ## Shared behaviour
 
-- **Keyboard and focus.** In a field each part of the time is a Tab stop: type its digits, or step it with Up and Down. On a wheel or a dial the arrow keys move it.
+- **Keyboard and focus.** In most design systems each part of the time in a field is a Tab stop: type its digits, or step it with Up and Down. On a wheel or a dial the arrow keys move it.
 - **Screen readers.** The hour and the minutes are read with their names and values.
 - **Direction and type.** The clock has 12 or 24 hours, as the reader’s device or language has it.

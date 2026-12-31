@@ -13,7 +13,7 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Explain a bookmark
 
-Under Phone it never opens: an iPhone has no pointer to rest on a control. Choose Desktop to see it, a moment after the pointer rests on the button or when the keyboard reaches it.
+It never opens under Phone: an iPhone has no pointer to rest on a button. Choose Desktop to see it.
 
 ```dart
 import 'package:flutter/widgets.dart';

@@ -14,8 +14,6 @@ Package: [`retro_desktop_ui`](https://pub.dev/packages/retro_desktop_ui), added 
 
 ## Inspect a file
 
-Escape closes the sheet and returns focus to File details.
-
 ```dart
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 

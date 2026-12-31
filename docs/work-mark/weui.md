@@ -14,8 +14,6 @@ Package: [`we_design_ui`](https://pub.dev/packages/we_design_ui), added with `fl
 
 ## Watch an upload
 
-The states are told apart by their shape and not only by colour.
-
 ```dart
 import 'dart:async';
 

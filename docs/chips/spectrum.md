@@ -14,7 +14,7 @@ Package: [`spectrum_ui`](https://pub.dev/packages/spectrum_ui), added with `flut
 
 ## Filter saved items
 
-Put several in a `SpectrumTagGroup`, which gives them a label and lets them wrap.
+Put several in a `SpectrumTagGroup`, which gives them a label and wraps them.
 
 ```dart
 import 'package:spectrum_ui/spectrum_ui.dart';
@@ -65,5 +65,5 @@ API: [SpectrumTag](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/
 ## Shared behaviour
 
 - **Keyboard and focus.** Each chip is a Tab stop. Enter or Space chooses it, and a second press lets it go.
-- **Screen readers.** A chip is read with its words and whether it is chosen. If it filters a list, say in words what is left of the list.
+- **Screen readers.** A chip is read with its label and whether it is chosen. If it filters a list, say in words what is left of the list.
 - **Direction and type.** The chips run from the reading start and wrap onto more lines.

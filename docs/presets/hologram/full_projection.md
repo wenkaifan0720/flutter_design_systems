@@ -7,8 +7,8 @@ All effects turned up: strong scan lines, light under every panel, split edges a
 
 ## What it changes
 
-- Light lines: 100% → 200%
-- Glow: 100% → 180%
+- Line strength: 100% → 200%
+- Glow: 100% → 175%
 - Depth: 100% → 150%
 - Flicker: 100% → 200%
 - Light at the lower edge: 100% → 150%

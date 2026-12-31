@@ -14,7 +14,7 @@ Package: [`gloss_ui`](https://pub.dev/packages/gloss_ui), added with `flutter pu
 
 ## Format a note
 
-Gloss's toolbar is its button group: pearl keys in one trough that scrolls along itself when too long for the row.
+The toolbar is its button group, which scrolls when it is too long for the row.
 
 ```dart
 import 'package:gloss_ui/gloss_ui.dart';
@@ -95,6 +95,6 @@ API: [GlossButtonGroup](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/G
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The toolbar is one Tab stop: Tab enters on the first command, or on the one you used last, and the next Tab leaves. Left and Right arrows move between commands and wrap at the ends; Home and End jump to the first and last. Space or Enter runs the focused command.
-- **Screen readers.** The strip reads as a group with the name you give it; each command reads its name and, for a toggle, whether it is on.
-- **Direction and type.** In right-to-left text the commands run from the right and Left moves to the next one. At 200% text the commands grow and keep their order.
+- **Keyboard and focus.** The toolbar is one Tab stop, on the first tool or the one used last. Left and Right go from tool to tool and round the ends, Home and End to the first and the last. Enter or Space uses one.
+- **Screen readers.** The toolbar is read with the name you give it, and each tool with its own. One that stays on is read with whether it is on.
+- **Direction and type.** In right-to-left text the first tool is at the right, and Left goes to the next one.

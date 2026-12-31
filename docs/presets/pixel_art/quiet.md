@@ -7,7 +7,7 @@ Buttons keep their shading. Windows are flat, without light or shadow.
 
 ## What it changes
 
-- Shading: bands and bevels → on buttons only
+- Card height: 2 → Flat
 
 ## Its code
 

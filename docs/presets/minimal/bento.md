@@ -8,12 +8,12 @@ White boxes on a grey page, one for each group of rows, without lines, and butto
 
 ## What it changes
 
-- Border thickness: 1 px → none
-- Cards: outlined → raised
+- Divider lines: 1 px → None
+- Cards: Outlined → Raised
 - Corner radius: 8 px → 12 px
-- Button shape: rounded → pills
-- Tag shape: rounded → pills
-- Between rows: a line → space
+- Button shape: Rounded → Pills
+- Tag shape: Rounded → Pills
+- Between rows: A line → Space
 
 ## Its code
 

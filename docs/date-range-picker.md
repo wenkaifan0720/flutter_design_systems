@@ -13,7 +13,7 @@ The code and the parameters below are those of [Ant Design](https://wenkaifan072
 
 ## Book a date range
 
-Both days can be typed, or chosen in the calendar. On a phone the calendar rises from the foot of the window.
+Both days can be typed, or chosen in the calendar, which opens at the bottom of the window on a phone.
 
 ```dart
 import 'package:ant_design_ui/ant_design_ui.dart';
@@ -66,7 +66,7 @@ void main() => runApp(
 
 ## Choose a period by its name
 
-Both days can be typed, or chosen in the calendar. On a phone the calendar rises from the foot of the window.
+Both days can be typed, or chosen in the calendar, which opens at the bottom of the window on a phone.
 
 ```dart
 import 'package:ant_design_ui/ant_design_ui.dart';
@@ -145,6 +145,6 @@ API: [AntDateRangePicker](https://pub.dev/documentation/ant_design_ui/latest/ant
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The days are one Tab stop. The arrow keys go by a day or a week, also over the end of a month, and Page Up and Page Down by a month. Enter chooses the first day, then the last.
+- **Keyboard and focus.** In most design systems the days are one Tab stop. The arrow keys go by a day or a week, also over the end of a month, and Page Up and Page Down by a month. Enter chooses the first day, then the last.
 - **Screen readers.** Each day is read as its whole date, with whether it is chosen.
 - **Direction and type.** In right-to-left text the weeks run from the right, and the range with them.

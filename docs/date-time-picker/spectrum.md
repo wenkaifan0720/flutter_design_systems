@@ -13,7 +13,7 @@ Package: [`spectrum_ui`](https://pub.dev/packages/spectrum_ui), added with `flut
 
 ## Schedule a call
 
-The date and the time are typed in one field. The button at the end opens the calendar, with the time under it.
+The date and the time are typed in one field. The button at the end opens the calendar, with the time below it.
 
 ```dart
 import 'package:spectrum_ui/spectrum_ui.dart';
@@ -69,6 +69,6 @@ API: [SpectrumDatePicker](https://pub.dev/documentation/spectrum_ui/latest/spect
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab moves through the field's segments, then to the calendar button. In the calendar, arrow keys move the day and Enter picks it; Tab reaches the time, then Cancel and OK. Enter in the time saves the choice; Escape cancels.
-- **Screen readers.** The field reads its label and its value once both the day and the time are complete. The calendar is a dialog; each day reads its date.
-- **Direction and type.** In right-to-left text the field's segments and the calendar's days run from the right. At 200% text the field and the calendar grow and stay inside the screen.
+- **Keyboard and focus.** In most design systems each part of the date and the time is a Tab stop, and the button of the calendar after them. In the others the field is one stop, and Enter opens the calendar. There the arrow keys go from day to day, and Tab goes on to the time. Escape closes it without a change.
+- **Screen readers.** The field is read with its label, and with its value once both the day and the time are there. Each day in the calendar is read as its whole date.
+- **Direction and type.** In right-to-left text the calendar runs from the right. The field and the calendar grow with larger text and stay inside the screen.

@@ -14,8 +14,6 @@ Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `
 
 ## Choose a paper size
 
-The list drops on an enamel plate; a lamp lights behind the row under the pointer or the keyboard. It opens as the pointer goes down.
-
 ```dart
 import 'package:streamline_ui/streamline_ui.dart';
 
@@ -70,6 +68,6 @@ API: [StreamlineSelect](https://pub.dev/documentation/streamline_ui/latest/strea
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Enter or Space opens the list. Up and Down go through it, a letter goes to the next answer that begins with it, Enter chooses, and Escape leaves the answer as it was.
+- **Keyboard and focus.** Enter or Space opens the list. Up and Down go through it, Enter chooses, and Escape leaves the answer as it was. In most design systems a letter goes to the next answer that begins with it.
 - **Screen readers.** It is read with its label and its answer, and whether the list is open.
 - **Direction and type.** The list opens at the field, over it where there is no room below.

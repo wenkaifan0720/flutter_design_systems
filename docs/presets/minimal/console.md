@@ -7,12 +7,12 @@ Like a developer’s tool: cyan on blue-grey, the typeface Geist Mono, square co
 
 ## What it changes
 
-- Cards: outlined → set in
-- Corner radius: 8 px → square
+- Cards: Outlined → Set in
+- Corner radius: 8 px → 0 px
 - Typeface: Geist → Geist Mono
 - Heading typeface: Geist → Geist Mono
-- Control size: standard → compact
-- Icon line width: 1.8 px → 1.5 px
+- Control size: Standard → Compact
+- Icon line width: 1.75 px → 1.5 px
 
 ## Its code
 

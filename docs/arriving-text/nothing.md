@@ -13,8 +13,6 @@ Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui), added with `flutte
 
 ## Read live captions
 
-New words fade in where they stand. With Reduce Motion they are there at once.
-
 ```dart
 import 'dart:async';
 import 'dart:math';

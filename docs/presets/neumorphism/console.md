@@ -8,9 +8,9 @@ For work: compact controls, small corners, short sharp shadows and fast animatio
 ## What it changes
 
 - Corner radius: 12 px → 8 px
-- Control size: standard → compact
+- Control size: Standard → Compact
 - Depth: 100% → 80%
-- Surface: as each component has it → flat
+- Surface: As each component has it → Flat
 - Softness: 100% → 70%
 - Shadow strength: 100% → 110%
 

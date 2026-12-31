@@ -8,10 +8,10 @@ Like a phone’s menu from 2003: white square boxes with thin dark outlines on l
 
 ## What it changes
 
-- Border thickness: 1 px → 0.5 px
-- Corner radius: 8 px → square
-- Tag shape: rounded → pills
-- Icon line width: 1.8 px → 2 px
+- Divider lines: 1 px → 0.5 px
+- Corner radius: 8 px → 0 px
+- Tag shape: Rounded → Pills
+- Icon line width: 1.75 px → 2 px
 
 ## Its code
 

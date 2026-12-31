@@ -14,8 +14,6 @@ Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pu
 
 ## Choose a day with a wheel
 
-Tab reaches the wheel; the up and down arrows turn it a row.
-
 ```dart
 import 'package:civic_ui/civic_ui.dart';
 
@@ -73,6 +71,6 @@ API: [CivicWheelPicker](https://pub.dev/documentation/civic_ui/latest/civic_ui/C
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Each column is a Tab stop. Up and Down go by a row, Page Up and Page Down by five, and Home and End to the ends. A letter or a digit goes to the next row that begins with it, and Left and Right go to the next column.
+- **Keyboard and focus.** Each column is a Tab stop. Up and Down go by a row, Page Up and Page Down by five, and Home and End to the ends. Left and Right go to the next column. In most design systems a letter or a digit goes to the next row that begins with it.
 - **Screen readers.** Each column is read with its name and its row, and can be raised and lowered.
 - **Direction and type.** The columns run from the reading start.

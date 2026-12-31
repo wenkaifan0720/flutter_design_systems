@@ -7,9 +7,10 @@ Like a laptop: flat keys in a silver case, a green main key and, in dark mode, w
 
 ## What it changes
 
+- Key shape: Classic → Flat
 - Corner radius: 8 px → 10 px
-- Top of the keys: hollow → flat
-- Light: around the key → through the letters
+- Top of the keys: Hollow → Flat
+- Light: Around the key → Through the letters
 - Sheen: 0% → 70%
 
 ## Its code

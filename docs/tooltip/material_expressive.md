@@ -13,8 +13,6 @@ Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive
 
 ## Explain a bookmark
 
-Tab focuses Bookmark and exposes its hint to a screen reader. Hover or long-press to see the tooltip bubble.
-
 ```dart
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 

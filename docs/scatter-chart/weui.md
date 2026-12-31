@@ -13,8 +13,6 @@ Package: [`we_design_ui`](https://pub.dev/packages/we_design_ui), added with `fl
 
 ## Compare pets' age and weight
 
-Point at the chart to pick the nearest point and read its values.
-
 ```dart
 import 'package:we_design_ui/we_design_ui.dart';
 
@@ -73,6 +71,6 @@ API: [WeScatterChart](https://pub.dev/documentation/we_design_ui/latest/we_desig
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The chart is one Tab stop. Left and Right step through the points in order of age; Up and Down move to the other series at the nearest age.
-- **Screen readers.** The chart reads a summary, then the picked point, such as "2.6, Cats: 4.4". "Show data table" opens the points as a table.
-- **Direction and type.** In right-to-left text the values grow to the left. At 200% text the axis labels grow and the plot keeps its points.
+- **Keyboard and focus.** The chart is one Tab stop. Left and Right go from point to point in the order of the lower axis, and Up and Down to the nearest point of the other series. Escape lets the point go.
+- **Screen readers.** Give the chart a name. It is read with a summary of its data, then with the point that is picked, such as "2.6, Cats: 4.4". In most design systems your app can offer the values as a table, with `onShowTable`.
+- **Direction and type.** In right-to-left text the values run from the right. The labels on the axes grow with larger text.

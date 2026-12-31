@@ -62,5 +62,5 @@ API: [CivicSwitch](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicS
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab reaches it, and Space turns it on or off.
-- **Screen readers.** It is read with its words and whether it is on.
+- **Screen readers.** It is read with its label and whether it is on.
 - **Direction and type.** In right-to-left text on and off change sides.

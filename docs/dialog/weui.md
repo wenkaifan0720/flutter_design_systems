@@ -14,8 +14,6 @@ Package: [`we_design_ui`](https://pub.dev/packages/we_design_ui), added with `fl
 
 ## Read draft details
 
-Its buttons are the cells at its foot. Escape closes it, and the focus returns to the button that opened it.
-
 ```dart
 import 'package:we_design_ui/we_design_ui.dart';
 

@@ -14,7 +14,7 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Load file details
 
-`HologramSkeleton.text` stands for a line of words and `HologramSkeleton.circle` for an avatar.
+`HologramSkeleton.text` is for a line of text and `HologramSkeleton.circle` for an avatar.
 
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';

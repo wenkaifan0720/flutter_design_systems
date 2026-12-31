@@ -14,7 +14,7 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Choose a delivery method
 
-A Mac’s radio buttons, larger on a phone. The group is one Tab stop, and the arrow keys move the choice, as on a Mac.
+These are the radio buttons of a Mac; on a phone they are larger.
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -74,5 +74,5 @@ API: [GlassRadioGroup](https://pub.dev/documentation/liquid_glass_design_ui/late
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab reaches the group once, at the chosen answer, and the arrow keys choose another.
-- **Screen readers.** Give the group its question as a name. Each answer is read with its words and whether it is chosen.
-- **Direction and type.** Each circle stands at the start of its words, on the right in right-to-left text.
+- **Screen readers.** Give the group its question as a name. Each answer is read with its label and whether it is chosen.
+- **Direction and type.** Each circle is at the start of its label, on the right in right-to-left text.

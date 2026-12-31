@@ -14,8 +14,6 @@ Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `
 
 ## Read draft details
 
-The dialog stands on an enamel plate in a chrome frame; Escape closes it and focus returns to the key that opened it.
-
 ```dart
 import 'package:streamline_ui/streamline_ui.dart';
 

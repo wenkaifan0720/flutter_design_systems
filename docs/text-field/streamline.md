@@ -14,8 +14,6 @@ Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `
 
 ## Name a draft
 
-The window is cut into the enamel; focus lights a lamp round the window's rim.
-
 ```dart
 import 'package:streamline_ui/streamline_ui.dart';
 
@@ -57,8 +55,6 @@ void main() => runApp(
 ```
 
 ## Take a suggestion
-
-The window is cut into the enamel; focus lights a lamp round the window's rim.
 
 ```dart
 import 'package:streamline_ui/streamline_ui.dart';
@@ -110,8 +106,6 @@ void main() => runApp(
 ```
 
 ## Edit in place
-
-The window is cut into the enamel; focus lights a lamp round the window's rim.
 
 ```dart
 import 'package:streamline_ui/streamline_ui.dart';

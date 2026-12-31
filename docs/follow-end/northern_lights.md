@@ -14,8 +14,6 @@ Package: [`northern_lights_ui`](https://pub.dev/packages/northern_lights_ui), ad
 
 ## Read messages as they come
 
-The button back to the newest row lights up while there are new rows.
-
 ```dart
 import 'package:northern_lights_ui/northern_lights_ui.dart';
 

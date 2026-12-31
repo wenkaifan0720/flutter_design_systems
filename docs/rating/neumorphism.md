@@ -13,8 +13,6 @@ Package: [`neumorphism_ui`](https://pub.dev/packages/neumorphism_ui), added with
 
 ## Rate a guide
 
-Read the score out of five below the stars.
-
 ```dart
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
@@ -59,6 +57,6 @@ API: [NeumorphicRating](https://pub.dev/documentation/neumorphism_ui/latest/neum
 
 ## Shared behaviour
 
-- **Keyboard and focus.** It is one Tab stop in most design systems. The arrow keys change it by a step, Home clears it, End gives the most, and a digit gives that many.
+- **Keyboard and focus.** In most design systems it is one Tab stop: the arrow keys change it by a step, Home clears it, End gives the most, and a digit gives that many. In the others each mark is a stop.
 - **Screen readers.** It is read with its value, such as "Rating, 3 of 5". One that only shows a rating is read as text.
 - **Direction and type.** The marks run from the reading start.

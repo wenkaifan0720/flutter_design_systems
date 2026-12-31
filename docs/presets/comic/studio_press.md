@@ -7,8 +7,9 @@ Shade in fine dots, light lines, balloons like clouds, and a main button whose c
 
 ## What it changes
 
-- Corner radius: square → 8 px
-- Control size: standard → a little closer
+- Corner radius: 0 px → 8 px
+- Outline: 2.5 px → 2 px
+- Control size: Standard → A little closer
 
 ## Its code
 

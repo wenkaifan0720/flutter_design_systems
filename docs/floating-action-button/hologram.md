@@ -13,7 +13,7 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Create a note
 
-`HologramScaffold.action` floats it at the bottom end on a phone and moves it to the head of the rail on wider windows.
+`HologramScaffold.action` puts it at the lower end on a phone, and at the top of the rail in a wider window.
 
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
@@ -73,4 +73,4 @@ API: [HologramFloatingButton](https://pub.dev/documentation/hologram_ui/latest/h
 
 - **Keyboard and focus.** It is a Tab stop, and keeps the focus after a press.
 - **Screen readers.** Give one that only shows an icon a name, such as "Add note".
-- **Direction and type.** It stands at the lower right, and in right-to-left text at the lower left. Leave room at the end of the page, so that it covers no row.
+- **Direction and type.** It is at the lower right, and in right-to-left text at the lower left. Leave room at the end of the page, so that it covers no row.

@@ -7,11 +7,12 @@ Like a gaming keyboard: dark, also in light mode, with a magenta key and magenta
 
 ## What it changes
 
+- Key shape: Classic → Low
 - Corner radius: 8 px → 12 px
-- Top of the keys: hollow → dished
-- Light: around the key → through the letters
+- Top of the keys: Hollow → Dished
+- Light: Around the key → Through the letters
 - Sheen: 0% → 70%
-- Control size: standard → a little closer
+- Control size: Standard → A little closer
 
 ## Its code
 

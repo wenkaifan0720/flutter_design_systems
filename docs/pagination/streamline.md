@@ -13,7 +13,7 @@ Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `
 
 ## Browse result pages
 
-A bank of piano keys, one a page; the current page's key is held down. In a narrow space fewer pages stand beside it, so the bank keeps one row.
+In a narrow space it shows fewer pages, so that the buttons stay on one line.
 
 ```dart
 import 'package:streamline_ui/streamline_ui.dart';

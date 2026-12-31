@@ -14,8 +14,6 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Choose a quantity
 
-The up and down arrows step the number; Page Up and Page Down take bigger steps.
-
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 
@@ -72,6 +70,6 @@ API: [HologramNumberField](https://pub.dev/documentation/hologram_ui/latest/holo
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The field is one Tab stop. Up and Down change the number by a step. In most design systems Page Up and Page Down change it by a larger one.
+- **Keyboard and focus.** In most design systems the field is one Tab stop; in the others its buttons are stops too. Up and Down change the number by a step. In most design systems Page Up and Page Down change it by a larger one.
 - **Screen readers.** It is read with its label and its number, which a screen reader can raise and lower.
 - **Direction and type.** The number is written with the digits and signs of the reader’s language.

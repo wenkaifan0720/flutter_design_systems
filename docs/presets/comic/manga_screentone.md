@@ -7,7 +7,7 @@ Like manga: black on white, fine dots, brush lines, square panels and oval ballo
 
 ## What it changes
 
-- Pen: technical → brush
+- Pen: Technical → Brush
 - Dot spacing: 9 px → 5 px
 - Shadow: 100% → 50%
 

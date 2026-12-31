@@ -14,7 +14,7 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Compare costs
 
-On a phone the table shows its first column alone, as a list without titles. This example puts the cost under the name there.
+On a phone the table shows its first column alone, as a list without headings. The example puts the cost below the name there.
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -106,4 +106,4 @@ API: [GlassTable](https://pub.dev/documentation/liquid_glass_design_ui/latest/li
 
 - **Keyboard and focus.** It takes no focus. Only controls in its cells do.
 - **Screen readers.** Give every column a heading, so that a figure can be told by its column.
-- **Direction and type.** The first column stands at the reading start. With larger text its words wrap, or the table scrolls sideways.
+- **Direction and type.** The first column is at the reading start. With larger text its words wrap, or the table scrolls sideways.

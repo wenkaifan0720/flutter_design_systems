@@ -14,8 +14,6 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 
 ## Review an order
 
-Finished steps have a check, and the current step has the accent.
-
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';
 
@@ -69,4 +67,4 @@ API: [HyperStepProgress](https://pub.dev/documentation/hyper_design_ui/latest/hy
 
 - **Keyboard and focus.** It takes no focus where it only shows how far one is.
 - **Screen readers.** The steps are read with their names. Say the current one in the heading of the page as well.
-- **Direction and type.** The first step stands at the reading start.
+- **Direction and type.** The first step is at the reading start.

@@ -14,8 +14,6 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Choose a day with a wheel
 
-Up and Down step the column the keys hold, Page Up and Page Down five rows, Home and End go to its first and last; with several columns, Left and Right move between them.
-
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 
@@ -76,6 +74,6 @@ API: [HologramWheelPicker](https://pub.dev/documentation/hologram_ui/latest/holo
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Each column is a Tab stop. Up and Down go by a row, Page Up and Page Down by five, and Home and End to the ends. A letter or a digit goes to the next row that begins with it, and Left and Right go to the next column.
+- **Keyboard and focus.** Each column is a Tab stop. Up and Down go by a row, Page Up and Page Down by five, and Home and End to the ends. Left and Right go to the next column. In most design systems a letter or a digit goes to the next row that begins with it.
 - **Screen readers.** Each column is read with its name and its row, and can be raised and lowered.
 - **Direction and type.** The columns run from the reading start.

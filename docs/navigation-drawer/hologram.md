@@ -14,7 +14,7 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Choose from a sidebar
 
-Hologram's sidebar is its rail, extended, for a wide window; it stands beside the page rather than sliding over it. `HologramScaffold` picks the sidebar, the rail or the bar for the window's width.
+The drawer is the navigation rail with `extended: true`. `HologramScaffold` shows it, the rail or the bar, by the width of the window.
 
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
@@ -81,4 +81,4 @@ API: [HologramNavigationRail](https://pub.dev/documentation/hologram_ui/latest/h
 
 - **Keyboard and focus.** A drawer that opens over the page takes the focus, and Escape closes it. The focus then goes back to where it was.
 - **Screen readers.** Each place is read with its label and whether it is open.
-- **Direction and type.** The drawer stands at the reading start, on the right in right-to-left text.
+- **Direction and type.** The drawer is at the reading start, on the right in right-to-left text.

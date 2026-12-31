@@ -7,9 +7,10 @@ Like a concert poster: very large, heavy letters, the navigation at the side on 
 
 ## What it changes
 
-- Corner radius: 8 px → square
+- Corner radius: 8 px → 0 px
+- Shadows: On → Off
 - Heading typeface: Geist → Inter Tight
-- Icon line width: 1.8 px → 2 px
+- Icon line width: 1.75 px → 2 px
 
 ## Its code
 

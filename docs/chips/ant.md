@@ -14,7 +14,7 @@ Package: [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `
 
 ## Filter saved items
 
-Put several in a `Wrap`. On a phone a chosen one has a tick in its corner.
+Put several in a `Wrap`. On a phone a chosen one has a check in its corner.
 
 ```dart
 import 'package:ant_design_ui/ant_design_ui.dart';
@@ -62,5 +62,5 @@ API: [AntCheckableTag](https://pub.dev/documentation/ant_design_ui/latest/ant_de
 ## Shared behaviour
 
 - **Keyboard and focus.** Each chip is a Tab stop. Enter or Space chooses it, and a second press lets it go.
-- **Screen readers.** A chip is read with its words and whether it is chosen. If it filters a list, say in words what is left of the list.
+- **Screen readers.** A chip is read with its label and whether it is chosen. If it filters a list, say in words what is left of the list.
 - **Direction and type.** The chips run from the reading start and wrap onto more lines.

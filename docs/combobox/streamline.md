@@ -74,6 +74,6 @@ API: [StreamlineCombobox](https://pub.dev/documentation/streamline_ui/latest/str
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The focus stays in the field. Typing narrows the list, Up and Down go through it, Enter takes the marked option, and Escape closes the list. Home, End and letters belong to the text.
+- **Keyboard and focus.** In most design systems the focus stays in the field. Typing narrows the list, Up and Down go through it, Enter takes the marked option, and Escape closes the list. Home, End and letters belong to the text.
 - **Screen readers.** Each option is read as the arrow keys reach it. Whether the typing found anything is read too.
 - **Direction and type.** The list opens at the field, over it where there is no room below.

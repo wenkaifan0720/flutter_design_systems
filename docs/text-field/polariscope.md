@@ -14,8 +14,6 @@ Package: [`polariscope_ui`](https://pub.dev/packages/polariscope_ui), added with
 
 ## Name a draft
 
-The window is cut into the plate; focus turns the window's whole rim, as an analyser turns a specimen.
-
 ```dart
 import 'package:polariscope_ui/polariscope_ui.dart';
 
@@ -57,8 +55,6 @@ void main() => runApp(
 ```
 
 ## Take a suggestion
-
-The window is cut into the plate; focus turns the window's whole rim, as an analyser turns a specimen.
 
 ```dart
 import 'package:polariscope_ui/polariscope_ui.dart';
@@ -110,8 +106,6 @@ void main() => runApp(
 ```
 
 ## Edit in place
-
-The window is cut into the plate; focus turns the window's whole rim, as an analyser turns a specimen.
 
 ```dart
 import 'package:polariscope_ui/polariscope_ui.dart';

@@ -7,8 +7,8 @@ For a lot of information on a page: double frames, small letters, little space b
 
 ## What it changes
 
-- Box lines: single → double
-- Cursor: block → underline
+- Box lines: Light → Double
+- Cursor: Block → Underline
 - Text size: 15 px → 14 px
 - Line height: 24 px → 22 px
 

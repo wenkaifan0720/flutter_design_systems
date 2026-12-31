@@ -7,11 +7,11 @@ Round corners, buttons and chips with round ends, a heavy hatched shadow, and bu
 
 ## What it changes
 
-- Corner radius: square → 16 px
+- Corner radius: 0 px → 16 px
 - Shadow: 4 px → 6 px
-- Shadow fill: solid → hatched
-- Pressed: sinks → lifts
-- Lettering: capitals → as written
+- Shadow fill: Solid → Hatched
+- Pressed: Sinks → Lifts
+- Lettering: Capitals → As written
 
 ## Its code
 

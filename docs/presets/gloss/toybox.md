@@ -9,9 +9,9 @@ Raspberry red, with the tallest and roundest buttons and heavy text.
 
 - Corner radius: 12 px → 19 px
 - Button height: 48 px → 54 px
-- Shine: glossy → candy
+- Shine: Glossy → Candy
 - Depth: 100% → 145%
-- Text weight: semibold → heavy
+- Text weight: Semibold → Heavy
 
 ## Its code
 

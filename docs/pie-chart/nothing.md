@@ -13,8 +13,6 @@ Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui), added with `flutte
 
 ## Compare budget shares
 
-Point at a part to read its name and its share in the middle. The other parts turn faint.
-
 ```dart
 import 'package:nothing_ui/nothing_ui.dart';
 

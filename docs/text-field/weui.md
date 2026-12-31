@@ -14,7 +14,7 @@ Package: [`we_design_ui`](https://pub.dev/packages/we_design_ui), added with `fl
 
 ## Name a draft
 
-Its name stands before what is typed. For several lines it stands over them.
+The label is before the text, and above it in a field of several lines.
 
 ```dart
 import 'package:we_design_ui/we_design_ui.dart';
@@ -58,7 +58,7 @@ void main() => runApp(
 
 ## Take a suggestion
 
-Its name stands before what is typed. For several lines it stands over them.
+The label is before the text, and above it in a field of several lines.
 
 ```dart
 import 'package:we_design_ui/we_design_ui.dart';
@@ -111,7 +111,7 @@ void main() => runApp(
 
 ## Edit in place
 
-Its name stands before what is typed. For several lines it stands over them.
+The label is before the text, and above it in a field of several lines.
 
 ```dart
 import 'package:we_design_ui/we_design_ui.dart';

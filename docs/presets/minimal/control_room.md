@@ -9,7 +9,7 @@ For screens that people watch all day: a dark side, white panels with small corn
 ## What it changes
 
 - Corner radius: 8 px → 4 px
-- Control size: standard → compact
+- Control size: Standard → Compact
 
 ## Its code
 

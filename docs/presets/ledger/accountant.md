@@ -8,10 +8,11 @@ Like a bound account book: beige paper with thin lines and a red margin, two lin
 ## What it changes
 
 - Corner radius: 6 px → 2 px
-- Paper: plain → feint
-- Slip edge: perforated → straight
-- Stamp: round → box
-- Control size: standard → a little closer
+- Paper: Plain → Feint
+- Margin line: Off → On
+- Slip edge: Perforated → Straight
+- Stamp: Round → Box
+- Control size: Standard → A little closer
 
 ## Its code
 

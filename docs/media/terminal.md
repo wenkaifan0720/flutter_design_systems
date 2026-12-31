@@ -14,7 +14,7 @@ Package: [`terminal_ui`](https://pub.dev/packages/terminal_ui), added with `flut
 
 ## Resize a missing cover
 
-Terminal measures a picture in text lines. The example rounds the requested cover height to the nearest line.
+Terminal measures a picture in lines of text; the example rounds the height of the cover to whole lines.
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';
@@ -69,7 +69,7 @@ void main() => runApp(
 
 ## Before and after
 
-Terminal measures a picture in text lines. The example rounds the requested cover height to the nearest line.
+Terminal measures a picture in lines of text; the example rounds the height of the cover to whole lines.
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';

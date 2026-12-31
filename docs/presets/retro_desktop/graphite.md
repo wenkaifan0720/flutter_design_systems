@@ -7,9 +7,9 @@ Only greys, with thin bevels, sharper buttons, compact controls and a hatched de
 
 ## What it changes
 
-- Title bar: pinstripes → dither
+- Title bar: Pinstripes → Dither
 - Bevel width: 1 px → 0.5 px
-- Scroll arrows: none → together
+- Scroll arrows: None → Together
 - Thick lines: 2 px → 3 px
 
 ## Its code

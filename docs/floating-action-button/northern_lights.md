@@ -13,8 +13,6 @@ Package: [`northern_lights_ui`](https://pub.dev/packages/northern_lights_ui), ad
 
 ## Create a note
 
-This is the main action of the page, so it has coloured light along its lower edge.
-
 ```dart
 import 'package:northern_lights_ui/northern_lights_ui.dart';
 
@@ -73,4 +71,4 @@ API: [AuroraFloatingActionButton](https://pub.dev/documentation/northern_lights_
 
 - **Keyboard and focus.** It is a Tab stop, and keeps the focus after a press.
 - **Screen readers.** Give one that only shows an icon a name, such as "Add note".
-- **Direction and type.** It stands at the lower right, and in right-to-left text at the lower left. Leave room at the end of the page, so that it covers no row.
+- **Direction and type.** It is at the lower right, and in right-to-left text at the lower left. Leave room at the end of the page, so that it covers no row.

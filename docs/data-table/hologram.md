@@ -13,8 +13,6 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Sort the stock list
 
-A sortable header is a key: Enter or Space sorts by it. The rows are one Tab stop: Up and Down move between them, Home and End go to the first and last.
-
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 
@@ -69,8 +67,6 @@ void main() => runApp(
 ```
 
 ## Open a row
-
-A sortable header is a key: Enter or Space sorts by it. The rows are one Tab stop: Up and Down move between them, Home and End go to the first and last.
 
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
@@ -150,5 +146,5 @@ API: [HologramDataTable](https://pub.dev/documentation/hologram_ui/latest/hologr
 
 - **Keyboard and focus.** A heading that sorts is a Tab stop. The rows are one more: Up and Down go from row to row, Home and End to the ends, Space chooses a row, with Shift a run of rows, and Enter opens one.
 - **Screen readers.** A heading is read with whether its column is sorted, and which way. A row is read with whether it is chosen.
-- **Direction and type.** The first column stands at the reading start, on the right in right-to-left text. Rows grow with larger text.
+- **Direction and type.** The first column is at the reading start, on the right in right-to-left text. Rows grow with larger text.
 - **Rows that open.** The right arrow key opens the focused row and the left one closes it, the other way round in right-to-left text. A screen reader hears whether a row is open.

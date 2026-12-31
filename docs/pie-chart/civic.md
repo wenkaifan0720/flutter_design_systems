@@ -13,8 +13,6 @@ Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pu
 
 ## Compare budget shares
 
-Tab reaches the chart; the arrow keys step from share to share, each read with its amount and percentage.
-
 ```dart
 import 'package:civic_ui/civic_ui.dart';
 

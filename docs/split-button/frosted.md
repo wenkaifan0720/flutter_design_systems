@@ -13,8 +13,6 @@ Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutte
 
 ## Choose how to save
 
-Tab from Save to More. Enter opens its menu, where Save a copy is the first command.
-
 ```dart
 import 'package:frosted_ui/frosted_ui.dart';
 
@@ -65,6 +63,6 @@ API: [FrostedSplitButton](https://pub.dev/documentation/frosted_ui/latest/froste
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Enter or Space runs the action. Down opens the menu from either half, the arrow keys go through it, and Escape closes it. The focus goes back to the half that opened it.
-- **Screen readers.** The two halves are read apart: the action by its words, and the other as the button of a menu.
-- **Direction and type.** The half with the menu stands at the reading end.
+- **Keyboard and focus.** Enter or Space runs the action. In most design systems Down opens the menu from either half. The arrow keys go through it, and Escape closes it. The focus goes back to the half that opened it.
+- **Screen readers.** The two halves are read apart: the action by its label, and the other as the button of a menu.
+- **Direction and type.** The half with the menu is at the reading end.

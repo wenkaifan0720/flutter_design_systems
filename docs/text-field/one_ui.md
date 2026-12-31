@@ -14,8 +14,6 @@ Package: [`one_design_ui`](https://pub.dev/packages/one_design_ui), added with `
 
 ## Name a draft
 
-While you type, the line under the field is darker.
-
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';
 
@@ -57,8 +55,6 @@ void main() => runApp(
 ```
 
 ## Take a suggestion
-
-While you type, the line under the field is darker.
 
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';
@@ -110,8 +106,6 @@ void main() => runApp(
 ```
 
 ## Edit in place
-
-While you type, the line under the field is darker.
 
 ```dart
 import 'package:flutter/services.dart' show LogicalKeyboardKey;

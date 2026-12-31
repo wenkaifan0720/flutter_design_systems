@@ -7,8 +7,8 @@ The thinnest glass with a bright edge over soft colours, with small checkboxes a
 
 ## What it changes
 
-- Glass: regular → thinnest
-- Background: light → a picture
+- Glass: Regular → Clear
+- Background: Dawn → Wash
 - Rim: 100% → 160%
 
 ## Its code

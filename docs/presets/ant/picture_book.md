@@ -9,11 +9,11 @@ Everything is drawn with one thick pen and has a hard shadow, on cream paper in 
 ## What it changes
 
 - Outline: 1 px → 3 px
-- Card shadow: none → hard
+- Card shadow: None → Hard
 - Base Border Radius: 6 px → 12 px
 - Base Control Height: 32 px → 38 px
-- Typeface: the system’s → Nunito
-- Page colour: #f5f5f5 → #fff4e0
+- Default Font Size: 14 px → 15 px
+- Typeface: The system’s → Nunito
 
 ## Its code
 

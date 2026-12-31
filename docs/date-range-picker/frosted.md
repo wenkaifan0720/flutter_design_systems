@@ -13,7 +13,7 @@ Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutte
 
 ## Book a date range
 
-Tab to the Stay field and press Enter to open the calendar in a card, or Tab into the calendar below it. Move with the arrows and press Enter for the arrival and departure dates.
+The Stay field opens a calendar in a card; the calendar below it is always open.
 
 ```dart
 import 'package:frosted_ui/frosted_ui.dart';
@@ -150,6 +150,6 @@ API: [FrostedDateRangePicker](https://pub.dev/documentation/frosted_ui/latest/fr
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The days are one Tab stop. The arrow keys go by a day or a week, also over the end of a month, and Page Up and Page Down by a month. Enter chooses the first day, then the last.
+- **Keyboard and focus.** In most design systems the days are one Tab stop. The arrow keys go by a day or a week, also over the end of a month, and Page Up and Page Down by a month. Enter chooses the first day, then the last.
 - **Screen readers.** Each day is read as its whole date, with whether it is chosen.
 - **Direction and type.** In right-to-left text the weeks run from the right, and the range with them.

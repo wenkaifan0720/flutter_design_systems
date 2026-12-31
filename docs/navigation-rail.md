@@ -14,7 +14,7 @@ The code and the parameters below are those of [Ant Design](https://wenkaifan072
 
 ## Navigate along a rail
 
-Drawn in, the list shows its icons only. Rest the pointer on one, or tab to it, to read its name.
+When it is narrow, the list shows only icons. Rest the pointer on one, or Tab to it, to read its name.
 
 ```dart
 import 'package:ant_design_ui/ant_design_ui.dart';
@@ -93,4 +93,4 @@ API: [AntMenu](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/
 
 - **Keyboard and focus.** In an app shell the rail is one Tab stop: Up and Down go along it, and Enter or Space opens a place. A rail on its own has a stop for each place in most design systems.
 - **Screen readers.** Each place is read with its label and whether it is open.
-- **Direction and type.** The rail stands at the reading start, on the right in right-to-left text.
+- **Direction and type.** The rail is at the reading start, on the right in right-to-left text.

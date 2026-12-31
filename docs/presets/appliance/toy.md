@@ -8,9 +8,9 @@ Like a child’s radio: yellow plastic with a rough surface, violet as the accen
 ## What it changes
 
 - Corner radius: 10 px → 14 px
-- Surface: grain → stipple
-- Lamps: dot → pill
-- Knobs: knurled → smooth
+- Surface: Grain → Stippled
+- Lamps: Dot → Pill
+- Knobs: Knurled → Smooth
 
 ## Its code
 

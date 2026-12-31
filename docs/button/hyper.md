@@ -14,7 +14,7 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 
 ## Save a draft
 
-`HyperButton.primary` is for the main action and has the accent. `HyperButton.text` has no background until you point at it.
+`HyperButton.primary` is for the main action and has the accent colour. `HyperButton.text` has no background until the pointer is on it.
 
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';
@@ -68,5 +68,5 @@ API: [HyperButton](https://pub.dev/documentation/hyper_design_ui/latest/hyper_de
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab moves the focus to a button that is on. Enter or Space presses it. One that is off is passed over.
-- **Screen readers.** A button is read with its words, and as dimmed while it is off. Give one that only shows an icon a name.
+- **Screen readers.** A button is read with its label, and as dimmed while it is off. Give one that only shows an icon a name.
 - **Direction and type.** Buttons in a row follow the reading direction. At larger text sizes they can wrap onto lines of their own.

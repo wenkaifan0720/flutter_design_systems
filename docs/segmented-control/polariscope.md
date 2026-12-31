@@ -14,8 +14,6 @@ Package: [`polariscope_ui`](https://pub.dev/packages/polariscope_ui), added with
 
 ## Choose a reporting period
 
-The chosen segment is printed, and the print slides to the next choice.
-
 ```dart
 import 'package:polariscope_ui/polariscope_ui.dart';
 
@@ -69,5 +67,5 @@ API: [PolariscopeSegmentedButton](https://pub.dev/documentation/polariscope_ui/l
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab reaches the control. In most design systems it is one stop, and the arrow keys choose another option.
-- **Screen readers.** Each option is read with its words and whether it is chosen.
+- **Screen readers.** Each option is read with its label and whether it is chosen.
 - **Direction and type.** The options run from the reading start. They share one width, so keep their words short.

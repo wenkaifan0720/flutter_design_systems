@@ -13,8 +13,6 @@ Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui), added with `flutte
 
 ## Create a note
 
-This is the main action of the page: black on a light page, white on a dark one.
-
 ```dart
 import 'package:nothing_ui/nothing_ui.dart';
 
@@ -74,4 +72,4 @@ API: [NothingFloatingActionButton](https://pub.dev/documentation/nothing_ui/late
 
 - **Keyboard and focus.** It is a Tab stop, and keeps the focus after a press.
 - **Screen readers.** Give one that only shows an icon a name, such as "Add note".
-- **Direction and type.** It stands at the lower right, and in right-to-left text at the lower left. Leave room at the end of the page, so that it covers no row.
+- **Direction and type.** It is at the lower right, and in right-to-left text at the lower left. Leave room at the end of the page, so that it covers no row.

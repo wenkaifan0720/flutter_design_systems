@@ -13,7 +13,7 @@ Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter 
 
 ## Set a reminder time
 
-Choose Done to apply the time or Escape to dismiss.
+Done applies the time, and Escape leaves it as it was.
 
 ```dart
 import 'package:ledger_ui/ledger_ui.dart';
@@ -68,6 +68,6 @@ API: [LedgerDatePicker](https://pub.dev/documentation/ledger_ui/latest/ledger_ui
 
 ## Shared behaviour
 
-- **Keyboard and focus.** In a field each part of the time is a Tab stop: type its digits, or step it with Up and Down. On a wheel or a dial the arrow keys move it.
+- **Keyboard and focus.** In most design systems each part of the time in a field is a Tab stop: type its digits, or step it with Up and Down. On a wheel or a dial the arrow keys move it.
 - **Screen readers.** The hour and the minutes are read with their names and values.
 - **Direction and type.** The clock has 12 or 24 hours, as the reader’s device or language has it.

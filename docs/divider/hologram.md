@@ -13,7 +13,7 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Read a receipt
 
-`HologramDivider.vertical` runs down, between panes or toolbar groups.
+`HologramDivider.vertical` is for panes and for groups of tools.
 
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';

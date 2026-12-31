@@ -13,7 +13,7 @@ Package: [`we_design_ui`](https://pub.dev/packages/we_design_ui), added with `fl
 
 ## Add a day
 
-`WeIconButton.filled` stands on grey, `WeIconButton.primary` on green.
+`WeIconButton.filled` has a grey background, `WeIconButton.primary` a green one.
 
 ```dart
 import 'package:we_design_ui/we_design_ui.dart';

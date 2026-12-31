@@ -62,6 +62,6 @@ API: [ComicRulerPicker](https://pub.dev/documentation/comic_ui/latest/comic_ui/C
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The picker is one Tab stop. Arrow keys move one step, Page Up and Page Down a major step, Home and End to the ends; the scale glides to the new value.
-- **Screen readers.** The picker is a slider: its name, its value as the page writes it, such as "68 kg", and increase and decrease actions.
-- **Direction and type.** In right-to-left text the values grow to the left. At 200% text the labels and the value grow. Under Reduce Motion the scale moves without overshoot.
+- **Keyboard and focus.** The picker is one Tab stop. The arrow keys go one step, Page Up and Page Down to the next long mark, and Home and End to the ends.
+- **Screen readers.** It is read as a slider, with its name and its value as your app writes it, such as "68 kg".
+- **Direction and type.** In right-to-left text the values run from the right. The labels and the value grow with larger text.

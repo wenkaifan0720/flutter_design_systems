@@ -13,8 +13,6 @@ Package: [`retro_desktop_ui`](https://pub.dev/packages/retro_desktop_ui), added 
 
 ## Rate a guide
 
-Read the score out of five below the stars.
-
 ```dart
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
@@ -61,6 +59,6 @@ API: [RetroDesktopRating](https://pub.dev/documentation/retro_desktop_ui/latest/
 
 ## Shared behaviour
 
-- **Keyboard and focus.** It is one Tab stop in most design systems. The arrow keys change it by a step, Home clears it, End gives the most, and a digit gives that many.
+- **Keyboard and focus.** In most design systems it is one Tab stop: the arrow keys change it by a step, Home clears it, End gives the most, and a digit gives that many. In the others each mark is a stop.
 - **Screen readers.** It is read with its value, such as "Rating, 3 of 5". One that only shows a rating is read as text.
 - **Direction and type.** The marks run from the reading start.

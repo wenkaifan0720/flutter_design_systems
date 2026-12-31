@@ -13,8 +13,6 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Resize the panes
 
-The divider is a tab stop: the arrow keys move it.
-
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 
@@ -59,4 +57,4 @@ API: [HologramSplitView](https://pub.dev/documentation/hologram_ui/latest/hologr
 
 - **Keyboard and focus.** The divider is a Tab stop. The arrow keys move it by a step. Enter folds the first pane away and brings it back.
 - **Screen readers.** The divider is read as a slider, with a name and its value.
-- **Direction and type.** The first pane stands at the reading start, on the right in right-to-left text.
+- **Direction and type.** The first pane is at the reading start, on the right in right-to-left text.

@@ -14,8 +14,6 @@ Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui), added with `flutte
 
 ## Review an order
 
-Finished steps have a check, and the current step is a filled disc.
-
 ```dart
 import 'package:nothing_ui/nothing_ui.dart';
 
@@ -68,4 +66,4 @@ API: [NothingStepProgress](https://pub.dev/documentation/nothing_ui/latest/nothi
 
 - **Keyboard and focus.** It takes no focus where it only shows how far one is.
 - **Screen readers.** The steps are read with their names. Say the current one in the heading of the page as well.
-- **Direction and type.** The first step stands at the reading start.
+- **Direction and type.** The first step is at the reading start.

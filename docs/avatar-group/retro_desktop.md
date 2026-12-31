@@ -13,7 +13,7 @@ Package: [`retro_desktop_ui`](https://pub.dev/packages/retro_desktop_ui), added 
 
 ## Invite a reviewer
 
-Retro Desktop places every supplied avatar side by side. Adding Kim shows a third avatar.
+Retro Desktop shows every avatar, side by side: none covers another, and there is no number for the rest.
 
 ```dart
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
@@ -72,4 +72,4 @@ API: [RetroDesktopAvatarGroup](https://pub.dev/documentation/retro_desktop_ui/la
 
 - **Keyboard and focus.** The group takes no focus. Put one that opens a list of its people in a button.
 - **Screen readers.** Give the group a name that says how many people are in it. A count such as "+3" doesn’t say who the others are: name them beside it, or one press away.
-- **Direction and type.** The pictures run from the reading start, and the count of the others stands at the end.
+- **Direction and type.** The pictures run from the reading start, and the count of the others is at the end.

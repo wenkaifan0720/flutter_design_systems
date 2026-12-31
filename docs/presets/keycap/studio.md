@@ -7,11 +7,12 @@ A dark grey main key among warm white ones in a stone-grey case, with wide low k
 
 ## What it changes
 
+- Key shape: Classic → Low
 - Corner radius: 8 px → 10 px
-- Top of the keys: hollow → dished
-- Light: around the key → off
+- Top of the keys: Hollow → Dished
+- Light: Around the key → Off
 - Grain: 0% → 60%
-- Control size: standard → a little closer
+- Control size: Standard → A little closer
 
 ## Its code
 

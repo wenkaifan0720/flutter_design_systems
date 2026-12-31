@@ -8,12 +8,12 @@
   <title>Heatmap in WeUI · Flutter Design Systems</title>
   <meta name="description" content="A heatmap shows amounts as colours in a grid of rows and columns.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=5c73357846444">
+  <link rel="stylesheet" href="../../site.css?v=fdde93a662fe7">
   <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
-  <script defer src="../../adjust.js?v=ee8de3212dc8e"></script>
+  <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="heatmap" data-default-look="ant" data-fixed-look="" data-build="6e18f08fa2a2">
+<body tabindex="-1" data-root="../../" data-page="heatmap" data-default-look="ant" data-fixed-look="" data-build="ef5a474460f5">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -58,7 +58,7 @@
   <div class="section-title"><h2>Read a week of activity</h2><a class="permalink" href="#read-activity" aria-label="Link to Read a week of activity">#</a></div>
   <p>Commits per two hours, Monday to Friday. Point at a cell, or tap it, to read its value. Friday at 5 PM has no data and is skipped.</p>
 
-  <p class="keyboard-note">The higher the value, the stronger the green. A cell without a value is an empty outline.</p>
+  <p class="keyboard-note" hidden></p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Read a week of activity example">
       <button type="button" role="tab" id="read-activity-preview-tab" aria-selected="true" aria-controls="read-activity-preview">Preview</button>
@@ -117,9 +117,9 @@
   <dl><div><dt><code>values</code></dt><dd>The values, a list for each row; null for a missing one.</dd></div><div><dt><code>row<wbr>Labels</code></dt><dd>The names of the rows.</dd></div><div><dt><code>column<wbr>Labels</code></dt><dd>The names of the columns.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div><div><dt><code>min</code></dt><dd>The value with the lightest colour; the lowest one when null.</dd></div><div><dt><code>max</code></dt><dd>The value with the strongest colour; the highest one when null.</dd></div><div><dt><code>value<wbr>Format</code></dt><dd>How a value is written; as a plain number when null.</dd></div><div><dt><code>cell<wbr>Height</code></dt><dd>The height of a row.</dd></div><div><dt><code>highlighted</code></dt><dd>The cell with a border while none is picked, such as the current hour.</dd></div><div><dt><code>semantic<wbr>Summary</code></dt><dd>A sentence about the values, for a screen reader; when null, one is made from them.</dd></div><div><dt><code>interaction</code></dt><dd>Which gestures pick a cell.</dd></div><div><dt><code>on<wbr>Active<wbr>Cell<wbr>Changed</code></dt><dd>Called with the picked cell, and with null when none is picked.</dd></div><div><dt><code>on<wbr>Show<wbr>Table</code></dt><dd>Called when a screen reader asks for the values as a table; null doesn&#39;t offer it.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
-<li><strong>Keyboard and focus.</strong> The grid is one Tab stop. Arrow keys move between cells and pass over empty ones; Home and End go to a row's ends, Ctrl+Home and Ctrl+End to the grid's. Escape lets the cell go.</li>
-<li><strong>Screen readers.</strong> The grid reads a summary, such as &quot;Commits, 24 points, lowest 0, highest 6&quot;, then the picked cell, such as &quot;Mon, 9 AM: 4&quot;. Increase and decrease step cell by cell, row by row. &quot;Show data table&quot; opens the values as a table.</li>
-<li><strong>Direction and type.</strong> In right-to-left text the first column stands at the right. At 200% text the labels grow and the cells stay square. No value is told by colour alone: the readout and the table give each one.</li>
+<li><strong>Keyboard and focus.</strong> The grid is one Tab stop. The arrow keys go from cell to cell and pass over empty ones, Home and End go to the ends of the row, and with Ctrl to the ends of the grid. Escape lets the cell go.</li>
+<li><strong>Screen readers.</strong> Give the grid a name. It is read with a summary, such as &quot;Commits, 24 points, lowest 0, highest 6&quot;, then with the cell that is picked, such as &quot;Mon, 9 AM: 4&quot;. In most design systems your app can offer the values as a table, with <code>onShowTable</code>.</li>
+<li><strong>Direction and type.</strong> In right-to-left text the first column is at the right. The labels grow with larger text. The value of a cell is written out when it is picked, so it isn’t told by colour alone.</li>
 </ul>
 <a href="https://pub.dev/packages/ui_core">Read the ui_core documentation <span aria-hidden="true">↗</span></a></section>
 

@@ -13,8 +13,6 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Find a note command
 
-The search field takes focus: the arrow keys move between matches, Enter runs one, Escape closes the palette.
-
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 
@@ -72,6 +70,6 @@ API: [showHologramCommandPalette](https://pub.dev/documentation/hologram_ui/late
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The focus stays in the field. Up and Down go through the commands, round the ends, Enter runs the marked one, and Escape closes the palette. The focus then goes back to where it was.
+- **Keyboard and focus.** The focus stays in the field. Up and Down go through the commands, round the ends, Enter closes the palette and runs the marked one, and Escape closes it. The focus then goes back to where it was.
 - **Screen readers.** Each command is read as the arrow keys reach it, and the number of results as it changes.
 - **Direction and type.** With the keyboard on the screen the list gets lower, so that the field stays in sight.

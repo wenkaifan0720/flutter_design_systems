@@ -13,7 +13,7 @@ The code and the parameters below are those of [Ant Design](https://wenkaifan072
 
 ## Name a project
 
-With an error the outline turns red and the message shows under the field. On a phone the fields of an `AntForm` are the rows of a list.
+On a phone the fields of an `AntForm` are the rows of a list.
 
 ```dart
 import 'package:ant_design_ui/ant_design_ui.dart';
@@ -73,4 +73,4 @@ API: [AntForm](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/
 
 - **Keyboard and focus.** The focus stays in the field as the message under it changes. When a form is sent with mistakes, the focus goes to the first field that is wrong.
 - **Screen readers.** The field is read with its label, its help and its error.
-- **Direction and type.** Label, help and error stand at the reading start and wrap.
+- **Direction and type.** Label, help and error are at the reading start and wrap.

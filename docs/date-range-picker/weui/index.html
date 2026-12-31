@@ -8,12 +8,12 @@
   <title>Date range picker in WeUI · Flutter Design Systems</title>
   <meta name="description" content="A date range picker takes a first and a last day.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=5c73357846444">
+  <link rel="stylesheet" href="../../site.css?v=fdde93a662fe7">
   <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
-  <script defer src="../../adjust.js?v=ee8de3212dc8e"></script>
+  <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="date-range-picker" data-default-look="ant" data-fixed-look="" data-build="6e18f08fa2a2">
+<body tabindex="-1" data-root="../../" data-page="date-range-picker" data-default-look="ant" data-fixed-look="" data-build="ef5a474460f5">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -216,7 +216,7 @@
   <dl><div><dt><code>value</code></dt><dd>The selected range; null for none.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the range when both days are selected; null disables it.</dd></div><div><dt><code>first<wbr>Date</code></dt><dd>The first day that can be chosen.</dd></div><div><dt><code>last<wbr>Date</code></dt><dd>The last day that can be chosen.</dd></div><div><dt><code>label<wbr>Text</code></dt><dd>The label.</dd></div><div><dt><code>hint<wbr>Text</code></dt><dd>Shown while it is empty.</dd></div><div><dt><code>helper<wbr>Text</code></dt><dd>The help text under it.</dd></div><div><dt><code>error<wbr>Text</code></dt><dd>The error text, shown instead of <code>helperText</code>; null when there is no error.</dd></div><div><dt><code>current<wbr>Date</code></dt><dd>The day marked as today; the device&#39;s date when null.</dd></div><div><dt><code>focus<wbr>Node</code></dt><dd>The focus node; null creates one.</dd></div><div><dt><code>required</code></dt><dd>Whether it must be filled in.</dd></div><div><dt><code>selectable<wbr>Day<wbr>Predicate</code></dt><dd>Whether a day can be chosen; all can when null.</dd></div><div><dt><code>named<wbr>Ranges</code></dt><dd>Ranges to choose by name, such as &quot;Last 7 days&quot;, beside or above the calendar.</dd></div><div><dt><code>calendar<wbr>Style</code></dt><dd>The style of the calendar, over <code>WeThemeData<wbr>.calendarStyle</code>.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
-<li><strong>Keyboard and focus.</strong> The days are one Tab stop. The arrow keys go by a day or a week, also over the end of a month, and Page Up and Page Down by a month. Enter chooses the first day, then the last.</li>
+<li><strong>Keyboard and focus.</strong> In most design systems the days are one Tab stop. The arrow keys go by a day or a week, also over the end of a month, and Page Up and Page Down by a month. Enter chooses the first day, then the last.</li>
 <li><strong>Screen readers.</strong> Each day is read as its whole date, with whether it is chosen.</li>
 <li><strong>Direction and type.</strong> In right-to-left text the weeks run from the right, and the range with them.</li>
 </ul>

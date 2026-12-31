@@ -7,7 +7,7 @@ Brighter reflections on the chrome and a stronger lamp.
 
 ## What it changes
 
-- Reflection: 50% → 80%
+- Reflection: 50% → 75%
 
 ## Its code
 

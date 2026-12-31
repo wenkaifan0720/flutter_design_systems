@@ -13,8 +13,6 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Archive a note
 
-With the row focused, Left shows the end's actions and focuses the first, Right the start's (mirrored right to left); Escape closes them and puts focus back on the row.
-
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 
@@ -79,5 +77,5 @@ API: [HologramSwipeActions](https://pub.dev/documentation/hologram_ui/latest/hol
 ## Shared behaviour
 
 - **Keyboard and focus.** In most design systems the arrow key towards the start of the line opens the actions at its end, and the focus goes to the first. Escape closes them.
-- **Screen readers.** The row offers each action by its name, without a swipe. On the web each is a button after the row.
+- **Screen readers.** In most design systems the row offers each action by its name, without a swipe; on the web each is a button after the row.
 - **Direction and type.** The actions at the end of the row come with a swipe to the left, in right-to-left text to the right.

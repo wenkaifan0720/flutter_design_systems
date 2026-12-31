@@ -13,8 +13,6 @@ Package: [`northern_lights_ui`](https://pub.dev/packages/northern_lights_ui), ad
 
 ## Compare budget shares
 
-Point at a part to light it up. The other parts stay grey.
-
 ```dart
 import 'package:northern_lights_ui/northern_lights_ui.dart';
 

@@ -13,8 +13,6 @@ Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter 
 
 ## Compare budget shares
 
-Read each category’s share in the chart summary.
-
 ```dart
 import 'package:ledger_ui/ledger_ui.dart';
 

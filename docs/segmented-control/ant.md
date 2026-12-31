@@ -14,8 +14,6 @@ Package: [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `
 
 ## Choose a reporting period
 
-The marker moves to the segment you choose.
-
 ```dart
 import 'package:ant_design_ui/ant_design_ui.dart';
 
@@ -70,5 +68,5 @@ API: [AntSegmented](https://pub.dev/documentation/ant_design_ui/latest/ant_desig
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab reaches the control. In most design systems it is one stop, and the arrow keys choose another option.
-- **Screen readers.** Each option is read with its words and whether it is chosen.
+- **Screen readers.** Each option is read with its label and whether it is chosen.
 - **Direction and type.** The options run from the reading start. They share one width, so keep their words short.

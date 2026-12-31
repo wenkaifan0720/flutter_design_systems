@@ -13,8 +13,6 @@ Package: [`northern_lights_ui`](https://pub.dev/packages/northern_lights_ui), ad
 
 ## Find a note command
 
-Type to filter the commands, move with the arrow keys and press Enter to run one. The palette closes first.
-
 ```dart
 import 'package:northern_lights_ui/northern_lights_ui.dart';
 
@@ -70,6 +68,6 @@ API: [showAuroraCommandPalette](https://pub.dev/documentation/northern_lights_ui
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The focus stays in the field. Up and Down go through the commands, round the ends, Enter runs the marked one, and Escape closes the palette. The focus then goes back to where it was.
+- **Keyboard and focus.** The focus stays in the field. Up and Down go through the commands, round the ends, Enter closes the palette and runs the marked one, and Escape closes it. The focus then goes back to where it was.
 - **Screen readers.** Each command is read as the arrow keys reach it, and the number of results as it changes.
 - **Direction and type.** With the keyboard on the screen the list gets lower, so that the field stays in sight.

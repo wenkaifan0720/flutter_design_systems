@@ -13,7 +13,7 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Move a card
 
-A heading has no count of its own. A `labelWidget` on a column shows one.
+A heading has no count of its own; a `labelWidget` on the column can show one.
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -90,4 +90,4 @@ API: [GlassBoard](https://pub.dev/documentation/liquid_glass_design_ui/latest/li
 - **Keyboard and focus.** Tab goes to one card in each column and the arrow keys move between cards. Space picks a card up, the arrow keys move it, Space puts it down and Escape puts it back.
 - **Touch.** Hold a card for a moment to pick it up. A swipe scrolls the column or the board.
 - **Screen readers.** Each card says its place in the column and offers its moves as actions. Every step of a move is read out.
-- **Direction and type.** In right-to-left text the first column stands at the right. Cards grow with larger text.
+- **Direction and type.** In right-to-left text the first column is at the right. Cards grow with larger text.

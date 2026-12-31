@@ -13,8 +13,6 @@ The code and the parameters below are those of [Ant Design](https://wenkaifan072
 
 ## Read live captions
 
-New words fade in where they stand.
-
 ```dart
 import 'dart:async';
 import 'dart:math';

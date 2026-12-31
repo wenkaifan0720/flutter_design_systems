@@ -9,7 +9,7 @@ Louder than the default: wide capital letters, thicker lines and a large striped
 
 - Outline: 2 px → 4 px
 - Shadow: 4 px → 10 px
-- Shadow fill: solid → striped
+- Shadow fill: Solid → Striped
 
 ## Its code
 

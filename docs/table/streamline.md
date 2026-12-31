@@ -76,4 +76,4 @@ API: [StreamlineTable](https://pub.dev/documentation/streamline_ui/latest/stream
 
 - **Keyboard and focus.** It takes no focus. Only controls in its cells do.
 - **Screen readers.** Give every column a heading, so that a figure can be told by its column.
-- **Direction and type.** The first column stands at the reading start. With larger text its words wrap, or the table scrolls sideways.
+- **Direction and type.** The first column is at the reading start. With larger text its words wrap, or the table scrolls sideways.

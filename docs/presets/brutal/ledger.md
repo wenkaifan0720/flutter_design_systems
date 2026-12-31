@@ -8,8 +8,8 @@ For work: a short blue shadow, compact controls that don’t move when pressed, 
 ## What it changes
 
 - Shadow: 4 px → 3 px
-- Pressed: sinks → stays
-- Lettering: capitals → as written
+- Pressed: Sinks → Stays
+- Lettering: Capitals → As written
 - Button height: 48 px → 40 px
 
 ## Its code

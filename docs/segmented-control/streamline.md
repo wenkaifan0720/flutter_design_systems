@@ -14,8 +14,6 @@ Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `
 
 ## Choose a reporting period
 
-Piano keys in one bank: the chosen key latches down and the one before it springs back.
-
 ```dart
 import 'package:streamline_ui/streamline_ui.dart';
 
@@ -69,5 +67,5 @@ API: [StreamlineSegmentedButton](https://pub.dev/documentation/streamline_ui/lat
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab reaches the control. In most design systems it is one stop, and the arrow keys choose another option.
-- **Screen readers.** Each option is read with its words and whether it is chosen.
+- **Screen readers.** Each option is read with its label and whether it is chosen.
 - **Direction and type.** The options run from the reading start. They share one width, so keep their words short.

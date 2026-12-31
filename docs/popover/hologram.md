@@ -14,8 +14,6 @@ Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flut
 
 ## Read sharing details
 
-Focus moves into the popover; Escape or a tap outside closes it and returns focus to its control.
-
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 

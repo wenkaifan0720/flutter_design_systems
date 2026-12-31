@@ -13,7 +13,7 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 
 ## Review a change
 
-The code is set in Geist Mono, which comes with the package. A font family in `style` replaces it.
+The code is in Geist Mono, which comes with the package. A font family in `style` replaces it.
 
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';
