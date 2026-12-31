@@ -13,6 +13,11 @@
   finger lifts, as on an iPhone. It chose none.
 - **With one row of a list swiped open, a swipe on another row opens that one at once.** The first swipe only closed the open row.
 - **A finger on the knob of a `GlassSlider` or a `GlassRangeSlider` keeps it.** Pulled up or down quickly, it scrolled the page instead.
+- **With a Mac's sizes a field keeps the keyboard, as a Mac's does.** A click on an empty place took it away, and so did Return. Now Return
+  chooses all the words of a field of one line, unless your `onSubmitted` goes on to something else. At such a click a `GlassNumberField` tells
+  its number and a `GlassComboBox` closes its list. If a click beside a field is to end it in your app, put an `Actions` for
+  `EditableTextTapOutsideIntent` above it.
+- **With a Mac's sizes a `GlassTagInput` goes on taking letters after its first tag.** The cursor blinked on, and what one typed went nowhere.
 
 ## 1.2.0
 

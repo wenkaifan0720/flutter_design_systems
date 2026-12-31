@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart'
     show RawCombobox, RawComboboxField, rawReduceMotionOf;
 
 import 'field_error.dart';
+import 'field_keys.dart';
 import 'fields.dart' show GlassTextField, GlassTextFieldStyle, fieldStyleOf;
 import 'float.dart' show MenuChevron;
 import 'hover.dart' show presentsAsDesktop;
@@ -209,21 +210,29 @@ class _Field extends StatelessWidget {
         expanded: enabled ? field.isOpen : null,
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: tall ? 26 : 0),
-          child: GlassTextField(
-            controller: field.controller,
-            focusNode: field.focusNode,
-            onEditingComplete: field.submit,
-            hintText: hintText,
-            enabled: enabled,
-            fieldStyle: fieldStyle,
-            semanticLabel: semanticLabel,
-            brightness: brightness,
-            trailing: ExcludeSemantics(
-              child: _Chevron(
-                open: field.isOpen,
-                enabled: enabled,
-                brightness: brightness,
-                onTap: _toggle,
+          // The list closes as the field gives up the keyboard. A click beside it that leaves it the keyboard closes it as Escape does.
+          child: FieldKeys(
+            beside: () {
+              if (field.isOpen) {
+                Actions.maybeInvoke<Intent>(context, const DismissIntent());
+              }
+            },
+            child: GlassTextField(
+              controller: field.controller,
+              focusNode: field.focusNode,
+              onEditingComplete: field.submit,
+              hintText: hintText,
+              enabled: enabled,
+              fieldStyle: fieldStyle,
+              semanticLabel: semanticLabel,
+              brightness: brightness,
+              trailing: ExcludeSemantics(
+                child: _Chevron(
+                  open: field.isOpen,
+                  enabled: enabled,
+                  brightness: brightness,
+                  onTap: _toggle,
+                ),
               ),
             ),
           ),
