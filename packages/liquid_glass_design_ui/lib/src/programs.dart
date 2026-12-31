@@ -150,9 +150,9 @@ abstract final class GlassPrograms {
   static Future<void> _firstPage() async {
     pageWaits = true;
     try {
-      await Future.wait([bring(_first), Ramp.load(), Ahead.ready()]);
+      unawaited(Ahead.ready());
+      await Future.wait([bring(_first), Ramp.load()]);
       if (_first.every(has)) await Ahead.first();
-      await Ahead.settled();
     } finally {
       pageWaits = false;
       _news.tell();
@@ -186,7 +186,7 @@ abstract final class GlassPrograms {
     }
     if (!_warmed && _first.every(has)) {
       _warmed = true;
-      unawaited(_shown().then((_) => warm()));
+      unawaited(_shown().then((_) => _warm()));
     }
   }
 
@@ -217,30 +217,63 @@ abstract final class GlassPrograms {
     _wait = _wait * 2 < _latest ? _wait * 2 : _latest;
   }
 
-  /// What a host draws on its page, to have it compiled. Nothing of it is to be seen.
-  static final trial = ValueNotifier<void Function(ui.Canvas)?>(null);
+  /// What a host draws under its page, to have it compiled.
+  static final trial = Trial();
 
   // Comes back once [image] has been drawn, and frees it. One pixel is read back: that waits for all of it.
   static Future<void> _drawn(ui.Image image) async {
     final rec = ui.PictureRecorder();
     ui.Canvas(rec).drawImage(image, ui.Offset.zero, ui.Paint());
     final picture = rec.endRecording(), pixel = picture.toImageSync(1, 1);
-    await pixel.toByteData();
-    pixel.dispose();
-    picture.dispose();
-    image.dispose();
+    try {
+      await pixel.toByteData();
+    } finally {
+      pixel.dispose();
+      picture.dispose();
+      image.dispose();
+    }
   }
 
   // Once the first frame is on the screen. A browser hears of a frame's timings only with a later frame, and a page at rest draws none:
   // waiting for those timings, the warming waited for the first touch, and the first glass to open paid for it (100 ms programs in its
-  // frames). The first frame is laid out, painted and drawn in one task, so a timer that finds it laid out finds it drawn.
-  static Future<void> _shown() async {
+  // frames). The first frame is laid out, painted and drawn in one task, so it is drawn once its callbacks are called.
+  static Future<void> _shown() {
     final binding = WidgetsBinding.instance;
     if (!kIsWeb) return binding.waitUntilFirstFrameRasterized;
-    while (!binding.firstFrameRasterized &&
-        !(binding.sendFramesToEngine &&
-            binding.renderViews.any((view) => view.child?.hasSize ?? false))) {
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+    final done = Completer<void>();
+    void look([Duration? _]) {
+      if (binding.firstFrameRasterized ||
+          binding.sendFramesToEngine &&
+              binding.renderViews.any((view) => view.child?.hasSize ?? false)) {
+        done.complete();
+      } else {
+        binding.addPostFrameCallback(look);
+      }
+    }
+
+    look();
+    return done.future;
+  }
+
+  static Future<void> _warm() async {
+    try {
+      await warm();
+    } catch (error, stack) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'liquid_glass_design_ui',
+          context: ErrorDescription(
+            'while drawing the shaders of the glass ahead',
+          ),
+          informationCollector: () => [
+            ErrorHint(
+              'Glass is drawn all the same. Something may take longer the first time it is shown.',
+            ),
+          ],
+        ),
+      );
     }
   }
 
@@ -275,44 +308,61 @@ abstract final class GlassPrograms {
         size = WarmUp.size,
         clock = Stopwatch()..start();
     void clear() => trial.value = null;
-    for (final (:program, :draw, :onPage) in WarmUp.drawings(image)) {
-      // One on the page stays until the next takes its place, which saves the frame between them, or until somebody comes.
-      if (!onPage) clear();
-      // The last frame of what moved may still have to be drawn: it goes first.
-      if (await lull.next(
-            after: clock.elapsed,
-            soon: program == .lens || program == .glass,
-            waits: clear,
-          ) &&
-          WarmUp.web) {
-        await _drawn(page.toImageSync(1, 1));
+    try {
+      for (final (:program, :draw, :onPage) in WarmUp.drawings(image)) {
+        // One on the page stays until the next takes its place, which saves the frame between them, or until somebody comes.
+        if (!onPage) clear();
+        // Without a host there is no page to draw on.
+        if (onPage && !trial.watched) continue;
+        // The last frame of what moved may still have to be drawn: it goes first.
+        final waited = await lull.next(
+          after: clock.elapsed,
+          soon: program == .lens || program == .glass,
+          waits: clear,
+        );
+        if (lull.over) break;
+        if (waited && WarmUp.web) await _drawn(page.toImageSync(1, 1));
+        clock.reset();
+        if (program != null) {
+          await bring([program]);
+          if (!has(program)) continue;
+        }
+        if (onPage) {
+          trial.value = draw;
+          await WidgetsBinding.instance.endOfFrame;
+          // A frame that still waits to be drawn makes way for the next one.
+          await lull.settled();
+          if (lull.over) break;
+          await _drawn(page.toImageSync(1, 1));
+          continue;
+        }
+        final rec = ui.PictureRecorder();
+        draw(ui.Canvas(rec));
+        final picture = rec.endRecording();
+        try {
+          await _drawn(
+            picture.toImageSync(size.width.toInt(), size.height.toInt()),
+          );
+        } finally {
+          picture.dispose();
+        }
       }
-      clock.reset();
-      if (program != null) {
-        await bring([program]);
-        if (!has(program)) continue;
-      }
-      if (onPage) {
-        trial.value = draw;
-        await WidgetsBinding.instance.endOfFrame;
-        // A frame that still waits to be drawn makes way for the next one.
-        await lull.settled();
-        await _drawn(page.toImageSync(1, 1));
-        continue;
-      }
-      final rec = ui.PictureRecorder();
-      draw(ui.Canvas(rec));
-      final picture = rec.endRecording();
-      await _drawn(
-        picture.toImageSync(size.width.toInt(), size.height.toInt()),
-      );
-      picture.dispose();
+    } finally {
+      clear();
+      lull.dispose();
+      image.dispose();
+      page.dispose();
     }
-    clear();
-    lull.dispose();
-    image.dispose();
-    page.dispose();
   }
+}
+
+/// What a host draws under its page.
+class Trial extends ValueNotifier<void Function(ui.Canvas)?> {
+  /// Nothing yet.
+  Trial() : super(null);
+
+  /// Whether there is a host.
+  bool get watched => hasListeners;
 }
 
 /// Loads the glass shaders and has the app's first frame wait for those it is drawn with, as a [GlassHost] does by itself. For an app that has

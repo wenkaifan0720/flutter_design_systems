@@ -2,8 +2,9 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart' show Matrix4, WidgetsBinding;
+import 'package:flutter/widgets.dart' show Matrix4;
 
+import 'points.dart';
 import 'programs.dart';
 import 'squircle.dart';
 import 'ramp.dart';
@@ -49,6 +50,10 @@ abstract final class WarmUp {
       : wanted
       ? _elsewhere(image)
       : const [];
+
+  /// Those of nearly every first page in a browser: its glass, words, icons and fills.
+  static List<WarmUpDrawing> firstPage(ui.Image image) =>
+      _inBrowser(image, first: true);
 
   // One program or two each, so that none can be felt. Metal makes a program ready for each way of blending when it is first drawn with, some
   // milliseconds on a phone, and does so for a picture beside the page as well as for the page.
@@ -144,7 +149,7 @@ abstract final class WarmUp {
   // whether that is the page itself.
   //
   // `site/tool/warm_up_test.mjs` tells which programs the parts draw with that none of these makes, and which that these make nothing draws with.
-  static List<WarmUpDrawing> _inBrowser(ui.Image image) {
+  static List<WarmUpDrawing> _inBrowser(ui.Image image, {bool first = false}) {
     const it = ui.Rect.fromLTWH(10.2, 10.2, 30, 15), middle = ui.Offset(18, 18);
     final fill = ui.Paint()..color = _black,
         faint = ui.Paint()..color = _half,
@@ -378,13 +383,7 @@ abstract final class WarmUp {
     // Cut to round corners. Skia has a program for those of up to 64 pixels and another for larger ones. In the small picture of the page that
     // glass reads they are small. A card's are large where a point has three pixels and small where it has two, a sheet's are large on both.
     // What lies clear of the corners isn't cut, so these begin at one.
-    final dpr =
-        WidgetsBinding
-            .instance
-            .platformDispatcher
-            .implicitView
-            ?.devicePixelRatio ??
-        _scale;
+    final dpr = pixelsToAPoint();
     void Function(ui.Canvas) within(
       double corner,
       void Function(ui.Canvas) draw,
@@ -508,6 +507,15 @@ abstract final class WarmUp {
     );
     WarmUpDrawing pane(GlassProgram program) => beside(glass(program), program);
 
+    if (first) {
+      return [
+        pane(.lens),
+        pane(.still),
+        pane(.blur),
+        for (final draw in [_words, sign, signs, shape, row]) beside(draw),
+      ];
+    }
+
     return [
       // The longest: a lens, touched glass, and glass that flows together, as bars do from one page to the next.
       for (final program in const [
@@ -556,7 +564,7 @@ abstract final class WarmUp {
       beside(oval),
       beside(sheet((c) => layer(c, whole))),
       beside(card((c) => layer(c, faint))),
-      beside(card(glass(.lens))),
+      beside(card(glass(.lens)), .lens),
       for (final draw in [shape, _words, box]) beside(card(draw)),
       onPage(sheet(tonedShape)),
       // A page and its cards as glass over them reads them, and the edge under its bar as it goes. Where a point has two pixels, a thin curve is
@@ -599,7 +607,7 @@ abstract final class WarmUp {
       beside((c) => c.drawRect(it, shade(ui.BlendMode.dstIn))),
       // On glass that is held or grows, and what is cut there.
       for (final draw in [tonedShape, tonedWords]) beside(draw),
-      beside(sheet(glass(.glass))),
+      beside(sheet(glass(.glass)), .glass),
       beside(small((c) => layer(c, whole))),
       // A popover with its tail, and a bar.
       pane(.tail),

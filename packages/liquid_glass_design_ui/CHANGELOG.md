@@ -3,6 +3,9 @@
 - **In a browser, above all on an iPhone, the first menu, sheet, page and tab open without a long pause.** The page stood still for seconds
   there, as a browser prepares a shader when something is first drawn with it. The package needs far fewer shaders now and has them prepared
   while nobody touches the page. In Safari, and in every browser on an iPhone, the page goes on moving meanwhile.
+- **Beside something that never rests, the package no longer looks for a quiet moment without end.** In a browser it prepares its shaders while
+  nothing moves, and asked for that 20 times a second for as long as a page showed a spinner. Now it asks once a second after a minute, and
+  not at all after ten.
 - **In a phone's browser a page scrolls and a sheet follows the finger more smoothly.** The outline of a card, the round corners of a sheet and
   some shadows were painted by the processor in every frame. Now the graphics chip draws them. What lies in a card or a sheet has plain round
   corners in a browser, less than half a point off on a card.

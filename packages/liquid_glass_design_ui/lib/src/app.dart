@@ -312,10 +312,17 @@ class _Ground extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = color);
+    final page = Offset.zero & size;
     if (GlassPrograms.trial.value case final draw?) {
-      draw(canvas..scale(1 / dpr));
+      // Under the page's colour, and no further than the page: nothing of it is seen, whatever lies on the page.
+      canvas
+        ..save()
+        ..clipRect(page)
+        ..scale(1 / dpr);
+      draw(canvas);
+      canvas.restore();
     }
+    canvas.drawRect(page, Paint()..color = color);
   }
 
   @override

@@ -4,13 +4,10 @@ import 'dart:ui_web' as ui_web;
 
 extension type _Layer(JSObject _) implements JSObject {
   external bool get on;
-  external String? get aside;
-  external set dry(bool value);
+  external void begin();
+  external void end();
   external int left();
-  external int get atOnce;
-  external set atOnce(int value);
-  external set yields(bool value);
-  external set through(bool value);
+  external void out();
 }
 
 extension type _Script(JSObject _) implements JSObject {
@@ -23,7 +20,7 @@ extension type _Script(JSObject _) implements JSObject {
 external JSAny? get _said;
 
 @JS('navigator.vendor')
-external String get _vendor;
+external String? get _vendor;
 
 @JS('document.createElement')
 external _Script _create(String tag);
@@ -31,18 +28,20 @@ external _Script _create(String tag);
 @JS('document.head.append')
 external void _append(_Script script);
 
+// What a page said itself, such as programsAhead = false, is no layer.
 _Layer? get _layer {
   final said = _said;
-  return said.isA<JSBoolean>() ? null : said as _Layer?;
+  return said.isA<JSObject>() ? said as _Layer : null;
 }
 
 /// Whether programs may be made ahead here: in WebKit alone, where a page hasn't said `programsAhead = false`.
 bool get may =>
-    _vendor.startsWith('Apple') && !(_said?.isA<JSBoolean>() ?? false);
+    (_vendor?.startsWith('Apple') ?? false) &&
+    (_said == null || _layer != null);
 
 Future<bool>? _coming;
 
-/// Loads the layer. Whether it is there.
+/// Loads the layer. Whether it is there: not where the page's own rules let no script in.
 Future<bool> bring() => _coming ??= _bring();
 
 Future<bool> _bring() async {
@@ -53,37 +52,35 @@ Future<bool> _bring() async {
       if (!done.isCompleted) done.complete();
     }
 
-    _append(
-      _create('script')
-        ..onload = end.toJS
-        ..onerror = end.toJS
-        ..src = ui_web.assetManager.getAssetUrl(
-          'packages/liquid_glass_design_ui/assets/programs_ahead.js',
-        ),
-    );
+    try {
+      _append(
+        _create('script')
+          ..onload = end.toJS
+          ..onerror = end.toJS
+          ..src = ui_web.assetManager.getAssetUrl(
+            'packages/liquid_glass_design_ui/assets/programs_ahead.js',
+          ),
+      );
+    } catch (_) {
+      // Trusted Types.
+      return false;
+    }
     await done.future.timeout(const Duration(seconds: 2), onTimeout: () {});
   }
   return _layer != null;
 }
 
 /// Whether it stands between the engine and the graphics card.
-bool get on => switch (_layer) {
-  final layer? => layer.on && layer.aside == null,
-  null => false,
-};
+bool get on => _layer?.on ?? false;
 
-/// Whether what is drawn is a dry pass.
-set dry(bool value) => _layer?.dry = value;
+/// What is read back from here on is drawn ahead, until [end].
+void begin() => _layer?.begin();
 
-/// How many programs are still on their way.
+/// Ends what [begin] began.
+void end() => _layer?.end();
+
+/// How many programs are still on their way. Those that have come are made ready to draw with.
 int get left => _layer?.left() ?? 0;
 
-/// How many are made at a time.
-int get atOnce => _layer?.atOnce ?? 1;
-set atOnce(int value) => _layer?.atOnce = value;
-
-/// Whether none is begun while somebody touches the page.
-set yields(bool value) => _layer?.yields = value;
-
-/// Tells whoever measures that all are there.
-void through() => _layer?.through = true;
+/// Takes the layer away for good, once the programs that are still on their way are there.
+void out() => _layer?.out();
