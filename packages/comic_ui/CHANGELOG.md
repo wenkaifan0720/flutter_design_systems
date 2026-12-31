@@ -15,6 +15,8 @@
 
 ### Fixed
 
+- In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
+  there. On a phone nothing changes.
 - The text in a `ComicInputGroup` starts where that in a `ComicTextField` does, with every border width and density.
   It was 2.5 px or more further in.
 - An icon at the start of a `ComicInputGroup` and the text after it are where they are in a `ComicTextField`. They were

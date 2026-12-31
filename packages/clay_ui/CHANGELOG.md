@@ -8,6 +8,8 @@
 
 ### Fixed
 
+- In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
+  there. On a phone nothing changes.
 - A screen reader outlines the text of a `ClaySearchField`, and of a `ClayInputGroup` with a button in it, over the
   whole height of the field. The outline was as high as the line of text, 24 px.
 - Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields

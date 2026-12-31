@@ -1,5 +1,6 @@
 // The slider's keys, and what a screen reader can do with a row.
 import 'package:carbon_ui/carbon_ui.dart';
+import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/slider_keys.dart';
 
@@ -42,5 +43,14 @@ void main() {
         onTap: () {},
       ),
     ),
+  );
+
+  testProgressBars(
+    app: app,
+    bars: {
+      'a bar': (value, label) => CarbonProgressBar(value: value, label: label),
+      'a ring': (value, label) =>
+          CarbonSpinner(value: value, semanticLabel: label),
+    },
   );
 }

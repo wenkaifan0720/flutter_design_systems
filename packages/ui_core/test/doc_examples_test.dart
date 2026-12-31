@@ -903,6 +903,15 @@ final Map<String, DocExample> _examples = {
       ),
     ),
   ),
+  'RawProgressSemantics': (context) => const RawProgressSemantics(
+    value: 0.4,
+    semanticLabel: 'Upload',
+    child: SizedBox(
+      width: 80,
+      height: 4,
+      child: ColoredBox(color: Color(0xFF2563EB)),
+    ),
+  ),
   'RawMeter': (context) => RawMeter(
     value: 0.7,
     high: 0.9,

@@ -22,6 +22,8 @@
 
 ### Fixed
 
+- In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
+  there. On a phone nothing changes.
 - The first digit in a `LedgerDatePicker` with a time starts where the text in a `LedgerTextField` does. It was 2 px
   further in.
 - In a `LedgerMenu` a typed letter goes to the next entry that starts with it.

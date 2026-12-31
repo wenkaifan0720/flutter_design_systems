@@ -8,6 +8,8 @@
 
 ### Fixed
 
+- In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
+  there. On a phone nothing changes.
 - The text in a `CarbonInputGroup` starts and ends 16 px from the edge, like the text in a `CarbonTextField`. It was
   14.
 - In a `CarbonToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab goes

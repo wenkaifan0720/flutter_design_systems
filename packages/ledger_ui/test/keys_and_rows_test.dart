@@ -1,5 +1,6 @@
 // Letters typed in a menu, the slider's keys, and what a screen reader can do with a row.
 import 'package:ledger_ui/ledger_ui.dart';
+import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/slider_keys.dart';
 import 'package:ui_core_test/typed_letters.dart';
@@ -53,5 +54,15 @@ void main() {
         onTap: () {},
       ),
     ),
+  );
+
+  testProgressBars(
+    app: app,
+    bars: {
+      'a bar': (value, label) =>
+          LedgerProgressBar(value: value, label: Text(label)),
+      'a ring': (value, label) =>
+          LedgerProgressRing(value: value, label: Text(label), showValue: true),
+    },
   );
 }

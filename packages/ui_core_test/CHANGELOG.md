@@ -2,6 +2,8 @@
 
 ### Added
 
+- `progress_bar.dart` with `testProgressBars` checks that a screen reader hears the name of a progress bar and how far
+  the work is, and that in a browser it is a progress bar there too. It needs ui_core 3.24.0.
 - `testFieldHeight` also tests that the texts of all fields start on one line, in both text directions. A field with
   an icon before its text or called `… with a tag` is left out. `ownStart` names those that start elsewhere on
   purpose.

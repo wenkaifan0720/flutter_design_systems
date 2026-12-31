@@ -6,6 +6,9 @@ import 'package:flutter/semantics.dart' show SemanticsData, SemanticsRole;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+// The mending of the web page, with a seam for a test.
+// ignore: implementation_imports
+import 'package:ui_core/src/internal/web_semantics.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'behaviour_harness.dart';
@@ -72,6 +75,98 @@ void main() {
   setUp(() {
     _details = null;
     _builds = 0;
+  });
+
+  testWidgets('a bar in a button leaves it a button', (tester) async {
+    final semantics = tester.ensureSemantics();
+    for (final merges in [true, false]) {
+      for (final onWeb in [false, true]) {
+        RawWebSemantics.onWeb = onWeb;
+        addTearDown(() => RawWebSemantics.onWeb = false);
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(
+          harness(
+            Center(
+              child: RawButton(
+                onPressed: () {},
+                mergeSemantics: merges,
+                builder: (context, states, _) => const Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('Photos'),
+                    RawProgress(
+                      value: 0.4,
+                      semanticLabel: 'Upload',
+                      builder: _bar,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(
+          tester.getSemantics(find.byType(RawButton)),
+          isSemantics(
+            isButton: true,
+            label: 'Photos\nUpload',
+            value: '40%',
+            role: SemanticsRole.none,
+          ),
+          reason: 'merges $merges, in a browser $onWeb',
+        );
+      }
+    }
+    semantics.dispose();
+  });
+
+  group('RawProgressSemantics', () {
+    Widget ring({double? value, String? words}) => harness(
+      Center(
+        child: RawProgressSemantics(
+          value: value,
+          semanticLabel: 'Upload',
+          semanticValue: words,
+          child: const SizedBox.square(dimension: 40),
+        ),
+      ),
+    );
+
+    SemanticsData heard(WidgetTester tester) => tester
+        .getSemantics(find.byType(RawProgressSemantics))
+        .getSemanticsData();
+
+    testWidgets('on a phone it is a text with the percentage', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(ring(value: 0.4));
+      expect(heard(tester).label, 'Upload');
+      expect(heard(tester).value, '40%');
+      expect(heard(tester).role, SemanticsRole.none);
+      await tester.pumpWidget(ring());
+      expect(heard(tester).value, isEmpty);
+      expect(heard(tester).role, SemanticsRole.none);
+      semantics.dispose();
+    });
+
+    testWidgets('in a browser it is a progress bar while the value is known', (
+      tester,
+    ) async {
+      RawWebSemantics.onWeb = true;
+      addTearDown(() => RawWebSemantics.onWeb = false);
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(ring(value: 1.4));
+      expect(heard(tester).role, SemanticsRole.progressBar);
+      expect(heard(tester).value, '100');
+      expect(heard(tester).minValue, '0');
+      expect(heard(tester).maxValue, '100');
+      await tester.pumpWidget(ring());
+      expect(heard(tester).role, SemanticsRole.none);
+      expect(heard(tester).label, 'Upload');
+      await tester.pumpWidget(ring(value: 0.4, words: '4 of 10 files'));
+      expect(heard(tester).role, SemanticsRole.none);
+      expect(heard(tester).value, '4 of 10 files');
+      semantics.dispose();
+    });
   });
 
   group('RawProgress', () {

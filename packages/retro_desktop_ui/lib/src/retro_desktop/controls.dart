@@ -2040,11 +2040,9 @@ class RetroDesktopLinearProgressIndicator extends StatelessWidget {
         ),
       ),
     );
-    return Semantics(
-      label: retroDesktopPlainText(label),
-      value: value == null
-          ? null
-          : RetroDesktopLocalizations.of(context).formatPercent(value!),
+    return RawProgressSemantics(
+      semanticLabel: retroDesktopPlainText(label),
+      value: value,
       child: ExcludeSemantics(
         child: Padding(
           padding: slot((s) => s.padding) ?? EdgeInsets.zero,

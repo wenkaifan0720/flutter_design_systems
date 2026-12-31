@@ -14,6 +14,8 @@
 
 ### Fixed
 
+- In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
+  there. On a phone nothing changes.
 - The text in a `MinimalInputGroup`, in an empty `MinimalMultiSelect` and in the open list of a `MinimalMultiSelect`
   starts where that in a `MinimalTextField` does. It was up to 4 px further in.
 - An icon at the start of a `MinimalInputGroup` is 16 px, as in a `MinimalTextField`, unless you give it a size, and the

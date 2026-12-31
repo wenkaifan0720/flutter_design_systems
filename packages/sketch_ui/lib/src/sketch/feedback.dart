@@ -294,9 +294,9 @@ class SketchProgressBar extends StatelessWidget {
     final v = value.clamp(0.0, 1.0);
     final layered = RawStyleOf([style, theme.progressStyle], const {});
     final side = layered.side;
-    return Semantics(
-      label: semanticLabel,
-      value: RawWidgetsLocalizations.of(context).formatPercent(v),
+    return RawProgressSemantics(
+      semanticLabel: semanticLabel,
+      value: v,
       child: sketchSized(
         layered,
         SizedBox(

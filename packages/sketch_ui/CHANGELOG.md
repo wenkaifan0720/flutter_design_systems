@@ -11,6 +11,8 @@
 
 ### Fixed
 
+- In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
+  there. On a phone nothing changes.
 - The text in an empty `SketchTagInput` starts 14 px from the edge, like the text in a `SketchTextField`. It was 8.
 - The options in the lists of `SketchSelect`, `SketchCombobox` and `SketchTagInput` start where the text in the field
   does. They were 2 px further in.

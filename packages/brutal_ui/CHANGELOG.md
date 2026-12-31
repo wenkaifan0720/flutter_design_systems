@@ -15,6 +15,8 @@
 
 ### Fixed
 
+- In a browser a screen reader hears a progress bar as one, with the value. It was plain text there. On a phone nothing
+  changes.
 - A screen reader outlines the text of a `BrutalInputGroup` over the whole height of the group, up to its border. The
   outline was as high as the line of text, 24 px.
 - In a menu and a select, letters typed quickly spell the start of an item.

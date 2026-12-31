@@ -14,6 +14,8 @@
 
 ### Fixed
 
+- In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
+  there. On a phone nothing changes.
 - The first digit in an `ApplianceDateTimePicker` starts where the text of an `ApplianceTextField` does, 12 px from
   the edge. It was 4 px further in.
 - The options in the lists of `ApplianceSelect`, `ApplianceCombobox` and `ApplianceTagInput` start where the text in the

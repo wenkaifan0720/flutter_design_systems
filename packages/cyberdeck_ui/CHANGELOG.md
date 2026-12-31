@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- In a browser a screen reader hears a progress bar as one, with the value. It was plain text there. On a phone nothing
+  changes.
 - A screen reader outlines the text of a `CyberdeckInputGroup` over the whole height of the group. The outline was as
   high as the line of text, 22 px.
 - With a mouse the text in a `CyberdeckInputGroup`, a `CyberdeckSelect` and the pickers for a date, a range and a date

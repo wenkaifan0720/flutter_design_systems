@@ -53,6 +53,10 @@ extension type _Element._(JSObject _) implements JSObject {
   external void setAttribute(String name, String value);
 
   external void removeAttribute(String name);
+
+  // The name that a progress bar was given here.
+  @JS('uiCoreName')
+  external String? given;
 }
 
 @JS('Node')
@@ -94,7 +98,8 @@ extension type _Observed._(JSObject _) implements JSObject {
   });
 }
 
-/// Adds the style to the page and names its sliders and dialogs, only once.
+/// Adds the style to the page and names its sliders, dialogs and progress bars,
+/// only once.
 void mendWebSemantics() {
   final document = _document;
   if (document.mended?.toDart ?? false) return;
@@ -103,7 +108,7 @@ void mendWebSemantics() {
   _Names(document);
 }
 
-// Names sliders and dialogs. The page tells of new elements and of changed
+// Names sliders, dialogs and progress bars. The page tells of new elements and of changed
 // attributes: without semantics there are none.
 class _Names {
   _Names(_Document document) {
@@ -117,6 +122,7 @@ class _Names {
     );
     _nameInputs(document.querySelectorAll(_inputs));
     _nameDialogs(document.querySelectorAll(_dialogs));
+    _nameBars(document.querySelectorAll(_bars));
   }
 
   static const _label = 'aria-label';
@@ -125,6 +131,8 @@ class _Names {
   static const _part = 'flt-semantics';
   static const _inputs = '$_part > input[type="range"]';
   static const _dialogs = '$_part[role\$="dialog"][$_describedBy]';
+
+  static const _bars = '$_part[role="progressbar"]';
 
   // The engine's elements for semantics nodes. A hint has another id.
   static const _node = 'flt-semantic-node-';
@@ -138,9 +146,12 @@ class _Names {
       if (record.type == 'attributes') {
         final target = record.target;
         if (target.localName != _part) continue;
-        record.attributeName == _label
-            ? _nameInputs(target.querySelectorAll(_inputs))
-            : _nameDialog(target);
+        if (record.attributeName == _describedBy) {
+          _nameDialog(target);
+        } else {
+          _nameInputs(target.querySelectorAll(_inputs));
+          _nameBar(target);
+        }
         continue;
       }
       final added = record.addedNodes;
@@ -152,6 +163,8 @@ class _Names {
         _nameInputs(element.querySelectorAll(_inputs));
         _nameDialog(element);
         _nameDialogs(element.querySelectorAll(_dialogs));
+        _nameBar(element);
+        _nameBars(element.querySelectorAll(_bars));
       }
     }
   }
@@ -193,6 +206,27 @@ class _Names {
     element
       ..setAttribute(_labelledBy, title)
       ..removeAttribute(_describedBy);
+  }
+
+  void _nameBars(_Elements bars) {
+    for (var i = 0; i < bars.length; i++) {
+      _nameBar(bars.item(i));
+    }
+  }
+
+  // The engine writes a bar's label and then its value.
+  void _nameBar(_Element element) {
+    if (element.getAttribute('role') != 'progressbar') return;
+    final name = element.getAttribute(_label);
+    if (name == null || name == element.given) return;
+    final value =
+        element.getAttribute('aria-valuetext') ??
+        element.getAttribute('aria-valuenow');
+    if (value == null || !name.endsWith(' $value')) return;
+    final label = name.substring(0, name.length - value.length - 1);
+    element
+      ..given = label
+      ..setAttribute(_label, label);
   }
 }
 

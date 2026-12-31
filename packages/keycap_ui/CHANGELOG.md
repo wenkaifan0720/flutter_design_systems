@@ -15,6 +15,8 @@
 
 ### Fixed
 
+- In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
+  there. On a phone nothing changes.
 - With a mouse the text in an empty `KeycapTagInput` starts where that in a `KeycapTextField` does. It was 2 px
   further in.
 - The options in the list of a `KeycapSelect` start where the text on its key does. They were up to 2 px beside it.

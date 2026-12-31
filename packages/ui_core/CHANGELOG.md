@@ -2,6 +2,9 @@
 
 ### Added
 
+- `debugRawWebSemanticsOverride` makes parts such as `RawProgressSemantics` act in a test as they do in a browser.
+- `RawProgressSemantics` tells a screen reader the name of a progress bar or a ring that you draw yourself, and how far
+  the work is. In a browser it is a progress bar there too. A `RawProgress` has this already.
 - In a `RawPopover` with `arrowKeyNavigation` a typed letter goes to the next item that starts with it, and letters typed
   quickly spell the start of an item. `typeToFind: false` turns it off.
 - `RawTypeToFind` does the same in a menu or a list of your own, and `RawTypedLetters` finds the row in a list of labels.
@@ -63,6 +66,11 @@
 
 ### Fixed
 
+- In a browser a screen reader no longer says the value of a progress bar twice, as in "Upload 40, 40 percent", and
+  reads the name of a `RawProgress` without a value as a text. Its element had a name but no role, which some screen
+  readers leave out.
+- A button with a `RawProgress` in it, such as a row for an upload, is a button for a screen reader again. It was a
+  progress bar.
 - In a browser a screen reader says the title of a dialog or an alert as its name. Flutter's web engine makes it the
   description, and some screen readers leave that out. On a phone nothing changes.
 - In a browser a screen reader says the name of a slider, of both ends of a range slider, of a rating, a wheel and a

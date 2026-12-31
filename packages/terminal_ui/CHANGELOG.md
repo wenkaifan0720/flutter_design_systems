@@ -14,6 +14,8 @@
 
 ### Fixed
 
+- In a browser a screen reader hears a progress bar as one, with the value. It was plain text there. On a phone nothing
+  changes.
 - The options in the lists of `TermSelect`, `TermCombobox` and `TermTagInput` start where the text in the field does.
   They were a cell further in.
 - Right to left, what is written in a `TermTextField` starts in the same column as its label and as the text in a

@@ -276,14 +276,7 @@ Widget _semantics(
   required double? value,
   required String? label,
   required Widget child,
-}) => Semantics(
-  label: label,
-  value: value == null
-      ? null
-      : RawWidgetsLocalizations.of(context)
-            .formatPercent(value.clamp(0.0, 1.0)),
-  child: child,
-);
+}) => RawProgressSemantics(semanticLabel: label, value: value, child: child);
 
 /// Makes a bar higher for a screen reader.
 class _VerticalSemanticsBounds extends SingleChildRenderObjectWidget {

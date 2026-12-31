@@ -12,6 +12,8 @@
 
 ### Fixed
 
+- In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
+  there. On a phone nothing changes.
 - The text in an empty `StudioTagInput` and the first digit in a `StudioDateTimePicker` start 14 px from the edge,
   like the text in a `StudioTextField`. They were at 10 and 11.
 - The options in the lists of `StudioSelect`, `StudioCombobox` and `StudioTagInput` start where the text in the field

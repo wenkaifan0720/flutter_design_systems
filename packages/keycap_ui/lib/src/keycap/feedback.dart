@@ -204,9 +204,10 @@ class KeycapProgressBar extends StatelessWidget {
     final edge = layered.side;
     final v = value;
     final words = RawWidgetsLocalizations.of(context);
-    return Semantics(
-      label: semanticLabel,
-      value: v == null ? words.loadingLabel : words.formatPercent(v),
+    return RawProgressSemantics(
+      semanticLabel: semanticLabel,
+      value: v,
+      semanticValue: v == null ? words.loadingLabel : null,
       child: keycapSized(
         layered,
         v == null
@@ -301,11 +302,10 @@ class KeycapSpinner extends StatelessWidget {
     final face = keycapControlSize(layered, Size.square(size));
     final stroke = layered.side?.width ?? math.max(2.0, face.shortestSide / 8);
     final v = value;
-    return Semantics(
-      label: semanticLabel ?? RawWidgetsLocalizations.of(context).loadingLabel,
-      value: v == null
-          ? null
-          : RawWidgetsLocalizations.of(context).formatPercent(v),
+    return RawProgressSemantics(
+      semanticLabel:
+          semanticLabel ?? RawWidgetsLocalizations.of(context).loadingLabel,
+      value: v,
       child: SizedBox.fromSize(
         size: face,
         child: v != null

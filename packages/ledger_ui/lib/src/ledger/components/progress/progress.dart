@@ -87,54 +87,56 @@ class _LedgerProgressBarState extends State<LedgerProgressBar>
     final so = LedgerStyleOf([widget.style, t.components.progress], const {});
     final track = so.sideColor ?? t.border;
     final ink = so.foregroundColor ?? t.textPrimary;
-    return Semantics(
-      label: ledgerTextOf(widget.label),
-      value: v == null
-          ? null
-          : RawWidgetsLocalizations.of(context).formatPercent(v),
-      excludeSemantics: true,
-      child: ConstrainedBox(
-        constraints: so.sized(
-          const BoxConstraints.tightFor(height: _thick, width: double.infinity),
-        ),
-        child: v != null
-            ? LedgerEase(
-                value: v,
-                builder: (context, at, _) => CustomPaint(
-                  painter: _Rule(
-                    from: 0,
-                    to: at.clamp(0.0, 1.0),
-                    rtl: rtl,
-                    track: track,
-                    ink: ink,
-                  ),
-                ),
-              )
-            : LedgerMotion.isReduced(context)
-            ? CustomPaint(
-                painter: _Rule(
-                  from: 0,
-                  to: 1 / 3,
-                  rtl: rtl,
-                  track: track,
-                  ink: ink,
-                ),
-              )
-            : AnimatedBuilder(
-                animation: _run,
-                builder: (context, _) {
-                  final head = Curves.easeInOut.transform(_run.value) * 1.3;
-                  return CustomPaint(
+    return RawProgressSemantics(
+      semanticLabel: ledgerTextOf(widget.label),
+      value: v,
+      child: ExcludeSemantics(
+        child: ConstrainedBox(
+          constraints: so.sized(
+            const BoxConstraints.tightFor(
+              height: _thick,
+              width: double.infinity,
+            ),
+          ),
+          child: v != null
+              ? LedgerEase(
+                  value: v,
+                  builder: (context, at, _) => CustomPaint(
                     painter: _Rule(
-                      from: (head - .3).clamp(0.0, 1.0),
-                      to: head.clamp(0.0, 1.0),
+                      from: 0,
+                      to: at.clamp(0.0, 1.0),
                       rtl: rtl,
                       track: track,
                       ink: ink,
                     ),
-                  );
-                },
-              ),
+                  ),
+                )
+              : LedgerMotion.isReduced(context)
+              ? CustomPaint(
+                  painter: _Rule(
+                    from: 0,
+                    to: 1 / 3,
+                    rtl: rtl,
+                    track: track,
+                    ink: ink,
+                  ),
+                )
+              : AnimatedBuilder(
+                  animation: _run,
+                  builder: (context, _) {
+                    final head = Curves.easeInOut.transform(_run.value) * 1.3;
+                    return CustomPaint(
+                      painter: _Rule(
+                        from: (head - .3).clamp(0.0, 1.0),
+                        to: head.clamp(0.0, 1.0),
+                        rtl: rtl,
+                        track: track,
+                        ink: ink,
+                      ),
+                    );
+                  },
+                ),
+        ),
       ),
     );
   }
@@ -276,41 +278,41 @@ class _LedgerProgressRingState extends State<LedgerProgressRing>
         ink: so.foregroundColor ?? t.textPrimary,
       ),
     );
-    return Semantics(
-      label: ledgerTextOf(widget.label),
-      value: v == null
-          ? null
-          : RawWidgetsLocalizations.of(context).formatPercent(v),
-      excludeSemantics: true,
-      child: ConstrainedBox(
-        constraints: so.sized(BoxConstraints.tight(Size.square(widget.size))),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Positioned.fill(
-              child: v != null
-                  ? LedgerEase(
-                      value: v,
-                      builder: (context, at, _) => ring(0, at.clamp(0.0, 1.0)),
-                    )
-                  : LedgerMotion.isReduced(context)
-                  ? ring(0, .25)
-                  : AnimatedBuilder(
-                      animation: _turn,
-                      builder: (context, _) => ring(_turn.value, .25),
-                    ),
-            ),
-            if (widget.showValue && v != null)
-              Text(
-                RawWidgetsLocalizations.of(context)
-                    .formatDecimal((v * 100).round()),
-                textScaler: TextScaler.noScaling,
-                style: so.textStyleIn(
-                  t.meta.medium,
-                  so.foregroundColor ?? t.textPrimary,
-                ),
+    return RawProgressSemantics(
+      semanticLabel: ledgerTextOf(widget.label),
+      value: v,
+      child: ExcludeSemantics(
+        child: ConstrainedBox(
+          constraints: so.sized(BoxConstraints.tight(Size.square(widget.size))),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(
+                child: v != null
+                    ? LedgerEase(
+                        value: v,
+                        builder: (context, at, _) =>
+                            ring(0, at.clamp(0.0, 1.0)),
+                      )
+                    : LedgerMotion.isReduced(context)
+                    ? ring(0, .25)
+                    : AnimatedBuilder(
+                        animation: _turn,
+                        builder: (context, _) => ring(_turn.value, .25),
+                      ),
               ),
-          ],
+              if (widget.showValue && v != null)
+                Text(
+                  RawWidgetsLocalizations.of(context)
+                      .formatDecimal((v * 100).round()),
+                  textScaler: TextScaler.noScaling,
+                  style: so.textStyleIn(
+                    t.meta.medium,
+                    so.foregroundColor ?? t.textPrimary,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

@@ -605,9 +605,9 @@ class CyberdeckProgressBar extends StatelessWidget {
     final layered = RawStyleOf([style, theme.progressStyle], const {});
     final v = value.clamp(0.0, 1.0);
     final night = c.brightness == Brightness.dark;
-    return Semantics(
-      label: semanticLabel,
-      value: RawWidgetsLocalizations.of(context).formatPercent(v),
+    return RawProgressSemantics(
+      semanticLabel: semanticLabel,
+      value: v,
       child: cyberdeckSized(
         layered,
         SizedBox(

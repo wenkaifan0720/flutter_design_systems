@@ -4,19 +4,25 @@
 /// - A slider: the HTML input over it shows the slider's mouse cursor and has
 ///   its name. Up to Flutter 3.47 the engine names only the element round it.
 /// - A dialog: its title is its name. The engine makes it the description.
+/// - A progress bar: its name is only its label. The engine puts the value into
+///   it too, which a screen reader would say twice.
 library;
 
 import 'package:flutter/foundation.dart';
 
+import '../web_semantics_actions.dart' show debugRawWebSemanticsOverride;
 import 'web_semantics_none.dart'
     if (dart.library.js_interop) 'web_semantics_page.dart'
     as page;
 
-/// Mends the engine's sliders and dialogs on the page.
+/// Mends the engine's sliders, dialogs and progress bars on the page.
 abstract final class RawWebSemantics {
   /// Whether the app runs in a browser; a test can set it.
   @visibleForTesting
   static bool onWeb = kIsWeb;
+
+  /// Whether the app runs in a browser.
+  static bool get inBrowser => debugRawWebSemanticsOverride ?? onWeb;
 
   /// Mends them; a test can replace it.
   @visibleForTesting
