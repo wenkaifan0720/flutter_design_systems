@@ -1,4 +1,4 @@
-/// A test for Escape in what a design system's buttons open ([testEscapeCloses]).
+/// Tests for Escape in what a design system's buttons ([testEscapeCloses]) and fields ([testFieldOpensAgain]) open.
 ///
 /// ```dart
 /// testEscapeCloses(
@@ -12,6 +12,15 @@
 ///     'a time field': () => PlannerTimeField(
 ///       value: const PlannerTime(hour: 9, minute: 30),
 ///       onChanged: (_) {},
+///     ),
+///   },
+/// );
+/// testFieldOpensAgain(
+///   app: (home) => PlannerApp(home: home),
+///   fields: {
+///     'a combobox': () => PlannerCombobox(
+///       options: const ['Hall', 'Garden'],
+///       onSelected: (_) {},
 ///     ),
 ///   },
 /// );
@@ -93,6 +102,62 @@ void testEscapeCloses({
           reason: 'The focus is not on the button, but on $focus.',
         );
         if (hand != null && press == _mouse) await hand.removePointer();
+        await tester.pumpWidget(const SizedBox());
+        await _rest(tester);
+        semantics.dispose();
+      }, variant: TargetPlatformVariant({platform}));
+    }
+  }
+}
+
+/// Tests that a press on a field opens its list again after Escape closed it and left the focus in the field, with a
+/// finger and with a mouse.
+///
+/// A list that opens only as the focus comes stays closed then.
+///
+/// [app] puts a home page in the design system's app. [fields] are those to type in that open a list, such as a combobox
+/// and a tag input, with their names. The press is in the middle of the first text field that a screen reader finds in
+/// each, which can reach further than its text.
+void testFieldOpensAgain({
+  required Widget Function(Widget home) app,
+  required Map<String, ValueGetter<Widget>> fields,
+}) {
+  for (final MapEntry(key: name, value: field) in fields.entries) {
+    for (final way in ['a finger', 'a mouse']) {
+      final (platform, window, press) = _ways[way]!;
+      testWidgets('$way opens $name again after Escape', (tester) async {
+        tester.view
+          ..physicalSize = window
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final semantics = tester.ensureSemantics();
+        await tester.pumpWidget(
+          app(Align(alignment: Alignment.topCenter, child: field())),
+        );
+        await _rest(tester);
+        final entry = find.byType(EditableText).first;
+        Future<Set<String>> pressed() async {
+          final hand = await press(tester, _fieldOf(tester));
+          await _rest(tester);
+          await hand?.removePointer();
+          return _said(tester);
+        }
+
+        final open = await pressed();
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await _rest(tester);
+        final list = open.difference(_said(tester));
+        expect(list, isNotEmpty, reason: 'Escape closed nothing.');
+        expect(
+          tester.widget<EditableText>(entry).focusNode.hasFocus,
+          isTrue,
+          reason: 'The field lost the focus.',
+        );
+        expect(
+          await pressed(),
+          containsAll(list),
+          reason: 'The press opened nothing.',
+        );
         await tester.pumpWidget(const SizedBox());
         await _rest(tester);
         semantics.dispose();
@@ -201,6 +266,16 @@ List<Offset> _controls(WidgetTester tester) {
     );
   });
   return [...expands, ...others];
+}
+
+// The middle of the first text field.
+Offset _fieldOf(WidgetTester tester) {
+  Offset? middle;
+  _visit(tester, (node, data, rect) {
+    if (data.flagsCollection.isTextField) middle ??= rect.center;
+  });
+  expect(middle, isNotNull, reason: 'It has no text field.');
+  return middle!;
 }
 
 // All that a screen reader finds on the screen.

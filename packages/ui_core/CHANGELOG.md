@@ -36,6 +36,8 @@
 - In a `RawToolbar` the keyboard reaches the controls after a text field, a slider, a rating, a radio group or a date.
   Tab goes on from there to the next control. Before, it left the toolbar, and the arrow keys did not lead out of the
   field.
+- A press on the field of a `RawCombobox` or a `RawTagInput` opens its list again after Escape or a choice closed it.
+  While the field kept the focus, only typing and the arrow keys did.
 
 ## 3.23.0
 

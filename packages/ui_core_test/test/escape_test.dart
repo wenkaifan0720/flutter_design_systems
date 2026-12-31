@@ -1,4 +1,5 @@
-// testEscapeCloses on a popover, a menu and a dialog drawn here.
+// testEscapeCloses on a popover, a menu and a dialog drawn here, and
+// testFieldOpensAgain on a combobox and a tag input.
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -18,32 +19,65 @@ Widget _opens({bool isMenu = false, bool takesFocus = true}) => RawPopover(
   overlayBuilder: (context, info) => _button('Rename', () {}),
 );
 
-void main() => testEscapeCloses(
-  app: (home) => WidgetsApp(
-    color: const Color(0xFFFFFFFF),
-    textStyle: const TextStyle(color: Color(0xFF101010), fontSize: 14),
-    pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
-      settings: settings,
-      pageBuilder: (context, _, _) => builder(context),
-    ),
-    home: home,
+Widget _app(Widget home) => WidgetsApp(
+  color: const Color(0xFFFFFFFF),
+  textStyle: const TextStyle(color: Color(0xFF101010), fontSize: 14),
+  pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+    settings: settings,
+    pageBuilder: (context, _, _) => builder(context),
   ),
-  parts: {
-    'a popover': _opens,
-    'a menu': () => _opens(isMenu: true),
-    'a popover that leaves the focus': () => _opens(takesFocus: false),
-    'a dialog': () => Builder(
-      builder: (context) => _button(
-        'Details',
-        () => unawaited(
-          Navigator.of(context).push(
-            RawModalRoute<void>(
-              builder: (context, details) =>
-                  const Center(child: Text('Only you can see it.')),
+  home: home,
+);
+
+Widget _entry(BuildContext context, RawComboboxField field) => GestureDetector(
+  onTap: field.focusNode.requestFocus,
+  child: EditableText(
+    controller: field.controller,
+    focusNode: field.focusNode,
+    style: const TextStyle(color: Color(0xFF101010), fontSize: 14),
+    cursorColor: const Color(0xFF101010),
+    backgroundCursorColor: const Color(0xFF808080),
+  ),
+);
+
+void main() {
+  testFieldOpensAgain(
+    app: _app,
+    fields: {
+      'a combobox': () => RawCombobox<String>(
+        options: const ['Hall', 'Garden'],
+        fieldBuilder: _entry,
+        optionBuilder: (context, option, _) => Text(option),
+      ),
+      'a tag input': () => RawTagInput<String>(
+        values: const [],
+        options: const ['Hall', 'Garden'],
+        onChanged: (_) {},
+        fieldBuilder: _entry,
+        tagBuilder: (context, value, _) => Text(value),
+        optionBuilder: (context, option, _) => Text(option),
+      ),
+    },
+  );
+  testEscapeCloses(
+    app: _app,
+    parts: {
+      'a popover': _opens,
+      'a menu': () => _opens(isMenu: true),
+      'a popover that leaves the focus': () => _opens(takesFocus: false),
+      'a dialog': () => Builder(
+        builder: (context) => _button(
+          'Details',
+          () => unawaited(
+            Navigator.of(context).push(
+              RawModalRoute<void>(
+                builder: (context, details) =>
+                    const Center(child: Text('Only you can see it.')),
+              ),
             ),
           ),
         ),
       ),
-    ),
-  },
-);
+    },
+  );
+}

@@ -5,7 +5,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/gestures.dart'
+    show PointerDeviceKind, computeHitSlop, kLongPressTimeout, kPrimaryButton;
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -91,6 +92,7 @@ class RawListKeys {
   /// Releases what it holds.
   void dispose() {
     _disposed = true;
+    _notPressed();
     _opened.dispose();
   }
 
@@ -131,6 +133,76 @@ class RawListKeys {
     },
   );
 
+  /// Opens the list again at a press on [child], the field with all in it, while
+  /// the field has the focus.
+  Widget pressed(Widget child) => Listener(
+    onPointerDown: _pressed,
+    onPointerUp: _released,
+    onPointerCancel: (_) => _notPressed(),
+    child: child,
+  );
+
+  /// Leaves the list as it is at a press on [child], a tag in the field.
+  Widget notPressed(Widget child) =>
+      Listener(onPointerDown: (event) => _onTag = event.pointer, child: child);
+
+  // The last press on a tag, which hears it before the field does.
+  int? _onTag;
+  // A press on the field that began with the focus in it and its list closed.
+  PointerDownEvent? _press;
+  // Until it is a finger's long press, which selects a word.
+  Timer? _longPress;
+
+  void _pressed(PointerDownEvent event) {
+    _notPressed();
+    if (event.pointer == _onTag ||
+        event.buttons != kPrimaryButton ||
+        _surfaces > 0 ||
+        !_canOpen) {
+      return;
+    }
+    _press = event;
+    if (event.kind != PointerDeviceKind.mouse) {
+      _longPress = Timer(kLongPressTimeout, _notPressed);
+    }
+  }
+
+  void _notPressed() {
+    _longPress?.cancel();
+    _press = null;
+  }
+
+  // The autocomplete opens its list only as the focus comes. A press on the
+  // field that has it already opens the list again, as Down does.
+  void _released(PointerUpEvent event) {
+    final press = _press;
+    _notPressed();
+    if (press == null || press.pointer != event.pointer || !_canOpen) return;
+    final slop = computeHitSlop(event.kind, null);
+    if ((event.position - press.position).distance > slop) return;
+    _open(const AutocompleteNextOptionIntent());
+  }
+
+  // Whether the field has the focus and options to show: the autocomplete's
+  // arrow keys do something then.
+  bool get _canOpen {
+    const shows = AutocompleteNextOptionIntent();
+    return _autocomplete(shows)?.isEnabled(shows) ?? false;
+  }
+
+  // Opens the closed list by the autocomplete's action for an arrow key, which
+  // also moves a highlight of its own that no list reads. The list's highlight
+  // starts where it should.
+  void _open(Intent arrow) {
+    final list = _list;
+    Actions.maybeInvoke<Intent>(_field!, arrow);
+    if (list == null) return;
+    // Hidden and shown again within a frame: it stayed built.
+    _shown = true;
+    _syncBack();
+    list._restart();
+  }
+
   // The autocomplete opens its list as the field gains focus. Focus given
   // back (a closed popover's or dialog's, ui_core's or Flutter's) is not
   // the user's: the list closes again before it is built, and Down, a press
@@ -143,9 +215,7 @@ class RawListKeys {
     scheduleMicrotask(() {
       final field = _field;
       if (field == null || !field.mounted) return;
-      // Its list shows while one of its arrows can move a highlight.
-      const shows = AutocompleteNextOptionIntent();
-      if (!(_autocomplete(shows)?.isEnabled(shows) ?? false)) return;
+      if (!_canOpen) return;
       _shown = false;
       _syncBack();
       Actions.maybeInvoke<Intent>(field, const DismissIntent());
@@ -317,8 +387,6 @@ class _ListKeyAction<I extends Intent> extends ContextAction<I> {
       move(list);
       return null;
     }
-    // The autocomplete's action opens the list (and moves a highlight of its
-    // own, which no list reads); its highlight starts where it should.
     final field = keys._field;
     if (field == null || !field.mounted) return null;
     keys._openedByKey = true;
@@ -326,13 +394,7 @@ class _ListKeyAction<I extends Intent> extends ContextAction<I> {
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (keys._surfaces == 0) keys._openedByKey = false;
     });
-    Actions.maybeInvoke<Intent>(field, intent);
-    if (list != null) {
-      // Hidden and shown again within a frame: it stayed built.
-      keys._shown = true;
-      keys._syncBack();
-      list._restart();
-    }
+    keys._open(intent);
     return null;
   }
 }

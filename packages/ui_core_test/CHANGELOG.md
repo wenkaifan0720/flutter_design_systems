@@ -15,6 +15,8 @@
   swipe actions, and hears the row's name with them.
 - `toolbar_keys.dart` with `testToolbarKeys` checks that the keyboard reaches every control in a toolbar, also beside a
   text field or a slider. It needs ui_core 3.24.0.
+- `testFieldOpensAgain` in the same library checks that a press on a combobox or a tag input opens its list again after
+  Escape.
 
 ### Changed
 
