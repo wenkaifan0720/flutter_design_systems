@@ -376,14 +376,14 @@ class _GlassKit extends StudioKit {
       excludeSemantics: true,
       mouseCursor: SystemMouseCursors.click,
       builder: (context, states, _) => RawTapTargetPadding(
-        child: GlassFocusRing(
-          shown: states.contains(WidgetState.focused),
-          shape: const GlassShape.capsule(),
-          child: _Paler(
-            states.contains(WidgetState.pressed) ? .5 : 1,
-            duration: const Duration(milliseconds: 100),
-            // On a phone and an iPad it turns into the menu that it opens.
-            child: GlassSource(key: ValueKey(label), shape: const GlassShape.capsule(), child: child),
+        child: _Paler(
+          states.contains(WidgetState.pressed) ? .5 : 1,
+          duration: const Duration(milliseconds: 100),
+          // On a phone and an iPad it turns into the menu that it opens, and the keyboard's ring with it.
+          child: GlassSource(
+            key: ValueKey(label),
+            shape: const GlassShape.capsule(),
+            child: GlassFocusRing(shown: states.contains(WidgetState.focused), child: child),
           ),
         ),
       ),
