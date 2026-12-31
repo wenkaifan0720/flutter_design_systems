@@ -1,3 +1,10 @@
+## 5.9.0
+
+### Fixed
+
+- When a dialog or a command palette closes, the bar at the end stands as long as every other step. It stood more than
+  twice as long.
+
 ## 5.8.0
 
 ### Added

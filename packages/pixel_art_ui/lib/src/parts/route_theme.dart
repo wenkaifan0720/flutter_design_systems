@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../grid/grid.dart';
 import '../theme/theme.dart';
@@ -39,4 +40,42 @@ class _RouteDefaults extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A dialog or a command palette. The bar that it closes to stands as long as
+/// each of its steps, and is gone then.
+class PixelModalRoute<T> extends RawModalDialogRoute<T> {
+  /// A route that [builder] draws.
+  PixelModalRoute({
+    required super.builder,
+    super.motion,
+    super.isAlert,
+    super.semanticLabel,
+    super.barrierDismissible,
+    super.barrierBuilder,
+  });
+
+  @override
+  Simulation createSimulation({required bool forward}) {
+    final way = super.createSimulation(forward: forward);
+    return forward ? way : _Gone(way);
+  }
+}
+
+class _Gone extends Simulation {
+  _Gone(this.way) : super(tolerance: way.tolerance);
+
+  final Simulation way;
+
+  // A step after the bar, which comes at a quarter of the way.
+  static const double _left = .04;
+
+  @override
+  double x(double time) => way.x(time);
+
+  @override
+  double dx(double time) => way.dx(time);
+
+  @override
+  bool isDone(double time) => way.x(time) <= _left || way.isDone(time);
 }
