@@ -39,6 +39,10 @@
 - `RawHoldRegion` tells when a control is held and let go, for something that goes on while a finger is down, such as a
   voice message that is recorded. It also tells how far the finger has moved, so that sliding away can cancel, and
   Escape cancels too. A short press is still the button's own.
+- `RawListSelection` chooses the rows of a list with the keyboard and the mouse, as the lists of a desktop do: arrows,
+  typed letters, Shift for a range, Cmd or Ctrl for single rows, and Enter or a double click to open. It works in a list
+  that builds its rows as they come into view.
+- A double click on a row of a `RawDataTable` calls `onActivate`, also when the table is `selectable`.
 
 ### Changed
 
@@ -69,6 +73,7 @@
   field on the page has it. The button that opened it then gets the focus, so that Tab goes on from there.
 - When Escape closes a menu, a dialog or a sheet that a finger or a mouse opened with a `RawButton`, that button gets
   the focus. Nothing had it, and Tab began at the top of the page. This also works for a `PopupRoute` of your own.
+- In a `RawDataTable` a range chosen with Shift can be made smaller again. Rows that were in it once stayed selected.
 - In a `RawTextField` with one line, Up goes to the start of the text and Down to its end, also in text that is centred,
   at the end or right to left. There a debug build threw an error.
 - In a `RawOtpField` Up, Down, Page Up and Page Down do nothing. A debug build threw an error.

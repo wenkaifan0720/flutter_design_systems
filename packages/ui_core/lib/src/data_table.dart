@@ -2,11 +2,14 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'disclosure.dart';
+import 'internal/double_click.dart';
+import 'internal/extend_range.dart';
 import 'internal/in_view.dart';
 import 'internal/key_owner.dart';
 import 'localizations.dart';
@@ -124,7 +127,8 @@ class RawDataTableController<R> extends ChangeNotifier {
   RawSortDirection _direction = RawSortDirection.ascending;
   final Set<Object> _selected = {};
   final Set<Object> _expanded = {};
-  Object? _anchor;
+  // Where a range starts, and where it ends now.
+  Object? _anchor, _lead;
   List<R>? _view;
 
   /// All rows, not filtered and not sorted.
@@ -277,24 +281,30 @@ class RawDataTableController<R> extends ChangeNotifier {
   int get selectedCount => _selected.length;
 
   /// Selects [row], or deselects it. With [extend], as with Shift, it selects
-  /// all rows from the last one to this one.
+  /// all rows from the last one toggled to this one, in place of the range
+  /// before.
   void toggle(R row, {bool extend = false}) {
     final key = _key(row);
     final anchor = _anchor;
     if (extend && anchor != null) {
-      final keys = [for (final r in filteredRows) _key(r)];
-      final a = keys.indexOf(anchor);
-      final b = keys.indexOf(key);
-      if (a >= 0 && b >= 0) {
-        final lo = a < b ? a : b;
-        final hi = a < b ? b : a;
-        _selected.addAll(keys.sublist(lo, hi + 1));
+      final range = extendRange(
+        [for (final r in filteredRows) _key(r)],
+        _selected,
+        anchor: anchor,
+        lead: _lead,
+        to: key,
+      );
+      if (range != null) {
+        _selected
+          ..clear()
+          ..addAll(range);
+        _lead = key;
         notifyListeners();
         return;
       }
     }
     if (!_selected.remove(key)) _selected.add(key);
-    _anchor = key;
+    _anchor = _lead = key;
     notifyListeners();
   }
 
@@ -495,8 +505,8 @@ class RawDataTable<R> extends StatefulWidget {
   /// Whether a press or Space selects a row.
   final bool selectable;
 
-  /// Called with a row on Enter, and on a press when the table isn't
-  /// [selectable].
+  /// Called with a row on Enter and on a double click, and on a press when the
+  /// table isn't [selectable].
   final ValueChanged<R>? onActivate;
 
   /// What a screen reader hears after the heading of the sorted column; null
@@ -628,7 +638,10 @@ class _SelectPageAction extends Action<_SelectPageIntent> {
 
 class _RawDataTableState<R> extends State<RawDataTable<R>> {
   final List<FocusNode> _nodes = [];
+  final DoubleClick _clicks = DoubleClick();
   int _current = 0;
+  // Whether the press that is on is the mouse's.
+  bool _mouse = false;
 
   @override
   void initState() {
@@ -648,6 +661,7 @@ class _RawDataTableState<R> extends State<RawDataTable<R>> {
   @override
   void dispose() {
     widget.controller.removeListener(_changed);
+    _clicks.cancel();
     for (final n in _nodes) {
       n.dispose();
     }
@@ -694,6 +708,19 @@ class _RawDataTableState<R> extends State<RawDataTable<R>> {
       );
     } else {
       widget.onActivate?.call(row);
+    }
+  }
+
+  // A press on the row [row] itself. The second one of a double click opens it
+  // and leaves it selected or not, as it was before.
+  void _pressRow(R row, int index, {required bool opens}) {
+    final mouse = _mouse, open = widget.onActivate;
+    _mouse = false;
+    _press(row, index, opens: opens);
+    if (widget.selectable &&
+        open != null &&
+        _clicks.isSecond(widget.controller._key(row), mouse: mouse)) {
+      open(row);
     }
   }
 
@@ -787,10 +814,9 @@ class _RawDataTableState<R> extends State<RawDataTable<R>> {
           isExpanded: detail != null && c.isExpanded(row),
           toggleExpanded: detail == null ? null : toggleExpanded,
         );
-    final button = RawButton(
-      key: ValueKey<Object>(c._key(row)),
+    final pressable = RawButton(
       focusNode: _nodes[i],
-      onPressed: () => _press(row, i, opens: opens),
+      onPressed: () => _pressRow(row, i, opens: opens),
       mouseCursor: widget.mouseCursor,
       selected: selected,
       semanticSelected: widget.selectable ? selected : null,
@@ -815,6 +841,11 @@ class _RawDataTableState<R> extends State<RawDataTable<R>> {
             for (final column in c.columns)
               widget.cellBuilder(context, row, column),
           ]),
+    );
+    final button = Listener(
+      key: ValueKey<Object>(c._key(row)),
+      onPointerDown: (down) => _mouse = down.kind == PointerDeviceKind.mouse,
+      child: pressable,
     );
     if (detail == null) return button;
     final words = RawWidgetsLocalizations.of(context);

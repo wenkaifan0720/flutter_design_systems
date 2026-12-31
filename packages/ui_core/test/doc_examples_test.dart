@@ -1110,6 +1110,38 @@ final Map<String, DocExample> _examples = {
       ],
     ),
   ),
+  'RawListSelection': (context) => RawListSelection<String>(
+    values: const ['Lima', 'Lisbon', 'Oslo'],
+    selected: const {'Lima'},
+    onChanged: (cities) {},
+    labelOf: (city) => city,
+    child: ListView(
+      children: [
+        for (final city in ['Lima', 'Lisbon', 'Oslo'])
+          RawListSelectionItem<String>(
+            value: city,
+            builder: (context, row) => RawButton(
+              focusNode: row.focusNode,
+              onPressed: row.press,
+              builder: (context, states, _) => Text(city),
+            ),
+          ),
+      ],
+    ),
+  ),
+  'RawListSelectionItem': (context) => RawListSelection<String>(
+    values: const ['Lima'],
+    selected: const {},
+    onChanged: (cities) {},
+    child: RawListSelectionItem<String>(
+      value: 'Lima',
+      builder: (context, row) => RawButton(
+        focusNode: row.focusNode,
+        onPressed: row.press,
+        builder: (context, states, _) => const Text('Lima'),
+      ),
+    ),
+  ),
   'RawRowActions': (context) {
     final actions = {const CustomSemanticsAction(label: 'Delete'): () {}};
     return RawRowActions(actions: actions, child: const Text('Message'));
