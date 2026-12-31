@@ -2,8 +2,6 @@
   "widget": "GlossPullToRefresh",
   "parameters": [
     "onRefresh",
-    {
-      "child": "The scroll view."
-    }
+    "child"
   ]
 }

@@ -8,9 +8,7 @@
     "minFirst",
     "minSecond",
     "onChanged",
-    {
-      "semanticLabel": "The name of the divider for a screen reader."
-    },
+    "semanticLabel",
     "style"
   ]
 }

@@ -88,7 +88,7 @@ class AntSteps extends StatelessWidget {
   /// The steps, in order.
   final List<AntStep> steps;
 
-  /// The index of the current step. When it is the number of steps, all are
+  /// The index of the current step, from 0; the number of steps when all are
   /// done.
   final int current;
 

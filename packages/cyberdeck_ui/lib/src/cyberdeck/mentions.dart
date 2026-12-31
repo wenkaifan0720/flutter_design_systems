@@ -35,7 +35,7 @@ class CyberdeckMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what each suggests.
+  /// The characters that open a list, such as @, and what each list offers.
   final List<RawMentionTrigger> triggers;
 
   /// The colour of a mention; null takes [CyberdeckColors.line].

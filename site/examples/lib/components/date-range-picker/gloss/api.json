@@ -1,9 +1,7 @@
 {
   "widget": "GlossDateRangePicker",
   "parameters": [
-    {
-      "value": "The chosen range."
-    },
+    "value",
     "firstDate",
     "lastDate",
     "onChanged",

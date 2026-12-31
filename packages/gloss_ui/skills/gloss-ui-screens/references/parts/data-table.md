@@ -19,7 +19,7 @@ A data table is a table whose rows people can sort.
 - `Widget? Function(BuildContext, R)? detailBuilder`: What a row shows when it is opened, with the arrow at its start or the left and right arrow keys; null for a row that doesn't open.
 - `bool selectable = true`: Whether rows can be selected.
 - `ValueChanged<R>? onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
-- `String? emptyText`: The text for a table without rows.
+- `String? emptyText`: The text for a table without rows; "No results" in the app's language when null.
 
 ## Its pieces
 

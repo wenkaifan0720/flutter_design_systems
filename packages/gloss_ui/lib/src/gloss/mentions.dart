@@ -44,7 +44,7 @@ class GlossMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The characters, and what each offers.
+  /// The characters that open a list, such as @, and what each list offers.
   final List<RawMentionTrigger> triggers;
 
   /// A piece's colour, adjusted so that it can be read; the accent colour when

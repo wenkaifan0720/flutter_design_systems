@@ -14,7 +14,7 @@ Mentions let people name someone, or run a command, by typing a sign such as @ o
 
 `HyperMentions(…)`
 
-- `required List<RawMentionTrigger> triggers`: The signs, and what is offered after each.
+- `required List<RawMentionTrigger> triggers`: The characters that open a list, such as @, and what each list offers.
 - `Color Function(RawMention)? colorOf`: The colour of a mention's text; null takes the accent colour.
 - `required Widget child`: What has the text field in it.
 

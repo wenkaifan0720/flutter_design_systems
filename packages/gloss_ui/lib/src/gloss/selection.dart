@@ -81,10 +81,10 @@ class GlossRangeSlider extends StatelessWidget {
   /// Called with the new range; null disables it.
   final ValueChanged<GlossRangeValues>? onChanged;
 
-  /// The lowest.
+  /// The lowest value.
   final double min;
 
-  /// The highest.
+  /// The highest value.
   final double max;
 
   /// How many steps it has; null allows any value.

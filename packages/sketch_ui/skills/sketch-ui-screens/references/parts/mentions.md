@@ -14,7 +14,7 @@ Mentions let people name someone, or run a command, by typing a sign such as @ o
 
 `SketchMentions(…)`
 
-- `required List<RawMentionTrigger> triggers`: The signs, with what each one offers.
+- `required List<RawMentionTrigger> triggers`: The characters that open a list, such as @, and what each list offers.
 - `Color Function(RawMention)? colorOf`: The colour of a mention; null uses the accent colour.
 - `required Widget child`: The widget that contains the text field.
 

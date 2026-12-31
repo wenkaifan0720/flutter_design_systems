@@ -6,9 +6,7 @@
     "icon",
     "onLongPress",
     "isDestructiveAction",
-    {
-      "loading": "Whether the action is still running. Presses are then ignored."
-    },
+    "loading",
     "expand",
     "semanticLabel"
   ],

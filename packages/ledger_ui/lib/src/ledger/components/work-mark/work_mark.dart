@@ -25,7 +25,8 @@ class LedgerWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// Where the work is.
+  /// Whether the work waits, runs, needs the user, is paused, is done or has
+  /// failed.
   final RawWorkState state;
 
   /// Its size; it grows with the device's text size.

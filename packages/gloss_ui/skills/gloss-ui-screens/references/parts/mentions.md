@@ -14,7 +14,7 @@ Mentions let people name someone, or run a command, by typing a sign such as @ o
 
 `GlossMentions(…)`
 
-- `required List<RawMentionTrigger> triggers`: The characters, and what each offers.
+- `required List<RawMentionTrigger> triggers`: The characters that open a list, such as @, and what each list offers.
 - `Color Function(RawMention)? colorOf`: A piece's colour, adjusted so that it can be read; the accent colour when null.
 - `required Widget child`: Holds the field.
 

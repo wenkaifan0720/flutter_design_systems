@@ -25,7 +25,8 @@ class TermWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// Where the work is.
+  /// Whether the work waits, runs, needs the user, is paused, is done or has
+  /// failed.
   final RawWorkState state;
 
   /// The name for a screen reader; null reads the [state], and an empty text

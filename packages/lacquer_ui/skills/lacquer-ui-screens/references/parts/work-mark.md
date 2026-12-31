@@ -14,7 +14,7 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 
 `LacquerWorkMark(…)`
 
-- `required RawWorkState state`: The state.
+- `required RawWorkState state`: Whether the work waits, runs, needs the user, is paused, is done or has failed.
 - `double size = 20`: The width and height.
 - `String? semanticLabel`: The name for a screen reader; the state in words when null, nothing when empty.
 

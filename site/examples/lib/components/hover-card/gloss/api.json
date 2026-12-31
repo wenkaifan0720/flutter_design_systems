@@ -1,9 +1,7 @@
 {
   "widget": "GlossHoverCard",
   "parameters": [
-    {
-      "child": "The link or the widget it is a preview of."
-    },
+    "child",
     "content",
     "width"
   ]

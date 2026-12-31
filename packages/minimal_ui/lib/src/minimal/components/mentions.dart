@@ -38,7 +38,7 @@ class MinimalMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what each of them offers.
+  /// The characters that open a list, such as @, and what each list offers.
   final List<RawMentionTrigger> triggers;
 
   /// The colour of a mention, made lighter or darker until it can be read; null uses the accent colour.

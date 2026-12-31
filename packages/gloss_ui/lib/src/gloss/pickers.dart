@@ -995,7 +995,7 @@ class GlossDateRangePicker extends StatelessWidget {
     this.namedRanges = const [],
   });
 
-  /// The chosen span.
+  /// The chosen range.
   final GlossDateRange? value;
 
   /// Called with the range chosen; null disables the field.
@@ -1579,7 +1579,7 @@ class GlossColorPicker extends StatefulWidget {
   /// The colour.
   final Color value;
 
-  /// A colour chosen.
+  /// Called with the chosen colour.
   final ValueChanged<Color> onChanged;
 
   /// Whether the opacity can be changed.

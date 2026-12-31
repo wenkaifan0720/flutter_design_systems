@@ -15,8 +15,8 @@ An app shell holds the main places of an app and shows the navigation that fits 
 `OneScaffold(…)`
 
 - `required List<OneDestination> destinations`: The destinations in their order.
-- `required int selectedIndex`: The number of the open one.
-- `required ValueChanged<int> onDestinationSelected`: Called with the number of the chosen one.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the chosen destination.
 - `required Widget body`: The open page.
 - `Widget? floatingAction`: The main button of the app beside the bar of a phone, a `OneFloatingActionButton`.
 - `List<Widget> sideActions = const []`: Buttons at the top of the sidebar, while it shows its labels.

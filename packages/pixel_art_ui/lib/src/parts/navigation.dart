@@ -2039,7 +2039,8 @@ class PixelCommandPalette extends StatelessWidget {
   /// Shown while the field is empty; "Search" in the app's language when null.
   final String? hintText;
 
-  /// The text when nothing matches; ui_core's when null.
+  /// The text when nothing matches; "No results" in the app's language when
+  /// null.
   final String? emptyText;
 
   /// Whether it takes the focus when it first appears.

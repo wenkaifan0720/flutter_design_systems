@@ -14,7 +14,7 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 
 `CarbonWorkMark(…)`
 
-- `required RawWorkState state`: The state of the task.
+- `required RawWorkState state`: Whether the work waits, runs, needs the user, is paused, is done or has failed.
 - `double size = 20`: Its width and height; it grows with the reader's text size.
 - `String? semanticLabel`: The name for a screen reader; null reads the state, an empty one nothing.
 

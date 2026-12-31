@@ -14,7 +14,7 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 
 `SpectrumWorkMark(…)`
 
-- `required SpectrumWorkState state`: The state.
+- `required SpectrumWorkState state`: Whether the work waits, runs, needs the user, is paused, is done or has failed.
 - `double size = 20`: The width and height.
 - `String? semanticLabel`: The name for a screen reader; the state in the app's language when null.
 

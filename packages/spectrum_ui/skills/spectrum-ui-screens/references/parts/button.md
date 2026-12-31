@@ -22,7 +22,7 @@ A button runs an action on the current screen.
 - `SpectrumFillStyle? fillStyle`: Whether it is filled or has only a border; when null, `SpectrumThemeData.outlinedButtons` decides.
 - `SpectrumSize size = SpectrumSize.m`: The size.
 - `SpectrumStaticColor? staticColor`: White or black, for a button on a picture or a coloured background.
-- `bool pending = false`: Whether the action is still running. Presses are then ignored.
+- `bool pending = false`: Whether the action is still running; presses are then ignored.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: The name for a screen reader; the label when null.

@@ -61,10 +61,10 @@ class HyperTabBar extends StatelessWidget {
   /// The tabs in their order.
   final List<HyperTab> tabs;
 
-  /// The number of the chosen tab.
+  /// The index of the chosen tab.
   final int selectedIndex;
 
-  /// Called with the number of the new tab; null disables all of them.
+  /// Called with the index of the new tab; null disables all of them.
   final ValueChanged<int>? onChanged;
 
   /// Whether they fill the width.

@@ -55,10 +55,12 @@ class GlossFollowEnd extends StatelessWidget {
   /// Called when the list stops following its end, and when it starts again.
   final ValueChanged<bool>? onFollowingChanged;
 
-  /// The button's name for a screen reader; ui_core's when null.
+  /// The name of the button for a screen reader; "Go to the newest" in the
+  /// app's language when null.
   final String? semanticLabel;
 
-  /// The button's text for a number of new rows; ui_core's when null.
+  /// Writes the text of the button for a number of new rows, such as "3 new";
+  /// null writes that in the app's language.
   final String Function(int count)? newLabel;
 
   /// Its style, over [GlossThemeData.followEndStyle].

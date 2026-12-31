@@ -6,9 +6,7 @@
     "icon",
     "onLongPress",
     "isDestructiveAction",
-    {
-      "loading": "Whether the action is still running. Presses are then ignored."
-    }
+    "loading"
   ],
   "keyboardNote": "`OneButton.primary` is for the main action and has the accent colour. `OneButton.text` has no background until the pointer is on it."
 }

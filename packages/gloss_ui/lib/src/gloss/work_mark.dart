@@ -29,7 +29,8 @@ class GlossWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// Where the work stands.
+  /// Whether the work waits, runs, needs the user, is paused, is done or has
+  /// failed.
   final RawWorkState state;
 
   /// Its size at normal text size; it grows with the text.

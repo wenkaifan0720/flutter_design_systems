@@ -131,7 +131,8 @@ class GlossDataTable<R> extends StatelessWidget {
   /// selected.
   final ValueChanged<R>? onActivate;
 
-  /// The text for a table without rows; ui_core's when null.
+  /// The text for a table without rows; "No results" in the app's language when
+  /// null.
   final String? emptyText;
 
   /// Its style, over [GlossThemeData.dataTableStyle].
@@ -688,7 +689,8 @@ class GlossSplitView extends StatelessWidget {
   /// Called with the first pane's new share.
   final ValueChanged<double>? onChanged;
 
-  /// The divider's name for a screen reader; ui_core's when null.
+  /// The name of the divider for a screen reader; null uses one in the app's
+  /// language.
   final String? semanticLabel;
 
   /// Its style, over [GlossThemeData.splitViewStyle].
@@ -839,7 +841,7 @@ class GlossCarousel extends StatelessWidget {
   /// ```
   final RawCarouselController? controller;
 
-  /// The slide now showing.
+  /// Called with the index of the slide now shown.
   final ValueChanged<int>? onPageChanged;
 
   @override
@@ -1311,7 +1313,7 @@ class GlossPullToRefresh extends StatelessWidget {
   /// Refreshes; the spinner shows until it completes.
   final Future<void> Function() onRefresh;
 
-  /// The scrollable.
+  /// The scroll view.
   final Widget child;
 
   @override

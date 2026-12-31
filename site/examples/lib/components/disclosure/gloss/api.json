@@ -1,12 +1,8 @@
 {
   "widget": "GlossDisclosure",
   "parameters": [
-    {
-      "title": "The title."
-    },
-    {
-      "child": "The content, shown while it is open."
-    },
+    "title",
+    "child",
     "subtitle",
     "expanded",
     "initiallyExpanded",

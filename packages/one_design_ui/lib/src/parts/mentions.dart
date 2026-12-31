@@ -42,7 +42,7 @@ class OneMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what is offered after each.
+  /// The characters that open a list, such as @, and what each list offers.
   final List<RawMentionTrigger> triggers;
 
   /// The colour of a mention's text; null takes the accent colour.

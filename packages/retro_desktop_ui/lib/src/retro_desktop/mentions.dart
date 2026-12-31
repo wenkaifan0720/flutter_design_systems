@@ -37,7 +37,7 @@ class RetroDesktopMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs that open a list, and what each offers.
+  /// The characters that open a list, such as @, and what each list offers.
   final List<RawMentionTrigger> triggers;
 
   /// Returns the colour of a chosen one; null takes the accent colour.

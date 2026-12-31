@@ -13,7 +13,7 @@ A tool: words, an icon or both in a square box.
 - `bool? quiet`: Whether it has a background only on hover; when null, as in its group, or false without one.
 - `SpectrumSize? size`: The size; when null, that of its group, or medium without one.
 - `SpectrumStaticColor? staticColor`: White or black, for a button on a picture or a coloured background; when null, as in its group.
-- `bool pending = false`: Whether its action is running.
+- `bool pending = false`: Whether the action is still running; presses are then ignored.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: The name for a screen reader; the label when null.

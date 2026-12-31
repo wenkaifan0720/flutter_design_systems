@@ -615,7 +615,7 @@ class GlossHoverCard extends StatelessWidget {
     this.controller,
   });
 
-  /// What it is a preview of.
+  /// The link or the widget it is a preview of.
   final Widget child;
 
   /// What the card holds.
