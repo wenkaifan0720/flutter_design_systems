@@ -43,6 +43,8 @@
 - **New: `GlassBoard.menuOf`** gives the cards of a board a menu. A held card opens it, and as the finger goes on, the menu closes and the card
   goes along, as a row in a list does. A right click, Shift+F10 and the menu key open it too, and a screen reader has an action for each row.
 - **A list's row that is lifted by its `GlassContextMenu` takes the colour of its card along.** Its words lay on the dim alone.
+- **What a `GlassContextMenu` holds can always be seen on its way back.** It was gone for a moment under Reduce Motion, where a scroll, a turned
+  screen or a new page had closed the menu, and as a page came back that another tab had hidden with the menu open.
 - **A screen reader finds a row, a card or a button in a `GlassContextMenu` as one thing**, with the menu's rows as its actions. It found the row
   without a menu, and beside it something without a name that had one.
 - **New: `GlassButton.onGlass`**, a button that lies on a pane of your own, without glass of its own. It has the pane's colour, can be chosen
