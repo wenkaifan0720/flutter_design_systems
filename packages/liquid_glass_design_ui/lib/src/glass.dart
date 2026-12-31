@@ -105,7 +105,7 @@ class GlassScope extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawPressReachScope(
-    reach: buttonReach,
+    reach: buttonReach(context),
     child: NeedsScope(
       dense: reduceTransparency,
       child: _Accent(

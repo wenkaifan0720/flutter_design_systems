@@ -32,6 +32,9 @@
 - **In an alert with a field Return calls the field's `onSubmitted` before it presses the default answer**, and a `GlassNumberField` tells its
   number. In a browser `onSubmitted` came after the answer, elsewhere not at all. In a field of several lines Return starts a line.
 - **With a Mac's sizes a second Escape leaves a `GlassSearchField`**, after the first has cleared it.
+- **On an iPad a mouse does what it does in Apple's apps.** Slid from one answer of an alert to another, it chooses the one it is let go on. A
+  `GlassButton` still counts 25 points past its edge. A click on the line of a `GlassSlider` moves nothing, only the knob does. A wheel, or two
+  fingers on a trackpad, beside an open menu or popover scrolls the page and closes it. On a Mac all of this is as it was.
 - **A page scrolls at once when it is pulled beside an open menu or popover**, and the menu closes with that same pull, as on an iPhone. It took a
   tap to close it first. With an iPad's sizes a held part's menu does so too.
 - **In an alert and a confirmation dialog a finger can slide from one answer to another.** The one under it lights up and is chosen where the

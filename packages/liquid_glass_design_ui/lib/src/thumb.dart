@@ -1089,7 +1089,7 @@ class GlassSliderTick {
 /// Sets a value along a line. Its knob rises into a clear lens under a finger, runs on when it is thrown, and pulls the line after it past either end.
 /// On a Mac it is drawn as a Mac's: a smaller knob, which turns to glass where it is, on a line as high as an iPhone's.
 ///
-/// A finger takes it by the knob; a click with a mouse anywhere on the line fetches it. It is as wide as it may be. Say what it sets with
+/// A finger takes it by the knob; on a desktop a click anywhere on the line fetches it. It is as wide as it may be. Say what it sets with
 /// [semanticLabel]. Needs a [GlassScope] above it.
 ///
 /// The knob rests anywhere, only on each [step], or where [ticks] allow it. The colour runs from the line's start, or from a [neutralValue].
@@ -1191,6 +1191,11 @@ class GlassSlider extends StatefulWidget {
   }
 }
 
+// Whether a click with a mouse beside the knob fetches it: on a desktop and where the parts have a Mac's sizes. On an iPad, as on an iPhone, only
+// the knob is taken.
+bool _fetches(BuildContext context) =>
+    presentsAsDesktop(context) || GlassSizes.isDesktopOf(context);
+
 class _GlassSliderState extends State<GlassSlider>
     with TickerProviderStateMixin, Hovers {
   late final _motion = LensMotion(this);
@@ -1267,9 +1272,7 @@ class _GlassSliderState extends State<GlassSlider>
     _line.value = false;
     _motion.lift();
     widget.onChangeStart?.call(_value);
-    _fetched = widget.showThumb
-        ? !_hits(at.dx)
-        : _mouse && !presentsAsPhone(context);
+    _fetched = widget.showThumb ? !_hits(at.dx) : _mouse && _fetches(context);
     if (_fetched) {
       _way = _shareAt(at.dx).clamp(0, 1);
       _motion.fetch(_motion.room!.middle(_stops.knob(_way)));
@@ -1365,7 +1368,7 @@ class _GlassSliderState extends State<GlassSlider>
         bare = !widget.showThumb,
         rtl = Directionality.of(context) == TextDirection.rtl,
         moves = Moves.of(context),
-        fetches = !presentsAsPhone(context),
+        fetches = _fetches(context),
         form = _form = _Form.slider(context);
     LensRoom make(Size size) {
       // Without its knob an iPhone's line is coloured up to the value's share of all of it, a Mac's up to where the knob would be.
@@ -1739,7 +1742,7 @@ class _SliderTrack extends CustomPainter {
 
 /// Sets a span along a line: two knobs of [GlassSlider], each rising into its clear lens under a finger, and the line coloured between them.
 ///
-/// A finger takes a knob; a click with a mouse on the line fetches the nearer one. The knobs don't pass each other, nor come closer than
+/// A finger takes a knob; on a desktop a click on the line fetches the nearer one. The knobs don't pass each other, nor come closer than
 /// [minGap]. Each knob is a stop for the keyboard and a slider of its own for a screen reader. It is as wide as it may be. Needs a [GlassScope]
 /// above it.
 ///
@@ -2151,7 +2154,7 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
     final enabled = widget.onChanged != null,
         rtl = Directionality.of(context) == TextDirection.rtl,
         moves = Moves.of(context),
-        fetches = !presentsAsPhone(context),
+        fetches = _fetches(context),
         label = widget.spanLabel,
         form = _form = _Form.slider(context);
     LensRoom make(Size size) {

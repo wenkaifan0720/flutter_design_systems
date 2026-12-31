@@ -346,7 +346,7 @@ class _Place extends StatelessWidget {
   Widget build(BuildContext context) => _PlaceScope(
     place: place,
     child: RawPressReachScope(
-      reach: place == null ? buttonReach : barReach,
+      reach: place == null ? buttonReach(context) : barReach,
       child: child,
     ),
   );

@@ -28,6 +28,7 @@ import 'press_reach.dart';
 import 'return_presses.dart';
 import 'ring.dart';
 import 'run.dart';
+import 'scaled.dart' show MacScaled;
 import 'sizes.dart';
 import 'tone.dart';
 import 'tones.dart';
@@ -352,7 +353,7 @@ class _AnswerFill extends GlassStep {
 
 // Holds the answers. A finger that went down on one of them may slide on to another, which lights up and is chosen where the finger lifts; lifted
 // beside them it chooses none (Apple's alert and confirmation dialog on an iPhone, iOS 27.2). Where there are more than fit, a finger that moves
-// scrolls them and chooses none, as in a menu. A mouse chooses only what it pressed.
+// scrolls them and chooses none, as in a menu. A mouse on an iPad does as a finger; with a Mac's sizes it chooses only what it pressed.
 class _Answers extends StatefulWidget {
   const _Answers({required this.child});
 
@@ -397,7 +398,11 @@ class _AnswersState extends State<_Answers> {
   }
 
   void _down(PointerDownEvent event) {
-    if (_finger != null || event.kind == PointerDeviceKind.mouse) return;
+    if (_finger != null ||
+        event.kind == PointerDeviceKind.mouse &&
+            (GlassSizes.isDesktopOf(context) || MacScaled.isOver(context))) {
+      return;
+    }
     _pressed = _at(event.position);
     if (_pressed == null) return;
     _finger = event.pointer;
