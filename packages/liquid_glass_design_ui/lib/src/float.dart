@@ -297,7 +297,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
   @override
   void didUpdateWidget(GlassContextMenu old) {
     super.didUpdateWidget(old);
-    if (_menu.isOpen && !_going) _items = widget.items;
+    if (_menu.isOpen && !_going && _enabled) _items = widget.items;
   }
 
   // Kept, but not shown, as a tab behind another is: nothing moves there.

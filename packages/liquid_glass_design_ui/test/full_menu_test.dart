@@ -441,6 +441,40 @@ void main() {
     );
   }
 
+  testWidgets('the keys stay on the row they chose as the check goes to it', (
+    t,
+  ) async {
+    var by = 'Name';
+    await show(
+      t,
+      (set) => [
+        const GlassMenuItem.heading('Sort by'),
+        for (final way in ['Name', 'Date', 'Size'])
+          item(
+            way,
+            icon: false,
+            checked: by == way,
+            closes: false,
+            act: () => set(() => by = way),
+          ),
+      ],
+      size: pad,
+    );
+    for (final (key, to) in [
+      (LogicalKeyboardKey.arrowDown, 'Name'),
+      (LogicalKeyboardKey.arrowDown, 'Date'),
+      (LogicalKeyboardKey.enter, 'Date'),
+      (LogicalKeyboardKey.arrowDown, 'Size'),
+      (LogicalKeyboardKey.enter, 'Size'),
+      (LogicalKeyboardKey.arrowUp, 'Date'),
+    ]) {
+      await t.sendKeyEvent(key);
+      await t.pumpAndSettle();
+      expect(keyed(), to);
+    }
+    expect(by, 'Size');
+  });
+
   testWidgets('opened upwards the arrows go by what one sees', (t) async {
     await show(t, (_) => all(), foot: true, size: pad);
     for (final (key, to) in [

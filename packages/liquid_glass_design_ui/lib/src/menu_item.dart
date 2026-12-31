@@ -128,7 +128,8 @@ class GlassMenuItem {
   /// Apple's usually come without them.
   final Widget? icon;
 
-  /// Called when the row is chosen, once the menu has begun to close; see [closeOnActivate]. The row is grey and can't be chosen when it and [items] are null.
+  /// Called when the row is chosen, once the menu has begun to close; see [closeOnActivate]. The row is grey and can't be chosen when it and
+  /// [items] are null.
   final VoidCallback? onPressed;
 
   /// Whether it destroys something: it is red in the iOS menu; a desktop's menu draws it as any row, as a Mac does.

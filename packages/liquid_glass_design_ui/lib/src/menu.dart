@@ -303,7 +303,8 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
   @override
   void didUpdateWidget(GlassMenu old) {
     super.didUpdateWidget(old);
-    if (_open || _deskAt != null) {
+    // Without any it goes on with those it has, until the app closes it or it is closed.
+    if ((_open || _deskAt != null) && widget.items.isNotEmpty) {
       renew(_items, widget.items);
       _items = widget.items;
     }
