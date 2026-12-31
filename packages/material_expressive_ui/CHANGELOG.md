@@ -13,6 +13,8 @@
   `ExpressiveCoachMark`.
 - When Escape closes an `ExpressiveMenu` or an `ExpressivePopover` that a finger or a mouse opened, the button that
   opened it gets the focus, so that Tab goes on from there.
+- The menu of an `ExpressiveSplitButton` opens and closes with the movement of an `ExpressiveMenu`. It came and went at
+  once.
 
 ## 5.7.0
 
