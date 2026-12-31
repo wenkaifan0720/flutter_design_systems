@@ -326,19 +326,22 @@ class _ViewerState extends State<_Viewer> {
           return RetroDesktopDialog(
             title: Text(w.text(a.name)),
             content: [
-              // The look's dialog gives its content no less than it asks, so the
-              // content keeps to the window and scrolls when large text needs it.
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: math.max(
-                    160,
-                    MediaQuery.sizeOf(context).height -
-                        80 -
-                        MediaQuery.textScalerOf(context).scale(184),
+              // A window taller than the screen scrolls whole: on a desktop the
+              // content scrolls alone, and its keys stay in view.
+              if (phone)
+                body
+              else
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: math.max(
+                      160,
+                      MediaQuery.sizeOf(context).height -
+                          80 -
+                          MediaQuery.textScalerOf(context).scale(184),
+                    ),
                   ),
+                  child: SingleChildScrollView(child: body),
                 ),
-                child: SingleChildScrollView(child: body),
-              ),
             ],
             actions: phone
                 ? const <Widget>[]

@@ -384,19 +384,7 @@ class _ViewerState extends State<_Viewer> {
             // As many cells as the picture and the frame's take.
             cols: (width / context.termGrid.cellWidth).ceil() + 4,
             title: Text(w.text(a.name)),
-            // The look's dialog gives its content no less than it asks, so the
-            // content keeps to the window and scrolls when large text needs it.
-            content: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: math.max(
-                  160,
-                  MediaQuery.sizeOf(context).height -
-                      80 -
-                      MediaQuery.textScalerOf(context).scale(184),
-                ),
-              ),
-              child: SingleChildScrollView(child: body),
-            ),
+            content: body,
             actions: phone
                 ? const <Widget>[]
                 : [
