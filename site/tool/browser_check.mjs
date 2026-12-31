@@ -43,13 +43,17 @@ export function errorsOf(tab) {
   return logged;
 }
 
-// The looks in the [part]th of [parts] that take about as long: one in WebAssembly takes as long as four others.
+// How many times as long as the others these looks take on GitHub's computers, which draw without a graphics card.
+const TIMES = {frosted: 6, polariscope: 3, liquid_glass: 2, cupertino: 0.5, material: 0.5};
+
+// The looks in the [part]th of [parts] that take about as long.
 function share(part, parts) {
   const dealt = Array.from({length: parts}, () => ({looks: [], time: 0}));
-  for (const [look, {wasm}] of Object.entries(lookData)) {
+  const timed = Object.keys(lookData).map(look => [look, TIMES[look] ?? 1]).sort(([, a], [, b]) => b - a);
+  for (const [look, time] of timed) {
     const least = dealt.reduce((a, b) => b.time < a.time ? b : a);
     least.looks.push(look);
-    least.time += wasm ? 4 : 1;
+    least.time += time;
   }
   return dealt[part - 1].looks;
 }

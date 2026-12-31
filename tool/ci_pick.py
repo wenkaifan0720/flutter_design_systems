@@ -174,7 +174,7 @@ class Pick:
         systems = self.repository.systems
         previews, stint = [], []
         if self.site:
-            # The browser checks share the design systems themselves: Liquid Glass counts for four.
+            # The browser checks share the design systems themselves, by how long each takes.
             previews = [{'name': f'examples fit their frames and log no errors ({share}/{EXAMPLES})',
                          'examples': f'--share {share}/{EXAMPLES}'} for share in range(1, EXAMPLES + 1)]
             previews += [{'name': 'pages keep their rows and their lines', 'pages': '--share 1/2', 'neighbours': '--jobs 4'},
