@@ -3,6 +3,7 @@
 ### Fixed
 
 - The text in a `GlossInputGroup` starts and ends 16 px from the edge, like the text in a `GlossTextField`. It was 12.
+- The text after an icon in a `GlossInputGroup` starts where it does in a `GlossTextField`. It was 4 px further in.
 
 ## 5.9.0
 

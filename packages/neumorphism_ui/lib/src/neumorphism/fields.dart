@@ -644,17 +644,17 @@ class _NeumorphicInputGroupState extends State<NeumorphicInputGroup> {
                           ],
                           if (widget.leading != null)
                             Padding(
-                              padding: const EdgeInsetsDirectional.only(
-                                start: 12,
+                              padding: EdgeInsetsDirectional.only(
+                                start: widget.prefix == null ? edge : 12,
                               ),
                               child: Center(child: beside(widget.leading!)),
                             ),
                           Expanded(
                             child: Padding(
                               padding: EdgeInsetsDirectional.only(
-                                start:
-                                    widget.prefix == null &&
-                                        widget.leading == null
+                                start: widget.leading != null
+                                    ? neumorphicIconGap
+                                    : widget.prefix == null
                                     ? edge
                                     : 14,
                                 end:

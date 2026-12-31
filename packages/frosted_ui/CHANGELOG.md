@@ -5,6 +5,8 @@
 - The date in a `FrostedDateTimePicker` starts almost where the text in a `FrostedTextField` does. On a touch screen
   it was 12 px further in, with a mouse 4. The highlight of a digit is narrower on a touch screen, like that with a
   mouse.
+- The icon in a `FrostedSearchField` and the text after it are where they are in a `FrostedTextField`. They were 2 and 4
+  px further in.
 
 ## 5.12.0
 

@@ -4439,14 +4439,14 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
                   children: [
                     if (widget.leading != null) ...[
                       band(widget.leading!),
-                      const SizedBox(width: _keyGap),
+                      const SizedBox(width: neumorphicIconGap),
                     ],
                     Expanded(child: input),
                   ],
                 ),
               ),
               if (end != null) ...[
-                SizedBox(width: math.max(0, _keyGap - keyAir)),
+                SizedBox(width: math.max(0, neumorphicIconGap - keyAir)),
                 // The eye key is centred in its target, inside the box: the box's end padding is cut for the target's
                 // air. A button with a surface is at the end of the area that can be pressed, with the same space after
                 // it as above and below it.
@@ -7157,7 +7157,7 @@ Widget _padded(
 );
 
 /// The space between the text of a field and an icon or button beside it.
-const double _keyGap = 10;
+const double neumorphicIconGap = 10;
 
 /// The [child] in the sizes of [look], but never smaller than a finger needs. Without sizes in the style it is [child]
 /// itself.

@@ -724,7 +724,9 @@ class _GlossInputGroupState extends State<GlossInputGroup>
               child: Padding(
                 // At the edge of the field, as in a text field.
                 padding: EdgeInsetsDirectional.only(
-                  start: widget.prefixText == null && widget.leading == null
+                  start: widget.leading != null
+                      ? GlossSpacing.small
+                      : widget.prefixText == null
                       ? GlossSpacing.regular
                       : GlossSpacing.medium,
                   end: widget.suffixText == null && widget.trailing == null

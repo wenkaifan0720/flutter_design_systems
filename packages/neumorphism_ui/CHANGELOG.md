@@ -4,6 +4,8 @@
 
 - With a mouse the text in a `NeumorphicInputGroup` starts where that in a `NeumorphicTextField` does. It was 4 px
   further in.
+- An icon at the start of a `NeumorphicInputGroup` and the text after it are where they are in a `NeumorphicTextField`.
+  With a mouse the text was 6 px further in.
 
 ## 5.11.0
 
