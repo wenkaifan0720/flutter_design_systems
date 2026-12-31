@@ -189,7 +189,7 @@ void main() {
   );
 
   testWidgets(
-    "with a mouse a click on +, on a photo's key or on Send leaves the cursor in the words, so Return sends; elsewhere it leaves as from any field",
+    "with a mouse a click on +, on a photo's key or on Send leaves the cursor in the words, so Return sends; elsewhere it does as in any field",
     (t) async {
       final seeing = t.ensureSemantics();
       final node = await host(t, desk: true);
@@ -220,9 +220,10 @@ void main() {
       await t.pumpAndSettle();
       expect(sent, ['Hello', 'Again']);
       expect(node.hasFocus, isTrue);
+      // With a Mac's sizes it keeps the keyboard.
       await t.tapAt(const Offset(500, 100), kind: PointerDeviceKind.mouse);
       await t.pump();
-      expect(node.hasFocus, isFalse);
+      expect(node.hasFocus, isTrue);
       seeing.dispose();
     },
     variant: TargetPlatformVariant.only(TargetPlatform.macOS),

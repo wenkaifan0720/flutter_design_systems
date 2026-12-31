@@ -19,6 +19,10 @@
 - **A toast that came out of a button fades as it goes.** When its time was up it was gone from one frame to the next. One that is told to go
   while it still comes out of its button goes back into it.
 - **A button keeps the keyboard's focus, and a press on it goes on, as its `GlassBadge` comes and goes.** The button was built anew.
+- **With a Mac's sizes a field keeps the keyboard, as a Mac's does.** A click on an empty place took it away, and so did Return. Now Return
+  chooses all the words of a field of one line, unless your `onSubmitted` goes on to something else. At such a click a `GlassNumberField` tells
+  its number and a `GlassComboBox` closes its list. If a click beside a field is to end it in your app, put an `Actions` for
+  `EditableTextTapOutsideIntent` above it.
 - **With a Mac's sizes a `GlassTagInput` goes on taking letters after its first tag.** The cursor blinked on, and what one typed went nowhere.
 
 ## 1.1.0
