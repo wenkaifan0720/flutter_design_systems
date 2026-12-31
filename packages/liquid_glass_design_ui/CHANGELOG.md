@@ -92,6 +92,8 @@
   goes along, as a row in a list does. A right click, Shift+F10 and the menu key open it too, and a screen reader has an action for each row.
 - **A list's row that is lifted by its `GlassContextMenu` takes the colour of its card along.** Its words lay on the dim alone.
 - **The colour picker's sheet leaves room under its swatch in a browser too.** Without a safe area the sheet's round corner cut it.
+- **On a phone held sideways a `GlassColorWell` opens a sheet with the picker in two columns**, as on an iPhone, and keeps it open as the phone is
+  turned. It opened a popover of which half could be seen.
 - **New: `GlassSegmentedControl.disabledChildren`**, the segments nobody can choose now. They are grey, and a finger slides past them.
 - **A page goes on when the finger has stood still for a moment before it lifts**, up to .13 s, and as far as without that. It stopped dead
   after .04 s, which a browser on a busy phone often takes between the last move and the lift.
@@ -127,8 +129,6 @@
   `RepaintBoundary` round what moves by itself in a card, such as a video: the page round the card is painted with it otherwise.
 - **Glass that has no width or no height for a moment doesn't stop the page any more.** In a `GlassGroup`, coming out of other glass, it threw
   "Matrix4 entries must be finite".
-- **What a `GlassContextMenu` holds can always be seen on its way back.** It was gone for a moment under Reduce Motion, where a scroll, a turned
-  screen or a new page had closed the menu, and as a page came back that another tab had hidden with the menu open.
 - **The keyboard's ring goes into a menu with the button that the menu grows out of, and comes home with it.** It stood alone in the empty
   place as the menu folded back.
 - **After Escape the keyboard is on the button of the menu that it closed**, also where a finger had opened it and nothing had the keyboard

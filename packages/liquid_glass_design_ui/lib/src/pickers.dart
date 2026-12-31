@@ -21,7 +21,6 @@ import 'dim.dart' show Tinted;
 import 'faint.dart';
 import 'glass.dart';
 import 'grip.dart';
-import 'laws.dart' show GlassKind;
 import 'on_glass.dart' show OnSheet;
 import 'over_all.dart' show placeOver;
 import 'page.dart';
@@ -2951,9 +2950,14 @@ Offset _spectrumOf(Color c) {
 /// It is one stop for Tab, at the colour chosen, or at the first where none of them is. The arrows go from colour to colour and stay in the grid,
 /// Home and End go to the ends of the row, Space and Return choose. For a screen reader each colour is a button.
 class _ColourGrid extends StatefulWidget {
-  const _ColourGrid({required this.value, required this.onChosen});
+  const _ColourGrid({
+    required this.value,
+    required this.corner,
+    required this.onChosen,
+  });
 
   final Color value;
+  final double corner;
   final ValueChanged<Color>? onChosen;
 
   @override
@@ -3066,7 +3070,7 @@ class _ColourGridState extends State<_ColourGrid> {
         child: child,
       ),
       child: GlassClipRSuperellipse(
-        borderRadius: const BorderRadius.all(Radius.circular(10)),
+        borderRadius: BorderRadius.circular(widget.corner),
         child: Stack(
           children: [
             Focus(
@@ -3501,7 +3505,26 @@ class GlassColorPicker extends StatefulWidget {
     this.onSavedChanged,
     this.words = const GlassColorPickerWords(),
     this.brightness,
-  }) : _popover = false;
+  }) : _popover = false,
+       _side = false;
+
+  // The picker a colour well opens on a phone, whose sheet is in two columns where that is held sideways.
+  const GlassColorPicker._sheet({
+    required this.value,
+    required this.onChanged,
+    required bool side,
+    this.title,
+    required this.onClose,
+    this.onEyedropper,
+    this.supportsOpacity = true,
+    this.mode = GlassColorPickerMode.grid,
+    this.onModeChanged,
+    this.saved = _saved,
+    this.onSavedChanged,
+    this.words = const GlassColorPickerWords(),
+    this.brightness,
+  }) : _popover = false,
+       _side = side;
 
   // The picker a colour well opens on a wider screen, in a popover 320 wide: a lower head without a close button, cells of 24, the saved
   // colours on rows of four.
@@ -3518,9 +3541,10 @@ class GlassColorPicker extends StatefulWidget {
     this.words = const GlassColorPickerWords(),
     this.brightness,
   }) : _popover = true,
+       _side = false,
        onClose = null;
 
-  final bool _popover;
+  final bool _popover, _side;
 
   /// The colour chosen.
   final Color value;
@@ -3563,6 +3587,128 @@ class GlassColorPicker extends StatefulWidget {
   State<GlassColorPicker> createState() => _GlassColorPickerState();
 }
 
+// Where the picker's parts lie, in points as Apple's are: on a phone's sheet, whose content is drawn a little smaller; on the sheet of a phone on
+// its side, 550 wide, in two columns; in an iPad's popover.
+//
+// The head with the title's top, and how far in and down its buttons are; how far in everything else is, and how far apart the control for the
+// three ways is from the place to choose in, whose [corner] and [knob] come next. A slider's name, track and figure, the opacity's being its own;
+// a hair; the chosen colour, and those kept beside it, [dot] across and [pitch] apart.
+typedef _Places = ({
+  double head,
+  double title,
+  double buttonIn,
+  double buttonTop,
+  double inset,
+  double ways,
+  double corner,
+  double knob,
+  double nameOver,
+  double nameUnder,
+  double nameFoot,
+  double hexOver,
+  double track,
+  double gap,
+  Size figure,
+  Size hex,
+  double opacityUnder,
+  double opacityTrack,
+  double opacityGap,
+  Size opacityFigure,
+  double hairOver,
+  double hairUnder,
+  double swatch,
+  double swatchCorner,
+  double dot,
+  double pitch,
+});
+
+const _Places _onSheet = (
+  head: 72,
+  title: 31.67,
+  buttonIn: 18.5,
+  buttonTop: 19.5,
+  inset: 15.33,
+  ways: 45,
+  corner: 10,
+  knob: 27,
+  nameOver: .6,
+  nameUnder: 6.73,
+  nameFoot: 17.34,
+  hexOver: 13.67,
+  track: 33,
+  gap: 15.33,
+  figure: Size(73, 34.33),
+  hex: Size(96, 34.67),
+  opacityUnder: 6,
+  opacityTrack: 33,
+  opacityGap: 15.33,
+  opacityFigure: Size(73, 34.33),
+  hairOver: 21,
+  hairUnder: 21.33,
+  swatch: 75.33,
+  swatchCorner: 16,
+  dot: 29,
+  pitch: 46.33,
+);
+
+const _Places _onSide = (
+  head: 70.2,
+  title: 30.3,
+  buttonIn: 15.8,
+  buttonTop: 16,
+  inset: 20,
+  ways: 50.9,
+  corner: 18.3,
+  knob: 29,
+  nameOver: 1.3,
+  nameUnder: 6.4,
+  nameFoot: 18.4,
+  hexOver: 10.3,
+  track: 34.2,
+  gap: 16,
+  figure: Size(70.2, 35.6),
+  hex: Size(100, 36),
+  opacityUnder: 6.4,
+  opacityTrack: 34.2,
+  opacityGap: 16,
+  opacityFigure: Size(70.2, 35.6),
+  hairOver: 22.5,
+  hairUnder: 21.7,
+  swatch: 72,
+  swatchCorner: 18.8,
+  dot: 28,
+  pitch: 44,
+);
+
+const _Places _inPopover = (
+  head: 64,
+  title: 22,
+  buttonIn: 10,
+  buttonTop: 10,
+  inset: 16,
+  ways: 47,
+  corner: 10,
+  knob: 27,
+  nameOver: .6,
+  nameUnder: 6.73,
+  nameFoot: 17.34,
+  hexOver: 13.67,
+  track: 33,
+  gap: 15.33,
+  figure: Size(73, 34.33),
+  hex: Size(96, 34.67),
+  opacityUnder: 7.67,
+  opacityTrack: 34,
+  opacityGap: 16,
+  opacityFigure: Size(76, 36),
+  hairOver: 22,
+  hairUnder: 22.2,
+  swatch: 77.5,
+  swatchCorner: 16,
+  dot: 30,
+  pitch: 48,
+);
+
 class _GlassColorPickerState extends State<GlassColorPicker> {
   late GlassColorPickerMode _mode = widget.mode;
   late List<Color> _kept = widget.saved;
@@ -3604,31 +3750,36 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                 style: _words(13, second, weight: FontWeight.w600),
               ),
             );
-            Widget box(String s, {double width = 73, double height = 34.33}) =>
-                Container(
-                  width: width,
-                  height: height,
-                  alignment: Alignment.center,
-                  decoration: ShapeDecoration(
-                    color: field,
-                    shape: const StadiumBorder(),
-                  ),
-                  child: Text(
-                    s,
-                    textDirection: _ownWay(s),
-                    maxLines: 1,
-                    style: _words(17, ink),
-                  ),
-                );
+            Widget box(String s, Size size) => Container(
+              width: size.width,
+              height: size.height,
+              alignment: Alignment.center,
+              decoration: ShapeDecoration(
+                color: field,
+                shape: const StadiumBorder(),
+              ),
+              child: Text(
+                s,
+                textDirection: _ownWay(s),
+                maxLines: 1,
+                style: _words(17, ink),
+              ),
+            );
             final figures = RawWidgetsLocalizations.of(context);
             String byte(double x) => figures.formatDecimal((x * 255).round());
-            // A channel each 72 down, its name's ink 3.33 under the top, its track 21 under.
+            final pop = widget._popover,
+                side = widget._side,
+                at = pop
+                    ? _inPopover
+                    : side
+                    ? _onSide
+                    : _onSheet;
             Widget channel(
               String name,
               double v,
-              Color Function(double v) at,
+              Color Function(double v) to,
             ) => Padding(
-              padding: const EdgeInsets.only(top: .6),
+              padding: EdgeInsets.only(top: at.nameOver),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -3636,13 +3787,14 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                     padding: const EdgeInsetsDirectional.only(start: 1.33),
                     child: caps(name),
                   ),
-                  const SizedBox(height: 6.73),
+                  SizedBox(height: at.nameUnder),
                   Row(
                     children: [
                       Expanded(
                         child: _ColourSlider(
+                          height: at.track,
                           value: v,
-                          onChanged: on ? (x) => _pick(at(x)) : null,
+                          onChanged: on ? (x) => _pick(to(x)) : null,
                           label: name,
                           spoken: byte,
                           knob: value,
@@ -3652,25 +3804,26 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                                 begin: AlignmentDirectional.centerStart,
                                 end: AlignmentDirectional.centerEnd,
                                 colors: [
-                                  at(0).withValues(alpha: 1),
-                                  at(1).withValues(alpha: 1),
+                                  to(0).withValues(alpha: 1),
+                                  to(1).withValues(alpha: 1),
                                 ],
                               ),
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 15.33),
-                      box(byte(v)),
+                      SizedBox(width: at.gap),
+                      box(byte(v), at.figure),
                     ],
                   ),
-                  const SizedBox(height: 17.34),
+                  SizedBox(height: at.nameFoot),
                 ],
               ),
             );
             final content = switch (_mode) {
               GlassColorPickerMode.grid => _ColourGrid(
                 value: value,
+                corner: at.corner,
                 onChosen: on ? _pickKeeping : null,
               ),
               GlassColorPickerMode.spectrum => LayoutBuilder(
@@ -3688,19 +3841,19 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                     child: Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        const Positioned.fill(
+                        Positioned.fill(
                           child: GlassClipRSuperellipse(
-                            borderRadius: BorderRadius.all(Radius.circular(10)),
-                            child: RepaintBoundary(
+                            borderRadius: BorderRadius.circular(at.corner),
+                            child: const RepaintBoundary(
                               child: CustomPaint(painter: _SpectrumPainter()),
                             ),
                           ),
                         ),
                         Positioned(
-                          left: p.dx * size.width - 13.5,
-                          top: p.dy * size.height - 13.5,
+                          left: p.dx * size.width - at.knob / 2,
+                          top: p.dy * size.height - at.knob / 2,
                           child: CustomPaint(
-                            size: const Size.square(27),
+                            size: Size.square(at.knob),
                             painter: _KnobPainter(value, 3.3),
                           ),
                         ),
@@ -3727,44 +3880,220 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                     value.b,
                     (x) => value.withValues(blue: x),
                   ),
-                  const SizedBox(height: 13.67),
+                  SizedBox(height: at.hexOver),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      Text(
-                        hex,
-                        textDirection: _ownWay(hex),
-                        style: _words(17, accentTone(context, dark, strong)),
+                      Flexible(
+                        child: Text(
+                          // In two lines in its column on a phone's side, its last sign never alone.
+                          side ? hex.replaceFirst(' #', '\u00A0#') : hex,
+                          textDirection: _ownWay(hex),
+                          textAlign: TextAlign.end,
+                          maxLines: 2,
+                          style: _words(
+                            17,
+                            accentTone(context, dark, strong),
+                          ).copyWith(height: side ? 22 / 17 : null),
+                        ),
                       ),
                       const SizedBox(width: 16),
-                      box(_hexOf(value), width: 96, height: 34.67),
+                      box(_hexOf(value), at.hex),
                     ],
                   ),
                 ],
               ),
             };
-            final opaque = value.withValues(alpha: 1), pop = widget._popover;
-            // On a phone's sheet and in an iPad's popover (offsets from the glass's top): the head 72 / 64 high, the title's ink 4 / 26 under its
-            // top, 15.33 / 16 in; the place to choose in as high as the grid / 282.3; the swatch 75.33 / 77.5 and the saved colours 29 / 30
-            // across, 46.33 / 48 apart, in the middle of the room 16 / 16.5 after it; the foot 2.67 over the safe area / 40.
-            final inset = pop ? 16.0 : 15.33,
-                swatch = pop ? 77.5 : 75.33,
-                dot = pop ? 30.0 : 29.0,
-                pitch = pop ? 48.0 : 46.33;
+            final opaque = value.withValues(alpha: 1);
+            final ways = SizedBox(
+              height: at.ways,
+              child: Align(
+                alignment: Alignment.topCenter,
+                // As wide as the grid under it.
+                child: SizedBox(
+                  width: double.infinity,
+                  child: GlassSegmentedControl<GlassColorPickerMode>(
+                    tabs: true,
+                    value: _mode,
+                    onChanged: (m) {
+                      setState(() => _mode = m);
+                      widget.onModeChanged?.call(m);
+                    },
+                    brightness: widget.brightness,
+                    children: {
+                      GlassColorPickerMode.grid: Text(w.grid ?? own.grid),
+                      GlassColorPickerMode.spectrum: Text(
+                        w.spectrum ?? own.spectrum,
+                      ),
+                      GlassColorPickerMode.sliders: Text(
+                        w.sliders ?? own.sliders,
+                      ),
+                    },
+                  ),
+                ),
+              ),
+            );
+            final place = LayoutBuilder(
+              builder: (context, room) {
+                // Beside the opacity the sliders have the height they need, and the sheet scrolls to the last of them.
+                if (side && _mode == GlassColorPickerMode.sliders) {
+                  return content;
+                }
+                final grid = room.maxWidth / 12 * 10;
+                return SizedBox(
+                  height: pop ? 282.3 : grid,
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: SizedBox(height: grid, child: content),
+                  ),
+                );
+              },
+            );
+            final clear = [
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 1.0),
+                child: caps(opacity),
+              ),
+              SizedBox(height: at.opacityUnder),
+              Row(
+                children: [
+                  Expanded(
+                    child: _ColourSlider(
+                      height: at.opacityTrack,
+                      value: value.a,
+                      onChanged: on
+                          ? (x) => _pick(value.withValues(alpha: x))
+                          : null,
+                      label: opacity,
+                      spoken: figures.formatPercent,
+                      knob: value,
+                      track: CustomPaint(
+                        painter: _CheckerPainter(
+                          _checkB.at(dark, strong),
+                          s: pop ? 12 : 11.56,
+                        ),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: GlassLinearGradient(
+                              begin: AlignmentDirectional.centerStart,
+                              end: AlignmentDirectional.centerEnd,
+                              colors: [opaque.withValues(alpha: 0), opaque],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: at.opacityGap),
+                  box(figures.formatPercent(value.a), at.opacityFigure),
+                ],
+              ),
+            ];
+            // A hair across.
+            final hair = Padding(
+              padding: EdgeInsets.only(top: at.hairOver, bottom: at.hairUnder),
+              child: SizedBox(
+                height: 1 / 3,
+                child: ColoredBox(color: _divider.at(dark, strong)),
+              ),
+            );
+            final kept = Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox.square(
+                  dimension: at.swatch,
+                  child: CustomPaint(
+                    painter: _ChosenPainter(
+                      value,
+                      _edge(value, dark),
+                      at.swatchCorner,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: _SavedColours(
+                    from: pop ? 16.5 : 16,
+                    dot: at.dot,
+                    pitch: at.pitch,
+                    children: [
+                      for (final c in _kept)
+                        RawButton(
+                          onPressed: on ? () => _pick(c) : null,
+                          semanticLabel: '#${_hexOf(c)}',
+                          builder: (context, states, _) => Ring(
+                            shown: states.contains(WidgetState.focused),
+                            shape: const GlassShape.capsule(),
+                            child: SizedBox.square(
+                              dimension: at.dot,
+                              child: DecoratedBox(
+                                decoration: ShapeDecoration(
+                                  color: c,
+                                  shape: CircleBorder(side: _edge(c, dark)),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      RawButton(
+                        onPressed: on
+                            ? () {
+                                final next = [
+                                  ...?_kept.contains(value) ? null : [value],
+                                  ..._kept,
+                                ];
+                                setState(() => _kept = next);
+                                widget.onSavedChanged?.call(next);
+                              }
+                            : null,
+                        semanticLabel: w.save ?? own.save,
+                        builder: (context, states, _) => Ring(
+                          shown: states.contains(WidgetState.focused),
+                          shape: const GlassShape.capsule(),
+                          child: SizedBox.square(
+                            dimension: at.dot,
+                            // On a phone the plus is a little smaller than the colours, its middle half a point lower.
+                            child: Padding(
+                              padding: pop || side
+                                  ? EdgeInsets.zero
+                                  : const EdgeInsets.only(
+                                      top: 1,
+                                      left: .5,
+                                      right: .5,
+                                    ),
+                              child: DecoratedBox(
+                                decoration: ShapeDecoration(
+                                  color: _plusFill.at(dark, strong),
+                                  shape: const CircleBorder(),
+                                ),
+                                child: CustomPaint(
+                                  painter: _PlusPainter(
+                                    _plusInk.at(dark, strong),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
             return Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // The close button's middle 41.5 under the top and 18.5 in, the title's in line with it.
                 SizedBox(
-                  height: pop ? 64 : 72,
+                  height: at.head,
                   child: Stack(
                     children: [
                       if (widget.title case final title?)
                         Positioned(
                           left: 70,
                           right: 70,
-                          top: pop ? 22 : 31.67,
+                          top: at.title,
                           height: 17,
                           child: Center(
                             child: Text(
@@ -3777,8 +4106,8 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                         ),
                       if (widget.onClose case final close?)
                         PositionedDirectional(
-                          start: 18.5,
-                          top: 19.5,
+                          start: at.buttonIn,
+                          top: at.buttonTop,
                           child: GlassButton.round(
                             onPressed: close,
                             brightness: widget.brightness,
@@ -3793,8 +4122,8 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                       // (369.5-413.2 of 432; 770-814 of 824, 231-275 from a top at 221).
                       if (widget.onEyedropper case final pick?)
                         PositionedDirectional(
-                          end: pop ? 10 : 18.5,
-                          top: pop ? 10 : 19.5,
+                          end: at.buttonIn,
+                          top: at.buttonTop,
                           child: GlassButton.round(
                             onPressed: on ? pick : null,
                             brightness: widget.brightness,
@@ -3809,199 +4138,41 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                   ),
                 ),
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: inset),
+                  padding: EdgeInsets.symmetric(horizontal: at.inset),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      SizedBox(
-                        height: pop ? 47 : 45,
-                        child: Align(
-                          alignment: Alignment.topCenter,
-                          // As wide as the grid under it.
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: GlassSegmentedControl<GlassColorPickerMode>(
-                              tabs: true,
-                              value: _mode,
-                              onChanged: (m) {
-                                setState(() => _mode = m);
-                                widget.onModeChanged?.call(m);
-                              },
-                              brightness: widget.brightness,
-                              children: {
-                                GlassColorPickerMode.grid: Text(
-                                  w.grid ?? own.grid,
-                                ),
-                                GlassColorPickerMode.spectrum: Text(
-                                  w.spectrum ?? own.spectrum,
-                                ),
-                                GlassColorPickerMode.sliders: Text(
-                                  w.sliders ?? own.sliders,
-                                ),
-                              },
-                            ),
-                          ),
-                        ),
-                      ),
-                      LayoutBuilder(
-                        builder: (context, room) {
-                          final grid = room.maxWidth / 12 * 10;
-                          return SizedBox(
-                            height: pop ? 282.3 : grid,
-                            child: Align(
-                              alignment: Alignment.topCenter,
-                              child: SizedBox(height: grid, child: content),
-                            ),
-                          );
-                        },
-                      ),
-                      if (widget.supportsOpacity) ...[
-                        const SizedBox(height: 18.3),
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(start: 1.0),
-                          child: caps(opacity),
-                        ),
-                        SizedBox(height: pop ? 7.67 : 6),
+                      ways,
+                      if (side)
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            Expanded(child: place),
+                            const SizedBox(width: 18),
                             Expanded(
-                              child: _ColourSlider(
-                                height: pop ? 34 : 33,
-                                value: value.a,
-                                onChanged: on
-                                    ? (x) => _pick(value.withValues(alpha: x))
-                                    : null,
-                                label: opacity,
-                                spoken: figures.formatPercent,
-                                knob: value,
-                                track: CustomPaint(
-                                  painter: _CheckerPainter(
-                                    _checkB.at(dark, strong),
-                                    s: pop ? 12 : 11.56,
-                                  ),
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      gradient: GlassLinearGradient(
-                                        begin: AlignmentDirectional.centerStart,
-                                        end: AlignmentDirectional.centerEnd,
-                                        colors: [
-                                          opaque.withValues(alpha: 0),
-                                          opaque,
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (widget.supportsOpacity) ...[
+                                    SizedBox(height: at.nameOver),
+                                    ...clear,
+                                    hair,
+                                  ],
+                                  kept,
+                                ],
                               ),
-                            ),
-                            SizedBox(width: pop ? 16 : 15.33),
-                            box(
-                              figures.formatPercent(value.a),
-                              width: pop ? 76 : 73,
-                              height: pop ? 36 : 34.33,
                             ),
                           ],
-                        ),
-                      ],
-                      // A hair across, 21 under the opacity.
-                      Padding(
-                        padding: EdgeInsets.only(
-                          top: pop ? 22 : 21,
-                          bottom: pop ? 22.2 : 21.33,
-                        ),
-                        child: SizedBox(
-                          height: 1 / 3,
-                          child: ColoredBox(color: _divider.at(dark, strong)),
-                        ),
-                      ),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox.square(
-                            dimension: swatch,
-                            child: CustomPaint(
-                              painter: _ChosenPainter(
-                                value,
-                                _edge(value, dark),
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: _SavedColours(
-                              from: pop ? 16.5 : 16,
-                              dot: dot,
-                              pitch: pitch,
-                              children: [
-                                for (final c in _kept)
-                                  RawButton(
-                                    onPressed: on ? () => _pick(c) : null,
-                                    semanticLabel: '#${_hexOf(c)}',
-                                    builder: (context, states, _) => Ring(
-                                      shown: states.contains(
-                                        WidgetState.focused,
-                                      ),
-                                      shape: const GlassShape.capsule(),
-                                      child: SizedBox.square(
-                                        dimension: dot,
-                                        child: DecoratedBox(
-                                          decoration: ShapeDecoration(
-                                            color: c,
-                                            shape: CircleBorder(
-                                              side: _edge(c, dark),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                RawButton(
-                                  onPressed: on
-                                      ? () {
-                                          final next = [
-                                            ...?_kept.contains(value)
-                                                ? null
-                                                : [value],
-                                            ..._kept,
-                                          ];
-                                          setState(() => _kept = next);
-                                          widget.onSavedChanged?.call(next);
-                                        }
-                                      : null,
-                                  semanticLabel: w.save ?? own.save,
-                                  builder: (context, states, _) => Ring(
-                                    shown: states.contains(WidgetState.focused),
-                                    shape: const GlassShape.capsule(),
-                                    child: SizedBox.square(
-                                      dimension: dot,
-                                      // On a phone the plus is a little smaller than the colours, its middle half a point lower.
-                                      child: Padding(
-                                        padding: pop
-                                            ? EdgeInsets.zero
-                                            : const EdgeInsets.only(
-                                                top: 1,
-                                                left: .5,
-                                                right: .5,
-                                              ),
-                                        child: DecoratedBox(
-                                          decoration: ShapeDecoration(
-                                            color: _plusFill.at(dark, strong),
-                                            shape: const CircleBorder(),
-                                          ),
-                                          child: CustomPaint(
-                                            painter: _PlusPainter(
-                                              _plusInk.at(dark, strong),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                        )
+                      else ...[
+                        place,
+                        if (widget.supportsOpacity) ...[
+                          const SizedBox(height: 18.3),
+                          ...clear,
                         ],
-                      ),
+                        hair,
+                        kept,
+                      ],
                       // 2.67 above what the safe area leaves (the swatch's foot at 919.3, the safe area's top at 922).
                       SizedBox(
                         height: pop
@@ -4052,16 +4223,17 @@ class _SavedColours extends StatelessWidget {
 }
 
 class _ChosenPainter extends CustomPainter {
-  const _ChosenPainter(this.colour, this.edge);
+  const _ChosenPainter(this.colour, this.edge, this.corner);
 
   final Color colour;
   final BorderSide edge;
+  final double corner;
 
   @override
   void paint(Canvas canvas, Size size) {
     final shape = RSuperellipse.fromRectAndRadius(
           Offset.zero & size,
-          const Radius.circular(16),
+          Radius.circular(corner),
         ),
         opaque = colour.withValues(alpha: 1);
     canvas.save();
@@ -4090,7 +4262,7 @@ class _ChosenPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ChosenPainter old) =>
-      old.colour != colour || old.edge != edge;
+      old.colour != colour || old.edge != edge || old.corner != corner;
 }
 
 class _PlusPainter extends CustomPainter {
@@ -4116,8 +4288,9 @@ class _PlusPainter extends CustomPainter {
 
 /// A colour well, as iOS draws SwiftUI's ColorPicker: the colour in a disc inside a ring of every hue, 28 points across (35.5 on a wider
 /// screen). With a Mac's sizes ([GlassSizes]) it is a Mac's: the colour in a capsule 44 by 24 with a grey rim, which takes the accent while
-/// the well is held down or its picker is open. A tap opens a [GlassColorPicker] on a sheet, or on a screen wider than 596 points, as an iPad's, in a popover under the well; it
-/// remembers the way it was last used to choose and the colours saved.
+/// the well is held down or its picker is open. A tap opens a [GlassColorPicker] on a sheet, in two columns on a phone held sideways, or on a
+/// screen wider than 596 points, as an iPad's, in a popover under the well; it remembers the way it was last used to choose and the colours
+/// saved.
 ///
 /// The picker's eyedropper button puts it away and shows a [GlassEyedropper] over the page, which picks the colour of one of this app's
 /// own pixels: it never sees the screen outside the app or other apps.
@@ -4218,7 +4391,8 @@ class _GlassColorWellState extends State<GlassColorWell> {
   Widget build(BuildContext context) {
     final c = widget.value,
         size = MediaQuery.sizeOf(context),
-        wide = size.width > 580 + 16;
+        side = onItsSide(size) && !GlassSizes.isDesktopOf(context),
+        wide = size.width > 580 + 16 && !side;
     void moved(GlassColorPickerMode m) => _mode = m;
     void kept(List<Color> s) => setState(() => _kept = s);
     final trigger = RawButton(
@@ -4255,7 +4429,8 @@ class _GlassColorWellState extends State<GlassColorWell> {
         ),
       ),
     );
-    // On a wider screen, as on an iPad, it opens in a popover 320 wide under the well, its tail to it.
+    // On a wider screen, as on an iPad, it opens in a popover 320 wide under the well, its tail to it. A phone held sideways isn't one: a sheet
+    // there too, 550 wide as Apple's.
     if (wide) {
       return _dropper(
         GlassPopover(
@@ -4290,10 +4465,10 @@ class _GlassColorWellState extends State<GlassColorWell> {
       );
     }
     return _dropper(
-      GlassSheet(
+      GlassSheet.internal(
         open: _open,
         onOpenChanged: (open) => setState(() => _open = open),
-        kind: GlassKind.regular,
+        sideWidth: 550,
         brightness: widget.brightness,
         semanticLabel: widget.title ?? widget.semanticLabel,
         // Along the bottom of a phone the sheet stands 8 above the screen's foot, so its foot keeps clear of what is left of the safe area.
@@ -4301,15 +4476,19 @@ class _GlassColorWellState extends State<GlassColorWell> {
         // leaves it on an iPhone SE too, where it opens at the full height.
         content: (context) => MediaQuery(
           data: MediaQuery.of(context).copyWith(
-            padding: MediaQuery.paddingOf(context).copyWith(
-              bottom: math.max(34, MediaQuery.paddingOf(context).bottom) - 8,
-            ),
+            padding: side
+                ? null
+                : MediaQuery.paddingOf(context).copyWith(
+                    bottom:
+                        math.max(34, MediaQuery.paddingOf(context).bottom) - 8,
+                  ),
           ),
           child: SingleChildScrollView(
             primary: false,
             child: _Gone(
               onGone: _gone,
-              child: GlassColorPicker(
+              child: GlassColorPicker._sheet(
+                side: side,
                 value: widget.value,
                 onChanged: widget.onChanged,
                 title: widget.title,
