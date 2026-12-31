@@ -868,15 +868,12 @@ final Map<String, DocExample> _examples = {
       child: const Text('Save'),
     ),
   ),
-  'RawOpener': (context) => RawPopover(
-    anchorBuilder: (context, anchor) => RawOpener(
-      isOpen: anchor.isOpen,
-      child: RawButton(
-        onPressed: anchor.toggle,
-        builder: (context, states, _) => const Text('Filters'),
-      ),
+  'RawOpener': (context) => RawOpener(
+    isOpen: false,
+    child: RawButton(
+      onPressed: () {},
+      builder: (context, states, _) => const Text('Filters'),
     ),
-    overlayBuilder: (context, info) => const Text('No filters yet'),
   ),
   'RawSpacing': (context) {
     const app = Text('App');

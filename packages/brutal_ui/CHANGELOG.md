@@ -21,6 +21,7 @@
 
 ### Fixed
 
+- A screen reader says whether a `BrutalMenu` or a `BrutalPopover` is open, on the button that opens it.
 - A screen reader outlines the text of a `BrutalInputGroup` over the whole height of the group, up to its border. The
   outline was as high as the line of text, 24 px.
 - In a menu and a select, letters typed quickly spell the start of an item.

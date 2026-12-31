@@ -14,6 +14,7 @@
 
 ### Fixed
 
+- A screen reader says whether a `SpectrumMenu` or a `SpectrumPopover` is open, on the button that opens it.
 - In a `SpectrumToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before,
   it left the toolbar.
 - The background, border, corners and shadows in the style of a `SpectrumReorderableList` are only for the row that is

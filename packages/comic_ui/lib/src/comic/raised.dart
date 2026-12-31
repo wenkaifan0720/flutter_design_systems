@@ -1577,12 +1577,15 @@ class _MenuAnchorHostState<T> extends State<_MenuAnchorHost<T>> {
   @override
   Widget build(BuildContext context) => ComicMenuOpen(
     open: _open,
-    child: Focus(
-      focusNode: _anchorFocus,
-      includeSemantics: false,
-      child: Builder(
-        builder: (anchorContext) =>
-            widget.anchor.builder(anchorContext, () => _show(anchorContext)),
+    child: RawOpener(
+      isOpen: _open,
+      child: Focus(
+        focusNode: _anchorFocus,
+        includeSemantics: false,
+        child: Builder(
+          builder: (anchorContext) =>
+              widget.anchor.builder(anchorContext, () => _show(anchorContext)),
+        ),
       ),
     ),
   );

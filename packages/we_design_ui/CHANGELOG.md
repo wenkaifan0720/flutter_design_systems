@@ -15,6 +15,7 @@
 
 ### Fixed
 
+- A screen reader says whether a `WeMenu` or a `WePopover` is open, on the button that opens it.
 - A menu no longer fails to open while the widget with the focus is being removed.
 - In a `WeToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before, it
   left the toolbar.

@@ -21,6 +21,7 @@
 
 ### Fixed
 
+- A screen reader says whether a `ComicMenuAnchor` or a `ComicPopover` is open, on the button that opens it.
 - The text in a `ComicInputGroup` starts where that in a `ComicTextField` does, with every border width and density.
   It was 2.5 px or more further in.
 - An icon at the start of a `ComicInputGroup` and the text after it are where they are in a `ComicTextField`. They were

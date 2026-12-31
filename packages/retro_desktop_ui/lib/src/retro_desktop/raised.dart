@@ -2861,7 +2861,7 @@ class _MenuAnchorState<T> extends State<RetroDesktopMenuAnchor<T>> {
     if (_opening || widget.onSelected == null || widget.items.isEmpty) return;
     final box = context.findRenderObject();
     if (box is! RenderBox || !box.hasSize) return;
-    _opening = true;
+    setState(() => _opening = true);
     try {
       final value = await showRetroDesktopMenu<T>(
         context,
@@ -2871,14 +2871,19 @@ class _MenuAnchorState<T> extends State<RetroDesktopMenuAnchor<T>> {
       );
       if (mounted && value != null) widget.onSelected?.call(value);
     } finally {
-      _opening = false;
+      if (mounted) setState(() => _opening = false);
     }
   }
 
   @override
-  Widget build(BuildContext context) => widget.builder(
-    context,
-    widget.onSelected != null && widget.items.isNotEmpty ? _show : null,
+  Widget build(BuildContext context) => RawOpener(
+    isOpen: _opening,
+    child: Builder(
+      builder: (context) => widget.builder(
+        context,
+        widget.onSelected != null && widget.items.isNotEmpty ? _show : null,
+      ),
+    ),
   );
 }
 

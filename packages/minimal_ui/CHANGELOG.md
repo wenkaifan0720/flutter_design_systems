@@ -19,6 +19,7 @@
 
 ### Fixed
 
+- A screen reader says whether a `MinimalMenu` or a `MinimalPopover` is open, on the button that opens it.
 - A screen reader says whether a `MinimalSelect`, a `MinimalDatePicker`, a `MinimalDateRangePicker`, a
   `MinimalTimePicker` or the calendar of a `MinimalDateTimePicker` is open.
 - The text in a `MinimalInputGroup`, in an empty `MinimalMultiSelect` and in the open list of a `MinimalMultiSelect`

@@ -19,6 +19,7 @@
 
 ### Fixed
 
+- A screen reader says whether a `CyberdeckMenu` or a `CyberdeckPopover` is open, on the button that opens it.
 - A screen reader says whether a `CyberdeckSelect`, a `CyberdeckDatePicker`, a `CyberdeckDateRangePicker` or the
   calendar of a `CyberdeckDateTimePicker` is open.
 - A screen reader outlines the text of a `CyberdeckInputGroup` over the whole height of the group. The outline was as

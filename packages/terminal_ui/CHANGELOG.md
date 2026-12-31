@@ -17,6 +17,7 @@
 
 ### Fixed
 
+- A screen reader says whether a `TermMenu` or a `TermPopover` is open, on the button that opens it.
 - A screen reader says whether the calendar of a `TermDateTimePicker` is open, on the button that opens it.
 - The options in the lists of `TermSelect`, `TermCombobox` and `TermTagInput` start where the text in the field does.
   They were a cell further in.

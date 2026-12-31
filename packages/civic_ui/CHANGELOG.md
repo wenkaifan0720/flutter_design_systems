@@ -19,6 +19,7 @@
 
 ### Fixed
 
+- A screen reader says whether a `CivicMenu` or a `CivicPopover` is open, on the button that opens it.
 - A screen reader says whether the calendar of a `CivicDateRangePicker` or a `CivicDateTimePicker` is open, on the
   button that opens it.
 - A button or a row with a `CivicProgressBar` in it is a button for a screen reader. It was a progress bar.

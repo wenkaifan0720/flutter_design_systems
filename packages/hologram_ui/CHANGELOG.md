@@ -20,6 +20,7 @@
 
 ### Fixed
 
+- A screen reader says whether a `HologramMenu` or a `HologramPopover` is open, on the button that opens it.
 - The text in a `HologramInputGroup`, in an empty `HologramTagInput` and in an empty `HologramMultiSelect` starts 14
   px from the edge, like the text in a `HologramTextField`. It was 12, 8 and 12.
 - A widget test in a browser (`flutter test --platform chrome`) of an app with `HologramApp` ends without a pending timer. The

@@ -16,6 +16,7 @@
 
 ### Fixed
 
+- A screen reader says whether an `AuroraMenu` or an `AuroraPopover` is open, on the button that opens it.
 - A widget test in a browser (`flutter test --platform chrome`) of an app with `AuroraApp` ends without a pending timer. The
   app waited for its shader, which never comes in a test.
 - The options in the lists of `AuroraSelect`, `AuroraCombobox` and `AuroraTagInput` start where the text in the field

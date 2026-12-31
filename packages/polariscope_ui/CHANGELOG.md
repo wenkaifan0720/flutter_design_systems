@@ -18,6 +18,7 @@
 
 ### Fixed
 
+- A screen reader says whether a `PolariscopeMenu` or a `PolariscopePopover` is open, on the button that opens it.
 - A widget test in a browser (`flutter test --platform chrome`) of an app with `PolariscopeApp` ends without a pending timer. The
   app waited for its shader, which never comes in a test.
 - The options in the lists of `PolariscopeSelect`, `PolariscopeCombobox` and `PolariscopeTagInput` start where the text

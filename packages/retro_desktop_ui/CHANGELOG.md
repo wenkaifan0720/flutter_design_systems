@@ -29,6 +29,8 @@
 
 ### Fixed
 
+- A screen reader says whether a `RetroDesktopMenuAnchor` or a `RetroDesktopPopover` is open, on the button that opens
+  it.
 - The text in a `RetroDesktopInputGroup` and the first digit in a `RetroDesktopDateTimePicker` start where the text in
   a `RetroDesktopTextField` does. They were 1 or 2 px further in.
 - Page Up and Page Down move a `RetroDesktopSlider` by a tenth of its range.

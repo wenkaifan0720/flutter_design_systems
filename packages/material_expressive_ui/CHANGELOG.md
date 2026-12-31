@@ -22,6 +22,8 @@
 
 ### Fixed
 
+- TalkBack says whether a button that opens something is open, and can open and close it.
+- A screen reader says whether an `ExpressiveMenu` or an `ExpressivePopover` is open, on the button that opens it.
 - A screen reader outlines the text of an `ExpressiveInputGroup` over the whole height of the group, 56 px. The outline
   was 48 px high, and 24 px without a `semanticLabel`.
 - Right to left, the options in the list of an `ExpressiveSelect` and an `ExpressiveCombobox` start where the text in the

@@ -29,6 +29,7 @@
 
 ### Fixed
 
+- A screen reader says whether a `LedgerPopover` is open, on the button that opens it.
 - The first digit in a `LedgerDatePicker` with a time starts where the text in a `LedgerTextField` does. It was 2 px
   further in.
 - In a `LedgerMenu` a typed letter goes to the next entry that starts with it.

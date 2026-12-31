@@ -1033,9 +1033,7 @@ class RawButtonState extends State<RawButton> {
     final taps = widget.onPressed != null && enabled;
     final expanded =
         widget.expanded ??
-        (taps
-            ? RawOpener.maybeOf(context, onPressed: widget.onPressed)
-            : null);
+        (taps ? RawOpener.maybeOf(context, onPressed: widget.onPressed) : null);
     Widget node = reach == RawPressReach.fallback
         ? GestureDetector(
             behavior: HitTestBehavior.opaque,

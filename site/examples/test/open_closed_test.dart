@@ -1,71 +1,126 @@
 // A button that opens something says whether it is open, in every look: a menu, a
 // popover, a select, a split button, and a date or a time picker that opens in
-// place. Those that open a dialog are left out.
+// place. Those that open a dialog are left out, and so are the menus of Fluent 2,
+// Frosted, Ledger and Neumorphism: a call from the app's own button opens them.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/open_closed.dart';
-import 'package:design_system_examples/components/menu/ant/sort_files.dart' as ant_menu;
-import 'package:design_system_examples/components/popover/ant/read_sharing_details.dart' as ant_popover;
-import 'package:design_system_examples/components/menu/appliance/sort_files.dart' as appliance_menu;
-import 'package:design_system_examples/components/popover/appliance/read_sharing_details.dart' as appliance_popover;
-import 'package:design_system_examples/components/menu/brutal/sort_files.dart' as brutal_menu;
-import 'package:design_system_examples/components/popover/brutal/read_sharing_details.dart' as brutal_popover;
-import 'package:design_system_examples/components/menu/carbon/sort_files.dart' as carbon_menu;
-import 'package:design_system_examples/components/popover/carbon/read_sharing_details.dart' as carbon_popover;
-import 'package:design_system_examples/components/menu/civic/sort_files.dart' as civic_menu;
-import 'package:design_system_examples/components/popover/civic/read_sharing_details.dart' as civic_popover;
-import 'package:design_system_examples/components/menu/clay/sort_files.dart' as clay_menu;
-import 'package:design_system_examples/components/popover/clay/read_sharing_details.dart' as clay_popover;
-import 'package:design_system_examples/components/menu/comic/sort_files.dart' as comic_menu;
-import 'package:design_system_examples/components/popover/comic/read_sharing_details.dart' as comic_popover;
-import 'package:design_system_examples/components/menu/cyberdeck/sort_files.dart' as cyberdeck_menu;
-import 'package:design_system_examples/components/popover/cyberdeck/read_sharing_details.dart' as cyberdeck_popover;
-import 'package:design_system_examples/components/menu/fluent2/sort_files.dart' as fluent2_menu;
-import 'package:design_system_examples/components/popover/fluent2/read_sharing_details.dart' as fluent2_popover;
-import 'package:design_system_examples/components/menu/frosted/sort_files.dart' as frosted_menu;
-import 'package:design_system_examples/components/popover/frosted/read_sharing_details.dart' as frosted_popover;
-import 'package:design_system_examples/components/menu/gloss/sort_files.dart' as gloss_menu;
-import 'package:design_system_examples/components/popover/gloss/read_sharing_details.dart' as gloss_popover;
-import 'package:design_system_examples/components/menu/hologram/sort_files.dart' as hologram_menu;
-import 'package:design_system_examples/components/popover/hologram/read_sharing_details.dart' as hologram_popover;
-import 'package:design_system_examples/components/menu/hyper/sort_files.dart' as hyper_menu;
-import 'package:design_system_examples/components/popover/hyper/read_sharing_details.dart' as hyper_popover;
-import 'package:design_system_examples/components/menu/keycap/sort_files.dart' as keycap_menu;
-import 'package:design_system_examples/components/popover/keycap/read_sharing_details.dart' as keycap_popover;
-import 'package:design_system_examples/components/menu/lacquer/sort_files.dart' as lacquer_menu;
-import 'package:design_system_examples/components/popover/lacquer/read_sharing_details.dart' as lacquer_popover;
-import 'package:design_system_examples/components/menu/ledger/sort_files.dart' as ledger_menu;
-import 'package:design_system_examples/components/popover/ledger/read_sharing_details.dart' as ledger_popover;
-import 'package:design_system_examples/components/menu/material_expressive/sort_files.dart' as material_expressive_menu;
-import 'package:design_system_examples/components/popover/material_expressive/read_sharing_details.dart' as material_expressive_popover;
-import 'package:design_system_examples/components/menu/minimal/sort_files.dart' as minimal_menu;
-import 'package:design_system_examples/components/popover/minimal/read_sharing_details.dart' as minimal_popover;
-import 'package:design_system_examples/components/menu/neumorphism/sort_files.dart' as neumorphism_menu;
-import 'package:design_system_examples/components/popover/neumorphism/read_sharing_details.dart' as neumorphism_popover;
-import 'package:design_system_examples/components/menu/northern_lights/sort_files.dart' as northern_lights_menu;
-import 'package:design_system_examples/components/popover/northern_lights/read_sharing_details.dart' as northern_lights_popover;
-import 'package:design_system_examples/components/menu/nothing/sort_files.dart' as nothing_menu;
-import 'package:design_system_examples/components/popover/nothing/read_sharing_details.dart' as nothing_popover;
-import 'package:design_system_examples/components/menu/one_ui/sort_files.dart' as one_ui_menu;
-import 'package:design_system_examples/components/popover/one_ui/read_sharing_details.dart' as one_ui_popover;
-import 'package:design_system_examples/components/menu/pixel_art/sort_files.dart' as pixel_art_menu;
-import 'package:design_system_examples/components/popover/pixel_art/read_sharing_details.dart' as pixel_art_popover;
-import 'package:design_system_examples/components/menu/polariscope/sort_files.dart' as polariscope_menu;
-import 'package:design_system_examples/components/popover/polariscope/read_sharing_details.dart' as polariscope_popover;
-import 'package:design_system_examples/components/menu/retro_desktop/sort_files.dart' as retro_desktop_menu;
-import 'package:design_system_examples/components/popover/retro_desktop/read_sharing_details.dart' as retro_desktop_popover;
-import 'package:design_system_examples/components/menu/sketch/sort_files.dart' as sketch_menu;
-import 'package:design_system_examples/components/popover/sketch/read_sharing_details.dart' as sketch_popover;
-import 'package:design_system_examples/components/menu/spectrum/sort_files.dart' as spectrum_menu;
-import 'package:design_system_examples/components/popover/spectrum/read_sharing_details.dart' as spectrum_popover;
-import 'package:design_system_examples/components/menu/streamline/sort_files.dart' as streamline_menu;
-import 'package:design_system_examples/components/popover/streamline/read_sharing_details.dart' as streamline_popover;
-import 'package:design_system_examples/components/menu/studio/sort_files.dart' as studio_menu;
-import 'package:design_system_examples/components/popover/studio/read_sharing_details.dart' as studio_popover;
-import 'package:design_system_examples/components/menu/terminal/sort_files.dart' as terminal_menu;
-import 'package:design_system_examples/components/popover/terminal/read_sharing_details.dart' as terminal_popover;
-import 'package:design_system_examples/components/menu/weui/sort_files.dart' as weui_menu;
-import 'package:design_system_examples/components/popover/weui/read_sharing_details.dart' as weui_popover;
+import 'package:design_system_examples/components/menu/ant/sort_files.dart'
+    as ant_menu;
+import 'package:design_system_examples/components/popover/ant/read_sharing_details.dart'
+    as ant_popover;
+import 'package:design_system_examples/components/menu/appliance/sort_files.dart'
+    as appliance_menu;
+import 'package:design_system_examples/components/popover/appliance/read_sharing_details.dart'
+    as appliance_popover;
+import 'package:design_system_examples/components/menu/brutal/sort_files.dart'
+    as brutal_menu;
+import 'package:design_system_examples/components/popover/brutal/read_sharing_details.dart'
+    as brutal_popover;
+import 'package:design_system_examples/components/menu/carbon/sort_files.dart'
+    as carbon_menu;
+import 'package:design_system_examples/components/popover/carbon/read_sharing_details.dart'
+    as carbon_popover;
+import 'package:design_system_examples/components/menu/civic/sort_files.dart'
+    as civic_menu;
+import 'package:design_system_examples/components/popover/civic/read_sharing_details.dart'
+    as civic_popover;
+import 'package:design_system_examples/components/menu/clay/sort_files.dart'
+    as clay_menu;
+import 'package:design_system_examples/components/popover/clay/read_sharing_details.dart'
+    as clay_popover;
+import 'package:design_system_examples/components/menu/comic/sort_files.dart'
+    as comic_menu;
+import 'package:design_system_examples/components/popover/comic/read_sharing_details.dart'
+    as comic_popover;
+import 'package:design_system_examples/components/menu/cyberdeck/sort_files.dart'
+    as cyberdeck_menu;
+import 'package:design_system_examples/components/popover/cyberdeck/read_sharing_details.dart'
+    as cyberdeck_popover;
+import 'package:design_system_examples/components/popover/fluent2/read_sharing_details.dart'
+    as fluent2_popover;
+import 'package:design_system_examples/components/popover/frosted/read_sharing_details.dart'
+    as frosted_popover;
+import 'package:design_system_examples/components/menu/gloss/sort_files.dart'
+    as gloss_menu;
+import 'package:design_system_examples/components/popover/gloss/read_sharing_details.dart'
+    as gloss_popover;
+import 'package:design_system_examples/components/menu/hologram/sort_files.dart'
+    as hologram_menu;
+import 'package:design_system_examples/components/popover/hologram/read_sharing_details.dart'
+    as hologram_popover;
+import 'package:design_system_examples/components/menu/hyper/sort_files.dart'
+    as hyper_menu;
+import 'package:design_system_examples/components/popover/hyper/read_sharing_details.dart'
+    as hyper_popover;
+import 'package:design_system_examples/components/menu/keycap/sort_files.dart'
+    as keycap_menu;
+import 'package:design_system_examples/components/popover/keycap/read_sharing_details.dart'
+    as keycap_popover;
+import 'package:design_system_examples/components/menu/lacquer/sort_files.dart'
+    as lacquer_menu;
+import 'package:design_system_examples/components/popover/lacquer/read_sharing_details.dart'
+    as lacquer_popover;
+import 'package:design_system_examples/components/popover/ledger/read_sharing_details.dart'
+    as ledger_popover;
+import 'package:design_system_examples/components/menu/material_expressive/sort_files.dart'
+    as material_expressive_menu;
+import 'package:design_system_examples/components/popover/material_expressive/read_sharing_details.dart'
+    as material_expressive_popover;
+import 'package:design_system_examples/components/menu/minimal/sort_files.dart'
+    as minimal_menu;
+import 'package:design_system_examples/components/popover/minimal/read_sharing_details.dart'
+    as minimal_popover;
+import 'package:design_system_examples/components/popover/neumorphism/read_sharing_details.dart'
+    as neumorphism_popover;
+import 'package:design_system_examples/components/menu/northern_lights/sort_files.dart'
+    as northern_lights_menu;
+import 'package:design_system_examples/components/popover/northern_lights/read_sharing_details.dart'
+    as northern_lights_popover;
+import 'package:design_system_examples/components/menu/nothing/sort_files.dart'
+    as nothing_menu;
+import 'package:design_system_examples/components/popover/nothing/read_sharing_details.dart'
+    as nothing_popover;
+import 'package:design_system_examples/components/menu/one_ui/sort_files.dart'
+    as one_ui_menu;
+import 'package:design_system_examples/components/popover/one_ui/read_sharing_details.dart'
+    as one_ui_popover;
+import 'package:design_system_examples/components/menu/pixel_art/sort_files.dart'
+    as pixel_art_menu;
+import 'package:design_system_examples/components/popover/pixel_art/read_sharing_details.dart'
+    as pixel_art_popover;
+import 'package:design_system_examples/components/menu/polariscope/sort_files.dart'
+    as polariscope_menu;
+import 'package:design_system_examples/components/popover/polariscope/read_sharing_details.dart'
+    as polariscope_popover;
+import 'package:design_system_examples/components/menu/retro_desktop/sort_files.dart'
+    as retro_desktop_menu;
+import 'package:design_system_examples/components/popover/retro_desktop/read_sharing_details.dart'
+    as retro_desktop_popover;
+import 'package:design_system_examples/components/menu/sketch/sort_files.dart'
+    as sketch_menu;
+import 'package:design_system_examples/components/popover/sketch/read_sharing_details.dart'
+    as sketch_popover;
+import 'package:design_system_examples/components/menu/spectrum/sort_files.dart'
+    as spectrum_menu;
+import 'package:design_system_examples/components/popover/spectrum/read_sharing_details.dart'
+    as spectrum_popover;
+import 'package:design_system_examples/components/menu/streamline/sort_files.dart'
+    as streamline_menu;
+import 'package:design_system_examples/components/popover/streamline/read_sharing_details.dart'
+    as streamline_popover;
+import 'package:design_system_examples/components/menu/studio/sort_files.dart'
+    as studio_menu;
+import 'package:design_system_examples/components/popover/studio/read_sharing_details.dart'
+    as studio_popover;
+import 'package:design_system_examples/components/menu/terminal/sort_files.dart'
+    as terminal_menu;
+import 'package:design_system_examples/components/popover/terminal/read_sharing_details.dart'
+    as terminal_popover;
+import 'package:design_system_examples/components/menu/weui/sort_files.dart'
+    as weui_menu;
+import 'package:design_system_examples/components/popover/weui/read_sharing_details.dart'
+    as weui_popover;
 import 'package:design_system_examples/components/date-picker/ant/set_due_date.dart'
     as ant_date_picker;
 import 'package:design_system_examples/components/date-picker/appliance/set_due_date.dart'
@@ -521,7 +576,6 @@ _looks = {
   'fluent2': (
     fluent2.wrapLook,
     {
-      'a menu': fluent2_menu.SortFiles.new,
       'a popover': fluent2_popover.ReadSharingDetails.new,
       'a select': fluent2_select.ChoosePaper.new,
       'a date picker': fluent2_date_picker.SetDueDate.new,
@@ -536,7 +590,6 @@ _looks = {
   'frosted': (
     frosted.wrapLook,
     {
-      'a menu': frosted_menu.SortFiles.new,
       'a popover': frosted_popover.ReadSharingDetails.new,
       'a select': frosted_select.ChoosePaper.new,
       'a split button': frosted_split_button.SaveOptions.new,
@@ -618,7 +671,6 @@ _looks = {
   'ledger': (
     ledger.wrapLook,
     {
-      'a menu': ledger_menu.SortFiles.new,
       'a popover': ledger_popover.ReadSharingDetails.new,
       'a select': ledger_select.ChoosePaper.new,
       'a date picker': ledger_date_picker.SetDueDate.new,
@@ -630,7 +682,11 @@ _looks = {
   ),
   'material_expressive': (
     material_expressive.wrapLook,
-    {'a split button': material_expressive_split_button.SaveOptions.new},
+    {
+      'a menu': material_expressive_menu.SortFiles.new,
+      'a popover': material_expressive_popover.ReadSharingDetails.new,
+      'a split button': material_expressive_split_button.SaveOptions.new,
+    },
     {},
     {},
   ),
@@ -639,8 +695,6 @@ _looks = {
     {
       'a menu': minimal_menu.SortFiles.new,
       'a popover': minimal_popover.ReadSharingDetails.new,
-      'a menu': material_expressive_menu.SortFiles.new,
-      'a popover': material_expressive_popover.ReadSharingDetails.new,
       'a select': minimal_select.ChoosePaper.new,
       'a date picker': minimal_date_picker.SetDueDate.new,
       'a date range picker': minimal_date_range_picker.BookDates.new,
@@ -654,7 +708,6 @@ _looks = {
   'neumorphism': (
     neumorphism.wrapLook,
     {
-      'a menu': neumorphism_menu.SortFiles.new,
       'a popover': neumorphism_popover.ReadSharingDetails.new,
       'a select': neumorphism_select.ChoosePaper.new,
       'a split button': neumorphism_split_button.SaveOptions.new,

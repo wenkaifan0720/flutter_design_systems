@@ -250,7 +250,7 @@ class _MinimalMenuState extends State<MinimalMenu> {
   Future<void> _show() async {
     if (_open || widget.items.isEmpty) return;
     final box = context.findRenderObject()! as RenderBox;
-    _open = true;
+    setState(() => _open = true);
     await showMinimalMenu(
       context,
       anchor: box.localToGlobal(Offset.zero) & box.size,
@@ -259,7 +259,7 @@ class _MinimalMenuState extends State<MinimalMenu> {
           widget.semanticLabel ?? MinimalLocalizations.of(context).moreActions,
       style: widget.style,
     );
-    _open = false;
+    if (mounted) setState(() => _open = false);
   }
 
   @override
@@ -341,14 +341,17 @@ class _MinimalMenuState extends State<MinimalMenu> {
     if (widget.trigger == MinimalMenuTrigger.tap) {
       final trigger = minimalOpensOnDown(
         open: widget.items.isEmpty ? null : _show,
-        child: MinimalPressable(
-          onPressed: _show,
-          enabled: widget.items.isNotEmpty,
-          semanticLabel:
-              widget.semanticLabel ??
-              MinimalLocalizations.of(context).moreActions,
-          shape: text == null ? t.shapes.small : _pill(t),
-          child: child,
+        child: RawOpener(
+          isOpen: _open,
+          child: MinimalPressable(
+            onPressed: _show,
+            enabled: widget.items.isNotEmpty,
+            semanticLabel:
+                widget.semanticLabel ??
+                MinimalLocalizations.of(context).moreActions,
+            shape: text == null ? t.shapes.small : _pill(t),
+            child: child,
+          ),
         ),
       );
       // Minimal's own square or pill keeps the width of what it shows,

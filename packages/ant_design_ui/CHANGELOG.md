@@ -15,6 +15,7 @@
 
 ### Fixed
 
+- A screen reader says whether an `AntPopover` is open, on the button that opens it.
 - A screen reader says whether the menu of an `AntDropdown` is open, on the button that opens it.
 - In an `AntToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before, it
   left the toolbar.

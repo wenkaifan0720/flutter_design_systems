@@ -19,6 +19,7 @@
 
 ### Fixed
 
+- A screen reader says whether a `GlossMenu` or a `GlossPopover` is open, on the button that opens it.
 - The text in a `GlossInputGroup` starts and ends 16 px from the edge, like the text in a `GlossTextField`. It was 12.
 - The text after an icon in a `GlossInputGroup` starts where it does in a `GlossTextField`. It was 4 px further in.
 - Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
