@@ -97,6 +97,12 @@ final _title = RegExp(
   caseSensitive: false,
 );
 
+// Closes what [_raise] opened, which then disposes of what it holds.
+Future<void> _lower(WidgetTester tester) async {
+  Navigator.of(tester.element(find.textContaining(_title).last)).pop();
+  await tester.pumpAndSettle();
+}
+
 // The panel the words and the month stand on, and the month's days from the first column to the last.
 (Rect, Rect) _sides(WidgetTester tester) {
   final title = find.textContaining(_title).last;
@@ -149,6 +155,7 @@ void main() {
           );
           expect(days.left - panel.left, lessThanOrEqualTo(32));
           expect(panel.width, lessThanOrEqualTo(width));
+          await _lower(tester);
         }
       }
     });
@@ -182,6 +189,7 @@ void main() {
     ]) {
       await _raise(tester, width, _dialogs['a range']!, scale: scale);
       expect(_months(tester), months, reason: '$width at $scale');
+      await _lower(tester);
     }
   });
 }

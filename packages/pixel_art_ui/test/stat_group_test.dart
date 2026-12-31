@@ -3,10 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 
 void main() {
+  setUpAll(pixelLoadFonts);
+
   Future<void> show(
     WidgetTester tester,
     List<String> numbers, {
-    double width = 700,
+    // The first number is large here, the last one small.
+    double width = 520,
     bool grouped = true,
     double scale = 1,
   }) async {
@@ -76,7 +79,7 @@ void main() {
   testWidgets('the tiles of a group are equally high and as high as they '
       'need', (tester) async {
     for (final scale in [1.0, 1.5, 2.0]) {
-      for (final width in [530.0, 700.0, 1000.0]) {
+      for (final width in [400.0, 520.0, 1000.0]) {
         await show(tester, numbers, width: width, scale: scale);
         final tiles = [
           for (var i = 0; i < 3; i++)
@@ -101,16 +104,16 @@ void main() {
   testWidgets('a number that grows, shrinks or goes takes the others with it', (
     tester,
   ) async {
-    await show(tester, ['12', '34']);
+    await show(tester, ['12', '34'], width: 360);
     final large = sizeOf(tester, '34');
-    await show(tester, ['1,234,567', '34']);
+    await show(tester, ['1,234,567', '34'], width: 360);
     final small = sizeOf(tester, '34');
     expect(small, lessThan(large));
     expect(sizeOf(tester, '1,234,567'), small);
-    await show(tester, ['12', '34']);
+    await show(tester, ['12', '34'], width: 360);
     expect(sizes(tester, ['12', '34']), [large, large]);
-    await show(tester, ['1,234,567', '34']);
-    await show(tester, ['34']);
+    await show(tester, ['1,234,567', '34'], width: 360);
+    await show(tester, ['34'], width: 360);
     expect(sizeOf(tester, '34'), large);
   });
 
@@ -118,8 +121,6 @@ void main() {
     tester,
   ) async {
     const wide = '44 MWM', narrow = '44 ilt';
-    // In a test's own font every letter is as wide as the others.
-    await tester.runAsync(pixelLoadFonts);
     // The least width at which the number beside [value] is at its largest.
     Future<double> leastFor(String value) async {
       var no = 200.0, yes = 1300.0;

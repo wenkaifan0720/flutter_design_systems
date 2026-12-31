@@ -32,13 +32,16 @@ TextSelectionControls? _controls(WidgetTester tester) =>
     tester.widget<EditableText>(find.byType(EditableText)).selectionControls;
 
 /// Whether a field at [context] shows Frosted's lens while a drag selects.
-bool _lens(BuildContext context) =>
-    FrostedTextMagnifier.configuration.magnifierBuilder(
-      context,
-      MagnifierController(),
-      ValueNotifier(MagnifierInfo.empty),
-    ) !=
-    null;
+bool _lens(BuildContext context) {
+  final info = ValueNotifier(MagnifierInfo.empty);
+  addTearDown(info.dispose);
+  return FrostedTextMagnifier.configuration.magnifierBuilder(
+        context,
+        MagnifierController(),
+        info,
+      ) !=
+      null;
+}
 
 void main() {
   final android = TargetPlatformVariant.only(TargetPlatform.android);

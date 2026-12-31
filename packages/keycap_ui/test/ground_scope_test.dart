@@ -25,7 +25,9 @@ Widget _app(Widget child) => KeycapApp(
 
 Future<ui.Image> _image(WidgetTester tester, Key key) async {
   final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
-  return (await tester.runAsync(() => boundary.toImage()))!;
+  final image = (await tester.runAsync(() => boundary.toImage()))!;
+  addTearDown(image.dispose);
+  return image;
 }
 
 Future<List<int>> _at(WidgetTester tester, ui.Image image, Offset at) async {
