@@ -99,81 +99,85 @@ class StreamlineGauge extends StatelessWidget {
     final words = label;
     final still = rawReduceMotionOf(context);
     final arc = _Arc(size, m, seated: seated);
-    return SizedBox.square(
-      dimension: size,
-      child: RawGauge(
-        value: value,
-        min: min,
-        max: max,
-        low: low,
-        high: high,
-        optimum: optimum,
-        valueFormat: valueFormat,
-        semanticLabel: semanticLabel,
-        semanticValue: semanticValue,
-        builder: (context, d) => Stack(
-          children: [
-            Positioned.fill(
-              child: RepaintBoundary(
-                child: StreamlinePaint(painter: _Dial(m, d, seated)),
-              ),
-            ),
-            Positioned.fill(
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(end: d.fraction),
-                duration: still
-                    ? Duration.zero
-                    : const Duration(milliseconds: 600),
-                curve: Curves.easeOut,
-                builder: (context, fraction, _) => StreamlinePaint(
-                  painter: _Fill(m, d, fraction, seated: seated),
+    // Where the parent sets another size it stays round, in the middle.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: SizedBox.square(
+        dimension: size,
+        child: RawGauge(
+          value: value,
+          min: min,
+          max: max,
+          low: low,
+          high: high,
+          optimum: optimum,
+          valueFormat: valueFormat,
+          semanticLabel: semanticLabel,
+          semanticValue: semanticValue,
+          builder: (context, d) => Stack(
+            children: [
+              Positioned.fill(
+                child: RepaintBoundary(
+                  child: StreamlinePaint(painter: _Dial(m, d, seated)),
                 ),
               ),
-            ),
-            Positioned.fill(
-              child: Padding(
-                padding: EdgeInsets.only(top: size * 0.04),
-                child: Center(
-                  // A reading too long for the room inside the ticks is set
-                  // smaller, not run over them.
-                  child: SizedBox(
-                    width: arc.inside * 1.64,
-                    height: arc.inside * 1.16,
-                    child: ExcludeSemantics(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              valueFormat == null
-                                  ? RawWidgetsLocalizations.of(context)
-                                        .formatPercent(d.fraction)
-                                  : d.valueLabel,
-                              style: m.theme.textTheme.title.copyWith(
-                                color: m.colors.ink,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                            ),
-                            if (words != null)
-                              DefaultTextStyle.merge(
-                                style: m.theme.textTheme.small.copyWith(
-                                  color: m.colors.inkSoft,
+              Positioned.fill(
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(end: d.fraction),
+                  duration: still
+                      ? Duration.zero
+                      : const Duration(milliseconds: 600),
+                  curve: Curves.easeOut,
+                  builder: (context, fraction, _) => StreamlinePaint(
+                    painter: _Fill(m, d, fraction, seated: seated),
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: Padding(
+                  padding: EdgeInsets.only(top: size * 0.04),
+                  child: Center(
+                    // A reading too long for the room inside the ticks is set
+                    // smaller, not run over them.
+                    child: SizedBox(
+                      width: arc.inside * 1.64,
+                      height: arc.inside * 1.16,
+                      child: ExcludeSemantics(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                valueFormat == null
+                                    ? RawWidgetsLocalizations.of(context)
+                                          .formatPercent(d.fraction)
+                                    : d.valueLabel,
+                                style: m.theme.textTheme.title.copyWith(
+                                  color: m.colors.ink,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
                                 ),
-                                textAlign: TextAlign.center,
-                                child: words,
                               ),
-                          ],
+                              if (words != null)
+                                DefaultTextStyle.merge(
+                                  style: m.theme.textTheme.small.copyWith(
+                                    color: m.colors.inkSoft,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                  child: words,
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -87,90 +87,94 @@ class HyperGauge extends StatelessWidget {
     final l = RawWidgetsLocalizations.of(context);
     final words = label;
     // The ring is open at the bottom, and no room is kept there.
-    return SizedBox(
-      width: size,
-      height: size * _tall,
-      child: RawGauge(
-        value: value,
-        min: min,
-        max: max,
-        low: low,
-        high: high,
-        optimum: optimum,
-        valueFormat: valueFormat,
-        semanticLabel: semanticLabel,
-        semanticValue: semanticValue,
-        builder: (context, d) => Stack(
-          children: [
-            Positioned.fill(
-              child: HyperSprung(
-                value: d.fraction,
-                motion: HyperMotion.fold,
-                builder: (context, fraction, _) => CustomPaint(
-                  painter: _ArcPainter(
-                    fraction: fraction,
-                    low: d.lowFraction,
-                    high: d.highFraction,
-                    start: d.sweepAngle < 0
-                        ? math.pi - d.startAngle
-                        : d.startAngle,
-                    sweep: d.sweepAngle.abs(),
-                    mirrored: d.sweepAngle < 0,
-                    track: part.ground.trackColor(c),
-                    value: hyperZoneInk(part, d.zone),
+    // Where the parent sets another size it stays round, in the middle.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: SizedBox(
+        width: size,
+        height: size * _tall,
+        child: RawGauge(
+          value: value,
+          min: min,
+          max: max,
+          low: low,
+          high: high,
+          optimum: optimum,
+          valueFormat: valueFormat,
+          semanticLabel: semanticLabel,
+          semanticValue: semanticValue,
+          builder: (context, d) => Stack(
+            children: [
+              Positioned.fill(
+                child: HyperSprung(
+                  value: d.fraction,
+                  motion: HyperMotion.fold,
+                  builder: (context, fraction, _) => CustomPaint(
+                    painter: _ArcPainter(
+                      fraction: fraction,
+                      low: d.lowFraction,
+                      high: d.highFraction,
+                      start: d.sweepAngle < 0
+                          ? math.pi - d.startAngle
+                          : d.startAngle,
+                      sweep: d.sweepAngle.abs(),
+                      mirrored: d.sweepAngle < 0,
+                      track: part.ground.trackColor(c),
+                      value: hyperZoneInk(part, d.zone),
+                    ),
                   ),
                 ),
               ),
-            ),
-            Positioned.fill(
-              bottom: null,
-              child: SizedBox(
-                height: size,
-                child: ExcludeSemantics(
-                  child: Center(
-                    child: SizedBox.square(
-                      dimension: size * 0.6,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              valueFormat == null
-                                  ? l.formatPercent(d.fraction)
-                                  : d.valueLabel,
-                              style: part.text(
-                                (size < 144 ? text.title : text.headline)
-                                    .copyWith(
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
-                                    ),
-                                part.ink(
-                                  d.zone == RawMeterZone.critical
-                                      ? c.danger
-                                      : c.ink,
-                                ),
-                              ),
-                            ),
-                            if (words != null)
-                              DefaultTextStyle(
+              Positioned.fill(
+                bottom: null,
+                child: SizedBox(
+                  height: size,
+                  child: ExcludeSemantics(
+                    child: Center(
+                      child: SizedBox.square(
+                        dimension: size * 0.6,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                valueFormat == null
+                                    ? l.formatPercent(d.fraction)
+                                    : d.valueLabel,
                                 style: part.text(
-                                  text.secondary,
-                                  part.ink(c.inkMuted),
+                                  (size < 144 ? text.title : text.headline)
+                                      .copyWith(
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                  part.ink(
+                                    d.zone == RawMeterZone.critical
+                                        ? c.danger
+                                        : c.ink,
+                                  ),
                                 ),
-                                textAlign: TextAlign.center,
-                                child: words,
                               ),
-                          ],
+                              if (words != null)
+                                DefaultTextStyle(
+                                  style: part.text(
+                                    text.secondary,
+                                    part.ink(c.inkMuted),
+                                  ),
+                                  textAlign: TextAlign.center,
+                                  child: words,
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

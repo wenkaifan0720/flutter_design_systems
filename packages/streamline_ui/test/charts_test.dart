@@ -311,7 +311,7 @@ void main() {
       await _settled(tester);
       expect(tester.takeException(), isNull);
       final dial = tester.getRect(find.byType(StreamlineGauge));
-      final words = tester.getRect(find.byType(FittedBox));
+      final words = tester.getRect(find.byType(FittedBox).last);
       expect((words.center - dial.center).distance, lessThan(6));
       expect(words.width, lessThan(dial.width * 0.7));
     });
