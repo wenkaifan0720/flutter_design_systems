@@ -27,15 +27,11 @@ import 'package:ui_core/ui_core.dart';
 /// [app] puts a home page in the design system's app. [field] builds the tag input with its tags and the callback for
 /// the new list. It gets three tags in a narrow window, so that they stand in more than one line.
 ///
-/// The button must be as large for a press as the design system's own smallest target ([RawTapTargetScope]), or for a
-/// finger as [least], as far as the lines above and below it leave space. A press nearer to another tag or to the text
-/// must not remove the tag.
+/// The button must be as large as the design system's smallest target ([RawTapTargetScope]), or for a finger as [least],
+/// as far as the lines above and below it leave space. A press nearer to another tag or to the text must not remove the tag.
 ///
-/// For a screen reader the button must have a name that contains the tag and says more than the tag, such as "Remove
-/// Work". A tag whose button a screen reader doesn't find must have an action that removes it.
-///
-/// It must also find the text as high as in the field without a tag, or as the smallest target if that is higher. More
-/// would reach over the space that belongs to the tags above it.
+/// For a screen reader the button's name must say more than the tag, such as "Remove Work"; a tag without such a button
+/// must have an action that removes it. The text must be no higher than with no tag, or than the smallest target.
 void testTagInput({
   required Widget Function(Widget home) app,
   required Widget Function(
