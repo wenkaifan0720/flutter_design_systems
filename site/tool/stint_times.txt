@@ -21,7 +21,7 @@ hyper_design_ui hyper 200 50
 keycap_ui keycap 220 60
 lacquer_ui lacquer 200 100
 ledger_ui ledger 210 110
-liquid_glass_design_ui liquid_glass 550+190+290 310+300
+liquid_glass_design_ui liquid_glass 550+190+290 350+190+110
 material_expressive_ui material_expressive 200 70
 material_ui material 170 70
 minimal_ui minimal 260 120

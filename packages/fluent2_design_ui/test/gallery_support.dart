@@ -1,5 +1,6 @@
 // What the gallery tests share: a gallery page pumped in a preset and an appearance, on a phone as wide as the gallery
 // device and as tall as the page, so every section is on screen at once; and the bundled faces.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -20,14 +21,6 @@ export '../example/lib/gallery_pages.dart';
 
 /// The gallery's phone width.
 const galleryWidth = 390.0;
-
-/// Empties the image cache, so a page's photographs leave with the test that showed them rather than staying cached
-/// past it (where leak tracking would count them).
-void releaseImages() {
-  imageCache
-    ..clear()
-    ..clearLiveImages();
-}
 
 /// Fluent 2's finger floor as Flutter's guideline reads it: every target at least Fluent's own 24 by 24
 /// (`Fluent2Layout.tapTargets`, WCAG 2.2's target size minimum), the floor `Fluent2Host` declares. An app raises it
@@ -59,9 +52,25 @@ Future<void> loadDesktopStandInFonts() async {
   }
 }
 
+/// Loads the gallery's photograph, which takes real time. A page then has it at once: a test that ended with it on its
+/// way would leave it to the next one, where nobody disposes it.
+Future<void> _loadPhoto() {
+  final loaded = Completer<void>();
+  final photo = kitPhoto.resolve(ImageConfiguration.empty);
+  late final ImageStreamListener listener;
+  listener = ImageStreamListener((image, _) {
+    image.dispose();
+    photo.removeListener(listener);
+    loaded.complete();
+  }, onError: loaded.completeError);
+  photo.addListener(listener);
+  return loaded.future;
+}
+
 /// Loads the faces the pubspec bundles (Fluent2 Text and the two glyph sets) and every family in the FontManifest, so
-/// words are measured and inked as they would be on a device.
+/// words are measured and inked as they would be on a device, and the gallery's photograph.
 Future<void> loadFluent2TestFonts() async {
+  await _loadPhoto();
   final faces = <String, List<String>>{};
   String? family;
   for (final line in File('pubspec.yaml').readAsLinesSync()) {
@@ -108,7 +117,6 @@ Future<void> pumpGalleryPage(
   // through the shown theme, as an app's own would.
   kitShownTheme = (b) => testTheme(preset, b);
   addTearDown(() => kitShownTheme = null);
-  addTearDown(releaseImages);
   tester.view.devicePixelRatio = devicePixelRatio;
   tester.view.physicalSize = const Size(galleryWidth, 844) * devicePixelRatio;
   addTearDown(tester.view.reset);
@@ -134,19 +142,10 @@ Future<void> pumpGalleryPage(
     tester.view.physicalSize = Size(galleryWidth, height) * devicePixelRatio;
     await settle(tester);
   }
-  // A photograph decodes off the frame: wait for every image, so a capture never catches one half loaded.
-  await tester.runAsync(
-    () => Future.wait([
-      for (final e in find.byType(Image).evaluate())
-        precacheImage((e.widget as Image).image, e),
-    ]),
-  );
-  await tester.pump();
 }
 
 /// Pumps [page] at [width] in the shown preset, [brightness] and [density], grows the view to the page's whole height,
-/// then holds it still to be read: what runs for ever (a spinner, a shimmer) stops where it is, the page's images
-/// decode, and the frame they land in is drawn.
+/// then holds it still to be read: what runs for ever (a spinner, a shimmer) stops where it is.
 Future<void> pumpWhole(
   WidgetTester t,
   GalleryPage page,
@@ -157,7 +156,6 @@ Future<void> pumpWhole(
   kitShownTheme = (b) =>
       testTheme(kitShownPreset, b).copyWith(density: density);
   addTearDown(() => kitShownTheme = null);
-  addTearDown(releaseImages);
   t.view.devicePixelRatio = 1;
   t.view.physicalSize = Size(width, 900);
   addTearDown(t.view.reset);
@@ -188,13 +186,6 @@ Future<void> pumpWhole(
     await settle(t);
   }
   await t.pumpWidget(shown(ticking: false));
-  await t.runAsync(
-    () => Future.wait([
-      for (final e in find.byType(Image).evaluate())
-        precacheImage((e.widget as Image).image, e),
-    ]),
-  );
-  await t.pump();
 }
 
 /// The screen on show: a Northwind root's scaffold (the others wait off stage) or the page's own, else the whole

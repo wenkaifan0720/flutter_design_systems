@@ -296,7 +296,6 @@ void main() {
               expect(tester.takeException(), isNull);
               await tester.pumpWidget(const SizedBox());
               await tester.pump(const Duration(seconds: 1));
-              releaseImages();
             },
           ),
         );
