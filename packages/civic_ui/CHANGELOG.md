@@ -32,6 +32,7 @@
 - No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
   palette. The fifth slice of a pie had the colour and the pattern of the first; it has another pattern now. One that is
   like another is darker or lighter now, also when there are more than the theme has colours. It needs ui_core 3.24.0.
+- A button or a row with a `CivicProgressBar` in it is a button for a screen reader. It was a progress bar.
 
 ## 5.10.0
 

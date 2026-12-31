@@ -40,6 +40,8 @@
   that were scrolled away.
 - The fifth and the sixth slice of a `NeumorphicPieChart` are filled a little inside their outline. Before, the last
   three looked nearly the same.
+- A button or a row with a `NeumorphicLinearProgressIndicator` or a `NeumorphicCircularProgressIndicator` in it is a
+  button for a screen reader. It was a progress bar.
 
 ## 5.11.0
 

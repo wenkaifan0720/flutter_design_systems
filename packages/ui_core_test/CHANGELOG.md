@@ -53,6 +53,9 @@
   Escape.
 - `reading_order.dart` with `testBarReadFirst` checks that a screen reader reads the title and the buttons of an app bar
   before the page, on a phone, a tablet and a computer.
+- `progress_bar.dart` with `testProgressBars` checks that a screen reader hears the name of a progress bar and how far
+  the work is, and that in a browser it is a progress bar there too. A button or a row with a bar in it must stay a
+  button. It needs ui_core 3.24.0.
 
 ### Changed
 
