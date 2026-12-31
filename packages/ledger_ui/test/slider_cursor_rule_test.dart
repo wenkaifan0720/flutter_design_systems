@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 // The rule is ui_core's own, with a seam for a test.
 // ignore: implementation_imports
-import 'package:ui_core/src/internal/range_cursor.dart';
+import 'package:ui_core/src/internal/web_semantics.dart';
 
 // The state audit: over Ledger's slider the browser showed its arrow until
 // the slider (or another part) had been focused once. On the web the engine
@@ -13,14 +13,14 @@ void main() {
   testWidgets('a slider alone on a page asks for its cursor over the '
       "browser's range input as it mounts", (tester) async {
     var asked = 0;
-    final add = RawRangeCursor.add;
-    RawRangeCursor.onWeb = true;
-    RawRangeCursor.add = () => asked++;
-    RawRangeCursor.reset();
+    final add = RawWebSemantics.add;
+    RawWebSemantics.onWeb = true;
+    RawWebSemantics.add = () => asked++;
+    RawWebSemantics.reset();
     addTearDown(() {
-      RawRangeCursor.onWeb = false;
-      RawRangeCursor.add = add;
-      RawRangeCursor.reset();
+      RawWebSemantics.onWeb = false;
+      RawWebSemantics.add = add;
+      RawWebSemantics.reset();
     });
     await tester.pumpWidget(
       LedgerApp(

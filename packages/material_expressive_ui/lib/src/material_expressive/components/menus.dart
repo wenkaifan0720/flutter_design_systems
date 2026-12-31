@@ -1754,16 +1754,21 @@ void _closeEnclosingMenu(BuildContext context, {bool chosen = false}) {
 }
 
 /// The route of an open menu.
-class _MenuRoute extends ExpressivePopupRoute<bool> {
+class _MenuRoute extends ExpressivePopupRoute<bool> with RawMenuRoute<bool> {
   _MenuRoute({
     required super.builder,
     required super.spring,
     required super.capturedThemes,
     required super.barrierLabel,
+    required this.tabCloses,
   }) : super(
          transitionBuilder: (context, animation, child) =>
              FadeTransition(opacity: animation, child: child),
        );
+
+  /// False where it holds something else than rows: there Tab moves on.
+  @override
+  final bool tabCloses;
 
   /// Called when it starts to close.
   VoidCallback? _onClosing;
@@ -1829,6 +1834,7 @@ Future<bool?> _showMenuRoute(
       to: navigator.context,
     ),
     barrierLabel: RawWidgetsLocalizations.of(context).modalBarrierDismissLabel,
+    tabCloses: listKeys,
     builder: (context) => _MenuPopup(
       anchor: local,
       position: position,
@@ -2465,10 +2471,7 @@ class _RenderMenuPlacement extends RenderBox
     );
     _offset = Offset(x, y);
     final placed = _offset & menu;
-    _origin = Offset(
-      _pivot(a.left, a.right, placed.left, placed.right) * menu.width,
-      _pivot(a.top, a.bottom, placed.top, placed.bottom) * menu.height,
-    );
+    _origin = expressiveMenuOrigin(a, placed);
   }
 
   /// The places above and below [a], the wanted one first.
@@ -2528,22 +2531,6 @@ class _RenderMenuPlacement extends RenderBox
     }
     if (extent >= space - 2 * margin) return (space - extent) / 2;
     return clampDouble(candidates.last, margin, space - margin - extent);
-  }
-
-  /// The point from which it grows, from 0 to 1.
-  static double _pivot(
-    double anchorStart,
-    double anchorEnd,
-    double menuStart,
-    double menuEnd,
-  ) {
-    if (menuStart >= anchorEnd) return 0;
-    if (menuEnd <= anchorStart) return 1;
-    final extent = menuEnd - menuStart;
-    if (extent == 0) return 0;
-    final middle =
-        (math.max(anchorStart, menuStart) + math.min(anchorEnd, menuEnd)) / 2;
-    return (middle - menuStart) / extent;
   }
 
   Matrix4 get _transform {

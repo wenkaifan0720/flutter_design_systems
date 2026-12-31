@@ -16,6 +16,7 @@ import 'value_error.dart';
 import 'error_field.dart';
 import 'error_cap.dart';
 import 'field_inset.dart';
+import 'field_label.dart';
 import 'field_text.dart';
 import 'label.dart';
 import 'message_under.dart';
@@ -1147,6 +1148,7 @@ class CyberdeckSelect<T> extends StatelessWidget {
     final named = labelText ?? cyberdeckSemanticLabelOf(label) ?? hintWords;
     final shownHint = hint ?? (hintText == null ? null : Text(hintText!));
     final select = RawPopover(
+      motion: RawMotion.none,
       arrowKeyNavigation: true,
       semanticLabel: named,
       placement: const RawPopoverPlacement(
@@ -1719,6 +1721,39 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
       shape: chips.shape,
       borderRadius: chips.borderRadius,
     );
+    final tagPadding =
+        chips.padding(dir) ??
+        const EdgeInsetsDirectional.fromSTEB(
+          CyberdeckSpacing.small,
+          CyberdeckSpacing.tight,
+          CyberdeckSpacing.tight,
+          CyberdeckSpacing.tight,
+        );
+    TextStyle tagType(Color? color) => cyberdeckTextOf(
+      cyberdeckLabelStyle(
+        context,
+        theme.textTheme.caption.copyWith(color: color),
+      ),
+      chips.textStyle,
+    );
+    final line = tagType(null);
+    final crossSize = chips.iconSize ?? 14;
+    // A press beside the cross removes the tag too. For a finger the area is
+    // higher than the tag, by the space between two lines of tags at most.
+    final tagHeight =
+        tagPadding.vertical +
+        math.max(
+          crossSize,
+          MediaQuery.textScalerOf(context).scale(line.fontSize ?? 12) *
+              (line.height ?? 1.25),
+        );
+    final least = RawTapTargets.of(context).sizeOn();
+    final target = Size(
+      least.width,
+      math.min(least.height, tagHeight + CyberdeckSpacing.small),
+    );
+    final past = math.max(0.0, (target.height - tagHeight) / 2);
+    final gap = CyberdeckSpacing.small - past;
     final named = labelText ?? cyberdeckSemanticLabelOf(label);
     final input = RawTagInput<T>(
       values: values,
@@ -1734,73 +1769,84 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
           if (tags.isNotEmpty) ...[
             Wrap(
               spacing: CyberdeckSpacing.small,
-              runSpacing: CyberdeckSpacing.small,
+              runSpacing: CyberdeckSpacing.small - 2 * past,
               children: tags,
             ),
-            const SizedBox(height: CyberdeckSpacing.small),
+            SizedBox(height: gap),
           ],
           field,
         ],
       ),
-      tagBuilder: (context, value, tag) => DecoratedBox(
-        decoration: ShapeDecoration(
-          color: tag.focused ? c.fill : chips.backgroundColor ?? c.surface,
-          shape: chipBorder.copyWith(
-            side: tag.focused
-                ? BorderSide(color: c.fillEdge, width: theme.stroke)
-                : chips.side ??
-                      BorderSide(
-                        color: chips.sideColor ?? c.edge,
-                        width: theme.stroke,
-                      ),
+      tagBuilder: (context, value, tag) {
+        final name = displayStringForOption(value);
+        return ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: target.width,
+            minHeight: target.height,
           ),
-        ),
-        child: Padding(
-          padding:
-              chips.padding(dir) ??
-              const EdgeInsetsDirectional.fromSTEB(
-                CyberdeckSpacing.small,
-                CyberdeckSpacing.tight,
-                CyberdeckSpacing.tight,
-                CyberdeckSpacing.tight,
-              ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+          child: Stack(
+            alignment: AlignmentDirectional.centerStart,
             children: [
-              DefaultTextStyle(
-                style: cyberdeckTextOf(
-                  cyberdeckLabelStyle(
-                    context,
-                    theme.textTheme.caption.copyWith(
-                      color: tag.focused
-                          ? c.onFill
-                          : chips.foregroundColor ?? c.text,
-                    ),
+              DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: tag.focused
+                      ? c.fill
+                      : chips.backgroundColor ?? c.surface,
+                  shape: chipBorder.copyWith(
+                    side: tag.focused
+                        ? BorderSide(color: c.fillEdge, width: theme.stroke)
+                        : chips.side ??
+                              BorderSide(
+                                color: chips.sideColor ?? c.edge,
+                                width: theme.stroke,
+                              ),
                   ),
-                  chips.textStyle,
                 ),
-                child: cyberdeckCaps(
-                  context,
-                  Text(displayStringForOption(value)),
+                child: Padding(
+                  padding: tagPadding,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      DefaultTextStyle(
+                        style: tagType(
+                          tag.focused
+                              ? c.onFill
+                              : chips.foregroundColor ?? c.text,
+                        ),
+                        child: cyberdeckCaps(context, Text(name)),
+                      ),
+                      const SizedBox(width: CyberdeckSpacing.tight),
+                      cyberdeckGlyph(
+                        context,
+                        RawGlyph.close,
+                        size: crossSize,
+                        color: tag.focused ? c.onFill : c.textMuted,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(width: CyberdeckSpacing.tight),
-              MouseRegion(
-                cursor: SystemMouseCursors.click,
-                child: GestureDetector(
-                  onTap: tag.onDeleted,
-                  child: cyberdeckGlyph(
-                    context,
-                    RawGlyph.close,
-                    size: chips.iconSize ?? 14,
-                    color: tag.focused ? c.onFill : c.textMuted,
+              PositionedDirectional(
+                end: 0,
+                top: 0,
+                bottom: 0,
+                width: target.width,
+                // The keyboard removes the tag itself, with Backspace.
+                child: ExcludeFocus(
+                  child: RawButton(
+                    onPressed: tag.onDeleted,
+                    semanticLabel: RawWidgetsLocalizations.of(context)
+                        .removeForLabel(name),
+                    excludeSemantics: true,
+                    mouseCursor: SystemMouseCursors.click,
+                    builder: (context, states, _) => const SizedBox.expand(),
                   ),
                 ),
               ),
             ],
           ),
-        ),
-      ),
+        );
+      },
       // The field carries the label: on it, a screen reader hears what it
       // is for, not only its placeholder.
       fieldBuilder: (context, field) => CyberdeckTextField(
@@ -1832,9 +1878,16 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
       children: [
         // The field says the label; the drawn one is silent.
         ExcludeSemantics(
-          child: CyberdeckFieldLabel(
-            shown,
-            isError: errorText != null || RawInputDecorator.isErrorOf(context),
+          child: Padding(
+            padding: EdgeInsets.only(
+              bottom: values.isEmpty ? CyberdeckSpacing.small : gap,
+            ),
+            child: cyberdeckFieldLabelLine(
+              context,
+              shown,
+              isError:
+                  errorText != null || RawInputDecorator.isErrorOf(context),
+            ),
           ),
         ),
         input,

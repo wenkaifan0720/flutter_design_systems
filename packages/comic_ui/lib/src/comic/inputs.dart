@@ -1131,13 +1131,15 @@ class _ComicMultiSelectState<T extends Object>
           // Its options' words start on the field's words.
           optionBuilder: (context, option, states) =>
               comicFieldOption(context, Text(_words(option)), states),
-          tagBuilder: (context, value, tag) => _ComicTag(
-            shape: tagShape,
-            label: _words(value),
-            focused: tag.focused,
-            onRemove: widget.enabled ? tag.onDeleted : null,
-            textStyle: style.textStyle,
-            iconSize: style.iconSize,
+          tagBuilder: (context, value, tag) => tag.withRemoveTarget(
+            _ComicTag(
+              shape: tagShape,
+              label: _words(value),
+              focused: tag.focused,
+              onRemove: widget.enabled ? tag.onDeleted : null,
+              textStyle: style.textStyle,
+              iconSize: style.iconSize,
+            ),
           ),
           // The editor spans the face, its words on the field's keyline, so the suggestions open from the face's leading
           // edge at its width (the list stands under the editor).

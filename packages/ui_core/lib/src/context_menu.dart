@@ -559,6 +559,8 @@ class _RawContextMenuState extends State<RawContextMenu> {
           dividerBuilder: widget.dividerBuilder,
           highlightFollowsPointer: widget.highlightFollowsPointer,
           mouseCursor: widget.mouseCursor,
+          motion: widget._token,
+          closeMotion: widget.closeMotion,
         ),
       ),
     );

@@ -59,6 +59,20 @@ class _AnchoredRoute extends PopupRoute<void> {
   @override
   Duration get transitionDuration => Duration.zero;
 
+  // The menu goes by itself, with the movement of its look. All of it is over
+  // by then, and until then a press reaches the page.
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 600);
+
+  // With less motion a menu still fades, and Flutter would shorten the time.
+  @override
+  AnimationController createAnimationController() => AnimationController(
+    duration: transitionDuration,
+    reverseDuration: reverseTransitionDuration,
+    animationBehavior: AnimationBehavior.preserve,
+    vsync: navigator!,
+  );
+
   @override
   Widget buildPage(BuildContext context, _, _) => Stack(
     children: [Positioned.fromRect(rect: at, child: _OpensAtOnce(menu))],
@@ -84,7 +98,11 @@ class _OpensAtOnceState extends State<_OpensAtOnce> {
     } else if (opened) {
       _afterFrame(() {
         final route = ModalRoute.of(this.context)!;
-        if (route.isActive) Navigator.of(this.context).removeRoute(route);
+        if (route.isCurrent) {
+          Navigator.of(this.context).pop();
+        } else if (route.isActive) {
+          Navigator.of(this.context).removeRoute(route);
+        }
       });
     } else if (!asked) {
       asked = true;

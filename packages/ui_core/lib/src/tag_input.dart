@@ -4,7 +4,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -13,10 +13,13 @@ import 'combobox.dart';
 import 'internal/field_words.dart';
 import 'internal/focus_visible.dart';
 import 'internal/key_owner.dart';
+import 'internal/list_going.dart';
 import 'internal/list_side.dart';
 import 'internal/option_list.dart';
 import 'internal/flutter_portal.dart';
 import 'localizations.dart';
+import 'motion.dart' show RawMotion;
+import 'tap_target.dart';
 
 // A search's view while a search that found nothing closes the list: no
 // suggestions show.
@@ -42,6 +45,101 @@ class RawTagDetails {
 
   /// Its place among the tags, from 0.
   final int index;
+
+  /// Gives the small remove button at the end of [tag] a larger area for a
+  /// press.
+  ///
+  /// The end of the tag then removes it, over the size that the nearest
+  /// [RawTapTargetScope] asks for, or over [minSize]. The area reaches above and
+  /// below the tag as far as the field does, but never closer to another tag than
+  /// to this one, and not into the area of the text. The tag looks the same and takes no more
+  /// space.
+  Widget withRemoveTarget(Widget tag, {Size? minSize}) =>
+      _RemoveTarget(onPressed: onDeleted, minSize: minSize, tag: tag);
+}
+
+// A tag whose end removes it.
+class _RemoveTarget extends StatelessWidget {
+  const _RemoveTarget({
+    required this.onPressed,
+    required this.minSize,
+    required this.tag,
+  });
+
+  final VoidCallback onPressed;
+  final Size? minSize;
+  final Widget tag;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = minSize ?? RawTapTargets.of(context).sizeOn();
+    return RawFieldWordsRemove(
+      size: size,
+      child: _RemoveStack(
+        fit: StackFit.passthrough,
+        clipBehavior: Clip.none,
+        children: [
+          PositionedDirectional(
+            end: 0,
+            top: 0,
+            bottom: 0,
+            width: size.width,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                // A screen reader removes the tag with the tag's own action.
+                excludeFromSemantics: true,
+                onTap: onPressed,
+              ),
+            ),
+          ),
+          tag,
+        ],
+      ),
+    );
+  }
+}
+
+// A stack in which a press meets the tag and the target under it. The button in
+// the tag comes first, so it keeps its own states.
+class _RemoveStack extends Stack {
+  const _RemoveStack({super.fit, super.clipBehavior, super.children});
+
+  @override
+  RenderStack createRenderObject(BuildContext context) => _RenderRemoveStack(
+    alignment: alignment,
+    textDirection: Directionality.maybeOf(context),
+    fit: fit,
+    clipBehavior: clipBehavior,
+  );
+}
+
+class _RenderRemoveStack extends RenderStack {
+  _RenderRemoveStack({
+    super.alignment,
+    super.textDirection,
+    super.fit,
+    super.clipBehavior,
+  });
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    var met = false;
+    for (var child = lastChild; child != null; child = childBefore(child)) {
+      final tested = child;
+      final at = (tested.parentData! as StackParentData).offset;
+      met =
+          result.addWithPaintOffset(
+            offset: at,
+            position: position,
+            hitTest: (result, position) =>
+                tested.hitTest(result, position: position),
+          ) ||
+          met;
+    }
+    return met;
+  }
 }
 
 /// Builds a tag.
@@ -117,6 +215,8 @@ class RawTagInput<T extends Object> extends StatefulWidget {
     this.debounceDuration,
     this.loadingBuilder,
     this.errorBuilder,
+    this.motion,
+    this.closeMotion,
   }) : assert(maxTags == null || maxTags > 0),
        assert(optionsMaxHeight > 0);
 
@@ -209,6 +309,16 @@ class RawTagInput<T extends Object> extends StatefulWidget {
   /// [RawSearchError.retry]. Null closes the list and reports the error with
   /// [FlutterError.reportError].
   final RawSearchErrorBuilder? errorBuilder;
+
+  /// How the list opens and closes; null shows and hides it at once.
+  ///
+  /// [surfaceBuilder] draws the movement, with [RawCombobox.animationOf]. The
+  /// field has the focus and the chosen option as soon as the list begins to
+  /// close, and what still shows of the list takes no press and no key.
+  final RawMotion? motion;
+
+  /// How the list closes; null uses [motion].
+  final RawMotion? closeMotion;
 
   @override
   State<RawTagInput<T>> createState() => _RawTagInputState<T>();
@@ -329,6 +439,16 @@ class RawTagInput<T extends Object> extends StatefulWidget {
         ObjectFlagProperty<RawSearchErrorBuilder>.has(
           'errorBuilder',
           errorBuilder,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>('motion', motion, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>(
+          'closeMotion',
+          closeMotion,
+          defaultValue: null,
         ),
       );
   }
@@ -658,6 +778,9 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
 
   bool _enabled(T option) => widget.isOptionEnabled?.call(option) ?? true;
 
+  RawOptionsSurfaceBuilder? get _surfaceBuilder =>
+      rawListSurface(widget.surfaceBuilder, motion: widget.motion);
+
   @override
   Widget build(BuildContext context) {
     // The words of a RawInputDecorator round it, which the entry carries.
@@ -763,32 +886,43 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
                   }
                 },
                 child: RawListSideScope(
-                  side: _above ? RawPopoverSide.above : RawPopoverSide.below,
-                  child:
-                      options.length == 1 &&
-                          identical(options.single, _searching)
-                      ? RawSearchScope(
-                          run: _run,
-                          child: ListenableBuilder(
-                            listenable: _run,
-                            builder: (context, _) {
-                              final view = _searchView(context, onSelected);
-                              return identical(view, _nothing)
-                                  ? view
-                                  : _keys.surface(view);
-                            },
+                  side: _side,
+                  child: RawListPlace(
+                    child:
+                        options.length == 1 &&
+                            identical(options.single, _searching)
+                        ? RawSearchScope(
+                            run: _run,
+                            child: ListenableBuilder(
+                              listenable: _run,
+                              builder: (context, _) {
+                                final view = _searchView(context, onSelected);
+                                return identical(view, _nothing)
+                                    ? view
+                                    : _keys.surface(view);
+                              },
+                            ),
+                          )
+                        : _keys.surface(
+                            _list(options.cast<T>().toList(), onSelected),
                           ),
-                        )
-                      : _keys.surface(
-                          _list(options.cast<T>().toList(), onSelected),
-                        ),
+                  ),
                 ),
               ),
             ),
       ),
     );
-    return field;
+    return rawListMoved(
+      field,
+      motion: widget.motion,
+      closeMotion: widget.closeMotion,
+      side: _side,
+      surfaceBuilder: widget.surfaceBuilder,
+    );
   }
+
+  RawPopoverSide get _side =>
+      _above ? RawPopoverSide.above : RawPopoverSide.below;
 
   // A search's states, as the list shows them.
   Widget _searchView(
@@ -799,7 +933,7 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
     final pending = _run.loading || _run.dropped;
     final loading = widget.loadingBuilder;
     if (pending && loading != null) {
-      return rawSearchLoading(context, loading, widget.surfaceBuilder);
+      return rawSearchLoading(context, loading, _surfaceBuilder);
     }
     final error = _run.error;
     final failed = widget.errorBuilder;
@@ -810,7 +944,7 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
         stackTrace: _run.stackTrace,
         retry: _run.retry,
         builder: failed,
-        surfaceBuilder: widget.surfaceBuilder,
+        surfaceBuilder: _surfaceBuilder,
       );
     }
     final shown = error != null && !pending
@@ -849,7 +983,7 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
       focusedByKeysOnly: widget.focusedByKeysOnly,
       displayStringForOption: widget.displayStringForOption,
       optionBuilder: widget.optionBuilder,
-      surfaceBuilder: widget.surfaceBuilder,
+      surfaceBuilder: _surfaceBuilder,
       maxHeight: widget.optionsMaxHeight,
       padding: widget.optionsPadding,
       semanticLabel: widget.semanticLabel,

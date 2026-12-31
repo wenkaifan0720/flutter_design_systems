@@ -64,6 +64,7 @@ export 'src/localizations.dart';
 export 'src/loop.dart';
 export 'src/marks.dart';
 export 'src/mentions.dart';
+export 'src/menu_route.dart';
 export 'src/menu_row.dart';
 export 'src/menubar.dart';
 export 'src/motion.dart';

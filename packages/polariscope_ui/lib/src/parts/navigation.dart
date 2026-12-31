@@ -1544,7 +1544,7 @@ Future<void> showPolariscopeCommandPalette(
   final dressed = polariscopeRouteTheme(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<PolariscopeCommand>(
-        RawModalDialogRoute<PolariscopeCommand>(
+        PolariscopeModalRoute<PolariscopeCommand>(
           semanticLabel: RawWidgetsLocalizations.of(context)
               .commandPaletteLabel,
           barrierColor: theme.colors.scrim,

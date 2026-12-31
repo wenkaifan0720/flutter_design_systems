@@ -9,6 +9,7 @@ import 'package:ui_core/ui_core.dart';
 import 'cut.dart';
 import 'error_cap.dart';
 import 'field_inset.dart';
+import 'field_label.dart';
 import 'field_text.dart';
 import 'label.dart';
 import 'take_key.dart';
@@ -39,42 +40,15 @@ class CyberdeckFieldLabel extends StatelessWidget {
   final bool isError;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = CyberdeckTheme.of(context);
-    final c = theme.colors;
-    final pipColor = !enabled
-        ? c.textFaint
-        : (isError ? c.danger : cyberdeckRailColor(c));
-    return Padding(
-      padding: const EdgeInsets.only(bottom: CyberdeckSpacing.small),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ExcludeSemantics(
-            child: CustomPaint(
-              size: const Size.square(6),
-              painter: _LabelDiamondPainter(pipColor),
-            ),
-          ),
-          const SizedBox(width: CyberdeckSpacing.small),
-          Flexible(
-            child: cyberdeckText(
-              context,
-              label,
-              caps: true,
-              inherit: false,
-              style: cyberdeckLabelStyle(context, theme.textTheme.caption)
-                  .copyWith(
-                    color: !enabled
-                        ? c.textFaint
-                        : (isError ? c.danger : c.textMuted),
-                  ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: CyberdeckSpacing.small),
+    child: cyberdeckFieldLabelLine(
+      context,
+      label,
+      enabled: enabled,
+      isError: isError,
+    ),
+  );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -691,23 +665,4 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
       },
     );
   }
-}
-
-class _LabelDiamondPainter extends CustomPainter {
-  const _LabelDiamondPainter(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    paintCyberdeckDiamond(
-      canvas,
-      Offset(size.width / 2, size.height / 2),
-      size.width / 2,
-      Paint()..color = color,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_LabelDiamondPainter old) => old.color != color;
 }

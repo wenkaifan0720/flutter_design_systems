@@ -36,6 +36,15 @@
   you draw it. Letting go past the middle turns the switch, and so does a throw. In right to left it goes the other way.
 - `RawReadingOrderTraversalPolicy` is the order for Tab in an app: through a page to its end, and then to its footer. With
   Flutter's own, Tab goes from the last field in view to the footer, before the fields that are scrolled away.
+- `RawMenuRoute` lets Tab leave a menu that you show with a route of your own: it closes the menu and goes on to the
+  control after the button that opened it, and Shift+Tab goes back to that button. The menus of a `RawPopover` do this
+  already.
+- `RawTagDetails.withRemoveTarget` gives the small button at the end of a tag in a `RawTagInput` a larger area for a
+  press. The tag looks the same and takes no more space. A press nearer to another tag or to the text doesn't remove it.
+- `motion` and `closeMotion` on `RawCombobox`, `RawTagInput` and `RawMentions` open and close the list with a movement.
+  Draw it in `surfaceBuilder` with `RawCombobox.animationOf`, or with `RawMentions.placeOf`. Without them the list
+  opens and closes at once, as before.
+- `motion` and `closeMotion` on `RawSplitButton` and `RawMenuBar` say how the menu opens and closes.
 
 ### Changed
 
@@ -52,9 +61,16 @@
 - The icon of a `RawWorkMark` runs on a `RawLoop`. While work goes on it no longer asks for frames when it is out of
   sight, and in a browser an icon of 22 pixels or less turns 30 times a second, so that a page with one on it leaves
   a phone more rest.
+- Escape no longer shows the focus. After a dialog, a menu or a popover that a finger or a mouse opened, the button that
+  opened it gets the focus back as before, but its focus ring shows only with the next key. If the keyboard was in use
+  already, the ring stays.
+- The submenus of a `RawContextMenu` open and close with the `motion` of the menu. They had ui_core's own.
 
 ### Fixed
 
+- In a browser a screen reader says the name of a slider, of both ends of a range slider, of a rating, a wheel and a
+  divider that is dragged. It said only the value: up to Flutter 3.47 the engine writes the name beside its input and
+  not on it. An app's own `Semantics` with `onIncrease` and `onDecrease` gets its name too.
 - A `RawBoard` stays where it is when a column is added or removed. Everything jumped to the side.
 - A tap or a screen reader reaches the text of a `RawTagInput` over the whole height of the field, up to the lines of
   tags above and below it. It was only as high as its line of text, or as the smallest tap target inside a
@@ -78,6 +94,13 @@
   open. Before, the item moved all the same as it was let go.
 - In a `RawPopover` Tab goes through what scrolls to its end before it goes to a button below it. With a long list it
   went to the button first.
+- In a browser a screen reader says the title of a dialog or an alert as its name. Flutter's web engine makes it the
+  description, and some screen readers leave that out. On a phone nothing changes.
+- A `RawPopover` that closes is gone as soon as nothing more of its movement can be seen. It stood there for up to a
+  sixth of a second longer.
+- A tap or a screen reader reaches the text of a `RawTagInput` over the whole height of the field. Under several lines
+  of tags it reaches it over as much as in a field with one line. It was only as high as its line of text, or as the
+  smallest tap target inside a `RawInputDecorator`.
 
 ## 3.23.0
 

@@ -171,11 +171,13 @@ class _HyperTagInputState<T extends Object> extends State<HyperTagInput<T>> {
             enabled: enabled,
             onSubmitted: (_) => field.submit(),
           ),
-          tagBuilder: (context, value, tag) => _tag(
-            context,
-            widget.displayStringForOption(value),
-            focused: tag.focused,
-            onDeleted: tag.onDeleted,
+          tagBuilder: (context, value, tag) => tag.withRemoveTarget(
+            _tag(
+              context,
+              widget.displayStringForOption(value),
+              focused: tag.focused,
+              onDeleted: tag.onDeleted,
+            ),
           ),
           optionBuilder: (context, option, states) => HyperMenuRow(
             label: Text(widget.displayStringForOption(option)),

@@ -530,6 +530,8 @@ class RawMentions extends StatefulWidget {
     this.maxHeight = 300,
     this.optionsPadding = EdgeInsets.zero,
     this.gap = 6,
+    this.motion,
+    this.closeMotion,
     required this.child,
   }) : assert(maxHeight > 0);
 
@@ -582,6 +584,16 @@ class RawMentions extends StatefulWidget {
   /// The space between the line of text and the list.
   final double gap;
 
+  /// How the list opens and closes; null shows and hides it at once.
+  ///
+  /// [surfaceBuilder] draws the movement, with [RawPopoverInfo.animation] of
+  /// [placeOf]. What still shows of a list that closes takes no press and no
+  /// key.
+  final RawMotion? motion;
+
+  /// How the list closes; null uses [motion].
+  final RawMotion? closeMotion;
+
   /// Holds the text field.
   final Widget child;
 
@@ -632,7 +644,17 @@ class RawMentions extends StatefulWidget {
           defaultValue: EdgeInsets.zero,
         ),
       )
-      ..add(DoubleProperty('gap', gap, defaultValue: 6));
+      ..add(DoubleProperty('gap', gap, defaultValue: 6))
+      ..add(
+        DiagnosticsProperty<RawMotion>('motion', motion, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>(
+          'closeMotion',
+          closeMotion,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -665,6 +687,10 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
   int? _closedFor;
   // A press on a field is being given out: it is not one beside the list.
   bool _pressing = false;
+  // The list is there to be used: not while it closes.
+  bool _stands = false;
+  // The list as it was last built, for the time it closes in.
+  Widget? _last;
   // The lines that match, when there is no search.
   List<RawMentionOption> _matches = const [];
   // The sign's box, in this one's.
@@ -917,14 +943,14 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
       (_loading || _failed || _lines.isNotEmpty);
 
   @override
-  bool get isOpen => _popover.isOpen;
+  bool get isOpen => _stands;
 
   // Opens the list, moves it or closes it, as there is something to show.
   void _show() {
     if (!mounted) return;
     if (!_wanted) {
       _hearScroll(null);
-      if (_popover.isOpen) _popover.close();
+      if (_stands) _popover.close();
     } else {
       _place();
     }
@@ -950,7 +976,7 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
         if (at != _at) setState(() => _at = at);
         _hearScroll(_field?.editableText?.renderEditable.offset);
         _follow();
-        if (_popover.isOpen) return;
+        if (_stands) return;
         _popover.open();
         rawAnnounce(
           context,
@@ -1193,6 +1219,11 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
   }
 
   Widget _list(BuildContext context) {
+    if (_wanted) return _last = _listNow(context);
+    return _last ?? const SizedBox.shrink();
+  }
+
+  Widget _listNow(BuildContext context) {
     final run = _run;
     if (_loading) {
       return rawSearchLoading(context, widget.loadingBuilder!, _surface);
@@ -1242,7 +1273,9 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
               controller: _popover,
               focusOnOpen: false,
               blockSemantics: false,
-              motion: RawMotion.none,
+              motion: widget.motion ?? RawMotion.none,
+              closeMotion: widget.closeMotion,
+              onOpenChanged: (open) => _stands = open,
               placement: RawPopoverPlacement(
                 gap: widget.gap,
                 matchAnchorWidth: false,

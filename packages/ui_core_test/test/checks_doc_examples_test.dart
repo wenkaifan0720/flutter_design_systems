@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/action_sheet.dart';
 import 'package:ui_core_test/avatar_group.dart';
+import 'package:ui_core_test/closing.dart';
 import 'package:ui_core_test/drawn.dart';
 import 'package:ui_core_test/escape.dart';
 import 'package:ui_core_test/even_gaps.dart';
@@ -41,6 +42,7 @@ import 'package:ui_core_test/states_read.dart';
 import 'package:ui_core_test/status_bar.dart';
 import 'package:ui_core_test/swipe_back.dart';
 import 'package:ui_core_test/switch_drag.dart';
+import 'package:ui_core_test/tag_input.dart';
 import 'package:ui_core_test/text_actions.dart';
 import 'package:ui_core_test/toast.dart';
 import 'package:ui_core_test/toolbar_keys.dart';
@@ -1117,6 +1119,20 @@ void _selectKeys() {
   );
 }
 
+/// The closing library's example.
+void _closing() {
+  testClosing(
+    app: (home) => PlannerApp(home: home),
+    parts: {
+      'a select': () => PlannerSelect(
+        options: const ['Hall', 'Garden'],
+        value: 'Hall',
+        onChanged: (_) {},
+      ),
+    },
+  );
+}
+
 /// The escape library's example.
 void _escape() {
   testEscapeCloses(
@@ -1327,6 +1343,18 @@ void _toolbarKeys() {
     button: (label, onPressed) =>
         PlannerButton(onPressed: onPressed, child: Text(label)),
     controls: const {'a search field': PlannerSearchField()},
+  );
+}
+
+/// The tag_input library's example.
+void _tagInput() {
+  testTagInput(
+    app: (home) => PlannerApp(home: home),
+    field: (tags, onChanged) => PlannerTagInput(
+      options: const ['Work', 'Home', 'Travel'],
+      values: tags,
+      onChanged: onChanged,
+    ),
   );
 }
 
@@ -1954,6 +1982,7 @@ void main() {
     expect(_menuSheet, isNotNull);
     expect(_selectBesideCombobox, isNotNull);
     expect(_selectKeys, isNotNull);
+    expect(_closing, isNotNull);
     expect(_escape, isNotNull);
     expect(_typedLetters, isNotNull);
     expect(_sliderKeys, isNotNull);
@@ -1963,6 +1992,7 @@ void main() {
     expect(_monthSwipe, isNotNull);
     expect(_switchDrag, isNotNull);
     expect(_toolbarKeys, isNotNull);
+    expect(_tagInput, isNotNull);
     expect(_evenGaps, isNotNull);
     expect(_wholeNumbers, isNotNull);
     expect(_fieldHeight, isNotNull);

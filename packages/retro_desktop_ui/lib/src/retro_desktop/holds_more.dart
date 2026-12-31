@@ -20,7 +20,14 @@ import 'package:flutter/gestures.dart'
         PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:flutter/semantics.dart' show SemanticsService;
-import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:flutter/services.dart'
+    show
+        HardwareKeyboard,
+        KeyDownEvent,
+        KeyEvent,
+        KeyRepeatEvent,
+        KeyUpEvent,
+        LogicalKeyboardKey;
 import 'package:ui_core/ui_core.dart';
 
 import 'chrome.dart';
@@ -1016,7 +1023,72 @@ class _ReorderableListState<T extends Object>
   int? _place;
   double? _line;
 
+  // Whether the pointer holds a row, for the outline.
+  final ValueNotifier<bool> _held = ValueNotifier(false);
+
+  // The key that put a row back, until it comes up.
+  LogicalKeyboardKey? _putBackBy;
+
   Object _keyOf(T item) => widget.keyOf?.call(item) ?? item;
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeEarlyKeyEventHandler(_escape);
+    _held.dispose();
+    super.dispose();
+  }
+
+  void _take(Object key) {
+    setState(() => _dragged = key);
+    _held.value = true;
+    FocusManager.instance
+      ..removeEarlyKeyEventHandler(_escape)
+      ..addEarlyKeyEventHandler(_escape);
+  }
+
+  // Escape puts a held row back, and only that: a window round the list stays
+  // open, also while the key is held on.
+  KeyEventResult _escape(KeyEvent event) {
+    if (_dragged != null && _cancels(event)) {
+      _putBackBy = event.logicalKey;
+      _letGo();
+      return KeyEventResult.handled;
+    }
+    if (event.logicalKey != _putBackBy) return KeyEventResult.ignored;
+    if (event is KeyRepeatEvent) return KeyEventResult.handled;
+    _putBackBy = null;
+    if (_dragged == null) {
+      FocusManager.instance.removeEarlyKeyEventHandler(_escape);
+    }
+    return event is KeyUpEvent
+        ? KeyEventResult.handled
+        : KeyEventResult.ignored;
+  }
+
+  // Escape, and Command-Period on Apple's systems.
+  static bool _cancels(KeyEvent event) {
+    final keys = HardwareKeyboard.instance;
+    return event is KeyDownEvent &&
+        (const SingleActivator(LogicalKeyboardKey.escape)
+                .accepts(event, keys) ||
+            switch (defaultTargetPlatform) {
+              TargetPlatform.macOS ||
+              TargetPlatform.iOS => const SingleActivator(
+                LogicalKeyboardKey.period,
+                meta: true,
+              ).accepts(event, keys),
+              _ => false,
+            });
+  }
+
+  void _letGo() {
+    _held.value = false;
+    setState(() {
+      _dragged = null;
+      _place = null;
+      _line = null;
+    });
+  }
 
   // The list's cursor, as ui_core's RawReorderableList resolves its own
   // (material_ui's ReorderableListView: grabbing while dragged, else grab).
@@ -1081,11 +1153,10 @@ class _ReorderableListState<T extends Object>
     final items = widget.items;
     final from = items.indexWhere((i) => _keyOf(i) == _dragged);
     final place = _place;
-    setState(() {
-      _dragged = null;
-      _place = null;
-      _line = null;
-    });
+    if (_putBackBy == null) {
+      FocusManager.instance.removeEarlyKeyEventHandler(_escape);
+    }
+    _letGo();
     if (from < 0 || place == null) return;
     final to = place > from ? place - 1 : place;
     final label = widget.labelOf(items[from]);
@@ -1171,13 +1242,16 @@ class _ReorderableListState<T extends Object>
                             _grab = box.size;
                             return box.globalToLocal(pointer);
                           },
-                          feedback: Builder(
-                            builder: (_) => RetroDesktopPixelPaint(
-                              painter: _DragOutline(c.text),
-                              child: SizedBox.fromSize(size: _grab),
-                            ),
+                          feedback: ValueListenableBuilder(
+                            valueListenable: _held,
+                            builder: (_, held, _) => held
+                                ? RetroDesktopPixelPaint(
+                                    painter: _DragOutline(c.text),
+                                    child: SizedBox.fromSize(size: _grab),
+                                  )
+                                : const SizedBox(),
                           ),
-                          onDragStarted: () => setState(() => _dragged = key),
+                          onDragStarted: () => _take(key),
                           onDragUpdate: (d) => _track(d.globalPosition),
                           onDragEnd: (_) => _drop(),
                           child: Semantics(

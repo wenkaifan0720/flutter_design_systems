@@ -94,7 +94,8 @@ class _WordsDelegate extends LocalizationsDelegate<ComicLocalizations> {
   bool shouldReload(_WordsDelegate old) => !identical(words, old.words);
 }
 
-class _ComicRoute<T> extends PopupRoute<T> with ComicScreenedRoute<T> {
+class _ComicRoute<T> extends PopupRoute<T>
+    with ComicScreenedRoute<T>, RawMenuRoute<T> {
   _ComicRoute({
     required this.carried,
     required this.builder,
@@ -114,6 +115,11 @@ class _ComicRoute<T> extends PopupRoute<T> with ComicScreenedRoute<T> {
   /// Whether it comes from the side, at the full height of the window.
   final bool drawer;
   final String closeLabel;
+
+  // Tab stays in a drawer.
+  @override
+  bool get tabCloses => !drawer;
+
   @override
   bool get barrierDismissible => dismissible;
   @override
@@ -565,12 +571,63 @@ class ComicDialogRoute<T> extends RawModalDialogRoute<T> {
        );
 
   @override
+  Simulation createSimulation({required bool forward}) {
+    final way = super.createSimulation(forward: forward);
+    return forward ? way : _CutAway(way);
+  }
+
+  @override
   Widget buildTransitions(
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
   ) => child;
+}
+
+// A panel's way out, over once no more than [seen] of it is left. Nothing fades
+// here: until its spring had ended, the panel would stand there at full ink.
+class _CutAway extends Simulation {
+  _CutAway(this.way) : super(tolerance: way.tolerance);
+
+  final Simulation way;
+
+  // Under half a pixel of a panel's pop or rise.
+  static const double seen = .02;
+
+  // The time after which it stays within that: the spring swings back past it.
+  late final double _end = () {
+    const step = .004;
+    var last = 0.0;
+    for (var t = 0.0; t < 5 && !way.isDone(t); t += step) {
+      if (way.x(t).abs() > seen) last = t + step;
+    }
+    return last;
+  }();
+
+  @override
+  double x(double time) => way.x(time);
+
+  @override
+  double dx(double time) => way.dx(time);
+
+  @override
+  bool isDone(double time) => time >= _end || way.isDone(time);
+
+  // A toast, which the toaster takes away when its spring has ended.
+  static Widget toast(Animation<double> animation, Widget child) =>
+      AnimatedBuilder(
+        animation: animation,
+        child: child,
+        builder: (context, child) => Opacity(
+          opacity:
+              animation.status == AnimationStatus.reverse &&
+                  animation.value <= seen
+              ? 0
+              : 1,
+          child: child,
+        ),
+      );
 }
 
 // The face's pop: .92 to 1 on the route's presence, which passes 1 and comes back. A theme's still motion holds it.
@@ -614,6 +671,21 @@ class ComicBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
 
   /// The greatest width of the sheet.
   static const double maxWidth = 640;
+
+  // In the middle it goes as a dialog does; at the bottom it slides away.
+  @override
+  Simulation createSimulation({required bool forward}) {
+    final way = super.createSimulation(forward: forward);
+    final from = dialogFrom;
+    final window = navigator!.context
+        .getInheritedWidgetOfExactType<MediaQuery>()
+        ?.data
+        .size
+        .width;
+    return forward || from == null || window == null || window < from
+        ? way
+        : _CutAway(way);
+  }
 
   @override
   Widget buildPage(
@@ -1093,17 +1165,12 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
       _quiet = false;
     }
     // A quiet menu's first key lights the item the keys stand on (the chosen one, or the first), or the last going
-    // up (Up, End, Shift+Tab), and takes nothing: Enter, Space and Tab light it too, so nothing unseen is ever taken
-    // and Tab never passes over a row it never showed. After that, Tab moves the focus as Flutter's traversal does.
+    // up (Up, End), and takes nothing: Enter and Space light it too, so nothing unseen is ever taken.
     final wasQuiet = _quiet;
     if (_quiet) {
-      final tab = key == LogicalKeyboardKey.tab;
       final up =
-          key == LogicalKeyboardKey.arrowUp ||
-          key == LogicalKeyboardKey.end ||
-          (tab && HardwareKeyboard.instance.isShiftPressed);
+          key == LogicalKeyboardKey.arrowUp || key == LogicalKeyboardKey.end;
       if (up ||
-          tab ||
           key == LogicalKeyboardKey.arrowDown ||
           key == LogicalKeyboardKey.home ||
           key == LogicalKeyboardKey.enter ||
@@ -2302,19 +2369,22 @@ class _ToastHost {
               child: child,
             );
           },
-          child: Padding(
-            padding: EdgeInsets.only(
-              top: view.index == 0 ? 0 : ComicSpace.close,
-            ),
-            child: ComicSnackBar._toasted(
-              Text(toast.message),
-              style: shown.style,
-              title: toast.title == null ? null : Text(toast.title!),
-              tone: shown.tone,
-              actionLabel: toast.actionLabel,
-              onAction: view.runAction,
-              onDismiss: view.dismiss,
-              dismissLabel: shown.dismissLabel,
+          child: _CutAway.toast(
+            view.animation,
+            Padding(
+              padding: EdgeInsets.only(
+                top: view.index == 0 ? 0 : ComicSpace.close,
+              ),
+              child: ComicSnackBar._toasted(
+                Text(toast.message),
+                style: shown.style,
+                title: toast.title == null ? null : Text(toast.title!),
+                tone: shown.tone,
+                actionLabel: toast.actionLabel,
+                onAction: view.runAction,
+                onDismiss: view.dismiss,
+                dismissLabel: shown.dismissLabel,
+              ),
             ),
           ),
         ),
@@ -2340,11 +2410,14 @@ Widget _lineFace(BuildContext context, RawToastDetails view, _ToastLine line) =>
                 scale: .92 + .08 * view.animation.value.clamp(0.0, 1.0),
                 child: face,
               ),
-              child: ComicToast._toasted(
-                Text(view.toast.message),
-                tone: line.tone,
-                icon: line.icon,
-                style: line.style,
+              child: _CutAway.toast(
+                view.animation,
+                ComicToast._toasted(
+                  Text(view.toast.message),
+                  tone: line.tone,
+                  icon: line.icon,
+                  style: line.style,
+                ),
               ),
             ),
           ),

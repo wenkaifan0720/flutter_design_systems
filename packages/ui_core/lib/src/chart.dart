@@ -16,7 +16,7 @@ import 'date_field.dart' show RawTimeOfDay;
 import 'focus_shown.dart';
 import 'internal/announce.dart';
 import 'internal/key_owner.dart';
-import 'internal/range_cursor.dart';
+import 'internal/web_semantics.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'web_semantics_actions.dart';
@@ -655,7 +655,7 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
       focusShownChanged();
     });
     _node.addListener(_focusChanged);
-    RawRangeCursor.ensure();
+    RawWebSemantics.ensure();
     PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
   }
 

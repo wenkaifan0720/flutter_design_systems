@@ -20,6 +20,10 @@
   Tab goes on to it. Before, it left the toolbar.
 - Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
   that were scrolled away.
+- The cross of a tag in a `CyberdeckTagInput` is a button of its own for a screen reader, with a name such as "Remove
+  Work". A finger hits it over 40 x 32 px and a mouse over 24 x 24. It was 14 x 14.
+- Menus, selects, popovers, hover cards, date pickers and split buttons are gone as soon as you close them. They stood
+  there for a quarter of a second.
 
 ## 5.12.0
 

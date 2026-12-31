@@ -12,7 +12,7 @@ import 'focus_shown.dart';
 import 'form_field.dart' show RawInputDecorator;
 import 'haptics.dart';
 import 'internal/key_owner.dart';
-import 'internal/range_cursor.dart';
+import 'internal/web_semantics.dart';
 import 'localizations.dart';
 
 /// Draws a handle for its [states]. It is pressed and dragged while it is
@@ -284,7 +284,7 @@ class _RawValueHandleState extends State<RawValueHandle> {
     });
     _controller.addListener(_changed);
     _sync(null);
-    RawRangeCursor.ensure();
+    RawWebSemantics.ensure();
   }
 
   @override

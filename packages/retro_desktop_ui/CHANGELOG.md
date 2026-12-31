@@ -6,12 +6,15 @@
   don't have to import ui_core for it.
 - A finger or a mouse can push the lever of a `RetroDesktopSwitch` to the other side, also in a `RetroDesktopSwitchRow`.
   Letting go past the middle turns it, and so does a quick push. A tap turns it as before.
+- Escape puts back a row of a `RetroDesktopReorderableListView` that a finger or the mouse holds.
 
 ### Changed
 
 - All texts of Retro Desktop are now in the 30 languages of ui_core, such as "Drop files here", "Earlier tabs" and
   "Priority 2". Some of them were in English in every language. An app needs nothing but
   `RawWidgetsLocalizations.delegates`, and texts you give yourself still come first. It needs ui_core 3.24.0.
+- Tab closes an open `RetroDesktopMenuAnchor` or a `RetroDesktopSelect` and goes on to the next control, and Shift+Tab
+  goes back to the button that opened it. Tab went round in the menu before.
 
 ### Deprecated
 

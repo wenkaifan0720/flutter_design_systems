@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -235,7 +236,23 @@ class _Fluent2MultiSelectState<T> extends State<Fluent2MultiSelect<T>> {
     final large = widget.size == Fluent2MultiSelectSize.large;
     final look = Fluent2StyleOf([widget.style, t.textFieldTheme], const {});
     final type = t.body1.merge(look.textStyle);
-    final vertical = large ? t.spacing.s : t.spacing.sNudge;
+    // With a mouse a small tag is pressed a little above and below it too, in
+    // the space round the tags.
+    final tagLine = math.max(
+      large ? 24.0 : 20.0,
+      MediaQuery.textScalerOf(context).scale(t.caption1.fontSize ?? 12) *
+          (t.caption1.height ?? 1),
+    );
+    final past = Fluent2Layout.padded(context)
+        ? 0.0
+        : math.max(
+            0.0,
+            (Fluent2Layout.minTapTargetOf(context).height - tagLine) / 2,
+          );
+    final vertical = math.max(
+      0.0,
+      (large ? t.spacing.s : t.spacing.sNudge) - past,
+    );
     final gap = large ? t.spacing.sNudge : t.spacing.xs;
     final name = widget.semanticLabel ?? scope?.label;
     final words = Fluent2Localizations.of(context);
@@ -355,22 +372,32 @@ class _Fluent2MultiSelectState<T> extends State<Fluent2MultiSelect<T>> {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           ...tags,
-                          SizedBox(
-                            width: tags.isEmpty
-                                ? room
-                                : (room < 120 ? room : 120),
-                            // Beside tags the words are their own node:
-                            // under a finger as tall as the tags' targets
-                            // (the floor), so the line grows no taller.
-                            height: tags.isEmpty
-                                ? null
-                                : Fluent2Layout.controlExtent(
-                                    context,
-                                    large ? 24 : 20,
-                                  ),
-                            // The whole box is the words' target, not
-                            // only their line.
-                            child: Fluent2EditorTaps(child: field),
+                          // As high for a press as the tags beside it. It
+                          // is always there, so that the entry keeps its
+                          // place and its focus.
+                          RawTapTargetPadding(
+                            minSize: Size(
+                              0,
+                              tags.isEmpty ? 0 : tagLine + 2 * past,
+                            ),
+                            mergeSemantics: false,
+                            child: SizedBox(
+                              width: tags.isEmpty
+                                  ? room
+                                  : (room < 120 ? room : 120),
+                              // Beside tags the words are their own node:
+                              // under a finger as tall as the tags' targets
+                              // (the floor), so the line grows no taller.
+                              height: tags.isEmpty
+                                  ? null
+                                  : Fluent2Layout.controlExtent(
+                                      context,
+                                      large ? 24 : 20,
+                                    ),
+                              // The whole box is the words' target, not
+                              // only their line.
+                              child: Fluent2EditorTaps(child: field),
+                            ),
                           ),
                         ],
                       ),
@@ -425,87 +452,97 @@ class _Tag extends StatelessWidget {
   final bool focused;
   final VoidCallback? onRemove;
 
+  // Round the tag as it is drawn, not round what takes the press.
+  Widget _ringed(Widget tag) => !focused
+      ? tag
+      : Stack(
+          fit: StackFit.passthrough,
+          children: [
+            tag,
+            const Positioned.fill(
+              child: IgnorePointer(child: Fluent2FocusRing()),
+            ),
+          ],
+        );
+
   @override
   Widget build(BuildContext context) {
-    final face = _face(context);
-    if (!focused) return face;
-    return Stack(
-      fit: StackFit.passthrough,
-      children: [
-        face,
-        const Positioned.fill(child: IgnorePointer(child: Fluent2FocusRing())),
-      ],
-    );
-  }
-
-  Widget _face(BuildContext context) {
     final t = context.fluent2Theme;
     final c = t.colors;
     final live = onRemove != null;
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: maxWidth),
-      child: ExcludeFocus(
-        child: Fluent2Pressable(
-          onPressed: onRemove,
-          semanticLabel: removeLabel,
-          ring: false,
-          builder: (context, states) => Container(
-            // Fluent's 24 (20), and taller with a large text size, so the
-            // words are never sliced.
-            constraints: BoxConstraints(minHeight: large ? 24 : 20),
-            padding: const EdgeInsetsDirectional.only(start: _tagStart),
-            decoration: BoxDecoration(
-              color: live ? fluent2Well(t) : fluent2WellDisabled(t),
-              borderRadius: BorderRadius.circular(t.radiusMedium),
-              border: live
-                  ? null
-                  : Border.all(color: fluent2Step(t, c.neutralStrokeDisabled)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Fluent's picker tags are its small (24) and extra-small
-                // (20) Tags: caption1, the words 2 in from each side, their
-                // capitals on the tag's middle (Fluent's 2 of room under
-                // its line box, `primaryText`'s padding, aims at the same).
-                Flexible(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: t.spacing.xxs),
-                    child: fluent2CapCentred(
-                      Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: t.caption1.c(
-                          live
-                              ? c.neutralForeground2
-                              : c.neutralForegroundDisabled,
-                        ),
+    final press = Fluent2Pressable(
+      onPressed: onRemove,
+      semanticLabel: removeLabel,
+      ring: false,
+      builder: (context, states) => _ringed(
+        Container(
+          // Fluent's 24 (20), and taller with a large text size, so the
+          // words are never sliced.
+          constraints: BoxConstraints(minHeight: large ? 24 : 20),
+          padding: const EdgeInsetsDirectional.only(start: _tagStart),
+          decoration: BoxDecoration(
+            color: live ? fluent2Well(t) : fluent2WellDisabled(t),
+            borderRadius: BorderRadius.circular(t.radiusMedium),
+            border: live
+                ? null
+                : Border.all(color: fluent2Step(t, c.neutralStrokeDisabled)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Fluent's picker tags are its small (24) and extra-small
+              // (20) Tags: caption1, the words 2 in from each side, their
+              // capitals on the tag's middle (Fluent's 2 of room under
+              // its line box, `primaryText`'s padding, aims at the same).
+              Flexible(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: t.spacing.xxs),
+                  child: fluent2CapCentred(
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.caption1.c(
+                        live
+                            ? c.neutralForeground2
+                            : c.neutralForegroundDisabled,
                       ),
                     ),
                   ),
                 ),
-                Padding(
-                  padding: EdgeInsetsDirectional.only(
-                    start: t.spacing.xxs,
-                    end: _tagStart,
-                  ),
-                  child: Icon(
-                    large ? Fluent2Icons.dismiss16 : Fluent2Icons.dismiss12,
-                    size: large ? 16 : 12,
-                    color: !live
-                        ? c.neutralForegroundDisabled
-                        : states.press.pick(
-                            c.neutralForeground2,
-                            c.compoundBrandForeground1Hover,
-                            c.compoundBrandForeground1Pressed,
-                          ),
-                  ),
+              ),
+              Padding(
+                padding: EdgeInsetsDirectional.only(
+                  start: t.spacing.xxs,
+                  end: _tagStart,
                 ),
-              ],
-            ),
+                child: Icon(
+                  large ? Fluent2Icons.dismiss16 : Fluent2Icons.dismiss12,
+                  size: large ? 16 : 12,
+                  color: !live
+                      ? c.neutralForegroundDisabled
+                      : states.press.pick(
+                          c.neutralForeground2,
+                          c.compoundBrandForeground1Hover,
+                          c.compoundBrandForeground1Pressed,
+                        ),
+                ),
+              ),
+            ],
           ),
         ),
+      ),
+    );
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      child: ExcludeFocus(
+        // For a finger the pressable has its own room round it.
+        child: Fluent2Layout.padded(context)
+            ? press
+            : RawTapTargetPadding(
+                minSize: Size(0, Fluent2Layout.minTapTargetOf(context).height),
+                child: press,
+              ),
       ),
     );
   }

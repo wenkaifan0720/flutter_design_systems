@@ -9,6 +9,8 @@
 - All texts of Minimal are now in the 30 languages of ui_core, such as "Send message", "Drop files here" and the names
   of the priorities. Some of them were in English in every language. An app needs nothing but
   `RawWidgetsLocalizations.delegates`, and texts you give yourself still come first. It needs ui_core 3.24.0.
+- Tab closes an open `MinimalMenu` or a `MinimalSelect` and goes on to the next control, and Shift+Tab goes back to the
+  button that opened it. Tab went round in the menu before.
 
 ### Fixed
 
@@ -26,6 +28,8 @@
 - In Chinese, Japanese and Korean a screen reader said a count such as "4 of 5" as a place, "the 4th of 5".
 - Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
   that were scrolled away.
+- In a `MinimalMultiSelect` with several lines of tags a finger hits every cross over 40 px of height, as with one line.
+  In the first and the last line it was 36. For this the field has 4 px more space above and below it.
 
 ## 5.9.0
 

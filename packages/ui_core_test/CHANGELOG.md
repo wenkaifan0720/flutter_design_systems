@@ -35,6 +35,13 @@
   and `testTreeLetters` that a letter typed in a tree goes to the row that does.
 - `switch_drag.dart` with `testSwitchDrag` checks that a finger and a mouse push the thumb of a switch, and that a tap
   still turns it. `testSwitchRowDrag` does the same in a row with a switch at its end. They need ui_core 3.24.0.
+- `tag_remove.dart` with `testTagRemove` checks that a finger and a mouse hit the button that removes a tag and don't
+  remove the tag beside it, and that a screen reader says which tag it removes.
+- `closing.dart` with `testClosing` checks that a menu, a popover or a dialog that opens with a movement also closes with
+  one, and that it doesn't stand still before it goes. It needs ui_core 3.24.0.
+- `tag_input.dart` with `testTagInput` checks that a finger and a mouse hit the button that removes a tag and don't
+  remove the tag beside it, and that a screen reader says which tag it removes. It also checks that for a screen reader
+  the text is no higher under several lines of tags than without a tag.
 
 ### Changed
 
@@ -45,6 +52,8 @@
   and the calendar button one by one.
 - `testPageKeyboard` also checks that Tab goes through a long page to its end before it goes to what is below it. If it
   fails, put a `FocusTraversalGroup` with a `RawReadingOrderTraversalPolicy` (ui_core 3.24.0) round the pages of the app.
+- `testRowMoves` also finds a handle in a list whose rows don't make room, and is red where a finger pulls the list out
+  of its place.
 
 ### Fixed
 

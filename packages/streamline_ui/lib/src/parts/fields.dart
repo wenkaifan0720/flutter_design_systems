@@ -379,12 +379,15 @@ class StreamlineTagInput<T extends Object> extends StatelessWidget {
               ),
             );
           },
-          tagBuilder: (context, value, tag) => _Tag(
-            label: displayStringForOption(value),
-            focused: tag.focused,
-            enabled: enabled,
-            onDeleted: tag.onDeleted,
-          ),
+          tagBuilder: (context, value, tag) {
+            final drawn = _Tag(
+              label: displayStringForOption(value),
+              focused: tag.focused,
+              enabled: enabled,
+              onDeleted: tag.onDeleted,
+            );
+            return enabled ? tag.withRemoveTarget(drawn) : drawn;
+          },
           optionBuilder: (context, option, states) => StreamlineMenuItem(
             label: displayStringForOption(option),
             states: states,

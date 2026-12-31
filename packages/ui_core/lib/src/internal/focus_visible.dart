@@ -10,7 +10,7 @@ import 'package:flutter/widgets.dart';
 
 import 'opener_focus.dart';
 import 'quiet_focus.dart';
-import 'range_cursor.dart';
+import 'web_semantics.dart';
 import 'tab_way_out.dart';
 
 /// How a widget got the focus.
@@ -115,7 +115,7 @@ abstract final class RawFocusVisible {
     // or a design system's slider, on the web it lies under the engine's
     // range input: the page takes the rule that shows the part's cursor
     // there as the first part that shows a focus mounts.
-    RawRangeCursor.ensure();
+    RawWebSemantics.ensure();
     // And Tab finds the way out of the app there from its last stop.
     RawTabWayOut.ensure();
     _input(FocusManager.instance);
@@ -139,9 +139,13 @@ abstract final class RawFocusVisible {
       _listeners.remove(listener);
 
   // A key shows the focus, but not one pressed with Control, Alt or Meta (a
-  // shortcut, or a modifier held for a click), as browsers decide.
+  // shortcut, or a modifier held for a click), as browsers decide. Escape
+  // leaves it as it is: whoever closes with it what a press opened isn't
+  // going on with the keyboard yet.
   static bool _key(KeyEvent event) {
-    if (event is KeyUpEvent) return false;
+    if (event is KeyUpEvent || event.logicalKey == LogicalKeyboardKey.escape) {
+      return false;
+    }
     final keys = HardwareKeyboard.instance;
     if (keys.isControlPressed || keys.isAltPressed || keys.isMetaPressed) {
       return false;

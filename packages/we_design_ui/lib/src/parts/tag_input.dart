@@ -208,11 +208,13 @@ class _WeTagInputState<T extends Object> extends State<WeTagInput<T>> {
               onSubmitted: (_) => field.submit(),
             ),
           ),
-          tagBuilder: (context, value, tag) => _tag(
-            context,
-            widget.displayStringForOption(value),
-            focused: tag.focused,
-            onDeleted: tag.onDeleted,
+          tagBuilder: (context, value, tag) => tag.withRemoveTarget(
+            _tag(
+              context,
+              widget.displayStringForOption(value),
+              focused: tag.focused,
+              onDeleted: tag.onDeleted,
+            ),
           ),
           optionBuilder: (context, option, states) => WeMenuRow(
             label: Text(widget.displayStringForOption(option)),

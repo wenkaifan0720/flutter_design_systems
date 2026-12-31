@@ -144,12 +144,15 @@ class _PixelTagInputState<T extends Object> extends State<PixelTagInput<T>> {
           onEditingComplete: field.submit,
           style: widget.style,
         ),
-        tagBuilder: (context, value, tag) => _InputTag(
-          label: show(value),
-          focused: tag.focused,
-          onDeleted: enabled ? tag.onDeleted : null,
-          layers: layers,
-        ),
+        tagBuilder: (context, value, tag) {
+          final drawn = _InputTag(
+            label: show(value),
+            focused: tag.focused,
+            onDeleted: enabled ? tag.onDeleted : null,
+            layers: layers,
+          );
+          return enabled ? tag.withRemoveTarget(drawn) : drawn;
+        },
         optionBuilder: (context, option, states) => PixelMenuRow(
           label: Text(show(option)),
           states: states,
@@ -259,6 +262,8 @@ class _InputTag extends StatelessWidget {
     final delete = onDeleted;
     final ink = delete == null ? c.textFaint : ramp.onFace;
     return RawTapTargetPadding(
+      // The tag's own node says its words and removes it.
+      mergeSemantics: false,
       child: PixelFocusMark(
         shown: focused,
         child: PixelPaint(

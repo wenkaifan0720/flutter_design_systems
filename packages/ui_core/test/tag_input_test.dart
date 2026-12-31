@@ -678,7 +678,7 @@ void main() {
     const roomKey = ValueKey('room');
 
     // A tag input in a field: tags 44 tall, a text line [line] tall, laid
-    // out in a Wrap [pad] in from the field's edges; [floor] the look's
+    // out in a Wrap [pad] in from the field's edges, with [gap] between two lines; [floor] the look's
     // touch target, [lane] the look's own node round the line (as tall as
     // it, more above and below), if any. [lets]: the look has a region that
     // lets a press through round them. [painted]: it paints a box behind them,
@@ -689,6 +689,7 @@ void main() {
       List<String> tags, {
       double line = 24,
       double pad = 12,
+      double gap = 4,
       Size? floor,
       double? lane,
       bool lets = false,
@@ -734,7 +735,7 @@ void main() {
               padding: EdgeInsets.symmetric(horizontal: 8, vertical: pad),
               child: Wrap(
                 spacing: 4,
-                runSpacing: 4,
+                runSpacing: gap,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [...tags, entry],
               ),
@@ -965,6 +966,45 @@ void main() {
       expect(removed, ['Blue']);
       semantics.dispose();
     });
+
+    testWidgets(
+      'under a line of tags the node is as high as the field with one '
+      'line, and at least a touch target',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        for (final (pad, least, over) in const [
+          (4.0, 24.0, 4.0),
+          // A line that is a field of its own, under the tags.
+          (0.0, 24.0, 0.0),
+          // As high as a finger needs, towards the tags too.
+          (4.0, 36.0, 8.0),
+          // Up to the tags at most.
+          (4.0, 48.0, 12.0),
+        ]) {
+          final reason = '$pad round the lines, a target of $least';
+          await pumpField(
+            tester,
+            const ['Red', 'Green'],
+            pad: pad,
+            gap: 12,
+            floor: Size.square(least),
+          );
+          final line = tester.getRect(find.byKey(entryKey));
+          final reach = node(tester);
+          expect(line.top - reach.top, over, reason: reason);
+          expect(reach.bottom, room(tester).bottom, reason: reason);
+          // Without a tag it reaches both edges.
+          await pumpField(
+            tester,
+            const [],
+            pad: pad,
+            floor: Size.square(least),
+          );
+          expect(node(tester).height, room(tester).height, reason: reason);
+        }
+        semantics.dispose();
+      },
+    );
   });
 
   testWidgets('the field\'s node is its frame, not the words or tags beside '
@@ -1042,6 +1082,175 @@ void main() {
     expect(node.rect.height, tester.getSize(find.byKey(room)).height);
     expect(node.label, 'Colours');
     semantics.dispose();
+  });
+
+  group('withRemoveTarget', () {
+    const tags = ['One', 'Two', 'Three'];
+    final removed = <List<String>>[];
+    var hovered = 0, pressed = 0;
+    Future<void> show(
+      WidgetTester tester, {
+      TextDirection direction = TextDirection.ltr,
+      Size? minSize,
+    }) async {
+      removed.clear();
+      hovered = pressed = 0;
+      await tester.pumpWidget(
+        _page(
+          Directionality(
+            textDirection: direction,
+            child: RawTapTargetScope(
+              targets: RawTapTargets.material,
+              child: SizedBox(
+                width: 260,
+                child: RawTagInput<String>(
+                  values: tags,
+                  onChanged: removed.add,
+                  fieldBuilder: (context, field) => EditableText(
+                    controller: field.controller,
+                    focusNode: field.focusNode,
+                    style: const TextStyle(fontSize: 14),
+                    cursorColor: const Color(0xFF000000),
+                    backgroundCursorColor: const Color(0xFF000000),
+                  ),
+                  tagBuilder: (context, value, tag) => tag.withRemoveTarget(
+                    SizedBox(
+                      key: ValueKey(value),
+                      width: 90,
+                      height: 20,
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: MouseRegion(
+                          onEnter: (_) => hovered++,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () {
+                              pressed++;
+                              tag.onDeleted();
+                            },
+                            child: const SizedBox.square(dimension: 14),
+                          ),
+                        ),
+                      ),
+                    ),
+                    minSize: minSize,
+                  ),
+                  optionBuilder: (context, option, states) => Text(option),
+                  surfaceBuilder: (context, list) => list,
+                  layoutBuilder: (context, tags, field) => Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: RawChipGroup(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        ...tags,
+                        SizedBox(width: 220, child: field),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    Rect place(WidgetTester tester, String tag) =>
+        tester.getRect(find.byKey(ValueKey(tag)));
+
+    // The tag that a press at [spot] removes, or null.
+    Future<String?> gone(WidgetTester tester, Offset spot) async {
+      removed.clear();
+      await tester.tapAt(spot);
+      await tester.pump();
+      if (removed.isEmpty) return null;
+      expect(removed, hasLength(1));
+      return tags.singleWhere((tag) => !removed.single.contains(tag));
+    }
+
+    for (final direction in TextDirection.values) {
+      testWidgets('${direction.name}: the end of a tag removes it, and not its '
+          'start', (tester) async {
+        await show(tester, direction: direction);
+        final into = direction == TextDirection.ltr ? -1.0 : 1.0;
+        for (final tag in tags) {
+          final box = place(tester, tag);
+          final end = into < 0 ? box.right : box.left;
+          for (final (way, expected) in [(1, tag), (47, tag), (49, null)]) {
+            expect(
+              await gone(tester, Offset(end + way * into, box.center.dy)),
+              expected,
+              reason: '$way px from the end of $tag',
+            );
+          }
+        }
+      });
+
+      testWidgets('${direction.name}: a press above or below a tag is for the '
+          'nearest one', (tester) async {
+        await show(tester, direction: direction);
+        final into = direction == TextDirection.ltr ? -1.0 : 1.0;
+        final one = place(tester, 'One');
+        final x = (into < 0 ? one.right : one.left) + 20 * into;
+        for (final (y, expected) in [
+          (one.top - 15, null),
+          (one.top - 13, 'One'),
+          (one.bottom + 2, 'One'),
+          // As near to both.
+          (one.bottom + 3, null),
+          (one.bottom + 4, 'Three'),
+          // The text takes the space up to the tags.
+          (place(tester, 'Three').bottom + 1, null),
+        ]) {
+          expect(
+            await gone(tester, Offset(x, y)),
+            expected,
+            reason: '${y - one.top} px from the top of the first tag',
+          );
+        }
+        // Nothing stands below the second one.
+        final two = place(tester, 'Two');
+        final past = (into < 0 ? two.right : two.left) + 20 * into;
+        expect(await gone(tester, Offset(past, two.bottom + 13)), 'Two');
+        expect(await gone(tester, Offset(past, two.bottom + 15)), null);
+      });
+    }
+
+    testWidgets('it takes no space, and minSize sets another size', (
+      tester,
+    ) async {
+      await show(tester, minSize: const Size(40, 24));
+      final one = place(tester, 'One');
+      expect(one.size, const Size(90, 20));
+      expect(place(tester, 'Two').left - one.right, 6);
+      expect(place(tester, 'Three').top - one.bottom, 6);
+      final x = one.right - 20;
+      expect(await gone(tester, Offset(x, one.top - 1)), 'One');
+      expect(await gone(tester, Offset(x, one.top - 3)), null);
+      expect(await gone(tester, one.centerRight - const Offset(41, 0)), null);
+    });
+
+    testWidgets('the button in the tag keeps its press and its hover', (
+      tester,
+    ) async {
+      await show(tester);
+      final button = place(tester, 'One').centerRight - const Offset(7, 0);
+      await tester.tapAt(button);
+      await tester.pump();
+      expect((pressed, removed.length), (1, 1));
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(button);
+      await tester.pump();
+      expect(hovered, 1);
+      expect(
+        RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1),
+        SystemMouseCursors.click,
+      );
+      await mouse.removePointer();
+    });
   });
 
   testWidgets('right to left: Right is back', (tester) async {

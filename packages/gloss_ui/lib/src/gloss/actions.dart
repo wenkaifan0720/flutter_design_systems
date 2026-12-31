@@ -594,6 +594,10 @@ class GlossSplitButton extends StatelessWidget {
     return SizedBox(
       height: height,
       child: RawSplitButton(
+        motion: RawMotion.spring(
+          dampingRatio: theme.motion.panelSpring.dampingRatio,
+          stiffness: theme.motion.panelSpring.stiffness,
+        ),
         label: glossLabelText(label),
         labelWidget: label,
         onPressed: onPressed,
@@ -706,18 +710,21 @@ class GlossSplitButton extends StatelessWidget {
           ]),
           states: states,
         ),
-        surfaceBuilder: (context, info, items) => GlossSurface(
-          decoration: glossPanelDecoration(
-            c,
-            radius: glossCorner(GlossTheme.of(context), RawCorner.medium),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(glossPanelInset),
-            child: IntrinsicWidth(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: items,
+        surfaceBuilder: (context, info, items) => glossPanelArrival(
+          info,
+          GlossSurface(
+            decoration: glossPanelDecoration(
+              c,
+              radius: glossCorner(GlossTheme.of(context), RawCorner.medium),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(glossPanelInset),
+              child: IntrinsicWidth(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: items,
+                ),
               ),
             ),
           ),

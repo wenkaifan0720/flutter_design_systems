@@ -367,6 +367,7 @@ class CyberdeckSplitButton extends StatelessWidget {
     final dir = Directionality.of(context);
     final menu = RawStyleOf([theme.menuStyle], const {});
     return RawSplitButton(
+      motion: RawMotion.none,
       mouseCursor: cyberdeckCursor([
         style,
         theme.splitButtonStyle,
