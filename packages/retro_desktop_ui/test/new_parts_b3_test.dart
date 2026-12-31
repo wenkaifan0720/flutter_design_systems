@@ -7,7 +7,6 @@ import 'package:flutter/rendering.dart' show SemanticsData;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
-import 'package:ui_core_test/ui_core_test.dart';
 
 import 'support/plain_page.dart';
 
@@ -321,9 +320,13 @@ void main() {
           ),
         ),
       );
-      const DesignFieldSemanticsCheck(label: 'Retro Desktop')
-          .check(tester.element(find.byType(RetroDesktopDateTimePicker)))
-          .verify();
+      for (final part in [
+        ...['Month', 'Day', 'Year', 'Hour', 'Minute', 'AM/PM'],
+        'Select date',
+      ]) {
+        // Heard as one, each would have the names of all.
+        expect(_data(tester, part).label, part);
+      }
       handle.dispose();
     });
 
