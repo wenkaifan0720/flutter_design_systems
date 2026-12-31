@@ -101,7 +101,8 @@ class _AuroraSurfaceState extends State<AuroraSurface>
     with SingleTickerProviderStateMixin {
   AuroraMotion? _motion;
   late final Ticker _ticker = createTicker(_tick);
-  Duration _last = Duration.zero;
+  // When it moved last; null once it stands still in sight.
+  Duration? _last;
   AuroraPointer? _pointer;
   bool _moves = false;
   bool _instant = false;
@@ -236,20 +237,23 @@ class _AuroraSurfaceState extends State<AuroraSurface>
       _render?.lightMoved();
       return;
     }
-    if (_ticker.isActive) return;
-    _last = Duration.zero;
-    _ticker.start();
+    if (!_ticker.isActive) _ticker.start();
   }
 
   void _tick(Duration elapsed) {
-    final ms = (elapsed - _last).inMicroseconds / 1000;
-    _last = elapsed;
+    final now = SchedulerBinding.instance.currentFrameTimeStamp;
+    final ms = (now - (_last ?? now)).inMicroseconds / 1000;
+    _last = now;
     final motion = _motion!;
     final box = _render;
     final live = motion.step(ms);
     box?.lightMoved();
     if (live || elapsed == Duration.zero) return;
-    if (!motion.runs || !_moves || !(box?.isInView ?? false)) _ticker.stop();
+    final goesOn = motion.runs && _moves;
+    if (goesOn && (box?.isInView ?? false)) return;
+    _ticker.stop();
+    // Back in sight, it is where it would be.
+    if (!goesOn) _last = null;
   }
 
   void _drift(double ms) {

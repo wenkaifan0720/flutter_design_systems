@@ -91,7 +91,7 @@ class _TermSpringState extends State<TermSpring>
 /// Counts up at a steady pace, as for a blinking cursor.
 ///
 /// It stays at 0 if the device asks for less motion.
-class TermStepper extends StatefulWidget {
+class TermStepper extends StatelessWidget {
   /// Counts while [running].
   const TermStepper({
     super.key,
@@ -110,51 +110,14 @@ class TermStepper extends StatefulWidget {
   final Widget Function(BuildContext context, int step) builder;
 
   @override
-  State<TermStepper> createState() => _TermStepperState();
-}
-
-class _TermStepperState extends State<TermStepper>
-    with SingleTickerProviderStateMixin {
-  late final _ticker = createTicker(_tick);
-  int _step = 0;
-
-  void _tick(Duration elapsed) {
-    final step = elapsed.inMicroseconds ~/ widget.period.inMicroseconds;
-    if (step != _step) setState(() => _step = step);
-  }
-
-  @override
-  void didUpdateWidget(TermStepper oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.period != widget.period) {
-      _ticker.stop();
-      _step = 0;
-    }
-  }
-
-  // Followed in build: iOS's Reduce Motion changing comes as a build alone,
-  // with no didChangeDependencies.
-  void _sync() {
-    final still = rawReduceMotionOf(context);
-    final run =
-        widget.running && !still && TickerMode.valuesOf(context).enabled;
-    if (run && !_ticker.isActive) {
-      _ticker.start();
-    } else if (!run && _ticker.isActive) {
-      _ticker.stop();
-      _step = 0;
-    }
-  }
-
-  @override
-  void dispose() {
-    _ticker.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    _sync();
-    return widget.builder(context, _step);
+    if (!running || rawReduceMotionOf(context)) return builder(context, 0);
+    // A round so long that the steps go on for hours.
+    const steps = 1 << 20;
+    return RawLoopBuilder(
+      time: period * steps,
+      steps: steps,
+      builder: (context, turn, _) => builder(context, (turn * steps).round()),
+    );
   }
 }

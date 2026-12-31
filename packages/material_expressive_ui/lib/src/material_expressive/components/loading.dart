@@ -6,7 +6,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawProgressSemantics;
 
@@ -20,6 +19,7 @@ import '../component_themes.dart';
 import '../elevation.dart';
 import '../strings.dart';
 import '../theme.dart';
+import '../parts/motion/elapsed.dart';
 import '../parts/style_layers.dart';
 
 // ---------------------------------------------------------------------------
@@ -149,15 +149,6 @@ double _settleSeconds(SpringDescription spring) {
   );
 }
 
-/// The time since the animation has started.
-class _TimelineOrigin {
-  Duration? _origin;
-
-  Duration elapsed(Duration ticker) => ticker - (_origin ??= ticker);
-
-  void reset() => _origin = null;
-}
-
 // ---------------------------------------------------------------------------
 // The indicator
 // ---------------------------------------------------------------------------
@@ -171,7 +162,7 @@ class _TimelineOrigin {
 /// ```dart
 /// ExpressiveLoadingIndicator(contained: true, semanticLabel: 'Loading recipes')
 /// ```
-class ExpressiveLoadingIndicator extends StatefulWidget {
+class ExpressiveLoadingIndicator extends StatelessWidget {
   /// An indicator for something that loads. With [progress] it shows how much
   /// is done.
   const ExpressiveLoadingIndicator({
@@ -203,8 +194,81 @@ class ExpressiveLoadingIndicator extends StatefulWidget {
   final String? semanticLabel;
 
   @override
-  State<ExpressiveLoadingIndicator> createState() =>
-      _ExpressiveLoadingIndicatorState();
+  Widget build(BuildContext context) {
+    final t = context.expressiveTheme;
+    final visual = t.loadingIndicatorTheme.layeredUnder(style);
+    const states = <WidgetState>{};
+    final color =
+        visual.foregroundColor?.resolve(states) ??
+        this.color ??
+        t.colors.role(
+          contained
+              ? ExpressiveLoadingIndicatorTokens.containedActiveColor
+              : ExpressiveLoadingIndicatorTokens.activeIndicatorColor,
+        );
+    final spring = ExpressiveMotion.of(context).policy.spatial(
+      dampingRatio: ExpressiveLoadingIndicatorBehavior.morphDampingRatio,
+      stiffness: ExpressiveLoadingIndicatorBehavior.morphStiffness,
+    );
+    final progress = this.progress;
+    Widget drawn(Duration elapsed) => CustomPaint(
+      size: Size(
+        visual.iconSize?.resolve(states) ??
+            t.density.width(ExpressiveLoadingIndicatorTokens.containerWidth),
+        visual.iconSize?.resolve(states) ??
+            t.density.height(ExpressiveLoadingIndicatorTokens.containerHeight),
+      ),
+      painter: _LoadingPainter(
+        elapsed: elapsed,
+        progress: progress?.clamp(0.0, 1.0),
+        color: color,
+        spring: spring,
+      ),
+    );
+    // Its own layer: the morphing shape repaints every frame, its container
+    // never.
+    Widget indicator = RepaintBoundary(
+      child: progress != null || ExpressiveMotion.of(context).reduceMotion
+          ? drawn(Duration.zero)
+          : ExpressiveElapsed(builder: (context, elapsed) => drawn(elapsed)),
+    );
+    // Native loading has no content clip: the morph is the painted shape.
+    // Keep ShapeDecoration's original circle rasterization at the defaults.
+    if (visual.isEmpty) {
+      if (contained) {
+        indicator = DecoratedBox(
+          decoration: ShapeDecoration(
+            color:
+                containerColor ??
+                t.colors.role(
+                  ExpressiveLoadingIndicatorTokens.containedContainerColor,
+                ),
+            shape: t.shapes.of(ExpressiveLoadingIndicatorTokens.containerShape),
+          ),
+          child: indicator,
+        );
+      }
+    } else {
+      indicator = ExpressiveSurface(
+        componentStyle: visual,
+        shape: contained
+            ? t.shapes.of(ExpressiveLoadingIndicatorTokens.containerShape)
+            : t.shapes.none,
+        color: contained
+            ? containerColor ??
+                  t.colors.role(
+                    ExpressiveLoadingIndicatorTokens.containedContainerColor,
+                  )
+            : expressiveTransparent,
+        child: indicator,
+      );
+    }
+    return RawProgressSemantics(
+      semanticLabel: semanticLabel,
+      value: progress,
+      child: indicator,
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -225,143 +289,15 @@ class ExpressiveLoadingIndicator extends StatefulWidget {
   }
 }
 
-class _ExpressiveLoadingIndicatorState extends State<ExpressiveLoadingIndicator>
-    with SingleTickerProviderStateMixin {
-  final ValueNotifier<Duration> _elapsed = ValueNotifier<Duration>(
-    Duration.zero,
-  );
-  final _TimelineOrigin _origin = _TimelineOrigin();
-  Ticker? _ticker;
-
-  /// Whether it stands still because the device reduces motion.
-  bool _still = false;
-
-  /// Whether it has checked that already.
-  bool _followed = false;
-
-  /// Stops the animation when the device reduces motion.
-  void _followReduceMotion() {
-    final still = ExpressiveMotion.of(context).reduceMotion;
-    if (_followed && still == _still) return;
-    _followed = true;
-    _still = still;
-    _sync();
-  }
-
-  void _sync() {
-    final moving = widget.progress == null && !_still;
-    if (moving && _ticker == null) {
-      _origin.reset();
-      _ticker = createTicker(
-        (elapsed) => _elapsed.value = _origin.elapsed(elapsed),
-      )..start();
-    } else if (!moving && _ticker != null) {
-      _ticker!.dispose();
-      _ticker = null;
-      _elapsed.value = Duration.zero;
-    }
-  }
-
-  @override
-  void didUpdateWidget(ExpressiveLoadingIndicator oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _sync();
-  }
-
-  @override
-  void dispose() {
-    _ticker?.dispose();
-    _elapsed.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    _followReduceMotion();
-    final t = context.expressiveTheme;
-    final visual = t.loadingIndicatorTheme.layeredUnder(widget.style);
-    const states = <WidgetState>{};
-    final color =
-        visual.foregroundColor?.resolve(states) ??
-        widget.color ??
-        t.colors.role(
-          widget.contained
-              ? ExpressiveLoadingIndicatorTokens.containedActiveColor
-              : ExpressiveLoadingIndicatorTokens.activeIndicatorColor,
-        );
-    final spring = ExpressiveMotion.of(context).policy.spatial(
-      dampingRatio: ExpressiveLoadingIndicatorBehavior.morphDampingRatio,
-      stiffness: ExpressiveLoadingIndicatorBehavior.morphStiffness,
-    );
-    final progress = widget.progress;
-    // Its own layer: the morphing shape repaints every frame, its container
-    // never.
-    Widget indicator = RepaintBoundary(
-      child: CustomPaint(
-        size: Size(
-          visual.iconSize?.resolve(states) ??
-              t.density.width(ExpressiveLoadingIndicatorTokens.containerWidth),
-          visual.iconSize?.resolve(states) ??
-              t.density.height(
-                ExpressiveLoadingIndicatorTokens.containerHeight,
-              ),
-        ),
-        painter: _LoadingPainter(
-          elapsed: _elapsed,
-          progress: progress?.clamp(0.0, 1.0),
-          color: color,
-          spring: spring,
-        ),
-      ),
-    );
-    // Native loading has no content clip: the morph is the painted shape.
-    // Keep ShapeDecoration's original circle rasterization at the defaults.
-    if (visual.isEmpty) {
-      if (widget.contained) {
-        indicator = DecoratedBox(
-          decoration: ShapeDecoration(
-            color:
-                widget.containerColor ??
-                t.colors.role(
-                  ExpressiveLoadingIndicatorTokens.containedContainerColor,
-                ),
-            shape: t.shapes.of(ExpressiveLoadingIndicatorTokens.containerShape),
-          ),
-          child: indicator,
-        );
-      }
-    } else {
-      indicator = ExpressiveSurface(
-        componentStyle: visual,
-        shape: widget.contained
-            ? t.shapes.of(ExpressiveLoadingIndicatorTokens.containerShape)
-            : t.shapes.none,
-        color: widget.contained
-            ? widget.containerColor ??
-                  t.colors.role(
-                    ExpressiveLoadingIndicatorTokens.containedContainerColor,
-                  )
-            : expressiveTransparent,
-        child: indicator,
-      );
-    }
-    return RawProgressSemantics(
-      semanticLabel: widget.semanticLabel,
-      value: progress,
-      child: indicator,
-    );
-  }
-}
-
 class _LoadingPainter extends CustomPainter {
   _LoadingPainter({
     required this.elapsed,
     required this.progress,
     required this.color,
     required this.spring,
-  }) : super(repaint: elapsed);
+  });
 
-  final ValueListenable<Duration> elapsed;
+  final Duration elapsed;
   final double? progress;
   final Color color;
   final SpringDescription spring;
@@ -379,11 +315,7 @@ class _LoadingPainter extends CustomPainter {
     final double degrees;
     if (p == null) {
       sequence = _Sequence.indeterminate;
-      final cycle = _loadingCycle(
-        elapsed.value,
-        spring,
-        sequence.morphs.length,
-      );
+      final cycle = _loadingCycle(elapsed, spring, sequence.morphs.length);
       morph = sequence.morphs[cycle.index];
       at = cycle.progress;
       degrees = cycle.degrees;
