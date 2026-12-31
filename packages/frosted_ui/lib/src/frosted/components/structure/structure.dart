@@ -955,13 +955,19 @@ class FrostedListTile extends StatelessWidget {
     );
     final action = this.action;
     if (action == null) {
-      return _pressable(t, s, plate, _marked(t, s, plate, rowWith(null)));
+      return _pressable(
+        t,
+        s,
+        plate,
+        _marked(context, t, s, plate, rowWith(null)),
+      );
     }
     // The control stands on the pressed row, which is lit under it, on the
     // one plate under both: never inside the row's merged node.
     return FrostedDim(
       off: !enabled,
       child: _marked(
+        context,
         t,
         s,
         plate,
@@ -1007,6 +1013,7 @@ class FrostedListTile extends StatelessWidget {
 
   /// The [row] on the background of the selected one.
   Widget _marked(
+    BuildContext context,
     FrostedThemeData t,
     FrostedStyleLayers s,
     OutlinedBorder? plate,
@@ -1017,6 +1024,8 @@ class FrostedListTile extends StatelessWidget {
       RawCorner.medium,
       FrostedChromeMetrics.rowMarkRadius,
     );
+    // A card is as white in light mode, so there it is two coats darker.
+    final onCard = s.fill == null && !t.isDark && FrostedOnGlass.of(context);
     // .rows--mark .row.this { margin: 0 -10px; padding: 0 10px;
     // border-radius: 12px; background: rgba(255,255,255,.7); box-shadow:
     // inset 0 0 0 1px var(--line) }
@@ -1034,8 +1043,10 @@ class FrostedListTile extends StatelessWidget {
               FrostedStyleLayers.radiusOf(plate, 0, plateCorner),
             ),
             shape: plate,
-            color: s.fill ?? t.glass.plane.withValues(alpha: _markFill),
-            overlayColor: s.overlay,
+            color: onCard
+                ? t.glass.tint
+                : s.fill ?? t.glass.plane.withValues(alpha: _markFill),
+            overlayColor: s.overlay ?? (onCard ? t.glass.tint : null),
             ring: s.side != null
                 ? null
                 : s.edge ?? frostedLitEdge(t, t.colorScheme.border),
