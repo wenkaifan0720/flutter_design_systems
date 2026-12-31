@@ -100,7 +100,7 @@ EXAMPLES = 8
 FEW = 8
 
 # In how many parts Stint's tests run, those of every edition.
-STINT = 15
+STINT = 12
 
 # A change to one of these can break every package.
 WORKSPACE = re.compile(r'(pubspec\.yaml|analysis_options\.yaml)$')
