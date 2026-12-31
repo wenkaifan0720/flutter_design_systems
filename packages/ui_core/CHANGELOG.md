@@ -75,7 +75,6 @@
   the work is. In a browser it is a progress bar there too. A `RawProgress` has this already.
 - `semanticHint` of `RawProgress` and `RawProgressSemantics` is what a screen reader adds after the name and the
   value, such as "3 files left".
-- `RawRowActions` offers the actions of a row to a screen reader, for a swipe of your own.
 - `RawSelectKeys` gives the button of your own select the keys of a closed select: Down, Up and Alt with Down open the
   list, a letter opens it at the option that starts with it, and Alt with Up chooses the option that has the focus.
 
