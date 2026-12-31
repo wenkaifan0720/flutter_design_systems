@@ -2041,7 +2041,10 @@ class _WordsLayer extends OwnWordsLayer {
   void _draw(ui.SceneBuilder builder) {
     final l = look;
     if (l.share < .002 || rect.isEmpty) return;
-    final program = builder is PageRecorder ? GlassPrograms.of(.words) : null;
+    // They read the blur's program too, and either may come first.
+    final program = builder is PageRecorder && GlassPrograms.ready
+        ? GlassPrograms.of(.words)
+        : null;
     if (builder is! PageRecorder || program == null) return _addPlain(builder);
     final room = (3 * l.blur).ceilToDouble() + 1,
         area = whole.inflate(room),
@@ -2101,9 +2104,11 @@ class _WordsLayer extends OwnWordsLayer {
 
   // Without the shaders the words fade and grow, but don't blur or bend.
   void _addPlain(ui.SceneBuilder builder) {
-    final to = rect.center, from = whole.center - look.shift / look.scale;
+    final to = rect.center,
+        from = whole.center - look.shift / look.scale,
+        alpha = (255 * look.share).round();
+    if (alpha < 255) builder.pushOpacity(alpha).forOneFrame();
     builder
-      ..pushOpacity((255 * look.share).round()).forOneFrame()
       ..pushClipRRect(
         Squircle.edge(RRect.fromRectAndRadius(rect, Radius.circular(radius))),
         clipBehavior: Clip.antiAlias,
@@ -2117,8 +2122,8 @@ class _WordsLayer extends OwnWordsLayer {
     addChildrenToScene(builder);
     builder
       ..pop()
-      ..pop()
       ..pop();
+    if (alpha < 255) builder.pop();
   }
 
   @override
