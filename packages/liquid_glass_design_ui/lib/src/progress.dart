@@ -1328,7 +1328,7 @@ class _GlassMeterState extends State<GlassMeter>
                         DefaultTextStyle.merge(
                           style: TextStyle(
                             fontSize: sizes.words,
-                            height: 1.3,
+                            height: wordsLineHeight,
                             leadingDistribution: TextLeadingDistribution.even,
                             fontWeight: FontWeight.w600,
                             color: pageInk(context).at(dark, strong),

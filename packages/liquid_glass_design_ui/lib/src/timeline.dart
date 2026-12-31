@@ -193,7 +193,7 @@ class _GlassTimelineState extends State<GlassTimeline>
                       DefaultTextStyle.merge(
                         style: TextStyle(
                           fontSize: sizes.words,
-                          height: 1.3,
+                          height: wordsLineHeight,
                           leadingDistribution: TextLeadingDistribution.even,
                           color: ink,
                           fontWeight: (now - i).abs() < .5

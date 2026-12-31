@@ -346,7 +346,7 @@ class _PageState extends State<_Page> {
                         page.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: desk ? 15 : (page.facts == null && page.lead == null ? 22 : 17), height: 1.3, fontWeight: FontWeight.w600),
+                        style: TextStyle(fontSize: desk ? 15 : (page.facts == null && page.lead == null ? 22 : 17), height: 1.29, fontWeight: FontWeight.w600),
                       ),
                     ),
                     if (page.facts ?? page.lead case final said?)

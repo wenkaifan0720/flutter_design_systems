@@ -359,7 +359,7 @@ class _BubbleState extends State<_Bubble>
             child: DefaultTextStyle.merge(
               style: TextStyle(
                 fontSize: Sizes.of(context).words,
-                height: 1.3,
+                height: wordsLineHeight,
                 leadingDistribution: TextLeadingDistribution.even,
                 color: words,
                 decoration: TextDecoration.none,

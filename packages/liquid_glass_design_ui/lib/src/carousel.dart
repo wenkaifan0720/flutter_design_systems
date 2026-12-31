@@ -103,7 +103,7 @@ const _inset = 16.0, _gap = 12.0;
 // The name under a picture.
 TextStyle _name(BuildContext context) => TextStyle(
   fontSize: Sizes.of(context).words,
-  height: 1.3,
+  height: wordsLineHeight,
   leadingDistribution: TextLeadingDistribution.even,
 );
 
