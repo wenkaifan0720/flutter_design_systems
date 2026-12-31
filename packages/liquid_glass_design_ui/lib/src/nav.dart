@@ -1634,8 +1634,8 @@ class _Platter extends StatelessWidget {
 //
 // These go by the finger's way past the top, as iOS's list would have come for it: iOS's gives way less than Flutter's, so the finger's way
 // is turned into iOS's. All of it goes by the list's height: on lists of 956, 874, 1210 and 834 points the refresh starts a fifth of the
-// height down (191, 175, 242 and 167 points; 335, 310, 455 and 290 of finger). The spokes start at the shares below and are full there (each within 11 of 255
-// of an ease in and out).
+// height down (191, 175, 242 and 167 points; 335, 310, 455 and 290 of finger). The spokes start at the shares below and are full as the refresh
+// starts (each within 11 of 255 of an ease in and out).
 const _gapToSpinner = 40.0,
     _spinAcross = 30.0,
     _spokeIn = 5.3,

@@ -21,6 +21,7 @@ import 'ring.dart';
 import 'run.dart';
 import 'shade.dart';
 import 'sizes.dart';
+import 'source.dart' show WordsSource;
 import 'tones.dart';
 import 'whole.dart';
 
@@ -686,8 +687,9 @@ class _GlassButtonState extends State<GlassButton>
             to: held ? .3 + .09 * dark : 1,
             seconds: held || Moves.of(context) == Moves.none ? 0 : .5,
             curve: const _LetGo(),
-            builder: (context, there, child) =>
-                Strength(strength: there, child: child),
+            builder: (context, there, child) => WordsSource(
+              child: Strength(strength: there, child: child),
+            ),
             child: DefaultTextStyle.merge(
               style: TextStyle(
                 fontSize: size.text,

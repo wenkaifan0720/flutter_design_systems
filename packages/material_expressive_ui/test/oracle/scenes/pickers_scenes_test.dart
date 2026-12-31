@@ -2,6 +2,7 @@
 /// keyboard entry. Fixed dates make the calendar captures repeatable.
 library;
 
+import 'package:flutter_test/flutter_test.dart' show addTearDown;
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 import '../harness/oracle.dart';
@@ -19,11 +20,15 @@ ExpressiveTimePickerController _time(
   int hour,
   int minute, {
   bool is24Hour = false,
-}) => ExpressiveTimePickerController(
-  hour: hour,
-  minute: minute,
-  is24Hour: is24Hour,
-);
+}) {
+  final controller = ExpressiveTimePickerController(
+    hour: hour,
+    minute: minute,
+    is24Hour: is24Hour,
+  );
+  addTearDown(controller.dispose);
+  return controller;
+}
 
 final OracleGroup pickersScenes = OracleGroup(
   id: 'pickers',

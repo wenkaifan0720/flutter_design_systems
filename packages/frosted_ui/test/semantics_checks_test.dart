@@ -18,7 +18,9 @@ Future<void> _shelf(WidgetTester t, double width) async {
   t.view.physicalSize = Size(width, width < 600 ? 844 : 900);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
-  await t.pumpWidget(KeyedSubtree(key: UniqueKey(), child: ShelfApp()));
+  final app = ShelfApp();
+  addTearDown(app.library.dispose);
+  await t.pumpWidget(KeyedSubtree(key: UniqueKey(), child: app));
   await t.pumpAndSettle();
 }
 

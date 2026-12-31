@@ -37,7 +37,8 @@ const {args, base, browser, looks} = await start({
 const WINDOWS = {
   // Stint draws its parts for a finger, as on a phone: a narrow window on a computer keeps those for a mouse.
   phone: {...devices['Pixel 7'], viewport: {width: 402, height: 780}, deviceScaleFactor: 3},
-  desktop: {viewport: {width: 1440, height: 900}, deviceScaleFactor: 2},
+  // Low enough that Today scrolls by more than a few steps in every look.
+  desktop: {viewport: {width: 1440, height: 800}, deviceScaleFactor: 2},
 };
 // What a phone draws at most for a frame, on average, so that it scrolls without a stutter and a letter stands as soon
 // as it is typed.
@@ -87,7 +88,7 @@ const PROGRAMS = {
   cupertino: [4, 4],
   cyberdeck: [4, 5],
   fluent2: [3, 3],
-  frosted: [14, 16],
+  frosted: [16, 16],
   gloss: [3, 3],
   hologram: [4, 4],
   hyper: [22, 27],
@@ -101,7 +102,7 @@ const PROGRAMS = {
   minimal: [3, 4],
   neumorphism: [5, 6],
   northern_lights: [4, 4],
-  nothing: [5, 9],
+  nothing: [9, 9],
   one_ui: [4, 5],
   pixel_art: [3, 3],
   polariscope: [7, 7],

@@ -16,6 +16,35 @@ void main() {
     skip: kIsWasm, // which shows glass
   );
 
+  testWidgets(
+    'an app that shows no glass can wait for it in the body of its test',
+    (t) async => loadGlass(),
+    skip: kIsWasm,
+    timeout: const Timeout(Duration(seconds: 20)),
+  );
+
+  testWidgets('an app with glass that is seen once leaves no timer behind', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      const GlassApp(glassWithoutWasm: true, home: Text('Hello')),
+    );
+    expect(find.text('Hello'), findsOneWidget);
+  });
+
+  testWidgets('one that shows glass waits for its shaders for three seconds', (
+    t,
+  ) async {
+    await t.runAsync(() async {
+      final clock = Stopwatch()..start();
+      await loadGlass(glassWithoutWasm: true)
+          .timeout(const Duration(seconds: 10));
+      expect(clock.elapsed.inMilliseconds, inInclusiveRange(2900, 6000));
+    });
+    await t.pumpWidget(const GlassApp(home: Text('Hello')));
+    expect(t.binding.sendFramesToEngine, isTrue, reason: 'and no longer');
+  });
+
   testWidgets('an app with glass comes to rest, and leaves nothing behind', (
     t,
   ) async {

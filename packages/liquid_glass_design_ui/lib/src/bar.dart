@@ -1829,13 +1829,13 @@ class _LiftState extends State<_Lift> {
   // The child lies on its place's top left corner, which does not hang on the place's size (a follower anchored to the place's end would
   // keep the size it had when it was last painted). Until its place has its size it is not shown.
   @override
-  Widget build(BuildContext context) => OverlayPortal(
+  Widget build(BuildContext context) => OverlayPortal.overlayChildLayoutBuilder(
     controller: _shown,
-    overlayChildBuilder: (context) => Align(
+    overlayChildBuilder: (context, place) => Align(
       alignment: Alignment.topLeft,
-      child: CompositedTransformFollower(
+      child: _Follows(
         link: _link,
-        showWhenUnlinked: false,
+        to: place.childPaintTransform,
         child: Visibility.maintain(
           visible: _size != Size.zero,
           child: _Measured(
@@ -1851,6 +1851,67 @@ class _LiftState extends State<_Lift> {
       child: SizedBox.fromSize(size: _size),
     ),
   );
+}
+
+// Paints its child where [link] is, and not at all while that isn't painted, as a [CompositedTransformFollower] does. That one knows only
+// once it has been painted where its child lies, and a menu or a popover that opens out of the child must know it in the layout: here it is
+// said, by [to].
+class _Follows extends SingleChildRenderObjectWidget {
+  const _Follows({required this.link, required this.to, super.child});
+
+  final LayerLink link;
+  final Matrix4 to;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderFollows(link, to);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderFollows renderObject) =>
+      renderObject.to = to;
+}
+
+class _RenderFollows extends RenderProxyBox {
+  _RenderFollows(this.link, this._to);
+
+  final LayerLink link;
+
+  Matrix4 _to;
+  set to(Matrix4 value) {
+    if (value == _to) return;
+    _to = value;
+    // The layer goes with the place by itself.
+    markNeedsSemanticsUpdate();
+  }
+
+  @override
+  bool get alwaysNeedsCompositing => true;
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) =>
+      transform.multiply(_to);
+
+  // It lies elsewhere than its own box.
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
+      link.leader != null &&
+      result.addWithPaintTransform(
+        transform: _to,
+        position: position,
+        hitTest: (result, at) => super.hitTest(result, position: at),
+      );
+
+  @override
+  void paint(PaintingContext context, Offset offset) => context.pushLayer(
+    layer ??= FollowerLayer(link: link, showWhenUnlinked: false),
+    super.paint,
+    Offset.zero,
+    // Where it ends up isn't known here.
+    childPaintBounds: Rect.largest,
+  );
+
+  @override
+  FollowerLayer? get layer => super.layer as FollowerLayer?;
 }
 
 class _Measured extends SingleChildRenderObjectWidget {

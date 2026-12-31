@@ -26,6 +26,7 @@ import 'ground.dart';
 import 'laws.dart';
 import 'motion.dart';
 import 'over_all.dart';
+import 'passage.dart' show GoesWith;
 import 'resize.dart';
 import 'return_presses.dart';
 import 'run.dart';
@@ -600,7 +601,12 @@ class _GlassPopoverState extends State<GlassPopover>
           Positioned.fromRect(
             rect: (_inset - overlayOrigin(context)) & info.maxSize,
             child: _flows
-                ? _poured(context)
+                ? GoesWith(
+                    motion: _flow!,
+                    piece: () => widget.open ? null : _source,
+                    from: () => _flow!.from.topLeft,
+                    child: _poured(context),
+                  )
                 : PopoverPlace(
                     motion: _motion,
                     tail: _tail,
