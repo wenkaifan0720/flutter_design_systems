@@ -153,6 +153,122 @@ void main() {
     );
     semantics.dispose();
   });
+
+  group('a double click on the divider', () {
+    double width(WidgetTester tester) => tester.getSize(find.byKey(_a)).width;
+
+    Future<void> drag(WidgetTester tester, double by) async {
+      await tester.dragFrom(
+        tester.getCenter(find.bySemanticsLabel('Resize')),
+        Offset(by, 0),
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    var clock = Duration.zero;
+
+    Future<void> clicks(
+      WidgetTester tester, {
+      PointerDeviceKind kind = PointerDeviceKind.mouse,
+      int count = 2,
+      Duration between = const Duration(milliseconds: 100),
+    }) async {
+      final at = tester.getCenter(find.bySemanticsLabel('Resize'));
+      for (var i = 0; i < count; i++) {
+        final pointer = await tester.createGesture(kind: kind);
+        clock += between;
+        await pointer.down(at, timeStamp: clock);
+        await pointer.up(timeStamp: clock + const Duration(milliseconds: 40));
+        await tester.pump();
+      }
+      clock += const Duration(seconds: 2);
+    }
+
+    testWidgets('puts it back where it was at first', (tester) async {
+      final seen = <double>[];
+      await tester.pumpWidget(_split(onChanged: seen.add));
+      await drag(tester, 90);
+      final dragged = width(tester);
+      expect(dragged, greaterThan(250));
+      await clicks(tester, count: 1);
+      expect(width(tester), dragged, reason: 'one click');
+      await tester.pump(const Duration(seconds: 1));
+      await clicks(tester, between: const Duration(milliseconds: 600));
+      expect(width(tester), dragged, reason: 'two slow ones');
+      await tester.pump(const Duration(seconds: 1));
+      await clicks(tester);
+      expect(width(tester), 200);
+      expect(seen.last, 0.5);
+      final told = seen.length;
+      await tester.pump(const Duration(seconds: 1));
+      await clicks(tester);
+      expect(seen, hasLength(told), reason: 'it is there already');
+    });
+
+    testWidgets('does so after Enter too, which then closes it again', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_split());
+      await _press(tester, LogicalKeyboardKey.tab);
+      await _press(tester, LogicalKeyboardKey.enter);
+      expect(width(tester), 100);
+      await clicks(tester);
+      expect(width(tester), 200);
+      await _press(tester, LogicalKeyboardKey.enter);
+      expect(width(tester), 100);
+    });
+
+    testWidgets('goes back to the share that the app gave at first', (
+      tester,
+    ) async {
+      var share = 0.4;
+      await tester.pumpWidget(
+        harness(
+          StatefulBuilder(
+            builder: (context, setState) => Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 401,
+                height: 401,
+                child: RawSplitView(
+                  fraction: share,
+                  onChanged: (to) => setState(() => share = to),
+                  first: const ColoredBox(key: _a, color: Color(0xFFEEEEEE)),
+                  second: const ColoredBox(key: _b, color: Color(0xFFDDDDDD)),
+                  dividerBuilder: (context, states, axis) =>
+                      const ColoredBox(color: Color(0xFF000000)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await drag(tester, 90);
+      expect(share, greaterThan(0.5));
+      await clicks(tester);
+      expect(share, 0.4);
+    });
+
+    testWidgets('is none by a finger, or by two short drags', (tester) async {
+      await tester.pumpWidget(_split());
+      await drag(tester, 90);
+      final dragged = width(tester);
+      await clicks(tester, kind: PointerDeviceKind.touch);
+      expect(width(tester), dragged);
+      await tester.pump(const Duration(seconds: 1));
+      for (var i = 0; i < 2; i++) {
+        await tester.dragFrom(
+          tester.getCenter(find.bySemanticsLabel('Resize')),
+          const Offset(6, 0),
+          kind: PointerDeviceKind.mouse,
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(width(tester), greaterThan(dragged));
+    });
+  });
+
   testWidgets('a mouse drag holds the resize cursor wherever a quick hand '
       'takes the pointer, until it lets go', (tester) async {
     await tester.pumpWidget(_split());

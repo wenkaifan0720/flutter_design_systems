@@ -11,6 +11,7 @@ import 'anchored_overlay.dart';
 import 'combobox.dart' show RawOptionBuilder;
 import 'form_field.dart' show RawFormField;
 import 'internal/key_owner.dart';
+import 'internal/page_of_rows.dart';
 import 'internal/route_requests.dart';
 import 'internal/surface_focus.dart';
 import 'menu_row.dart';
@@ -102,8 +103,8 @@ class RawSelectMenu<T extends Object> {
   /// [RawSelect.optionBuilder], with `spacing` between them and `padding` round
   /// them.
   ///
-  /// The keyboard works in it: the arrow keys, Home and End, typed letters,
-  /// Enter and Space.
+  /// The keyboard works in it: the arrow keys, Page Up and Page Down, Home and
+  /// End, typed letters, Enter and Space.
   final Widget Function(
     BuildContext context, {
     EdgeInsetsGeometry padding,
@@ -896,6 +897,20 @@ class _RawSelectListState<T extends Object> extends State<_RawSelectList<T>> {
       to = at < 0 ? _start(1) : _next(at, 1);
     } else if (key == LogicalKeyboardKey.arrowUp) {
       to = at < 0 ? _start(-1) : _next(at, -1);
+    } else if (key == LogicalKeyboardKey.pageDown ||
+        key == LogicalKeyboardKey.pageUp) {
+      final by = key == LogicalKeyboardKey.pageDown ? 1 : -1;
+      final page = pageOfRows([
+        for (final node in _nodes) node.context?.findRenderObject(),
+      ]);
+      to = at < 0
+          ? _start(by)
+          : rowAPageOn(
+              at,
+              by * page,
+              count: n,
+              isEnabled: (i) => widget.isEnabled(options[i]),
+            );
     } else if (key == LogicalKeyboardKey.home) {
       to = _next(-1, 1);
     } else if (key == LogicalKeyboardKey.end) {

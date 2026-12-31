@@ -17,6 +17,19 @@ bool get isShortcutHeld {
   return keys.isControlPressed || keys.isMetaPressed || keys.isAltPressed;
 }
 
+/// Whether [event] presses the key that opens a context menu: the Menu key, or
+/// Shift with F10.
+bool opensContextMenu(KeyEvent event) {
+  if (event is! KeyDownEvent) return false;
+  if (event.logicalKey == LogicalKeyboardKey.contextMenu) return true;
+  final keys = HardwareKeyboard.instance;
+  return event.logicalKey == LogicalKeyboardKey.f10 &&
+      keys.isShiftPressed &&
+      !keys.isControlPressed &&
+      !keys.isAltPressed &&
+      !keys.isMetaPressed;
+}
+
 /// Whether a text field has the focus.
 bool get isTextFocused =>
     FocusManager.instance.primaryFocus?.context

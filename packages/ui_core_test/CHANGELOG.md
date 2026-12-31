@@ -48,6 +48,15 @@
 - `testEscapeClearsSearch` in `escape.dart` checks that Escape clears a search field, which keeps the focus, and closes
   the dialog round it only when there is nothing to clear. It needs ui_core 3.24.0.
 - `testSliderEscape` in `slider_keys.dart` checks that Escape takes back the drag of a slider. It needs ui_core 3.24.0.
+- `month_swipe.dart` with `testMonthSwipe` checks that a finger's throw turns the month of a calendar, in both text
+  directions, and that a short pull or a mouse doesn't. It also checks that Page Down and Page Up turn the month. It
+  needs ui_core 3.24.0.
+- `field_menu.dart` with `testFieldMenu` checks that a right click opens the menu of a text field, and that on Windows the
+  Menu key and Shift with F10 do, where the arrow keys and Enter choose and Escape leaves the selection. It needs ui_core
+  3.24.0.
+- `table_rows.dart` with `testTableRows` checks that a click with Shift, Control or Command chooses rows in a data table,
+  and that Page Up, Page Down, Home and End move the focus in a long one, with the focused row in view. It needs ui_core
+  3.24.0.
 
 ### Changed
 

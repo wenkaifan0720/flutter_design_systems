@@ -59,6 +59,18 @@
 - `RawDragEscape` round a slider or a dial of your own: Escape during a drag puts back the value from before it.
 - `RawPalette.seriesColor` gives the colours for the series of a chart: one that is nearly the same as another before it
   is darker or lighter, also when there are more series than colours.
+- The Menu key, or Shift with F10, opens the menu of a `RawTextField` at the caret or the selected text, with its first
+  command highlighted. The arrow keys, Home, End and a typed letter move the highlight, Enter or Space chooses, and
+  Escape closes the menu and leaves the selection as it was. The focus stays in the field all the time. A menu of your
+  own has this too: a `RawButton` in it takes part by itself, and any other control with a `RawTextSelectionMenuControl`
+  round it. A Mac has no such key, and a browser that shows its own menu keeps it. In a `RawOtpField` the key offers
+  Paste.
+- Page Up and Page Down go through the options of a `RawSelect`, the commands of a `RawCommandPalette` and the rows of a
+  `RawDataTable`: as many on as can be seen, less one.
+- Home and End move the focus to the first and the last row of a `RawAnimatedRows` and of a `RawReorderableList`, and
+  scroll it into view, while the focus is in one of its rows. A text field in a row keeps both keys. On a Mac and an iPad
+  they scroll, as they do there. No other list has this: in a plain or a grouped list they scroll the page.
+- A double click on the divider of a `RawSplitView` puts it back where it was at first. Two taps with a finger don't.
 
 ### Changed
 
@@ -85,6 +97,8 @@
   the option that has the focus.
 - Escape while you drag a `RawSlider` or a `RawRangeSlider` puts it back where the drag began: `onChanged` hears that
   value and `onChangeEnd` is called once.
+- In the list of a `RawCombobox`, a `RawTagInput` and a `RawMentions` Page Up and Page Down go as many options on as can
+  be seen, less one. They always went four on.
 
 ### Fixed
 
@@ -123,6 +137,8 @@
   smallest tap target inside a `RawInputDecorator`.
 - A screen reader hears a toast that is shown as a row of a held menu is chosen, such as "Moved. Undo". It was on the
   screen, but the reader never found it.
+- In a `RawDataTable` the arrow keys, Home and End scroll to the row they go to. In a table higher than the window the
+  focus went out of sight.
 
 ## 3.23.0
 

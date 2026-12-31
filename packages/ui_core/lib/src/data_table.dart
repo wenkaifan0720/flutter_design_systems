@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'disclosure.dart';
 import 'internal/in_view.dart';
 import 'internal/key_owner.dart';
+import 'internal/page_of_rows.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart';
@@ -673,7 +674,8 @@ class _RawDataTableState<R> extends State<RawDataTable<R>> {
     if (_nodes.isEmpty) return;
     final i = to.clamp(0, _nodes.length - 1);
     setState(() => _current = i);
-    _nodes[i].requestFocus();
+    final node = _nodes[i]..requestFocus();
+    if (node.context case final row?) showRow(row);
   }
 
   // Whether the keys are the rows', and not those of something in a detail.
@@ -712,6 +714,12 @@ class _RawDataTableState<R> extends State<RawDataTable<R>> {
       _move(_current + 1);
     } else if (key == LogicalKeyboardKey.arrowUp) {
       _move(_current - 1);
+    } else if (key == LogicalKeyboardKey.pageDown ||
+        key == LogicalKeyboardKey.pageUp) {
+      final page = pageOfRows([
+        for (final node in _nodes) node.context?.findRenderObject(),
+      ]);
+      _move(_current + (key == LogicalKeyboardKey.pageDown ? page : -page));
     } else if (key == LogicalKeyboardKey.home) {
       _move(0);
     } else if (key == LogicalKeyboardKey.end) {

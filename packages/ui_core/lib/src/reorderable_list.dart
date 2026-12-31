@@ -13,6 +13,7 @@ import 'focus_shown.dart';
 import 'internal/announce.dart';
 import 'internal/cancel_key.dart';
 import 'internal/row_actions.dart';
+import 'internal/row_ends.dart';
 import 'localizations.dart';
 import 'pressable.dart';
 import 'web_semantics_actions.dart';
@@ -476,6 +477,32 @@ class _RawReorderableListState<T extends Object>
     });
   }
 
+  // The rows far out of sight are not there yet: a jump to that end of the list
+  // brings them, in more than one frame where they differ in height.
+  bool _toEnd({required bool last}) {
+    if (widget.items.isEmpty) return false;
+    void seek([int frames = 10]) {
+      if (!mounted || widget.items.isEmpty) return;
+      final items = widget.items;
+      final row = _groups[_keyOf(last ? items.last : items.first)];
+      if (row?.context?.mounted ?? false) {
+        focusRow(row!);
+        return;
+      }
+      final list = [
+        for (final group in _groups.values)
+          if (group.context case final row? when row.mounted)
+            Scrollable.maybeOf(row)?.position,
+      ].nonNulls.firstOrNull;
+      if (list == null || frames == 0) return;
+      list.jumpTo(last ? list.maxScrollExtent : list.minScrollExtent);
+      WidgetsBinding.instance.addPostFrameCallback((_) => seek(frames - 1));
+    }
+
+    seek();
+    return true;
+  }
+
   // Moves the item keyed [key] by [by], from where it is now.
   void _moveBy(Object key, int by, {bool refocus = false}) {
     final from = _items.indexWhere((i) => _keyOf(i) == key);
@@ -714,7 +741,7 @@ class _RawReorderableListState<T extends Object>
     }
     return _ReorderDragging(
       notifier: _dragging,
-      child: _listCursor(_list(context)),
+      child: _listCursor(RowEnds(toEnd: _toEnd, child: _list(context))),
     );
   }
 

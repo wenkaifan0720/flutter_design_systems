@@ -33,7 +33,7 @@
 library;
 
 import 'dart:async';
-import 'dart:ui' show PointerDeviceKind, Tristate;
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';

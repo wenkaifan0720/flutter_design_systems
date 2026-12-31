@@ -104,6 +104,7 @@ class ExpressiveTextContextMenu extends StatelessWidget {
                   _entry(
                     context,
                     onPressed: item.onPressed,
+                    ring: const StadiumBorder(),
                     padding: const EdgeInsets.symmetric(horizontal: _barGap),
                     alignment: Alignment.center,
                     child: Text(item.label, style: words, maxLines: 1),
@@ -114,11 +115,12 @@ class ExpressiveTextContextMenu extends StatelessWidget {
         ),
       );
     }
+    final corners = t.shapes.of(ExpressiveMenuTokens.containerShape);
     return SizedBox(
       width: _cardWidth,
       child: _surface(
         context,
-        shape: t.shapes.of(ExpressiveMenuTokens.containerShape),
+        shape: corners,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -127,6 +129,7 @@ class ExpressiveTextContextMenu extends StatelessWidget {
               _entry(
                 context,
                 onPressed: item.onPressed,
+                ring: corners,
                 height: _rowHeight,
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 3),
                 alignment: AlignmentDirectional.centerStart,
@@ -156,32 +159,45 @@ class ExpressiveTextContextMenu extends StatelessWidget {
   );
 
   // One entry: a square pressable as wide as its words (or the card), its
-  // ripple and state layers in `onSurface`, clipped by the menu's corners.
+  // ripple and state layers in `onSurface`, clipped by the menu's corners. The
+  // focus shows as a [ring] inside it, which keeps clear of those corners.
   static Widget _entry(
     BuildContext context, {
     required VoidCallback? onPressed,
+    required OutlinedBorder ring,
+    String? semanticLabel,
     required EdgeInsetsGeometry padding,
     required AlignmentGeometry alignment,
     required Widget child,
     double? height,
   }) {
     final c = ExpressiveTheme.of(context).colors;
-    return ExpressivePressable(
-      shapes: const ExpressivePressShapes.all(RoundedRectangleBorder()),
-      motion: ExpressiveMotionKey.fastSpatial,
-      color: const Color(0x00000000),
-      contentColor: c.onSurface,
+    return RawTextSelectionMenuControl(
       onPressed: onPressed,
-      mouseCursor: SystemMouseCursors.basic,
-      minimumInteractiveSize: false,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minWidth: 48,
-          minHeight: height ?? _barHeight,
-        ),
-        child: Padding(
-          padding: padding,
-          child: Align(widthFactor: 1, alignment: alignment, child: child),
+      semanticLabel: semanticLabel,
+      builder: (context, highlighted) => _KeyFocus(
+        focused: highlighted,
+        builder: (context, states) => ExpressivePressable(
+          shapes: const ExpressivePressShapes.all(RoundedRectangleBorder()),
+          motion: ExpressiveMotionKey.fastSpatial,
+          color: const Color(0x00000000),
+          contentColor: c.onSurface,
+          onPressed: onPressed,
+          statesController: states,
+          focusInward: true,
+          focusShape: ring,
+          mouseCursor: SystemMouseCursors.basic,
+          minimumInteractiveSize: false,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: 48,
+              minHeight: height ?? _barHeight,
+            ),
+            child: Padding(
+              padding: padding,
+              child: Align(widthFactor: 1, alignment: alignment, child: child),
+            ),
+          ),
         ),
       ),
     );
@@ -196,13 +212,16 @@ class ExpressiveTextContextMenu extends StatelessWidget {
   }) {
     final words = RawWidgetsLocalizations.of(context);
     final c = ExpressiveTheme.of(context).colors;
+    final label = forward ? words.nextPageTooltip : words.previousPageTooltip;
     return Semantics(
       button: true,
-      label: forward ? words.nextPageTooltip : words.previousPageTooltip,
+      label: label,
       excludeSemantics: true,
       child: _entry(
         context,
         onPressed: onPressed,
+        ring: const StadiumBorder(),
+        semanticLabel: label,
         padding: EdgeInsets.zero,
         alignment: Alignment.center,
         child: ExpressiveGlyph(
@@ -223,6 +242,42 @@ class ExpressiveTextContextMenu extends StatelessWidget {
       )
       ..add(IntProperty('buttonItems', buttonItems.length));
   }
+}
+
+// The states of an entry, as focused while the menu's keys are at it: the focus
+// itself stays in the field.
+class _KeyFocus extends StatefulWidget {
+  const _KeyFocus({required this.focused, required this.builder});
+
+  final bool focused;
+  final Widget Function(BuildContext context, WidgetStatesController states)
+  builder;
+
+  @override
+  State<_KeyFocus> createState() => _KeyFocusState();
+}
+
+class _KeyFocusState extends State<_KeyFocus> {
+  final WidgetStatesController _states = WidgetStatesController();
+
+  @override
+  void didUpdateWidget(_KeyFocus oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.focused == widget.focused) return;
+    // What listens rebuilds, which it can't do while this one is built.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _states.update(WidgetState.focused, widget.focused);
+    });
+  }
+
+  @override
+  void dispose() {
+    _states.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _states);
 }
 
 /// The handles at the ends of selected text, on a phone or a tablet.

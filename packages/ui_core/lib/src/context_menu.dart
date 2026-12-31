@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 import 'anchored_overlay.dart';
 import 'haptics.dart';
 import 'internal/browser_menu.dart';
+import 'internal/key_owner.dart';
 import 'internal/menu_items.dart';
 import 'internal/surface_focus.dart';
 import 'localizations.dart';
@@ -403,18 +404,7 @@ class _RawContextMenuState extends State<RawContextMenu> {
   }
 
   KeyEventResult _key(FocusNode node, KeyEvent event) {
-    if (!_enabled || event is! KeyDownEvent) return KeyEventResult.ignored;
-    final keys = HardwareKeyboard.instance;
-    final key = event.logicalKey;
-    final shiftF10 =
-        key == LogicalKeyboardKey.f10 &&
-        keys.isShiftPressed &&
-        !keys.isControlPressed &&
-        !keys.isAltPressed &&
-        !keys.isMetaPressed;
-    if (key != LogicalKeyboardKey.contextMenu && !shiftF10) {
-      return KeyEventResult.ignored;
-    }
+    if (!_enabled || !opensContextMenu(event)) return KeyEventResult.ignored;
     final box = _box;
     if (box == null) return KeyEventResult.ignored;
     _openAt(_focusedCorner(box));

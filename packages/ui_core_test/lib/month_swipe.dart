@@ -1,4 +1,4 @@
-/// Tests that a finger turns the month of a design system's calendar.
+/// Tests that a finger, Page Up and Page Down turn the month of a design system's calendar.
 ///
 /// ```dart
 /// testMonthSwipe(
@@ -13,12 +13,14 @@ library;
 
 import 'dart:ui' show PointerDeviceKind;
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart' show RawCalendarDatePicker;
 
 /// Tests that a finger's throw over the days shows the next month and back, right to left the other way round, that a
-/// short slow pull comes back, and that a mouse pulls nothing.
+/// short slow pull comes back, and that a mouse pulls nothing. Page Down and Page Up must turn the month too, once Tab has
+/// reached the days.
 ///
 /// [app] puts a home page in the design system's app. [calendar] builds a calendar with a month before and after the
 /// one it opens on.
@@ -26,6 +28,37 @@ void testMonthSwipe({
   required Widget Function(Widget home) app,
   required ValueGetter<Widget> calendar,
 }) {
+  testWidgets('Page Down and Page Up turn the month', (tester) async {
+    await tester.pumpWidget(
+      app(
+        Align(
+          alignment: Alignment.topCenter,
+          child: SingleChildScrollView(child: calendar()),
+        ),
+      ),
+    );
+    await _rest(tester);
+    DateTime month() => tester
+        .widget<RawCalendarDatePicker>(find.byType(RawCalendarDatePicker))
+        .controller
+        .month;
+    final first = month();
+    // The arrows and the month may come before the days.
+    for (var i = 0; i < 8 && month() == first; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+      await _rest(tester);
+    }
+    expect(
+      month(),
+      DateTime(first.year, first.month + 1),
+      reason: 'Page Down did not turn it.',
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);
+    await _rest(tester);
+    expect(month(), first, reason: 'Page Up did not turn it back.');
+  });
+
   for (final direction in TextDirection.values) {
     final rtl = direction == TextDirection.rtl;
     testWidgets('a finger turns the month${rtl ? ', right to left' : ''}', (

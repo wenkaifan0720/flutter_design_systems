@@ -49,6 +49,8 @@
 - No two slices of an `ExpressivePieChart` or parts of an `ExpressiveMeter` have the same colour, or nearly, in any
   scheme. In a quiet one all five could be nearly the same brown. One that is like another is darker or lighter now,
   also when there are more than the scheme has colours. It needs ui_core 3.24.0.
+- The arrow keys and Enter choose in the menu of a text field that the Menu key opened, and the entry they are at has the
+  focus ring.
 
 ## 5.7.0
 

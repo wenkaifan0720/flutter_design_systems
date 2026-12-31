@@ -405,6 +405,16 @@ final Map<String, DocExample> _examples = {
         ),
     ],
   ),
+  'RawTextSelectionMenuControl': (context) {
+    void copy() {}
+    return RawTextSelectionMenuControl(
+      onPressed: copy,
+      builder: (context, highlighted) => GestureDetector(
+        onTap: copy,
+        child: Text(highlighted ? '› Copy' : 'Copy'),
+      ),
+    );
+  },
   'RawTextMagnifier': (context) => TextMagnifierConfiguration(
     magnifierBuilder: (context, controller, magnifierInfo) =>
         RawTextMagnifier(magnifierInfo: magnifierInfo, controller: controller),

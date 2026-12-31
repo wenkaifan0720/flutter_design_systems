@@ -39,6 +39,8 @@
 - No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
   palette. In several styles the second and the third were the same grey. One that is like another is darker or lighter
   now, also when there are more than the theme has colours. It needs ui_core 3.24.0.
+- The arrow keys and Enter choose in the menu of a text field that the Menu key opened, and the item they are at is
+  highlighted.
 
 ## 5.9.0
 
