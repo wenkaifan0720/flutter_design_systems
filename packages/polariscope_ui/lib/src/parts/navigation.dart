@@ -469,12 +469,17 @@ class _RailState extends State<PolariscopeNavigationRail> {
   }
 
   @override
-  Widget build(BuildContext context) => dressed(
-    context,
-    [widget.style, PolariscopeTheme.of(context).navigationStyle],
-    _build,
-    ground: DressedGround.plate,
-    oneInk: true,
+  Widget build(BuildContext context) => RawNavigationGroup(
+    mode: widget.extended ? RawNavigationMode.sidebar : RawNavigationMode.rail,
+    selectedIndex: widget.selectedIndex,
+    count: widget.destinations.length,
+    child: dressed(
+      context,
+      [widget.style, PolariscopeTheme.of(context).navigationStyle],
+      _build,
+      ground: DressedGround.plate,
+      oneInk: true,
+    ),
   );
 
   Widget _build(BuildContext context) {
@@ -482,26 +487,29 @@ class _RailState extends State<PolariscopeNavigationRail> {
     final choose = widget.onDestinationSelected;
     final places = [
       for (var i = 0; i < n; i++)
-        RawButton(
-          onPressed: choose == null ? null : () => choose(i),
-          selected: i == widget.selectedIndex,
-          semanticSelected: i == widget.selectedIndex,
-          semanticLabel:
-              widget.destinations[i].semanticLabel ??
-              widget.destinations[i].label,
-          excludeSemantics: true,
-          builder: (context, states, _) {
-            _focus(i, focusedIn(states));
-            return _placeFace(
-              context,
-              widget.destinations[i],
-              among: widget.destinations,
-              current: i == widget.selectedIndex,
-              focused: focusedIn(states),
-              wide: widget.extended,
-              enabled: choose != null,
-            );
-          },
+        RawNavigationItem(
+          index: i,
+          child: RawButton(
+            onPressed: choose == null ? null : () => choose(i),
+            selected: i == widget.selectedIndex,
+            semanticSelected: i == widget.selectedIndex,
+            semanticLabel:
+                widget.destinations[i].semanticLabel ??
+                widget.destinations[i].label,
+            excludeSemantics: true,
+            builder: (context, states, _) {
+              _focus(i, focusedIn(states));
+              return _placeFace(
+                context,
+                widget.destinations[i],
+                among: widget.destinations,
+                current: i == widget.selectedIndex,
+                focused: focusedIn(states),
+                wide: widget.extended,
+                enabled: choose != null,
+              );
+            },
+          ),
         ),
     ];
     return _RailColumn(

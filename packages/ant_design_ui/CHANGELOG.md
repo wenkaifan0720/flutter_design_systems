@@ -12,6 +12,9 @@
 - On a closed `AntSelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that starts with
   it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
 - Escape while you drag an `AntSlider` or `AntRangeSlider` puts it back where the drag began. It needs ui_core 3.24.0.
+- The arrow keys, Home and End move between the tabs of an `AntTabBar` without opening one, Enter opens the one with the
+  focus, and a screen reader hears its position, as in an `AntLayout` with `branches`. The arrow keys opened a tab
+  before. It needs ui_core 3.24.0.
 
 ### Fixed
 
