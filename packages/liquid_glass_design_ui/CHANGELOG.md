@@ -70,6 +70,8 @@
   `RepaintBoundary` round what moves by itself in a card, such as a video: the page round the card is painted with it otherwise.
 - **Glass that has no width or no height for a moment doesn't stop the page any more.** In a `GlassGroup`, coming out of other glass, it threw
   "Matrix4 entries must be finite".
+- **What a `GlassContextMenu` holds can always be seen on its way back.** It was gone for a moment under Reduce Motion, where a scroll, a turned
+  screen or a new page had closed the menu, and as a page came back that another tab had hidden with the menu open.
 
 ## 1.2.0
 
