@@ -26,11 +26,6 @@
 - In a `RawTree` a typed letter goes to the next row in sight that starts with it, by its `labelOf`, and letters typed
   quickly spell the start of a name.
 - On macOS and iOS Command-Period closes a dialog, a sheet, a popover, a menu and an image viewer as Escape does.
-- `RawLoop` is a clock for a motion that repeats without an end, such as a spinner or a blinking caret. It asks for
-  frames only while what it moves is on the screen, not in a part that is scrolled away, in a tab that doesn't show or
-  on a page under another. With `steps` it asks for one frame for each step. In a browser, which draws the whole page
-  again for each frame, something small that turns takes 30 frames a second. `RawLoop.anyMoves` tells whether one is
-  moving now.
 - `RawSwitchDrag` lets a finger or a mouse push the thumb of your own switch. It calls you with where the thumb is while
   you draw it. Letting go past the middle turns the switch, and so does a throw. In right to left it goes the other way.
 - `RawReadingOrderTraversalPolicy` is the order for Tab in an app: through a page to its end, and then to its footer. With
