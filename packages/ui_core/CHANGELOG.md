@@ -1,3 +1,11 @@
+## 3.23.0
+
+### Fixed
+
+- In a `RawTextField` with one line, Up goes to the start of the text and Down to its end, also in text that is centred,
+  at the end or right to left. There a debug build threw an error.
+- In a `RawOtpField` Up, Down, Page Up and Page Down do nothing. A debug build threw an error.
+
 ## 3.22.0
 
 ### Added
