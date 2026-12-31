@@ -15,6 +15,7 @@ import 'package:flutter/widgets.dart';
 
 import 'internal/anchor_open.dart';
 import 'internal/back.dart';
+import 'internal/cancel_key.dart';
 import 'internal/focus_held_for.dart';
 import 'internal/focus_visible.dart';
 import 'internal/held_key.dart';
@@ -1855,6 +1856,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     // Above the scope, so a key from the scope itself bubbles through them.
     final shortcuts = <ShortcutActivator, Intent>{
       const SingleActivator(LogicalKeyboardKey.escape): const DismissIntent(),
+      ...commandPeriod,
       if (widget.arrowKeyNavigation) ...{
         const SingleActivator(LogicalKeyboardKey.arrowDown): const _StepIntent(
           forward: true,
@@ -1967,8 +1969,9 @@ class _RawAnchoredOverlayState extends State<RawPopover>
 
   // Escape on the anchor closes the open surface, whatever takes it further
   // out; the arrows are never the surface's there.
-  static const Map<ShortcutActivator, Intent> _anchorKeys = {
-    SingleActivator(LogicalKeyboardKey.escape): DismissIntent(),
+  static Map<ShortcutActivator, Intent> get _anchorKeys => {
+    const SingleActivator(LogicalKeyboardKey.escape): const DismissIntent(),
+    ...commandPeriod,
   };
 
   @override

@@ -59,6 +59,12 @@ abstract final class GlassPrograms {
   /// Whether the app's first frame waits for the shaders it is drawn with, three seconds at most: under a [GlassHost], and after [loadGlass].
   static bool awaited = false;
 
+  /// How long an app waits for them at most before it shows its first frame without.
+  static const patience = Duration(seconds: 3);
+
+  /// Whether [loadGlass] has waited that long. Then no host waits once more.
+  static var late = false;
+
   /// Where they are. In the tests of this package itself they have another path.
   static String folder = 'packages/liquid_glass_design_ui/shaders';
 
@@ -147,7 +153,21 @@ abstract final class GlassPrograms {
 
   // The ramp before the first frame, or its gradients would be Flutter's own there. They will do where it takes long.
   static Future<void> _ramp() =>
-      Ramp.load().timeout(const Duration(seconds: 1), onTimeout: () {});
+      within(const Duration(seconds: 1), Ramp.load());
+
+  /// Waits for [load], for [limit] at most, and says whether it came by then.
+  ///
+  /// The clock isn't a test's own, which would end with this wait still on. The wait is the caller's: a future of another zone never comes
+  /// back into the body of a widget test that waits for it.
+  static Future<bool> within(Duration limit, Future<void> load) {
+    final came = Completer<bool>();
+    final clock = Zone.root.createTimer(limit, () => came.complete(false));
+    load.whenComplete(() {
+      clock.cancel();
+      if (!came.isCompleted) came.complete(true);
+    });
+    return came.future;
+  }
 
   // In WebKit the programs of the first page are made while its first frame waits for the shaders anyway.
   static Future<void>? _page;
@@ -408,15 +428,20 @@ class Trial extends ValueNotifier<void Function(ui.Canvas)?> {
 /// Loads the glass shaders and has the app's first frame wait for those it is drawn with, as a [GlassHost] does by itself. For an app that has
 /// a [GlassScope] alone, before `runApp`.
 ///
-/// It never throws. If the shaders can't be loaded, that is reported through [FlutterError.onError], and glass is drawn as a plain fill until
-/// a later try brings them.
+/// It never throws, and in a browser it waits for three seconds at most. If the shaders can't be loaded, that is reported through
+/// [FlutterError.onError], and glass is drawn as a plain fill until a later try brings them.
 ///
 /// In a web build without WebAssembly it waits for nothing, and glass is drawn as with Reduce Transparency: that build is too slow for it. With
 /// [glassWithoutWasm] glass is drawn there too.
 Future<void> loadGlass({bool glassWithoutWasm = false}) {
   WidgetsFlutterBinding.ensureInitialized();
   GlassPrograms.awaited = true;
-  return GlassPrograms.load(anyway: glassWithoutWasm);
+  final loaded = GlassPrograms.load(anyway: glassWithoutWasm);
+  // Elsewhere they come with the app, and no connection can hold them up.
+  if (!kIsWeb) return loaded;
+  return GlassPrograms.within(GlassPrograms.patience, loaded).then((came) {
+    if (!came) GlassPrograms.late = true;
+  });
 }
 
 class _News extends ChangeNotifier {

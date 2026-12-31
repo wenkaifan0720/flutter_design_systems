@@ -78,7 +78,9 @@ void main() {
       expect(find.text('Copy'), menu ? findsOneWidget : findsNothing);
       await go(t, finger, to - from);
       expect(told, ['started']);
-      await t.pump(const Duration(milliseconds: 600));
+      for (var i = 0; i < 6; i++) {
+        await t.pump(const Duration(milliseconds: 50));
+      }
       expect(find.text('Copy'), findsNothing);
       await finger.up();
       expect(told, ['started', 'got a thing']);

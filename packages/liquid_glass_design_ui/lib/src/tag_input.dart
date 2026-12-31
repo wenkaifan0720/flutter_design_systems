@@ -273,13 +273,14 @@ class _Entry extends StatelessWidget {
                 ),
         );
         final remove = removeLast;
-        if (remove == null) return entry;
+        // Without a tag too: a field that is built anew under it loses the keyboard.
         return Focus(
           canRequestFocus: false,
           skipTraversal: true,
           includeSemantics: false,
           onKeyEvent: (node, event) {
-            if (event is KeyUpEvent ||
+            if (remove == null ||
+                event is KeyUpEvent ||
                 event.logicalKey != LogicalKeyboardKey.backspace ||
                 field.controller.text.isNotEmpty) {
               return KeyEventResult.ignored;

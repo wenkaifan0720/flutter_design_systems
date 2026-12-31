@@ -153,6 +153,12 @@ Future<void> _openTime(
   await tester.pumpAndSettle();
 }
 
+/// Closes the time picker, which then disposes of what it holds.
+Future<void> _closeTime(WidgetTester tester) async {
+  Navigator.of(tester.element(find.byType(ExpressiveTimePickerDialog))).pop();
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUpAll(expressiveLoadFonts);
 
@@ -172,6 +178,7 @@ void main() {
         await tester.tap(find.text(_in(c.language, '05')));
         await tester.pumpAndSettle();
         _expectFigures(tester, c.language, <String>['0', '5', '30', '55']);
+        await _closeTime(tester);
       });
 
       testWidgets('in its fields, and takes both digit sets, ${_name(c)}', (
@@ -212,6 +219,7 @@ void main() {
       testWidgets('on its wheels, ${_name(c)}', (tester) async {
         await _openTime(tester, c, ExpressiveTimePickerMode.scroll);
         _expectFigures(tester, c.language, <String>[hour, '05', '06']);
+        await _closeTime(tester);
       });
 
       testWidgets('on the date picker\'s year grid, ${_name(c)}', (

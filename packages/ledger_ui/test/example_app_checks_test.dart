@@ -18,7 +18,9 @@ Future<void> _open(WidgetTester tester, double width) async {
   tester.view.physicalSize = Size(width, 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(ShelfApp(shelf: Shelf.sample()));
+  final shelf = Shelf.sample();
+  addTearDown(shelf.dispose);
+  await tester.pumpWidget(ShelfApp(shelf: shelf));
   await tester.pumpAndSettle();
 }
 

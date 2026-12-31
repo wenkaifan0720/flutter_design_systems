@@ -8,6 +8,7 @@
 - `RawBoard.useRootOverlay` shows a dragged card in the root overlay, such as over a menu that opens there.
 - `RawBoard.actionsOf` gives a screen reader more actions for a card, such as the choices of its menu, beside the moves
   to another column.
+- On macOS and iOS Command-Period closes a dialog, a sheet, a popover, a menu and an image viewer as Escape does.
 
 ## 3.23.0
 

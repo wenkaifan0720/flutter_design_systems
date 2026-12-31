@@ -396,13 +396,10 @@ void main() {
     await t.drag(find.text('Row 1'), const Offset(-120, 0));
     await t.pumpAndSettle();
     expect(open(t, 'Row 1'), isTrue);
-    // As in every list, the next touch on another row only closes the open one.
+    // As in every list, a swipe on another row closes the open one and opens that one at once.
     await t.drag(find.text('Row 3'), const Offset(-120, 0));
     await t.pumpAndSettle();
-    expect([open(t, 'Row 1'), open(t, 'Row 3')], [false, false]);
-    await t.drag(find.text('Row 3'), const Offset(-120, 0));
-    await t.pumpAndSettle();
-    expect(open(t, 'Row 3'), isTrue);
+    expect([open(t, 'Row 1'), open(t, 'Row 3')], [false, true]);
     await t.drag(find.text('Row 5'), const Offset(0, -60));
     await t.pumpAndSettle();
     expect(open(t, 'Row 3'), isFalse);

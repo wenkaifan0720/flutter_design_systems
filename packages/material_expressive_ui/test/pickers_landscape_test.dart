@@ -56,6 +56,12 @@ Future<void> _open(
   expect(tester.takeException(), isNull);
 }
 
+// Closes the dialog, which then disposes of what it holds.
+Future<void> _close(WidgetTester tester) async {
+  Navigator.of(tester.element(find.text('Cancel'))).pop();
+  await _settle(tester);
+}
+
 Future<DateTime?> _date(BuildContext context) => showExpressiveDatePicker(
   context: context,
   initialDate: _day,
@@ -184,6 +190,7 @@ void main() {
           direction,
         );
       }
+      await _close(tester);
     });
   }
 
@@ -229,6 +236,7 @@ void main() {
     );
     expect(scroll.position.maxScrollExtent, 0);
     _expectInReach(tester, _in(ExpressiveTimePicker, '6').first);
+    await _close(tester);
   });
 
   testWidgets('a year is chosen beside the head', (tester) async {
@@ -402,6 +410,7 @@ void main() {
       tester.getRect(find.text('09')).bottom,
       lessThan(tester.getRect(_in(ExpressiveTimePicker, '12').first).top),
     );
+    await _close(tester);
   });
 }
 

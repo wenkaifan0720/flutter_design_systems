@@ -171,6 +171,7 @@ void main() {
       final image = (await tester.runAsync(
         () => boundary.toImage(pixelRatio: _dpr),
       ))!;
+      addTearDown(image.dispose);
       return _Shot(
         (await tester.runAsync(() async => (await image.toByteData())!))!,
         image.width,

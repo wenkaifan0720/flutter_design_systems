@@ -75,6 +75,12 @@ Future<void> _pump(
   await t.pumpAndSettle();
 }
 
+/// Closes the sheet, which then disposes of what it holds.
+Future<void> _close(WidgetTester t) async {
+  Navigator.of(t.element(find.byType(LedgerSheetShell))).pop();
+  await t.pumpAndSettle();
+}
+
 /// The words on screen, each line as laid out.
 Iterable<RenderParagraph> _lines(WidgetTester t) => t.allRenderObjects
     .whereType<RenderParagraph>()
@@ -184,6 +190,7 @@ void main() {
         expect(_latin(t), isEmpty);
         expect(_cut(t), isEmpty);
         semantics.dispose();
+        await _close(t);
       });
 
       testWidgets('the time sheet turns Arabic wheels', (t) async {
@@ -217,6 +224,7 @@ void main() {
         expect(_latin(t), isEmpty);
         expect(_cut(t), isEmpty);
         semantics.dispose();
+        await _close(t);
       });
     });
 
@@ -270,6 +278,7 @@ void main() {
         expect(find.text(words.doneButtonLabel), findsOneWidget);
         expect(_cut(t), isEmpty);
         semantics.dispose();
+        await _close(t);
       });
 
       testWidgets('the time sheet turns German wheels', (t) async {
@@ -326,5 +335,6 @@ void main() {
     for (final head in const ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU']) {
       expect(find.text(head), findsOneWidget);
     }
+    await _close(t);
   });
 }

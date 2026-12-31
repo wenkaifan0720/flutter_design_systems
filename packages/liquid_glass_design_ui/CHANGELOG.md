@@ -1,8 +1,8 @@
 ## 1.3.0
 
 - **A pushed page goes back under a finger from anywhere on it**, as on iOS 26 and later, not from its edge alone. A row that swipes, a slider or
-  a list that scrolls sideways keeps its finger. On an iPad the page now leaves from 200 points on, not from half the screen, and a finger that a
-  browser takes for a way back of its own leaves the page where it was.
+  a list that scrolls sideways keeps its finger, a slider also beside its knob. On an iPad the page now leaves from 200 points on, not from half
+  the screen, and a finger that a browser takes for a way back of its own leaves the page where it was.
 - **A page gives under a finger however short it is**, as on iOS: what scrolls on the controller of a `GlassNavigationBar` or a `GlassFollowEnd`.
   It stood still unless it was given `AlwaysScrollableScrollPhysics`.
 - **A page scrolls at once when it is pulled beside an open menu or popover**, and the menu closes with that same pull, as on an iPhone. It took a
@@ -19,6 +19,18 @@
   goes along, as a row in a list does. A right click, Shift+F10 and the menu key open it too, and a screen reader has an action for each row.
 - **A list's row that is lifted by its `GlassContextMenu` takes the colour of its card along.** Its words lay on the dim alone.
 - **A finger on the knob of a `GlassSlider` or a `GlassRangeSlider` keeps it.** Pulled up or down quickly, it scrolled the page instead.
+- **In a browser an app that awaits `loadGlass()` starts after three seconds at most.** Where the connection hung it waited for a shader for as
+  long as that took. Until the shaders are there glass is a plain fill, as under a `GlassHost`.
+- **A segmented control chooses the segment the press is let go on**, as on a Mac and an iPhone. Pressed on one and dragged to another, it chose
+  none.
+- **With a Mac's sizes a stepper held with the mouse steps as a Mac's**: at once, again after half a second, then ten times a second.
+- **With a Mac's sizes a switch pressed with the mouse and let go beside it stays as it was.** It turned.
+- **On a Mac and an iPad Command-Period closes a sheet, a popover and a menu and cancels an alert**, as Escape does.
+- **With a Mac's sizes a field keeps the keyboard, as a Mac's does.** A click on an empty place took it away, and so did Return. Now Return
+  chooses all the words of a field of one line, unless your `onSubmitted` goes on to something else. At such a click a `GlassNumberField` tells
+  its number and a `GlassComboBox` closes its list. If a click beside a field is to end it in your app, put an `Actions` for
+  `EditableTextTapOutsideIntent` above it.
+- **With a Mac's sizes a `GlassTagInput` goes on taking letters after its first tag.** The cursor blinked on, and what one typed went nowhere.
 
 ## 1.2.0
 

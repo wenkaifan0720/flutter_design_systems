@@ -8,6 +8,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'paint_once_more.dart';
+
 /// A closed shape that was drawn, with its bounds and its corners. A cut corner has the radius of the round corner that
 /// reaches as far.
 class DrawnShape {
@@ -144,27 +146,8 @@ Future<List<DrawnShape>> drawnShapes(WidgetTester tester) async {
 
 // Paints on the canvas alone. It gives each render object the layer back that it
 // has, so that the frame on the screen stays as it is.
-class _ShapeContext extends TestRecordingPaintingContext {
+class _ShapeContext extends OnceMoreContext {
   _ShapeContext(super.canvas);
-
-  // A layer made for this painting alone, as a text field makes two for its
-  // handles, goes with it: nothing else holds it.
-  @override
-  void pushLayer(
-    Layer childLayer,
-    PaintingContextCallback painter,
-    Offset offset, {
-    Rect? childPaintBounds,
-  }) {
-    final held = LayerHandle<Layer>(childLayer);
-    super.pushLayer(
-      childLayer,
-      painter,
-      offset,
-      childPaintBounds: childPaintBounds,
-    );
-    held.layer = null;
-  }
 
   @override
   ClipRectLayer? pushClipRect(

@@ -129,6 +129,14 @@ Future<void> _open(WidgetTester tester) async {
   }
 }
 
+/// Closes what a page opened, which then disposes of what it holds.
+Future<void> _close(WidgetTester tester) async {
+  tester
+      .state<NavigatorState>(find.byType(Navigator).first)
+      .popUntil((route) => route.isFirst);
+  await _open(tester);
+}
+
 void main() {
   setUpAll(loadExpressiveFonts);
   tearDown(() {
@@ -192,6 +200,7 @@ void main() {
               await _open(tester);
               expect(tester.takeException(), isNull);
               expectNoFallbackText(tester, '$name, theme in ${mount.name}');
+              await _close(tester);
             },
           );
         }

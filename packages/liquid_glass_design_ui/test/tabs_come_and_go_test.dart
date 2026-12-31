@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -143,6 +144,53 @@ void main() {
               await t.pumpAndSettle();
               expect(calls, isEmpty, reason: 'no place that is gone is chosen');
             },
+          );
+        }
+
+        // Nobody pressed the places that are left.
+        for (final kind in [PointerDeviceKind.touch, PointerDeviceKind.mouse]) {
+          testWidgets(
+            'the held place goes, and the ${kind.name} goes over two others',
+            (t) async {
+              // Held no longer than a click, and longer.
+              for (final (wait, onChosen) in [
+                (100, false),
+                (400, false),
+                (400, true),
+              ]) {
+                chosen = onChosen ? 3 : 0;
+                count = 4;
+                calls.clear();
+                await open(t);
+                set(() {});
+                await t.pumpAndSettle();
+                final press = await t.startGesture(at(t, 3), kind: kind);
+                await t.pump(Duration(milliseconds: wait));
+                change(3, 0);
+                await t.pump(const Duration(milliseconds: 50));
+                for (final to in [at(t, 2), at(t, 1)]) {
+                  await press.moveTo(to);
+                  await t.pump(const Duration(milliseconds: 50));
+                }
+                // Longer than a click: nothing begins by itself.
+                await t.pump(const Duration(milliseconds: 300));
+                await press.up();
+                await t.pumpAndSettle();
+                expect(
+                  calls,
+                  isEmpty,
+                  reason: 'after $wait ms, chosen before: $onChosen',
+                );
+                // The next press is one again.
+                await t.tapAt(at(t, 1), kind: kind);
+                await t.pumpAndSettle();
+                expect(calls, [1]);
+              }
+            },
+            variant: const TargetPlatformVariant({
+              TargetPlatform.iOS,
+              TargetPlatform.macOS,
+            }),
           );
         }
 

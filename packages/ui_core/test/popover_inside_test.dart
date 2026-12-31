@@ -1,5 +1,6 @@
 // What is in an open popover: a popover of its own, a list, a key still held
 // from the press that opened it, and the toolbar round its button.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -88,6 +89,34 @@ void main() {
     expect(find.text('By name'), findsNothing);
     expect(reasons.last, RawOpenChangeReason.anchor);
   });
+
+  testWidgets(
+    'Command-Period closes the innermost one on a Mac and an iPad, and nowhere '
+    'else, from the button too',
+    (tester) async {
+      final apple = switch (defaultTargetPlatform) {
+        TargetPlatform.macOS || TargetPlatform.iOS => true,
+        _ => false,
+      };
+      Future<void> cancel() async {
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+        await tester.sendKeyEvent(LogicalKeyboardKey.period);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+        await tester.pumpAndSettle();
+      }
+
+      await tester.pumpWidget(outer(inner()));
+      await tap(tester, 'Filter');
+      await tap(tester, 'Sort');
+      await cancel();
+      expect(find.text('By name'), apple ? findsNothing : findsOne);
+      expect(find.text('Title'), findsOne);
+      if (!apple) return;
+      await cancel();
+      expect(find.text('Title'), findsNothing);
+    },
+    variant: TargetPlatformVariant.all(),
+  );
 
   group('a hover card', () {
     late TestGesture mouse;
