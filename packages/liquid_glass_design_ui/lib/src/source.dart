@@ -62,6 +62,21 @@ class _Source extends SingleChildRenderObjectWidget {
       (renderObject as _RenderSource).shape = shape;
 }
 
+/// What has the key [of] stands on [child], which is glass, and is found as that: a page that names it grows out of the glass.
+class SourceUnder extends StatelessWidget {
+  /// Finds [child] by [of].
+  const SourceUnder({super.key, required this.of, required this.child});
+
+  /// The key of what stands on it.
+  final Key? of;
+
+  /// The glass.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
 /// Marks words or a sign without glass, a plain button's, that a menu can come out of. Nothing finds it by a key.
 class WordsSource extends SingleChildRenderObjectWidget {
   /// Marks [child].
@@ -233,7 +248,11 @@ Source? sourceIn(Key key, BuildContext page, RenderObject over) {
   void visit(Element element) {
     // A page under another one, of a navigator within this page.
     if (element.widget case TickerMode(enabled: false)) return;
-    if (element.widget.key != key) return element.visitChildren(visit);
+    final its = switch (element.widget) {
+      SourceUnder(:final of) => of,
+      Widget(key: final its) => its,
+    };
+    if (its != key) return element.visitChildren(visit);
     final box = _loneUnder(element.findRenderObject());
     if (box != null && _seen(box, over)) {
       found.add((box: box, bar: liesInGlassBar(element)));
