@@ -1,5 +1,9 @@
 ## 5.14.0
 
+### Fixed
+
+- A `ComicReorderableListView` of `ComicListTile`s has one line between two rows. It had two, one under the other.
+
 ## 5.13.0
 
 ### Added
