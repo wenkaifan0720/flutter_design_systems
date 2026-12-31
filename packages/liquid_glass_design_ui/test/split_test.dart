@@ -11,6 +11,9 @@ import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 void main() {
   const wide = Size(1210, 834), tall = Size(834, 1210);
 
+  // The column it goes to comes first in its name.
+  final back = RegExp(r'(^|, )Back$');
+
   Future<void> pad(
     WidgetTester t,
     Widget home, {
@@ -521,7 +524,7 @@ void main() {
       expect(find.text('Mail'), findsWidgets);
       expect(find.bySemanticsLabel('Show Sidebar'), findsNothing);
       expect(find.bySemanticsLabel('Hide Sidebar'), findsNothing);
-      expect(find.bySemanticsLabel('Back'), findsNothing);
+      expect(find.bySemanticsLabel(back), findsNothing);
       // Apple's first card from 168, 16 in, its places 52 apart, their words 60 into the card after an icon centred 32 in.
       expect(rowOf(t, 'Inbox').top, 168);
       expect(rowOf(t, 'Inbox').left, 16);
@@ -548,10 +551,10 @@ void main() {
       expect(find.text('Inbox'), findsNothing);
       // Back starts the page's bar.
       expect(
-        t.getRect(find.bySemanticsLabel('Back')).left,
+        t.getRect(find.bySemanticsLabel(back)).left,
         lessThan(t.getRect(find.text('Coast')).left),
       );
-      await t.tap(find.bySemanticsLabel('Back'));
+      await t.tap(find.bySemanticsLabel(back));
       await t.pumpAndSettle();
       expect(find.text('Coast'), findsNothing);
       expect(find.text('Inbox'), findsOneWidget);
@@ -607,7 +610,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('Coast'), findsOneWidget);
       expect(grey(t, 'Drafts'), 1);
-      await t.tap(find.bySemanticsLabel('Back'));
+      await t.tap(find.bySemanticsLabel(back));
       await t.pump();
       await t.pump(const Duration(milliseconds: 60));
       expect(grey(t, 'Drafts'), inExclusiveRange(0, 1));
@@ -648,7 +651,7 @@ void main() {
       t.view.physicalSize = phone;
       await t.pumpAndSettle();
       expect(find.text('Coast'), findsOneWidget);
-      await t.tap(find.bySemanticsLabel('Back'));
+      await t.tap(find.bySemanticsLabel(back));
       await t.pumpAndSettle();
       expect(find.text('Inbox'), findsOneWidget);
     },
@@ -739,7 +742,7 @@ void main() {
       );
       expect(find.text('Inbox'), findsNothing);
       expect(find.text('Coast'), findsOneWidget);
-      expect(find.bySemanticsLabel('Back'), findsNothing);
+      expect(find.bySemanticsLabel(back), findsNothing);
       expect(find.bySemanticsLabel('Show Sidebar'), findsNothing);
     },
   );
@@ -886,7 +889,7 @@ void main() {
       await t.tap(find.text('Inbox'));
       await t.pumpAndSettle();
       expect(find.text('Inbox list'), findsWidgets);
-      expect(find.bySemanticsLabel('Back'), findsOneWidget);
+      expect(find.bySemanticsLabel(back), findsOneWidget);
       // At rest the list shows no choice: it shows while the page it brought up lies over it.
       expect(
         find.byWidgetPredicate(
@@ -901,10 +904,10 @@ void main() {
       await t.pumpAndSettle();
       expect(mail, 2);
       expect(find.text('Coast'), findsOneWidget);
-      await t.tap(find.bySemanticsLabel('Back'));
+      await t.tap(find.bySemanticsLabel(back));
       await t.pumpAndSettle();
       expect(find.text('Inbox list'), findsWidgets);
-      await t.tap(find.bySemanticsLabel('Back'));
+      await t.tap(find.bySemanticsLabel(back));
       await t.pumpAndSettle();
       expect(find.text('Drafts'), findsOneWidget);
     },

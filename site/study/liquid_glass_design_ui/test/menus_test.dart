@@ -87,6 +87,7 @@ void main() {
       await goOn(tester);
       expect(find.byType(GlassMenu).evaluate().where((it) => (it.widget as GlassMenu).child is SizedBox), hasLength(1));
       expect(lent(tester), isTrue);
+      expect(tester.getTopLeft(find.text(w.agentsTitle).hitTestable()).dy, lessThan(tester.getTopLeft(find.text(w.people).hitTestable()).dy));
       await tester.tapAt(Offset(size.width / 2, size.height - 8));
       await goOn(tester);
       expect(lent(tester), isFalse);

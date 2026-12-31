@@ -61,7 +61,8 @@ All in [over-the-page.md](parts/over-the-page.md).
 - `GlassAlertAction`: One answer of an alert. Needs `label`, `onPressed`. Takes `isDestructiveAction`, `cancel`, `isDefaultAction`, `value`.
 - `showGlassSheet`: Brings a sheet up from code and hands back its answer. First `context`, without its name. Needs `builder`. Takes `from`, `heights`, `cardSize`, `margin`, `barrierColor`, `dismissible`, `grabber`, `grouped` and 1 more.
 - `GlassSheet`: What rises from the foot of a phone, and stands in the middle of a computer's window. Needs `open`, `content`, `child`. Takes `onOpenChanged`, `from`, `kind`, `shape`, `brightness`, `touch`, `margin`, `cardSize` and 8 more.
-- `showGlassMenu`: Opens a menu out of the widget that asks, as from a row's own key. First `context`, without its name. Needs `items`. Takes `fixedOrder`, `brightness`.
+- `showGlassMenu`: Opens a menu out of the widget that asks, as from a row's own key. First `context`, without its name. Takes `items`, `itemBuilder`, `fixedOrder`, `brightness`.
+- `GlassMenuItem`: One row of a menu, a submenu, a heading, a line between groups, or a few acts side by side. Needs `label`, `onPressed`. Takes `subtitle`, `icon`, `isDestructiveAction`, `checked`, `shortcut`, `closeOnActivate`.
 - `GlassToastAnchor`: The button a toast comes out of. Needs `tag`, `child`.
 - `GlassContextMenu`: Commands on a right click or a long press. Needs `items`, `child`. Takes `preview`, `previewShape`, `onPreviewTap`, `brightness`.
 - `GlassDraggable`: A thing a finger holds and carries off, by itself or out of its GlassContextMenu. Needs `data`, `child`. Takes `axis`, `feedback`, `childWhenDragging`, `feedbackOffset`, `shape`, `dragAnchorStrategy`, `onDragStarted`, `onDragUpdate` and 3 more.
@@ -115,7 +116,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 
 ## Navigation
 
-- [App bar](parts/app-bar.md), `GlassNavigationBar`: An app bar names the current page and holds its main actions. Use it at the top of a page, for its title and one or two actions, such as Save. Takes `title`, `subtitle`, `leading`, `trailing`, `large`, `titleInRow`, `smallTitle`, `controller` and 10 more.
+- [App bar](parts/app-bar.md), `GlassNavigationBar`: An app bar names the current page and holds its main actions. Use it at the top of a page, for its title and one or two actions, such as Save. Takes `title`, `subtitle`, `titleMenu`, `rename`, `leading`, `trailing`, `large`, `titleInRow` and 12 more.
 - [Bottom navigation bar](parts/navigation-bar.md), `GlassTabBar`: A bottom navigation bar keeps the main places of an app within reach of the thumb. Use it on a phone, for three to five places. Needs `tabs`, `index`, `onChanged`. Takes `onChosenAgain`, `kind`, `brightness`, `color`, `tint`, `controller`, `shrinksOnScroll`, `backOnScrollUp` and 2 more.
 - [Navigation rail](parts/navigation-rail.md), `GlassTabBar.rail`: A navigation rail keeps the main places of an app in a narrow column at the side. Use it on a wide window, for three to seven places with short names. Needs `tabs`, `index`, `onChanged`. Takes `onChosenAgain`, `kind`, `brightness`, `color`, `tint`, `leading`, `trailing`, `shape`.
 - [Navigation drawer](parts/navigation-drawer.md), `GlassSidebar`: A navigation drawer lists the places of an app at the side, with room for full names. Use it for many places, or places in groups. Needs `sections`, `value`. Takes `title`, `onChanged`, `actions`, `brightness`.

@@ -14,6 +14,7 @@ import 'package:flutter/widgets.dart';
 import 'backdrop_blur.dart' show RawPaintsNothing;
 import 'haptics.dart';
 import 'internal/announce.dart';
+import 'internal/drags.dart' show SlopDragRecognizer;
 import 'internal/option_list.dart' show RawRowReveal;
 import 'internal/own_place.dart';
 import 'localizations.dart';
@@ -200,9 +201,8 @@ typedef RawBoardColumnBuilder<T extends Object> = Widget Function(
   Widget cards,
 );
 
-// How far a mouse goes before it drags, how long a finger rests before it
-// does, and how near an edge, and how fast, a held card moves the board on.
-const double _slop = 5;
+// How long a finger rests before it drags, and how near an edge, and how fast,
+// a held card moves the board on.
 const Duration _rest = Duration(milliseconds: 230);
 const double _columnEdge = 44, _columnSpeed = 660;
 const double _boardEdge = 46, _boardSpeed = 720;
@@ -965,7 +965,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     if (!mouse && !widget.touchDrags) return;
     _recognizer =
         (mouse
-              ? _SlopDragRecognizer(debugOwner: this)
+              ? SlopDragRecognizer(debugOwner: this)
               : DelayedMultiDragGestureRecognizer(
                   debugOwner: this,
                   delay: _rest,
@@ -2264,44 +2264,6 @@ class _RenderGlide extends RenderProxyBox {
   @override
   void applyPaintTransform(RenderObject child, Matrix4 transform) =>
       transform.translateByDouble(0, _shown, 0, 1);
-}
-
-// A mouse's drag, which starts a little later than Flutter's: a click that
-// slips by a pixel is a click.
-class _SlopDragRecognizer extends MultiDragGestureRecognizer {
-  _SlopDragRecognizer({required super.debugOwner});
-
-  @override
-  MultiDragPointerState createNewPointerState(PointerDownEvent event) =>
-      _SlopPointer(event.position, event.kind, gestureSettings);
-
-  @override
-  String get debugDescription => 'board drag';
-}
-
-class _SlopPointer extends MultiDragPointerState {
-  _SlopPointer(super.initialPosition, super.kind, super.gestureSettings);
-
-  // The press is the board's as soon as nothing else wants it; the drag still
-  // waits for the hand to move.
-  GestureMultiDragStartCallback? _starter;
-
-  bool get _moved => pendingDelta!.distance > _slop;
-
-  @override
-  void checkForResolutionAfterMove() {
-    if (!_moved) return;
-    if (_starter case final start?) {
-      _starter = null;
-      start(initialPosition);
-    } else {
-      resolve(GestureDisposition.accepted);
-    }
-  }
-
-  @override
-  void accepted(GestureMultiDragStartCallback starter) =>
-      _moved ? starter(initialPosition) : _starter = starter;
 }
 
 class _BoardDrag extends Drag {

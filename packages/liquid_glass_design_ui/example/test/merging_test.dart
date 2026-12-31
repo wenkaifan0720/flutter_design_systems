@@ -54,6 +54,13 @@ void main() {
     await settle(t);
   }
 
+  // Back says where it goes, "Glass that merges, Back", but for the first page of a Navigator of its own.
+  Future<void> back(WidgetTester t) async {
+    final to = find.semantics.byLabel(RegExp(r'^(.+, )?Back$'));
+    t.semantics.tap(to.first);
+    await settle(t);
+  }
+
   for (final (size, brightness) in const [
     (Size(402, 874), Brightness.light),
     (Size(1440, 900), Brightness.dark),
@@ -66,7 +73,7 @@ void main() {
         for (final MapEntry(key: page, value: part) in pages.entries) {
           await press(t, page);
           expect(find.semantics.byLabel(RegExp(part)), findsAny);
-          await press(t, 'Back');
+          await back(t);
           expect(named(page), findsAny);
         }
         reader.dispose();
@@ -81,7 +88,7 @@ void main() {
     await press(t, 'Coast path, told by the warden');
     expect(find.text('Told by the warden'), findsOneWidget);
     await press(t, 'Play');
-    await press(t, 'Back');
+    await back(t);
     expect(find.text('Told by the warden'), findsNothing);
     expect(named('Pause'), findsAny);
     expect(t.takeException(), isNull);
@@ -116,7 +123,7 @@ void main() {
 
     await press(t, 'Photograph 9');
     await press(t, 'Like');
-    await press(t, 'Back');
+    await back(t);
     expect(named('Photograph 9'), findsAny);
 
     await press(t, 'Select');

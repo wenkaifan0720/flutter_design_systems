@@ -288,7 +288,8 @@ Future<T?> _menuAt<T>(BuildContext anchor, {required String label, required List
 
 /// The rows of a menu of [choices]; [onChosen] hears the one that is taken.
 List<GlassMenuItem> _menuItems<T>(List<StudioChoice<T>> choices, ValueChanged<T> onChosen) => [
-  for (final choice in choices)
+  for (final choice in choices) ...[
+    if (choice.group case final name?) GlassMenuItem.heading(name),
     GlassMenuItem(
       label: choice.label,
       // The words say it.
@@ -300,6 +301,7 @@ List<GlassMenuItem> _menuItems<T>(List<StudioChoice<T>> choices, ValueChanged<T>
       isDestructiveAction: choice.danger,
       onPressed: () => onChosen(choice.value),
     ),
+  ],
 ];
 
 /// Asks one of [answers] on an alert.

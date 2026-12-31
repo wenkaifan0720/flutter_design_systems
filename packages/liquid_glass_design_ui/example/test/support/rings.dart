@@ -15,7 +15,8 @@ import 'package:liquid_glass_design_ui/src/ring.dart' show Ring;
 /// A row that is chosen may have no ring, as in a Mac's lists: then it is in the accent while the keyboard is on it, and only then.
 ///
 /// It can go a part of the way: on from a stop that [from] is true of, and as far as the first one that [until] is true of, or the page's first.
-/// Parts that begin where others end go all the way round together.
+/// Parts that begin where others end go all the way round together. With [once] it looks at the first stop of each [name] alone, for a look whose
+/// parts lie as they do in one that is gone through whole.
 ///
 /// With `--dart-define=SHOTS=<folder>` it leaves a picture of each fault there.
 Future<({int rings, List<String> faults})> walkRings(
@@ -27,8 +28,10 @@ Future<({int rings, List<String> faults})> walkRings(
   List<String> own = const [],
   bool Function(Element stop)? from,
   bool Function(Element stop)? until,
+  bool once = false,
 }) async {
   final faults = <String>[], met = <Element>{};
+  final names = <String>{};
   var rings = 0;
   // The chosen row without a ring that the keyboard was on last.
   (Element, String)? left;
@@ -41,26 +44,51 @@ Future<({int rings, List<String> faults})> walkRings(
         .requestFocus();
     await t.pump();
   }
+  // What moves starts in one frame, stands still in the next and is there in the third. Building one takes a tenth of a second.
+  Future<void> pass(List<int> frames) async {
+    for (final ms in frames) {
+      await t.pump(Duration(milliseconds: ms));
+    }
+  }
+
+  // The rings that are shown, and where each is hidden, if it has an outline.
+  Future<List<(Element, String?)>> look() async => [
+    for (final ring
+        in find
+            .byWidgetPredicate((w) => w is Ring && w.shown)
+            .evaluate()
+            .toList())
+      (ring, await _hidden(t, ring, accent, window)),
+  ];
+
   for (;;) {
     await t.sendKeyEvent(LogicalKeyboardKey.tab);
-    // A ring that a part shows a frame later still has its .28 s to come.
-    for (var n = 0; n < 6; n++) {
-      await t.pump(const Duration(milliseconds: 100));
+    final at = FocusManager.instance.primaryFocus?.context as Element?;
+    final seen = once && at != null && !names.add(name(at));
+    if (left == null && seen) {
+      if (!met.add(at)) return (rings: rings, faults: faults);
+      if (until != null && until(at)) return (rings: rings, faults: faults);
+      continue;
     }
+    // A field brings up a keyboard, and the page scrolls along with it step by step.
+    final types = at?.findAncestorWidgetOfExactType<EditableText>() != null;
+    await pass(
+      types ? const [100, 100, 100, 100, 100, 100] : const [16, 16, 560],
+    );
     if (left case (final row, final where)) {
       if (row.mounted && await _inAccent(t, row, accent, window)) {
         faults.add('$where: in the accent without the keyboard too');
       }
       left = null;
     }
-    final at = FocusManager.instance.primaryFocus?.context as Element?;
     if (at == null || !met.add(at)) return (rings: rings, faults: faults);
-    final shown = find
-        .byWidgetPredicate((w) => w is Ring && w.shown)
-        .evaluate()
-        .toList();
-    for (final ring in shown) {
-      final hidden = await _hidden(t, ring, accent, window);
+    var shown = await look();
+    if (shown.isEmpty || shown.any((ring) => ring.$2?.isNotEmpty ?? false)) {
+      // A ring that a part shows a frame later still has its .28 s to come.
+      await pass(const [16, 400]);
+      shown = await look();
+    }
+    for (final (ring, hidden) in shown) {
       if (hidden == null) continue;
       rings++;
       if (hidden.isNotEmpty && !covered.any(name(ring).startsWith)) {

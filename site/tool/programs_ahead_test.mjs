@@ -1,5 +1,5 @@
-// Checks the layer that has Liquid Glass's shader programs made beside the page in WebKit: Safari, and every browser on an
-// iPhone (packages/liquid_glass_design_ui/assets/programs_ahead.js, whose head says what it does).
+// Checks the layer that has Liquid Glass's shader programs made beside the page in WebKit (Safari, and every browser on an
+// iPhone) and in Chromium (packages/liquid_glass_design_ui/assets/programs_ahead.js, whose head says what it does).
 //
 // Each check runs in a page of its own, with the layer and without it. What WebGL answers and draws has to be the same.
 // The page has a context as Flutter's drawing engine has one, and in some a second renderer beside it.
@@ -12,20 +12,23 @@
 // Usage, from the repository root:
 //
 //   npm --prefix site/tool install
-//   npx --prefix site/tool playwright-core install webkit
-//   node site/tool/programs_ahead_test.mjs [--app http://127.0.0.1:8000/] [--layer path/to/a/layer.js]
+//   npx --prefix site/tool playwright-core install webkit chromium
+//   node site/tool/programs_ahead_test.mjs [--browser chromium] [--app http://127.0.0.1:8000/] [--layer a/layer.js]
 //
 // For --app, before: `flutter build web --wasm --no-web-resources-cdn` in packages/liquid_glass_design_ui/example, and
 // `python3 -m http.server 8000 --directory build/web` there. A page that never rests can't be compared.
 //
-// GitHub runs all of it on a Mac, on this repository's Flutter and on the latest stable one. WebKit elsewhere has no way to
-// make programs beside the page; there the test fails too, as nothing was checked.
+// GitHub runs all of it on a Mac, in both browsers, on this repository's Flutter and on the latest stable one. WebKit
+// elsewhere has no way to make programs beside the page; there the test fails too, as nothing was checked. Nor has Chromium
+// where it draws in software; there it says that nothing was checked, and passes.
 import fs from 'node:fs';
 import http from 'node:http';
 import {parseArgs} from 'node:util';
-import {webkit} from 'playwright-core';
+import {chromium, webkit} from 'playwright-core';
 
-const {values: args} = parseArgs({options: {app: {type: 'string'}, layer: {type: 'string'}}});
+const {values: args} = parseArgs({
+  options: {app: {type: 'string'}, browser: {type: 'string', default: 'webkit'}, layer: {type: 'string'}},
+});
 const layer = fs.readFileSync(args.layer ?? new URL('../../packages/liquid_glass_design_ui/assets/programs_ahead.js', import.meta.url), 'utf8');
 
 // What each check has at hand, in the page.
@@ -419,7 +422,7 @@ const SAME = {
 const LAYER = {
   'it takes the context that draws ahead, and leaves out what isn\'t there yet': async () => {
     const g = engine();
-    if (!programsAhead.on) return 'it isn\'t there: this WebKit makes no programs beside the page';
+    if (!programsAhead.on) return 'it isn\'t there: this browser makes no programs beside the page';
     const p = ahead(g, () => { const p = program(g, UNIFORMS); if (!g.getProgramParameter(p, g.LINK_STATUS)) return null; draw(g, p); return p; });
     if (!p) return 'a program on its way isn\'t taken as linked';
     await made();
@@ -486,7 +489,24 @@ const LAYER = {
   },
 };
 
-const browser = await webkit.launch();
+// Chromium with the computer's own graphics, which its small headless build doesn't use.
+const browser = args.browser === 'chromium'
+  ? await chromium.launch({channel: 'chromium', args: ['--ignore-gpu-blocklist', '--enable-gpu']})
+  : await webkit.launch();
+// Drawn in software Chromium has no way to make programs beside the page, so there is nothing to check.
+if (args.browser === 'chromium') {
+  const page = await browser.newPage(), drawn = await page.evaluate(() => {
+    const g = new OffscreenCanvas(1, 1).getContext('webgl2');
+    return g ? g.getParameter(g.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? g.RENDERER) : 'no WebGL 2';
+  });
+  await page.close();
+  console.log(`Drawn by: ${drawn}`);
+  if (/swiftshader|llvmpipe|software|no WebGL/i.test(drawn)) {
+    console.log('NOT CHECKED: this machine draws Chromium in software, which makes no programs beside the page. Run it where Chromium has a graphics unit.');
+    await browser.close();
+    process.exit(0);
+  }
+}
 const server = http.createServer((_, reply) => { reply.setHeader('content-type', 'text/html'); reply.end('<!doctype html><title>Programs</title>'); }).listen(0);
 let failed = 0;
 const tell = (name, wrong) => {

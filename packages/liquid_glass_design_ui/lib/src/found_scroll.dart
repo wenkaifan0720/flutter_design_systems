@@ -1,8 +1,8 @@
-import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import 'app.dart' show standsForList;
+import 'in_sight.dart';
 
 /// The controller of a bar that was given none: it holds the position of what scrolls under the bar on [page], as that list's own controller
 /// does. Not exported.
@@ -98,33 +98,6 @@ class FoundScroll extends ScrollController {
     from.visitChildren(visit);
   }
 
-  // Whether nothing between [list] and the page hides it, as tabs do with the pages that aren't chosen.
-  bool _shows(ScrollableState list, Element from, RenderObject top) {
-    var shows = true;
-    list.context.visitAncestorElements((element) {
-      if (element.widget case Visibility(visible: false)) shows = false;
-      return shows && element != from;
-    });
-    for (
-      RenderObject at = list.context.findRenderObject()!;
-      shows && at != top;
-    ) {
-      final over = at.parent;
-      if (over == null || !over.paintsChild(at)) return false;
-      // Of several children a parent may draw one alone, as tabs and the pages of a Navigator do.
-      if (over
-          is ContainerRenderObjectMixin<
-            RenderObject,
-            ContainerParentDataMixin<RenderObject>
-          >) {
-        shows = false;
-        over.visitChildrenForSemantics((child) => shows |= child == at);
-      }
-      at = over;
-    }
-    return shows;
-  }
-
   // How much of the page [list] takes, 0 where it isn't in sight or doesn't begin under the bar.
   double _room(ScrollableState list) {
     final from = page();
@@ -138,7 +111,7 @@ class FoundScroll extends ScrollController {
         !top.hasSize ||
         box is! RenderBox ||
         !box.hasSize ||
-        !_shows(list, from, top)) {
+        !inSight(list.context, page: from)) {
       return 0;
     }
     final lies = MatrixUtils.transformRect(
