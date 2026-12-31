@@ -15,7 +15,8 @@ void main() {
   Widget page({
     String letters = all,
     double height = 600,
-    EdgeInsets padding = EdgeInsets.zero,
+    EdgeInsets? padding = EdgeInsets.zero,
+    EdgeInsets safe = EdgeInsets.zero,
     double? landing,
     TextDirection way = TextDirection.ltr,
     bool enabled = true,
@@ -28,6 +29,7 @@ void main() {
     child: MediaQuery(
       data: MediaQueryData(
         size: const Size(400, 800),
+        padding: safe,
         viewInsets: EdgeInsets.only(bottom: keyboard),
       ),
       child: Container(
@@ -54,7 +56,9 @@ void main() {
             child: CustomScrollView(
               controller: control,
               slivers: [
-                SliverPadding(padding: EdgeInsets.only(top: padding.top)),
+                SliverPadding(
+                  padding: EdgeInsets.only(top: (padding ?? safe).top),
+                ),
                 for (final letter in letters.split(''))
                   RawSliverList(
                     indexLabels: {0: letter},
@@ -69,7 +73,9 @@ void main() {
                       childCount: rows + 1,
                     ),
                   ),
-                SliverPadding(padding: EdgeInsets.only(bottom: padding.bottom)),
+                SliverPadding(
+                  padding: EdgeInsets.only(bottom: (padding ?? safe).bottom),
+                ),
               ],
             ),
           ),
@@ -328,6 +334,33 @@ void main() {
     await t.pumpWidget(page(padding: const EdgeInsets.only(top: 60)));
     expect(t.takeException(), isNull);
     expect(shown(t), all);
+  });
+
+  testWidgets('told of no bars, it keeps clear of the safe area', (t) async {
+    const bars = EdgeInsets.only(top: 100, bottom: 60);
+    Future<(double, double)> places(
+      EdgeInsets? padding,
+      EdgeInsets safe,
+    ) async {
+      await t.pumpWidget(
+        page(letters: 'ABCDE', padding: padding, safe: safe, rows: 20),
+      );
+      control.jumpTo(0);
+      await t.pump();
+      final first = t.getTopLeft(marks.first).dy;
+      await t.tapAt(t.getCenter(marks.at(2)));
+      await t.pump();
+      return (first, headOf(t, 'C'));
+    }
+
+    final told = await places(bars, EdgeInsets.zero);
+    expect(told.$2, 100);
+    expect(await places(null, bars), told);
+    // What it is told counts alone.
+    final none = await places(EdgeInsets.zero, bars);
+    expect(none.$2, 0);
+    expect(none.$1, lessThan(told.$1));
+    expect(await places(EdgeInsets.zero, EdgeInsets.zero), none);
   });
 
   testWidgets('from right to left it stands at the left', (t) async {

@@ -82,7 +82,7 @@ class RawListIndex extends StatefulWidget {
     required this.markExtent,
     this.dotExtent,
     this.minWidth = 0,
-    this.padding = EdgeInsets.zero,
+    this.padding,
     this.landing,
     this.enabled = true,
     this.semanticLabel,
@@ -103,9 +103,10 @@ class RawListIndex extends StatefulWidget {
   /// How wide the index is at least, from the side: where a finger finds it.
   final double minWidth;
 
-  /// The room at the top and the bottom that bars take of the scroll view. The
-  /// on-screen keyboard's is left free as well, as far as it lies over it.
-  final EdgeInsetsGeometry padding;
+  /// The room at the top and the bottom that bars take of the scroll view; the
+  /// safe area's when null, [MediaQueryData.padding]. The on-screen keyboard's
+  /// is left free as well, as far as it lies over it.
+  final EdgeInsetsGeometry? padding;
 
   /// How far under the top of the scroll view a section begins that was jumped
   /// to; the top of [padding] when null. Less than that where a bar over the
@@ -179,9 +180,13 @@ class _MarksState extends State<_Marks> {
   List<ListIndexSection> _sections = const [];
   double _top = 0, _height = 0;
 
-  double get _landing =>
-      widget.index.landing ??
-      widget.index.padding.resolve(Directionality.of(context)).top;
+  double get _landing => widget.index.landing ?? _bars.top;
+
+  EdgeInsets get _bars =>
+      (widget.index.padding ??
+              MediaQuery.maybePaddingOf(context) ??
+              EdgeInsets.zero)
+          .resolve(Directionality.of(context));
 
   @override
   void initState() {
@@ -345,7 +350,7 @@ class _MarksState extends State<_Marks> {
           sections.isEmpty ? null : ListIndexLists.positionOf(sections.first),
         );
         if (sections.isEmpty) return const SizedBox.shrink();
-        final padding = index.padding.resolve(Directionality.of(context)),
+        final padding = _bars,
             foot = math.max(padding.bottom, _covered(box.maxHeight)),
             room = math.max(0.0, box.maxHeight - padding.top - foot),
             marks = _fit(sections.length, room),
