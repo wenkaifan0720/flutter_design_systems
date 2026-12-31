@@ -225,11 +225,26 @@ class _RawListGoingState extends State<RawListGoing>
     );
   }
 
+  // The portal is under the field, not round it. The list has a portal of its own
+  // round the field, and of two round one field Flutter tells a screen reader
+  // only what the outer one shows: it would not find the list.
   @override
-  Widget build(BuildContext context) => OverlayPortal.overlayChildLayoutBuilder(
-    controller: _portal,
-    overlayChildBuilder: _surface,
-    child: _Scope(state: this, child: widget.child),
+  Widget build(BuildContext context) => Stack(
+    alignment: Alignment.topLeft,
+    fit: StackFit.passthrough,
+    clipBehavior: Clip.none,
+    children: [
+      Positioned.fill(
+        child: ExcludeSemantics(
+          child: OverlayPortal.overlayChildLayoutBuilder(
+            controller: _portal,
+            overlayChildBuilder: _surface,
+            child: const SizedBox.expand(),
+          ),
+        ),
+      ),
+      _Scope(state: this, child: widget.child),
+    ],
   );
 }
 

@@ -230,6 +230,34 @@ void main() {
         semantics.dispose();
       });
 
+      testWidgets('a screen reader finds the list and chooses in it', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        final option = find.semantics.byLabel('London');
+        final ways = <RawMotion?, (Rect, Rect)>{};
+        for (final motion in [null, _motion]) {
+          await tester.pumpWidget(const SizedBox());
+          await tester.pumpWidget(_app(_Part(kind, motion)));
+          await open(tester, kind);
+          expect(option, findsOne, reason: 'with $motion');
+          ways[motion] = (
+            tester.getRect(find.byType(EditableText)),
+            tester.getRect(find.text('London')),
+          );
+          tester.semantics.tap(option);
+          await tester.pumpAndSettle();
+          final state = stateOf(tester);
+          expect(
+            kind == 'a tag input' ? '${state.values}' : state.controller.text,
+            contains('London'),
+          );
+        }
+        // The movement leaves the field and its list where they are without one.
+        expect(ways[_motion], ways[null]);
+        semantics.dispose();
+      });
+
       testWidgets('opened again as it goes, it stays', (tester) async {
         await tester.pumpWidget(_app(_Part(kind, _motion)));
         await open(tester, kind);
