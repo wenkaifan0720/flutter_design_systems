@@ -1243,6 +1243,29 @@ final Map<String, DocExample> _examples = {
       ],
     ),
   ),
+  'RawListSelectionItemDetails.handle': (context) => RawListSelection<String>(
+    values: const ['Lima'],
+    selected: const {},
+    multiple: true,
+    editing: true,
+    onChanged: (cities) {},
+    child: RawListSelectionItem<String>(
+      value: 'Lima',
+      builder: (context, row) => RawButton(
+        focusNode: row.focusNode,
+        onPressed: row.press,
+        builder: (context, states, _) => Row(
+          children: [
+            if (row.editing)
+              row.handle(
+                SizedBox(width: 48, child: Text(row.selected ? '●' : '○')),
+              ),
+            const Text('Lima'),
+          ],
+        ),
+      ),
+    ),
+  ),
   'RawListSelectionItem': (context) => RawListSelection<String>(
     values: const ['Lima'],
     selected: const {},
