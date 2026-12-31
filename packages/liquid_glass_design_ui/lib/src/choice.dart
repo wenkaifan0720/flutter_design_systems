@@ -489,15 +489,21 @@ class _GlassChoiceState extends State<GlassChoice>
   // dragged, the mouse takes the lens as a finger does, from where it came down. Tabs raise it at once under any press, a mouse's too, as a
   // finger's, and so do segments in a Mac's bar.
   void _down(Offset at) {
-    if (!widget._atOnce &&
-        _pull?.kind == PointerDeviceKind.mouse &&
-        presentsAsDesktop(context)) {
+    if (!widget._atOnce && _byMouse) {
       _clicked = at;
       _clicking = Timer(_click, () => mounted ? _take(at) : null);
       return;
     }
     _take(at);
   }
+
+  // Pressed by a desktop's mouse; an iPad's is taken as a finger.
+  bool get _byMouse =>
+      _pull?.kind == PointerDeviceKind.mouse && presentsAsDesktop(context);
+
+  // Whether a mouse at [at] is on the row, or beside it by no more than a press may slip.
+  bool _over(Offset at) =>
+      (Offset.zero & _motion.room!.size).inflate(8).contains(at);
 
   void _take(Offset at) {
     _clicked = null;
@@ -518,15 +524,16 @@ class _GlassChoiceState extends State<GlassChoice>
   void _move(Offset at) {
     final room = _motion.room!;
     if (_clicked case final down?) {
-      if ((room.along(at) - room.along(down)).abs() <= 3) return;
+      if ((room.along(at) - room.along(down)).abs() <= 3 && _over(at)) return;
       _take(down);
     }
     final base = _base;
     if (base == null) {
-      final on =
-          (Offset.zero & room.size).inflate(8).contains(at) &&
-          room.nearest(room.along(at)) == _pressed;
-      if (_pressed != null && !on) setState(() => _pressed = null);
+      // Pressed on one that isn't chosen, the press goes along to whichever it is over, and that one is chosen as it is let go; on the chosen
+      // one, none is. A finger is never let go of, however far off the row it is; a Mac's mouse is, beside the row.
+      final near = room.nearest(room.along(at));
+      final pressed = near != _going && (!_byMouse || _over(at)) ? near : null;
+      if (pressed != _pressed) setState(() => _pressed = pressed);
       return;
     }
     if ((room.along(at) - _from!).abs() > kTouchSlop) _pulled = true;
@@ -718,6 +725,7 @@ class _GlassChoiceState extends State<GlassChoice>
             () => LensPull(debugOwner: this),
             (r) => (_pull = r)
               ..atOnce = widget._atOnce
+              ..leaves = false
               ..axis = widget._axis
               ..onDown = _down
               ..onMove = _move

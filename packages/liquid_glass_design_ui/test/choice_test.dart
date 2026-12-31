@@ -1,6 +1,7 @@
 import 'dart:ui'
     show CheckedState, SemanticsAction, SemanticsActionEvent, Tristate;
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -232,11 +233,92 @@ void main() {
     final finger = await t.startGesture(at(t, 2));
     await t.pump(const Duration(milliseconds: 500));
     expect(calls, isEmpty);
-    await finger.moveBy(const Offset(0, -200)); // slides off
     await finger.up();
     await t.pumpAndSettle();
+    expect(calls, [2]);
+  });
+
+  // Apple's on an iPhone, filmed: pressed on one and dragged to another, that one is chosen as the finger leaves, 280 points below the row too.
+  testWidgets('a finger pressed on another segment takes the press along', (
+    t,
+  ) async {
+    await t.pumpWidget(page(kind: _Kind.segments));
+    for (final (from, to, down) in [(1, 2, 0.0), (1, 3, 280.0)]) {
+      calls.clear();
+      final finger = await t.startGesture(at(t, from));
+      await t.pump(const Duration(milliseconds: 100));
+      for (final part in [.1, .4, .7, 1.0]) {
+        await finger.moveTo(
+          Offset.lerp(at(t, from), at(t, to) + Offset(0, down), part)!,
+        );
+        await t.pump(const Duration(milliseconds: 50));
+      }
+      expect(calls, isEmpty);
+      await finger.up();
+      await t.pumpAndSettle();
+      expect(calls, [to], reason: 'let go $down below');
+    }
+  });
+
+  testWidgets('a pull up that begins on a segment scrolls the page', (t) async {
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    await t.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: SingleChildScrollView(
+          controller: scroll,
+          child: SizedBox(height: 2000, child: page(kind: _Kind.segments)),
+        ),
+      ),
+    );
+    scroll.jumpTo(700);
+    await t.pumpAndSettle();
+    final finger = await t.startGesture(at(t, 2));
+    for (var i = 0; i < 10; i++) {
+      await finger.moveBy(const Offset(0, -20));
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    await finger.up();
+    await t.pumpAndSettle();
+    expect(scroll.offset, greaterThan(850));
     expect(calls, isEmpty);
   });
+
+  // Apple's on a Mac, measured: pressed on one and let go on another, that one is chosen.
+  testWidgets(
+    'a Mac\'s mouse pressed on another segment and dragged on chooses the one it is let go on',
+    (t) async {
+      await t.pumpWidget(page(kind: _Kind.segments));
+      Future<void> drag(List<Offset> way) async {
+        final mouse = await t.startGesture(
+          way.first,
+          kind: PointerDeviceKind.mouse,
+        );
+        await t.pump(const Duration(milliseconds: 100));
+        for (final to in way.skip(1)) {
+          await mouse.moveTo(to);
+          await t.pump(const Duration(milliseconds: 100));
+        }
+        await mouse.up();
+        await t.pumpAndSettle();
+      }
+
+      final beside = at(t, 3) + const Offset(0, 90);
+      await drag([at(t, 1), at(t, 2), at(t, 3)]);
+      expect(calls, [3]);
+      await drag([at(t, 1), at(t, 2), at(t, 1)]);
+      expect(calls, [3, 1]);
+      // On the chosen one, or beside the row, nothing changes.
+      await drag([at(t, 2), at(t, 1)]);
+      await drag([at(t, 2), at(t, 3), beside]);
+      expect(calls, [3, 1]);
+      // Back on the row, it goes on.
+      await drag([at(t, 2), at(t, 3), beside, at(t, 3)]);
+      expect(calls, [3, 1, 3]);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+  );
 
   group('a strip', () {
     late List<String> words;

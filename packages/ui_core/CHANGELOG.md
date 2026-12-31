@@ -1,3 +1,7 @@
+## 3.24.0
+
+- On macOS and iOS Command-Period closes a dialog, a sheet, a popover, a menu and an image viewer as Escape does.
+
 ## 3.23.0
 
 ### Fixed
