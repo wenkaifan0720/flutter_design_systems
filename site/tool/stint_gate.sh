@@ -15,7 +15,7 @@
 # The site examples' generated libraries (examples/lib/generated/, which git ignores) are written first, as build.sh
 # writes them, so the checks run on a fresh checkout too.
 # 1. Strict analysis of the Stint editions and the site examples.
-# 2. Two at a time, the suites: stint_core's, each edition's, which are one file (Liquid Glass's are several), and
+# 2. Two at a time, but never two of one folder, the suites: stint_core's, each edition's, which are one file (Liquid Glass's are several), and
 #    examples/test/stint_test.dart, what is asked of all editions alike: its palettes, its words whole at large text,
 #    notices in their pane, tabs the same ones as their page changes, nothing at a page's foot behind the bar, every page
 #    in the middle of a wide window, and the keyboard: Tab's way through the panes and back, the shortcuts and what is
@@ -47,7 +47,8 @@ if [[ "${1:-}" == --part ]]; then
   shift 2
 fi
 
-# This share's work: the lines of stint_times.txt, the longest first, each to the share with the least so far.
+# This share's work: the lines of stint_times.txt, the longest first, each to the share that is through first with it. The
+# suites of one folder run one after the other, and what is asked of an edition runs in examples/.
 analysis=false
 suites=()
 looks=
@@ -68,18 +69,27 @@ share=$(
     group != "" && group != own { next }
     # The analysis goes with any editions, what is no edition with all of them.
     wanted !~ /[^ ]/ || $1 == "analysis" || index(wanted, " " $1 " ") {
-      if (total == 1 || $3 $4 !~ /[+]/) { print sum($3) + sum($4), $1, $2; next }
+      if (total == 1 || $3 $4 !~ /[+]/) { print sum($3) + sum($4), $1, $2, sum($4); next }
       n = split($3, own_tests, "+")
-      for (i = 1; i <= n; i++) print own_tests[i], $1 ":" i ":" n, "-"
+      for (i = 1; i <= n; i++) print own_tests[i], $1 ":" i ":" n, "-", 0
       n = $4 == 0 ? 0 : split($4, asked, "+")
-      for (i = 1; i <= n; i++) print asked[i], "asked:" i ":" n ":" $2, "-"
+      for (i = 1; i <= n; i++) print asked[i], "asked:" i ":" n ":" $2, "-", 0
     }' tool/stint_times.txt |
     sort -k1,1nr -k2 |
     awk -v own="$index" -v total="$total" '
+      function longer(a, b) { return a > b ? a : b }
       {
-        least = 0
-        for (i = 1; i < total; i++) if (sum[i] < sum[least]) least = i
+        folder = $2
+        sub(/:.*/, "", folder)
+        examples = folder ~ /^(asked|examples)$/ ? $1 : $4
+        least = -1
+        for (i = 0; i < total; i++) {
+          time = longer(sum[i] + $1, 2 * longer(busy[i, "examples"] + examples, busy[i, folder] + $1 - examples))
+          if (least < 0 || time < shortest) { least = i; shortest = time }
+        }
         sum[least] += $1
+        busy[least, "examples"] += examples
+        if ($1 > examples) busy[least, folder] += $1 - examples
         if (least == own) print $2, $3
       }'
 )
@@ -137,6 +147,7 @@ run() {
 # "asked:1:2:gloss" with what is asked of one edition.
 suite() {
   local name=$1 log="$docs/$1.txt" folder i n look file files=() status=0
+  SECONDS=0
   IFS=: read -r folder i n look <<<"$name"
   look=${look:-$looks}
   case "$folder" in
@@ -161,11 +172,25 @@ suite() {
   cat "$log"
   ((status == 0)) || touch "$docs/$name.failed"
 }
-export -f run suite
+# Runs the suites of one folder, one after the other: flutter test builds their assets in one place, and a second one
+# beside it would clear them away.
+folder_of_suites() {
+  local name
+  for name in $1; do suite "$name"; done
+}
+export -f run suite folder_of_suites
 export docs looks
 if [[ -n "$looks" ]]; then suites=(asked ${suites[@]+"${suites[@]}"}); fi
 failed=()
-if [[ ${#suites[@]} -gt 0 ]]; then printf '%s\n' "${suites[@]}" | xargs -P 2 -I{} bash -c 'suite "$1"' _ {}; fi
+if [[ ${#suites[@]} -gt 0 ]]; then
+  printf '%s\n' "${suites[@]}" |
+    awk -F: '
+      { folder = $1 == "asked" ? "examples" : $1 }
+      !(folder in names) { order[++n] = folder }
+      { names[folder] = names[folder] " " $0 }
+      END { for (i = 1; i <= n; i++) print names[order[i]] }' |
+    xargs -P 2 -I{} bash -c 'folder_of_suites "$1"' _ {}
+fi
 for name in ${suites[@]+"${suites[@]}"}; do
   if [[ -e "$docs/$name.failed" ]]; then failed+=("$name"); fi
 done
