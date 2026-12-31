@@ -25,7 +25,19 @@ dart format --output=none --set-exit-if-changed packages/ui_core
 The last line runs where a package keeps `dart fix` tests (a `test_fixes` folder beside its `lib/fix_data.yaml`).
 CI runs the same checks on every pull request and every push to `main`, for each package changed, and for every
 package when `ui_core`, `ui_core_test` or the layout review changes. A pull request that changes a package outside
-the workspace fails: add it to the members in the root `pubspec.yaml`. CI also runs:
+the workspace fails: add it to the members in the root `pubspec.yaml`.
+
+A maintainer can start CI by hand on any branch:
+
+```sh
+gh workflow run ci.yaml --ref my-branch -f packages=untested
+```
+
+`untested` runs what has not passed yet with the code it has now, and what was red the last time. The summary of the run
+names what it leaves out. `all` runs everything, and a release waits for it. Names such as `gloss_ui,clay_ui` run those
+packages alone. `tool/ci_pick.py` says at its head how each of them picks.
+
+CI also runs:
 
 - `dart format --output=none --set-exit-if-changed packages tool`;
 - `bash tool/internal_words.sh`, which keeps project-internal names out of the core packages and the root docs, and

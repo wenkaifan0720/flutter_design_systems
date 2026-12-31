@@ -1,8 +1,9 @@
 name: ci
 
 # CI tests what a change can break; tool/ci_pick.py picks it, and says how. A release waits for the run by hand with
-# packages=all, which tests everything. Each package runs as a job of its own, in parallel; so does each tool under tool/
-# and the skill's samples (tool/skill_evals/samples, job ui_core_design_system). Every week, and whenever ui_core
+# packages=all, which tests everything; on the way there packages=untested tests what has not passed yet. Each package runs
+# as a job of its own, in parallel; so does each tool under tool/ and the skill's samples (tool/skill_evals/samples, job
+# ui_core_design_system). Every week, and whenever ui_core
 # changes, the Raw-name canary runs on Flutter's beta and master.
 run-name: "${{ github.event_name == 'workflow_dispatch' && format('ci: {0}', inputs.packages) || '' }}"
 on:
@@ -14,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       packages:
-        description: "all, or names separated by commas; packages is every package, published their API docs and archives, site the documentation and Stint"
+        description: "all, as before a release; untested, what has not passed yet with its code or was red; or names separated by commas; packages is every package, published their API docs and archives, site the documentation and Stint"
         default: all
 
 permissions:
@@ -112,22 +113,23 @@ jobs:
       - name: Resolve the workspace
         run: flutter pub get
       - name: Analyze
-        if: matrix.shard == 0
+        if: matrix.shard == 0 && matrix.dir != ''
         run: dart analyze --fatal-infos ${{ matrix.dir }}
       - name: Test
         # The package's own tests and its example app's (its gallery and screens), in the parts that
-        # tool/test_times.json deals out. A job named "short" leaves out the tests for a release (tool/ci_pick.py).
+        # tool/test_times.json deals out. A job named "short" leaves out the tests for a release, one named "some tests of"
+        # has only some files of a few packages, and does nothing else (tool/ci_pick.py).
         run: >-
-          dart tool/test_package.dart ${{ matrix.dir }} ${{ matrix.dir }}/example
-          --part $(( ${{ matrix.shard }} + 1 ))/${{ matrix.shards }} ${{ matrix.tests }}
+          dart tool/test_package.dart ${{ matrix.folders }}
+          --part $(( ${{ matrix.shard }} + 1 ))/${{ matrix.shards }} ${{ matrix.files }} ${{ matrix.tests }}
       - name: Test in a browser
         # The test files for a browser alone (@TestOn('browser')), which the step above leaves out. Red, too, if one of them
         # ran no test.
         if: matrix.shard == 0
-        run: dart tool/test_package.dart --browser ${{ matrix.dir }} ${{ matrix.dir }}/example
+        run: dart tool/test_package.dart --browser ${{ matrix.folders }} ${{ matrix.files }}
       - name: dart fix goldens
         # A package with fix data (lib/fix_data.yaml) keeps each change dart fix makes in test_fixes/, before and after.
-        if: matrix.shard == 0
+        if: matrix.shard == 0 && matrix.dir != ''
         working-directory: ${{ matrix.dir }}
         run: |
           if [ -d test_fixes ]; then
@@ -137,7 +139,7 @@ jobs:
         # dart fix follows no re-export: a package that re-exports ui_core or ui_core_test names carries
         # lib/fix_data/<source>.yaml for them (tool/reexport_fix_data.dart), which must be what the tool writes from the
         # sources' fix data today.
-        if: matrix.shard == 0
+        if: matrix.shard == 0 && matrix.dir != ''
         run: dart tool/reexport_fix_data.dart --check ${{ matrix.dir }}
       - name: Names in the README and the docs
         # They name only what a page gets from the look's library: a type of ui_core's that the library does not export,
@@ -370,6 +372,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: bash tool/internal_words.sh
       - run: bash tool/readme_counts.sh
+      # What a run with packages=untested picks.
+      - run: python3 tool/ci_pick_test.py
 
   satellites:
     # ui_core_host and ui_core_inventory are discontinued (1.0.0 was their last release); the documentation site keeps

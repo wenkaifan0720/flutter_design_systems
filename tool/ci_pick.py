@@ -6,6 +6,13 @@
                                 "packages" is every package without them, "site" the whole documentation and every
                                 edition: the two halves of a run of everything, but for the tests named below.
                                 "published" is only what pub.dev makes of every package, its API docs and its archive.
+  By hand with packages=untested  what has not passed yet with the code it has now, and what was red the last time. A
+                                package runs again if its own folder has changed. If only ui_core or ui_core_test has, they,
+                                the skill's samples and three design systems run, every package is analyzed, and in the
+                                others only the tests that call a changed check do. Of the documentation and Stint a share
+                                runs again that was red, and the pages and the edition of a design system that has changed;
+                                all of them only for what they are all made from. The summary names what is left out, so
+                                this is for a version on its way: a release still waits for packages=all.
   A pull request, a push        what it changes. If that is ui_core or ui_core_test, every package is analyzed too, and
                                 three design systems run their tests; the release's run has them all.
   A push to main                of what it changes, what has not passed yet with the code it has now.
@@ -21,10 +28,15 @@ and what they are to the run's summary. To see what it would pick for some chang
 
   python3 tool/ci_pick.py packages/gloss_ui/lib/gloss_ui.dart site/study/gloss_ui/lib/app.dart
 
+To see what a run by hand would pick:
+
+  GITHUB_TOKEN="$(gh auth token)" python3 tool/ci_pick.py --only untested
+
 To see which packages have not passed on GitHub with the code they have at HEAD (tool/release.sh waits until none is left):
 
   GITHUB_TOKEN="$(gh auth token)" python3 tool/ci_pick.py --untested gloss_ui ui_core
 """
+import functools
 import json
 import os
 import re
@@ -33,6 +45,8 @@ import sys
 import time
 import urllib.error
 import urllib.request
+
+from tests_for import ALL, tests_for
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -46,8 +60,13 @@ STAND_INS = ['minimal_ui', 'civic_ui', 'frosted_ui']
 PARTS = {'liquid_glass_design_ui': 10, 'material_expressive_ui': 2, 'neumorphism_ui': 2, 'comic_ui': 2,
          'polariscope_ui': 2, 'retro_desktop_ui': 2, 'package_skills': 2, 'hologram_ui': 2, 'frosted_ui': 2}
 
-# What the name of a job ends with when it leaves out the tests tagged `sweep`.
-SHORT = ', short'
+# What the name of a job ends with when it leaves out the tests tagged `sweep`, and when it is a part of a package that runs
+# without the others, as it was red.
+SHORT, AGAIN = ', short', ', again'
+LABEL = re.compile(rf'(\w+)(?: \((\d+)/(\d+)\))?({SHORT})?({AGAIN})?')
+
+# What the name of a job begins with that runs some test files of the packages it names, and how many packages it takes.
+SOME, TOGETHER = 'some tests of ', 5
 
 # The jobs that make the API docs and the archives (tool/api_docs.sh, tool/stage.sh) of all packages picked that are published,
 # and the one that made both before.
@@ -78,6 +97,23 @@ SITE = ['site', 'packages', 'pubspec.yaml', PICTURES, ':(exclude,glob)packages/*
 # What Liquid Glass sets between Flutter's engine and WebGL, and the shaders it does that for.
 AHEAD = re.compile(r'packages/liquid_glass_design_ui/(assets/programs_ahead\.js$|lib/src/ahead\w*\.dart$|shaders/)')
 CORE = re.compile(r'(packages/ui_core(_test)?|tool/ui_core_review)/')
+
+# For packages=untested: what of ui_core and ui_core_test no other package reads, what no tool and no API docs read of a
+# package, and what is tried in WebKit.
+CORE_ALONE = re.compile(r'packages/ui_core(_test)?/((test|example|doc)/|[^/]+\.md$)')
+UNREAD = re.compile(r'packages/[^/]+/(screenshots/|CHANGELOG\.md$)|\.github/workflows/ci\.yaml$|tool/ci_pick\.py$')
+TESTS = re.compile(r'packages/[^/]+/(example/)?test/')
+CORE_LIB = 'packages/ui_core/lib/'
+IN_WEBKIT = 'Shaders ahead in WebKit ({})'
+ON_THIS_CORE = 'Every package on this ui_core'
+
+# What the names of the jobs of the documentation and of Stint begin with, by their matrices.
+DOCS = {'previews': 'Docs ', 'stint': 'Stint, '}
+# The tests of the documentation's examples are a group of Stint's, and take two jobs.
+THE_EXAMPLES = 'the examples'
+OF_EXAMPLES = re.compile(r'site/examples/test/(?!stint_)\w+_test\.dart$|packages/ui_core_test/lib/')
+# What deals out Stint's shares. How the shares of the documentation are dealt stands in its browser checks.
+STINT_TIMES = 'site/tool/stint_times.txt'
 
 
 def read(path):
@@ -119,6 +155,12 @@ class Pick:
         self.site = False  # The whole documentation and every edition.
         self.analysis = False  # Every package is analyzed.
         self.newest = False  # Liquid Glass's shaders are tried on the latest Flutter as well.
+        # With packages=untested:
+        self.parts = {}  # The parts of some of the packages that run without the others.
+        self.some = {}  # Of other packages the test files that run.
+        self.left_out = set()  # The packages whose tests don't run with the ui_core of now.
+        self.docs = self.webkit = None  # What else follows from the packages: whose API docs, and which versions of Flutter.
+        self.of_site = {}  # The jobs of the documentation and of Stint.
 
     def everything(self):
         self.packages.update(self.repository.folders)
@@ -184,11 +226,20 @@ class Pick:
         for name in sorted(self.packages, key=lambda name: (order.get(name, len(order)), name)):
             parts = PARTS.get(name, 1)
             short = name in self.repository.sweeping - self.whole
+            folder = self.repository.folders[name]
             for part in range(parts):
+                if part + 1 not in self.parts.get(name, [part + 1]):
+                    continue
                 label = f'{name} ({part + 1}/{parts})' if parts > 1 else name
-                packages.append({'package': name, 'dir': self.repository.folders[name], 'shard': part, 'shards': parts,
-                                 'label': label + SHORT if short else label,
-                                 'tests': '--exclude-tags sweep' if short else ''})
+                packages.append({'package': name, 'dir': folder, 'folders': f'{folder} {folder}/example', 'shard': part,
+                                 'shards': parts, 'label': label + SHORT * short + AGAIN * (name in self.parts),
+                                 'files': '', 'tests': '--exclude-tags sweep' if short else ''})
+        for names in together(self.some, self.repository.folders):
+            folders = [self.repository.folders[name] for name in names]
+            packages.append({'package': '', 'dir': '', 'shard': 0, 'shards': 1, 'label': SOME + ', '.join(names),
+                             'folders': ' '.join(f'{folder} {folder}/example' for folder in folders),
+                             'files': '--only ' + ','.join(file for name in names for file in sorted(self.some[name])),
+                             'tests': '--exclude-tags sweep'})
         systems = self.repository.systems
         previews, stint = [], []
         if self.site:
@@ -215,9 +266,24 @@ class Pick:
                       'run': f"--part {part}/{parts} {' '.join(editions)}"} for part in range(1, parts + 1)]
         # On a Mac, of which GitHub has few: the latest Flutter only where it can tell something new. An empty one is the latest.
         webkit = ['3.47.0', ''] if self.newest else ['3.47.0'] if 'liquid_glass_design_ui' in self.packages else []
-        published = sorted((self.packages | self.published) & self.repository.published)
+        webkit = webkit if self.webkit is None else self.webkit
+        published = sorted((self.packages | self.published if self.docs is None else self.docs) & self.repository.published)
         return {'packages': packages, 'published': ' '.join(published), 'previews': previews, 'stint': stint, 'webkit': webkit,
-                'analysis': self.analysis and not self.packages >= set(self.repository.folders)}
+                'analysis': self.analysis and not self.packages >= set(self.repository.folders), **self.of_site}
+
+
+def together(some, folders):
+    """The packages that have [some] test files to run, a few to a job: starting one takes longer than most of the files."""
+    times = json.loads(read('tool/test_times.json'))
+
+    def time(name):
+        kept = times.get(folders[name], {})
+        return 15 + sum(kept.get(file[len(folders[name]) + 1:], kept.get('others', 1)) for file in some[name])
+
+    hands = [[] for _ in range(-(-len(some) // TOGETHER))]
+    for name in sorted(some, key=time, reverse=True):
+        min((hand for hand in hands if len(hand) < TOGETHER), key=lambda hand: sum(map(time, hand))).append(name)
+    return [sorted(hand) for hand in hands]
 
 
 def github(path):
@@ -236,6 +302,7 @@ def github(path):
             time.sleep(5 * 2 ** attempt)
 
 
+@functools.cache
 def jobs_of(run):
     """The jobs of a run, 25 at a time: GitHub answers 502 when it is asked for all of a large run at once."""
     jobs = []
@@ -254,18 +321,32 @@ def same_code(commit, paths):
     return subprocess.run(['git', '-C', ROOT, 'diff', '--quiet', commit, 'HEAD', '--', *paths], capture_output=True).returncode == 0
 
 
+@functools.cache
 def flutter(commit):
     return re.findall(r'flutter-version: (\S+)', git('show', f'{commit}:.github/workflows/ci.yaml'))
+
+
+@functools.cache
+def runs():
+    """The latest runs with the Flutter of HEAD, the newest first: each one's commit and its number."""
+    # A pull request is tested merged with its base, which is another commit than the run names.
+    return [(run['head_sha'], run['id']) for run in github('actions/workflows/ci.yaml/runs?per_page=30')['workflow_runs']
+            if run['event'] != 'pull_request' and known(run['head_sha'])
+            and set(flutter(run['head_sha'])) == set(flutter('HEAD'))]
 
 
 def runs_with(paths):
     """The latest runs that had the code of HEAD in [paths], and its Flutter: each one's commit, and its jobs with whether
     they passed."""
-    for run in github('actions/workflows/ci.yaml/runs?per_page=30')['workflow_runs']:
-        commit = run['head_sha']
-        # A pull request is tested merged with its base, which is another commit than the run names.
-        if run['event'] != 'pull_request' and known(commit) and same_code(commit, paths) and set(flutter(commit)) == set(flutter('HEAD')):
-            yield commit, {job['name']: job['conclusion'] == 'success' for job in jobs_of(run['id'])}
+    for commit, run in runs():
+        if same_code(commit, paths):
+            yield commit, {job['name']: job['conclusion'] == 'success' for job in jobs_of(run)}
+
+
+def finished(run):
+    """The jobs of a run that have passed or failed, each with whether it passed. One that was stopped says nothing."""
+    return {job['name']: job['conclusion'] == 'success' for job in jobs_of(run)
+            if job['conclusion'] in ('success', 'failure', 'timed_out')}
 
 
 def reads(folder):
@@ -306,31 +387,251 @@ def untested(repository, packages, short=False):
     return tests.union(*published.values())
 
 
-def site_tested():
+def site_tested(repository):
     """Whether a run has passed the whole documentation and every edition of Stint with the code they have at HEAD."""
-    return any('Docs pages keep their rows, their focus and their settings' in jobs and
-               all(green for name, green in jobs.items() if name.startswith(('Docs ', 'Stint, ')))
-               for _, jobs in runs_with(SITE))
+    whole = Pick(repository)
+    whole.site = True
+    names = {DOCS[matrix] + job['name'] for matrix in DOCS for job in whole.jobs()[matrix]}
+    return any(names <= {name for name, green in jobs.items() if green} for _, jobs in runs_with(SITE))
 
 
+@functools.cache
 def changed_since(before):
     """The files changed since the commit [before], or None if that is unknown (a new branch, a base that is gone)."""
-    return git('diff', '--name-only', before, 'HEAD').splitlines() if before and known(before) else None
+    return git('diff', '--name-only', '--no-renames', before, 'HEAD').splitlines() if before and known(before) else None
+
+
+class Untested:
+    """What packages=untested picks: what no run has passed with the code it has at HEAD, and what the last run that had it
+    found red."""
+
+    def __init__(self, repository):
+        self.repository = repository
+        self.core = {'ui_core', 'ui_core_test', SKILL, *STAND_INS}
+
+    def pick_into(self, pick):
+        def reads_core(file):
+            return file.startswith('packages/ui_core') and not CORE_ALONE.match(file)
+
+        other_core = False
+        for name, folder in self.repository.folders.items():
+            passed = self.passed(name)
+            parts = set(range(1, PARTS.get(name, 1) + 1))
+            if parts - set(passed):
+                pick.packages.add(name)
+            if not passed:
+                continue
+            if parts - set(passed):
+                pick.parts[name] = parts - set(passed)
+            some = set().union(*(self.tests(name, commit) for commit in passed.values()))
+            if some:
+                pick.some[name] = some
+            since = {file for commit in passed.values() for file in changed_since(commit)}
+            other_core = other_core or any(map(reads_core, since))
+            if any(self.of_core(commit).get(folder) == ALL for commit in passed.values()):
+                pick.left_out.add(name)
+        pick.analysis = other_core and self.asked(ON_THIS_CORE, reads_core)
+        pick.docs = self.published()
+        shaders = 'packages/liquid_glass_design_ui/'
+        pick.webkit = [version for version, reads in [
+            ('3.47.0', lambda file: file.startswith(shaders) and not UNREAD.match(file) and not TESTS.match(file)),
+            ('', AHEAD.match)] if self.asked(IN_WEBKIT.format(version or 'latest stable'), reads)]
+        whole = Pick(self.repository)
+        whole.site = True
+        pick.of_site = {matrix: self.site_jobs(matrix, whole.jobs()[matrix]) for matrix in DOCS}
+
+    def site_jobs(self, matrix, jobs):
+        """Those of [jobs], which are all of a [matrix] of the documentation or Stint, that no run has passed or the last one
+        found red, and jobs for the design systems that have changed since."""
+        names = {DOCS[matrix] + job['name']: job for job in jobs}
+        left, asked = set(names), set()
+        for commit, run in runs():
+            if not left:
+                break
+            if matrix in self.on_site(commit)[0]:
+                continue
+            for job, green in finished(run).items():
+                name = job.removesuffix(AGAIN)
+                if name in left:
+                    left.remove(name)
+                    if not green:
+                        asked.add(name)
+                        if matrix == 'stint' and STINT_TIMES in changed_since(commit):
+                            return jobs
+        systems = {system for system in [*self.repository.systems, THE_EXAMPLES] if self.system_asked(matrix, system, set(names))}
+        if len(systems) > len(self.repository.systems) / 2:
+            return jobs
+        of_systems = Pick(self.repository)
+        of_systems.systems = systems - {THE_EXAMPLES}
+        examples = [{'name': f'{THE_EXAMPLES} ({part}/2)', 'run': f'--part examples:{part}/2'} for part in (1, 2)]
+        return [dict(job, name=job['name'] + AGAIN) for name, job in names.items() if name in left | asked] + \
+            of_systems.jobs()[matrix] + examples * (matrix == 'stint' and THE_EXAMPLES in systems)
+
+    def system_asked(self, matrix, system, whole):
+        """Whether no run of a [matrix] had the design system [system] with the code it has, or the last one found it red. In
+        a run that had the [whole], a red share runs again by itself."""
+        name = self.repository.systems.get(system, system) if matrix == 'stint' else system
+        for commit, run in runs():
+            everything, systems = self.on_site(commit)
+            if matrix in everything or system in systems:
+                continue
+            jobs = finished(run)
+            if whole <= set(jobs):
+                return False
+            here = [green for job, green in jobs.items() if job.startswith(DOCS[matrix]) and
+                    name in job.removeprefix(DOCS[matrix]).removeprefix('pages of ').split(' (')[0].split(', ')]
+            if here:
+                return not all(here)
+        return True
+
+    @functools.cache
+    def on_site(self, commit):
+        """What has changed since [commit] of what the documentation and Stint are made from: the matrices of which it can
+        break every job, and the design systems whose pages and editions it can break."""
+        everything, systems = set(), set()
+        for file in changed_since(commit):
+            package = re.match(r'packages/([^/]+)/', file)
+            if WORKSPACE.fullmatch(file):
+                everything.update(DOCS)
+            elif OF_EXAMPLES.match(file):
+                systems.add(THE_EXAMPLES)
+            elif package and not re.search(r'^packages/[^/]+/(skills/|lib/fix_data/|test_fixes/|[^/]+\.md$)', file) \
+                    and not UNREAD.match(file) and not TESTS.match(file) and not CORE_ALONE.match(file):
+                packages = STAND_INS if package[1] == 'ui_core' else [package[1]]
+                systems.update(system for system, its in self.repository.systems.items() if its in packages)
+            elif file.startswith('site/examples/test/') or file == 'site/tool/stint_gate.sh':
+                everything.add('stint')
+            elif re.match(r'site/tool/.*\.(mjs|js|css|html|py)$', file):
+                everything.add('previews')
+            elif file.startswith('site/') and file != STINT_TIMES:
+                of_it = Pick(self.repository)
+                of_it.changed([file])
+                everything.update(DOCS if of_it.site else ())
+                systems |= of_it.systems
+        return everything, systems
+
+    @functools.cache
+    def tests(self, name, commit):
+        """The test files of the package [name] that need what has changed since [commit]; None if they all do."""
+        files, folder = changed_since(commit), self.repository.folders[name]
+        read = [file for file in files if not UNREAD.match(file) and not CORE_ALONE.match(file)]
+        if any(WORKSPACE.fullmatch(file) for file in files) or name in self.core and any(map(CORE.match, read)):
+            return None
+        if not folder.startswith('packages/'):
+            of_it = Pick(self.repository)
+            of_it.changed(read)
+            return None if name in of_it.packages else set()
+        some, by_map = self.of_packages(commit).get(folder, []), self.of_core(commit).get(folder, [])
+        # What the files of ui_core concern is known of a package that has a map; of another it is left out.
+        return None if some == ALL else set(some).union([] if by_map == ALL else by_map)
+
+    @functools.cache
+    def of_packages(self, commit):
+        """What tool/tests_for.py says of the files of the packages changed since [commit], but for ui_core's library."""
+        return tests_for([file for file in changed_since(commit)
+                          if file.startswith('packages/') and not file.startswith(CORE_LIB)], commit)
+
+    @functools.cache
+    def of_core(self, commit):
+        """What it says of those of ui_core's library."""
+        return tests_for([file for file in changed_since(commit) if file.startswith(CORE_LIB)], commit)
+
+    def passed(self, name):
+        """The parts of the tests of [name] that passed the last time they ran, each with the commit from which on its tests
+        have to run again only for what has changed."""
+        parts = range(1, PARTS.get(name, 1) + 1)
+        passed, red, since = {}, set(), None
+        for commit, run in runs():
+            if len(passed) + len(red) == len(parts):
+                break
+            if self.tests(name, commit) is None:
+                continue
+            here = {}
+            for job, green in finished(run).items():
+                label = LABEL.fullmatch(job)
+                if label and label[1] == name:
+                    here[int(label[2] or 1), int(label[3] or 1)] = green
+                elif not green and re.fullmatch(rf'{name} \((latest stable|lowest versions)\)', job):
+                    red.add(1)
+                elif green and job.startswith(SOME) and name in job[len(SOME):].split(', '):
+                    since = since or commit
+            if not here:
+                continue
+            if not self.dealt_alike(name, commit) or {of for _, of in here} != {len(parts)}:
+                # Its parts were others than now: all of them passed, or all are asked again.
+                if all(here.values()) and len(here) < next(iter(here))[1]:
+                    continue
+                here = {(part, len(parts)): all(here.values()) for part in parts}
+            for (part, _), green in here.items():
+                if part not in passed and part not in red:
+                    passed.update({part: since or commit} if green else {})
+                    red.update(() if green else {part})
+        return passed
+
+    def dealt_alike(self, name, commit):
+        """Whether the tests of [name] were dealt to its parts at [commit] as they are now."""
+        folder = self.repository.folders[name]
+
+        def times(at):
+            kept = json.loads(git('show', f'{at}:tool/test_times.json'))
+            return kept.get(folder), kept.get(folder + '/example')
+
+        return PARTS.get(name, 1) == 1 or times(commit) == times('HEAD') and not any(
+            file == 'tool/test_package.dart' or TESTS.match(file) and file.startswith(folder + '/')
+            for file in changed_since(commit))
+
+    def asked(self, job, reads):
+        """Whether [job] was red the last time, or a file that it [reads] has changed since it passed."""
+        for commit, run in runs():
+            green = finished(run).get(job)
+            if green is not None:
+                return not green or any(map(reads, changed_since(commit)))
+        return True
+
+    def published(self):
+        """The packages whose API docs or archive no run has passed with the code they have, or the last one found red."""
+        asked = set()
+        for job in PUBLISHED:
+            left = set(self.repository.published)
+            for commit, run in runs():
+                same = left - self.published_otherwise(commit)
+                jobs = finished(run) if same else {}
+                green = jobs.get(job, jobs.get(PUBLISHED_IN_ONE))
+                if green is None:
+                    continue
+                # Those the run picked, which is every one if it tested none.
+                labels = [label for label in map(LABEL.fullmatch, jobs) if label and label[1] in self.repository.folders]
+                had = same & {label[1] for label in labels if not label[5]} if labels else same
+                asked |= set() if green else had
+                left -= had
+            asked |= left
+        return asked
+
+    def published_otherwise(self, commit):
+        """The packages whose API docs or archive may be others than at [commit]."""
+        files = [file for file in changed_since(commit) if not UNREAD.match(file) and not TESTS.match(file)]
+        if any(file in PUBLISHING or WORKSPACE.fullmatch(file) for file in files):
+            return self.repository.published
+        return {file.split('/')[1] for file in files if file.startswith('packages/')}
 
 
 def main():
     pick = Pick(Repository())
-    event = os.environ.get('GITHUB_EVENT_NAME')
+    event, only = os.environ.get('GITHUB_EVENT_NAME'), os.environ.get('ONLY', 'all')
+    if sys.argv[1:2] == ['--only']:
+        event, only, sys.argv[1:] = 'workflow_dispatch', sys.argv[2], []
     if sys.argv[1:2] == ['--untested']:
         print('\n'.join(sorted(untested(pick.repository, sys.argv[2:]))))
         return
     if len(sys.argv) > 1:
         pick.changed(sys.argv[1:])
     elif event == 'workflow_dispatch':
-        names = os.environ.get('ONLY', 'all').replace(' ', '')
+        names = only.replace(' ', '')
         if names in ('', 'all'):
             pick.everything()
             pick.whole.update(pick.packages)
+        elif names == 'untested':
+            Untested(pick.repository).pick_into(pick)
         else:
             pick.named(filter(None, names.split(',')))
     elif event == 'schedule':
@@ -343,7 +644,7 @@ def main():
         pick.packages = untested(pick.repository, pick.packages, short=True)
         pick.analysis = pick.analysis and 'ui_core' in pick.packages
         pick.newest = pick.newest and 'liquid_glass_design_ui' in pick.packages
-        pick.site = pick.site and not site_tested()
+        pick.site = pick.site and not site_tested(pick.repository)
 
     jobs = pick.jobs()
     lines = [f"Packages: {', '.join(job['label'] for job in jobs['packages']) or 'none'}",
@@ -352,6 +653,11 @@ def main():
              f"Stint: {'; '.join(job['name'] for job in jobs['stint']) or 'none'}",
              f"Shaders ahead in WebKit: {', '.join(version or 'latest stable' for version in jobs['webkit']) or 'none'}",
              f"Every package analyzed: {'yes' if jobs['analysis'] else 'no'}"]
+    if only == 'untested':
+        lines += [f"Test files for what they call or read: "
+                  f"{', '.join(f'{name} {len(some)}' for name, some in sorted(pick.some.items())) or 'none'}",
+                  f"Not tested with the ui_core of now: {', '.join(sorted(pick.left_out - pick.packages)) or 'none'}",
+                  'Not enough for a release, which waits for packages=all']
     print('\n'.join(lines))
     if 'GITHUB_OUTPUT' in os.environ:
         with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
