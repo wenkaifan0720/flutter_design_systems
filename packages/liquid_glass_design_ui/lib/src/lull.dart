@@ -22,7 +22,7 @@ class Lull {
     if (frames && !_briefly) {
       SchedulerBinding.instance.addTimingsCallback(_tell);
     }
-    _around?.listen(() => _quiet = _main ? 0 : _still - _reading);
+    _around?.listen(() => _stir(_main ? 0 : _still - _reading));
     _all.add(this);
   }
 
@@ -31,7 +31,20 @@ class Lull {
   /// Tells that something comes in that is read as it does, such as the words of an answer. A stop would be seen there, so it counts as a touch.
   static void read() {
     for (final lull in _all) {
-      lull._quiet = 0;
+      lull._stir(0);
+    }
+  }
+
+  /// Ends all that wait: there is nothing left to work for.
+  static void end() {
+    for (final lull in _all) {
+      lull
+        .._over = true
+        .._come()
+        .._timer?.cancel();
+      if (lull._looks case final looks? when !looks.isCompleted) {
+        looks.complete();
+      }
     }
   }
 
@@ -48,14 +61,31 @@ class Lull {
       _news = 2,
       _beside = 500;
 
-  // It looks that often for a minute, then once a second, and after ten minutes no more: what never rests then goes without.
+  // It looks that often for a minute of waiting, then once a second, and after ten minutes no more: what never rests then goes without.
   static const _often = 60000, _seldom = 1000, _longest = 600000;
-
-  static int _next(int waited) => waited < _often ? _step : _seldom;
+  var _waited = 0;
 
   /// Whether it has given up. Then [next] and [settled] come back at once, and nothing should be done any more.
   bool get over => _over;
   var _over = false;
+
+  Timer? _timer;
+  Completer<void>? _looks;
+
+  Future<void> _wait(int milliseconds) {
+    final looks = _looks = Completer<void>();
+    _timer = Timer(Duration(milliseconds: milliseconds), looks.complete);
+    return looks.future;
+  }
+
+  // Waits until it looks again. What was still for all of that time has been so for that much longer.
+  Future<void> _look() async {
+    final step = _waited < _often ? _step : _seldom;
+    _stirred = false;
+    await _wait(step);
+    if (!_stirred) _quiet += step;
+    if ((_waited += step) >= _longest) _over = true;
+  }
 
   final Around? _around;
   final Duration? _most;
@@ -77,11 +107,19 @@ class Lull {
   // How long ago somebody last did something, in ms. Around an example it counts from below nothing, as its page is read for longer.
   late int _quiet = _main ? _still : _still - _reading;
 
+  // Whether somebody has done something since it last looked.
+  var _stirred = false;
+
+  void _stir(int quiet) {
+    _quiet = quiet;
+    _stirred = true;
+  }
+
   void _pointer(PointerEvent event) {
     _come();
     switch (event) {
       case PointerHoverEvent():
-        _quiet = math.min(_quiet, _still - _aiming);
+        _stir(math.min(_quiet, _still - _aiming));
         return;
       case PointerEnterEvent() ||
           PointerExitEvent() ||
@@ -94,12 +132,12 @@ class Lull {
         _held.remove(event.pointer);
       default:
     }
-    _quiet = 0;
+    _stir(0);
   }
 
   bool _key(KeyEvent event) {
     _come();
-    _quiet = 0;
+    _stir(0);
     return false;
   }
 
@@ -133,11 +171,9 @@ class Lull {
   /// Comes back once the last frame has been drawn. The browser keeps the news of a frame that follows another closely until the next one, so
   /// where none comes this asks for it.
   Future<void> settled() async {
-    for (var i = 1, waited = 0; !drawn && !_over; i++) {
-      final step = _next(waited);
-      await Future<void>.delayed(Duration(milliseconds: step));
-      if (i % _news == 0) SchedulerBinding.instance.scheduleFrame();
-      _over = (waited += step) >= _longest;
+    for (var i = 1; !drawn && !_over; i++) {
+      await _look();
+      if (!_over && i % _news == 0) SchedulerBinding.instance.scheduleFrame();
     }
   }
 
@@ -158,12 +194,8 @@ class Lull {
     bool beside = false,
     VoidCallback? waits,
   }) async {
-    var waited = 0;
-    await Future<void>.delayed(
-      after.inMilliseconds < _felt
-          ? Duration.zero
-          : const Duration(milliseconds: _frame),
-    );
+    var waited = false;
+    await _wait(after.inMilliseconds < _felt ? 0 : _frame);
     for (
       var i = 1;
       !_over &&
@@ -172,11 +204,10 @@ class Lull {
               !(_around?.turn() ?? true));
       i++
     ) {
-      if (waited == 0) waits?.call();
-      final step = _next(waited);
-      await Future<void>.delayed(Duration(milliseconds: step));
-      _quiet += step;
-      _over = (waited += step) >= _longest;
+      if (!waited) waits?.call();
+      waited = true;
+      await _look();
+      if (_over) break;
       if (!_calm(soon: soon, beside: beside)) {
         _around?.rest();
       } else if (!drawn && i % _news == 0) {
@@ -186,7 +217,7 @@ class Lull {
     if (_most case final most? when _moves && !_briefly) {
       _quiet = math.min(_quiet, most.inMilliseconds - _still);
     }
-    return waited > 0;
+    return waited;
   }
 
   /// Stops listening.

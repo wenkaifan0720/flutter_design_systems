@@ -195,6 +195,42 @@ void main() {
     spinner.dispose();
   });
 
+  testWidgets('counts from the last touch however seldom it looks', (
+    tester,
+  ) async {
+    final lull = await start(tester),
+        finger = await tester.startGesture(const Offset(50, 50));
+    var come = false;
+    unawaited(lull.next().then((_) => come = true));
+    Future<bool> wait(int ms) async {
+      for (var t = 0; t < ms; t += 50) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      return come;
+    }
+
+    // After a minute it looks once a second. The finger goes just before it does.
+    expect(await wait(62900), false);
+    await finger.up();
+    expect(await wait(900), false);
+    expect(await wait(1100), true);
+  });
+
+  testWidgets('can be ended, for all that wait', (tester) async {
+    final lull = await start(tester), other = Lull();
+    addTearDown(other.dispose);
+    await tester.startGesture(const Offset(50, 50));
+    var come = 0;
+    unawaited(lull.next().then((_) => come++));
+    unawaited(other.next(beside: true).then((_) => come++));
+    await tester.pump(const Duration(seconds: 3));
+    expect(come, 0);
+    Lull.end();
+    // No time goes by: a test that ends here has no timer left.
+    await tester.pump();
+    expect((come, lull.over, other.over), (2, true, true));
+  });
+
   testWidgets('waits as long as something is pressed, and a second longer', (
     tester,
   ) async {
