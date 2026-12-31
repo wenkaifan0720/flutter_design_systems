@@ -118,13 +118,14 @@ class _PageColour extends CustomPainter {
 }
 
 /// The colour of what holds content on a page with a Mac's sizes ([GlassSizes]), a list's card, a card and a board's: a light grey on a white
-/// page, white on a page that an app gives another colour, and in the dark a step lighter than a window's grey. Null with the larger sizes,
-/// where each part has its own. Not exported.
+/// page, also where the app gives no [GlassHost.pageColor] and so has the white one, white on a page of another colour or with a picture, and
+/// in the dark a step lighter than a window's grey. Null with the larger sizes, where each part has its own. Not exported.
 Color? macCard(BuildContext context, double dark) =>
     !GlassSizes.isDesktopOf(context)
     ? null
     : Color.lerp(
-        onWhitePage(context)
+        (Ground.of(context) ?? Ground.laysAt(context)) ==
+                const Color(0xFFFFFFFF)
             ? const Color(0xFFF7F7F7)
             : const Color(0xFFFFFFFF),
         const Color(0xFF252525),
