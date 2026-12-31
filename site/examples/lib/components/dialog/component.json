@@ -2,6 +2,7 @@
   "order": 85,
   "group": "Overlays",
   "title": "Dialog",
+  "opens": "click",
   "examples": {
     "draft-details": "Read draft details"
   },

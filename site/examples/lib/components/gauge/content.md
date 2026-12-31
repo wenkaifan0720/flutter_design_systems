@@ -16,6 +16,6 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 
 ## Shared behaviour
 
-- **Keyboard and focus.** A gauge is a readout and takes no focus.
-- **Screen readers.** The gauge reads as one item: its name and its reading as the page writes it, such as "Storage, 72 GB".
-- **Direction and type.** In right-to-left text the arc fills from the right. At 200% text the reading in the middle scales down to fit the dial.
+- **Keyboard and focus.** It takes no focus.
+- **Screen readers.** It is read with its name and its value as your app writes it, such as "Storage, 72 GB".
+- **Direction and type.** In right-to-left text the arc fills from the right. The value in the middle gets smaller where it doesn’t fit.

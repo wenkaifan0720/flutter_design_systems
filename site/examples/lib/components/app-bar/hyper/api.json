@@ -11,5 +11,5 @@
     "automaticallyImplyLeading",
     "style"
   ],
-  "keyboardNote": "It is the first sliver of a `CustomScrollView`, with a `HyperSliverPage` after it. `HyperAppBar` is the small bar alone, for a page that does not scroll as a whole."
+  "keyboardNote": "The example’s bar is the first sliver of a `CustomScrollView`, with a `HyperSliverPage` after it. `HyperAppBar` is the small bar alone, for a page that doesn’t scroll as a whole."
 }

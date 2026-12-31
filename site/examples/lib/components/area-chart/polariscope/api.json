@@ -7,6 +7,5 @@
     "formatY",
     "height",
     "onActivePointChanged"
-  ],
-  "keyboardNote": "The picked value loads the plot's plate, so its stress shows round the point; the readout rises beside it. Arrow keys move the pick."
+  ]
 }

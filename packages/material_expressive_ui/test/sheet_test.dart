@@ -209,6 +209,7 @@ Map<String, Object?> _backEvent(double progress) => <String, Object?>{
 };
 
 void main() {
+  tearDownAll(_tint.dispose);
   testWidgets('the modal sheet rounds only its top corners; the full-screen '
       'dialog covers the screen square', (tester) async {
     final router = await _mount(tester);

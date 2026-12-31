@@ -1,7 +1,7 @@
 {
   "widget": "GlassMeter",
   "keyboardNote": {
-    "split-storage": "Here a bubble over the part gives its name and its size, in place of a line above."
+    "split-storage": "A bubble above the share gives its name and its size, in place of a line above the meter."
   },
   "parameters": [
     "value",

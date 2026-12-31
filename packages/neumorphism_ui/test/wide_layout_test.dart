@@ -61,6 +61,12 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
 
 Rect _rect(WidgetTester tester, Finder f) => tester.getRect(f);
 
+/// [made], disposed of when the test is over.
+T _forThisTest<T extends ChangeNotifier>(T made) {
+  addTearDown(made.dispose);
+  return made;
+}
+
 void main() {
   setUpAll(() async {
     await loadNeumorphicFonts();
@@ -401,10 +407,12 @@ void main() {
             onChanged: (_) {},
           ),
           NeumorphicCalendar(
-            controller: RawCalendarController(
-              firstDate: DateTime(2026),
-              lastDate: DateTime(2027),
-              initialMonth: DateTime(2026, 11),
+            controller: _forThisTest(
+              RawCalendarController(
+                firstDate: DateTime(2026),
+                lastDate: DateTime(2027),
+                initialMonth: DateTime(2026, 11),
+              ),
             ),
           ),
         ],

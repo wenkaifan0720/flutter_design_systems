@@ -11,5 +11,5 @@
     "showChevron",
     "style"
   ],
-  "keyboardNote": "Put rows in a `HyperListGroup`, which gives them their card. `HyperListTile.choice` shows what is chosen and opens the choice over itself, and `HyperListTile.link` does something at once."
+  "keyboardNote": "Put rows in a `HyperListGroup`, which gives them their card. `HyperListTile.choice` shows what is chosen and opens the options over itself; `HyperListTile.link` does something at once."
 }

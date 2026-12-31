@@ -1,3 +1,6 @@
+@Tags(['alone'])
+library;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 

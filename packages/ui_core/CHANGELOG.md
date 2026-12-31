@@ -12,6 +12,10 @@
 - The menu of a `RawTextField` no longer stays open if the field loses the focus in the moment the menu opens.
 - The Paste button of a `RawOtpField` goes as the page scrolls, and it no longer opens after the field has lost the
   focus.
+- In a browser on an iPhone, an app no longer draws its page 60 times a second for as long as a text field has the
+  focus. The caret faded there as it blinked, and Flutter drew a frame at every step of the clock for it. Now it blinks
+  without a fade, as on other systems, and asks for a frame only as it comes or goes. `cursorOpacityAnimates: true`
+  brings the fade back. In an app on an iPhone the caret fades as before.
 - In a browser the processor painted a part of a `RawArrivingText` anew in every frame while its words arrived, which is
   slow on a phone. Now the graphics chip draws all of it.
 

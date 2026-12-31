@@ -10,18 +10,10 @@ Each directory is a member of the site's Flutter workspace. Run `flutter pub get
 
 Run `bash site/tool/stint_gate.sh` before building or reviewing Stint. It runs strict analysis and every Stint test suite, including the shared Today check and the shared check of the parts an edition uses, and opens every page of every edition in English, Spanish and Arabic to see that no line ends inside a word. CI runs it whenever `site/` changes.
 
-## Click-through check
+## Check the page round it
 
-`site/tool/stint_click_test.mjs` opens every edition in the built site the way Stint launches, with semantics on. It clicks every control on every screen with a mouse at 1440 px and taps it at 390 px. Each control must change something: a control that shows a state must change its own state, and a menu, sheet or dialog that opens must respond to a control inside it. A checkbox row, whose box and label are one target, is pressed on its label. A Search button is pressed after a word is typed into its field. A group whose options reach the semantics tree as one control fails, because neither a pointer nor a screen reader can pick an option. Run it after building and before publishing the site.
-
-```sh
-npm --prefix site/tool install
-npx --prefix site/tool playwright-core install chromium-headless-shell
-python3 site/tool/serve.py &
-node site/tool/stint_click_test.mjs --editions minimal,civic --out click-report.json
-```
-
-Without `--editions` it checks all of them. `--widths`, `--screens` and `--shots <dir>` narrow the run or save a screenshot of each failure.
+`node site/tool/stint_page_test.mjs` checks on the built site what the settings of the Stint page do with the app. The head of
+`site/tool/browser_check.mjs` says how to install its browser and which options it has.
 
 ## Embedding an edition
 

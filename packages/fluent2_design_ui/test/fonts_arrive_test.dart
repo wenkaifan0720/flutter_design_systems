@@ -3,6 +3,9 @@
 // Fluent2Theme builds again when the platform says its fonts changed, so the
 // words take their width in the font that came, as a fresh layout gives them.
 // Fluent2Theme alone does it, with no Fluent2App above.
+@Tags(['alone'])
+library;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';

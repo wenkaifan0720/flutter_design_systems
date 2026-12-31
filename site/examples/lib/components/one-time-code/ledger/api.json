@@ -4,6 +4,5 @@
     "labelText",
     "length",
     "onChanged"
-  ],
-  "keyboardNote": "Enter the four digits in a single editable field."
+  ]
 }

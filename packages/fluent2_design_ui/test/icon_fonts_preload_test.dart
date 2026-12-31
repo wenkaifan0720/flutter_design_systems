@@ -2,6 +2,9 @@
 // family a glyph or a style names in the library, the icon faces with
 // Fluent2 Text. A face it skipped would draw its glyphs as empty boxes in the
 // web's first frames.
+@Tags(['alone'])
+library;
+
 import 'dart:convert';
 import 'dart:io';
 

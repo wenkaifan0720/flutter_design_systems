@@ -1,6 +1,9 @@
 // A label's font arriving after its first layout, as fonts load on the web:
 // RawCapCenter over a text entry with a hint lays out and paints again
 // with the new font's metrics, its capitals on the middle.
+@Tags(['alone'])
+library;
+
 import 'dart:io';
 
 import 'package:flutter/services.dart';

@@ -7,6 +7,5 @@
     "valueFormat",
     "height",
     "onActivePointChanged"
-  ],
-  "keyboardNote": "Point at a column to light it up and see its value above it. The arrow keys move from column to column."
+  ]
 }

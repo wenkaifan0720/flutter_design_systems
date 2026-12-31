@@ -11,6 +11,5 @@
     "focusNode",
     "autofocus",
     "style"
-  ],
-  "keyboardNote": "The arrow keys add or take away a star (mirrored right to left), Home and End set none or all, and a figure key sets that many."
+  ]
 }

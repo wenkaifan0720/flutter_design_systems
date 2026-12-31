@@ -5,5 +5,5 @@
     "children",
     "direction"
   ],
-  "keyboardNote": "The bold, italic and underline keys are Sketch icon buttons, in the accent while on (`selected`); the bar is one Tab stop."
+  "keyboardNote": "Bold, Italic and Underline are icon buttons that stay on with `selected`."
 }

@@ -12,6 +12,5 @@
     "selectableDayPredicate",
     "months",
     "size"
-  ],
-  "keyboardNote": "Type the date part by part, or open the calendar with the button at the end. The arrow keys change the part you are in."
+  ]
 }

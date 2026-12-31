@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show SynchronousFuture;
+import 'package:flutter/semantics.dart' show SemanticsRole;
 import 'package:flutter/services.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:stint_core/stint_core.dart';

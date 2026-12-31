@@ -15,11 +15,18 @@ final siteSettings = LookSettings<GlossThemeData>([
       'matte': 'Matte',
       'satin': 'Satin',
       'glossy': 'Glossy',
+      'lacquer': 'Lacquer',
       'candy': 'Candy',
     },
-    read: _shine,
-    set: (theme, value) =>
-        value == _shine(theme) ? theme : theme.copyWith(glaze: _glazes[value]),
+    // Grand piano's own: as strong as candy, in a narrow line.
+    styleOnly: const {'lacquer'},
+    read: (theme) =>
+        _glazes.entries
+            .where((entry) => entry.value == theme.glaze)
+            .firstOrNull
+            ?.key ??
+        'lacquer',
+    set: (theme, value) => theme.copyWith(glaze: _glazes[value]),
   ),
   LookSlider(
     id: 'corner',
@@ -58,14 +65,6 @@ const _glazes = {
   'satin': GlossGlaze.satin,
   'glossy': GlossGlaze.glossy,
   'candy': GlossGlaze.candy,
-};
-
-/// The nearest of [_glazes], by how much the shine bends round a face.
-String _shine(GlossThemeData theme) => switch (theme.glaze.lens) {
-  0 => 'matte',
-  < .8 => 'satin',
-  < 1.2 => 'glossy',
-  _ => 'candy',
 };
 
 RawCornerScale _corners(GlossThemeData theme, double value) => cornersAt(

@@ -8,5 +8,5 @@
     "moveUpLabel",
     "moveDownLabel"
   ],
-  "keyboardNote": "Enter or Space on a row’s grip opens a menu with Move up and Move down. Alt with an arrow key moves the row at once."
+  "keyboardNote": "Enter or Space on the grip of a row opens a menu with Move up and Move down."
 }

@@ -8,5 +8,5 @@
     "isDestructiveAction",
     "small"
   ],
-  "keyboardNote": "`PolariscopeButton.primary` prints its face in the key ink; a press loads the key where it is pressed, and the stress shows as interference colour."
+  "keyboardNote": "`PolariscopeButton.primary` is for the main action. A press shows as colours round the place where the button is pressed."
 }
