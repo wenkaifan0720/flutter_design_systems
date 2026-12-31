@@ -71,4 +71,32 @@ void main() {
       },
     );
   }
+
+  for (final (key, text, caret) in [
+    (LogicalKeyboardKey.enter, 'Lima', 4),
+    (LogicalKeyboardKey.escape, 'Li', 2),
+  ]) {
+    testWidgets("${key.keyLabel} in a combobox's list goes back to the field "
+        'at once', (tester) async {
+      await _page(tester, const ExpressiveCombobox<String>(options: _towns));
+      EditableText field() => tester.widget(find.byType(EditableText));
+      await tester.enterText(find.byType(EditableText), 'Li');
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(field().focusNode.hasFocus, isFalse, reason: 'in the list');
+      await tester.sendKeyEvent(key);
+      await tester.pump();
+      expect(field().focusNode.hasFocus, isTrue);
+      await tester.pumpAndSettle();
+      expect(field().focusNode.hasFocus, isTrue);
+      expect(
+        field().controller.value,
+        TextEditingValue(
+          text: text,
+          selection: TextSelection.collapsed(offset: caret),
+        ),
+      );
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+  }
 }
