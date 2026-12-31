@@ -1,11 +1,29 @@
 ## 1.3.0
 
+- **Page Up, Page Down, Home and End scroll the page, and in a browser Space and the arrow keys too**, on every page under a `GlassHost` or a
+  `GlassApp`, also in a `GlassSplitView`. Before, they did nothing until a control had been used. A field, a slider and a list keep the keys they
+  use, and nothing scrolls under a menu, a popover, a sheet or an alert. Put `RawPageKeys(enabled: false)` of ui_core round your app to turn it off.
 - In a menu and a menu bar of a Mac, the same letter typed again goes to the next item that starts with it.
 - **In a browser an app that awaits `loadGlass()` starts after three seconds at most.** Where the connection hung it waited for a shader for as
   long as that took. Until the shaders are there glass is a plain fill, as under a `GlassHost`.
 - **A segmented control chooses the segment the press is let go on**, as on a Mac and an iPhone. Pressed on one and dragged to another, it chose
   none.
 - **With a Mac's sizes a stepper held with the mouse steps as a Mac's**: at once, again after half a second, then ten times a second.
+- **With a Mac's sizes and on an iPad the one chosen row of a `GlassTable` has no ring on its accent**, as in a sidebar: the accent says where the
+  keyboard is. Where several rows are chosen the ring shows which one the keys go on from.
+- **New: `GlassListRow.focusNode`**, so that the rows of a list of your own can stand in ui_core's `RawListSelection`, where the arrow keys choose.
+- **In a `GlassSidebar` and a `GlassColumnList` the arrow keys choose**, as in a Mac's and an iPad's lists: Up and Down the row above or below,
+  Option with them the first or the last, a letter one that starts with it. Tab comes to the list once, at the chosen row, and a click of the
+  mouse gives it the keyboard. The arrows moved a ring, and Return chose. `onChanged` is called for every arrow.
+- **With a Mac's sizes the edge of a `GlassSplitView`'s sidebar can be dragged**, by the mouse, a finger or the arrow keys. It stops at
+  `minSidebarWidth` and `maxSidebarWidth` (144 and 400), dragged well past the least it folds away, and a double click gives back
+  `sidebarWidth` (220, as until now). `onSidebarWidthChanged` tells the app, so that it can keep the width.
+- **New in `GlassTable`: `selected`, `onSelectionChanged` and `multipleSelection`**, for rows chosen as in a Mac's table: Tab comes to the rows once,
+  arrows and letters choose, Shift chooses up to a row, Command adds one or takes it away, Command-A chooses all. With
+  `GlassTableRow.onActivate` Return and a double click open a row; where rows can't be chosen a click does, and the arrows only move the
+  keyboard. In a table with `onSelectChanged` on its rows Tab now comes to the rows once too, and the arrows go on from the chosen one.
+- **A screen reader reads a `GlassNavigationBar` before its page**, Back first, then the title, then the buttons at the end. On an iPad and a Mac it
+  read the page first, and on a phone the title last. In a browser the keyboard also stays in a list as a page opens beside it.
 - **With a Mac's sizes a switch pressed with the mouse and let go beside it stays as it was.** It turned.
 - **On a Mac and an iPad Command-Period closes a sheet, a popover and a menu and cancels an alert**, as Escape does.
 - **With a Mac's sizes a click beside an open `GlassPopover` closes it and does what it does there**, as on a Mac: on another button it presses
@@ -46,7 +64,7 @@
 - **A page with a spinner on it draws far fewer frames.** A `GlassSpinner`, the spinner of a pull to refresh and the cursor of a `GlassOtpField`
   move in steps, but asked for every frame between them too. Now they ask for one a step, 20 a second or fewer. In a browser, which draws the
   whole page and its glass again for each frame, a `GlassWorkMark` of its usual size takes 30 a second, and one out of sight none.
-- **A pushed page goes back under a finger from anywhere on it**, as on iOS 26 and later, not from its edge alone. A row that swipes, a slider or
+- **A pushed page goes back under a finger, or two on a trackpad, from anywhere on it**, as on iOS 26 and later, not from its edge alone. A row that swipes, a slider or
   a list that scrolls sideways keeps its finger, a slider also beside its knob. On an iPad the page now leaves from 200 points on, not from half
   the screen, and a finger that a browser takes for a way back of its own leaves the page where it was.
 - **A page gives under a finger however short it is**, as on iOS: what scrolls on the controller of a `GlassNavigationBar` or a `GlassFollowEnd`.
@@ -99,6 +117,17 @@
   place as the menu folded back.
 - **After Escape the keyboard is on the button of the menu that it closed**, also where a finger had opened it and nothing had the keyboard
   before. It was nowhere.
+- Two fingers on a trackpad take a page that grew out of a card or a button (`GlassPageRoute.from`) back from where it is. It jumped, by as far
+  as the pointer was from where it had last been pressed.
+- **Glass whose words come or go apart from it is drawn once.** With toned words on it, its shadow and its rim were nearly twice as dark
+  meanwhile, as on the search field of a title.
+- **The calendar and the wheels of a compact `GlassDatePicker` open and close as Apple's**: they fold out of the middle of their capsule and
+  back into it, their foot cutting them off, and closing takes a third of a second instead of a sixth.
+- **A search under the title of a bar in a `GlassBarRoom` goes in as the page is scrolled, also without a `controller`**, and under a large title
+  it is hidden until the page is pulled down. Without a controller it was always there; `searchStays: true` keeps it so.
+- **In a `GlassBarRoom` the bar finds the page's list by itself**, so `GlassNavigationBar.controller` can stay away: the soft edge comes as the
+  page goes under the bar, a large title goes up with it, the bar hides, and a tap on the status bar takes the list to its top. Without a
+  controller the edge was there from the start, and nothing followed the page.
 
 ## 1.2.0
 

@@ -2137,16 +2137,15 @@ const _capsuleFill = Tones(
 // back. A Mac's isn't measured.
 const _held = (light: .2, dark: .4), _heldTime = .5;
 
-// How a compact date picker's glass comes and goes: Apple's opens 0.094 s after the lift on a spring of 0.315 s and 0.17 bounce, and
-// closes 0.052 s after the lift of the tap beside it on 0.159 s without a bounce (the calendar's chosen day back toward its capsule,
-// three closes alike).
+// How a compact date picker's glass comes and goes, read from films of Apple's picture by picture: it opens 0.1 s after the lift on a spring of
+// 0.335 s and 0.18 bounce, and closes 0.047 s after the tap beside it on one of 0.34 s and 0.1 bounce, over its capsule and under it alike.
 const _compactFeel = GlassPopoverFeel(
-  delay: Duration(milliseconds: 94),
-  duration: Duration(milliseconds: 315),
-  bounce: .17,
-  closeDelay: Duration(milliseconds: 52),
-  closeDuration: Duration(milliseconds: 159),
-  closeBounce: 0,
+  delay: Duration(milliseconds: 100),
+  duration: Duration(milliseconds: 335),
+  bounce: .18,
+  closeDelay: Duration(milliseconds: 47),
+  closeDuration: Duration(milliseconds: 340),
+  closeBounce: .1,
 );
 
 // A formatted value reads in its own order on a page of the other direction ("3:30 PM", not "PM 3:30", on a right-to-left page): its words
@@ -2257,6 +2256,18 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
   int? _open;
   int _shown = 0;
 
+  // The capsules, and how far the middle of the one that the glass shows lies from the left end of them all, as it last came or went.
+  final _all = GlobalKey(), _capsules = [GlobalKey(), GlobalKey()];
+  double? _middle;
+
+  void _measure() {
+    final all = _all.currentContext?.findRenderObject(),
+        one = _capsules[_shown].currentContext?.findRenderObject();
+    _middle = all is RenderBox && one is RenderBox && one.hasSize
+        ? one.localToGlobal(one.size.center(Offset.zero), ancestor: all).dx
+        : null;
+  }
+
   @override
   void didUpdateWidget(GlassDatePicker old) {
     super.didUpdateWidget(old);
@@ -2277,13 +2288,14 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
   void _toggle(int which) => setState(() {
     _open = _open == which ? null : which;
     _shown = which;
+    _measure();
   });
 
   void _chose(DateTime value) => widget.onChanged?.call(value);
 
   // Apple's glass keeps off the capsules, alone as in a list's row: 8.25 points under their foot, or over their top where there is more room
-  // over them; its end 3.75 points past the picker's end for the day's glass and .75 for the time's. It grows from that corner, keeps 20
-  // points from the sides, and right to left it is mirrored. (One capsule in a form: calendar 37.25-357.75, foot 430, for 226.7-354 at
+  // over them; its end 3.75 points past the picker's end for the day's glass and .75 for the time's. It grows from that edge, over or under the middle of
+  // its capsule, keeps 20 points from the sides, and right to left it is mirrored. (One capsule in a form: calendar 37.25-357.75, foot 430, for 226.7-354 at
   // 438-472; wheels 122.4-354.75 over 267-354. A day and a time on a phone 440 wide, alone and in a form, either way round: the rim 8.5
   // under the capsules' foot, the end 3.5-3.85 past the picker's for the day, .8-.85 for the time.)
   ({Offset topLeft, Offset growsFrom}) _place(
@@ -2305,7 +2317,10 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
         ),
         top.clamp(room.top, math.max(room.top, room.bottom - glass.height)),
       ),
-      growsFrom: Offset(end, edge),
+      growsFrom: Offset(switch (_middle) {
+        final middle? => anchor.left + middle,
+        null => end,
+      }, edge),
     );
   }
 
@@ -2353,9 +2368,15 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
       brightness: widget.brightness,
       child: GlassPopover.internal(
         open: _open != null,
-        onOpenChanged: (open) => open ? null : setState(() => _open = null),
+        onOpenChanged: (open) => open
+            ? null
+            : setState(() {
+                _open = null;
+                _measure();
+              }),
         // As iOS's compact date picker: its calendar leaves the tint under it as it is.
         greysTint: false,
+        folds: true,
         brightness: widget.brightness,
         margin: 20,
         place: _place,
@@ -2407,6 +2428,7 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
         child: TonesChange(
           brightness: widget.brightness,
           builder: (context, dark, strong) => Wrap(
+            key: _all,
             alignment: WrapAlignment.end,
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 4,
@@ -2450,6 +2472,7 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
                   )
                 else
                   RawButton(
+                    key: _capsules[which[i]],
                     onPressed: on ? () => _toggle(which[i]) : null,
                     expanded: _open == which[i],
                     semanticLabel: widget.semanticLabel,
