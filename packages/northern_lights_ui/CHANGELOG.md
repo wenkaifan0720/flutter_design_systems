@@ -29,6 +29,9 @@
   that were scrolled away.
 - A finger hits the cross of a tag in an `AuroraTagInput` over 44 x 44 px, or 44 x 40 in one of several lines. It was 28
   x 28.
+- An `AuroraTooltip` lets a click, the wheel and the hover through to what is under it, and still stays while the mouse
+  is on it. In a column of buttons it kept the next one from its first click and its own tooltip. One with a
+  `richMessage` still takes the clicks, as it may have a link in it. It needs ui_core 3.24.0.
 
 ## 1.1.0
 

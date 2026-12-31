@@ -270,6 +270,7 @@ class StudioTooltip extends StatelessWidget {
           semanticsTooltip: message,
           hoverDelay: const Duration(milliseconds: 500),
           positionDelegate: positionDelegate,
+          ignorePointer: content == null,
           tooltipBuilder: (context, animation) => ExcludeSemantics(
             child: FadeTransition(
               opacity: animation,

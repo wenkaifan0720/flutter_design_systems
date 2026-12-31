@@ -591,6 +591,7 @@ class SketchTooltip extends StatelessWidget {
             hoverDelay: const Duration(milliseconds: 500),
             dismissDelay: const Duration(milliseconds: 80),
             positionDelegate: positionDelegate,
+            ignorePointer: content == null,
             tooltipBuilder: (context, animation) => hidden
                 ? const SizedBox.shrink()
                 : FadeTransition(

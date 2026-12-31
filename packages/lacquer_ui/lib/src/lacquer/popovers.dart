@@ -682,6 +682,7 @@ class LacquerTooltip extends StatelessWidget {
                   : const Duration(milliseconds: 300),
             ),
             positionDelegate: positionDelegate,
+            ignorePointer: richMessage == null,
             tooltipBuilder: (context, shown) => ExcludeSemantics(
               child: hidden
                   ? const SizedBox.shrink()

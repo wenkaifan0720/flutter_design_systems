@@ -60,6 +60,7 @@ class LedgerTooltip extends StatelessWidget {
           semanticsTooltip: message,
           hoverDelay: const Duration(milliseconds: 500),
           positionDelegate: positionDelegate,
+          ignorePointer: true,
           tooltipBuilder: (context, animation) => ExcludeSemantics(
             child: FadeTransition(
               opacity: animation.drive(ledgerPresence),

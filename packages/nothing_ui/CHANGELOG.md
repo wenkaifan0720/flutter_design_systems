@@ -26,6 +26,9 @@
 - Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
   that were scrolled away.
 - A finger hits the cross of a tag in a `NothingTagInput` over 40 x 36 px. It was 28 x 28.
+- A `NothingTooltip` lets a click, the wheel and the hover through to what is under it, and still stays while the mouse
+  is on it. In a column of buttons it kept the next one from its first click and its own tooltip. One with a
+  `richMessage` still takes the clicks, as it may have a link in it. It needs ui_core 3.24.0.
 
 ## 1.1.0
 

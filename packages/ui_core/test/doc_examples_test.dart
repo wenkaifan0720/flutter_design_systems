@@ -1213,9 +1213,10 @@ final Map<String, DocExample> _examples = {
     builder: (context, positionDelegate) => RawTooltip(
       semanticsTooltip: 'Save the report',
       positionDelegate: positionDelegate,
+      ignorePointer: true,
       tooltipBuilder: (context, animation) =>
           Text('Save the report, ${RawTooltipPlacement.sideOf(context)}'),
-      child: const Text('Save'),
+      child: const RawTooltipFocusTrigger(child: Text('Save')),
     ),
   ),
   'RawWrap': (context) => const IntrinsicWidth(

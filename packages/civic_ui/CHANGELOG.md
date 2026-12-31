@@ -35,6 +35,8 @@
   palette. The fifth slice of a pie had the colour and the pattern of the first; it has another pattern now. One that is
   like another is darker or lighter now, also when there are more than the theme has colours. It needs ui_core 3.24.0.
 - A button or a row with a `CivicProgressBar` in it is a button for a screen reader. It was a progress bar.
+- A `CivicTooltip` lets a click, the wheel and the hover through to what is under it, and still stays while the mouse is
+  on it. In a column of buttons it kept the next one from its first click and its own tooltip. It needs ui_core 3.24.0.
 
 ## 5.10.0
 

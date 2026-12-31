@@ -549,6 +549,7 @@ class TermTooltip extends StatelessWidget {
             reverseDuration: closing,
           ),
           positionDelegate: positionDelegate,
+          ignorePointer: content == null,
           tooltipBuilder: (context, shown) => ExcludeSemantics(
             child: _TipPresence(
               shown: covered ? kAlwaysDismissedAnimation : shown,

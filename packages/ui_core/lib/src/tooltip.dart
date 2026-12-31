@@ -3,8 +3,10 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -66,6 +68,73 @@ class _RawTooltipFocusTriggerState extends State<RawTooltipFocusTrigger> {
   // next frame is looked at for it.
   bool _covered = false, _watching = false;
 
+  // The controls that the mouse is over, and the one whose tip it holds up.
+  static final Set<_RawTooltipFocusTriggerState> _under = {};
+  static _RawTooltipFocusTriggerState? _holder;
+
+  // Until the mouse has been off the tip and the control for too long.
+  Timer? _leaving;
+
+  // Whether the mouse has come to the tip.
+  bool _held = false;
+
+  // The tip lets the pointer through, so RawTooltip takes the mouse on it for
+  // gone: from the control on it is watched here, unless it is on another one,
+  // whose own tip has taken this one's place.
+  void _watchMouse(Offset at) {
+    if (!mounted || _under.isNotEmpty) return;
+    final tooltip = context.findAncestorWidgetOfExactType<RawTooltip>();
+    final portal = context.findAncestorWidgetOfExactType<OverlayPortal>();
+    if (!(tooltip?.ignorePointer ?? false) ||
+        !(portal?.controller.isShowing ?? false)) {
+      return;
+    }
+    _holder?._release();
+    _holder = this;
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_moved);
+    _follow(at);
+  }
+
+  void _moved(PointerEvent event) {
+    if (event.kind != PointerDeviceKind.mouse) return;
+    // A press takes every tip away.
+    if (event is PointerDownEvent) return _release();
+    _follow(event is PointerRemovedEvent ? null : event.position);
+  }
+
+  // The mouse is at [at], null for nowhere.
+  void _follow(Offset? at) {
+    final tooltip = context.findAncestorStateOfType<RawTooltipState>()!;
+    final placement = context
+        .findAncestorStateOfType<_RawTooltipPlacementState>();
+    if (at != null && (placement?._isOnTip(at) ?? false)) {
+      _leaving?.cancel();
+      _leaving = null;
+      if (_held) return;
+      _held = true;
+      if (!tooltip.ensureTooltipVisible()) return;
+      // It was on its way out, as after Escape.
+      _release();
+      RawTooltip.dismissAllToolTips();
+      return;
+    }
+    // One that the mouse never came to goes by itself.
+    _leaving ??= Timer(tooltip.widget.dismissDelay, () {
+      final held = _held;
+      _release();
+      if (held) RawTooltip.dismissAllToolTips();
+    });
+  }
+
+  void _release() {
+    if (_holder != this) return;
+    _holder = null;
+    _held = false;
+    _leaving?.cancel();
+    _leaving = null;
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_moved);
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -83,6 +152,7 @@ class _RawTooltipFocusTriggerState extends State<RawTooltipFocusTrigger> {
   }
 
   void _dismiss() {
+    _release();
     if (_shown) _hide();
     RawTooltip.dismissAllToolTips();
   }
@@ -90,7 +160,7 @@ class _RawTooltipFocusTriggerState extends State<RawTooltipFocusTrigger> {
   // The pages round this one tell it nothing: while a tip may show, each frame
   // that comes is looked at. It asks for none.
   void _watch() {
-    if (_watching || !_over && !_shown) return;
+    if (_watching || !_over && !_shown && _holder != this) return;
     _watching = true;
     SchedulerBinding.instance.addPostFrameCallback((_) {
       _watching = false;
@@ -161,6 +231,8 @@ class _RawTooltipFocusTriggerState extends State<RawTooltipFocusTrigger> {
 
   @override
   void dispose() {
+    _release();
+    _under.remove(this);
     _hearing.release();
     if (_shown) _hide();
     super.dispose();
@@ -168,13 +240,21 @@ class _RawTooltipFocusTriggerState extends State<RawTooltipFocusTrigger> {
 
   @override
   Widget build(BuildContext context) => MouseRegion(
-    // Hit where the control is hit, as if nothing stood round it.
-    hitTestBehavior: HitTestBehavior.deferToChild,
+    // Hears the mouse wherever the tooltip does, and leaves the hit to the
+    // control, as if nothing stood round it.
+    hitTestBehavior: HitTestBehavior.translucent,
     onEnter: (_) {
       _over = true;
+      _under.add(this);
+      _holder?._release();
       _watch();
     },
-    onExit: (_) => _over = false,
+    onExit: (event) {
+      _over = false;
+      _under.remove(this);
+      // Once every control has heard of the move.
+      scheduleMicrotask(() => _watchMouse(event.position));
+    },
     child: Focus(
       canRequestFocus: false,
       skipTraversal: true,
@@ -281,14 +361,21 @@ class _RenderTooltipSemantics extends RenderMergeSemantics {
 /// side in its `tooltipBuilder` with [sideOf]. The tooltip stays inside the
 /// screen, clear of the on-screen keyboard and of a [RawPopoverPadding].
 ///
+/// Set `ignorePointer` to true on a [RawTooltip] with nothing to press in it.
+/// The tooltip still stays while the mouse is on it, if a
+/// [RawTooltipFocusTrigger] is round the control. A click, the wheel and the
+/// hover go to what is under the tooltip, such as the next button of a column,
+/// whose own tooltip then takes its place.
+///
 /// ```dart
 /// RawTooltipPlacement(
 ///   builder: (context, positionDelegate) => RawTooltip(
 ///     semanticsTooltip: 'Save the report',
 ///     positionDelegate: positionDelegate,
+///     ignorePointer: true,
 ///     tooltipBuilder: (context, animation) =>
 ///         Text('Save the report, ${RawTooltipPlacement.sideOf(context)}'),
-///     child: const Text('Save'),
+///     child: const RawTooltipFocusTrigger(child: Text('Save')),
 ///   ),
 /// )
 /// ```
@@ -365,6 +452,22 @@ class _RawTooltipPlacementState extends State<RawTooltipPlacement> {
   // Whether the control opened a popover that still shows.
   bool _open = false;
 
+  // Where the tip and its control are, in the overlay's coordinates.
+  Rect _tip = Rect.zero, _control = Rect.zero;
+
+  // Whether [at], on the screen, is on the tip or between it and the control.
+  bool _isOnTip(Offset at) {
+    final overlay = Overlay.maybeOf(context)?.context.findRenderObject();
+    if (overlay is! RenderBox) return false;
+    final point = overlay.globalToLocal(at);
+    final left = math.max(_tip.left, _control.left);
+    final top = math.max(_tip.top, _control.top);
+    final right = math.min(_tip.right, _control.right);
+    final bottom = math.min(_tip.bottom, _control.bottom);
+    final between = Rect.fromPoints(Offset(left, top), Offset(right, bottom));
+    return _tip.contains(point) || between.contains(point);
+  }
+
   @override
   void dispose() {
     _side.dispose();
@@ -418,6 +521,8 @@ class _RawTooltipPlacementState extends State<RawTooltipPlacement> {
     }
     final at = layout.getPositionForChild(tip.overlaySize, tip.tooltipSize);
     _anchor.value = tip.target - at;
+    _tip = at & tip.tooltipSize;
+    _control = anchor;
     return at;
   }
 

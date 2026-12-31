@@ -56,6 +56,9 @@
   focus ring.
 - In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
   there. On a phone nothing changes.
+- An `ExpressiveTooltip` stays while the mouse is on it, so its text can be read and a rich one used, and Escape closes
+  it wherever the focus is. A plain one lets a click through to what is under it, and a button there shows its own
+  tooltip in its place.
 
 ## 5.7.0
 

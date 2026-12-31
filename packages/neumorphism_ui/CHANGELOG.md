@@ -45,6 +45,9 @@
   three looked nearly the same.
 - A button or a row with a `NeumorphicLinearProgressIndicator` or a `NeumorphicCircularProgressIndicator` in it is a
   button for a screen reader. It was a progress bar.
+- A `NeumorphicTooltip` lets a click, the wheel and the hover through to what is under it, and still stays while the
+  mouse is on it. In a column of buttons it kept the next one from its first click and its own tooltip. It needs ui_core
+  3.24.0.
 
 ## 5.11.0
 

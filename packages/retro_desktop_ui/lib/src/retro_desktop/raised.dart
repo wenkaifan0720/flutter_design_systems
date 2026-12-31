@@ -2132,6 +2132,7 @@ class RetroDesktopTooltip extends StatelessWidget {
         semanticsTooltip: message,
         hoverDelay: waitDuration,
         positionDelegate: positionDelegate,
+        ignorePointer: content == null,
         animationStyle: _TipSpring.life,
         tooltipBuilder: (context, animation) => ExcludeSemantics(
           child: _TipSpring(

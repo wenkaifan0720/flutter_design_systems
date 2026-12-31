@@ -85,6 +85,10 @@
   that builds its rows as they come into view. The keyboard stays in the list when the page beside it has a `Navigator` of
   its own, unless something in that page asks for the focus.
 - A double click on a row of a `RawDataTable` calls `onActivate`, also when the table is `selectable`.
+- `ignorePointer` on a `RawTooltip` in a `RawTooltipPlacement`, with a `RawTooltipFocusTrigger` round its control: the
+  tooltip still stays while the mouse is on it, but a click, the wheel and the hover go through to what is under it,
+  such as the next button of a column. Without it the tooltip took that button's first click and kept its tooltip from
+  showing.
 
 ### Changed
 

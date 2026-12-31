@@ -501,6 +501,7 @@ class FrostedTooltip extends StatelessWidget {
           hoverDelay: waitDuration,
           touchDelay: showDuration,
           positionDelegate: positionDelegate,
+          ignorePointer: true,
           tooltipBuilder: (context, animation) => ExcludeSemantics(
             child: _TooltipBubble(
               presence: animation,
