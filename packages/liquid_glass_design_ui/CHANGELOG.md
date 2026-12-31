@@ -63,6 +63,12 @@
   `GlassButton` could: a round button opens into a row of tools.
 - **New: `GlassUnfold.pane`**, glass with buttons on it that opens into a larger pane while the page beside it stays in use, as a
   pill that becomes a player. It closes with a button of yours, with Escape and with a swipe, and has a popover's corners.
+- **The same word stands at the same height in every part.** Where one of your texts or a row had the same words as a table or an alert, one of
+  them could be drawn a point lower, whichever came second. Every line now shares its height evenly above and below its letters, as Apple's
+  do. This goes for your own texts under a `GlassHost` too: one with a `height` may stand up to two points higher or lower in its line. A
+  style that sets its own `leadingDistribution` keeps it.
+- **A tooltip's words, a code field's digits and the second line of a menu's row stand where Apple's do**, and in a browser the words of a
+  table with a Mac's sizes too.
 - **New: `GlassTextStyles`**, Apple's text styles from large title to caption, a phone's or a Mac's.
 - **New: `RawHoldRegion`** tells when a button is held and let go, for a voice message that is recorded while a finger is down.
 - **An icon in a `DefaultGlassTextTone` is as faint as the words beside it.** It stayed in the full colour.

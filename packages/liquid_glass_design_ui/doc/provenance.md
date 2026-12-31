@@ -53,6 +53,18 @@ Where words in Apple's own Increase Contrast colours are still hard to read, the
 - An accent from one colour (`GlassAccent.from`) takes for more contrast the tone of its own hue nearest it that reads well on white in
   the light, and on black and #1C1C1E in the dark.
 
+## Fitting words to Apple's: measure a picture
+
+The baseline that Flutter reports is not where the letters are drawn. They are drawn on the whole point of the text's box nearest to it, on a
+screen of any density: a difference of .1 in the reckoning is none or a whole point to the eye. Seen in 468 lines (six sizes from 10 to 22
+points, heights from 1 to 1.6, both ways to share the leading) with Flutter 3.47 and 3.50, with and without Impeller, and in Chromium.
+
+A line's height is a whole number of points too, so a style can ask for a little more than the line gets and place the letters by it. That is
+how a Mac's 13 points on 16 (`macLineHeight`) stand on Apple's place both in Apple's font and in Roboto, which a browser shows.
+
+Every line shares its height evenly (`TextLeadingDistribution.even`), which is where Apple's stand. One style that doesn't would move others:
+Flutter keeps the layout of the same words in the same font, size and height, and gives it to both. `test/leading_test.dart` finds such a style.
+
 ## Captures behind the measurements
 
 The numbers in the comments under `lib/` were read off our own captures: stills, frames read with `XCUIElement.frame`, and films of
@@ -1175,6 +1187,12 @@ part Apple doesn't make, from our own sketches.
 | tour.dart | `_closeAcross`, `_closeEnd`, `_closeTop`, `_closeGap` | Apple's: a tip's close button, 26 across, 14.3 from the tip's end and 14.8 from its top, 8 from the words | tm_tip_light, tm_tg |
 | unfold.dart | `_drop`, the .968, `UnfoldSide.held` | Apple's: a menu under its submenu, 242 points wide where it is 250, held at the end where its button is, across too: from 151.5 to 158.8 at the start and still at 401.8 at the end, where its button is; on both sides alike with the button in the middle. On an iPad .99, still at 804 of 804 | p_top_sub, p_bottom_sub, mm: the side-by-side app's third scene, 26 December 2026; i_end_menu, i_end_sub (iPadOS 27.2) |
 | menu.dart | `_overMenu`, .032, 1.1 and 12.1 | Apple's: a submenu of a menu that opened upwards has its heading 4.8 under where its row was, 185 over the menu's foot, and its foot 12.1 over the menu's at the lowest | p_bottom_menu, p_bottom_sub, p_order_bottom_auto, p_order_bottom_auto_sub, mm (12.7) |
+| sizes.dart | `macLineHeight`: 16.2 for a line of 16 | Ours: the .2 isn't in the line; with it Roboto is drawn 13 under the line's top, as Apple's font is | pictures of a line in both fonts |
+| bar.dart | `_TitleLines.line` | Ours: heights at which the letters are drawn where they were measured against Apple's bar, a title .33 under Apple's, alone and over a subtitle | tabscroll1223: b2_1223 u_sub, u_inline, inline |
+| menu.dart | the second line of a row: .87 above, 18.2 high | Apple's: its letters 19 under the first line's | u2sub_iph |
+| tooltip.dart | 11 points on 16 | Apple's: the capitals begin 6 under the plate's top | mac_b, mac_b2, mac_b4 |
+| fields.dart | `low` | Ours: several lines at up to 17 points are drawn a point above Apple's place without it | t_fields |
+| tab_bar.dart, nav.dart | 1.22 for a name or a count of 10 points | Ours: at 1.2 Roboto is drawn a point higher than Apple's font | pictures of a line in both fonts |
 | type.dart | `_spaces` | Apple's, published: the "Tracking (points)" column of the "SF Pro" table (Specifications, Tracking values, iOS, iPadOS, visionOS) on the Typography page of the Human Interface Guidelines (https://developer.apple.com/design/human-interface-guidelines/typography, read on 2026-12-21; the page's own change log ends on 2025-12-16), every value from 6 to 54 points as printed. The page's macOS table differs only at 52 and 53 points, by .02. None of them is measured | |
 | type.dart | `systemLetterSpacing` between and past them | Ours: a straight line between two printed sizes, and from 54 points to the table's 0 at 80, within .05 of the values it prints there |  |
 | type.dart | 17 and 28 in `SystemTextStyle.getTextStyle` | Ours, measured: with Flutter's public `FontVariation.opticalSize` the same words come out within .6 points of Apple's width at 13 sizes from 11 to 34 points, regular and bold; the letters don't change under 17 points or over 28. That the letterforms follow the size is on the same page ("dynamic optical sizes") | typ_reg, typ_bold |
