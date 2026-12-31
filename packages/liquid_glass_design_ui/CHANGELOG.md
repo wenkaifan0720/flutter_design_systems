@@ -49,6 +49,9 @@
   the chosen day's month each time, and one for a stretch of days did as its last day was chosen.
 - **A dark `GlassSheet` over a bright page that isn't dimmed (`undimmedUpTo`) is as dark as Apple's.** It got lighter with the page: over white it
   was a mid grey, a good deal lighter than a menu or a popover there. Over a dimmed page a sheet looks as before.
+- **A button whose words change with what was chosen in its `GlassMenu` or `GlassUnfold`, as a filter's, has room for them at once.** Where the
+  app set the new words only while the menu went back, they were laid out in the old button's width: longer ones didn't fit, and the glass was
+  as wide as before until the menu had closed.
 - **What is wrong with a plain field, the row of a card, keeps its room to the card's lower edge.** The words touched it.
 - **What is wrong with a `GlassMenuPicker`, a `GlassDatePicker` or a `GlassNumberField` at the end of a `GlassListRow` stands under the row**, as wide
   as the row, and nothing in the row moves as it comes. It pushed the control aside and touched the row's line.

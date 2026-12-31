@@ -1321,7 +1321,12 @@ class _GlassUnfoldState extends State<GlassUnfold>
   @override
   void didUpdateWidget(GlassUnfold old) {
     super.didUpdateWidget(old);
-    if (widget.open != old.open) _go();
+    if (widget.open != old.open) {
+      _go();
+    } else if (!widget.open && _away) {
+      // The app may take a moment over what was chosen, and only then say it on the button.
+      _aim();
+    }
   }
 
   @override
@@ -1693,7 +1698,10 @@ class _GlassUnfoldState extends State<GlassUnfold>
       child: Ring(
         shown: widget.button && _ringed && !widget.open,
         shape: _shape,
-        child: OnPane(look: look, child: widget.child),
+        child: OnPane(
+          look: look,
+          child: _AsAtHome(home: () => _ownBox, child: widget.child),
+        ),
       ),
     ),
   );
@@ -2242,6 +2250,41 @@ class _RenderHoming extends RenderProxyBox {
         ),
       ),
     );
+  }
+}
+
+// What is on the button, laid out with the room it has there on the page, whatever size the glass under it has on its way: where it has
+// just changed, the glass is still as large as with the words before.
+class _AsAtHome extends SingleChildRenderObjectWidget {
+  const _AsAtHome({required this.home, required super.child});
+
+  final ValueGetter<RenderBox?> home;
+
+  @override
+  _RenderAsAtHome createRenderObject(BuildContext context) =>
+      _RenderAsAtHome(home);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderAsAtHome renderObject) =>
+      renderObject.home = home;
+}
+
+class _RenderAsAtHome extends RenderShiftedBox {
+  _RenderAsAtHome(this.home) : super(null);
+
+  ValueGetter<RenderBox?> home;
+
+  @override
+  void performLayout() {
+    size = constraints.biggest;
+    final child = this.child, own = home();
+    if (child == null) return;
+    child.layout(
+      own != null && own.hasSize ? own.constraints : constraints,
+      parentUsesSize: true,
+    );
+    (child.parentData! as BoxParentData).offset =
+        size.center(Offset.zero) - child.size.center(Offset.zero);
   }
 }
 
