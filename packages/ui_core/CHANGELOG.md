@@ -76,7 +76,6 @@
   "plan (2).pdf" in "Remove plan (2).pdf". Now it stays with the name. So does that of an Arabic name in English.
 - Escape puts back an item of a `RawReorderableList` that a finger or a mouse holds, and a dialog round the list stays
   open. Before, the item moved all the same as it was let go.
-- On macOS and iOS Command-Period closes a dialog, a sheet, a popover, a menu and an image viewer as Escape does.
 - In a `RawPopover` Tab goes through what scrolls to its end before it goes to a button below it. With a long list it
   went to the button first.
 
