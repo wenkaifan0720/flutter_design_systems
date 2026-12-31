@@ -3,6 +3,7 @@
 // inside it; and a PopScope still refuses it.
 import 'dart:async' show unawaited;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -89,6 +90,31 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byKey(_page), findsNothing);
       });
+
+      for (final inside in [false, true]) {
+        testWidgets(
+          'Command-Period closes it on a Mac and an iPad, and '
+          'nowhere else, the focus ${inside ? 'inside it' : 'on its scope'}',
+          (tester) async {
+            const child = SizedBox(key: _page, width: 200, height: 200);
+            await _open(
+              tester,
+              make,
+              inside ? const Focus(autofocus: true, child: child) : child,
+            );
+            await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+            await tester.sendKeyEvent(LogicalKeyboardKey.period);
+            await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+            await tester.pumpAndSettle();
+            final apple = switch (defaultTargetPlatform) {
+              TargetPlatform.macOS || TargetPlatform.iOS => true,
+              _ => false,
+            };
+            expect(find.byKey(_page), apple ? findsNothing : findsOneWidget);
+          },
+          variant: TargetPlatformVariant.all(),
+        );
+      }
 
       testWidgets('a PopScope refuses Escape at the scope; Shift+Escape '
           'is not Escape', (tester) async {

@@ -4,6 +4,7 @@ library;
 
 import 'dart:async' show unawaited;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -242,6 +243,16 @@ class _EscapeClosesState extends State<_EscapeCloses> {
     super.dispose();
   }
 
+  // Command-Period cancels as Escape does on Apple's systems.
+  static const SingleActivator _cancel = SingleActivator(
+    LogicalKeyboardKey.period,
+    meta: true,
+  );
+  static bool get _apple => switch (defaultTargetPlatform) {
+    TargetPlatform.macOS || TargetPlatform.iOS => true,
+    _ => false,
+  };
+
   // Escape reaching the route's scope with the focus on the scope itself.
   KeyEventResult _atScope(FocusNode node, KeyEvent event) {
     final handled = _given?.call(node, event) ?? KeyEventResult.ignored;
@@ -249,12 +260,14 @@ class _EscapeClosesState extends State<_EscapeCloses> {
     if (_held.isFromBefore(event)) return KeyEventResult.handled;
     final keyboard = HardwareKeyboard.instance;
     final route = _route;
+    final escape =
+        event.logicalKey == LogicalKeyboardKey.escape &&
+        !keyboard.isShiftPressed &&
+        !keyboard.isControlPressed &&
+        !keyboard.isAltPressed &&
+        !keyboard.isMetaPressed;
     if (event is! KeyDownEvent ||
-        event.logicalKey != LogicalKeyboardKey.escape ||
-        keyboard.isShiftPressed ||
-        keyboard.isControlPressed ||
-        keyboard.isAltPressed ||
-        keyboard.isMetaPressed ||
+        !(escape || _apple && _cancel.accepts(event, keyboard)) ||
         FocusManager.instance.primaryFocus != _scope ||
         route == null ||
         !route.isCurrent) {
@@ -280,6 +293,9 @@ class _EscapeClosesState extends State<_EscapeCloses> {
           ? CallbackAction<DismissIntent>(onInvoke: (_) => _close())
           : DoNothingAction(),
     },
-    child: widget.child,
+    child: Shortcuts(
+      shortcuts: _apple ? const {_cancel: DismissIntent()} : const {},
+      child: widget.child,
+    ),
   );
 }
