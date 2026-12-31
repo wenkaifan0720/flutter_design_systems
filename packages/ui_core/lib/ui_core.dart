@@ -73,6 +73,7 @@ export 'src/menu_route.dart';
 export 'src/menu_row.dart';
 export 'src/menubar.dart';
 export 'src/motion.dart';
+export 'src/navigation_group.dart';
 export 'src/number_field.dart';
 export 'src/open_request.dart';
 export 'src/otp.dart';

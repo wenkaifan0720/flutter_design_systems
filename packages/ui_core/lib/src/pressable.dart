@@ -28,9 +28,11 @@ import 'internal/face_scope.dart';
 import 'internal/field_menu_keys.dart';
 import 'internal/focus_semantics.dart';
 import 'internal/line_target.dart';
+import 'internal/navigation_tab.dart';
 import 'internal/opener_focus.dart';
 import 'internal/row_actions.dart';
 import 'internal/semantics_proxy.dart';
+import 'navigation_group.dart' show RawNavigationItemDetails;
 import 'press_reach.dart';
 import 'tap_target.dart' show RawTapTargets;
 import 'upper_case.dart';
@@ -543,6 +545,7 @@ class RawButtonState extends State<RawButton> {
   // What it is: [RawButton.role], else, left at button, what the old flags
   // say.
   RawButtonRole get _role {
+    if (_tab != null) return RawButtonRole.tab;
     if (widget.role != RawButtonRole.button) return widget.role;
     if (widget.link) return RawButtonRole.link;
     if (widget.tab) return RawButtonRole.tab;
@@ -607,11 +610,17 @@ class RawButtonState extends State<RawButton> {
   FocusNode? _ownFocus;
 
   FocusNode get _focusNode =>
-      widget.focusNode ?? (_ownFocus ??= FocusNode(debugLabel: 'RawButton'));
+      widget.focusNode ??
+      _tab?.focusNode ??
+      (_ownFocus ??= FocusNode(debugLabel: 'RawButton'));
+
+  // The destination of a navigation that it is, if any.
+  RawNavigationItemDetails? _tab;
 
   @override
   void initState() {
     super.initState();
+    _tab = context.getInheritedWidgetOfExactType<NavigationTab>()?.details;
     _focus = RawFocusShown((shown) => _set(WidgetState.focused, shown));
     _hearFocus();
     _controller.addListener(_changed);
@@ -626,6 +635,16 @@ class RawButtonState extends State<RawButton> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final tab = NavigationTab.maybeOf(context);
+    if (tab?.focusNode != _tab?.focusNode) {
+      final before = _focusNode;
+      _tab = tab;
+      if (_focusNode != before) {
+        before.removeListener(_focusMoved);
+        _hearFocus();
+      }
+    }
+    _tab = tab;
     final keys = FieldMenu.maybeOf(context);
     if (identical(keys, _menuKeys)) return;
     _menuKeys?.remove(_inMenu);
@@ -650,7 +669,9 @@ class RawButtonState extends State<RawButton> {
   void didUpdateWidget(RawButton oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.focusNode != widget.focusNode) {
-      (oldWidget.focusNode ?? _ownFocus)?.removeListener(_focusMoved);
+      (oldWidget.focusNode ?? _tab?.focusNode ?? _ownFocus)?.removeListener(
+        _focusMoved,
+      );
       if (widget.focusNode != null) {
         _ownFocus?.dispose();
         _ownFocus = null;
@@ -972,15 +993,22 @@ class RawButtonState extends State<RawButton> {
         child: Center(widthFactor: 1, heightFactor: 1, child: face),
       );
     }
+    final tab = _tab;
+    final place = tab?.label(context);
     if (widget.excludeSemantics) {
       face = ExcludeSemantics(child: face);
-    } else if (widget.semanticLabel != null || widget.semanticValue != null) {
+    } else if (widget.semanticLabel != null ||
+        widget.semanticValue != null ||
+        place != null) {
       face = _FaceSemantics(
         label: widget.semanticLabel,
         value: widget.semanticValue,
+        after: place,
         child: widget.mergeSemantics ? FaceScope(child: face) : face,
       );
     }
+    // A button in this one is no destination.
+    if (tab != null) face = NavigationTab(details: null, child: face);
     final reach = _reach = widget.reach ?? RawPressReach.of(context);
     // Disabled, it takes no press, as an InkWell with no onTap takes none.
     final taps = widget.onPressed != null && enabled;
@@ -1063,7 +1091,9 @@ class RawButtonState extends State<RawButton> {
       // of its own inside it would be a second one, merged in, that never
       // takes the hidden flag of a button scrolled out of a list.
       container: !merges,
-      label: widget.semanticLabel,
+      label: place != null && widget.excludeSemantics
+          ? [?widget.semanticLabel, place].join('\n')
+          : widget.semanticLabel,
       value: widget.semanticValue,
       hint: widget.semanticHint,
       button: role == RawButtonRole.button ? true : null,
@@ -1076,6 +1106,7 @@ class RawButtonState extends State<RawButton> {
       // A tab says whether it is the chosen one.
       selected:
           widget.semanticSelected ??
+          tab?.selected ??
           (role == RawButtonRole.tab ? widget.selected : null),
       // A role given says off when unchecked; the old flags pass the flag
       // as given, as before the role.
@@ -1133,18 +1164,23 @@ class _FaceSemantics extends SingleChildRenderObjectWidget {
   const _FaceSemantics({
     required this.label,
     required this.value,
+    this.after,
     required super.child,
   });
   final String? label;
   final String? value;
+  // Said after everything in the button.
+  final String? after;
 
   @override
   _RenderFaceSemantics createRenderObject(BuildContext context) =>
       _RenderFaceSemantics(
-        label: label,
-        value: value,
-        locale: Localizations.maybeLocaleOf(context),
-      );
+          label: label,
+          value: value,
+          locale: Localizations.maybeLocaleOf(context),
+        )
+        ..after = after
+        ..textDirection = Directionality.maybeOf(context);
 
   @override
   void updateRenderObject(
@@ -1154,6 +1190,8 @@ class _FaceSemantics extends SingleChildRenderObjectWidget {
     renderObject
       ..label = label
       ..value = value
+      ..after = after
+      ..textDirection = Directionality.maybeOf(context)
       ..locale = Localizations.maybeLocaleOf(context);
   }
 }
@@ -1194,6 +1232,23 @@ class _RenderFaceSemantics extends RenderSemanticsProxy {
     markNeedsSemanticsUpdate();
   }
 
+  String? get after => _after;
+  String? _after;
+  set after(String? value) {
+    if (_after == value) return;
+    _after = value;
+    markNeedsSemanticsUpdate();
+  }
+
+  // The direction of [after].
+  TextDirection? get textDirection => _textDirection;
+  TextDirection? _textDirection;
+  set textDirection(TextDirection? value) {
+    if (_textDirection == value) return;
+    _textDirection = value;
+    markNeedsSemanticsUpdate();
+  }
+
   // Whether [text] is [word], as written or in capitals.
   bool _says(String text, String? word) =>
       word != null && (text == word || text == upperCaseFor(word, _locale));
@@ -1223,6 +1278,13 @@ class _RenderFaceSemantics extends RenderSemanticsProxy {
       } else {
         result.markAsMergeUp(child);
       }
+    }
+    if (after case final after?) {
+      result.markAsMergeUp(
+        SemanticsConfiguration()
+          ..label = after
+          ..textDirection = textDirection,
+      );
     }
     return result.build();
   }

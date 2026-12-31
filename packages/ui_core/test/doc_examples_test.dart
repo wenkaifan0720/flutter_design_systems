@@ -1924,6 +1924,23 @@ final Map<String, DocExample> _examples = {
       ],
     );
   },
+  'RawNavigationGroup': (context) => RawNavigationGroup(
+    mode: RawNavigationMode.rail,
+    selectedIndex: 0,
+    count: 2,
+    child: Column(
+      children: [
+        for (final (i, name) in ['Home', 'Search'].indexed)
+          RawNavigationItem(
+            index: i,
+            child: RawButton(
+              onPressed: () {},
+              builder: (context, states, _) => Text(name),
+            ),
+          ),
+      ],
+    ),
+  ),
   'RawRovingFocusIntent': (context) {
     const vsync = TestVSync();
     final controller = _own(RawTabController(length: 2, vsync: vsync));

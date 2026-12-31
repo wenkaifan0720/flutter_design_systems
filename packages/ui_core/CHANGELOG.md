@@ -26,6 +26,9 @@
 - In a `RawTree` a typed letter goes to the next row in sight that starts with it, by its `labelOf`, and letters typed
   quickly spell the start of a name.
 - On macOS and iOS Command-Period closes a dialog, a sheet, a popover, a menu and an image viewer as Escape does.
+- `RawNavigationGroup` with a `RawNavigationItem` round each destination gives a navigation bar, a rail or a sidebar that
+  stands without a `RawAdaptiveShell` what the shell's has: one Tab stop, arrow keys that move, Enter that opens, and tabs
+  with their position for a screen reader.
 - `RawListSelection` chooses the rows of a list with the keyboard and the mouse, as the lists of a desktop do: arrows,
   typed letters, Shift for a range, Cmd or Ctrl for single rows, and Enter or a double click to open. It works in a list
   that builds its rows as they come into view. The keyboard stays in the list when the page beside it has a `Navigator` of
