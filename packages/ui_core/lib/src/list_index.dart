@@ -125,6 +125,26 @@ class RawListIndex extends StatefulWidget {
 
   @override
   State<RawListIndex> createState() => _RawListIndexState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(ObjectFlagProperty.has('markBuilder', markBuilder))
+      ..add(DoubleProperty('markExtent', markExtent))
+      ..add(DoubleProperty('dotExtent', dotExtent, defaultValue: null))
+      ..add(DoubleProperty('minWidth', minWidth, defaultValue: 0))
+      ..add(
+        DiagnosticsProperty<EdgeInsetsGeometry>(
+          'padding',
+          padding,
+          defaultValue: null,
+        ),
+      )
+      ..add(DoubleProperty('landing', landing, defaultValue: null))
+      ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+  }
 }
 
 class _RawListIndexState extends State<RawListIndex> {
