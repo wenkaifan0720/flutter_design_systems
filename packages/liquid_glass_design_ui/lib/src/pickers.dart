@@ -473,27 +473,27 @@ class _GlassCalendarState extends State<GlassCalendar>
   int _way = 1;
   bool _wheels = false;
 
-  // The calendar's own model, or with [month] a still copy of the month that pages out.
-  RawCalendarController _controller({DateTime? month}) {
+  // The calendar's own model, open on [at] where it is given, or a [still] copy of the month that pages out.
+  RawCalendarController _controller({DateTime? at, bool still = false}) {
     final ranged = widget._ranged;
     final days = RawCalendarController(
       firstDate: widget.firstDate,
       lastDate: widget.lastDate,
       mode: ranged ? RawCalendarMode.range : RawCalendarMode.single,
-      initialMonth: month,
-      selectedRange: ranged
-          ? (month == null ? widget.range : _days.selectedRange)
-          : null,
-      selectedDate: ranged
+      initialMonth: at,
+      selectedRange: still ? _days.selectedRange : widget.range,
+      selectedDate: still
+          ? _days.selectedDate
+          : ranged
           ? null
-          : (month == null ? widget.value : _days.selectedDate),
+          : widget.value,
       currentDate: widget.currentDate,
       // A calendar that can't be used takes no day: a tap or a key must not move its choice.
       selectable: widget.onChanged == null
           ? _never
           : widget.selectableDayPredicate,
     );
-    if (month == null) days.addListener(_changed);
+    if (!still) days.addListener(_changed);
     return days;
   }
 
@@ -513,7 +513,7 @@ class _GlassCalendarState extends State<GlassCalendar>
         _leaving = null;
         _turn.value = 1;
       } else {
-        _leaving = _controller(month: _shown);
+        _leaving = _controller(at: _shown, still: true);
         _turn.forward(from: 0);
       }
       _shown = m;
@@ -539,32 +539,23 @@ class _GlassCalendarState extends State<GlassCalendar>
   @override
   void didUpdateWidget(GlassCalendar old) {
     super.didUpdateWidget(old);
+    // The app chose another day itself.
+    final chosen =
+        !widget._ranged &&
+        !_sameDay(old.value, widget.value) &&
+        !_sameDay(_days.selectedDate, widget.value);
     if (old.firstDate != widget.firstDate ||
         old.lastDate != widget.lastDate ||
         old.currentDate != widget.currentDate ||
         old.selectableDayPredicate != widget.selectableDayPredicate ||
-        (old.onChanged == null) != (widget.onChanged == null)) {
+        (old.onChanged == null) != (widget.onChanged == null) ||
+        widget._ranged && widget.range != _days.selectedRange) {
+      // A predicate written in place is another one each time the app builds: the month stays, and the keyboard on its day.
+      final at = chosen ? widget.value : _days.focusedDay;
       _days.dispose();
-      _days = _controller();
+      _days = _controller(at: at);
       _shown = _days.month;
-    } else if (widget._ranged) {
-      if (widget.range != _days.selectedRange) {
-        final month = _days.month;
-        _days.dispose();
-        _days = RawCalendarController(
-          firstDate: widget.firstDate,
-          lastDate: widget.lastDate,
-          mode: RawCalendarMode.range,
-          initialMonth: month,
-          selectedRange: widget.range,
-          currentDate: widget.currentDate,
-          selectable: widget.onChanged == null
-              ? _never
-              : widget.selectableDayPredicate,
-        )..addListener(_changed);
-      }
-    } else if (!_sameDay(old.value, widget.value) &&
-        !_sameDay(_days.selectedDate, widget.value)) {
+    } else if (chosen) {
       _days
         ..select(widget.value)
         ..focus(widget.value);

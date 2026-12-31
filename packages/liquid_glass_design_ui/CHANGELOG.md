@@ -38,6 +38,8 @@
 - A click on a `GlassDraggable` no longer lifts it. With a mouse it was carried off as soon as the button came down; now the pointer has to go three
   points first, as on a Mac.
 - On an iPad two fingers on a trackpad take a page back from 550 points a second on, as on Apple's; it was 750, as for a finger.
+- **A calendar stays on the month it was paged to when the app builds.** With a `selectableDayPredicate` written in place, `GlassCalendar` went back to
+  the chosen day's month each time, and one for a stretch of days did as its last day was chosen.
 - **A dark `GlassSheet` over a bright page that isn't dimmed (`undimmedUpTo`) is as dark as Apple's.** It got lighter with the page: over white it
   was a mid grey, a good deal lighter than a menu or a popover there. Over a dimmed page a sheet looks as before.
 - **What is wrong with a plain field, the row of a card, keeps its room to the card's lower edge.** The words touched it.
