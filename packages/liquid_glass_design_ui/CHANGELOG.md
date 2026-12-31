@@ -20,6 +20,11 @@
 - **With a Mac's sizes a `GlassTagInput` goes on taking letters after its first tag.** The cursor blinked on, and what one typed went nowhere.
 - **`GlassRefreshControl` goes by the height of its list**, as iOS's: the refresh starts once the list is a fifth of its height down, and the
   spokes come in on the way there. It took 335 points of finger everywhere, too many on a phone on its side and too few on an iPad.
+- **As the page scrolls while a menu folds back, the glass goes along, into its button where that is by then**, as on an iPhone. It went to
+  where the button had been. A `GlassPopover` that comes out of the glass of a bar does the same.
+- **What `showGlassMenu` opens from becomes the menu on an iPhone and an iPad**, as the button of a `GlassMenu` does. It stayed on the page
+  under the menu. Now it isn't there while the menu is out, and is back as the menu folds in, also where the page has scrolled meanwhile. This
+  goes for buttons with and without glass, and for whatever you put in a `GlassSource`. A Mac's menu leaves its button where it is.
 
 ## 1.2.0
 
