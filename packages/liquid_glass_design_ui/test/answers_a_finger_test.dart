@@ -1,4 +1,4 @@
-import 'dart:async' show unawaited;
+import 'dart:async' show Completer, unawaited;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,10 +17,11 @@ void main() {
   // A phone's page that scrolls, with [part] in it and buttons of the page's own around it.
   Future<void> pump(
     WidgetTester t,
-    Widget Function(StateSetter set) part,
-  ) async {
+    Widget Function(StateSetter set) part, {
+    Size size = const Size(402, 874),
+  }) async {
     t.view
-      ..physicalSize = const Size(402, 874)
+      ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await t.pumpWidget(
@@ -218,6 +219,82 @@ void main() {
       expect(open, isFalse);
     });
   });
+
+  group("a held part's menu", () {
+    Widget part(StateSetter set) => GlassContextMenu(
+      items: [GlassMenuItem(label: 'Copy', onPressed: () => told.add('copy'))],
+      child: const SizedBox(width: 120, height: 60, child: Text('Hold me')),
+    );
+
+    Future<void> hold(WidgetTester t, Size size) async {
+      await pump(t, part, size: size);
+      await t.longPress(find.text('Hold me'));
+      await t.pumpAndSettle();
+      expect(find.text('Copy'), findsOneWidget);
+      await swipe(t, Offset(size.width / 2, 640), const Offset(0, -200));
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('stays as a finger pulls beside it on an iPhone', (t) async {
+      await hold(t, const Size(402, 874));
+      expect(find.text('Copy'), findsOneWidget);
+      expect(page.offset, 0);
+    });
+
+    testWidgets(
+      'closes as a finger pulls the page beside it on an iPad, and the page goes with that same pull',
+      (t) async {
+        await hold(t, const Size(834, 1194));
+        expect(find.text('Copy'), findsNothing);
+        expect(page.offset, greaterThan(100));
+        expect(told, isEmpty);
+      },
+    );
+  });
+
+  // Apple's on an iPhone (874 points high) and on an iPad (1210): a fifth of the list's height down.
+  for (final (size, short, far) in const [
+    (Size(402, 874), 290.0, 325.0),
+    (Size(834, 1210), 450.0, 480.0),
+  ]) {
+    testWidgets(
+      'a list ${size.height.round()} points high refreshes once a finger has pulled it $far, and not at $short',
+      (t) async {
+        t.view
+          ..physicalSize = size
+          ..devicePixelRatio = 1;
+        addTearDown(t.view.reset);
+        final done = Completer<void>();
+        var asked = 0;
+        await t.pumpWidget(
+          GlassApp(
+            home: GlassRefreshControl(
+              onRefresh: () {
+                asked++;
+                return done.future;
+              },
+              child: ListView(
+                children: [for (var i = 0; i < 40; i++) Text('Row $i')],
+              ),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        final finger = await t.startGesture(const Offset(200, 150));
+        for (var way = 10.0; way <= short; way += 10) {
+          await finger.moveTo(Offset(200, 150 + way));
+          await t.pump(const Duration(milliseconds: 16));
+        }
+        expect(asked, 0);
+        await finger.moveTo(Offset(200, 150 + far));
+        await t.pump(const Duration(milliseconds: 16));
+        expect(asked, 1);
+        await finger.up();
+        done.complete();
+        await t.pumpAndSettle();
+      },
+    );
+  }
 
   group('a switch', () {
     var on = false;

@@ -12,11 +12,14 @@ import '../example/lib/kit_gallery/demos/lists.dart';
 import '../example/lib/kit_gallery/demos/raised.dart';
 import '../example/lib/kit_gallery/demos/ordinary.dart';
 import '../example/lib/kit_gallery/demos/papers.dart';
+import '../example/lib/kit_gallery/kit.dart';
 
 import 'support.dart';
 
 void main() {
   setUpAll(loadRetroDesktopFonts);
+  // The example app turns the sample menu bar off, for whatever test comes after one that opened it.
+  setUp(() => kitShownChrome = true);
 
   Future<void> pump(WidgetTester tester, Widget child) async {
     tester.view.physicalSize = const Size(800, 1200);

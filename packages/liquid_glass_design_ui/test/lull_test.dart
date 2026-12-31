@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/around.dart';
 import 'package:liquid_glass_design_ui/src/lull.dart';
+import 'package:ui_core/ui_core.dart' show RawLoop;
 
 void main() {
   Future<bool> Function(int ms) watch(
@@ -510,6 +511,27 @@ void main() {
     await tester.pumpWidget(const SizedBox.expand());
     expect(await after(100), true);
   });
+
+  testWidgets('waits while something turns in steps, also between two of them, '
+      'and for no blink', (tester) async {
+    final lull = await start(tester, const _Steps(16));
+    var come = false, between = 0;
+    lull.next().then((_) => come = true).ignore();
+    for (var i = 0; i < 500; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+      if (!tester.binding.hasScheduledFrame) between++;
+      expect(come, false, reason: 'after ${i * 10} ms');
+    }
+    expect(between, greaterThan(200), reason: 'most of the time it rests');
+    await tester.pumpWidget(const SizedBox.expand());
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(come, true);
+
+    // A caret: half a second there, half a second gone.
+    final other = await start(tester, const _Steps(2));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(await watch(tester, other)(600), true);
+  });
 }
 
 class _Page implements Around {
@@ -574,4 +596,49 @@ class _SpinnerState extends State<_Spinner>
   @override
   Widget build(BuildContext context) =>
       RotationTransition(turns: _turn, child: const SizedBox.expand());
+}
+
+// Turns once a second in so many steps, and asks for a frame at each.
+class _Steps extends StatefulWidget {
+  const _Steps(this.steps);
+
+  final int steps;
+
+  @override
+  State<_Steps> createState() => _StepsState();
+}
+
+class _StepsState extends State<_Steps> with SingleTickerProviderStateMixin {
+  late final _loop = RawLoop(
+    vsync: this,
+    time: const Duration(seconds: 1),
+    steps: widget.steps,
+  )..start();
+
+  @override
+  void dispose() {
+    _loop.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _StepsPainter(_loop),
+    child: const SizedBox.expand(),
+  );
+}
+
+class _StepsPainter extends CustomPainter {
+  _StepsPainter(this.loop) : super(repaint: loop);
+
+  final RawLoop loop;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawRect(
+    Offset(loop.step * 10, 0) & const Size.square(10),
+    Paint(),
+  );
+
+  @override
+  bool shouldRepaint(_StepsPainter old) => old.loop != loop;
 }

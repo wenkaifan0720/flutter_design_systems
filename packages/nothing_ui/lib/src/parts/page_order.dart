@@ -16,7 +16,7 @@ import 'package:ui_core/ui_core.dart';
 /// ```
 ///
 /// {@category Navigation}
-class NothingTraversalPolicy extends ReadingOrderTraversalPolicy {
+class NothingTraversalPolicy extends RawReadingOrderTraversalPolicy {
   /// The order. [requestFocusCallback] scrolls to what gets the focus.
   NothingTraversalPolicy({super.requestFocusCallback = rawFocusInView});
 

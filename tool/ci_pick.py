@@ -8,7 +8,8 @@
   A pull request, a push        what it changes. If that is ui_core or ui_core_test, every package is analyzed too, and
                                 three design systems run their tests; the release's run has them all.
   A push to main                of what it changes, what has not passed yet with the code it has now.
-  Every week                    the whole documentation and every edition of Stint.
+  Every week                    the whole documentation and every edition of Stint, and Liquid Glass's shaders in WebKit on
+                                the latest Flutter; otherwise that runs before a release and when its files change.
 
 CI calls it without arguments: it reads the event from the environment, and writes the jobs' matrices to GITHUB_OUTPUT
 and what they are to the run's summary. To see what it would pick for some changed files:
@@ -36,7 +37,7 @@ STAND_INS = ['minimal_ui', 'civic_ui', 'frosted_ui']
 
 # In how many parts a package's tests run, where one runner would take too long or has too little memory.
 PARTS = {'liquid_glass_design_ui': 10, 'material_expressive_ui': 2, 'neumorphism_ui': 2, 'comic_ui': 2,
-         'polariscope_ui': 2, 'retro_desktop_ui': 2, 'package_skills': 2}
+         'polariscope_ui': 2, 'retro_desktop_ui': 2, 'package_skills': 2, 'hologram_ui': 2, 'frosted_ui': 2}
 
 # These start first, as GitHub starts a matrix in its order and the longest job decides how long the run takes.
 LONG = ['liquid_glass_design_ui', 'material_expressive_ui', 'neumorphism_ui', 'polariscope_ui', 'fluent2_design_ui',
@@ -58,6 +59,8 @@ PICTURES = ':(exclude,glob)packages/*/screenshots/**'
 # What the documentation and Stint are built from.
 SITE = ['site', 'packages', 'pubspec.yaml', PICTURES, ':(exclude,glob)packages/*/test/**',
         ':(exclude,glob)packages/*/CHANGELOG.md', ':(exclude,glob)packages/*/lib/fix_data/**']
+# What Liquid Glass sets between Flutter's engine and WebGL, and the shaders it does that for.
+AHEAD = re.compile(r'packages/liquid_glass_design_ui/(assets/programs_ahead\.js$|lib/src/ahead\w*\.dart$|shaders/)')
 CORE = re.compile(r'(packages/ui_core(_test)?|tool/ui_core_review)/')
 
 
@@ -91,10 +94,11 @@ class Pick:
         self.systems = set()  # Whose pages and edition of Stint are checked.
         self.site = False  # The whole documentation and every edition.
         self.analysis = False  # Every package is analyzed.
+        self.newest = False  # Liquid Glass's shaders are tried on the latest Flutter as well.
 
     def everything(self):
         self.packages.update(self.repository.folders)
-        self.site = True
+        self.site = self.newest = True
 
     def named(self, names):
         for name in names:
@@ -130,6 +134,7 @@ class Pick:
                     self.site = True
             elif member and member[2] in folders:
                 self.packages.add(member[2])
+                self.newest = self.newest or bool(AHEAD.match(file))
             elif member and os.path.exists(os.path.join(ROOT, member[0], 'pubspec.yaml')):
                 sys.exit(f'{member[0]} is not in the workspace, so nothing here would test it. Add it to pubspec.yaml.')
             if CORE.match(file):
@@ -171,7 +176,9 @@ class Pick:
             parts = max((len(editions) + 1) // 2, 2 if 'liquid_glass' in chosen else 1)
             stint = [{'name': ', '.join(editions) + (f' ({part}/{parts})' if parts > 1 else ''),
                       'run': f"--part {part}/{parts} {' '.join(editions)}"} for part in range(1, parts + 1)]
-        return {'packages': packages, 'previews': previews, 'stint': stint,
+        # On a Mac, of which GitHub has few: the latest Flutter only where it can tell something new. An empty one is the latest.
+        webkit = ['3.47.0', ''] if self.newest else ['3.47.0'] if 'liquid_glass_design_ui' in self.packages else []
+        return {'packages': packages, 'previews': previews, 'stint': stint, 'webkit': webkit,
                 'analysis': self.analysis and not self.packages >= set(self.repository.folders)}
 
 
@@ -254,7 +261,7 @@ def main():
         names = os.environ.get('ONLY', 'all').replace(' ', '')
         pick.everything() if names in ('', 'all') else pick.named(filter(None, names.split(',')))
     elif event == 'schedule':
-        pick.site = True
+        pick.site = pick.newest = True
     elif event == 'pull_request':
         pick.changed(git('diff', '--name-only', f"origin/{os.environ['BASE']}...HEAD").splitlines())
     else:
@@ -262,12 +269,14 @@ def main():
         pick.everything() if files is None else pick.changed(files)
         pick.packages = untested(pick.repository, pick.packages)
         pick.analysis = pick.analysis and 'ui_core' in pick.packages
+        pick.newest = pick.newest and 'liquid_glass_design_ui' in pick.packages
         pick.site = pick.site and not site_tested()
 
     jobs = pick.jobs()
     lines = [f"Packages: {', '.join(job['label'] for job in jobs['packages']) or 'none'}",
              f"Documentation: {'; '.join(job['name'] for job in jobs['previews']) or 'none'}",
              f"Stint: {'; '.join(job['name'] for job in jobs['stint']) or 'none'}",
+             f"Shaders ahead in WebKit: {', '.join(version or 'latest stable' for version in jobs['webkit']) or 'none'}",
              f"Every package analyzed: {'yes' if jobs['analysis'] else 'no'}"]
     print('\n'.join(lines))
     if 'GITHUB_OUTPUT' in os.environ:

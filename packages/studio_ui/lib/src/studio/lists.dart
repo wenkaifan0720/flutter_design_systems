@@ -332,7 +332,8 @@ class StudioListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
-    // A toggle or check row is its control: the one drawn in it only shows it.
+    // A toggle or check row is its control: a tap on the one drawn in it is the
+    // row's, and a finger can push the switch.
     final toggle = _kind != _RowKind.plain;
     final check = _kind == _RowKind.check;
     final action = toggle
@@ -513,12 +514,13 @@ class StudioListTile extends StatelessWidget {
                   if (toggle) ...[
                     const SizedBox(width: StudioSpacing.medium),
                     // The row is the switch or the checkbox: the one in it
-                    // only shows it, at its drawn size on the row's end edge.
+                    // shows it, at its drawn size on the row's end edge.
                     // The row is its target, so it keeps no target of its
                     // own, and every row stands at the row height.
                     ExcludeSemantics(
                       child: ExcludeFocus(
                         child: IgnorePointer(
+                          ignoring: check,
                           child: RawTapTargetScope(
                             targets: const RawTapTargets(
                               touch: Size.zero,
@@ -531,7 +533,7 @@ class StudioListTile extends StatelessWidget {
                                   )
                                 : StudioSwitch(
                                     value: value,
-                                    onChanged: disabled ? null : (_) {},
+                                    onChanged: disabled ? null : onChanged,
                                   ),
                           ),
                         ),

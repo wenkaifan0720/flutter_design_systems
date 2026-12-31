@@ -258,7 +258,7 @@ void main() {
         final before = await rowInk();
         // The keys walk to the last option.
         for (var i = 0; i < 2; i++) {
-          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
           await _settle(tester);
         }
         final after = await rowInk();

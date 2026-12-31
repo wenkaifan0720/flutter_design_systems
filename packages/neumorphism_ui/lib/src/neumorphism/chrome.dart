@@ -1855,7 +1855,7 @@ class NeumorphicScaffold extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsetsDirectional.only(start: 272),
                     child: FocusTraversalGroup(
-                      policy: ReadingOrderTraversalPolicy(
+                      policy: RawReadingOrderTraversalPolicy(
                         requestFocusCallback: FocusTraversalGroup.maybeOf(
                           context,
                         )?.requestFocusCallback,
@@ -1870,7 +1870,7 @@ class NeumorphicScaffold extends StatelessWidget {
                     bottom: 0,
                     width: 272,
                     child: FocusTraversalGroup(
-                      policy: ReadingOrderTraversalPolicy(
+                      policy: RawReadingOrderTraversalPolicy(
                         requestFocusCallback: FocusTraversalGroup.maybeOf(
                           context,
                         )?.requestFocusCallback,

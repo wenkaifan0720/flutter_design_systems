@@ -206,6 +206,7 @@ class WeListTile extends StatelessWidget {
               switchStyle,
             ], states.difference(const {WidgetState.focused})),
             value: on,
+            onChanged: change,
           ),
         ),
       ),

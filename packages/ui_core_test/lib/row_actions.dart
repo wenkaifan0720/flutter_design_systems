@@ -1,5 +1,5 @@
-/// Tests for what a screen reader can do with a design system's rows: move them ([testRowMoves]) and take their swipe
-/// actions ([testSwipeActions]).
+/// Tests for a design system's rows: a screen reader can move them, Escape puts a held one back ([testRowMoves]), and a
+/// screen reader can take their swipe actions ([testSwipeActions]).
 ///
 /// ```dart
 /// testRowMoves(
@@ -13,10 +13,12 @@
 library;
 
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Tests that a screen reader can move each row of a list, on a node that says the row's name.
+/// Tests that a screen reader can move each row of a list, on a node that says the row's name, and that Escape puts back
+/// a row that a finger holds.
 ///
 /// [app] puts a home page in the design system's app. [list] builds the list with its items and the callback for a
 /// moved row, which gets the old and the new index.
@@ -28,9 +30,9 @@ void testRowMoves({
   )
   list,
 }) {
-  testWidgets('a screen reader can move a row by its name', (tester) async {
-    final semantics = tester.ensureSemantics();
-    (int, int)? moved;
+  (int, int)? moved;
+  Future<void> show(WidgetTester tester) async {
+    moved = null;
     await tester.pumpWidget(
       app(
         Center(
@@ -47,6 +49,54 @@ void testRowMoves({
       ),
     );
     await _rest(tester);
+  }
+
+  testWidgets('Escape puts back a row that a finger holds', (tester) async {
+    await show(tester);
+    Rect row(String name) => tester.getRect(
+      find
+          .textContaining(
+            RegExp(name, caseSensitive: false),
+            findRichText: true,
+          )
+          .first,
+    );
+    final park = row('Park'), market = row('Market');
+    final way = market.top - park.top;
+    final list = tester.getCenter(find.byType(Scrollable).first).dx;
+    // A list whose rows can only be held at a handle has it at an end.
+    TestGesture? finger;
+    for (final x in [
+      park.center.dx,
+      for (var i = 6; i > -7; i--) list + i * 27,
+    ]) {
+      final held = await tester.startGesture(Offset(x, park.center.dy));
+      await tester.pump(const Duration(milliseconds: 600));
+      for (var i = 0; i < 6; i++) {
+        await held.moveBy(Offset(0, way / 5));
+        await tester.pump(const Duration(milliseconds: 60));
+      }
+      await tester.pump(const Duration(milliseconds: 400));
+      if (row('Market').top < market.top - way / 2) {
+        finger = held;
+        break;
+      }
+      await held.up();
+      await _rest(tester);
+    }
+    expect(finger, isNotNull, reason: 'No finger can hold the row.');
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await _rest(tester);
+    expect(row('Park').top, moreOrLessEquals(park.top, epsilon: 1));
+    expect(row('Market').top, moreOrLessEquals(market.top, epsilon: 1));
+    await finger!.up();
+    await _rest(tester);
+    expect(moved, isNull, reason: 'The row moved after Escape.');
+  });
+
+  testWidgets('a screen reader can move a row by its name', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await show(tester);
     for (final (name, action, move) in const [
       ('Park', 'Move down', (0, 1)),
       ('Market', 'Move up', (1, 0)),

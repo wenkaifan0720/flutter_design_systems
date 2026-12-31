@@ -1,4 +1,4 @@
-/// A test for typing in a design system's menu ([testTypedLetters]).
+/// Tests for typing in a design system's menu ([testTypedLetters]) and tree ([testTreeLetters]).
 ///
 /// ```dart
 /// testTypedLetters(
@@ -70,6 +70,55 @@ void testTypedLetters({
       expect(chosen, choice);
     }, variant: const TargetPlatformVariant({TargetPlatform.macOS}));
   }
+}
+
+/// Tests that a typed letter goes to the row of a tree that starts with it, and that it opens and selects nothing.
+///
+/// [app] puts a home page in the design system's app. [tree] builds a tree with one folder, open or closed, and the folders in it.
+void testTreeLetters({
+  required Widget Function(Widget home) app,
+  required Widget Function(String folder, List<String> inside) tree,
+}) {
+  testWidgets(
+    'a typed letter goes to the row of the tree that starts with it',
+    (tester) async {
+      await tester.pumpWidget(
+        app(
+          Align(
+            alignment: Alignment.topLeft,
+            child: tree('Files', const ['Notes', 'Maps']),
+          ),
+        ),
+      );
+      await _rest(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await _rest(tester);
+      if (find.text('Maps').evaluate().isEmpty) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await _rest(tester);
+      }
+      for (final (letter, row) in const [
+        ('m', 'Maps'),
+        ('f', 'Files'),
+        ('n', 'Notes'),
+      ]) {
+        await tester.sendKeyEvent(
+          LogicalKeyboardKey(letter.codeUnitAt(0)),
+          character: letter,
+        );
+        await _rest(tester);
+        expect(
+          FocusManager.instance.primaryFocus?.rect.contains(
+            tester.getCenter(find.text(row)),
+          ),
+          isTrue,
+          reason: '"$letter" goes to $row.',
+        );
+      }
+      expect(find.text('Maps'), findsOneWidget);
+    },
+    variant: const TargetPlatformVariant({TargetPlatform.macOS}),
+  );
 }
 
 const _items = ['Name', 'Date', 'Size', 'Day'];

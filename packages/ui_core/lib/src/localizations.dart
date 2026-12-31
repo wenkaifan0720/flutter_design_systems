@@ -2170,8 +2170,10 @@ class _RawLocalizationsDelegate
 
 final _placeholder = RegExp(r'\{(\w+)\}');
 final _letter = RegExp(r'\p{L}', unicode: true);
+// A letter written from right to left, or the mark that makes signs run that way,
+// as in Arabic's date pattern.
 final _rtlLetter = RegExp(
-  '[\u{590}-\u{8FF}\u{FB1D}-\u{FDFF}\u{FE70}-\u{FEFC}]',
+  '[\u{200F}\u{590}-\u{8FF}\u{FB1D}-\u{FDFF}\u{FE70}-\u{FEFC}]',
 );
 
 // [value] for a place in [template]. If the one is written from right to left

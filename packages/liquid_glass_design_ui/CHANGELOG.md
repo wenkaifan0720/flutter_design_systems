@@ -8,8 +8,6 @@
 - **With a Mac's sizes a stepper held with the mouse steps as a Mac's**: at once, again after half a second, then ten times a second.
 - **With a Mac's sizes a switch pressed with the mouse and let go beside it stays as it was.** It turned.
 - **On a Mac and an iPad Command-Period closes a sheet, a popover and a menu and cancels an alert**, as Escape does.
-- **A page scrolls at once when it is pulled beside an open menu or popover**, and the menu closes with that same pull, as on an iPhone. It took a
-  tap to close it first.
 - **In an alert and a confirmation dialog a finger can slide from one answer to another.** The one under it lights up and is chosen where the
   finger lifts, as on an iPhone. It chose none.
 - **With one row of a list swiped open, a swipe on another row opens that one at once.** The first swipe only closed the open row.
@@ -21,6 +19,22 @@
 - **With a Mac's sizes a `GlassTagInput` goes on taking letters after its first tag.** The cursor blinked on, and what one typed went nowhere.
 - **In a `GlassToolbar` the keyboard reaches the button after a search field or a slider.** Tab goes on to it. Before,
   it left the toolbar.
+- **A page scrolls at once when it is pulled beside an open menu or popover**, and the menu closes with that same pull, as on an iPhone. It took a
+  tap to close it first. With an iPad's sizes a held part's menu does so too.
+- **`GlassRefreshControl` goes by the height of its list**, as iOS's: the refresh starts once the list is a fifth of its height down, and the
+  spokes come in on the way there. It took 335 points of finger everywhere, too many on a phone on its side and too few on an iPad.
+- **As the page scrolls while a menu folds back, the glass goes along, into its button where that is by then**, as on an iPhone. It went to
+  where the button had been. A `GlassPopover` that comes out of the glass of a bar does the same.
+- **What `showGlassMenu` opens from becomes the menu on an iPhone and an iPad**, as the button of a `GlassMenu` does. It stayed on the page
+  under the menu. Now it isn't there while the menu is out, and is back as the menu folds in, also where the page has scrolled meanwhile. This
+  goes for buttons with and without glass, and for whatever you put in a `GlassSource`. A Mac's menu leaves its button where it is.
+- **A menu or a popover opens from a bar's button that lies over a `GlassInspector`.** In a debug build it threw "The paint transform cannot be
+  reliably computed because of RenderFollowerLayer(s)".
+- **A page opened while a bar's menu still folds up turns the bar's buttons into its own**, as any other does. They stood still, with an error in
+  the console.
+- **A page with a spinner on it draws far fewer frames.** A `GlassSpinner`, the spinner of a pull to refresh and the cursor of a `GlassOtpField`
+  move in steps, but asked for every frame between them too. Now they ask for one a step, 20 a second or fewer. In a browser, which draws the
+  whole page and its glass again for each frame, a `GlassWorkMark` of its usual size takes 30 a second, and one out of sight none.
 
 ## 1.2.0
 

@@ -1,5 +1,10 @@
 ## 1.2.0
 
+### Added
+
+- A finger or a mouse can push the knob of a `WeSwitch` to the other side, also in a `WeListTile.toggle`. Letting go
+  past the middle turns it, and so does a quick push. A tap turns it as before.
+
 ### Fixed
 
 - A menu no longer fails to open while the widget with the focus is being removed.
@@ -13,6 +18,8 @@
 - A `WeFieldButton` uses the background, border, corners, shadows and `iconSize` in its style. It left them out.
 - The `textStyle` in the style of a `WeCheckbox`, a `WeRadio` or a `WeSwitch` reaches its label in a row of a list too.
   Only the colour did.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 
 ## 1.1.0
 

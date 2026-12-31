@@ -16,6 +16,7 @@ import 'internal/dates.dart';
 import 'internal/focus_held_for.dart';
 import 'internal/focus_semantics.dart';
 import 'internal/key_owner.dart';
+import 'internal/month_turn.dart';
 import 'localizations.dart';
 import 'pressable.dart';
 import 'roving_focus.dart';
@@ -1052,7 +1053,8 @@ class RawCalendarHeaderDetails {
 /// [controller] holds the selection.
 ///
 /// With the keyboard, the arrow keys move by a day or a week, and Page Up and
-/// Page Down by a month.
+/// Page Down by a month. A finger turns the month by pulling the days to the
+/// side ([swipeToTurn]).
 ///
 /// ```dart
 /// RawCalendarDatePicker(
@@ -1083,6 +1085,7 @@ class RawCalendarDatePicker extends StatefulWidget {
     this.showOutsideDays = true,
     this.minDayWidth = 0,
     this.mouseCursor,
+    this.swipeToTurn = true,
   }) : assert(months > 0),
        assert(
          firstWeekday == null || (firstWeekday >= 1 && firstWeekday <= 7),
@@ -1155,6 +1158,10 @@ class RawCalendarDatePicker extends StatefulWidget {
   /// The smallest width of a day. When seven don't fit in the width, they
   /// overlap. 0 keeps each day in its column.
   final double minDayWidth;
+
+  /// Whether a finger turns the month by pulling the days to the side. In a
+  /// list that scrolls sideways the list takes the pull.
+  final bool swipeToTurn;
 
   @override
   State<RawCalendarDatePicker> createState() => _RawCalendarState();
@@ -1237,11 +1244,20 @@ class RawCalendarDatePicker extends StatefulWidget {
           defaultValue: true,
         ),
       )
-      ..add(DoubleProperty('minDayWidth', minDayWidth, defaultValue: 0));
+      ..add(DoubleProperty('minDayWidth', minDayWidth, defaultValue: 0))
+      ..add(
+        FlagProperty(
+          'swipeToTurn',
+          value: swipeToTurn,
+          ifFalse: 'swipeToTurn: false',
+          defaultValue: true,
+        ),
+      );
   }
 }
 
-class _RawCalendarState extends State<RawCalendarDatePicker> {
+class _RawCalendarState extends State<RawCalendarDatePicker>
+    with SingleTickerProviderStateMixin {
   String _dayLabel(DateTime day) =>
       (widget.dayLabel ?? RawWidgetsLocalizations.of(context).formatFullDate)(
         day,
@@ -1276,6 +1292,15 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
     widget.controller
       .._open(widget.months)
       ..addListener(_changed);
+    _month = widget.controller.month;
+    _turn = MonthTurn(
+      vsync: this,
+      canTurn: (way) => way < 0
+          ? widget.controller.canGoBack
+          : widget.controller.canGoForward(widget.months),
+      turn: (way) => widget.controller.turn(way),
+      changed: () => setState(() {}),
+    );
     _node.addListener(_focusMoved);
   }
 
@@ -1301,11 +1326,23 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
     widget.controller.removeListener(_changed);
     (widget.focusNode ?? _own)?.removeListener(_focusMoved);
     _focus.dispose();
+    _turn.dispose();
     _own?.dispose();
     super.dispose();
   }
 
-  void _changed() => setState(() {});
+  void _changed() {
+    if (widget.controller.month != _month) {
+      _month = widget.controller.month;
+      // Turned by an arrow or a key: it is there at once.
+      _turn.rest();
+    }
+    setState(() {});
+  }
+
+  // The month shown, to tell when it changes.
+  late DateTime _month;
+  late final MonthTurn _turn;
 
   // Whether the days hold the focus themselves, not a part inside (a header's
   // arrow, which a screen reader reads by itself).
@@ -1406,7 +1443,7 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
     // while a part inside it does (a header's arrow, which shows its own):
     // one part reads focused, as in Material's CalendarDatePicker.
     final focusShows = _keyboard && _node.hasPrimaryFocus;
-    Widget cell(DateTime date) {
+    Widget cell(DateTime date, DateTime month) {
       final day = c.dayOf(
         date,
         inMonth: month,
@@ -1453,7 +1490,27 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
       );
     }
 
-    final weeks = c.weeksOf(month, _firstWeekday);
+    Widget weeksOf(DateTime month) => Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final week in c.weeksOf(month, _firstWeekday))
+          Row(
+            children: [
+              for (final d in week)
+                Expanded(
+                  child: widget.minDayWidth > 0
+                      ? _AtLeastWide(
+                          width: widget.minDayWidth,
+                          child: cell(d, month),
+                        )
+                      : cell(d, month),
+                ),
+            ],
+          ),
+      ],
+    );
+
+    final beside = _turn.beside;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -1487,17 +1544,20 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
             ],
           ),
         ),
-        for (final week in weeks)
-          Row(
-            children: [
-              for (final d in week)
-                Expanded(
-                  child: widget.minDayWidth > 0
-                      ? _AtLeastWide(width: widget.minDayWidth, child: cell(d))
-                      : cell(d),
+        PulledWeeks(
+          turn: _turn,
+          enabled: widget.swipeToTurn,
+          children: [
+            for (final way in [0, if (beside != 0) beside])
+              RepaintBoundary(
+                key: ValueKey(DateTime(month.year, month.month + way)),
+                child: ExcludeSemantics(
+                  excluding: way != 0,
+                  child: weeksOf(DateTime(month.year, month.month + way)),
                 ),
-            ],
-          ),
+              ),
+          ],
+        ),
       ],
     );
   }

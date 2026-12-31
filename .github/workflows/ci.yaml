@@ -36,6 +36,7 @@ jobs:
       previews: ${{ steps.pick.outputs.previews }}
       stint: ${{ steps.pick.outputs.stint }}
       analysis: ${{ steps.pick.outputs.analysis }}
+      webkit: ${{ steps.pick.outputs.webkit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -274,19 +275,19 @@ jobs:
 
   webkit:
     # What Liquid Glass sets between Flutter and WebGL in Safari while it has its shaders made (programs_ahead.js): WebGL
-    # answers and draws as without it, and so does the package's example. On Flutter's latest stable as well, and once a
-    # week, as it stands on how the engine draws: the test says when a new Flutter doesn't fit it, or doesn't need it any
-    # more. On a Mac, as WebKit elsewhere can't make a shader beside the page.
+    # answers and draws as without it, and so does the package's example. On Flutter's latest stable too once a week, before
+    # a release and when these files change (tool/ci_pick.py), as it stands on how the engine draws: the test says when a
+    # new Flutter doesn't fit it, or doesn't need it any more. On a Mac, as WebKit elsewhere can't make a shader beside the
+    # page.
     name: Shaders ahead in WebKit (${{ matrix.flutter || 'latest stable' }})
     needs: changes
-    if: github.event_name == 'schedule' || contains(needs.changes.outputs.packages, 'liquid_glass_design_ui')
+    if: needs.changes.outputs.webkit != '[]'
     runs-on: macos-15
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        # An empty one is the latest.
-        flutter: ['3.47.0', '']
+        flutter: ${{ fromJSON(needs.changes.outputs.webkit) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0

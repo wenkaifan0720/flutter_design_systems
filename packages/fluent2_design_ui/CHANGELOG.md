@@ -1,5 +1,10 @@
 ## 5.11.0
 
+### Added
+
+- A finger or a mouse can push the thumb of a `Fluent2Switch` to the other side. Letting go past the middle turns it,
+  and so does a quick push. A tap turns it as before.
+
 ### Changed
 
 - All texts of Fluent 2 are now in the 30 languages of ui_core, such as "Opens a menu", "Add people" and "Not started".
@@ -17,6 +22,8 @@
   Tab goes on to it. Before, it left the toolbar.
 - The arrow of a `Fluent2Combobox` and a `Fluent2MultiSelect` opens the list again after Escape closed it. It took the
   focus out of the field.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 
 ## 5.10.0
 

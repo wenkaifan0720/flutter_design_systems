@@ -1,10 +1,16 @@
 ## 1.2.0
 
+### Added
+
+- A quick push turns a `OneSwitch`, also when it ends before the middle.
+
 ### Fixed
 
 - `showOneDialog` no longer fails while the widget with the focus is being removed.
 - In a `OneToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before, it
   left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 
 ## 1.1.0
 

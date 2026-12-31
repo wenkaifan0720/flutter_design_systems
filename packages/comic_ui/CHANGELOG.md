@@ -1,5 +1,10 @@
 ## 5.13.0
 
+### Added
+
+- A finger or a mouse can push the knob of a `ComicSwitch` to the other side, also in a `ComicSwitchRow`. Letting go
+  past the middle turns it, and so does a quick push. A tap turns it as before.
+
 ### Changed
 
 - All texts of Comic are now in the 30 languages of ui_core, such as "Drop files here", "You are here" and "Average".
@@ -24,6 +29,8 @@
 - `ComicAreaChart` and `ComicBarChart` have a `style`, as `ComicLineChart` has.
 - A `ComicButton` with `isDestructiveAction` takes the theme's `buttonStyle`, as every button with an outline does. It
   took `filledButtonStyle`.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 
 ## 5.12.0
 

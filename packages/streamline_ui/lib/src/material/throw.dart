@@ -24,7 +24,8 @@ class SwitchThrow extends StatefulWidget {
   /// Whether the switch is on.
   final bool on;
 
-  /// Called when a drag crosses the middle; null allows no drag.
+  /// Called when a drag crosses the middle or ends with a throw; null allows no
+  /// drag.
   final ValueChanged<bool>? onChanged;
 
   /// Whether the text runs from right to left, where a drag to the left turns
@@ -113,7 +114,12 @@ class _SwitchThrowState extends State<SwitchThrow>
     );
   }
 
-  void _end() {
+  void _end([DragEndDetails? details]) {
+    final dx = details?.velocity.pixelsPerSecond.dx ?? 0;
+    final speed = widget.rtl ? -dx : dx;
+    if (!_thrown && speed.abs() > 300 && speed > 0 != widget.on) {
+      widget.onChanged?.call(speed > 0);
+    }
     _thrown = false;
     _release();
   }
@@ -143,7 +149,7 @@ class _SwitchThrowState extends State<SwitchThrow>
             }
           : null,
       onHorizontalDragUpdate: can ? _drag : null,
-      onHorizontalDragEnd: can ? (_) => _end() : null,
+      onHorizontalDragEnd: can ? _end : null,
       onHorizontalDragCancel: can ? _end : null,
       child: widget.builder(context, _lean),
     );

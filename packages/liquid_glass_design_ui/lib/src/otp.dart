@@ -5,7 +5,6 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'change.dart' show clearTurnsDark;
-import 'endless.dart';
 import 'faint.dart';
 import 'glass.dart';
 import 'laws.dart';
@@ -105,7 +104,11 @@ class _GlassOtpFieldState extends State<GlassOtpField>
   void _focusMoved() => setState(() {});
 
   // The caret blinks as a text field's does: on for half a second, off for half. Out of sight it stands still.
-  late final _blink = Endless(this, const Duration(milliseconds: 500));
+  late final _blink = RawLoop(
+    vsync: this,
+    time: const Duration(seconds: 1),
+    steps: 2,
+  );
 
   // The message of a wrong code stays until a character is typed.
   bool _told = false;
@@ -145,7 +148,7 @@ class _GlassOtpFieldState extends State<GlassOtpField>
     if (now.length > _last.length && _told) setState(() => _told = false);
     _last = now;
     // A key shows the caret at once, and it blinks on from there.
-    if (_blink.goes) _blink.start();
+    if (_blink.isRunning) _blink.restart();
   }
 
   @override
@@ -172,8 +175,8 @@ class _GlassOtpFieldState extends State<GlassOtpField>
     // It blinks only while the field has the focus, and not at all under Reduce Motion.
     if (calm || !_focus.hasFocus) {
       _blink.stop();
-    } else if (!_blink.goes) {
-      _blink.start();
+    } else if (!_blink.isRunning) {
+      _blink.restart();
     }
     final sizes = Sizes.of(context),
         scale =
@@ -381,12 +384,11 @@ class _TickPainter extends CustomPainter {
   bool shouldRepaint(_TickPainter old) => old.color != color;
 }
 
-// The caret: drawn on the even steps of [blink] and left out on the odd ones; always while [blink] stands still, or without one. As it is
-// painted it tells [blink] so, which stands still while nothing paints it.
+// The caret: drawn on the first step of [blink] and left out on the second; always while [blink] stands still, or without one.
 class _Blink extends SingleChildRenderObjectWidget {
   const _Blink({required this.blink, required super.child});
 
-  final Endless? blink;
+  final RawLoop? blink;
 
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderBlink(blink);
@@ -399,9 +401,9 @@ class _Blink extends SingleChildRenderObjectWidget {
 class _RenderBlink extends RenderProxyBox {
   _RenderBlink(this._blink);
 
-  Endless? _blink;
+  RawLoop? _blink;
 
-  set blink(Endless? to) {
+  set blink(RawLoop? to) {
     if (to == _blink) return;
     if (attached) {
       _blink?.removeListener(markNeedsPaint);
@@ -426,8 +428,8 @@ class _RenderBlink extends RenderProxyBox {
   @override
   void paint(PaintingContext context, Offset offset) {
     final blink = _blink;
-    if (blink == null || !blink.goes) return super.paint(context, offset);
-    blink.drawn();
-    if (blink.value.isEven) super.paint(context, offset);
+    if (blink == null || !blink.isRunning || blink.step == 0) {
+      super.paint(context, offset);
+    }
   }
 }

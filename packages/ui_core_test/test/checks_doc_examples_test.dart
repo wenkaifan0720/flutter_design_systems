@@ -20,10 +20,13 @@ import 'package:ui_core_test/guidelines.dart';
 import 'package:ui_core_test/hint.dart';
 import 'package:ui_core_test/key_signs.dart';
 import 'package:ui_core_test/large_parts.dart';
+import 'package:ui_core_test/menu_tab.dart';
 import 'package:ui_core_test/message_in_view.dart';
+import 'package:ui_core_test/month_swipe.dart';
 import 'package:ui_core_test/named_date_ranges.dart';
 import 'package:ui_core_test/no_english_left.dart';
 import 'package:ui_core_test/page_keyboard.dart';
+import 'package:ui_core_test/page_keys.dart';
 import 'package:ui_core_test/page_time.dart';
 import 'package:ui_core_test/panel_theme.dart';
 import 'package:ui_core_test/round_ends.dart';
@@ -37,6 +40,7 @@ import 'package:ui_core_test/small_parts.dart';
 import 'package:ui_core_test/states_read.dart';
 import 'package:ui_core_test/status_bar.dart';
 import 'package:ui_core_test/swipe_back.dart';
+import 'package:ui_core_test/switch_drag.dart';
 import 'package:ui_core_test/text_actions.dart';
 import 'package:ui_core_test/toast.dart';
 import 'package:ui_core_test/toolbar_keys.dart';
@@ -1235,6 +1239,86 @@ void _rowMoves() {
   );
 }
 
+/// The menu_tab library's example.
+void _menuTab() {
+  testTabLeavesMenu(
+    app: (home) => PlannerApp(home: home),
+    menus: {
+      'a menu': () =>
+          PlannerMenu(label: 'Sort', items: [('Name', () {}), ('Date', () {})]),
+    },
+  );
+}
+
+/// The page_keys library's example.
+void _pageKeys() {
+  testPageKeys(
+    app: (home) => PlannerApp(home: home),
+    page: (content) => PlannerPage(body: content),
+  );
+}
+
+/// The switch_drag library's example.
+void _switchDrag() {
+  testSwitchDrag(
+    app: (home) => PlannerApp(home: home),
+    control: (value, onChanged) =>
+        PlannerSwitch(value: value, onChanged: onChanged),
+  );
+  testSwitchRowDrag(
+    app: (home) => PlannerApp(home: home),
+    row: (value, onChanged) =>
+        PlannerSwitchRow(value: value, onChanged: onChanged),
+  );
+}
+
+/// A row that is a switch.
+class PlannerSwitchRow extends StatelessWidget {
+  /// A row that is on or off.
+  const PlannerSwitchRow({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  /// Whether it is on.
+  final bool value;
+
+  /// Told of its new value.
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox(height: 20);
+}
+
+/// The month_swipe library's example.
+void _monthSwipe() {
+  testMonthSwipe(
+    app: (home) => PlannerApp(home: home),
+    calendar: () =>
+        PlannerCalendar(value: DateTime(2026, 5, 6), onChanged: (_) {}),
+  );
+}
+
+/// A calendar.
+class PlannerCalendar extends StatelessWidget {
+  /// A calendar.
+  const PlannerCalendar({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  /// The selected day.
+  final DateTime value;
+
+  /// Called with the day the user selects.
+  final ValueChanged<DateTime> onChanged;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
+
 /// The toolbar_keys library's example.
 void _toolbarKeys() {
   testToolbarKeys(
@@ -1598,7 +1682,7 @@ class PlannerSwitch extends StatelessWidget {
   final bool value;
 
   /// Told of its new value.
-  final ValueChanged<bool> onChanged;
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) => const SizedBox.square(dimension: 20);
@@ -1874,6 +1958,10 @@ void main() {
     expect(_typedLetters, isNotNull);
     expect(_sliderKeys, isNotNull);
     expect(_rowMoves, isNotNull);
+    expect(_menuTab, isNotNull);
+    expect(_pageKeys, isNotNull);
+    expect(_monthSwipe, isNotNull);
+    expect(_switchDrag, isNotNull);
     expect(_toolbarKeys, isNotNull);
     expect(_evenGaps, isNotNull);
     expect(_wholeNumbers, isNotNull);

@@ -3,6 +3,8 @@
 ### Added
 
 - `onEscape` on `ExpressiveBackHandle` closes a part of your own on Escape, wherever the focus is.
+- A quick push turns an `ExpressiveSwitch`, also when it ends before the middle. In an `ExpressiveSwitchRow` a finger or
+  a mouse can push the switch too, and `ExpressiveSwitch.mark` has `onChanged` for a row of your own.
 
 ### Changed
 
@@ -28,6 +30,8 @@
 - In `ExpressiveDatePicker` and `ExpressiveDateRangePicker` you typed the month first in every language, so a German
   04.05. became the 5th of April. Now a date is typed as the app's language writes it: TT.MM.JJJJ in German, DD/MM/YYYY
   in British English.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 
 ## 5.7.0
 
