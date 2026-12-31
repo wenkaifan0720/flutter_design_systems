@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'drag_escape.dart';
+import 'internal/drags.dart' show controlDragDevices;
 import 'internal/slider_track.dart';
 import 'localizations.dart';
 import 'value_handle.dart';
@@ -417,6 +418,7 @@ class _RawRangeSliderState extends State<RawRangeSlider> {
             value: r,
             onEscape: enabled ? _undo : null,
             child: GestureDetector(
+              supportedDevices: controlDragDevices,
               behavior: HitTestBehavior.opaque,
               excludeFromSemantics: true,
               onHorizontalDragStart: !enabled

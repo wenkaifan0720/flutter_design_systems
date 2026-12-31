@@ -12,6 +12,7 @@ import 'focus_shown.dart';
 import 'form_field.dart' show RawInputDecorator;
 import 'haptics.dart';
 import 'internal/decimal.dart' show digitValue;
+import 'internal/drags.dart' show controlDragDevices;
 import 'internal/key_owner.dart';
 import 'internal/web_semantics.dart';
 import 'localizations.dart';
@@ -486,6 +487,7 @@ class _RawRatingState extends State<RawRating> {
               _preview = null;
             }),
             child: GestureDetector(
+              supportedDevices: controlDragDevices,
               behavior: HitTestBehavior.opaque,
               excludeFromSemantics: true,
               onHorizontalDragDown: _interactive

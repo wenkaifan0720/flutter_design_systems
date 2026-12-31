@@ -80,6 +80,11 @@
   place as the menu folded back.
 - **After Escape the keyboard is on the button of the menu that it closed**, also where a finger had opened it and nothing had the keyboard
   before. It was nowhere.
+- **A pushed page goes back under a finger, or two on a trackpad, from anywhere on it**, as on iOS 26 and later, not from its edge alone. A row that swipes, a slider or
+  a list that scrolls sideways keeps its finger, a slider also beside its knob. On an iPad the page now leaves from 200 points on, not from half
+  the screen, and a finger that a browser takes for a way back of its own leaves the page where it was.
+- Two fingers on a trackpad take a page that grew out of a card or a button (`GlassPageRoute.from`) back from where it is. It jumped, by as far
+  as the pointer was from where it had last been pressed.
 
 ## 1.2.0
 

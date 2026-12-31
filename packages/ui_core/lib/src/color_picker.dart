@@ -589,6 +589,7 @@ class _RawColorSliderState extends State<RawColorSlider> {
                 ? SystemMouseCursors.grabbing
                 : SystemMouseCursors.click,
             child: GestureDetector(
+              supportedDevices: controlDragDevices,
               behavior: HitTestBehavior.opaque,
               // The handle is the slider to a screen reader.
               excludeFromSemantics: true,
