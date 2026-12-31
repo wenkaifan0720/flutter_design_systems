@@ -1,5 +1,4 @@
 // A screen reader reads the app bar before the page.
-import 'package:flutter/widgets.dart';
 import 'package:streamline_ui/streamline_ui.dart';
 import 'package:ui_core_test/reading_order.dart';
 
