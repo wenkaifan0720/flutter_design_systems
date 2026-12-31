@@ -496,6 +496,7 @@ class _CardState extends State<_Card> with TickerProviderStateMixin {
                                                   CrossAxisAlignment.start,
                                               children: [
                                                 Semantics(
+                                                  container: true,
                                                   header: true,
                                                   child: Text(
                                                     step.title,

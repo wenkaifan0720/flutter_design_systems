@@ -221,7 +221,8 @@ class _GlassDraggableState<T extends Object> extends State<GlassDraggable<T>>
       round != null && round != layer;
       round = round.parent
     ) {
-      if (round case final RenderBox view when round is RenderAbstractViewport) {
+      if (round case final RenderBox view
+          when round is RenderAbstractViewport) {
         if (!own.overlaps(boxIn(view, layer))) return null;
       }
     }

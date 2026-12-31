@@ -4203,6 +4203,7 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
                           _headUnder,
                         ),
                         child: Semantics(
+                          container: true,
                           header: true,
                           child: DefaultGlassTextTone(
                             tone: GlassTextTone.secondary,

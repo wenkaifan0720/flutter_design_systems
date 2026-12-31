@@ -592,7 +592,8 @@ class _GlassPopoverState extends State<GlassPopover>
 
   Widget _stage(BuildContext context, RawPopoverInfo info) => IgnorePointer(
     ignoring: !widget.open,
-    child: SizedBox.expand(
+    child: LeaveTold(
+      onLeave: GlassSizes.isDesktopOf(context) ? null : _leave,
       child: Stack(
         clipBehavior: Clip.none,
         children: [

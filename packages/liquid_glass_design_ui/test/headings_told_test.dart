@@ -32,6 +32,52 @@ void main() {
     );
   }
 
+  void onTheWords(WidgetTester t, String heading) {
+    final drawn = t.getRect(find.text(heading)), heard = told(t, heading);
+    expect(heard.top, closeTo(drawn.top, 14), reason: heading);
+    expect(heard.bottom, closeTo(drawn.bottom, 14), reason: heading);
+  }
+
+  testWidgets("of a board's column and of an alert", (t) async {
+    final reader = t.ensureSemantics();
+    await t.pumpWidget(
+      GlassApp(
+        home: Builder(
+          builder: (context) => Column(
+            children: [
+              GlassButton(
+                onPressed: () => showGlassAlert(
+                  context,
+                  title: 'Delete it?',
+                  message: 'It is gone for good.',
+                  actions: [GlassAlertAction(label: 'Keep', onPressed: () {})],
+                ),
+                child: const Text('Ask'),
+              ),
+              Expanded(
+                child: GlassBoard<String>(
+                  columns: const [
+                    RawBoardColumn(id: 1, label: 'To do', items: ['Read']),
+                    RawBoardColumn(id: 2, label: 'Done', items: ['Written']),
+                  ],
+                  labelOf: (item) => item,
+                  itemBuilder: (context, item) => Text(item),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    onTheWords(t, 'To do');
+    onTheWords(t, 'Done');
+    await t.tap(find.text('Ask'));
+    await t.pumpAndSettle();
+    onTheWords(t, 'Delete it?');
+    reader.dispose();
+  });
+
   testWidgets("of a page and of a list's sections", (t) async {
     final reader = t.ensureSemantics();
     t.view
@@ -51,10 +97,7 @@ void main() {
                   header: Text(heading),
                   children: [
                     for (var i = 0; i < 3; i++)
-                      GlassListRow(
-                        title: Text('$heading $i'),
-                        onTap: () {},
-                      ),
+                      GlassListRow(title: Text('$heading $i'), onTap: () {}),
                   ],
                 ),
             ],
@@ -63,11 +106,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    for (final heading in ['A page', 'First', 'Second']) {
-      final drawn = t.getRect(find.text(heading)), heard = told(t, heading);
-      expect(heard.top, closeTo(drawn.top, 14), reason: heading);
-      expect(heard.bottom, closeTo(drawn.bottom, 14), reason: heading);
-    }
+    ['A page', 'First', 'Second'].forEach((it) => onTheWords(t, it));
     reader.dispose();
   });
 }

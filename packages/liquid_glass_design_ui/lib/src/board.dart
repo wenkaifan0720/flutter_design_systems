@@ -318,6 +318,7 @@ class GlassBoard<T extends Object> extends StatelessWidget {
             children: [
               Expanded(
                 child: Semantics(
+                  container: true,
                   header: true,
                   child: DefaultTextStyle.merge(
                     style: TextStyle(

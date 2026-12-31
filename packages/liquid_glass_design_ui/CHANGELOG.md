@@ -65,7 +65,9 @@
 - **A short pull takes a page back only when it is a throw**, of 750 points a second as on an iPhone and an iPad. At 300 a page went back that
   one had only touched sideways.
 - **Something carried over a list that moves on is taken by what comes under the finger.** It had to be moved once more there.
-- **A screen reader outlines a page's title and a list's heading where their words are.** The outline went round the whole page or section.
+- **A screen reader outlines a heading where its words are**: a page's title, those of a list, a board and a sidebar. The outline went round the
+  whole page or section.
+- **VoiceOver finds a last thing beside an open popover or sheet that closes it**, as on an iPhone. Only the two-finger scrub did.
 - **In a bar a menu opens under a finger that rests .18 s on its button**, as on an iPhone, where only what scrolls waits longer to see whether
   the touch is a scroll. It took .33 s there too.
 - **A hold in a text field without the keyboard puts the cursor where the finger is**, as on an iPhone. It marked the word, and the next letter
