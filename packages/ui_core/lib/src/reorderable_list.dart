@@ -152,7 +152,8 @@ class RawReorderableList<T extends Object> extends StatefulWidget {
   final bool longPressToDrag;
 
   /// Whether a mouse drags an item from anywhere on it as soon as it moves, as
-  /// in an app on a Mac. When false, it does so on the handle only.
+  /// in an app on a Mac. When false, a mouse drags as a finger does: on the
+  /// handle at once, and elsewhere only after a hold, with [longPressToDrag].
   final bool dragWithMouse;
 
   /// Whether the list is only as high as its items, such as in a page that
