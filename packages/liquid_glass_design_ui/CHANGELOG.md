@@ -32,6 +32,16 @@
 - **A page with a spinner on it draws far fewer frames.** A `GlassSpinner`, the spinner of a pull to refresh and the cursor of a `GlassOtpField`
   move in steps, but asked for every frame between them too. Now they ask for one a step, 20 a second or fewer. In a browser, which draws the
   whole page and its glass again for each frame, a `GlassWorkMark` of its usual size takes 30 a second, and one out of sight none.
+- **New: `GlassButton.onGlass`**, a button that lies on a pane of your own, without glass of its own. It has the pane's colour, can be chosen
+  (`selected`), and with a `diameter` the main one of several can be larger.
+- **New: `GlassButtonGroup.from` and `shown`.** A group of buttons can come out of another piece of glass and go back into it, as a
+  `GlassButton` could: a round button opens into a row of tools.
+- **New: `GlassUnfold.pane`**, glass with buttons on it that opens into a larger pane while the page beside it stays in use, as a
+  pill that becomes a player. It closes with a button of yours, with Escape and with a swipe.
+- **New: `GlassTextStyles`**, Apple's text styles from large title to caption, a phone's or a Mac's.
+- **New: `RawHoldRegion`** tells when a button is held and let go, for a voice message that is recorded while a finger is down.
+- **An icon in a `DefaultGlassTextTone` is as faint as the words beside it.** It stayed in the full colour.
+- **`Glass` that isn't shown keeps the keyboard out too.** Tab still went to the buttons on it.
 
 ## 1.2.0
 

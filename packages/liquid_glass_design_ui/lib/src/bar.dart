@@ -17,11 +17,12 @@ import 'bar_flight.dart';
 import 'beside.dart';
 import 'built_in_words.dart';
 import 'change.dart' show clearTurnsDark, lookOf;
+import 'chosen.dart';
 import 'style.dart' show isGlass;
-import 'dim.dart' show greyed;
 import 'glass.dart';
 import 'group.dart' show GlassGroup;
 import 'hover.dart';
+import 'keyboard_gate.dart';
 import 'laws.dart';
 import 'line.dart';
 import 'lists.dart' show BadgesOff;
@@ -38,7 +39,7 @@ import 'shade.dart';
 import 'sizes.dart';
 import 'status_bar.dart';
 import 'toggle_group.dart';
-import 'tone.dart' show GlassStep, GlassStepFill, Toned;
+import 'tone.dart' show GlassStepFill, Toned;
 import 'tones.dart';
 import 'toolbar_search.dart'
     show
@@ -563,6 +564,8 @@ class GlassButtonGroup extends StatefulWidget {
     this.brightness,
     this.tint,
     this.overflow = const [],
+    this.shown = true,
+    this.from,
     this.union,
   });
 
@@ -588,6 +591,13 @@ class GlassButtonGroup extends StatefulWidget {
   /// Off, the page's accent keeps a plain grey, and any other tint a grey as dark as itself, as a [GlassButton]'s does.
   final Color? tint;
 
+  /// Whether it is there: see [Glass.shown]. While it isn't, no finger, key or screen reader finds its buttons. A group with a menu comes and
+  /// goes at once.
+  final bool shown;
+
+  /// The glass it comes out of and goes back into, by its key: see [Glass.from].
+  final Key? from;
+
   /// The glass it is drawn as one with in its [GlassGroup]: see [Glass.union].
   final Object? union;
 
@@ -602,7 +612,8 @@ class GlassButtonGroup extends StatefulWidget {
       ..add(IntProperty('overflow', overflow.length, defaultValue: 0))
       ..add(EnumProperty('place', place, defaultValue: null))
       ..add(EnumProperty('kind', kind))
-      ..add(ColorProperty('tint', tint, defaultValue: null));
+      ..add(ColorProperty('tint', tint, defaultValue: null))
+      ..add(FlagProperty('shown', value: shown, ifFalse: 'gone'));
   }
 }
 
@@ -917,8 +928,11 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
     // With a menu the glass is the menu's: the button asks it to open, and the whole group grows into the menu and goes back into it.
     Widget group;
     final wrapped =
-        host != null ||
-        more != null && !apart && (overflow.isNotEmpty || _folded.isNotEmpty);
+        widget.shown &&
+        (host != null ||
+            more != null &&
+                !apart &&
+                (overflow.isNotEmpty || _folded.isNotEmpty));
     // Where a menu comes round the glass or goes, the buttons are built anew: the one that has the focus takes it again.
     final glass = (wrapped, shared);
     if (_wrapped != null && _wrapped != glass) {
@@ -940,10 +954,13 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
         child: row,
       );
     } else if (shared || !glassy && dye == null) {
-      group = row;
+      // Without glass of its own it has no way to come and go.
+      group = Opacity(opacity: widget.shown ? 1 : 0, child: row);
     } else {
       group = Glass.internal(
         name: widget.key,
+        shown: widget.shown,
+        from: widget.from,
         union: widget.union,
         kind: widget.kind,
         shape: shape,
@@ -960,6 +977,14 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
         child: row,
       );
     }
+    // Round the glass itself: a [BarPiece] and an [_Apart] know each other as parent and child.
+    group = ExcludeSemantics(
+      excluding: !widget.shown,
+      child: KeyboardGate(
+        open: widget.shown,
+        child: IgnorePointer(ignoring: !widget.shown, child: group),
+      ),
+    );
     // In a page's bar it stays in its place as another page comes in, and becomes that page's.
     final slot =
         shared ||
@@ -999,6 +1024,7 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
                     place: widget.place,
                     kind: widget.kind,
                     brightness: widget.brightness,
+                    shown: widget.shown,
                   ),
                 ),
               ],
@@ -1167,7 +1193,14 @@ class _ButtonState extends State<_Button>
       const Color(0xFFFFFFFF),
       night,
     )!;
-    final mark = _mark(context, plain, off: off);
+    final mark = chosenMark(
+      context,
+      plain: plain,
+      night: night,
+      strong: contrast,
+      off: off,
+      own: item._color,
+    );
     final ink = item.selected
         ? mark.ink
         : plain.withValues(alpha: off ? faint : 1);
@@ -1278,7 +1311,7 @@ class _ButtonState extends State<_Button>
         builder: (context, states, _) => Ring.along(
           shown: states.contains(WidgetState.focused),
           outline: (size, {required round}) =>
-              _Cell.of(Offset.zero & size, EdgeInsets.all(edge)),
+              ButtonCell.of(Offset.zero & size, EdgeInsets.all(edge)),
           // It is there at once, and fades where it stands when it goes; on a Mac it goes at once too.
           child: Eased(
             to: !item.selected
@@ -1288,12 +1321,17 @@ class _ButtonState extends State<_Button>
             curve: Curves.easeOut,
             builder: (context, there, child) => GlassStepFill(
               toned: item.selected && mark.lit,
-              painter: _Disc(marked, mark.fill, mark.lit ? night : null, there),
+              painter: ChosenDisc(
+                marked,
+                mark.fill,
+                mark.lit ? night : null,
+                there,
+              ),
               child: child,
             ),
             child: PointerShade(
               over: sunk ? kAlwaysCompleteAnimation : hover,
-              path: (size) => _Cell.of(Offset.zero & size, grow),
+              path: (size) => ButtonCell.of(Offset.zero & size, grow),
               color: sunk
                   ? Color.lerp(_sunkLight, _sunkDark, night)!
                   : shadeOver(night, dyed: widget.dyed, bar: true),
@@ -1330,156 +1368,6 @@ class _ButtonState extends State<_Button>
         // A mouse gets a desktop's menu there, from its press.
         : UnfoldHold(mouse: !desk, child: button);
   }
-
-  // What it lies on when it is on, and what is on it: white on the accent; in the dark on an iPhone and an iPad, whose accent is lighter then,
-  // the glass's own dark where that reads better, as Apple's icons are there. Off, a grey of the [plain] ink with a pale sign. The glass shines
-  // through the accent there where it is [lit] (see [_Disc]).
-  ({Color fill, Color ink, bool lit}) _mark(
-    BuildContext context,
-    Color plain, {
-    required bool off,
-  }) {
-    const white = Color(0xFFFFFFFF), dark = Color(0xFF202020);
-    final night = widget.night,
-        strong = widget.strong,
-        own = widget.item._color,
-        desk = GlassSizes.isDesktopOf(context);
-    if (off) {
-      final grey = desk
-          ? .19 + (.135 - .19) * night
-          : .31 + (.23 - .31) * night;
-      return (
-        fill: plain.withValues(alpha: grey),
-        ink: white.withValues(alpha: .56),
-        lit: false,
-      );
-    }
-    if (own == null && desk) {
-      return (
-        fill: accentUnderWhite(context, night, strong),
-        ink: white,
-        lit: false,
-      );
-    }
-    final fill = own ?? pageAccent(context).tones.at(night, strong);
-    return (
-      fill: own ?? greyed(context, fill),
-      // Told from the accent itself, so that it stays as it is while an alert over the page greys it.
-      ink:
-          (own != null || night > .5) &&
-              RawPalette.contrastRatio(dark, fill) >
-                  RawPalette.contrastRatio(white, fill)
-          ? dark
-          : white,
-      lit: !desk,
-    );
-  }
-}
-
-// What a button that is on lies on, [there] of it: its place grown by [grow], in [color]. With a [night] from 0 to 1 the glass shines through it, as
-// through Apple's: in the light it is the colour itself over a white page and darker with the glass over a darker one, in the dark the glass's light
-// is added to it.
-class _Disc extends GlassStep {
-  const _Disc(this.grow, this.color, this.night, this.there);
-
-  final EdgeInsets grow;
-  final Color color;
-  final double? night;
-  final double there;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final much = there * color.a, night = this.night;
-    if (much <= 0) return;
-    final path = _Cell.of(Offset.zero & size, grow);
-    if (night == null) {
-      return canvas.drawPath(
-        path,
-        Paint()..color = color.withValues(alpha: much),
-      );
-    }
-    // The paler and the lighter the colour, the less of the glass it takes in the dark.
-    final of =
-        (1.06 -
-                .344 *
-                    (color.r * color.r + color.g * color.g + color.b * color.b))
-            .clamp(0.0, 1.0);
-    // Each channel is a share of the glass's, and a constant.
-    ({double glass, double own}) law(double c) {
-      final day = math.min(.4, c);
-      return (
-        glass: 1 - much + much * (day + (of - day) * night),
-        own: much * (c - day * (1 - night)),
-      );
-    }
-
-    final r = law(color.r), g = law(color.g), b = law(color.b);
-    canvas
-      ..drawPath(
-        path,
-        Paint()
-          ..blendMode = BlendMode.modulate
-          ..color = Color.from(
-            alpha: 1,
-            red: r.glass,
-            green: g.glass,
-            blue: b.glass,
-          ),
-      )
-      ..drawPath(
-        path,
-        Paint()
-          ..blendMode = BlendMode.plus
-          ..color = Color.from(alpha: 1, red: r.own, green: g.own, blue: b.own),
-      );
-  }
-
-  @override
-  _Disc at(double strength) => _Disc(grow, color, night, there * strength);
-
-  @override
-  bool shouldRepaint(_Disc old) =>
-      old.grow != grow ||
-      old.color != color ||
-      old.night != night ||
-      old.there != there;
-}
-
-// A capsule on a button's own place, grown by [grow]: by the glass's edge, it is the button's share of its group's glass.
-class _Cell extends ShapeBorder {
-  const _Cell(this.grow);
-
-  final EdgeInsets grow;
-
-  static Path of(Rect place, EdgeInsets grow) {
-    final cell = grow.inflateRect(place);
-    return Path()..addRRect(
-      RRect.fromRectAndRadius(cell, Radius.circular(cell.shortestSide / 2)),
-    );
-  }
-
-  @override
-  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
-
-  @override
-  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
-      of(rect, grow);
-
-  @override
-  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
-      of(rect, grow);
-
-  @override
-  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
-
-  @override
-  ShapeBorder scale(double t) => _Cell(grow * t);
-
-  @override
-  bool operator ==(Object other) => other is _Cell && other.grow == grow;
-
-  @override
-  int get hashCode => grow.hashCode;
 }
 
 // Apple's back chevron: 11 by 19 points of ink in a 44 point circle. It points to the start of the line.
