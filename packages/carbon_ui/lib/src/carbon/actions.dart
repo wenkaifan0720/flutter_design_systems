@@ -448,9 +448,10 @@ class CarbonSplitButton extends StatelessWidget {
         styles: menu,
         label: action.label,
         enabled: !states.contains(WidgetState.disabled),
+        focused: states.contains(WidgetState.focused),
         highlighted:
-            states.contains(WidgetState.focused) ||
-            states.contains(WidgetState.hovered),
+            states.contains(WidgetState.hovered) ||
+            states.contains(WidgetState.pressed),
       ),
       surfaceBuilder: (context, info, items) => CarbonPanelReveal(
         animation: info.animation,
