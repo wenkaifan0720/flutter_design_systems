@@ -238,7 +238,7 @@ double _line(double size) => 1.12 * size + 3.1;
 // rest as [macLineHeight]'s).
 TextStyle _lines(double size, double scaled, {bool desk = false}) => TextStyle(
   fontSize: size,
-  height: desk ? (size + 3.2) / size : _line(scaled) / scaled,
+  height: desk ? (size + 3.13) / size : _line(scaled) / scaled,
   leadingDistribution: TextLeadingDistribution.even,
   decoration: TextDecoration.none,
 );
