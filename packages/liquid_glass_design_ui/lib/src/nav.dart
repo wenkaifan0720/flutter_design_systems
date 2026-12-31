@@ -6,9 +6,11 @@ import 'dart:ui' show ImageFilter, TileMode;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart'
     show
+        DragStartBehavior,
         GestureBinding,
         HorizontalDragGestureRecognizer,
         LongPressGestureRecognizer,
+        PointerDeviceKind,
         TapGestureRecognizer,
         kTouchSlop;
 import 'package:flutter/physics.dart';
@@ -46,7 +48,8 @@ import 'package:ui_core/ui_core.dart'
         RawTapTargets,
         RawToasterKeepClear,
         RawWidgetsLocalizations,
-        rawFocusInView;
+        rawFocusInView,
+        RawValueHandle;
 
 import 'app.dart' show GlassPageRoute, iosPull;
 import 'bar.dart';
@@ -2304,6 +2307,12 @@ const _deskRows = _SideRows(
 );
 const _deskWide = 220.0, _deskGap = 6.0;
 
+// A Mac's sidebar by its edge, measured on macOS 27.3: the pointer takes it from 3 before the edge to 2.5 after it; it is 144 wide at least
+// where the app says nothing; dragged past half its least width it folds at once, and comes back in the same drag at half the width it had.
+// AppKit has no largest width of its own; ours keeps the page usable.
+const _deskLeast = 144.0, _deskMost = 400.0, _pageLeast = 320.0;
+const _edgeBefore = 3.0, _edgeWide = 5.5, _edgeStep = 10.0;
+
 // Under 1,024 points wide a tab view's sidebar comes over the page and goes again, as iPadOS's does there (an iPad mini upright, 744 wide,
 // and an 11-inch iPad upright, 834): at the start, 280 wide and the screen's height, a shade on the page, 20 percent black in light and 48
 // in dark, half there at 70 ms and all but whole at 270 (a spring with no bounce, ω 24). Its glass grows out of the strip's: that slides to
@@ -4273,6 +4282,9 @@ const _deskMove = Duration(milliseconds: 250);
 /// has Show Sidebar, open or closed, the sidebar going under it; the bars' buttons and titles keep off it, and a group of a bar's with a
 /// [GlassBarItem.sidebar] alone gives way to it.
 ///
+/// The sidebar's edge can be dragged there, between [minSidebarWidth] and [maxSidebarWidth]. Dragged well past the least the sidebar folds
+/// away, and in the same drag it comes back. Tab reaches the edge after the sidebar, and the arrow keys move it.
+///
 /// On a narrow screen, under 600 points wide, the columns are a stack, as on an iPhone: the sidebar first, an inset list under its title,
 /// then the list and the page, each brought up over the one before by a choice there ([showNext]) and taken back by Back at the start of its
 /// bar, by a swipe from the leading edge, or by the system's back. A sidebar of tabs leaves the page alone there, its [GlassTabBar] taking the
@@ -4299,7 +4311,12 @@ class GlassSplitView extends StatefulWidget {
     this.showSidebarLabel,
     this.hideSidebarLabel,
     this.backLabel,
-  }) : _tabs = false;
+    this.sidebarWidth = _deskWide,
+    this.minSidebarWidth = _deskLeast,
+    this.maxSidebarWidth = _deskMost,
+    this.onSidebarWidthChanged,
+  }) : assert(minSidebarWidth > 0 && minSidebarWidth <= maxSidebarWidth),
+       _tabs = false;
 
   /// Creates the split view of an app's tabs: [sidebar], a [GlassSidebar.tabs] or a widget of the app's own that builds one, beside [detail],
   /// the page of the tab chosen. A tab with a list of its own has it in its page, a [GlassSplitPage].
@@ -4325,7 +4342,12 @@ class GlassSplitView extends StatefulWidget {
     this.onColumnsChanged,
     this.showSidebarLabel,
     this.hideSidebarLabel,
-  }) : content = null,
+    this.sidebarWidth = _deskWide,
+    this.minSidebarWidth = _deskLeast,
+    this.maxSidebarWidth = _deskMost,
+    this.onSidebarWidthChanged,
+  }) : assert(minSidebarWidth > 0 && minSidebarWidth <= maxSidebarWidth),
+       content = null,
        backLabel = null,
        _tabs = true;
 
@@ -4356,6 +4378,19 @@ class GlassSplitView extends StatefulWidget {
 
   /// What a screen reader says for Back, which goes back a column where the columns are a stack; the word of the app's language when null.
   final String? backLabel;
+
+  /// How wide the sidebar is with a Mac's sizes ([GlassSizes]) until its edge is dragged, and again after a double click on the edge. A new
+  /// width takes the place of the dragged one, so an app can give back what [onSidebarWidthChanged] told it.
+  final double sidebarWidth;
+
+  /// The least width the sidebar can be dragged to with a Mac's sizes. Past half of it the sidebar folds away.
+  final double minSidebarWidth;
+
+  /// The largest width the sidebar can be dragged to with a Mac's sizes. In a narrow window it is less: the page keeps some room.
+  final double maxSidebarWidth;
+
+  /// Called with the sidebar's new width as its edge is dragged or moved by a key.
+  final ValueChanged<double>? onSidebarWidthChanged;
 
   /// Where the columns are a stack, on a narrow screen, brings up the column after the one at [context]: the list after the sidebar, the page
   /// after the list. A [GlassSidebar]'s places and a [GlassColumnList]'s rows do so once chosen; a column of the app's own calls this. Side
@@ -4457,6 +4492,49 @@ class _GlassSplitViewState extends State<GlassSplitView>
   double _slideFrom = 0, _slideTo = 0, _toggleEnd = 0;
   // Whether it last went the desktop's way.
   bool _slides = false;
+
+  // The width the sidebar's edge was dragged to. While the edge is held: where the pointer has it, and the width and the columns before.
+  double? _dragged;
+  double _edgeAt = 0;
+  ({double wide, GlassSplitColumns columns})? _held;
+
+  (double, double) _sideRange(double window) {
+    final least = widget.minSidebarWidth,
+        room = window - (_three ? _listWide : 0) - _pageLeast;
+    return (least, math.max(least, math.min(widget.maxSidebarWidth, room)));
+  }
+
+  double _deskSideOf(double window) {
+    final (least, most) = _sideRange(window);
+    return clampDouble(_dragged ?? widget.sidebarWidth, least, most);
+  }
+
+  void _widen(double to, double window) {
+    final was = _deskSideOf(window);
+    final (least, most) = _sideRange(window);
+    setState(() => _dragged = clampDouble(to, least, most));
+    if (_dragged != was) widget.onSidebarWidthChanged?.call(_dragged!);
+  }
+
+  void _drag(double by, Size size) {
+    final held = _held;
+    if (held == null) return;
+    _edgeAt += by;
+    if (_shows(_columns, size).$1) {
+      if (_edgeAt >= widget.minSidebarWidth / 2) {
+        return _widen(_edgeAt, size.width);
+      }
+      // Shown again later, it is as wide as before.
+      _widen(held.wide, size.width);
+      _set(
+        _three ? GlassSplitColumns.doubleColumn : GlassSplitColumns.detailOnly,
+      );
+    } else if (_edgeAt >= held.wide / 2) {
+      _set(held.columns);
+      _widen(_edgeAt, size.width);
+    }
+  }
+
   double get _slid =>
       _slideFrom +
       (_slideTo - _slideFrom) * Curves.easeInOut.transform(_slide.value);
@@ -4754,7 +4832,11 @@ class _GlassSplitViewState extends State<GlassSplitView>
       _hook(false);
       _slideOut(
         side,
-        now: !_placed || Moves.of(context) == Moves.none || switched,
+        now:
+            !_placed ||
+            Moves.of(context) == Moves.none ||
+            switched ||
+            _held != null,
       );
       _side.value = side ? 1 : 0;
       if (!_placed || Moves.of(context) == Moves.none) {
@@ -4803,7 +4885,7 @@ class _GlassSplitViewState extends State<GlassSplitView>
     }
     if (slides) {
       _side.value = side ? 1 : 0;
-      _slideOut(side, now: switched);
+      _slideOut(side, now: switched || _held != null);
     } else {
       side ? _side.forward() : _side.reverse();
       _slideOut(side, now: true);
@@ -4821,6 +4903,7 @@ class _GlassSplitViewState extends State<GlassSplitView>
   void didUpdateWidget(GlassSplitView old) {
     super.didUpdateWidget(old);
     if (old.columns != widget.columns) _columns = widget.columns;
+    if (old.sidebarWidth != widget.sidebarWidth) _dragged = null;
     // A list that comes with another page is at its place at once, as the page beside it is; it moves only where the columns come and go.
     if ((old.content != null) != _three) {
       _list.value = _shows(_columns, MediaQuery.sizeOf(context)).$2 ? 1 : 0;
@@ -4944,7 +5027,7 @@ class _GlassSplitViewState extends State<GlassSplitView>
         own = widget.sidebar,
         desk = _deskRows(context),
         sideWide = desk
-            ? _deskWide
+            ? _deskSideOf(media.size.width)
             : tabs
             ? _tabsWide
             : (_three ? _sideNarrow : _sideWide),
@@ -5183,6 +5266,48 @@ class _GlassSplitViewState extends State<GlassSplitView>
                     ),
                   ),
                 ],
+                if (slides && (_slideTo == 1 || _held != null))
+                  PositionedDirectional(
+                    key: const ValueKey('edge'),
+                    start: sideEnd - _edgeBefore,
+                    width: _edgeWide,
+                    top: 0,
+                    bottom: 0,
+                    child: Focus(
+                      canRequestFocus: false,
+                      skipTraversal: true,
+                      includeSemantics: false,
+                      onFocusChange: (on) => on ? _offSide() : null,
+                      child: _SideEdge(
+                        wide: sideWide,
+                        range: _sideRange(media.size.width),
+                        held: _held != null,
+                        onDown: () {
+                          _edgeAt = sideWide;
+                          setState(
+                            () => _held = (wide: sideWide, columns: _columns),
+                          );
+                        },
+                        onDrag: (by) => _drag(by, media.size),
+                        onUp: () => setState(() => _held = null),
+                        onMoved: (to) => _widen(to, media.size.width),
+                        onReset: () =>
+                            _widen(widget.sidebarWidth, media.size.width),
+                      ),
+                    ),
+                  ),
+                // The pointer keeps its shape while a quick hand is ahead of the edge.
+                if (_held != null)
+                  Positioned.fill(
+                    child: MouseRegion(
+                      opaque: false,
+                      cursor: _SideEdge.cursorOf(
+                        sideWide,
+                        _sideRange(media.size.width),
+                        rtl,
+                      ),
+                    ),
+                  ),
                 // On a desktop Show Sidebar and Hide Sidebar are one button that stays where a page's bar has Show Sidebar, the sidebar
                 // sliding out under it and back, as a Mac's; pressed on the way, it turns the sidebar round from where it is.
                 if (slides)
@@ -5222,6 +5347,74 @@ class _GlassSplitViewState extends State<GlassSplitView>
               ],
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+// The edge of a desktop's sidebar: dragged, moved by the arrow keys, and a slider to a screen reader. A double click gives the width back.
+class _SideEdge extends StatelessWidget {
+  const _SideEdge({
+    required this.wide,
+    required this.range,
+    required this.held,
+    required this.onDown,
+    required this.onDrag,
+    required this.onUp,
+    required this.onMoved,
+    required this.onReset,
+  });
+
+  final double wide;
+  final (double, double) range;
+  final bool held;
+  final VoidCallback onDown, onUp, onReset;
+  final ValueChanged<double> onDrag, onMoved;
+
+  // Both ways, as a Mac's, also at the least width, where it still folds; at the largest only back.
+  static MouseCursor cursorOf(double wide, (double, double) range, bool rtl) =>
+      wide < range.$2
+      ? SystemMouseCursors.resizeLeftRight
+      : rtl
+      ? SystemMouseCursors.resizeRight
+      : SystemMouseCursors.resizeLeft;
+
+  @override
+  Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      dragStartBehavior: DragStartBehavior.down,
+      // Two fingers on a trackpad scroll what lies there.
+      supportedDevices: const {
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.touch,
+        PointerDeviceKind.stylus,
+        PointerDeviceKind.invertedStylus,
+      },
+      onHorizontalDragStart: (_) => onDown(),
+      onHorizontalDragUpdate: (details) =>
+          onDrag(rtl ? -details.delta.dx : details.delta.dx),
+      onHorizontalDragEnd: (_) => onUp(),
+      onHorizontalDragCancel: held ? onUp : null,
+      onDoubleTap: onReset,
+      child: RawValueHandle(
+        value: wide,
+        min: range.$1,
+        max: range.$2,
+        step: _edgeStep,
+        dragging: held,
+        minimumSize: Size.zero,
+        mouseCursor: cursorOf(wide, range, rtl),
+        semanticLabel: RawWidgetsLocalizations.of(context).splitViewHandleLabel,
+        onChanged: onMoved,
+        builder: (context, states) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Ring(
+            shown: states.contains(WidgetState.focused),
+            child: const SizedBox.expand(),
+          ),
         ),
       ),
     );

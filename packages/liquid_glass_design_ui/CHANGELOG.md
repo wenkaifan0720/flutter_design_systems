@@ -12,6 +12,9 @@
 - **In a `GlassSidebar` and a `GlassColumnList` the arrow keys choose**, as in a Mac's and an iPad's lists: Up and Down the row above or below,
   Option with them the first or the last, a letter one that starts with it. Tab comes to the list once, at the chosen row, and a click of the
   mouse gives it the keyboard. The arrows moved a ring, and Return chose. `onChanged` is called for every arrow.
+- **With a Mac's sizes the edge of a `GlassSplitView`'s sidebar can be dragged**, by the mouse, a finger or the arrow keys. It stops at
+  `minSidebarWidth` and `maxSidebarWidth` (144 and 400), dragged well past the least it folds away, and a double click gives back
+  `sidebarWidth` (220, as until now). `onSidebarWidthChanged` tells the app, so that it can keep the width.
 - **New in `GlassTable`: `selected`, `onSelectionChanged` and `multipleSelection`**, for rows chosen as in a Mac's table: Tab comes to the rows once,
   arrows and letters choose, Shift chooses up to a row, Command adds one or takes it away, Command-A chooses all. With
   `GlassTableRow.onActivate` Return and a double click open a row; where rows can't be chosen a click does, and the arrows only move the
