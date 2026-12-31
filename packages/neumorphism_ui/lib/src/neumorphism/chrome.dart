@@ -630,29 +630,33 @@ class NeumorphicNavigationDrawer extends StatelessWidget {
         children: [
           for (var i = 0; i < items.length; i++) ...[
             if (i > 0) const SizedBox(height: 6),
-            _NavRow(
-              style: style,
-              item: NeumorphicNavItem(
-                label: items[i].label,
-                icon: items[i].icon,
-                short: items[i].short,
-                count: items[i].count,
-                badge: items[i].badge,
-                key: items[i].key,
-                onPressed: onDestinationSelected == null
-                    ? items[i].onPressed
-                    : () => onDestinationSelected!(i),
+            RawNavigationItem(
+              index: i,
+              child: _NavRow(
+                style: style,
+                item: NeumorphicNavItem(
+                  label: items[i].label,
+                  icon: items[i].icon,
+                  short: items[i].short,
+                  count: items[i].count,
+                  badge: items[i].badge,
+                  key: items[i].key,
+                  onPressed: onDestinationSelected == null
+                      ? items[i].onPressed
+                      : () => onDestinationSelected!(i),
+                ),
+                on: i == selectedIndex,
               ),
-              on: i == selectedIndex,
             ),
           ],
         ],
       ),
     );
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label:
+    return RawNavigationGroup(
+      mode: RawNavigationMode.sidebar,
+      selectedIndex: selectedIndex,
+      count: items.length,
+      semanticLabel:
           semanticLabel ?? NeumorphicLocalizations.of(context).mainNavigation,
       child: SizedBox(
         width: math.min(width, math.max(0, MediaQuery.widthOf(context) - 56)),
@@ -798,10 +802,11 @@ class NeumorphicNavigationRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label:
+    return RawNavigationGroup(
+      mode: RawNavigationMode.rail,
+      selectedIndex: selectedIndex,
+      count: items.length,
+      semanticLabel:
           semanticLabel ?? NeumorphicLocalizations.of(context).mainNavigation,
       child: SizedBox(
         width: math.max(width, _roomForWords(context)),
@@ -835,13 +840,16 @@ class NeumorphicNavigationRail extends StatelessWidget {
                         ],
                         for (var i = 0; i < items.length; i++) ...[
                           if (i > 0) const SizedBox(height: 8),
-                          _Tab(
-                            style: style,
-                            item: items[i],
-                            on: i == selectedIndex,
-                            onPressed: onDestinationSelected == null
-                                ? null
-                                : () => onDestinationSelected!(i),
+                          RawNavigationItem(
+                            index: i,
+                            child: _Tab(
+                              style: style,
+                              item: items[i],
+                              on: i == selectedIndex,
+                              onPressed: onDestinationSelected == null
+                                  ? null
+                                  : () => onDestinationSelected!(i),
+                            ),
                           ),
                         ],
                         if (trailing != null)
@@ -941,29 +949,42 @@ class NeumorphicNavigationBar extends StatelessWidget {
     // shoulders' corner less that inset: concentric in the bar, as a face moved in from its holder is. At 16 in from the
     // ends under 12 from the top, a control's 12 corner sat inside the shoulders' 20 out of round with them.
     const inset = _plateInset;
-    final tabs = Padding(
-      padding: EdgeInsets.fromLTRB(
-        inset,
-        inset,
-        inset,
-        bottom > 26 ? bottom : 26,
-      ),
-      child: _BarRow(
-        labels: [for (final item in items) item.short ?? item.label],
-        style: style,
-        act: action == null || items.isEmpty ? null : _ActKey(action: action!),
-        places: [
-          for (final (i, item) in items.indexed)
-            _Tab(
-              style: style,
-              radius: math.max(NeumorphicRadii.least, t.shapes.slab - inset),
-              item: item,
-              on: i == selectedIndex,
-              onPressed: onDestinationSelected == null
-                  ? null
-                  : () => onDestinationSelected!(i),
-            ),
-        ],
+    final tabs = RawNavigationGroup(
+      mode: RawNavigationMode.bar,
+      selectedIndex: selectedIndex,
+      count: items.length,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          inset,
+          inset,
+          inset,
+          bottom > 26 ? bottom : 26,
+        ),
+        child: _BarRow(
+          labels: [for (final item in items) item.short ?? item.label],
+          style: style,
+          act: action == null || items.isEmpty
+              ? null
+              : _ActKey(action: action!),
+          places: [
+            for (final (i, item) in items.indexed)
+              RawNavigationItem(
+                index: i,
+                child: _Tab(
+                  style: style,
+                  radius: math.max(
+                    NeumorphicRadii.least,
+                    t.shapes.slab - inset,
+                  ),
+                  item: item,
+                  on: i == selectedIndex,
+                  onPressed: onDestinationSelected == null
+                      ? null
+                      : () => onDestinationSelected!(i),
+                ),
+              ),
+          ],
+        ),
       ),
     );
     // Toasts stand above the bar (ui_core's RawToasterKeepClear), and follow it as it slides in or away.

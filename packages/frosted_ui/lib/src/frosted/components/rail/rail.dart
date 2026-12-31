@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart'
+    show RawNavigationGroup, RawNavigationItem, RawNavigationMode;
 
 import '../../chrome_metrics.dart';
 import '../../parts/corner.dart';
@@ -64,10 +66,11 @@ class FrostedNavigationRail extends StatelessWidget {
 
   Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
-    final rail = Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: semanticLabel,
+    final rail = RawNavigationGroup(
+      mode: RawNavigationMode.rail,
+      selectedIndex: selectedIndex,
+      count: items.length,
+      semanticLabel: semanticLabel,
       child: SizedBox(
         width: 80,
         // A bar of glass the page's backdrop runs on under, as the sidebar's.
@@ -87,41 +90,38 @@ class FrostedNavigationRail extends StatelessWidget {
             ),
             child: SafeArea(
               right: false,
-              child: FocusTraversalGroup(
-                policy: ReadingOrderTraversalPolicy(
-                  requestFocusCallback: FocusTraversalGroup.maybeOf(context)
-                      ?.requestFocusCallback,
-                ),
-                // The trailing part stands at the foot while the places fit;
-                // a rail shorter than its places scrolls them.
-                child: CustomScrollView(
-                  primary: false,
-                  slivers: [
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Column(
-                        children: [
+              // The trailing part stands at the foot while the places fit;
+              // a rail shorter than its places scrolls them.
+              child: CustomScrollView(
+                primary: false,
+                slivers: [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Column(
+                      children: [
+                        const SizedBox(height: FrostedSpacing.s16),
+                        if (leading case final leading?) ...[
+                          leading,
                           const SizedBox(height: FrostedSpacing.s16),
-                          if (leading case final leading?) ...[
-                            leading,
-                            const SizedBox(height: FrostedSpacing.s16),
-                          ],
-                          for (final (i, item) in items.indexed)
-                            _RailDestination(
+                        ],
+                        for (final (i, item) in items.indexed)
+                          RawNavigationItem(
+                            index: i,
+                            child: _RailDestination(
                               item: item,
                               selected: i == selectedIndex,
                               onPressed: onDestinationSelected == null
                                   ? null
                                   : () => onDestinationSelected!(i),
                             ),
-                          const Spacer(),
-                          ?trailing,
-                          const SizedBox(height: FrostedSpacing.s16),
-                        ],
-                      ),
+                          ),
+                        const Spacer(),
+                        ?trailing,
+                        const SizedBox(height: FrostedSpacing.s16),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),

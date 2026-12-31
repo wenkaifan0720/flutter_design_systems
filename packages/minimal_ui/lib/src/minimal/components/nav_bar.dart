@@ -96,51 +96,60 @@ class MinimalNavigationBar extends StatelessWidget {
           border: Border(top: so.rule(t.rule)),
           boxShadow: so.lift(t, null),
         ),
-        child: Row(
-          children: [
-            for (final (i, item) in items.indexed)
-              Expanded(
-                child: _Tab(
-                  key: item.key,
-                  item: item,
-                  styles: styles,
-                  shape: cell,
-                  foot: foot,
-                  active: i == selectedIndex,
-                  onPressed: onDestinationSelected == null
-                      ? null
-                      : () => onDestinationSelected!(i),
+        child: RawNavigationGroup(
+          mode: RawNavigationMode.bar,
+          selectedIndex: selectedIndex,
+          count: items.length,
+          child: Row(
+            children: [
+              for (final (i, item) in items.indexed)
+                Expanded(
+                  child: RawNavigationItem(
+                    index: i,
+                    child: _Tab(
+                      key: item.key,
+                      item: item,
+                      styles: styles,
+                      shape: cell,
+                      foot: foot,
+                      active: i == selectedIndex,
+                      onPressed: onDestinationSelected == null
+                          ? null
+                          : () => onDestinationSelected!(i),
+                    ),
+                  ),
                 ),
-              ),
-            if (action != null)
-              Container(
-                width: MinimalChromeMetrics.tabActionSlot,
-                padding: EdgeInsets.only(bottom: foot),
-                child: Center(
-                  child: MinimalPressable(
-                    key: actionKey,
-                    onPressed: onAction,
-                    enabled: onAction != null,
-                    semanticLabel:
-                        actionLabel ?? MinimalLocalizations.of(context).create,
-                    child: Container(
-                      width: MinimalChromeMetrics.tabAction,
-                      height: MinimalChromeMetrics.tabAction,
-                      decoration: minimalFrame(
-                        t.shapes.small,
-                        fill: actionAccent ? t.primary : t.foreground,
-                      ),
-                      child: minimalGlyph(
-                        action,
-                        color: actionAccent
-                            ? t.primaryForeground
-                            : t.background,
+              if (action != null)
+                Container(
+                  width: MinimalChromeMetrics.tabActionSlot,
+                  padding: EdgeInsets.only(bottom: foot),
+                  child: Center(
+                    child: MinimalPressable(
+                      key: actionKey,
+                      onPressed: onAction,
+                      enabled: onAction != null,
+                      semanticLabel:
+                          actionLabel ??
+                          MinimalLocalizations.of(context).create,
+                      child: Container(
+                        width: MinimalChromeMetrics.tabAction,
+                        height: MinimalChromeMetrics.tabAction,
+                        decoration: minimalFrame(
+                          t.shapes.small,
+                          fill: actionAccent ? t.primary : t.foreground,
+                        ),
+                        child: minimalGlyph(
+                          action,
+                          color: actionAccent
+                              ? t.primaryForeground
+                              : t.background,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
