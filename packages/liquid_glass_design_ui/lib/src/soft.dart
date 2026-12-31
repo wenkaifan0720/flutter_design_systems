@@ -1,7 +1,8 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/widgets.dart';
+
+import 'points.dart';
 
 /// How strong a blur is that comes or goes.
 ///
@@ -15,14 +16,7 @@ abstract final class Soft {
   /// [sigma] in points, on what is drawn at [scale] of its size.
   static double points(double sigma, [double scale = 1]) {
     if (!few || sigma <= 0 || scale <= 0) return sigma;
-    final by =
-        scale *
-        (WidgetsBinding
-                .instance
-                .platformDispatcher
-                .implicitView
-                ?.devicePixelRatio ??
-            1);
+    final by = scale * pixelsToAPoint();
     return pixels(sigma * by) / by;
   }
 

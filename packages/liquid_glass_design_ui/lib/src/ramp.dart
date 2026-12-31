@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show clampDouble, kIsWeb;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/widgets.dart';
 
+import 'points.dart';
 import 'programs.dart';
 
 /// Gradients that a browser compiles in no time.
@@ -205,14 +206,7 @@ abstract final class Ramp {
     put(how.$1);
     put(how.$2);
     put(how.$3);
-    put(
-      WidgetsBinding
-              .instance
-              .platformDispatcher
-              .implicitView
-              ?.devicePixelRatio ??
-          1,
-    );
+    put(pixelsToAPoint());
     put(many.toDouble());
     // One below the one before it counts as that, as with Skia, and none lies beyond the ends.
     var last = 0.0;
