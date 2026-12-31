@@ -35,7 +35,7 @@ class _ReadBesideState extends State<ReadBeside> {
                     value: name,
                     builder: (context, row) => LedgerRow(
                       title: Text(name),
-                      value: row.selected ? const Text('Open') : null,
+                      selected: row.selected,
                       onTap: row.press,
                       focusNode: row.focusNode,
                     ),
