@@ -254,16 +254,17 @@ class Pick(unittest.TestCase):
         jobs = self.ahead('newest')
         self.assertEqual([job for name, job in self.jobs.items() if job and name != 'ahead'], [])
         self.assertEqual({(job['flutter'], job['channel']) for job in jobs}, {('3.50.4', 'stable'), ('3.52.0-0.2.pre', 'beta')})
-        for flutter in ('3.50.4', '3.52.0-0.2.pre'):
+        # Every design system with the tests that call a check, on the beta those that stand for all, and the core packages with
+        # all of theirs.
+        everyone = set(self.repository.systems.values()) & set(self.repository.folders)
+        for flutter, channel, systems in (('3.50.4', 'stable', everyone), ('3.52.0-0.2.pre', 'beta', set(ci_pick.STAND_INS))):
             its = [job for job in jobs if job['flutter'] == flutter]
-            self.assertEqual(len(its), ci_pick.AHEAD_JOBS)
+            self.assertEqual(len(its), ci_pick.AHEAD_JOBS[channel])
             runs = {}
             for job in its:
                 packages = [run.split(' ')[0] for run in job['runs'].split('\n')]
                 self.assertEqual(job['name'], f"Flutter {flutter}: {', '.join(packages)}")
                 runs |= {run.split(' ')[0]: run.split(' ')[1:] for run in job['runs'].split('\n')}
-            # Every design system with the tests that call a check, and the core packages with all of theirs.
-            systems = set(self.repository.systems.values()) & set(self.repository.folders)
             self.assertEqual(set(runs), systems | {'ui_core', 'ui_core_test'})
             self.assertEqual((runs['ui_core'], runs['ui_core_test']), ([], []))
             for system in systems:
