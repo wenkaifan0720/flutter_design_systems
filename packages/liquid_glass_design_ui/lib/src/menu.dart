@@ -856,8 +856,9 @@ class _FoldsBackState extends State<_FoldsBack> {
     if (widget.open ||
         _folding != null ||
         route is! StayRoute ||
-        route.isActive)
+        route.isActive) {
       return;
+    }
     _folding = Completer();
     RawPopover.stayOpenWhile(context, _folding!.future);
   }
