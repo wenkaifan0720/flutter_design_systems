@@ -1385,7 +1385,15 @@ class PlannerSwitchRow extends StatelessWidget {
   Widget build(BuildContext context) => const SizedBox(height: 20);
 }
 
-/// The text_leading library's example.
+/// The text_leading library's examples.
+void _leading() {
+  testLeading(
+    app: (home) => PlannerApp(home: home),
+    field: (hint, lines) =>
+        PlannerTextField(hintText: hint, minLines: lines, maxLines: lines),
+  );
+}
+
 void _textLeading(Map<String, Widget> pages) {
   testWidgets('all texts share their leading', (tester) async {
     final leadings = TextLeadings();
@@ -2113,6 +2121,7 @@ void main() {
     expect(_menuTab, isNotNull);
     expect(_pageKeys, isNotNull);
     expect(_monthSwipe, isNotNull);
+    expect(_leading, isNotNull);
     expect(_textLeading, isNotNull);
     expect(_fieldMenu, isNotNull);
     expect(_tableRows, isNotNull);

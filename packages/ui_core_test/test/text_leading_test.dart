@@ -1,5 +1,8 @@
+// testLeading passes in an app that says how its texts share their lines, and
 // TextLeadings finds a text style that comes with both leading distributions,
 // wherever the distribution comes from, and nothing else.
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/text_leading.dart';
@@ -8,6 +11,27 @@ const _body = TextStyle(fontSize: 16, height: 1.5);
 final _even = _body.copyWith(leadingDistribution: TextLeadingDistribution.even);
 
 void main() {
+  // Code in which every style with a height says how it shares it.
+  final code = Directory.systemTemp.createTempSync('leading');
+  tearDownAll(() => code.deleteSync(recursive: true));
+  File('${code.path}/style.dart').writeAsStringSync('''
+const plain = TextStyle(fontSize: 16);
+const even = TextStyle(
+  fontSize: 16, // height: 1
+  height: 24 / 16,
+  leadingDistribution: TextLeadingDistribution.even,
+);
+const within = Span(height: 2, style: TextStyle(shadows: [Shadow(height: 1)]));
+''');
+  testLeading(
+    lib: code.path,
+    app: (home) => WidgetsApp(
+      color: const Color(0xFF000000),
+      builder: (context, _) => DefaultTextStyle(style: _even, child: home),
+    ),
+    field: (hint, lines) => SizedBox(height: 20.0 * lines),
+  );
+
   Future<List<String>> mixed(WidgetTester tester, List<Widget> texts) async {
     final leadings = TextLeadings();
     await tester.pumpWidget(
