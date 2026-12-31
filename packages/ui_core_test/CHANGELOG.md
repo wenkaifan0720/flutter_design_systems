@@ -4,6 +4,8 @@
 
 - `escape.dart` with `testEscapeCloses` checks that Escape closes a menu, a select, a popover or a date field, whether a
   finger, a mouse or a key opened it, and that the button that opened it has the focus then.
+- `testFieldOpensAgain` in the same library checks that a press on a combobox or a tag input opens its list again after
+  Escape.
 
 ## 2.13.0
 
