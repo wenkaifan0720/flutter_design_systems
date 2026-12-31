@@ -169,7 +169,7 @@ abstract final class GlassPrograms {
     return came.future;
   }
 
-  // In WebKit the programs of the first page are made while its first frame waits for the shaders anyway.
+  // In WebKit and Chromium the programs of the first page are made while its first frame waits for the shaders anyway.
   static Future<void>? _page;
   static Future<void> _firstPage() async {
     pageWaits = true;
@@ -344,7 +344,7 @@ abstract final class GlassPrograms {
   @visibleForTesting
   static Future<void> warm() async {
     if (!WarmUp.wanted) return;
-    // In WebKit they are made beside the page instead, where that is possible.
+    // In WebKit and Chromium they are made beside the page instead, where that is possible.
     if (Ahead.may) {
       final turn = _turn;
       await _page;

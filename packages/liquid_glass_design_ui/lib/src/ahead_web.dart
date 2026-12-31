@@ -34,9 +34,9 @@ _Layer? get _layer {
   return said.isA<JSObject>() ? said as _Layer : null;
 }
 
-/// Whether programs may be made ahead here: in WebKit alone, where a page hasn't said `programsAhead = false`.
+/// Whether programs may be made ahead here: in WebKit and Chromium, where a page hasn't said `programsAhead = false`.
 bool get may =>
-    (_vendor?.startsWith('Apple') ?? false) &&
+    const ['Apple', 'Google'].any((_vendor ?? '').startsWith) &&
     (_said == null || _layer != null);
 
 Future<bool>? _coming;
