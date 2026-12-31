@@ -6,6 +6,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:ui_core/ui_core.dart' show RawLoop;
 
 import 'around.dart';
 
@@ -141,7 +142,9 @@ class Lull {
     return false;
   }
 
-  bool get _moves => SchedulerBinding.instance.hasScheduledFrame;
+  // What turns in steps asks for no frame between two of them.
+  bool get _moves =>
+      SchedulerBinding.instance.hasScheduledFrame || RawLoop.anyMoves;
 
   bool _calm({required bool soon, required bool beside}) =>
       _held.isEmpty &&
