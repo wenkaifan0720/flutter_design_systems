@@ -18,11 +18,15 @@ Future<Set<String>> pressable(WidgetTester tester) async {
     for (final list in sidewaysLists(tester))
       if (list.position case final place
           when place is! PageMetrics && place.hasContentDimensions)
-        (place, place.pixels),
+        (list, place, place.pixels),
   ];
   final names = _pressableNow(tester);
-  while (lists.any((list) => list.$1.pixels < list.$1.maxScrollExtent)) {
-    for (final (place, _) in lists) {
+  // As one is pulled, the page may put another in its place.
+  void leaveOutGone() => lists.removeWhere(
+    (list) => !list.$1.mounted || list.$1.position != list.$2,
+  );
+  while (lists.any((list) => list.$2.pixels < list.$2.maxScrollExtent)) {
+    for (final (_, place, _) in lists) {
       place.jumpTo(
         math.min(
           place.pixels + place.viewportDimension / 2,
@@ -32,8 +36,9 @@ Future<Set<String>> pressable(WidgetTester tester) async {
     }
     await settle(tester, 100, 50);
     names.addAll(_pressableNow(tester));
+    leaveOutGone();
   }
-  for (final (place, was) in lists) {
+  for (final (_, place, was) in lists) {
     place.jumpTo(was);
   }
   return names;
