@@ -18,6 +18,9 @@
   with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
 - Escape while you drag a `Fluent2Slider` or `Fluent2RangeSlider` puts it back where the drag began. It needs ui_core
   3.24.0.
+- Tab reaches a `Fluent2NavigationBar`, a `Fluent2NavigationRail` and a `Fluent2NavigationDrawer` once, at the selected
+  destination, the arrow keys, Home and End move between the destinations, and a screen reader hears tabs with their
+  position, as in a `Fluent2AppShell`. It needs ui_core 3.24.0.
 
 ### Fixed
 

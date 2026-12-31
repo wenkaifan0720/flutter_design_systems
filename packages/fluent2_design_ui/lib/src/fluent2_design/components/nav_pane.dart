@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart'
+    show RawNavigationGroup, RawNavigationItem, RawNavigationMode;
 
 import '../chrome_metrics.dart';
 import '../icons.dart';
@@ -92,6 +94,7 @@ class Fluent2NavigationDrawer extends StatelessWidget {
     final act = action;
     final toggle = onToggle;
     final words = Fluent2Localizations.of(context);
+    final selected = noneCurrent || profileCurrent ? null : selectedIndex;
     final head = SizedBox(
       height: Fluent2ChromeMetrics.paneHead,
       child: Row(
@@ -152,14 +155,17 @@ class Fluent2NavigationDrawer extends StatelessWidget {
         ),
       SizedBox(height: t.spacing.xs),
       for (final (i, item) in items.indexed)
-        Fluent2NavigationDrawerItem(
-          key: item.key,
-          icon: item.icon,
-          selectedIcon: item.selectedIcon,
-          label: item.label,
-          selected: !noneCurrent && !profileCurrent && i == selectedIndex,
-          collapsed: collapsed,
-          onPressed: () => onDestinationSelected(i),
+        RawNavigationItem(
+          index: i,
+          child: Fluent2NavigationDrawerItem(
+            key: item.key,
+            icon: item.icon,
+            selectedIcon: item.selectedIcon,
+            label: item.label,
+            selected: i == selected,
+            collapsed: collapsed,
+            onPressed: () => onDestinationSelected(i),
+          ),
         ),
       const Spacer(),
       if (account != null)
@@ -178,25 +184,30 @@ class Fluent2NavigationDrawer extends StatelessWidget {
     // a system bar on that side (the left, or the right in a right-to-left
     // app), and the page beside it keeps the end.
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    return SizedBox(
-      width: widthOf(collapsed: collapsed),
-      child: ColoredBox(
-        color: solid ? t.colors.neutralBackground2 : t.background,
-        child: SafeArea(
-          left: !rtl,
-          right: rtl,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              side,
-              Fluent2ChromeMetrics.paneInset,
-              side,
-              t.spacing.s,
-            ),
-            child: Fluent2PaneTrack(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: t.spacing.xxs,
-                children: children,
+    return RawNavigationGroup(
+      mode: collapsed ? RawNavigationMode.rail : RawNavigationMode.sidebar,
+      selectedIndex: selected,
+      count: items.length,
+      child: SizedBox(
+        width: widthOf(collapsed: collapsed),
+        child: ColoredBox(
+          color: solid ? t.colors.neutralBackground2 : t.background,
+          child: SafeArea(
+            left: !rtl,
+            right: rtl,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                side,
+                Fluent2ChromeMetrics.paneInset,
+                side,
+                t.spacing.s,
+              ),
+              child: Fluent2PaneTrack(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: t.spacing.xxs,
+                  children: children,
+                ),
               ),
             ),
           ),

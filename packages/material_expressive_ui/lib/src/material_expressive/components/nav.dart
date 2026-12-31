@@ -251,7 +251,7 @@ class ExpressiveNavigationBar extends StatelessWidget {
                 child: shell.destinations[index],
               )
             else
-              item(index),
+              RawNavigationItem(index: index, child: item(index)),
         ],
       ),
     );
@@ -278,10 +278,10 @@ class ExpressiveNavigationBar extends StatelessWidget {
             // label alike.
             child: shell != null
                 ? shell.group(layout)
-                : Semantics(
-                    role: SemanticsRole.tabBar,
-                    container: true,
-                    explicitChildNodes: true,
+                : RawNavigationGroup(
+                    mode: RawNavigationMode.bar,
+                    selectedIndex: selectedIndex,
+                    count: destinations.length,
                     child: layout,
                   ),
           ),
@@ -635,7 +635,7 @@ class ExpressiveNavigationRail extends StatelessWidget {
             key: destinations[index].key,
             child: shell.destinations[index],
           )
-        : item(index);
+        : RawNavigationItem(index: index, child: item(index));
     final Widget rail = ExpressiveSurface(
       componentStyle: visual,
       shape: _modal
@@ -750,7 +750,14 @@ class ExpressiveNavigationRail extends StatelessWidget {
         ),
       ),
     );
-    if (shell == null) return rail;
+    if (shell == null) {
+      return RawNavigationGroup(
+        mode: expanded ? RawNavigationMode.sidebar : RawNavigationMode.rail,
+        selectedIndex: selectedIndex,
+        count: destinations.length,
+        child: rail,
+      );
+    }
     return ExpressiveDestinationStyle(
       paint: (context, index, states) => item(index, states: states),
       child: rail,
@@ -1363,8 +1370,10 @@ class _NavItem extends StatelessWidget {
             ],
           )
         : words;
+    final tab = RawNavigationItem.maybeOf(context);
     final press = ExpressivePressable(
       statesController: controller,
+      focusNode: tab?.focusNode,
       style: ExpressiveComponentThemeData(
         overlayColor: visual.overlayColor,
         shape: visual.shape,
@@ -1431,7 +1440,19 @@ class _NavItem extends StatelessWidget {
       // pressable takes no role of its own (a role's tap would make that
       // empty layer the control a reader takes).
       child: MergeSemantics(
-        child: Semantics(selected: selected, child: face),
+        child: Semantics(
+          selected: selected,
+          child: tab == null
+              ? face
+              : Stack(
+                  fit: StackFit.passthrough,
+                  children: [
+                    face,
+                    // Said after the label, as in Flutter's NavigationBar.
+                    Semantics(label: tab.label(context)),
+                  ],
+                ),
+        ),
       ),
     );
   }
