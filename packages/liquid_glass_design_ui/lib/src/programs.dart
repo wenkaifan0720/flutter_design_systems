@@ -439,13 +439,9 @@ Future<void> loadGlass({bool glassWithoutWasm = false}) {
   final loaded = GlassPrograms.load(anyway: glassWithoutWasm);
   // Elsewhere they come with the app, and no connection can hold them up.
   if (!kIsWeb) return loaded;
-  // Not in a test's own time, which stops when the test ends.
-  return Zone.root.run(
-    () => loaded.timeout(
-      GlassPrograms.patience,
-      onTimeout: () => GlassPrograms.late = true,
-    ),
-  );
+  return GlassPrograms.within(GlassPrograms.patience, loaded).then((came) {
+    if (!came) GlassPrograms.late = true;
+  });
 }
 
 class _News extends ChangeNotifier {
