@@ -206,26 +206,28 @@ class _SideLine extends StatelessWidget {
         Text(termKeyLabel(key)),
       ?end,
     ];
-    return TermListTile(
-      leading: SizedBox(
-        width: context.termGrid.cellWidth,
-        child: Center(child: leading),
+    return StintSideRow(
+      child: TermListTile(
+        leading: SizedBox(
+          width: context.termGrid.cellWidth,
+          child: Center(child: leading),
+        ),
+        title: Text(label),
+        trailing: ends.isEmpty
+            ? null
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: context.termGrid.cellWidth,
+                children: ends,
+              ),
+        selected: selected,
+        semanticLabel: [
+          spoken ?? label,
+          if (count > 0) ?counted,
+          if (marked) w.agentState(state!),
+        ].join(w.listSeparator),
+        onTap: onPressed,
       ),
-      title: Text(label),
-      trailing: ends.isEmpty
-          ? null
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: context.termGrid.cellWidth,
-              children: ends,
-            ),
-      selected: selected,
-      semanticLabel: [
-        spoken ?? label,
-        if (count > 0) ?counted,
-        if (marked) w.agentState(state!),
-      ].join(w.listSeparator),
-      onTap: onPressed,
     );
   }
 }

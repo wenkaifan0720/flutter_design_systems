@@ -355,6 +355,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
 
   Widget _places() {
     final open = _named;
+    const places = [...Place.tabs, Place.settings];
     Widget item(Place place) {
       final (icon, filled) = _icons[place]!;
       final count = waitingIn(place);
@@ -377,42 +378,50 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
               ),
         onPressed: () => go(place),
       );
-      return open
-          ? entry
-          : _Hinted(
-              w.nameOf(place),
-              position: Fluent2TooltipPosition.after,
-              child: entry,
-            );
+      return RawNavigationItem(
+        index: places.indexOf(place),
+        child: open
+            ? entry
+            : _Hinted(
+                w.nameOf(place),
+                position: Fluent2TooltipPosition.after,
+                child: entry,
+              ),
+      );
     }
 
-    return AnimatedContainer(
-      width: placesWidth,
-      duration: context.still
-          ? Duration.zero
-          : const Duration(milliseconds: 200),
-      curve: Curves.easeOutCubic,
-      child: ClipRect(
-        child: OverflowBox(
-          alignment: AlignmentDirectional.topStart,
-          minWidth: placesWidth,
-          maxWidth: placesWidth,
-          child: Padding(
-            padding: const EdgeInsets.all(4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 2,
-                      children: [for (final place in Place.tabs) item(place)],
+    return RawNavigationGroup(
+      mode: open ? RawNavigationMode.sidebar : RawNavigationMode.rail,
+      selectedIndex: places.indexOf(c.place),
+      count: places.length,
+      child: AnimatedContainer(
+        width: placesWidth,
+        duration: context.still
+            ? Duration.zero
+            : const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
+        child: ClipRect(
+          child: OverflowBox(
+            alignment: AlignmentDirectional.topStart,
+            minWidth: placesWidth,
+            maxWidth: placesWidth,
+            child: Padding(
+              padding: const EdgeInsets.all(4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 2,
+                        children: [for (final place in Place.tabs) item(place)],
+                      ),
                     ),
                   ),
-                ),
-                item(Place.settings),
-              ],
+                  item(Place.settings),
+                ],
+              ),
             ),
           ),
         ),
