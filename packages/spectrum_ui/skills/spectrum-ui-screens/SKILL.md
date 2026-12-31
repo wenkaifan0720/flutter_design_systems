@@ -207,7 +207,7 @@ class _ClipsPageState extends State<ClipsPage> {
 | A yes or no that is sent with a form | `SpectrumCheckbox` | `SpectrumSwitch` |
 | A condition that narrows a list, on or off | `SpectrumTag` | `SpectrumTabs`, `SpectrumButton` |
 | Items of one kind, one under the other | `SpectrumListTile` in a `SpectrumList` | a `SpectrumCard` for each item |
-| One subject with its own content and acts | `SpectrumCard` | a `SpectrumCard` in a `SpectrumCard` |
+| One subject with its own content and acts | `SpectrumCard` | cards inside cards |
 | The facts of one record | `SpectrumLabeledValue` | `SpectrumTable` |
 | The same facts of several records | `SpectrumTable`; `SpectrumDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `SpectrumCounter` | a text that jumps |
@@ -232,7 +232,7 @@ class _ClipsPageState extends State<ClipsPage> {
 | How much of a limit is used | `SpectrumMeter`, `SpectrumGauge` | `SpectrumProgressBar` |
 | Values over time | `SpectrumLineChart`; `SpectrumAreaChart` for a running total | `SpectrumBarChart` with 30 bars |
 | Amounts side by side | `SpectrumBarChart` | `SpectrumDonutChart` |
-| Shares of a whole, up to 6 | `SpectrumDonutChart` | `SpectrumDonutChart` with more: use `SpectrumBarChart` |
+| Shares of a whole, up to 6 | `SpectrumDonutChart` | more shares than that: `SpectrumBarChart` shows them |
 | A trend inside a row or a tile | `SpectrumSparkline` | `SpectrumLineChart` |
 | What decides something (save, share, next) | `SpectrumButton`, the pill | `SpectrumActionButton` |
 | A tool that works on what is on the page | `SpectrumActionButton`, the box; `quiet: true` in a bar of many | `SpectrumButton` |

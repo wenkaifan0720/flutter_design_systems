@@ -49,6 +49,14 @@ class PackageLibrary {
       throw StateError("Flutter's widgets do not resolve: $widgets");
     }
     library._widgets = widgets.element.exportNamespace.definedNames2;
+    final core = await contexts
+        .contextFor(folder)
+        .currentSession
+        .getLibraryByUri('package:ui_core/ui_core.dart');
+    if (core is! LibraryElementResult) {
+      throw StateError('ui_core does not resolve: $core');
+    }
+    library._core = core.element.exportNamespace.definedNames2;
     return library;
   }
 
@@ -60,15 +68,16 @@ class PackageLibrary {
   final AnalysisContextCollection _contexts;
   late final Map<String, Element> _names;
   late final Map<String, Element> _widgets;
+  late final Map<String, Element> _core;
   int _count = 0;
 
   /// What the package calls [name], or null.
   Element? operator [](String name) => _names[name];
 
-  /// Whether [name], the package's or Flutter's, or one of its constructors and
-  /// static functions, takes a parameter called [parameter].
+  /// Whether [name], the package's, Flutter's or ui_core's, or one of its
+  /// constructors and static functions, takes a parameter called [parameter].
   bool takes(String name, String parameter) {
-    final element = this[name] ?? _widgets[name];
+    final element = this[name] ?? _widgets[name] ?? _core[name];
     return [
       if (element is TopLevelFunctionElement) element,
       if (element is InterfaceElement) ...[
@@ -166,7 +175,9 @@ class PackageLibrary {
     final makers = [
       if (element is! ClassElement || !element.isAbstract)
         for (final constructor in element.constructors)
-          if (!constructor.name!.startsWith('_')) constructor,
+          if (!constructor.name!.startsWith('_') &&
+              constructor.metadata.annotations.every((a) => !a.isInternal))
+            constructor,
     ];
     final show = [
       for (final method in element.methods)
@@ -316,12 +327,13 @@ class PackageLibrary {
       getter.returnType.element?.name != 'Map' &&
       !const {'hashCode', 'runtimeType'}.contains(getter.name);
 
-  // Parameters every part has and no screen needs explained.
+  // Parameters every part has and no screen needs explained. A style that is one of a few, an enum's, is a choice of the part's own.
   static const _common = {'key', 'style', 'restorationId'};
 
   static List<FormalParameterElement> _shown(ExecutableElement element) => [
     for (final parameter in element.formalParameters)
-      if (!_common.contains(parameter.name) &&
+      if ((!_common.contains(parameter.name) ||
+              parameter.type.element is EnumElement) &&
           parameter.metadata.annotations.every((a) => !a.isDeprecated))
         parameter,
   ];

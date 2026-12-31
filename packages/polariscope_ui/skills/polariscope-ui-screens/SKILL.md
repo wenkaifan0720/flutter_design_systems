@@ -275,7 +275,7 @@ class _RadioPageState extends State<RadioPage> {
 | A yes or no that is sent with a form | `PolariscopeCheckbox` | `PolariscopeSwitch` |
 | A condition that narrows a list, on or off | `PolariscopeChip` | `PolariscopeTabBar`, `PolariscopeButton` |
 | Items of one kind, one under the other | `PolariscopeListTile` in a `PolariscopeListGroup` | a `PolariscopeCard` for each item |
-| One subject with its own content and acts | `PolariscopeCard` | a `PolariscopeCard` in a `PolariscopeCard` |
+| One subject with its own content and acts | `PolariscopeCard` | cards inside cards |
 | The facts of one record | `PolariscopeDescriptionList` | `PolariscopeTable` |
 | The same facts of several records | `PolariscopeTable`; `PolariscopeDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `PolariscopeCounter` | a text that jumps |
@@ -300,7 +300,7 @@ class _RadioPageState extends State<RadioPage> {
 | How much of a limit is used | `PolariscopeMeter`, `PolariscopeGauge` | `PolariscopeProgressBar` |
 | Values over time | `PolariscopeLineChart`; `PolariscopeAreaChart` for a running total | `PolariscopeBarChart` with 30 bars |
 | Amounts side by side | `PolariscopeBarChart` | `PolariscopeDonutChart` |
-| Shares of a whole, up to 6 | `PolariscopeDonutChart` | `PolariscopeDonutChart` with more: use `PolariscopeBarChart` |
+| Shares of a whole, up to 6 | `PolariscopeDonutChart` | more shares than that: `PolariscopeBarChart` shows them |
 | A trend inside a row or a tile | `PolariscopeSparkline` | `PolariscopeLineChart` |
 | A page of settings | `PolariscopeListGroup` for each subject, a `PolariscopeListTile` for each setting with a `PolariscopeSwitch` as `trailing:` | a `PolariscopeCard` for each setting |
 | Fields of a form | `PolariscopeTextField` with its `labelText:`; any other control under a label in a `PolariscopeField` | a `Text` over a control |

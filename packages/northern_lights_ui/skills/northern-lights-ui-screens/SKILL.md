@@ -295,7 +295,7 @@ class _RendersPageState extends State<RendersPage> {
 | A yes or no that is sent with a form | `AuroraCheckbox` | `AuroraSwitch` |
 | A condition that narrows a list, on or off | `AuroraChip` | `AuroraTabBar`, `AuroraButton` |
 | Items of one kind, one under the other | `AuroraListTile` in a `AuroraListGroup` | a `AuroraCard` for each item |
-| One subject with its own content and acts | `AuroraCard` | a `AuroraCard` in a `AuroraCard` |
+| One subject with its own content and acts | `AuroraCard` | cards inside cards |
 | The facts of one record | `AuroraDescriptionList` | `AuroraTable` |
 | The same facts of several records | `AuroraTable`; `AuroraDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `AuroraCounter` | a text that jumps |
@@ -320,7 +320,7 @@ class _RendersPageState extends State<RendersPage> {
 | How much of a limit is used | `AuroraMeter`, `AuroraGauge` | `AuroraProgressBar` |
 | Values over time | `AuroraLineChart`; `AuroraAreaChart` for a running total | `AuroraBarChart` with 30 bars |
 | Amounts side by side | `AuroraBarChart` | `AuroraDonutChart` |
-| Shares of a whole, up to 6 | `AuroraDonutChart` | `AuroraDonutChart` with more: use `AuroraBarChart` |
+| Shares of a whole, up to 6 | `AuroraDonutChart` | more shares than that: `AuroraBarChart` shows them |
 | A trend inside a row or a tile | `AuroraSparkline` | `AuroraLineChart` |
 | What runs now (a timer, a render, a call) | `AuroraCard(running: true)`, one on a page, with a text that says so | a coloured card, a glow of your own |
 | Rows | `AuroraListGroup` with `AuroraListTile` | an `AuroraCard` with a `Column` of texts |

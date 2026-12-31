@@ -209,7 +209,7 @@ class _TablePageState extends State<TablePage> {
 | A yes or no that is sent with a form | `WeCheckbox` | `WeSwitch` |
 | A condition that narrows a list, on or off | `WeChip` | `WeTabBar`, `WeButton` |
 | Items of one kind, one under the other | `WeListTile` in a `WeListGroup` | a `WeCard` for each item |
-| One subject with its own content and acts | `WeCard` | a `WeCard` in a `WeCard` |
+| One subject with its own content and acts | `WeCard` | cards inside cards |
 | The facts of one record | `WeDescriptionList` | `WeTable` |
 | The same facts of several records | `WeTable`; `WeDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `WeCounter` | a text that jumps |
@@ -234,7 +234,7 @@ class _TablePageState extends State<TablePage> {
 | How much of a limit is used | `WeMeter`, `WeGauge` | `WeProgressBar` |
 | Values over time | `WeLineChart`; `WeAreaChart` for a running total | `WeBarChart` with 30 bars |
 | Amounts side by side | `WeBarChart` | `WeDonutChart` |
-| Shares of a whole, up to 6 | `WeDonutChart` | `WeDonutChart` with more: use `WeBarChart` |
+| Shares of a whole, up to 6 | `WeDonutChart` | more shares than that: `WeBarChart` shows them |
 | A trend inside a row or a tile | `WeSparkline` | `WeLineChart` |
 | A row that opens something | `WeListTile` with its answer as `trailing:` and `showChevron: true` | a button at the end of the row |
 | One of a few things to do with one thing | `showWeActionSheet`: from the foot of a phone, a menu in a wide window | `WeMenu` on a phone |

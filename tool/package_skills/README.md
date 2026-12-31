@@ -4,7 +4,7 @@ Each design system carries a skill for coding agents in `packages/<package>/skil
 letters and hyphens, as the format asks). An app gets it with `dart run skills@ get --skill frosted-ui-screens`, in the
 version it has installed.
 
-A skill has three sources:
+A skill has these sources:
 
 - **The documentation and the package.** `site/examples/lib/components` says which part a look has, what it is for, what
   to use instead and how code uses it. The constructors come from the package itself, and what a parameter means from its
@@ -13,11 +13,14 @@ A skill has three sources:
 - **The look's own page**, `looks/<look>.md`: setting up, a page to start from, the rules that make a screen that look
   and not another, and the choices only it has.
 - **Its page on drawing**, `drawing/<look>.md`: how an app paints a widget of its own so that it looks as if it came with
-  the package. These two pages are all that is written by hand for a look.
+  the package.
+- **Its page on components**, `component/<look>.md`, where there is one: how an app makes a control the package doesn't
+  have. These pages are all that is written by hand for a look.
 
 What every look shares stands in `template/`: the order of work, the common choices (`{switch}` becomes the look's own
 switch), what never to do, the list of checks, when to paint at all and what every painting keeps to, and the test an app
-copies to draw its screens.
+copies to draw its screens. `template/component.md` holds what is the same in every page on components: what to try
+before making one, how it behaves, and how to see whether it belongs.
 
 ```sh
 dart tool/package_skills/bin/generate.dart frosted   # write one look's skill
@@ -66,6 +69,23 @@ Take every value from the code that paints the look's own charts, not from memor
 
 The blocks of code on this page are one file, told in pieces. Where the package has a library for parts of your own
 (`frosted_parts.dart`), build on it.
+
+### `component/<look>.md`
+
+Take the sizes and the answers from the package's own parts. Then let a small model make three components from the skill
+alone, draw them in all their states, and mend the page where it went wrong.
+
+| Section | What it holds |
+| --- | --- |
+| What it is made of | The surface as public classes, with the package's own sizes on a phone and a computer, its words, icons and colours. |
+| How a pane is put together | What leads, what is set, what is pressed, and the room between. |
+| How it answers | Under a mouse, held, focused, chosen, off, working, and what the look never does. |
+| How it moves | The package's own durations and springs, by the names an app can import. |
+| Which kind | How each kind that apps have is made: opens, spreads, is held, is dragged. |
+| Foreign here | What gives a component away as not the look's own. |
+| One, whole | One component the package doesn't have, with all its states. |
+
+What a page needs and the package keeps to itself is a gap in the package: report it instead of working round it.
 
 ### Names in the text
 

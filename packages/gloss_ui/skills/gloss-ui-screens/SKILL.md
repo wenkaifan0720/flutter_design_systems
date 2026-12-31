@@ -205,7 +205,7 @@ class RecipesPage extends StatelessWidget {
 | A yes or no that is sent with a form | `GlossCheckbox` | `GlossSwitch` |
 | A condition that narrows a list, on or off | `GlossChip` | `GlossTabBar`, `GlossButton` |
 | Items of one kind, one under the other | `GlossListTile` in a `GlossWell` | a `GlossCard` for each item |
-| One subject with its own content and acts | `GlossCard` | a `GlossCard` in a `GlossCard` |
+| One subject with its own content and acts | `GlossCard` | cards inside cards |
 | The facts of one record | `GlossDescriptionList` | `GlossTable` |
 | The same facts of several records | `GlossTable`; `GlossDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `GlossCounter` | a text that jumps |
@@ -230,7 +230,7 @@ class RecipesPage extends StatelessWidget {
 | How much of a limit is used | `GlossMeter`, `GlossGauge` | `GlossProgressBar` |
 | Values over time | `GlossLineChart`; `GlossAreaChart` for a running total | `GlossBarChart` with 30 bars |
 | Amounts side by side | `GlossBarChart` | `GlossPieChart` |
-| Shares of a whole, up to 6 | `GlossPieChart` | `GlossPieChart` with more: use `GlossBarChart` |
+| Shares of a whole, up to 6 | `GlossPieChart` | more shares than that: `GlossBarChart` shows them |
 | A trend inside a row or a tile | `GlossSparkline` | `GlossLineChart` |
 | A list of items of one kind | `GlossListTile`s in a `GlossWell` | a `GlossCard` for each item |
 | Progress towards a goal | `GlossMeter` with its `label:` and `valueText:` | `GlossGauge`: that is for a measurement |

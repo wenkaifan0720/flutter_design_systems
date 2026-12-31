@@ -147,6 +147,15 @@ A finger's sizes or a computer's, for a part of the app.
 
 `GlassSizes.desktop(…)`: A Mac's sizes for `child`.
 
+## `GlassSource`
+
+Marks a card, a picture or a row that a page or a sheet grows out of.
+
+`GlassSource(…)`
+
+- `GlassShape shape = const GlassShape.rounded(0)`: The outline of `child`, whose corners what grows out of it starts with.
+- `required Widget child`: What is marked.
+
 ## Its pieces
 
 `GlassKind`: `regular`, `clear`, `sheet`

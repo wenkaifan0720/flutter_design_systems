@@ -51,7 +51,8 @@ words of every part. Put no other app widget around it. A brand's colour is `acc
 
 In a browser run and build it with WebAssembly: `flutter run -d chrome --wasm`, `flutter build web --wasm`.
 
-Icons are `Icon(LucideIcons.map)`, from the import above; any icon package will do.
+Icons are `Icon(LucideIcons.map)`, from the import above; any icon package will do. The examples of the parts take
+theirs from `cupertino_ui`: put a Lucide icon in their place.
 
 ## A page
 
@@ -134,7 +135,6 @@ class WalksPage extends StatefulWidget {
 }
 
 class _WalksPageState extends State<WalksPage> {
-  final scroll = ScrollController();
   final walks = [
     ('Ridge path', 'Sunday, two hours', '7.2 km'),
     ('Round the lake', 'Thursday, before work', '4.1 km'),
@@ -143,12 +143,6 @@ class _WalksPageState extends State<WalksPage> {
 
   bool wake = true;
   bool share = false;
-
-  @override
-  void dispose() {
-    scroll.dispose();
-    super.dispose();
-  }
 
   void _delete(int i) {
     final walk = walks[i];
@@ -191,7 +185,6 @@ class _WalksPageState extends State<WalksPage> {
           // the page.
           large: side == 0,
           titleInRow: side == 0,
-          controller: scroll,
           trailing: [
             GlassButtonGroup(
               items: [
@@ -205,7 +198,6 @@ class _WalksPageState extends State<WalksPage> {
           ],
         ),
         builder: (context, top) => GlassList(
-          controller: scroll,
           padding:
               safe.copyWith(top: top, bottom: room) +
               EdgeInsets.symmetric(horizontal: side),
@@ -274,8 +266,8 @@ class _WalksPageState extends State<WalksPage> {
 }
 ```
 
-- The page scrolls under its bar: `GlassBarRoom` tells it how far down to start, and the `controller:` of the
-  `GlassNavigationBar` is the one of what scrolls. At the foot it leaves room for the `GlassTabBar`.
+- The page scrolls under its bar: `GlassBarRoom` tells it how far down to start, and the bar follows its list by itself. At
+  the bottom it leaves room for the `GlassTabBar`.
 - On a phone the page's name stands large in the row of the bar's buttons: `large: true` and `titleInRow: true` on
   `GlassNavigationBar`. No empty row over it.
 - In a wide window it is a computer's app: `GlassSplitView` with a `GlassSidebar`, and the parts take a computer's sizes by
@@ -291,9 +283,9 @@ class _WalksPageState extends State<WalksPage> {
 
 | You need | Use | Not |
 | --- | --- | --- |
-| One of 2 to 5 short values that change what is shown (week, month, year) | `GlassSegmentedControl` | `GlassSegmentedControl`: each tab is a section of its own |
-| Two or more sections of one page | `GlassSegmentedControl` | `GlassSegmentedControl` |
-| The app's 2 to 5 main places | `GlassTabBar` | `GlassSegmentedControl`, or a `GlassTabBar` and a `GlassSidebar` joined by hand |
+| One of 2 to 5 short values that change what is shown (week, month, year) | `GlassSegmentedControl` | a row of `GlassButton` |
+| Two or more sections of one page | `GlassSegmentedControl` with `tabs: true` | a second `GlassTabBar` |
+| The app's 2 to 5 main places | `GlassTabBar` at a phone's foot, `GlassSidebar` in a wide window | `GlassSegmentedControl` |
 | One of a few options in a form, each worth reading | `GlassRadioGroup` | `GlassMenuPicker`: it hides them |
 | One of about 5 to 15 fixed options in a form | `GlassMenuPicker` | `GlassMenu`: it runs commands and keeps no value |
 | One of many options, or one that is looked up | `GlassComboBox` | `GlassMenuPicker`: too long to scan |
@@ -302,9 +294,9 @@ class _WalksPageState extends State<WalksPage> {
 | A yes or no that is sent with a form | `GlassCheckbox` | `GlassSwitch` |
 | A condition that narrows a list, on or off | `GlassChip` | `GlassSegmentedControl`, `GlassButton` |
 | Items of one kind, one under the other | `GlassListRow` in a `GlassListSection` | a `GlassCard` for each item |
-| One subject with its own content and acts | `GlassCard` | a `GlassCard` in a `GlassCard` |
+| One subject with its own content and acts | `GlassCard` | cards inside cards |
 | The facts of one record | `GlassDescriptionList` | `GlassTable` |
-| The same facts of several records | `GlassTable`; `GlassTable` to sort, choose or page | rows spaced into columns by hand |
+| The same facts of several records | `GlassTable`, also to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `GlassCounter` | a text that jumps |
 | A headline figure | `GlassStat` | large text in a `GlassCard` |
 | Commands on one thing | `GlassContextMenu`, a `GlassMenu` on its button, or `showGlassMenu` from a row's own key | a row of buttons |
@@ -325,21 +317,20 @@ class _WalksPageState extends State<WalksPage> {
 | How far a task has come | `GlassProgressBar` | `GlassMeter` |
 | How each of several pieces of work stands (a step, an upload) | `GlassWorkMark` in its row or its `GlassTimeline` | a `GlassSpinner` in every row |
 | How much of a limit is used | `GlassMeter`, `GlassGauge` | `GlassProgressBar` |
-| Values over time | `GlassLineChart`; `GlassLineChart` for a running total | `GlassBarChart` with 30 bars |
+| Values over time | `GlassLineChart`, also for a running total | `GlassBarChart` with 30 bars |
 | Amounts side by side | `GlassBarChart` | `GlassPieChart` |
-| Shares of a whole, up to 6 | `GlassPieChart` | `GlassPieChart` with more: use `GlassBarChart` |
+| Shares of a whole, up to 6 | `GlassPieChart` | more shares than that: `GlassBarChart` shows them |
 | A trend inside a row or a tile | `GlassSparkline` | `GlassLineChart` |
 | Rows (settings, a list, facts) | `GlassListSection` with `GlassListRow`, plain cards | `Glass` behind text |
 | A row that opens a page | `GlassListRow` with `accessory: GlassRowAccessory.chevron` | a button in the row |
-| Two or three views of one page | `GlassSegmentedControl` with `tabs: true` | a second `GlassTabBar` |
 | Buttons of a bar | `GlassButtonGroup`: those that belong together share one glass | single buttons in a row |
 | A sign or words to press inside the page | `GlassButton.plain`, without glass | a `GlassButton` in a row |
 | The one thing that matters most on a page | `tint:` on one `GlassButton` | `tint:` on several |
 | A form over the page | `showGlassSheet`: from the foot of a phone, in the middle of a computer's window | `showGlassAlert` with fields |
-| A control of your own over a photograph or a map | `Glass` with `touch:` | a half-clear `Container` |
+| A control that is missing here: a player, a button held to record, a dock of tools, a price over a map | [references/components.md](references/components.md), on `Glass` with `touch:` | a half-clear `Container` |
 
 Every part, by group, is in [references/parts.md](references/parts.md). A part missing there is missing in the package:
-build it from the parts that exist, in the theme's colours and text styles. Paint one only for a shape that nothing else
+build it from the parts that exist, in the theme's colours and text styles. What is pressed, dragged or opened and is missing there you make as [references/components.md](references/components.md) says. Paint one only for a shape that nothing else
 shows, such as a tide or the plan of a garden. [references/drawing.md](references/drawing.md) says how, so that it looks
 like Liquid Glass's own. A painting goes by that page, its distances and its fills too: the rules and the searches below are
 for all other code.
@@ -427,6 +418,9 @@ listed in it. It draws each one at 360 and 1440 wide, in light and dark, left to
 - [ ] Every icon alone on a button has its name in `semanticLabel`.
 - [ ] What you painted yourself: nothing else shows it, and beside a chart of liquid_glass_design_ui it looks like one of them.
 - [ ] The nine rules above, each by its own check.
+- [ ] The second search finds no `TextStyle` and only a title's `fontWeight:`. In a part, words have the part's own size and
+      colour; elsewhere they take one of `GlassTextStyles.of(context)`, a title with
+      `copyWith(fontWeight: FontWeight.w600)`.
 - [ ] Reduce Transparency and Increase Contrast on: every bar and menu can be read.
 
 Tell the user what you built, which data is made up, and any line of this list that does not pass.

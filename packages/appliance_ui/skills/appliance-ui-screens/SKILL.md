@@ -226,7 +226,7 @@ class _HeatingPageState extends State<HeatingPage> {
 | A yes or no that is sent with a form | `ApplianceCheckbox` | `ApplianceSwitch` |
 | A condition that narrows a list, on or off | `ApplianceChip` | `ApplianceTabBar`, `ApplianceButton` |
 | Items of one kind, one under the other | `ApplianceListTile` in a `ApplianceListGroup` | a `AppliancePanel` for each item |
-| One subject with its own content and acts | `AppliancePanel` | a `AppliancePanel` in a `AppliancePanel` |
+| One subject with its own content and acts | `AppliancePanel` | cards inside cards |
 | The facts of one record | `ApplianceDescriptionList` | `ApplianceTable` |
 | The same facts of several records | `ApplianceTable`; `ApplianceDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `ApplianceCounter` | a text that jumps |
@@ -251,7 +251,7 @@ class _HeatingPageState extends State<HeatingPage> {
 | How much of a limit is used | `ApplianceMeter`, `ApplianceGauge` | `ApplianceProgressBar` |
 | Values over time | `ApplianceLineChart`; `ApplianceAreaChart` for a running total | `ApplianceBarChart` with 30 bars |
 | Amounts side by side | `ApplianceBarChart` | `ApplianceDonutChart` |
-| Shares of a whole, up to 6 | `ApplianceDonutChart` | `ApplianceDonutChart` with more: use `ApplianceBarChart` |
+| Shares of a whole, up to 6 | `ApplianceDonutChart` | more shares than that: `ApplianceBarChart` shows them |
 | A trend inside a row or a tile | `ApplianceSparkline` | `ApplianceLineChart` |
 | One of 3 to 6 fixed settings that a device would have a dial for (a program, a mode, a speed) | `ApplianceKnob`, one to a page | `ApplianceSelect`: it hides them |
 | A small whole number (guests, copies, minutes) | `ApplianceStepper`: two keys and a window between them | `ApplianceSlider` |

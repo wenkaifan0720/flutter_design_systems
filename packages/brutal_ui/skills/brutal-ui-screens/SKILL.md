@@ -214,7 +214,7 @@ class _TonightPageState extends State<TonightPage> {
 | A yes or no that is sent with a form | `BrutalCheckbox` | `BrutalSwitch` |
 | A condition that narrows a list, on or off | `BrutalChip` | `BrutalTabBar`, `BrutalButton` |
 | Items of one kind, one under the other | `BrutalListTile` in a `BrutalListGroup` | a `BrutalBlock` for each item |
-| One subject with its own content and acts | `BrutalBlock` without a colour | a `BrutalBlock` in a `BrutalBlock` |
+| One subject with its own content and acts | `BrutalBlock` without a colour | blocks inside blocks |
 | The facts of one record | `BrutalDescriptionList` | `BrutalTable` |
 | The same facts of several records | `BrutalTable`; `BrutalDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `BrutalCounter` | a text that jumps |
@@ -239,7 +239,7 @@ class _TonightPageState extends State<TonightPage> {
 | How much of a limit is used | `BrutalMeter`, `BrutalGauge` | `BrutalProgressBar` |
 | Values over time | `BrutalLineChart`; `BrutalAreaChart` for a running total | `BrutalBarChart` with 30 bars |
 | Amounts side by side | `BrutalBarChart` | `BrutalPieChart` |
-| Shares of a whole, up to 6 | `BrutalPieChart` | `BrutalPieChart` with more: use `BrutalBarChart` |
+| Shares of a whole, up to 6 | `BrutalPieChart` | more shares than that: `BrutalBarChart` shows them |
 | A trend inside a row or a tile | `BrutalSparkline` | `BrutalLineChart` |
 | What the page is about (tonight's concert, the open question, the sum) | one `BrutalBlock(lead: true, color: theme.colors.lead)` with its largest words | a picture, or several coloured blocks |
 | Two or more tools side by side | `BrutalButtonGroup`: cells that share their rules | `BrutalIconButton`s in a `Row` |

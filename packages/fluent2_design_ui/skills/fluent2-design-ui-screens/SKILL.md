@@ -206,7 +206,7 @@ class _TimeOffPageState extends State<TimeOffPage> {
 | A yes or no that is sent with a form | `Fluent2Checkbox` | `Fluent2Switch` |
 | A condition that narrows a list, on or off | `Fluent2InteractionTag` | `Fluent2TabList`, `Fluent2Button` |
 | Items of one kind, one under the other | `Fluent2ListItem`s in the `rows:` of a `Fluent2ListSection` | a `Fluent2Card` for each item |
-| One subject with its own content and acts | `Fluent2Card` | a `Fluent2Card` in a `Fluent2Card` |
+| One subject with its own content and acts | `Fluent2Card` | cards inside cards |
 | The facts of one record | `Fluent2DescriptionList` | `Fluent2Table` |
 | The same facts of several records | `Fluent2DataGrid` on a computer, `Fluent2ListItem`s on a phone | a table that scrolls sideways on a phone |
 | A figure that changes while it is read | `Fluent2Counter` | a text that jumps |
@@ -231,7 +231,7 @@ class _TimeOffPageState extends State<TimeOffPage> {
 | How much of a limit is used | `Fluent2Spinner`, `Fluent2Gauge` | `Fluent2ProgressBar` |
 | Values over time | `Fluent2LineChart`; `Fluent2AreaChart` for a running total | `Fluent2BarChart` with 30 bars |
 | Amounts side by side | `Fluent2BarChart` | `Fluent2PieChart` |
-| Shares of a whole, up to 6 | `Fluent2PieChart` | `Fluent2PieChart` with more: use `Fluent2BarChart` |
+| Shares of a whole, up to 6 | `Fluent2PieChart` | more shares than that: `Fluent2BarChart` shows them |
 | A trend inside a row or a tile | `Fluent2Sparkline` | `Fluent2LineChart` |
 | A person | `Fluent2Avatar` with `color: Fluent2AvatarColor.colorful`; `Fluent2AvatarGroup` for several | the name alone |
 | What kind of thing a row is | `Fluent2IconTile` as `leading:` of the `Fluent2ListItem` | a coloured row |

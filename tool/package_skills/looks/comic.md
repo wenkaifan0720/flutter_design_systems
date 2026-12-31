@@ -186,7 +186,7 @@ class _FridayPageState extends State<FridayPage> {
 | What somebody said (a comment, an answer) | `ComicSpeech`: the person and their balloon | a `ComicPanel` with the name over it |
 | A talk of two or more | `ComicMessageBubble`s | `ComicListTile`s |
 | When or where it is (Friday, eight o’clock) | `ComicCaption`, or `caption:` of a `ComicPanel` | `ComicTag` |
-| One subject with its own content and acts | `ComicPanel` | a `ComicPanel` in a `ComicPanel` |
+| One subject with its own content and acts | `ComicPanel` | panels inside panels |
 | The one figure that sells (5 seats, 20 % off) | `ComicBurst` | `ComicStat` |
 | A headline figure | `ComicStat`; two to four of them in a `Row` | `ComicBurst`: it shouts |
 | How something stands (paid, late) | `ComicTag` | coloured text |

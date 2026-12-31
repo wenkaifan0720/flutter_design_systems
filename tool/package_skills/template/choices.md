@@ -9,7 +9,7 @@
 | A yes or no that is sent with a form | {checkbox} | {switch} |
 | A condition that narrows a list, on or off | {chips} | {tabs}, {button} |
 | Items of one kind, one under the other | {list-row} in a {grouped-list} | a {card} for each item |
-| One subject with its own content and acts | {card} | a {card} in a {card} |
+| One subject with its own content and acts | {card} | cards inside cards |
 | The facts of one record | {description-list} | {table} |
 | The same facts of several records | {table}; {data-table} to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | {counter} | a text that jumps |
@@ -34,5 +34,5 @@
 | How much of a limit is used | {meter}, {gauge} | {linear-progress} |
 | Values over time | {line-chart}; {area-chart} for a running total | {bar-chart} with 30 bars |
 | Amounts side by side | {bar-chart} | {pie-chart} |
-| Shares of a whole, up to 6 | {pie-chart} | {pie-chart} with more: use {bar-chart} |
+| Shares of a whole, up to 6 | {pie-chart} | more shares than that: {bar-chart} shows them |
 | A trend inside a row or a tile | {sparkline} | {line-chart} |

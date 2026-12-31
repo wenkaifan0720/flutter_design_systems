@@ -262,7 +262,7 @@ class _BackupsPageState extends State<BackupsPage> {
 | A yes or no that is sent with a form | `CarbonCheckbox` | `CarbonSwitch` |
 | A condition that narrows a list, on or off | `CarbonChip` | `CarbonTabBar`, `CarbonButton` |
 | Items of one kind, one under the other | `CarbonListTile` in a `CarbonListGroup` | a `CarbonCard` for each item |
-| One subject with its own content and acts | `CarbonCard` | a `CarbonCard` in a `CarbonCard` |
+| One subject with its own content and acts | `CarbonCard` | cards inside cards |
 | The facts of one record | `CarbonDescriptionList` | `CarbonTable` |
 | The same facts of several records | `CarbonDataTable` with its `CarbonTableController`, under a `CarbonToolbar`; on a phone a `CarbonListGroup` | a `CarbonCard` for each record |
 | A figure that changes while it is read | `CarbonCounter` | a text that jumps |
@@ -287,7 +287,7 @@ class _BackupsPageState extends State<BackupsPage> {
 | How much of a limit is used | `CarbonMeter`, `CarbonGauge` | `CarbonProgressBar` |
 | Values over time | `CarbonLineChart`; `CarbonAreaChart` for a running total | `CarbonBarChart` with 30 bars |
 | Amounts side by side | `CarbonBarChart` | `CarbonPieChart` |
-| Shares of a whole, up to 6 | `CarbonPieChart` | `CarbonPieChart` with more: use `CarbonBarChart` |
+| Shares of a whole, up to 6 | `CarbonPieChart` | more shares than that: `CarbonBarChart` shows them |
 | A trend inside a row or a tile | `CarbonSparkline` | `CarbonLineChart` |
 | The status of something (done, failed) | `CarbonTag` with a `tone:` | coloured text |
 | What kind of thing it is (a region, a team) | `CarbonTag` with a `type:`, one colour for each kind | `CarbonTag` with a `tone:`: green says that something is well |

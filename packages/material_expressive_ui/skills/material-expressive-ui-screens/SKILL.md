@@ -279,7 +279,7 @@ class _RunsPageState extends State<RunsPage> {
 | A yes or no that is sent with a form | `ExpressiveCheckbox` | `ExpressiveSwitch` |
 | A condition that narrows a list, on or off | `ExpressiveChip` | `ExpressiveTabBar`, `ExpressiveFilledButton` |
 | Items of one kind, one under the other | `ExpressiveListTile` in a `ExpressiveListSection` | a `ExpressiveCard` for each item |
-| One subject with its own content and acts | `ExpressiveCard` | a `ExpressiveCard` in a `ExpressiveCard` |
+| One subject with its own content and acts | `ExpressiveCard` | cards inside cards |
 | The facts of one record | `ExpressiveDescriptionList` | `ExpressiveTable` |
 | The same facts of several records | `ExpressiveTable`; `ExpressiveDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `ExpressiveCounter` | a text that jumps |
@@ -303,7 +303,7 @@ class _RunsPageState extends State<RunsPage> {
 | How much of a limit is used | `ExpressiveMeter`, `ExpressiveGauge` | `ExpressiveLinearProgressIndicator` |
 | Values over time | `ExpressiveLineChart`; `ExpressiveAreaChart` for a running total | `ExpressiveBarChart` with 30 bars |
 | Amounts side by side | `ExpressiveBarChart` | `ExpressivePieChart` |
-| Shares of a whole, up to 6 | `ExpressivePieChart` | `ExpressivePieChart` with more: use `ExpressiveBarChart` |
+| Shares of a whole, up to 6 | `ExpressivePieChart` | more shares than that: `ExpressiveBarChart` shows them |
 | A trend inside a row or a tile | `ExpressiveSparkline` | `ExpressiveLineChart` |
 | The one thing people come to do | `ExpressiveFloatingActionButton`; `ExpressiveFabMenu` for two to six kinds of it | an `ExpressiveFilledButton` at the end of a long page |
 | Two to five choices that belong together (day, week, month) | `ExpressiveSegmentedButton`; `ExpressiveButtonGroup` for acts, which give way to the one pressed | `ExpressiveChip` |

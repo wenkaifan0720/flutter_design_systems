@@ -215,7 +215,7 @@ class _FleetPageState extends State<FleetPage> {
 | --- | --- | --- |
 | One of 2 to 5 short values that change what is shown (week, month, year) | `CyberdeckSegmentedButton` | `CyberdeckTabBar`: each tab is a section of its own |
 | Two or more sections of one page | `CyberdeckTabBar` | `CyberdeckSegmentedButton` |
-| The app's 2 to 5 main places | `CyberdeckScaffold` | `CyberdeckTabBar`, or a `CyberdeckScaffold` and a `CyberdeckScaffold` joined by hand |
+| The app's 2 to 5 main places | `CyberdeckScaffold` | `CyberdeckTabBar` |
 | One of a few options in a form, each worth reading | `CyberdeckRadioGroup` | `CyberdeckSelect`: it hides them |
 | One of about 5 to 15 fixed options in a form | `CyberdeckSelect` | `CyberdeckMenu`: it runs commands and keeps no value |
 | One of many options, or one that is looked up | `CyberdeckCombobox` | `CyberdeckSelect`: too long to scan |
@@ -224,7 +224,7 @@ class _FleetPageState extends State<FleetPage> {
 | A yes or no that is sent with a form | `CyberdeckCheckbox` | `CyberdeckSwitch` |
 | A condition that narrows a list, on or off | `CyberdeckChip` | `CyberdeckTabBar`, `CyberdeckButton` |
 | Items of one kind, one under the other | `CyberdeckListTile` in a `CyberdeckDataFrame` | a `CyberdeckCard` for each item |
-| One subject with its own content and acts | `CyberdeckCard` | a `CyberdeckCard` in a `CyberdeckCard` |
+| One subject with its own content and acts | `CyberdeckCard` | cards inside cards |
 | The facts of one record | `CyberdeckDescriptionList` | `CyberdeckTable` |
 | The same facts of several records | `CyberdeckTable`; `CyberdeckDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `CyberdeckCounter` | a text that jumps |
@@ -249,7 +249,7 @@ class _FleetPageState extends State<FleetPage> {
 | How much of a limit is used | `CyberdeckMeter`, `CyberdeckGauge` | `CyberdeckProgressBar` |
 | Values over time | `CyberdeckLineChart`; `CyberdeckAreaChart` for a running total | `CyberdeckBarChart` with 30 bars |
 | Amounts side by side | `CyberdeckBarChart` | `CyberdeckDonutChart` |
-| Shares of a whole, up to 6 | `CyberdeckDonutChart` | `CyberdeckDonutChart` with more: use `CyberdeckBarChart` |
+| Shares of a whole, up to 6 | `CyberdeckDonutChart` | more shares than that: `CyberdeckBarChart` shows them |
 | A trend inside a row or a tile | `CyberdeckSparkline` | `CyberdeckLineChart` |
 | Items of one kind, below each other | `CyberdeckListTile` in a `CyberdeckDataFrame`; `index:` of the `CyberdeckListTile` where the order matters | a `CyberdeckCard` for each item |
 | The main thing of a page | `CyberdeckCard(hero: true)`, one to a page | several of them |

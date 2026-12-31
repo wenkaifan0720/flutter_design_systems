@@ -173,7 +173,7 @@ class _WarmthPageState extends State<WarmthPage> {
 | Fields of a form | `NeumorphicTextFormField` in a `RawForm`; any other control under a label in a `NeumorphicFormGroup` | a `Text` over a control |
 | A few figures together | `NeumorphicStats`: each in a small well | a `NeumorphicCard` for each figure |
 | The one figure of a card | `NeumorphicFigure` | a `Text` in a larger size |
-| Something set apart in a card (a chart, a note, times) | `NeumorphicWell`: pressed in | a `NeumorphicCard` in a `NeumorphicCard` |
+| Something set apart in a card (a chart, a note, times) | `NeumorphicWell`: pressed in | a second `NeumorphicCard` in the card |
 | Kinds of things (work, home, school) | `NeumorphicShapeMark`: told by shape | a colour for each |
 
 ## Rules

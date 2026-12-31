@@ -266,7 +266,7 @@ class _HabitsPageState extends State<HabitsPage> {
 | A yes or no that is sent with a form | `PixelCheckbox` | `PixelSwitch` |
 | A condition that narrows a list, on or off | `PixelChip` | `PixelTabBar`, `PixelButton` |
 | Items of one kind, one under the other | `PixelListTile` in a `PixelListGroup` | a `PixelCard` for each item |
-| One subject with its own content and acts | `PixelCard` | a `PixelCard` in a `PixelCard` |
+| One subject with its own content and acts | `PixelCard` | cards inside cards |
 | The facts of one record | `PixelDescriptionList` | `PixelTable` |
 | The same facts of several records | `PixelTable`; `PixelDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `PixelCounter` | a text that jumps |
@@ -291,7 +291,7 @@ class _HabitsPageState extends State<HabitsPage> {
 | How much of a limit is used | `PixelMeter`, `PixelGauge` | `PixelProgressBar` |
 | Values over time | `PixelLineChart`; `PixelAreaChart` for a running total | `PixelBarChart` with 30 bars |
 | Amounts side by side | `PixelBarChart` | `PixelDonutChart` |
-| Shares of a whole, up to 6 | `PixelDonutChart` | `PixelDonutChart` with more: use `PixelBarChart` |
+| Shares of a whole, up to 6 | `PixelDonutChart` | more shares than that: `PixelBarChart` shows them |
 | A trend inside a row or a tile | `PixelSparkline` | `PixelLineChart` |
 | A page of settings | `PixelListGroup` for each subject, a `PixelListTile` for each setting with a `PixelSwitch` as `trailing:` | a `PixelCard` for each setting |
 | Fields of a form | `PixelTextField` with its `labelText:`; any other control under a label in a `PixelField` | a `Text` over a control |

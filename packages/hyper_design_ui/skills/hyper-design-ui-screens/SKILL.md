@@ -221,7 +221,7 @@ class _SleepPageState extends State<SleepPage> {
 | A yes or no that is sent with a form | `HyperCheckbox` | `HyperSwitch` |
 | A condition that narrows a list, on or off | `HyperChip` | `HyperTabBar`, `HyperButton` |
 | Items of one kind, one under the other | `HyperListTile` in a `HyperListGroup` | a `HyperCard` for each item |
-| One subject with its own content and acts | `HyperCard` | a `HyperCard` in a `HyperCard` |
+| One subject with its own content and acts | `HyperCard` | cards inside cards |
 | The facts of one record | `HyperDescriptionList` | `HyperTable` |
 | The same facts of several records | `HyperTable`; `HyperDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `HyperCounter` | a text that jumps |
@@ -246,7 +246,7 @@ class _SleepPageState extends State<SleepPage> {
 | How much of a limit is used | `HyperMeter`, `HyperGauge` | `HyperProgressBar` |
 | Values over time | `HyperLineChart`; `HyperAreaChart` for a running total | `HyperBarChart` with 30 bars |
 | Amounts side by side | `HyperBarChart` | `HyperDonutChart` |
-| Shares of a whole, up to 6 | `HyperDonutChart` | `HyperDonutChart` with more: use `HyperBarChart` |
+| Shares of a whole, up to 6 | `HyperDonutChart` | more shares than that: `HyperBarChart` shows them |
 | A trend inside a row or a tile | `HyperSparkline` | `HyperLineChart` |
 | Items of one kind, below each other | `HyperListTile`s in a `HyperListGroup`, without lines | a `HyperCard` for each item |
 | A setting with its switch | `HyperListTile` with a `HyperSwitch` as `trailing:` | `HyperCheckbox` |

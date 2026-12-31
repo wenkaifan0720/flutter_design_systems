@@ -26,8 +26,6 @@ A popover is a small panel beside the thing that opened it.
 - `required WidgetBuilder content`: The content of the popover.
 - `required Widget child`: What it points at.
 
-`GlassPopover.internal(…)`: The same, with what only this package's own parts set. Also takes `bool greysTint = true`, `bool flows = false`.
-
 ## Its pieces
 
 `GlassKind`: `regular`, `clear`, `sheet`

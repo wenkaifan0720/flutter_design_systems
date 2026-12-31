@@ -167,7 +167,7 @@ class _RoomsPageState extends State<RoomsPage> {
 | A yes or no that is sent with a form | `FrostedCheckbox` | `FrostedSwitch` |
 | A condition that narrows a list, on or off | `FrostedChip` | `FrostedTabBar`, `FrostedButton` |
 | Items of one kind, one under the other | `FrostedListTile` in a `FrostedListSection` | a `FrostedCard` for each item |
-| One subject with its own content and acts | `FrostedCard` | a `FrostedCard` in a `FrostedCard` |
+| One subject with its own content and acts | `FrostedCard` | cards inside cards |
 | The facts of one record | `FrostedDescriptionList` | `FrostedTable` |
 | The same facts of several records | `FrostedTable`; `FrostedDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `FrostedCounter.number` | a text that jumps |
@@ -192,7 +192,7 @@ class _RoomsPageState extends State<RoomsPage> {
 | How much of a limit is used | `FrostedMeter`, `FrostedGauge` | `FrostedLinearProgressIndicator` |
 | Values over time | `FrostedLineChart`; `FrostedAreaChart` for a running total | `FrostedBarChart` with 30 bars |
 | Amounts side by side | `FrostedBarChart` | `FrostedPieChart` |
-| Shares of a whole, up to 6 | `FrostedPieChart` | `FrostedPieChart` with more: use `FrostedBarChart` |
+| Shares of a whole, up to 6 | `FrostedPieChart` | more shares than that: `FrostedBarChart` shows them |
 | A trend inside a row or a tile | `FrostedSparkline` | `FrostedLineChart` |
 | A page of settings | `FrostedSettingsGroup` for each subject, with `FrostedSwitchRow` and `FrostedValueRow` in it | `FrostedSwitch` set beside a text by hand |
 | A setting with 2 to 4 short values (theme, text size) | `FrostedSegmentedButton(labelled: true, fill: true)` in a `FrostedSettingsGroup`, so all are seen; straight in its `children:`, with no `Padding`, and with a `label:` that says something else than the group's title. Two or more of them together: `FrostedFormSection(title: …)`, which keeps them apart | a `FrostedValueRow` that hides them behind a sheet |

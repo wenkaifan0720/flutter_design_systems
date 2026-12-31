@@ -209,7 +209,7 @@ class _TonightPageState extends State<TonightPage> {
 | A yes or no that is sent with a form | `LacquerCheckbox` | `LacquerSwitch` |
 | A condition that narrows a list, on or off | `LacquerChip` | `LacquerTabBar`, `LacquerButton` |
 | Items of one kind, one under the other | `LacquerListTile`s in a `LacquerListGroup`, under a `LacquerSectionHeader` | a `LacquerCard` for each item |
-| One subject with its own content and acts | `LacquerCard` | a `LacquerCard` in a `LacquerCard` |
+| One subject with its own content and acts | `LacquerCard` | cards inside cards |
 | The facts of one record | `LacquerDescriptionList` | `LacquerTable` |
 | The same facts of several records | `LacquerTable`; `LacquerDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `LacquerCounter` | a text that jumps |
@@ -234,7 +234,7 @@ class _TonightPageState extends State<TonightPage> {
 | How much of a limit is used | `LacquerMeter`, `LacquerGauge` | `LacquerProgressBar` |
 | Values over time | `LacquerLineChart`; `LacquerAreaChart` for a running total | `LacquerBarChart` with 30 bars |
 | Amounts side by side | `LacquerBarChart` | `LacquerPieChart` |
-| Shares of a whole, up to 6 | `LacquerPieChart` | `LacquerPieChart` with more: use `LacquerBarChart` |
+| Shares of a whole, up to 6 | `LacquerPieChart` | more shares than that: `LacquerBarChart` shows them |
 | A trend inside a row or a tile | `LacquerSparkline` | `LacquerLineChart` |
 | The one subject of the page | `LacquerCard(hero: true)`, one to a page | several of them |
 | Cards of one kind in a row or a grid | `LacquerCard(ornament: LacquerCardOrnament.quiet)`, the frame made for repeating | `LacquerCard(hero: true)` for each |

@@ -154,6 +154,8 @@ Future<Map<String, String>> buildSkill(
     ),
     'references/parts.md': _index(page, library, parts, more),
     'references/drawing.md': _drawing(workspace, page, parts),
+    if (page.component.isNotEmpty)
+      'references/components.md': _component(workspace, page),
   };
 
   final standing = {
@@ -223,7 +225,7 @@ Future<Map<String, String>> buildSkill(
   if (page.lists.isNotEmpty) {
     files['references/theme.md'] = _tidy(
       '# Colours, text styles, distances, icons\n\n'
-      '`theme` is `${page.section('Theme')}`.\n\n'
+      '${page.section('Theme').isEmpty ? '' : '`theme` is `${page.section('Theme')}`.\n\n'}'
       '${[for (final MapEntry(key: name, value: reach) in page.lists.entries) '## `$name`: `$reach`\n\n${_values(library.values(name, reach))}\n'].join('\n')}',
     );
   }
@@ -279,6 +281,10 @@ String _skill(Workspace workspace, LookPage page, List<DocsPart> parts) {
       'rules': page.section('Rules'),
       'never': page.section('Never'),
       'check': page.section('Check'),
+      'component': page.component.isEmpty
+          ? ''
+          : 'What is pressed, dragged or opened and is missing there you make as '
+                '[references/components.md](references/components.md) says. ',
     }),
   );
 }
@@ -332,6 +338,27 @@ String _drawing(Workspace workspace, LookPage page, List<DocsPart> parts) {
   );
 }
 
+/// How a component of one's own is made: what every look shares, round the
+/// look's own page.
+String _component(Workspace workspace, LookPage page) {
+  const whole = 'One, whole';
+  return _tidy(
+    _fill(
+      File(p.join(workspace.tool, 'template', 'component.md'))
+          .readAsStringSync(),
+      {
+        ...page.fields,
+        'component': [
+          for (final MapEntry(key: title, value: text)
+              in page.component.entries)
+            if (title != whole) '## $title\n\n$text',
+        ].join('\n\n'),
+        'whole': page.component[whole]!,
+      },
+    ),
+  );
+}
+
 /// A row of the table with the look's own names, or null where the look lacks
 /// what the row says to use.
 String? _row(
@@ -351,13 +378,47 @@ String? _row(
         if (widget == null && use) lacks = true;
         return widget == null ? titles[slug]!.toLowerCase() : '`$widget`';
       });
-  final text = [
-    cells.first,
-    named(cells[1], use: true),
-    named(cells.skip(2).join(' | '), use: false),
-  ].join(' | ');
-  return lacks ? null : text;
+  final use = _once(named(cells[1], use: true));
+  final not = named(
+    cells.skip(2).join(' | ').replaceFirst(RegExp(r' \|$'), ''),
+    use: false,
+  );
+  return lacks ? null : '${cells.first} | $use | ${_other(not, use)} |';
 }
+
+/// [use] with a part named once that serves for two: "`Table`; `Table` to sort"
+/// is "`Table`, also to sort".
+String _once(String use) => use.replaceAllMapped(
+  RegExp(r'(`[^`]+`); \1 (?=\w)'),
+  (match) => '${match[1]}, also ',
+);
+
+/// [not] without what is itself the part to [use], where one part serves for
+/// both, and without a part joined to itself.
+String _other(String not, String use) {
+  final all = not.split(RegExp(r'(?:; |, or |, )(?=(?:an? )?`|an? )'));
+  final others = [
+    for (final other in all)
+      if (!namesWhatToUse(other, use)) other,
+  ];
+  return others.length == all.length
+      ? not
+      : others.isEmpty
+      ? '–'
+      : others.join(', ');
+}
+
+/// Whether [other], one of the things not to use, is nothing but the part to
+/// [use], or one part named twice.
+bool namesWhatToUse(String other, String use) {
+  final parts = [for (final match in _named.allMatches(other)) match[0]!];
+  final bare = other.split(': ').first.replaceFirst(RegExp('^an? '), '');
+  return parts.toSet().length < parts.length ||
+      parts.length == 1 && bare == parts.single && use.contains(bare);
+}
+
+/// A class or a function in a row of the table, not a parameter.
+final _named = RegExp(r'`[A-Za-z][\w.<>]*`');
 
 String _index(
   LookPage page,

@@ -192,7 +192,7 @@ class _SaturdayPageState extends State<SaturdayPage> {
 | A yes or no that is sent with a form | `LedgerCheckbox` | `LedgerSwitch` |
 | A condition that narrows a list, on or off | `LedgerChip` | `LedgerTabs`, `LedgerButton` |
 | Items of one kind, one under the other | `LedgerRow` in a `LedgerSection` | a `LedgerSlip` for each item |
-| One subject with its own content and acts | `LedgerSlip` | a `LedgerSlip` in a `LedgerSlip` |
+| One subject with its own content and acts | `LedgerSlip` | cards inside cards |
 | The facts of one record | `LedgerFacts` | `LedgerRegister` |
 | The same facts of several records | `LedgerRegister`; `LedgerDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `LedgerCounter` | a text that jumps |
@@ -217,7 +217,7 @@ class _SaturdayPageState extends State<SaturdayPage> {
 | How much of a limit is used | `LedgerGauge`, `LedgerGauge` | `LedgerProgressBar` |
 | Values over time | `LedgerMonthLine`; `LedgerCumulativeChart` for a running total | `LedgerMonthBars` with 30 bars |
 | Amounts side by side | `LedgerMonthBars` | `LedgerPieChart` |
-| Shares of a whole, up to 6 | `LedgerPieChart` | `LedgerPieChart` with more: use `LedgerMonthBars` |
+| Shares of a whole, up to 6 | `LedgerPieChart` | more shares than that: `LedgerMonthBars` shows them |
 | A trend inside a row or a tile | `LedgerSparkline` | `LedgerMonthLine` |
 | A name and its amount | `LedgerRow` with a `LedgerAmount` as `value:`, in `LedgerRows` | a table with two columns, or a card |
 | The main amount of a page | `LedgerFigure` with `LedgerFigureSize.hero` under a `LedgerHead.hero` | large text of your own |

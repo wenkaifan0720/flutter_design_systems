@@ -217,7 +217,7 @@ class _GardenPageState extends State<GardenPage> {
 | A yes or no that is sent with a form | `SketchCheckbox` | `SketchSwitch` |
 | A condition that narrows a list, on or off | `SketchChip` | `SketchTabBar`, `SketchButton` |
 | Items of one kind, one under the other | `SketchListTile` in a `SketchListGroup` | a `SketchCard` for each item |
-| One subject with its own content and acts | `SketchCard` | a `SketchCard` in a `SketchCard` |
+| One subject with its own content and acts | `SketchCard` | cards inside cards |
 | The facts of one record | `SketchDescriptionList` | `SketchTable` |
 | The same facts of several records | `SketchTable`; `SketchDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `SketchCounter` | a text that jumps |
@@ -242,7 +242,7 @@ class _GardenPageState extends State<GardenPage> {
 | How much of a limit is used | `SketchMeter`, `SketchGauge` | `SketchProgressBar` |
 | Values over time | `SketchLineChart`; `SketchAreaChart` for a running total | `SketchBarChart` with 30 bars |
 | Amounts side by side | `SketchBarChart` | `SketchPieChart` |
-| Shares of a whole, up to 6 | `SketchPieChart` | `SketchPieChart` with more: use `SketchBarChart` |
+| Shares of a whole, up to 6 | `SketchPieChart` | more shares than that: `SketchBarChart` shows them |
 | A trend inside a row or a tile | `SketchSparkline` | `SketchLineChart` |
 | A page of settings | `SketchListGroup` for each subject, with `SketchSwitchListTile`, and `SketchListTile` with its answer as `value:` | `SketchSwitch` set beside a text by hand |
 | Fields of a form | `SketchTextField` with a `validator:` in a `RawForm`; any other control under a label in a `SketchField` | a `Text` over a control |

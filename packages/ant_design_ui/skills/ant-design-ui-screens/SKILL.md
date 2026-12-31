@@ -272,7 +272,7 @@ class _OrdersPageState extends State<OrdersPage> {
 | A yes or no that is sent with a form | `AntCheckbox` | `AntSwitch` |
 | A condition that narrows a list, on or off | `AntCheckableTag` | `AntTabs`, `AntButton` |
 | Items of one kind, one under the other | `AntListItem` in a `AntList` | a `AntCard` for each item |
-| One subject with its own content and acts | `AntCard` | a `AntCard` in a `AntCard` |
+| One subject with its own content and acts | `AntCard` | cards inside cards |
 | The facts of one record | `AntDescriptions` | `AntTable` |
 | The same facts of several records | on a computer `AntTable`, or `AntDataTable` to sort, choose or page; on a phone `AntList(inset: true)` with the main facts in each row | the table on a phone, or rows spaced into columns by hand |
 | A figure that changes while it is read | `AntCounter` | a text that jumps |
@@ -297,7 +297,7 @@ class _OrdersPageState extends State<OrdersPage> {
 | How much of a limit is used | `AntMeter`, `AntGauge` | `AntProgress` |
 | Values over time | `AntLineChart`; `AntAreaChart` for a running total | `AntBarChart` with 30 bars |
 | Amounts side by side | `AntBarChart` | `AntPieChart` |
-| Shares of a whole, up to 6 | `AntPieChart` | `AntPieChart` with more: use `AntBarChart` |
+| Shares of a whole, up to 6 | `AntPieChart` | more shares than that: `AntBarChart` shows them |
 | A trend inside a row or a tile | `AntSparkline` | `AntLineChart` |
 | An act on one row of a table | `AntLink` in the last column; more than two behind an `AntDropdown` | a filled `AntButton` in every row |
 | Acts on the rows that are chosen | `AntActionBar` | buttons that stand there while nothing is chosen |

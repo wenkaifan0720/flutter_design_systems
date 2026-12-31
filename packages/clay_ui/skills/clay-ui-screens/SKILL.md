@@ -203,7 +203,7 @@ class _PlantsPageState extends State<PlantsPage> {
 | A yes or no that is sent with a form | `ClayCheckbox` | `ClaySwitch` |
 | A condition that narrows a list, on or off | `ClayChip` | `ClayTabBar`, `ClayButton` |
 | Items of one kind, one under the other | `ClayListTile` in a `ClayGroup` | a `ClayCard` for each item |
-| One subject with its own content and acts | `ClayCard` | a `ClayCard` in a `ClayCard` |
+| One subject with its own content and acts | `ClayCard` | cards inside cards |
 | The facts of one record | `ClayDescriptionList` | `ClayTable` |
 | The same facts of several records | `ClayTable`; `ClayDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `ClayCounter` | a text that jumps |
@@ -228,7 +228,7 @@ class _PlantsPageState extends State<PlantsPage> {
 | How much of a limit is used | `ClayMeter`, `ClayGauge` | `ClayProgressBar` |
 | Values over time | `ClayLineChart`; `ClayAreaChart` for a running total | `ClayBarChart` with 30 bars |
 | Amounts side by side | `ClayBarChart` | `ClayPieChart` |
-| Shares of a whole, up to 6 | `ClayPieChart` | `ClayPieChart` with more: use `ClayBarChart` |
+| Shares of a whole, up to 6 | `ClayPieChart` | more shares than that: `ClayBarChart` shows them |
 | A trend inside a row or a tile | `ClaySparkline` | `ClayLineChart` |
 | How much of the day or the goal is done | `ClayProgressRing` with the figure in it, on a `ClayCard` in a pastel | `ClayGauge` |
 | Something to be ticked off | `ClayListTile` with a `ClayCheckbox` as `trailing:`; a press on the row ticks it too | `ClaySwitch`: that is a setting |

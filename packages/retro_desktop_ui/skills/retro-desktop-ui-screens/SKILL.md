@@ -222,7 +222,7 @@ class _TapesPageState extends State<TapesPage> {
 | A yes or no that is sent with a form | `RetroDesktopCheckbox` | `RetroDesktopSwitch` |
 | A condition that narrows a list, on or off | `RetroDesktopChip` | `RetroDesktopTabBar`, `RetroDesktopButton` |
 | Items of one kind, one under the other | `RetroDesktopListTile` in a `RetroDesktopListSection` | a `RetroDesktopCard` for each item |
-| One subject with its own content and acts | `RetroDesktopCard` | a `RetroDesktopCard` in a `RetroDesktopCard` |
+| One subject with its own content and acts | `RetroDesktopCard` | cards inside cards |
 | The facts of one record | `RetroDesktopDescriptionList` | `RetroDesktopTable` |
 | The same facts of several records | `RetroDesktopTable`; `RetroDesktopDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `RetroDesktopCounter` | a text that jumps |
@@ -247,7 +247,7 @@ class _TapesPageState extends State<TapesPage> {
 | How much of a limit is used | `RetroDesktopMeter`, `RetroDesktopGauge` | `RetroDesktopLinearProgressIndicator` |
 | Values over time | `RetroDesktopLineChart`; `RetroDesktopAreaChart` for a running total | `RetroDesktopBarChart` with 30 bars |
 | Amounts side by side | `RetroDesktopBarChart` | `RetroDesktopPieChart` |
-| Shares of a whole, up to 6 | `RetroDesktopPieChart` | `RetroDesktopPieChart` with more: use `RetroDesktopBarChart` |
+| Shares of a whole, up to 6 | `RetroDesktopPieChart` | more shares than that: `RetroDesktopBarChart` shows them |
 | A trend inside a row or a tile | `RetroDesktopSparkline` | `RetroDesktopLineChart` |
 | A section of a page | a `RetroDesktopWindow` in a `RetroDesktopWindowColumn` | a `RetroDesktopCard` directly on the desktop |
 | Rows people read or press | `RetroDesktopListTile` in a `RetroDesktopList` in a `RetroDesktopWell`, or a `RetroDesktopListTable` where they have columns | rows on the window's grey |

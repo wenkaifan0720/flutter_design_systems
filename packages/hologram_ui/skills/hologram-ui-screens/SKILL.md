@@ -215,7 +215,7 @@ class SkyPage extends StatelessWidget {
 | A yes or no that is sent with a form | `HologramCheckbox` | `HologramSwitch` |
 | A condition that narrows a list, on or off | `HologramChip` | `HologramTabs`, `HologramButton` |
 | Items of one kind, one under the other | `HologramListRow`s in a `HologramListGroup` | a `HologramCard` for each item |
-| One subject with its own content and acts | `HologramCard` | a `HologramCard` in a `HologramCard` |
+| One subject with its own content and acts | `HologramCard` | cards inside cards |
 | The facts of one record | `HologramDescriptionList` | `HologramTable` |
 | The same facts of several records | `HologramTable`; `HologramDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `HologramCounter` | a text that jumps |
@@ -240,7 +240,7 @@ class SkyPage extends StatelessWidget {
 | How much of a limit is used | `HologramMeter`, `HologramGauge` | `HologramProgress` |
 | Values over time | `HologramLineChart`; `HologramAreaChart` for a running total | `HologramBarChart` with 30 bars |
 | Amounts side by side | `HologramBarChart` | `HologramDonutChart` |
-| Shares of a whole, up to 6 | `HologramDonutChart` | `HologramDonutChart` with more: use `HologramBarChart` |
+| Shares of a whole, up to 6 | `HologramDonutChart` | more shares than that: `HologramBarChart` shows them |
 | A trend inside a row or a tile | `HologramSparkline` | `HologramLineChart` |
 | The one subject of the page | one `HologramCard` with `HologramTextTheme.headline` for its name | two cards of one weight |
 | Shares of one whole (what fills a disk) | `HologramMeter.parts` | `HologramDonutChart` in a small space |

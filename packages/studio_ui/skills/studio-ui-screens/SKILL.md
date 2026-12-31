@@ -250,7 +250,7 @@ class _SessionPageState extends State<SessionPage> {
 | A yes or no that is sent with a form | `StudioCheckbox` | `StudioSwitch` |
 | A condition that narrows a list, on or off | `StudioChip` | `StudioTabBar`, `StudioButton` |
 | Items of one kind, one under the other | `StudioListTile` in a `StudioListGroup` | a `StudioPanel` for each item |
-| One subject with its own content and acts | `StudioPanel` | a `StudioPanel` in a `StudioPanel` |
+| One subject with its own content and acts | `StudioPanel` | cards inside cards |
 | The facts of one record | `StudioDescriptionList` | `StudioTable` |
 | The same facts of several records | `StudioTable`; `StudioDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `StudioCounter` | a text that jumps |
@@ -275,7 +275,7 @@ class _SessionPageState extends State<SessionPage> {
 | How much of a limit is used | `StudioMeter`, `StudioGauge` | `StudioProgressBar` |
 | Values over time | `StudioLineChart`; `StudioAreaChart` for a running total | `StudioBarChart` with 30 bars |
 | Amounts side by side | `StudioBarChart` | `StudioPieChart` |
-| Shares of a whole, up to 6 | `StudioPieChart` | `StudioPieChart` with more: use `StudioBarChart` |
+| Shares of a whole, up to 6 | `StudioPieChart` | more shares than that: `StudioBarChart` shows them |
 | A trend inside a row or a tile | `StudioSparkline` | `StudioLineChart` |
 | Controls that belong together | `StudioPanel`: a module of metal | `StudioDisplay` |
 | Something to read (notes, an episode, a list) | `StudioDisplay`; rows in a `StudioListGroup` | text on a `StudioPanel` |

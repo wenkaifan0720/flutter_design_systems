@@ -276,7 +276,7 @@ class _KitchenPageState extends State<KitchenPage> {
 | A yes or no that is sent with a form | `StreamlineCheckbox` | `StreamlineSwitch` |
 | A condition that narrows a list, on or off | `StreamlineChip` | `StreamlineTabBar`, `StreamlineButton` |
 | Items of one kind, one under the other | `StreamlineListTile` in a `StreamlineListGroup` | a `StreamlineCard` for each item |
-| One subject with its own content and acts | `StreamlineCard` | a `StreamlineCard` in a `StreamlineCard` |
+| One subject with its own content and acts | `StreamlineCard` | cards inside cards |
 | The facts of one record | `StreamlineDescriptionList` | `StreamlineTable` |
 | The same facts of several records | `StreamlineTable`; `StreamlineDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `StreamlineCounter` | a text that jumps |
@@ -301,7 +301,7 @@ class _KitchenPageState extends State<KitchenPage> {
 | How much of a limit is used | `StreamlineMeter`, `StreamlineGauge` | `StreamlineProgressBar` |
 | Values over time | `StreamlineLineChart`; `StreamlineAreaChart` for a running total | `StreamlineBarChart` with 30 bars |
 | Amounts side by side | `StreamlineBarChart` | `StreamlineDonutChart` |
-| Shares of a whole, up to 6 | `StreamlineDonutChart` | `StreamlineDonutChart` with more: use `StreamlineBarChart` |
+| Shares of a whole, up to 6 | `StreamlineDonutChart` | more shares than that: `StreamlineBarChart` shows them |
 | A trend inside a row or a tile | `StreamlineSparkline` | `StreamlineLineChart` |
 | A page of settings | `StreamlineListGroup` for each subject, a `StreamlineListTile` for each setting with a `StreamlineSwitch` as `trailing:` | a `StreamlineCard` for each setting |
 | Fields of a form | `StreamlineTextField` with its `label:`; any other control under a label in a `StreamlineField` | a `Text` over a control |

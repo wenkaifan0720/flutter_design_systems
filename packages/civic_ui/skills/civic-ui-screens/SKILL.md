@@ -217,9 +217,9 @@ class DonePage extends StatelessWidget {
 | A yes or no that is sent with a form | `CivicCheckbox` | `CivicSwitch` |
 | A condition that narrows a list, on or off | `CivicChip` | `CivicTabBar`, `CivicButton` |
 | Items of one kind, one under the other | `CivicListRow` in a `CivicSummaryCard` | a `CivicSummaryCard` for each item |
-| One subject with its own content and acts | `CivicSummaryCard` | a `CivicSummaryCard` in a `CivicSummaryCard` |
+| One subject with its own content and acts | `CivicSummaryCard` | cards inside cards |
 | The facts of one record | `CivicSummaryList` in a `CivicSummaryCard` | `CivicTable` |
-| The same facts of several records | `CivicTable`; `CivicTable` to sort, choose or page | rows spaced into columns by hand |
+| The same facts of several records | `CivicTable`, also to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `CivicCounter` | a text that jumps |
 | A headline figure | `CivicKeyFigure` | large text in a `CivicSummaryCard` |
 | Commands on one thing | `CivicMenu` from its button; `showCivicActionSheet` on a phone | `CivicSelect`, or a row of buttons on every item |
@@ -242,7 +242,7 @@ class DonePage extends StatelessWidget {
 | How much of a limit is used | `CivicMeter`, `CivicGauge` | `CivicProgressBar` |
 | Values over time | `CivicLineChart`; `CivicAreaChart` for a running total | `CivicBarChart` with 30 bars |
 | Amounts side by side | `CivicBarChart` | `CivicPieChart` |
-| Shares of a whole, up to 6 | `CivicPieChart` | `CivicPieChart` with more: use `CivicBarChart` |
+| Shares of a whole, up to 6 | `CivicPieChart` | more shares than that: `CivicBarChart` shows them |
 | A trend inside a row or a tile | `CivicSparkline` | `CivicLineChart` |
 | A question with up to 7 answers | `CivicRadioGroup` with `isPageHeading: true`, alone on its page | `CivicSelect`: it hides them |
 | A question that is answered in words | `CivicTextField` with `isPageHeading: true`, as long as its answer by `widthInCharacters:` | a field as wide as the page |

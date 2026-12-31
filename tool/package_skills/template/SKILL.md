@@ -38,7 +38,7 @@ metadata:
 {{choices}}
 
 Every part, by group, is in [references/parts.md](references/parts.md). A part missing there is missing in the package:
-build it from the parts that exist, in the theme's colours and text styles. Paint one only for a shape that nothing else
+build it from the parts that exist, in the theme's colours and text styles. {{component}}Paint one only for a shape that nothing else
 shows, such as a tide or the plan of a garden. [references/drawing.md](references/drawing.md) says how, so that it looks
 like {{name}}'s own. A painting goes by that page, its distances and its fills too: the rules and the searches below are
 for all other code.

@@ -208,7 +208,7 @@ class _ScarfPageState extends State<ScarfPage> {
 | A yes or no that is sent with a form | `KeycapCheckbox` | `KeycapSwitch` |
 | A condition that narrows a list, on or off | `KeycapChip` | `KeycapTabBar`, `KeycapButton` |
 | Items of one kind, one under the other | `KeycapListTile`s in a `KeycapListGroup`: rows lie in a well | a key for each item |
-| One subject with its own content and acts | `KeycapCard` | a `KeycapCard` in a `KeycapCard` |
+| One subject with its own content and acts | `KeycapCard` | cards inside cards |
 | The facts of one record | `KeycapDescriptionList` | `KeycapTable` |
 | The same facts of several records | `KeycapTable`; `KeycapDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `KeycapCounter` | a text that jumps |
@@ -233,7 +233,7 @@ class _ScarfPageState extends State<ScarfPage> {
 | How much of a limit is used | `KeycapMeter`, `KeycapGauge` | `KeycapProgressBar` |
 | Values over time | `KeycapLineChart`; `KeycapAreaChart` for a running total | `KeycapBarChart` with 30 bars |
 | Amounts side by side | `KeycapBarChart` | `KeycapDonutChart` |
-| Shares of a whole, up to 6 | `KeycapDonutChart` | `KeycapDonutChart` with more: use `KeycapBarChart` |
+| Shares of a whole, up to 6 | `KeycapDonutChart` | more shares than that: `KeycapBarChart` shows them |
 | A trend inside a row or a tile | `KeycapSparkline` | `KeycapLineChart` |
 | A choice that stays (bold, a filter, a day) | a key that latches: `isSelected:` of `KeycapIconButton`, `onSelected:` of `KeycapChip` | `KeycapSwitch`: that is a setting |
 | A reading or a count with an end | `KeycapGauge`, or `KeycapMeter` in a small space | large text in a `KeycapCard` |

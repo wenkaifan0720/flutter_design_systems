@@ -195,7 +195,7 @@ class _FridayPageState extends State<FridayPage> {
 | A yes or no that is sent with a form | `ComicCheckbox` | `ComicSwitch` |
 | A condition that narrows a list, on or off | `ComicChip` | `ComicTabBar`, `ComicButton` |
 | Items of one kind, one under the other | `ComicListTile`s in a `ComicListSection` | a `ComicPanel` for each item |
-| One subject with its own content and acts | `ComicPanel` | a `ComicPanel` in a `ComicPanel` |
+| One subject with its own content and acts | `ComicPanel` | panels inside panels |
 | The facts of one record | `ComicDescriptionList` | `ComicTable` |
 | The same facts of several records | `ComicTable`; `ComicDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `ComicCounter` | a text that jumps |
@@ -220,7 +220,7 @@ class _FridayPageState extends State<FridayPage> {
 | How much of a limit is used | `ComicMeter`, `ComicGauge` | `ComicLinearProgressIndicator` |
 | Values over time | `ComicLineChart`; `ComicAreaChart` for a running total | `ComicBarChart` with 30 bars |
 | Amounts side by side | `ComicBarChart` | `ComicPieChart` |
-| Shares of a whole, up to 6 | `ComicPieChart` | `ComicPieChart` with more: use `ComicBarChart` |
+| Shares of a whole, up to 6 | `ComicPieChart` | more shares than that: `ComicBarChart` shows them |
 | A trend inside a row or a tile | `ComicSparkline` | `ComicLineChart` |
 | What the page is about, told as a picture | one `ComicSplash` with `compact: true` | several large pictures |
 | What somebody said (a comment, an answer) | `ComicSpeech`: the person and their balloon | a `ComicPanel` with the name over it |

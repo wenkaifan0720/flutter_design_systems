@@ -186,7 +186,7 @@ class _WarmthPageState extends State<WarmthPage> {
 | A yes or no that is sent with a form | `NeumorphicCheckbox` | `NeumorphicSwitch` |
 | A condition that narrows a list, on or off | `NeumorphicChip` | `NeumorphicTabBar`, `NeumorphicButton` |
 | Items of one kind, one under the other | `NeumorphicListTile` in a `NeumorphicListSection` | a `NeumorphicCard` for each item |
-| One subject with its own content and acts | `NeumorphicCard` | a `NeumorphicCard` in a `NeumorphicCard` |
+| One subject with its own content and acts | `NeumorphicCard` | cards inside cards |
 | The facts of one record | `NeumorphicDescriptionList` | `NeumorphicTable` |
 | The same facts of several records | `NeumorphicTable`; `NeumorphicDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `NeumorphicCounter` | a text that jumps |
@@ -211,7 +211,7 @@ class _WarmthPageState extends State<WarmthPage> {
 | How much of a limit is used | `NeumorphicMeter`, `NeumorphicGauge` | `NeumorphicLinearProgressIndicator` |
 | Values over time | `NeumorphicLineChart`; `NeumorphicAreaChart` for a running total | `NeumorphicBarChart` with 30 bars |
 | Amounts side by side | `NeumorphicBarChart` | `NeumorphicPieChart` |
-| Shares of a whole, up to 6 | `NeumorphicPieChart` | `NeumorphicPieChart` with more: use `NeumorphicBarChart` |
+| Shares of a whole, up to 6 | `NeumorphicPieChart` | more shares than that: `NeumorphicBarChart` shows them |
 | A trend inside a row or a tile | `NeumorphicSparkline` | `NeumorphicLineChart` |
 | A page of settings | `NeumorphicListSection` for each subject, with `NeumorphicSwitchRow` in it, and `NeumorphicListTile` with its answer as `trailing:` | `NeumorphicSwitch` set beside a text by hand |
 | One value the page is about (a temperature, a timer, a volume) | `NeumorphicDial`, with its two keys; `NeumorphicSpanDial` for time that runs | `NeumorphicSlider` over the whole page |
@@ -219,7 +219,7 @@ class _WarmthPageState extends State<WarmthPage> {
 | Fields of a form | `NeumorphicTextFormField` in a `RawForm`; any other control under a label in a `NeumorphicFormGroup` | a `Text` over a control |
 | A few figures together | `NeumorphicStats`: each in a small well | a `NeumorphicCard` for each figure |
 | The one figure of a card | `NeumorphicFigure` | a `Text` in a larger size |
-| Something set apart in a card (a chart, a note, times) | `NeumorphicWell`: pressed in | a `NeumorphicCard` in a `NeumorphicCard` |
+| Something set apart in a card (a chart, a note, times) | `NeumorphicWell`: pressed in | a second `NeumorphicCard` in the card |
 | Kinds of things (work, home, school) | `NeumorphicShapeMark`: told by shape | a colour for each |
 
 Every part, by group, is in [references/parts.md](references/parts.md). A part missing there is missing in the package:

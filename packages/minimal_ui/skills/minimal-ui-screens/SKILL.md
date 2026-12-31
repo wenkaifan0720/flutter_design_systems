@@ -193,7 +193,7 @@ class _IssuesPageState extends State<IssuesPage> {
 | A yes or no that is sent with a form | `MinimalCheckbox` | `MinimalSwitch` |
 | A condition that narrows a list, on or off | `MinimalChip` | `MinimalTabBar`, `MinimalButton` |
 | Items of one kind, one under the other | `MinimalListTile` in a `MinimalListSection` | a `MinimalCard` for each item |
-| One subject with its own content and acts | `MinimalCard` | a `MinimalCard` in a `MinimalCard` |
+| One subject with its own content and acts | `MinimalCard` | cards inside cards |
 | The facts of one record | `MinimalDescriptionList` | `MinimalTable` |
 | The same facts of several records | `MinimalTable`; `MinimalDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `MinimalCounter` | a text that jumps |
@@ -218,7 +218,7 @@ class _IssuesPageState extends State<IssuesPage> {
 | How much of a limit is used | `MinimalMeter`, `MinimalGauge` | `MinimalLinearProgressIndicator` |
 | Values over time | `MinimalLineChart`; `MinimalAreaChart` for a running total | `MinimalBarChart` with 30 bars |
 | Amounts side by side | `MinimalBarChart` | `MinimalPieChart` |
-| Shares of a whole, up to 6 | `MinimalPieChart` | `MinimalPieChart` with more: use `MinimalBarChart` |
+| Shares of a whole, up to 6 | `MinimalPieChart` | more shares than that: `MinimalBarChart` shows them |
 | A trend inside a row or a tile | `MinimalSparkline` | `MinimalLineChart` |
 | A page of settings | `MinimalFormSection` for each subject, with `MinimalFormRow` in it: the label, and a `MinimalSwitch` or the value as `trailing:` | a `MinimalCard` for each setting |
 | One of two to four short words, all in view | `MinimalSegmentedButton` | `MinimalSelect`: it hides them |

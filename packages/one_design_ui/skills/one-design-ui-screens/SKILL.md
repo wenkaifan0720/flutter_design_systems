@@ -203,7 +203,7 @@ class _RoomPageState extends State<RoomPage> {
 | A yes or no that is sent with a form | `OneCheckbox` | `OneSwitch` |
 | A condition that narrows a list, on or off | `OneChip` | `OneTabBar`, `OneButton` |
 | Items of one kind, one under the other | `OneListTile` in a `OneListGroup` | a `OneCard` for each item |
-| One subject with its own content and acts | `OneCard` | a `OneCard` in a `OneCard` |
+| One subject with its own content and acts | `OneCard` | cards inside cards |
 | The facts of one record | `OneDescriptionList` | `OneTable` |
 | The same facts of several records | `OneTable`; `OneDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `OneCounter` | a text that jumps |
@@ -228,7 +228,7 @@ class _RoomPageState extends State<RoomPage> {
 | How much of a limit is used | `OneMeter`, `OneGauge` | `OneProgressBar` |
 | Values over time | `OneLineChart`; `OneAreaChart` for a running total | `OneBarChart` with 30 bars |
 | Amounts side by side | `OneBarChart` | `OneDonutChart` |
-| Shares of a whole, up to 6 | `OneDonutChart` | `OneDonutChart` with more: use `OneBarChart` |
+| Shares of a whole, up to 6 | `OneDonutChart` | more shares than that: `OneBarChart` shows them |
 | A trend inside a row or a tile | `OneSparkline` | `OneLineChart` |
 | A page of settings | `OneListGroup` for each subject, `OneListTile` with a `OneSwitch` as `trailing:` | a `OneCard` for each setting |
 | A setting that is on or off and has a page of its own | `OneListTile(split: true)`: a press on the text opens the page, and the switch works by itself | two rows |

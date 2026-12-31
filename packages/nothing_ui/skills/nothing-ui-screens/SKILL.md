@@ -236,7 +236,7 @@ class _FocusPageState extends State<FocusPage> {
 | A yes or no that is sent with a form | `NothingCheckbox` | `NothingSwitch` |
 | A condition that narrows a list, on or off | `NothingChip` | `NothingTabBar`, `NothingButton` |
 | Items of one kind, one under the other | `NothingListTile` in a `NothingListGroup` | a `NothingCard` for each item |
-| One subject with its own content and acts | `NothingCard` | a `NothingCard` in a `NothingCard` |
+| One subject with its own content and acts | `NothingCard` | cards inside cards |
 | The facts of one record | `NothingDescriptionList` | `NothingTable` |
 | The same facts of several records | `NothingTable`; `NothingDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `NothingCounter` | a text that jumps |
@@ -261,7 +261,7 @@ class _FocusPageState extends State<FocusPage> {
 | How much of a limit is used | `NothingMeter`, `NothingGauge` | `NothingProgressBar` |
 | Values over time | `NothingLineChart`; `NothingAreaChart` for a running total | `NothingBarChart` with 30 bars |
 | Amounts side by side | `NothingBarChart` | `NothingDonutChart` |
-| Shares of a whole, up to 6 | `NothingDonutChart` | `NothingDonutChart` with more: use `NothingBarChart` |
+| Shares of a whole, up to 6 | `NothingDonutChart` | more shares than that: `NothingBarChart` shows them |
 | A trend inside a row or a tile | `NothingSparkline` | `NothingLineChart` |
 | A page of settings | `NothingListGroup` for each subject, with `NothingListTile.toggle` for what is on or off and `NothingListTile` with a `subtitle:` that says what is set | a `NothingSwitch` beside a text |
 | The switch that a whole page is about | `NothingListTile.toggle(isMain: true)` alone in the first group | the first row of a long group |

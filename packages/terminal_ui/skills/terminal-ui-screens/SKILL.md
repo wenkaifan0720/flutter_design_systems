@@ -228,7 +228,7 @@ class _BackupsPageState extends State<BackupsPage> {
 | A yes or no that is sent with a form | `TermCheckbox` | `TermSwitch` |
 | A condition that narrows a list, on or off | `TermChip` | `TermTabBar`, `TermButton` |
 | Items of one kind, one under the other | `TermListTile` in a `TermPane` | a `TermPane` for each item |
-| One subject with its own content and acts | `TermPane` | a `TermPane` in a `TermPane` |
+| One subject with its own content and acts | `TermPane` | cards inside cards |
 | The facts of one record | `TermDescriptionList` | `TermTable` |
 | The same facts of several records | `TermTable`; `TermDataTable` to sort, choose or page | rows spaced into columns by hand |
 | A figure that changes while it is read | `TermCounter` | a text that jumps |

@@ -124,6 +124,71 @@ void main() {
       });
     });
 
+    group('in the table of choices', () {
+      Future<String> rows(String use, String not) async =>
+          (await faults('| Something | $use | $not |')).join('\n');
+
+      test('nothing where the two sides differ', () async {
+        expect(
+          await rows('`FrostedSwitch`', '`FrostedCheckbox` for a setting'),
+          isEmpty,
+        );
+        expect(await rows('`FrostedSwitch`', '–'), isEmpty);
+      });
+
+      test('nothing where the part is told from its wrong use', () async {
+        expect(
+          await rows(
+            '`FrostedSwitch`',
+            '`FrostedSwitch` beside a text by hand',
+          ),
+          isEmpty,
+        );
+      });
+
+      test('a row that says no to the part it says yes to', () async {
+        expect(
+          await rows('`FrostedSwitch`', 'a `FrostedSwitch`'),
+          contains('is what to use'),
+        );
+        expect(
+          await rows('`FrostedSwitch`', '`FrostedCard`, or `FrostedSwitch`'),
+          contains('is what to use'),
+        );
+      });
+
+      test('a part joined to itself', () async {
+        expect(
+          await rows('`FrostedSwitch`', 'a `FrostedCard` in a `FrostedCard`'),
+          contains('is what to use'),
+        );
+      });
+    });
+
+    group('on the page on components of one\'s own', () {
+      Future<List<String>> component(String text) =>
+          checkSkill(page, library, {'references/components.md': text});
+      const own =
+          "```dart\nimport 'package:frosted_ui/frosted_ui.dart';\n\n"
+          'class Pill extends StatelessWidget {\n'
+          '  const Pill({super.key, this.glow = 0});\n\n'
+          '  final double glow;\n\n'
+          '  @override\n'
+          '  Widget build(BuildContext context) => const SizedBox();\n'
+          '}\n```';
+
+      test('nothing in a class the page makes itself', () async {
+        expect(await component('A `Pill` stays.\n\n$own'), isEmpty);
+      });
+
+      test('a class nobody makes', () async {
+        expect(
+          (await component('A `FrostedPill` stays.\n\n$own')).join('\n'),
+          contains('FrostedPill'),
+        );
+      });
+    });
+
     for (final (what, text, name) in [
       ('a class', 'Use `FrostedThing`.', 'FrostedThing'),
       ('a constructor', 'Use `FrostedButton.loud`.', 'loud'),

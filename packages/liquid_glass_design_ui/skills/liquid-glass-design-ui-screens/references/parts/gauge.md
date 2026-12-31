@@ -20,6 +20,7 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 - `Widget? valueLabel`: The value as text.
 - `Widget? minLabel`: The lowest value as text, at the start of the bar of `GlassGaugeStyle.linearCapacity`.
 - `Widget? maxLabel`: The highest value as text, at its end.
+- `GlassGaugeStyle style = GlassGaugeStyle.linearCapacity`: How it shows the value.
 - `String? semanticLabel`: What a screen reader says for it, before the `label`.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
