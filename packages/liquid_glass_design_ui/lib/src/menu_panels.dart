@@ -253,13 +253,14 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
       ink: ink,
       child: content,
     );
-    final row = GlassRow(
+    final row = GlassRow.internal(
       key: chosen
           ? chosenRow
           : more && !heading
           ? _subRows.putIfAbsent(item, GlobalKey.new)
           : null,
       onTap: act,
+      checked: item.checked,
       // On a wider screen the row whose submenu is open stays marked.
       child: more && wide
           ? _Opened(

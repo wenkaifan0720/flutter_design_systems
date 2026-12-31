@@ -82,6 +82,8 @@
   before. It was nowhere.
 - Two fingers on a trackpad take a page that grew out of a card or a button (`GlassPageRoute.from`) back from where it is. It jumped, by as far
   as the pointer was from where it had last been pressed.
+- **In a browser a screen reader hears which row of a menu is checked**, also on an iPhone and an iPad: the value of a `GlassMenuPicker` and a
+  `GlassMenuItem` with `checked`. It heard the names alone.
 
 ## 1.2.0
 
