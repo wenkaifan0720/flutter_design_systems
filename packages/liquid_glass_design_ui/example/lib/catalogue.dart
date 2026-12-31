@@ -354,6 +354,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
   // Fields.
   final _name = TextEditingController(text: 'Mira Okafor');
   double _guests = 2, _nights = 3, _people = 2;
+  String _titled = 'Coast trip';
   double? _price = 84.5;
   List<String> _tokens = const ['Lisbon', 'Mira'];
   String? _town = 'Lisbon';
@@ -3119,6 +3120,64 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
             ),
             stage: false,
             off: 'bar search',
+          ),
+          _Tile(
+            'A title with a menu',
+            'The disc after the title says that it opens a menu. Rename puts a field in its place: Return or a press beside it keeps the new name, Escape the old one.',
+            (photo) => ClipRRect(
+              borderRadius: BorderRadius.circular(26),
+              child: SizedBox(
+                height: 280,
+                child: MediaQuery.removePadding(
+                  context: context,
+                  removeTop: true,
+                  removeBottom: true,
+                  removeLeft: true,
+                  removeRight: true,
+                  child: GlassScope(
+                    child: ColoredBox(
+                      color: look.page,
+                      child: Stack(
+                        children: [
+                          placeList(_places),
+                          GlassNavigationBar(
+                            title: Text(_titled),
+                            scrollEdgeColor: look.page,
+                            brightness: b,
+                            titleMenu: [
+                              GlassMenuItem(
+                                label: 'Duplicate',
+                                onPressed: () =>
+                                    setState(() => _titled = '$_titled copy'),
+                              ),
+                            ],
+                            rename: GlassRename(
+                              name: _titled,
+                              onRenamed: (name) =>
+                                  setState(() => _titled = name),
+                            ),
+                            trailing: [
+                              GlassButtonGroup(
+                                kind: k,
+                                brightness: b,
+                                items: [
+                                  GlassBarItem(
+                                    icon: const _Icon(_Glyph.search),
+                                    semanticLabel: 'Search',
+                                    onPressed: () {},
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            stage: false,
           ),
           _Tile(
             'Stepper',

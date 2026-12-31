@@ -17,6 +17,7 @@ import 'bar.dart' show bareInBar, glassScreenText, inGlassBar;
 import 'change.dart' show GlassPanel;
 import 'check_mark.dart';
 import 'desk_menu.dart';
+import 'faint.dart' show Strength;
 import 'float.dart' show menuPad, menuUp, tallestMenu;
 import 'glass.dart';
 import 'laws.dart';
@@ -26,6 +27,7 @@ import 'opened_by.dart' show clicked;
 import 'over_all.dart';
 import 'resize.dart';
 import 'rows.dart';
+import 'run.dart' show Eased;
 import 'source.dart' show Source;
 import 'stay_route.dart';
 import 'submenu.dart';
@@ -76,7 +78,8 @@ class GlassMenu extends StatefulWidget {
        tint = null,
        fade = null,
        onGone = null,
-       keys = false;
+       keys = false,
+       melts = false;
 
   /// The same, with what only this package's own parts set.
   @internal
@@ -101,6 +104,7 @@ class GlassMenu extends StatefulWidget {
     this.tint,
     this.fade,
     this.onGone,
+    this.melts = false,
     required this.child,
   });
 
@@ -180,6 +184,10 @@ class GlassMenu extends StatefulWidget {
   /// See [GlassUnfold.onGone].
   @internal
   final VoidCallback? onGone;
+
+  /// Whether the menu melts away as it folds, as a title's does whose place the field to rename it in has taken.
+  @internal
+  final bool melts;
 
   /// What is on the button.
   final Widget child;
@@ -453,8 +461,18 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
           : wide
           ? subBack
           : .968,
-      round: (all) =>
-          _FoldsBack(open: _open && (widget.shown ?? true), child: all),
+      round: (all) => _FoldsBack(
+        open: _open && (widget.shown ?? true),
+        // Measured on Apple's: gone in eight pictures.
+        child: Eased(
+          to: widget.melts && !_open ? 0 : 1,
+          seconds: widget.melts && !_open ? .13 : 0,
+          curve: Curves.easeIn,
+          builder: (context, there, child) =>
+              Strength(strength: there, child: child),
+          child: all,
+        ),
+      ),
       content: (context) => TonesChange(
         brightness: widget.brightness,
         builder: (context, dark, strong) => SizedBox(

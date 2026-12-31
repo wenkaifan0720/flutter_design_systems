@@ -115,7 +115,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 
 ## Navigation
 
-- [App bar](parts/app-bar.md), `GlassNavigationBar`: An app bar names the current page and holds its main actions. Use it at the top of a page, for its title and one or two actions, such as Save. Takes `title`, `subtitle`, `leading`, `trailing`, `large`, `titleInRow`, `smallTitle`, `controller` and 10 more.
+- [App bar](parts/app-bar.md), `GlassNavigationBar`: An app bar names the current page and holds its main actions. Use it at the top of a page, for its title and one or two actions, such as Save. Takes `title`, `subtitle`, `titleMenu`, `rename`, `leading`, `trailing`, `large`, `titleInRow` and 12 more.
 - [Bottom navigation bar](parts/navigation-bar.md), `GlassTabBar`: A bottom navigation bar keeps the main places of an app within reach of the thumb. Use it on a phone, for three to five places. Needs `tabs`, `index`, `onChanged`. Takes `onChosenAgain`, `kind`, `brightness`, `color`, `tint`, `controller`, `shrinksOnScroll`, `backOnScrollUp` and 2 more.
 - [Navigation rail](parts/navigation-rail.md), `GlassTabBar.rail`: A navigation rail keeps the main places of an app in a narrow column at the side. Use it on a wide window, for three to seven places with short names. Needs `tabs`, `index`, `onChanged`. Takes `onChosenAgain`, `kind`, `brightness`, `color`, `tint`, `leading`, `trailing`, `shape`.
 - [Navigation drawer](parts/navigation-drawer.md), `GlassSidebar`: A navigation drawer lists the places of an app at the side, with room for full names. Use it for many places, or places in groups. Needs `sections`, `value`. Takes `title`, `onChanged`, `actions`, `brightness`.

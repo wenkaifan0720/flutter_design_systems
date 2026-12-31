@@ -1,3 +1,8 @@
+## 1.4.0
+
+- **New: `GlassNavigationBar.titleMenu` and `rename`.** The title opens a menu with what can be done with the document or the project it names, and
+  a disc after it says so, as on iOS. With a `GlassRename` the menu starts with Rename, which puts a field in the title's place.
+
 ## 1.3.0
 
 - **Page Up, Page Down, Home and End scroll the page, and in a browser Space and the arrow keys too**, on every page under a `GlassHost` or a

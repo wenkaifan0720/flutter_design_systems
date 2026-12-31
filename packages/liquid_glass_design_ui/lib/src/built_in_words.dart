@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 /// The words the parts show and say on their own that [RawWidgetsLocalizations] doesn't have, in its languages. Not exported.
 class BuiltInWords {
   const BuiltInWords._({
+    required this.rename,
     required this.showSidebar,
     required this.hideSidebar,
     required this.reorder,
@@ -72,6 +73,9 @@ class BuiltInWords {
     final language => language,
   };
 
+  /// The first row of a title's menu.
+  final String rename;
+
   /// A split view's buttons.
   final String showSidebar, hideSidebar;
 
@@ -139,6 +143,7 @@ class BuiltInWords {
 
 const _all = <String, BuiltInWords>{
   'en': BuiltInWords._(
+    rename: 'Rename',
     showSidebar: 'Show Sidebar',
     hideSidebar: 'Hide Sidebar',
     reorder: 'Reorder',
@@ -181,6 +186,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'Replace All',
   ),
   'ar': BuiltInWords._(
+    rename: 'إعادة التسمية',
     showSidebar: 'إظهار الشريط الجانبي',
     hideSidebar: 'إخفاء الشريط الجانبي',
     reorder: 'إعادة الترتيب',
@@ -217,6 +223,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'استبدال الكل',
   ),
   'bn': BuiltInWords._(
+    rename: 'নাম পরিবর্তন করুন',
     showSidebar: 'সাইডবার দেখান',
     hideSidebar: 'সাইডবার লুকান',
     reorder: 'ক্রম বদলান',
@@ -253,6 +260,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'সব প্রতিস্থাপন করুন',
   ),
   'cs': BuiltInWords._(
+    rename: 'Přejmenovat',
     showSidebar: 'Zobrazit postranní panel',
     hideSidebar: 'Skrýt postranní panel',
     reorder: 'Změnit pořadí',
@@ -289,6 +297,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'Nahradit vše',
   ),
   'de': BuiltInWords._(
+    rename: 'Umbenennen',
     showSidebar: 'Seitenleiste einblenden',
     hideSidebar: 'Seitenleiste ausblenden',
     reorder: 'Reihenfolge ändern',
@@ -325,6 +334,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'Alle ersetzen',
   ),
   'el': BuiltInWords._(
+    rename: 'Μετονομασία',
     showSidebar: 'Εμφάνιση πλαϊνής στήλης',
     hideSidebar: 'Απόκρυψη πλαϊνής στήλης',
     reorder: 'Αλλαγή σειράς',
@@ -361,6 +371,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'Αντικατάσταση όλων',
   ),
   'es': BuiltInWords._(
+    rename: 'Cambiar nombre',
     showSidebar: 'Mostrar barra lateral',
     hideSidebar: 'Ocultar barra lateral',
     reorder: 'Reordenar',
@@ -397,6 +408,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'Reemplazar todo',
   ),
   'fa': BuiltInWords._(
+    rename: 'تغییر نام',
     showSidebar: 'نمایش نوار کناری',
     hideSidebar: 'پنهان کردن نوار کناری',
     reorder: 'تغییر ترتیب',
@@ -433,6 +445,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'جایگزینی همه',
   ),
   'fil': BuiltInWords._(
+    rename: 'Palitan ang pangalan',
     showSidebar: 'Ipakita ang sidebar',
     hideSidebar: 'Itago ang sidebar',
     reorder: 'Baguhin ang ayos',
@@ -469,6 +482,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'Palitan Lahat',
   ),
   'fr': BuiltInWords._(
+    rename: 'Renommer',
     showSidebar: 'Afficher la barre latérale',
     hideSidebar: 'Masquer la barre latérale',
     reorder: 'Réorganiser',
@@ -505,6 +519,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'Tout remplacer',
   ),
   'he': BuiltInWords._(
+    rename: 'שינוי שם',
     showSidebar: 'הצגת סרגל הצד',
     hideSidebar: 'הסתרת סרגל הצד',
     reorder: 'שינוי הסדר',
@@ -541,6 +556,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'החלפת הכול',
   ),
   'hi': BuiltInWords._(
+    rename: 'नाम बदलें',
     showSidebar: 'साइडबार दिखाएं',
     hideSidebar: 'साइडबार छिपाएं',
     reorder: 'क्रम बदलें',
@@ -577,6 +593,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'सभी बदलें',
   ),
   'id': BuiltInWords._(
+    rename: 'Ganti nama',
     showSidebar: 'Tampilkan bilah samping',
     hideSidebar: 'Sembunyikan bilah samping',
     reorder: 'Ubah urutan',
@@ -613,6 +630,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'Ganti Semua',
   ),
   'it': BuiltInWords._(
+    rename: 'Rinomina',
     showSidebar: 'Mostra barra laterale',
     hideSidebar: 'Nascondi barra laterale',
     reorder: 'Riordina',
@@ -649,6 +667,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'Sostituisci tutto',
   ),
   'ja': BuiltInWords._(
+    rename: '名前を変更',
     showSidebar: 'サイドバーを表示',
     hideSidebar: 'サイドバーを隠す',
     reorder: '並べ替え',
@@ -685,6 +704,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'すべて置換',
   ),
   'ko': BuiltInWords._(
+    rename: '이름 변경',
     showSidebar: '사이드바 보기',
     hideSidebar: '사이드바 가리기',
     reorder: '순서 변경',
@@ -721,6 +741,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: '모두 대치',
   ),
   'ms': BuiltInWords._(
+    rename: 'Namakan semula',
     showSidebar: 'Tunjukkan bar sisi',
     hideSidebar: 'Sembunyikan bar sisi',
     reorder: 'Susun semula',
@@ -757,6 +778,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'Ganti Semua',
   ),
   'nl': BuiltInWords._(
+    rename: 'Naam wijzigen',
     showSidebar: 'Zijbalk tonen',
     hideSidebar: 'Zijbalk verbergen',
     reorder: 'Volgorde wijzigen',
@@ -793,6 +815,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'Vervang alles',
   ),
   'pl': BuiltInWords._(
+    rename: 'Zmień nazwę',
     showSidebar: 'Pokaż pasek boczny',
     hideSidebar: 'Ukryj pasek boczny',
     reorder: 'Zmień kolejność',
@@ -829,6 +852,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'Zastąp wszystkie',
   ),
   'pt': BuiltInWords._(
+    rename: 'Renomear',
     showSidebar: 'Mostrar barra lateral',
     hideSidebar: 'Ocultar barra lateral',
     reorder: 'Reordenar',
@@ -865,6 +889,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'Substituir tudo',
   ),
   'ro': BuiltInWords._(
+    rename: 'Redenumește',
     showSidebar: 'Afișați bara laterală',
     hideSidebar: 'Ascundeți bara laterală',
     reorder: 'Reordonați',
@@ -901,6 +926,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'Înlocuiește tot',
   ),
   'ru': BuiltInWords._(
+    rename: 'Переименовать',
     showSidebar: 'Показать боковую панель',
     hideSidebar: 'Скрыть боковую панель',
     reorder: 'Изменить порядок',
@@ -937,6 +963,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'Заменить все',
   ),
   'sv': BuiltInWords._(
+    rename: 'Byt namn',
     showSidebar: 'Visa sidofältet',
     hideSidebar: 'Dölj sidofältet',
     reorder: 'Ändra ordning',
@@ -973,6 +1000,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'Ersätt alla',
   ),
   'th': BuiltInWords._(
+    rename: 'เปลี่ยนชื่อ',
     showSidebar: 'แสดงแถบด้านข้าง',
     hideSidebar: 'ซ่อนแถบด้านข้าง',
     reorder: 'จัดลำดับใหม่',
@@ -1009,6 +1037,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'แทนที่ทั้งหมด',
   ),
   'tr': BuiltInWords._(
+    rename: 'Yeniden adlandır',
     showSidebar: 'Kenar çubuğunu göster',
     hideSidebar: 'Kenar çubuğunu gizle',
     reorder: 'Yeniden sırala',
@@ -1045,6 +1074,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'Tümünü Değiştir',
   ),
   'uk': BuiltInWords._(
+    rename: 'Перейменувати',
     showSidebar: 'Показати бічну панель',
     hideSidebar: 'Сховати бічну панель',
     reorder: 'Змінити порядок',
@@ -1081,6 +1111,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'Замінити всі',
   ),
   'ur': BuiltInWords._(
+    rename: 'نام تبدیل کریں',
     showSidebar: 'سائیڈ بار دکھائیں',
     hideSidebar: 'سائیڈ بار چھپائیں',
     reorder: 'ترتیب بدلیں',
@@ -1117,6 +1148,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'سب بدلیں',
   ),
   'vi': BuiltInWords._(
+    rename: 'Đổi tên',
     showSidebar: 'Hiện thanh bên',
     hideSidebar: 'Ẩn thanh bên',
     reorder: 'Sắp xếp lại',
@@ -1153,6 +1185,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: 'Thay thế tất cả',
   ),
   'zh': BuiltInWords._(
+    rename: '重命名',
     showSidebar: '显示边栏',
     hideSidebar: '隐藏边栏',
     reorder: '重新排序',
@@ -1189,6 +1222,7 @@ const _all = <String, BuiltInWords>{
     replaceAll: '全部替换',
   ),
   'zh_TW': BuiltInWords._(
+    rename: '重新命名',
     showSidebar: '顯示側邊欄',
     hideSidebar: '隱藏側邊欄',
     reorder: '重新排序',

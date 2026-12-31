@@ -16,6 +16,8 @@ An app bar names the current page and holds its main actions.
 
 - `Widget? title`: The title, mostly a `Text`: 17 points semibold, or 15 over a `subtitle`; 34 points bold when `large`, or 22 over a `subtitle` with `titleInRow`.
 - `Widget? subtitle`: A small grey text under the title, on one line.
+- `List<GlassMenuItem> titleMenu = const []`: What can be done with what the `title` names, a document or a project, in a menu that the title opens: a disc with an arrow stands after it.
+- `GlassRename? rename`: Lets the title be renamed where it stands, by a row Rename at the head of its menu.
 - `List<Widget> leading = const []`: What is at the start: groups of buttons.
 - `List<Widget> trailing = const []`: What is at the end: groups of buttons.
 - `bool large = false`: Whether the title stands large under the buttons, or with `titleInRow` beside them.
@@ -34,6 +36,25 @@ An app bar names the current page and holds its main actions.
 - `Brightness? brightness`: Light or dark words; the platform's when null.
 
 ## Its pieces
+
+`GlassMenuItem(…)`
+
+- `required String label`: What the row says, and what a screen reader says; null for a divider.
+- `String? subtitle`: A second line under the `label`, smaller and grey, as an iOS menu's subtitle: what the row stands for now, such as how many filters are on.
+- `Widget? icon`: Comes before the `label`.
+- `required VoidCallback? onPressed`: Called when the row is chosen, once the menu has begun to close.
+- `bool isDestructiveAction = false`: Whether it destroys something: it is red in the iOS menu; a desktop's menu draws it as any row, as a Mac does.
+- `bool? checked`: Whether it is on, for a row that toggles: a check before it, and a screen reader hears it checked.
+- `MenuSerializableShortcut? shortcut`: Its keys, which a desktop's menu shows at its end ("⌘ R" on a Mac).
+
+`GlassMenuItem.submenu(…)`: A row named `label` that opens `items`: over a phone's menu, under a heading of the same name; on a wider screen and on a desktop, beside the row. Also takes `required List<GlassMenuItem> items`. Without `onPressed`, `isDestructiveAction`, `checked`, `shortcut`.
+
+`GlassMenuItem.divider(…)`: A line that sets the rows before it apart from the rows after it. Without `label`, `subtitle`, `icon`, `onPressed`, `isDestructiveAction`, `checked`, `shortcut`.
+
+`GlassRename(…)`
+
+- `required String name`: What the field starts with: the title in words, as the bar's own title can be any widget.
+- `required ValueChanged<String> onRenamed`: Called once with the new name as the field goes, but not where the name is the same or empty.
 
 `GlassScrollEdgeStyle`: `hard`, `soft`
 
