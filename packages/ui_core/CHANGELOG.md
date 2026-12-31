@@ -5,6 +5,8 @@
 - `RawReorderableList.dragWithMouse`: a mouse drags an item from anywhere on it as soon as it moves, as in an app on a Mac.
 - In a `RawTree` on macOS and iOS, Option with an arrow key or a press opens or closes a node with everything under it.
   `expandAll` and `collapseAll` of `RawTreeController` take `under` for one node.
+- `transitionBuilder` on `showRawCommandPalette` opens and closes the palette with a movement of your own instead of a
+  fade.
 
 ### Fixed
 

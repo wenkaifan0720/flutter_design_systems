@@ -1,5 +1,12 @@
 ## 5.9.0
 
+### Fixed
+
+- The list of an `ExpressiveSelect` shows which option has the focus when a key opens it after a click. On a page
+  without buttons it showed none until the next key.
+- Enter or Escape in the list of an `ExpressiveCombobox` goes back to its field at once, with the caret where it was. The
+  field lost its colour for a moment, and then all of its text was selected.
+
 ## 5.8.0
 
 ### Added

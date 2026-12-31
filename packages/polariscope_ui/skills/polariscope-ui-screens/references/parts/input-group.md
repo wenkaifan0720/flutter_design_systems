@@ -26,6 +26,7 @@ An input group is a field with something fixed beside the answer, such as a unit
 - `TextInputAction? textInputAction`: What the button for done on an on-screen keyboard says and does.
 - `TextCapitalization textCapitalization = TextCapitalization.none`: How text is capitalised while typing.
 - `ValueChanged<String>? onChanged`: Called as the text changes.
+- `VoidCallback? onEditingComplete`: Called when the user presses Enter, or the button for done on an on-screen keyboard, before `onSubmitted`.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
 - `int? maxLines = 1`: The most lines it grows to; null for no limit.
 - `int? minLines`: The fewest lines it shows.

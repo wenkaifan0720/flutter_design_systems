@@ -1,5 +1,13 @@
 ## 1.5.0
 
+### Fixed
+
+- A button, a switch, a row of a list and everything else that changes its colour goes straight from the one to the
+  other. Between a transparent grey and a colour it turned dark grey for a moment. The icon of a button changes with its
+  text; it had the new colour at once, and white on white it couldn't be seen.
+- Enter in an `AntAutoComplete` or an `AntMultiSelect` chooses an option and leaves the focus in the field, so that you
+  can type the next one. The field lost the focus and the keyboard.
+
 ## 1.4.0
 
 ### Added

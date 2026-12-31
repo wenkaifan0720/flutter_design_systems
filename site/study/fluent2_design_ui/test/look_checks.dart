@@ -1,6 +1,6 @@
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart' show SystemChrome;
+import 'package:flutter/services.dart' show LogicalKeyboardKey, SystemChrome;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_fluent2_design/stint_fluent2_design.dart';
@@ -22,6 +22,48 @@ void main() {
   checkFacesAtEnds(studio);
   checkBoard(studio);
   checkNewProject(studio);
+
+  testWidgets('the arrows go through the places, which Tab reaches once', (
+    tester,
+  ) async {
+    for (final width in [1440.0, 900.0]) {
+      await studio.open(tester, 'page=today', width: width);
+      final side = find.byType(StintSide);
+      FocusNode at(int place) => Focus.of(
+        tester.element(
+          find
+              .descendant(
+                of: find
+                    .descendant(
+                      of: side,
+                      matching: find.byType(Fluent2NavigationDrawerItem),
+                    )
+                    .at(place),
+                matching: find.byType(Fluent2Icon),
+              )
+              .first,
+        ),
+      );
+      at(0).requestFocus();
+      await tester.pump();
+      for (final (key, place) in [
+        (LogicalKeyboardKey.arrowDown, 1),
+        (LogicalKeyboardKey.arrowDown, 2),
+        (LogicalKeyboardKey.arrowUp, 1),
+        (LogicalKeyboardKey.end, 5),
+        (LogicalKeyboardKey.home, 0),
+      ]) {
+        await tester.sendKeyEvent(key);
+        await tester.pump();
+        expect(at(place).hasPrimaryFocus, isTrue, reason: '$key at $width');
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      for (var place = 0; place < 6; place++) {
+        expect(at(place).hasPrimaryFocus, isFalse, reason: 'Tab at $width');
+      }
+    }
+  });
 
   testWidgets('one bar over every page begins the same things, what the page '
       'begins first', (tester) async {
@@ -235,7 +277,7 @@ void main() {
     final before = page();
     await press(tester, 'Collapse navigation');
     expect(find.text(w.projects).hitTestable(), findsNothing);
-    expect(control(w.projects), findsOne);
+    expect(control(starting(w.projects)), findsOne);
     expect(page(), lessThan(before));
     await press(tester, 'Expand navigation');
     expect(page(), before);

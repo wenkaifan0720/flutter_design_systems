@@ -139,7 +139,7 @@ class AuroraCombobox<T extends Object> extends StatelessWidget {
         errorText: errorText,
         required: required,
         enabled: enabled,
-        onSubmitted: (_) => field.submit(),
+        onEditingComplete: field.submit,
         style: style,
         trailing: AuroraTheme.glyph(
           context,

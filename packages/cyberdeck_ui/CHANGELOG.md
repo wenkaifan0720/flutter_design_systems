@@ -1,5 +1,10 @@
 ## 5.14.0
 
+### Fixed
+
+- Enter in a `CyberdeckCombobox` or a `CyberdeckTagInput` chooses an option and leaves the focus in the field, so that
+  you can type the next one. The field lost the focus and the keyboard.
+
 ## 5.13.0
 
 ### Added

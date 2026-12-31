@@ -106,19 +106,28 @@ class AntFace with Diagnosticable {
 
   static Color? _colour(Color? a, Color? b, double t) => a == null && b == null
       ? null
-      : Color.lerp(
+      : _mix(
           // One that comes or goes is its own colour from the start.
           a ?? b!.withValues(alpha: 0),
           b ?? a!.withValues(alpha: 0),
           t,
         );
 
+  // As a browser does it, each counts for as much as it is seen. With
+  // Color.lerp the black in a grey one sees through shows on the way.
+  static Color _mix(Color a, Color b, double t) {
+    if (a.a == b.a) return Color.lerp(a, b, t)!;
+    final now = lerpDouble(a.a, b.a, t)!;
+    if (now <= 0) return b.withValues(alpha: 0);
+    return Color.lerp(a, b, b.a * t / now)!.withValues(alpha: now.clamp(0, 1));
+  }
+
   /// Between [a] and [b]. The focus ring appears at once.
   static AntFace lerp(AntFace a, AntFace b, double t) {
     if (t <= 0 && a.focus == b.focus) return a;
     if (t >= 1) return b;
     return AntFace(
-      fill: Color.lerp(a.fill, b.fill, t)!,
+      fill: _mix(a.fill, b.fill, t),
       line: _colour(a.line, b.line, t),
       lineWidth: lerpDouble(a.lineWidth, b.lineWidth, t)!,
       isRimmed: b.isRimmed,

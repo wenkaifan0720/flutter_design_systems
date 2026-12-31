@@ -406,7 +406,7 @@ class PolariscopeCombobox<T extends Object> extends StatelessWidget {
         helperText: helperText,
         errorText: errorText,
         enabled: enabled,
-        onSubmitted: (_) => field.submit(),
+        onEditingComplete: field.submit,
         trailing: ListArrow(
           RawGlyph.expand,
           up: field.isOpen,

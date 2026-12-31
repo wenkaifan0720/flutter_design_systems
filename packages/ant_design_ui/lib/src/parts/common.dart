@@ -318,7 +318,9 @@ class _AntWordsState extends State<AntWords> {
       child: Builder(
         builder: (context) => IconTheme.merge(
           data: IconThemeData(
-            color: widget.icon ?? DefaultTextStyle.of(context).style.color,
+            color: widget.icon == null || widget.icon == widget.style.color
+                ? DefaultTextStyle.of(context).style.color
+                : widget.icon,
             size: widget.iconSize ?? widget.style.fontSize,
           ),
           child: widget.child,

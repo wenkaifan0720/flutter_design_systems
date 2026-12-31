@@ -679,6 +679,9 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
 /// The selected command runs after the palette was closed. [barrierBuilder]
 /// draws the barrier in place of [barrierColor].
 ///
+/// The palette fades in and out. [transitionBuilder] moves it in another way,
+/// such as glass, which can't be faded.
+///
 /// {@category Overlays & routes}
 Future<void> showRawCommandPalette({
   required BuildContext context,
@@ -688,6 +691,7 @@ Future<void> showRawCommandPalette({
   RawBarrierBuilder? barrierBuilder,
   String? barrierLabel,
   AlignmentGeometry alignment = const Alignment(0, -0.6),
+  RouteTransitionsBuilder? transitionBuilder,
 }) async {
   final chosen = await Navigator.of(context, rootNavigator: true).push(
     _PaletteRoute<RawCommand>(
@@ -699,8 +703,10 @@ Future<void> showRawCommandPalette({
       transitionDuration: rawReduceMotionOf(context)
           ? Duration.zero
           : const Duration(milliseconds: 150),
-      transitionBuilder: (context, animation, _, child) =>
-          FadeTransition(opacity: animation, child: child),
+      transitionBuilder:
+          transitionBuilder ??
+          (context, animation, _, child) =>
+              FadeTransition(opacity: animation, child: child),
       pageBuilder: (context, _, _) {
         final body = palette((c) => Navigator.of(context).pop(c));
         return RawAboveKeyboard(

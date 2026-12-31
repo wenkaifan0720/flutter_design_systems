@@ -1,5 +1,14 @@
 ## 5.11.0
 
+### Added
+
+- `PolariscopeTextField.onEditingComplete`, as in Flutter's `TextField`: with it the field keeps the focus after Enter.
+
+### Fixed
+
+- Enter in a `PolariscopeCombobox` or a `PolariscopeTagInput` chooses an option and leaves the focus in the field, so
+  that you can type the next one. The field lost the focus and the keyboard.
+
 ## 5.10.0
 
 ### Added

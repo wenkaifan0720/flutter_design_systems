@@ -585,8 +585,9 @@ class ComicDialogRoute<T> extends RawModalDialogRoute<T> {
   ) => child;
 }
 
-// A panel's way out, over once no more than [seen] of it is left. Nothing fades
-// here: until its spring had ended, the panel would stand there at full ink.
+// A panel's way out, over as soon as no more than [seen] of it is left. Nothing
+// fades here: while its spring swings past the end and back, the panel would
+// stand there at full ink.
 class _CutAway extends Simulation {
   _CutAway(this.way) : super(tolerance: way.tolerance);
 
@@ -595,16 +596,6 @@ class _CutAway extends Simulation {
   // Under half a pixel of a panel's pop or rise.
   static const double seen = .02;
 
-  // The time after which it stays within that: the spring swings back past it.
-  late final double _end = () {
-    const step = .004;
-    var last = 0.0;
-    for (var t = 0.0; t < 5 && !way.isDone(t); t += step) {
-      if (way.x(t).abs() > seen) last = t + step;
-    }
-    return last;
-  }();
-
   @override
   double x(double time) => way.x(time);
 
@@ -612,7 +603,7 @@ class _CutAway extends Simulation {
   double dx(double time) => way.dx(time);
 
   @override
-  bool isDone(double time) => time >= _end || way.isDone(time);
+  bool isDone(double time) => way.x(time) <= seen || way.isDone(time);
 
   // A toast, which the toaster takes away when its spring has ended.
   static Widget toast(Animation<double> animation, Widget child) =>

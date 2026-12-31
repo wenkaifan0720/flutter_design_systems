@@ -1,5 +1,5 @@
 // A panel's frost forms as it opens and melts as it closes: a menu, a
-// select's list, a dialog and a sheet grow their backdrop's blur from none to
+// select's list, a dialog, a sheet and the command palette grow their backdrop's blur from none to
 // their own and lay their tint and words at the same share, never an Opacity
 // over a blur (one there reads an empty layer). The grow stays. Under
 // FrostedMotion.still the frost stands whole from the first frame.
@@ -42,31 +42,34 @@ double _faceShare(WidgetTester t, Finder words) {
   return share;
 }
 
-/// Every blur on screen with an Opacity under 1 above it.
+/// Every blur on screen with an Opacity under 1 above it. The lighter patch of
+/// a highlighted row isn't one: it only changes colours.
 List<String> _fadedBlurs(WidgetTester t) {
   final out = <String>[];
-  void visit(RenderObject node) {
-    if (node is RenderBackdropFilter) {
-      var p = node.parent;
-      while (p != null) {
-        final o = p is RenderOpacity
-            ? p.opacity
-            : p is RenderAnimatedOpacity
-            ? p.opacity.value
-            : 1.0;
-        if (o < 1) out.add('$node under $p at $o');
-        p = p.parent;
-      }
+  for (final e in t.elementList(find.byType(BackdropFilter))) {
+    if (_sigma((e.widget as BackdropFilter).filter) == null) continue;
+    final node = e.renderObject;
+    var p = node?.parent;
+    while (p != null) {
+      final o = p is RenderOpacity
+          ? p.opacity
+          : p is RenderAnimatedOpacity
+          ? p.opacity.value
+          : 1.0;
+      if (o < 1) out.add('$node under $p at $o');
+      p = p.parent;
     }
-    node.visitChildren(visit);
   }
-
-  visit(t.binding.rootElement!.renderObject!);
   return out;
 }
 
-Future<void> _app(WidgetTester t, Widget home, {FrostedMotion? motion}) async {
-  t.view.physicalSize = const Size(390, 844);
+Future<void> _app(
+  WidgetTester t,
+  Widget home, {
+  FrostedMotion? motion,
+  Size size = const Size(390, 844),
+}) async {
+  t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
@@ -280,6 +283,57 @@ void main() {
       early: const Duration(milliseconds: 16),
       closeEarly: const Duration(milliseconds: 150),
     );
+  });
+
+  testWidgets('an action sheet in a wide window', (t) async {
+    await _app(
+      t,
+      Builder(
+        builder: (context) => FrostedButton(
+          onPressed: () => showFrostedActionSheet<String>(
+            context,
+            builder: (_) => const FrostedActionSheet<String>(
+              title: Text('File actions'),
+              actions: [FrostedActionSheetAction(Text('Pin'), value: 'pin')],
+            ),
+          ),
+          child: const Text('Open'),
+        ),
+      ),
+      size: const Size(1280, 800),
+    );
+    await _formsAndMelts(
+      t,
+      open: () => t.tap(find.text('Open')),
+      panel: () => find.byType(FrostedActionSheet<String>),
+      words: () => find.text('Pin'),
+      early: const Duration(milliseconds: 40),
+    );
+    expect(find.text('Pin'), findsNothing);
+  });
+
+  testWidgets('the command palette', (t) async {
+    await _app(
+      t,
+      Builder(
+        builder: (context) => FrostedButton(
+          onPressed: () => FrostedCommand.show(
+            context,
+            commands: const [RawCommand(label: 'Review note')],
+          ),
+          child: const Text('Open'),
+        ),
+      ),
+      size: const Size(1280, 800),
+    );
+    await _formsAndMelts(
+      t,
+      open: () => t.tap(find.text('Open')),
+      panel: () => find.byType(FrostedPanel),
+      words: () => find.text('Review note'),
+      early: const Duration(milliseconds: 40),
+    );
+    expect(find.text('Review note'), findsNothing);
   });
 
   testWidgets('a popover', (t) async {
