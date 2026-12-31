@@ -568,45 +568,30 @@ class _RenderArriving extends RenderParagraph {
     ];
   }
 
-  // The whole plane round [holes], in upright boxes. Only those with letters in
-  // them that have arrived.
-  List<Rect> _round(List<Rect> holes) {
-    var parts = [Rect.largest];
-    for (final hole in holes) {
-      parts = [
-        for (final part in parts)
-          if (!part.overlaps(hole))
-            part
-          else
-            for (final piece in [
-              Rect.fromLTRB(part.left, part.top, part.right, hole.top),
-              part.intersect(
-                Rect.fromLTRB(part.left, hole.top, hole.left, hole.bottom),
-              ),
-              part.intersect(
-                Rect.fromLTRB(hole.right, hole.top, part.right, hole.bottom),
-              ),
-              Rect.fromLTRB(part.left, hole.bottom, part.right, part.bottom),
-            ])
-              if (!piece.isEmpty) piece,
-      ];
+  // The whole plane round [holes], in upright boxes: what has arrived may draw
+  // beyond its own place, as a shadow does. A line takes one box more than it has
+  // holes, which are as tall as the line; those that touch are one.
+  static List<Rect> _round(Iterable<Rect> holes) {
+    const all = Rect.largest;
+    final parts = <Rect>[],
+        rest = [...holes.where((hole) => !hole.isEmpty)]
+          ..sort((a, b) => a.top.compareTo(b.top));
+    var y = all.top;
+    while (rest.isNotEmpty) {
+      final line = [...rest.takeWhile((hole) => hole.top < rest.first.top + .5)]
+        ..sort((a, b) => a.left.compareTo(b.left));
+      rest.removeRange(0, line.length);
+      final top = math.max(y, line.first.top), bottom = line.first.bottom;
+      if (top > y) parts.add(Rect.fromLTRB(all.left, y, all.right, top));
+      var x = all.left;
+      for (final hole in line) {
+        if (hole.left > x) parts.add(Rect.fromLTRB(x, top, hole.left, bottom));
+        x = math.max(x, hole.right);
+      }
+      parts.add(Rect.fromLTRB(x, top, all.right, bottom));
+      y = bottom;
     }
-    final standing = <Rect>[];
-    void stands(int from, int to) {
-      if (from >= to) return;
-      standing.addAll(_boxesOf(from, to).map((box) => box.toRect()));
-    }
-
-    var from = 0;
-    for (final w in arrivals.words) {
-      stands(from, w.start);
-      from = w.end;
-    }
-    stands(from, _plain.length);
-    return [
-      for (final part in parts)
-        if (standing.any(part.overlaps)) part,
-    ];
+    return parts..add(Rect.fromLTRB(all.left, y, all.right, all.bottom));
   }
 
   @override

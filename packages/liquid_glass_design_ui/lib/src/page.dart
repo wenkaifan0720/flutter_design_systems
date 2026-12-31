@@ -1,3 +1,4 @@
+import 'dart:async' show scheduleMicrotask;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -349,12 +350,30 @@ ui.Image _sceneImage(ui.Scene scene, int w, int h) {
 
 /// An engine layer that one of the package's layers begins for a single frame, and doesn't keep as Flutter's layers keep theirs.
 extension OneFrame on ui.EngineLayer {
+  // Those of the last capture, and whether that still goes on.
+  static final _captured = <ui.EngineLayer>[];
+  static var _captures = false;
+
   /// Frees it once the next frame is drawn: until then this one can still be on its way to the screen.
   ///
   /// On the web a layer keeps the pictures in it until it is freed. Where nobody frees it the browser does, whenever it comes to it, and with
   /// Flutter 3.50 never: each frame of a page that scrolls would stay in memory.
+  ///
+  /// What is captured while nothing moves, as an app does to share a picture of its page, has no next frame: it is freed as the next capture
+  /// begins.
   void forOneFrame() {
     final frames = SchedulerBinding.instance;
+    if (frames.schedulerPhase == SchedulerPhase.idle) {
+      if (!_captures) {
+        _captures = true;
+        scheduleMicrotask(() => _captures = false);
+        for (final layer in _captured) {
+          layer.dispose();
+        }
+        _captured.clear();
+      }
+      return _captured.add(this);
+    }
     frames.addPostFrameCallback(
       (_) => frames.addPostFrameCallback((_) => dispose()),
     );

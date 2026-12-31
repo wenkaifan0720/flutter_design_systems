@@ -220,4 +220,83 @@ void main() {
       expect(left, isEmpty, reason: 'of ${before.length}');
     },
   );
+
+  // An app that shares pictures of its page draws no frame for them.
+  testWidgets(
+    'captures while nothing moves keep the layers of the last alone',
+    (t) async {
+      await ready(t);
+      const page = Key('page');
+      await t.pumpWidget(
+        GlassApp(
+          home: RepaintBoundary(
+            key: page,
+            child: GlassScope(
+              child: Column(
+                children: [
+                  const SizedBox(
+                    width: double.infinity,
+                    height: 80,
+                    child: MediaQuery(
+                      data: MediaQueryData(padding: EdgeInsets.only(left: 60)),
+                      child: GlassBackgroundExtension(
+                        child: ColoredBox(color: Color(0xFF2E7D32)),
+                      ),
+                    ),
+                  ),
+                  Transform.rotate(
+                    angle: .1,
+                    child: const GlassGroup(
+                      child: Row(
+                        children: [
+                          Glass(child: Text('One')),
+                          Glass(child: Text('Two')),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(t.binding.hasScheduledFrame, isFalse);
+      // ignore: invalid_use_of_protected_member
+      final layer = t.renderObject(find.byKey(page)).layer!;
+      // Each capture's layers that Flutter's own don't keep.
+      Future<List<ui.EngineLayer>> capture() async {
+        final begun = <ui.EngineLayer>[];
+        layer.buildScene(noting(begun)).dispose();
+        await null;
+        final kept = {
+          for (final layer in t.layers)
+            // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+            layer.engineLayer,
+        };
+        return [
+          for (final layer in begun)
+            if (!kept.contains(layer)) layer,
+        ];
+      }
+
+      bool freed(ui.EngineLayer layer) {
+        try {
+          layer.dispose();
+          return false;
+        } on AssertionError {
+          return true;
+        }
+      }
+
+      final all = [for (var i = 0; i < 5; i++) await capture()];
+      expect(t.binding.hasScheduledFrame, isFalse);
+      // The last may still be read, however late.
+      expect(all.last, isNotEmpty);
+      for (final (i, layers) in all.indexed) {
+        expect(layers.map(freed), everyElement(i < 4), reason: 'capture $i');
+      }
+    },
+  );
 }
