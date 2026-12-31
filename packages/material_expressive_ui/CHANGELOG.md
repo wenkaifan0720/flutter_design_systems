@@ -23,6 +23,8 @@
   opened it gets the focus, so that Tab goes on from there.
 - A screen reader gets the actions of an `ExpressiveSwipeActions` and an `ExpressiveSwipeToDismiss` on the row itself.
 - Down opens the menu of an `ExpressiveSplitButton`.
+- The arrow keys and Enter choose in the menu of a text field that the Menu key opened, and the entry they are at has the
+  focus ring.
 - In an `ExpressiveFloatingToolbar` the keyboard reaches the button after a search field, a slider or a segmented
   control: Tab goes on to it. Before, it left the toolbar.
 - In `ExpressiveDatePicker` and `ExpressiveDateRangePicker` you typed the month first in every language, so a German

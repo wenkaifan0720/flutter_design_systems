@@ -17,6 +17,8 @@
 - Page Up and Page Down move a `MinimalSlider` by a larger step.
 - A screen reader gets the actions of a `MinimalSwipeActions` on the row itself.
 - In a menu, letters typed quickly spell the start of an item.
+- The arrow keys and Enter choose in the menu of a text field that the Menu key opened, and the item they are at is
+  highlighted.
 - In a `MinimalToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab
   goes on to it. Before, it left the toolbar.
 - In Chinese, Japanese and Korean a screen reader said a count such as "4 of 5" as a place, "the 4th of 5".
