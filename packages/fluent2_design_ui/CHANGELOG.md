@@ -15,6 +15,8 @@
 - In a menu and a dropdown, letters that spell nothing start over from the last one.
 - In a `RawToolbar` of ui_core the keyboard reaches the control after a `Fluent2Slider` or a `Fluent2SegmentedButton`:
   Tab goes on to it. Before, it left the toolbar.
+- The arrow of a `Fluent2Combobox` and a `Fluent2MultiSelect` opens the list again after Escape closed it. It took the
+  focus out of the field.
 
 ## 5.10.0
 
