@@ -14,6 +14,8 @@
   `RawWidgetsLocalizations.delegates`, and texts you give yourself still come first. It needs ui_core 3.24.0.
 - With `FrostedScaffold.maxWidth` the page is in the middle of the space beside a sidebar. It was at the sidebar, with
   the empty space all on the other side.
+- Tab closes an open `FrostedMenu` or a `FrostedSelect` and goes on to the next control, and Shift+Tab goes back to the
+  button that opened it. Tab went round in the menu before.
 
 ### Fixed
 

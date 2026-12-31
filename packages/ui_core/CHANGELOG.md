@@ -36,6 +36,9 @@
   you draw it. Letting go past the middle turns the switch, and so does a throw. In right to left it goes the other way.
 - `RawReadingOrderTraversalPolicy` is the order for Tab in an app: through a page to its end, and then to its footer. With
   Flutter's own, Tab goes from the last field in view to the footer, before the fields that are scrolled away.
+- `RawMenuRoute` lets Tab leave a menu that you show with a route of your own: it closes the menu and goes on to the
+  control after the button that opened it, and Shift+Tab goes back to that button. The menus of a `RawPopover` do this
+  already.
 
 ### Changed
 

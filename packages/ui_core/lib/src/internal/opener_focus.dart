@@ -26,6 +26,18 @@ abstract final class RawOpenerFocus {
     _pressed[scope] = node;
   }
 
+  /// The button on [page] that was pressed last, if it is still there and takes
+  /// the focus.
+  static FocusNode? lastPressed(FocusScopeNode page) {
+    final node = _pressed[page];
+    return node != null &&
+            node.context?.mounted == true &&
+            node.canRequestFocus &&
+            identical(node.enclosingScope, page)
+        ? node
+        : null;
+  }
+
   /// Hears a key, before the widget with the focus does.
   static void key(KeyEvent event) {
     if (event is! KeyDownEvent) return;
@@ -49,13 +61,8 @@ abstract final class RawOpenerFocus {
         _escaped.contains(page)) {
       return;
     }
-    final node = _pressed[page];
-    if (node == null ||
-        node.context?.mounted != true ||
-        !node.canRequestFocus ||
-        !identical(node.enclosingScope, page)) {
-      return;
-    }
+    final node = lastPressed(page);
+    if (node == null) return;
     _escaped = const {};
     RawQuietFocus.restore(node);
   }

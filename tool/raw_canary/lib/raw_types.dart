@@ -219,6 +219,7 @@ const List<Type> rawTypes = [
   RawMenuEntry,
   RawMenuItemBuilder,
   RawMenuLevel,
+  RawMenuRoute,
   RawMenuRow,
   RawMeter,
   RawMeterBuilder,

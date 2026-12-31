@@ -1088,7 +1088,7 @@ class _MenuKeysState<T> extends State<_MenuKeys<T>> {
 
 /// The route of a menu, which a press outside or Escape closes. It doesn't
 /// cover the page with a colour.
-class _MenuRoute<T> extends PopupRoute<T> {
+class _MenuRoute<T> extends PopupRoute<T> with RawMenuRoute<T> {
   _MenuRoute({
     required this.duration,
     required this.reverseDuration,

@@ -9,6 +9,8 @@
 - All texts of Minimal are now in the 30 languages of ui_core, such as "Send message", "Drop files here" and the names
   of the priorities. Some of them were in English in every language. An app needs nothing but
   `RawWidgetsLocalizations.delegates`, and texts you give yourself still come first. It needs ui_core 3.24.0.
+- Tab closes an open `MinimalMenu` or a `MinimalSelect` and goes on to the next control, and Shift+Tab goes back to the
+  button that opened it. Tab went round in the menu before.
 
 ### Fixed
 
