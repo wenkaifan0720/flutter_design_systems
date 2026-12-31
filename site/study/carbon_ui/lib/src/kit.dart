@@ -1651,14 +1651,6 @@ class _CarbonKit extends StudioKit {
                 : RawStatTrend.down,
             // One line under every figure.
             comparison: figure.change == 0 ? figure.note : figure.beside,
-            // The narrowest phones have room for all of them at one size.
-            style: MediaQuery.sizeOf(context).width < 390
-                ? CarbonStyle(
-                    textStyle: WidgetStatePropertyAll(
-                      context.type.heading04.copyWith(fontSize: 24),
-                    ),
-                  )
-                : null,
           ),
       ],
     );
