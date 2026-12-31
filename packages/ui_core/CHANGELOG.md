@@ -1,5 +1,18 @@
 ## 3.25.0
 
+### Added
+
+- `RawPressAction` is the action for a control that you build with a `FocusableActionDetector` of your own: Space or
+  Enter presses it once, however long the key is held.
+- `RawStepButtons` round the plus and the minus of a stepper lets them go on while the key is held.
+
+### Fixed
+
+- Space or Enter held down presses a `RawButton` once, as in an app on a Mac. It pressed it again with each repeat of
+  the key, so that a form could be sent ten times. The same goes for a day of a `RawCalendarDatePicker`, a node of a
+  `RawTree`, a row of a `RawDataTable` and Enter in a `RawDateField`. A key that is still down as a dialog opens doesn't
+  press the dialog's button either. The arrow keys go on while they are held, as before.
+
 ## 3.24.0
 
 ### Added

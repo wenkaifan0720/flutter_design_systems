@@ -755,7 +755,9 @@ class _RawDataTableState<R> extends State<RawDataTable<R>> {
         HardwareKeyboard.instance.isShiftPressed &&
         widget.selectable &&
         _current < rows.length) {
-      _press(rows[_current], _current, extend: true);
+      if (event is KeyDownEvent) {
+        _press(rows[_current], _current, extend: true);
+      }
     } else if ((key == LogicalKeyboardKey.arrowRight ||
             key == LogicalKeyboardKey.arrowLeft) &&
         _current < rows.length &&
@@ -835,7 +837,10 @@ class _RawDataTableState<R> extends State<RawDataTable<R>> {
           ? RawButtonRole.button
           : RawButtonRole.none,
       shortcuts: activate != null && widget.selectable
-          ? const {SingleActivator(LogicalKeyboardKey.enter): _OpenRowIntent()}
+          ? const {
+              SingleActivator(LogicalKeyboardKey.enter, includeRepeats: false):
+                  _OpenRowIntent(),
+            }
           : null,
       actions: activate != null && widget.selectable
           ? {

@@ -385,13 +385,14 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>> {
         _focus(parent);
       }
     } else if (key == LogicalKeyboardKey.enter) {
+      if (event is! KeyDownEvent) return KeyEventResult.handled;
       if (widget.onActivate != null) {
         widget.onActivate!(node);
       } else {
         c.toggle(node);
       }
     } else if (key == LogicalKeyboardKey.space) {
-      c.select(node);
+      if (event is KeyDownEvent) c.select(node);
     } else if (event.character == '*') {
       final parent = row.parent;
       final siblings = parent == null ? c.roots : c.childrenOf(parent);

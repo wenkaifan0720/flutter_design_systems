@@ -1,4 +1,4 @@
-/// Ignores a key that was already down when something opened. Inside ui_core;
+/// Tells the press of a key from its repeats while it is held. Inside ui_core;
 /// not exported.
 library;
 
@@ -14,6 +14,28 @@ class RawHeldKey {
     LogicalKeyboardKey.select,
     LogicalKeyboardKey.gameButtonA,
   };
+
+  // The key that is only still down, in the event that is dealt with now.
+  static LogicalKeyboardKey? _repeating;
+
+  static bool _hear(KeyEvent event) {
+    _repeating = event is KeyRepeatEvent && _presses.contains(event.logicalKey)
+        ? event.logicalKey
+        : null;
+    return false;
+  }
+
+  /// Hears the keys from now on, before what has the focus does. A control that
+  /// asks for [repeats] calls it first; once is enough, more does no harm.
+  static void listen() => HardwareKeyboard.instance
+    ..removeHandler(_hear)
+    ..addHandler(_hear);
+
+  /// Whether what is asked for now comes from Enter, Space or another key that
+  /// presses buttons, and that key is only still down.
+  static bool get repeats =>
+      _repeating != null &&
+      HardwareKeyboard.instance.logicalKeysPressed.contains(_repeating);
 
   final Set<LogicalKeyboardKey> _down = {};
 
