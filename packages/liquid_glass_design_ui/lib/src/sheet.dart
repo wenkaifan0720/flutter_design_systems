@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/foundation.dart'
-    show defaultTargetPlatform, kIsWeb, listEquals;
+    show defaultTargetPlatform, internal, kIsWeb, listEquals;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -1032,7 +1032,34 @@ class GlassSheet extends StatefulWidget {
          undimmedUpTo == null || heights != null,
          'undimmedUpTo is one of heights',
        ),
-       assert(height == null || heights != null, 'height is one of heights');
+       assert(height == null || heights != null, 'height is one of heights'),
+       sideWidth = null;
+
+  /// The same, as high as [content] wants to be, with what only this package's own parts set.
+  @internal
+  const GlassSheet.internal({
+    super.key,
+    required this.open,
+    this.onOpenChanged,
+    this.kind = GlassKind.regular,
+    this.brightness,
+    this.semanticLabel,
+    required this.sideWidth,
+    required this.content,
+    required this.child,
+  }) : from = null,
+       shape = null,
+       touch = const GlassTouch(),
+       margin = 8,
+       cardSize = const Size(580, 660),
+       barrierColor = null,
+       heights = null,
+       height = null,
+       onHeightChanged = null,
+       undimmedUpTo = null,
+       dismissible = true,
+       grabber = null,
+       grouped = false;
 
   /// Whether it is there. It comes and goes by itself when this changes.
   final bool open;
@@ -1105,6 +1132,11 @@ class GlassSheet extends StatefulWidget {
   /// Whether what lies on it is an inset grouped list, [GlassListSection]s as a SwiftUI Form's: at the full height of the room, where it is
   /// opaque, it is then the grouped page colour under the cards rather than white, as Apple's sheet is under a Form.
   final bool grouped;
+
+  /// How wide it is on a phone on its side, in the middle and from the top of the screen to its foot, as the sheet of iOS's colour picker. It
+  /// covers the screen there when null.
+  @internal
+  final double? sideWidth;
 
   /// What lies on it. It is as wide as the sheet, which is as high as this wants to be, up to the room there is, and ends at an on-screen
   /// keyboard. Put a form or a longer list in a [GlassList], which scrolls there and goes on under the keyboard. While the sheet is open, a tap
@@ -1376,7 +1408,7 @@ class _GlassSheetState extends State<GlassSheet>
     final room =
         (overlayOver(context).context.findRenderObject()! as RenderBox).size;
     if (room.width > widget.cardSize.width + 2 * widget.margin) return true;
-    final covers = room.height < _low && room.width > room.height,
+    final covers = onItsSide(room),
         lowest = widget.heights?.reduce(math.min) ?? 0;
     return !covers && (widget.height ?? lowest) != 1;
   }
@@ -1927,10 +1959,15 @@ class _GlassSheetState extends State<GlassSheet>
                             // On a phone on its side Apple's covers the screen, whatever heights it has: a page of its own, with no
                             // grabber and no corners.
                             final desk = GlassSizes.isDesktopOf(context),
-                                cover =
-                                    room.maxHeight < _low &&
-                                    room.maxWidth > room.maxHeight &&
-                                    !desk,
+                                cover = !desk && onItsSide(room.biggest),
+                                    // As wide as that, where it doesn't cover all of it.
+                                    side =
+                                    cover &&
+                                        (widget.sideWidth ?? double.infinity) <
+                                            room.maxWidth
+                                    ? widget.sideWidth
+                                    : null,
+                                whole = cover && side == null,
                                 heights = cover
                                     ? const [1.0]
                                     : _heightsOn(desk: desk),
@@ -1958,7 +1995,7 @@ class _GlassSheetState extends State<GlassSheet>
                                 ? (several ? math.max(keys - foot, 0.0) : 0.0)
                                 : math.max(keys - margin, 0.0);
                             _motion
-                              ..across = room.maxWidth
+                              ..across = side ?? room.maxWidth
                               ..aside = card || cover || desk ? 0 : margin
                               ..sinks = !cover && !desk
                               ..veil = widget.barrierColor == null
@@ -1988,6 +2025,7 @@ class _GlassSheetState extends State<GlassSheet>
                                 heights: heights,
                                 margin: margin,
                                 card: card ? widget.cardSize : null,
+                                side: side,
                                 top: cover ? 0 : safe.top,
                                 reach: cover
                                     ? 0
@@ -2009,8 +2047,13 @@ class _GlassSheetState extends State<GlassSheet>
                                         _passage,
                                       ]),
                                       builder: (context, child) {
-                                        final rests = cover
+                                        final rests = whole
                                                 ? const GlassShape.rounded(0)
+                                                : side != null
+                                                ? const GlassShape.rounded(
+                                                    37,
+                                                    bottom: 0,
+                                                  )
                                                 : alone(widget.shape) ??
                                                       (card
                                                           ? const GlassShape.rounded(
@@ -2025,13 +2068,15 @@ class _GlassSheetState extends State<GlassSheet>
                                               context,
                                             );
                                         _motion.shape = shape;
-                                        final ground = _Opaque(
-                                          _motion,
-                                          shape,
-                                          look.dark,
-                                          card: card,
-                                          grouped: widget.grouped,
-                                        );
+                                        // One in the middle of the screen, a page beside it, is a card too.
+                                        final apart = card || side != null,
+                                            ground = _Opaque(
+                                              _motion,
+                                              shape,
+                                              look.dark,
+                                              card: apart,
+                                              grouped: widget.grouped,
+                                            );
                                         final pane = GlassPane(
                                           look: look,
                                           shape: shape,
@@ -2064,7 +2109,7 @@ class _GlassSheetState extends State<GlassSheet>
                                                 words: fades ? page : 1.0,
                                               ),
                                             // An opaque card on an iPad has no rim and no shadow of glass: they go as the last of the glass does.
-                                            _ when card && !desk => (
+                                            _ when apart && !desk => (
                                               glass: ((1 - _motion.opaque) * 10)
                                                   .clamp(0.0, 1.0),
                                               words: 1.0,
@@ -2097,7 +2142,7 @@ class _GlassSheetState extends State<GlassSheet>
                                             ),
                                           ),
                                         );
-                                        return card
+                                        return apart
                                             ? CustomPaint(
                                                 painter: _Lifted(
                                                   _motion,
@@ -2204,14 +2249,14 @@ class _GlassSheetState extends State<GlassSheet>
                                                                 motion: _motion,
                                                                 child: Presented(
                                                                   child: SafeArea(
-                                                                    left: cover,
+                                                                    left: whole,
                                                                     right:
-                                                                        cover,
+                                                                        whole,
                                                                     top: false,
                                                                     bottom:
                                                                         false,
                                                                     minimum: EdgeInsets.only(
-                                                                      top: cover
+                                                                      top: whole
                                                                           ? _coverTop
                                                                           : 0,
                                                                     ),
@@ -2639,6 +2684,10 @@ const _greyLight = Color.fromRGBO(171, 171, 171, .6),
 // far under the top, its bar's buttons 24 down, 10 more than on a sheet.
 const _low = 480.0, _coverTop = 10.0;
 
+/// Whether a screen of this size is that of a phone on its side.
+bool onItsSide(Size screen) =>
+    screen.height < _low && screen.width > screen.height;
+
 class _Place extends SingleChildRenderObjectWidget {
   const _Place({
     required this.motion,
@@ -2647,6 +2696,7 @@ class _Place extends SingleChildRenderObjectWidget {
     required this.heights,
     required this.margin,
     required this.card,
+    required this.side,
     required this.top,
     required this.reach,
     required this.below,
@@ -2665,6 +2715,8 @@ class _Place extends SingleChildRenderObjectWidget {
   // a keyboard under one along the bottom is; reach: how far from the top of the screen one along the bottom is at the full height.
   final double margin, top, reach, below, foot, lift;
   final Size? card; // the room of a card, or null along the bottom
+  final double?
+  side; // how wide one as high as a phone's screen is, if not as wide
   final bool still; // nothing may move
   final bool
   centred; // a card stands in the middle of the window, whatever its height
@@ -2685,6 +2737,7 @@ class _Place extends SingleChildRenderObjectWidget {
           centred: centred,
         )
         .._heights = heights
+        .._side = side
         .._passage = passage;
 
   @override
@@ -2702,6 +2755,7 @@ class _Place extends SingleChildRenderObjectWidget {
           still: still,
           centred: centred,
         )
+        ..side = side
         .._passage = passage;
 }
 
@@ -2846,6 +2900,13 @@ class _RenderPlace extends RenderShiftedBox {
   Size? _card;
   List<double>? _heights;
   Passage? _passage;
+
+  double? _side;
+  set side(double? value) {
+    if (value == _side) return;
+    _side = value;
+    markNeedsLayout();
+  }
 
   // Lays the sheet out in [box] and puts it where [at] says. On its way out of what asked for it and back it is where that has come, and what
   // lies on it is laid out for its place.
@@ -3087,7 +3148,8 @@ class _RenderPlace extends RenderShiftedBox {
   // up to [_reach] once it has come out to the sides (the safe area's top, over the page's bar). A share is one of the room between that and
   // the safe area at the foot, which lies under it besides, as under one in points (Apple's .fraction(0.3) on an iPhone Air: 243 of 810).
   void _layoutAt(List<double> heights) {
-    final all = size,
+    final all = Size(_side ?? size.width, size.height),
+        start = (size.width - all.width) / 2,
         room = math.max(all.height - 2 * _margin - _top, 0.0),
         w = math.max(all.width - 2 * _margin, 0.0),
         under = _foot > _margin ? _foot : 0.0,
@@ -3122,7 +3184,7 @@ class _RenderPlace extends RenderShiftedBox {
     _lay(
       BoxConstraints.tightFor(width: w + 2 * out, height: high),
       (_) => Offset(
-        (all.width - w) / 2 - out,
+        start + (all.width - w) / 2 - out,
         all.height - _margin + out - high + math.max(down - lowest, 0),
       ),
     );

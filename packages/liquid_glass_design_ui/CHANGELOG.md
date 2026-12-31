@@ -44,6 +44,8 @@
   goes along, as a row in a list does. A right click, Shift+F10 and the menu key open it too, and a screen reader has an action for each row.
 - **A list's row that is lifted by its `GlassContextMenu` takes the colour of its card along.** Its words lay on the dim alone.
 - **The colour picker's sheet leaves room under its swatch in a browser too.** Without a safe area the sheet's round corner cut it.
+- **On a phone held sideways a `GlassColorWell` opens a sheet with the picker in two columns**, as on an iPhone, and keeps it open as the phone is
+  turned. It opened a popover of which half could be seen.
 - **New: `GlassSegmentedControl.disabledChildren`**, the segments nobody can choose now. They are grey, and a finger slides past them.
 - **A page goes on when the finger has stood still for a moment before it lifts**, up to .13 s, and as far as without that. It stopped dead
   after .04 s, which a browser on a busy phone often takes between the last move and the lift.
