@@ -103,6 +103,10 @@ class UnfoldMotion extends Passage {
   final _w = Run(points: true), _h = Run(points: true), _x = Run(), _y = Run();
   double _hAt = 0;
 
+  // How early in coming out it turned round, 1 while it was a drop still, 0 once it was all but open; and its height as such a drop's.
+  double _early = 0;
+  final _hDrop = Run(points: true);
+
   @override
   bool get asked => _asked;
 
@@ -131,6 +135,15 @@ class UnfoldMotion extends Passage {
   static final _wBack = spring(432, .01),
       _xBack = spring(521, .3),
       _yBack = spring(426, .271);
+
+  // A drop that turns round goes on as one, all of it on the same spring.
+  static const _dropBack = 250.0;
+  static SpringDescription _soft(SpringDescription of, double early) =>
+      SpringDescription(
+        mass: 1,
+        stiffness: of.stiffness + (_dropBack - of.stiffness) * early,
+        damping: of.damping + (2 * math.sqrt(_dropBack) - of.damping) * early,
+      );
 
   // A sheet's way back, for which it heads past the size of the glass it goes into: that much less than its own in width and in height.
   static final _wHome = spring(450, 0),
@@ -347,20 +360,35 @@ class UnfoldMotion extends Passage {
       _y.go(1, _yOut, null, push: _fresh ? 28.6 * _reach(way, 102) / way : 0);
     } else {
       _hAt = _h.x;
+      _early = sheet || _was == null
+          ? 0
+          : 1 -
+                _smooth(
+                  (math.min(
+                            _w.x / math.max(_to.width, 1),
+                            _h.x / math.max(_to.height, 1),
+                          ) -
+                          .6) /
+                      .35,
+                );
+      _hDrop
+        ..put(_h.x)
+        ..v = _h.v
+        ..go(.83 * _from.height, _soft(_wBack, 1), null);
       if (sheet) {
         _w.go(_from.width - _less.width, _wHome, null);
         _h.go(_from.height - _less.height, _hHome, null);
       } else {
-        _w.go(.27 * _from.width, _wBack, null);
+        _w.go(.27 * _from.width, _soft(_wBack, _early), null);
       }
-      _x.go(0, sheet ? _xHome : _xBack, null);
+      _x.go(0, sheet ? _xHome : _soft(_xBack, _early), null);
       // First it starts back.
       final push = sheet ? 6.4 * _reach(way, 220) : 25.4 * _reach(way, 66);
       _y.go(
         0,
-        sheet ? _yHome : _yBack,
+        sheet ? _yHome : _soft(_yBack, _early),
         null,
-        push: push / way * _y.x.clamp(0.0, 1.0),
+        push: (1 - _early) * push / way * _y.x.clamp(0.0, 1.0),
       );
     }
   }
@@ -421,17 +449,18 @@ class UnfoldMotion extends Passage {
       // What is more than a low piece goes first.
       final end = .83 * _from.height,
           low = math.min(1.516 * _hAt, 146.0),
-          z = 21.3 * _t;
-      _h.put(
-        end +
-            (low - end) *
-                (1 +
-                    math.cos(
-                      math.pi * ((_t - .0075) / _back).clamp(0.0, 1.0),
-                    )) /
-                2 +
-            (_hAt - low) * (1 + z) * math.exp(-z),
-      );
+          z = 21.3 * _t,
+          open =
+              end +
+              (low - end) *
+                  (1 +
+                      math.cos(
+                        math.pi * ((_t - .0075) / _back).clamp(0.0, 1.0),
+                      )) /
+                  2 +
+              (_hAt - low) * (1 + z) * math.exp(-z);
+      _hDrop.step(late);
+      _h.put(open + (_hDrop.x - open) * _early);
     }
     return busy;
   }
@@ -586,12 +615,21 @@ class UnfoldMotion extends Passage {
                   (.86 + .14 * _smooth((_t - .05) / .07)) * short,
                   1.5 * end,
                 );
-      now = round + (math.min(end, short) - round) * (1 + z) * math.exp(-z);
+      final open =
+          round + (math.min(end, short) - round) * (1 + z) * math.exp(-z);
+      now = open + (short - open) * _early;
     }
-    return _radius = math.min(_mixed(now, (was) => was.radius), short);
+    // What is still round when it turns is round as it goes on, too, larger for a moment.
+    _radius = math.min(
+      _mixed(now, (was) => sheet ? was.radius : was.round * short),
+      short,
+    );
+    _round = _radius / math.max(short, .5);
+    return _radius;
   }
 
-  double _radius = 0;
+  // As it was drawn last, and as a share of the roundest it can be.
+  double _radius = 0, _round = 1;
 
   /// Over how much of their depth the two pieces run into each other.
   double get melt => _open ? 24 : 26 - 14 * _smooth((_t - .14) / .07);
@@ -657,12 +695,16 @@ class UnfoldMotion extends Passage {
     if (sheet) return _sheetWords;
     final t = _out;
     if (!_open) {
+      final was = _was?.words ?? _plain;
       return (
         // They get lower with the glass, and larger as if it came closer.
         // Before it has been out at all it has no height to get lower from.
-        scale: (_hAt == 0 ? 1 : _h.x / _hAt) * (1 + .4 * _smooth(_t / .08)),
-        blur: 42 * _t,
-        share: 1 - _smooth(_t / .1),
+        scale:
+            was.scale *
+            (_hAt == 0 ? 1 : _h.x / _hAt) *
+            (1 + .4 * _smooth(_t / .08)),
+        blur: was.blur + 42 * _t,
+        share: was.share * (1 - _smooth(_t / .1)),
         bend: 3 * _smooth(_t / .05),
         over: 21,
         shift: Offset.zero,
@@ -753,11 +795,12 @@ class _Looks {
       source = of.source,
       shrink = of._shrink,
       own = of.own,
-      radius = of._radius;
+      radius = of._radius,
+      round = of._round;
 
   final GlassDrop light, dark;
   final WordsLook words, sourceWords;
-  final double source, shrink, own, radius;
+  final double source, shrink, own, radius, round;
 }
 
 /// A piece of glass that opens out of another one and goes back into it, as a menu does from its button.

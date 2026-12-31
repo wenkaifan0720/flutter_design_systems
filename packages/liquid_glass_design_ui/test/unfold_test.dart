@@ -211,6 +211,39 @@ void main() {
     });
   }
 
+  testWidgets('turned round while it is a drop still, it goes back as one', (
+    t,
+  ) async {
+    await t.pumpWidget(page(open: false));
+    await t.pumpWidget(page(open: true));
+    const beat = Duration(milliseconds: 16);
+    while ((drop(t)?.width ?? 0) < 60) {
+      await t.pump(beat);
+    }
+    await t.pumpWidget(page(open: false));
+    final motion = t.widget<UnfoldStage>(find.byType(UnfoldStage)).motion,
+        from = t.getRect(find.byKey(button));
+    // It sets off a little after it is asked to.
+    await t.pump(const Duration(milliseconds: 64));
+    var share = motion.words.share, most = 0.0;
+    while (find.byKey(menu).evaluate().isNotEmpty) {
+      final now = motion.rect;
+      if (now.width > from.width) {
+        expect(motion.radius(34), greaterThan(now.shortestSide / 2 * .97));
+        expect(now.width / now.height, inInclusiveRange(.7, 1.45));
+        // It doesn't leave the button.
+        expect(now.inflate(4).overlaps(from), isTrue);
+        most = math.max(most, now.width);
+      }
+      expect(motion.words.share, lessThan(share + .01));
+      share = motion.words.share;
+      await t.pump(beat);
+    }
+    expect(most, lessThan(200));
+    await t.pumpAndSettle();
+    expect(t.getRect(find.byKey(button)), from);
+  });
+
   testWidgets('a second tap on the button, while it closes, opens it again', (
     t,
   ) async {
