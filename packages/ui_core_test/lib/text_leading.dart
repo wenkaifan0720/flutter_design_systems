@@ -1,12 +1,9 @@
 /// A check that the texts of a design system stand at the same height each time.
 ///
-/// Flutter's text engine keeps the layout of a text for the next one with the
-/// same words, font, size and line height. It doesn't look at the
-/// [TextStyle.leadingDistribution]: where one text has
-/// [TextLeadingDistribution.even] and the other hasn't, the words that come
-/// second stand up to a pixel or more too high or too low. Which ones do depends
-/// on what was shown first. So a design system sets one distribution,
-/// [TextLeadingDistribution.even], for all its texts: in its text theme and in
+/// Flutter keeps the layout of a text for the next equal one, but doesn't look
+/// at its [TextStyle.leadingDistribution]. If the two differ in that, the second
+/// stands a pixel or more too high or too low. So a design system sets
+/// [TextLeadingDistribution.even] for all its texts: in its text theme and in
 /// every other [TextStyle] with a height.
 ///
 /// ```dart
@@ -102,10 +99,8 @@ class TextLeadings {
 ///
 /// - Every [TextStyle] with a `height` in the code under [lib] says its
 ///   `leadingDistribution`.
-/// - An app's own text with a height gets [TextLeadingDistribution.even], and the
-///   same words stand at the same height whichever is shown first. This is
-///   measured in a picture, as Flutter draws letters on a whole pixel and not
-///   on the baseline it reports.
+/// - An app's own text with a height gets [TextLeadingDistribution.even] and
+///   stands as high as the design system's, whichever is shown first.
 /// - A text field is as high without a hint as with one.
 ///
 /// [app] puts a home page in the design system's app. [field] builds a text
