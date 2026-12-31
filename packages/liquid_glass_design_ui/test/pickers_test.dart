@@ -1406,7 +1406,7 @@ void main() {
     );
 
     testWidgets(
-      'a tap beside it: the glass sets off 52 ms after the lift and is gone by 0.4 s, as Apple\'s',
+      'a tap beside it: the glass sets off 47 ms after the lift and is gone by 0.4 s, as Apple\'s',
       (t) async {
         await ready(t);
         await t.pumpWidget(_on(picker()));
@@ -1422,7 +1422,11 @@ void main() {
         for (var ms = 48; ms < 96; ms += 16) {
           await t.pump(const Duration(milliseconds: 16));
         }
-        expect(t.getRect(calendar).width, lessThan(whole.width * .8));
+        // Measured on Apple's: .89 of its width in this picture.
+        expect(
+          t.getRect(calendar).width,
+          moreOrLessEquals(whole.width * .89, epsilon: whole.width * .02),
+        );
         await t.pump(const Duration(milliseconds: 300));
         expect(calendar, findsNothing);
       },

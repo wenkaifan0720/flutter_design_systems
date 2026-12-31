@@ -104,6 +104,17 @@
 - **A `GlassMenuPicker` has the keys of a closed select**, on a Mac and with a keyboard on an iPad or an iPhone. Down, Up and Alt with Down open
   its menu, and a letter opens it at the option that starts with it. In the open menu Alt with Up chooses the option the keys are on. On an
   iPad and an iPhone the keys now start on its value, not on the first option. It needs ui_core 3.24.0.
+- **A screen reader reads a `GlassNavigationBar` before its page**, Back first, then the title, then the buttons at the end. On an iPad and a Mac it
+  read the page first, and on a phone the title last. In a browser the keyboard also stays in a list as a page opens beside it.
+- **Glass whose words come or go apart from it is drawn once.** With toned words on it, its shadow and its rim were nearly twice as dark
+  meanwhile, as on the search field of a title.
+- **The calendar and the wheels of a compact `GlassDatePicker` open and close as Apple's**: they fold out of the middle of their capsule and
+  back into it, their foot cutting them off, and closing takes a third of a second instead of a sixth.
+- **A search under the title of a bar in a `GlassBarRoom` goes in as the page is scrolled, also without a `controller`**, and under a large title
+  it is hidden until the page is pulled down. Without a controller it was always there; `searchStays: true` keeps it so.
+- **In a `GlassBarRoom` the bar finds the page's list by itself**, so `GlassNavigationBar.controller` can stay away: the soft edge comes as the
+  page goes under the bar, a large title goes up with it, the bar hides, and a tap on the status bar takes the list to its top. Without a
+  controller the edge was there from the start, and nothing followed the page.
 
 ## 1.2.0
 

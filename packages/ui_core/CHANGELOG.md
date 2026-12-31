@@ -92,6 +92,15 @@
   your own.
 - `RawOpener` tells the button inside it whether what it opens is open, for a screen reader. It is for a button of a
   design system that has no parameter for it.
+- `RawListSelection` chooses the rows of a list with the keyboard and the mouse, as the lists of a desktop do: arrows,
+  typed letters, Shift for a range, Cmd or Ctrl for single rows, and Enter or a double click to open. It works in a list
+  that builds its rows as they come into view. The keyboard stays in the list when the page beside it has a `Navigator` of
+  its own, unless something in that page asks for the focus.
+- `RawLoop` is a clock for a motion that repeats without an end, such as a spinner or a blinking caret. It asks for
+  frames only while what it moves is on the screen, not in a part that is scrolled away, in a tab that doesn't show or
+  on a page under another. With `steps` it asks for one frame for each step. In a browser, which draws the whole page
+  again for each frame, something small that turns takes 30 frames a second. `RawLoop.anyMoves` tells whether one is
+  moving now.
 
 ### Changed
 
@@ -176,6 +185,9 @@
   is the popover's `toggle` or `open`.
 - A field with an empty hint in a `RawTextFieldHint` is as high as one with words in it or with no hint. It was up to
   1.5 pixels higher.
+- A tap or a screen reader reaches the text of a `RawTagInput` over the whole height of the field, up to the lines of
+  tags above and below it. It was only as high as its line of text, or as the smallest tap target inside a
+  `RawInputDecorator`.
 
 ## 3.23.0
 
