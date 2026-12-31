@@ -94,10 +94,11 @@ void main() {
           await t.pump(const Duration(seconds: 2));
         }
       }
-      // The cache lets go of an image's handle after the next frame, so the
-      // frame runs here, inside the test, rather than never.
-      releaseImages();
-      await t.pump();
+      expect(
+        imageCache.pendingImageCount,
+        0,
+        reason: 'a photograph on its way would arrive in the next test',
+      );
       final missing = exportedWidgets()
           .difference(built)
           .difference(onDemand.keys.toSet());

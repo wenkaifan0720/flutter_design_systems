@@ -43,7 +43,6 @@ Future<void> _opensAndCloses(
   GalleryPage files,
   double width,
 ) async {
-  addTearDown(releaseImages);
   t.view.devicePixelRatio = 1;
   t.view.physicalSize = Size(width, 900);
   addTearDown(t.view.reset);
