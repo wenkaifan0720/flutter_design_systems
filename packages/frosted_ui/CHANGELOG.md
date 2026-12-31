@@ -27,6 +27,8 @@
   left the toolbar.
 - Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
   that were scrolled away.
+- The buttons of a `FrostedButtonRow` that nearly fill the width fill it, such as in the footer of a page with a
+  `maxWidth` of 760. There 30 px were left on one side and 10 on the other.
 
 ## 5.12.0
 
