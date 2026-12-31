@@ -16,6 +16,7 @@ import '../primitives/list_open.dart';
 import '../primitives/box.dart';
 import '../primitives/control.dart';
 import '../primitives/menu.dart';
+import '../primitives/reveal.dart';
 import '../primitives/spring.dart';
 import '../primitives/words.dart';
 import '../primitives/searching.dart';
@@ -809,18 +810,23 @@ class TermCombobox<T extends Object> extends StatelessWidget {
         TermMenuRow(label: Text(show(option)), states: states),
     // As wide as its field: the field's width is the list's most, and a
     // pane left to itself takes whole cells, short of the field's edge.
+    motion: _listMotion(theme),
     surfaceBuilder: (context, list) => TermOnFieldEdge(
       side: RawCombobox.sideOf(context),
       hasWords: (helperText ?? errorText ?? helper) != null,
-      list: SizedBox(
-        width: double.infinity,
-        child: TermPane(
-          raised: true,
-          focused: true,
-          // The rows' own cell is all the room: their words stand in the
-          // column of the field's, and the keys' block a cell before them.
-          padding: EdgeInsets.zero,
-          child: list,
+      list: TermReveal(
+        presence: RawCombobox.animationOf(context),
+        above: RawCombobox.sideOf(context) == RawPopoverSide.above,
+        child: SizedBox(
+          width: double.infinity,
+          child: TermPane(
+            raised: true,
+            focused: true,
+            // The rows' own cell is all the room: their words stand in the
+            // column of the field's, and the keys' block a cell before them.
+            padding: EdgeInsets.zero,
+            child: list,
+          ),
         ),
       ),
     ),
@@ -962,12 +968,15 @@ class TermTagInput<T extends Object> extends StatelessWidget {
     final show = displayStringForOption ?? (T value) => '$value';
     // While its list is up, the frame stands on the list's ground.
     return TermListUp(
-      builder: (context, up, mark) =>
-          TermListOpen(open: up, child: _tagInput(grid, show, mark)),
+      builder: (context, up, mark) => TermListOpen(
+        open: up,
+        child: _tagInput(context.termTheme, grid, show, mark),
+      ),
     );
   }
 
   Widget _tagInput(
+    TermThemeData theme,
     TermGrid grid,
     String Function(T) show,
     Widget Function(Widget list) mark,
@@ -1025,16 +1034,21 @@ class TermTagInput<T extends Object> extends StatelessWidget {
     ),
     // On whole cells, as its frame is: the frame round the tags and the
     // words is the field the list hangs from.
+    motion: _listMotion(theme),
     surfaceBuilder: (context, list) => mark(
       TermOnFieldEdge(
         side: RawCombobox.sideOf(context),
         hasWords: (helperText ?? errorText ?? helper) != null,
-        list: TermPane(
-          raised: true,
-          focused: true,
-          // The rows' own cell is all the room, as in a combobox's list.
-          padding: EdgeInsets.zero,
-          child: list,
+        list: TermReveal(
+          presence: RawCombobox.animationOf(context),
+          above: RawCombobox.sideOf(context) == RawPopoverSide.above,
+          child: TermPane(
+            raised: true,
+            focused: true,
+            // The rows' own cell is all the room, as in a combobox's list.
+            padding: EdgeInsets.zero,
+            child: list,
+          ),
         ),
       ),
     ),
@@ -1344,3 +1358,9 @@ class _TagFrameState extends State<_TagFrame> {
     );
   }
 }
+
+// As the list of a TermSelect.
+RawMotion _listMotion(TermThemeData theme) => RawMotion.spring(
+  dampingRatio: theme.motion.reveal.dampingRatio,
+  stiffness: theme.motion.reveal.stiffness,
+);

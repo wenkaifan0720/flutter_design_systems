@@ -211,6 +211,7 @@ class LedgerCombobox<T extends Object> extends StatelessWidget {
         },
         states: states,
       ),
+      motion: ledgerListMotion,
       surfaceBuilder: ledgerFieldPaper,
       // "No results" on the same paper at the field's width, as its options
       // stand: a slip as wide as its words read as a different list.

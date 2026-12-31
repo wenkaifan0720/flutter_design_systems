@@ -8,6 +8,8 @@
   field lost its colour for a moment, and then all of its text was selected.
 - A click takes all of the focus away that a control shows. The ring went, but the tint of the focus stayed until the
   focus moved on.
+- The list of an `ExpressiveMultiSelect` opens and closes with a movement, as that of an `ExpressiveCombobox` does. It
+  was there and gone at once.
 
 ## 5.8.0
 

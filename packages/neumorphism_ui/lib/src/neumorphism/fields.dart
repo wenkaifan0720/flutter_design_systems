@@ -862,9 +862,9 @@ class NeumorphicCombobox<T extends Object> extends StatelessWidget {
               checkAtEnd: true,
               style: neumorphicOptionStyle,
             ),
-            surfaceBuilder: (context, rows) => surface(
-              NeumorphicPanel(padding: EdgeInsets.all(list.panel), child: rows),
-            ),
+            motion: _listMotion,
+            surfaceBuilder: (context, rows) =>
+                surface(_listPanel(context, list.panel, rows)),
             emptyBuilder: (context) => Padding(
               padding: EdgeInsets.symmetric(horizontal: list.row, vertical: 10),
               child: Text(
@@ -1220,12 +1220,9 @@ class _NeumorphicMultiSelectState<T extends Object>
                 checkAtEnd: true,
                 style: neumorphicOptionStyle,
               ),
-              surfaceBuilder: (context, rows) => surface(
-                NeumorphicPanel(
-                  padding: EdgeInsets.all(list.panel),
-                  child: rows,
-                ),
-              ),
+              motion: _listMotion,
+              surfaceBuilder: (context, rows) =>
+                  surface(_listPanel(context, list.panel, rows)),
             ),
           ),
           _Under(error: widget.errorText, helper: widget.helperText),
@@ -2543,3 +2540,18 @@ class NeumorphicCheckboxGroup<T> extends StatelessWidget {
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }
+
+// The panel of a field's list, round [rows].
+Widget _listPanel(BuildContext context, double inset, Widget rows) =>
+    NeumorphicPanel(
+      presence: RawCombobox.animationOf(context),
+      side: RawCombobox.sideOf(context) ?? RawPopoverSide.below,
+      padding: EdgeInsets.all(inset),
+      child: rows,
+    );
+
+// As a popover's.
+const RawMotion _listMotion = RawMotion.spring(
+  dampingRatio: 1,
+  stiffness: 1400,
+);

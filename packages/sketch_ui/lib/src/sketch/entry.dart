@@ -1301,7 +1301,8 @@ class _SketchComboboxState<T extends Object> extends State<SketchCombobox<T>> {
                 states.contains(WidgetState.hovered),
             focused: states.contains(WidgetState.focused),
           ),
-          surfaceBuilder: (context, list) => _listSheet(panel, list),
+          motion: _listMotion(context),
+          surfaceBuilder: (context, list) => _listSheet(context, panel, list),
           emptyBuilder: (context) => Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: 10,
@@ -1320,13 +1321,18 @@ class _SketchComboboxState<T extends Object> extends State<SketchCombobox<T>> {
 
 // The sheet of a field's options, as far from the field as a select's, over it
 // and under it.
-Widget _listSheet(RawStyleOf panel, Widget list) => Padding(
-  padding: const EdgeInsets.symmetric(vertical: SketchSpacing.tight),
-  child: SketchPanel(
-    style: panel,
-    child: SketchFieldRows(child: list),
-  ),
-);
+Widget _listSheet(BuildContext context, RawStyleOf panel, Widget list) =>
+    Padding(
+      padding: const EdgeInsets.symmetric(vertical: SketchSpacing.tight),
+      child: SketchPanelReveal(
+        animation: RawCombobox.animationOf(context),
+        below: RawCombobox.sideOf(context) != RawPopoverSide.above,
+        child: SketchPanel(
+          style: panel,
+          child: SketchFieldRows(child: list),
+        ),
+      ),
+    );
 
 /// A field for several values, each a tag with a button to remove it. It
 /// suggests [options] as the user types.
@@ -1499,7 +1505,8 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
                   states.contains(WidgetState.hovered),
               focused: states.contains(WidgetState.focused),
             ),
-            surfaceBuilder: (context, list) => _listSheet(panel, list),
+            motion: _listMotion(context),
+            surfaceBuilder: (context, list) => _listSheet(context, panel, list),
             tagBuilder: (context, value, tag) {
               final label = widget.displayStringForOption(value);
               final chip = RawStyleOf(
@@ -1810,4 +1817,13 @@ class SketchFileUpload extends StatelessWidget {
       ),
     );
   }
+}
+
+// As the list of a SketchSelect.
+RawMotion _listMotion(BuildContext context) {
+  final spring = SketchMotion.of(context).panelSpring;
+  return RawMotion.spring(
+    dampingRatio: spring.dampingRatio,
+    stiffness: spring.stiffness,
+  );
 }

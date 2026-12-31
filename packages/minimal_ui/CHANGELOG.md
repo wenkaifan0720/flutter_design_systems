@@ -6,6 +6,8 @@
   drawn over it.
 - A click takes the focus ring away from a radio button and from a segment, as from every other control. It stayed until
   the focus moved on.
+- The list of a `MinimalCombobox` and of a `MinimalMultiSelect` opens and closes with a movement, as that of a
+  `MinimalSelect` does. It was there and gone at once.
 
 ## 5.10.0
 

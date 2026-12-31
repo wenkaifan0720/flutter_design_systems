@@ -1,5 +1,10 @@
 ## 5.13.0
 
+### Fixed
+
+- The list of a `LacquerCombobox` and of a `LacquerTagInput` opens and closes with a movement, as that of a
+  `LacquerSelect` does. It was there and gone at once.
+
 ## 5.12.0
 
 ### Added

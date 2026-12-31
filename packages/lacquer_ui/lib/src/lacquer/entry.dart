@@ -1011,8 +1011,21 @@ class LacquerNumberField extends StatelessWidget {
 Widget _optionPanel(BuildContext context, Widget list) => Padding(
   // As far from its field as a select's, on both sides: it may open upwards.
   padding: const EdgeInsets.symmetric(vertical: LacquerSpacing.tight + 2),
-  child: LacquerMenuPanel(child: LacquerFieldRows(child: list)),
+  child: LacquerMenuReveal(
+    animation: RawCombobox.animationOf(context),
+    below: RawCombobox.sideOf(context) != RawPopoverSide.above,
+    child: LacquerMenuPanel(child: LacquerFieldRows(child: list)),
+  ),
 );
+
+// As the list of a LacquerSelect.
+RawMotion _listMotion(BuildContext context) {
+  final spring = LacquerMotion.of(context).panelSpring;
+  return RawMotion.spring(
+    dampingRatio: spring.dampingRatio,
+    stiffness: spring.stiffness,
+  );
+}
 
 // Nothing matches.
 Widget _nothing(BuildContext context) {
@@ -1193,6 +1206,7 @@ class _LacquerComboboxState<T extends Object>
         ),
         optionBuilder: (context, option, states) =>
             _option(words(option), states),
+        motion: _listMotion(context),
         surfaceBuilder: _optionPanel,
         emptyBuilder: _nothing,
         loadingBuilder: lacquerSearching,
@@ -1355,6 +1369,7 @@ class LacquerTagInput<T extends Object> extends StatelessWidget {
         final drawn = _Tag(label: words(value), tag: tag, enabled: enabled);
         return enabled ? tag.withRemoveTarget(drawn) : drawn;
       },
+      motion: _listMotion(context),
       surfaceBuilder: _optionPanel,
       loadingBuilder: lacquerSearching,
       errorBuilder: lacquerSearchFailed,

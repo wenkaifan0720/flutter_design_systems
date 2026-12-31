@@ -32,7 +32,8 @@ export 'src/ledger/parts/leader.dart';
 export 'src/ledger/parts/menu_marks.dart';
 export 'src/ledger/parts/narrow.dart';
 export 'src/ledger/parts/on_cheque.dart';
-export 'src/ledger/parts/option_paper.dart' hide LedgerOptionWash;
+export 'src/ledger/parts/option_paper.dart'
+    hide LedgerOptionWash, ledgerListMotion;
 export 'src/ledger/parts/per_line.dart';
 export 'src/ledger/parts/pixel_center.dart';
 export 'src/ledger/parts/plot.dart';

@@ -1267,8 +1267,20 @@ class StudioFormField extends StatelessWidget {
 // doesn't run against the field's.
 Widget _suggestions(BuildContext context, Widget list) => Padding(
   padding: const EdgeInsets.symmetric(vertical: StudioSpacing.tight),
-  child: StudioListBezel(child: StudioFieldRows(child: list)),
+  child: FadeTransition(
+    opacity: RawCombobox.animationOf(context),
+    child: StudioListBezel(child: StudioFieldRows(child: list)),
+  ),
 );
+
+// As the list of a StudioSelect.
+RawMotion _listMotion(BuildContext context) {
+  final spring = StudioTheme.of(context).motion.overlay;
+  return RawMotion.spring(
+    dampingRatio: spring.dampingRatio,
+    stiffness: spring.stiffness,
+  );
+}
 
 /// A text field that suggests options as the user types. The arrow keys move through the list and Enter takes the
 /// highlighted one. With [requireSelection] it can only hold an option.
@@ -1432,6 +1444,7 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
           states: states,
           showLamp: true,
         ),
+        motion: _listMotion(context),
         surfaceBuilder: _suggestions,
         emptyBuilder: (context) => studioNothing(
           context,
@@ -1722,6 +1735,7 @@ class _StudioTagInputState<T extends Object> extends State<StudioTagInput<T>> {
               Text(widget.labelOf(option)),
           states: states,
         ),
+        motion: _listMotion(context),
         surfaceBuilder: _suggestions,
       ),
     );
