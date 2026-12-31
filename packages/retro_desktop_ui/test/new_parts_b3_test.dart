@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart' show SemanticsData;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:ui_core_test/ui_core_test.dart';
 
 import 'support/plain_page.dart';
 
@@ -302,6 +303,27 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('OK'), findsNothing);
+      handle.dispose();
+    });
+
+    testWidgets('a screen reader reaches each part and the calendar button', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        host(
+          RetroDesktopDateTimePicker(
+            labelText: 'Call at',
+            value: DateTime(2026, 12, 14, 9, 30),
+            firstDate: DateTime(2026),
+            lastDate: DateTime(2027),
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      const DesignFieldSemanticsCheck(label: 'Retro Desktop')
+          .check(tester.element(find.byType(RetroDesktopDateTimePicker)))
+          .verify();
       handle.dispose();
     });
 
