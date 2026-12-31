@@ -134,7 +134,7 @@ void main() {
 
       final day = DateTime(2026, 11, 6);
       final german = await read(const Locale('de'));
-    expect(german.localeName, 'de');
+      expect(german.localeName, 'de');
       expect(german.formatFullDate(day), 'Freitag, 6. November 2026');
       expect(german.formatNumber(1234.5), '1.234,5');
       final british = await read(const Locale('en', 'GB'));
