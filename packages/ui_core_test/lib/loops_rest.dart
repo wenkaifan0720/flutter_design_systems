@@ -1,5 +1,5 @@
-/// A test for a design system's parts that move without an end: they must rest while nobody sees them, so that they use no
-/// battery.
+/// A test for the widgets of a design system that move without an end: they must rest while nobody sees them, so that they
+/// use no battery.
 ///
 /// ```dart
 /// testLoopsRest(
@@ -21,8 +21,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// Tests that each of the [parts] asks for no frames while it is out of sight, and that it is where it would be when it
 /// comes back.
 ///
-/// Name the parts that move for as long as they are there, such as a spinner, a progress bar without a value and a
-/// skeleton. [app] puts a home page in the design system's app.
+/// Name what moves for as long as it is there, such as a spinner, a progress bar without a value and a skeleton. [app]
+/// puts a home page in the design system's app.
 ///
 /// Out of sight is scrolled away, in a list or in a [SingleChildScrollView], in a tab that doesn't show, and on a page
 /// under another. What the app moves itself, such as its background, doesn't count.

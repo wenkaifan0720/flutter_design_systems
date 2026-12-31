@@ -88,8 +88,8 @@ class RawLoop extends ChangeNotifier {
   double? across;
 
   /// Whether it goes along with the others that are together and have the same
-  /// [time]: it starts where they are in their round. Use it for parts that move
-  /// as one, such as the skeletons on a page.
+  /// [time]: it starts where they are in their round. Use it for what moves as
+  /// one, such as the skeletons on a page.
   final bool together;
 
   late final Ticker _ticker;

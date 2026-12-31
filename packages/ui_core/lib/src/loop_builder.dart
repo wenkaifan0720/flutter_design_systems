@@ -14,11 +14,9 @@ import 'loop.dart';
 /// [builder] gets how far the round has gone, from 0 to 1. With [steps] it gets
 /// the start of each step, such as 0, 0.25, 0.5 and 0.75 for four.
 ///
-/// It asks for no frames while it is out of sight, such as scrolled away, in a
-/// tab that doesn't show or on a page under another. Back in sight it is where
-/// it would be.
-///
-/// Reduce Motion doesn't stop it. Use [running] for that:
+/// It asks for no frames while it is scrolled away, in a tab that doesn't show
+/// or on a page under another. Back in sight it is where it would be. Reduce
+/// Motion doesn't stop it; use [running] for that:
 ///
 /// ```dart
 /// RawLoopBuilder(
@@ -74,7 +72,7 @@ class RawLoopBuilder extends StatefulWidget {
   /// on a page. See [RawLoop.together].
   final bool together;
 
-  /// A part that stays the same, for [builder].
+  /// What stays the same in each frame, for [builder].
   final Widget? child;
 
   @override

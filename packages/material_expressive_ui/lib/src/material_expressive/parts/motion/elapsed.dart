@@ -4,8 +4,9 @@ library;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Builds with the time since it was built first, for an animation whose parts
-/// repeat at different times. It rests while it is out of sight.
+/// Builds with the time since it was built first, for an animation in which
+/// several things repeat, each in its own time. It rests while it is out of
+/// sight.
 class ExpressiveElapsed extends StatelessWidget {
   /// Builds with [builder] in every frame.
   const ExpressiveElapsed({super.key, required this.builder});
