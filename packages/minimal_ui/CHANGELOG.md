@@ -19,6 +19,7 @@
 - In a menu, letters typed quickly spell the start of an item.
 - In a `MinimalToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab
   goes on to it. Before, it left the toolbar.
+- In Chinese, Japanese and Korean a screen reader said a count such as "4 of 5" as a place, "the 4th of 5".
 
 ## 5.9.0
 

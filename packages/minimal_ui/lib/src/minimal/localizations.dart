@@ -991,7 +991,7 @@ class _MinimalLocalizationsShared extends MinimalLocalizationsEn {
   String daysKeptOf(int kept, int total) => _own.text(
     'daysKept',
     super.daysKeptOf(kept, total),
-    {'days': shared.positionLabel(kept, total)},
+    {'days': countOf(kept, total)},
   );
 
   @override
@@ -1020,8 +1020,13 @@ class _MinimalLocalizationsShared extends MinimalLocalizationsEn {
   String stepOf(int step, int count) => shared.positionLabel(step, count);
 
   @override
-  String countOf(int value, int total, {String? noun}) =>
-      '${shared.positionLabel(value, total)}${noun == null ? '' : ' $noun'}';
+  String countOf(int value, int total, {String? noun}) {
+    final count = _own.text('countOf', super.countOf(value, total), {
+      'value': _n(value),
+      'total': _n(total),
+    });
+    return noun == null ? count : '$count $noun';
+  }
 
   @override
   String namesAndMore(List<String> names, int more) =>
