@@ -2,6 +2,15 @@
 
 - **New: `GlassNavigationBar.titleMenu` and `rename`.** The title opens a menu with what can be done with the document or the project it names, and
   a disc after it says so, as on iOS. With a `GlassRename` the menu starts with Rename, which puts a field in the title's place.
+- **New: `GlassMenuItem.icons`, a few actions side by side in a menu**, as Copy, Share and Print at the top of Apple's. Two or three have their
+  labels under them, four stand without, and of more the rest are rows under them. With a Mac's sizes all of them stand in one line, and a mouse
+  that rests on one shows its label.
+- **New: `GlassMenuItem.heading`**, small and grey over a group of rows. The line that sets the group apart comes with it.
+- **New: `GlassMenuItem.closeOnActivate`.** With `false` the menu stays open after a row is chosen, for a check that one may want to try out or
+  several to set at once. A `GlassMenu`, a `GlassContextMenu` and a `GlassMenuBar` now show the rows your app gives them while they are open;
+  they kept those they had opened with. For `showGlassMenu` there is a new `itemBuilder`, which it asks again after such a row.
+  On an iPhone and an iPad all of this is laid out as Apple's. For a Mac's sizes the heights are Apple's, but we haven't seen such a menu on a
+  Mac's screen: its colours and what its keys do are ours.
 - **On an iPad a mouse and a trackpad open a menu as they press**, as in Apple's apps: a `GlassMenu`, the menu of a bar's button and of a
   `GlassSplitButton`, and with the second button a `GlassContextMenu`. Kept down, moved on to a row and let go there, it chooses that row; a
   click leaves the menu open. It opened only as the button was let go. A finger opens it as before.

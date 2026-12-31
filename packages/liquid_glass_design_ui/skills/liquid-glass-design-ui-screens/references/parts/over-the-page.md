@@ -78,10 +78,11 @@ What rises from the foot of a phone, and stands in the middle of a computer's wi
 
 Opens a menu out of the widget that asks, as from a row's own key.
 
-`showGlassMenu(context, …)` gives `Future<void>`: Opens a menu of `items` out of the widget at `context`, and ends once the menu closes: after the item that was chosen has been called, or after a tap beside it, Escape or the system's back.
+`showGlassMenu(context, …)` gives `Future<void>`: Opens a menu of `items`, or of what `itemBuilder` gives, out of the widget at `context`, and ends once the menu closes: after the item that was chosen has been called, or after a tap beside it, Escape or the system's back.
 
 - `BuildContext context`
-- `required List<GlassMenuItem> items`
+- `List<GlassMenuItem>? items`
+- `List<GlassMenuItem> Function(BuildContext)? itemBuilder`
 - `bool fixedOrder = false`
 - `String? semanticLabel`
 - `Brightness? brightness`
@@ -139,17 +140,22 @@ A thing a finger holds and carries off, by itself or out of its GlassContextMenu
 
 `GlassMenuItem(…)`
 
-- `required String label`: What the row says, and what a screen reader says; null for a divider.
+- `required String label`: What the row says, and what a screen reader says; null for a divider and for `GlassMenuItem.icons`.
 - `String? subtitle`: A second line under the `label`, smaller and grey, as an iOS menu's subtitle: what the row stands for now, such as how many filters are on.
 - `Widget? icon`: Comes before the `label`.
-- `required VoidCallback? onPressed`: Called when the row is chosen, once the menu has begun to close.
+- `required VoidCallback? onPressed`: Called when the row is chosen, once the menu has begun to close; see `closeOnActivate`.
 - `bool isDestructiveAction = false`: Whether it destroys something: it is red in the iOS menu; a desktop's menu draws it as any row, as a Mac does.
 - `bool? checked`: Whether it is on, for a row that toggles: a check before it, and a screen reader hears it checked.
 - `MenuSerializableShortcut? shortcut`: Its keys, which a desktop's menu shows at its end ("⌘ R" on a Mac).
+- `bool closeOnActivate = true`: Whether the menu closes as the row is chosen.
 
-`GlassMenuItem.submenu(…)`: A row named `label` that opens `items`: over a phone's menu, under a heading of the same name; on a wider screen and on a desktop, beside the row. Also takes `required List<GlassMenuItem> items`. Without `onPressed`, `isDestructiveAction`, `checked`, `shortcut`.
+`GlassMenuItem.submenu(…)`: A row named `label` that opens `items`: over a phone's menu, under a heading of the same name; on a wider screen and on a desktop, beside the row. Also takes `required List<GlassMenuItem> items`. Without `onPressed`, `isDestructiveAction`, `checked`, `shortcut`, `closeOnActivate`.
 
-`GlassMenuItem.divider(…)`: A line that sets the rows before it apart from the rows after it. Without `label`, `subtitle`, `icon`, `onPressed`, `isDestructiveAction`, `checked`, `shortcut`.
+`GlassMenuItem.icons(…)`: The `items` side by side, by their icons, as the few that a menu is opened for most. Also takes `List<GlassMenuItem> items`. Without `label`, `subtitle`, `icon`, `onPressed`, `isDestructiveAction`, `checked`, `shortcut`, `closeOnActivate`.
+
+`GlassMenuItem.heading(…)`: What the rows after it have in common, small and grey over them, up to the next heading or divider. Without `subtitle`, `icon`, `onPressed`, `isDestructiveAction`, `checked`, `shortcut`, `closeOnActivate`.
+
+`GlassMenuItem.divider(…)`: A line that sets the rows before it apart from the rows after it. Without `label`, `subtitle`, `icon`, `onPressed`, `isDestructiveAction`, `checked`, `shortcut`, `closeOnActivate`.
 
 `GlassShape.capsule()`
 
