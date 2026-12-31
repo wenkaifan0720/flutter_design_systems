@@ -38,6 +38,8 @@
 
 ### Changed
 
+- `testRowMoves` also finds a handle in a list whose rows don't make room, and is red where a finger pulls the list out
+  of its place.
 - `testFieldHeight` also checks that a screen reader finds a text field as high as it is drawn. `border` says how thick
   the border is that it may leave out: 2 pixels, unless you give another number. A tag input passes with ui_core 3.24.0.
 - `testSelectKeys` also checks that a letter typed in a select goes to the option that starts with it.

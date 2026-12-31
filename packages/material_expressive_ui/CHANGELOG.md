@@ -14,6 +14,8 @@
 
 ### Fixed
 
+- A finger no longer pulls an `ExpressiveReorderableListView` out of its place. In a box of its own height the list
+  followed the finger and stayed where it was let go; there it scrolls now when its rows don't fit.
 - A screen reader outlines the text of an `ExpressiveInputGroup` over the whole height of the group, 56 px. The outline
   was 48 px high, and 24 px without a `semanticLabel`.
 - Right to left, the options in the list of an `ExpressiveSelect` and an `ExpressiveCombobox` start where the text in the
