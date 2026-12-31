@@ -129,7 +129,7 @@ class AntCommandPalette extends StatelessWidget {
                 hintText:
                     hintText ??
                     RawWidgetsLocalizations.of(context).searchFieldLabel,
-                onSubmitted: (_) => field.submit(),
+                onEditingComplete: field.submit,
                 style: part.type.large.copyWith(color: c.text),
                 cursorColor: phone ? c.primary.base : c.text,
                 cursorWidth: phone ? 2 : 1,

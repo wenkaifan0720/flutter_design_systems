@@ -171,7 +171,7 @@ class AntAutoComplete<T extends Object> extends StatelessWidget {
       enabled: enabled,
       size: size,
       variant: variant,
-      onSubmitted: (_) => field.submit(),
+      onEditingComplete: field.submit,
       style: style,
     ),
     optionBuilder: (context, option, states) => AntRow(

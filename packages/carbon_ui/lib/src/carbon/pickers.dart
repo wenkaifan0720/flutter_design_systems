@@ -388,27 +388,29 @@ class _CarbonCalendarState extends State<CarbonCalendar> {
                       color:
                           layered.overlayColor?.resolve(dayStates) ??
                           (hover ? c.backgroundHover : null),
-                      child: CarbonFrame(
-                        decoration: carbonStyledDecoration(
-                          theme,
-                          layered,
-                          CarbonDecoration(
-                            round: true,
-                            fill: chosen && day.enabled ? c.interactive : null,
-                            edge: chosen
-                                ? c.interactive
-                                : day.isToday && day.inMonth
-                                ? c.borderStrong01
-                                : null,
-                            stroke: theme.stroke,
+                      child: CarbonFocusBorder(
+                        shown: states.contains(WidgetState.focused),
+                        filled: chosen,
+                        child: CarbonFrame(
+                          decoration: carbonStyledDecoration(
+                            theme,
+                            layered,
+                            CarbonDecoration(
+                              round: true,
+                              fill: chosen && day.enabled
+                                  ? c.interactive
+                                  : null,
+                              edge: chosen
+                                  ? c.interactive
+                                  : day.isToday && day.inMonth
+                                  ? c.borderStrong01
+                                  : null,
+                              stroke: theme.stroke,
+                            ),
+                            corners: const RawCorners.all(RawCorner.full),
+                            size: face,
                           ),
-                          corners: const RawCorners.all(RawCorner.full),
-                          size: face,
-                        ),
-                        child: Center(
-                          child: CarbonFocusBorder(
-                            shown: states.contains(WidgetState.focused),
-                            filled: chosen,
+                          child: Center(
                             child: Text(
                               day.label,
                               maxLines: 1,

@@ -544,7 +544,7 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
               focusNode: field.focusNode,
               hintText: values.isEmpty ? hintText : null,
               enabled: enabled,
-              onSubmitted: (_) => field.submit(),
+              onEditingComplete: field.submit,
             ),
           ),
           tagBuilder: (context, value, tag) => tag.withRemoveTarget(

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show RawKeepClearEdge, RawToasterKeepClear, rawReduceMotionOf;
@@ -219,7 +220,8 @@ class StintSide extends StatelessWidget {
 }
 
 /// A row of the side list, whole in sight once it is [open]: in a low window the
-/// chats begin under the list's foot.
+/// chats begin under the list's foot. The arrow keys go through the rows, as
+/// through [StintSideRow]s.
 class StintOpenRow extends StatefulWidget {
   /// The row [child].
   const StintOpenRow({super.key, required this.open, required this.child});
@@ -263,7 +265,92 @@ class _StintOpenRowState extends State<StintOpenRow> {
       });
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) => StintSideRow(child: widget.child);
+}
+
+/// A row of the side list, from which Up, Down, Home and End go to another.
+class StintSideRow extends StatefulWidget {
+  /// The row [child].
+  const StintSideRow({super.key, required this.child});
+
+  /// The row.
+  final Widget child;
+
+  @override
+  State<StintSideRow> createState() => _StintSideRowState();
+}
+
+class _StintSideRowState extends State<StintSideRow> {
+  final _node = _RowNode();
+
+  @override
+  void dispose() {
+    _node.dispose();
+    super.dispose();
+  }
+
+  KeyEventResult _key(FocusNode node, KeyEvent event) {
+    final keys = HardwareKeyboard.instance;
+    if (event is KeyUpEvent ||
+        keys.isAltPressed ||
+        keys.isControlPressed ||
+        keys.isMetaPressed ||
+        keys.isShiftPressed) {
+      return KeyEventResult.ignored;
+    }
+    final rows = _node.rows, at = rows.indexOf(_node);
+    final to = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowDown => at + 1,
+      LogicalKeyboardKey.arrowUp => at - 1,
+      LogicalKeyboardKey.home => 0,
+      LogicalKeyboardKey.end => rows.length - 1,
+      _ => null,
+    };
+    if (to == null) return KeyEventResult.ignored;
+    final control = rows[to.clamp(0, rows.length - 1)].control;
+    if (to != at && control != null) {
+      final focus =
+          FocusTraversalGroup.maybeOf(context)?.requestFocusCallback ??
+          FocusTraversalPolicy.defaultTraversalRequestFocusCallback;
+      focus(
+        control,
+        alignmentPolicy: to < at
+            ? ScrollPositionAlignmentPolicy.keepVisibleAtStart
+            : ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+    }
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    focusNode: _node,
+    includeSemantics: false,
+    onKeyEvent: _key,
+    child: widget.child,
+  );
+}
+
+/// Where a row of the side list is among the others.
+class _RowNode extends FocusNode {
+  _RowNode()
+    : super(
+        debugLabel: 'StintSideRow',
+        canRequestFocus: false,
+        skipTraversal: true,
+      );
+
+  /// What takes the focus in the row.
+  FocusNode? get control => descendants
+      .where((node) => node.canRequestFocus && !node.skipTraversal)
+      .firstOrNull;
+
+  /// The rows from top to bottom.
+  List<_RowNode> get rows => [
+    ...nearestScope!.descendants.whereType<_RowNode>().where(
+      (row) => row.control != null,
+    ),
+  ]..sort((a, b) => a.rect.top.compareTo(b.rect.top));
 }
 
 /// A page in a window wider than Stint is drawn for.

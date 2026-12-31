@@ -5,7 +5,11 @@ import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:retro_desktop_ui/retro_desktop_parts.dart'
-    show RetroDesktopEqualRow, RetroDesktopOnHighlight, RetroDesktopPressable;
+    show
+        RetroDesktopEqualRow,
+        RetroDesktopHighlight,
+        RetroDesktopOnHighlight,
+        RetroDesktopPressable;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_core/studio.dart';

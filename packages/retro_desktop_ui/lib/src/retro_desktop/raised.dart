@@ -2139,6 +2139,7 @@ class RetroDesktopTooltip extends StatelessWidget {
           child: _TipSpring(
             showing: animation,
             builder: (context, presence) => _RaisedPresence(
+              showing: animation,
               presence: presence,
               child: RetroDesktopTooltipSurface(
                 message: message,
@@ -2245,12 +2246,17 @@ class _TipSpringState extends State<_TipSpring>
   Widget build(BuildContext context) => widget.builder(context, _presence);
 }
 
-// A surface ui_core shows and hides on its own spring ([presence]), as the look raises it: whole from the moment it
-// shows and gone from the moment it hides while the theme's raise and leave are zero (the default and Reduce Motion),
-// else fading with the spring. Gone, it takes no pointer.
+// A surface that [showing] shows and hides, as the look raises it: whole from the moment it shows and gone from the
+// moment it hides while the theme's raise and leave are zero (the default and Reduce Motion), else fading with its
+// spring, [presence]. Gone, it takes no pointer.
 class _RaisedPresence extends StatelessWidget {
-  const _RaisedPresence({required this.presence, required this.child});
+  const _RaisedPresence({
+    required this.showing,
+    required this.presence,
+    required this.child,
+  });
 
+  final Animation<double> showing;
   final Animation<double> presence;
   final Widget child;
 
@@ -2261,12 +2267,11 @@ class _RaisedPresence extends StatelessWidget {
       return FadeTransition(opacity: presence, child: child);
     }
     return AnimatedBuilder(
-      animation: presence,
+      animation: showing,
       child: child,
       builder: (context, child) {
-        final shown =
-            presence.status == AnimationStatus.forward ||
-            presence.status == AnimationStatus.completed;
+        // Not the spring's own status, which is forward on its way to 0 too.
+        final shown = showing.status.isForwardOrCompleted;
         return IgnorePointer(
           ignoring: !shown,
           child: Opacity(opacity: shown ? 1 : 0, child: child),

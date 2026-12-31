@@ -1,5 +1,10 @@
 ## 5.11.0
 
+### Fixed
+
+- The focus ring of a `MinimalSelect` and of a `MinimalChoiceRow` is whole at the bottom. The line at their foot was
+  drawn over it.
+
 ## 5.10.0
 
 ### Added

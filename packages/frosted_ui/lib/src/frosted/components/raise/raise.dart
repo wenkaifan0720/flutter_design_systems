@@ -395,16 +395,10 @@ Future<T?> showFrostedActionSheet<T>(
       barrierLabel: RawWidgetsLocalizations.of(context).scrimLabel,
       barrierColor: t.colorScheme.overlay,
       transitionDuration: style.duration ?? Duration.zero,
-      transitionBuilder: (context, animation, _, child) {
-        if (wide) return FadeTransition(opacity: animation, child: child);
-        return _RiseFromBelow(
-          animation: animation,
-          curve: style.curve ?? Curves.easeOutCubic,
-          reverseCurve: style.reverseCurve ?? Curves.easeInCubic,
-          child: child,
-        );
-      },
-      pageBuilder: (sheetContext, _, _) => themes.wrap(
+      // Its glass forms. Faded, it is a grey plate until it is fully there.
+      transitionBuilder: (context, animation, _, child) =>
+          wide ? frostedForming(animation, child) : child,
+      pageBuilder: (sheetContext, animation, _) => themes.wrap(
         RawRoutePresentationScope(
           presentation: RawRoutePresentation.sheet,
           // However many acts, it ends under a phone's status bar.
@@ -414,7 +408,16 @@ Future<T?> showFrostedActionSheet<T>(
             bottom: false,
             child: Align(
               alignment: wide ? Alignment.center : Alignment.bottomCenter,
-              child: Builder(builder: builder),
+              // It rises by its own height. By the screen's, it is out of
+              // sight for most of the way.
+              child: wide
+                  ? Builder(builder: builder)
+                  : _RiseFromBelow(
+                      animation: animation,
+                      curve: style.curve ?? Curves.easeOutCubic,
+                      reverseCurve: style.reverseCurve ?? Curves.easeInCubic,
+                      child: Builder(builder: builder),
+                    ),
             ),
           ),
         ),

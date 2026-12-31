@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawArrowKeyControl, RawCorner;
+import 'package:ui_core/ui_core.dart'
+    show RawArrowKeyControl, RawCorner, RawRovingFocusGroup, RawRovingFocusItem;
 
 import '../../parts/signal.dart';
 import '../../parts/sizes.dart';
@@ -62,6 +62,8 @@ class Fluent2ButtonSegment<T> {
 /// A few options in one bar from which the user selects one. For the pages of a
 /// section, use tabs; for many options, [Fluent2Select].
 ///
+/// It is one Tab stop; the arrow keys, Home and End choose another option.
+///
 /// ```dart
 /// Fluent2SegmentedButton(semanticLabel: 'Calendar view', segments: const [Fluent2ButtonSegment('day', 'Day'), Fluent2ButtonSegment('week', 'Week')], value: view, onChanged: (v) => setState(() => view = v))
 /// ```
@@ -103,19 +105,6 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
   /// [WidgetState.selected]. Doesn't use `edge`, `iconSize` and
   /// `tapTargetSize`. Also uses `overlay`.
   final Fluent2Style? style;
-
-  void _move(int by) {
-    final change = onChanged;
-    if (change == null) return;
-    final at = segments.indexWhere((s) => s.value == value);
-    var i = at;
-    for (var n = 0; n < segments.length; n++) {
-      i = (i + by) % segments.length;
-      if (i < 0) i += segments.length;
-      if (segments[i].enabled) break;
-    }
-    if (i != at && segments[i].enabled) change(segments[i].value);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -210,97 +199,107 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
       final chosen = i == at;
       final on = live && s.enabled;
       return Expanded(
-        child: Fluent2Pressable(
-          onPressed: on && change != null ? () => change(s.value) : null,
-          semanticLabel: s.label,
+        child: _Segment(
+          order: i,
+          enabled: on,
           selected: chosen,
-          radius: corner,
-          shape: held == null
-              ? null
-              : WidgetStatePropertyAll(
-                  RoundedRectangleBorder(borderRadius: cell(i)),
-                ),
-          builder: (context, states) {
-            final press = states.press;
-            final look = Fluent2StyleOf(layers, states);
-            final fill = chosen
-                ? press.pick(
-                    const Color(0x00000000),
-                    c.brandBackgroundHover,
-                    c.brandBackgroundPressed,
-                    const Color(0x00000000),
-                  )
-                : fluent2WellOverlay(t, press);
-            final ink =
-                look.foregroundColor ??
-                (!on
-                    ? c.neutralForegroundDisabled
-                    : chosen
-                    ? c.neutralForegroundOnBrand
-                    : press.pick(
-                        c.neutralForeground2,
-                        c.neutralForeground2Hover,
-                        c.neutralForeground2Pressed,
-                      ));
-            TextStyle inked(TextStyle base) => base
-                .copyWith(fontSize: type.fontSize, height: type.height)
-                .merge(look.textStyle)
-                .copyWith(color: ink);
-            // Every name has the room it takes in bold, so that the control is
-            // as wide whichever one is chosen.
-            final words = s.labelWidget == null
-                ? s.label
-                : fluent2PlainText(s.labelWidget);
-            final room = words == null
-                ? 0.0
-                : fluent2TextWidth(context, [words], inked(t.body1Strong));
-            return fluent2EasedColors([fill, ink], (context, inks) {
-              final [fill, ink] = inks;
-              final wash = look.overlayColor?.resolve(look.states);
-              final icon = s.icon;
-              return Container(
-                constraints: BoxConstraints(minHeight: height - 2 * inset),
-                padding:
-                    look.padding(dir) ?? EdgeInsets.symmetric(horizontal: side),
-                decoration: BoxDecoration(
-                  color: wash == null ? fill : Color.alphaBlend(wash, fill),
-                  borderRadius: cell(i),
-                ),
-                child: Align(
-                  heightFactor: 1,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: t.spacing.xs,
-                    children: [
-                      if (icon != null)
-                        fluent2IconSlot(icon, size: glyph, color: ink),
-                      // Segments share the track evenly, so a label that
-                      // outgrows its share (a large text size) is drawn
-                      // smaller, whole, as iOS's segmented control does,
-                      // never cut to a letter.
-                      Flexible(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(minWidth: room),
-                            child: fluent2CapCentred(
-                              fluent2Text(
-                                s.labelWidget ?? Text(s.label),
-                                maxLines: 1,
-                                textAlign: TextAlign.center,
-                                style: inked(chosen ? t.body1Strong : type)
-                                    .copyWith(color: ink),
+          onMovedTo: () {
+            if (!chosen) change?.call(s.value);
+          },
+          builder: (node) => Fluent2Pressable(
+            focusNode: node,
+            onPressed: on && change != null ? () => change(s.value) : null,
+            semanticLabel: s.label,
+            selected: chosen,
+            radius: corner,
+            shape: held == null
+                ? null
+                : WidgetStatePropertyAll(
+                    RoundedRectangleBorder(borderRadius: cell(i)),
+                  ),
+            builder: (context, states) {
+              final press = states.press;
+              final look = Fluent2StyleOf(layers, states);
+              final fill = chosen
+                  ? press.pick(
+                      const Color(0x00000000),
+                      c.brandBackgroundHover,
+                      c.brandBackgroundPressed,
+                      const Color(0x00000000),
+                    )
+                  : fluent2WellOverlay(t, press);
+              final ink =
+                  look.foregroundColor ??
+                  (!on
+                      ? c.neutralForegroundDisabled
+                      : chosen
+                      ? c.neutralForegroundOnBrand
+                      : press.pick(
+                          c.neutralForeground2,
+                          c.neutralForeground2Hover,
+                          c.neutralForeground2Pressed,
+                        ));
+              TextStyle inked(TextStyle base) => base
+                  .copyWith(fontSize: type.fontSize, height: type.height)
+                  .merge(look.textStyle)
+                  .copyWith(color: ink);
+              // Every name has the room it takes in bold, so that the control is
+              // as wide whichever one is chosen.
+              final words = s.labelWidget == null
+                  ? s.label
+                  : fluent2PlainText(s.labelWidget);
+              final room = words == null
+                  ? 0.0
+                  : fluent2TextWidth(context, [words], inked(t.body1Strong));
+              return fluent2EasedColors([fill, ink], (context, inks) {
+                final [fill, ink] = inks;
+                final wash = look.overlayColor?.resolve(look.states);
+                final icon = s.icon;
+                return Container(
+                  constraints: BoxConstraints(minHeight: height - 2 * inset),
+                  padding:
+                      look.padding(dir) ??
+                      EdgeInsets.symmetric(horizontal: side),
+                  decoration: BoxDecoration(
+                    color: wash == null ? fill : Color.alphaBlend(wash, fill),
+                    borderRadius: cell(i),
+                  ),
+                  child: Align(
+                    heightFactor: 1,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: t.spacing.xs,
+                      children: [
+                        if (icon != null)
+                          fluent2IconSlot(icon, size: glyph, color: ink),
+                        // Segments share the track evenly, so a label that
+                        // outgrows its share (a large text size) is drawn
+                        // smaller, whole, as iOS's segmented control does,
+                        // never cut to a letter.
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(minWidth: room),
+                              child: fluent2CapCentred(
+                                fluent2Text(
+                                  s.labelWidget ?? Text(s.label),
+                                  maxLines: 1,
+                                  textAlign: TextAlign.center,
+                                  style: inked(chosen ? t.body1Strong : type)
+                                      .copyWith(color: ink),
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              );
-            });
-          },
+                );
+              });
+            },
+          ),
         ),
       );
     }
@@ -388,20 +387,9 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
       explicitChildNodes: true,
       child: RawArrowKeyControl(
         axis: Axis.horizontal,
-        child: CallbackShortcuts(
-          bindings: {
-            const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
-                _move(rtl ? -1 : 1),
-            const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
-                _move(rtl ? 1 : -1),
-          },
-          child: FocusTraversalGroup(
-            policy: ReadingOrderTraversalPolicy(
-              requestFocusCallback: FocusTraversalGroup.maybeOf(context)
-                  ?.requestFocusCallback,
-            ),
-            child: Fluent2OneChoice(child: sized),
-          ),
+        child: RawRovingFocusGroup(
+          orientation: Axis.horizontal,
+          child: Fluent2OneChoice(child: sized),
         ),
       ),
     );
@@ -427,6 +415,46 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
         DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
       );
   }
+}
+
+// One segment with a focus node of its own, on which the arrow keys land.
+class _Segment extends StatefulWidget {
+  const _Segment({
+    required this.order,
+    required this.enabled,
+    required this.selected,
+    required this.onMovedTo,
+    required this.builder,
+  });
+
+  final int order;
+  final bool enabled;
+  final bool selected;
+  final VoidCallback onMovedTo;
+  final Widget Function(FocusNode node) builder;
+
+  @override
+  State<_Segment> createState() => _SegmentState();
+}
+
+class _SegmentState extends State<_Segment> {
+  final FocusNode _node = FocusNode(debugLabel: 'Fluent2SegmentedButton');
+
+  @override
+  void dispose() {
+    _node.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RawRovingFocusItem(
+    focusNode: _node,
+    enabled: widget.enabled,
+    selected: widget.selected,
+    order: widget.order,
+    onMovedTo: widget.onMovedTo,
+    child: widget.builder(_node),
+  );
 }
 
 // A radius tween across directional and plain radii.

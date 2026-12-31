@@ -155,7 +155,7 @@ class SpectrumComboBox<T extends Object> extends StatelessWidget {
         required: required,
         enabled: enabled,
         size: own,
-        onSubmitted: (_) => field.submit(),
+        onEditingComplete: field.submit,
         style: style,
         suffix: SpectrumFieldKeySlot(
           // The field is what opens the list: a press here is one on it.

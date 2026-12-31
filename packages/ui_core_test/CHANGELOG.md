@@ -1,5 +1,10 @@
 ## 2.15.0
 
+### Added
+
+- `enter_in_field.dart` with `testEnterKeepsField` checks that a combobox or a tag input keeps the focus and the
+  keyboard after Enter.
+
 ## 2.14.0
 
 ### Added

@@ -1,5 +1,11 @@
 ## 5.12.0
 
+### Fixed
+
+- The focus border in a `CarbonCalendar` goes round the whole day, and in a `CarbonMenuBar` round the whole menu. It was
+  drawn on the figures and the letters.
+- The menu of a `CarbonSplitButton` marks the row that has the focus with Carbon's focus border, as a `CarbonMenu` does.
+
 ## 5.11.0
 
 ### Added

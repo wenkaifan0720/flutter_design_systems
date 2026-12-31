@@ -136,7 +136,7 @@ class NothingCombobox<T extends Object> extends StatelessWidget {
         errorText: errorText,
         required: required,
         enabled: enabled,
-        onSubmitted: (_) => field.submit(),
+        onEditingComplete: field.submit,
         style: style,
         trailing: NothingOpenArrow(isOpen: field.isOpen),
       ),

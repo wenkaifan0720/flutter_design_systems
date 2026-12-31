@@ -242,7 +242,7 @@ class _AntMultiSelectState<T extends Object> extends State<AntMultiSelect<T>> {
       focusNode: field.focusNode,
       enabled: _enabled,
       hintText: widget.values.isEmpty ? widget.hintText : null,
-      onSubmitted: (_) => field.submit(),
+      onEditingComplete: field.submit,
       style: style,
       cursorColor: part.isMobile ? part.colors.primary.base : style.color!,
       cursorWidth: part.isMobile ? 2 : 1,

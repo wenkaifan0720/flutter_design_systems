@@ -1039,23 +1039,21 @@ class CarbonMenuBar extends StatelessWidget {
                 : states.contains(WidgetState.hovered)
                 ? c.backgroundHover
                 : null);
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            color: wash,
-            borderRadius:
-                layered.borderRadius ??
-                const BorderRadius.all(Radius.circular(4)),
-          ),
-          child: Padding(
-            padding: carbonPadding(
-              layered,
-              context,
-              const EdgeInsets.symmetric(horizontal: CarbonSpacing.spacing04),
-            ),
-            child: Center(
-              widthFactor: 1,
-              child: CarbonFocusBorder(
-                shown: states.contains(WidgetState.focused),
+        final radii =
+            layered.borderRadius ?? const BorderRadius.all(Radius.circular(4));
+        return CarbonFocusBorder(
+          shown: states.contains(WidgetState.focused),
+          decoration: CarbonDecoration(radii: radii),
+          child: DecoratedBox(
+            decoration: BoxDecoration(color: wash, borderRadius: radii),
+            child: Padding(
+              padding: carbonPadding(
+                layered,
+                context,
+                const EdgeInsets.symmetric(horizontal: CarbonSpacing.spacing04),
+              ),
+              child: Center(
+                widthFactor: 1,
                 child: Text(
                   entry.label,
                   maxLines: 1,

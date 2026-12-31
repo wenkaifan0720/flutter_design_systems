@@ -19,6 +19,7 @@ sizes for a finger and for a mouse.
 | `tooltip.dart` | `testTooltip` | A tooltip shows while the mouse is on its child or on itself, goes on Escape, and leaves a button under it its click and its own tooltip. |
 | `select_beside_combobox.dart` | `testSelectBesideCombobox` | A combobox and a tag input mark their rows as the select does, and a menu marks one row at most. |
 | `select_keys.dart` | `testSelectKeys` | The arrow keys start at a select's value, and a letter goes to the option that starts with it, however its list was opened. On the closed select the arrow keys and a letter open the list, and Alt with Up takes the option and closes it. |
+| `enter_in_field.dart` | `testEnterKeepsField` | A combobox and a tag input keep the focus and the keyboard after Enter. |
 | `escape.dart` | `testEscapeCloses` | Escape closes a menu, a select, a popover and a date field, whether a finger, a mouse or a key opened it, and the button that opened it has the focus. |
 | `escape.dart` | `testEscapeClearsSearch` | Escape clears a search field, which keeps the focus, and with nothing to clear it closes the dialog round the field. |
 | `escape.dart` | `testFieldOpensAgain` | A press on a combobox or a tag input opens its list again after Escape, with a finger and with a mouse. |

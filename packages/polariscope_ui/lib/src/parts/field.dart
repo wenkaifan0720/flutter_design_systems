@@ -339,6 +339,7 @@ class PolariscopeTextField extends StatelessWidget {
     this.textInputAction,
     this.textCapitalization = TextCapitalization.none,
     this.onChanged,
+    this.onEditingComplete,
     this.onSubmitted,
     this.maxLines = 1,
     this.minLines,
@@ -397,6 +398,11 @@ class PolariscopeTextField extends StatelessWidget {
 
   /// Called as the text changes.
   final ValueChanged<String>? onChanged;
+
+  /// Called when the user presses Enter, or the button for done on an on-screen
+  /// keyboard, before [onSubmitted]. With it the field keeps the focus; without
+  /// it, it gives the focus up.
+  final VoidCallback? onEditingComplete;
 
   /// Called with the text when the user presses Enter, or the button for done
   /// on an on-screen keyboard.
@@ -493,6 +499,7 @@ class PolariscopeTextField extends StatelessWidget {
         textInputAction: textInputAction,
         textCapitalization: textCapitalization,
         onChanged: onChanged,
+        onEditingComplete: onEditingComplete,
         onSubmitted: onSubmitted,
         maxLines: maxLines,
         minLines: minLines,

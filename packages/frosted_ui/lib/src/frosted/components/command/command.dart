@@ -448,6 +448,8 @@ class FrostedCommand extends StatelessWidget {
         soften: t.materials.soften,
       ),
       barrierLabel: RawWidgetsLocalizations.of(context).closeButtonLabel,
+      transitionBuilder: (context, animation, _, child) =>
+          frostedForming(animation, child),
       palette: (run) => _palette(
         context,
         commands: commands,

@@ -1,5 +1,12 @@
 ## 5.14.0
 
+### Fixed
+
+- The command palette, and an action sheet in a wide window, are glass while they open and close. They were a grey plate
+  until they were fully there.
+- An action sheet on a phone can be seen on its whole way in and out. It moved by the height of the screen, so that it was
+  gone at once, long before the page behind it was bright again.
+
 ## 5.13.0
 
 ### Added

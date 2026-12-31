@@ -224,7 +224,7 @@ class _SpectrumTagInputState<T extends Object>
             hintText: widget.values.isEmpty ? widget.hintText : null,
             enabled: enabled,
             isHigh: false,
-            onSubmitted: (_) => field.submit(),
+            onEditingComplete: field.submit,
           ),
           tagBuilder: (context, value, tag) => tag.withRemoveTarget(
             _tag(

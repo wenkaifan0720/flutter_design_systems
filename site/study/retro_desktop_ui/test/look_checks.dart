@@ -1,9 +1,11 @@
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:retro_desktop_ui/retro_desktop_parts.dart'
+    show RetroDesktopHighlight;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_retro_desktop/design/theme.dart';
@@ -118,6 +120,25 @@ void main() {
       }
     },
   );
+
+  // The line round the key only turned a shade darker.
+  testWidgets('a phone\'s bar shows the focus with a ring', (tester) async {
+    await studio.open(tester, 'page=today');
+    final ring = find.byWidgetPredicate(
+      (widget) => widget is RetroDesktopHighlight && widget.focused,
+    );
+    Finder ringed(String name) =>
+        find.descendant(of: ring, matching: find.text(name));
+    for (var i = 0; i < 60 && ringed(w.today).evaluate().isEmpty; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+    }
+    expect(ringed(w.today), findsOne);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(ringed(w.today), findsNothing);
+    expect(ringed(w.tasks), findsOne);
+  });
 
   // The names and the times of a task's comments were white on the page's grey: on
   // a phone the page is no window to the package, and they took the desk's ink.

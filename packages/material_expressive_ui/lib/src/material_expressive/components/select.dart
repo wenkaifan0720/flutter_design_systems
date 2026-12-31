@@ -701,6 +701,13 @@ class _ExpressiveComboboxState<T> extends State<ExpressiveCombobox<T>>
   FocusNode? _ownFocus;
   ExpressiveMenuController? _ownMenu;
 
+  /// The focus node around the field and its list.
+  final FocusNode _around = FocusNode(
+    debugLabel: 'ExpressiveCombobox',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+
   /// Whether the user opened the menu.
   bool _expanded = false;
 
@@ -756,7 +763,20 @@ class _ExpressiveComboboxState<T> extends State<ExpressiveCombobox<T>>
     _ownMenu?.dispose();
     _ownText?.dispose();
     _ownFocus?.dispose();
+    _around.dispose();
     super.dispose();
+  }
+
+  /// Takes the focus from the list back to the field, before the list fades.
+  ///
+  /// On a desktop and in a browser a field that gets the focus selects all of
+  /// its text, and the next letter would replace it. Here the caret stays.
+  void _backToField() {
+    if (!_around.hasFocus || _focus.hasFocus) return;
+    final text = _text.value;
+    _focus.requestFocus();
+    FocusManager.instance.applyFocusChangesIfNeeded();
+    _text.value = text;
   }
 
   /// Whether to say that no option fits.
@@ -777,8 +797,9 @@ class _ExpressiveComboboxState<T> extends State<ExpressiveCombobox<T>>
     final open = _menu.isOpen;
     if (open) {
       _expanded = true;
-    } else if (_hasMenu) {
-      _expanded = false;
+    } else {
+      if (_hasMenu) _expanded = false;
+      _backToField();
     }
     setState(() {});
   }
@@ -865,7 +886,7 @@ class _ExpressiveComboboxState<T> extends State<ExpressiveCombobox<T>>
     final chosen = _chosen;
     measureValueStart();
     // A field: it takes its column's width, as a text field does.
-    return ExpressiveMenu(
+    final field = ExpressiveMenu(
       controller: _menu,
       modal: false,
       matchAnchorWidth: true,
@@ -931,6 +952,7 @@ class _ExpressiveComboboxState<T> extends State<ExpressiveCombobox<T>>
         ),
       ),
     );
+    return Focus(focusNode: _around, includeSemantics: false, child: field);
   }
 }
 

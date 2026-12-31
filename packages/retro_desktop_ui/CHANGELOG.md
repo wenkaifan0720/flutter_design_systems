@@ -1,5 +1,9 @@
 ## 5.13.0
 
+### Fixed
+
+- A tooltip goes at once, as everything else in Retro Desktop. It stayed for 0.3 s, also beside the next one.
+
 ## 5.12.0
 
 ### Added

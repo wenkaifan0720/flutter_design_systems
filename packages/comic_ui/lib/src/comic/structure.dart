@@ -18,7 +18,8 @@ import 'localizations.dart';
 import 'moves.dart';
 import 'parts/pop.dart';
 import 'parts/reach.dart' show ComicRingInClip;
-import 'parts/row_frame.dart' show ComicRowFrame, ComicRowReach;
+import 'parts/row_frame.dart'
+    show ComicListPosition, ComicRowFrame, ComicRowReach;
 import 'frames.dart' show comicPanelInset;
 import 'press.dart';
 import 'raised.dart';
@@ -1312,7 +1313,11 @@ class ComicReorderableListView<T extends Object> extends StatelessWidget {
                     ),
                     child: DefaultTextStyle.merge(
                       style: t.type.body.merge(look.textStyle),
-                      child: itemBuilder(context, item),
+                      // The list draws the lines between its rows, so a tile in it has none above.
+                      child: ComicListPosition(
+                        first: true,
+                        child: itemBuilder(context, item),
+                      ),
                     ),
                   ),
                 ),

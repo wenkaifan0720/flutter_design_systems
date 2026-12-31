@@ -72,6 +72,10 @@ class StintRepository {
   final List<StudioEvent> _activity;
   final List<Comment> _comments;
   final Map<String, int> _tracked;
+
+  /// The timer that went with the task it ran on, and what it logged then.
+  ({RunningTimer timer, Set<String> entries, int minutes, StudioEvent event})?
+  _cutOff;
   final List<String> _plan = [];
   final List<Attachment> _attachments;
   final Map<String, DateTime> _readAt;
@@ -178,7 +182,16 @@ class StintRepository {
   List<Task> remove(Iterable<String> ids) {
     final removed = <Task>[];
     for (final id in ids) {
-      if (id == _timer?.taskId) stopTimer();
+      if (_timer case final timer? when timer.taskId == id) {
+        final from = _entries.length, before = _tracked[id] ?? 0;
+        stopTimer();
+        _cutOff = (
+          timer: timer,
+          entries: {for (final entry in _entries.skip(from)) entry.id},
+          minutes: _tracked[id]! - before,
+          event: _activity.first,
+        );
+      }
       final task = _tasks.remove(id);
       if (task != null) removed.add(task);
     }
@@ -278,9 +291,21 @@ class StintRepository {
     if (_activity.length > 8) _activity.removeLast();
   }
 
+  /// Puts back the tasks that [remove] took. The timer on one of them goes on
+  /// as if it had never stopped, unless another runs now.
   void restore(Iterable<Task> tasks) {
     for (final task in tasks) {
-      _tasks.putIfAbsent(task.id, () => task);
+      if (_tasks.containsKey(task.id)) continue;
+      _tasks[task.id] = task;
+      final cut = _cutOff;
+      if (cut != null && cut.timer.taskId == task.id && _timer == null) {
+        _cutOff = null;
+        unlog(cut.entries);
+        final minutes = _tracked.remove(task.id)! - cut.minutes;
+        if (minutes > 0) _tracked[task.id] = minutes;
+        _activity.remove(cut.event);
+        _timer = cut.timer;
+      }
     }
   }
 

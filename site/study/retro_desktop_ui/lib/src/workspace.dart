@@ -253,18 +253,12 @@ class _Destination extends StatelessWidget {
     final t = context.desk, c = t.colors, host = context.host;
     final selected = states.contains(WidgetState.selected);
     final ink = selected ? c.onHighlight : c.text;
-    return Container(
+    final face = Container(
       constraints: const BoxConstraints(minHeight: 50),
       padding: const EdgeInsets.fromLTRB(2, 7, 2, 5),
       decoration: BoxDecoration(
         color: selected ? c.highlight : c.platinumLight,
-        border: Border.all(
-          color: states.contains(WidgetState.focused)
-              ? c.text
-              : selected
-              ? c.highlightDark
-              : c.outline,
-        ),
+        border: Border.all(color: selected ? c.highlightDark : c.outline),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -297,6 +291,11 @@ class _Destination extends StatelessWidget {
           ),
         ],
       ),
+    );
+    return RetroDesktopHighlight(
+      shape: const RoundedRectangleBorder(),
+      focused: states.contains(WidgetState.focused),
+      child: face,
     );
   }
 }
