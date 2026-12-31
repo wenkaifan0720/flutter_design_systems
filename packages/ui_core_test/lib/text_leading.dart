@@ -94,8 +94,7 @@ class TextLeadings {
   ];
 }
 
-/// Tests that the texts of a design system share the height of their line in
-/// one way:
+/// Tests that all texts of a design system share the height of their line alike:
 ///
 /// - Every [TextStyle] with a `height` in the code under [lib] says its
 ///   `leadingDistribution`.
