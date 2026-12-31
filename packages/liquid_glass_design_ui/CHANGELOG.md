@@ -82,6 +82,9 @@
   before. It was nowhere.
 - Two fingers on a trackpad take a page that grew out of a card or a button (`GlassPageRoute.from`) back from where it is. It jumped, by as far
   as the pointer was from where it had last been pressed.
+- **`GlassSwapStyle.blur` is for all that lies on a pane of glass**, such as a pill that says something longer: the old blurs away as the new
+  clears, and the pane goes over to the new size. With `GlassSwapStyle.fade` both could be read over each other for a moment, and the first
+  letters were cut off.
 
 ## 1.2.0
 

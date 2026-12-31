@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawPaintsNothing, RawPalette;
@@ -108,11 +109,33 @@ class SoftGlassTextTone extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final way = WordsWay.of(context);
+    return way == null || GlassWords.of(context) == null || ground != null
+        ? _build(context, opacity, blur)
+        : ValueListenableBuilder(
+            valueListenable: way,
+            builder: (context, now, _) => _build(
+              context,
+              opacity * now.clear,
+              blur + now.blur,
+              itself: true,
+            ),
+          );
+  }
+
+  // With [itself] the words fade by themselves, as a step from the glass does, and not in a layer.
+  Widget _build(
+    BuildContext context,
+    double opacity,
+    double blur, {
+    bool itself = false,
+  }) {
     final words = GlassWords.of(context);
     return TonesChange(
       brightness: words?.brightness,
       builder: (context, dark, strong) => Toned(
         on: words != null && ground == null,
+        itself: itself,
         child: DefaultTextStyle.merge(
           style: glassTextStyle(
             tone,
@@ -144,6 +167,24 @@ class SoftGlassTextTone extends StatelessWidget {
       ),
     );
   }
+}
+
+/// How clear and how blurred what it holds is on its way, for the toned words in it: they stay on the glass, and fade and blur by themselves.
+/// Not exported.
+class WordsWay extends InheritedWidget {
+  /// Tells it to [child].
+  const WordsWay({super.key, required this.now, required super.child});
+
+  /// How clear it is, 0 to 1, and how blurred, in points.
+  final ValueListenable<({double clear, double blur})> now;
+
+  /// The one round [context], if any.
+  static ValueListenable<({double clear, double blur})>? of(
+    BuildContext context,
+  ) => context.dependOnInheritedWidgetOfExactType<WordsWay>()?.now;
+
+  @override
+  bool updateShouldNotify(WordsWay old) => old.now != now;
 }
 
 /// Marks what lies on a glass, with the glass's own light or dark.
@@ -515,17 +556,20 @@ class _HueLayer extends ContainerLayer {
 /// [GlassStepFill]; see [GlassToned]. Not exported.
 class Toned extends SingleChildRenderObjectWidget {
   /// Keeps [child] on the glass when [on].
-  const Toned({super.key, required this.on, super.child});
+  const Toned({super.key, required this.on, this.itself = false, super.child});
 
-  /// Whether it is kept there.
-  final bool on;
+  /// Whether it is kept there, and whether its words fade by themselves ([WordsWay]).
+  final bool on, itself;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => GlassToned(on: on);
+  RenderObject createRenderObject(BuildContext context) =>
+      GlassToned(on: on)..itself = itself;
 
   @override
   void updateRenderObject(BuildContext context, GlassToned renderObject) =>
-      renderObject.on = on;
+      renderObject
+        ..on = on
+        ..itself = itself;
 }
 
 /// Whether words in [it] take their tone from the glass under it: those can't be drawn on a layer apart from it.
@@ -552,6 +596,9 @@ class GlassToned extends RenderProxyBox implements RawPaintsNothing {
     }
   }
 
+  /// Whether its words fade by themselves ([WordsWay]).
+  bool itself = false;
+
   RenderObject? _pane;
 
   void _mark() => _pane = markToned(this);
@@ -559,6 +606,22 @@ class GlassToned extends RenderProxyBox implements RawPaintsNothing {
   void _unmark() {
     unmarkToned(_pane);
     _pane = null;
+  }
+
+  // Whether nothing is in [it] but words that are a step from the glass. A picture, a bar or a sign in a colour of its own doesn't fade by itself.
+  static bool _onlySteps(RenderObject it) {
+    if (it is RenderParagraph) {
+      if (it.text.style?.foreground == null) return false;
+    } else if (it is! RenderFlex &&
+        it is! RenderShiftedBox &&
+        it is! RenderConstrainedBox &&
+        it is! RenderSemanticsAnnotations &&
+        it is! RawPaintsNothing) {
+      return false;
+    }
+    var only = true;
+    it.visitChildren((inner) => only = only && _onlySteps(inner));
+    return only;
   }
 
   final _layer = LayerHandle<GlassToneLayer>();
@@ -585,7 +648,12 @@ class GlassToned extends RenderProxyBox implements RawPaintsNothing {
   @override
   void paint(PaintingContext context, Offset offset) {
     if (_pane == null || child == null) return super.paint(context, offset);
-    context.pushLayer(_layer.layer ??= GlassToneLayer(), super.paint, offset);
+    context.pushLayer(
+      (_layer.layer ??= GlassToneLayer())
+        ..itself = itself && _onlySteps(child!),
+      super.paint,
+      offset,
+    );
   }
 }
 
@@ -779,6 +847,12 @@ class GlassToneLayer extends ContainerLayer with OneFrame {
   /// it as their opacity, a step fill as the share of its step.
   static double strength = 1;
 
+  /// Whether its words fade by themselves ([WordsWay]).
+  bool itself = false;
+
+  /// How much of [strength] such words give themselves, 0 to 1.
+  static double way = 1;
+
   // Added anew each frame, so that the glass can leave the words out or add them alone.
   @override
   bool get alwaysNeedsAddToScene => true;
@@ -786,9 +860,10 @@ class GlassToneLayer extends ContainerLayer with OneFrame {
   @override
   void addToScene(ui.SceneBuilder builder) {
     if (hidden) return;
-    final faded = strength < 1;
+    final there = itself && way > 0 ? strength / way : strength,
+        faded = there < 1;
     if (faded) {
-      forOneFrame(builder, builder.pushOpacity((255 * strength).round()));
+      forOneFrame(builder, builder.pushOpacity((255 * there).round()));
     }
     addChildrenToScene(builder);
     if (faded) builder.pop();
