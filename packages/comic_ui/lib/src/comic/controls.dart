@@ -2991,7 +2991,7 @@ class ComicChoice {
   /// The value it stands for; its [label] when left out.
   final String value;
 
-  /// A second line below the label.
+  /// A second line below the label, which a screen reader reads as a hint.
   final String? note;
 }
 
@@ -3055,6 +3055,7 @@ class ComicChoices extends StatelessWidget {
                   ),
                   textStart: pad,
                   semanticLabel: o.label,
+                  hint: o.note ?? comicTextOf(o.noteWidget),
                   onPressed: onChanged == null
                       ? null
                       : () => onChanged!(o.value),
@@ -3132,6 +3133,7 @@ class ComicChoices extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: ComicSpace.close),
                 textStart: pad,
                 semanticLabel: o.label,
+                hint: o.note ?? comicTextOf(o.noteWidget),
                 onPressed: onChanged == null ? null : () => onChanged!(o.value),
                 child: Builder(
                   builder: (context) {
@@ -3731,7 +3733,7 @@ class _Action extends StatelessWidget {
     final t = ComicTheme.of(context);
     final layers = [
       style,
-      boxed ? t.components.filledButtonStyle : t.components.textButtonStyle,
+      boxed ? t.components.buttonStyle : t.components.textButtonStyle,
     ];
     final base = comicStyleOf(layers, const {});
     final drawn = ComicPressable(

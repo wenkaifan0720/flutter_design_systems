@@ -93,10 +93,11 @@ class WeTour extends StatelessWidget {
   /// Called when the user skips the rest.
   final VoidCallback? onSkip;
 
-  /// The style of the card, over [WeThemeData.popoverStyle].
+  /// The style of the card, over [WeThemeData.popoverStyle]. `foregroundColor`
+  /// is for all its text, `textStyle` for the title.
   ///
-  /// Uses only `backgroundColor`, the border, `borderRadius`, `shadows` and
-  /// `padding`.
+  /// Uses only these, `backgroundColor`, the border, `borderRadius`, `shadows`
+  /// and `padding`.
   final WeStyle? style;
 
   /// The page.
@@ -219,8 +220,11 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = WeTheme.of(context);
-    final type = theme.textTheme;
+    final part = WePart(context, [
+      style,
+      WeTheme.of(context).popoverStyle,
+    ], const {});
+    final type = part.type, ink = part.look.foregroundColor;
     final words = RawWidgetsLocalizations.of(context);
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 320),
@@ -236,7 +240,12 @@ class _Card extends StatelessWidget {
             children: [
               Semantics(
                 header: true,
-                child: DefaultTextStyle(style: type.title, child: step.title),
+                child: DefaultTextStyle(
+                  style: type.title
+                      .merge(part.look.textStyle)
+                      .copyWith(color: ink ?? type.title.color),
+                  child: step.title,
+                ),
               ),
             ],
           ),
@@ -248,7 +257,10 @@ class _Card extends StatelessWidget {
               spacing: 16,
               runSpacing: 8,
               children: [
-                Text(details.stepLabel, style: type.caption),
+                Text(
+                  details.stepLabel,
+                  style: type.caption.copyWith(color: ink),
+                ),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -285,7 +297,7 @@ class _Card extends StatelessWidget {
               : Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: DefaultTextStyle(
-                    style: type.secondary,
+                    style: type.secondary.copyWith(color: ink),
                     child: step.body!,
                   ),
                 ),

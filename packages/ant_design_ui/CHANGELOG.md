@@ -1,9 +1,18 @@
 ## 1.4.0
 
+### Changed
+
+- An `AntMenu` in an `AntSider` is collapsed when the sider is. `AntMenu.collapsed` is null by default for that; set it
+  only for a menu that differs from its sider.
+
 ### Fixed
 
 - In an `AntToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before, it
   left the toolbar.
+- The `backgroundColor` in an `AntActionSheet`'s style colours its actions and Cancel too. It coloured only the space
+  behind `extra`.
+- A `sideColor` alone in the style of an `AntSlideToConfirm` or an `AntSegmented` colours its border. Only `side` did.
+- The `iconColor` in an `AntSpin`'s style colours the spinner. It had no effect.
 
 ## 1.3.0
 

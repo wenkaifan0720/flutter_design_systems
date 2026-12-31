@@ -327,6 +327,7 @@ class ComicAreaChart extends ComicLineChart {
   /// An area chart with [series].
   const ComicAreaChart({
     super.key,
+    super.style,
     required super.semanticLabel,
     required super.series,
     super.labels,
@@ -342,6 +343,7 @@ class ComicAreaChart extends ComicLineChart {
 
   @override
   Widget build(BuildContext context) => ComicChart(
+    style: style,
     semanticLabel: semanticLabel,
     series: series,
     labels: labels,
@@ -366,6 +368,7 @@ class ComicBarChart extends ComicLineChart {
   /// A bar chart with [series].
   const ComicBarChart({
     super.key,
+    super.style,
     required super.semanticLabel,
     required super.series,
     super.labels,
@@ -381,6 +384,7 @@ class ComicBarChart extends ComicLineChart {
 
   @override
   Widget build(BuildContext context) => ComicChart(
+    style: style,
     semanticLabel: semanticLabel,
     series: series,
     labels: labels,

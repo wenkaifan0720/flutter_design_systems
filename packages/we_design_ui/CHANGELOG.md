@@ -5,6 +5,14 @@
 - A menu no longer fails to open while the widget with the focus is being removed.
 - In a `WeToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before, it
   left the toolbar.
+- The `foregroundColor` in a `WeTour`'s style colours its text, and the `textStyle` is its title's. Neither had an
+  effect.
+- The `backgroundColor`, `sideColor` and `borderRadius` in a `WeCommandPalette`'s style are used. They had no
+  effect.
+- A `WeTagInput` uses the background, border, corners, shadows and padding in its `tagStyle`. It left them out.
+- A `WeFieldButton` uses the background, border, corners, shadows and `iconSize` in its style. It left them out.
+- The `textStyle` in the style of a `WeCheckbox`, a `WeRadio` or a `WeSwitch` reaches its label in a row of a list too.
+  Only the colour did.
 
 ## 1.1.0
 

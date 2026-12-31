@@ -712,7 +712,7 @@ class ComicActionSheet<T> extends StatelessWidget {
                 ring: false,
                 sink: false,
                 builder: (context, states) => ComicMenuRowBox(
-                  style: (t.components.sheetStyle).merge(style),
+                  style: ComicStyle.layered([style, t.components.sheetStyle]),
                   states: states,
                   label: action.labelWidget ?? Text(action.label),
                   icon: action.icon,

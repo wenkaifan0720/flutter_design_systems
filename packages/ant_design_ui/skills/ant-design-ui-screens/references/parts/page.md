@@ -87,7 +87,7 @@ The app's places in an AntSider, or along the top.
 - `required T? value`: The value of the selected item; null for none.
 - `required ValueChanged<T>? onChanged`: Called with the value of the pressed item; null disables the items.
 - `AntMenuMode mode = AntMenuMode.inline`: Whether it is at the side or at the top.
-- `bool collapsed = false`: Whether only the icons are shown, in a column 80 wide.
+- `bool? collapsed`: Whether only the icons are shown, in a column 80 wide.
 - `bool? dark`: Whether it has white text on a dark background.
 - `Set<T>? initiallyOpen`: The values of the submenus that are open at first; when null, those with `value` in them.
 - `String? semanticLabel`: The name for a screen reader.

@@ -85,15 +85,23 @@ Widget spectrumRadioFace(
   required bool emphasized,
 }) {
   final tones = _tones(part, emphasized: emphasized);
-  return part.surface(
+  final hole = part.iconInk(part.colors.gray[25]);
+  final face = part.face(
     SpectrumFace(
-      fill: part.iconInk(part.colors.gray[25]),
+      fill: hole,
       line: on ? part.look.backgroundColor ?? tones.on : tones.edge,
       // What is chosen leaves a hole of 4.
       lineWidth: on ? (part.box - 4) / 2 : 2,
       radius: double.infinity,
-    ).copyWith(),
-    child: SizedBox.square(dimension: part.box),
+    ),
+  );
+  return SpectrumSink(
+    pressed: part.isPressed && !part.isDisabled,
+    child: SpectrumSurface(
+      // The background of the style is the ring then, not the hole.
+      face: on ? face.copyWith(fill: hole) : face,
+      child: SizedBox.square(dimension: part.box),
+    ),
   );
 }
 
@@ -363,7 +371,8 @@ class SpectrumRadio<T> extends StatelessWidget {
   /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its style, over [SpectrumThemeData.radioStyle].
+  /// Its style, over [SpectrumThemeData.radioStyle]. When it is selected,
+  /// `backgroundColor` is the ring and `iconColor` the middle.
   ///
   /// Doesn't use `iconSize`, `padding` and `minimumSize`.
   final SpectrumStyle? style;

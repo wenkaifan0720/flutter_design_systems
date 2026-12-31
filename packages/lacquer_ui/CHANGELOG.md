@@ -14,6 +14,12 @@
 - In a menu and a select, letters typed quickly spell the start of an item.
 - In a `LacquerToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before,
   it left the toolbar.
+- The `foregroundColor`, `textStyle` and `padding` in the theme's `switchStyle`, `checkboxStyle` and `toggleStyle`
+  reach the row of a `LacquerSwitchListTile` and a `LacquerCheckboxListTile`. Only the control had them.
+- The `side` in a `LacquerFileDrop`'s style, or in the theme's `textFieldStyle`, is its border in every state. It
+  showed only while the file drop was disabled or had an error.
+- A `LacquerSelect` and a `LacquerListTile` use the `backgroundColor` and `foregroundColor` in their style and in the
+  theme's. They had no effect.
 
 ## 5.11.0
 
