@@ -13,6 +13,7 @@ import 'navigation.dart';
 import 'overlays.dart';
 import 'page_transitions.dart';
 import 'parts/part_style.dart';
+import 'surface.dart' show GlossSurface, GlossSurfaceDecoration;
 import 'theme.dart';
 
 /// An app in Gloss: a [WidgetsApp] with the theme, toasts and page transitions.
@@ -583,7 +584,10 @@ class GlossHost extends StatelessWidget {
                     style: eased.textTheme.body.copyWith(
                       color: eased.colors.text,
                     ),
-                    child: child,
+                    child: RawDrawAhead(
+                      pieces: const [_drawnAhead],
+                      child: child,
+                    ),
                   ),
                 ),
               );
@@ -970,4 +974,19 @@ class _GlossScrollBehavior extends ScrollBehavior {
     ),
     _ => child,
   };
+}
+
+// A pressed round button that fades in as a whole. A browser compiles a program for the
+// first part that fades and one for the light on a pressed button. It would stop for them
+// as the first menu opens.
+Widget _drawnAhead(BuildContext context) {
+  final colors = GlossTheme.of(context).colors;
+  return Align(
+    alignment: Alignment.topLeft,
+    child: GlossSurface(
+      decoration: GlossSurfaceDecoration.pearl(colors)
+          .copyWith(focus: colors.focus, travel: 1),
+      child: const SizedBox.square(dimension: 40),
+    ),
+  );
 }

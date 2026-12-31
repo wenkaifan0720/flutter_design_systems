@@ -42,6 +42,7 @@
 - A screen reader says whether a `GlossMenu` or a `GlossPopover` is open, on the button that opens it.
 - In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
   buttons.
+- In a browser the first menu opens without a pause. It looks the same.
 
 ## 5.9.0
 
