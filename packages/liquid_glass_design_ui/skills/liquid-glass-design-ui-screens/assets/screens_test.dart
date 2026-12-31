@@ -52,14 +52,20 @@ void main() {
               tester.platformDispatcher.textScaleFactorTestValue = scale;
               addTearDown(tester.platformDispatcher.clearAllTestValues);
               _window(tester, size);
-              await tester.pumpWidget(_app(screen(), brightness, direction));
-              await rest(tester);
-              await _save(tester, picture);
-              final below = _below(tester);
-              if (below > 0) {
-                _window(tester, Size(size.width, size.height + below));
+              // Otherwise a test draws a hard block for each shadow.
+              debugDisableShadows = false;
+              try {
+                await tester.pumpWidget(_app(screen(), brightness, direction));
                 await rest(tester);
-                await _save(tester, '${picture}_whole');
+                await _save(tester, picture);
+                final below = _below(tester);
+                if (below > 0) {
+                  _window(tester, Size(size.width, size.height + below));
+                  await rest(tester);
+                  await _save(tester, '${picture}_whole');
+                }
+              } finally {
+                debugDisableShadows = true;
               }
               _printCutWords(tester, picture);
             });
