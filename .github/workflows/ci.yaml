@@ -120,6 +120,11 @@ jobs:
         run: >-
           dart tool/test_package.dart ${{ matrix.dir }} ${{ matrix.dir }}/example
           --part $(( ${{ matrix.shard }} + 1 ))/${{ matrix.shards }}
+      - name: Test in a browser
+        # The test files for a browser alone (@TestOn('browser')), which the step above leaves out. Red, too, if one of them
+        # ran no test.
+        if: matrix.shard == 0
+        run: dart tool/test_package.dart --browser ${{ matrix.dir }} ${{ matrix.dir }}/example
       - name: dart fix goldens
         # A package with fix data (lib/fix_data.yaml) keeps each change dart fix makes in test_fixes/, before and after.
         if: matrix.shard == 0
@@ -312,9 +317,6 @@ jobs:
       - name: Build the example
         working-directory: packages/liquid_glass_design_ui/example
         run: flutter build web --wasm --no-web-resources-cdn
-      - name: An app's widget tests in Chrome start and end
-        working-directory: packages/liquid_glass_design_ui
-        run: flutter test --platform chrome test/browser_test.dart
       - name: Install the browser
         run: |
           npm --prefix site/tool install --no-audit --no-fund
