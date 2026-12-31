@@ -186,7 +186,7 @@ jobs:
   examples:
     # The examples in the packages' doc comments, READMEs and guides compile as a reader would paste them, and the members
     # their sentences name exist (tool/doc_examples.dart). All packages in one go, as one analysis reads them.
-    name: Examples in the docs
+    name: Examples in the docs, public API
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
@@ -206,6 +206,11 @@ jobs:
       # Every README in the one short form, its opening and its table the same as elsewhere.
       - name: The READMEs' form
         run: dart tool/readmes.dart
+      # What an app of a package's last version on pub.dev uses is still there and asks for no more than before, unless the
+      # package's version here is a new major one (tool/public_api.dart).
+      - name: The public API keeps the apps' code
+        if: ${{ !cancelled() }}
+        run: dart tool/public_api.dart
 
   site:
     # The documentation site, built once for the checks after it. It stands on the packages in this commit while any of them
