@@ -9,6 +9,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'dropdown.dart';
+import 'opening.dart';
 import 'options.dart';
 
 export 'package:ui_core/ui_core.dart'
@@ -63,6 +64,7 @@ class AntMentions extends StatelessWidget {
       triggers: triggers,
       highlightFollowsPointer: true,
       gap: 4,
+      motion: antPopoverMotion,
       pieceStyle: (mention) => TextStyle(color: c.primary.base),
       surfaceBuilder: (context, list) => SizedBox(
         width: math.min(

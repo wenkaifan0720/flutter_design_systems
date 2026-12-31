@@ -1,3 +1,10 @@
+## 1.4.0
+
+### Fixed
+
+- The lists of `AntAutoComplete`, `AntMultiSelect` and `AntMentions` close with the movement of Ant Design's select.
+  They were gone at once.
+
 ## 1.3.0
 
 ### Added
