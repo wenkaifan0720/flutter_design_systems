@@ -49,16 +49,8 @@
   3.24.0.
 - `progress_bar.dart` with `testProgressBars` checks that a screen reader hears the name of a progress bar and how far
   the work is, and that in a browser it is a progress bar there too. It needs ui_core 3.24.0.
-- `typed_letters.dart` with `testTypedLetters` checks that a letter typed in a menu goes to the item that starts with it.
-- `row_actions.dart` with `testRowMoves` and `testSwipeActions` checks that a screen reader can move a row and take its
-  swipe actions, and hears the row's name with them.
 - `testFieldOpensAgain` in the same library checks that a press on a combobox or a tag input opens its list again after
   Escape.
-- `month_swipe.dart` with `testMonthSwipe` checks that a finger's throw turns the month of a calendar, in both text
-  directions, and that a short pull or a mouse doesn't. It needs ui_core 3.24.0.
-- `row_actions.dart` with `testRowMoves` and `testSwipeActions` checks that a screen reader can move a row and take its
-  swipe actions, and hears the row's name with them. `testRowMoves` also checks that Escape puts back a row that a
-  finger holds, which needs ui_core 3.24.0.
 - `reading_order.dart` with `testBarReadFirst` checks that a screen reader reads the title and the buttons of an app bar
   before the page, on a phone, a tablet and a computer.
 

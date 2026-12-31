@@ -50,7 +50,6 @@
 - `RawHoldRegion` tells when a control is held and let go, for something that goes on while a finger is down, such as a
   voice message that is recorded. It also tells how far the finger has moved, so that sliding away can cancel, and
   Escape cancels too. A short press is still the button's own.
-- `RawRowActions` offers the actions of a row to a screen reader, for a swipe of your own.
 - `RawEscapeClears` round a search field: Escape clears the text, the field keeps the focus and its `onChanged` hears
   the empty text. In an empty field, while a word is being composed and in a `RawCommandPalette` the key goes on, as to
   close a dialog.
