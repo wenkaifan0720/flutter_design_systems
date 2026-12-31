@@ -1,40 +1,40 @@
 # What stint_gate.sh has to do, and about how many seconds each takes on GitHub: an edition, the name of its page, its
 # own tests, what examples/test/stint_test.dart asks of it, and in how many pieces its own tests run, if in several. An
 # edition needs a line here to be tested.
-analysis - 260 0
-examples - 2400 0 6
+analysis - 210 0
+examples - 1800 0 6
 stint_core - 30 0
-ant_design_ui ant 180 90
-appliance_ui appliance 180 70
-brutal_ui brutal 200 80
-carbon_ui carbon 170 70
-civic_ui civic 180 80
-clay_ui clay 180 100
-comic_ui comic 200 70
-cupertino_ui cupertino 180 60
-cyberdeck_ui cyberdeck 180 70
-fluent2_design_ui fluent2 190 90
-frosted_ui frosted 320 140
-gloss_ui gloss 240 100
-hologram_ui hologram 260 90
-hyper_design_ui hyper 240 90
-keycap_ui keycap 200 70
-lacquer_ui lacquer 190 80
-ledger_ui ledger 190 80
-liquid_glass_design_ui liquid_glass 860 380 3
-material_expressive_ui material_expressive 220 90
-material_ui material 200 70
-minimal_ui minimal 270 90
-neumorphism_ui neumorphism 200 80
-northern_lights_ui northern_lights 220 90
-nothing_ui nothing 140 80
-one_design_ui one_ui 180 70
+ant_design_ui ant 200 80
+appliance_ui appliance 200 110
+brutal_ui brutal 190 90
+carbon_ui carbon 230 220
+civic_ui civic 170 100
+clay_ui clay 190 60
+comic_ui comic 230 90
+cupertino_ui cupertino 190 60
+cyberdeck_ui cyberdeck 200 40
+fluent2_design_ui fluent2 170 90
+frosted_ui frosted 300 160
+gloss_ui gloss 250 70
+hologram_ui hologram 250 100
+hyper_design_ui hyper 200 50
+keycap_ui keycap 220 60
+lacquer_ui lacquer 200 100
+ledger_ui ledger 210 110
+liquid_glass_design_ui liquid_glass 1030 610 3
+material_expressive_ui material_expressive 200 70
+material_ui material 170 70
+minimal_ui minimal 260 120
+neumorphism_ui neumorphism 210 80
+northern_lights_ui northern_lights 180 120
+nothing_ui nothing 180 60
+one_design_ui one_ui 220 40
 pixel_art_ui pixel_art 290 130
-polariscope_ui polariscope 200 100
-retro_desktop_ui retro_desktop 270 80
-sketch_ui sketch 170 80
-spectrum_ui spectrum 210 90
-streamline_ui streamline 210 70
-studio_ui studio 200 80
-terminal_ui terminal 200 80
-we_design_ui weui 170 80
+polariscope_ui polariscope 200 130
+retro_desktop_ui retro_desktop 320 110
+sketch_ui sketch 210 70
+spectrum_ui spectrum 180 80
+streamline_ui streamline 190 120
+studio_ui studio 230 150
+terminal_ui terminal 210 80
+we_design_ui weui 190 130
