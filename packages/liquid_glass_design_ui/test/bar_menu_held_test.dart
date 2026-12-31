@@ -69,9 +69,10 @@ void main() {
         final finger = await t.startGesture(
           t.getCenter(find.bySemanticsLabel('More')),
         );
-        await t.pump(const Duration(milliseconds: 200));
+        // Nothing scrolls there, so it opens after 180 ms.
+        await t.pump(const Duration(milliseconds: 170));
         expect(find.text('Duplicate'), findsNothing, reason: 'a tap so far');
-        await t.pump(const Duration(milliseconds: 200));
+        await t.pump(const Duration(milliseconds: 20));
         await t.pumpAndSettle();
         expect(find.text('Duplicate'), findsOneWidget);
         await finger.moveTo(t.getCenter(find.text('Duplicate')));

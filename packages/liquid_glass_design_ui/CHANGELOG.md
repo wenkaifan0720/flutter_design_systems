@@ -115,6 +115,64 @@
 - **In a `GlassBarRoom` the bar finds the page's list by itself**, so `GlassNavigationBar.controller` can stay away: the soft edge comes as the
   page goes under the bar, a large title goes up with it, the bar hides, and a tap on the status bar takes the list to its top. Without a
   controller the edge was there from the start, and nothing followed the page.
+- **A menu closed while it is still opening goes back as the drop it is**, on its button all the way, as on an iPhone. It turned into a small
+  square for a moment, away from its button, and its words came out more strongly before they went.
+- **A page can grow out of what stands over a tab bar, and goes back into it**, as a player of what is playing on an iPhone: give the
+  `accessory` of a `GlassTabBar` a key and name it in `GlassPageRoute.from`. The glass goes along and draws together on its way.
+- **`showGlassSheet` with `from` grows out of what that names, and goes back into it.** It came up from the foot of the screen; only a
+  `GlassSheet` round the page did it. Out of what stands over a tab bar a low sheet comes as a drop, as on an iPhone.
+- **As a sheet goes back into what it came out of, its glass sets off with what lies on it.** It followed two frames later.
+- **What `showGlassSheet` or `showGlassMenu` brings up goes all the way back also when it is closed while it still opens.** It was gone half-way,
+  and a sheet that came out of something darkened the page all at once first.
+- **On an iPhone and an iPad a bar's buttons turn into others as your page changes them**: Select becomes Done on its glass, a group beside it
+  comes out of that glass or goes into it, the words of a `GlassBarStatus` change through each other, and the title glides to its new place.
+  They stood there at once. Nothing to do in your app; with no animations they still do.
+- **A menu whose row changes the bar folds into what takes its button's place**, as Select in a ··· menu, into Done. The menu was gone at once.
+- **What lies on a button that other glass comes out of blurs once on the way, as Apple's does.** Tapped with a finger, a button that stood just
+  within its `GlassGroup`'s reach was sharp again for a moment half-way, which looked like a flash.
+- **An icon that becomes another one on a bar's button turns into it by itself**, as SF Symbols replace each other. It took a `GlassSwap`.
+- **New: `GlassDraggable`**, Flutter's `Draggable` with an iPhone's hold, look and way back: held for half a second it comes off the page, let go
+  where nothing takes it, it goes back to its place. In a `GlassContextMenu` the hold opens the menu, and as the finger goes on, the menu
+  closes and the thing goes along. A mouse carries it off at once. Near the edge of a list the list moves on under it, as fast as on an iPhone.
+- **New: `GlassBoard.menuOf`** gives the cards of a board a menu. A held card opens it, and as the finger goes on, the menu closes and the card
+  goes along, as a row in a list does. A right click, Shift+F10 and the menu key open it too, and a screen reader has an action for each row.
+- **The colour picker's sheet leaves room under its swatch in a browser too.** Without a safe area the sheet's round corner cut it.
+- **On a phone held sideways a `GlassColorWell` opens a sheet with the picker in two columns**, as on an iPhone, and keeps it open as the phone is
+  turned. It opened a popover of which half could be seen.
+- **New: `GlassSegmentedControl.disabledChildren`**, the segments nobody can choose now. They are grey, and a finger slides past them.
+- **A page goes on when the finger has stood still for a moment before it lifts**, up to .13 s, and as far as without that. It stopped dead
+  after .04 s, which a browser on a busy phone often takes between the last move and the lift.
+- **A `GlassContextMenu` opens when the finger goes after .43 s**, as on an iPhone. From there to half a second it was a tap.
+- **A short pull takes a page back only when it is a throw**, of 750 points a second as on an iPhone and an iPad. At 300 a page went back that
+  one had only touched sideways.
+- **Something carried over a list that moves on is taken by what comes under the finger.** It had to be moved once more there.
+- **A screen reader outlines a heading where its words are**: a page's title, those of a list, a board and a sidebar. The outline went round the
+  whole page or section.
+- **VoiceOver finds a last thing beside an open popover or sheet that closes it**, as on an iPhone. Only the two-finger scrub did.
+- **In a bar a menu opens under a finger that rests .18 s on its button**, as on an iPhone, where only what scrolls waits longer to see whether
+  the touch is a scroll. It took .33 s there too.
+- **A hold in a text field without the keyboard puts the cursor where the finger is**, as on an iPhone. It marked the word, and the next letter
+  replaced it.
+- **The same word stands at the same height in every part.** Where one of your texts or a row had the same words as a table or an alert, one of
+  them could be drawn a point lower, whichever came second. Every line now shares its height evenly above and below its letters, as Apple's
+  do. This goes for your own texts under a `GlassHost` too: one with a `height` may stand up to two points higher or lower in its line. A
+  style that sets its own `leadingDistribution` keeps it.
+- **A tooltip's words, a code field's digits and the second line of a menu's row stand where Apple's do**, and in a browser the words of a
+  table with a Mac's sizes too.
+- **On a phone and an iPad a large title and the `subtitle` under it stand where Apple's do**, seven points lower. The bar is as high as before, so nothing
+  under it moves. On an iPad the two threw an error in a debug build.
+- **With larger text a large title grows as Apple's**, up to 60 points at the accessibility sizes, and its `subtitle` to 40. They stopped at 42
+  and 13.6. The bar grows with them: `GlassNavigationBar.largeHeightOf` tells by how much.
+- **With `titleInRow` a large title over a `subtitle` is 22 points, as Apple's**, so that both fit the row of the buttons. It was 34. A title
+  alone still is. A title too long for the row is drawn smaller and the subtitle keeps its size. With larger text both grow by four points at the
+  most.
+- **In a browser a screen reader hears which row of a menu is checked**, also on an iPhone and an iPad: the value of a `GlassMenuPicker` and a
+  `GlassMenuItem` with `checked`. It heard the names alone.
+- **A tap beside the words of a row turns a wheel to it**, as on an iPhone: in a `GlassPicker`, a `GlassDateWheel` and a wheel of times. Only the
+  words took the tap.
+- **`GlassSwapStyle.blur` is for all that lies on a pane of glass**, such as a pill that says something longer: the old blurs away as the new
+  clears, and the pane goes over to the new size. With `GlassSwapStyle.fade` both could be read over each other for a moment, and the first
+  letters were cut off.
 
 ## 1.2.0
 

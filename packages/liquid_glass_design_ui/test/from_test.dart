@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -580,6 +582,132 @@ void main() {
       );
     },
   );
+
+  // Two buttons that stand exactly as far apart as their group reaches. Let go, the pressed one springs back past its size: it was out of reach
+  // for a moment, and what lies on it sharp, half way through the change.
+  testWidgets('it blurs once each way under a finger too', (t) async {
+    await ready(t);
+    var more = false, left = 96.0;
+    late StateSetter set;
+    const sign = ColoredBox(
+      color: black,
+      child: SizedBox.square(dimension: 16),
+    );
+    await t.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: GlassScope(
+          child: ColoredBox(
+            color: const Color(0xFFFFFFFF),
+            child: StatefulBuilder(
+              builder: (context, setState) {
+                set = setState;
+                return GlassGroup(
+                  child: Stack(
+                    children: [
+                      Positioned(
+                        left: 40,
+                        top: 140,
+                        child: GlassButton.round(
+                          diameter: 48,
+                          semanticLabel: 'More',
+                          onPressed: () => set(() => more = !more),
+                          icon: sign,
+                        ),
+                      ),
+                      Positioned(
+                        left: 40,
+                        top: 300,
+                        child: GlassButton.round(
+                          diameter: 48,
+                          semanticLabel: 'By itself',
+                          onPressed: () {},
+                          icon: sign,
+                        ),
+                      ),
+                      Positioned(
+                        left: left,
+                        top: 140,
+                        child: Glass(
+                          shown: more,
+                          child: const SizedBox.square(dimension: 48),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await film(t, 10);
+    const middle = Offset(64, 164), alone = Offset(64, 324);
+    // Tapped along with the button by itself, which shows the light that a press lays on what is on it.
+    Future<List<Seen>> tapped(int frames) async {
+      final fingers = [
+        await t.startGesture(middle),
+        await t.startGesture(alone),
+      ];
+      await film(t, 6);
+      for (final finger in fingers) {
+        await finger.up();
+      }
+      return film(t, frames);
+    }
+
+    // How bright the dark sign is, frame by frame, which is how blurred.
+    Future<List<double>> plain({required bool on}) async {
+      set(() => more = on);
+      return [for (final s in await film(t, 60)) s.at(middle)];
+    }
+
+    Future<List<double>> pressed() async => [
+      for (final s in await tapped(60))
+        255 * (s.at(middle) - s.at(alone)) / (255 - s.at(alone)),
+    ];
+    Future<void> rest() => t.pump(const Duration(seconds: 3));
+    void same(
+      List<double> pressed,
+      List<double> plain,
+      String way, {
+      double within = 25,
+    }) {
+      expect(plain.reduce(math.max), greaterThan(100), reason: way);
+      expect(
+        [for (final (i, tone) in pressed.indexed) (tone - plain[i]).abs()],
+        everyElement(lessThan(within)),
+        reason: way,
+      );
+    }
+
+    final out = await plain(on: true);
+    await rest();
+    final back = await plain(on: false);
+    await rest();
+    same(await pressed(), out, 'out');
+    await rest();
+    same(await pressed(), back, 'back');
+    await rest();
+
+    // Turned back half way by a second tap. It is blurred as that comes, and the same blur shows less on what a press has enlarged.
+    set(() => more = true);
+    await film(t, 16);
+    final turned = await plain(on: false);
+    await rest();
+    await tapped(10);
+    same(await pressed(), turned, 'turned back', within: 45);
+    await rest();
+
+    // The other one is carried off meanwhile: then it is out of reach.
+    await tapped(12);
+    set(() => left = 200);
+    await film(t, 1);
+    for (final s in await film(t, 30)) {
+      expect(s.at(middle), lessThan(40), reason: 'carried apart');
+    }
+  });
 
   testWidgets(
     'with less motion it turns in place as without, as Apple\'s does, and nothing crosses the page',

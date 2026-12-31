@@ -1,4 +1,5 @@
 // What a screen reader hears of a menu: its rows wherever the button stands, also on a sheet, and the page again as soon as the menu closes.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -60,13 +61,15 @@ void main() {
     );
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
-    expect(_heard(tester), ['Size, Small']);
+    // Apple's screen readers hear what closes the sheet, too.
+    final leave = [if (defaultTargetPlatform == TargetPlatform.iOS) 'Dismiss'];
+    expect(_heard(tester), ['Size, Small', ...leave]);
     tester.semantics.tap(find.semantics.byLabel('Size, Small'));
     await _pass(tester, 1000);
     expect(_heard(tester), containsAll(['Small', 'Large']));
     tester.semantics.tap(find.semantics.byLabel('Large'));
     await _pass(tester, 1600);
-    expect(_heard(tester), ['Size, Large']);
+    expect(_heard(tester), ['Size, Large', ...leave]);
     semantics.dispose();
   }, variant: TargetPlatformVariant.mobile());
 

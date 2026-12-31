@@ -155,6 +155,7 @@ class _GlassAvatarState extends State<GlassAvatar>
         style: TextStyle(
           fontSize: size * letters,
           height: 1.2,
+          leadingDistribution: TextLeadingDistribution.even,
           fontWeight: FontWeight.w600,
           color: ink,
           decoration: TextDecoration.none,
@@ -484,6 +485,7 @@ class _More extends StatelessWidget {
         style: TextStyle(
           fontSize: size * .35,
           height: 1.2,
+          leadingDistribution: TextLeadingDistribution.even,
           fontWeight: FontWeight.w600,
           color: _second.at(dark, strong),
           decoration: TextDecoration.none,

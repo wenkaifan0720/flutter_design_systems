@@ -848,9 +848,9 @@ void main() {
     },
   );
 
-  // An iPhone 17 Pro (iOS 27.2): at the third accessibility size the large title is 9.6 points higher and the first card starts 9.7 further
-  // down, 16.3 under the title's ink as without.
-  testWidgets('with larger text a large title keeps its gap to the page', (
+  // Apple's on an iPhone (iOS 27.2): 40 points at the largest usual size, 48 at the second accessibility size and 60 at the fifth. The page
+  // starts 2, 9.67 and 21 further down, as far under the letters as without.
+  testWidgets('with larger text a large title makes room for its letters', (
     t,
   ) async {
     onPhone(t);
@@ -878,14 +878,27 @@ void main() {
       return (page.top, page.top - title.bottom);
     }
 
-    final (top, gap) = await measure(1);
+    final (top, kept) = await measure(1);
     expect(top, 62 + 44 + GlassNavigationBar.largeHeight);
     expect(told, GlassNavigationBar.largeHeight);
-    for (final text in [1.35, 2.0, 3.0]) {
+    expect(kept, greaterThan(-.01));
+    for (final (text, more) in [
+      (21 / 17, 0.0),
+      (23 / 17, 2.0),
+      (33 / 17, 9.67),
+      (53 / 17, 21.0),
+      (4.0, 21.0),
+    ]) {
       final (larger, kept) = await measure(text);
-      expect(larger - top, moreOrLessEquals(9.6, epsilon: .1));
-      expect(kept, moreOrLessEquals(gap, epsilon: .5));
-      expect(told, moreOrLessEquals(71.6, epsilon: .1));
+      expect(larger - top, moreOrLessEquals(more, epsilon: .15));
+      expect(kept, greaterThan(-.01));
+      expect(
+        told,
+        moreOrLessEquals(
+          GlassNavigationBar.largeHeight + larger - top,
+          epsilon: .01,
+        ),
+      );
     }
     expect((await measure(.8)).$1, top);
   });

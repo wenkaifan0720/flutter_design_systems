@@ -393,10 +393,31 @@ class GlassSwipeRow extends StatefulWidget {
 
 // The open row of each list: while one is open, a finger that comes down on another row of the list closes it. As a tap it does nothing else, as
 // on iPhone, where the tap that closes an open row doesn't open the row it lands on (the next tap does); as a swipe it opens that row.
-final Expando<ValueNotifier<_GlassSwipeRowState?>> _openRows = Expando(
-  'GlassSwipeRow open rows',
-);
-final _noList = ValueNotifier<_GlassSwipeRowState?>(null);
+final Expando<_OpenRow> _openRows = Expando('GlassSwipeRow open rows');
+
+// A list can't say when it goes, so this goes with the last of its rows.
+class _OpenRow extends ValueNotifier<_GlassSwipeRowState?> {
+  _OpenRow(this._list) : super(null);
+
+  final ScrollableState _list;
+  int _rows = 0;
+
+  void come() => _rows++;
+
+  // The other rows are told after the frame: none of them can be built again while this one is moved or taken down.
+  void leave(_GlassSwipeRowState row) {
+    _rows--;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (_rows > 0) {
+        if (value == row) value = null;
+        return;
+      }
+      if (_openRows[_list] != this) return;
+      _openRows[_list] = null;
+      dispose();
+    });
+  }
+}
 
 class _GlassSwipeRowState extends State<GlassSwipeRow>
     with SingleTickerProviderStateMixin {
@@ -407,27 +428,16 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
   );
   late final _own = RawSwipeActionsController();
   RawSwipeActionsController get _controller => widget.controller ?? _own;
-  ValueNotifier<_GlassSwipeRowState?>? _list;
+  _OpenRow? _list;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final list = Scrollable.maybeOf(context);
-    final group = list == null
-        ? null
-        : (_openRows[list] ??= ValueNotifier(null));
+    final group = list == null ? null : (_openRows[list] ??= _OpenRow(list));
     if (group == _list) return;
-    _forget();
-    _list = group;
-  }
-
-  // The other rows are told after the frame: none of them can be built again while this one is moved or taken down.
-  void _forget() {
-    final list = _list;
-    if (list?.value != this) return;
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      if (list!.value == this) list.value = null;
-    });
+    _list?.leave(this);
+    _list = group?..come();
   }
 
   // Another row of the list is open.
@@ -464,7 +474,7 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
 
   @override
   void dispose() {
-    _forget();
+    _list?.leave(this);
     _card.dispose();
     _own.dispose();
     super.dispose();
@@ -726,7 +736,7 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
               card: _card,
               brightness: widget.brightness,
               child: ValueListenableBuilder(
-                valueListenable: _list ?? _noList,
+                valueListenable: _list ?? const AlwaysStoppedAnimation(null),
                 builder: (context, _, row) =>
                     IgnorePointer(ignoring: _other, child: row),
                 child: widget.child,
@@ -2289,7 +2299,7 @@ const _deskRows = _SideRows(
   end: 11,
   above: 8,
   words: 13,
-  line: 16 / 13,
+  line: macLineHeight,
   weight: FontWeight.w500,
   chosen: FontWeight.w600,
   icon: 20,
@@ -2684,12 +2694,14 @@ class GlassSidebar<T> extends StatelessWidget {
                     horizontal: shape.headingStart,
                   ),
                   child: Semantics(
+                    container: true,
                     header: true,
                     child: DefaultTextStyle.merge(
                       style: TextStyle(
                         fontSize: desk ? 17 : 22,
                         fontWeight: shape.weigh(context, FontWeight.w700),
                         height: 1.2,
+                        leadingDistribution: TextLeadingDistribution.even,
                         color: ink,
                       ),
                       maxLines: 1,
@@ -2715,6 +2727,7 @@ class GlassSidebar<T> extends StatelessWidget {
                         bottom: shape.headingFoot + grown * shape.headingUnder,
                       ),
                       child: Semantics(
+                        container: true,
                         header: true,
                         child: DefaultTextStyle.merge(
                           // In a tab view's sidebar and on a Mac the secondary tone, a step from the column's glass under it; in an iPad's
@@ -2727,6 +2740,8 @@ class GlassSidebar<T> extends StatelessWidget {
                                   shape.headingWeight,
                                 ),
                                 height: 1.2,
+                                leadingDistribution:
+                                    TextLeadingDistribution.even,
                               ).merge(
                                 _tabs || desk
                                     ? glassTextStyle(
@@ -2964,6 +2979,7 @@ class GlassSidebar<T> extends StatelessWidget {
                                           ),
                                           // The title grows no more than a bar's (21 points for 17).
                                           child: Semantics(
+                                            container: true,
                                             header: true,
                                             child: BesideGlass(
                                               child: glassBarText(
@@ -2973,6 +2989,9 @@ class GlassSidebar<T> extends StatelessWidget {
                                                     fontSize: 17,
                                                     fontWeight: FontWeight.w600,
                                                     height: 1.2,
+                                                    leadingDistribution:
+                                                        TextLeadingDistribution
+                                                            .even,
                                                     color: ink,
                                                     decoration:
                                                         TextDecoration.none,
@@ -3248,7 +3267,10 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
     final scaler = MediaQuery.textScalerOf(context),
         size = widget.shape.words,
         grown = _sideGrown(scaler, size),
-        line = scaler.scale(size) * widget.shape.line,
+        // As high as the words' line, which is a whole number of points on a Mac ([macLineHeight]).
+        line = GlassSizes.isDesktopOf(context)
+            ? (scaler.scale(size) * widget.shape.line).roundToDouble()
+            : scaler.scale(size) * widget.shape.line,
         wraps = scaler.scale(size) >= size * 28 / 17,
             // The room an icon has and what it is drawn at, against an iPad's of 24.
             icon =
@@ -3388,6 +3410,8 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
                                       chosen ? rows.chosen : rows.weight,
                                     ),
                                     height: rows.line,
+                                    leadingDistribution:
+                                        TextLeadingDistribution.even,
                                     color: color,
                                     decoration: TextDecoration.none,
                                   ),
@@ -3415,11 +3439,14 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
                                       child: DefaultTextStyle.merge(
                                         style: TextStyle(
                                           fontSize: rows.badge,
+                                          // Ten points as a tab's name: at 1.2 a browser's font is drawn a point higher.
                                           fontWeight: rows.weigh(
                                             context,
                                             rows.badgeWeight,
                                           ),
-                                          height: 1.2,
+                                          height: rows.badge == 10 ? 1.22 : 1.2,
+                                          leadingDistribution:
+                                              TextLeadingDistribution.even,
                                           decoration: TextDecoration.none,
                                         ).merge(badgeTone),
                                         maxLines: 1,
@@ -6566,6 +6593,7 @@ class GlassPagination extends StatelessWidget {
           TextStyle(
             fontSize: sizes.body,
             height: 1.2,
+            leadingDistribution: TextLeadingDistribution.even,
             decoration: TextDecoration.none,
             color: on ? _sideInk.at(dark, strong) : _offWords.at(dark, strong),
             fontFeatures: const [FontFeature.tabularFigures()],

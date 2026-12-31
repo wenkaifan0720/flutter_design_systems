@@ -818,6 +818,8 @@ class _RawWheelPickerState extends State<RawPicker> {
     Widget item(BuildContext context, int index) {
       final live = enabled && column.isEnabled(index);
       return GestureDetector(
+        // The whole row, not its words alone.
+        behavior: HitTestBehavior.opaque,
         onTap: live
             ? () {
                 _nodes[c].requestFocus();

@@ -742,6 +742,7 @@ class _Panel extends StatelessWidget {
         color: ink.withValues(alpha: .85),
         decoration: TextDecoration.none,
         height: 1.2,
+        leadingDistribution: TextLeadingDistribution.even,
       ),
     );
     final items = level.items;

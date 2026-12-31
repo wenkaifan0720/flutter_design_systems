@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/faint.dart' show Strength;
 
 // A thing held and carried off, by itself and out of its menu, as on an iPhone (iOS 27.2).
 void main() {
@@ -177,5 +178,175 @@ void main() {
     expect(told, ['started', 'let go']);
     expect(find.text('Copy'), findsNothing);
     expect(find.text('Carry me'), findsOneWidget);
+  });
+
+  group('near the edge of a list', () {
+    late ScrollController page;
+    setUp(() => page = ScrollController());
+    tearDown(() => page.dispose());
+
+    // Rows of 60 built as they come into sight; the third can be carried, one far down takes it.
+    Future<void> list(
+      WidgetTester t, {
+      bool lazy = true,
+      bool bar = false,
+    }) async {
+      t.view
+        ..physicalSize = const Size(402, 874)
+        ..padding = const FakeViewPadding(top: 62, bottom: 34)
+        ..devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      Widget row(int i) => SizedBox(
+        height: 60,
+        child: switch (i) {
+          3 => GlassDraggable<String>(
+            data: 'a thing',
+            onDraggableCanceled: (_, _) => told.add('let go'),
+            child: const Center(child: Text('Carry me')),
+          ),
+          52 => DragTarget<String>(
+            onWillAcceptWithDetails: (_) {
+              told.add('over');
+              return true;
+            },
+            onAcceptWithDetails: (it) => told.add('got ${it.data}'),
+            builder: (_, _, _) => const Text('Drop here'),
+          ),
+          _ => Text('Row $i'),
+        },
+      );
+      await t.pumpWidget(
+        GlassApp(
+          home: bar
+              ? GlassBarRoom(
+                  bar: GlassNavigationBar(
+                    title: const Text('A page'),
+                    controller: page,
+                  ),
+                  builder: (_, top) => ListView.builder(
+                    controller: page,
+                    padding: EdgeInsets.only(top: top),
+                    itemCount: 60,
+                    itemBuilder: (_, i) => row(i),
+                  ),
+                )
+              : lazy
+              ? ListView.builder(
+                  controller: page,
+                  itemCount: 60,
+                  itemBuilder: (_, i) => row(i),
+                )
+              : SingleChildScrollView(
+                  controller: page,
+                  child: Column(
+                    children: [for (var i = 0; i < 60; i++) row(i)],
+                  ),
+                ),
+        ),
+      );
+      await t.pumpAndSettle();
+    }
+
+    Future<TestGesture> carry(WidgetTester t, double y) async {
+      final finger = await held(t, ms: 600);
+      final from = t.getCenter(find.text('Carry me').first);
+      await go(t, finger, Offset(0, y - from.dy));
+      return finger;
+    }
+
+    Future<double> scrolled(WidgetTester t, {int frames = 60}) async {
+      final there = page.offset;
+      for (var i = 0; i < frames; i++) {
+        await t.pump(const Duration(microseconds: 16667));
+      }
+      return page.offset - there;
+    }
+
+    testWidgets('it goes back at the top, from 49 points under the bar on', (
+      t,
+    ) async {
+      await list(t, bar: true);
+      final finger = await carry(t, 860);
+      await scrolled(t, frames: 90);
+      await finger.moveTo(const Offset(201, 150));
+      await t.pump();
+      expect(await scrolled(t), closeTo(-283, 20));
+      await finger.moveTo(const Offset(201, 180));
+      await t.pump();
+      expect(await scrolled(t), 0);
+      await finger.cancel();
+      await t.pumpAndSettle();
+    });
+
+    // Apple's, by the finger's place on a screen 874 high.
+    for (final (y, speed) in [(860, 1200), (830, 758), (800, 180), (770, 0)]) {
+      testWidgets('at $y the list goes on by $speed points a second', (
+        t,
+      ) async {
+        await list(t);
+        final finger = await carry(t, y.toDouble());
+        expect(await scrolled(t), closeTo(speed, 30));
+        await finger.cancel();
+        await t.pumpAndSettle();
+      });
+    }
+
+    for (final lazy in [true, false]) {
+      testWidgets(
+        'it stops at the end, and what comes under a finger at rest takes it (${lazy ? 'lazily built' : 'all built'})',
+        (t) async {
+          await list(t, lazy: lazy);
+          final finger = await carry(t, 860);
+          await scrolled(t, frames: 300);
+          expect(page.offset, page.position.maxScrollExtent);
+          expect(told, ['over']);
+          await go(
+            t,
+            finger,
+            t.getCenter(find.text('Drop here')) - const Offset(201, 860),
+          );
+          await finger.up();
+          expect(told.last, 'got a thing');
+          await t.pumpAndSettle();
+          expect(t.takeException(), isNull);
+        },
+      );
+    }
+
+    testWidgets('let go far from its place it fades where it is', (t) async {
+      await list(t);
+      final finger = await carry(t, 860);
+      await scrolled(t, frames: 90);
+      await finger.moveTo(const Offset(201, 300));
+      await t.pump();
+      final there = page.offset;
+      expect(there, greaterThan(900));
+      expect(await scrolled(t, frames: 10), 0);
+      await finger.up();
+      await t.pump();
+      final at = t.getRect(find.text('Carry me'));
+      await t.pump(const Duration(milliseconds: 150));
+      final then = t.getRect(find.text('Carry me'));
+      expect(then.center.dy, closeTo(at.center.dy, .5));
+      expect(then.width / at.width, closeTo(1.28, .05));
+      expect(
+        t
+            .widget<Strength>(
+              find
+                  .ancestor(
+                    of: find.text('Carry me'),
+                    matching: find.byType(Strength),
+                  )
+                  .first,
+            )
+            .strength,
+        closeTo(.59, .06),
+      );
+      await t.pumpAndSettle();
+      expect(told, ['let go']);
+      page.jumpTo(0);
+      await t.pumpAndSettle();
+      expect(find.text('Carry me'), findsOneWidget);
+    });
   });
 }

@@ -560,7 +560,8 @@ class _GlassButtonState extends State<GlassButton>
                   ? null
                   : size.text == 11
                   ? 14 / 11
-                  : 16 / 13,
+                  : macLineHeight,
+              leadingDistribution: TextLeadingDistribution.even,
               fontWeight: FontWeight.w400,
               decoration: TextDecoration.none,
               color: ink,
@@ -772,7 +773,8 @@ class _GlassButtonState extends State<GlassButton>
                   ? null
                   : size.text == 11
                   ? 14 / 11
-                  : 16 / 13,
+                  : macLineHeight,
+              leadingDistribution: TextLeadingDistribution.even,
               fontWeight: FontWeight.w400,
               decoration: TextDecoration.none,
               color: ink,
@@ -895,7 +897,8 @@ class _GlassButtonState extends State<GlassButton>
                   child: DefaultTextStyle.merge(
                     style: TextStyle(
                       fontSize: size.text,
-                      height: !desk ? null : 16 / 13,
+                      height: !desk ? null : macLineHeight,
+                      leadingDistribution: TextLeadingDistribution.even,
                       fontWeight: FontWeight.w500,
                       decoration: TextDecoration.none,
                       color: ink,

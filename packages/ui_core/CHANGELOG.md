@@ -98,6 +98,21 @@
   keep all others in the user's language. Before, all others became English.
 - `backToLabel` ("Back to Orders"), `pageNumberLabel` ("Page 4") and `rateLabel` ("Rate 3 of 5") in
   `RawWidgetsLocalizations`, in all 30 languages.
+- `RawBoardItemDetails.pickUp` picks up a card of a `RawBoard` from a gesture of your own, such as a hold that opens the
+  card's menu first. `touchDrags: false` leaves a held finger to that gesture. A mouse and the keyboard move cards as
+  before.
+- `RawBoard.useRootOverlay` shows a dragged card in the root overlay, such as over a menu that opens there.
+- `RawBoard.actionsOf` gives a screen reader more actions for a card, such as the choices of its menu, beside the moves
+  to another column.
+- `RawListSelection` chooses the rows of a list with the keyboard and the mouse, as the lists of a desktop do: arrows,
+  typed letters, Shift for a range, Cmd or Ctrl for single rows, and Enter or a double click to open. It works in a list
+  that builds its rows as they come into view. The keyboard stays in the list when the page beside it has a `Navigator` of
+  its own, unless something in that page asks for the focus.
+- `RawLoop` is a clock for a motion that repeats without an end, such as a spinner or a blinking caret. It asks for
+  frames only while what it moves is on the screen, not in a part that is scrolled away, in a tab that doesn't show or
+  on a page under another. With `steps` it asks for one frame for each step. In a browser, which draws the whole page
+  again for each frame, something small that turns takes 30 frames a second. `RawLoop.anyMoves` tells whether one is
+  moving now.
 
 ### Changed
 
@@ -184,6 +199,13 @@
   1.5 pixels higher.
 - In a browser a `RawPopover` that Tab closes, the list of a `RawSelect` and a `RawMenuBar` are a menu with its items
   for a screen reader. An item says whether it is checked, and can be pressed.
+- On iOS a hold in a `RawTextField` that hasn't the focus puts the cursor where the finger is, inside the word, as Apple's
+  text fields do. It selected the word, and the next letter replaced it.
+- A tap or a screen reader reaches the text of a `RawTagInput` over the whole height of the field, up to the lines of
+  tags above and below it. It was only as high as its line of text, or as the smallest tap target inside a
+  `RawInputDecorator`.
+- A tap beside the words of a row in a `RawPicker` turns the wheel to that row, as in iOS. Only the words took it, which on a
+  wheel of numbers is little.
 
 ## 3.23.0
 

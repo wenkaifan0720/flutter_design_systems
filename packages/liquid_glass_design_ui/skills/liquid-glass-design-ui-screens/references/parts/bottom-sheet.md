@@ -35,6 +35,8 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 - `required WidgetBuilder content`: The content of the sheet.
 - `required Widget child`: What is there before.
 
+`GlassSheet.internal(…)`: The same, as high as `content` wants to be, with what only this package's own parts set. Also takes `required double? sideWidth`. Without `from`, `shape`, `touch`, `margin`, `cardSize`, `barrierColor`, `heights`, `height`, `onHeightChanged`, `undimmedUpTo`, `dismissible`, `grabber`, `grouped`.
+
 ## Its pieces
 
 `GlassKind`: `regular`, `clear`, `sheet`

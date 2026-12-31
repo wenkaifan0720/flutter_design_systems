@@ -28,6 +28,13 @@ double systemLetterSpacing(double size) {
 /// words and an app's own [Text] have it. It holds only while the font is the system's on an iPhone, an iPad or a Mac: merged with a style
 /// that names a font it is a plain [TextStyle] again, and a letter spacing of its own stays.
 ///
+/// Every line shares what it has over its letters above and below them ([TextLeadingDistribution.even]), as Apple's do, and so does every
+/// style of a part that sets a [height]. The two ways must not meet: Flutter keeps the layout of the same words in the same font, size and
+/// height, and gives it to a style that shares its height the other way too, so that the words stand where the first of them did.
+///
+/// The baseline Flutter reports is not where the letters are drawn. They are drawn on the whole point of the text's box nearest to it, on a
+/// screen of any density: a third of a point in the reckoning is none or a whole one to the eye. To fit words to Apple's, measure a picture.
+///
 /// To change it use [merge]: [copyWith] gives a plain [TextStyle], which has it back once it is merged into the page's, as a [Text]'s is.
 class SystemTextStyle extends TextStyle {
   /// Words in the system's font.
@@ -35,6 +42,7 @@ class SystemTextStyle extends TextStyle {
     super.color,
     super.fontSize,
     super.fontFamily,
+    super.leadingDistribution,
     super.decoration,
   });
 

@@ -222,6 +222,7 @@ class _GlassOtpFieldState extends State<GlassOtpField>
                           style: TextStyle(
                             fontSize: w * 24 / 44,
                             height: 1,
+                            leadingDistribution: TextLeadingDistribution.even,
                             fontWeight: FontWeight.w600,
                             color: ink,
                             fontFeatures: const [FontFeature.tabularFigures()],

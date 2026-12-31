@@ -13,6 +13,7 @@
       "trackColor": "The colour of the track."
     },
     "semanticLabel",
-    "tabs"
+    "tabs",
+    "disabledChildren"
   ]
 }

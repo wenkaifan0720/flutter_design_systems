@@ -327,6 +327,7 @@ class _Plate extends StatelessWidget {
                 TextStyle(
                   fontSize: 11,
                   height: 16 / 11,
+                  leadingDistribution: TextLeadingDistribution.even,
                   color: _words.at(dark, strong),
                   decoration: TextDecoration.none,
                 ),

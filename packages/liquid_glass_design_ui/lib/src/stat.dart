@@ -167,6 +167,7 @@ class GlassStat extends StatelessWidget {
               fontSize: desk ? 26 : 34,
               fontWeight: FontWeight.w600,
               height: 1.15,
+              leadingDistribution: TextLeadingDistribution.even,
               color: pageInk(context).at(dark, strong),
               fontFeatures: const [FontFeature.tabularFigures()],
             ),

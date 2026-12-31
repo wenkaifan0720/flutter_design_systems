@@ -959,6 +959,7 @@ class GlassChartCallout extends StatelessWidget {
                 style: style.copyWith(
                   fontSize: small,
                   height: smallLine / small,
+                  leadingDistribution: TextLeadingDistribution.even,
                   color: _second.at(dark, strong),
                 ),
               ),
@@ -968,6 +969,7 @@ class GlassChartCallout extends StatelessWidget {
                 style: style.copyWith(
                   fontSize: large,
                   height: largeLine / large,
+                  leadingDistribution: TextLeadingDistribution.even,
                   fontWeight: FontWeight.w700,
                   color: pageInk(context).at(dark, strong),
                 ),
@@ -2368,7 +2370,12 @@ _Look _lookFor(
     hole: _hole.at(dark, strong),
     colors: colors,
     text: DefaultTextStyle.of(context).style.merge(
-      TextStyle(fontSize: size, height: 1, decoration: TextDecoration.none),
+      TextStyle(
+        fontSize: size,
+        height: 1,
+        leadingDistribution: TextLeadingDistribution.even,
+        decoration: TextDecoration.none,
+      ),
     ),
     size: size,
   );

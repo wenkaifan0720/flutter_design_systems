@@ -283,6 +283,9 @@ void main() {
     testWidgets('it goes when it is thrown', (t) async {
       await push(t, list);
       await t.pumpAndSettle();
+      // At 570 points a second it comes back, at 940 it goes.
+      await pull(t, const Offset(120, 420), 100, frames: 11, rest: 0);
+      expect(find.text('First'), findsNothing);
       await pull(t, const Offset(120, 420), 90, frames: 6, rest: 0);
       expect(find.text('First'), findsOneWidget);
     });
@@ -366,6 +369,67 @@ void main() {
       await pull(t, Offset(box.left + 120, box.center.dy), -100);
       expect(scroll.offset, greaterThan(60));
     });
+
+    testWidgets(
+      'a finger on the caret or a handle of a field keeps it, one elsewhere in the field takes it',
+      (t) async {
+        final words = TextEditingController(text: 'Heather grows on the moor');
+        addTearDown(words.dispose);
+        await push(
+          t,
+          (context) => ListView(
+            children: [
+              const SizedBox(height: 200),
+              GlassTextField(controller: words),
+              const SizedBox(height: 900),
+            ],
+          ),
+        );
+        await t.pumpAndSettle();
+        final field = find.byType(GlassTextField), box = t.getRect(field);
+        final text = t.state<EditableTextState>(find.byType(EditableText));
+        Offset letter(int at) {
+          final it = text.renderEditable;
+          return it.localToGlobal(
+            it.getLocalRectForCaret(TextPosition(offset: at)).center,
+          );
+        }
+
+        await t.tapAt(letter(1));
+        await t.pumpAndSettle();
+        words.selection = const TextSelection.collapsed(offset: 3);
+        await t.pump(const Duration(seconds: 1));
+        // From the caret on, which goes along.
+        await pull(t, letter(3), letter(15).dx - letter(3).dx);
+        expect(words.selection.isCollapsed, isTrue);
+        expect(words.selection.baseOffset, closeTo(15, 1));
+        expect(find.text('First'), findsNothing);
+        // The handle at the end of a marked word.
+        words.selection = const TextSelection.collapsed(offset: 0);
+        await t.pump(const Duration(seconds: 1));
+        await t.tapAt(letter(2));
+        await t.pump(const Duration(milliseconds: 60));
+        await t.tapAt(letter(2));
+        await t.pumpAndSettle();
+        expect(words.selection.textInside(words.text), 'Heather');
+        final ends = text.renderEditable.getEndpointsForSelection(
+          words.selection,
+        );
+        final handle =
+            text.renderEditable.localToGlobal(ends.last.point) +
+            const Offset(0, 4);
+        await pull(t, handle, letter(16).dx - letter(7).dx);
+        expect(words.selection.start, 0);
+        expect(words.selection.end, greaterThan(12));
+        expect(find.text('First'), findsNothing);
+        // Apple's page goes under a finger that began elsewhere in it (iOS 27.2, with the keyboard and without).
+        words.selection = const TextSelection.collapsed(offset: 0);
+        await t.pump(const Duration(seconds: 1));
+        await pull(t, letter(8), box.width * .65);
+        expect(find.text('First'), findsOneWidget);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
 
     testWidgets('right to left it goes the other way', (t) async {
       await push(t, list, way: TextDirection.rtl);

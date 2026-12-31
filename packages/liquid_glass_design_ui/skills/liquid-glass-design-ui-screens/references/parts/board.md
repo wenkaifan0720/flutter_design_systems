@@ -20,11 +20,28 @@ A board shows cards in columns, and people drag a card to another place or anoth
 - `bool Function(RawBoardMove<T>)? canMove`: Whether a card may go to a place; null: anywhere.
 - `Object Function(T)? keyOf`: A card's key, unique on the board; null: the card itself.
 - `ValueChanged<T>? onActivate`: Called when a card is tapped, or Enter pressed on it; null: a tap does nothing.
+- `List<GlassMenuItem> Function(T)? menuOf`: The rows of a card's menu; null, or a list with none: a held card is picked up at once.
 - `double? columnWidth`: How wide a column is where they don't all fit; null: 307 on a phone, 225 on an iPad and 200 with a Mac's sizes.
 - `EdgeInsets padding = EdgeInsets.zero`: The room round the columns, which scrolls with them.
 - `ScrollController? controller`: Scrolls the board sideways.
 - `String? semanticLabel`: The name for a screen reader.
 - `Brightness? brightness`: Light or dark; null follows the platform.
+
+## Its pieces
+
+`GlassMenuItem(…)`
+
+- `required String label`: What the row says, and what a screen reader says; null for a divider.
+- `String? subtitle`: A second line under the `label`, smaller and grey, as an iOS menu's subtitle: what the row stands for now, such as how many filters are on.
+- `Widget? icon`: Comes before the `label`.
+- `required VoidCallback? onPressed`: Called when the row is chosen, once the menu has begun to close.
+- `bool isDestructiveAction = false`: Whether it destroys something: it is red in the iOS menu; a desktop's menu draws it as any row, as a Mac does.
+- `bool? checked`: Whether it is on, for a row that toggles: a check before it, and a screen reader hears it checked.
+- `MenuSerializableShortcut? shortcut`: Its keys, which a desktop's menu shows at its end ("⌘ R" on a Mac).
+
+`GlassMenuItem.submenu(…)`: A row named `label` that opens `items`: over a phone's menu, under a heading of the same name; on a wider screen and on a desktop, beside the row. Also takes `required List<GlassMenuItem> items`. Without `onPressed`, `isDestructiveAction`, `checked`, `shortcut`.
+
+`GlassMenuItem.divider(…)`: A line that sets the rows before it apart from the rows after it. Without `label`, `subtitle`, `icon`, `onPressed`, `isDestructiveAction`, `checked`, `shortcut`.
 
 ## Move a card
 

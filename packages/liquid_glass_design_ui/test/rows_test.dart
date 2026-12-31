@@ -96,7 +96,8 @@ void main() {
   ) async {
     await pump(t);
     final finger = await t.startGesture(button);
-    await t.pump(const Duration(milliseconds: 300));
+    // Where no page can scroll, as in a bar, the finger rests .18 s.
+    await t.pump(const Duration(milliseconds: 160));
     expect(open, isFalse);
     await t.pump(const Duration(milliseconds: 40));
     expect(open, isTrue);

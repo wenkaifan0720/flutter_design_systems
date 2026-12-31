@@ -96,7 +96,16 @@ void main() {
 
   testWidgets('a short quick swipe takes it too', (t) async {
     await open(t);
+    // 100 points at 600 a second come back, at 1,000 they take it.
     await swipe(t, const Offset(600, 300), const Offset(100, 0), rest: false);
+    expect(find.text('Two'), findsOneWidget);
+    await swipe(
+      t,
+      const Offset(600, 300),
+      const Offset(100, 0),
+      steps: 6,
+      rest: false,
+    );
     expect(find.text('Two'), findsNothing);
   }, variant: mac);
 

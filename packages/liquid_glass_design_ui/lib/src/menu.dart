@@ -73,6 +73,9 @@ class GlassMenu extends StatefulWidget {
        shown = null,
        onShownChanged = null,
        from = null,
+       tint = null,
+       fade = null,
+       onGone = null,
        keys = false;
 
   /// The same, with what only this package's own parts set.
@@ -95,6 +98,9 @@ class GlassMenu extends StatefulWidget {
     this.onShownChanged,
     this.from,
     this.keys = false,
+    this.tint,
+    this.fade,
+    this.onGone,
     required this.child,
   });
 
@@ -162,6 +168,18 @@ class GlassMenu extends StatefulWidget {
   /// With [shown], whether a key or a screen reader opened it: a desktop's menu then starts on its first row.
   @internal
   final bool keys;
+
+  /// See [GlassUnfold.tint].
+  @internal
+  final Color? tint;
+
+  /// See [GlassUnfold.tint].
+  @internal
+  final GlassFade? fade;
+
+  /// See [GlassUnfold.onGone].
+  @internal
+  final VoidCallback? onGone;
 
   /// What is on the button.
   final Widget child;
@@ -411,6 +429,9 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
       margin: wide ? 8 : 16,
       openShape: GlassShape.rounded(wide ? 28 : 34),
       semanticLabel: widget.semanticLabel,
+      tint: widget.tint,
+      fade: widget.fade,
+      onGone: widget.onGone,
       button: widget.button,
       // Off glass in a bar it has no background, as a bar's buttons there.
       bare: !widget.glass || widget.button && bareInBar(context),
@@ -723,7 +744,7 @@ class MenuCheck extends StatelessWidget {
   }
 }
 
-/// The words of a touch menu's row: its [label], and under it its [subtitle] in 13 points, its baseline 18.5 under the label's (the label
+/// The words of a touch menu's row: its [label], and under it its [subtitle] in 13 points, its letters 19 under the label's (the label
 /// where it is in a row without one), heard as one: "Filters, 3 on".
 class MenuWords extends StatelessWidget {
   /// Creates it.
@@ -779,14 +800,19 @@ class MenuWords extends StatelessWidget {
           children: [
             label,
             Padding(
-              padding: EdgeInsets.only(
-                top: .45 * MediaQuery.textScalerOf(context).scale(17) / 17,
-              ),
+              padding:
+                  const EdgeInsets.only(top: .87, bottom: .58) *
+                  (MediaQuery.textScalerOf(context).scale(17) / 17),
               child: Text(
                 subtitle,
+                // The last line ends with its letters: what it would have under them stands over the first, as in Apple's row.
+                textHeightBehavior: const TextHeightBehavior(
+                  applyHeightToLastDescent: false,
+                ),
                 style: const TextStyle(
                   fontSize: 13,
-                  height: 18 / 13,
+                  height: 18.2 / 13,
+                  leadingDistribution: TextLeadingDistribution.even,
                   decoration: TextDecoration.none,
                 ).merge(grey),
               ),

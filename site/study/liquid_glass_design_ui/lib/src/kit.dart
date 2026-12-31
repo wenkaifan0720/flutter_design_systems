@@ -24,16 +24,17 @@ class _GlassKit extends StudioKit {
     final desk = GlassSizes.isDesktopOf(context);
     final ink = _Ink.label.at(context), grey = _Ink.secondary.at(context), green = _Ink.green.at(context);
     TextStyle style(double size, double line, {FontWeight? weight, Color? color}) => TextStyle(fontSize: size, height: line / size, fontWeight: weight, color: color ?? ink);
-    final small = (desk ? style(11, 14, color: grey) : style(13, 18, color: grey)).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+    final small = (desk ? style(11, 14, color: grey) : style(13, 18.2, color: grey)).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
     return StudioText(
       title: desk ? style(17, 22, weight: FontWeight.w700) : style(22, 28, weight: FontWeight.w700),
-      name: desk ? style(13, 16, weight: FontWeight.w700) : style(17, 22, weight: FontWeight.w600),
-      row: desk ? style(13, 16) : style(17, 22),
-      body: desk ? style(13, 18) : style(17, 22),
-      reading: desk ? style(13, 18) : style(17, 24),
+      // A Mac's lines are 16 and 18 points high; a little more, which no line gets, keeps a browser's letters where Apple's stand.
+      name: desk ? style(13, 16.13, weight: FontWeight.w700) : style(17, 22, weight: FontWeight.w600),
+      row: desk ? style(13, 16.13) : style(17, 22),
+      body: desk ? style(13, 18.2) : style(17, 22),
+      reading: desk ? style(13, 18.2) : style(17, 24),
       quiet: desk ? style(11, 14, color: grey) : style(15, 20, color: grey),
       small: small,
-      heading: desk ? style(13, 16, weight: FontWeight.w700) : style(15, 20, weight: FontWeight.w600),
+      heading: desk ? style(13, 16.13, weight: FontWeight.w700) : style(15, 20, weight: FontWeight.w600),
       faint: grey,
       good: Color.lerp(green, _dark(context) ? const Color(0xFFFFFFFF) : const Color(0xFF000000), .35)!,
       goodGround: green.withValues(alpha: .18),
@@ -835,6 +836,7 @@ class _GlassKit extends StudioKit {
     required bool Function(RawBoardMove<Task> move) canMove,
     required ValueChanged<RawBoardMove<Task>> onMove,
     required ValueChanged<Task> onOpen,
+    List<StudioChoice<VoidCallback>> Function(Task task)? choices,
     required Widget Function(Task task) card,
   }) => LayoutBuilder(
     builder: (context, box) => Stack(
@@ -851,6 +853,7 @@ class _GlassKit extends StudioKit {
             canMove: canMove,
             onMove: onMove,
             onActivate: onOpen,
+            menuOf: choices == null ? null : (task) => _menuItems(choices(task), (act) => act()),
             itemBuilder: (_, task) => card(task),
           ),
         ),
@@ -877,6 +880,18 @@ class _GlassKit extends StudioKit {
   );
 
   @override
+  Widget boardWithMenus(
+    BuildContext context, {
+    required String label,
+    required List<RawBoardColumn<Task>> columns,
+    required bool Function(RawBoardMove<Task> move) canMove,
+    required ValueChanged<RawBoardMove<Task>> onMove,
+    required ValueChanged<Task> onOpen,
+    required List<StudioChoice<VoidCallback>> Function(Task task) choices,
+    required Widget Function(Task task) card,
+  }) => board(context, label: label, columns: columns, canMove: canMove, onMove: onMove, onOpen: onOpen, choices: choices, card: card);
+
+  @override
   Widget lifted(BuildContext context, Widget child) => GlassCard(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12), child: child);
 
   @override
@@ -893,6 +908,14 @@ class _GlassKit extends StudioKit {
     items: _menuItems(choices, (act) => act()),
     child: GlassDraggable<T>(data: data, onDragStarted: onLifted, onDragEnd: (_) => onLetGo(), child: child),
   );
+
+  @override
+  Widget heldInList(
+    BuildContext context, {
+    required String label,
+    required List<StudioChoice<VoidCallback>> choices,
+    required Widget child,
+  }) => GlassContextMenu(semanticLabel: label, items: _menuItems(choices, (act) => act()), child: child);
 
   @override
   Widget dropPlace(BuildContext context, String label, {required bool over, required bool shut}) => _DropPlace(label, over: over, shut: shut);

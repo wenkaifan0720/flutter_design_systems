@@ -1,5 +1,6 @@
 import 'dart:ui' show CheckedState;
 
+import 'package:flutter/rendering.dart' show SemanticsRole;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -135,6 +136,10 @@ void main() {
         due.getSemanticsData().flagsCollection.isChecked,
         CheckedState.isFalse,
       );
+      // A browser tells of a check on this role alone.
+      for (final row in [title, due]) {
+        expect(row.role, SemanticsRole.menuItemCheckbox);
+      }
       semantics.dispose();
     },
   );

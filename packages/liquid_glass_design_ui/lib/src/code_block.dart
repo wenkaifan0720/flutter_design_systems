@@ -152,6 +152,7 @@ class GlassCodeBlock extends StatelessWidget {
               fontFamilyFallback: _others,
               fontSize: _size,
               height: 1.4,
+              leadingDistribution: TextLeadingDistribution.even,
               letterSpacing: 0,
               color: ink,
             ).merge(style),

@@ -184,6 +184,7 @@ class _GlassTimelineState extends State<GlassTimeline>
                           style: TextStyle(
                             fontSize: sizes.note,
                             height: 1.3,
+                            leadingDistribution: TextLeadingDistribution.even,
                             color: second,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
@@ -192,7 +193,8 @@ class _GlassTimelineState extends State<GlassTimeline>
                       DefaultTextStyle.merge(
                         style: TextStyle(
                           fontSize: sizes.words,
-                          height: 1.3,
+                          height: wordsLineHeight,
+                          leadingDistribution: TextLeadingDistribution.even,
                           color: ink,
                           fontWeight: (now - i).abs() < .5
                               ? FontWeight.w600
@@ -205,6 +207,7 @@ class _GlassTimelineState extends State<GlassTimeline>
                           style: TextStyle(
                             fontSize: sizes.note,
                             height: 1.3,
+                            leadingDistribution: TextLeadingDistribution.even,
                             color: second,
                           ),
                           child: subtitle,

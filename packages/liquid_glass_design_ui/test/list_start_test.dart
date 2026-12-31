@@ -248,7 +248,7 @@ void main() {
         double wide() => t.getRect(card).width;
         final finger = await t.startGesture(t.getCenter(card));
         await t.pump();
-        await t.pump(const Duration(milliseconds: 350));
+        await t.pump(const Duration(milliseconds: 300));
         expect(wide(), greaterThan(rest + 1), reason: '$told');
         await move(t, finger, const Offset(0, -16), 8, Duration.zero);
         expect(list.offset, greaterThan(0), reason: '$told');
