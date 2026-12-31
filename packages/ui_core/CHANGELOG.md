@@ -8,6 +8,8 @@
   on a page under another. With `steps` it asks for one frame for each step. In a browser, which draws the whole page
   again for each frame, something small that turns takes 30 frames a second. `RawLoop.anyMoves` tells whether one is
   moving now.
+- `RawControlActions` gives a control more for a screen reader to do, such as the menu of a row that can be held. The
+  control stays one thing to hear, with its name and its tap. What a swipe row does joins it there.
 - `RawHoldRegion` tells when a control is held and let go, for something that goes on while a finger is down, such as a
   voice message that is recorded. It also tells how far the finger has moved, so that sliding away can cancel, and
   Escape cancels too. A short press is still the button's own.

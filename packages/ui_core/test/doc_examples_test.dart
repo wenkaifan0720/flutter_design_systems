@@ -227,6 +227,18 @@ final Map<String, DocExample> _examples = {
     builder: (context, states, picture) =>
         SizedBox.square(dimension: 80, child: picture),
   ),
+  'RawControlActions': (context) => RawControlActions(
+    onLongPress: () => debugPrint('the menu opens'),
+    onLongPressHint: 'Show menu',
+    actions: {
+      const CustomSemanticsAction(label: 'Copy'): () => debugPrint('copied'),
+    },
+    child: RawButton(
+      onPressed: () => debugPrint('opened'),
+      builder: (context, states, child) => child!,
+      child: const Text('Canal path'),
+    ),
+  ),
   'RawHoldRegion': (context) {
     void record() {}
     void send() {}
