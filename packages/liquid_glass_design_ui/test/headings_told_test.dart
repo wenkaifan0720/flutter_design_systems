@@ -38,21 +38,24 @@ void main() {
     expect(heard.bottom, closeTo(drawn.bottom, 14), reason: heading);
   }
 
-  testWidgets("of a board's column and of an alert", (t) async {
+  testWidgets("of a board's column and of a confirmation dialog", (t) async {
     final reader = t.ensureSemantics();
+    var open = false;
     await t.pumpWidget(
       GlassApp(
-        home: Builder(
-          builder: (context) => Column(
+        home: StatefulBuilder(
+          builder: (context, set) => Column(
             children: [
-              GlassButton(
-                onPressed: () => showGlassAlert(
-                  context,
-                  title: 'Delete it?',
-                  message: 'It is gone for good.',
-                  actions: [GlassAlertAction(label: 'Keep', onPressed: () {})],
+              GlassConfirmationDialog(
+                open: open,
+                onOpenChanged: (on) => set(() => open = on),
+                title: 'Delete it?',
+                message: 'It is gone for good.',
+                actions: [GlassAlertAction(label: 'Delete', onPressed: () {})],
+                child: GlassButton(
+                  onPressed: () => set(() => open = true),
+                  child: const Text('Ask'),
                 ),
-                child: const Text('Ask'),
               ),
               Expanded(
                 child: GlassBoard<String>(
