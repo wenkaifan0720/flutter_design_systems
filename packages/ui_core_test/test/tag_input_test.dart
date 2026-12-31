@@ -1,8 +1,8 @@
-// testTagRemove on tag inputs drawn here.
+// testTagInput on tag inputs drawn here.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:ui_core_test/tag_remove.dart';
+import 'package:ui_core_test/tag_input.dart';
 
 void main() {
   Widget app(Widget home) => WidgetsApp(
@@ -39,7 +39,7 @@ void main() {
   );
 
   group('a button with a name', () {
-    testTagRemove(
+    testTagInput(
       app: app,
       field: (tags, onChanged) => field(
         tags,
@@ -63,7 +63,7 @@ void main() {
   });
 
   group("a small button, and the tag's own action", () {
-    testTagRemove(
+    testTagInput(
       app: app,
       least: const Size(48, 32),
       field: (tags, onChanged) => field(

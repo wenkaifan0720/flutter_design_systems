@@ -1,10 +1,11 @@
-// The button that removes a tag, in every look: a finger and a mouse hit it, and a
-// screen reader says which tag it removes. Retro Desktop has no field for tags. In
+// The field for tags, in every look: a finger and a mouse hit the button that
+// removes a tag, a screen reader says which tag it removes, and the text gets no
+// higher for it under several lines of tags. Retro Desktop has no field for tags. In
 // Liquid Glass a tag has no button, as on iOS: a press selects it, and another one
 // removes it.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core_test/tag_remove.dart';
+import 'package:ui_core_test/tag_input.dart';
 
 import 'package:design_system_examples/ant/theme.dart' as ant;
 import 'package:design_system_examples/appliance/theme.dart' as appliance;
@@ -379,7 +380,7 @@ const _least = {'ant': Size(40, 24), 'carbon': Size.square(32)};
 void main() {
   for (final MapEntry(key: look, value: (wrap, field)) in _looks.entries) {
     group(look, () {
-      testTagRemove(
+      testTagInput(
         app: (home) => wrap(
           Brightness.light,
           null,

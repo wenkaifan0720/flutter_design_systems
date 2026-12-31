@@ -42,7 +42,7 @@ import 'package:ui_core_test/states_read.dart';
 import 'package:ui_core_test/status_bar.dart';
 import 'package:ui_core_test/swipe_back.dart';
 import 'package:ui_core_test/switch_drag.dart';
-import 'package:ui_core_test/tag_remove.dart';
+import 'package:ui_core_test/tag_input.dart';
 import 'package:ui_core_test/text_actions.dart';
 import 'package:ui_core_test/toast.dart';
 import 'package:ui_core_test/toolbar_keys.dart';
@@ -1346,9 +1346,9 @@ void _toolbarKeys() {
   );
 }
 
-/// The tag_remove library's example.
-void _tagRemove() {
-  testTagRemove(
+/// The tag_input library's example.
+void _tagInput() {
+  testTagInput(
     app: (home) => PlannerApp(home: home),
     field: (tags, onChanged) => PlannerTagInput(
       options: const ['Work', 'Home', 'Travel'],
@@ -1992,7 +1992,7 @@ void main() {
     expect(_monthSwipe, isNotNull);
     expect(_switchDrag, isNotNull);
     expect(_toolbarKeys, isNotNull);
-    expect(_tagRemove, isNotNull);
+    expect(_tagInput, isNotNull);
     expect(_evenGaps, isNotNull);
     expect(_wholeNumbers, isNotNull);
     expect(_fieldHeight, isNotNull);
