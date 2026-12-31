@@ -1,3 +1,9 @@
+## 1.2.0
+
+- **The Paste menu of a text field no longer stays on the screen.** If a finger beside the field was lifted within the frame in which the menu
+  went, the menu's glass stayed over every page, most often in a slow browser. It goes now, also as that finger scrolls. As on iOS, a menu
+  that is open goes for good when you scroll the page.
+
 ## 1.1.0
 
 - **In a browser, above all on an iPhone, the first menu, sheet, page and tab open without a long pause.** The page stood still for seconds
