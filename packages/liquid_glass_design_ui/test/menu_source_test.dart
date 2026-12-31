@@ -642,4 +642,60 @@ void main() {
 
     expect(await count(marked: true), await count(marked: false));
   });
+
+  // How many points of the keyboard's ring, the accent, are on the screen.
+  int ring(Seen seen) {
+    final px = seen.rgba;
+    var n = 0;
+    for (var i = 0; i < px.length; i += 4) {
+      if (px[i] < 70 && px[i + 1] > 90 && px[i + 1] < 170 && px[i + 2] > 200) {
+        n++;
+      }
+    }
+    return n;
+  }
+
+  // Whether the keyboard is on the button that the sign lies on.
+  bool onButton(WidgetTester t) {
+    final node = FocusManager.instance.primaryFocus, at = node?.context;
+    if (at == null || node is FocusScopeNode) return false;
+    var on = false;
+    t
+        .element(find.byWidgetPredicate((it) => identical(it, sign)))
+        .visitAncestorElements((it) => !(on = it == at));
+    return on;
+  }
+
+  for (final MapEntry(key: name, value: button) in {
+    'a plain GlassMenu': kinds['plain']!.$1,
+    'a plain button that asks for it': kinds['plain']!.$2,
+    'a GlassMenu': kinds['of glass']!.$1,
+    'a button of glass that asks for it': kinds['of glass']!.$2,
+  }.entries) {
+    testWidgets('$name: the ring goes into the menu and comes home with it', (
+      t,
+    ) async {
+      await page(t, button);
+      await t.sendKeyEvent(LogicalKeyboardKey.tab);
+      await t.pumpAndSettle();
+      final rest = await see(t);
+      expect(ring(rest), greaterThan(40));
+      await t.sendKeyEvent(LogicalKeyboardKey.enter);
+      final opens = [for (var i = 0; i < 6; i++) await seeLast(t, 3)];
+      await t.pumpAndSettle();
+      expect(find.text('Date'), findsOneWidget);
+      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      final closes = [for (var i = 0; i < 16; i++) await seeLast(t, 3)];
+      // Nowhere is it alone. The first row of the menu may have one of its own.
+      for (final (i, seen) in closes.indexed) {
+        if (reds(seen) == 0) expect(ring(seen), 0, reason: 'picture $i');
+      }
+      expect(reds(opens.last), 0);
+      // Home but for its last swing, it is whole.
+      expect(ring(closes.last), closeTo(ring(rest), ring(rest) * .15));
+      await t.pumpAndSettle();
+      expect((await see(t)).changed(rest), Rect.zero);
+      expect(onButton(t), isTrue);
+    });
+  }
 }

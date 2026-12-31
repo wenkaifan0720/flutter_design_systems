@@ -55,6 +55,8 @@
   `RepaintBoundary` round what moves by itself in a card, such as a video: the page round the card is painted with it otherwise.
 - **Glass that has no width or no height for a moment doesn't stop the page any more.** In a `GlassGroup`, coming out of other glass, it threw
   "Matrix4 entries must be finite".
+- **The keyboard's ring goes into a menu with the button that the menu grows out of, and comes home with it.** It stood alone in the empty
+  place as the menu folded back.
 
 ## 1.2.0
 

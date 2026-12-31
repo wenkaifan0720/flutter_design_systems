@@ -1478,14 +1478,14 @@ class _GlassUnfoldState extends State<GlassUnfold>
     motion: _touched,
     change: _change,
     share: _motion.sourceShare,
-    // The keyboard's ring is back as soon as the focus is: on the way home too.
-    child: Ring(
-      shown: widget.button && _ringed && !widget.open,
-      shape: _shape,
-      child: UnfoldWords(
-        motion: _motion,
-        look: _motion.sourceWords,
-        dpr: dpr,
+    // The keyboard's ring comes home with what is on the button.
+    child: UnfoldWords(
+      motion: _motion,
+      look: _motion.sourceWords,
+      dpr: dpr,
+      child: Ring(
+        shown: widget.button && _ringed && !widget.open,
+        shape: _shape,
         child: OnPane(look: look, child: widget.child),
       ),
     ),
@@ -1582,20 +1582,22 @@ class _GlassUnfoldState extends State<GlassUnfold>
         onPointerDown: button ? (_) => setState(() => _down = true) : null,
         onPointerUp: (_) => up(),
         onPointerCancel: (_) => up(),
-        // The keyboard's ring lies round the words and clear of them, as they run to the button's ends (a menu picker's value).
-        child: Ring.along(
-          shown: widget.button && _ringed,
-          // Ours: 8 points out from the words on each side, a ring round them 5.
-          outline: (size, {required round}) => _shape.path(
-            widget.framed
-                ? Offset.zero & size
-                : EdgeInsets.symmetric(horizontal: round ? 5 : 8)
-                      .inflateRect(Offset.zero & size),
-          ),
-          child: _Homing(
-            motion: _motion,
-            away: _away,
-            open: widget.open,
+        child: _Homing(
+          motion: _motion,
+          away: _away,
+          open: widget.open,
+          beside: widget.button && _ringed ? 8 + Ring.wide : 0,
+          // The keyboard's ring lies round the words and clear of them, as they run to the button's ends (a menu picker's value). It goes along
+          // with them.
+          child: Ring.along(
+            shown: widget.button && _ringed,
+            // Ours: 8 points out from the words on each side, a ring round them 5.
+            outline: (size, {required round}) => _shape.path(
+              widget.framed
+                  ? Offset.zero & size
+                  : EdgeInsets.symmetric(horizontal: round ? 5 : 8)
+                        .inflateRect(Offset.zero & size),
+            ),
             child: Strength(
               strength: _down && !widget.framed ? .3 : 1,
               child: _named,
@@ -1892,42 +1894,43 @@ class _Homing extends SingleChildRenderObjectWidget {
     required this.away,
     required this.open,
     this.lent = false,
+    this.beside = 0,
     super.child,
   });
 
   final UnfoldMotion motion;
   final bool away, open;
 
+  /// How far a ring round the words goes out over them.
+  final double beside;
+
   /// Whether the words lie on the page elsewhere, and here only on their way.
   final bool lent;
 
   @override
   _RenderHoming createRenderObject(BuildContext context) =>
-      _RenderHoming(motion, lent: lent, away: away, open: open);
+      _RenderHoming(motion, lent: lent)
+        ..set(away: away, open: open, beside: beside);
 
   @override
   void updateRenderObject(BuildContext context, _RenderHoming renderObject) =>
-      renderObject.set(away: away, open: open);
+      renderObject.set(away: away, open: open, beside: beside);
 }
 
 class _RenderHoming extends RenderProxyBox {
-  _RenderHoming(
-    this._motion, {
-    required this.lent,
-    required bool away,
-    required bool open,
-  }) : _away = away,
-       _open = open;
+  _RenderHoming(this._motion, {required this.lent});
 
   final UnfoldMotion _motion;
   final bool lent;
-  bool _away, _open;
+  bool _away = false, _open = false;
+  double _beside = 0;
 
-  void set({required bool away, required bool open}) {
-    if (away == _away && open == _open) return;
+  void set({required bool away, required bool open, required double beside}) {
+    if (away == _away && open == _open && beside == _beside) return;
     if (away != _away) markNeedsCompositingBitsUpdate();
     _away = away;
     _open = open;
+    _beside = beside;
     markNeedsPaint();
   }
 
@@ -1981,7 +1984,7 @@ class _RenderHoming extends RenderProxyBox {
         (context, offset) => context.pushClipRect(
           true,
           offset,
-          (Offset.zero & size).inflate(3 * look.blur + 1),
+          (Offset.zero & size).inflate(3 * look.blur + _beside + 1),
           (context, offset) => blur > .05
               ? context.pushLayer(
                   ImageFilterLayer(
