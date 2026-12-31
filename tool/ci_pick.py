@@ -45,6 +45,9 @@ LONG = ['liquid_glass_design_ui', 'material_expressive_ui', 'neumorphism_ui', 'p
 # In how many parts the browser checks of the documentation's examples run.
 EXAMPLES = 8
 
+# In how many parts Stint's tests run, those of every edition.
+STINT = 13
+
 # A change to one of these can break every package.
 WORKSPACE = re.compile(r'(pubspec\.yaml|analysis_options\.yaml)$')
 
@@ -157,20 +160,17 @@ class Pick:
                          'examples': f'--share {share}/{EXAMPLES}'} for share in range(1, EXAMPLES + 1)]
             previews += [{'name': 'pages keep their rows and their lines', 'pages': '--share 1/2', 'neighbours': '--jobs 4'},
                          {'name': 'pages keep their rows, their focus and their settings', 'pages': '--share 2/2', 'rest': 'yes'}]
-            stint = [{'name': f'its code, words and keyboard in every look ({part}/4)', 'run': f'--part examples:{part}/4'}
-                     for part in range(1, 5)]
-            stint += [{'name': f'every look but Liquid Glass ({part}/8)', 'run': f'--part editions:{part}/8'}
-                      for part in range(1, 9)]
+            stint = [{'name': f'every look ({part}/{STINT})', 'run': f'--part {part}/{STINT}'} for part in range(1, STINT + 1)]
         elif self.systems:
             chosen = [system for system in systems if system in self.systems]
             previews = [{'name': 'pages of ' + ', '.join(some),
                          **dict.fromkeys(['examples', 'pages', 'presets', 'neighbours'], '--looks ' + ','.join(some))}
                         for some in (chosen[at:at + 4] for at in range(0, len(chosen), 4))]
-            editions = [systems[system] for system in chosen if system != 'liquid_glass']
-            stint = [{'name': ', '.join(editions[at:at + 3]), 'run': ' '.join(editions[at:at + 3])}
-                     for at in range(0, len(editions), 3)]
-        if self.site or 'liquid_glass' in self.systems:
-            stint += [{'name': f'Liquid Glass ({part}/3)', 'run': f'--part liquid_glass:{part}/3'} for part in range(1, 4)]
+            # A job for two editions; Liquid Glass alone takes two.
+            editions = [systems[system] for system in chosen]
+            parts = max((len(editions) + 1) // 2, 2 if 'liquid_glass' in chosen else 1)
+            stint = [{'name': ', '.join(editions) + (f' ({part}/{parts})' if parts > 1 else ''),
+                      'run': f"--part {part}/{parts} {' '.join(editions)}"} for part in range(1, parts + 1)]
         return {'packages': packages, 'previews': previews, 'stint': stint,
                 'analysis': self.analysis and not self.packages >= set(self.repository.folders)}
 

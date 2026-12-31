@@ -708,24 +708,22 @@ class _Views extends StatelessWidget {
           ],
         );
       }
-      return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Fluent2Theme(
-          data: _bare(context.t),
-          child: Fluent2TabList.items(
-            semanticLabel: views.label,
-            selectedIndex: views.open,
-            onChanged: (i) {
-              if (i != views.open) views.onChanged(i);
-            },
-            items: [
-              for (var i = 0; i < count; i++)
-                Fluent2Tab(
-                  _heard(context, i),
-                  labelWidget: _label(context, i, counted: counted),
-                ),
-            ],
-          ),
+      // It scrolls by itself where it is wider than the page.
+      return Fluent2Theme(
+        data: _bare(context.t),
+        child: Fluent2TabList.items(
+          semanticLabel: views.label,
+          selectedIndex: views.open,
+          onChanged: (i) {
+            if (i != views.open) views.onChanged(i);
+          },
+          items: [
+            for (var i = 0; i < count; i++)
+              Fluent2Tab(
+                _heard(context, i),
+                labelWidget: _label(context, i, counted: counted),
+              ),
+          ],
         ),
       );
     },

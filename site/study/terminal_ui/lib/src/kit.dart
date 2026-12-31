@@ -306,6 +306,33 @@ class _TerminalKit extends StudioKit {
     bool opensHere = false,
     VoidCallback? onPressed,
     VoidCallback? onHold,
+  }) => _row(
+    key: key,
+    leading: leading,
+    title: title,
+    facts: facts,
+    factLines: factLines,
+    trailing: trailing,
+    act: act,
+    selected: selected,
+    onPressed: onPressed,
+    onHold: onHold,
+  );
+
+  // Where one of [all], the facts of a list whose rows stand alike, has no room beside
+  // its title, each stands under its own.
+  Widget _row({
+    Key? key,
+    Widget? leading,
+    required String title,
+    String? facts,
+    int? factLines,
+    Widget? trailing,
+    Widget? act,
+    bool selected = false,
+    VoidCallback? onPressed,
+    VoidCallback? onHold,
+    List<String> all = const [],
   }) => LayoutBuilder(
     key: key,
     builder: (context, box) {
@@ -348,16 +375,20 @@ class _TerminalKit extends StudioKit {
       // On half a page there is no room for longer ones beside the title: they
       // stand under it. So do several, all rows alike, where the longest
       // wouldn't fit.
+      // What the margins, the cells between the words and a time at the end leave.
+      final beside = cols - (titleCols ?? cols * 3 ~/ 5) - 16;
       final under =
+          all.any((facts) => grid.widthOf(facts) > grid.cols(beside)) ||
           oneLine &&
-          facts != null &&
-          (several
-              ? cols < 104
-              : cols < 72 &&
-                    !besideShort &&
-                    grid.widthOf(facts) > box.maxWidth * .4 - grid.cols(6)) &&
-          (end == null || several && end is Text) &&
-          act == null;
+              facts != null &&
+              (several
+                  ? cols < 104
+                  : cols < 72 &&
+                        !besideShort &&
+                        grid.widthOf(facts) >
+                            box.maxWidth * .4 - grid.cols(6)) &&
+              (end == null || several && end is Text) &&
+              act == null;
       // Beside the task it opened a list is there to find the next one by: its
       // rows keep to one line, so that the one that was pressed stays.
       final open = context.terminal.c;
@@ -408,8 +439,8 @@ class _TerminalKit extends StudioKit {
     },
   );
 
-  /// A row reads how wide plain words at its end are: beside them how far an agent
-  /// is goes on in a second line and isn't cut.
+  /// A row reads how wide plain words at its end are, so that how far an agent is
+  /// isn't cut beside them.
   @override
   Widget atWork(
     BuildContext context, {
@@ -421,13 +452,14 @@ class _TerminalKit extends StudioKit {
   }) {
     final crew = context.crew;
     final since = crew.atWork.where((now) => now.who == who).firstOrNull?.since;
-    Widget row(Widget time) => super.atWork(
-      context,
-      who: who,
+    Widget row(Widget time) => _row(
+      leading: face(context, who),
       title: title,
       facts: facts,
-      time: time,
+      factLines: 5,
+      trailing: time,
       onPressed: onPressed,
+      all: [for (final now in crew.atWork) factsOfWork(crew, now)],
     );
     if (since == null) return row(time);
     return ValueListenableBuilder(

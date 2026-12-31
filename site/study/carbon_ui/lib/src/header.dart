@@ -43,8 +43,7 @@ class _Header extends StatelessWidget {
     final said = RawWidgetsLocalizations.of(context);
     final wide = host.wide;
     // The timer is large on Today.
-    final runs =
-        c.place != Place.today && c.data.timer != null && !largeText(context);
+    final runs = c.place != Place.today && c.data.timer != null;
     return _Dark(
       child: Builder(
         builder: (context) => DecoratedBox(
@@ -263,8 +262,9 @@ class _HeaderTimer extends StatelessWidget {
                 ),
               ),
             ),
-            // A narrower window has room for the time alone.
-            if (MediaQuery.sizeOf(context).width >= 800)
+            // A narrower window has room for the time alone, and so have large
+            // letters.
+            if (MediaQuery.sizeOf(context).width >= 800 && !largeText(context))
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 200),
                 child: Text(
