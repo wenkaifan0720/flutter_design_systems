@@ -45,6 +45,8 @@ void main() {
     bool reader = false,
     Size? step,
     bool shown = true,
+    bool touchDrags = true,
+    Map<CustomSemanticsAction, VoidCallback> Function(String)? actionsOf,
   }) => harness(
     textDirection: direction,
     reduceMotion: still,
@@ -68,6 +70,8 @@ void main() {
               labelOf: (item) => item,
               canMove: canMove,
               onActivate: onActivate,
+              touchDrags: touchDrags,
+              actionsOf: actionsOf,
               onMove: moves_
                   ? (move) {
                       moves.add(move);
@@ -182,6 +186,70 @@ void main() {
         'done': ['a'],
       });
       expect(columns.values.any((c) => c.isTarget), isFalse);
+    });
+
+    testWidgets('with touchDrags false a held finger leaves it, and a gesture '
+        'of its own picks it up and takes it to another column', (
+      tester,
+    ) async {
+      await tester.pumpWidget(board(touchDrags: false));
+      final start = tester.getCenter(find.text('a'));
+      final finger = await tester.startGesture(start);
+      await tester.pump(const Duration(seconds: 1));
+      expect(slot, findsNothing);
+      await finger.moveBy(const Offset(4, 3));
+      cards['a']!.pickUp!();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(slot, findsOneWidget);
+      // It stands off its place by as much as the finger has gone on.
+      expect(
+        tester.getCenter(find.text('a').last),
+        offsetMoreOrLessEquals(start + const Offset(4, 3), epsilon: .01),
+      );
+      for (var i = 0; i < 20; i++) {
+        await finger.moveBy(const Offset(21, 0));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(columns['done']!.isTarget, isTrue);
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(lists['done'], ['a']);
+      expect(slot, findsNothing);
+      // The mouse is as before, and nothing is left of the finger.
+      final mouse = await drag(tester, 'b', const Offset(210, 0));
+      await mouse.up();
+      await tester.pumpAndSettle();
+      expect(lists['doing'], contains('b'));
+    });
+
+    testWidgets('picked up so, it goes back as the system takes the finger', (
+      tester,
+    ) async {
+      await tester.pumpWidget(board(touchDrags: false));
+      final finger = await tester.startGesture(
+        tester.getCenter(find.text('a')),
+      );
+      cards['a']!.pickUp!();
+      for (var i = 0; i < 10; i++) {
+        await finger.moveBy(const Offset(21, 0));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(columns['doing']!.isTarget, isTrue);
+      await finger.cancel();
+      await tester.pumpAndSettle();
+      expect(moves, isEmpty);
+      expect(tester.getTopLeft(card('a')), const Offset(0, 20));
+      // With no finger on it there is nothing to pick it up with.
+      cards['a']!.pickUp!();
+      await tester.pump();
+      expect(slot, findsNothing);
+    });
+
+    testWidgets('where cards don’t move there is nothing to pick up', (
+      tester,
+    ) async {
+      await tester.pumpWidget(board(moves_: false, touchDrags: false));
+      expect(cards['a']!.pickUp, isNull);
     });
 
     testWidgets('a finger that the system takes away moves nothing', (
@@ -836,6 +904,40 @@ void main() {
       tester.takeException(),
       isFlutterError.having((e) => '$e', 'message', contains('SizedBox')),
     );
+  });
+
+  testWidgets('a screen reader has the app’s own actions beside the moves', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    for (final moves in [true, false]) {
+      final done = <String>[];
+      await tester.pumpWidget(
+        board(
+          moves_: moves,
+          actionsOf: (item) => {
+            const CustomSemanticsAction(label: 'Delete'): () => done.add(item),
+          },
+        ),
+      );
+      final node = tester.getSemantics(card('b'));
+      final actions = {
+        for (final id in node.getSemanticsData().customSemanticsActionIds!)
+          CustomSemanticsAction.getAction(id)!.label: id,
+      };
+      expect(actions.keys, [
+        if (moves) ...['Move to doing', 'Move to done'],
+        'Delete',
+      ]);
+      semanticsOwner().performAction(
+        node.id,
+        SemanticsAction.customAction,
+        actions['Delete'],
+      );
+      expect(done, ['b']);
+      await tester.pumpWidget(const SizedBox());
+    }
+    semantics.dispose();
   });
 
   testWidgets('a screen reader hears each step and has an action for each '

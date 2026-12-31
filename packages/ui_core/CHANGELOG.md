@@ -1,3 +1,14 @@
+## 3.24.0
+
+### Added
+
+- `RawBoardItemDetails.pickUp` picks up a card of a `RawBoard` from a gesture of your own, such as a hold that opens the
+  card's menu first. `touchDrags: false` leaves a held finger to that gesture. A mouse and the keyboard move cards as
+  before.
+- `RawBoard.useRootOverlay` shows a dragged card in the root overlay, such as over a menu that opens there.
+- `RawBoard.actionsOf` gives a screen reader more actions for a card, such as the choices of its menu, beside the moves
+  to another column.
+
 ## 3.23.0
 
 ### Fixed

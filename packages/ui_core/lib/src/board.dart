@@ -127,6 +127,7 @@ class RawBoardItemDetails {
     required this.place,
     required this.states,
     required this.lift,
+    this.pickUp,
   });
 
   /// Where the card is, or where it would go while it is dragged.
@@ -139,6 +140,14 @@ class RawBoardItemDetails {
   /// From 0 to 1 as the card is picked up, and back to 0 as it is put down,
   /// such as for its shadow.
   final Animation<double> lift;
+
+  /// Picks up the card with the pointer that is down on it, for a gesture of the
+  /// design system's own, such as a hold that opens a menu first
+  /// ([RawBoard.touchDrags]). Null if the cards don't move.
+  ///
+  /// The board then follows that pointer itself, so the gesture may end there.
+  /// Without a pointer on the card it does nothing.
+  final VoidCallback? pickUp;
 
   /// Whether the card is picked up.
   bool get isDragged => states.contains(WidgetState.dragged);
@@ -243,6 +252,9 @@ class RawBoard<T extends Object> extends StatefulWidget {
     this.canMove,
     this.keyOf,
     this.onActivate,
+    this.actionsOf,
+    this.touchDrags = true,
+    this.useRootOverlay = false,
     this.columnWidth = 272,
     this.columnSpacing = 12,
     this.itemSpacing = 8,
@@ -287,6 +299,21 @@ class RawBoard<T extends Object> extends StatefulWidget {
   /// Called with a card when it is clicked or tapped, or on Enter; null does
   /// nothing, and Enter then picks up the card.
   final ValueChanged<T>? onActivate;
+
+  /// Returns what a screen reader can do with a card, such as the choices of its
+  /// menu, beside the moves to another column; null for nothing more.
+  final Map<CustomSemanticsAction, VoidCallback> Function(T item)? actionsOf;
+
+  /// Whether a finger that rests on a card picks it up.
+  ///
+  /// Set it to false if a held card does something else first, such as open its
+  /// menu. Then call [RawBoardItemDetails.pickUp] as the finger goes on, or no
+  /// finger can move a card. A mouse and the keyboard move them as before.
+  final bool touchDrags;
+
+  /// Whether a dragged card is shown in the root overlay and not in the nearest
+  /// one, such as over a menu that opens there.
+  final bool useRootOverlay;
 
   /// The width of a column if the columns don't fit, at most 85 % of the board.
   /// If they fit, they fill the board, each up to 1.5 times this width.
@@ -336,6 +363,23 @@ class RawBoard<T extends Object> extends StatefulWidget {
       ..add(ObjectFlagProperty.has('onMove', onMove))
       ..add(ObjectFlagProperty.has('canMove', canMove))
       ..add(ObjectFlagProperty.has('onActivate', onActivate))
+      ..add(ObjectFlagProperty.has('actionsOf', actionsOf))
+      ..add(
+        FlagProperty(
+          'touchDrags',
+          value: touchDrags,
+          ifFalse: 'touchDrags: false',
+          defaultValue: true,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'useRootOverlay',
+          value: useRootOverlay,
+          ifTrue: 'useRootOverlay: true',
+          defaultValue: false,
+        ),
+      )
       ..add(DoubleProperty('columnWidth', columnWidth, defaultValue: 272))
       ..add(DoubleProperty('columnSpacing', columnSpacing, defaultValue: 12))
       ..add(DoubleProperty('itemSpacing', itemSpacing, defaultValue: 8))
@@ -395,6 +439,25 @@ class _Held<T extends Object> {
   Offset pointer = Offset.zero;
 }
 
+// A pointer that is down on a card, from there until it is up: a gesture of the
+// design system's own can pick the card up with it.
+class _Down {
+  _Down(this.key, PointerDownEvent event)
+    : pointer = event.pointer,
+      kind = event.kind,
+      start = event.position,
+      now = event.position;
+
+  final Object key;
+  final int pointer;
+  final PointerDeviceKind kind;
+  final Offset start;
+  Offset now;
+
+  // The card it has picked up.
+  Drag? drag;
+}
+
 // A column as it is laid out: its scrolling, and the cards built in it.
 class _Strip {
   _Strip({required bool keepsPlace})
@@ -428,6 +491,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
   Object? _current;
   _Held<T>? _held;
   MultiDragGestureRecognizer? _recognizer;
+  _Down? _down;
   // Raised as the order of the cards changes: they glide to their new places.
   int _order = 0;
   // What a screen reader is told, where the platform takes no announcements.
@@ -551,6 +615,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_escape);
     _recognizer?.dispose();
+    _up();
     _ticker.dispose();
     _lift.dispose();
     _landing.dispose();
@@ -674,21 +739,67 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     final key = _keyOf(item);
     if (_current != key) setState(() => _current = key);
     if (widget.onMove == null || _held != null) return;
+    _up();
+    _down = _Down(key, event);
+    GestureBinding.instance.pointerRouter.addRoute(event.pointer, _goesOn);
     _recognizer?.dispose();
+    _recognizer = null;
+    final mouse =
+        event.kind == PointerDeviceKind.mouse ||
+        event.kind == PointerDeviceKind.trackpad;
+    if (!mouse && !widget.touchDrags) return;
     _recognizer =
-        (event.kind == PointerDeviceKind.mouse ||
-                  event.kind == PointerDeviceKind.trackpad
+        (mouse
               ? _SlopDragRecognizer(debugOwner: this)
               : DelayedMultiDragGestureRecognizer(
                   debugOwner: this,
                   delay: _rest,
                 ))
           ..gestureSettings = MediaQuery.maybeGestureSettingsOf(context)
-          ..onStart = ((position) => _pickUpAt(key, position, event.kind))
+          ..onStart = ((position) {
+            final drag = _pickUpAt(key, position);
+            if (drag != null && event.kind == PointerDeviceKind.touch) {
+              RawHaptics.of(context).longPress?.call();
+            }
+            return drag;
+          })
           ..addPointer(event);
   }
 
-  Drag? _pickUpAt(Object key, Offset position, PointerDeviceKind kind) {
+  // The design system's own gesture picks a card up. The board follows the
+  // pointer from here on: in another column the card is a new widget, and the
+  // gesture is gone with the old one.
+  void _pickUpDown(Object key) {
+    final down = _down;
+    if (down == null || down.key != key || down.drag != null) return;
+    down.drag = _pickUpAt(key, down.start)
+      ?..update(DragUpdateDetails(globalPosition: down.now));
+  }
+
+  void _goesOn(PointerEvent event) {
+    final down = _down;
+    if (down == null) return;
+    down.now = event.position;
+    switch (event) {
+      case PointerMoveEvent():
+        down.drag?.update(DragUpdateDetails(globalPosition: event.position));
+      case PointerUpEvent():
+        _up();
+        down.drag?.end(DragEndDetails());
+      case PointerCancelEvent():
+        _up();
+        down.drag?.cancel();
+    }
+  }
+
+  void _up() {
+    final down = _down;
+    _down = null;
+    if (down == null) return;
+    GestureBinding.instance.pointerRouter.removeRoute(down.pointer, _goesOn);
+  }
+
+  Drag? _pickUpAt(Object key, Offset position) {
     final from = _placeOf(key);
     final column = from == null ? null : _column(from.column);
     final box = column == null
@@ -706,9 +817,6 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
       ..size = Size(box.size.width, box.size.height)
       ..grab = position - corner
       ..pointer = position;
-    if (kind == PointerDeviceKind.touch) {
-      RawHaptics.of(context).longPress?.call();
-    }
     _flying.value = corner;
     _landing.value = 0;
     setState(() {
@@ -1153,13 +1261,14 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     });
   }
 
-  // A screen reader's: to the top of another column.
+  // A screen reader's: to the top of another column, and the app's own.
   Map<CustomSemanticsAction, VoidCallback>? _actions(T item) {
+    final own = widget.actionsOf?.call(item);
     final onMove = widget.onMove;
-    if (onMove == null) return null;
+    if (onMove == null) return own;
     final key = _keyOf(item);
     final from = _placeOf(key);
-    if (from == null) return null;
+    if (from == null) return own;
     final words = _words;
     return {
       for (final column in widget.columns)
@@ -1191,6 +1300,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
                 })
                 ..ensureVisualUpdate();
             },
+      ...?own,
     };
   }
 
@@ -1243,6 +1353,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
               lift: key == _lifted && !isSlot
                   ? _lift
                   : kAlwaysDismissedAnimation,
+              pickUp: widget.onMove == null ? null : () => _pickUpDown(key),
             ),
           ),
         ),
@@ -1338,8 +1449,10 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
                     child: ValueListenableBuilder(
                       valueListenable: _flying,
                       builder: (context, at, child) {
-                        final overlay = Overlay.of(this.context).context
-                            .findRenderObject();
+                        final overlay = Overlay.of(
+                          this.context,
+                          rootOverlay: widget.useRootOverlay,
+                        ).context.findRenderObject();
                         final shown = _stepped(at, landing: held.landing);
                         return Transform.translate(
                           offset: overlay is RenderBox && overlay.hasSize
@@ -1394,6 +1507,9 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
         children: [
           OverlayPortal(
             controller: _overlay,
+            overlayLocation: widget.useRootOverlay
+                ? OverlayChildLocation.rootOverlay
+                : OverlayChildLocation.nearestOverlay,
             overlayChildBuilder: _flyingCard,
             child: LayoutBuilder(builder: _columns),
           ),
