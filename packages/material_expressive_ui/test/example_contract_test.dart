@@ -180,7 +180,9 @@ void main() {
     );
 
     // Shelf, the example's app: the shell holds its places.
-    await tester.pumpWidget(ShelfApp(shelf: Shelf.sample()));
+    final shelf = Shelf.sample();
+    addTearDown(shelf.dispose);
+    await tester.pumpWidget(ShelfApp(shelf: shelf));
     await settle(tester);
     expect(tester.takeException(), isNull, reason: 'Shelf');
     see();

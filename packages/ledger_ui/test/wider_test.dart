@@ -583,6 +583,9 @@ void main() {
           t.getRect(find.bySemanticsLabel('Next month')).right,
           moreOrLessEquals(month.right, epsilon: 1),
         );
+        // Closed, the sheet disposes of what it holds.
+        Navigator.of(t.element(shell)).pop();
+        await t.pumpAndSettle();
       });
     }
 

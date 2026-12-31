@@ -185,6 +185,7 @@ Future<List<(int, int, int)>> _pixels(WidgetTester t, List<Offset> at) async {
   final boundary = t.renderObject(find.byKey(_shot)) as RenderRepaintBoundary;
   final read = await t.runAsync(() async {
     final image = await boundary.toImage(pixelRatio: 2);
+    addTearDown(image.dispose);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
     return (image.width, bytes!);
   });

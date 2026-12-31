@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 // The files keycapLoadFonts asks for and what it reports, the first one never arriving with [blockFirst].
 Future<(Set<String>, List<FlutterErrorDetails>)> _load(
@@ -38,6 +39,10 @@ void main() {
       'next call loads it', (tester) async {
     final (asked, errors) = await _load(tester, blockFirst: true);
     expect('${errors.single.context}', contains(asked.first));
+    // The icons that Keycap's parts draw are Lucide's, from its package.
+    expect(LucideIcons.chevronDown.fontPackage, 'lucide_icons_flutter');
+    expect(asked, contains('packages/lucide_icons_flutter/assets/lucide.ttf'));
+    expect(asked.where((file) => file.contains('Rubik-')), hasLength(3));
     // What has loaded isn't asked for again.
     final (again, none) = await _load(tester);
     expect(again, {asked.first});

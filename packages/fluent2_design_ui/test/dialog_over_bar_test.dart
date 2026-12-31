@@ -51,6 +51,7 @@ void main() {
     final ground = Offset(tab.dx + 40, tab.dy);
     Future<double> luminance(Offset at) async {
       final image = await captureImage(tester.binding.rootElement!);
+      addTearDown(image.dispose);
       final bytes = (await image.toByteData(
         format: ui.ImageByteFormat.rawRgba,
       ))!;

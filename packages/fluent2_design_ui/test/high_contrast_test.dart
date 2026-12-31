@@ -111,6 +111,7 @@ void main() {
     );
     return (await tester.runAsync(() async {
       final image = await boundary.toImage();
+      addTearDown(image.dispose);
       final data = (await image.toByteData())!;
       final row = image.height ~/ 2 * image.width;
       return [

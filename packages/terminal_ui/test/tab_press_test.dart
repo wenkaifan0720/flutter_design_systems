@@ -49,6 +49,7 @@ Future<(ByteData, int)> _pixels(WidgetTester t) async {
   final box = t.renderObject<RenderRepaintBoundary>(find.byKey(_shot));
   return (await t.runAsync(() async {
     final image = await box.toImage();
+    addTearDown(image.dispose);
     final bytes = await image.toByteData();
     return (bytes!, image.width);
   }))!;

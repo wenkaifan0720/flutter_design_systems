@@ -7,7 +7,8 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
-import 'package:flutter_test/flutter_test.dart';
+
+import 'paint_once_more.dart';
 
 /// A shape that was drawn or used as a clip: its bounds, the radius of its
 /// roundest corner, and its width if it is a border, or else 0. The radius is
@@ -22,7 +23,7 @@ List<DrawnCorner> drawnCorners(RenderObject box) {
   return canvas.found;
 }
 
-class _CornerContext extends TestRecordingPaintingContext {
+class _CornerContext extends OnceMoreContext {
   _CornerContext(super.canvas);
 
   // A part drawn through a colour filter, out of use say, which the recorder of

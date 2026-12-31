@@ -30,7 +30,7 @@ await each(pages, async ({look, address, to, title}) => {
   const answer = await page.request.get(base + address);
   if (!answer.ok()) wrong.push(`answers ${answer.status()}`);
   await page.goto(base + address);
-  await page.waitForURL(url => (url.origin + url.pathname) === base + to, {timeout: 10000})
+  await page.waitForURL(url => (url.origin + url.pathname) === base + to)
     .catch(() => wrong.push(`leads to ${page.url()}, not to ${to}`));
   await page.waitForLoadState('load');
   const heading = (await page.locator('h1').first().textContent()).trim();

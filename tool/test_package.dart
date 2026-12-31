@@ -11,12 +11,14 @@
 // Files share a program where the folder's dart_test.yaml names the tag `alone`: there they are written for it. Elsewhere
 // each file has one of its own. A file tagged `@Tags(['alone'])` keeps its own, too: it has to come first, as one that
 // reads whether a typeface has been loaded, or that waits for a shader, which an earlier test may have asked for with its
-// clock held. Files that load typefaces and files that don't never share one, as a typeface, once loaded, stays.
+// clock held. So does a file in a folder below test/ with a flutter_test_config.dart of its own. Files that load typefaces
+// and files that don't never share one, as a typeface, once loaded, stays.
 //
 // --part runs one of so many parts, which take about as long as each other: the files of all the folders together are
 // dealt out by tool/test_times.json. --record, in a run of all the files, writes there how long they took.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 void main(List<String> arguments) async {
   final rest = [...arguments];
@@ -48,10 +50,25 @@ void main(List<String> arguments) async {
     for (final folder in folders)
       for (final file in folder.files()) (folder, file),
   ];
+  double time((_Folder, File) one) =>
+      one.$1.kept(one.$2) + (one.$1.isAlone(one.$2) ? _start : 0);
   final mine = _deal(
     all,
     parts,
-    (one) => one.$1.kept(one.$2) + (one.$1.isAlone(one.$2) ? _start : 0),
+    time,
+    // The folders run one after the other, each as long as its longest file at the least.
+    takes: (hand) =>
+        [
+          for (final folder in folders)
+            [
+              for (final one in hand)
+                if (one.$1 == folder) time(one),
+            ],
+        ].fold(0, (sum, times) {
+          if (times.isEmpty) return sum;
+          final together = times.reduce((a, b) => a + b);
+          return sum + math.max(together / jobs, times.reduce(math.max));
+        }),
   )[part - 1];
   var ran = false;
   for (final folder in folders) {
@@ -108,6 +125,21 @@ class _Folder {
   bool isAlone(File file) =>
       !shared || _names(file.uri, RegExp(r"@Tags\(\[[^\]]*'alone'"));
 
+  /// Whether a folder below test/ that [file] is in sets up its tests in its own way.
+  bool _hasOwnConfig(File file) {
+    for (
+      var folder = file.uri.resolve('.');
+      folder.path.length > tests.path.length;
+      folder = folder.resolve('..')
+    ) {
+      if (File.fromUri(folder.resolve('flutter_test_config.dart'))
+          .existsSync()) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   String _name(File file) => file.uri.path.substring(root.path.length);
 
   /// How long each file took in the last run here, if there was one.
@@ -152,7 +184,7 @@ class _Folder {
     final entries = <(double, String)>[];
     final together = {true: <File>[], false: <File>[]};
     for (final file in files) {
-      if (!shared) {
+      if (!shared || _hasOwnConfig(file)) {
         entries.add((time(file), _name(file)));
       } else if (isAlone(file)) {
         entries.add(_entry(folder, entries.length + 1, [file], time));
@@ -366,19 +398,22 @@ class _Test {
 
 final _leaking = RegExp(r'^\s*test: (.+)$', multiLine: true);
 
-/// Deals [files] out over [count] hands that take about as long as each other: the longest first, each to the hand with
-/// the least so far.
-List<List<T>> _deal<T>(List<T> files, int count, double Function(T file) time) {
-  final long = [...files]..sort((a, b) => time(b).compareTo(time(a)));
+/// Deals [files] out over [count] hands that take about as long as each other: the longest file first, each to the hand
+/// that is then done soonest. [takes] says how long a hand takes, by default as long as its files one after the other.
+List<List<T>> _deal<T>(
+  List<T> files,
+  int count,
+  double Function(T file) time, {
+  double Function(List<T> hand)? takes,
+}) {
+  final whole =
+      takes ?? (hand) => hand.fold(0.0, (sum, file) => sum + time(file));
   final hands = List.generate(count, (_) => <T>[]);
-  final sums = List.filled(count, 0.0);
-  for (final file in long) {
-    var least = 0;
-    for (var i = 1; i < count; i++) {
-      if (sums[i] < sums[least]) least = i;
-    }
-    hands[least].add(file);
-    sums[least] += time(file);
+  for (final file in [...files]..sort((a, b) => time(b).compareTo(time(a)))) {
+    final after = [
+      for (final hand in hands) whole([...hand, file]),
+    ];
+    hands[after.indexOf(after.reduce(math.min))].add(file);
   }
   return hands;
 }
