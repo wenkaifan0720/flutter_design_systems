@@ -14,6 +14,7 @@ import 'internal/heading_level.dart';
 import 'internal/painted_barrier.dart';
 import 'internal/route_requests.dart';
 import 'internal/route_spring.dart';
+import 'internal/web_semantics.dart';
 import 'localizations.dart';
 import 'motion.dart' show RawMotion;
 import 'open_request.dart';
@@ -260,6 +261,7 @@ class RawModalRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
   @override
   void install() {
     _focus.capture();
+    RawWebSemantics.ensure();
     super.install();
     _spring.attach(controller!);
   }

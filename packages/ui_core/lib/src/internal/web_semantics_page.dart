@@ -1,9 +1,9 @@
-/// Adds the cursor and the names of range_cursor.dart to a web page.
+/// Does what web_semantics.dart says on a web page.
 library;
 
 import 'dart:js_interop';
 
-/// The style.
+/// The style that lets a slider's own cursor through.
 const rangeCursorRule = 'flt-semantics input[type="range"]{cursor:inherit}';
 
 @JS('document')
@@ -12,10 +12,10 @@ external _Document get _document;
 extension type _Document._(JSObject _) implements JSObject {
   external JSArray<_Sheet> adoptedStyleSheets;
 
-  // Set once the rule is in: a hot restart starts the Dart side again on
-  // the same page.
-  @JS('uiCoreRangeCursor')
-  external JSBoolean? rangeCursor;
+  // Set once it is done: a hot restart starts the Dart side again on the same
+  // page.
+  @JS('uiCoreWebSemantics')
+  external JSBoolean? mended;
 
   external _Element? get head;
 
@@ -70,6 +70,8 @@ extension type _Nodes._(JSObject _) implements JSObject {
 extension type _Record._(JSObject _) implements JSObject {
   external String get type;
 
+  external String? get attributeName;
+
   external _Element get target;
 
   external _Nodes get addedNodes;
@@ -92,45 +94,53 @@ extension type _Observed._(JSObject _) implements JSObject {
   });
 }
 
-/// Adds the style to the page and names its range inputs, only once.
-void mendRangeInputs() {
+/// Adds the style to the page and names its sliders and dialogs, only once.
+void mendWebSemantics() {
   final document = _document;
-  if (document.rangeCursor?.toDart ?? false) return;
-  document.rangeCursor = true.toJS;
+  if (document.mended?.toDart ?? false) return;
+  document.mended = true.toJS;
   _addStyle(document);
-  _RangeNames(document);
+  _Names(document);
 }
 
-// Gives each range input the name of the element round it, as the engine does
-// itself since Flutter 3.50. The page tells of new elements and new names:
-// without semantics there are none.
-class _RangeNames {
-  _RangeNames(_Document document) {
-    _observer = _Observer(_heard.toJS)
-      ..observe(
-        document,
-        _Observed(
-          subtree: true,
-          childList: true,
-          attributeFilter: [_label.toJS].toJS,
-        ),
-      );
-    _nameAll(document.querySelectorAll(_inputs));
+// Names sliders and dialogs. The page tells of new elements and of changed
+// attributes: without semantics there are none.
+class _Names {
+  _Names(_Document document) {
+    _Observer(_heard.toJS).observe(
+      document,
+      _Observed(
+        subtree: true,
+        childList: true,
+        attributeFilter: [_label.toJS, _describedBy.toJS].toJS,
+      ),
+    );
+    _nameInputs(document.querySelectorAll(_inputs));
+    _nameDialogs(document.querySelectorAll(_dialogs));
   }
 
   static const _label = 'aria-label';
+  static const _labelledBy = 'aria-labelledby';
+  static const _describedBy = 'aria-describedby';
   static const _part = 'flt-semantics';
   static const _inputs = '$_part > input[type="range"]';
+  static const _dialogs = '$_part[role\$="dialog"][$_describedBy]';
 
-  late final _Observer _observer;
+  // The engine's elements for semantics nodes. A hint has another id.
+  static const _node = 'flt-semantic-node-';
 
-  // Whether an input was named here: then the engine doesn't do it.
-  bool _names = false;
+  // Null until the first input with a name. The engine names it itself since
+  // Flutter 3.50.
+  bool? _engineNamesInputs;
 
   void _heard(JSArray<_Record> records, JSObject _) {
     for (final record in records.toDart) {
       if (record.type == 'attributes') {
-        if (record.target.localName == _part) _nameIn(record.target);
+        final target = record.target;
+        if (target.localName != _part) continue;
+        record.attributeName == _label
+            ? _nameInputs(target.querySelectorAll(_inputs))
+            : _nameDialog(target);
         continue;
       }
       final added = record.addedNodes;
@@ -138,28 +148,51 @@ class _RangeNames {
         final node = added.item(i);
         if (node.nodeType != 1) continue;
         final element = _Element._(node);
-        if (element.localName == _part) _nameIn(element);
+        if (element.localName != _part) continue;
+        _nameInputs(element.querySelectorAll(_inputs));
+        _nameDialog(element);
+        _nameDialogs(element.querySelectorAll(_dialogs));
       }
     }
   }
 
-  void _nameIn(_Element part) => _nameAll(part.querySelectorAll(_inputs));
-
-  void _nameAll(_Elements inputs) {
+  // Each input has the name of the element round it.
+  void _nameInputs(_Elements inputs) {
+    if (_engineNamesInputs ?? false) return;
     for (var i = 0; i < inputs.length; i++) {
       final input = inputs.item(i);
       final name = input.parentElement?.getAttribute(_label) ?? '';
       final own = input.getAttribute(_label) ?? '';
       if (own == name) {
-        if (_names || name.isEmpty) continue;
-        _observer.disconnect();
+        if (name.isEmpty || _engineNamesInputs != null) continue;
+        _engineNamesInputs = true;
         return;
       }
-      _names = true;
+      _engineNamesInputs = false;
       name.isEmpty
           ? input.removeAttribute(_label)
           : input.setAttribute(_label, name);
     }
+  }
+
+  void _nameDialogs(_Elements dialogs) {
+    for (var i = 0; i < dialogs.length; i++) {
+      _nameDialog(dialogs.item(i));
+    }
+  }
+
+  // The title that describes a dialog becomes its name.
+  void _nameDialog(_Element element) {
+    final title = element.getAttribute(_describedBy);
+    if (title == null ||
+        !title.startsWith(_node) ||
+        !(element.getAttribute('role') ?? '').endsWith('dialog') ||
+        (element.getAttribute(_label) ?? '').isNotEmpty) {
+      return;
+    }
+    element
+      ..setAttribute(_labelledBy, title)
+      ..removeAttribute(_describedBy);
   }
 }
 

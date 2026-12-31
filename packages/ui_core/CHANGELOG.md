@@ -63,6 +63,8 @@
 
 ### Fixed
 
+- In a browser a screen reader says the title of a dialog or an alert as its name. Flutter's web engine makes it the
+  description, and some screen readers leave that out. On a phone nothing changes.
 - In a browser a screen reader says the name of a slider, of both ends of a range slider, of a rating, a wheel and a
   divider that is dragged. It said only the value: up to Flutter 3.47 the engine writes the name beside its input and
   not on it. An app's own `Semantics` with `onIncrease` and `onDecrease` gets its name too.
