@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/action_sheet.dart';
 import 'package:ui_core_test/avatar_group.dart';
 import 'package:ui_core_test/drawn.dart';
+import 'package:ui_core_test/escape.dart';
 import 'package:ui_core_test/even_gaps.dart';
 import 'package:ui_core_test/field_height.dart';
 import 'package:ui_core_test/field_line.dart';
@@ -1107,6 +1108,24 @@ void _selectKeys() {
   );
 }
 
+/// The escape library's example.
+void _escape() {
+  testEscapeCloses(
+    app: (home) => PlannerApp(home: home),
+    parts: {
+      'a select': () => PlannerSelect(
+        options: const ['Hall', 'Garden'],
+        value: 'Hall',
+        onChanged: (_) {},
+      ),
+      'a time field': () => PlannerTimeField(
+        value: const PlannerTime(hour: 9, minute: 30),
+        onChanged: (_) {},
+      ),
+    },
+  );
+}
+
 /// A step of a [PlannerBreadcrumb].
 class PlannerCrumb {
   /// A step.
@@ -1663,6 +1682,7 @@ void main() {
     expect(_menuSheet, isNotNull);
     expect(_selectBesideCombobox, isNotNull);
     expect(_selectKeys, isNotNull);
+    expect(_escape, isNotNull);
     expect(_evenGaps, isNotNull);
     expect(_wholeNumbers, isNotNull);
     expect(_fieldHeight, isNotNull);

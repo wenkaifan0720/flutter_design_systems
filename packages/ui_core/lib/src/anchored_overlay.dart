@@ -528,8 +528,8 @@ class _LeaveArrows extends Action<DirectionalFocusIntent> {
 ///
 /// For a menu, set [arrowKeyNavigation]; for a hover card,
 /// [RawPopoverTrigger.hover]. Escape, a tap outside and Android's back button
-/// close it, and the focus returns to where it was. It stays inside the screen
-/// and clear of the on-screen keyboard.
+/// close it. The focus returns to where it was, or after Escape to the anchor.
+/// It stays inside the screen and clear of the on-screen keyboard.
 ///
 /// Call `controller.open(position: offset)` to open it at a point of the
 /// anchor, as a context menu does.
@@ -992,10 +992,28 @@ class _RawAnchoredOverlayState extends State<RawPopover>
         (Offset.zero & box.size).contains(box.globalToLocal(position));
   }
 
-  // Escape for a hover card the pointer opened, and what it opened: nothing
-  // there has the focus to hear it with. It comes before the page's own, as a
-  // tooltip's does.
-  KeyEventResult _earlyKey(KeyEvent event) {
+  // The open ones, the last opened last: Escape closes the last, also with the
+  // focus outside it.
+  static final List<_RawAnchoredOverlayState> _opened = [];
+
+  // Escape with the focus outside one that a pointer opened, or a hover card:
+  // nothing there has the focus to hear it with. It comes before the page's
+  // own, as a tooltip's does: a field on the page keeps every Escape.
+  static KeyEventResult _earlyKey(KeyEvent event) => _escaped(
+    event,
+    (top) =>
+        top.widget.trigger == RawPopoverTrigger.hover ||
+        top._openedBy == RawOpenedBy.pointer,
+  );
+
+  // One the app opened comes after the page's own.
+  static KeyEventResult _lateKey(KeyEvent event) =>
+      _escaped(event, (_) => true);
+
+  static KeyEventResult _escaped(
+    KeyEvent event,
+    bool Function(_RawAnchoredOverlayState top) isHeard,
+  ) {
     final keys = HardwareKeyboard.instance;
     if (event is! KeyDownEvent ||
         event.logicalKey != LogicalKeyboardKey.escape ||
@@ -1003,15 +1021,17 @@ class _RawAnchoredOverlayState extends State<RawPopover>
         keys.isControlPressed ||
         keys.isAltPressed ||
         keys.isMetaPressed ||
-        !_open) {
+        _opened.isEmpty) {
       return KeyEventResult.ignored;
     }
-    // What was opened from inside it goes first.
-    var top = this;
-    while (top._inner.isNotEmpty) {
-      top = top._inner.last;
-    }
-    if (top._scope.hasFocus || top._anchorArea.hasFocus) {
+    final top = _opened.last;
+    if (!isHeard(top) ||
+        top._scope.hasFocus ||
+        top._anchorArea.hasFocus ||
+        !top._routeCurrent ||
+        top._focusLeftRoute ||
+        top._hidden ||
+        top._heldUnder) {
       return KeyEventResult.ignored;
     }
     top._closeFor(RawOpenChangeReason.escape);
@@ -1019,10 +1039,15 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   }
 
   void _hearEscape(bool on) {
-    FocusManager.instance.removeEarlyKeyEventHandler(_earlyKey);
-    if (on && widget.trigger == RawPopoverTrigger.hover) {
-      FocusManager.instance.addEarlyKeyEventHandler(_earlyKey);
-    }
+    _opened.remove(this);
+    if (on) _opened.add(this);
+    FocusManager.instance
+      ..removeEarlyKeyEventHandler(_earlyKey)
+      ..removeLateKeyEventHandler(_lateKey);
+    if (_opened.isEmpty) return;
+    FocusManager.instance
+      ..addEarlyKeyEventHandler(_earlyKey)
+      ..addLateKeyEventHandler(_lateKey);
   }
 
   // Enter held since it opened the surface presses nothing in it.
@@ -1034,6 +1059,8 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   // Closing by its own close (its surface's, a press outside it, a key),
   // not by one asked of it from outside.
   bool _closingItself = false;
+  // Closing by Escape.
+  bool _escaping = false;
 
   // Whether a widget in the surface waits on a route over it.
   bool get _heldUnder => _holds.isNotEmpty;
@@ -1493,7 +1520,9 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       if (_scope.hasFocus) _scope.unfocus();
       return;
     }
-    if (!inside) return;
+    // Escape gives the anchor the focus that a pointer's press left where it
+    // was.
+    if (!inside && !(_escaping && _openedBy == RawOpenedBy.pointer)) return;
     // Nothing on the page had it: the page's scope, with nothing chosen in it,
     // so a field the closing brings takes it by its autofocus.
     if (identical(target, _scope.enclosingScope)) {
@@ -1657,10 +1686,11 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     final open = _controller.isOpen && !_closing;
     if (open && !_allows(false, reason)) return;
     _closingItself = true;
+    _escaping = reason == RawOpenChangeReason.escape;
     try {
       _controller.close();
     } finally {
-      _closingItself = false;
+      _closingItself = _escaping = false;
     }
   }
 

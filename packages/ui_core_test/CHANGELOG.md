@@ -7,6 +7,8 @@
   purpose.
 - `testFieldHeight` has `lists`. Name the fields there that open a list of options, and it tests that the options start
   where the text of the field does.
+- `escape.dart` with `testEscapeCloses` checks that Escape closes a menu, a select, a popover or a date field, whether a
+  finger, a mouse or a key opened it, and that the button that opened it has the focus then.
 
 ### Changed
 

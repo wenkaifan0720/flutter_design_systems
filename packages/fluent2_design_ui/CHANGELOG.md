@@ -4,6 +4,8 @@
 
 - The text in a `Fluent2InputGroup` starts where that in a `Fluent2TextField` does. It was 2 px further out. In a
   theme with another `spacing` so does the text in a `Fluent2Select`, a `Fluent2Combobox` and a `Fluent2MultiSelect`.
+- Escape closes the calendar of a `Fluent2DateTimePicker` on a desktop, and the text of a `Fluent2InfoLabel`. The button
+  that opened it then gets the focus.
 
 ## 5.10.0
 

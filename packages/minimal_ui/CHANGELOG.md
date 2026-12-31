@@ -6,6 +6,8 @@
   starts where that in a `MinimalTextField` does. It was up to 4 px further in.
 - An icon at the start of a `MinimalInputGroup` is 16 px, as in a `MinimalTextField`, unless you give it a size, and the
   text after it starts where it does there.
+- When Escape closes a menu, a select or a date picker that a finger or a mouse opened, the button that opened it gets
+  the focus, so that Tab goes on from there.
 
 ## 5.9.0
 

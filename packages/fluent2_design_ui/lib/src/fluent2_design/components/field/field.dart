@@ -229,6 +229,13 @@ class Fluent2InfoLabel extends StatefulWidget {
 
 class _Fluent2InfoLabelState extends State<Fluent2InfoLabel> {
   final _portal = OverlayPortalController();
+  final _button = FocusNode(debugLabel: 'info button');
+
+  @override
+  void dispose() {
+    _button.dispose();
+    super.dispose();
+  }
 
   void _toggle() => setState(_portal.isShowing ? _portal.hide : _portal.show);
 
@@ -263,6 +270,7 @@ class _Fluent2InfoLabelState extends State<Fluent2InfoLabel> {
       controller: _portal,
       width: 264,
       minWidth: 120,
+      opener: _button,
       onDismiss: () => setState(_portal.hide),
       popover: (context) => Fluent2PopoverSurface(
         padding: EdgeInsets.all(t.spacing.m),
@@ -278,6 +286,7 @@ class _Fluent2InfoLabelState extends State<Fluent2InfoLabel> {
       ),
       child: Fluent2Pressable(
         onPressed: widget.enabled ? _toggle : null,
+        focusNode: _button,
         semanticLabel: Fluent2Localizations.of(context)
             .informationAbout(fluent2PlainText(widget.text) ?? ''),
         selected: open,

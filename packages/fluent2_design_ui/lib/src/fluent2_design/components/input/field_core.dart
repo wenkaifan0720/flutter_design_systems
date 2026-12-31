@@ -1281,6 +1281,7 @@ class Fluent2FieldPopover extends StatefulWidget {
     required this.popover,
     required this.child,
     this.onDismiss,
+    this.opener,
     this.width,
     this.minWidth = 160,
     this.maxHeight = 360,
@@ -1305,6 +1306,10 @@ class Fluent2FieldPopover extends StatefulWidget {
   /// Called when it should close; when null, a new route or the system's back
   /// closes it through [controller], and a tap outside does nothing.
   final VoidCallback? onDismiss;
+
+  /// What opens it, and gets the focus when Escape closes it; when null, the
+  /// focus stays where it is.
+  final FocusNode? opener;
 
   /// The width; when null the field's, but at least [minWidth].
   final double? width;
@@ -1337,6 +1342,9 @@ class Fluent2FieldPopover extends StatefulWidget {
         ),
       )
       ..add(ObjectFlagProperty<VoidCallback?>.has('onDismiss', onDismiss))
+      ..add(
+        DiagnosticsProperty<FocusNode>('opener', opener, defaultValue: null),
+      )
       ..add(DoubleProperty('width', width, defaultValue: null))
       ..add(DoubleProperty('minWidth', minWidth, defaultValue: 160))
       ..add(DoubleProperty('maxHeight', maxHeight, defaultValue: 360))
@@ -1376,7 +1384,45 @@ class _Fluent2PopoverState extends State<Fluent2FieldPopover>
   // The side the open popover stands on, and the room it was chosen for.
   final _side = _PopoverSide();
 
+  // Escape while it shows. With the focus elsewhere on the page, where a
+  // finger's or a mouse's press left it, it comes first: a text field there
+  // keeps every Escape. With the focus in the field or in the popover, what
+  // has it comes first.
+  KeyEventResult _earlyKey(KeyEvent event) =>
+      _hasFocus ? KeyEventResult.ignored : _escape(event);
+
+  bool get _hasFocus =>
+      FocusManager.instance.primaryFocus?.context
+          ?.findAncestorStateOfType<_Fluent2PopoverState>() ==
+      this;
+
+  KeyEventResult _escape(KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.escape ||
+        widget.onDismiss == null ||
+        !widget.controller.isShowing ||
+        !_routeCurrent ||
+        _focusLeftRoute) {
+      return KeyEventResult.ignored;
+    }
+    _dismiss();
+    final opener = widget.opener;
+    if (opener != null && opener.canRequestFocus) opener.requestFocus();
+    return KeyEventResult.handled;
+  }
+
+  void _hearEscape(bool on) {
+    FocusManager.instance
+      ..removeEarlyKeyEventHandler(_earlyKey)
+      ..removeLateKeyEventHandler(_escape);
+    if (!on) return;
+    FocusManager.instance
+      ..addEarlyKeyEventHandler(_earlyKey)
+      ..addLateKeyEventHandler(_escape);
+  }
+
   void _follow() {
+    _hearEscape(widget.controller.isShowing);
     if (widget.controller.isShowing) {
       if (!_portal.isShowing) {
         _portal = OverlayPortalController()..show();
@@ -1410,6 +1456,7 @@ class _Fluent2PopoverState extends State<Fluent2FieldPopover>
   @override
   void dispose() {
     FocusManager.instance.removeListener(_focusMoved);
+    _hearEscape(false);
     _shown.dispose();
     super.dispose();
   }
@@ -1562,7 +1609,9 @@ class _Fluent2PopoverState extends State<Fluent2FieldPopover>
               child: CallbackShortcuts(
                 bindings: {
                   const SingleActivator(LogicalKeyboardKey.escape): () {
-                    if (widget.controller.isShowing) widget.onDismiss?.call();
+                    if (!widget.controller.isShowing) return;
+                    widget.onDismiss?.call();
+                    widget.opener?.requestFocus();
                   },
                 },
                 // Painted on a layer of its own, as the field's page is: it

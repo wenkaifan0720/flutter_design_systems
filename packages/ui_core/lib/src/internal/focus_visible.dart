@@ -8,6 +8,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'opener_focus.dart';
 import 'quiet_focus.dart';
 import 'range_cursor.dart';
 import 'tab_way_out.dart';
@@ -233,9 +234,15 @@ final class RawFocusHearing {
     }
   }
 
-  bool _key(KeyEvent event) => RawFocusVisible._key(event);
+  bool _key(KeyEvent event) {
+    RawOpenerFocus.key(event);
+    return RawFocusVisible._key(event);
+  }
 
-  void _pointer(PointerEvent event) => RawFocusVisible._pointer(event);
+  void _pointer(PointerEvent event) {
+    if (event is PointerDownEvent) RawOpenerFocus.pointer();
+    RawFocusVisible._pointer(event);
+  }
 
   void _action(SemanticsActionEvent event) => RawFocusVisible._semantics(event);
 
@@ -250,6 +257,7 @@ final class RawFocusHearing {
     // classifies nothing.
     if (identical(_focus, FocusManager.instance)) {
       RawFocusVisible._classify();
+      RawOpenerFocus.focusMoved();
     }
   }
 }

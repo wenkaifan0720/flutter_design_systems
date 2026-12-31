@@ -1,11 +1,20 @@
 ## 5.8.0
 
+### Added
+
+- `onEscape` on `ExpressiveBackHandle` closes a part of your own on Escape, wherever the focus is.
+
 ### Fixed
 
 - A screen reader outlines the text of an `ExpressiveInputGroup` over the whole height of the group, 56 px. The outline
   was 48 px high, and 24 px without a `semanticLabel`.
 - Right to left, the options in the list of an `ExpressiveSelect` and an `ExpressiveCombobox` start where the text in the
   field does. They were 3 px nearer to the edge.
+- Escape closes an `ExpressiveFabMenu` that a finger or a mouse opened. Before, it only did if a key had opened it.
+- The same for the list of an `ExpressiveCombobox` that its arrow opened, an `ExpressiveMenu` with `modal: false` and an
+  `ExpressiveCoachMark`.
+- When Escape closes an `ExpressiveMenu` or an `ExpressivePopover` that a finger or a mouse opened, the button that
+  opened it gets the focus, so that Tab goes on from there.
 
 ## 5.7.0
 

@@ -11,6 +11,10 @@
 - A tap or a screen reader reaches the text of a `RawTagInput` over the whole height of the field, up to the lines of
   tags above and below it. It was only as high as its line of text, or as the smallest tap target inside a
   `RawInputDecorator`.
+- Escape closes a `RawPopover` that a finger or a mouse opened, also when nothing in it has the focus, or when a text
+  field on the page has it. The button that opened it then gets the focus, so that Tab goes on from there.
+- When Escape closes a menu, a dialog or a sheet that a finger or a mouse opened with a `RawButton`, that button gets
+  the focus. Nothing had it, and Tab began at the top of the page. This also works for a `PopupRoute` of your own.
 
 ## 3.22.0
 
