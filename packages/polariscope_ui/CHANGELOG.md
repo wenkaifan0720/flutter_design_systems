@@ -8,6 +8,8 @@
 
 - Enter in a `PolariscopeCombobox` or a `PolariscopeTagInput` chooses an option and leaves the focus in the field, so
   that you can type the next one. The field lost the focus and the keyboard.
+- The list of a `PolariscopeCombobox` and of a `PolariscopeTagInput` opens and closes with a movement, as that of a
+  `PolariscopeSelect` does. It was there and gone at once.
 
 ## 5.10.0
 

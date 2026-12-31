@@ -6,6 +6,8 @@
   type the next one. The field lost the focus and the keyboard.
 - A click takes the focus ring away from a radio button and from a segment, as from every other control. It stayed until
   the focus moved on.
+- The list of a `HyperCombobox` and of a `HyperTagInput` opens and closes with a movement, as that of a `HyperSelect`
+  does. It was there and gone at once.
 
 ## 1.2.0
 

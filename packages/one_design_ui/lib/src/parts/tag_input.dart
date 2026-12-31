@@ -191,11 +191,13 @@ class _OneTagInputState<T extends Object> extends State<OneTagInput<T>> {
             states: states,
             style: widget.menuStyle,
           ),
+          motion: oneOpeningMotion,
           surfaceBuilder: (context, list) => OneClearOfWords(
             side: RawCombobox.sideOf(context),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: OneMenuPanel(
+                animation: RawCombobox.animationOf(context),
                 style: widget.menuStyle,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),

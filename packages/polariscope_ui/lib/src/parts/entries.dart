@@ -419,10 +419,12 @@ class PolariscopeCombobox<T extends Object> extends StatelessWidget {
         chosen: option == value,
         selected: option == value,
       ),
+      motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1400),
       surfaceBuilder: (context, list) => Padding(
         // On both sides: the list may open upwards.
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: PolariscopeMenuSurface(
+          animation: RawCombobox.animationOf(context),
           style: menuStyle,
           child: Padding(
             padding: const EdgeInsets.all(6),

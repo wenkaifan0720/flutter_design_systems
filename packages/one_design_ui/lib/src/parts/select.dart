@@ -232,7 +232,10 @@ class OneMenuPanel extends StatelessWidget {
       part: part,
       animation: opened?.animation ?? animation,
       from: opened == null
-          ? AlignmentDirectional.topStart.resolve(part.direction)
+          ? (RawCombobox.sideOf(context) == RawPopoverSide.above
+                    ? AlignmentDirectional.bottomStart
+                    : AlignmentDirectional.topStart)
+                .resolve(part.direction)
           : oneGrowsFrom(opened, part.direction),
       face: OneFace(
         fill: part.colors.menu,

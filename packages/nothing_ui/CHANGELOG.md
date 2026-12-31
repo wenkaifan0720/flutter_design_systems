@@ -6,6 +6,8 @@
   can type the next one. The field lost the focus and the keyboard.
 - A click takes the focus ring away from a radio button and from a segment, as from every other control. It stayed until
   the focus moved on.
+- The list of a `NothingCombobox` and of a `NothingTagInput` opens and closes with a movement, as that of a
+  `NothingSelect` does. It was there and gone at once.
 
 ## 1.2.0
 

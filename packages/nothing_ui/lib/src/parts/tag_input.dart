@@ -13,6 +13,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
 import 'field_rows.dart';
+import 'opening.dart';
 import 'option_views.dart';
 import 'select.dart';
 import 'well.dart';
@@ -211,11 +212,16 @@ class _NothingTagInputState<T extends Object>
             states: states,
             style: widget.menuStyle,
           ),
+          motion: nothingOpeningMotion,
           surfaceBuilder: (context, list) => NothingClearOfWords(
             side: RawCombobox.sideOf(context),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: NothingMenuPanel(
+                animation: RawCombobox.animationOf(context),
+                alignment: RawCombobox.sideOf(context) == RawPopoverSide.above
+                    ? Alignment.bottomCenter
+                    : Alignment.topCenter,
                 style: widget.menuStyle,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),

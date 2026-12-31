@@ -821,11 +821,13 @@ class _HologramComboboxState<T extends Object>
           chosen: option == widget.value,
           style: widget.menuStyle,
         ),
+        motion: HologramTheme.of(context).motion.materialize,
         surfaceBuilder: (context, list) => Padding(
           // On both sides: the list may open upwards.
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: HologramPanel(
-            buildDown: true,
+            animation: RawCombobox.animationOf(context),
+            buildDown: RawCombobox.sideOf(context) != RawPopoverSide.above,
             style: widget.menuStyle,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),

@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons/icons.dart';
+import '../theme/motion.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -149,9 +150,12 @@ class HyperCombobox<T extends Object> extends StatelessWidget {
         underField: true,
         style: menuStyle,
       ),
+      motion: HyperMotion.menu,
+      closeMotion: HyperMotion.menuOut,
       surfaceBuilder: (context, list) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: HyperMenuPanel(
+          animation: RawCombobox.animationOf(context),
           style: menuStyle,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),

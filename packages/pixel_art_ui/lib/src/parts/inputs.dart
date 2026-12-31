@@ -841,9 +841,11 @@ class _PixelComboboxState<T extends Object> extends State<PixelCombobox<T>> {
           style: widget.menuStyle,
         ),
         // Two art pixels off the well, clear of its focus brackets.
+        motion: theme.motion.travel(3),
         surfaceBuilder: (context, list) => Padding(
           padding: EdgeInsets.symmetric(vertical: grid.art(2)),
           child: PixelMenuWindow(
+            animation: RawCombobox.animationOf(context),
             style: widget.menuStyle,
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: grid.art(3)),
