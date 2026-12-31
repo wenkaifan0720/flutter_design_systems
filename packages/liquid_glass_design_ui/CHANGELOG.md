@@ -14,6 +14,10 @@
 - **New: the sections of a `GlassSidebar` and a `GlassListSection` fold under their heading**, as in Apple's Mail, Files and Notes. Give a section
   `expanded` and `onExpansionChanged`: a press anywhere on the heading, Return, the arrow keys or a screen reader folds it, and the app keeps
   which are shut. A sidebar's heading now goes on to a second line at the largest sizes of text, where it was cut off.
+- **New: an index of letters at the side of a long list**, as beside an iPhone's contacts. Give the sections of a `GlassList` an `indexLabel`, or put
+  a `GlassListIndex` round a `CustomScrollView` whose `GlassSliverListSection`s have one. A touch on a letter shows its section at once, however far
+  away, and a finger that slides along the letters goes from section to section. It stands above the keyboard, a screen reader steps through it,
+  and with a Mac's sizes there is none, as on a Mac.
 - **New: `GlassCalendar.multiple`**, for several single days: a tap chooses one more, another on it lets it go. Each has a disc of its own, also beside
   another, as in SwiftUI's MultiDatePicker.
 - **New: `GlassButton.repeats`.** Held by a finger, a mouse, Space or Enter, the button does its action again and again, as SwiftUI's

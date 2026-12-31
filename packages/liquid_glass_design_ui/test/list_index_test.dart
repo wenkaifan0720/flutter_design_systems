@@ -149,6 +149,48 @@ void main() {
     }, variant: iPhone);
   }
 
+  testWidgets('among 5,000 of unequal height only those in sight are built', (
+    t,
+  ) async {
+    t.view
+      ..devicePixelRatio = dpr
+      ..physicalSize = const Size(402, 874) * dpr;
+    addTearDown(t.view.reset);
+    var built = 0;
+    await t.pumpWidget(
+      GlassApp(
+        home: GlassListIndex(
+          padding: EdgeInsets.zero,
+          child: CustomScrollView(
+            slivers: [
+              for (final (n, l) in all.split('').indexed)
+                GlassSliverListSection<int>(
+                  indexLabel: l,
+                  header: Text('Head $l'),
+                  items: List.generate(n.isEven ? 40 : 330, (i) => i),
+                  itemBuilder: (context, i) {
+                    built++;
+                    return row(l, i);
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final top = headOf(t, 'A');
+    for (final l in ['W', 'C', 'Q', 'B', 'X', 'M']) {
+      built = 0;
+      await touch(t, l);
+      expect(headOf(t, l), closeTo(top, .1), reason: l);
+      expect(find.text('$l row 0'), findsOneWidget);
+      expect(built, lessThan(60), reason: l);
+      await t.pump(const Duration(milliseconds: 300));
+      expect(headOf(t, l), closeTo(top, .1), reason: '$l later');
+    }
+  }, variant: iPhone);
+
   testWidgets('a search under the title covers no head', (t) async {
     await page(t);
     final under = headOf(t, 'A');
