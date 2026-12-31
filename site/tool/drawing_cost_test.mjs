@@ -21,34 +21,18 @@
 // here is a speed. The page's clocks stand still for the same reason: an agent of Stint that finishes its work 24
 // seconds after the app opened did so in the middle of the scroll on one machine and after it on another.
 //
-// Usage, from the repository root, after `bash site/tool/build.sh`:
-//
-//   npm --prefix site/tool install
-//   npx --prefix site/tool playwright-core install chromium-headless-shell
-//   python3 site/tool/serve.py &
-//   node site/tool/drawing_cost_test.mjs [--base URL] [--looks a,b] [--presets] [--browser path/to/chrome] [--jobs 3]
-//
-// It exits with 1 when a look goes past its limit, and prints every look's count.
+// How to run it is in browser_check.mjs. It has two options more: --presets counts every preset too, on the phone, and
+// --out counts.json writes every count down. It prints every look's count, and exits with 1 when one is past its limit.
 import fs from 'node:fs';
-import {parseArgs} from 'node:util';
-import {chromium, devices} from 'playwright-core';
+import {devices} from 'playwright-core';
+import {lookData, start} from './browser_check.mjs';
 
-const {values: args} = parseArgs({
-  options: {
-    base: {type: 'string', default: 'http://127.0.0.1:8000/docs/'},
-    looks: {type: 'string'},
-    // Every preset too, on the phone.
-    presets: {type: 'boolean', default: false},
-    // Where to write every count, as JSON.
-    out: {type: 'string'},
-    browser: {type: 'string'},
-    // How many windows are counted at a time.
-    jobs: {type: 'string', default: '3'},
-  },
+const {args, base, browser, looks} = await start({
+  presets: {type: 'boolean', default: false},
+  out: {type: 'string'},
+  // How many windows are counted at a time.
+  jobs: {type: 'string', default: '3'},
 });
-const base = args.base.endsWith('/') ? args.base : args.base + '/';
-const lookData = JSON.parse(fs.readFileSync(new URL('../looks.json', import.meta.url)));
-const looks = Object.keys(lookData).filter(look => !args.looks || args.looks.split(',').includes(look));
 
 const WINDOWS = {
   // Stint draws its parts for a finger, as on a phone: a narrow window on a computer keeps those for a mouse.
@@ -131,8 +115,6 @@ const PROGRAMS = {
 const LOAD_MS = 90000;
 // How long a step of the wheel or a letter may take to be drawn. None is, at the page's end.
 const STEP_MS = 3000;
-
-const browser = await chromium.launch({...(args.browser ? {executablePath: args.browser} : {})});
 
 // Where Stint in [look] is opened on [page].
 const address = (look, page) =>

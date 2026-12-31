@@ -11,7 +11,8 @@
 // - a design system's page: its two apps, each on a drawn phone;
 // - addresses: a preset's old name, day and night for light and dark.
 //
-// How to run it is in browser_check.mjs; --share 1/2 does every second thing. It has four options more: --widths 360,1440;
+// How to run it is in browser_check.mjs; --share 1/2 does every second thing, and --looks gloss opens Stint, a component,
+// the page and a preset of that design system alone, at three widths. It has four options more: --widths 360,1440;
 // --shots dir saves each page at each width; --letters 104 draws every word 4% larger than it is. Linux draws some up to 3%
 // wider than a Mac, and a page that leans on a Mac's widths then fails there too. --css site/tool/site.css tries a style sheet
 // on a site that was built before it.
@@ -19,20 +20,20 @@ import fs from 'node:fs';
 import {lookData, PATIENCE_MS, start} from './browser_check.mjs';
 import {phoneParts} from './phone_test.mjs';
 
-const {args, asked, base, browser, each, end, fault} = await start({
-  // Among them both sides of 700 and of 1200, where the pages change.
-  widths: {type: 'string', default: '360,402,640,699,700,768,1024,1199,1200,1280,1440,2560'},
+const {args, asked, base, browser, each, end, fault, looks} = await start({
+  widths: {type: 'string'},
   shots: {type: 'string'},
   letters: {type: 'string'},
   css: {type: 'string'},
 });
-const WIDTHS = args.widths.split(',').map(Number);
+// Among them both sides of 700 and of 1200, where the pages change. That is no design system's own: for one, three are enough.
+const WIDTHS = (args.widths ?? (args.looks ? '360,1024,1440' : '360,402,640,699,700,768,1024,1199,1200,1280,1440,2560')).split(',').map(Number);
 // A page opened at the one width has its rows read at the other as well, without a reload.
 const PASSING = {768: 834, 2560: 1920};
 const heightFor = width => width < 700 ? 860 : width < 1100 ? 1000 : 900;
 
 // Each kind of page, in the looks with the longest names, styles and palettes.
-const PAGES = Object.entries({
+const KINDS = Object.entries({
   home: '?look=material_expressive',
   stint: 'stint/?look=ledger',
   'stint-tablet': 'stint/?look=civic&width=820',
@@ -54,7 +55,19 @@ const PAGES = Object.entries({
   'preset-piano': 'presets/gloss/grand_piano/',
   'preset-credit': 'presets/fluent2/high_contrast/',
   missing: 'no/such/page/',
-}).filter(([name]) => asked(name));
+});
+// The pages a look has of its own, named by their kind and the look.
+const pagesOf = look => {
+  const [, preset] = Object.keys(lookData[look].styles ?? {});
+  return [
+    ['stint ' + look, `stint/?look=${look}`],
+    ['component ' + look, `button/?look=${look}`],
+    [(lookData[look].wasm ? 'look-pictures ' : preset ? 'look ' : 'look-reference ') + look, `looks/${look}/`],
+    ...(preset ? [['preset ' + look, `presets/${look}/${preset}/`]] : []),
+  ];
+};
+const kindOf = name => name.split(' ')[0];
+const PAGES = (args.looks ? looks.flatMap(pagesOf) : KINDS).filter(([name]) => asked(kindOf(name)));
 
 // Runs in the page: what is wrong with its rows, as sentences.
 function readRows() {
@@ -374,9 +387,10 @@ async function open(tab, name, path) {
 
 // Opens the page [name] at [width] and does there what a reader does.
 async function visit(name, path, width) {
+  const kind = kindOf(name);
   const tab = await openTab({viewport: {width, height: heightFor(width)}});
   // Liquid Glass's pictures are looked at without its apps, which this browser would draw without a graphics card.
-  if (name === 'look-pictures') await tab.route('**/examples-wasm/**', route => route.abort());
+  if (kind === 'look-pictures') await tab.route('**/examples-wasm/**', route => route.abort());
   // What a page copies is read here, not put on the clipboard of whoever runs this.
   await tab.addInitScript(() => {
     navigator.clipboard.write = async ([item]) => {
@@ -390,7 +404,7 @@ async function visit(name, path, width) {
       await tab.setViewportSize({width: wide, height: heightFor(wide)});
       await settled(tab);
       check(name, wide, await tab.evaluate(readRows));
-      if (name.startsWith('stint')) check(name, wide, await tab.evaluate(readSettings));
+      if (kind.startsWith('stint')) check(name, wide, await tab.evaluate(readSettings));
     }
     if (args.shots) {
       fs.mkdirSync(args.shots, {recursive: true});
@@ -425,12 +439,12 @@ async function visit(name, path, width) {
     }
 
     // Stint's drawer, and a larger device chosen in a narrow window.
-    if (name.startsWith('stint') && await tab.locator('#customise').isVisible()) {
+    if (kind.startsWith('stint') && await tab.locator('#customise').isVisible()) {
       await tab.click('#customise');
       await stands(tab);
       check(name + ' with its settings open', width, [...await tab.evaluate(readRows), ...await tab.evaluate(readSettings)]);
       if (width < 700) {
-        const [device, across, value] = name === 'stint-tablet' ? ['Tablet', 820, 820] : ['Desktop', 1024, 1440];
+        const [device, across, value] = kind === 'stint-tablet' ? ['Tablet', 820, 820] : ['Desktop', 1024, 1440];
         await tab.keyboard.press('Escape');
         await tab.click(`#view [data-set="width"] [data-value="${value}"]`);
         await settled(tab);
@@ -442,7 +456,7 @@ async function visit(name, path, width) {
           ...(await shown() === across ? [] : [`a reload forgets the ${device} chosen in a narrow window`])]);
       }
     }
-    if (name === 'stint-tablet') {
+    if (kind === 'stint-tablet') {
       if (width < 1200 && !await tab.locator('#settings.open').count()) await tab.click('#customise');
       await stands(tab);
       const places = () => tab.evaluate(() => [...document.querySelectorAll('#settings :is(.sgroup, .s-row, .segc)')].map(e => JSON.stringify(e.getBoundingClientRect())).join());
@@ -466,7 +480,7 @@ async function visit(name, path, width) {
     }
 
     // The home page's picture follows the look.
-    if (name === 'home') {
+    if (kind === 'home') {
       const other = 'polariscope';
       if (await tab.locator('#start-look').isVisible()) await tab.selectOption('#start-look', other);
       else await tab.click(`.look-chips [data-look="${other}"]`);
@@ -501,16 +515,16 @@ async function visit(name, path, width) {
       ]);
     }
 
-    if (name === 'presets') check(name, width, await presetsPage(tab, width));
-    if (name.startsWith('preset-') || name === 'preset') check(name, width, await presetPage(tab));
+    if (kind === 'presets') check(name, width, await presetsPage(tab, width));
+    if (kind.startsWith('preset-') || kind === 'preset') check(name, width, await presetPage(tab));
     // Dark in light mode too, or at the foot alone: the phone's home bar is light on it.
-    if (name === 'preset-arcade' || name === 'preset-piano') {
+    if (kind === 'preset-arcade' || kind === 'preset-piano') {
       check(name, width, await tab.evaluate(() =>
         getComputedStyle(document.querySelector('.phone-home')).fill === 'rgb(255, 255, 255)' ? [] : ['the home bar is dark on a dark foot']));
     }
-    if (name === 'look' || name === 'look-long') check(name, width, await lookPhones(tab));
+    if (kind === 'look' || kind === 'look-long') check(name, width, await lookPhones(tab));
     // Where the labels stand beside their choices, the design system's stands in line with them.
-    if (name.startsWith('component')) {
+    if (kind.startsWith('component')) {
       check(name, width, await tab.evaluate(() => {
         const row = [...document.querySelectorAll('.comp-bar .prow')].find(row => row.getClientRects().length);
         if (!row || getComputedStyle(row).gridTemplateColumns.split(' ').length < 2) return [];
@@ -528,11 +542,11 @@ async function visit(name, path, width) {
         ];
       }));
     }
-    if (name === 'look-pictures') check(name, width, await tab.evaluate(phonePictures));
+    if (kind === 'look-pictures') check(name, width, await tab.evaluate(phonePictures));
 
     // Copy page, on a component page in another look than the one it opened in.
     if (await tab.locator('.copy-page').count()) {
-      if (name === 'component') {
+      if (kind === 'component') {
         await tab.selectOption('#look', 'frosted');
         await tab.waitForFunction(() => document.querySelector('#page-text').href.endsWith('/frosted.md'), null, {timeout: 15000}).catch(() => {});
       }
@@ -550,7 +564,7 @@ async function visit(name, path, width) {
       const copied = await tab.waitForFunction(() => window.copiedShown, null, {timeout: 15000}).then(() => true, () => false);
       const same = await tab.evaluate(() => window.copiedText) === text;
       check(name, width, [...(same ? [] : ['Copy page does not copy ' + address]),
-        ...(name === 'component' && !address.endsWith('/frosted.md') ? ['its text is ' + address + ', not the chosen look\'s'] : []),
+        ...(kind === 'component' && !address.endsWith('/frosted.md') ? ['its text is ' + address + ', not the chosen look\'s'] : []),
         ...(copied ? [] : ['Copied is not shown and spoken'])]);
     }
   } catch (error) {
@@ -770,16 +784,17 @@ async function dragged(name, path) {
   await tab.close();
 }
 
-const all = Object.entries(lookData);
+const all = Object.entries(lookData).filter(([look]) => !args.looks || looks.includes(look));
+const others = !args.looks;
 const [part, parts] = args.share.split('/').map(Number);
 // The long ones first.
 await each([
-  ...(asked('phone') ? phoneParts(browser, base, (part, problems) => check('phone', part, problems)) : []),
+  ...(others && asked('phone') ? phoneParts(browser, base, (part, problems) => check('phone', part, problems)) : []),
   ...PAGES.filter(([name]) => ['home', 'stint-expressive', 'component'].includes(name)).map(page => () => dragged(...page)),
   ...PAGES.flatMap(page => WIDTHS.map(width => () => visit(...page, width))),
   ...(asked('preset') ? all.flatMap(([look, {renamedStyles = {}}]) => Object.entries(renamedStyles).map(names => () => oldName(look, ...names))) : []),
   ...(asked('look') ? all.map(([look, about]) => () => opensOn(look, about)) : []),
-  ...(asked('address') ? [['button/?look=minimal&theme=night', '#look'], ['looks/minimal/?brightness=dark', '#look-directory'],
+  ...(others && asked('address') ? [['button/?look=minimal&theme=night', '#look'], ['looks/minimal/?brightness=dark', '#look-directory'],
     ['stint/?look=minimal&brightness=night', '#look'], ['presets/?theme=dark', '.light-switch'],
     ['presets/minimal/bento/?theme=night', '.light-switch']].map(address => () => opensDark(...address)) : []),
 ].filter((_, i) => i % parts === part - 1), act => act());
