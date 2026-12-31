@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:stint_core/stint_core.dart';
-import 'package:stint_liquid_glass_design/stint_liquid_glass_design.dart';
 
 import 'support/stint.dart';
 

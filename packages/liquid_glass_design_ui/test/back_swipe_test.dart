@@ -227,11 +227,14 @@ void main() {
     }) async {
       final finger = await t.startGesture(from);
       for (var i = 1; i <= frames; i++) {
-        await finger.moveTo(from + (Offset(way, 0) + across) * (i / frames));
+        await finger.moveTo(
+          from + (Offset(way, 0) + across) * (i / frames),
+          timeStamp: Duration(milliseconds: 16 * i),
+        );
         await t.pump(const Duration(milliseconds: 16));
       }
       if (rest > 0) await t.pump(Duration(milliseconds: rest));
-      await finger.up();
+      await finger.up(timeStamp: Duration(milliseconds: 16 * frames + rest));
       await t.pumpAndSettle();
     }
 
