@@ -7,11 +7,11 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui_example/catalogue.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
+import 'support/lots.dart';
+
 // ui_core's shared checks on every part of the catalogue, on a phone (for a finger) and a desktop (for a pointer), light and dark, left
-// to right and right to left, at 100 % and 200 % text. Each part comes to the middle of the screen and is checked on its own, on the plain
-// page: the checks that read pixels can't tell a glass part's rim from a photograph under it.
-// Room kept at the top and the foot of the screen round a part being read.
-const _margin = 16.0;
+// to right and right to left, at 100 % and 200 % text. The parts are checked on the plain page: the checks that read pixels can't tell a glass
+// part's rim from a photograph under it.
 
 // What a check finds that is not a fault, and why.
 bool _allowed(String part, String problem, {required bool rtl}) =>
@@ -105,62 +105,22 @@ void testEveryPart({required double width, required bool dark}) {
           const DesignFaceInsetCheck(
             label: 'Liquid Glass',
             faces: {Glass, GlassGroup},
+            pixelRatio: 2,
           ),
         ];
-        final parts = [
-          for (final w
-              in find
-                  .byWidgetPredicate(
-                    (w) => w.key is ValueKey<(String, String)>,
-                    skipOffstage: false,
-                  )
-                  .evaluate()
-                  .map((e) => e.widget))
-            if ((w.key! as ValueKey<(String, String)>).value case (
-              'part',
-              final name,
-            ))
-              name,
-        ];
+        final parts = catalogueParts();
         expect(parts, hasLength(greaterThan(60)));
         final problems = <String>{};
-        for (final part in parts) {
-          final at = find.byKey(ValueKey(('part', part)), skipOffstage: false);
-          if (at.evaluate().length != 1) {
-            problems.add('$part: found ${at.evaluate().length} times');
-            continue;
-          }
-          await Scrollable.ensureVisible(t.element(at), alignment: .5);
-          await t.pump(const Duration(milliseconds: 600));
-          // A part taller than the screen is read in steps of half a screen, from its top to its foot, so that each of its controls is
-          // wholly in view at one of them.
-          final position = Scrollable.of(t.element(at)).position,
-              room = size.height - 2 * _margin;
-          final box = t.getRect(at);
-          final stops = box.height <= room
-              ? [0.0]
-              : [
-                  for (
-                    var y = box.top - _margin;
-                    y < box.bottom - size.height + _margin;
-                    y += room / 2
-                  )
-                    y,
-                  box.bottom - size.height + _margin,
-                ];
-          for (final by in stops) {
-            position.jumpTo(position.pixels + by);
-            await t.pump(const Duration(milliseconds: 600));
-            for (final check in checks) {
-              final report = await check.checkOn(t, at: at);
-              problems.addAll([
-                for (final p in report.problems)
+        await lookAtLots(t, parts, size, (lot) async {
+          for (final check in checks) {
+            final found = await findIn(t, check, lot);
+            problems.addAll([
+              for (final MapEntry(key: part, value: all) in found.entries)
+                for (final p in all)
                   if (!_allowed(part, p, rtl: rtl)) '$part: $p',
-              ]);
-            }
-            position.jumpTo(position.pixels - by);
+            ]);
           }
-        }
+        });
         const out = String.fromEnvironment('OUT');
         if (out.isNotEmpty) {
           File(out).writeAsStringSync(
