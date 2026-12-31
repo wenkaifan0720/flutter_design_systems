@@ -85,6 +85,11 @@
 - **`GlassSwapStyle.blur` is for all that lies on a pane of glass**, such as a pill that says something longer: the old blurs away as the new
   clears, and the pane goes over to the new size. With `GlassSwapStyle.fade` both could be read over each other for a moment, and the first
   letters were cut off.
+- **A search under the title of a bar in a `GlassBarRoom` goes in as the page is scrolled, also without a `controller`**, and under a large title
+  it is hidden until the page is pulled down. Without a controller it was always there; `searchStays: true` keeps it so.
+- **In a `GlassBarRoom` the bar finds the page's list by itself**, so `GlassNavigationBar.controller` can stay away: the soft edge comes as the
+  page goes under the bar, a large title goes up with it, the bar hides, and a tap on the status bar takes the list to its top. Without a
+  controller the edge was there from the start, and nothing followed the page.
 
 ## 1.2.0
 

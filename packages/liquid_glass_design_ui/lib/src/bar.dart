@@ -21,6 +21,7 @@ import 'chosen.dart';
 import 'style.dart' show isGlass;
 import 'glass.dart';
 import 'group.dart' show GlassGroup;
+import 'found_scroll.dart';
 import 'hover.dart';
 import 'keyboard_gate.dart';
 import 'laws.dart';
@@ -2259,6 +2260,27 @@ class GlassNavigationBar extends StatefulWidget {
     this.brightness,
   });
 
+  // [bar] over a page whose list its room has found by itself.
+  GlassNavigationBar._over(GlassNavigationBar bar, FoundScroll this.controller)
+    : title = bar.title,
+      subtitle = bar.subtitle,
+      leading = bar.leading,
+      trailing = bar.trailing,
+      large = bar.large,
+      titleInRow = bar.titleInRow,
+      smallTitle = bar.smallTitle,
+      hidesOnScroll = bar.hidesOnScroll,
+      backOnScrollUp = bar.backOnScrollUp,
+      scrollEdge = bar.scrollEdge,
+      scrollEdgeStyle = bar.scrollEdgeStyle,
+      scrollEdgeColor = bar.scrollEdgeColor,
+      shown = bar.shown,
+      search = bar.search,
+      searchStays = bar.searchStays,
+      searchInMiddle = bar.searchInMiddle,
+      brightness = bar.brightness,
+      super(key: bar.key);
+
   /// The title, mostly a [Text]: 17 points semibold, or 15 over a [subtitle]; 34 points bold when [large].
   final Widget? title;
 
@@ -2288,7 +2310,17 @@ class GlassNavigationBar extends StatefulWidget {
 
   /// What scrolls under the bar, for a [large] title to go up with it, and for the soft edge to come once something is under the bar. A tap on
   /// an iPhone's status bar takes it to its top.
+  ///
+  /// In a [GlassBarRoom] the bar finds it by itself: the list of the page that is in sight and begins under the bar. Give it where another list
+  /// counts, or where the bar lies in no [GlassBarRoom].
   final ScrollController? controller;
+
+  // Whether nothing is known to scroll under the bar.
+  bool get _overNothing => switch (controller) {
+    null => true,
+    final FoundScroll found => found.none,
+    _ => false,
+  };
 
   /// Whether the bar goes away while the page of [controller] scrolls down, as on iOS, and comes back, by the rules a [GlassTabBar] that
   /// [GlassTabBar.shrinksOnScroll] follows its page by. Under a finger its title and buttons go up with the page, softening and fading as
@@ -2306,8 +2338,8 @@ class GlassNavigationBar extends StatefulWidget {
   /// bar of Apple's own apps (Music, on an iPhone) comes back only at the top.
   final bool backOnScrollUp;
 
-  /// Whether what scrolls under the bar is blurred and veiled, so that the bar stands clear of it, as on iOS. Without a [controller] the
-  /// edge is always there; over a page that doesn't scroll, turn it off.
+  /// Whether what scrolls under the bar is blurred and veiled, so that the bar stands clear of it, as on iOS. Without a [controller], and in a
+  /// [GlassBarRoom] without a list, the edge is always there; over a page that doesn't scroll, turn it off.
   final bool scrollEdge;
 
   /// How what scrolls under the bar is veiled. [GlassScrollEdgeStyle.hard] is what an iPhone shows by itself: an even veil down to the bar's
@@ -2328,7 +2360,8 @@ class GlassNavigationBar extends StatefulWidget {
   /// scrolled; under a [large] one it lies hidden until the page is pulled down, as on iOS. A pull brings it out again. Used, it goes up
   /// into the bar's place, and the page with it. On a Mac it stands at the bar's end. Leave [shown] as it is.
   ///
-  /// The page is pulled by what the [controller] scrolls; without one the search is always there.
+  /// The page is pulled by what the [controller] scrolls, or by the list that the bar finds without one; where there is neither, the search is
+  /// always there. With [searchStays] it is always there too.
   final GlassToolbarSearch? search;
 
   /// Whether the [search] is there without a pull, and stays under the bar's buttons as the page is scrolled. Under a bar that
@@ -2499,6 +2532,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
   // list's rows from 116).
   double _largeHigh = GlassNavigationBar.largeHeight;
   double _offset = 0;
+  bool _nothing = false;
   // How far down the bar goes without its large title.
   double _foot = 0;
 
@@ -2699,8 +2733,13 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
   }
 
   void _scrolled() {
-    final offset = _at, small = _isSmall;
-    if (offset != _offset && mounted) setState(() => _offset = offset);
+    final offset = _at, small = _isSmall, nothing = widget._overNothing;
+    if (mounted && (offset != _offset || nothing != _nothing)) {
+      setState(() {
+        _offset = offset;
+        _nothing = nothing;
+      });
+    }
     if (small ==
         (_small.status == AnimationStatus.forward ||
             _small.status == AnimationStatus.completed)) {
@@ -3042,11 +3081,15 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                     );
                     final large = bar.large && title != null,
                         rise = math.max(_offset, 0.0);
-                    // The soft edge comes in over the first 6 points that go under the bar; without a controller it is always there. Under a bar
+                    // The soft edge comes in over the first 6 points that go under the bar; where no list is known it is always there. Under a bar
                     // that hides on scroll only what has gone under it counts: the page follows the large title as it folds and the bar as it goes,
                     // as iOS's does, so neither has an edge on the way, and once the bar has gone there is none.
                     // A search that stays under the bar has the page going under it from the first scroll, and once the bar has gone too.
-                    final under = bar.controller == null
+                    if (bar.controller case final FoundScroll found) {
+                      found.look();
+                    }
+                    _nothing = bar._overNothing;
+                    final under = _nothing
                         ? 1.0
                         : _page == null || more > 0
                         ? (rise / _edgeIn).clamp(0.0, 1.0)
@@ -3859,14 +3902,16 @@ class _Rises extends Curve {
 
 /// A page with a [GlassNavigationBar] over it, which tells the page how far down it starts.
 ///
+/// The bar follows the list of the page by itself, without a [GlassNavigationBar.controller]: the one that scrolls up and down, is in sight and
+/// begins under the bar.
+///
 /// As the bar goes ([GlassNavigationBar.shown]), the page slides up into its place; as it comes back, the page stands under it at once and
 /// the bar fades in over it, as on iOS. Scrolled, the page keeps its place meanwhile.
 ///
 /// ```dart
 /// GlassBarRoom(
-///   bar: GlassNavigationBar(title: const Text('Trees'), large: true, controller: scroll, shown: !searching),
+///   bar: GlassNavigationBar(title: const Text('Trees'), large: true, shown: !searching),
 ///   builder: (context, top) => ListView(
-///     controller: scroll,
 ///     padding: EdgeInsets.only(top: top),
 ///     children: rows,
 ///   ),
@@ -3927,11 +3972,43 @@ class _GlassBarRoomState extends State<GlassBarRoom>
     if (mounted && room != _stripped) setState(() => _stripped = room);
   }
 
-  Widget _page(BuildContext context, double top) => UnderBar._(
-    room: this,
-    covers: math.min(top, GlassNavigationBar._buttonsTop(context) + 54),
-    child: widget.builder(context, top + _stripped),
-  );
+  // What scrolls under a bar that was given no controller, and where the page is that it is on.
+  FoundScroll? _found;
+  bool _nothing = false;
+  Element? _pageAt;
+  double _covers = 0;
+
+  // The bar, with the controller of the page's list where it has none.
+  GlassNavigationBar _barOver() {
+    final bar = widget.bar;
+    if (bar.controller != null) return bar;
+    final found = _found ??= FoundScroll(
+      page: () => _pageAt,
+      under: () => _covers,
+    )..addListener(_foundOther);
+    _nothing = found.none;
+    return GlassNavigationBar._over(bar, found);
+  }
+
+  void _foundOther() {
+    if (_nothing != _found!.none) setState(() {});
+  }
+
+  Widget _page(BuildContext context, double top) {
+    _pageAt = context as Element;
+    _covers = math.min(top, GlassNavigationBar._buttonsTop(context) + 54);
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: (told) {
+        _found?.heard(Scrollable.maybeOf(told.context, axis: Axis.vertical));
+        return false;
+      },
+      child: UnderBar._(
+        room: this,
+        covers: _covers,
+        child: widget.builder(context, top + _stripped),
+      ),
+    );
+  }
 
   // The scopes of a search in the bar or at the page's foot.
   final _scopes = ValueNotifier<GlassToolbarSearch?>(null);
@@ -4032,6 +4109,7 @@ class _GlassBarRoomState extends State<GlassBarRoom>
     _scopes.dispose();
     _wheel?.cancel();
     _follow(null);
+    _found?.dispose();
     _field?.dispose();
     super.dispose();
   }
@@ -4072,7 +4150,7 @@ class _GlassBarRoomState extends State<GlassBarRoom>
 
   // The page and its bar, with [scopes] of a search's under the bar.
   Widget _laid(BuildContext context, {double scopes = 0, Widget? over}) {
-    final bar = widget.bar,
+    final bar = _barOver(),
         gone = GlassNavigationBar.topOf(context),
         high = bar._roomIn(context),
         search =
@@ -4123,7 +4201,7 @@ class _GlassBarRoomState extends State<GlassBarRoom>
       ..whole = TitleSearch.highOf(context) + TitleSearch.under
       ..stays =
           bar.searchStays ||
-          bar.controller == null ||
+          bar._overNothing ||
           MediaQuery.accessibleNavigationOf(context) ||
           page != null && !bringsOut(page);
     if (_scroll case final scroll?) setComesOut(scroll, field);
