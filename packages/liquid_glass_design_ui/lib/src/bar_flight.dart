@@ -1379,7 +1379,8 @@ class _Sign {
     if (at(step + 1) - soft < soft - at(step)) step++;
     if (step == 0) return (sharp, 0);
     return _blurred[step] ??= () {
-      final sigma = math.max(1.02, Soft.pixels(at(step) * dpr)),
+      final own = at(step) * dpr,
+          sigma = Soft.few ? math.max(1.02, Soft.pixels(own)) : own,
           room = (3 * sigma).ceil();
       final rec = ui.PictureRecorder(), canvas = Canvas(rec);
       final place = Offset(room.toDouble(), room.toDouble());
