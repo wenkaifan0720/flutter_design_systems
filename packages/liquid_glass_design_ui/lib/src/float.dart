@@ -43,6 +43,7 @@ import 'submenu.dart';
 import 'tone.dart' show ColourOnGlass, GlassTextTone, glassTextStyle;
 import 'tones.dart';
 import 'unfold.dart' show GlassUnfold, PressSource, UnfoldHold;
+import 'squircle.dart';
 
 // Measured on Apple's context menus: where the menu comes, at the accessibility sizes, and beside the middle.
 /// Lifts [child] out of the page under a finger that rests on it, and shows a menu of [items] with it, as iOS shows a context menu.
@@ -622,7 +623,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
                           point: point,
                           items: _items,
                           preview: _preview,
-                          shape: widget.previewShape,
+                          shape: Squircle.border(widget.previewShape),
                           onPreviewTap: widget.onPreviewTap,
                           brightness: widget.brightness,
                           label: widget.semanticLabel,
@@ -712,7 +713,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
                         child: CustomPaint(
                           painter: HoldShadow(
                             _grown,
-                            widget.previewShape,
+                            Squircle.border(widget.previewShape),
                             Directionality.of(context),
                           ),
                           child: held,
@@ -2042,7 +2043,7 @@ class _GlassSplitButtonState extends State<GlassSplitButton> {
               ),
             ),
           );
-          return ClipRSuperellipse(
+          return GlassClipRSuperellipse(
             borderRadius: BorderRadius.circular(high / 2),
             // On a desktop what marks a half keeps in from the edge, and the keyboard's ring lies round it.
             clipBehavior: desk ? Clip.none : Clip.antiAlias,

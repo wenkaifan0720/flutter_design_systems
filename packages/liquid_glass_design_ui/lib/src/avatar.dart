@@ -10,6 +10,7 @@ import 'glass.dart';
 import 'hover.dart';
 import 'ring.dart';
 import 'run.dart';
+import 'squircle.dart';
 import 'tones.dart';
 
 const _ink = Tones(
@@ -189,11 +190,10 @@ class _GlassAvatarState extends State<GlassAvatar>
                     frame == null && !sync ? initials : child,
                 errorBuilder: (context, _, _) => initials,
               );
-        final presence = widget.presenceColor;
-        face = ClipPath(
-          clipper: _Face(dot: presence != null, rtl: rtl),
-          child: face,
-        );
+        final presence = widget.presenceColor,
+            place = _Face.place(Size.square(size), rtl: rtl),
+            cut = _Face(dot: presence != null && !Squircle.round, rtl: rtl);
+        face = ClipPath(clipper: cut, child: face);
         if (widget.onPressed != null) {
           final pressed = _states.contains(WidgetState.pressed);
           face = Stack(
@@ -214,7 +214,7 @@ class _GlassAvatarState extends State<GlassAvatar>
                       return shade.a == 0
                           ? const SizedBox.expand()
                           : ClipPath(
-                              clipper: _Face(dot: presence != null, rtl: rtl),
+                              clipper: cut,
                               child: ColoredBox(color: shade),
                             );
                     },
@@ -223,6 +223,16 @@ class _GlassAvatarState extends State<GlassAvatar>
               ),
             ],
           );
+        }
+        if (presence != null && Squircle.round) {
+          face = Holed(
+            child: CustomPaint(
+              foregroundPainter: Hole(place.inflate(_Face.gap)),
+              child: face,
+            ),
+          );
+        }
+        if (widget.onPressed != null) {
           face = Ring(
             shown: _states.contains(WidgetState.focused),
             shape: const GlassShape.capsule(),
@@ -234,7 +244,7 @@ class _GlassAvatarState extends State<GlassAvatar>
             children: [
               face,
               Positioned.fromRect(
-                rect: _Face.place(Size.square(size), rtl: rtl),
+                rect: place,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
@@ -352,33 +362,50 @@ class GlassAvatarGroup extends StatelessWidget {
         rest = children.length - shown;
     final count = rest > 0 ? shown + 1 : shown;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    Widget place(int i, Widget child) => PositionedDirectional(
+    // In a browser all of them share a layer, and each takes its circle and the gap out of what is there before it is drawn itself.
+    final shared = Squircle.round && count > 1;
+    Widget at(int i, Widget child) => PositionedDirectional(
       start: _step * i,
       top: 0,
       width: size,
       height: size,
-      child: i == count - 1
+      child: child,
+    );
+    Widget place(int i, Widget child) => at(
+      i,
+      shared || i == count - 1
           ? child
           : ClipPath(
               clipper: _Bite(step: rtl ? -_step : _step),
               child: child,
             ),
     );
+    final circles = [
+      ...children.take(shown),
+      if (rest > 0) _More(rest: rest, size: size, brightness: brightness),
+    ];
+    final row = Stack(
+      children: [
+        for (final (i, circle) in circles.indexed) ...[
+          if (shared && i > 0)
+            at(
+              i,
+              CustomPaint(
+                painter: Hole(
+                  (Offset.zero & Size.square(size)).inflate(_Face.gap),
+                ),
+              ),
+            ),
+          place(i, circle),
+        ],
+      ],
+    );
     final group = _InGroup(
       size: size,
       child: SizedBox(
         width: count == 0 ? 0 : _step * (count - 1) + size,
         height: size,
-        child: Stack(
-          children: [
-            for (var i = 0; i < shown; i++) place(i, children[i]),
-            if (rest > 0)
-              place(
-                shown,
-                _More(rest: rest, size: size, brightness: brightness),
-              ),
-          ],
-        ),
+        child: shared ? Holed(child: row) : row,
       ),
     );
     final label = semanticLabel;

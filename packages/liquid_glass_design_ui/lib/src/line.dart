@@ -1,5 +1,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPaintsNothing;
 
 import 'sizes.dart';
 import 'type.dart';
@@ -30,7 +31,7 @@ class SystemLine extends SingleChildRenderObjectWidget {
       (renderObject as _RenderSystemLine).density = _density(context);
 }
 
-class _RenderSystemLine extends RenderShiftedBox {
+class _RenderSystemLine extends RenderShiftedBox implements RawPaintsNothing {
   _RenderSystemLine(this._density) : super(null);
 
   // Pixels to a point; null where the line stays as it is.

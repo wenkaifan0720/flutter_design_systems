@@ -30,6 +30,8 @@ import 'motion.dart';
 import 'ring.dart';
 import 'run.dart' show Eased, Moves;
 import 'sizes.dart';
+import 'squircle.dart';
+import 'tone.dart' show isToned;
 import 'tones.dart';
 import 'whole.dart';
 
@@ -2025,7 +2027,7 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
         children: [
           // The tabs go within the glass as it folds; the circle's sign is whole, a badge that stands over its edge with it. A whole bar cuts
           // nothing: the lens on a held tab is larger than the bar.
-          ClipPath(
+          _FoldClip(
             clipper: _Within(folding, _lens),
             clipBehavior: whole ? Clip.none : Clip.antiAlias,
             child: FadeTransition(
@@ -2291,6 +2293,68 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
 
 // What is seen of the tabs while the bar folds: what lies within its glass, and their lens where it is up, held or still sinking, which is
 // larger than the glass and goes with the tabs.
+class _FoldClip extends ClipPath {
+  const _FoldClip({
+    required _Within super.clipper,
+    super.clipBehavior,
+    super.child,
+  });
+
+  @override
+  RenderClipPath createRenderObject(BuildContext context) => Squircle.round
+      ? _RenderFoldClip(clipper: clipper, clipBehavior: clipBehavior)
+      : super.createRenderObject(context);
+}
+
+// In a browser its glass cuts as the round box it is, and with the lens up the two of them in a layer.
+class _RenderFoldClip extends RenderClipPath {
+  _RenderFoldClip({super.clipper, super.clipBehavior});
+
+  final _box = RoundCut();
+  final _both = LayerCut();
+
+  @override
+  void dispose() {
+    _box.clear();
+    _both.clear();
+    super.dispose();
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final within = clipper! as _Within, lens = within.lens(size);
+    void all(PaintingContext context, Offset offset) =>
+        context.paintChild(child!, offset);
+    if (child == null ||
+        clipBehavior == Clip.none ||
+        lens != null && isToned(this)) {
+      _box.clear();
+      _both.clear();
+      return super.paint(context, offset);
+    }
+    layer = null;
+    if (lens == null) {
+      _both.clear();
+      return _box.paint(
+        context,
+        offset,
+        within.glass(size),
+        all,
+        composited: needsCompositing,
+      );
+    }
+    _box.clear();
+    _both.within(context, offset, within.tabs(size), [
+      Path()..addRRect(within.glass(size)),
+      Squircle.path(lens),
+    ], all);
+  }
+
+  // What it would show it knows only from its own cut.
+  @override
+  void debugPaintSize(PaintingContext context, Offset offset) {}
+}
+
 class _Within extends CustomClipper<Path> {
   _Within(this._folding, this._lens)
     : super(reclip: Listenable.merge([_folding.fold, _lens]));
@@ -2301,20 +2365,30 @@ class _Within extends CustomClipper<Path> {
   // Ours: the light and the shadow round it end nearer than this.
   static const _round = 16.0;
 
+  /// The glass.
+  RRect glass(Size size) => RRect.fromRectAndRadius(
+    Offset.zero & size,
+    Radius.circular(size.height / 2),
+  );
+
+  /// The lens, where it is up.
+  RSuperellipse? lens(Size size) => switch (_lens) {
+    final lens? when lens.room != null && !lens.down =>
+      lens.outline
+          .inflate(_round)
+          .shift(_folding.at(size) + const Offset(4, 4)),
+    _ => null,
+  };
+
+  /// Where the tabs lie, with all that they draw round themselves.
+  Rect tabs(Size size) => (Offset.zero & size)
+      .expandToInclude(_folding.at(size) & Size(_folding.width, size.height))
+      .inflate(40);
+
   @override
   Path getClip(Size size) {
-    final glass = Offset.zero & size,
-        path = Path()
-          ..addRRect(
-            RRect.fromRectAndRadius(glass, Radius.circular(size.height / 2)),
-          );
-    if (_lens case final lens? when lens.room != null && !lens.down) {
-      path.addRSuperellipse(
-        lens.outline
-            .inflate(_round)
-            .shift(_folding.at(size) + const Offset(4, 4)),
-      );
-    }
+    final path = Path()..addRRect(glass(size));
+    if (lens(size) case final lens?) path.addRSuperellipse(lens);
     return path;
   }
 

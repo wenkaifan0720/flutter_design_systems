@@ -31,6 +31,7 @@ import 'run.dart';
 import 'sizes.dart';
 import 'tone.dart';
 import 'tones.dart';
+import 'squircle.dart';
 
 // The alert and the confirmation dialog. Every number is measured on Apple's, iOS 27.2.
 
@@ -1339,7 +1340,7 @@ class GlassBanner extends StatelessWidget {
           child: DecoratedBox(
             decoration: ShapeDecoration(
               color: wash,
-              shape: RoundedSuperellipseBorder(
+              shape: GlassRoundedSuperellipseBorder(
                 borderRadius: BorderRadius.circular(desk ? sizes.corner : 14),
               ),
             ),

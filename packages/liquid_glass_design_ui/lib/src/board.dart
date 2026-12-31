@@ -14,6 +14,7 @@ import 'ground.dart';
 import 'ring.dart';
 import 'sizes.dart';
 import 'tones.dart';
+import 'squircle.dart';
 
 // Reminders shown as columns, off Apple's own pictures of it on an iPhone, an iPad and a Mac (doc/provenance.md): how wide a column is, how far
 // apart two are and two cards, how round a card is, its room, and the heading's size.
@@ -223,7 +224,7 @@ class GlassBoard<T extends Object> extends StatelessWidget {
               slotBuilder: (context) => DecoratedBox(
                 decoration: ShapeDecoration(
                   color: card.withValues(alpha: .45 * card.a),
-                  shape: RoundedSuperellipseBorder(
+                  shape: GlassRoundedSuperellipseBorder(
                     borderRadius: BorderRadius.circular(size.round),
                   ),
                 ),
@@ -312,7 +313,7 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shape = RoundedSuperellipseBorder(
+    final shape = GlassRoundedSuperellipseBorder(
       borderRadius: BorderRadius.circular(size.round),
     );
     return AnimatedBuilder(

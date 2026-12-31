@@ -33,6 +33,7 @@ part 'src/workspace.dart';
 /// Stint in the Liquid Glass look, opened from [launch]. Loads the glass and the edition's faces first, so the first frame has them.
 Future<Widget> openStintLiquidGlassDesign(StintLaunch launch) async {
   await Future.wait([loadGlass(), _loadFonts()]);
+  studioGradient = GlassLinearGradient.new;
   if (launch.photograph) await rootBundle.load(_asset(_meadow));
   return StintLiquidGlassDesign(launch: launch);
 }

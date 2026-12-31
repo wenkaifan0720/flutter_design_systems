@@ -1,11 +1,10 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'faint.dart';
+import 'soft.dart';
 
 /// A number that rolls to its new value, as SwiftUI's numeric text does: a timer, a balance, the things in a basket.
 ///
@@ -129,7 +128,8 @@ class _Rolled extends StatelessWidget {
         there = isLeaving ? 1 - faded : faded,
         size = MediaQuery.textScalerOf(context)
             .scale(DefaultTextStyle.of(context).style.fontSize ?? 14),
-        blur = _blur * size * (1 - there);
+        scale = _least + (1 - _least) * there,
+        blur = Soft.points(_blur * size * (1 - there), scale);
     return Strength(
       strength: there.clamp(0, 1),
       child: Transform.translate(
@@ -138,14 +138,10 @@ class _Rolled extends StatelessWidget {
           towards * _travel * size * (isLeaving ? slid : 1 - slid),
         ),
         child: Transform.scale(
-          scale: _least + (1 - _least) * there,
+          scale: scale,
           child: ImageFiltered(
             enabled: blur > .1,
-            imageFilter: ui.ImageFilter.blur(
-              sigmaX: blur,
-              sigmaY: blur,
-              tileMode: TileMode.decal,
-            ),
+            imageFilter: Soft.filter(blur, scale),
             child: child,
           ),
         ),

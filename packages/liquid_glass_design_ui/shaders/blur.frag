@@ -8,6 +8,7 @@ uniform vec2 uPixel; // one pixel of the picture
 uniform float uMany; // how many readings it takes each way, up to 20
 uniform float uFall; // how fast its pixels count for less: by the square of how many away, or below 0 by how many
 uniform float uAlpha;
+uniform float uClear; // 1 where what is clear in the picture stays so, 0 where all of it is a page, which has no holes
 uniform sampler2D uPicture;
 out vec4 frag;
 
@@ -32,19 +33,20 @@ void main() {
     row[i] = vec2(clamp((at.x + p.x) * uPixel.x, uEnds.x, uEnds.z), p.y);
     all += p.y;
   }
-  vec3 c = vec3(0.0);
+  vec4 c = vec4(0.0);
   float rows = 0.0;
   for (int j = 0; j < 20; j++) {
     if (float(j) >= uMany) break;
     vec2 p = pair(first.y + 2.0 * float(j));
     float y = clamp((at.y + p.x) * uPixel.y, uEnds.y, uEnds.w);
-    vec3 sum = vec3(0.0);
+    vec4 sum = vec4(0.0);
     for (int i = 0; i < 20; i++) {
       if (float(i) >= uMany) break;
-      sum += row[i].y * texture(uPicture, vec2(row[i].x, y)).rgb;
+      sum += row[i].y * texture(uPicture, vec2(row[i].x, y));
     }
     c += p.y * sum;
     rows += p.y;
   }
-  frag = vec4(c / (all * rows), 1.0) * uAlpha;
+  c /= all * rows;
+  frag = vec4(c.rgb, mix(1.0, c.a, uClear)) * uAlpha;
 }

@@ -272,6 +272,46 @@ jobs:
           node site/tool/adjust_acts.mjs --check || failed=1
           exit $failed
 
+  webkit:
+    # What Liquid Glass sets between Flutter and WebGL in Safari while it has its shaders made (programs_ahead.js): WebGL
+    # answers and draws as without it, and so does the package's example. On Flutter's latest stable as well, and once a
+    # week, as it stands on how the engine draws: the test says when a new Flutter doesn't fit it, or doesn't need it any
+    # more. On a Mac, as WebKit elsewhere can't make a shader beside the page.
+    name: Shaders ahead in WebKit (${{ matrix.flutter || 'latest stable' }})
+    needs: changes
+    if: github.event_name == 'schedule' || contains(needs.changes.outputs.packages, 'liquid_glass_design_ui')
+    runs-on: macos-15
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # An empty one is the latest.
+        flutter: ['3.47.0', '']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ matrix.flutter }}
+          channel: stable
+          cache: true
+      - name: Resolve the workspace
+        run: flutter pub get
+      - name: Build the example
+        working-directory: packages/liquid_glass_design_ui/example
+        run: flutter build web --wasm --no-web-resources-cdn
+      - name: An app's widget tests in Chrome start and end
+        working-directory: packages/liquid_glass_design_ui
+        run: flutter test --platform chrome test/browser_test.dart
+      - name: Install the browser
+        run: |
+          npm --prefix site/tool install --no-audit --no-fund
+          npx --prefix site/tool playwright-core install webkit
+      - name: WebGL and the example are as without it
+        run: |
+          python3 -m http.server 8000 --directory packages/liquid_glass_design_ui/example/build/web &
+          until curl -sf http://127.0.0.1:8000/ > /dev/null; do sleep 1; done
+          node site/tool/programs_ahead_test.mjs --app http://127.0.0.1:8000/
+
   stint:
     # Stint, the team planner the site builds in every look (site/study): strict analysis, every edition's tests and the
     # site examples' tests (site/tool/stint_gate.sh). Like the previews it runs on the packages in this commit while any

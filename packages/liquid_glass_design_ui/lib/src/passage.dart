@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'glass.dart';
 import 'run.dart';
 import 'tone.dart';
+import 'soft.dart';
 
 /// Carries a sheet or a page out of what asked for it and back: out of the glass of a button, or out of a card. All rects are in the overlay.
 abstract class Passage extends ChangeNotifier {
@@ -181,7 +182,7 @@ class _RenderCarried extends RenderProxyBox {
     context.pushLayer(
       (_layer.layer ??= _CarriedLayer())
         ..share = passage.carriedShare
-        ..blur = passage.carry(child!.size).blur,
+        ..blur = Soft.points(passage.carry(child!.size).blur),
       (context, offset) {
         if (_ground case final ground?) {
           final canvas = context.canvas
@@ -223,15 +224,9 @@ class _CarriedLayer extends OwnWordsLayer {
   void _draw(ui.SceneBuilder builder) {
     final alpha = _alpha;
     if (alpha == 0) return;
-    if (alpha < 255) builder.pushOpacity(alpha);
+    if (alpha < 255) forOneFrame(builder, builder.pushOpacity(alpha));
     if (blur > 0) {
-      builder.pushImageFilter(
-        ui.ImageFilter.blur(
-          sigmaX: blur,
-          sigmaY: blur,
-          tileMode: ui.TileMode.decal,
-        ),
-      );
+      forOneFrame(builder, builder.pushImageFilter(Soft.filter(blur)));
     }
     GlassLayer.under(this)?.addGlass(builder);
     addChildrenToScene(builder);

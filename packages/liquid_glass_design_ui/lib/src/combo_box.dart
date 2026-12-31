@@ -10,6 +10,7 @@ import 'hover.dart' show presentsAsDesktop;
 import 'sizes.dart';
 import 'suggestions.dart';
 import 'tones.dart';
+import 'squircle.dart';
 
 String _words(Object value) => value.toString();
 
@@ -263,7 +264,7 @@ class _Chevron extends StatelessWidget {
           mark = DecoratedBox(
             decoration: ShapeDecoration(
               color: ink.withValues(alpha: dark > .5 ? .14 : .07),
-              shape: RoundedSuperellipseBorder(
+              shape: GlassRoundedSuperellipseBorder(
                 borderRadius: BorderRadius.circular(4),
               ),
             ),

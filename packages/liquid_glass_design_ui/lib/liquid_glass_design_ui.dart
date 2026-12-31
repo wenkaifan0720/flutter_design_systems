@@ -198,6 +198,8 @@ export 'src/parts_meter.dart' show GlassMeterLegend;
 export 'src/popover.dart'
     show GlassPopover, GlassPopoverFeel, GlassPopoverPlace;
 export 'src/programs.dart' show loadGlass;
+export 'src/ramp.dart'
+    show GlassLinearGradient, GlassRadialGradient, GlassSweepGradient;
 export 'src/rating.dart' show GlassRating;
 export 'src/progress.dart'
     show
@@ -221,6 +223,8 @@ export 'src/show_sheet.dart' show showGlassSheet;
 export 'src/sizes.dart' show GlassSizes;
 export 'src/sound_bars.dart' show GlassSoundBars;
 export 'src/source.dart' show GlassSource;
+export 'src/squircle.dart'
+    show GlassClipRSuperellipse, GlassRoundedSuperellipseBorder;
 export 'src/stat.dart' show GlassStat;
 export 'src/style.dart' show GlassFeel, GlassOptics, GlassSettings, GlassStyle;
 export 'src/swap.dart' show GlassSwap, GlassSwapStyle;

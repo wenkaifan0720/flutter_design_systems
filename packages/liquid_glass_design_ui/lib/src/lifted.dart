@@ -7,6 +7,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import 'squircle.dart';
+
 /// Where what a context menu lifts is: set as the menu is laid out, read as it is painted. Both in the same coordinates.
 class LiftedSpot {
   /// Where it is now.
@@ -39,16 +41,12 @@ void paintLiftShadow(Canvas canvas, Path outline, double strength) {
     color: const Color(0xFF000000).withValues(alpha: .3 * strength),
     blurRadius: 34,
   );
-  canvas
-    ..save()
-    ..clipPath(
-      Path()
-        ..fillType = PathFillType.evenOdd
-        ..addRect(outline.getBounds().inflate(80))
-        ..addPath(outline, Offset.zero),
-    )
-    ..drawPath(outline, shadow.toPaint())
-    ..restore();
+  LayerCut.outside(
+    canvas,
+    outline.getBounds().inflate(80),
+    outline,
+    () => canvas.drawPath(outline, shadow.toPaint()),
+  );
 }
 
 /// That shadow behind what a finger holds, as [grown] goes from 0 to 1.
@@ -491,34 +489,47 @@ class RenderLiftedBox extends RenderBox
         shape = preview == null
             ? _of.shape.scale(_scale(_held) * math.min(1, 4 * v))
             : _of.shape.scale(_of.spot.less * (late ? math.min(1, 4 * v) : 1));
-    final outline = shape.getOuterPath(inside, textDirection: _way);
     paintLiftShadow(
       context.canvas,
-      outline.shift(box.topLeft),
+      shape.getOuterPath(inside, textDirection: _way).shift(box.topLeft),
       preview == null ? v : v * math.max(shown, _of.stayed ? 0 : 1 - _there),
     );
     if (preview != null && shown > 0) {
-      _part(context, box, outline, preview, shown);
+      _part(context, box, shape, preview, shown, _shownCut);
     }
     if (held > 0) {
       _part(
         context,
         box,
-        preview == null || late ? outline : (Path()..addRect(inside)),
+        preview == null || late ? shape : null,
         _held,
         held,
+        _heldCut,
       );
     }
   }
 
+  final _shownCut = RoundCut(), _heldCut = RoundCut();
+
+  @override
+  void dispose() {
+    _shownCut.clear();
+    _heldCut.clear();
+    super.dispose();
+  }
+
+  // [child] within [box], cut to [shape], or to the box alone.
   void _part(
     PaintingContext context,
     Rect box,
-    Path outline,
+    ShapeBorder? shape,
     RenderBox child,
     double strength,
+    RoundCut cut,
   ) {
-    final scale = _scale(child), left = Offset(_left(child), 0);
+    final scale = _scale(child),
+        left = Offset(_left(child), 0),
+        inside = Offset.zero & box.size;
     void sized(PaintingContext context, Offset at) {
       at += left;
       if ((scale - 1).abs() < 1e-4) return context.paintChild(child, at);
@@ -530,15 +541,32 @@ class RenderLiftedBox extends RenderBox
       );
     }
 
+    void drawn(PaintingContext context, Offset at) => strength >= 1
+        ? sized(context, at)
+        : context.pushOpacity(at, (strength * 255).round(), sized);
+    // As Squircle.round says; an outline of another kind an app gives.
+    final corners = switch (shape) {
+      null => BorderRadius.zero,
+      RoundedSuperellipseBorder(:final borderRadius) ||
+      RoundedRectangleBorder(:final borderRadius) => borderRadius.resolve(_way),
+      _ => null,
+    };
+    if (Squircle.round && corners != null) {
+      return cut.paint(
+        context,
+        box.topLeft,
+        corners.toRRect(inside).scaleRadii(),
+        drawn,
+        composited: true,
+      );
+    }
     context.pushClipPath(
       true,
       box.topLeft,
-      Offset.zero & box.size,
-      outline,
-      strength >= 1
-          ? sized
-          : (context, at) =>
-                context.pushOpacity(at, (strength * 255).round(), sized),
+      inside,
+      shape?.getOuterPath(inside, textDirection: _way) ??
+          (Path()..addRect(inside)),
+      drawn,
     );
   }
 

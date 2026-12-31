@@ -98,4 +98,46 @@ void main() {
       expect(off.values, everyElement(lessThan(7.7)), reason: '$off');
     },
   );
+
+  testWidgets('a blur of a picture that is clear around a bar keeps it so', (
+    t,
+  ) async {
+    await ready(t);
+    final off = <String, double>{};
+    await t.runAsync(() async {
+      // A red bar from 300 to 340, half see-through.
+      final rec = ui.PictureRecorder();
+      ui.Canvas(rec).drawRect(
+        const Rect.fromLTRB(300, 0, 340, 200),
+        ui.Paint()..color = const Color(0x80FF0000),
+      );
+      final bar = rec.endRecording().toImageSync(wide, high);
+      for (final sigma in const [.3, .9, 1.6, 3.0, 6.0, 13.0, 24.0]) {
+        final strips = Strips.clear(bar.clone())..hold(),
+            looks = strips.blurred(sigma)..hold(),
+            rec = ui.PictureRecorder();
+        looks.at.single.draw(ui.Canvas(rec), ui.Paint());
+        final shown = rec.endRecording().toImageSync(wide, high),
+            bytes = (await shown.toByteData())!;
+        looks.release();
+        strips.release();
+        final reach = (4 * sigma).ceil();
+        for (var x = 200; x < 440; x++) {
+          var sum = 0.0, all = 0.0;
+          for (var i = -reach; i <= reach; i++) {
+            final w = math.exp(-i * i / 2 / sigma / sigma);
+            if (x + i >= 300 && x + i < 340) sum += w;
+            all += w;
+          }
+          final at = (high ~/ 2 * wide + x) * 4,
+              red = bytes.getUint8(at),
+              alpha = bytes.getUint8(at + 3);
+          expect((red - alpha).abs(), lessThan(2), reason: '$sigma at $x');
+          final e = (alpha - 128 * sum / all).abs();
+          off['$sigma'] = math.max(off['$sigma'] ?? 0, e);
+        }
+      }
+    });
+    expect(off.values, everyElement(lessThan(1.5)), reason: '$off');
+  });
 }

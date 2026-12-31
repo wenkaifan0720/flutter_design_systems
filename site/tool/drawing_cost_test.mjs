@@ -95,8 +95,8 @@ const PROGRAMS = {
   keycap: [2, 2],
   lacquer: [3, 3],
   ledger: [5, 5],
-  // It draws ahead by a clock of its own, which no finger stops: 11 to 19 and 23 to 30 are counted, four at a time.
-  liquid_glass: [24, 35],
+  // A finger stops what it draws ahead, which may have begun by then: 5 to 16 and 10 to 17 are counted.
+  liquid_glass: [20, 22],
   material: [3, 3],
   material_expressive: [5, 5],
   minimal: [3, 4],

@@ -654,8 +654,9 @@ void main() {
               await pass(t);
               await mouse.up();
               await t.pumpAndSettle();
+              // The glass keeps the picture of the page that it took on the way.
               expect(
-                (await see(t)).changed(rests[i], by: 0),
+                (await see(t)).changed(rests[i], by: 2),
                 Rect.zero,
                 reason: '$what: left on ${names[i]} after a click',
               );

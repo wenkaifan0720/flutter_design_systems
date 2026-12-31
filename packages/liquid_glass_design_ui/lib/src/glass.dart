@@ -27,6 +27,8 @@ import 'source.dart' show GlassSourceBox;
 import 'style.dart';
 import 'tone.dart';
 import 'tones.dart';
+import 'squircle.dart';
+import 'ramp.dart';
 
 /// Holds the page that the glass inside it looks through: put one around each screen's content.
 ///
@@ -261,7 +263,7 @@ class _RenderGlassScope extends RenderProxyBox {
       ..ownAmount = _amount;
     context.pushLayer(page, super.paint, offset);
     // Only now is it known which they are. [GlassPrograms.news] brings it back here once they have come: that frame is the first to show.
-    if (_waits != null && GlassPrograms.ready) {
+    if (_waits != null && GlassPrograms.ready && !GlassPrograms.pageWaits) {
       if (GlassPrograms.meet(page.programs.toSet())) _show();
     }
   }
@@ -401,7 +403,7 @@ class GlassShape {
 
   /// It as a path around [rect], for what is drawn along its edge.
   Path path(Rect rect) =>
-      Path()..addRSuperellipse(cornersOn(rect.size).toRSuperellipse(rect));
+      Squircle.path(cornersOn(rect.size).toRSuperellipse(rect));
 
   @override
   bool operator ==(Object other) =>
@@ -1490,7 +1492,7 @@ class GlassLayer extends PaneLayer {
     if (whole == 0 && content == 0) return;
     void part(int share, VoidCallback draw) {
       if (share == 0) return;
-      if (share < 255) builder.pushOpacity(share);
+      if (share < 255) forOneFrame(builder, builder.pushOpacity(share));
       draw();
       if (share < 255) builder.pop();
     }
@@ -1552,15 +1554,18 @@ class GlassLayer extends PaneLayer {
         255,
         1 - (1 - pose.lift) * (1 - pose.light * math.exp(-r * r / 2)),
       );
-      builder.pushShaderMask(
-        ui.Gradient.radial(
-          at,
-          3 * pose.spread * pose.scale,
-          [for (var i = 0; i <= 12; i++) white(i / 4)],
-          [for (var i = 0; i <= 12; i++) i / 12],
+      forOneFrame(
+        builder,
+        builder.pushShaderMask(
+          Ramp.radial(
+            at,
+            3 * pose.spread * pose.scale,
+            [for (var i = 0; i <= 12; i++) white(i / 4)],
+            [for (var i = 0; i <= 12; i++) i / 12],
+          ),
+          _rect,
+          BlendMode.srcATop,
         ),
-        _rect,
-        BlendMode.srcATop,
       );
     }
     // Toned words are a step from the glass under them, and the light's layer would part them from it: they are left out of it and added
@@ -1577,7 +1582,7 @@ class GlassLayer extends PaneLayer {
   void addToned(ui.SceneBuilder builder) => _addToned(this, builder);
 
   // The toned words in [layer], each in what moves and clips it there, the rest left out.
-  static void _addToned(ContainerLayer layer, ui.SceneBuilder builder) {
+  void _addToned(ContainerLayer layer, ui.SceneBuilder builder) {
     for (
       var child = layer.firstChild;
       child != null;
@@ -1586,42 +1591,41 @@ class GlassLayer extends PaneLayer {
       if (child is GlassToneLayer) {
         child.addToScene(builder);
       } else if (child is ContainerLayer && _holdsToned(child)) {
-        var pushed = true;
-        switch (child) {
-          case TransformLayer(:final transform?, :final offset):
+        final ui.EngineLayer? begun = switch (child) {
+          TransformLayer(:final transform?, :final offset) =>
             builder.pushTransform(
               (Matrix4.translationValues(
                 offset.dx,
                 offset.dy,
                 0,
               )..multiply(transform)).storage,
-            );
+            ),
           // One that is whole is left out, as Flutter does: in a browser it would still part the words from the glass.
-          case OpacityLayer(:final alpha?, :final offset) when alpha < 255:
-            builder.pushOpacity(alpha, offset: offset);
-          case OffsetLayer(:final offset) || LeaderLayer(:final offset):
-            builder.pushOffset(offset.dx, offset.dy);
-          case ClipRectLayer(:final clipRect?, :final clipBehavior):
-            builder.pushClipRect(clipRect, clipBehavior: clipBehavior);
-          case ClipRRectLayer(:final clipRRect?, :final clipBehavior):
-            builder.pushClipRRect(clipRRect, clipBehavior: clipBehavior);
-          case ClipRSuperellipseLayer(
+          OpacityLayer(:final alpha?, :final offset) when alpha < 255 =>
+            builder.pushOpacity(alpha, offset: offset),
+          OffsetLayer(:final offset) || LeaderLayer(:final offset) =>
+            builder.pushOffset(offset.dx, offset.dy),
+          ClipRectLayer(:final clipRect?, :final clipBehavior) =>
+            builder.pushClipRect(clipRect, clipBehavior: clipBehavior),
+          ClipRRectLayer(:final clipRRect?, :final clipBehavior) =>
+            builder.pushClipRRect(clipRRect, clipBehavior: clipBehavior),
+          ClipRSuperellipseLayer(
             :final clipRSuperellipse?,
             :final clipBehavior,
-          ):
+          ) =>
             builder.pushClipRSuperellipse(
               clipRSuperellipse,
               clipBehavior: clipBehavior,
-            );
-          case ClipPathLayer(:final clipPath?, :final clipBehavior):
-            builder.pushClipPath(clipPath, clipBehavior: clipBehavior);
-          case FollowerLayer() when child.getLastTransform() != null:
-            builder.pushTransform(child.getLastTransform()!.storage);
-          default:
-            pushed = false;
-        }
+            ),
+          ClipPathLayer(:final clipPath?, :final clipBehavior) =>
+            builder.pushClipPath(clipPath, clipBehavior: clipBehavior),
+          FollowerLayer() when child.getLastTransform() != null =>
+            builder.pushTransform(child.getLastTransform()!.storage),
+          _ => null,
+        };
+        if (begun != null) forOneFrame(builder, begun);
         _addToned(child, builder);
-        if (pushed) builder.pop();
+        if (begun != null) builder.pop();
       }
     }
   }

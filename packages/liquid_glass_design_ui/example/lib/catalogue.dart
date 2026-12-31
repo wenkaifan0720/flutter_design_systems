@@ -4078,7 +4078,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
             // At a phone's width a list as tall as its rows, on a card like the lists around it.
             (photo) => LayoutBuilder(
               builder: (context, box) => box.maxWidth < 600
-                  ? ClipRSuperellipse(
+                  ? GlassClipRSuperellipse(
                       borderRadius: BorderRadius.circular(26),
                       child: _table(look),
                     )
@@ -6222,7 +6222,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
       builder: (context, box) => DecoratedBox(
         position: DecorationPosition.foreground,
         decoration: ShapeDecoration(
-          shape: RoundedSuperellipseBorder(
+          shape: GlassRoundedSuperellipseBorder(
             borderRadius: corners,
             side: BorderSide(
               color: look.dark
@@ -6231,7 +6231,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
             ),
           ),
         ),
-        child: ClipRSuperellipse(
+        child: GlassClipRSuperellipse(
           borderRadius: corners,
           child: SizedBox(
             height: box.maxWidth < 600 ? compact : wide,

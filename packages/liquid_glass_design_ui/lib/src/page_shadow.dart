@@ -1,5 +1,7 @@
 import 'dart:ui';
 
+import 'squircle.dart';
+
 /// The shadow round a page that comes out of a card or a button, as one small picture that is stretched to the page.
 ///
 /// Blurred anew at each size on the way it would take a browser a dozen programs, and time in every frame.
@@ -46,25 +48,21 @@ abstract final class PageShadow {
     // Of next to no page there is next to none.
     if (dark <= 0 || size < .02) return;
     final scale = _points * size;
-    canvas
-      ..save()
-      // Both outlines in one path: round some outlines a browser fills the hole that Path.combine cuts.
-      ..clipPath(
-        Path()
-          ..fillType = PathFillType.evenOdd
-          ..addRect(page.inflate(3 * blur + below))
-          ..addPath(outline, Offset.zero),
-      )
-      ..translate(page.left, page.top + below * size)
-      ..scale(scale)
-      ..drawImageNine(
-        picture,
-        const Rect.fromLTWH(_middle, _middle, 1, 1),
-        (Offset.zero & page.size / scale).inflate(_reach),
-        Paint()
-          ..color = Color.fromRGBO(0, 0, 0, dark)
-          ..filterQuality = FilterQuality.low,
-      )
-      ..restore();
+    LayerCut.outside(
+      canvas,
+      page.inflate(3 * blur + below),
+      outline,
+      () => canvas
+        ..translate(page.left, page.top + below * size)
+        ..scale(scale)
+        ..drawImageNine(
+          picture,
+          const Rect.fromLTWH(_middle, _middle, 1, 1),
+          (Offset.zero & page.size / scale).inflate(_reach),
+          Paint()
+            ..color = Color.fromRGBO(0, 0, 0, dark)
+            ..filterQuality = FilterQuality.low,
+        ),
+    );
   }
 }

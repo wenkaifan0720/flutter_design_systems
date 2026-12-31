@@ -24,6 +24,8 @@ import 'scaled.dart';
 import 'sizes.dart';
 import 'style.dart';
 import 'tones.dart';
+import 'squircle.dart';
+import 'ramp.dart';
 
 // The thumb of a switch and of a slider: white at rest, and the same clear lens under a finger. It turns from one into the other by way of frosted glass.
 const Size _thumb = Size(37, 24);
@@ -505,12 +507,14 @@ void _paintLine(
 void _paintShade(Canvas canvas, LensMotion knob) {
   final shade = .15 * (1 - knob.glass);
   if (shade <= .002) return;
-  canvas.drawRSuperellipse(
-    knob.outline.shift(const Offset(0, 1)),
-    Paint()
-      ..color = Color.from(alpha: shade, red: 0, green: 0, blue: 0)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
-  );
+  final box = knob.outline.shift(const Offset(0, 1)),
+      paint = Paint()
+        ..color = Color.from(alpha: shade, red: 0, green: 0, blue: 0)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+  // In a browser as a rounded box, for whose blur Skia has a shader of its own.
+  Squircle.own
+      ? canvas.drawRRect(Squircle.rounded(box), paint)
+      : canvas.drawRSuperellipse(box, paint);
 }
 
 // Past its end the thumb gives way: less with each point, never by more than [most], and by the [share] of that its feel lets it.
@@ -563,7 +567,7 @@ class _Track extends StatelessWidget {
             outline: (size, {required round}) => motion.room == null
                 ? null
                 : outline?.call(size, round: round) ??
-                      (Path()..addRSuperellipse(motion.outline)),
+                      Squircle.path(motion.outline),
             follows: motion,
             child: outline != null
                 ? const SizedBox.expand()
@@ -1006,7 +1010,7 @@ class _SwitchTrack extends CustomPainter {
     final paint = Paint(), box = Offset.zero & size;
     if (change.isAnimating) {
       const steps = 6;
-      paint.shader = LinearGradient(
+      paint.shader = GlassLinearGradient(
         begin: rtl ? Alignment.centerRight : Alignment.centerLeft,
         end: rtl ? Alignment.centerLeft : Alignment.centerRight,
         colors: [for (var i = 0; i <= steps; i++) _at(i / steps)],
@@ -1014,7 +1018,8 @@ class _SwitchTrack extends CustomPainter {
     } else {
       paint.color = _at(0);
     }
-    canvas.drawRSuperellipse(
+    Squircle.draw(
+      canvas,
       RSuperellipse.fromRectAndRadius(box, Radius.circular(size.height / 2)),
       paint,
     );
@@ -2233,9 +2238,7 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
                                   outline: (size, {required round}) =>
                                       on == null || _knobs[on].room == null
                                       ? null
-                                      : (Path()..addRSuperellipse(
-                                          _knobs[on].outline,
-                                        )),
+                                      : Squircle.path(_knobs[on].outline),
                                   follows: Listenable.merge(_knobs),
                                   child: child,
                                 ),

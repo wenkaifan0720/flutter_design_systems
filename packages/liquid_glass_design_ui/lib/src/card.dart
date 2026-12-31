@@ -126,8 +126,8 @@ class _GlassCardState extends State<GlassCard>
             (widget.brightness ?? MediaQuery.platformBrightnessOf(context)) ==
             Brightness.dark,
         more = GlassScope.highContrastOf(context);
-    final content = ClipPath(
-      clipper: _Outline(shape),
+    final content = ShapeCut(
+      shape: shape,
       child: ShapeHolder(
         shape: shape,
         child: Padding(
@@ -193,17 +193,6 @@ class _GlassCardState extends State<GlassCard>
       builder: (context, states, _) => _face(context),
     );
   }
-}
-
-class _Outline extends CustomClipper<Path> {
-  _Outline(this.shape) : super(reclip: changesOf(shape.shape));
-  final CardShape shape;
-
-  @override
-  Path getClip(Size size) => shape.path(Offset.zero & size);
-
-  @override
-  bool shouldReclip(_Outline old) => old.shape != shape;
 }
 
 // The card and, unless it goes without, the soft shadow under it.

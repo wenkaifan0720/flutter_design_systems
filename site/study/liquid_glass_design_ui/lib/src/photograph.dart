@@ -27,7 +27,7 @@ class _Photograph extends StatelessWidget {
     builder: (context, evening, photograph) => DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
+        gradient: GlassLinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.center,
           colors: [Color.fromRGBO(0, 0, 0, under ? .5 * evening : 0), const Color(0x00000000)],

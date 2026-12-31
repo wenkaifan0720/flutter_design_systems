@@ -11,6 +11,7 @@ import 'group.dart';
 import 'motion.dart';
 import 'run.dart';
 import 'warm_up.dart';
+import 'soft.dart';
 
 // The buttons of the bars over a push and back, as Apple's (iOS 27.2): the titles go with their pages, the glass of the buttons stays where it
 // is, over both, and becomes the next page's.
@@ -1378,7 +1379,9 @@ class _Sign {
     if (at(step + 1) - soft < soft - at(step)) step++;
     if (step == 0) return (sharp, 0);
     return _blurred[step] ??= () {
-      final sigma = at(step) * dpr, room = (3 * sigma).ceil();
+      final own = at(step) * dpr,
+          sigma = Soft.few ? math.max(1.02, Soft.pixels(own)) : own,
+          room = (3 * sigma).ceil();
       final rec = ui.PictureRecorder(), canvas = Canvas(rec);
       final place = Offset(room.toDouble(), room.toDouble());
       final blur = Paint()

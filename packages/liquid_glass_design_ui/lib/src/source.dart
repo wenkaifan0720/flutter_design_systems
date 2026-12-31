@@ -11,6 +11,7 @@ import 'glass.dart';
 import 'ground.dart' show PageGround;
 import 'motion.dart';
 import 'over_all.dart';
+import 'page.dart' show OneFrame;
 
 /// Marks a card, a picture or a row that a sheet or a page can grow out of, by its [key].
 ///
@@ -351,7 +352,7 @@ class _RenderHeld extends RenderBox {
 }
 
 // What lies on a piece of the page that is lent, where that is drawn.
-class _HeldLayer extends Layer {
+class _HeldLayer extends Layer with OneFrame {
   _HeldLayer(this.source, this.offset);
 
   final SourceBox source;
@@ -365,7 +366,7 @@ class _HeldLayer extends Layer {
   void addToScene(ui.SceneBuilder builder) {
     final held = source.held;
     if (held == null || !held.attached) return;
-    builder.pushOffset(offset.dx, offset.dy);
+    forOneFrame(builder, builder.pushOffset(offset.dx, offset.dy));
     held.addChildrenToScene(builder);
     builder.pop();
   }

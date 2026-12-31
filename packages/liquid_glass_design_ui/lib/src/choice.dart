@@ -7,7 +7,12 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawFocusShown, RawSegmentedButton, RawTabGroup, RawTabGroupTab;
+    show
+        RawFocusShown,
+        RawPaintsNothing,
+        RawSegmentedButton,
+        RawTabGroup,
+        RawTabGroupTab;
 
 import 'change.dart';
 import 'dim.dart' show greyShare;
@@ -19,7 +24,9 @@ import 'lens.dart';
 import 'pull.dart';
 import 'ring.dart';
 import 'run.dart';
+import 'squircle.dart';
 import 'style.dart';
+import 'tone.dart' show GlassToned;
 import 'tones.dart' show macLineEdge;
 
 /// Builds what is on one place of a [GlassChoice]: as it looks there, or as it looks where it is [chosen].
@@ -436,9 +443,7 @@ class _GlassChoiceState extends State<GlassChoice>
     final room = _motion.room;
     if (room == null || place == null) return null;
     final lap = round && widget._axis == Axis.vertical ? Ring.wide : 0.0;
-    if (place == _going) {
-      return Path()..addRSuperellipse(_motion.outline.deflate(lap));
-    }
+    if (place == _going) return Squircle.path(_motion.outline.deflate(lap));
     final x = room.middle(place), rest = room.restAt(x);
     return const GlassShape.capsule().path(
       Rect.fromCenter(
@@ -651,31 +656,35 @@ class _GlassChoiceState extends State<GlassChoice>
 
   // What is on a place where the lens is not. A pointer over it changes nothing, on a desktop too: a mark there would lie beside the chosen
   // one and look like a second choice.
-  Widget _face(int i, {required bool still}) => Eased(
-    to: i == _pressed ? .27 : 1,
-    seconds: still
-        ? 0
-        : i == _pressed
-        ? .47
-        : .2,
-    curve: Curves.easeOut,
-    builder: (context, share, child) => Strength(strength: share, child: child),
-    child: RepaintBoundary(
-      child: widget._own
-          // As wide as the wider one of its two looks.
-          ? Stack(
-              alignment: Alignment.center,
-              children: [
-                Visibility.maintain(
-                  visible: false,
-                  child: ExcludeSemantics(
-                    child: widget.itemBuilder(context, i, i != _going),
+  Widget _face(int i, {required bool still}) => _Cut(
+    motion: _motion,
+    child: Eased(
+      to: i == _pressed ? .27 : 1,
+      seconds: still
+          ? 0
+          : i == _pressed
+          ? .47
+          : .2,
+      curve: Curves.easeOut,
+      builder: (context, share, child) =>
+          Strength(strength: share, child: child),
+      child: RepaintBoundary(
+        child: widget._own
+            // As wide as the wider one of its two looks.
+            ? Stack(
+                alignment: Alignment.center,
+                children: [
+                  Visibility.maintain(
+                    visible: false,
+                    child: ExcludeSemantics(
+                      child: widget.itemBuilder(context, i, i != _going),
+                    ),
                   ),
-                ),
-                widget.itemBuilder(context, i, i == _going),
-              ],
-            )
-          : widget.itemBuilder(context, i, false),
+                  widget.itemBuilder(context, i, i == _going),
+                ],
+              )
+            : widget.itemBuilder(context, i, false),
+      ),
     ),
   );
 
@@ -730,13 +739,7 @@ class _GlassChoiceState extends State<GlassChoice>
                   child: CustomPaint(painter: _Lines(_motion, color)),
                 ),
               ),
-            _Cut(
-              motion: _motion,
-              child: _lensRow(
-                under: false,
-                child: _row(chosen: false, still: still),
-              ),
-            ),
+            _lensRow(under: false, child: _row(chosen: false, still: still)),
             Positioned.fill(
               // A pointer finds the places below it.
               child: IgnorePointer(
@@ -1237,7 +1240,13 @@ class _RenderRow extends RenderBox
       defaultHitTestChildren(result, position: position);
 }
 
-/// Hides its child where the lens is.
+/// Hides what is on a place, its child, where the lens is.
+///
+/// It cuts only a place through which the lens's outline passes. One beside the lens is drawn as it is and one under it not at all, which is all of
+/// them while the lens rests.
+///
+/// In a browser no shader cuts a hole: Skia paints a picture of it on the processor for each sign and each word, in every frame. There a sign is
+/// drawn on a layer of its own and the lens's outline is taken out of that, which the graphics chip does.
 class _Cut extends SingleChildRenderObjectWidget {
   const _Cut({required this.motion, super.child});
   final LensMotion motion;
@@ -1246,7 +1255,7 @@ class _Cut extends SingleChildRenderObjectWidget {
   RenderObject createRenderObject(BuildContext context) => _RenderCut(motion);
 }
 
-class _RenderCut extends RenderProxyBox {
+class _RenderCut extends RenderProxyBox implements RawPaintsNothing {
   _RenderCut(this._motion);
   final LensMotion _motion;
 
@@ -1263,18 +1272,139 @@ class _RenderCut extends RenderProxyBox {
   }
 
   final _clip = LayerHandle<ClipPathLayer>();
+  final _cut = LayerCut();
+
+  // Ours: how much further than its box a sign may reach, in points.
+  static const _past = 1.5;
+
+  // What only places others, fades them or gives them a name.
+  static const _places = {
+    RenderAbsorbPointer,
+    RenderAnimatedOpacity,
+    RenderAspectRatio,
+    RenderBlockSemantics,
+    RenderConstrainedBox,
+    RenderConstrainedOverflowBox,
+    RenderExcludeSemantics,
+    RenderFittedBox,
+    RenderFlex,
+    RenderFractionalTranslation,
+    RenderIgnorePointer,
+    RenderIntrinsicHeight,
+    RenderIntrinsicWidth,
+    RenderLimitedBox,
+    RenderMergeSemantics,
+    RenderOffstage,
+    RenderOpacity,
+    RenderPadding,
+    RenderPointerListener,
+    RenderPositionedBox,
+    RenderRepaintBoundary,
+    RenderSemanticsAnnotations,
+    RenderSemanticsGestureHandler,
+    RenderStack,
+    RenderTransform,
+    RenderWrap,
+  };
+
+  // Whether [it] paints a shadow, which goes on past its box.
+  static bool _shades(RenderObject it) => switch (it) {
+    RenderDecoratedBox(decoration: BoxDecoration(:final boxShadow?)) =>
+      boxShadow.isNotEmpty,
+    RenderDecoratedBox(decoration: ShapeDecoration(:final shadows?)) =>
+      shadows.isNotEmpty,
+    RenderPhysicalModel(:final elevation) ||
+    RenderPhysicalShape(:final elevation) => elevation > 0,
+    _ => false,
+  };
+
+  // Whether all that is drawn here lies under [lens], whether all of it lies beside it, and whether it takes its tone from the glass. It is neither
+  // where nobody can say. A box that holds others counts as well, but for one that is known to paint nothing. A badge is painted over the lens, not
+  // here.
+  (bool under, bool beside, bool toned) _lies(RRect lens) {
+    final middles = Rect.fromLTRB(
+      lens.left + lens.tlRadiusX,
+      lens.top + lens.tlRadiusY,
+      lens.right - lens.brRadiusX,
+      lens.bottom - lens.brRadiusY,
+    );
+    var under = true, beside = true, toned = false;
+    void look(RenderObject it) {
+      if (it is _RenderLifted || !under && !beside && toned) return;
+      if (it is GlassToned && it.on) toned = true;
+      var last = true;
+      it.visitChildren((inner) {
+        last = false;
+        look(inner);
+      });
+      if (it is! RenderBox || !it.hasSize) return;
+      if (!last &&
+          (_places.contains(it.runtimeType) ||
+              it is RawPaintsNothing ||
+              it is RenderMouseRegion)) {
+        return;
+      }
+      if (_shades(it)) under = beside = false;
+      final box = MatrixUtils.transformRect(
+        it.getTransformTo(this),
+        it.paintBounds,
+      );
+      if (box.isEmpty) return;
+      final all = box.inflate(_past);
+      under &= [
+        all.topLeft,
+        all.topRight,
+        all.bottomLeft,
+        all.bottomRight,
+      ].every(lens.contains);
+      // Its point that is nearest to the lens.
+      beside &= !lens.contains(
+        Offset(
+          middles.left.clamp(all.left, all.right),
+          middles.top.clamp(all.top, all.bottom),
+        ),
+      );
+    }
+
+    look(child!);
+    return (under, beside, toned);
+  }
 
   @override
   void paint(PaintingContext context, Offset offset) {
     if (child == null || _motion.room == null) return;
+    void whole() {
+      _clip.layer = null;
+      _cut.clear();
+    }
+
     // It fades in over its child.
     if (_motion.shown < 1) {
-      _clip.layer = null;
+      whole();
       return super.paint(context, offset);
     }
+    RenderObject room = this;
+    while (room is! RenderLensPlaces) {
+      room = room.parent!;
+    }
+    final lens = _motion.outline.shift(
+      -MatrixUtils.transformPoint(getTransformTo(room), Offset.zero),
+    );
+    final (under, beside, toned) = _lies(Squircle.rounded(lens));
+    if (under || beside) {
+      whole();
+      if (beside) super.paint(context, offset);
+      return;
+    }
+    // Words that take their tone from the glass can't lie apart from it.
+    if (Squircle.round && !toned) {
+      _clip.layer = null;
+      return _cut.around(context, offset, Squircle.path(lens), super.paint);
+    }
+    _cut.clear();
     final all = (Offset.zero & size).inflate(60);
     final path = Path()
-      ..addRSuperellipse(_motion.outline)
+      ..addRSuperellipse(lens)
       ..addRect(all)
       ..fillType = PathFillType.evenOdd;
     _clip.layer = context.pushClipPath(
@@ -1290,6 +1420,7 @@ class _RenderCut extends RenderProxyBox {
   @override
   void dispose() {
     _clip.layer = null;
+    _cut.clear();
     super.dispose();
   }
 }

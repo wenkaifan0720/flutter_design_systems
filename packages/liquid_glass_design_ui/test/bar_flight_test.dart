@@ -12,6 +12,8 @@ import 'package:liquid_glass_design_ui/src/lens.dart' show LensPane;
 // ignore: implementation_imports
 import 'package:liquid_glass_design_ui/src/page.dart' show PageLayer;
 // ignore: implementation_imports
+import 'package:liquid_glass_design_ui/src/soft.dart' show Soft;
+// ignore: implementation_imports
 import 'package:liquid_glass_design_ui/src/warm_up.dart' show WarmUp;
 import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
@@ -690,6 +692,34 @@ void main() {
     final app = await way(web: false), browser = await way(web: true);
     for (final (i, frame) in app.indexed) {
       expect(frame.changed(browser[i], by: 2), Rect.zero, reason: 'frame $i');
+    }
+  });
+
+  // There a sign that is all but sharp has a wider blur than it asks for, which spares a shader. Nowhere else.
+  testWidgets('on a phone and a desktop a sign sharpens to the end', (t) async {
+    final few = Soft.few;
+    addTearDown(() => Soft.few = few);
+    // How much the brightness changes from a pixel to the next, over the group with the signs.
+    Future<List<double>> way({required bool browser}) async {
+      await open(t);
+      Soft.few = browser;
+      await go(t, second());
+      final film = [for (var i = 0; i < 18; i++) await see(t)];
+      navigator.currentState!.pop();
+      await t.pumpAndSettle();
+      return [
+        for (final frame in film)
+          [
+            for (var y = 26.5; y < 66; y++)
+              for (var x = 240.5; x < 430; x++)
+                frame.at(Offset(x, y)) - frame.at(Offset(x + 1, y)),
+          ].fold(0, (sum, by) => sum + by * by),
+      ];
+    }
+
+    final app = await way(browser: false), browser = await way(browser: true);
+    for (final i in [14, 15, 16]) {
+      expect(app[i], greaterThan(1.1 * browser[i]), reason: 'frame $i');
     }
   });
 

@@ -1,8 +1,8 @@
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -120,4 +120,290 @@ void main() {
       expect(await sway(60, .37), lessThanOrEqualTo(first + 2));
     },
   );
+
+  // On the web an engine layer keeps the pictures in it until it is freed. Flutter's layers free theirs as they begin the next one.
+  testWidgets(
+    'the layers that glass begins in the scene of one frame are freed after the next',
+    (t) async {
+      await ready(t);
+      final shown = ValueNotifier(true), begun = <ui.EngineLayer>[];
+      addTearDown(shown.dispose);
+      await t.pumpWidget(
+        GlassApp(
+          home: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              const SizedBox(
+                width: double.infinity,
+                height: 80,
+                child: MediaQuery(
+                  data: MediaQueryData(padding: EdgeInsets.only(left: 60)),
+                  child: GlassBackgroundExtension(
+                    child: ColoredBox(color: Color(0xFF2E7D32)),
+                  ),
+                ),
+              ),
+              // Glass that comes and goes, alone and with other glass, and words that take their tone from it.
+              ValueListenableBuilder(
+                valueListenable: shown,
+                builder: (context, shown, _) => Column(
+                  children: [
+                    Glass(shown: shown, child: const Text('Alone')),
+                    Transform.rotate(
+                      angle: .1,
+                      child: GlassGroup(
+                        spacing: 12,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Glass(child: Text('Beside')),
+                            Glass(shown: shown, child: const Text('Together')),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              GlassButton(onPressed: () {}, child: const Text('Held')),
+              GlassMenu(
+                semanticLabel: 'Sort by',
+                items: [
+                  for (final name in ['Name', 'Date'])
+                    GlassMenuItem(label: name, onPressed: () {}),
+                ],
+                child: const Text('Sort by'),
+              ),
+            ],
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      SceneBinding.instance.begun = begun;
+      addTearDown(() => SceneBinding.instance.begun = null);
+      final finger = await t.startGesture(t.getCenter(find.text('Held')));
+      for (final on in [false, true]) {
+        shown.value = on;
+        await t.pumpAndSettle(const Duration(milliseconds: 16));
+      }
+      await finger.up();
+      for (final menu in [true, false]) {
+        menu
+            ? await t.tap(find.text('Sort by'))
+            : await t.sendKeyEvent(LogicalKeyboardKey.escape);
+        await t.pumpAndSettle(const Duration(milliseconds: 16));
+      }
+      // All but those of the last frame, which is on the screen.
+      final before = [...begun];
+      await pass(t);
+      final view = t.binding.renderViews.single.debugLayer!;
+      final still = {
+        for (final layer in [view, ...t.layers])
+          // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+          layer.engineLayer,
+      };
+      bool freed(ui.EngineLayer layer) {
+        try {
+          layer.dispose();
+          return false;
+        } on AssertionError {
+          return true; // nobody frees one twice
+        }
+      }
+
+      final left = <Type, int>{};
+      for (final layer in before) {
+        if (still.contains(layer) || freed(layer)) continue;
+        left.update(layer.runtimeType, (n) => n + 1, ifAbsent: () => 1);
+      }
+      expect(before.length, greaterThan(100));
+      expect(left, isEmpty, reason: 'of ${before.length}');
+    },
+  );
+
+  // An app that shares pictures of its page draws no frame for them.
+  group('while nothing moves', () {
+    const page = Key('page'), other = Key('other');
+
+    Widget shared(Key key) => RepaintBoundary(
+      key: key,
+      child: GlassScope(
+        child: Column(
+          children: [
+            const SizedBox(
+              width: double.infinity,
+              height: 80,
+              child: MediaQuery(
+                data: MediaQueryData(padding: EdgeInsets.only(left: 60)),
+                child: GlassBackgroundExtension(
+                  child: ColoredBox(color: Color(0xFF2E7D32)),
+                ),
+              ),
+            ),
+            Transform.rotate(
+              angle: .1,
+              child: const GlassGroup(
+                child: Row(
+                  children: [
+                    Glass(child: Text('One')),
+                    Glass(child: Text('Two')),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    Future<void> show(WidgetTester t) async {
+      await ready(t);
+      await t.pumpWidget(
+        GlassApp(home: Column(children: [shared(page), shared(other)])),
+      );
+      await t.pumpAndSettle();
+      expect(t.binding.hasScheduledFrame, isFalse);
+    }
+
+    // The layers of a capture that Flutter's own don't keep.
+    List<ui.EngineLayer> capture(WidgetTester t, Key key) {
+      final begun = <ui.EngineLayer>[];
+      // ignore: invalid_use_of_protected_member
+      final layer = t.renderObject(find.byKey(key)).layer!;
+      layer.buildScene(noting(begun)).dispose();
+      final kept = {
+        for (final layer in t.layers)
+          // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+          layer.engineLayer,
+      };
+      return [
+        for (final layer in begun)
+          if (!kept.contains(layer)) layer,
+      ];
+    }
+
+    // One that is freed can't be drawn again.
+    bool freed(ui.EngineLayer layer) {
+      try {
+        ui.SceneBuilder().addRetained(layer);
+        return false;
+      } on AssertionError {
+        return true;
+      }
+    }
+
+    for (final (what, between) in [
+      ('one after the other', () async {}),
+      ('all at once', () => null),
+    ]) {
+      testWidgets('captures $what keep the layers of the last alone', (
+        t,
+      ) async {
+        await show(t);
+        final all = <List<ui.EngineLayer>>[];
+        for (var i = 0; i < 5; i++) {
+          all.add(capture(t, page));
+          if (between() case final wait?) await wait;
+        }
+        expect(t.binding.hasScheduledFrame, isFalse);
+        // The last may still be read, however late.
+        expect(all.last, isNotEmpty);
+        for (final (i, layers) in all.indexed) {
+          expect(layers.map(freed), everyElement(i < 4), reason: 'capture $i');
+        }
+      });
+    }
+
+    testWidgets('a capture frees nothing of another page\'s', (t) async {
+      await show(t);
+      final one = capture(t, page);
+      await null;
+      for (var i = 0; i < 3; i++) {
+        capture(t, other);
+        await null;
+      }
+      expect(one, isNotEmpty);
+      expect(one.map(freed), everyElement(isFalse));
+    });
+
+    testWidgets('the next frame frees what a capture drew', (t) async {
+      await show(t);
+      final last = capture(t, page);
+      t.renderObject(find.byKey(page)).markNeedsPaint();
+      await t.pump();
+      expect(last, isNotEmpty);
+      expect(last.map(freed), everyElement(isTrue));
+    });
+
+    testWidgets('captures just after a frame keep the layers of the last', (
+      t,
+    ) async {
+      await show(t);
+      final all = <List<ui.EngineLayer>>[];
+      t.binding
+        ..addPostFrameCallback((_) {
+          for (var i = 0; i < 3; i++) {
+            all.add(capture(t, page));
+          }
+        })
+        ..scheduleFrame();
+      await t.pump();
+      expect(all.last, isNotEmpty);
+      for (final (i, layers) in all.indexed) {
+        expect(layers.map(freed), everyElement(i < 2), reason: 'capture $i');
+      }
+    });
+
+    testWidgets('a page that goes frees what its last capture drew', (t) async {
+      await show(t);
+      final last = capture(t, page);
+      await t.pumpWidget(const SizedBox());
+      expect(last, isNotEmpty);
+      expect(last.map(freed), everyElement(isTrue));
+    });
+
+    testWidgets(
+      'captures of a menu that opens keep the pictures of the last alone',
+      (t) async {
+        await ready(t);
+        await t.pumpWidget(
+          RepaintBoundary(
+            key: page,
+            child: GlassApp(
+              home: Center(
+                child: GlassMenu(
+                  items: [
+                    for (final name in ['Name', 'Kind', 'Date'])
+                      GlassMenuItem(label: name, onPressed: () {}),
+                  ],
+                  child: const Text('Sort by'),
+                ),
+              ),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        await t.tap(find.text('Sort by'));
+        for (var i = 0; i < 9; i++) {
+          await pass(t);
+        }
+        var images = 0, pictures = 0;
+        ui.Image.onCreate = (_) => images++;
+        ui.Image.onDispose = (_) => images--;
+        ui.Picture.onCreate = (_) => pictures++;
+        ui.Picture.onDispose = (_) => pictures--;
+        addTearDown(() {
+          ui.Image.onCreate = ui.Image.onDispose = null;
+          ui.Picture.onCreate = ui.Picture.onDispose = null;
+        });
+        final held = <(int, int)>[];
+        for (var i = 0; i < 5; i++) {
+          capture(t, page);
+          held.add((images, pictures));
+        }
+        expect(held.first.$2, greaterThan(0));
+        expect(held.skip(1).toSet(), {held.first});
+      },
+    );
+  });
 }

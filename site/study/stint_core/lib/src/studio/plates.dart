@@ -5,6 +5,15 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../stint_core.dart';
 
+/// Makes the gradients in the studio's own pictures. A design with gradients of its own says so.
+LinearGradient Function({
+  AlignmentGeometry begin,
+  AlignmentGeometry end,
+  required List<Color> colors,
+  List<double>? stops,
+})
+studioGradient = RawLinearGradient.new;
+
 /// Noor's three plates, painted here: the study brings no pictures.
 List<RawViewerImage> platesIn(StintWords w) => _painted[w.language] ??= [
   for (final (i, name) in plateNames.indexed)
@@ -53,7 +62,7 @@ class _Plate extends CustomPainter {
     canvas.drawRect(
       Offset.zero & size,
       Paint()
-        ..shader = RawLinearGradient(
+        ..shader = studioGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: sky,
@@ -104,7 +113,7 @@ class _Plate extends CustomPainter {
     canvas.drawRect(
       water,
       Paint()
-        ..shader = RawLinearGradient(
+        ..shader = studioGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [

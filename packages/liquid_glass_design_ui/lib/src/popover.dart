@@ -625,8 +625,8 @@ class _GlassPopoverState extends State<GlassPopover>
             child: Presented(
               child: outOfGlassBar(
                 // A list that runs past its foot ends in its round corners, as on Apple's.
-                ClipPath(
-                  clipper: ShapeClip(shape),
+                ShapeCut(
+                  shape: shape,
                   // Taller than the room there is (a phone on its side, its keyboard up), it scrolls: the field typed in stays in view.
                   child: _Room(
                     child: SingleChildScrollView(

@@ -5,6 +5,7 @@ import 'package:ui_core/ui_core.dart'
 import 'hover.dart' show presentsAsPhone;
 import 'over_all.dart' show DrawnOver;
 import 'tones.dart';
+import 'squircle.dart';
 
 // Apple's tooltip, measured on a Mac: 21 high, its words 11 points with about 6 either side; its leading edge at the pointer and its top 26
 // under it. A plain plate, not glass, as its window looks captured alone.
@@ -168,7 +169,7 @@ class _Plate extends StatelessWidget {
         child: DecoratedBox(
           decoration: ShapeDecoration(
             color: _plate.at(dark, strong),
-            shape: RoundedSuperellipseBorder(
+            shape: GlassRoundedSuperellipseBorder(
               borderRadius: const BorderRadius.all(Radius.circular(_radius)),
               side: BorderSide(
                 color: const Color(0xFFFFFFFF)

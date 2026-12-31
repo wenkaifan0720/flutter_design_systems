@@ -380,7 +380,7 @@ class _Veil extends StatelessWidget {
   Widget build(BuildContext context) => IgnorePointer(
     child: DecoratedBox(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
+        gradient: GlassLinearGradient(
           begin: foot ? Alignment.bottomCenter : Alignment.topCenter,
           end: foot ? Alignment.topCenter : Alignment.bottomCenter,
           colors: [color.withValues(alpha: foot ? .9 : .96), color.withValues(alpha: foot ? .7 : .86), color.withValues(alpha: 0)],

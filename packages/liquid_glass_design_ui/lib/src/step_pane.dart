@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
 import 'mac_bezel.dart';
+import 'squircle.dart';
 import 'tones.dart';
 
 // Measured on Apple's stepper: a grey that lets the page through, over a photograph as well as over 242 and black (226 and 18 there): .914 of
@@ -325,7 +326,7 @@ class _PanePainter extends CustomPainter {
       };
       canvas
         ..save()
-        ..clipRRect(pane)
+        ..clipRRect(Squircle.edge(pane))
         ..drawRect(half, Paint()..color = held)
         ..clipRect(half, clipOp: ClipOp.difference)
         ..drawRect(whole, Paint()..color = fill)

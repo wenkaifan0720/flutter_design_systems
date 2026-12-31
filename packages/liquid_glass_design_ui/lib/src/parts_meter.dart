@@ -21,6 +21,7 @@ import 'progress.dart' show GlassMeter;
 import 'ring.dart';
 import 'run.dart' show Eased, Moves;
 import 'sizes.dart';
+import 'squircle.dart';
 import 'tones.dart';
 
 /// What stands under the bar of a [GlassMeter.parts].
@@ -564,7 +565,7 @@ class _BarPainter extends CustomPainter {
     );
     canvas
       ..save()
-      ..clipRRect(whole);
+      ..clipRRect(Squircle.edge(whole));
     // The free part lies beside the others, not under them: the page shows between two.
     var end = 0.0;
     for (final (start, share, colour, lit) in parts) {

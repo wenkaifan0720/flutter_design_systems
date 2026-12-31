@@ -19,6 +19,7 @@ import 'hover.dart' show presentsAsDesktop;
 import 'progress.dart' show GlassSpinner, GlassSpinnerSize;
 import 'sizes.dart';
 import 'tones.dart';
+import 'squircle.dart';
 
 // A Mac's as the suggestions under a field there: rows 22 high at 13 points, 36 with a second line of 11, 6 in from the panel's sides, 5 more to the
 // words, corners of 5; the panel's corners 10. A phone's and an iPad's rows are as high as a menu's of glass, 44 and 60, and four and a half of
@@ -166,7 +167,7 @@ class _PanelState extends State<_Panel> {
         child: Glass(
           shape: GlassShape.rounded(round),
           brightness: widget.brightness,
-          child: ClipRSuperellipse(
+          child: GlassClipRSuperellipse(
             borderRadius: BorderRadius.circular(round),
             child: Padding(
               padding: EdgeInsets.only(
@@ -267,7 +268,7 @@ class _Row extends StatelessWidget {
                   : desk
                   ? accentRow(context, dark, strong)
                   : full.withValues(alpha: .1),
-              shape: RoundedSuperellipseBorder(
+              shape: GlassRoundedSuperellipseBorder(
                 borderRadius: BorderRadius.circular(desk ? 5 : 18),
               ),
             ),

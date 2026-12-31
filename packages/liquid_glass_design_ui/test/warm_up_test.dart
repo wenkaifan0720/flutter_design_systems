@@ -10,6 +10,32 @@ import 'package:liquid_glass_design_ui/src/warm_up.dart';
 
 import 'scene.dart';
 
+// A canvas that only notes, in pixels, how far the blurs reach that are drawn on it, three times their strength, and how large the corners are
+// that it is cut to.
+class _Notes implements Canvas {
+  _Notes(this.reaches, this.corners);
+
+  final Set<int> reaches, corners;
+  double _scale = 1;
+
+  @override
+  void scale(double sx, [double? sy]) => _scale *= sx;
+
+  @override
+  void saveLayer(Rect? bounds, Paint paint) {
+    final sigma = RegExp(r'blur\(([\d.]+)').firstMatch('${paint.imageFilter}');
+    if (sigma == null) return;
+    reaches.add((3 * double.parse(sigma[1]!) * _scale).ceil());
+  }
+
+  @override
+  void clipRRect(RRect rrect, {bool doAntiAlias = true}) =>
+      corners.add((rrect.blRadiusX * _scale).round());
+
+  @override
+  void noSuchMethod(Invocation invocation) {}
+}
+
 // What is drawn after the first page so that a browser has compiled it before somebody taps.
 void main() {
   SceneBinding.instance;
@@ -58,6 +84,53 @@ void main() {
       expect(drawings.where((d) => d.onPage), isNotEmpty);
     });
   }, variant: TargetPlatformVariant.all());
+
+  testWidgets(
+    'a browser has a blur of each reach that Skia has a program for',
+    (tester) async {
+      await tester.runAsync(() async {
+        final reaches = <int>{};
+        for (final (program: _, :draw, onPage: _) in await all()) {
+          draw(_Notes(reaches, {}));
+        }
+        for (final (from, to) in const [
+          (1, 1),
+          (2, 2),
+          (3, 3),
+          (4, 7),
+          (8, 11),
+          (12, 99),
+        ]) {
+          expect(
+            reaches.any((reach) => reach >= from && reach <= to),
+            isTrue,
+            reason: 'none reaches $from to $to pixels, only $reaches',
+          );
+        }
+      });
+    },
+  );
+
+  testWidgets(
+    'a browser has the corners of a card and of a sheet as large as its screen',
+    (tester) async {
+      addTearDown(tester.view.resetDevicePixelRatio);
+      // Skia has a program for those of up to 64 pixels, and one for larger ones.
+      for (final (ratio, card, sheet) in const [
+        (2.0, 52, 76),
+        (3.0, 78, 114),
+      ]) {
+        tester.view.devicePixelRatio = ratio;
+        await tester.runAsync(() async {
+          final corners = <int>{};
+          for (final (program: _, :draw, onPage: _) in await all()) {
+            draw(_Notes({}, corners));
+          }
+          expect(corners, containsAll([card, sheet]), reason: 'at $ratio');
+        });
+      }
+    },
+  );
 
   testWidgets(
     'an app has each shader once and what parts draw first, all small',

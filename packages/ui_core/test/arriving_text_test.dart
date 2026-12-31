@@ -1,5 +1,8 @@
 // Text that arrives in pieces: whole words, nothing that has come moves, and
 // a long text costs what its last paragraph costs.
+import 'dart:math' as math;
+import 'dart:ui' show ClipOp;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,6 +31,14 @@ class _Painter extends RawArrivalPainter {
     seen.add((arrival.box, arrival.presence));
     arrival.paint();
   }
+}
+
+// Leaves out all that is on its way.
+class _None extends RawArrivalPainter {
+  const _None();
+
+  @override
+  void paintArrival(Canvas canvas, RawArrival arrival) {}
 }
 
 // A widget in the text that counts its paints.
@@ -114,6 +125,209 @@ void main() {
       await tester.pump(const Duration(milliseconds: 16));
     }
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('what has come keeps its shadow while more comes', (
+    tester,
+  ) async {
+    addTearDown(() => RawArrivingText.debugInBrowser = null);
+
+    const page = Key('page'), at = Offset(100, 40);
+    const black = Color(0xFF000000), red = Color(0xFFFF0000);
+    // Below its line, above it and before it: there the next word's is behind
+    // the first.
+    const style = TextStyle(
+      fontSize: 20,
+      height: 1,
+      color: black,
+      shadows: [
+        Shadow(color: red, offset: Offset(0, 24)),
+        Shadow(color: red, offset: Offset(0, -24)),
+        Shadow(color: red, offset: Offset(-80, 0)),
+      ],
+    );
+    Widget made(String words) => _host(
+      RepaintBoundary(
+        key: page,
+        child: SizedBox(
+          width: 400,
+          height: 120,
+          child: Padding(
+            padding: EdgeInsets.only(left: at.dx, top: at.dy),
+            child: RawArrivingText(
+              TextSpan(text: words),
+              done: false,
+              style: style,
+              painter: _Painter(seen),
+            ),
+          ),
+        ),
+      ),
+    );
+    // Its ink left of where the next word will stand, without the breath of it
+    // that a letter leaves on the pixels round its edge.
+    Future<List<int>> before(double x) async {
+      final image = await tester
+          .renderObject<RenderRepaintBoundary>(find.byKey(page))
+          .toImage();
+      final bytes = (await tester.runAsync(image.toByteData))!;
+      final width = image.width, height = image.height;
+      image.dispose();
+      return [
+        for (var y = 0; y < height; y++)
+          for (var i = 0; i < x; i++)
+            if (bytes.getUint32((y * width + i) * 4) case final p)
+              p & 0xFF < 128 ? 0 : p,
+      ];
+    }
+
+    for (final browser in [false, true]) {
+      RawArrivingText.debugInBrowser = browser;
+      await tester.pumpWidget(made('one '));
+      final next = at.dx + 4 * 20;
+      // Without the last column, which the next shadow's edge touches.
+      final stood = await before(next - 1);
+      // 3 letters and their 3 shadows.
+      expect(stood.where((p) => p == 0xFF0000FF).length, 3 * 3 * 400);
+      await tester.pumpWidget(made('one two '));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(seen, isNotEmpty);
+        expect(await before(next - 1), stood, reason: 'frame $i, $browser');
+      }
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  // Its boxes and the holes of other platforms leave out the same.
+  for (final (what, height, widgets) in [
+    ('tight lines of several sizes', .8, <Size>[]),
+    (
+      'widgets lower and taller than a line',
+      1.0,
+      [const Size(12, 6), const Size(12, 34)],
+    ),
+  ]) {
+    testWidgets('a browser shows no more before it comes: $what', (
+      tester,
+    ) async {
+      addTearDown(() => RawArrivingText.debugInBrowser = null);
+      const page = Key('page');
+      Widget made(bool more) => _host(
+        RepaintBoundary(
+          key: page,
+          child: SizedBox(
+            width: 130,
+            height: 180,
+            child: RawArrivingText(
+              TextSpan(
+                children: [
+                  const TextSpan(text: 'one '),
+                  if (more) ...[
+                    const TextSpan(text: 'two three '),
+                    for (final size in widgets)
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.middle,
+                        child: SizedBox.fromSize(size: size),
+                      ),
+                    const TextSpan(
+                      text: 'four ',
+                      style: TextStyle(fontSize: 33),
+                    ),
+                    const TextSpan(text: 'five '),
+                  ],
+                ],
+              ),
+              done: false,
+              style: TextStyle(
+                fontSize: 20,
+                height: height,
+                color: const Color(0xFF000000),
+              ),
+              painter: const _None(),
+            ),
+          ),
+        ),
+      );
+      // The pixels with some ink.
+      Future<Set<int>> ink() async {
+        final image = await tester
+            .renderObject<RenderRepaintBoundary>(find.byKey(page))
+            .toImage(pixelRatio: 3);
+        final bytes = (await tester.runAsync(image.toByteData))!;
+        image.dispose();
+        return {
+          for (var i = 0; i < bytes.lengthInBytes; i += 4)
+            if (bytes.getUint8(i + 3) > 0) i,
+        };
+      }
+
+      final shown = <Set<int>>[];
+      for (final browser in [false, true]) {
+        RawArrivingText.debugInBrowser = browser;
+        await tester.pumpWidget(made(false));
+        expect(await ink(), isNotEmpty);
+        await tester.pumpWidget(made(true));
+        await tester.pump(const Duration(milliseconds: 16));
+        await tester.pump(const Duration(milliseconds: 16));
+        shown.add(await ink());
+        await tester.pumpAndSettle();
+        await tester.pumpWidget(const SizedBox());
+      }
+      expect(shown.last.difference(shown.first), isEmpty);
+    });
+  }
+
+  group('in a browser', () {
+    setUp(() => RawArrivingText.debugInBrowser = true);
+    tearDown(() => RawArrivingText.debugInBrowser = null);
+
+    // What is painted of the letters in one paint, and how it is cut.
+    Iterable<Invocation> calls(WidgetTester tester, Symbol name) {
+      final canvas = TestRecordingCanvas();
+      paragraph(tester)
+          .paint(TestRecordingPaintingContext(canvas), Offset.zero);
+      return canvas.invocations
+          .map((call) => call.invocation)
+          .where((call) => call.memberName == name);
+    }
+
+    testWidgets('each line that comes has what stands painted twice more', (
+      tester,
+    ) async {
+      Widget made(String words) => text('one two three $words', oneByOne: true);
+      await tester.pumpWidget(made(''));
+      await tester.pumpWidget(made('four five six ' * 12));
+      var most = 0;
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        seen.clear();
+        most = math.max(most, calls(tester, #drawParagraph).length);
+        final cuts = calls(tester, #clipRect);
+        expect(
+          cuts.where((cut) => cut.namedArguments[#clipOp] == ClipOp.difference),
+          isEmpty,
+        );
+      }
+      final lines = (paragraph(tester).size.height / 10).round();
+      expect(lines, greaterThan(12));
+      expect(most, inInclusiveRange(lines, 3 * lines + 2));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a very long text that comes at once is cut in one go', (
+      tester,
+    ) async {
+      await tester.pumpWidget(text('one '));
+      await tester.pumpWidget(text('one ${'two three ' * 300}'));
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(milliseconds: 1));
+      seen.clear();
+      final paints = calls(tester, #drawParagraph).length;
+      expect(paints, lessThanOrEqualTo(seen.length + 1));
+      await tester.pumpAndSettle();
+    });
   });
 
   testWidgets('new words come one after another, then rest', (tester) async {

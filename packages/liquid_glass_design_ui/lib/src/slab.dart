@@ -9,6 +9,7 @@ import 'motion.dart';
 import 'page.dart';
 import 'programs.dart';
 import 'strips.dart';
+import 'squircle.dart';
 
 /// One drawing of glass: a single pane, or several that flow together.
 class GlassSlab implements Pane {
@@ -176,7 +177,7 @@ class GlassSlab implements Pane {
     }
     final to = placed(builder.page);
     if (!_box(
-          _laws!.reach(),
+          _laws!.reach.under,
           to,
         ).overlaps(ui.Offset.zero & builder.page.size * builder.page.dpr) ||
         !builder.sees(this)) {
@@ -233,7 +234,7 @@ class GlassSlab implements Pane {
   // One look fades into the other without a dip between them.
   ui.Picture _mix(GlassSlab other) {
     final area = (ui.Offset.zero & _rect.size).inflate(
-          math.max(_laws!.reach(), other._laws!.reach()) + 1,
+          math.max(_laws!.reach.under, other._laws!.reach.under) + 1,
         ),
         rec = ui.PictureRecorder(),
         c = ui.Canvas(rec)..saveLayer(area, ui.Paint());
@@ -291,7 +292,7 @@ class GlassSlab implements Pane {
     ui.Path outline(ui.Rect r, List<double> corners, double scale) =>
         switch (_boxed(r, corners, scale)) {
           final ui.RRect box => ui.Path()..addRRect(box),
-          final box => ui.Path()..addRSuperellipse(box as ui.RSuperellipse),
+          final box => Squircle.path(box as ui.RSuperellipse),
         };
 
     ui.Path? whole;
@@ -370,7 +371,7 @@ class GlassSlab implements Pane {
         : null;
     void draw(ui.Paint paint) => switch (one) {
       final ui.RRect box => c.drawRRect(box, paint),
-      final ui.RSuperellipse box => c.drawRSuperellipse(box, paint),
+      final ui.RSuperellipse box => Squircle.draw(c, box, paint),
       _ => c.drawPath(whole ?? ui.Path(), paint),
     };
     draw(
@@ -594,12 +595,7 @@ class GlassSlab implements Pane {
       s.setImageSampler(i, image, filterQuality: ui.FilterQuality.low);
     }
     final rec = ui.PictureRecorder(), c = ui.Canvas(rec)..scale(1 / _dpr);
-    c.drawRect(
-      (ui.Offset.zero & _rect.size * _dpr).inflate(
-        (laws.reach() * _dpr).ceilToDouble(),
-      ),
-      GlassPrograms.paint(s),
-    );
+    c.drawRect(laws.painted(_rect.size, _dpr), GlassPrograms.paint(s));
     return rec.endRecording();
   }
 

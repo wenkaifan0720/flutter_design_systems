@@ -29,6 +29,7 @@ import 'ring.dart';
 import 'row_exit.dart';
 import 'run.dart';
 import 'sizes.dart';
+import 'squircle.dart';
 import 'tab_bar.dart' show GlassTabBar;
 import 'thumb.dart';
 import 'tone.dart';
@@ -745,8 +746,8 @@ class GlassReorderableSection<T extends Object> extends StatelessWidget {
                   null,
                   tinted: step == null,
                 ),
-                child: ClipPath(
-                  clipper: ShapeBorderClipper(shape: CardShape.border(corners)),
+                child: ShapeCut(
+                  shape: CardShape(GlassShape.rounded(sizes.corner)),
                   child: _Noted(
                     places: items.length,
                     builder: (context, notes) => RawReorderableList<T>(
@@ -1239,12 +1240,14 @@ class _RenderCut extends RenderProxyBox {
   }
 
   final _clip = LayerHandle<ClipPathLayer>();
+  final _cut = RoundCut();
 
   @override
   void paint(PaintingContext context, Offset offset) {
     final (:top, :bottom) = _round;
     if (top == 0 && bottom == 0 || _note?.aside != null) {
       _clip.layer = null;
+      _cut.clear();
       return super.paint(context, offset);
     }
     // Where the card goes on, what reaches over the next row isn't cut.
@@ -1254,16 +1257,24 @@ class _RenderCut extends RenderProxyBox {
       size.width,
       bottom == 0 ? 2 * size.height : size.height,
     );
+    final corners = BorderRadius.vertical(
+      top: Radius.circular(top),
+      bottom: Radius.circular(bottom),
+    );
+    if (Squircle.round) {
+      return _cut.paint(
+        context,
+        offset,
+        corners.toRRect(area).scaleRadii(),
+        super.paint,
+        composited: needsCompositing,
+      );
+    }
     _clip.layer = context.pushClipPath(
       needsCompositing,
       offset,
       area,
-      CardShape.border(
-        BorderRadius.vertical(
-          top: Radius.circular(top),
-          bottom: Radius.circular(bottom),
-        ),
-      ).getOuterPath(area),
+      CardShape.border(corners).getOuterPath(area),
       super.paint,
       oldLayer: _clip.layer,
     );
@@ -1272,6 +1283,7 @@ class _RenderCut extends RenderProxyBox {
   @override
   void dispose() {
     _clip.layer = null;
+    _cut.clear();
     super.dispose();
   }
 }
@@ -4952,7 +4964,8 @@ class GlassBadge extends StatelessWidget {
               context,
             ).formatDecimal(count),
           };
-    if (words == null && !_dot) return child;
+    // Without a badge the child stays where it is in the tree: a button keeps its focus, and a press goes on, as a count comes or goes.
+    final shows = _dot || words != null;
     // Apple's capsules: 18.33 high, the words 5 in from each end, never narrower than high. A tab's (icon) starts 1.67 before its symbol's
     // end and 6 over its top, which over a tab bar's icon box of 24 is 2.66 in from the box's end (the mean of Apple's three tabs, 0.3 to
     // 4.6 by symbol) and 7.17 over it; it grows to 23.33 high at accessibility size 2 and no further. A toolbar button's (button) ends 2.6
@@ -4968,26 +4981,32 @@ class GlassBadge extends StatelessWidget {
         s =
             (desk ? 15 / 18.33 : 1.0) *
             (grows ? clampDouble(scaler.scale(12) / 12, 1, 23.33 / 18.33) : 1);
-    final pill = OverLens(
-      child: words == null
-          ? _BadgeDot(scale: s, brightness: brightness)
-          : _BadgePill(words: words, scale: s, brightness: brightness),
-    );
+    final pill = shows
+        ? OverLens(
+            child: words == null
+                ? _BadgeDot(scale: s, brightness: brightness)
+                : _BadgePill(words: words, scale: s, brightness: brightness),
+          )
+        : null;
     final corner = desk && inGlassBar(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final heard = semanticLabel ?? words;
+    final heard = shows ? semanticLabel ?? words : null;
     // On a phone or a tablet, round the icon of a bar's button, it stands on the corner of the button's place on the glass.
     if (!grows && !desk) {
-      final marked = _OnPlace(rtl: rtl, children: [child, pill]);
-      return heard == null ? marked : Semantics(value: heard, child: marked);
+      return Semantics(
+        value: heard,
+        child: _OnPlace(rtl: rtl, children: [child, ?pill]),
+      );
     }
     return Semantics(
       value: heard,
       child: Stack(
         clipBehavior: Clip.none,
+        // As large as without a badge.
+        fit: StackFit.passthrough,
         children: [
           child,
-          if (grows)
+          if (pill != null && grows)
             PositionedDirectional(
               end: corner ? 2.5 : 2.66,
               top: corner ? -11.5 : -7.17,
@@ -4996,7 +5015,7 @@ class GlassBadge extends StatelessWidget {
                 child: pill,
               ),
             )
-          else
+          else if (pill != null)
             PositionedDirectional(
               end: -2.6,
               top: desk ? -3.5 : 6.5 - 18.33 / 2,
@@ -5008,8 +5027,8 @@ class GlassBadge extends StatelessWidget {
   }
 }
 
-// [children] is what it marks and the badge. Under a bar's button (a [RenderBadgeRoom]) the badge stands on the place's corner: measured on
-// Apple's, its end 2.7 past the place's and its middle 7 under the glass's top (a count of 3 on a bell at 286 to 325.3, the glass 61.33 to
+// [children] is what it marks and the badge, where there is one. Under a bar's button (a [RenderBadgeRoom]) the badge stands on the place's
+// corner: measured on Apple's, its end 2.7 past the place's and its middle 7 under the glass's top (a count of 3 on a bell at 286 to 325.3, the glass 61.33 to
 // 105.33: 310 to 328, 59.33 to 77.33), a longer count growing towards the start. Elsewhere it ends 2.6 past what it marks, its middle 6.5
 // under its top.
 class _OnPlace extends MultiChildRenderObjectWidget {
@@ -5069,11 +5088,14 @@ class _RenderOnPlace extends RenderBox
 
   @override
   void performLayout() {
-    final marked = firstChild!, badge = lastChild!;
+    final marked = firstChild!;
     marked.layout(constraints, parentUsesSize: true);
-    badge.layout(const BoxConstraints(), parentUsesSize: true);
+    _badge?.layout(const BoxConstraints(), parentUsesSize: true);
     size = marked.size;
   }
+
+  // Null while there is nothing to show.
+  RenderBox? get _badge => childCount > 1 ? lastChild : null;
 
   // Where the badge stands, in its own coordinates.
   Offset _badgeAt(Size badge) {
@@ -5099,9 +5121,10 @@ class _RenderOnPlace extends RenderBox
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    final marked = firstChild!, badge = lastChild!;
-    context.paintChild(marked, offset);
-    context.paintChild(badge, offset + _badgeAt(badge.size));
+    context.paintChild(firstChild!, offset);
+    if (_badge case final badge?) {
+      context.paintChild(badge, offset + _badgeAt(badge.size));
+    }
   }
 
   @override
@@ -5110,7 +5133,7 @@ class _RenderOnPlace extends RenderBox
 
   @override
   void applyPaintTransform(RenderBox child, Matrix4 transform) {
-    if (child == lastChild) {
+    if (child == _badge) {
       final at = _badgeAt(child.size);
       transform.translateByDouble(at.dx, at.dy, 0, 1);
     }

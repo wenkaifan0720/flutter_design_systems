@@ -20,9 +20,12 @@ class SceneBinding extends AutomatedTestWidgetsFlutterBinding {
   // Drawing it takes most of a test's time, so only what is looked at is drawn.
   var _looks = false;
 
+  /// Where the layers that begin in the scene of each frame are noted, if anywhere.
+  List<ui.EngineLayer>? begun;
+
   @override
   ui.SceneBuilder createSceneBuilder() =>
-      _Builder(super.createSceneBuilder(), (scene) {
+      _Builder(super.createSceneBuilder(), begun, (scene) {
         if (!_looks) return;
         final view = platformDispatcher.implicitView!.physicalSize;
         _seen?.dispose();
@@ -183,11 +186,21 @@ void expectSteady(
   }
 }
 
+/// Builds a scene, as a capture does, and notes in [begun] the layers that begin in it.
+ui.SceneBuilder noting(List<ui.EngineLayer> begun) =>
+    _Builder(ui.SceneBuilder(), begun, (_) {});
+
 class _Builder implements ui.SceneBuilder {
-  _Builder(this._to, this._built);
+  _Builder(this._to, this._begun, this._built);
 
   final ui.SceneBuilder _to;
+  final List<ui.EngineLayer>? _begun;
   final void Function(ui.Scene scene) _built;
+
+  T _new<T extends ui.EngineLayer>(T layer) {
+    _begun?.add(layer);
+    return layer;
+  }
 
   @override
   ui.Scene build() {
@@ -237,39 +250,44 @@ class _Builder implements ui.SceneBuilder {
   ui.TransformEngineLayer pushTransform(
     Float64List matrix4, {
     ui.TransformEngineLayer? oldLayer,
-  }) => _to.pushTransform(matrix4, oldLayer: oldLayer);
+  }) => _new(_to.pushTransform(matrix4, oldLayer: oldLayer));
 
   @override
   ui.OffsetEngineLayer pushOffset(
     double dx,
     double dy, {
     ui.OffsetEngineLayer? oldLayer,
-  }) => _to.pushOffset(dx, dy, oldLayer: oldLayer);
+  }) => _new(_to.pushOffset(dx, dy, oldLayer: oldLayer));
 
   @override
   ui.ClipRectEngineLayer pushClipRect(
     Rect rect, {
     Clip clipBehavior = Clip.antiAlias,
     ui.ClipRectEngineLayer? oldLayer,
-  }) => _to.pushClipRect(rect, clipBehavior: clipBehavior, oldLayer: oldLayer);
+  }) => _new(
+    _to.pushClipRect(rect, clipBehavior: clipBehavior, oldLayer: oldLayer),
+  );
 
   @override
   ui.ClipRRectEngineLayer pushClipRRect(
     RRect rrect, {
     Clip clipBehavior = Clip.antiAlias,
     ui.ClipRRectEngineLayer? oldLayer,
-  }) =>
-      _to.pushClipRRect(rrect, clipBehavior: clipBehavior, oldLayer: oldLayer);
+  }) => _new(
+    _to.pushClipRRect(rrect, clipBehavior: clipBehavior, oldLayer: oldLayer),
+  );
 
   @override
   ui.ClipRSuperellipseEngineLayer pushClipRSuperellipse(
     RSuperellipse rsuperellipse, {
     Clip clipBehavior = Clip.antiAlias,
     ui.ClipRSuperellipseEngineLayer? oldLayer,
-  }) => _to.pushClipRSuperellipse(
-    rsuperellipse,
-    clipBehavior: clipBehavior,
-    oldLayer: oldLayer,
+  }) => _new(
+    _to.pushClipRSuperellipse(
+      rsuperellipse,
+      clipBehavior: clipBehavior,
+      oldLayer: oldLayer,
+    ),
   );
 
   @override
@@ -277,7 +295,9 @@ class _Builder implements ui.SceneBuilder {
     Path path, {
     Clip clipBehavior = Clip.antiAlias,
     ui.ClipPathEngineLayer? oldLayer,
-  }) => _to.pushClipPath(path, clipBehavior: clipBehavior, oldLayer: oldLayer);
+  }) => _new(
+    _to.pushClipPath(path, clipBehavior: clipBehavior, oldLayer: oldLayer),
+  );
 
   // One that is whole changes nothing here, but a browser draws what it holds apart from what lies under it.
   @override
@@ -287,7 +307,7 @@ class _Builder implements ui.SceneBuilder {
     ui.OpacityEngineLayer? oldLayer,
   }) {
     if (alpha == 255) throw StateError('A whole opacity needs no layer.');
-    return _to.pushOpacity(alpha, offset: offset, oldLayer: oldLayer);
+    return _new(_to.pushOpacity(alpha, offset: offset, oldLayer: oldLayer));
   }
 
   @override
@@ -295,7 +315,7 @@ class _Builder implements ui.SceneBuilder {
     ui.ImageFilter filter, {
     Offset offset = Offset.zero,
     ui.ImageFilterEngineLayer? oldLayer,
-  }) => _to.pushImageFilter(filter, offset: offset, oldLayer: oldLayer);
+  }) => _new(_to.pushImageFilter(filter, offset: offset, oldLayer: oldLayer));
 
   @override
   ui.ShaderMaskEngineLayer pushShaderMask(
@@ -304,12 +324,14 @@ class _Builder implements ui.SceneBuilder {
     BlendMode blendMode, {
     ui.ShaderMaskEngineLayer? oldLayer,
     FilterQuality filterQuality = FilterQuality.low,
-  }) => _to.pushShaderMask(
-    shader,
-    maskRect,
-    blendMode,
-    oldLayer: oldLayer,
-    filterQuality: filterQuality,
+  }) => _new(
+    _to.pushShaderMask(
+      shader,
+      maskRect,
+      blendMode,
+      oldLayer: oldLayer,
+      filterQuality: filterQuality,
+    ),
   );
 
   @override
@@ -318,18 +340,20 @@ class _Builder implements ui.SceneBuilder {
     BlendMode blendMode = BlendMode.srcOver,
     ui.BackdropFilterEngineLayer? oldLayer,
     int? backdropId,
-  }) => _to.pushBackdropFilter(
-    filter,
-    blendMode: blendMode,
-    oldLayer: oldLayer,
-    backdropId: backdropId,
+  }) => _new(
+    _to.pushBackdropFilter(
+      filter,
+      blendMode: blendMode,
+      oldLayer: oldLayer,
+      backdropId: backdropId,
+    ),
   );
 
   @override
   ui.ColorFilterEngineLayer pushColorFilter(
     ColorFilter filter, {
     ui.ColorFilterEngineLayer? oldLayer,
-  }) => _to.pushColorFilter(filter, oldLayer: oldLayer);
+  }) => _new(_to.pushColorFilter(filter, oldLayer: oldLayer));
 
   // There are none in a test.
   @override

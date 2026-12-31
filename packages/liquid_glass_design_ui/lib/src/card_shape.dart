@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'glass.dart';
 import 'programs.dart';
+import 'squircle.dart';
 
 /// The outline of a card on a page. All that lies along a card's edge follows it: the fill, the shadow, what clips the content, a pressed row
 /// and the keyboard's ring.
@@ -28,7 +29,7 @@ class CardShape extends GlassShape {
   static OutlinedBorder border(BorderRadius corners) =>
       GlassPrograms.withoutWasm
       ? RoundedRectangleBorder(borderRadius: corners)
-      : RoundedSuperellipseBorder(borderRadius: corners);
+      : GlassRoundedSuperellipseBorder(borderRadius: corners);
 
   @override
   Path path(Rect rect) => GlassPrograms.withoutWasm

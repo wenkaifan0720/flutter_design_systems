@@ -204,7 +204,7 @@ class _GlassKit extends StudioKit {
         child: IgnorePointer(
           child: DecoratedBox(
             decoration: BoxDecoration(
-              gradient: LinearGradient(
+              gradient: GlassLinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [_Ink.ground.at(context), _Ink.ground.at(context).withValues(alpha: 0)],
@@ -298,7 +298,7 @@ class _GlassKit extends StudioKit {
   Widget well(BuildContext context, Widget child, {required EdgeInsets padding}) => DecoratedBox(
     decoration: ShapeDecoration(
       color: _Ink.fill.at(context),
-      shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
+      shape: const GlassRoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
     ),
     child: Padding(padding: padding, child: child),
   );
@@ -852,7 +852,7 @@ class _GlassKit extends StudioKit {
           child: IgnorePointer(
             child: DecoratedBox(
               decoration: BoxDecoration(
-                gradient: LinearGradient(
+                gradient: GlassLinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [_Ink.ground.at(context).withValues(alpha: 0), _Ink.ground.at(context)],
@@ -926,7 +926,7 @@ class _MessageCard extends StatelessWidget {
       child: DecoratedBox(
         decoration: ShapeDecoration(
           color: _Ink.onTalk.at(context),
-          shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(22))),
+          shape: const GlassRoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(22))),
         ),
         child: Padding(padding: GlassSizes.isDesktopOf(context) ? const EdgeInsets.all(14) : const EdgeInsets.all(16), child: child),
       ),
