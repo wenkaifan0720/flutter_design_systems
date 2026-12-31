@@ -4,6 +4,8 @@
 // A component's page is opened in one design system, the next page in the next one, so that each has three or four.
 // preview_fit_test.mjs listens to every example of every one. --every opens all pages in all of them, some 3,700, and
 // watches each for a shorter while: before the docs go live, for it takes 40 minutes. --share 1/4 takes a part of them.
+// --presets opens Stint in every preset, too; with --jobs 2, for more apps of glass side by side leave a computer without a
+// graphics card no time to start any.
 //
 // The window is 1440 × 900. The previews load as they come into sight, so each is scrolled to and waited for until its app is
 // there, and then watched for a while: the errors looked for come as an app starts, takes the focus and builds its first
@@ -14,9 +16,7 @@
 // - when it needs more than MOST_FILES files from the site, its previews' included: GitHub Pages turns a reader away who asks
 //   for too many.
 //
-// How to run it is in browser_check.mjs. The page called stint is Stint; --presets opens it in every preset, too. Two pages at
-// a time (--jobs 2) are enough then: more of those made of glass side by side leave a machine without a graphics card no time
-// to start any.
+// How to run it is in browser_check.mjs. The page called stint is Stint.
 import {errorsOf, examplesOf, lookData, manifests, start} from './browser_check.mjs';
 
 const {args, asked, base, browser, each, end, fault, looks} = await start({
@@ -37,7 +37,7 @@ const work = Object.keys(manifests).filter(asked).flatMap((page, i) => {
 }).filter(({look}) => looks.includes(look));
 if (asked('stint')) work.push(...looks.map(look => ({look, page: 'stint'})));
 if (asked('stint') && args.presets) {
-  // One preset of every look after the other.
+  // One preset of every design system after the other.
   const presets = looks.map(look => Object.keys(lookData[look].styles ?? {}).filter(preset => preset !== 'default')
     .map(preset => ({look, page: 'stint', preset})));
   for (let i = 0; presets.some(some => some.length > i); i++) work.push(...presets.flatMap(some => some[i] ?? []));
@@ -84,14 +84,14 @@ await each(work, async ({look, page, preset}) => {
   });
   try {
     const [address, apps] = page === 'stint'
-      ? [`stint/?look=${look}${preset ? `&preset=${preset}` : ''}`, '#study iframe'] : [`${page}/${look}/`, '.example iframe'];
+      ? [`stint/?look=${look}${preset ? `&preset=${preset}` : ''}`, '#study iframe']
+      : [`${page}/${look}/`, '.example iframe'];
     await tab.goto(base + address);
     await tab.waitForSelector(apps, {state: 'attached', timeout: LOAD_MS});
     const previews = await tab.locator(apps).all();
     for (const preview of previews) {
-      // By script: the browser's own call waits until the frame stands still, which on a machine without a graphics card it
-      // may not do for half a minute.
-      await preview.evaluate(element => element.scrollIntoView({block: 'center'}));
+      // By script: the browser's own call waits until the frame stands still, which without a graphics card can take long.
+      await preview.evaluate(frame => frame.scrollIntoView({block: 'center'}));
       await preview.contentFrame().locator('flutter-view').waitFor({state: 'attached', timeout: LOAD_MS});
     }
     await tab.waitForTimeout(SETTLE_MS);
@@ -105,6 +105,6 @@ await each(work, async ({look, page, preset}) => {
     logged.push(`did not start: ${error.message.split('\n')[0]}`);
   }
   await tab.close();
-  for (const what of logged) fault(`${look} ${page}${preset ? ` ${preset}` : ''}`, what);
+  for (const what of logged) fault([look, page, preset].filter(Boolean).join(' '), what);
 });
 await end(`${work.length} pages, ${most} files at most`);
