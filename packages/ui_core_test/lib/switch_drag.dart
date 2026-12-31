@@ -20,6 +20,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'src/internal/opened.dart';
+
 /// Tests that a slow push past the middle turns the switch, that one that comes back leaves it, that a throw turns it,
 /// that a tap still does, right to left the other way round, and that the thumb goes with the finger in the same frame.
 ///
@@ -57,7 +59,7 @@ void testSwitchDrag({
         await tester.pump(const Duration(milliseconds: 200));
         await pointer.up();
         if (kind == PointerDeviceKind.mouse) await pointer.removePointer();
-        await _rest(tester);
+        await restOf(tester);
       }
 
       for (final kind in [PointerDeviceKind.touch, PointerDeviceKind.mouse]) {
@@ -74,16 +76,16 @@ void testSwitchDrag({
       const quick = Duration(milliseconds: 40);
       final on = Offset(rtl ? -26 : 26, 0);
       await tester.timedDragFrom(_middle(tester), on, quick);
-      await _rest(tester);
+      await restOf(tester);
       expect(log, [true], reason: 'A throw on.');
       await tester.timedDragFrom(_middle(tester), -on, quick);
-      await _rest(tester);
+      await restOf(tester);
       expect(log, [true, false], reason: 'A throw off.');
       await tester.tapAt(_middle(tester));
-      await _rest(tester);
+      await restOf(tester);
       expect(log, [true, false, true], reason: 'A tap.');
       await tester.pumpWidget(const SizedBox());
-      await _rest(tester);
+      await restOf(tester);
     });
   }
 
@@ -93,14 +95,14 @@ void testSwitchDrag({
     await _show(tester, app, TextDirection.ltr, [], control);
     final finger = await tester.startGesture(_middle(tester));
     await finger.moveBy(const Offset(20, 0));
-    await _rest(tester);
+    await restOf(tester);
     final start = await _picture(tester);
     for (var i = 0; ; i++) {
       expect(i, lessThan(4), reason: 'Nothing followed the finger.');
       await finger.moveBy(const Offset(3, 0));
       await tester.pump();
       final now = await _picture(tester);
-      await _rest(tester);
+      await restOf(tester);
       final later = await _picture(tester);
       final moved = _apart(start, later);
       if (moved == 0) continue;
@@ -113,9 +115,9 @@ void testSwitchDrag({
       break;
     }
     await finger.cancel();
-    await _rest(tester);
+    await restOf(tester);
     await tester.pumpWidget(const SizedBox());
-    await _rest(tester);
+    await restOf(tester);
   });
 
   testWidgets('nothing pushes a disabled switch', (tester) async {
@@ -125,12 +127,12 @@ void testSwitchDrag({
     await finger.moveBy(const Offset(20, 0));
     await tester.pump();
     await finger.moveBy(const Offset(20, 0));
-    await _rest(tester);
+    await restOf(tester);
     expect(listEquals(await _picture(tester), before), isTrue);
     await finger.up();
-    await _rest(tester);
+    await restOf(tester);
     await tester.pumpWidget(const SizedBox());
-    await _rest(tester);
+    await restOf(tester);
   });
 }
 
@@ -161,17 +163,17 @@ void testSwitchRowDrag({
           }
           await tester.pump(const Duration(milliseconds: 200));
           await finger.up();
-          await _rest(tester);
+          await restOf(tester);
         }
         expect(log, [true, false], reason: 'Pushed on and off.');
         await tester.tapAt(at);
-        await _rest(tester);
+        await restOf(tester);
         expect(log, [true, false, true], reason: 'A tap on the switch.');
         await tester.tapAt(Offset(rtl ? it.right - 34 : it.left + 34, at.dy));
-        await _rest(tester);
+        await restOf(tester);
         expect(log, [true, false, true, false], reason: 'A tap on the text.');
         await tester.pumpWidget(const SizedBox());
-        await _rest(tester);
+        await restOf(tester);
       },
     );
   }
@@ -217,7 +219,7 @@ Future<void> _show(
       ),
     ),
   );
-  await _rest(tester);
+  await restOf(tester);
 }
 
 // How far two pictures of one size are apart.
@@ -239,11 +241,4 @@ Future<Uint8List> _picture(WidgetTester tester) async {
     image.dispose();
     return bytes!.buffer.asUint8List();
   }))!;
-}
-
-Future<void> _rest(WidgetTester tester) async {
-  await tester.pump();
-  for (var i = 0; i < 4; i++) {
-    await tester.pump(const Duration(milliseconds: 300));
-  }
 }

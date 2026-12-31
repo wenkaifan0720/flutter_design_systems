@@ -417,6 +417,7 @@ class _Tab extends StatelessWidget {
     final place = RawNavigationItem.maybeOf(context);
     final tab = FrostedFocusHeard(
       builder: (context, focused) => Semantics(
+        enabled: tap != null,
         focusable: tap != null,
         focused: tap != null ? focused : null,
         role: SemanticsRole.tab,
@@ -624,6 +625,7 @@ class FrostedNavAction extends StatelessWidget {
     final place = RawNavigationItem.maybeOf(context);
     return FrostedFocusHeard(
       builder: (context, focused) => Semantics(
+        enabled: press != null,
         focusable: press != null,
         focused: press != null ? focused : null,
         role: place == null ? null : SemanticsRole.tab,

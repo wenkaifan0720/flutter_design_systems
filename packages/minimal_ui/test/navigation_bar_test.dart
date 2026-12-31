@@ -20,10 +20,9 @@ void main() {
       ),
     );
     expect(
-      tester.getSemantics(find.bySemanticsLabel('Today')),
+      tester.getSemantics(find.bySemanticsLabel('Today\nTab 1 of 2')),
       matchesSemantics(
-        label: 'Today',
-        isButton: true,
+        label: 'Today\nTab 1 of 2',
         hasEnabledState: true,
         isEnabled: true,
         isFocusable: true,
@@ -34,10 +33,9 @@ void main() {
       ),
     );
     expect(
-      tester.getSemantics(find.bySemanticsLabel('Habits')),
+      tester.getSemantics(find.bySemanticsLabel('Habits\nTab 2 of 2')),
       matchesSemantics(
-        label: 'Habits',
-        isButton: true,
+        label: 'Habits\nTab 2 of 2',
         hasEnabledState: true,
         isEnabled: true,
         isFocusable: true,

@@ -765,7 +765,7 @@ void main() {
       ),
     );
     await t.sendKeyEvent(LogicalKeyboardKey.tab);
-    await t.sendKeyEvent(LogicalKeyboardKey.tab);
+    await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await t.sendKeyEvent(LogicalKeyboardKey.enter);
     expect(went, [1]);
     await _pump(

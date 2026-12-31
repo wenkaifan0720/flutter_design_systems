@@ -62,6 +62,7 @@ void main() {
             .semanticLabel!,
       );
     }
-    expect(walked, [...rows, 'Home', 'Shop']);
+    // The bar is one stop, and then the page begins again.
+    expect(walked, [...rows, 'Home', rows.first]);
   });
 }

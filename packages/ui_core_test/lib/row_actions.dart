@@ -18,6 +18,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'src/internal/opened.dart';
+
 /// Tests that a screen reader can move each row of a list, on a node that says the row's name, and that Escape puts back
 /// a row that a finger holds.
 ///
@@ -49,7 +51,7 @@ void testRowMoves({
         ),
       ),
     );
-    await _rest(tester);
+    await restOf(tester);
   }
 
   testWidgets('Escape puts back a row that a finger holds', (tester) async {
@@ -83,7 +85,7 @@ void testRowMoves({
       for (var i = 6; i > -7; i--) list + i * 27,
     ]) {
       await (await hold(x)).up();
-      await _rest(tester);
+      await restOf(tester);
       expect(
         row('Park').top,
         moreOrLessEquals(park.top, epsilon: 1),
@@ -98,11 +100,11 @@ void testRowMoves({
     moved = null;
     final finger = await hold(handle!);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await _rest(tester);
+    await restOf(tester);
     expect(row('Park').top, moreOrLessEquals(park.top, epsilon: 1));
     expect(row('Market').top, moreOrLessEquals(market.top, epsilon: 1));
     await finger.up();
-    await _rest(tester);
+    await restOf(tester);
     expect(moved, isNull, reason: 'The row moved after Escape.');
   });
 
@@ -118,7 +120,7 @@ void testRowMoves({
       final row = _offering(tester, action, name);
       moved = null;
       _run(tester, row, action);
-      await _rest(tester);
+      await restOf(tester);
       expect(moved, move, reason: '"$action" on "$name".');
     }
     semantics.dispose();
@@ -156,7 +158,7 @@ void testSwipeActions({
           ),
         ),
       );
-      await _rest(tester);
+      await restOf(tester);
       final title = find.textContaining(
         RegExp('Route note', caseSensitive: false),
         findRichText: true,
@@ -180,7 +182,7 @@ void testSwipeActions({
       kind == PointerDeviceKind.trackpad
           ? await gesture.panZoomEnd()
           : await gesture.up();
-      await _rest(tester);
+      await restOf(tester);
       expect(
         from.dx - tester.getCenter(title.first).dx,
         greaterThan(24),
@@ -199,7 +201,7 @@ void testSwipeActions({
                   const Offset(20, 0)
             : tester.getCenter(action.first),
       );
-      await _rest(tester);
+      await restOf(tester);
       expect(taken, 1, reason: 'The action is not there to be pressed.');
     });
   }
@@ -217,10 +219,10 @@ void testSwipeActions({
         ),
       ),
     );
-    await _rest(tester);
+    await restOf(tester);
     final node = _offering(tester, 'Archive', 'Route note');
     _run(tester, node, 'Archive');
-    await _rest(tester);
+    await restOf(tester);
     expect(taken, 1);
     semantics.dispose();
   });
@@ -265,9 +267,3 @@ void _run(WidgetTester tester, SemanticsNode node, String action) =>
       SemanticsAction.customAction,
       CustomSemanticsAction.getIdentifier(CustomSemanticsAction(label: action)),
     );
-
-Future<void> _rest(WidgetTester tester) async {
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 500));
-  await tester.pump(const Duration(milliseconds: 500));
-}

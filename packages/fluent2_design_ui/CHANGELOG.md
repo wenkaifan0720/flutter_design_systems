@@ -49,6 +49,8 @@
   name round it.
 - A screen reader says whether the calendar of a `Fluent2DateTimePicker` or the menu with the other buttons of a
   `Fluent2Toolbar` is open, on the button that opens it.
+- Letters that a widget test types in an open `Fluent2Menu` or `Fluent2Select` spell an entry, however long the list has
+  been open. After a second without a frame each letter started over.
 
 ## 5.10.0
 

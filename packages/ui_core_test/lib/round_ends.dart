@@ -19,6 +19,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'src/internal/drawn_corners.dart';
+import 'src/internal/opened.dart';
 
 /// Tests that no round corner in a design system is larger than ui_core's
 /// `RawCornerScale.fullMaxRadius`.
@@ -58,9 +59,7 @@ void testRoundEnds({
         ),
       ),
     );
-    for (var i = 0; i < 4; i++) {
-      await tester.pump(const Duration(milliseconds: 300));
-    }
+    await restOf(tester);
     return drawnCorners(tester.renderObject(find.byKey(part)));
   }
 

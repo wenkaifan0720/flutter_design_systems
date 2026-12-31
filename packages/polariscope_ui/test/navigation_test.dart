@@ -97,8 +97,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(place, 1);
       expect(
-        tester.getSemantics(find.bySemanticsLabel('Tasks')),
-        isSemantics(isSelected: true, isButton: true),
+        tester.getSemantics(find.bySemanticsLabel('Tasks\nTab 2 of 3')),
+        isSemantics(isSelected: true, isButton: false),
       );
       expect(find.text('Stint'), findsOneWidget);
     }

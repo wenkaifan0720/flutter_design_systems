@@ -15,6 +15,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'src/internal/opened.dart';
+
 /// Tests that a typed letter goes to the item that starts with it, in a menu opened with the keyboard.
 ///
 /// [app] puts a home page in the design system's app. [menu] builds the button with its menu, or a menu that is always
@@ -45,12 +47,12 @@ void testTypedLetters({
           ),
         ),
       );
-      await _rest(tester);
+      await restOf(tester);
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await _rest(tester);
+      await restOf(tester);
       if (find.text(_items.last).hitTestable().evaluate().isEmpty) {
         await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-        await _rest(tester);
+        await restOf(tester);
       }
       expect(
         find.text(_items.last).hitTestable(),
@@ -64,9 +66,9 @@ void testTypedLetters({
         );
         await tester.pump();
       }
-      await _rest(tester);
+      await restOf(tester);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await _rest(tester);
+      await restOf(tester);
       expect(chosen, choice);
     }, variant: const TargetPlatformVariant({TargetPlatform.macOS}));
   }
@@ -90,12 +92,12 @@ void testTreeLetters({
           ),
         ),
       );
-      await _rest(tester);
+      await restOf(tester);
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await _rest(tester);
+      await restOf(tester);
       if (find.text('Maps').evaluate().isEmpty) {
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-        await _rest(tester);
+        await restOf(tester);
       }
       for (final (letter, row) in const [
         ('m', 'Maps'),
@@ -106,7 +108,7 @@ void testTreeLetters({
           LogicalKeyboardKey(letter.codeUnitAt(0)),
           character: letter,
         );
-        await _rest(tester);
+        await restOf(tester);
         expect(
           FocusManager.instance.primaryFocus?.rect.contains(
             tester.getCenter(find.text(row)),
@@ -122,9 +124,3 @@ void testTreeLetters({
 }
 
 const _items = ['Name', 'Date', 'Size', 'Day'];
-
-Future<void> _rest(WidgetTester tester) async {
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 500));
-  await tester.pump(const Duration(milliseconds: 500));
-}

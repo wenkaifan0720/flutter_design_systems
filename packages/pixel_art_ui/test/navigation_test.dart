@@ -172,14 +172,16 @@ void main() {
         ),
       );
       expect(
-        tester.getSemantics(find.bySemanticsLabel('Today')),
-        isSemantics(label: 'Today', isButton: true, isSelected: true),
+        tester.getSemantics(find.bySemanticsLabel('Today\nTab 1 of 3')),
+        isSemantics(isButton: false, isSelected: true),
       );
       await tester.tap(find.text('Tasks'));
       expect(chosen, 1);
+      // One stop for the Tab key, at the current place.
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      expect(chosen, 1);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       expect(chosen, 2);
       handle.dispose();

@@ -289,7 +289,7 @@ void main() {
     ]) {
       int? chosen;
       await pumpLacquer(tester, build((i) => chosen = i), width: 1024);
-      await tester.tap(find.bySemanticsLabel('Settings'));
+      await tester.tap(find.bySemanticsLabel('Settings\nTab 3 of 3'));
       expect(chosen, 2);
     }
   });

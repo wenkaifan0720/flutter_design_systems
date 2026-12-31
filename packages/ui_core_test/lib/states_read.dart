@@ -28,6 +28,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'ui_core_test.dart';
 
+import 'src/internal/opened.dart';
+
 /// Tests that the text and the icons of each of [parts] have enough contrast in each of [apps], in the states that
 /// [unreadStates] goes through.
 ///
@@ -114,7 +116,7 @@ Future<List<String>> unreadStates(
     await mouse.moveTo(own.first.$2);
     await mouse.down(own.first.$2);
     await mouse.up();
-    await _rest(tester);
+    await restOf(tester);
     await read('after a click on "${own.first.$1}"');
     final open = _words(tester).length;
     if (open > own.length) {
@@ -130,13 +132,6 @@ Future<List<String>> unreadStates(
 }
 
 const _settled = Duration(seconds: 1);
-
-/// Waits until what an input starts has ended, also if a component reacts one frame later.
-Future<void> _rest(WidgetTester tester) async {
-  await tester.pump();
-  await tester.pump(_settled);
-  await tester.pump(_settled);
-}
 
 const _away = Offset(790, 590);
 const _stops = 4;
@@ -156,7 +151,7 @@ Future<void> _walkTheKeys(
       LogicalKeyboardKey.arrowDown,
     ]) {
       await tester.sendKeyEvent(key);
-      await _rest(tester);
+      await restOf(tester);
       if (key == LogicalKeyboardKey.tab) {
         final focus = FocusManager.instance.primaryFocus;
         if (focus == null || !been.add(focus)) return;
@@ -167,7 +162,7 @@ Future<void> _walkTheKeys(
       );
     }
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await _rest(tester);
+    await restOf(tester);
   }
 }
 
@@ -185,7 +180,7 @@ Future<void> _goOver(
     if (i >= words.length) return;
     final (word, at) = words[i];
     await mouse.moveTo(at);
-    await _rest(tester);
+    await restOf(tester);
     await read('with the pointer on "$word"');
     await mouse.down(at);
     await tester.pump();
@@ -194,7 +189,7 @@ Future<void> _goOver(
     await read('with "$word" held');
     await mouse.moveTo(_away);
     await mouse.up();
-    await _rest(tester);
+    await restOf(tester);
   }
 }
 

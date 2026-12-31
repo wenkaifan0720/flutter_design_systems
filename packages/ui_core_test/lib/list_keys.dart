@@ -18,6 +18,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'src/internal/opened.dart';
+
 /// Tests a list in which one row is selected, as a desktop's lists work: a click on a row gives the list the keyboard,
 /// Up and Down select the row above or below and stop at the ends, a typed letter selects a row that starts with it,
 /// and Tab leaves the list.
@@ -70,15 +72,15 @@ void testListKeys({
           ),
         ),
       );
-      await _rest(tester);
+      await restOf(tester);
       Future<String?> press(LogicalKeyboardKey key, [String? letter]) async {
         final before = selected;
         await tester.sendKeyEvent(key, character: letter);
-        await _rest(tester);
+        await restOf(tester);
         if (!arrowsSelect && key != LogicalKeyboardKey.tab) {
           expect(selected, before, reason: '${key.keyLabel} only moves.');
           await tester.sendKeyEvent(LogicalKeyboardKey.space, character: ' ');
-          await _rest(tester);
+          await restOf(tester);
         }
         return selected;
       }
@@ -87,7 +89,7 @@ void testListKeys({
         find.text('Sent').hitTestable(),
         kind: PointerDeviceKind.mouse,
       );
-      await _rest(tester);
+      await restOf(tester);
       expect(selected, 'Sent', reason: 'A click selects a row.');
       const down = LogicalKeyboardKey.arrowDown,
           up = LogicalKeyboardKey.arrowUp;
@@ -122,9 +124,3 @@ void testListKeys({
 }
 
 const _items = ['Inbox', 'Drafts', 'Sent', 'Trash'];
-
-Future<void> _rest(WidgetTester tester) async {
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 500));
-  await tester.pump(const Duration(milliseconds: 500));
-}

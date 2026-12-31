@@ -18,6 +18,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'src/internal/opened.dart';
+
 /// Tests that Tab closes an open menu and goes on to the control after its button, and that Shift+Tab closes it and goes
 /// back to the button.
 ///
@@ -38,7 +40,7 @@ void testTabLeavesMenu({
       addTearDown(after.dispose);
       for (final back in [false, true]) {
         await tester.pumpWidget(const SizedBox());
-        await _rest(tester);
+        await restOf(tester);
         await tester.pumpWidget(
           app(
             Column(
@@ -55,22 +57,22 @@ void testTabLeavesMenu({
             ),
           ),
         );
-        await _rest(tester);
+        await restOf(tester);
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-        await _rest(tester);
+        await restOf(tester);
         final button = FocusManager.instance.primaryFocus!;
         final at = button.rect;
         final before = _said(tester);
         await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-        await _rest(tester);
+        await restOf(tester);
         final open = _said(tester).difference(before);
         expect(open, isNotEmpty, reason: 'Return opened nothing.');
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-        await _rest(tester);
+        await restOf(tester);
         if (back) await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         if (back) await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-        await _rest(tester);
+        await restOf(tester);
         expect(
           _said(tester).intersection(open),
           isEmpty,
@@ -82,7 +84,7 @@ void testTabLeavesMenu({
             : expect(focus, after);
       }
       await tester.pumpWidget(const SizedBox());
-      await _rest(tester);
+      await restOf(tester);
       semantics.dispose();
     }, variant: const TargetPlatformVariant({TargetPlatform.windows}));
   }
@@ -104,11 +106,4 @@ Set<String> _said(WidgetTester tester) {
     if (root != null) visit(root);
   }
   return said..remove('');
-}
-
-Future<void> _rest(WidgetTester tester) async {
-  await tester.pump();
-  for (var i = 0; i < 3; i++) {
-    await tester.pump(const Duration(milliseconds: 400));
-  }
 }

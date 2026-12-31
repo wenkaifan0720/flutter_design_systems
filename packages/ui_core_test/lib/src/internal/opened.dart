@@ -32,6 +32,21 @@ Map<Rect, bool> opensOn(WidgetTester tester) {
   return opens;
 }
 
+/// The names of the elements that say whether something is open but can't be pressed and are no text field: a screen
+/// reader finds them beside the control that they belong to.
+List<String> idleOpensOn(WidgetTester tester) {
+  final idle = <String>[];
+  _visit(tester, (node, data, rect) {
+    if (data.flagsCollection.isExpanded != Tristate.none &&
+        data.flagsCollection.isEnabled != Tristate.isFalse &&
+        !data.flagsCollection.isTextField &&
+        !data.hasAction(SemanticsAction.tap)) {
+      idle.add(data.label);
+    }
+  });
+  return idle;
+}
+
 /// Whether the first text field on the screen says that its list is open; null when it says nothing.
 bool? fieldOpenOn(WidgetTester tester) {
   Tristate? said;

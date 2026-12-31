@@ -14,6 +14,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart' show RawButton;
 
+import 'src/internal/opened.dart';
+
 /// Tests that Page Down, Page Up, End and Home scroll a page on which nothing has the focus, or a button has it, that
 /// Space then presses the button, and that nothing scrolls under a dialog. On iOS the arrow keys scroll too.
 ///
@@ -51,12 +53,12 @@ void testPageKeys({
           ),
         ),
       );
-      await _rest(tester);
+      await restOf(tester);
       final rest = _top(tester);
       Future<double> after(LogicalKeyboardKey key) async {
         final before = _top(tester);
         await tester.sendKeyEvent(key);
-        await _rest(tester);
+        await restOf(tester);
         return before - _top(tester);
       }
 
@@ -87,7 +89,7 @@ void testPageKeys({
         await after(LogicalKeyboardKey.home);
       }
       Focus.of(tester.element(find.byKey(_button))).requestFocus();
-      await _rest(tester);
+      await restOf(tester);
       await scrolls('with a button focused');
       expect(await after(LogicalKeyboardKey.space), 0, reason: 'Space');
       expect(presses, 1);
@@ -97,7 +99,7 @@ void testPageKeys({
           pageBuilder: (context, _, _) => const SizedBox(),
         ),
       );
-      await _rest(tester);
+      await restOf(tester);
       expect(
         await after(LogicalKeyboardKey.pageDown),
         0,
@@ -105,7 +107,7 @@ void testPageKeys({
       );
       navigator.pop();
       await tester.pumpWidget(const SizedBox());
-      await _rest(tester);
+      await restOf(tester);
     },
     variant: const TargetPlatformVariant({
       TargetPlatform.macOS,
@@ -120,10 +122,3 @@ const _last = ValueKey('the end of the page');
 
 double _top(WidgetTester tester) =>
     tester.getTopLeft(find.byKey(_button, skipOffstage: false)).dy;
-
-Future<void> _rest(WidgetTester tester) async {
-  await tester.pump();
-  for (var i = 0; i < 4; i++) {
-    await tester.pump(const Duration(milliseconds: 300));
-  }
-}
