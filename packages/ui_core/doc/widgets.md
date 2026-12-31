@@ -56,6 +56,7 @@ value that is dragged or changed with the keyboard.
 | A theme whose widgets measure their text again when a font arrives (on the web, after the first frame) | `RawRebuildWhenSystemFontsChangeMixin` | `RelayoutWhenSystemFontsChangeMixin` |
 | The platform the widgets behave as (a preview's, a test's) | `RawPlatformScope` | `ThemeData.platform` |
 | A status-bar tap scrolls the screen to its top (iOS, macOS) | `RawStatusBarScrollToTop` | `Scaffold`'s |
+| Page Up, Page Down, Home and End scroll the page, and in a browser Space and the arrow keys | `RawPageKeys` | `ScrollIntent` |
 | Overlay padding (a design system's bars that a surface keeps clear of) | `RawPopoverPadding` | `MediaQuery.padding` |
 | An overlay that asks before it opens or closes (`onOpenChangeRequested`) | `RawOpenChangeRequest`, `RawOpenChangeReason` | `PopScope` |
 | Context menu | `RawContextMenu` | `ContextMenuController` |

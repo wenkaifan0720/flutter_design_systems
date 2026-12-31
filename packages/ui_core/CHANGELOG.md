@@ -2,6 +2,11 @@
 
 ### Added
 
+- `RawPageKeys` scrolls a page with Page Up, Page Down, Home and End, and in a browser with Space and the arrow keys. It
+  scrolls the list that the user pressed, scrolled or focused last, else the largest one. A control with the focus keeps
+  the keys that it uses, and nothing scrolls under a dialog, a sheet or a menu. `RawAdaptiveShell` and
+  `RawStatusBarScrollToTop` have it, so pages of a design system with one of them need nothing more. Before, these keys
+  did nothing on most pages until a control was focused. Put `RawPageKeys(enabled: false)` round an app to turn it off.
 - A finger turns the month of a `RawCalendarDatePicker` by pulling its days to the side: the next month comes in beside
   the finger. A throw turns it, or a pull past the middle, and a shorter one comes back. The selected day stays. In right
   to left it goes the other way, and with Reduce Motion the month changes at once. A mouse pulls nothing, and in a list

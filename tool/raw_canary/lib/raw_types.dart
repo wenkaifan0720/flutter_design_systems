@@ -268,6 +268,7 @@ const List<Type> rawTypes = [
   RawPageItemBuilder,
   RawPageItemDetails,
   RawPageItemsBuilder,
+  RawPageKeys,
   RawPageLabel,
   RawPageRoute,
   RawPageRouteTimes,

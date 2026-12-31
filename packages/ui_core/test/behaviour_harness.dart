@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// [home] in a bare app, as a reader with [textDirection], [textScale],
 /// Reduce Motion ([reduceMotion]) and a screen reader
 /// ([accessibleNavigation]) sees it. [wrap] goes around the navigator
-/// (a toaster).
+/// (a toaster). [shortcuts] replaces those of the platform.
 Widget harness(
   Widget home, {
   TextDirection textDirection = TextDirection.ltr,
@@ -17,8 +17,10 @@ Widget harness(
   bool reduceMotion = false,
   bool accessibleNavigation = false,
   TransitionBuilder? wrap,
+  Map<ShortcutActivator, Intent>? shortcuts,
 }) {
   return WidgetsApp(
+    shortcuts: shortcuts,
     color: const Color(0xFF000000),
     debugShowCheckedModeBanner: false,
     pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) =>

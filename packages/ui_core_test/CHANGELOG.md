@@ -2,6 +2,8 @@
 
 ### Added
 
+- `page_keys.dart` with `testPageKeys` checks that Page Up, Page Down, Home and End scroll a page of a design system, that
+  Space still presses the focused button, and that nothing scrolls under a dialog. It needs ui_core 3.24.0.
 - `menu_tab.dart` with `testTabLeavesMenu` checks that Tab closes an open menu or select and goes on to the control
   after its button, and that Shift+Tab goes back to the button. It needs ui_core 3.24.0.
 - `month_swipe.dart` with `testMonthSwipe` checks that a finger's throw turns the month of a calendar, in both text
