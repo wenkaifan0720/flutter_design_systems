@@ -2157,6 +2157,8 @@ void main() {
       Size(375, 667),
       Size(390, 680),
       Size(420, 722),
+      // As a window on a desktop, higher than any phone.
+      Size(390, 1400),
     ]) {
       testWidgets(
         'its sheet leaves room under the swatch, at ${window.width.round()} by ${window.height.round()}',
