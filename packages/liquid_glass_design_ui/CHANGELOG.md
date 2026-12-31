@@ -19,7 +19,8 @@
   away, and a finger that slides along the letters goes from section to section. It stands above the keyboard, a screen reader steps through it,
   and with a Mac's sizes there is none, as on a Mac.
 - **A `GlassNavigationBar` with `large: true` shows its small title as soon as the page stands under the small bar**, as Apple's: 10 points
-  sooner on a phone. A page that came to rest there kept the large title over the Back button.
+  sooner on a phone. A page that came to rest there kept the large title over the Back button. The two titles also fade as Apple's do, the large
+  one twice as fast as before.
 - **New: `GlassCalendar.multiple`**, for several single days: a tap chooses one more, another on it lets it go. Each has a disc of its own, also beside
   another, as in SwiftUI's MultiDatePicker.
 - **New: `GlassButton.repeats`.** Held by a finger, a mouse, Space or Enter, the button does its action again and again, as SwiftUI's

@@ -591,15 +591,25 @@ void main() {
       await t.pump();
       expect(t.getTopLeft(title(34)).dy, closeTo(119.67 - 40, .01));
       expect(opacity(title(17)), 0, reason: 'not under the buttons yet');
-      controller.jumpTo(70);
-      await t.pump();
-      await t.pump(const Duration(milliseconds: 165));
-      expect(opacity(title(17)), inExclusiveRange(.2, .8));
-      await t.pumpAndSettle();
+      // Apple's under a slow finger: they change places at 52 points, both ways, the page under the small bar.
+      Future<void> goes(double to, List<(int, double, double)> seen) async {
+        controller.jumpTo(to);
+        await t.pump();
+        var at = 0;
+        for (final (ms, small, large) in seen) {
+          await t.pump(Duration(milliseconds: ms - at));
+          at = ms;
+          expect(opacity(title(17)), closeTo(small, .06), reason: '$ms ms');
+          expect(opacity(title(34)), closeTo(large, .08), reason: '$ms ms');
+        }
+        await t.pumpAndSettle();
+      }
+
+      await goes(51, [(100, 0, 1)]);
+      await goes(52, [(83, .34, .39), (117, .52, .08), (200, .82, 0)]);
       expect(opacity(title(17)), 1);
       expect(opacity(title(34)), 0);
-      controller.jumpTo(0);
-      await t.pumpAndSettle();
+      await goes(51, [(85, .88, .48), (173, .58, 1), (300, .28, 1)]);
       expect(opacity(title(17)), 0);
       expect(opacity(title(34)), 1);
     },

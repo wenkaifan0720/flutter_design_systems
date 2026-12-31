@@ -2707,13 +2707,26 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     });
   }
 
-  // How far the small title has come in place of the large one. It comes in .33 s once the large title has gone under the buttons, and goes
-  // back as quickly (from 10 to 98 % of its ink in .33 s, the page at 65 points; gone in .15 to .4 s). In the row of the buttons the one
-  // fades into the other in .25 s, quickly at first (half way after .08 s, nine tenths after .18 s, both ways).
+  // How far the small title has come in place of the large one. In the row of the buttons the one fades into the other in .25 s, quickly at
+  // first (half way after .08 s, nine tenths after .18 s, both ways).
   late final _small = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 330),
     value: widget.large ? 0 : 1,
+  );
+
+  // Measured on Apple's, under a slow finger: under the buttons the large title is gone in .16 s and back in .17, evenly. The small one comes on
+  // a spring, half after .11 s and nine tenths after .25, and goes more slowly, half after .2 s and nine tenths after .45.
+  static const _comes = Duration(milliseconds: 400),
+      _goes = Duration(milliseconds: 700);
+  late final _smallUnder = CurvedAnimation(
+    parent: _small,
+    curve: const _Settles(),
+    reverseCurve: const _Settles().flipped,
+  );
+  late final _largeUnder = CurvedAnimation(
+    parent: _small,
+    curve: const Interval(0, .16 / .4, curve: Curves.easeInOut),
+    reverseCurve: const Interval(0, .17 / .7, curve: Curves.easeInOut).flipped,
   );
   late final _smallInRow = CurvedAnimation(
     parent: _small,
@@ -2721,8 +2734,9 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     reverseCurve: Curves.easeIn,
   );
 
-  // How much of the small title there is to see.
-  Animation<double> get _smallSeen => _inRow ? _smallInRow : _small;
+  // How much of the small title there is to see, and how much of the large one there isn't.
+  Animation<double> get _smallSeen => _inRow ? _smallInRow : _smallUnder;
+  Animation<double> get _largeGone => _inRow ? _smallInRow : _largeUnder;
 
   // How far a bar that hides on scroll has gone, from 0 there to 1 away. Under a finger it goes with the page; otherwise, and once let go of, it
   // goes in .18 s and comes back in .25 s (Apple's: gone 11 frames after it starts, back in 15). Whether it is away, as the page's
@@ -2958,6 +2972,8 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     _within.dispose();
     _titleKeys.dispose();
     _smallInRow.dispose();
+    _smallUnder.dispose();
+    _largeUnder.dispose();
     _small.dispose();
     _folding.dispose();
     super.dispose();
@@ -2979,7 +2995,10 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
             _small.status == AnimationStatus.completed)) {
       return;
     }
-    _small.duration = Duration(milliseconds: _inRow ? 250 : 330);
+    const inRow = Duration(milliseconds: 250);
+    _small
+      ..duration = _inRow ? inRow : _comes
+      ..reverseDuration = _inRow ? inRow : _goes;
     if (!mounted || Moves.of(context) == Moves.none) {
       _small.value = small ? 1 : 0;
     } else {
@@ -3716,7 +3735,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
             ),
           ),
           child: FadeTransition(
-            opacity: ReverseAnimation(_smallSeen),
+            opacity: ReverseAnimation(_largeGone),
             child: words,
           ),
         ),
@@ -4337,6 +4356,15 @@ class _RenderEnds extends RenderProxyBox {
       if (attached) onEnd(end);
     });
   }
+}
+
+// A spring without a swing, from 0 to 1.
+class _Settles extends Curve {
+  const _Settles();
+
+  @override
+  double transformInternal(double t) =>
+      (1 - (1 + 6 * t) * math.exp(-6 * t)) / (1 - 7 * math.exp(-6));
 }
 
 // Measured on Apple's, in the light and with Reduce Motion alike: a list goes up the bar's 54 points on this spring, .7 past them, and comes back
