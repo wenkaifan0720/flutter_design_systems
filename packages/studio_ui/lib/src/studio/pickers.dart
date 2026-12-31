@@ -1020,11 +1020,14 @@ class StudioDateTimePicker extends StatelessWidget {
         enabled: enabled,
         error: errorText != null,
         beside: true,
-        trailing: StudioIconButton(
-          icon: const StudioGlyph(RawGlyph.calendar),
-          tooltip: words.datePickerHelpText,
-          selected: anchor?.isOpen,
-          onPressed: anchor?.toggle,
+        trailing: RawOpener(
+          isOpen: anchor?.isOpen,
+          child: StudioIconButton(
+            icon: const StudioGlyph(RawGlyph.calendar),
+            tooltip: words.datePickerHelpText,
+            selected: anchor?.isOpen,
+            onPressed: anchor?.toggle,
+          ),
         ),
       );
       return RawDateTimeField(

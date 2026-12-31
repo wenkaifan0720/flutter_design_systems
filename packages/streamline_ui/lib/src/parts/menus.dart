@@ -556,7 +556,10 @@ class StreamlineMenu extends StatelessWidget {
       matchAnchorWidth: false,
       maxWidth: 320,
     ),
-    anchorBuilder: builder,
+    anchorBuilder: (context, anchor) => RawOpener(
+      isOpen: anchor.isOpen,
+      child: Builder(builder: (context) => builder(context, anchor)),
+    ),
     // The room bounds the plate, so the rows can end through a row's words.
     overlayBuilder: (context, info) => ConstrainedBox(
       constraints: BoxConstraints(maxHeight: info.maxSize.height),

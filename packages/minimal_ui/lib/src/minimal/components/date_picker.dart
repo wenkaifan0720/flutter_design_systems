@@ -1735,18 +1735,21 @@ class _MinimalDateTimePickerState extends State<MinimalDateTimePicker> {
       context,
       enabled: enabled,
       key: _box,
-      trailing: MinimalIconButton(
-        key: _button,
-        MinimalGlyph(
-          RawGlyph.calendar,
-          size: MinimalIconSize.i16,
-          color: so.iconColor,
+      trailing: RawOpener(
+        isOpen: _open,
+        child: MinimalIconButton(
+          key: _button,
+          MinimalGlyph(
+            RawGlyph.calendar,
+            size: MinimalIconSize.i16,
+            color: so.iconColor,
+          ),
+          variant: MinimalIconButtonVariant.ghost,
+          size: MinimalButtonSize.small,
+          semanticLabel: words.datePickerHelpText,
+          selected: enabled ? _open : null,
+          onPressed: enabled ? _toggle : null,
         ),
-        variant: MinimalIconButtonVariant.ghost,
-        size: MinimalButtonSize.small,
-        semanticLabel: words.datePickerHelpText,
-        selected: enabled ? _open : null,
-        onPressed: enabled ? _toggle : null,
       ),
     );
     return MinimalFormField(

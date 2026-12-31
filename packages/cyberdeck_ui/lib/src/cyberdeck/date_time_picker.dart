@@ -113,11 +113,14 @@ class CyberdeckDateTimePicker extends StatelessWidget {
           {...states, if (anchor.isOpen) WidgetState.focused},
           parts,
           wrong: isError,
-          end: CyberdeckIconButton(
-            icon: cyberdeckGlyph(context, RawGlyph.calendar, size: 16),
-            semanticLabel: words.datePickerHelpText,
-            isSelected: anchor.isOpen,
-            onPressed: enabled ? anchor.toggle : null,
+          end: RawOpener(
+            isOpen: anchor.isOpen,
+            child: CyberdeckIconButton(
+              icon: cyberdeckGlyph(context, RawGlyph.calendar, size: 16),
+              semanticLabel: words.datePickerHelpText,
+              isSelected: anchor.isOpen,
+              onPressed: enabled ? anchor.toggle : null,
+            ),
           ),
         ),
         literalBuilder: _literal,

@@ -1305,11 +1305,14 @@ class TermDateTimePicker extends StatelessWidget {
         helper: helperText,
         error: errorText,
         open: anchor?.isOpen ?? false,
-        trailing: TermIconButton(
-          glyph: Text(context.termGlyphs.dropdown),
-          semanticLabel: words.datePickerHelpText,
-          selected: anchor?.isOpen,
-          onPressed: anchor?.toggle,
+        trailing: RawOpener(
+          isOpen: anchor?.isOpen,
+          child: TermIconButton(
+            glyph: Text(context.termGlyphs.dropdown),
+            semanticLabel: words.datePickerHelpText,
+            selected: anchor?.isOpen,
+            onPressed: anchor?.toggle,
+          ),
         ),
       );
       return RawDateTimeField(

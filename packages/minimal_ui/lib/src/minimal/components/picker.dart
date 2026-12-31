@@ -310,105 +310,108 @@ class _MinimalSelectState<T> extends State<MinimalSelect<T>> {
             ),
           ),
         ),
-        child: MinimalPressable(
-          focusNode: widget.focusNode,
-          autofocus: widget.autofocus,
-          onPressed: _enabled ? _open : null,
-          enabled: _enabled,
-          radius: face == null ? 0 : null,
-          shape: face,
-          style: so.press,
-          outset: MinimalFieldMetrics.rowReach,
-          invalid: wrong,
-          child: Container(
-            key: _fieldKey,
-            constraints: so.boxConstraints(
-              BoxConstraints(minHeight: t.rowHeight),
-            ),
-            padding:
-                so.paddingIn(context) ??
-                const EdgeInsets.symmetric(vertical: MinimalSpacing.s8),
-            decoration:
-                so.backgroundColor == null &&
-                    so.shadows == null &&
-                    so.depth == null
-                ? null
-                : minimalFrame(
-                    face ?? const RoundedRectangleBorder(),
-                    fill: so.backgroundColor,
-                    shadows: so.lift(t, null),
-                  ),
-            // The row's own height in a loose box (a dialog, a centred
-            // column), its words on its middle.
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              heightFactor: 1,
-              child: OverflowBar(
-                alignment: MainAxisAlignment.spaceBetween,
-                spacing: MinimalSpacing.s12,
-                overflowSpacing: MinimalSpacing.s4,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (icon != null) ...[
-                        minimalGlyph(
-                          icon,
-                          size: so.iconSize ?? MinimalIconSize.i18,
-                          color: so.iconColor,
-                        ),
-                        const SizedBox.square(
-                          dimension: MinimalFieldMetrics.rowIconGap,
+        child: RawOpener(
+          isOpen: _isOpen,
+          child: MinimalPressable(
+            focusNode: widget.focusNode,
+            autofocus: widget.autofocus,
+            onPressed: _enabled ? _open : null,
+            enabled: _enabled,
+            radius: face == null ? 0 : null,
+            shape: face,
+            style: so.press,
+            outset: MinimalFieldMetrics.rowReach,
+            invalid: wrong,
+            child: Container(
+              key: _fieldKey,
+              constraints: so.boxConstraints(
+                BoxConstraints(minHeight: t.rowHeight),
+              ),
+              padding:
+                  so.paddingIn(context) ??
+                  const EdgeInsets.symmetric(vertical: MinimalSpacing.s8),
+              decoration:
+                  so.backgroundColor == null &&
+                      so.shadows == null &&
+                      so.depth == null
+                  ? null
+                  : minimalFrame(
+                      face ?? const RoundedRectangleBorder(),
+                      fill: so.backgroundColor,
+                      shadows: so.lift(t, null),
+                    ),
+              // The row's own height in a loose box (a dialog, a centred
+              // column), its words on its middle.
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                heightFactor: 1,
+                child: OverflowBar(
+                  alignment: MainAxisAlignment.spaceBetween,
+                  spacing: MinimalSpacing.s12,
+                  overflowSpacing: MinimalSpacing.s4,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (icon != null) ...[
+                          minimalGlyph(
+                            icon,
+                            size: so.iconSize ?? MinimalIconSize.i18,
+                            color: so.iconColor,
+                          ),
+                          const SizedBox.square(
+                            dimension: MinimalFieldMetrics.rowIconGap,
+                          ),
+                        ],
+                        Flexible(
+                          child: _words(
+                            widget.label,
+                            widget.labelText,
+                            so.text(t.body, t.mutedForeground),
+                          ),
                         ),
                       ],
-                      Flexible(
-                        child: _words(
-                          widget.label,
-                          widget.labelText,
-                          so.text(t.body, t.mutedForeground),
-                        ),
-                      ),
-                    ],
-                  ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (chosenIcon != null) ...[
-                        minimalGlyph(
-                          chosenIcon,
-                          size: so.iconSize ?? MinimalIconSize.i16,
-                          color: so.iconColor ?? valueInk,
+                    ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (chosenIcon != null) ...[
+                          minimalGlyph(
+                            chosenIcon,
+                            size: so.iconSize ?? MinimalIconSize.i16,
+                            color: so.iconColor ?? valueInk,
+                          ),
+                          const SizedBox.square(
+                            dimension: MinimalChromeMetrics.iconGap,
+                          ),
+                        ],
+                        Flexible(
+                          child: _words(
+                            chosen == null ? widget.hint : chosen.labelWidget,
+                            chosen?.label ??
+                                widget.hintText ??
+                                MinimalLocalizations.of(context).choose,
+                            so.text(
+                              t.body,
+                              chosen == null ? t.mutedForeground : valueInk,
+                            ),
+                          ),
                         ),
                         const SizedBox.square(
                           dimension: MinimalChromeMetrics.iconGap,
                         ),
-                      ],
-                      Flexible(
-                        child: _words(
-                          chosen == null ? widget.hint : chosen.labelWidget,
-                          chosen?.label ??
-                              widget.hintText ??
-                              MinimalLocalizations.of(context).choose,
-                          so.text(
-                            t.body,
-                            chosen == null ? t.mutedForeground : valueInk,
-                          ),
+                        // Its ink, not its box, ends on the row's end keyline,
+                        // as a row's chevron does.
+                        MinimalTrailingChevron(
+                          color: t.textTertiary,
+                          upDown:
+                              widget.presentation ==
+                              MinimalSelectPresentation.menu,
                         ),
-                      ),
-                      const SizedBox.square(
-                        dimension: MinimalChromeMetrics.iconGap,
-                      ),
-                      // Its ink, not its box, ends on the row's end keyline,
-                      // as a row's chevron does.
-                      MinimalTrailingChevron(
-                        color: t.textTertiary,
-                        upDown:
-                            widget.presentation ==
-                            MinimalSelectPresentation.menu,
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

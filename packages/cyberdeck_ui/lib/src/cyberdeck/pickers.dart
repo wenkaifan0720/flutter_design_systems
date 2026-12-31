@@ -481,6 +481,7 @@ class CyberdeckDatePicker extends StatelessWidget {
             onPressed: enabled ? anchor.toggle : null,
             semanticLabel: named,
             semanticValue: formatted ?? hintWords,
+            expanded: enabled ? anchor.isOpen : null,
             // The field's words are its value: heard once, from the value.
             excludeSemantics: true,
             isError: isError,
@@ -785,6 +786,7 @@ class CyberdeckDateRangePicker extends StatelessWidget {
             onPressed: enabled ? anchor.toggle : null,
             semanticLabel: named,
             semanticValue: formatted ?? hintWords,
+            expanded: enabled ? anchor.isOpen : null,
             // The field's words are its value: heard once, from the value.
             excludeSemantics: true,
             isError: isError,
