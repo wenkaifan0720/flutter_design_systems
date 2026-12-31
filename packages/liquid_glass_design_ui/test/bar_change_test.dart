@@ -416,12 +416,19 @@ void main() {
           GlassBarStatus(child: Text('$n chosen')),
           const GlassBarSpacer(),
         ],
+        // As a clock of what plays: it stays where it starts.
+        title: () => '0:${n == 1 ? 1 : n * 11}',
       );
+      final start = t.getTopLeft(find.text('0:1')).dx;
       for (n = 2; n < 6; n++) {
         set(() {});
         await t.pump();
         expect(flown(), isEmpty);
         expect(t.hasRunningAnimations, isFalse);
+        expect(
+          t.getTopLeft(find.text('0:${n * 11}')).dx,
+          moreOrLessEquals(start, epsilon: .01),
+        );
       }
     },
   );
