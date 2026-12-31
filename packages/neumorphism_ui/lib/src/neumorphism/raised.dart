@@ -1618,8 +1618,7 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
 ///
 /// [align] is whether it lines up with the start, the middle or the end of that place. [label] is its name for a screen
 /// reader. With [matchWidth] it is as wide as that place. [textStart] is how far from the start the labels begin, for
-/// the list of a select; null leaves space for icons there.
-/// [style] overrides [NeumorphicThemeData.menuStyle].
+/// the list of a select; null leaves space for icons there. [style] overrides [NeumorphicThemeData.menuStyle].
 ///
 /// To tell a screen reader whether the menu is open, put a [RawOpener] round the button that opens it.
 ///
