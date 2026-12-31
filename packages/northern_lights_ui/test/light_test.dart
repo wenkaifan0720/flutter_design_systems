@@ -227,7 +227,8 @@ void main() {
       expect(await framesInASecond(tester), greaterThan(10));
       scroll.jumpTo(400);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
+      // It sees within a second that it is out of sight.
+      await framesInASecond(tester);
       expect(await framesInASecond(tester), 0);
       scroll.jumpTo(0);
       await tester.pump();

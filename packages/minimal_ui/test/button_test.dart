@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawLoopBuilder;
 
 import 'support/centred_host.dart';
 
@@ -93,7 +94,7 @@ void main() {
     // A spinner, painted in the label's ink, before the words.
     final mark = find.descendant(
       of: find.byType(MinimalButton),
-      matching: find.byType(RotationTransition),
+      matching: find.byType(RawLoopBuilder),
     );
     expect(mark, findsOneWidget);
     expect(

@@ -468,14 +468,17 @@ class _Pulse extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final motion = ExpressiveMotion.of(context);
-    if (motion.reduceMotion) return child;
+    final still = motion.reduceMotion;
     final (way, seconds) = _swing(motion.slowEffects);
     return RawLoopBuilder(
       time: Duration(microseconds: (seconds * 2e6).round()),
+      running: !still,
       builder: (context, turn, child) => Opacity(
-        opacity: turn < 0.5
-            ? way.x(turn * 2 * seconds)
-            : 1 + _dim - way.x((turn * 2 - 1) * seconds),
+        opacity: switch (turn) {
+          _ when still => 1,
+          < 0.5 => way.x(turn * 2 * seconds),
+          _ => 1 + _dim - way.x((turn * 2 - 1) * seconds),
+        },
         child: child,
       ),
       child: child,

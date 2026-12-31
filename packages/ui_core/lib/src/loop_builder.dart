@@ -61,8 +61,8 @@ class RawLoopBuilder extends StatefulWidget {
   /// [time], as for something that breathes.
   final bool reverse;
 
-  /// In how many steps a round goes; null for a smooth motion. See
-  /// [RawLoop.steps].
+  /// In how many steps a round goes; null for a smooth motion, which gets a
+  /// layer of its own. See [RawLoop.steps].
   final int? steps;
 
   /// How large what turns in it is, in logical pixels; null where nothing
@@ -148,6 +148,7 @@ class _RawLoopBuilderState extends State<RawLoopBuilder>
   @override
   Widget build(BuildContext context) => _Watched(
     loop: _loop,
+    smooth: widget.steps == null,
     onMoved: () => setState(() {}),
     child: widget.builder(context, _value, widget.child),
   );
@@ -158,27 +159,30 @@ class _RawLoopBuilderState extends State<RawLoopBuilder>
 class _Watched extends SingleChildRenderObjectWidget {
   const _Watched({
     required this.loop,
+    required this.smooth,
     required this.onMoved,
     required super.child,
   });
 
   final RawLoop loop;
+  final bool smooth;
   final VoidCallback onMoved;
 
   @override
   _RenderWatched createRenderObject(BuildContext context) =>
-      _RenderWatched(loop, onMoved);
+      _RenderWatched(loop, smooth, onMoved);
 
   @override
   void updateRenderObject(BuildContext context, _RenderWatched renderObject) {
     renderObject
       ..loop = loop
+      ..smooth = smooth
       ..onMoved = onMoved;
   }
 }
 
 class _RenderWatched extends RenderProxyBox implements RawPaintsNothing {
-  _RenderWatched(this._loop, this.onMoved);
+  _RenderWatched(this._loop, this._smooth, this.onMoved);
 
   VoidCallback onMoved;
 
@@ -192,6 +196,20 @@ class _RenderWatched extends RenderProxyBox implements RawPaintsNothing {
     _loop = value;
     markNeedsPaint();
   }
+
+  // Whether it has a layer of its own, so that a frame of it doesn't paint what
+  // is round it again. One with steps has few frames, and may paint on the
+  // pixels of the page.
+  bool _smooth;
+  set smooth(bool value) {
+    if (value == _smooth) return;
+    _smooth = value;
+    markNeedsCompositingBitsUpdate();
+    markNeedsPaint();
+  }
+
+  @override
+  bool get isRepaintBoundary => _smooth;
 
   // Whether it was painted since it moved last.
   bool _painted = true;

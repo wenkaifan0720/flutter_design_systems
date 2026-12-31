@@ -7,6 +7,7 @@
 // ignore_for_file: prefer_const_constructors, prefer_const_literals_to_create_immutables
 library;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
@@ -142,13 +143,22 @@ void main() {
   testWidgets('the skeleton pulses on an opacity layer, never repainting', (
     tester,
   ) async {
-    final skeleton = ExpressiveSkeleton.text(lines: 3);
-    await tester.pumpWidget(_app(skeleton));
-    final fade = find.descendant(
-      of: find.byWidget(skeleton),
-      matching: find.byType(FadeTransition),
-    );
-    expect(fade, findsOneWidget);
+    await tester.pumpWidget(_app(ExpressiveSkeleton.text(lines: 3)));
+    final painted = <RenderObject>[];
+    debugOnProfilePaint = painted.add;
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    debugOnProfilePaint = null;
+    // Neither the page round it nor the lines in it.
+    expect(painted.toSet(), {
+      tester.renderObject(
+        find.descendant(
+          of: find.byType(ExpressiveSkeleton),
+          matching: find.byType(Opacity),
+        ),
+      ),
+    });
     await tester.pumpWidget(const SizedBox());
   });
 }

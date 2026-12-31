@@ -1,6 +1,7 @@
 /// The time since an animation without an end has started.
 library;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -21,4 +22,10 @@ class ExpressiveElapsed extends StatelessWidget {
     time: _day,
     builder: (context, turn, _) => builder(context, _day * turn),
   );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(ObjectFlagProperty<Function>.has('builder', builder));
+  }
 }

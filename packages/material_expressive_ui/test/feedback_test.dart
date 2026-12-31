@@ -297,14 +297,13 @@ void main() {
       tester,
     ) async {
       double opacity() => tester
-          .widget<FadeTransition>(
+          .widget<Opacity>(
             find.descendant(
               of: find.byType(ExpressiveSkeleton),
-              matching: find.byType(FadeTransition),
+              matching: find.byType(Opacity),
             ),
           )
-          .opacity
-          .value;
+          .opacity;
 
       await tester.pumpWidget(
         _app(const Center(child: ExpressiveSkeleton(width: 100, height: 20))),
