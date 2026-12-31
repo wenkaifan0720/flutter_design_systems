@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -148,6 +149,45 @@ void main() {
       expect(t.getCenter(mark('A')), before, reason: 'the letters stay');
     }, variant: iPhone);
   }
+
+  testWidgets('back at the first letter the title stays small', (t) async {
+    // How much of a title there is to see: the large one is 34 points.
+    double seen(double size) {
+      final title = find.byElementPredicate(
+        (e) =>
+            e.widget is RichText &&
+            (e.widget as RichText).text.toPlainText() == 'People' &&
+            (e.renderObject! as RenderParagraph).text.style?.fontSize == size,
+      );
+      if (title.evaluate().isEmpty) return 0;
+      return [
+        for (final e
+            in find
+                .ancestor(of: title, matching: find.byType(FadeTransition))
+                .evaluate())
+          (e.widget as FadeTransition).opacity.value,
+        for (final e
+            in find
+                .ancestor(of: title, matching: find.byType(Opacity))
+                .evaluate())
+          (e.widget as Opacity).opacity,
+      ].fold(1, (a, b) => a * b);
+    }
+
+    for (final search in [false, true]) {
+      await t.pumpWidget(const SizedBox());
+      await page(t, large: true, search: search, stays: search);
+      expect((seen(34), seen(17)), (1, 0));
+      for (final l in ['M', 'A']) {
+        await touch(t, l);
+        await t.pumpAndSettle();
+        expect((seen(34), seen(17)), (0, 1), reason: '$l, search: $search');
+      }
+      await t.drag(find.text('A row 0'), const Offset(0, 300));
+      await t.pumpAndSettle();
+      expect((seen(34), seen(17)), (1, 0), reason: 'pulled down');
+    }
+  }, variant: iPhone);
 
   testWidgets('among 5,000 of unequal height only those in sight are built', (
     t,
