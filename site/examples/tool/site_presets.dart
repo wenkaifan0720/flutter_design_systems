@@ -2,7 +2,7 @@
 // site is built, so that a preset's page can't drift from its code.
 // site/tool/build.sh runs it before generating the pages:
 //
-//   flutter test tool/site_presets.dart --dart-define=out=<file>
+//   flutter test tool/site_presets.dart --dart-define=presets=<file>
 //
 // A theme tells its settings by name (Diagnosticable). [_facts] picks those
 // worth telling a reader and says them in a word or two; a page shows six that
@@ -954,7 +954,7 @@ void main() {
       isEmpty,
       reason: 'a row says what the setting of its name does (_Fact.setting)',
     );
-    const out = String.fromEnvironment('out');
+    const out = String.fromEnvironment('presets');
     if (out.isNotEmpty) File(out).writeAsStringSync(jsonEncode(changes));
   });
 }

@@ -2,6 +2,10 @@
   "order": 34,
   "group": "Inputs",
   "title": "Time picker",
+  "opens": "click",
+  "opensNotIn": ["appliance", "brutal", "carbon", "clay", "cyberdeck", "gloss", "hologram", "lacquer", "material_expressive", "neumorphism", "polariscope", "streamline", "studio", "terminal"],
+  "scrollsIn": ["ant", "comic", "fluent2", "hyper"],
+  "opener": "select time|reminder|hour",
   "previewHeight": 540,
   "examples": {
     "set-reminder": "Set a reminder time"

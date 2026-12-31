@@ -2,7 +2,7 @@
 // theme data when the site is built, so that they can't drift from the looks.
 // site/tool/build.sh runs it before generating the pages:
 //
-//   flutter test tool/site_swatches.dart --dart-define=out=<file>
+//   flutter test tool/site_swatches.dart --dart-define=swatches=<file>
 //
 // It fails when a look's swatch roles don't give back its palettes' own
 // swatches, in light and dark mode.
@@ -300,7 +300,7 @@ void main() {
           ],
         },
     };
-    const out = String.fromEnvironment('out');
+    const out = String.fromEnvironment('swatches');
     if (out.isNotEmpty) File(out).writeAsStringSync(jsonEncode(colours));
   });
 }

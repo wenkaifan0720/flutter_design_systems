@@ -2,6 +2,9 @@
   "order": 35,
   "group": "Inputs",
   "title": "Date-time picker",
+  "opens": "click",
+  "scrollsIn": ["ant"],
+  "opener": "choose|select date|call starts",
   "previewHeight": 640,
   "lookPreviewHeights": {
     "civic": {

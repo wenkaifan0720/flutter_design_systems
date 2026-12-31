@@ -2,6 +2,13 @@
   "order": 86,
   "group": "Overlays",
   "title": "Bottom sheet",
+  "opens": "click",
+  "lookPreviewHeights": {
+    "material_expressive": {
+      "previewHeight": 400,
+      "phonePreviewHeight": 400
+    }
+  },
   "examples": {
     "read-delivery-note": "Read a delivery note"
   },
