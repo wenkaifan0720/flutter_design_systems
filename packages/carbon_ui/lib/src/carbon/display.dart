@@ -74,11 +74,9 @@ class CarbonSpinner extends StatelessWidget {
       child: SizedBox.fromSize(
         size: box,
         child: RawLoopBuilder(
-          time: // Carbon's `rotate`: a turn in 690 ms, linear.
-across: box.shortestSide,
-          const Duration(
-            milliseconds: 690,
-          ),
+          // Carbon's `rotate`: a turn in 690 ms, linear.
+          time: const Duration(milliseconds: 690),
+          across: box.shortestSide,
           running: v == null && !rawReduceMotionOf(context),
           builder: (context, turn, _) => CustomPaint(
             painter: _SpinPainter(
