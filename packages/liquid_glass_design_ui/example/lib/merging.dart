@@ -408,7 +408,6 @@ class _AlbumState extends State<_Album> {
                       items: [
                         GlassBarItem(
                           label: Text(_choosing ? 'Done' : 'Select'),
-                          tag: 'select',
                           onPressed: () => _choose(!_choosing),
                         ),
                         if (!_choosing)
