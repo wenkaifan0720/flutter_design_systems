@@ -682,7 +682,7 @@ void _fillAround(
   final hole = box.shift(by);
   canvas.drawDRRect(
     RRect.fromRectAndRadius(hole.outerRect.inflate(24), Radius.zero),
-    hole,
+    RawClipRRect.outlineOf(hole),
     Paint()..color = color,
   );
 }
@@ -795,7 +795,7 @@ class _CapPainter extends CustomPainter {
       );
       draw(cut, Paint()..color = seat.floor);
       canvas.save();
-      if (shape == null) canvas.clipRRect(cut);
+      if (shape == null) canvas.clipRRect(RawClipRRect.outlineOf(cut));
       _fillAround(
         canvas,
         cut,
@@ -827,7 +827,7 @@ class _CapPainter extends CustomPainter {
       );
       canvas.save();
       if (shape == null) {
-        canvas.clipRRect(cut.deflate(1));
+        canvas.clipRRect(RawClipRRect.outlineOf(cut.deflate(1)));
       } else {
         canvas.clipPath(outline(cut.deflate(1)));
       }
@@ -893,7 +893,7 @@ class _CapPainter extends CustomPainter {
       );
       canvas.save();
       if (shape == null) {
-        canvas.clipRRect(foot);
+        canvas.clipRRect(RawClipRRect.outlineOf(foot));
       } else {
         canvas.clipPath(outline(foot));
       }
@@ -979,7 +979,7 @@ class _CapPainter extends CustomPainter {
     canvas.save();
     if (shape == null) {
       canvas
-        ..clipRRect(foot)
+        ..clipRRect(RawClipRRect.outlineOf(foot))
         ..drawRect(foot.outerRect, Paint()..color = f.wall);
     } else {
       draw(foot, Paint()..color = f.wall);
@@ -1067,7 +1067,7 @@ class _CapPainter extends CustomPainter {
           .withValues(alpha: (dark ? 0.16 : 0.10) * f.top.a * f.sculpt);
       canvas.save();
       if (shape == null) {
-        canvas.clipRRect(top);
+        canvas.clipRRect(RawClipRRect.outlineOf(top));
       } else {
         canvas.clipPath(outline(top));
       }
@@ -1611,7 +1611,7 @@ class _WellPainter extends CustomPainter {
       return;
     }
     canvas.save();
-    if (shape == null) canvas.clipRRect(well);
+    if (shape == null) canvas.clipRRect(RawClipRRect.outlineOf(well));
     // The plate's thickness, seen along the top inside edge of the cut: a
     // hard band, no soft shadow, so the opening reads as a hole cut in the
     // plate and never as a tray or a card.
@@ -1753,22 +1753,47 @@ class KeycapPanel extends StatelessWidget {
         ),
       );
     }
+    final own = corners.resolve(direction);
+    // Below the box all four corners may be round. A browser has the programs for that
+    // from the page's cards and keys, and would compile more as the first sheet opens.
+    final isEven =
+        own == BorderRadius.vertical(top: own.topLeft) &&
+        own.topLeft.y <= extendBelow;
+    final drawn = isEven ? BorderRadius.all(own.topLeft) : own;
     return DecoratedBox(
       decoration: _ExtendBelow.of(
         RawBoxDecoration(
           color: color ?? c.panel,
-          borderRadius: corners,
+          borderRadius: drawn,
           border: Border.all(color: c.edge, width: 0.5),
           boxShadow: shadows,
         ),
         extendBelow,
       ),
       child: ClipRRect(
-        borderRadius: corners.resolve(direction),
+        borderRadius: own,
+        clipper: _PanelClipper(drawn, isEven ? extendBelow : 0),
         child: KeycapGroundScope(ground: KeycapGround.sheet, child: child),
       ),
     );
   }
+}
+
+// A panel's [corners], [by] below its box.
+class _PanelClipper extends CustomClipper<RRect> {
+  const _PanelClipper(this.corners, this.by);
+
+  final BorderRadius corners;
+  final double by;
+
+  @override
+  RRect getClip(Size size) => RawClipRRect.outlineOf(
+    corners.toRRect(Rect.fromLTWH(0, 0, size.width, size.height + by)),
+  );
+
+  @override
+  bool shouldReclip(_PanelClipper old) =>
+      old.corners != corners || old.by != by;
 }
 
 // [panel] painted on [by] below its box.

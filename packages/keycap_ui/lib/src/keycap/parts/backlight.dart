@@ -1,7 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawLinearGradient, paintSoftShadow;
+import 'package:ui_core/ui_core.dart'
+    show RawClipRRect, RawLinearGradient, paintSoftShadow;
 
 import '../foot_light.dart';
 import '../theme.dart';
@@ -48,7 +49,7 @@ class KeycapFloorLight extends CustomPainter {
     final outline = shape;
     canvas.save();
     if (outline == null) {
-      canvas.clipRRect(radius.toRRect(rect));
+      canvas.clipRRect(RawClipRRect.outlineOf(radius.toRRect(rect)));
     } else {
       canvas.clipPath(outline.getOuterPath(rect, textDirection: direction));
     }
