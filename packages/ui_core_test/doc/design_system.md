@@ -19,6 +19,7 @@ sizes for a finger and for a mouse.
 | `select_beside_combobox.dart` | `testSelectBesideCombobox` | A combobox and a tag input mark their rows as the select does, and a menu marks one row at most. |
 | `select_keys.dart` | `testSelectKeys` | The arrow keys start at a select's value, however its list was opened. |
 | `escape.dart` | `testEscapeCloses` | Escape closes a menu, a select, a popover and a date field, whether a finger, a mouse or a key opened it, and the button that opened it has the focus. |
+| `closing.dart` | `testClosing` | A menu, a popover or a dialog that opens with a movement closes with one too, and doesn't stand still before it goes. |
 | `field_line.dart` | `testFieldLine` | A line of text is in the middle of its field, and a button beside it has the same middle. |
 | `field_height.dart` | `testFieldHeight` | Text field, search field, select, tag input and date field have the same height, for a screen reader too. |
 | `whole_numbers.dart` | `testWholeNumbers` | A number field shows its whole number, however narrow it is. |
