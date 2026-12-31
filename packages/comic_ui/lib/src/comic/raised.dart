@@ -279,6 +279,9 @@ Future<T?> showComicNavigationDrawer<T>(
 /// With [barrierDismissible] false, a press beside it doesn't close it; Escape
 /// and back still do.
 ///
+/// [closeLabel] is what a screen reader calls the place beside it, where a
+/// press closes it; null takes a text in the app's language.
+///
 /// ```dart
 /// showComicDialog<void>(context, builder: (_) => ComicDialog(title: Text('Keep this issue?')))
 /// ```
@@ -2203,6 +2206,10 @@ class ComicSnackBar extends StatelessWidget {
 /// to three are shown at once.
 ///
 /// [style] is over [ComicComponentThemes.snackBarStyle].
+///
+/// [tone] is its state, which adds an icon; null for none. [dismissLabel] is
+/// the name of the close button for a screen reader; null takes a text in the
+/// app's language.
 ///
 /// ```dart
 /// showComicSnackBar(context, 'Saved', actionLabel: 'Undo', onAction: undo)

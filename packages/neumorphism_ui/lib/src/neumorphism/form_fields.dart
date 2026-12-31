@@ -30,6 +30,8 @@ import 'package:ui_core/ui_core.dart';
 /// ```
 class NeumorphicTextFormField extends FormField<String> {
   /// A text field that a [Form] checks.
+  ///
+  /// [labelText] is the label above it.
   NeumorphicTextFormField({
     required String labelText,
     this.controller,

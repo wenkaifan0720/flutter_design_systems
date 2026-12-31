@@ -503,8 +503,11 @@ class _BelowBar extends SingleChildLayoutDelegate {
 
 /// Opens a dialog and returns what it was closed with.
 ///
-/// [barrierDismissible] says whether a press outside closes it, and [escapeDismissible] whether Escape does; without
-/// the second one, both do the same.
+/// [barrierDismissible] is whether a press outside closes it. [escapeDismissible] is whether Escape does; null does the
+/// same as for a press outside.
+///
+/// [closeLabel] is what a screen reader calls the place beside it, where a press closes it; null takes a text in the
+/// app's language.
 Future<T?> showRetroDesktopDialog<T>(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -756,8 +759,11 @@ class RetroDesktopDialog extends StatelessWidget {
 
 /// Opens a sheet at the bottom of a phone, or a window from 1024 wide, and returns what it was closed with.
 ///
-/// [barrierDismissible] says whether a press outside closes it, and [escapeDismissible] whether Escape does; without
-/// the second one, both do the same.
+/// [barrierDismissible] is whether a press outside closes it. [escapeDismissible] is whether Escape does; null does the
+/// same as for a press outside.
+///
+/// [closeLabel] is what a screen reader calls the place beside it, where a press closes it; null takes a text in the
+/// app's language.
 Future<T?> showRetroDesktopBottomSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -2671,6 +2677,9 @@ class _RootToaster {
 ///
 /// It closes after [duration]: 5 seconds without one, and 10 if it has a button. It stays while the mouse or the focus
 /// is on it, and with a button also while a screen reader is on.
+///
+/// [tone] decides which icon it has. [dismissLabel] is the name of the close button for a screen reader; null takes a
+/// text in the app's language.
 RetroDesktopRaised showRetroDesktopSnackBar(
   BuildContext context,
   String message, {

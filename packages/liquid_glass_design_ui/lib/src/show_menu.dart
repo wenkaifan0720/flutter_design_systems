@@ -17,13 +17,15 @@ import 'stay_route.dart';
 /// is a [GlassMenu], and a long press on a card or a picture a `GlassContextMenu`.
 ///
 /// The menu is the same as a [GlassMenu]'s: on an iPhone and an iPad glass that grows out of the widget and goes back into it, with a Mac's
-/// sizes a Mac's menu under it. [semanticLabel] is what a screen reader calls it. With [fixedOrder] the rows stand in the order of [items]
-/// from the top down also where the menu opens upwards.
+/// sizes a Mac's menu under it. [semanticLabel] is what a screen reader calls it. With [fixedOrder] the rows keep their order
+/// from the top down, also where the menu opens upwards.
 ///
 /// On an iPhone and an iPad the widget becomes the menu: it isn't on the page while the menu is out, and is there again as the menu folds in.
 /// That is so where the widget at [context] is a button of glass, a `GlassButton.plain` or a [GlassSource], with nothing beside it. Put a card,
 /// a picture or a row in a [GlassSource] for it. The menu opens out of any other widget too, which then stays where it is, as every button
 /// does on a Mac.
+///
+/// [items] are its rows. [brightness] is light or dark glass; the platform's when null.
 ///
 /// ```dart
 /// GlassListRow(

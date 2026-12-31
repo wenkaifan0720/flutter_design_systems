@@ -220,6 +220,9 @@ class LedgerCommandPalette extends StatelessWidget {
   static const double _glyph = 18;
 
   /// Opens a palette of [commands] over the page.
+  ///
+  /// [hint] is shown while nothing is typed; null takes a text in the app's
+  /// language.
   static Future<void> show(
     BuildContext context, {
     required List<LedgerCommand> commands,

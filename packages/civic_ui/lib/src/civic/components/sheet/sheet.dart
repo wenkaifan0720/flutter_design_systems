@@ -28,6 +28,9 @@ Color _scrim(CivicThemeData t) => t.isDark
 /// With [snapSizes], fractions of the screen's height, it stops at each size when it is dragged. With [isDismissible]
 /// false only its own buttons close it, and it has no close button.
 ///
+/// [enableDrag] is whether it can be dragged; it then has a handle at its top. [showClose] is whether it has a close
+/// button.
+///
 /// ```dart
 /// showCivicBottomSheet<void>(
 ///   context: context,
@@ -97,6 +100,8 @@ Future<T?> showCivicBottomSheet<T>({
 ///
 /// It is [width] wide; in a window below 600 it is almost as wide as the screen. On a phone, [showCivicBottomSheet] is
 /// easier to reach.
+///
+/// [isDismissible] is whether a press outside and Escape close it.
 ///
 /// ```dart
 /// showCivicSideSheet<void>(

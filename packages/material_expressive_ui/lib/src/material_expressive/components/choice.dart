@@ -506,6 +506,8 @@ class ExpressiveChoiceOption<T> {
 class ExpressiveChoiceGroup<T> extends StatelessWidget {
   /// A group in which one option can be selected. It calls `onChanged` on every
   /// tap, also on the selected option.
+  ///
+  /// [value] is the selected option; null for none.
   const ExpressiveChoiceGroup.single({
     required this.options,
     required this._value,

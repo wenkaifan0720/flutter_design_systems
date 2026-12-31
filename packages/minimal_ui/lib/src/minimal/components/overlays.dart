@@ -229,6 +229,10 @@ class MinimalSheet extends StatelessWidget {
 ///
 /// [width] is its width; on a phone it leaves a strip of the page free.
 ///
+/// [subtitle] is a second text beside the title, such as the name of a project.
+/// [trailing] is the main button at the bottom. [leading] is the second button,
+/// such as one to cancel.
+///
 /// ```dart
 /// await showMinimalSheet<void>(context, title: Text('Order #1042'), builder: (context) => details, trailing: MinimalSheetAction(Text('Refund'), onPressed: refund));
 /// ```

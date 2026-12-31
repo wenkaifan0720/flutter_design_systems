@@ -31,6 +31,8 @@ abstract final class LedgerToast {
   ///
   /// It returns the toast: `dismiss()` closes it, and `closed` completes when it is gone. In an app without a
   /// [LedgerHost] it returns null for the first toast, which is shown a frame later.
+  ///
+  /// [icon] is before the text.
   static RawToastController? show(
     BuildContext context,
     String message, {

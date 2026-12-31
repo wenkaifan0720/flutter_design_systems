@@ -105,6 +105,9 @@ Future<T?> showFrostedMenu<T>(
 /// `ScaffoldMessenger.showSnackBar` does. It is the same as
 /// [FrostedToast.show].
 ///
+/// [tone] is what it means, which gives it its colour and its icon. [icon] is
+/// shown in place of that icon.
+///
 /// ```dart
 /// showFrostedSnackBar(context, Text('Saved to Drafts'), actionLabel: Text('Undo'), onAction: undo);
 /// ```

@@ -345,6 +345,10 @@ enum AntConfirmType {
 /// A [type] other than [AntConfirmType.confirm] has a second button only with a
 /// [cancelLabel]. With [danger] the main button is red.
 ///
+/// [content] is the text below the title. [okLabel] is the label of the main
+/// button; null takes a text in the app's language. [type] says what it is
+/// about, which gives it its icon and its colour.
+///
 /// ```dart
 /// final sure = await showAntConfirm(
 ///   context: context,

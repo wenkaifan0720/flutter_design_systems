@@ -423,6 +423,8 @@ class FrostedSheet extends StatelessWidget {
 
   /// Shows a side sheet at [edge] over the whole app and completes with its
   /// result, or null when it is dismissed.
+  ///
+  /// [width] is how wide it is.
   static Future<T?> showSide<T>(
     BuildContext context, {
     required String title,
@@ -608,7 +610,10 @@ class FrostedSheet extends StatelessWidget {
   }
 
   /// Shows a sheet over the whole app and completes with its result, or null
-  /// when it is dismissed. [builder] makes its content and [foot] its buttons.
+  /// when it is dismissed. [builder] makes its content.
+  ///
+  /// [foot] makes the buttons at its bottom. [close] is whether it has a close
+  /// button.
   static Future<T?> show<T>(
     BuildContext context, {
     required String title,

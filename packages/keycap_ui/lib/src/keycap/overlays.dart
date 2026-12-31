@@ -758,6 +758,8 @@ class _Toast extends StatelessWidget {
 /// It goes after [duration]: by default after 4 seconds, or 10 with a button. With [persist] it stays until the user
 /// closes it.
 ///
+/// [actionSemanticLabel] is the name of the button for a screen reader; null reads its label.
+///
 /// ```dart
 /// showKeycapToast(context, const Text('Note moved to Work'), actionLabel: const Text('Undo'), onAction: undo)
 /// ```

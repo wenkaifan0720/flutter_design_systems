@@ -244,6 +244,8 @@ class ExpressiveAppBarAction extends StatelessWidget {
 /// ```
 class ExpressiveAppBar extends StatelessWidget {
   /// A bar with [title].
+  ///
+  /// With [large] it is an [ExpressiveAppBarSize.large] one.
   const ExpressiveAppBar({
     this.title,
     this.subtitle,

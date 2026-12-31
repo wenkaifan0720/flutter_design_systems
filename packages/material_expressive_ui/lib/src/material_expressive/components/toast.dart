@@ -53,8 +53,9 @@ enum ExpressiveSnackBarDuration {
 /// Shows a short message at the bottom of the screen, one after the other. It
 /// needs an [ExpressiveApp] or an [ExpressiveHost].
 ///
-/// [actionLabel] and [onAction] add a button, such as "Undo", and
-/// [withDismissAction] one to close it. Without a [duration] it stays for 4
+/// [actionLabel] and [onAction] add a button, such as "Undo".
+/// [withDismissAction] adds one to close it. [actionOnNewLine] is whether the
+/// button is below the message. Without a [duration] it stays for 4
 /// seconds, or until it is closed when it has an action.
 ///
 /// It returns the message: `dismiss()` closes it, and `closed` completes when it

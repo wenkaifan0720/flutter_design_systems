@@ -12,6 +12,9 @@ import 'sheet.dart';
 ///
 /// For a field, use a [WeDatePicker].
 ///
+/// [calendarStyle] is the style of the calendar, over
+/// [WeThemeData.calendarStyle].
+///
 /// ```dart
 /// final day = await showWeDatePicker(
 ///   context: context,
