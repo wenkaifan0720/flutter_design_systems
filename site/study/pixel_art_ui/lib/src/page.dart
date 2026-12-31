@@ -67,16 +67,28 @@ class _Page extends StatelessWidget {
           bleeds &&
           !phone &&
           grid.floor(box.maxHeight) / context.readersSize < 160;
-      // Enlarged, what can be done stands under the name.
+      final style = mark == null ? t.headline : t.title;
+      // Enlarged, what can be done stands under the name; on a phone, where a
+      // word of the name would break beside it.
       final under =
           acts.isNotEmpty &&
-          !phone &&
           !low &&
-          context.readersSize > 1 &&
-          box.maxWidth / context.readersSize < 560;
+          (phone
+              ? _PageName.breaks(
+                  context,
+                  title,
+                  style: style,
+                  width:
+                      box.maxWidth -
+                      sides.horizontal -
+                      acts.length * (_keyWidthOf(context) + grid.art(5)) -
+                      (back == null ? 0 : _keyWidthOf(context) + grid.art(6)),
+                )
+              : context.readersSize > 1 &&
+                    box.maxWidth / context.readersSize < 560);
       final name = Semantics(
         header: true,
-        child: _PageName(title, style: mark == null ? t.headline : t.title),
+        child: _PageName(title, style: style),
       );
       final page = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -214,14 +226,43 @@ class _PageName extends StatelessWidget {
   final String name;
   final TextStyle style;
 
+  // Whether [name] has room on one line, at the smallest it is stepped down to.
+  static bool _fits(
+    BuildContext context,
+    String name,
+    TextStyle style,
+    double width,
+  ) =>
+      widthOfAll(context, [
+        TextSpan(text: name),
+      ], style.copyWith(fontSize: context.px.textTheme.body.fontSize)) <=
+      width;
+
+  /// Whether a word of [name] is wider than [width] when it goes on on a second
+  /// line.
+  static bool breaks(
+    BuildContext context,
+    String name, {
+    required TextStyle style,
+    required double width,
+  }) =>
+      !_fits(context, name, style, width) &&
+      name
+          .split(' ')
+          .any(
+            (word) =>
+                widthOfAll(context, [
+                  TextSpan(text: word),
+                ], context.px.textTheme.title) >
+                width,
+          );
+
   @override
   Widget build(BuildContext context) {
     final t = context.px.textTheme;
     return LayoutBuilder(
       builder: (context, box) {
-        final least = style.copyWith(fontSize: t.body.fontSize);
-        final fits =
-            widthOfAll(context, [TextSpan(text: name)], least) <= box.maxWidth;
+        final fits = _fits(context, name, style, box.maxWidth);
         return PixelText(
           name,
           fit: fits,
@@ -232,6 +273,19 @@ class _PageName extends StatelessWidget {
       },
     );
   }
+}
+
+/// How wide a key with a sign is: as high as a line of its label and what is round it.
+double _keyWidthOf(BuildContext context) {
+  final grid = context.grid;
+  final line = TextPainter(
+    text: TextSpan(text: ' ', style: context.px.textTheme.label),
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout();
+  final height = line.height;
+  line.dispose();
+  return math.max(grid.art(18), height + grid.art(6));
 }
 
 /// What a page leaves free beside its body, for a talk that scrolls over all of it.
