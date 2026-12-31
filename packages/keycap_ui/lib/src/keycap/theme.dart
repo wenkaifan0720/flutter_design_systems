@@ -988,6 +988,10 @@ abstract final class KeycapMetrics {
   static const double smallKeyRadius = 6;
 
   /// The corner radius of a field.
+  @Deprecated(
+    'A field has the small corner of the theme. '
+    'This was deprecated in keycap_ui 5.11.0 and goes in 6.0.',
+  )
   static const double fieldRadius = 8;
 
   /// The corner radius of a card, a group of rows, a dialog, a sheet or a menu.
@@ -995,6 +999,10 @@ abstract final class KeycapMetrics {
 
   /// The two largest corner radii of [keycapShapeScheme]. No component uses
   /// them; a dialog, a sheet and a menu have [wellRadius].
+  @Deprecated(
+    'Dialogs, sheets and menus have the medium corner of the theme. '
+    'This was deprecated in keycap_ui 5.11.0 and goes in 6.0.',
+  )
   static const double panelRadius = 16;
 
   /// The height of a button with [RawDensity.standard].
