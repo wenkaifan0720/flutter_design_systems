@@ -1,6 +1,7 @@
 /// Builds what moves without an end, such as a spinner, and rests out of sight.
 library;
 
+import 'package:flutter/foundation.dart' show ObjectFlagProperty;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -83,6 +84,9 @@ class RawLoopBuilder extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<Duration>('time', time))
+      ..add(
+        ObjectFlagProperty<ValueWidgetBuilder<double>>.has('builder', builder),
+      )
       ..add(FlagProperty('running', value: running, ifFalse: 'stands still'))
       ..add(FlagProperty('reverse', value: reverse, ifTrue: 'and back'))
       ..add(IntProperty('steps', steps, defaultValue: null))
