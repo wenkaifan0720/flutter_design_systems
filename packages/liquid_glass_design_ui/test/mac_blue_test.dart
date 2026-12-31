@@ -119,6 +119,31 @@ void main() {
     }
   });
 
+  testWidgets('a calendar, which a Mac has as a phone does but smaller, too', (
+    t,
+  ) async {
+    await ready(t, size: const Size(800, 600));
+    await t.pumpWidget(
+      page(
+        Center(
+          child: SizedBox(
+            width: 260,
+            child: GlassCalendar(
+              value: DateTime(2026, 12, 31),
+              currentDate: DateTime(2026, 12, 31),
+              onChanged: (_) {},
+              firstDate: DateTime(2026),
+              lastDate: DateTime(2027),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final day = t.getRect(find.text('31')), seen = await see(t);
+    expect(seen.colour(day.topCenter - const Offset(0, 2)), [0, 122, 255]);
+  });
+
   testWidgets('a blue read where the sizes are others is the accent as well', (
     t,
   ) async {

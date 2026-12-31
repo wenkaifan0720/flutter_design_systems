@@ -22,6 +22,7 @@ import 'presence.dart';
 import 'press_reach.dart';
 import 'programs.dart';
 import 'run.dart';
+import 'scaled.dart' show MacScaled;
 import 'sizes.dart' show GlassSizes;
 import 'slab.dart';
 import 'soft.dart';
@@ -138,16 +139,17 @@ class _Accent extends InheritedWidget {
 Widget withAccent(GlassAccent? accent, Widget child) =>
     accent == null ? child : _Accent(accent: accent, child: child);
 
-/// The accent that the page at [context] was given: an app's own, or the system's blue, whatever the sizes are there.
-GlassAccent givenAccent(BuildContext context) =>
+// The accent that the page was given: an app's own, or the system's blue, whatever the sizes are at [context].
+GlassAccent _given(BuildContext context) =>
     context.dependOnInheritedWidgetOfExactType<_Accent>()?.accent ??
     GlassAccent.blue;
 
 /// The page's accent at [context]: an app's own, or the system's blue, which with a Mac's sizes is a Mac's.
 GlassAccent pageAccent(BuildContext context) =>
-    systemBlue(context) && GlassSizes.isDesktopOf(context)
+    systemBlue(context) &&
+        (GlassSizes.isDesktopOf(context) || MacScaled.isOver(context))
     ? macBlue
-    : givenAccent(context);
+    : _given(context);
 
 /// Whether [tint] is the page's accent. An app may have read the system's blue where the sizes were others: that is it as well.
 bool isAccent(BuildContext context, Color? tint) {
@@ -199,8 +201,11 @@ Color accentRow(BuildContext context, double dark, double strong) =>
     : accentUnderWhite(context, dark, strong);
 
 /// Whether the page keeps the system's blue, which some parts draw apart from an app's own accent, as Apple does.
-bool systemBlue(BuildContext context) =>
-    givenAccent(context) == GlassAccent.blue;
+bool systemBlue(BuildContext context) {
+  final given = _given(context);
+  // What a part on a Mac opens has been given the Mac's.
+  return given == GlassAccent.blue || given == macBlue;
+}
 
 class _Page extends SingleChildRenderObjectWidget {
   const _Page({required this.amount, super.child});
