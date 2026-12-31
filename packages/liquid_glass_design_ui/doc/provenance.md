@@ -1037,6 +1037,7 @@ part Apple doesn't make, from our own sketches.
 | pickers.dart | `_divider` | Apple's public separator colour, with its Increase Contrast values | sys_colors2 |
 | pickers.dart | `_cells`, `_cell`, `_ring` | Our design: the eyedropper's loupe, which can't be seen in the simulator | rec_c6x |
 | pickers.dart | `_GlassDatePickerState._place` | Apple's: the compact picker's glass 8.25 off its capsules, its end 3.75 (day) or .75 (time) past the picker's, mirrored right to left, alone and in a form | dt300r_time, dt300r_date, dt100_time, row_date, row_time, ar_row_date, ar_row_time, x_timeopen_l |
+| plain_colour.dart | `PlainColour` | Ours: 22 names, translated by us from our own English, and the bounds between them, set by looking at the grid's 120 colours and about fifty others. Apple's picker says a name too, of more and finer ones ("azure") | what a screen reader is told of Apple's grid (iPhone simulator, iOS 27.2) |
 | presence.dart | `_unit` | Ours: the longest step, in seconds, a presence's springs are worked out in |  |
 | presence.dart | `_turn`: stiffness 12.566, damping .7 | Apple's: SwiftUI's bouncy animation (response .5 s, damping .7), with which the take changed the views; the glass's frame follows it, 3.3 % past at 350 to 384 ms and at rest by 617 ms | app_a.mov |
 | presence.dart | `_turn`: wait 1/60 s | Apple's: the glass starts to move on the frame after the change | app_a.mov |

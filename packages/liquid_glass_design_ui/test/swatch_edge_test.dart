@@ -2,11 +2,14 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawButton;
 
 import 'scene.dart';
 
 // A colour well and a picker's swatches can be told from the page they stand on, whatever their colour.
 void main() {
+  Finder byCode(String code) =>
+      find.byWidgetPredicate((w) => w is RawButton && w.semanticValue == code);
   SceneBinding.instance;
   const black = Color(0xFF000000), white = Color(0xFFFFFFFF);
 
@@ -58,9 +61,7 @@ void main() {
         ),
       );
       final ground = seen.at(const Offset(4, 4)),
-          saved = t.getRect(
-            find.bySemanticsLabel(page == black ? '#000000' : '#FFFFFF').last,
-          );
+          saved = t.getRect(byCode(page == black ? '#000000' : '#FFFFFF').last);
       expect(seen.at(saved.center), ground);
       // Its line may lie across two rows of pixels.
       expect(
@@ -116,8 +117,7 @@ void main() {
       ),
     );
     List<int> at(Seen seen, String colour) => seen.colour(
-      t.getRect(find.bySemanticsLabel(colour).first).topCenter +
-          const Offset(0, 1),
+      t.getRect(byCode(colour).first).topCenter + const Offset(0, 1),
     );
     expect(at(seen, '#FF4015'), [255, 255, 255], reason: 'the chosen one');
     for (var i = 0; i < 12; i++) {

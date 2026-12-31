@@ -2,6 +2,9 @@
 
 - **A sheet's grabber says how high the sheet stands in words**, "Half screen", as Apple's, or "Full screen", in the app's language. A screen
   reader heard "50%" and "100%". Of another height it still says the share.
+- **A colour has a name for a screen reader**: "Light blue" and then its code, "#87CEEB", where it heard the code alone, in the colour picker's grid,
+  among saved colours, on a `GlassColorWell` and under the eyedropper. 22 plain names, in the app's language. A test of your app that finds a
+  colour by its code finds it as the button's `semanticValue` now, no longer as its label.
 
 ## 1.4.0
 
