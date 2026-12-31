@@ -6,6 +6,8 @@
   without buttons it showed none until the next key.
 - Enter or Escape in the list of an `ExpressiveCombobox` goes back to its field at once, with the caret where it was. The
   field lost its colour for a moment, and then all of its text was selected.
+- A click takes all of the focus away that a control shows. The ring went, but the tint of the focus stayed until the
+  focus moved on.
 
 ## 5.8.0
 
