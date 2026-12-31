@@ -125,7 +125,9 @@ export async function start(own = {}) {
     args,
     base: args.base.endsWith('/') ? args.base : args.base + '/',
     browser,
-    // The looks to check. One in several pieces is where its first is.
+    // The looks that --looks asks for, or all.
+    wanted,
+    // Those of them to check here. One in several pieces is where its first is.
     looks: Object.keys(lookData).filter(look => dealt.some(one => one.look === look && one.piece === 1)),
     // Whether [look] is to be checked on [page] here, for a check that takes a look in pieces: each has every so many of its pages.
     takes(look, page) {

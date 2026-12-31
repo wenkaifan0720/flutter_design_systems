@@ -8,7 +8,7 @@
 // How to run it is in browser_check.mjs.
 import {buildOf, examplesOf, PATIENCE_MS, start} from './browser_check.mjs';
 
-const {asked, base, browser, each, end, fault, looks} = await start();
+const {asked, base, browser, each, end, fault, takes, wanted} = await start();
 
 // The rows of each page's example. Those of the last two only do something.
 const MENUS = {
@@ -27,8 +27,8 @@ const SETTLE_MS = 5000;
 const ITEMS = ['menuitem', 'menuitemradio', 'menuitemcheckbox'];
 const CONTROLS = ['button', 'checkbox', 'combobox', 'link', 'option', 'radio', 'switch', 'tab', ...ITEMS];
 
-const work = looks.filter(look => !OTHERS.includes(look)).flatMap(look => Object.entries(MENUS)
-  .filter(([page, {example}]) => asked(page) && examplesOf(page, look).includes(example))
+const work = wanted.filter(look => !OTHERS.includes(look)).flatMap(look => Object.entries(MENUS)
+  .filter(([page, {example}]) => asked(page) && takes(look, page) && examplesOf(page, look).includes(example))
   .map(([page, menu]) => ({look, page, ...menu})));
 
 // The controls in the browser's accessibility tree, each with its role, its name and whether it is in a menu.

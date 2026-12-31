@@ -186,6 +186,16 @@ class Pick(unittest.TestCase):
             self.pick([(NEW, jobs), (OLD, self.all)], changed)
             self.assertEqual([len(self.docs), len(self.stint)], [3, 2] if runs_again else [0, 0])
 
+    def test_each_check_of_its_pages_has_a_part(self):
+        for system, parts in [('frosted', 3), ('gloss', 1)]:
+            self.pick([(NEW, self.all)], {NEW: [f'packages/{system}_ui/lib/src/a.dart']})
+            jobs = self.jobs['previews']
+            self.assertEqual([job['examples'] for job in jobs], [f'--looks {system} --share {part}/{parts}' for part in range(1, parts + 1)])
+            for check in ['pages', 'presets', 'neighbours']:
+                self.assertEqual([job[check] for job in jobs if check in job], [f'--looks {system}'], check)
+            # Nothing but its examples and Stint is left to the first of several.
+            self.assertEqual(len(jobs[0]), 2 if parts > 1 else 5)
+
     def test_what_every_page_is_made_from_brings_them_all_back(self):
         docs, stint = ci_pick.EXAMPLES + 2, ci_pick.STINT
         for file, jobs in {'site/study/stint_core/lib/a.dart': (docs, stint), 'site/tool/generate.dart': (docs, stint),

@@ -19,7 +19,7 @@
 // How to run it is in browser_check.mjs. The page called stint is Stint.
 import {countFrames, errorsOf, examplesOf, giveFinger, lookData, manifests, start} from './browser_check.mjs';
 
-const {args, asked, base, browser, each, end, fault, looks} = await start({
+const {args, asked, base, browser, each, end, fault, looks, takes, wanted} = await start({
   every: {type: 'boolean', default: false},
   presets: {type: 'boolean', default: false},
 });
@@ -33,11 +33,10 @@ const MOST_PROGRAMS = 60;
 const MOST_FILES = 60;
 
 // The page of each component moves on by a look whatever --share takes of them.
-const all = args.looks ? looks : Object.keys(lookData);
 const work = Object.keys(manifests).filter(asked).flatMap((page, i) => {
-  const here = [...all.slice(i % all.length), ...all.slice(0, i % all.length)].filter(look => examplesOf(page, look).length);
+  const here = [...wanted.slice(i % wanted.length), ...wanted.slice(0, i % wanted.length)].filter(look => examplesOf(page, look).length);
   return (args.every ? here : here.slice(0, 1)).map(look => ({look, page}));
-}).filter(({look}) => looks.includes(look));
+}).filter(({look, page}) => takes(look, page));
 if (asked('stint')) work.push(...looks.map(look => ({look, page: 'stint'})));
 if (asked('stint') && args.presets) {
   // One preset of every design system after the other.
