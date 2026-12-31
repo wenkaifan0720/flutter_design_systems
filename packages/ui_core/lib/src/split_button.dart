@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'anchored_overlay.dart';
 import 'localizations.dart';
 import 'menu_row.dart';
+import 'motion.dart' show RawMotion;
 import 'open_request.dart';
 import 'pressable.dart';
 
@@ -135,6 +136,8 @@ class RawSplitButton extends StatelessWidget {
     this.labelWidget,
     this.mouseCursor,
     this.onOpenChangeRequested,
+    this.motion,
+    this.closeMotion,
   });
 
   /// The name of the main button.
@@ -203,9 +206,18 @@ class RawSplitButton extends StatelessWidget {
   /// doesn't ask.
   final RawOpenChangeRequestCallback? onOpenChangeRequested;
 
+  /// How the menu opens and closes, as [RawPopover.motion]. [surfaceBuilder]
+  /// draws it with [RawPopoverInfo.animation].
+  final RawMotion? motion;
+
+  /// How the menu closes; null uses [motion].
+  final RawMotion? closeMotion;
+
   @override
   Widget build(BuildContext context) {
     return RawPopover(
+      motion: motion,
+      closeMotion: closeMotion,
       controller: controller,
       trigger: RawPopoverTrigger.manual,
       arrowKeyNavigation: true,
@@ -378,6 +390,16 @@ class RawSplitButton extends StatelessWidget {
         ObjectFlagProperty<RawOpenChangeRequestCallback>.has(
           'onOpenChangeRequested',
           onOpenChangeRequested,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>('motion', motion, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>(
+          'closeMotion',
+          closeMotion,
+          defaultValue: null,
         ),
       );
   }

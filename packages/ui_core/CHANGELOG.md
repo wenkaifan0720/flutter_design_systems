@@ -1,5 +1,13 @@
 ## 3.23.0
 
+### Added
+
+- `motion` and `closeMotion` on `RawSplitButton` and `RawMenuBar` say how the menu opens and closes.
+
+### Changed
+
+- The submenus of a `RawContextMenu` open and close with the `motion` of the menu. They had ui_core's own.
+
 ### Fixed
 
 - A `RawBoard` stays where it is when a column is added or removed. Everything jumped to the side.

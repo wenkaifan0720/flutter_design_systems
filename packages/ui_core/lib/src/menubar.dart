@@ -11,6 +11,7 @@ import 'anchored_overlay.dart';
 import 'internal/key_owner.dart';
 import 'internal/menu_items.dart';
 import 'localizations.dart';
+import 'motion.dart' show RawMotion;
 import 'pressable.dart';
 
 /// An item of a menu: a command, a submenu with [children], or a line between
@@ -154,7 +155,16 @@ class RawMenuBar extends StatefulWidget {
     this.semanticLabel,
     this.highlightFollowsPointer = true,
     this.mouseCursor,
+    this.motion,
+    this.closeMotion,
   });
+
+  /// How a menu opens and closes, and a submenu in it, as [RawPopover.motion].
+  /// [surfaceBuilder] draws it with [RawPopoverInfo.animation].
+  final RawMotion? motion;
+
+  /// How a menu closes; null uses [motion].
+  final RawMotion? closeMotion;
 
   /// The mouse cursor over the items; a [WidgetStateMouseCursor] can differ by
   /// state. Null uses the click cursor over items that can be selected.
@@ -222,6 +232,16 @@ class RawMenuBar extends StatefulWidget {
         DiagnosticsProperty<MouseCursor>(
           'mouseCursor',
           mouseCursor,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>('motion', motion, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>(
+          'closeMotion',
+          closeMotion,
           defaultValue: null,
         ),
       );
@@ -348,6 +368,8 @@ class _RawMenuBarState extends State<RawMenuBar> {
       includeSemantics: false,
       onKeyEvent: (node, event) => _barKey(i, node, event),
       child: RawPopover(
+        motion: widget.motion,
+        closeMotion: widget.closeMotion,
         controller: _menus[i],
         trigger: RawPopoverTrigger.manual,
         arrowKeyNavigation: true,
@@ -401,6 +423,8 @@ class _RawMenuBarState extends State<RawMenuBar> {
             mouseCursor: widget.mouseCursor,
             dividerBuilder: widget.dividerBuilder,
             highlightFollowsPointer: widget.highlightFollowsPointer,
+            motion: widget.motion,
+            closeMotion: widget.closeMotion,
           ),
         ),
       ),
