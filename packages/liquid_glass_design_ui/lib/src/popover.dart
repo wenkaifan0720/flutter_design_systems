@@ -27,6 +27,7 @@ import 'laws.dart';
 import 'motion.dart';
 import 'over_all.dart';
 import 'resize.dart';
+import 'return_presses.dart';
 import 'run.dart';
 import 'sizes.dart';
 import 'source.dart';
@@ -463,8 +464,15 @@ class _GlassPopoverState extends State<GlassPopover>
   }
 
   void _giveBack() {
-    final back = _back;
-    if (!mounted ||
+    final back = _back, now = FocusManager.instance.primaryFocus;
+    // With a Mac's sizes the click that closed it may have given the keyboard to what it landed on.
+    final taken =
+        now != null &&
+        now is! FocusScopeNode &&
+        now != _inside &&
+        !now.ancestors.contains(_inside);
+    if (taken ||
+        !mounted ||
         widget.open ||
         back == null ||
         back.hasFocus ||
@@ -653,7 +661,9 @@ class _GlassPopoverState extends State<GlassPopover>
                                 child: Center(
                                   widthFactor: 1,
                                   heightFactor: 1,
-                                  child: Builder(builder: widget.content),
+                                  child: ReturnPresses(
+                                    child: Builder(builder: widget.content),
+                                  ),
                                 ),
                               ),
                             ),

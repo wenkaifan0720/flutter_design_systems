@@ -9,10 +9,15 @@
   that button. It only closed the popover.
 - **With a Mac's sizes a click beside a `GlassSheet` leaves the sheet open**, as on a Mac, so give it a button that closes it. Escape and
   Command-Period still close it, and with `dismissible: true` a click beside it does as well.
+- **New: `GlassButton.isDefaultAction`.** Return presses that button wherever the keyboard is in its sheet or popover, also in a field of one
+  line, as the default button on a Mac and on an iPad with a keyboard. A field with an `onSubmitted` of its own keeps Return.
+- **In an alert with a field Return calls the field's `onSubmitted` before it presses the default answer**, and a `GlassNumberField` tells its
+  number. In a browser `onSubmitted` came after the answer, elsewhere not at all. In a field of several lines Return starts a line.
 - **With a Mac's sizes a field keeps the keyboard, as a Mac's does.** A click on an empty place took it away, and so did Return. Now Return
   chooses all the words of a field of one line, unless your `onSubmitted` goes on to something else. At such a click a `GlassNumberField` tells
   its number and a `GlassComboBox` closes its list. If a click beside a field is to end it in your app, put an `Actions` for
   `EditableTextTapOutsideIntent` above it.
+- **With a Mac's sizes a second Escape leaves a `GlassSearchField`**, after the first has cleared it.
 - **With a Mac's sizes a `GlassTagInput` goes on taking letters after its first tag.** The cursor blinked on, and what one typed went nowhere.
 - **A page scrolls at once when it is pulled beside an open menu or popover**, and the menu closes with that same pull, as on an iPhone. It took a
   tap to close it first. With an iPad's sizes a held part's menu does so too.

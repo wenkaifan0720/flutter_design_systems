@@ -36,6 +36,7 @@ import 'on_glass.dart';
 import 'over_all.dart';
 import 'passage.dart';
 import 'resize.dart';
+import 'return_presses.dart';
 import 'ring.dart';
 import 'run.dart';
 import 'sizes.dart';
@@ -1673,7 +1674,7 @@ class _GlassSheetState extends State<GlassSheet>
     Widget content, {
     required bool shown,
   }) {
-    content = PageOrder(child: content);
+    content = ReturnPresses(child: PageOrder(child: content));
     if (heights == null) return content;
     return FocusTraversalGroup(
       policy: OrderedTraversalPolicy(requestFocusCallback: rawFocusInView),

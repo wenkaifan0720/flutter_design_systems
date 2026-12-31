@@ -12,6 +12,7 @@ import 'field_error.dart';
 import 'fields.dart' show GlassTextField, GlassTextFieldStyle, fieldStyleOf;
 import 'glass.dart';
 import 'hover.dart' show presentsAsDesktop;
+import 'return_presses.dart';
 import 'sizes.dart';
 import 'suggestions.dart';
 import 'tones.dart';
@@ -255,22 +256,30 @@ class _Entry extends StatelessWidget {
                 room.maxWidth - beside - 8 - scaler.scale(desk ? 48 : 64),
               )
             : double.infinity;
-        final entry = GlassTextField(
-          controller: field.controller,
-          focusNode: field.focusNode,
-          onEditingComplete: field.submit,
-          hintText: hintText,
-          enabled: enabled,
-          fieldStyle: fieldStyle,
-          semanticLabel: semanticLabel,
-          brightness: brightness,
-          textInputAction: TextInputAction.done,
-          leading: tags.isEmpty
-              ? null
-              : ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: line),
-                  child: _Strip(spacing: desk ? 6 : 4, tags: tags),
-                ),
+        // Return takes the line that is marked, or makes a tag of the letters typed.
+        final entry = ListenableBuilder(
+          listenable: field.controller,
+          builder: (context, entry) => ReturnField(
+            keeps: field.isOpen || field.controller.text.isNotEmpty,
+            child: entry!,
+          ),
+          child: GlassTextField(
+            controller: field.controller,
+            focusNode: field.focusNode,
+            onEditingComplete: field.submit,
+            hintText: hintText,
+            enabled: enabled,
+            fieldStyle: fieldStyle,
+            semanticLabel: semanticLabel,
+            brightness: brightness,
+            textInputAction: TextInputAction.done,
+            leading: tags.isEmpty
+                ? null
+                : ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: line),
+                    child: _Strip(spacing: desk ? 6 : 4, tags: tags),
+                  ),
+          ),
         );
         final remove = removeLast;
         // Without a tag too: a field that is built anew under it loses the keyboard.

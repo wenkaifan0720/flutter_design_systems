@@ -67,6 +67,28 @@ void main() {
       trailing: [GlassToolbarSearch(onSubmitted: submitted)],
     ),
   };
+  testWidgets(
+    'a search is as high with words as without; Escape clears them and a second one leaves the field',
+    (t) async {
+      final told = <String>[];
+      await show(t, GlassSearchField(onChanged: told.add));
+      final field = find.byType(GlassSearchField);
+      final empty = t.getSize(field);
+      await click(t, t.getCenter(words));
+      expect(t.getSize(field), empty, reason: 'with the keyboard');
+      await t.enterText(words, 'Lisbon');
+      await t.pumpAndSettle();
+      expect(t.getSize(field), empty, reason: 'with words');
+      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      await t.pumpAndSettle();
+      expect(told, ['Lisbon', '']);
+      expect(typing(t), true, reason: 'the first Escape clears it');
+      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      await t.pumpAndSettle();
+      expect(typing(t), false, reason: 'the second one leaves it');
+    },
+  );
+
   for (final MapEntry(key: name, value: field) in fields.entries) {
     testWidgets('$name keeps the keyboard after a click beside it', (t) async {
       await show(t, field((_) {}));
