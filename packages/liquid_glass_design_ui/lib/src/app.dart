@@ -1076,7 +1076,7 @@ void markLargeTitle(ScrollController controller, bool on) =>
 /// A page that comes in from the trailing side over the one before, which moves back by .3 of the way and darkens a little; going back
 /// does the reverse, and a finger can take it back: from the leading edge over whatever lies there, and from anywhere on the page where nothing
 /// under the finger wants to go that way. As Apple's push and back swipe measure: the page comes on a critically damped spring of 21.7 a
-/// second; under a finger it follows one to one, and when the finger lets go it finishes past half way or when thrown (300 points a second),
+/// second; under a finger it follows one to one, and when the finger lets go it finishes from 200 points on (half of a phone) or when thrown (300 points a second),
 /// else it goes back, on a spring of 23 a second at .88 of critical damping that carries the finger's speed. The page beneath dims by .1 of the way and a soft shadow lies along the new page's edge. On its way the page has the
 /// screen's round corners where Flutter knows them, as on Android 12 and later. On an iPhone it doesn't: there the app gives them with
 /// [MediaQueryData.applyDisplayCornerRadii], and the README has the few lines that ask iOS for the radius. With Reduce Motion it
@@ -1359,11 +1359,13 @@ class GlassPageRoute<T> extends PageRoute<T> {
     super.dispose();
   }
 
-  void _dragEnd(double speed, double width) {
+  void _dragEnd(double speed, double width, {required bool lost}) {
     if (!_held) return;
     final c = controller!;
-    // Past half way, or thrown, it goes; else it comes back.
-    final go = speed > 300 || (speed > -300 && c.value < .5),
+    // Far enough, or thrown, it goes; else it comes back. On an iPhone 402 wide, Apple's page came back from 188 points, went or came back
+    // from 208 and went from 248 on; on an iPad 834 wide it came back from 137 and went from 191 on. So 200 points, half of a phone.
+    final far = (1 - c.value) * width > math.min(width / 2, 200),
+        go = !lost && (speed > 300 || (speed > -300 && far)),
         sim = SpringSimulation(_release, c.value, go ? 0 : 1, -speed / width);
     _letGo(go: go);
     if (go) {
@@ -1411,15 +1413,23 @@ class GlassPageRoute<T> extends PageRoute<T> {
   static bool _goesDown(double way, double speed) =>
       way + speed * _downwardsAhead > _downwards;
 
-  void _asideEnd(DragEndDetails drag, double side, double width) {
+  // A finger that is [lost], as where a browser takes it for its own way back, leaves the page where it was.
+  void _asideEnd(
+    DragEndDetails drag,
+    double side,
+    double width, {
+    required bool lost,
+  }) {
     final speed = drag.velocity.pixelsPerSecond;
-    if (!_shrinks) return _dragEnd(speed.dx * side, width);
+    if (!_shrinks) return _dragEnd(speed.dx * side, width, lost: lost);
     final way = _finger.dx - _down.dx + speed.dx * _asideAhead;
-    _shrunkEnd(speed, go: way * side > _aside);
+    _shrunkEnd(speed, go: !lost && way * side > _aside);
   }
 
-  void _pullEnd(Offset speed) =>
-      _shrunkEnd(speed, go: _goesDown(_finger.dy - _down.dy, speed.dy));
+  void _pullEnd(Offset speed, {required bool lost}) => _shrunkEnd(
+    speed,
+    go: !lost && _goesDown(_finger.dy - _down.dy, speed.dy),
+  );
 
   // The page that lies over this one, or lay over it and is leaving.
   Route<dynamic>? _over;
@@ -1516,7 +1526,7 @@ class GlassPageRoute<T> extends PageRoute<T> {
                 ..dragStartBehavior = DragStartBehavior.down
                 ..gestureSettings = settings
                 ..onUpdate = ((d) => _dragUpdate(d, side, width))
-                ..onEnd = ((d) => _asideEnd(d, side, width)),
+                ..onEnd = ((d) => _asideEnd(d, side, width, lost: drag.lost)),
             ),
             _PullDown: GestureRecognizerFactoryWithHandlers<_PullDown>(
               () => _PullDown(
@@ -1528,7 +1538,8 @@ class GlassPageRoute<T> extends PageRoute<T> {
                 ..dragStartBehavior = DragStartBehavior.down
                 ..gestureSettings = settings
                 ..onUpdate = _pullUpdate
-                ..onEnd = ((d) => _pullEnd(d.velocity.pixelsPerSecond)),
+                ..onEnd = ((d) =>
+                    _pullEnd(d.velocity.pixelsPerSecond, lost: drag.lost)),
             ),
           },
           child: page,
@@ -1563,7 +1574,7 @@ class GlassPageRoute<T> extends PageRoute<T> {
                   _finger = d.globalPosition;
                   _dragUpdate(d, side, width, late: 12);
                 })
-                ..onEnd = ((d) => _asideEnd(d, side, width)),
+                ..onEnd = ((d) => _asideEnd(d, side, width, lost: drag.lost)),
             ),
           },
           child: page,
@@ -1613,7 +1624,8 @@ class GlassPageRoute<T> extends PageRoute<T> {
                         _finger = d.globalPosition;
                         _dragUpdate(d, side, width);
                       })
-                      ..onEnd = ((d) => _asideEnd(d, side, width)),
+                      ..onEnd = ((d) =>
+                          _asideEnd(d, side, width, lost: drag.lost)),
                   ),
                 },
               );
@@ -1963,7 +1975,18 @@ class _ScreenCorners extends CustomClipper<RRect> {
 }
 
 // A drag that starts only where the page may go.
-class _BackSwipe extends HorizontalDragGestureRecognizer {
+// Knows a finger that was taken away from one that was lifted.
+mixin _Losable on OneSequenceGestureRecognizer {
+  bool lost = false;
+
+  @override
+  void handleEvent(PointerEvent event) {
+    lost = event is PointerCancelEvent;
+    super.handleEvent(event);
+  }
+}
+
+class _BackSwipe extends HorizontalDragGestureRecognizer with _Losable {
   _BackSwipe(this._allowed, {super.supportedDevices, super.debugOwner});
 
   final ValueGetter<bool> _allowed;
@@ -1987,7 +2010,7 @@ class _BackSwipe extends HorizontalDragGestureRecognizer {
       _allowed() && super.isPointerAllowed(event);
 }
 
-class _PullDown extends VerticalDragGestureRecognizer {
+class _PullDown extends VerticalDragGestureRecognizer with _Losable {
   _PullDown(this._allowed, {super.supportedDevices, super.debugOwner});
 
   final ValueGetter<bool> _allowed;

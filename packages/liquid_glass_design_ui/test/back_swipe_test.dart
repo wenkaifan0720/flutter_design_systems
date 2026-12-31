@@ -11,6 +11,7 @@ void main() {
     WidgetTester t,
     WidgetBuilder page, {
     Set<PointerDeviceKind>? drags,
+    TextDirection way = TextDirection.ltr,
   }) async {
     t.view
       ..devicePixelRatio = 1
@@ -20,12 +21,15 @@ void main() {
     await t.pumpWidget(
       GlassApp(
         navigatorKey: navigator,
-        builder: drags == null
-            ? null
-            : (context, page) => ScrollConfiguration(
-                behavior: const ScrollBehavior().copyWith(dragDevices: drags),
-                child: page!,
-              ),
+        builder: (context, page) => Directionality(
+          textDirection: way,
+          child: drags == null
+              ? page!
+              : ScrollConfiguration(
+                  behavior: const ScrollBehavior().copyWith(dragDevices: drags),
+                  child: page!,
+                ),
+        ),
         home: const GlassScope(child: Text('First')),
       ),
     );
@@ -263,6 +267,16 @@ void main() {
       expect(find.text('First'), findsOneWidget);
     });
 
+    testWidgets('on an iPad too it goes from 200 points on', (t) async {
+      await push(t, list);
+      t.view.physicalSize = const Size(834, 1210);
+      await t.pumpAndSettle();
+      await pull(t, const Offset(300, 420), 160);
+      expect(find.text('First'), findsNothing);
+      await pull(t, const Offset(300, 420), 240);
+      expect(find.text('First'), findsOneWidget);
+    });
+
     testWidgets('it goes when it is thrown', (t) async {
       await push(t, list);
       await t.pumpAndSettle();
@@ -320,17 +334,63 @@ void main() {
     });
 
     testWidgets('right to left it goes the other way', (t) async {
+      await push(t, list, way: TextDirection.rtl);
+      await t.pumpAndSettle();
+      await pull(t, const Offset(100, 420), 260);
+      expect(find.text('First'), findsNothing);
+      await pull(t, const Offset(300, 420), -260);
+      expect(find.text('First'), findsOneWidget);
+    });
+
+    testWidgets('what scrolls sideways under the finger keeps it', (t) async {
+      final aside = ScrollController(initialScrollOffset: 400);
+      addTearDown(aside.dispose);
       await push(
         t,
-        (context) => Directionality(
-          textDirection: TextDirection.rtl,
-          child: list(context),
+        (context) => ListView(
+          children: [
+            SizedBox(
+              height: 100,
+              child: ListView(
+                controller: aside,
+                scrollDirection: Axis.horizontal,
+                children: [
+                  for (var i = 0; i < 20; i++)
+                    SizedBox(width: 100, child: Text('Tile $i')),
+                ],
+              ),
+            ),
+          ],
         ),
       );
       await t.pumpAndSettle();
-      // The page's own way is the app's: left to right here.
-      await pull(t, const Offset(120, 420), 230);
-      expect(find.text('First'), findsOneWidget);
+      await pull(t, const Offset(120, 50), 240);
+      expect(find.text('First'), findsNothing);
+      expect(aside.offset, lessThan(200));
+      // At its start too it is the list's, which gives there.
+      aside.jumpTo(0);
+      await t.pump();
+      await pull(t, const Offset(120, 50), 240);
+      expect(find.text('First'), findsNothing);
+      expect(aside.offset, 0);
+    });
+
+    testWidgets('a finger that is taken away, as by a browser, leaves it', (
+      t,
+    ) async {
+      await push(t, list);
+      await t.pumpAndSettle();
+      for (final x in [4.0, 100.0]) {
+        final finger = await t.startGesture(Offset(x, 420));
+        for (var i = 0; i < 12; i++) {
+          await finger.moveBy(const Offset(22, 0));
+          await t.pump(const Duration(milliseconds: 16));
+        }
+        await finger.cancel();
+        await t.pumpAndSettle();
+        expect(find.text('First'), findsNothing, reason: 'from $x');
+        expect(t.getTopLeft(find.text('Row 3')).dx, 0);
+      }
     });
   });
 }
