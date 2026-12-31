@@ -22,6 +22,11 @@
 - `DesignFieldSemanticsCheck` also checks date and time fields: a screen reader must reach the day, the month, the year
   and the calendar button one by one.
 
+### Fixed
+
+- `DesignBlurCheck`, `DesignEdgeShapeCheck`, `testRoundEnds` and `shaderScreens` leave no layer behind of a widget that
+  adds one while it paints. A test that looks for leaks failed there.
+
 ## 2.13.0
 
 ### Added
