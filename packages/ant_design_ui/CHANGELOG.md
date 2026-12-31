@@ -13,6 +13,8 @@
   behind `extra`.
 - A `sideColor` alone in the style of an `AntSlideToConfirm` or an `AntSegmented` colours its border. Only `side` did.
 - The `iconColor` in an `AntSpin`'s style colours the spinner. It had no effect.
+- The lists of `AntAutoComplete`, `AntMultiSelect` and `AntMentions` close with the movement of Ant Design's select.
+  They were gone at once.
 
 ## 1.3.0
 

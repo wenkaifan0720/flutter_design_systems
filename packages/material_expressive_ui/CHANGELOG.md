@@ -28,6 +28,8 @@
 - In `ExpressiveDatePicker` and `ExpressiveDateRangePicker` you typed the month first in every language, so a German
   04.05. became the 5th of April. Now a date is typed as the app's language writes it: TT.MM.JJJJ in German, DD/MM/YYYY
   in British English.
+- The menu of an `ExpressiveSplitButton` opens and closes with the movement of an `ExpressiveMenu`. It came and went at
+  once.
 
 ## 5.7.0
 

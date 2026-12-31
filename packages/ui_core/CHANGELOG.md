@@ -15,6 +15,10 @@
   your own class extends `RawWidgetsLocalizations`, they are in English until you override them.
 - `RawTranslations` finds a text in the app's language in a table of your own, and puts names and numbers into it. Use
   it for texts of a design system that `RawWidgetsLocalizations` doesn't have.
+- `motion` and `closeMotion` on `RawCombobox`, `RawTagInput` and `RawMentions` open and close the list with a movement.
+  Draw it in `surfaceBuilder` with `RawCombobox.animationOf`, or with `RawMentions.placeOf`. Without them the list
+  opens and closes at once, as before.
+- `motion` and `closeMotion` on `RawSplitButton` and `RawMenuBar` say how the menu opens and closes.
 
 ### Changed
 
@@ -24,6 +28,7 @@
   is a button, or has a handle, they were on an element without a name.
 - The actions of a `RawSwipeActions` are on the row's button when there is nothing else in the row, also when the button is
   in a `Stack` or a `Row`.
+- The submenus of a `RawContextMenu` open and close with the `motion` of the menu. They had ui_core's own.
 
 ### Fixed
 
@@ -47,6 +52,8 @@
   While the field kept the focus, only typing and the arrow keys did.
 - In Arabic, Hebrew, Persian and Urdu a name in Latin letters took the punctuation at its end to the other side, as
   "plan (2).pdf" in "Remove plan (2).pdf". Now it stays with the name. So does that of an Arabic name in English.
+- A `RawPopover` that closes is gone as soon as nothing more of its movement can be seen. It stood there for up to a
+  sixth of a second longer.
 
 ## 3.23.0
 

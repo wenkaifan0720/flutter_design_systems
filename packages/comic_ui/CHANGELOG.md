@@ -24,6 +24,8 @@
 - `ComicAreaChart` and `ComicBarChart` have a `style`, as `ComicLineChart` has.
 - A `ComicButton` with `isDestructiveAction` takes the theme's `buttonStyle`, as every button with an outline does. It
   took `filledButtonStyle`.
+- A dialog, a toast, and a sheet in the middle of a wide window, are gone as soon as their movement ends. They stood
+  there for up to a sixth of a second longer.
 
 ## 5.12.0
 

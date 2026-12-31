@@ -14,6 +14,7 @@
 - A screen reader reads the `semanticsLabel` of a `Text` that you give to a widget. It read the text on the screen.
 - In a `PolariscopeToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it.
   Before, it left the toolbar.
+- A dialog and a command palette are gone as soon as they have moved away. They stood still for a moment first.
 
 ## 5.9.0
 

@@ -15,6 +15,8 @@
   field does. They were 4 px further in, or 6 with a mouse.
 - In a `CyberdeckButtonGroup` the keyboard reaches the button after a search field, a slider or a segmented control:
   Tab goes on to it. Before, it left the toolbar.
+- Menus, selects, popovers, hover cards, date pickers and split buttons are gone as soon as you close them. They stood
+  there for a quarter of a second.
 
 ## 5.12.0
 

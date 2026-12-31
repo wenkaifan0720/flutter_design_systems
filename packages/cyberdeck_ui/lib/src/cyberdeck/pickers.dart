@@ -451,6 +451,7 @@ class CyberdeckDatePicker extends StatelessWidget {
     final shownLabel = label ?? (labelText == null ? null : Text(labelText!));
     final formatted = value == null ? null : words.formatMediumDate(value!);
     final picker = RawPopover(
+      motion: RawMotion.none,
       semanticLabel: named,
       // The month takes the side that holds it whole, above the field near
       // the screen's foot; where neither does (a phone on its side), the
@@ -754,6 +755,7 @@ class CyberdeckDateRangePicker extends StatelessWidget {
         : '${date(value!.start)} – ${date(end)}';
     final beside = namedRanges.isEmpty ? 0.0 : CyberdeckNamedRanges.room;
     final picker = RawPopover(
+      motion: RawMotion.none,
       semanticLabel: named,
       // The month takes the side that holds it whole, above the field near
       // the screen's foot; where neither does (a phone on its side), the

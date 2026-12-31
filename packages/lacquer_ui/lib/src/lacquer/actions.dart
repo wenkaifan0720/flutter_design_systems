@@ -579,6 +579,10 @@ class LacquerSplitButton extends StatelessWidget {
         Directionality.of(context),
       ),
       child: RawSplitButton(
+        motion: RawMotion.spring(
+          dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+          stiffness: LacquerMotion.of(context).panelSpring.stiffness,
+        ),
         label: lacquerTextOf(label) ?? '',
         onPressed: onPressed,
         actions: actions,
@@ -695,11 +699,15 @@ class LacquerSplitButton extends StatelessWidget {
               states.contains(WidgetState.focused) ||
               states.contains(WidgetState.hovered),
         ),
-        surfaceBuilder: (context, info, items) => LacquerMenuPanel(
-          child: IntrinsicWidth(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: items,
+        surfaceBuilder: (context, info, items) => LacquerMenuReveal(
+          animation: info.animation,
+          below: info.side != RawPopoverSide.above,
+          child: LacquerMenuPanel(
+            child: IntrinsicWidth(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: items,
+              ),
             ),
           ),
         ),

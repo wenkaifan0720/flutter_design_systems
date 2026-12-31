@@ -9,10 +9,12 @@ import 'package:flutter/widgets.dart';
 import 'anchored_overlay.dart' show RawPopoverSide, RawPopoverTapRegion;
 import 'internal/focus_leaving.dart';
 import 'internal/focus_visible.dart';
+import 'internal/list_going.dart';
 import 'internal/list_side.dart';
 import 'internal/option_list.dart';
 import 'internal/flutter_portal.dart';
 import 'localizations.dart' show RawWidgetsLocalizations;
+import 'motion.dart' show RawMotion;
 import 'select.dart' show RawSelectOpenPlace;
 
 // A search's view while a search that found nothing closes the list: no
@@ -202,6 +204,8 @@ class RawCombobox<T extends Object> extends StatefulWidget {
     this.debounceDuration,
     this.loadingBuilder,
     this.errorBuilder,
+    this.motion,
+    this.closeMotion,
   }) : assert(optionsMaxHeight > 0),
        assert(
          pointerOpenPlace != RawSelectOpenPlace.none,
@@ -302,11 +306,26 @@ class RawCombobox<T extends Object> extends StatefulWidget {
   /// [FlutterError.reportError].
   final RawSearchErrorBuilder? errorBuilder;
 
+  /// How the list opens and closes; null shows and hides it at once.
+  ///
+  /// [surfaceBuilder] draws the movement, with [RawCombobox.animationOf]. The
+  /// field has the focus and the chosen option as soon as the list begins to
+  /// close, and what still shows of the list takes no press and no key.
+  final RawMotion? motion;
+
+  /// How the list closes; null uses [motion].
+  final RawMotion? closeMotion;
+
   /// Whether the list round [context] is above or below its field, in a
   /// combobox or a tag input. Null outside a list, and with
   /// [OptionsViewOpenDirection.mostSpace].
   static RawPopoverSide? sideOf(BuildContext context) =>
       RawListSideScope.maybeOf(context);
+
+  /// How far the list round [context] is open, from 0 to 1, in a combobox or a
+  /// tag input with a [motion]. Always 1 without one.
+  static Animation<double> animationOf(BuildContext context) =>
+      RawListGoing.animationOf(context) ?? kAlwaysCompleteAnimation;
 
   @override
   State<RawCombobox<T>> createState() => _RawComboboxState<T>();
@@ -429,6 +448,16 @@ class RawCombobox<T extends Object> extends StatefulWidget {
         ObjectFlagProperty<RawSearchErrorBuilder>.has(
           'errorBuilder',
           errorBuilder,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>('motion', motion, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>(
+          'closeMotion',
+          closeMotion,
+          defaultValue: null,
         ),
       );
   }
@@ -597,9 +626,12 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
     select(RawPick(option));
   }
 
+  RawOptionsSurfaceBuilder? get _surfaceBuilder =>
+      rawListSurface(widget.surfaceBuilder, motion: widget.motion);
+
   @override
   Widget build(BuildContext context) {
-    return FlutterPortal(
+    final field = FlutterPortal(
       child: RawAutocomplete<Object>(
         textEditingController: _controller,
         focusNode: _focus,
@@ -673,31 +705,42 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
         },
       ),
     );
+    return rawListMoved(
+      field,
+      motion: widget.motion,
+      closeMotion: widget.closeMotion,
+      side: _side,
+      surfaceBuilder: widget.surfaceBuilder,
+    );
   }
+
+  // The side of the field the list is on; null where it takes the one with the
+  // most space.
+  RawPopoverSide? get _side => switch (rawListDirection(
+    widget.optionsViewOpenDirection,
+    flipped: _flipped,
+  )) {
+    OptionsViewOpenDirection.up => RawPopoverSide.above,
+    OptionsViewOpenDirection.down => RawPopoverSide.below,
+    OptionsViewOpenDirection.mostSpace => null,
+  };
 
   // The list, on the side it asks for unless that side can't hold it. A pick
   // in it is a press in a popover the field is in, which stays open.
   Widget _onItsSide(WidgetBuilder list) {
-    final asked = widget.optionsViewOpenDirection;
-    if (asked == OptionsViewOpenDirection.mostSpace) {
-      return RawPopoverTapRegion(child: Builder(builder: list));
-    }
-    final opensUp =
-        rawListDirection(asked, flipped: _flipped) ==
-        OptionsViewOpenDirection.up;
+    final view = RawListPlace(child: Builder(builder: list));
+    final onSide = _side;
+    if (onSide == null) return RawPopoverTapRegion(child: view);
     final side = RawListSide(
       field: context,
-      asked: asked,
-      opensUp: opensUp,
+      asked: widget.optionsViewOpenDirection,
+      opensUp: onSide == RawPopoverSide.above,
       onFlip: (flipped) {
         if (mounted && flipped != _flipped) {
           setState(() => _flipped = flipped);
         }
       },
-      child: RawListSideScope(
-        side: opensUp ? RawPopoverSide.above : RawPopoverSide.below,
-        child: Builder(builder: list),
-      ),
+      child: RawListSideScope(side: onSide, child: view),
     );
     return RawPopoverTapRegion(child: side);
   }
@@ -711,7 +754,7 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
     final pending = _run.loading || _run.dropped;
     final loading = widget.loadingBuilder;
     if (pending && loading != null) {
-      return rawSearchLoading(context, loading, widget.surfaceBuilder);
+      return rawSearchLoading(context, loading, _surfaceBuilder);
     }
     final error = _run.error;
     final failed = widget.errorBuilder;
@@ -722,7 +765,7 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
         stackTrace: _run.stackTrace,
         retry: _run.retry,
         builder: failed,
-        surfaceBuilder: widget.surfaceBuilder,
+        surfaceBuilder: _surfaceBuilder,
       );
     }
     final options = error != null && !pending
@@ -756,7 +799,7 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
         liveRegion: true,
         child: widget.emptyBuilder!(context),
       );
-      return widget.surfaceBuilder?.call(context, said) ?? said;
+      return _surfaceBuilder?.call(context, said) ?? said;
     }
     final shown = _shown(options);
     return RawOptionList<T>(
@@ -774,7 +817,7 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
           _edited || widget.pointerOpenPlace == RawSelectOpenPlace.chosen,
       displayStringForOption: widget.displayStringForOption,
       optionBuilder: widget.optionBuilder,
-      surfaceBuilder: widget.surfaceBuilder,
+      surfaceBuilder: _surfaceBuilder,
       maxHeight: widget.optionsMaxHeight,
       padding: widget.optionsPadding,
       semanticLabel: widget.semanticLabel,

@@ -14,6 +14,7 @@
 - A heading keeps the `semanticsLabel` of its `Text`.
 - In a `CivicToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab goes
   on to it. Before, it left the toolbar.
+- A dialog is gone as soon as you close it, as it opens. It stood there for almost half a second.
 
 ## 5.10.0
 

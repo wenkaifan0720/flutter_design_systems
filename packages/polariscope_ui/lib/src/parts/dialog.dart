@@ -148,7 +148,7 @@ Future<T?> showPolariscopeDialog<T>({
   final reduce = rawReduceMotionOf(context);
   final dressed = polariscopeRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
-    RawModalDialogRoute<T>(
+    PolariscopeModalRoute<T>(
       isAlert: isAlert,
       semanticLabel: semanticLabel,
       barrierDismissible: barrierDismissible,

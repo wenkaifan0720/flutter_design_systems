@@ -13,6 +13,8 @@
 - A `WeFieldButton` uses the background, border, corners, shadows and `iconSize` in its style. It left them out.
 - The `textStyle` in the style of a `WeCheckbox`, a `WeRadio` or a `WeSwitch` reaches its label in a row of a list too.
   Only the colour did.
+- In a wide window an action sheet fades out when it closes. It was gone at once.
+- On a phone the whole page of a command palette fades in and out. Only its text did.
 
 ## 1.1.0
 

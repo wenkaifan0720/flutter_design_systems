@@ -14,6 +14,8 @@
 - A screen reader says whether a `PixelIconButton` with `isSelected` is on.
 - In a `PixelToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before, it
   left the toolbar.
+- When a dialog or a command palette closes, the bar at the end stands as long as every other step. It stood more than
+  twice as long.
 
 ## 5.8.0
 

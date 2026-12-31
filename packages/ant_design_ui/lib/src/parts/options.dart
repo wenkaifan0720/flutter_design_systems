@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../surface/surface.dart';
 import '../theme/metrics.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -90,25 +89,21 @@ class AntOptionsPiece extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 4),
-    child: TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: rawReduceMotionOf(context) ? Duration.zero : antMid,
-      curve: Curves.easeOutCirc,
-      builder: (context, t, piece) => Opacity(
-        opacity: t,
-        child: Transform.scale(
-          scaleY: 0.8 + 0.2 * t,
-          alignment: Alignment.topCenter,
-          child: piece,
+  Widget build(BuildContext context) {
+    // Of a list of mentions, else of a combobox or a tag input.
+    final place = RawMentions.placeOf(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: AntUnrolling.from(
+        animation: place?.animation ?? RawCombobox.animationOf(context),
+        side:
+            place?.side ?? RawCombobox.sideOf(context) ?? RawPopoverSide.below,
+        child: AntFloating(
+          layers: [style, AntTheme.of(context).dropdownStyle],
+          padding: const EdgeInsets.all(4),
+          child: child,
         ),
       ),
-      child: AntFloating(
-        layers: [style, AntTheme.of(context).dropdownStyle],
-        padding: const EdgeInsets.all(4),
-        child: child,
-      ),
-    ),
-  );
+    );
+  }
 }

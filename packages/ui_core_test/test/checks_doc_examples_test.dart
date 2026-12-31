@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/action_sheet.dart';
 import 'package:ui_core_test/avatar_group.dart';
+import 'package:ui_core_test/closing.dart';
 import 'package:ui_core_test/drawn.dart';
 import 'package:ui_core_test/escape.dart';
 import 'package:ui_core_test/even_gaps.dart';
@@ -1113,6 +1114,20 @@ void _selectKeys() {
   );
 }
 
+/// The closing library's example.
+void _closing() {
+  testClosing(
+    app: (home) => PlannerApp(home: home),
+    parts: {
+      'a select': () => PlannerSelect(
+        options: const ['Hall', 'Garden'],
+        value: 'Hall',
+        onChanged: (_) {},
+      ),
+    },
+  );
+}
+
 /// The escape library's example.
 void _escape() {
   testEscapeCloses(
@@ -1870,6 +1885,7 @@ void main() {
     expect(_menuSheet, isNotNull);
     expect(_selectBesideCombobox, isNotNull);
     expect(_selectKeys, isNotNull);
+    expect(_closing, isNotNull);
     expect(_escape, isNotNull);
     expect(_typedLetters, isNotNull);
     expect(_sliderKeys, isNotNull);

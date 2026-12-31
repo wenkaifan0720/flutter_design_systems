@@ -22,6 +22,8 @@
   that are, for a page of your own.
 - `testTextsTranslated` in the same library: every text of a design system's `…Localizations` has a translation, and
   its own table has each of them in all 30 languages of ui_core, with the same placeholders.
+- `closing.dart` with `testClosing` checks that a menu, a popover or a dialog that opens with a movement also closes with
+  one, and that it doesn't stand still before it goes. It needs ui_core 3.24.0.
 
 ### Changed
 

@@ -40,6 +40,7 @@ import '../strings.dart';
 import '../theme.dart';
 import 'overlays.dart' show ExpressiveBackHandle;
 import '../parts/child_widgets.dart';
+import '../parts/entering.dart';
 
 /// The kinds of split buttons.
 enum ExpressiveSplitButtonKind {
@@ -1258,8 +1259,21 @@ class ExpressiveSplitButton extends StatefulWidget {
   }
 }
 
-class _ExpressiveSplitButtonState extends State<ExpressiveSplitButton> {
+class _ExpressiveSplitButtonState extends State<ExpressiveSplitButton>
+    with TickerProviderStateMixin {
   final OverlayPortalController _portal = OverlayPortalController();
+  // The menu fades and scales as that of an ExpressiveMenu does, and it is
+  // there until it has faded out.
+  late final AnimationController _alpha = AnimationController.unbounded(
+    vsync: this,
+  );
+  late final AnimationController _scale = AnimationController.unbounded(
+    vsync: this,
+    value: ExpressiveMenuBehavior.closedScale,
+  );
+  bool? _stands;
+  bool _shown = false;
+  int _openings = 0;
   final GlobalKey _pairKey = GlobalKey(debugLabel: 'ExpressiveSplitButton');
   // The menu closes on a back, and under a route pushed over the button's
   // (or the focus leaving that route).
@@ -1288,7 +1302,53 @@ class _ExpressiveSplitButtonState extends State<ExpressiveSplitButton> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // One that starts open is there at once.
+    if (_stands == null && _menuIsOpen) {
+      _stands = _shown = true;
+      _alpha.value = _scale.value = 1;
+    }
+  }
+
+  @override
+  void didUpdateWidget(ExpressiveSplitButton old) {
+    super.didUpdateWidget(old);
+    _move();
+  }
+
+  bool get _menuIsOpen => _open && widget.enabled && widget.menu != null;
+
+  // Opens or closes the menu, once that has changed.
+  void _move() {
+    final open = _menuIsOpen;
+    if (open == (_stands ?? false)) return;
+    _stands = open;
+    if (open) {
+      _shown = true;
+      _openings++;
+    }
+    final motion = ExpressiveMotion.of(context);
+    _scale.springTo(
+      open ? 1 : ExpressiveMenuBehavior.closedScale,
+      motion.spring(ExpressiveMenuBehavior.openScaleMotion),
+    );
+    _alpha
+        .springTo(
+          open ? 1 : 0,
+          motion.spring(ExpressiveMenuBehavior.openAlphaMotion),
+        )
+        .whenCompleteOrCancel(() {
+          if (mounted && _stands == false && _shown) {
+            setState(() => _shown = false);
+          }
+        });
+  }
+
+  @override
   void dispose() {
+    _alpha.dispose();
+    _scale.dispose();
     _back.dispose();
     _trailing.dispose();
     _menuScope.dispose();
@@ -1308,6 +1368,7 @@ class _ExpressiveSplitButtonState extends State<ExpressiveSplitButton> {
     if (!open) _back.release();
     setState(() {
       if (widget.menuOpen == null) _ownOpen = open;
+      _move();
     });
     widget.onMenuOpenChanged?.call(open);
   }
@@ -1392,10 +1453,14 @@ class _ExpressiveSplitButtonState extends State<ExpressiveSplitButton> {
       controller: _portal,
       overlayChildBuilder: (context) {
         final menu = widget.menu;
-        if (!open || menu == null) return const SizedBox.shrink();
+        if (!_shown || menu == null) return const SizedBox.shrink();
         final anchor = _anchorIn(context);
         if (anchor == null) return const SizedBox.shrink();
         return _MenuLayer(
+          key: ValueKey(_openings),
+          alpha: _alpha,
+          scale: _scale,
+          closing: !open,
           anchor: anchor,
           onDismiss: _close,
           scope: _menuScope,
@@ -1462,12 +1527,22 @@ List<FocusNode> _menuRows(FocusScopeNode scope) =>
 /// outside closes it.
 class _MenuLayer extends StatefulWidget {
   const _MenuLayer({
+    super.key,
+    required this.alpha,
+    required this.scale,
+    required this.closing,
     required this.anchor,
     required this.onDismiss,
     required this.scope,
     required this.focusFirst,
     required this.child,
   });
+
+  /// How opaque it is, and how large.
+  final Animation<double> alpha, scale;
+
+  /// Whether it is closing: nothing in it can be pressed or has the focus then.
+  final bool closing;
 
   /// Where the button is.
   final Rect anchor;
@@ -1558,7 +1633,15 @@ class _MenuLayerState extends State<_MenuLayer> {
   }
 
   @override
-  Widget build(BuildContext context) => Stack(
+  Widget build(BuildContext context) => IgnorePointer(
+    ignoring: widget.closing,
+    child: ExcludeSemantics(
+      excluding: widget.closing,
+      child: ExcludeFocus(excluding: widget.closing, child: _layer(context)),
+    ),
+  );
+
+  Widget _layer(BuildContext context) => Stack(
     children: <Widget>[
       Positioned.fill(
         child: GestureDetector(
@@ -1570,23 +1653,30 @@ class _MenuLayerState extends State<_MenuLayer> {
       Positioned.fill(
         child: CustomSingleChildLayout(
           delegate: _MenuPlacement(widget.anchor, Directionality.of(context)),
-          child: MouseRegion(
-            // Not a finger's hover: the web sends one as a finger lifts, and no
-            // exit follows it.
-            onHover: (event) {
-              if (event.kind != PointerDeviceKind.touch) {
-                _pointer = event.position;
-              }
-            },
-            child: Focus(
-              canRequestFocus: false,
-              skipTraversal: true,
-              includeSemantics: false,
-              onKeyEvent: _onKey,
-              child: FocusScope(
-                node: widget.scope,
-                autofocus: true,
-                child: widget.child,
+          child: _GrownFromButton(
+            anchor: widget.anchor,
+            scale: widget.scale,
+            child: FadeTransition(
+              opacity: widget.alpha,
+              child: MouseRegion(
+                // Not a finger's hover: the web sends one as a finger lifts,
+                // and no exit follows it.
+                onHover: (event) {
+                  if (event.kind != PointerDeviceKind.touch) {
+                    _pointer = event.position;
+                  }
+                },
+                child: Focus(
+                  canRequestFocus: false,
+                  skipTraversal: true,
+                  includeSemantics: false,
+                  onKeyEvent: _onKey,
+                  child: FocusScope(
+                    node: widget.scope,
+                    autofocus: true,
+                    child: widget.child,
+                  ),
+                ),
               ),
             ),
           ),
@@ -1594,6 +1684,99 @@ class _MenuLayerState extends State<_MenuLayer> {
       ),
     ],
   );
+}
+
+/// Scales the menu from the side of the button that it is on.
+class _GrownFromButton extends SingleChildRenderObjectWidget {
+  const _GrownFromButton({
+    required this.anchor,
+    required this.scale,
+    required super.child,
+  });
+
+  final Rect anchor;
+  final Animation<double> scale;
+
+  @override
+  _RenderGrownFromButton createRenderObject(BuildContext context) =>
+      _RenderGrownFromButton(anchor, scale);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderGrownFromButton renderObject,
+  ) => renderObject
+    ..anchor = anchor
+    ..scale = scale;
+}
+
+class _RenderGrownFromButton extends RenderProxyBox {
+  _RenderGrownFromButton(this._anchor, this._scale);
+
+  Rect _anchor;
+  set anchor(Rect value) {
+    if (value == _anchor) return;
+    _anchor = value;
+    _scaled();
+  }
+
+  Animation<double> _scale;
+  set scale(Animation<double> value) {
+    if (value == _scale) return;
+    if (attached) _scale.removeListener(_scaled);
+    _scale = value;
+    if (attached) _scale.addListener(_scaled);
+    _scaled();
+  }
+
+  void _scaled() {
+    markNeedsPaint();
+    markNeedsSemanticsUpdate();
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _scale.addListener(_scaled);
+  }
+
+  @override
+  void detach() {
+    _scale.removeListener(_scaled);
+    super.detach();
+  }
+
+  Matrix4 get _transform {
+    // Its place in the window, as its layout has set it.
+    final place = (parentData! as BoxParentData).offset;
+    final origin = expressiveMenuOrigin(_anchor, place & size);
+    return Matrix4.translationValues(origin.dx, origin.dy, 0)
+      ..scaleByDouble(_scale.value, _scale.value, 1, 1)
+      ..translateByDouble(-origin.dx, -origin.dy, 0, 1);
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      layer = context.pushTransform(
+        needsCompositing,
+        offset,
+        _transform,
+        super.paint,
+        oldLayer: layer as TransformLayer?,
+      );
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      result.addWithPaintTransform(
+        transform: _transform,
+        position: position,
+        hitTest: (result, position) =>
+            super.hitTestChildren(result, position: position),
+      );
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) =>
+      transform.multiply(_transform);
 }
 
 class _MenuPlacement extends SingleChildLayoutDelegate {

@@ -20,6 +20,8 @@
   showed only while the file drop was disabled or had an error.
 - A `LacquerSelect` and a `LacquerListTile` use the `backgroundColor` and `foregroundColor` in their style and in the
   theme's. They had no effect.
+- The menu of a `LacquerSplitButton` opens and closes with the movement of a `LacquerMenu`. It opened at once, and stood
+  there for a quarter of a second when you closed it.
 
 ## 5.11.0
 

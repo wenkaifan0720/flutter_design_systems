@@ -15,6 +15,8 @@
 
 - The text in a `GlossInputGroup` starts and ends 16 px from the edge, like the text in a `GlossTextField`. It was 12.
 - The text after an icon in a `GlossInputGroup` starts where it does in a `GlossTextField`. It was 4 px further in.
+- The menu of a `GlossSplitButton` opens and closes with the movement of a `GlossMenu`. It opened at once, and stood
+  there for a quarter of a second when you closed it.
 
 ## 5.9.0
 

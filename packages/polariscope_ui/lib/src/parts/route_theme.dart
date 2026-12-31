@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../theme/theme.dart';
 
@@ -18,6 +19,46 @@ Widget Function(Widget child) polariscopeRouteTheme(
     to: navigator.context,
   );
   return (child) => themes.wrap(_RouteDefaults(child: child));
+}
+
+/// A dialog or a command palette, gone once nothing of its way out can be seen
+/// any more.
+///
+/// The plate is never drawn translucent: until the spring had ended, it would
+/// stand there whole.
+class PolariscopeModalRoute<T> extends RawModalDialogRoute<T> {
+  /// A route that [builder] draws.
+  PolariscopeModalRoute({
+    required super.builder,
+    super.isAlert,
+    super.semanticLabel,
+    super.barrierDismissible,
+    super.barrierColor,
+  });
+
+  @override
+  Simulation createSimulation({required bool forward}) {
+    final way = super.createSimulation(forward: forward);
+    return forward ? way : _Gone(way);
+  }
+}
+
+class _Gone extends Simulation {
+  _Gone(this.way) : super(tolerance: way.tolerance);
+
+  final Simulation way;
+
+  // Of its way, a twenty-fifth of its height: under half a pixel on a phone.
+  static const double _left = .015;
+
+  @override
+  double x(double time) => way.x(time);
+
+  @override
+  double dx(double time) => way.dx(time);
+
+  @override
+  bool isDone(double time) => way.x(time) <= _left || way.isDone(time);
 }
 
 // The look's own text and icons. The page's come with its themes, in the colours
