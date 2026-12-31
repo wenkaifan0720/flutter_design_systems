@@ -32,6 +32,8 @@ import 'src/internal/opened.dart';
 /// [app] puts a home page in the design system's app. [controls] are the controls with their names, such as radio
 /// buttons and segments. A click may change nothing else in them. Leave out text fields: they show their focus after a
 /// click too.
+///
+/// `carbon_ui` has no such test: Carbon's own stylesheet draws the ring with `:focus`, after a click too.
 void testClickHidesFocus({
   required Widget Function(Widget home) app,
   required Map<String, ValueGetter<Widget>> controls,
