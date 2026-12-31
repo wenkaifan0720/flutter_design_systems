@@ -290,6 +290,15 @@ class UnfoldMotion extends Passage {
     notifyListeners();
   }
 
+  /// On its way back, the glass that it goes into has changed: it lies at [from] now and is laid out in this [size].
+  void home(Rect from, Size size) {
+    if (_asked) return;
+    _from = from;
+    sourceSize = size;
+    if (!_open && _ticker.isActive && !_calm) _head();
+    notifyListeners();
+  }
+
   @override
   void put(Rect at) {
     _to = at;
@@ -802,6 +811,9 @@ class GlassUnfold extends StatefulWidget {
        past = null,
        side = null,
        from = null,
+       tint = null,
+       fade = null,
+       onGone = null,
        round = null,
        back = 1;
 
@@ -848,6 +860,9 @@ class GlassUnfold extends StatefulWidget {
        past = null,
        side = null,
        from = null,
+       tint = null,
+       fade = null,
+       onGone = null,
        round = null,
        back = 1;
 
@@ -861,6 +876,9 @@ class GlassUnfold extends StatefulWidget {
     this.shape = const GlassShape.capsule(),
     this.openShape = const GlassShape.rounded(34),
     this.brightness,
+    this.tint,
+    this.fade,
+    this.onGone,
     this.touch = const GlassTouch(),
     this.margin = 14,
     this.semanticLabel,
@@ -913,10 +931,11 @@ class GlassUnfold extends StatefulWidget {
         open = (e.state as _GlassUnfoldState)._busy;
         if (open) return;
       }
-      e.visitChildElements(visit);
+      e.visitChildren(visit);
     }
 
-    context.visitChildElements(visit);
+    // Not visitChildElements, which can't be asked while widgets are built.
+    (context as Element).visitChildren(visit);
     return open;
   }
 
@@ -992,6 +1011,18 @@ class GlassUnfold extends StatefulWidget {
   /// of this widget itself, as with [bare], and [child] isn't shown.
   @internal
   final ValueGetter<SourceBox?>? from;
+
+  /// What the glass that is always there is dyed with, and the open glass on its way back into it.
+  @internal
+  final Color? tint;
+
+  /// See [tint].
+  @internal
+  final GlassFade? fade;
+
+  /// Hears when the open glass has gone back, or is gone.
+  @internal
+  final VoidCallback? onGone;
 
   /// Put round all that is drawn over the page, for as long as there is any of it.
   @internal
@@ -1258,16 +1289,31 @@ class _GlassUnfoldState extends State<GlassUnfold>
       _motion
         ..sourceSize = now.size
         ..fold(moves, to: placeOf(now, context).shift(-_inset));
+      _aim();
     }
   }
+
+  // What was chosen may have put something else in the button's place, as Select in a bar's menu puts Done there. That is laid out only
+  // now.
+  void _aim() => SchedulerBinding.instance.addPostFrameCallback((_) {
+    final now = _ownBox;
+    if (!mounted || widget.open || !_away || _lent != null) return;
+    if (now == null || !now.hasSize || now.size == _motion.sourceSize) return;
+    _motion.home(placeOf(now, context).shift(-_inset), now.size);
+  });
 
   RenderBox? get _ownBox =>
       _place.currentContext?.findRenderObject() as RenderBox?;
 
-  // What it goes back into, while it does.
-  RenderBox? get _goesInto => widget.open || !_away
-      ? null
-      : _lent ?? (widget.from == null ? _ownBox : null);
+  // What it goes back into, while it does; but not yet where that has just become another one (see [_aim]).
+  RenderBox? get _goesInto {
+    if (widget.open || !_away) return null;
+    if (_lent != null || widget.from != null) return _lent;
+    final own = _ownBox;
+    return own != null && own.hasSize && own.size != _motion.sourceSize
+        ? null
+        : own;
+  }
 
   void _moved() {
     _pulled.anchor = _motion.anchor;
@@ -1295,6 +1341,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
   void _ends() {
     _lend(null);
     if (_away) setState(() => _away = false);
+    widget.onGone?.call();
     SchedulerBinding.instance.addPostFrameCallback(
       (_) => mounted && !widget.open && _menu.isOpen ? _menu.close() : null,
     );
@@ -1720,7 +1767,14 @@ class _GlassUnfoldState extends State<GlassUnfold>
   late GlassShape _shape;
 
   Widget _build(BuildContext context) {
-    final look = lookOf(context, widget.kind, widget.brightness),
+    final look = lookOf(
+          context,
+          widget.kind,
+          widget.brightness,
+          widget.tint,
+          null,
+          widget.fade,
+        ),
         dpr = MediaQuery.devicePixelRatioOf(context),
         moves = Moves.of(context),
         before = _look,
@@ -1733,7 +1787,15 @@ class _GlassUnfoldState extends State<GlassUnfold>
       )).go(before, look, still: moves == Moves.none);
     }
     // Unfolded, it is a large pane, a menu's (see GlassPanel).
-    final pane = lookOf(context, widget.kind, widget.brightness, null, .75),
+    final back = !widget.open,
+        pane = lookOf(
+          context,
+          widget.kind,
+          widget.brightness,
+          back ? widget.tint : null,
+          .75,
+          back ? widget.fade : null,
+        ),
         paneBefore = _paneLook;
     _paneLook = pane;
     if (paneBefore != null && paneBefore != pane) {
@@ -1796,6 +1858,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
         if (_away) {
           _motion.fold(Moves.none);
           setState(() => _away = false);
+          widget.onGone?.call();
         }
       },
       overlayBuilder: (_, info) => OverScreen(

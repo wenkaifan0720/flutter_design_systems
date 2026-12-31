@@ -4,6 +4,8 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 // ignore: implementation_imports
 import 'package:liquid_glass_design_ui/src/bar_flight.dart'
     show BarFlight, BarPiece;
+// ignore: implementation_imports
+import 'package:liquid_glass_design_ui/src/glass.dart' show GlassPane;
 import 'package:ui_core/ui_core.dart'
     show RawMotionMode, RawMotionScope, RawPlatformScope;
 
@@ -467,6 +469,74 @@ void main() {
       expect(t.takeException(), isNull);
     },
   );
+
+  for (final (name, foot, together) in [
+    ('at the top', false, true),
+    ('of one group of two', false, false),
+    ('at the foot', true, true),
+  ]) {
+    testWidgets('a menu whose row changes the bar folds into Done: $name', (
+      t,
+    ) async {
+      var choosing = false;
+      final more = GlassBarItem.menu(
+        icon: const Text('…'),
+        semanticLabel: 'More',
+        menu: [
+          GlassMenuItem(
+            label: 'Select',
+            onPressed: () => set(() => choosing = true),
+          ),
+          GlassMenuItem(label: 'Newest first', onPressed: () {}),
+        ],
+      );
+      List<Widget> groups() => [
+        if (choosing)
+          group(['Done'])
+        else if (together)
+          GlassButtonGroup(items: [item('Add'), more])
+        else ...[
+          group(['Add']),
+          GlassButtonGroup(items: [more]),
+        ],
+      ];
+      await open(
+        t,
+        trailing: () => foot ? const [] : groups(),
+        foot: foot ? () => [const GlassBarSpacer(), ...groups()] : null,
+      );
+      await t.tap(find.text('…'));
+      await t.pumpAndSettle();
+      final pane = find
+          .ancestor(
+            of: find.text('Newest first'),
+            matching: find.byType(GlassPane),
+          )
+          .first;
+      var last = t.getRect(pane);
+      await t.tap(find.text('Select'));
+      await t.pump();
+      final done = groupOf(t, 'Done');
+      // It is as it was, and from there it goes, with no jump, into the middle of Done.
+      expect(t.getRect(pane), rectMoreOrLessEquals(last, epsilon: 1));
+      var frames = 0;
+      while (find.text('Newest first').evaluate().isNotEmpty) {
+        final now = t.getRect(pane);
+        expect((now.center - last.center).distance, lessThan(40));
+        last = now;
+        frames++;
+        await t.pump(beat);
+      }
+      expect(frames, greaterThan(15));
+      expect((last.center - done.center).distance, lessThan(3));
+      await t.pumpAndSettle();
+      expect(groupOf(t, 'Done'), done);
+      await t.tap(find.text('Done'));
+      expect(pressed, ['Done']);
+      expect(t.takeException(), isNull);
+      await t.pumpAndSettle();
+    });
+  }
 
   testWidgets('a sheet over the page stays over what changes in its bar', (
     t,

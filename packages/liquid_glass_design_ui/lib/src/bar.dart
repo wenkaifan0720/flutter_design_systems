@@ -697,6 +697,9 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
   );
   (bool, bool)? _wrapped;
 
+  // What its menu is, or was as long as that folds back: the glass goes on into what has taken the place of the button that opened it.
+  (List<GlassMenuItem>, String?)? _menu;
+
   // Whether it has got or lost its colour in this build.
   bool _dyes = false;
 
@@ -821,8 +824,15 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
     // Where the buttons don't all fit, those that go are rows of the group's own menu, or of a ··· menu at its end: on its glass, or in a
     // toolbar along the bottom of a phone or tablet on a circle of its own beside it, as on iOS.
     final host = items.where((item) => item.menu != null).firstOrNull,
+            // The one that it had until now is still out, or on its way back.
+            keeps =
+            host == null &&
+            widget.shown &&
+            (_wrapped?.$1 ?? false) &&
+            GlassUnfold.anyOpenIn(context),
         apart =
             host == null &&
+            !keeps &&
             place == GlassBarPlace.bottom &&
             !GlassSizes.isDesktopOf(context),
         rows = [
@@ -952,12 +962,14 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
             : controlFade(context, tint, strongest ? ink : null);
     // With a menu the glass is the menu's: the button asks it to open, and the whole group grows into the menu and goes back into it.
     Widget group;
-    final wrapped =
-        widget.shown &&
-        (host != null ||
-            more != null &&
-                !apart &&
-                (overflow.isNotEmpty || _folded.isNotEmpty));
+    final has =
+            widget.shown &&
+            (host != null ||
+                more != null &&
+                    !apart &&
+                    (overflow.isNotEmpty || _folded.isNotEmpty)),
+        wrapped = has || keeps;
+    if (has) _menu = (rows, (host ?? more)!.semanticLabel);
     // Where a menu comes round the glass or goes, the buttons are built anew: the one that has the focus takes it again.
     final glass = (wrapped, shared);
     if (_wrapped != null && _wrapped != glass) {
@@ -970,12 +982,16 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
     if (wrapped) {
       group = GlassMenu.internal(
         glass: !shared && glassy,
-        items: rows,
+        items: _menu!.$1,
         kind: widget.kind,
         brightness: widget.brightness,
-        semanticLabel: (host ?? more)!.semanticLabel,
+        semanticLabel: _menu!.$2,
         button: false,
         underAsker: true,
+        tint: dye,
+        fade: fade,
+        // One that it had until now goes with it.
+        onGone: has ? null : () => mounted ? setState(() {}) : null,
         child: row,
       );
     } else if (shared || !glassy && dye == null) {
@@ -2791,17 +2807,25 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     });
   }
 
-  static Widget _row(BuildContext context, List<Widget> children) => _flowsHeld(
+  // Each keeps its state by its place from the [end] where more come and go before it.
+  static Widget _row(
+    BuildContext context,
+    List<Widget> children, {
+    bool end = false,
+  }) => _flowsHeld(
     context,
     Row(
       mainAxisSize: MainAxisSize.min,
       spacing: _betweenIn(context),
       children: [
         // A group whose buttons may go into a menu has the room the others leave.
-        for (final child in children)
-          _folds(child)
-              ? Flexible(child: BesideGlass(child: child))
-              : BesideGlass(child: child),
+        for (final (i, child) in children.indexed)
+          Flexible(
+            // Not a bare number, which an app may use itself.
+            key: ValueKey(('group', end ? children.length - i : i)),
+            flex: _folds(child) ? 1 : 0,
+            child: BesideGlass(child: child),
+          ),
       ],
     ),
   );
@@ -3073,8 +3097,14 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                   end: BarEnd.trailing,
                                   shown: shown,
                                   child: beyond > 0
-                                      ? _Lift(child: _row(context, trailing))
-                                      : _row(context, trailing),
+                                      ? _Lift(
+                                          child: _row(
+                                            context,
+                                            trailing,
+                                            end: true,
+                                          ),
+                                        )
+                                      : _row(context, trailing, end: true),
                                 ),
                               ),
                           ],

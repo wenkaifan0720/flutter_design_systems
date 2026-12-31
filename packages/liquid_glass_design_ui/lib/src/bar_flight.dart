@@ -11,6 +11,7 @@ import 'group.dart';
 import 'lists.dart' show GlassBadge;
 import 'motion.dart';
 import 'run.dart';
+import 'unfold.dart' show GlassUnfold;
 import 'warm_up.dart';
 import 'soft.dart';
 
@@ -121,7 +122,11 @@ class BarPage {
   void _changes(BarEnd? end) {
     final before = _before, nav = navigator();
     if (end == null || nav == null || !nav.mounted) return;
-    if (before == null || before.ends.contains(end)) return;
+    if (before == null ||
+        before.ends.contains(end) ||
+        before.menus.contains(end)) {
+      return;
+    }
     if (BarFlight.of(nav)._rest(this, before, end)) before.ends.add(end);
   }
 
@@ -190,11 +195,19 @@ class _Before {
           if (title.widget.shown)
             if (page._at(title) case final at?)
               title: at.shift(Offset(title._off.value, 0)),
+      },
+      menus = {
+        for (final piece in page._pieces)
+          if (piece._slot case final slot? when slot.shown)
+            if (GlassUnfold.anyOpenIn(piece.context)) slot.end,
       };
 
   final Set<_BarPieceState> all;
   final Map<_Place, (_BarPieceState, Rect, BarPiece, List<_Mark>)> placed;
   final Map<_BarTitleState, Rect> titles;
+
+  // Where a menu is out of a group, or folds back into it: its glass goes on into what stands there now.
+  final Set<BarEnd> menus;
 
   // Where something is changing.
   final ends = <BarEnd>{};
@@ -206,6 +219,7 @@ class _Before {
     BarEnd end,
     Map<_Place, (_BarPieceState, Rect)> now,
   ) {
+    if (menus.contains(end)) return false;
     final stood = {
           for (final MapEntry(key: place, value: (piece, _, was, _))
               in placed.entries)
