@@ -1,5 +1,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPaintsNothing;
 
 import 'change.dart';
 import 'run.dart';
@@ -44,7 +45,7 @@ class Strength extends SingleChildRenderObjectWidget {
       renderObject.strength = strength;
 }
 
-class _RenderStrength extends RenderProxyBox {
+class _RenderStrength extends RenderProxyBox implements RawPaintsNothing {
   _RenderStrength(this._strength);
 
   double _strength;

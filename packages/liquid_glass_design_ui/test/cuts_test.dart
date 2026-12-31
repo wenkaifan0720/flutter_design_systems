@@ -388,6 +388,104 @@ void main() {
     expect(cut, greaterThan(2));
   });
 
+  // A label may paint more than its words. Beside it the same, drawn by what holds nothing: that the lens has always seen.
+  final swatches = <String, (Widget, Widget)>{
+    'on a colour': (
+      const SizedBox(
+        width: 84,
+        height: 20,
+        child: ColoredBox(
+          color: Color(0xFF30B0C7),
+          child: Center(child: Text('i', style: TextStyle(fontSize: 9))),
+        ),
+      ),
+      const SizedBox(
+        width: 84,
+        height: 20,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned.fill(child: ColoredBox(color: Color(0xFF30B0C7))),
+            Text('i', style: TextStyle(fontSize: 9)),
+          ],
+        ),
+      ),
+    ),
+    'with a shadow': (
+      const DecoratedBox(
+        decoration: BoxDecoration(
+          boxShadow: [BoxShadow(color: Color(0xFFFF2D55), spreadRadius: 9)],
+        ),
+        child: SizedBox(width: 24, height: 6),
+      ),
+      const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 3, vertical: 3),
+        child: SizedBox(
+          width: 18,
+          height: 0,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                left: -12,
+                right: -12,
+                top: -12,
+                bottom: -12,
+                child: ColoredBox(color: Color(0xFFFF2D55)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  };
+  for (final MapEntry(key: name, value: (label, same)) in swatches.entries) {
+    for (final web in const [false, true]) {
+      testWidgets(
+        'cuts: a label $name is cut as a whole, ${web ? 'in a '
+                  'browser' : 'in an app'}',
+        (t) async {
+          if (web) browser();
+          final shown = <List<List<int>>>[];
+          for (final what in [label, same]) {
+            Widget page(int value) => stage(
+              SizedBox(
+                width: 330,
+                child: RepaintBoundary(
+                  key: const ValueKey('it'),
+                  child: GlassSegmentedControl<int>(
+                    value: value,
+                    semanticLabel: 'Span',
+                    onChanged: (_) {},
+                    children: {0: what, 1: what, 2: what},
+                  ),
+                ),
+              ),
+            );
+            await t.pumpWidget(const SizedBox());
+            await t.pumpWidget(page(0));
+            await t.pumpAndSettle();
+            await t.pumpWidget(page(2));
+            final frames = <List<int>>[];
+            for (var i = 0; i < 24; i++) {
+              await t.pump(const Duration(milliseconds: 16));
+              frames.add(await pixelsOf(t, find.byKey(const ValueKey('it'))));
+            }
+            shown.add(frames);
+          }
+          for (var i = 0; i < 24; i++) {
+            final a = shown[0][i], b = shown[1][i];
+            var many = 0;
+            for (var k = 0; k < a.length; k++) {
+              if ((a[k] - b[k]).abs() > 24) many++;
+            }
+            expect(many, lessThan(40), reason: 'frame $i');
+          }
+        },
+      );
+    }
+  }
+
   testWidgets('cuts: a badge on the chosen tab asks for none', (t) async {
     await t.pumpWidget(
       stage(
