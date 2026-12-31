@@ -19,17 +19,10 @@ import 'type_to_find.dart' show RawTypedLetters;
 ///
 /// Put each row in a [RawListSelectionItem]. Tab reaches the list once, at the
 /// row that is chosen. Up and Down choose the row above or below and bring it
-/// into view, also in a list that builds its rows as they come into view. A
-/// typed letter goes to a row that starts with it ([labelOf]). With
-/// [arrowsSelect] off these keys, Home and End only move, and Space or Enter
-/// chooses.
+/// into view, also one that isn't built yet.
 ///
-/// With [multiple], Shift and an arrow or a click chooses all rows from the
-/// first one to there; Cmd and a click, on Windows and Linux Ctrl, adds a row
-/// or takes it away; Cmd+A or Ctrl+A chooses all.
-///
-/// On macOS and iOS Option with an arrow goes to the first or the last row, and
-/// Home and End scroll without choosing.
+/// Home and End go to the first and the last row. On macOS and iOS Option with
+/// an arrow does, and Home and End scroll without choosing.
 ///
 /// ```dart
 /// RawListSelection<String>(
@@ -80,6 +73,10 @@ class RawListSelection<T extends Object> extends StatefulWidget {
   final ValueChanged<Set<T>>? onChanged;
 
   /// Whether several rows can be chosen.
+  ///
+  /// Shift and an arrow or a click chooses all rows from the first one to
+  /// there. Cmd and a click, on Windows and Linux Ctrl, adds a row or takes it
+  /// away. Cmd+A or Ctrl+A chooses all.
   final bool multiple;
 
   /// Whether the arrow keys and letters choose the row that they go to. When

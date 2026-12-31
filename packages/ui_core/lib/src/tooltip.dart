@@ -362,10 +362,8 @@ class _RenderTooltipSemantics extends RenderMergeSemantics {
 /// screen, clear of the on-screen keyboard and of a [RawPopoverPadding].
 ///
 /// Set `ignorePointer` to true on a [RawTooltip] with nothing to press in it.
-/// The tooltip still stays while the mouse is on it, if a
-/// [RawTooltipFocusTrigger] is round the control. A click, the wheel and the
-/// hover go to what is under the tooltip, such as the next button of a column,
-/// whose own tooltip then takes its place.
+/// A click, the wheel and the hover then go to what is under it. It still stays
+/// while the mouse is on it, with a [RawTooltipFocusTrigger] round the control.
 ///
 /// ```dart
 /// RawTooltipPlacement(
