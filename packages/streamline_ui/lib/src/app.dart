@@ -427,9 +427,6 @@ class _InkLoader extends StatefulWidget {
 class _InkLoaderState extends State<_InkLoader> {
   late bool _ready = InkProgram.isReady;
 
-  // Whether the next frame is the first with the program.
-  bool _first = false;
-
   @override
   void initState() {
     super.initState();
@@ -440,18 +437,13 @@ class _InkLoaderState extends State<_InkLoader> {
   Future<void> _load() async {
     final binding = RendererBinding.instance..deferFirstFrame();
     await InkProgram.load();
-    if (mounted) {
-      setState(() => _ready = _first = true);
-      binding.addPostFrameCallback((_) {
-        if (mounted) setState(() => _first = false);
-      });
-    }
+    if (mounted) setState(() => _ready = true);
     binding.allowFirstFrame();
   }
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    foregroundPainter: _first ? const _Drained() : null,
+  Widget build(BuildContext context) => RawDrawAhead(
+    windowPieces: const [_drained],
     child: Opacity(
       opacity: _ready ? 1 : 0,
       alwaysIncludeSemantics: true,
@@ -459,6 +451,8 @@ class _InkLoaderState extends State<_InkLoader> {
     ),
   );
 }
+
+Widget _drained(BuildContext context) => const CustomPaint(painter: _Drained());
 
 /// Draws a dot too faint to see, in the colours of a disabled component. The
 /// renderer needs a shader for them, which is then ready before a date picker
