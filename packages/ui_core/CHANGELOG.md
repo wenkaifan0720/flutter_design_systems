@@ -2,6 +2,9 @@
 
 ### Added
 
+- `RawMenuRoute` lets Tab leave a menu that you show with a route of your own: it closes the menu and goes on to the
+  control after the button that opened it, and Shift+Tab goes back to that button. The menus of a `RawPopover` do this
+  already.
 - In a `RawPopover` with `arrowKeyNavigation` a typed letter goes to the next item that starts with it, and letters typed
   quickly spell the start of an item. `typeToFind: false` turns it off.
 - `RawTypeToFind` does the same in a menu or a list of your own, and `RawTypedLetters` finds the row in a list of labels.

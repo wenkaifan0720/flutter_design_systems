@@ -7,6 +7,8 @@
 
 ### Changed
 
+- Tab closes an open `NeumorphicSelect` or a menu of `showNeumorphicMenu` and goes on to the next control, and Shift+Tab
+  goes back to the button that opened it. Tab went round in the menu before.
 - All texts of Neumorphism are now in the 30 languages of ui_core, such as "Drop files here", "Forecast" and "4 nights".
   Some of them were in English in every language. An app needs nothing but `RawWidgetsLocalizations.delegates`, and
   texts you give yourself still come first. It needs ui_core 3.24.0.

@@ -229,8 +229,9 @@ Future<void> showMinimalMenu(
 }) async {
   if (items.isEmpty) return;
   final fromKeys = minimalOpenedByKeys();
-  final chosen = await MinimalMenu.popover<int>(
+  final chosen = await minimalPopover<int>(
     context,
+    isMenu: true,
     anchor: anchor,
     semanticLabel: semanticLabel ?? MinimalLocalizations.of(context).actions,
     // Never narrower than what opened it: a list from a select's value or
@@ -538,8 +539,8 @@ abstract final class _MenuMetrics {
 }
 
 /// [MinimalMenu.popover]. With [isWhole] the card may cover its control when
-/// neither side has enough room. [opener] is where the control stands that opens
-/// it; [context] when null.
+/// neither side has enough room. With [isMenu] Tab closes it. [opener] is where
+/// the control stands that opens it; [context] when null.
 Future<T?> minimalPopover<T>(
   BuildContext context, {
   required Rect anchor,
@@ -548,6 +549,7 @@ Future<T?> minimalPopover<T>(
   double width = _MenuMetrics.width,
   MinimalStyle? style,
   bool isWhole = false,
+  bool isMenu = false,
   BuildContext? opener,
 }) {
   final navigator = Navigator.of(context, rootNavigator: true);
@@ -574,6 +576,7 @@ Future<T?> minimalPopover<T>(
           builder: builder,
           style: style,
           isWhole: isWhole,
+          tabCloses: isMenu,
         ),
       ),
     ),
@@ -622,7 +625,7 @@ FocusNode? _openerAt(BuildContext context) {
   return takes(around) ? around : null;
 }
 
-class _PopoverRoute<T> extends PopupRoute<T> {
+class _PopoverRoute<T> extends PopupRoute<T> with RawMenuRoute<T> {
   _PopoverRoute({
     required this.anchor,
     required this.label,
@@ -633,6 +636,7 @@ class _PopoverRoute<T> extends PopupRoute<T> {
     required this.builder,
     this.style,
     this.isWhole = false,
+    this.tabCloses = false,
   });
 
   final Rect anchor;
@@ -646,6 +650,10 @@ class _PopoverRoute<T> extends PopupRoute<T> {
   final WidgetBuilder builder;
   final MinimalStyle? style;
   final bool isWhole;
+
+  // For a menu; in another card Tab moves on.
+  @override
+  final bool tabCloses;
 
   @override
   Color? get barrierColor => null;

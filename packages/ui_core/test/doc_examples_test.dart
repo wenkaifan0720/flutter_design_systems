@@ -767,6 +767,7 @@ final Map<String, DocExample> _examples = {
     transitionsBuilder: const FadeUpwardsPageTransitionsBuilder(),
     builder: (context) => const Text('Recipe'),
   ),
+  'RawMenuRoute': (context) => PlannerMenuRoute<void>(const Text('Sort')),
   'RawPageRouteTimes': (context) =>
       NotesPageRoute<void>(builder: (context) => const Text('Recipe')),
   'RawRoutePresentation': (context) => Builder(
@@ -2655,6 +2656,31 @@ class _Paints extends CustomPainter {
 
   @override
   bool shouldRepaint(_Paints old) => old.draw != draw;
+}
+
+class PlannerMenuRoute<T> extends PopupRoute<T> with RawMenuRoute<T> {
+  PlannerMenuRoute(this.menu);
+
+  final Widget menu;
+
+  @override
+  Color? get barrierColor => null;
+
+  @override
+  bool get barrierDismissible => true;
+
+  @override
+  String get barrierLabel => 'Close the menu';
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 120);
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => Center(child: menu);
 }
 
 class NotesPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {

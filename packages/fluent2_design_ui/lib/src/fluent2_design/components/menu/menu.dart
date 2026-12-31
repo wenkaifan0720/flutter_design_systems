@@ -650,7 +650,7 @@ class Fluent2MenuRowSurface extends StatelessWidget {
 }
 
 /// The route of a menu.
-class _MenuRoute<T> extends PopupRoute<T> {
+class _MenuRoute<T> extends PopupRoute<T> with RawMenuRoute<T> {
   _MenuRoute({
     required this.anchor,
     required this.align,

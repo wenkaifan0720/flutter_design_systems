@@ -94,7 +94,8 @@ class _WordsDelegate extends LocalizationsDelegate<ComicLocalizations> {
   bool shouldReload(_WordsDelegate old) => !identical(words, old.words);
 }
 
-class _ComicRoute<T> extends PopupRoute<T> with ComicScreenedRoute<T> {
+class _ComicRoute<T> extends PopupRoute<T>
+    with ComicScreenedRoute<T>, RawMenuRoute<T> {
   _ComicRoute({
     required this.carried,
     required this.builder,
@@ -114,6 +115,11 @@ class _ComicRoute<T> extends PopupRoute<T> with ComicScreenedRoute<T> {
   /// Whether it comes from the side, at the full height of the window.
   final bool drawer;
   final String closeLabel;
+
+  // Tab stays in a drawer.
+  @override
+  bool get tabCloses => !drawer;
+
   @override
   bool get barrierDismissible => dismissible;
   @override
@@ -1093,17 +1099,12 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
       _quiet = false;
     }
     // A quiet menu's first key lights the item the keys stand on (the chosen one, or the first), or the last going
-    // up (Up, End, Shift+Tab), and takes nothing: Enter, Space and Tab light it too, so nothing unseen is ever taken
-    // and Tab never passes over a row it never showed. After that, Tab moves the focus as Flutter's traversal does.
+    // up (Up, End), and takes nothing: Enter and Space light it too, so nothing unseen is ever taken.
     final wasQuiet = _quiet;
     if (_quiet) {
-      final tab = key == LogicalKeyboardKey.tab;
       final up =
-          key == LogicalKeyboardKey.arrowUp ||
-          key == LogicalKeyboardKey.end ||
-          (tab && HardwareKeyboard.instance.isShiftPressed);
+          key == LogicalKeyboardKey.arrowUp || key == LogicalKeyboardKey.end;
       if (up ||
-          tab ||
           key == LogicalKeyboardKey.arrowDown ||
           key == LogicalKeyboardKey.home ||
           key == LogicalKeyboardKey.enter ||
