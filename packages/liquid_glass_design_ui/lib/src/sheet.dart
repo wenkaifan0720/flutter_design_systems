@@ -1066,6 +1066,7 @@ class GlassSheet extends StatefulWidget {
        onHeightChanged = null,
        undimmedUpTo = null,
        dismissible = true,
+       _asked = null,
        grabber = null,
        grouped = false;
 
