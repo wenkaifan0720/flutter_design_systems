@@ -1,4 +1,4 @@
-/// The keys that open a select.
+/// A select that opens from the keyboard.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -7,16 +7,16 @@ import 'package:flutter/widgets.dart';
 
 import 'type_to_find.dart' show RawTypedLetters;
 
-/// The keys that open the list of a select of your own.
+/// Opens the list of a select of your own from the keyboard.
 ///
 /// On the closed select Down, Up and Alt with Down open the list. A letter
 /// opens it, too, and goes to the first option that starts with it. While the
 /// list is open, Alt with Up chooses the option that has the focus and closes
-/// the list. These are the keys of a select in the ARIA practices.
+/// the list. A select in the ARIA practices does the same.
 ///
-/// Enter and Space are the button's in [child], and the keys in the open list
-/// are the list's: a `RawPopover` with `arrowKeyNavigation` has them, and
-/// `RawTypeToFind` adds the letters elsewhere. `RawSelect` has it all.
+/// Enter and Space stay with the button in [child]. In the open list a
+/// `RawPopover` with `arrowKeyNavigation` takes the arrow keys and the letters,
+/// and `RawTypeToFind` the letters elsewhere. `RawSelect` has it all.
 ///
 /// ```dart
 /// RawPopover(
@@ -35,7 +35,7 @@ import 'type_to_find.dart' show RawTypedLetters;
 ///
 /// {@category Forms & fields}
 class RawSelectKeys extends StatefulWidget {
-  /// Opens a list with the keys pressed in [child].
+  /// Opens a list from the keyboard while the focus is in [child].
   const RawSelectKeys({
     super.key,
     required this.isOpen,

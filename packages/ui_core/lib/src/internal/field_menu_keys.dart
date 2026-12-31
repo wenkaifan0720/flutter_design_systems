@@ -1,4 +1,4 @@
-/// The keys for the menu of a text field. Not exported.
+/// The keyboard in the menu of a text field. Not exported.
 library;
 
 import 'package:flutter/rendering.dart';
@@ -222,13 +222,13 @@ class FieldMenu extends StatefulWidget {
   /// Puts the buttons in [child] in the reach of [keys].
   const FieldMenu({super.key, required this.keys, required this.child});
 
-  /// The keys.
+  /// What the keyboard does in the menu.
   final FieldMenuKeys keys;
 
   /// The menu.
   final Widget child;
 
-  /// The keys of the menu round [context], or null.
+  /// The [keys] of the menu round [context], or null.
   static FieldMenuKeys? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_FieldMenuScope>()?.keys;
 
@@ -254,7 +254,7 @@ class _FieldMenuState extends State<FieldMenu> {
       _FieldMenuScope(keys: widget.keys, child: widget.child);
 }
 
-/// Takes the buttons in [child] out of the reach of the keys while it is
+/// Takes the buttons in [child] out of the reach of the keyboard while it is
 /// [hidden], as on another page of the menu.
 class FieldMenuPart extends StatelessWidget {
   /// Takes the buttons in [child] in or out.
