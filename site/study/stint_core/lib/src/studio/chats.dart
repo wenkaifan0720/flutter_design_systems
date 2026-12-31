@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -414,19 +416,29 @@ class _NewChatState extends State<NewChat> {
 
   void _send(String text) {
     if (text.trim().isEmpty) return;
-    // A name in the text says whom it is for, too.
+    // A name in the text says whom it is for, too. A look may have emptied the
+    // field by now.
+    final low = text.toLowerCase(), crew = context.host.crew;
     final named = [
-      for (final mention in field.mentions)
-        if (mention.value case final String who) who,
+      for (final id in everybodyElse)
+        if (low.contains('@${crew.shortName(id)}'.toLowerCase())) id,
     ];
     final members = to.isEmpty ? named : to;
     if (members.isEmpty) {
       setState(() => missing = true);
+      // Nothing is lost: the look empties the field, before or after this.
+      scheduleMicrotask(() {
+        if (!mounted || field.text.isNotEmpty) return;
+        field.value = TextEditingValue(
+          text: text,
+          selection: TextSelection.collapsed(offset: text.length),
+        );
+      });
       return;
     }
     // The chat takes this page's place, and its field with it.
     field.clear();
-    context.host.crew.chatWith(members, text: text);
+    crew.chatWith(members, text: text);
   }
 
   @override

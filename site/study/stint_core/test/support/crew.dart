@@ -525,6 +525,30 @@ void checkCrew({
       expect(words(tester).length, greaterThan(before.length));
     });
 
+    testWidgets('a first line is for whom it names, and stays until it is '
+        'for somebody, $at', (tester) async {
+      await studio.open(tester, 'page=chat&id=new', width: width, height: 1000);
+      final field = find.descendant(
+        of: find.byType(Writing),
+        matching: find.byType(EditableText),
+      );
+      await tester.enterText(field, 'Is the table free?');
+      await settle(tester);
+      await press(tester, starting(w.send));
+      expect(words(tester), contains(w.toMissing));
+      expect(
+        tester.widget<EditableText>(field).controller.text,
+        'Is the table free?',
+      );
+      await tester.enterText(field, '@No');
+      await settle(tester);
+      await press(tester, starting('Noor'));
+      await press(tester, starting(w.send));
+      final talk = tester.widget<TalkView>(find.byType(TalkView)).talk;
+      expect(talk.members, ['noor']);
+      await letWork(tester);
+    });
+
     testWidgets('a project is begun, with a plan by Pin, $at', (tester) async {
       final kept = await studio.open(
         tester,
