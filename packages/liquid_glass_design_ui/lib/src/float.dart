@@ -37,6 +37,7 @@ import 'over_all.dart';
 import 'resize.dart';
 import 'menu_item.dart';
 import 'menu_panels.dart';
+import 'menu_press.dart';
 import 'ring.dart';
 import 'row_picture.dart';
 import 'rows.dart';
@@ -56,8 +57,8 @@ import 'squircle.dart';
 /// dims as it does under an alert, [child] lifts to 1.14 times its size with a soft shadow under it, and the menu comes out from behind it,
 /// 20 below it where [child] is in the upper half of the screen, 20 above it in the lower half. The finger can go on into the rows and choose
 /// one by letting go there; a tap beside them, Escape or the system's back put it all away. Where lifted [child] and the menu don't fit
-/// together, [child] moves and the rows scroll. A right click shows the menu alone at the pointer; Shift+F10 and the menu key lift [child] as
-/// a finger does, and so does a screen reader's "Show menu".
+/// together, [child] moves and the rows scroll. A right click shows the menu alone at the pointer, as the button comes down, and a row that it
+/// is let go on is chosen; Shift+F10 and the menu key lift [child] as a finger does, and so does a screen reader's "Show menu".
 ///
 /// To a screen reader [child] stays one thing. A row, a card or a button in it keeps its name and its tap, and has the long press, the [items]
 /// and "Show menu" as actions of its own.
@@ -329,6 +330,24 @@ class _GlassContextMenuState extends State<GlassContextMenu>
       RawHaptics.of(context).longPress?.call();
       _open();
     });
+  }
+
+  // The mouse that opened it can go on to a row, as a finger can.
+  Offset _clicked = Offset.zero;
+
+  void _clickDown(Offset at) {
+    _open(at: at);
+    _clicked = at;
+  }
+
+  void _clickMove(Offset at) {
+    _slides = _slides || (at - _clicked).distance > 10;
+    if (_slides) _rows.point(at);
+  }
+
+  void _clickUp(Offset at) {
+    if (_slides) _rows.choose(at);
+    _slides = false;
   }
 
   // The finger that opened it chooses a row only once it has gone on from where it was: letting go where it opened, over a row that has come
@@ -786,6 +805,17 @@ class _GlassContextMenuState extends State<GlassContextMenu>
           // A screen reader's long press is the one on the node below, with the child's words.
           excludeFromSemantics: true,
           gestures: {
+            // On a desktop's sizes a mouse gets a desktop's menu.
+            if (enabled && !deskMenuFor(context, PointerDeviceKind.mouse))
+              MenuPress: GestureRecognizerFactoryWithHandlers<MenuPress>(
+                MenuPress.new,
+                (r) => r
+                  ..opens = ((event) => event.buttons == kSecondaryButton)
+                  ..onPress = _clickDown
+                  ..onMove = _clickMove
+                  ..onUp = _clickUp
+                  ..onLost = () => _slides = false,
+              ),
             if (enabled)
               _Hold: GestureRecognizerFactoryWithHandlers<_Hold>(
                 () => _Hold(duration: _holds, supportedDevices: _touch),
