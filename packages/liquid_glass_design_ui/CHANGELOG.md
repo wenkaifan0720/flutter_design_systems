@@ -109,6 +109,8 @@
 - **In a `GlassBarRoom` the bar finds the page's list by itself**, so `GlassNavigationBar.controller` can stay away: the soft edge comes as the
   page goes under the bar, a large title goes up with it, the bar hides, and a tap on the status bar takes the list to its top. Without a
   controller the edge was there from the start, and nothing followed the page.
+- **In a browser a screen reader hears which row of a menu is checked**, also on an iPhone and an iPad: the value of a `GlassMenuPicker` and a
+  `GlassMenuItem` with `checked`. It heard the names alone.
 
 ## 1.2.0
 

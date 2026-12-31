@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart' show SemanticsRole;
 import 'package:flutter/scheduler.dart';
@@ -279,10 +280,25 @@ class _RowsIn extends InheritedWidget {
 /// ```
 class GlassRow extends StatefulWidget {
   /// Creates it.
-  const GlassRow({super.key, required this.onTap, required this.child});
+  const GlassRow({super.key, required this.onTap, required this.child})
+    : checked = null;
+
+  /// The same, with what only this package's own parts set.
+  @internal
+  const GlassRow.internal({
+    super.key,
+    required this.onTap,
+    required this.checked,
+    required this.child,
+  });
 
   /// Called when it is chosen. A row without it is neither marked nor chosen.
   final VoidCallback? onTap;
+
+  /// Whether it is on, for a menu's row that toggles; [child] says so to a screen reader. A browser passes it on only for a row with a role
+  /// of its own.
+  @internal
+  final bool? checked;
 
   /// What is on it.
   final Widget child;
@@ -317,7 +333,11 @@ class _GlassRowState extends State<GlassRow> {
     return MergeSemantics(
       child: Semantics(
         button: !menu,
-        role: menu ? SemanticsRole.menuItem : null,
+        role: !menu
+            ? null
+            : widget.checked == null
+            ? SemanticsRole.menuItem
+            : SemanticsRole.menuItemCheckbox,
         enabled: tap != null,
         onTap: tap,
         child: FocusableActionDetector(
