@@ -43,10 +43,9 @@ import 'package:ui_core/ui_core.dart' show RenderTapTargetPadding;
 /// What is in a field must be 4 pixels or more from the top or from the bottom; one that touches only one of them isn't
 /// found. [onEdge] names the fields in which it can touch both. [loadFonts] loads the design system's fonts.
 ///
-/// The surface of a button is found in the picture, by its edges. Where these are soft or many, as with a shadow or a
-/// bevel, name in [faces] the widgets that draw it: the largest of them at the end of the field is measured.
-/// Their texts must start on one line, unless an icon or a tag is before them. [ownStart] names those that do not.
-/// [lists] names the fields that open a list of options, whose rows must start on the line of their field's text.
+/// The surface of a button is found in the picture, by its edges. Where these are soft or many, name in [faces] the
+/// widgets that draw it. The texts must start on one line, unless an icon or a tag is before them; [ownStart] names
+/// those that do not. [lists] names the fields with a list of options, whose rows must start on that line too.
 void testFieldHeight({
   required Widget Function(Widget child) app,
   required Map<String, Widget Function()> fields,
@@ -189,8 +188,13 @@ void testFieldHeight({
     testWidgets('the rows of a list start where the text of its field does, '
         '${direction.name}', (tester) async {
       final rtl = direction == TextDirection.rtl;
-      Widget turned(Widget child) =>
-          app(Directionality(textDirection: direction, child: child));
+      // Away from the window's edge, where a list keeps a distance.
+      Widget turned(Widget child) => app(
+        Directionality(
+          textDirection: direction,
+          child: Padding(padding: const EdgeInsets.all(40), child: child),
+        ),
+      );
       final apart = <String>[];
       for (final name in lists) {
         final box = await _show(tester, turned, fields[name]!, 1);
@@ -209,7 +213,9 @@ void testFieldHeight({
         ];
         final text = _textIn(box, fromRight: rtl);
         if (rows.isEmpty || text == null) {
-          apart.add('$name: no list opens');
+          apart.add(
+            '$name: ${rows.isEmpty ? 'no list opens' : 'no text in the field'}',
+          );
           continue;
         }
         final row = rows.reduce(math.min);

@@ -11,8 +11,8 @@ import 'style_slots.dart' show civicInsideLine;
 
 /// The inset of an option inside the surface's line: its label begins where the
 /// text of the field does.
-const double civicListInset =
-    CivicSpacing.s12 + CivicMetrics.edge - CivicMetrics.hairline;
+double civicListInset(CivicThemeData t) =>
+    CivicSpacing.s12 + civicFieldEdge(t) - CivicMetrics.hairline;
 
 /// The background of an open list.
 class CivicOptionSurface extends StatelessWidget {
@@ -130,8 +130,8 @@ class CivicListOption extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: t.controlHeight),
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: civicListInset,
+          padding: EdgeInsets.symmetric(
+            horizontal: civicListInset(t),
             vertical: CivicSpacing.s8,
           ),
           child: Row(

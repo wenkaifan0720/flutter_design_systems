@@ -116,6 +116,7 @@ void main() {
       'tag input with a tag': () =>
           HologramTagInput<String>(values: const ['Hall'], onChanged: (_) {}),
       'multi-select': () => HologramMultiSelect<String>(
+        hintText: 'Rooms',
         options: const ['Hall'],
         values: const {},
         labelOf: (o) => o,

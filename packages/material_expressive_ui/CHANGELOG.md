@@ -1,3 +1,10 @@
+## 5.8.0
+
+### Fixed
+
+- Right to left, the options in the list of an `ExpressiveSelect` and an `ExpressiveCombobox` start where the text in the
+  field does. They were 3 px nearer to the edge.
+
 ## 5.7.0
 
 ### Added

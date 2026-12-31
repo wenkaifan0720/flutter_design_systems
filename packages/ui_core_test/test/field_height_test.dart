@@ -91,7 +91,6 @@ class _WithList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawPopover(
-    placement: const RawPopoverPlacement(margin: 0),
     anchorBuilder: (context, anchor) => GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: anchor.toggle,
