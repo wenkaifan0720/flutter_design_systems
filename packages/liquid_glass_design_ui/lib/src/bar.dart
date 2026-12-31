@@ -36,6 +36,7 @@ import 'run.dart';
 import 'scroll_edge.dart';
 import 'shade.dart';
 import 'sizes.dart';
+import 'source.dart' show WordsSource;
 import 'status_bar.dart';
 import 'toggle_group.dart';
 import 'tone.dart' show GlassStep, GlassStepFill, Toned;
@@ -939,8 +940,10 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
         underAsker: true,
         child: row,
       );
-    } else if (shared || !glassy && dye == null) {
+    } else if (shared) {
       group = row;
+    } else if (!glassy && dye == null) {
+      group = WordsSource(child: row);
     } else {
       group = Glass.internal(
         name: widget.key,
