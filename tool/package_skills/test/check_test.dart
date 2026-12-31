@@ -46,6 +46,35 @@ void main() {
     });
   });
 
+  group('a description says', () {
+    late final PackageLibrary terminal, frosted;
+    setUpAll(() async {
+      terminal = await PackageLibrary.open(workspace, 'terminal_ui');
+      frosted = await PackageLibrary.open(workspace, 'frosted_ui');
+    });
+
+    test('what only a named constructor needs', () {
+      expect(
+        terminal.describe('TermScaffold'),
+        matches(RegExp(r'TermScaffold\.branches\(…\).*Needs .*`selectedIndex`')),
+      );
+    });
+
+    test('what the asserts hold the parameters to', () {
+      expect(
+        frosted.describe('FrostedRadioGroup'),
+        contains('Has to be true: `labelText != null || label != null`'),
+      );
+    });
+
+    test("a grid's lengths", () {
+      expect(
+        [for (final (name, _) in terminal.values('TermGrid', 'grid.cell')) name],
+        allOf(contains('cols(n)'), contains('colsIn(width)')),
+      );
+    });
+  });
+
   group("the screens' test loads Roboto", () {
     for (final (look, loads) in [('ant', true), ('frosted', false)]) {
       test('$look: $loads', () async {

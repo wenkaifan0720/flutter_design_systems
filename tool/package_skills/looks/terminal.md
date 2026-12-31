@@ -8,6 +8,8 @@ description: >-
   package:terminal_ui/terminal_ui.dart and any screen, form, list, settings page, dialog, menu, chart, dashboard, navigation
   or theme is to be made, changed or reviewed.
 lists:
+  TermThemeData: theme.accent
+  TermGrid: context.termGrid.cellWidth
   TermTone: TermTone.success
   TermGlyphs: context.termGlyphs.check
 texts:

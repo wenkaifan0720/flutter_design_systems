@@ -1,5 +1,6 @@
 import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
+import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/file_system/overlay_file_system.dart';
@@ -176,24 +177,40 @@ class PackageLibrary {
           method,
     ];
     final out = StringBuffer();
-    Set<String>? first;
+    Map<String, FormalParameterElement>? first;
+    var held = const <String>[];
     for (final maker in makers) {
       final typed = _typed(element);
       final called = maker.name == 'new' ? typed : '$typed.${maker.name}';
-      final names = {for (final q in _shown(maker)) q.name!};
+      final named = {for (final q in _shown(maker)) q.name!: q};
       if (first == null) {
-        first = names;
+        first = named;
+        held = _asserts(maker);
         out.writeln(_signature(maker, called, notes));
       } else {
-        final more = _shown(maker).where((q) => !first!.contains(q.name));
-        final less = first.difference(names);
+        final before = first;
+        final more = [
+          for (final MapEntry(key: name, value: q) in named.entries)
+            if (!before.containsKey(name)) q,
+        ];
+        final needed = [
+          for (final MapEntry(key: name, value: q) in named.entries)
+            if (q.isRequiredNamed &&
+                before[name]?.isRequiredNamed == false)
+              name,
+        ];
+        final less = before.keys.where((name) => !named.containsKey(name));
+        final asserts = _asserts(maker).where((a) => !held.contains(a));
         out.writeln(
           [
             '`$called(…)`: ${firstSentence(maker)}',
             if (more.isNotEmpty)
               'Also takes ${more.map((q) => '`${_short(q)}`').join(', ')}.',
+            if (needed.isNotEmpty)
+              'Needs ${needed.map((n) => '`$n`').join(', ')}.',
             if (less.isNotEmpty)
               'Without ${less.map((n) => '`$n`').join(', ')}.',
+            if (asserts.isNotEmpty) 'Has to be true: ${asserts.join('; ')}.',
           ].join(' ').replaceAll('  ', ' '),
         );
       }
@@ -296,9 +313,9 @@ class PackageLibrary {
             getter.documentationComment == null ? getter.variable : getter,
           ),
         ),
-      if (statics)
-        for (final method in element.methods)
-          if (method.isStatic && _isPublic(method))
+      for (final method in element.methods)
+        if (method.isStatic == statics && _isPublic(method))
+          if (statics || _measures(method))
             (
               '${method.name}(${[for (final q in method.formalParameters)
                 if (q.isPositional) q.name].join(', ')})',
@@ -306,6 +323,14 @@ class PackageLibrary {
             ),
     ];
   }
+
+  // Whether an object's [method] gives a length or a number of something, as a
+  // grid's `cols(12)`.
+  static bool _measures(MethodElement method) =>
+      !method.isOperator &&
+      method.formalParameters.every((q) => q.type.isDartCoreNum || q.type.isDartCoreInt || q.type.isDartCoreDouble) &&
+      method.formalParameters.isNotEmpty &&
+      (method.returnType.isDartCoreInt || method.returnType.isDartCoreDouble);
 
   static bool _isPublic(Element element) =>
       !element.name!.startsWith('_') &&
@@ -349,6 +374,7 @@ class PackageLibrary {
         ? ''
         : '<${element.typeParameters.map((t) => t.name).join(', ')}>';
     final about = firstSentence(element);
+    final asserts = _asserts(element);
     return [
       '`$called$generic($positional${_shown(element).any((q) => q.isNamed)
               ? positional.isEmpty
@@ -358,7 +384,37 @@ class PackageLibrary {
           '$returns${about.isEmpty || element is ConstructorElement ? '' : ': $about'}',
       '',
       for (final q in _shown(element)) '- `${_short(q)}`${_note(q, notes)}',
+      if (asserts.isNotEmpty) '\nHas to be true: ${asserts.join('; ')}.',
     ].join('\n').trim();
+  }
+
+  /// What the asserts of [maker] hold its parameters to, each as code with the
+  /// message it has.
+  static List<String> _asserts(ExecutableElement maker) {
+    final library = maker.session?.getParsedLibraryByElement(maker.library);
+    if (library is! ParsedLibraryResult) return const [];
+    final node = library.getFragmentDeclaration(maker.firstFragment)?.node;
+    final body = switch (node) {
+      ConstructorDeclaration() => node.body,
+      MethodDeclaration() => node.body,
+      FunctionDeclaration() => node.functionExpression.body,
+      _ => null,
+    };
+    return [
+      for (final Assertion assertion in [
+        if (node is ConstructorDeclaration)
+          ...node.initializers.whereType<AssertInitializer>(),
+        if (body is BlockFunctionBody)
+          ...body.block.statements.whereType<AssertStatement>(),
+      ])
+        if ('${assertion.condition}' case final condition
+            when !RegExp(r'\b_').hasMatch(condition))
+          switch (assertion.message) {
+            StringLiteral(stringValue: final said?) =>
+              '`$condition` (${said.replaceFirst(RegExp(r'\.$'), '')})',
+            _ => '`$condition`',
+          },
+    ];
   }
 
   static String _short(FormalParameterElement q) {

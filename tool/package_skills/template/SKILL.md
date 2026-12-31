@@ -15,7 +15,7 @@ metadata:
 1. **Set up** the app once (below).
 2. **List what the screen holds**, region by region, before any code. Find each region's part in
    [references/parts.md](references/parts.md), then read that part's file in `references/parts/`: its constructors, its
-   parameters and code that runs. The names there are this version's. Write no name from memory, and read the file of a
+   parameters and, for most, code that runs. The names there are this version's. Write no name from memory, and read the file of a
    part you add later too: the list alone does not say how a part is written. The examples there show only that. How a
    page looks is said on this page: its distances, its words, and which button is the main one.
 3. **Frame** the page: the app's places, then the page with its title and its one main act.
