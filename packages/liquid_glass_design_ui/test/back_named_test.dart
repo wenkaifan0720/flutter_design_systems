@@ -13,6 +13,7 @@ void main() {
     String? label,
     bool large = false,
     bool smallTitle = true,
+    GlassRename? rename,
     List<Widget> trailing = const [],
   }) => Stack(
     children: [
@@ -27,6 +28,7 @@ void main() {
           title: title,
           large: large,
           smallTitle: smallTitle,
+          rename: rename,
           leading: [
             if (Navigator.canPop(context))
               GlassButtonGroup(
@@ -80,6 +82,38 @@ void main() {
     await t.tap(find.bySemanticsLabel('To Ada, Back'));
     await t.pumpAndSettle();
     expect(first(t), 'Letters, Back');
+    reader.dispose();
+  });
+
+  testWidgets('a title with a menu, and one renamed there', (t) async {
+    final reader = t.ensureSemantics();
+    var name = 'Letters';
+    await open(
+      t,
+      (c) => StatefulBuilder(
+        builder: (c, set) => page(
+          c,
+          Text(name),
+          rename: GlassRename(
+            name: name,
+            onRenamed: (next) => set(() => name = next),
+          ),
+        ),
+      ),
+    );
+    await push(t, (c) => page(c, const Text('To Ada')));
+    expect(first(t), 'Letters, Back');
+    nav.currentState!.pop();
+    await t.pumpAndSettle();
+    await t.tap(find.text('Letters'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Rename'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(EditableText), 'Parcels');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await t.pumpAndSettle();
+    await push(t, (c) => page(c, const Text('To Ada')));
+    expect(first(t), 'Parcels, Back');
     reader.dispose();
   });
 
