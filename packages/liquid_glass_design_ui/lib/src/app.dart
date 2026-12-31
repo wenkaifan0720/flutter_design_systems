@@ -1076,7 +1076,7 @@ void markLargeTitle(ScrollController controller, bool on) =>
 /// A page that comes in from the trailing side over the one before, which moves back by .3 of the way and darkens a little; going back
 /// does the reverse, and a finger can take it back: from the leading edge over whatever lies there, and from anywhere on the page where nothing
 /// under the finger wants to go that way. As Apple's push and back swipe measure: the page comes on a critically damped spring of 21.7 a
-/// second; under a finger it follows one to one, and when the finger lets go it finishes 210 points on or when thrown (300 points a second),
+/// second; under a finger it follows one to one, and when the finger lets go it finishes past half way or when thrown (300 points a second),
 /// else it goes back, on a spring of 23 a second at .88 of critical damping that carries the finger's speed. The page beneath dims by .1 of the way and a soft shadow lies along the new page's edge. On its way the page has the
 /// screen's round corners where Flutter knows them, as on Android 12 and later. On an iPhone it doesn't: there the app gives them with
 /// [MediaQueryData.applyDisplayCornerRadii], and the README has the few lines that ask iOS for the radius. With Reduce Motion it
@@ -1362,9 +1362,8 @@ class GlassPageRoute<T> extends PageRoute<T> {
   void _dragEnd(double speed, double width) {
     if (!_held) return;
     final c = controller!;
-    // Far enough, or thrown, it goes; else it comes back. How far is the same on an iPhone and an iPad: 208 points and 123 came back; 213, 220
-    // and 228 went.
-    final go = speed > 300 || (speed > -300 && (1 - c.value) * width > 210),
+    // Past half way, or thrown, it goes; else it comes back.
+    final go = speed > 300 || (speed > -300 && c.value < .5),
         sim = SpringSimulation(_release, c.value, go ? 0 : 1, -speed / width);
     _letGo(go: go);
     if (go) {

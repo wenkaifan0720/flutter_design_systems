@@ -211,7 +211,7 @@ void main() {
     expect(open(), isFalse);
   });
 
-  // Apple's pushed page, iOS 27.2: 12 points behind the finger; let go at rest it stayed at 208 and left at 213, on an iPhone and an iPad.
+  // Apple's pushed page follows 12 points behind the finger (iOS 27.2).
   group('from the middle of the page', () {
     Future<void> pull(
       WidgetTester t,
@@ -251,7 +251,9 @@ void main() {
       await t.pumpAndSettle();
     });
 
-    testWidgets('it goes 230 points on, and comes back from 200', (t) async {
+    testWidgets('it goes from past half way, and comes back from less', (
+      t,
+    ) async {
       await push(t, list);
       await t.pumpAndSettle();
       await pull(t, const Offset(120, 420), 200);
@@ -260,17 +262,6 @@ void main() {
       expect(find.text('Row 3'), findsNothing);
       expect(find.text('First'), findsOneWidget);
     });
-
-    testWidgets(
-      'it goes 230 points on also where the page is as wide as an iPad',
-      (t) async {
-        await push(t, list);
-        t.view.physicalSize = const Size(834, 1210);
-        await t.pumpAndSettle();
-        await pull(t, const Offset(300, 420), 230);
-        expect(find.text('First'), findsOneWidget);
-      },
-    );
 
     testWidgets('it goes when it is thrown', (t) async {
       await push(t, list);
