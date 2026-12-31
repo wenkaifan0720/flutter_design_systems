@@ -2796,7 +2796,11 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
 
   bool get _isSmall =>
       !widget.large ||
-      (_inRow ? !widget.hidesOnScroll && _at > _stays : _at >= _largeHigh);
+      (_inRow ? !widget.hidesOnScroll && _at > _stays : _at > _largeRoom - .5);
+
+  // How far a page goes until it stands under the bar without the large title. Apple's is small there, as after a touch on the first letter of a
+  // list's index.
+  double _largeRoom = GlassNavigationBar.largeHeight - 10;
 
   // Whether the large title stands in the row of the buttons.
   bool get _inRow => widget.large && widget.titleInRow;
@@ -3095,6 +3099,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
               (widget.subtitle != null
                   ? GlassNavigationBar._largeSubOf(context)
                   : 0);
+    _largeRoom = _inRow ? 0 : _largeHigh - (pad ? 0 : 10);
     _covered = !(ModalRoute.isCurrentOf(context) ?? true);
     _page
       ?..down = _high
