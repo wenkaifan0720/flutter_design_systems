@@ -17,7 +17,7 @@ import 'internal/texts.dart';
 
 /// The texts that Neumorphism's components show when you give none, such as "Drop files here". They are in the 30
 /// languages of `RawWidgetsLocalizations`, which has the common ones, such as Cancel and Close. Numbers and dates are
-/// in the language of the app when it has [NeumorphicLocalizations.delegate], as `NeumorphicApp` does.
+/// in the language of the app.
 ///
 /// To change some of them and keep the others in the user's language, extend [NeumorphicLocalizationsEn] with
 /// [NeumorphicLocalizationsEn.forLocale]. Load your class with a `LocalizationsDelegate<NeumorphicLocalizations>` in
@@ -50,19 +50,16 @@ abstract class NeumorphicLocalizations {
         installed.runtimeType != NeumorphicLocalizationsEn) {
       return installed;
     }
-    final widgets = Localizations.of<WidgetsLocalizations>(
-      context,
-      WidgetsLocalizations,
-    );
+    final own = RawTranslations.of(context, neumorphicTexts);
     return _in(
-      widgets,
+      Localizations.of<WidgetsLocalizations>(context, WidgetsLocalizations),
       RawWidgetsLocalizations.of(context),
-      RawTranslations.of(context, neumorphicTexts),
-      installed?.localeName ?? 'en_US',
+      own,
+      installed?.localeName ?? _localeNameOf(context, own),
     );
   }
 
-  /// Neumorphism's own texts for [locale], with the numbers and dates of its language.
+  /// Neumorphism's own texts for [locale], the same that [of] gives without a delegate.
   static NeumorphicLocalizations forLocale(Locale locale) => _in(
     null,
     RawWidgetsLocalizations.forLocale(locale),
@@ -778,6 +775,15 @@ class _TranslatedLocalizations extends _FallbackLocalizations {
   String remove(String label) => design.removeForLabel(label);
   @override
   String select(String label) => design.selectForLabel(label);
+}
+
+// The app's language and country, or American English when the texts [own] are
+// in English in an app that isn't.
+String _localeNameOf(BuildContext context, RawTranslations own) {
+  final locale = Localizations.maybeLocaleOf(context);
+  return locale == null || own.isEnglish && locale.languageCode != 'en'
+      ? 'en_US'
+      : locale.toString();
 }
 
 // [name] ('en_US', 'zh_Hans_CN', 'de') as a locale.

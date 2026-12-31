@@ -61,6 +61,8 @@
   buttons.
 - `showNeumorphicDateRangePicker` lets go of its controller when the page goes away while the dialog is open. It kept
   it in memory.
+- In an app without `NeumorphicLocalizations.delegate`, `NeumorphicLocalizations.of(context).localeName` is the language
+  of the app. It was always "en_US".
 
 ## 5.11.0
 

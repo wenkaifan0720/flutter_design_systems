@@ -450,6 +450,44 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    "without the package's delegate, dates and numbers are in the app's language",
+    (tester) async {
+      Future<RetroDesktopLocalizations> read(
+        Locale locale, {
+        bool texts = true,
+      }) async {
+        late RetroDesktopLocalizations words;
+        await tester.pumpWidget(
+          Localizations(
+            key: UniqueKey(),
+            locale: locale,
+            delegates: texts
+                ? RawWidgetsLocalizations.delegates
+                : const [DefaultWidgetsLocalizations.delegate],
+            child: Builder(
+              builder: (context) {
+                words = RetroDesktopLocalizations.of(context);
+                return const SizedBox();
+              },
+            ),
+          ),
+        );
+        return words;
+      }
+
+      final day = DateTime(2026, 11, 6);
+      final german = await read(const Locale('de'));
+      expect(german.formatDate(day), 'Freitag, 6. November 2026');
+      expect(german.formatNumber(1234.5), '1.234,5');
+      final british = await read(const Locale('en', 'GB'));
+      expect(british.formatDate(day), 'Friday, 6 November 2026');
+      // Without ui_core's delegate the texts are in English, and so are the dates.
+      final none = await read(const Locale('de'), texts: false);
+      expect(none.formatDate(day), 'Friday, November 6, 2026');
+    },
+  );
 }
 
 /// The overlay entries a test's app built: the first is the one its Overlay took (initialEntries are read once).

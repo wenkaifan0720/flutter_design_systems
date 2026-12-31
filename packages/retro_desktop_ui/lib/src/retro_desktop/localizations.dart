@@ -9,7 +9,7 @@ import 'internal/texts.dart';
 
 /// The texts that Retro Desktop's components show when you give none, such as "Drop files here". They are in the 30
 /// languages of `RawWidgetsLocalizations`, which has the common ones, such as Cancel and Close. Numbers and dates are
-/// in the language of the app when it has [RetroDesktopLocalizations.delegate], as `RetroDesktopApp` does.
+/// in the language of the app.
 ///
 /// To change some of them and keep the others in the user's language, extend [RetroDesktopLocalizationsEn] with
 /// [RetroDesktopLocalizationsEn.forLocale]. Load your class with a `LocalizationsDelegate<RetroDesktopLocalizations>`
@@ -39,6 +39,12 @@ abstract class RetroDesktopLocalizations {
       RetroDesktopLocalizations,
     );
     if (installed != null && installed is! _StockWords) return installed;
+    final own = installed == null
+        ? RawTranslations.of(context, retroDesktopTexts)
+        : RawTranslations.forLocale(
+            Localizations.localeOf(context),
+            retroDesktopTexts,
+          );
     return _WidgetWords(
       Localizations.of<WidgetsLocalizations>(context, WidgetsLocalizations),
       Localizations.of<RawWidgetsLocalizations>(
@@ -50,17 +56,12 @@ abstract class RetroDesktopLocalizations {
               : RawWidgetsLocalizations.forLocale(
                   Localizations.localeOf(context),
                 )),
-      installed == null
-          ? RawTranslations.of(context, retroDesktopTexts)
-          : RawTranslations.forLocale(
-              Localizations.localeOf(context),
-              retroDesktopTexts,
-            ),
-      localeName: installed?.localeName ?? 'en_US',
+      own,
+      localeName: installed?.localeName ?? _localeNameOf(context, own),
     );
   }
 
-  /// Retro Desktop's own texts for [locale], with the numbers and dates of its language.
+  /// Retro Desktop's own texts for [locale], the same that [of] gives without a delegate.
   static RetroDesktopLocalizations forLocale(Locale locale) {
     final own = RawTranslations.forLocale(locale, retroDesktopTexts);
     final localeName = locale.toString();
@@ -505,6 +506,15 @@ class _WidgetWords extends RetroDesktopLocalizationsEn {
       widgets?.shareButtonLabel ?? design?.shareButtonLabel ?? super.share;
   @override
   String get scanText => design?.scanTextButtonLabel ?? super.scanText;
+}
+
+// The app's language and country, or American English when the texts [own] are
+// in English in an app that isn't.
+String _localeNameOf(BuildContext context, RawTranslations own) {
+  final locale = Localizations.maybeLocaleOf(context);
+  return locale == null || own.isEnglish && locale.languageCode != 'en'
+      ? 'en_US'
+      : locale.toString();
 }
 
 // [name] ('en_US', 'zh_Hans_CN', 'de') as a locale.
