@@ -70,19 +70,11 @@ jobs:
         if: matrix.shard == 0
         run: dart analyze --fatal-infos ${{ matrix.dir }}
       - name: Test
-        working-directory: ${{ matrix.dir }}
-        run: |
-          tests="$(python3 "$GITHUB_WORKSPACE/tool/ci_pick.py" --tests test ${{ matrix.shard }} ${{ matrix.shards }})"
-          [ -z "$tests" ] || flutter test $tests
-      - name: Test the example
-        # The example app's own tests (its gallery and screens); the package's suite above does not run them. The parts
-        # of a package share them too.
-        working-directory: ${{ matrix.dir }}
-        run: |
-          [ -d example/test ] || exit 0
-          cd example
-          tests="$(python3 "$GITHUB_WORKSPACE/tool/ci_pick.py" --tests test ${{ matrix.shard }} ${{ matrix.shards }})"
-          [ -z "$tests" ] || flutter test $tests
+        # The package's own tests and its example app's (its gallery and screens), in the parts that
+        # tool/test_times.json deals out.
+        run: >-
+          dart tool/test_package.dart ${{ matrix.dir }} ${{ matrix.dir }}/example
+          --part $(( ${{ matrix.shard }} + 1 ))/${{ matrix.shards }}
       - name: dart fix goldens
         # A package with fix data (lib/fix_data.yaml) keeps each change dart fix makes in test_fixes/, before and after.
         if: matrix.shard == 0
@@ -425,5 +417,4 @@ jobs:
       - name: Analyze
         run: dart analyze --fatal-infos packages/${{ matrix.package }}
       - name: Test
-        working-directory: packages/${{ matrix.package }}
-        run: flutter test
+        run: dart tool/test_package.dart packages/${{ matrix.package }}
