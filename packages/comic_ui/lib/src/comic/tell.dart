@@ -217,7 +217,7 @@ class ComicCircularProgressIndicator extends StatelessWidget {
       child: RepaintBoundary(
         child: RawLoopBuilder(
           time: ComicMotion.of(context).spinner,
-across: size,
+          across: size,
           running: !still,
           builder: (context, turn, _) => comicOwnSize(
             width: size,
@@ -338,7 +338,7 @@ class _BurstProgress extends CustomPainter {
 /// ```dart
 /// ComicLinearProgressIndicator(value: .4, semanticLabel: 'Reading progress')
 /// ```
-class ComicLinearProgressIndicator extends StatefulWidget {
+class ComicLinearProgressIndicator extends StatelessWidget {
   /// A bar that shows [value].
   const ComicLinearProgressIndicator({
     super.key,
@@ -363,66 +363,23 @@ class ComicLinearProgressIndicator extends StatefulWidget {
   /// The height.
   final double height;
   @override
-  State<ComicLinearProgressIndicator> createState() =>
-      _ComicLinearProgressIndicatorState();
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
-      ..add(DoubleProperty('value', value, defaultValue: null))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
-      ..add(DoubleProperty('height', height, defaultValue: 12));
-  }
-}
-
-class _ComicLinearProgressIndicatorState
-    extends State<ComicLinearProgressIndicator>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _motion = AnimationController(vsync: this);
-  // Run from build: iOS's Reduce Motion comes as a build, never as didChangeDependencies
-  // (rawReduceMotionOf).
-  void _sync() {
-    final duration = ComicMotion.of(context).progress;
-    final changed = _motion.duration != duration;
-    _motion.duration = duration;
-    if (widget.value == null &&
-        duration > Duration.zero &&
-        !rawReduceMotionOf(context) &&
-        TickerMode.valuesOf(context).enabled) {
-      if (!_motion.isAnimating || changed) _motion.repeat(reverse: true);
-    } else if (_motion.isAnimating || _motion.value != 0) {
-      _motion.stop();
-      _motion.value = 0;
-    }
-  }
-
-  @override
-  void dispose() {
-    _motion.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    _sync();
+    final still = value != null || rawReduceMotionOf(context);
     final t = ComicTheme.of(context);
-    final look = comicStyleOf([
-      widget.style,
-      t.components.progressStyle,
-    ], const {});
+    final look = comicStyleOf([style, t.components.progressStyle], const {});
     final c = t.colors;
     return RawProgressSemantics(
       semanticLabel:
-          widget.semanticLabel ??
+          semanticLabel ??
           RawWidgetsLocalizations.of(context).loadingLabel,
-      value: widget.value,
+      value: value,
       child: RepaintBoundary(
-        child: AnimatedBuilder(
-          animation: _motion,
-          builder: (context, _) => Container(
-            height: widget.height,
+        child: RawLoopBuilder(
+          time: ComicMotion.of(context).progress,
+          running: !still,
+          reverse: true,
+          builder: (context, run, _) => Container(
+            height: height,
             decoration: ShapeDecoration(
               color: look.backgroundColor ?? c.track,
               shape:
@@ -449,11 +406,11 @@ class _ComicLinearProgressIndicatorState
               ),
               child: Align(
                 alignment: AlignmentDirectional(
-                  widget.value == null ? -1 + _motion.value * 2 : -1,
+                  value == null ? -1 + (still ? 0 : run) * 2 : -1,
                   0,
                 ),
                 child: FractionallySizedBox(
-                  widthFactor: widget.value ?? .25,
+                  widthFactor: value ?? .25,
                   heightFactor: 1,
                   child: DecoratedBox(
                     decoration: ShapeDecoration(
@@ -476,6 +433,16 @@ class _ComicLinearProgressIndicatorState
         ),
       ),
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
+      ..add(DoubleProperty('value', value, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(DoubleProperty('height', height, defaultValue: 12));
   }
 }
 

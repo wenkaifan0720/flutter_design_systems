@@ -27,7 +27,7 @@ export 'package:ui_core/ui_core.dart' show RawMeterPart;
 /// ```dart
 /// MinimalCircularProgressIndicator(semanticLabel: 'Syncing')
 /// ```
-class MinimalCircularProgressIndicator extends StatefulWidget {
+class MinimalCircularProgressIndicator extends StatelessWidget {
   /// A ring for something that loads.
   const MinimalCircularProgressIndicator({
     super.key,
@@ -64,8 +64,44 @@ class MinimalCircularProgressIndicator extends StatefulWidget {
   final MinimalStyle? style;
 
   @override
-  State<MinimalCircularProgressIndicator> createState() =>
-      _MinimalCircularProgressIndicatorState();
+  Widget build(BuildContext context) {
+    final still = this.value != null || context.minimalStill;
+    final t = context.minimalTheme;
+    final so = RawStyleOf([style, t.components.spinner], const {});
+    final box = so.boxSize(Size.square(size ?? 16));
+    final value = this.value;
+    return RawProgressSemantics(
+      semanticLabel: semanticLabel ?? MinimalLocalizations.of(context).loading,
+      value: value,
+      child: SizedBox.square(
+        dimension: math.min(box.width, box.height),
+        child: RawLoopBuilder(
+          time: const Duration(seconds: 1),
+          running: !still,
+          across: math.min(box.width, box.height),
+          builder: (context, turn, _) => CustomPaint(
+            painter: _RingPainter(
+              // In dark mode the stronger hairline: a ring this thin in the
+              // hairline's grey all but sinks into the dark ground.
+              track:
+                  so.backgroundColor ??
+                  (t.isLightAppearance ? t.border : t.borderStrong),
+              // A wait is no act to take: the default ring turns in the
+              // ink, as a loading page's spinner does, never the accent.
+              arc:
+                  so.foregroundColor ??
+                  (tone == MinimalTone.primary
+                      ? t.foreground
+                      : t.tone(tone).indicator),
+              width: strokeWidth,
+              start: still ? 0 : turn,
+              sweep: value?.clamp(0.0, 1.0) ?? 0.25,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -85,74 +121,6 @@ class MinimalCircularProgressIndicator extends StatefulWidget {
           defaultValue: MinimalTone.primary,
         ),
       );
-  }
-}
-
-class _MinimalCircularProgressIndicatorState
-    extends State<MinimalCircularProgressIndicator>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _turn = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 1),
-  );
-
-  // Run from build: iOS's Reduce Motion arrives as a build, not as a
-  // change of dependencies.
-  void _run() {
-    if (widget.value != null || context.minimalStill) {
-      if (_turn.isAnimating || _turn.value != 0) {
-        _turn
-          ..stop()
-          ..value = 0;
-      }
-    } else if (!_turn.isAnimating) {
-      _turn.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _turn.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    _run();
-    final t = context.minimalTheme;
-    final so = RawStyleOf([widget.style, t.components.spinner], const {});
-    final box = so.boxSize(Size.square(widget.size ?? 16));
-    final value = widget.value;
-    return RawProgressSemantics(
-      semanticLabel:
-          widget.semanticLabel ?? MinimalLocalizations.of(context).loading,
-      value: value,
-      child: SizedBox.square(
-        dimension: math.min(box.width, box.height),
-        child: AnimatedBuilder(
-          animation: _turn,
-          builder: (context, _) => CustomPaint(
-            painter: _RingPainter(
-              // In dark mode the stronger hairline: a ring this thin in the
-              // hairline's grey all but sinks into the dark ground.
-              track:
-                  so.backgroundColor ??
-                  (t.isLightAppearance ? t.border : t.borderStrong),
-              // A wait is no act to take: the default ring turns in the
-              // ink, as a loading page's spinner does, never the accent.
-              arc:
-                  so.foregroundColor ??
-                  (widget.tone == MinimalTone.primary
-                      ? t.foreground
-                      : t.tone(widget.tone).indicator),
-              width: widget.strokeWidth,
-              start: value == null ? _turn.value : 0,
-              sweep: value?.clamp(0.0, 1.0) ?? 0.25,
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
 

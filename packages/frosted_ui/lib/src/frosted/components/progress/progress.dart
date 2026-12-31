@@ -17,7 +17,7 @@ import 'package:ui_core/ui_core.dart';
 /// ```dart
 /// FrostedLinearProgressIndicator(value: 0.6, label: 'Uploading')
 /// ```
-class FrostedLinearProgressIndicator extends StatefulWidget {
+class FrostedLinearProgressIndicator extends StatelessWidget {
   /// A progress bar filled up to [value].
   const FrostedLinearProgressIndicator({
     required this.label,
@@ -47,73 +47,22 @@ class FrostedLinearProgressIndicator extends StatefulWidget {
   final FrostedStyle? style;
 
   @override
-  State<FrostedLinearProgressIndicator> createState() =>
-      _FrostedLinearProgressIndicatorState();
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(
-      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
-    );
-    properties
-      ..add(DoubleProperty('value', value, defaultValue: null))
-      ..add(StringProperty('label', label))
-      ..add(StringProperty('valueLabel', valueLabel, defaultValue: null))
-      ..add(
-        DoubleProperty(
-          'minHeight',
-          minHeight,
-          defaultValue: FrostedChromeMetrics.sliderTrack,
-        ),
-      );
-  }
-}
-
-class _FrostedLinearProgressIndicatorState
-    extends State<FrostedLinearProgressIndicator>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _run = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1600),
-  );
-
-  // Run while the value is unknown and anything moves. Called from build:
-  // iOS's Reduce Motion builds this again but calls no
-  // didChangeDependencies.
-  void _sync() {
-    final moves = FrostedMotion.of(context).moves;
-    if (widget.value == null && moves) {
-      if (!_run.isAnimating) _run.repeat();
-    } else {
-      _run.stop();
-    }
-  }
-
-  @override
-  void dispose() {
-    _run.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => FrostedStyled.surface(
-    layers: [widget.style, FrostedTheme.of(context).components.progress],
+    layers: [style, FrostedTheme.of(context).components.progress],
     child: _buildPart(context),
   );
 
   Widget _buildPart(BuildContext context) {
-    _sync();
     final t = context.frostedTheme;
     final motion = FrostedMotion.of(context);
-    final h = widget.minHeight;
+    final h = minHeight;
     final end = Radius.circular(h / 2);
-    final value = widget.value;
+    final value = this.value;
     // An app's outline for the track: the fill runs concentric inside it,
     // the track's side less (it pushes the fill in); nothing given, the
     // look's round ends.
     final track = FrostedStyleLayers(
-      widget.style,
+      style,
       t.components.progress,
       const <WidgetState>{},
       t,
@@ -132,10 +81,11 @@ class _FrostedLinearProgressIndicatorState
       gradients: [t.hues.iris.band],
     );
     final Widget fill = value == null
-        ? AnimatedBuilder(
-            animation: _run,
-            builder: (context, _) =>
-                _Running(phase: motion.moves ? _run.value : 0, child: band),
+        ? RawLoopBuilder(
+            time: const Duration(milliseconds: 1600),
+            running: motion.moves,
+            builder: (context, run, _) =>
+                _Running(phase: motion.moves ? run : 0, child: band),
           )
         : TweenAnimationBuilder<double>(
             tween: Tween(end: value),
@@ -148,9 +98,9 @@ class _FrostedLinearProgressIndicatorState
             ),
           );
     return RawProgressSemantics(
-      semanticLabel: widget.label,
+      semanticLabel: label,
       value: value,
-      semanticValue: widget.valueLabel,
+      semanticValue: valueLabel,
       child: SizedBox(
         height: h,
         child: FrostedGlass(
@@ -163,6 +113,25 @@ class _FrostedLinearProgressIndicatorState
         ),
       ),
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
+    properties
+      ..add(DoubleProperty('value', value, defaultValue: null))
+      ..add(StringProperty('label', label))
+      ..add(StringProperty('valueLabel', valueLabel, defaultValue: null))
+      ..add(
+        DoubleProperty(
+          'minHeight',
+          minHeight,
+          defaultValue: FrostedChromeMetrics.sliderTrack,
+        ),
+      );
   }
 }
 
@@ -203,7 +172,7 @@ class _Running extends StatelessWidget {
 /// ```dart
 /// FrostedCircularProgressIndicator(value: 0.25, label: 'Syncing')
 /// ```
-class FrostedCircularProgressIndicator extends StatefulWidget {
+class FrostedCircularProgressIndicator extends StatelessWidget {
   /// A progress ring filled up to [value].
   const FrostedCircularProgressIndicator({
     this.value,
@@ -235,8 +204,49 @@ class FrostedCircularProgressIndicator extends StatefulWidget {
   final FrostedStyle? style;
 
   @override
-  State<FrostedCircularProgressIndicator> createState() =>
-      _FrostedCircularProgressIndicatorState();
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.progress],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = context.frostedTheme;
+    final motion = FrostedMotion.of(context);
+    final value = this.value;
+    Widget ring(double sweep) => CustomPaint(
+      size: Size.square(size),
+      painter: _ArcPainter(
+        // The groove: lit glass, white light in light mode, the dark glass's
+        // own in dark mode.
+        track: t.isDark ? const Color(0x24FFFFFF) : const Color(0xCCFFFFFF),
+        arc: t.hues.iris.band.colors,
+        sweep: sweep,
+        width: strokeWidth,
+      ),
+    );
+    final Widget face = value == null
+        ? RawLoopBuilder(
+            time: const Duration(seconds: 1),
+            running: motion.moves,
+            across: size,
+            builder: (context, turn, child) =>
+                Transform.rotate(angle: turn * 2 * math.pi, child: child),
+            child: ring(0.25),
+          )
+        : TweenAnimationBuilder<double>(
+            tween: Tween(end: value),
+            duration: motion.base,
+            curve: motion.curve,
+            builder: (context, v, _) => ring(v),
+          );
+    return RawProgressSemantics(
+      semanticLabel:
+          label ?? RawWidgetsLocalizations.of(context).loadingLabel,
+      value: value,
+      semanticValue: valueLabel,
+      child: SizedBox.square(dimension: size, child: face),
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -262,70 +272,6 @@ class FrostedCircularProgressIndicator extends StatefulWidget {
           defaultValue: FrostedChromeMetrics.loadingStroke,
         ),
       );
-  }
-}
-
-class _FrostedCircularProgressIndicatorState
-    extends State<FrostedCircularProgressIndicator>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _turn = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 1),
-  );
-
-  // Turn while the value is unknown and anything moves; from build, as the
-  // linear indicator's.
-  void _sync() {
-    if (widget.value == null && FrostedMotion.of(context).moves) {
-      if (!_turn.isAnimating) _turn.repeat();
-    } else {
-      _turn.stop();
-    }
-  }
-
-  @override
-  void dispose() {
-    _turn.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => FrostedStyled(
-    layers: [widget.style, FrostedTheme.of(context).components.progress],
-    child: _buildPart(context),
-  );
-
-  Widget _buildPart(BuildContext context) {
-    _sync();
-    final t = context.frostedTheme;
-    final motion = FrostedMotion.of(context);
-    final value = widget.value;
-    Widget ring(double sweep) => CustomPaint(
-      size: Size.square(widget.size),
-      painter: _ArcPainter(
-        // The groove: lit glass, white light in light mode, the dark glass's
-        // own in dark mode.
-        track: t.isDark ? const Color(0x24FFFFFF) : const Color(0xCCFFFFFF),
-        arc: t.hues.iris.band.colors,
-        sweep: sweep,
-        width: widget.strokeWidth,
-      ),
-    );
-    final Widget face = value == null
-        ? RotationTransition(turns: _turn, child: ring(0.25))
-        : TweenAnimationBuilder<double>(
-            tween: Tween(end: value),
-            duration: motion.base,
-            curve: motion.curve,
-            builder: (context, v, _) => ring(v),
-          );
-    return RawProgressSemantics(
-      semanticLabel:
-          widget.label ?? RawWidgetsLocalizations.of(context).loadingLabel,
-      value: value,
-      semanticValue: widget.valueLabel,
-      child: SizedBox.square(dimension: widget.size, child: face),
-    );
   }
 }
 
