@@ -12,6 +12,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
+import 'field_rows.dart';
 import 'focus.dart';
 import 'select.dart';
 import 'text_field.dart';
@@ -844,7 +845,7 @@ class _PixelComboboxState<T extends Object> extends State<PixelCombobox<T>> {
             style: widget.menuStyle,
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: grid.art(3)),
-              child: list,
+              child: PixelFieldRows(child: list),
             ),
           ),
         ),

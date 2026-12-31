@@ -570,26 +570,28 @@ class _Entry extends StatelessWidget {
         );
     return RawCapCenter(
       capHeightFactor: theme.capHeightFactor,
-      child: RawTextEntryBox(
-        minHeight:
-            brutalGrownHeight(
-              context,
-              layered.minimumSize?.height ?? theme.controlHeight,
-            ) -
-            2 * (theme.borderWidth + inset),
-        controller: controller,
-        hint: hint == null
-            ? null
-            : Text(
-                hint!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: words.copyWith(color: c.textMuted),
-              ),
-        child: Semantics(
-          label: semanticLabel,
-          hint: hint,
-          expanded: expanded,
+      // Round the whole box: a screen reader finds the input as high as the field.
+      child: Semantics(
+        container: true,
+        label: semanticLabel,
+        hint: hint,
+        expanded: expanded,
+        child: RawTextEntryBox(
+          minHeight:
+              brutalGrownHeight(
+                context,
+                layered.minimumSize?.height ?? theme.controlHeight,
+              ) -
+              2 * (theme.borderWidth + inset),
+          controller: controller,
+          hint: hint == null
+              ? null
+              : Text(
+                  hint!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: words.copyWith(color: c.textMuted),
+                ),
           child: RawTextField(
             controller: controller,
             focusNode: focusNode,

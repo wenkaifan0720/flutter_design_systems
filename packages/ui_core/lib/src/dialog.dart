@@ -77,7 +77,8 @@ class RawDialogDetails extends RawModalDetails {
 ///
 /// Escape, Android's back button, a tap on the barrier and
 /// [RawModalDetails.close] close it; a `PopScope` or [onOpenChangeRequested]
-/// can refuse. Tab stays inside, and the focus returns to where it was.
+/// can refuse. Tab stays inside, and the focus returns to where it was. If
+/// nothing had it, Escape gives it to the [RawButton] that opened the page.
 ///
 /// Name the page for a screen reader with a `Semantics` with `namesRoute` round
 /// its title. Push it with `Navigator.of(context).push(route)`:

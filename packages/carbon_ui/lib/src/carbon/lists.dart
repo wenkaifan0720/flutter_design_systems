@@ -738,6 +738,7 @@ class CarbonSwitchListTile extends StatelessWidget {
                         child: CarbonSwitchIndicator(
                           states: states,
                           value: value,
+                          onChanged: onChanged,
                           showsFocus: false,
                           style: switchStyle,
                         ),

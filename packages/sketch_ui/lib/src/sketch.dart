@@ -17,6 +17,7 @@ export 'package:ui_core/ui_core.dart'
         RawOtpController,
         RawRangeValues,
         RawTapTargetScope,
+        RawTapTargets,
         RawTextField,
         RawToastController,
         RawTypeface,

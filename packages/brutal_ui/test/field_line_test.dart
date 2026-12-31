@@ -54,12 +54,14 @@ void _test(BrutalThemeData Function() theme) {
   testFieldHeight(
     loadFonts: () => loadFontManifest(package: 'brutal_ui'),
     app: (child) => BrutalApp(theme: theme(), home: child),
+    border: theme().borderWidth,
     // A button is the field's end piece, as high as the field inside its edge.
     onEdge: const {
       'text field with a button',
       'text field with a button of words',
       'message field with a button',
     },
+    lists: const {'select', 'combobox', 'tag input'},
     fields: {
       'text field': () => BrutalTextField(controller: _words('')),
       'text field with a sign': () =>
@@ -112,6 +114,7 @@ void _test(BrutalThemeData Function() theme) {
         lastDate: DateTime(2030),
       ),
       'tag input': () => BrutalTagInput<String>(
+        options: const ['Kitchen'],
         values: const [],
         onChanged: (_) {},
         displayStringForOption: (o) => o,

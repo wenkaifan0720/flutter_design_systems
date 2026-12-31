@@ -12,8 +12,7 @@ import 'package:ui_core/ui_core.dart';
 ///
 /// For another language, extend [DefaultStudioLocalizations] and add a delegate
 /// that loads your class, as for `WidgetsLocalizations`. Without one, Studio
-/// uses the texts of ui_core where it has them in the user's language, and
-/// English for the rest.
+/// uses the texts of ui_core in the user's language.
 ///
 /// ```dart
 /// Text(StudioLocalizations.of(context).rowCount(rows.length))
@@ -22,8 +21,8 @@ abstract class StudioLocalizations {
   /// For classes that extend it.
   const StudioLocalizations();
 
-  /// The texts for [context]: those of the app's delegate, else those of
-  /// ui_core in the user's language where it has them, else English.
+  /// The texts for [context]: those of the app's delegate, or else those of
+  /// ui_core in the user's language.
   static StudioLocalizations of(BuildContext context) {
     final words = Localizations.of<StudioLocalizations>(
       context,
@@ -172,12 +171,41 @@ class _BuiltInStudioLocalizations extends DefaultStudioLocalizations {
   const _BuiltInStudioLocalizations();
 }
 
-/// The texts for another language when the app gives none: those of ui_core
-/// where it has them, else English.
+/// The texts for another language when the app gives none: those of ui_core.
 class _StudioLocalizationsShared extends DefaultStudioLocalizations {
   const _StudioLocalizationsShared(this._shared);
 
   final RawWidgetsLocalizations _shared;
+
+  @override
+  String get stepperDecreaseLabel => _shared.decreaseButtonLabel;
+
+  @override
+  String get stepperIncreaseLabel => _shared.increaseButtonLabel;
+
+  @override
+  String get dataTableEmptyLabel => _shared.noDataLabel;
+
+  @override
+  String get fileDropChooseLabel => _shared.chooseFileButtonLabel;
+
+  @override
+  String get commandPaletteHintText => _shared.commandPaletteHint;
+
+  @override
+  String get paginationLabel => _shared.paginationLabel;
+
+  @override
+  String get doneLabel => _shared.workStateLabel(RawWorkState.done);
+
+  @override
+  String get newLabel => _shared.newLabel;
+
+  @override
+  String get newActionLabel => _shared.createButtonLabel;
+
+  @override
+  String rowCount(int count) => _shared.rowCountLabel(count);
 
   @override
   String get comboboxEmptyLabel => _shared.noResultsLabel;

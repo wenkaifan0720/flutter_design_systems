@@ -47,8 +47,8 @@ class AntSpin extends StatelessWidget {
 
   /// Its style, over [AntThemeData.spinStyle].
   ///
-  /// Uses only `foregroundColor`, the colour of the spinner and the text, and
-  /// `textStyle`.
+  /// Uses only `iconColor` for the spinner, `foregroundColor` for the text and,
+  /// without an `iconColor`, the spinner, and `textStyle`.
   final AntStyle? style;
 
   /// What is loading.
@@ -61,7 +61,8 @@ class AntSpin extends StatelessWidget {
       AntTheme.of(context).spinStyle,
     ], const {});
     final c = part.colors;
-    final ink = part.ink(part.isMobile ? c.textTertiary : c.primary.base);
+    final own = part.isMobile ? c.textTertiary : c.primary.base;
+    final ink = part.ink(own), mark = part.iconInk(own);
     final words = description;
     Widget sign() => RawProgress(
       value: null,
@@ -75,7 +76,7 @@ class AntSpin extends StatelessWidget {
                   AntSize.middle => 32,
                   AntSize.large => 48,
                 },
-                color: ink,
+                color: mark,
               )
             : _Dots(
                 size: switch (size) {
@@ -83,7 +84,7 @@ class AntSpin extends StatelessWidget {
                   AntSize.middle => part.metrics.controlHeightLarge / 2,
                   AntSize.large => part.metrics.controlHeight,
                 },
-                color: ink,
+                color: mark,
               );
         if (words == null) return dots;
         return Column(
@@ -99,8 +100,8 @@ class AntSpin extends StatelessWidget {
         );
       },
     );
-    final own = child;
-    if (own == null) return spinning ? sign() : const SizedBox.shrink();
+    final under = child;
+    if (under == null) return spinning ? sign() : const SizedBox.shrink();
     return Stack(
       alignment: Alignment.center,
       children: [
@@ -113,7 +114,7 @@ class AntSpin extends StatelessWidget {
               duration: rawReduceMotionOf(context)
                   ? Duration.zero
                   : const Duration(milliseconds: 300),
-              child: own,
+              child: under,
             ),
           ),
         ),

@@ -638,7 +638,7 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
 /// A switch. It can be pressed or dragged.
 ///
 /// {@category Inputs}
-class HyperSwitch extends StatefulWidget {
+class HyperSwitch extends StatelessWidget {
   /// A switch with the value [value].
   const HyperSwitch({
     super.key,
@@ -677,8 +677,80 @@ class HyperSwitch extends StatefulWidget {
   /// ([HyperStyle.iconColor]), the text and the mouse cursor.
   final HyperStyle? style;
 
+  // How far the knob goes.
+  static const double _way = 21;
+
   @override
-  State<HyperSwitch> createState() => _HyperSwitchState();
+  Widget build(BuildContext context) {
+    final layers = [style, HyperTheme.of(context).switchStyle];
+    final change = onChanged;
+    return RawButton(
+      role: RawButtonRole.toggleSwitch,
+      onPressed: change == null ? null : () => change(!value),
+      checked: value,
+      selected: value,
+      focusNode: focusNode,
+      autofocus: autofocus,
+      semanticLabel: semanticLabel,
+      statesController: statesController,
+      mouseCursor: HyperPart.cursor(layers, enabled: change != null),
+      builder: (context, states, _) {
+        final part = HyperPart(context, layers, states);
+        return _labelled(part, label, size: 28, _track(part));
+      },
+    );
+  }
+
+  Widget _track(HyperPart part) {
+    final c = part.colors;
+    // Its round ends say what it is, whatever the theme's corners.
+    const ends = 100.0;
+    final toEnd = part.direction == TextDirection.ltr ? 1.0 : -1.0;
+    return RawSwitchDrag(
+      value: value,
+      onChanged: onChanged,
+      builder: (context, thumb) => part.surface(
+        value
+            ? hyperAccentFace(
+                part,
+                radius: ends,
+                color: part.feel.accent ?? c.switchOn,
+              )
+            : HyperFace(
+                fill: part.isDisabled
+                    ? c.off.withValues(alpha: c.off.a * 0.6)
+                    : c.off,
+                radius: ends,
+              ),
+        washes: false,
+        child: SizedBox(
+          width: 49,
+          height: 28,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(start: 4),
+              child: HyperSprung(
+                value: thumb.position,
+                motion: thumb.isHeld ? RawMotion.none : HyperMotion.knob,
+                builder: (context, t, child) => Transform.translate(
+                  offset: Offset(_way * t * toEnd, 0),
+                  child: child,
+                ),
+                child: HyperKnob(
+                  grown: !part.isDisabled && (part.isOver || thumb.isHeld),
+                  color:
+                      (part.look.iconColor ??
+                              (value ? hyperKnobOn(part) : c.knob))
+                          .withValues(alpha: part.isDisabled ? 0.85 : 1),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -689,106 +761,6 @@ class HyperSwitch extends StatefulWidget {
       ..add(
         DiagnosticsProperty<HyperStyle>('style', style, defaultValue: null),
       );
-  }
-}
-
-class _HyperSwitchState extends State<HyperSwitch> {
-  // Where a finger holds the knob, 0 (off) to 1 (on); null when none does.
-  double? _held;
-
-  // How far the knob goes.
-  static const double _way = 21;
-
-  void _drop() {
-    final held = _held;
-    if (held == null) return;
-    setState(() => _held = null);
-    final on = held >= 0.5;
-    if (on != widget.value) widget.onChanged?.call(on);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final layers = [widget.style, HyperTheme.of(context).switchStyle];
-    final change = widget.onChanged;
-    final value = widget.value;
-    return RawButton(
-      role: RawButtonRole.toggleSwitch,
-      onPressed: change == null ? null : () => change(!value),
-      checked: value,
-      selected: value,
-      focusNode: widget.focusNode,
-      autofocus: widget.autofocus,
-      semanticLabel: widget.semanticLabel,
-      statesController: widget.statesController,
-      mouseCursor: HyperPart.cursor(layers, enabled: change != null),
-      builder: (context, states, _) {
-        final part = HyperPart(context, layers, states);
-        return _labelled(part, widget.label, size: 28, _track(part));
-      },
-    );
-  }
-
-  Widget _track(HyperPart part) {
-    final c = part.colors;
-    // Its round ends say what it is, whatever the theme's corners.
-    const ends = 100.0;
-    final value = widget.value;
-    final toEnd = part.direction == TextDirection.ltr ? 1.0 : -1.0;
-    final track = part.surface(
-      value
-          ? hyperAccentFace(
-              part,
-              radius: ends,
-              color: part.feel.accent ?? c.switchOn,
-            )
-          : HyperFace(
-              fill: part.isDisabled
-                  ? c.off.withValues(alpha: c.off.a * 0.6)
-                  : c.off,
-              radius: ends,
-            ),
-      washes: false,
-      child: SizedBox(
-        width: 49,
-        height: 28,
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Padding(
-            padding: const EdgeInsetsDirectional.only(start: 4),
-            child: HyperSprung(
-              value: _held ?? (value ? 1 : 0),
-              motion: _held == null ? HyperMotion.knob : RawMotion.none,
-              builder: (context, t, child) => Transform.translate(
-                offset: Offset(_way * t * toEnd, 0),
-                child: child,
-              ),
-              child: HyperKnob(
-                grown: !part.isDisabled && (part.isOver || _held != null),
-                color:
-                    (part.look.iconColor ??
-                            (value ? hyperKnobOn(part) : c.knob))
-                        .withValues(alpha: part.isDisabled ? 0.85 : 1),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    if (part.isDisabled) return track;
-    return GestureDetector(
-      excludeFromSemantics: true,
-      onHorizontalDragStart: (_) => setState(() => _held = value ? 1 : 0),
-      onHorizontalDragUpdate: (details) => setState(
-        () => _held = ((_held ?? 0) + details.delta.dx * toEnd / _way).clamp(
-          0.0,
-          1.0,
-        ),
-      ),
-      onHorizontalDragEnd: (_) => _drop(),
-      onHorizontalDragCancel: () => setState(() => _held = null),
-      child: track,
-    );
   }
 }
 

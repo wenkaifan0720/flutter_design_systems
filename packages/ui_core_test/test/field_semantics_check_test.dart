@@ -183,6 +183,48 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a day and a time beside a button, in no field: made one node, '
+      'a screen reader reaches one of them', (tester) async {
+    final semantics = tester.ensureSemantics();
+    Widget typed({required bool merge}) => harness(
+      Center(
+        child: RawDateTimeField(
+          value: DateTime(2026, 11, 16, 9, 30),
+          semanticLabel: 'Starts',
+          onChanged: (_) {},
+          segmentBuilder: (context, d) => SizedBox(
+            width: 40,
+            height: 44,
+            child: Center(child: Text(d.text)),
+          ),
+          frameBuilder: (context, states, parts) {
+            final row = Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [parts, _part('Calendar')],
+            );
+            return merge ? MergeSemantics(child: row) : row;
+          },
+        ),
+      ),
+    );
+    List<String> problems() =>
+        const DesignFieldSemanticsCheck(label: 'Test')
+            .check(tester.element(find.byType(Center).first))
+            .problems;
+    await tester.pumpWidget(typed(merge: true));
+    expect(problems(), hasLength(1));
+    expect(
+      problems().single,
+      allOf(
+        startsWith('a field "Starts": '),
+        contains('a button "Calendar" are one node'),
+      ),
+    );
+    await tester.pumpWidget(typed(merge: false));
+    expect(problems(), isEmpty);
+    semantics.dispose();
+  });
+
   testWidgets('one control merged with its label passes', (tester) async {
     final semantics = tester.ensureSemantics();
     final toggle = Semantics(

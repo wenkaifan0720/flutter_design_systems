@@ -161,11 +161,20 @@ void _closePopup(BuildContext context, [Object? result]) {
 /// For a component of your own: call [sync] in every build, [release] when it
 /// closes, and [dispose] at the end.
 class ExpressiveBackHandle {
-  /// Calls [onBack] on the back button.
-  ExpressiveBackHandle({required this.onBack, this.closeWhenCovered = false});
+  /// Calls [onBack] on the back button, and [onEscape] on Escape.
+  ExpressiveBackHandle({
+    required this.onBack,
+    this.onEscape,
+    this.closeWhenCovered = false,
+  });
 
   /// Closes what is open.
   final VoidCallback onBack;
+
+  /// Closes what is open and gives the focus back, on Escape wherever the
+  /// focus is: a finger or a mouse that opens a menu leaves it where it was.
+  /// Null when Escape doesn't close it.
+  final VoidCallback? onEscape;
 
   /// Whether it also closes when another page or dialog opens over it.
   final bool closeWhenCovered;
@@ -181,12 +190,51 @@ class ExpressiveBackHandle {
   bool _watchedCurrent = true;
   bool _coverScheduled = false;
 
-  /// Takes the back button while [open].
+  // What is open and closes on Escape, the last opened last.
+  static final List<ExpressiveBackHandle> _onEscape = <ExpressiveBackHandle>[];
+
+  void _hearEscape(bool on) {
+    if (onEscape == null || on == _onEscape.contains(this)) return;
+    if (_onEscape.isEmpty) {
+      FocusManager.instance.addEarlyKeyEventHandler(_escaped);
+    }
+    on ? _onEscape.add(this) : _onEscape.remove(this);
+    if (_onEscape.isEmpty) {
+      FocusManager.instance.removeEarlyKeyEventHandler(_escaped);
+    }
+  }
+
+  static KeyEventResult _escaped(KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.escape) {
+      return KeyEventResult.ignored;
+    }
+    for (final open in _onEscape.reversed) {
+      if (!open._onTop) continue;
+      open.onEscape!();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  // Whether no other page or dialog is over it.
+  bool get _onTop {
+    for (var route = _route; route != null;) {
+      if (!route.isCurrent) return false;
+      final navigator = route.navigator;
+      route = navigator == null ? null : ModalRoute.of(navigator.context);
+    }
+    return true;
+  }
+
+  /// Takes the back button and Escape while [open].
   void sync(BuildContext context, {required bool open}) {
+    _hearEscape(open);
     final route = open ? ModalRoute.of(context) : null;
     _watch(route, context);
     if (route == _route) return;
     release();
+    _hearEscape(open);
     if (route == null) return;
     late final LocalHistoryEntry entry;
     entry = LocalHistoryEntry(
@@ -199,8 +247,9 @@ class ExpressiveBackHandle {
     _tell(route);
   }
 
-  /// Gives the back button free, when it has closed.
+  /// Gives the back button and Escape free, when it has closed.
   void release() {
+    _hearEscape(false);
     final route = _route;
     final entry = _entry;
     _route = null;
@@ -290,6 +339,7 @@ class ExpressiveBackHandle {
   void _removed(LocalHistoryEntry entry) {
     // [release] removing its own entry.
     if (!identical(entry, _entry)) return;
+    _hearEscape(false);
     final route = _route!;
     _route = null;
     _entry = null;
@@ -1606,6 +1656,7 @@ class ExpressiveCoachMark extends StatefulWidget {
 class _ExpressiveCoachMarkState extends State<ExpressiveCoachMark> {
   late final ExpressiveBackHandle _back = ExpressiveBackHandle(
     onBack: _dismiss,
+    onEscape: _dismiss,
   );
   final FocusScopeNode _bubbleFocus = FocusScopeNode(
     debugLabel: 'ExpressiveCoachMark bubble',

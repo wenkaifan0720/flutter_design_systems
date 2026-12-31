@@ -381,7 +381,7 @@ class HyperHost extends StatefulWidget {
 }
 
 class _HyperHostState extends State<HyperHost> {
-  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+  final FocusTraversalPolicy _order = RawReadingOrderTraversalPolicy(
     requestFocusCallback: _focusInView,
   );
 

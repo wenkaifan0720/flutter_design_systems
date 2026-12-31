@@ -14,17 +14,22 @@ class _AdjustZoomState extends State<AdjustZoom> {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      CivicButtonGroup(
-        children: [
-          CivicButton(
-            onPressed: zoom > 10 ? () => setState(() => zoom -= 10) : null,
-            child: Text('Out'),
-          ),
-          CivicButton(
-            onPressed: () => setState(() => zoom += 10),
-            child: Text('In'),
-          ),
-        ],
+      Semantics(
+        container: true,
+        explicitChildNodes: true,
+        label: 'Zoom',
+        child: CivicButtonGroup(
+          children: [
+            CivicButton(
+              onPressed: zoom > 10 ? () => setState(() => zoom -= 10) : null,
+              child: Text('Out'),
+            ),
+            CivicButton(
+              onPressed: () => setState(() => zoom += 10),
+              child: Text('In'),
+            ),
+          ],
+        ),
       ),
       const SizedBox(height: 12),
       Text('Zoom: $zoom%'),

@@ -1,3 +1,18 @@
+## 5.11.0
+
+### Changed
+
+- All texts of Claymorphism are now in the 30 languages of ui_core, such as "Choose files" and "3 new". Some of them
+  were in English in every language. An app needs nothing but `RawWidgetsLocalizations.delegates`, and texts you give
+  yourself still come first. It needs ui_core 3.24.0.
+
+### Fixed
+
+- A screen reader outlines the text of a `ClaySearchField`, and of a `ClayInputGroup` with a button in it, over the
+  whole height of the field. The outline was as high as the line of text, 24 px.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+
 ## 5.10.0
 
 ### Added

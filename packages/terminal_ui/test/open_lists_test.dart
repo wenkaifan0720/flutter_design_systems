@@ -387,22 +387,22 @@ void main() {
       expect(_lit(), ['charlie']);
     }, variant: _desk);
 
-    testWidgets("its rows a cell inside the frame each side: the words a "
-        "cell in from the field's", (tester) async {
+    testWidgets("its rows as wide as the frame's inside: the words in the "
+        "column of the field's", (tester) async {
       await pump(tester, value: 'alpha');
       await _click(tester, find.byType(TermSelect<String>));
       const grid = TermGrid();
       final cw = grid.cellWidth;
       final list = find.byType(TermPane).last;
       final row = find.byType(TermListTile).first;
-      // The frame's cell, then the cell inside it.
+      // The frame's cell alone.
       expect(
         tester.getTopLeft(row).dx - tester.getTopLeft(list).dx,
-        closeTo(2 * cw, .01),
+        closeTo(cw, .01),
       );
       expect(
         tester.getTopRight(list).dx - tester.getTopRight(row).dx,
-        closeTo(2 * cw, .01),
+        closeTo(cw, .01),
       );
       final field = find.descendant(
         of: find.byType(TermSelect<String>),
@@ -411,7 +411,7 @@ void main() {
       final inList = find.descendant(of: list, matching: find.text('alpha'));
       expect(
         tester.getTopLeft(inList).dx - tester.getTopLeft(field.first).dx,
-        closeTo(cw, .01),
+        closeTo(0, .01),
       );
     }, variant: _desk);
   });

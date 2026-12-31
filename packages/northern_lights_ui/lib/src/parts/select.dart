@@ -8,6 +8,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
+import 'field_rows.dart';
 import 'opening.dart';
 import 'text_field.dart';
 
@@ -143,7 +144,9 @@ class AuroraSelect<T extends Object> extends StatelessWidget {
           animation: info.animation,
           above: info.side == RawPopoverSide.above,
           style: menuStyle,
-          child: menu.buildList(context, padding: const EdgeInsets.all(5)),
+          child: AuroraFieldRows(
+            child: menu.buildList(context, padding: const EdgeInsets.all(5)),
+          ),
         ),
       ),
       fieldBuilder: (context, field) => RawButton(
@@ -312,7 +315,14 @@ class AuroraMenuRow extends StatelessWidget {
           constraints: BoxConstraints(minHeight: part.height),
           child: Padding(
             padding: part.padding(
-              const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              EdgeInsets.symmetric(
+                horizontal: AuroraFieldRows.insetOf(
+                  context,
+                  menu: 12,
+                  field: 9,
+                ),
+                vertical: 8,
+              ),
             ),
             child: auroraWords(
               Row(

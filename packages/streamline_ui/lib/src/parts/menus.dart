@@ -19,6 +19,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
+import 'field_rows.dart';
 import 'latch.dart';
 import 'rim_scroll.dart';
 
@@ -193,7 +194,11 @@ class StreamlineMenuItem extends StatelessWidget {
             m.flush(cv, rr(Offset.zero & s, theme.shapes.row), v, lamp: v.on),
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: 12,
+            horizontal: StreamlineFieldRows.insetOf(
+              context,
+              menu: 12,
+              field: 10,
+            ),
             vertical: given == null ? 0 : 5,
           ),
           child: IconTheme.merge(
@@ -361,7 +366,12 @@ class StreamlineSelect<T extends Object> extends StatelessWidget {
               menuRowHeight,
               animation: info.animation,
               style: menuStyle,
-              child: menu.buildList(context, padding: const EdgeInsets.all(8)),
+              child: StreamlineFieldRows(
+                child: menu.buildList(
+                  context,
+                  padding: const EdgeInsets.all(8),
+                ),
+              ),
             ),
           ),
         ),

@@ -10,7 +10,8 @@ import 'package:ui_core/ui_core.dart';
 /// [NeumorphicToggleGroup] in it.
 ///
 /// Tab goes to the control used last, and the next Tab leaves the toolbar. The
-/// arrow keys move between the controls.
+/// arrow keys move between the controls. From a search field or a slider in it,
+/// Tab goes on to the next control.
 ///
 /// ```dart
 /// NeumorphicToolbar(semanticLabel: 'Formatting', children: [NeumorphicIconButton(const Icon(LucideIcons.bold), semanticLabel: 'Bold', selected: bold, onPressed: toggleBold)])

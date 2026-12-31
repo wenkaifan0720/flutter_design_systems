@@ -1,12 +1,12 @@
 // A page held to a measure (FrostedScaffold.maxWidth): the bar's title and
 // actions, the body and the footer's acts keep to one column, in the middle of
-// a window of its own and next to an app shell's sidebar, in either direction;
+// the window or of the room beside an app shell's sidebar, in either direction;
 // without a measure the page spans its box.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_parts.dart' show FrostedFootSlab;
 import 'package:frosted_ui/frosted_ui.dart';
 
-FrostedScaffold _page(double? maxWidth) => FrostedScaffold(
+FrostedScaffold _page(double? maxWidth, {Widget? footer}) => FrostedScaffold(
   maxWidth: maxWidth,
   topBar: FrostedAppBar(
     title: const Text('New book'),
@@ -20,14 +20,16 @@ FrostedScaffold _page(double? maxWidth) => FrostedScaffold(
   ),
   body: const FrostedTextField(labelText: 'Title'),
   // The acts at the footer's end, as a desktop form sets them.
-  footer: Row(
-    mainAxisAlignment: MainAxisAlignment.end,
-    spacing: 12,
-    children: [
-      FrostedButton.glass(onPressed: () {}, child: const Text('Cancel')),
-      FrostedButton(onPressed: () {}, child: const Text('Save')),
-    ],
-  ),
+  footer:
+      footer ??
+      Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        spacing: 12,
+        children: [
+          FrostedButton.glass(onPressed: () {}, child: const Text('Cancel')),
+          FrostedButton(onPressed: () {}, child: const Text('Save')),
+        ],
+      ),
 );
 
 Future<void> _pump(
@@ -119,11 +121,9 @@ void main() {
       expect((start, end), (392, 393));
     });
 
-    testWidgets('beside the sidebar it stands next to it (${direction.name})', (
-      t,
-    ) async {
-      double? place;
-      for (final width in [1440.0, 2200.0]) {
+    testWidgets('beside the sidebar it stands in the middle of the room there '
+        '(${direction.name})', (t) async {
+      for (final width in [1440.0, 1920.0, 2560.0]) {
         await _pump(
           t,
           maxWidth: measure,
@@ -132,20 +132,60 @@ void main() {
           direction: direction,
         );
         expectOneColumn(t);
-        final (start, _) = roomRound(
+        final (start, end) = roomRound(
           t,
           t.getRect(find.byType(FrostedTextField)),
         );
-        // In a window of any width, where a page with no measure starts.
-        expect(start, place ??= start);
+        // A page with no measure starts and ends where the room does.
         await _pump(t, width: width, shell: true, direction: direction);
-        expect(
-          roomRound(t, t.getRect(find.byType(FrostedTextField))).$1,
-          place,
+        final (from, to) = roomRound(
+          t,
+          t.getRect(find.byType(FrostedTextField)),
         );
+        expect(start - from, greaterThan(0));
+        expect(start - from, moreOrLessEquals(end - to, epsilon: 1));
       }
     });
   }
+
+  testWidgets('two buttons in a row are as far from both edges of the footer, '
+      'or clearly at its end', (t) async {
+    t.view.physicalSize = const Size(1920, 900);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    for (var width = 680.0; width <= 1200; width += 20) {
+      await t.pumpWidget(
+        FrostedApp(
+          debugShowCheckedModeBanner: false,
+          home: _page(
+            width,
+            footer: FrostedButtonRow(
+              children: [
+                FrostedButton.glass(
+                  onPressed: () {},
+                  child: const Text('Cancel'),
+                ),
+                FrostedButton(onPressed: () {}, child: const Text('Save')),
+              ],
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final slab = t.getRect(find.byType(FrostedFootSlab));
+      final cancel = t.getRect(find.widgetWithText(FrostedButton, 'Cancel'));
+      final save = t.getRect(find.widgetWithText(FrostedButton, 'Save'));
+      const inset = FrostedChromeMetrics.footSlabInset;
+      expect(slab.right - save.right, inset, reason: 'at $width');
+      expect(
+        cancel.left - slab.left,
+        anyOf(inset, greaterThan(150)),
+        reason: 'at $width',
+      );
+      expect(cancel.width, save.width);
+      expect(save.width, lessThanOrEqualTo(400));
+    }
+  });
 
   testWidgets('on a phone the measure changes nothing', (t) async {
     await _pump(t, width: 402);

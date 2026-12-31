@@ -685,11 +685,11 @@ class _Clear extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final box = Rect.fromLTRB(-6, 0, size.width + 6, size.height);
-    canvas.drawRRect(
+    paintSoftShadow(
+      canvas,
       RRect.fromRectAndRadius(box, Radius.circular(box.height / 2)),
-      Paint()
-        ..color = ground.withValues(alpha: 0.86 * shown)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+      color: ground.withValues(alpha: 0.86 * shown),
+      sigma: 4,
     );
   }
 

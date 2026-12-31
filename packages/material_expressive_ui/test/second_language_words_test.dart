@@ -281,22 +281,19 @@ void main() {
     expect(words.messageRead, de.chatMessageReadLabel);
     expect(words.messageFailed, de.chatMessageFailedLabel);
     expect(words.messageFromYou, de.chatMessageFromYouLabel);
-    expect(
-      words.removeChip('Tag'),
-      [de.tagInputDeleteLabel, 'Tag'].join(de.listSeparator),
-    );
+    expect(words.removeChip('Tag'), de.removeForLabel('Tag'));
     expect(words.stepOf(2, 4), de.tourStepLabel(2, 4));
     expect(words.pageOf(2, 4), de.positionLabel(2, 4));
-    expect(
-      words.removeFile('a.csv'),
-      [de.tagInputDeleteLabel, 'a.csv'].join(de.listSeparator),
-    );
+    expect(words.removeFile('a.csv'), de.removeForLabel('a.csv'));
     expect(words.selectPage, de.selectAllButtonLabel);
     expect(words.selectDate, de.datePickerHelpText);
-    // ui_core has no word for these: English.
+    expect(words.cancelSearch, de.cancelButtonLabel);
+    expect(words.chartEmpty, de.noDataLabel);
+    // ui_core doesn't have this one: the package's own German.
+    expect(words.quantity, 'Menge');
+    await _show(tester, read(), locale: const Locale('en'));
     expect(words.cancelSearch, 'Cancel search');
     expect(words.chartEmpty, 'No data yet');
-    await _show(tester, read(), locale: const Locale('en'));
     expect(words.sheetDragHandle, 'Drag handle');
     expect(words.toastDismiss, 'Dismiss');
     expect(words.tryAgain, 'Try again');

@@ -10,16 +10,26 @@ sizes for a finger and for a mouse.
 | `large_parts.dart` | `testLargeParts` | Confirming by a slide or a hold, mentions, the image viewer, the board, suggested text, a table's rows that open and a meter with several colours. Where nothing fills behind the knob of a slide, set `slideFillInset: null`. |
 | `avatar_group.dart` | `testAvatarGroup` | No avatar covers a letter of its neighbour. |
 | `status_bar.dart` | `testStatusBar`, `testStatusBarTap` | The phone's status bar can be read over the page in light and dark mode, and a tap on an iPhone's takes the page to its top. |
-| `page_keyboard.dart` | `testPageKeyboard`, `testSheetKeyboard` | A field at the bottom of a page or a sheet, and the page's footer, stay above the on-screen keyboard. |
+| `page_keyboard.dart` | `testPageKeyboard`, `testSheetKeyboard` | A field at the bottom of a page or a sheet, and the page's footer, stay above the on-screen keyboard. Tab goes through a long page before it goes to the footer. |
 | `sheet.dart` | `testSheetPlace`, `testActionSheetPlace`, `testSheetOverBar` | A sheet comes from the bottom of a narrow window and opens in the middle of a wide one. Escape and a press beside it close it, and a field in it keeps its text as the width changes. On a phone it covers the navigation bar. |
 | `swipe_back.dart` | `testSwipeBack` | An iPhone's swipe from the edge takes a page back, and a page that may not be left stays. |
 | `page_time.dart` | `testPageTime` | With Reduce Motion a page comes and goes within 100 ms. |
 | `action_sheet.dart` | `testActionSheet`, `testMenuSheet` | A sheet with more actions than fit scrolls, below the status bar and above the home indicator. |
 | `tooltip.dart` | `testTooltip` | A tooltip shows while the mouse is on its child. |
 | `select_beside_combobox.dart` | `testSelectBesideCombobox` | A combobox and a tag input mark their rows as the select does, and a menu marks one row at most. |
-| `select_keys.dart` | `testSelectKeys` | The arrow keys start at a select's value, however its list was opened. |
+| `select_keys.dart` | `testSelectKeys` | The arrow keys start at a select's value, and a letter goes to the option that starts with it, however its list was opened. |
+| `escape.dart` | `testEscapeCloses` | Escape closes a menu, a select, a popover and a date field, whether a finger, a mouse or a key opened it, and the button that opened it has the focus. |
+| `escape.dart` | `testFieldOpensAgain` | A press on a combobox or a tag input opens its list again after Escape, with a finger and with a mouse. |
+| `menu_tab.dart` | `testTabLeavesMenu` | Tab closes an open menu or select and goes on to the control after its button, and Shift+Tab goes back to the button. |
+| `page_keys.dart` | `testPageKeys` | Page Up, Page Down, Home and End scroll a page, also with a button focused, and on iOS the arrow keys. Space presses the button, and nothing scrolls under a dialog. |
+| `typed_letters.dart` | `testTypedLetters`, `testTreeLetters` | A letter typed in a menu goes to the item that starts with it, and one typed in a tree to the row. |
+| `slider_keys.dart` | `testSliderKeys` | A slider takes the arrow keys, Page Up, Page Down, Home and End. |
+| `row_actions.dart` | `testRowMoves`, `testSwipeActions` | A screen reader can move a row and take its swipe actions, and hears the row's name with them. Escape puts back a row that a finger holds. |
+| `month_swipe.dart` | `testMonthSwipe` | A finger's throw turns the month of a calendar, right to left the other way, and a mouse turns nothing. |
+| `switch_drag.dart` | `testSwitchDrag`, `testSwitchRowDrag` | A finger and a mouse push the thumb of a switch past the middle or with a throw, right to left the other way, and a tap still turns it; also in a row with a switch at its end. |
+| `toolbar_keys.dart` | `testToolbarKeys` | The keyboard reaches every control in a toolbar, also beside a text field or a slider. |
 | `field_line.dart` | `testFieldLine` | A line of text is in the middle of its field, and a button beside it has the same middle. |
-| `field_height.dart` | `testFieldHeight` | Text field, search field, select, tag input and date field have the same height. |
+| `field_height.dart` | `testFieldHeight` | Text field, search field, select, tag input and date field have the same height, for a screen reader too. |
 | `whole_numbers.dart` | `testWholeNumbers` | A number field shows its whole number, however narrow it is. |
 | `even_gaps.dart` | `testCrumbGaps`, `testTypedGaps` | The arrows of a breadcrumb, the colon of a time and the strokes of a date are in the middle of their gaps. |
 | `message_in_view.dart` | `testMessageInView` | A message field stays in view with its send button as it grows. |
@@ -28,6 +38,7 @@ sizes for a finger and for a mouse.
 | `round_ends.dart` | `testRoundEnds` | No control is rounder than the corner scale's `fullMaxRadius`. |
 | `toast.dart` | `testToast` | A toast is as wide as its text and its action, and long text wraps. |
 | `hint.dart` | `testHint` | A hint that is too long stays inside its field. |
+| `no_english_left.dart` | `testNoEnglishLeft`, `testTextsTranslated` | In another language no text from your own code is left in English, shown or read out, also in what a button opens. Every text of your `…Localizations` has a translation. |
 | `figures.dart` | `testFigures` | Numbers are in the reader's digits, and a number field takes them. |
 | `key_signs.dart` | `testKeySigns` | The signs of a keyboard, such as ⌘ and ⇧, have a typeface in a browser, also in an app with a typeface of its own. |
 | `named_date_ranges.dart` | `testNamedDateRanges` | The ranges with a name in a date range picker, such as "Last 7 days": one press chooses both days, and the chosen one is marked. |

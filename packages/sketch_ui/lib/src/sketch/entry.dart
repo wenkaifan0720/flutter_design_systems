@@ -15,6 +15,7 @@ import 'parts/words.dart';
 import 'parts/choice_faces.dart' show sketchChoiceOverlay;
 import 'parts/dashed_box.dart';
 import 'parts/field_box.dart';
+import 'parts/field_rows.dart';
 import 'parts/menu.dart';
 import 'parts/state_wash.dart';
 import 'parts/styled.dart';
@@ -1054,46 +1055,48 @@ class SketchSelect<T> extends StatelessWidget {
             child: SketchPanel(
               style: panel,
               maxHeight: sketchMenuHeight(panel, info.maxSize.height),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final item in items)
-                    RawButton(
-                      onPressed: !item.enabled
-                          ? null
-                          : () {
-                              info.close();
-                              change?.call(item.value);
-                            },
-                      autofocus: chosen == null
-                          ? identical(
-                              item,
-                              items.firstWhere(
-                                (i) => i.enabled,
-                                orElse: () => item,
-                              ),
-                            )
-                          : item.value == value,
-                      selected: item.value == value,
-                      semanticSelected: item.value == value,
-                      semanticLabel: item.label,
-                      excludeSemantics: true,
-                      mouseCursor: sketchCursor(menu),
-                      builder: (context, states, _) => SketchMenuRow(
-                        styles: menu,
-                        label: item.label,
-                        enabled: item.enabled,
-                        content: item.child,
+              child: SketchFieldRows(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final item in items)
+                      RawButton(
+                        onPressed: !item.enabled
+                            ? null
+                            : () {
+                                info.close();
+                                change?.call(item.value);
+                              },
+                        autofocus: chosen == null
+                            ? identical(
+                                item,
+                                items.firstWhere(
+                                  (i) => i.enabled,
+                                  orElse: () => item,
+                                ),
+                              )
+                            : item.value == value,
                         selected: item.value == value,
-                        focused: states.contains(WidgetState.focused),
-                        highlighted:
-                            states.contains(WidgetState.focused) ||
-                            states.contains(WidgetState.hovered) ||
-                            states.contains(WidgetState.pressed),
+                        semanticSelected: item.value == value,
+                        semanticLabel: item.label,
+                        excludeSemantics: true,
+                        mouseCursor: sketchCursor(menu),
+                        builder: (context, states, _) => SketchMenuRow(
+                          styles: menu,
+                          label: item.label,
+                          enabled: item.enabled,
+                          content: item.child,
+                          selected: item.value == value,
+                          focused: states.contains(WidgetState.focused),
+                          highlighted:
+                              states.contains(WidgetState.focused) ||
+                              states.contains(WidgetState.hovered) ||
+                              states.contains(WidgetState.pressed),
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -1312,7 +1315,10 @@ class _SketchComboboxState<T extends Object> extends State<SketchCombobox<T>> {
           ),
           surfaceBuilder: (context, list) => _listSheet(panel, list),
           emptyBuilder: (context) => Padding(
-            padding: const EdgeInsets.all(SketchSpacing.medium),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 10,
+              vertical: SketchSpacing.medium,
+            ),
             child: Text(
               RawWidgetsLocalizations.of(context).noResultsLabel,
               style: theme.textTheme.bodySmall,
@@ -1328,7 +1334,10 @@ class _SketchComboboxState<T extends Object> extends State<SketchCombobox<T>> {
 // and under it.
 Widget _listSheet(RawStyleOf panel, Widget list) => Padding(
   padding: const EdgeInsets.symmetric(vertical: SketchSpacing.tight),
-  child: SketchPanel(style: panel, child: list),
+  child: SketchPanel(
+    style: panel,
+    child: SketchFieldRows(child: list),
+  ),
 );
 
 /// A field for several values, each a tag with a button to remove it. It
@@ -1588,7 +1597,13 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
                     constraints: tags.isEmpty
                         ? const BoxConstraints(minWidth: double.infinity)
                         : const BoxConstraints(minWidth: 120, maxWidth: 480),
-                    child: IntrinsicWidth(child: field),
+                    child: Padding(
+                      // Without tags the text starts where a text field's does.
+                      padding: EdgeInsetsDirectional.only(
+                        start: tags.isEmpty ? 6 : 0,
+                      ),
+                      child: IntrinsicWidth(child: field),
+                    ),
                   ),
                 ],
               ),

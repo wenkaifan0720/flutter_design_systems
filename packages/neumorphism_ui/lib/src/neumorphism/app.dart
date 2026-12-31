@@ -4,9 +4,9 @@ import 'package:ui_core/ui_core.dart'
     show
         RawPageRouteTimes,
         RawPlatformScope,
+        RawReadingOrderTraversalPolicy,
         RawShapeScheme,
-        RawWidgetsLocalizations,
-        rawFocusInView;
+        RawWidgetsLocalizations;
 
 import 'app_host.dart';
 import 'knobs.dart' show NeumorphicDensity;
@@ -426,10 +426,9 @@ class NeumorphicApp extends StatefulWidget {
 }
 
 class _NeumorphicAppState extends State<NeumorphicApp> {
-  // Tab brings the control it goes to into view, whichever way that is.
-  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
-    requestFocusCallback: rawFocusInView,
-  );
+  // Tab goes through a page to its end before its footer, and brings each
+  // control into view.
+  final FocusTraversalPolicy _order = RawReadingOrderTraversalPolicy();
 
   final HeroController _heroes = HeroController();
 

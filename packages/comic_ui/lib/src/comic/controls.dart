@@ -2991,7 +2991,7 @@ class ComicChoice {
   /// The value it stands for; its [label] when left out.
   final String value;
 
-  /// A second line below the label.
+  /// A second line below the label, which a screen reader reads as a hint.
   final String? note;
 }
 
@@ -3055,6 +3055,7 @@ class ComicChoices extends StatelessWidget {
                   ),
                   textStart: pad,
                   semanticLabel: o.label,
+                  hint: o.note ?? comicTextOf(o.noteWidget),
                   onPressed: onChanged == null
                       ? null
                       : () => onChanged!(o.value),
@@ -3132,6 +3133,7 @@ class ComicChoices extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: ComicSpace.close),
                 textStart: pad,
                 semanticLabel: o.label,
+                hint: o.note ?? comicTextOf(o.noteWidget),
                 onPressed: onChanged == null ? null : () => onChanged!(o.value),
                 child: Builder(
                   builder: (context) {
@@ -3609,32 +3611,39 @@ class ComicSwitch extends StatelessWidget {
         ring: false,
         builder: (context, states) {
           final look = comicStyleOf([style, t.components.switchStyle], states);
-          return AnimatedComicShape(
-            shape: comicPartShape(t, look, RawCorner.extraSmall),
-            builder: (context, shape) => Center(
-              child: comicOwnSize(
-                width: track.width,
-                height: track.height,
-                child: ComicHighlight(
-                  states: states,
-                  shape: shape ?? t.shapes.capsule,
-                  tint: onChanged != null,
-                  overlay: onChanged == null
-                      ? null
-                      : base.overlayColor?.resolve(states),
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween(end: value ? 1 : 0),
-                    duration: ComicMotion.of(context).state,
-                    curve: ComicMotion.of(context).standard,
-                    builder: (context, position, _) => CustomPaint(
-                      painter: _SwitchPainter(
-                        position,
-                        c,
-                        fill: look.backgroundColor,
-                        foreground: look.foregroundColor,
-                        side: comicBorderSide(t, look, c.darkModeLine),
-                        shape: shape,
-                        rtl: Directionality.of(context) == TextDirection.rtl,
+          return RawSwitchDrag(
+            value: value,
+            onChanged: onChanged,
+            travel: track.width - track.height,
+            builder: (context, thumb) => AnimatedComicShape(
+              shape: comicPartShape(t, look, RawCorner.extraSmall),
+              builder: (context, shape) => Center(
+                child: comicOwnSize(
+                  width: track.width,
+                  height: track.height,
+                  child: ComicHighlight(
+                    states: states,
+                    shape: shape ?? t.shapes.capsule,
+                    tint: onChanged != null,
+                    overlay: onChanged == null
+                        ? null
+                        : base.overlayColor?.resolve(states),
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(end: thumb.position),
+                      duration: thumb.isHeld
+                          ? Duration.zero
+                          : ComicMotion.of(context).state,
+                      curve: ComicMotion.of(context).standard,
+                      builder: (context, position, _) => CustomPaint(
+                        painter: _SwitchPainter(
+                          position,
+                          c,
+                          fill: look.backgroundColor,
+                          foreground: look.foregroundColor,
+                          side: comicBorderSide(t, look, c.darkModeLine),
+                          shape: shape,
+                          rtl: Directionality.of(context) == TextDirection.rtl,
+                        ),
                       ),
                     ),
                   ),
@@ -3731,7 +3740,7 @@ class _Action extends StatelessWidget {
     final t = ComicTheme.of(context);
     final layers = [
       style,
-      boxed ? t.components.filledButtonStyle : t.components.textButtonStyle,
+      boxed ? t.components.buttonStyle : t.components.textButtonStyle,
     ];
     final base = comicStyleOf(layers, const {});
     final drawn = ComicPressable(

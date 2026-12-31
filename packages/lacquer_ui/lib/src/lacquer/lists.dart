@@ -374,9 +374,8 @@ class LacquerListTile extends StatelessWidget {
   /// uses it.
   final String? semanticLabel;
 
-  /// Its style, over [LacquerThemeData.listTileStyle].
-  ///
-  /// Doesn't use `backgroundColor` and `foregroundColor`.
+  /// Its style, over [LacquerThemeData.listTileStyle]. `foregroundColor` and
+  /// `textStyle` are for the title.
   final LacquerStyle? style;
 
   @override
@@ -428,11 +427,13 @@ class LacquerListTile extends StatelessWidget {
                                       fontWeight: FontWeight.w500,
                                     ))
                               .copyWith(
-                                color: off
-                                    ? c.textDisabled
-                                    : keyed
-                                    ? c.textMuted
-                                    : c.text,
+                                color:
+                                    layered.foregroundColor ??
+                                    (off
+                                        ? c.textDisabled
+                                        : keyed
+                                        ? c.textMuted
+                                        : c.text),
                               )
                               .merge(layered.textStyle),
                     ),
@@ -508,7 +509,9 @@ class LacquerListTile extends StatelessWidget {
             )
           : null;
       if (v == null) {
-        final tint = selected ? c.chosen : const Color(0x00000000);
+        final tint =
+            layered.backgroundColor ??
+            (selected ? c.chosen : const Color(0x00000000));
         return _RowChoice(
           t: selected ? 1 : 0,
           child: ConstrainedBox(
@@ -551,7 +554,9 @@ class LacquerListTile extends StatelessWidget {
                   shape: outline ?? const RoundedRectangleBorder(),
                   colors: c,
                   side: drawn.side,
-                  fill: c.chosen.withValues(alpha: v.select.clamp(0.0, 1.0)),
+                  fill:
+                      layered.backgroundColor ??
+                      c.chosen.withValues(alpha: v.select.clamp(0.0, 1.0)),
                   overlay: lacquerPlateOverlay(
                     v,
                     c.text,

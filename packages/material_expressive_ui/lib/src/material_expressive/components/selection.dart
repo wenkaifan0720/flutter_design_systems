@@ -1065,17 +1065,18 @@ class ExpressiveSwitch extends StatefulWidget {
        _isMark = false;
 
   /// Only the switch, for a row that takes the press itself. It can't be
-  /// pressed, dragged or focused.
+  /// pressed or focused. With [onChanged] a finger or a mouse can push its
+  /// handle.
   const ExpressiveSwitch.mark({
     required this.value,
+    this.onChanged,
     bool enabled = true,
     this.checkedIcon,
     this.uncheckedIcon,
     this.semanticLabel,
     this.style,
     super.key,
-  }) : onChanged = null,
-       focusNode = null,
+  }) : focusNode = null,
        autofocus = false,
        _markEnabled = enabled,
        _isMark = true;
@@ -1312,10 +1313,13 @@ class _ExpressiveSwitchState extends State<ExpressiveSwitch>
     _retarget();
   }
 
-  void _dragEnd(DragEndDetails _) {
+  void _dragEnd(DragEndDetails details) {
     final drag = _drag;
     if (drag == null) return;
-    final next = drag > (_low + _high) / 2;
+    // A throw turns it too.
+    final dx = details.velocity.pixelsPerSecond.dx;
+    final speed = _rtl ? -dx : dx;
+    final next = speed.abs() > 300 ? speed > 0 : drag > (_low + _high) / 2;
     setState(() => _drag = null);
     if (next != widget.value) {
       widget.onChanged?.call(next);
@@ -1572,15 +1576,34 @@ class _ExpressiveSwitchState extends State<ExpressiveSwitch>
       heightFactor: 1,
       child: child,
     );
+    // A finger or a mouse pushes the handle.
+    Widget pushed(Widget child) => Listener(
+      onPointerDown: _interactive ? (_) => _pointer(true) : null,
+      onPointerUp: (_) => _pointer(false),
+      onPointerCancel: (_) => _pointer(false),
+      child: GestureDetector(
+        excludeFromSemantics: true,
+        onHorizontalDragStart: _interactive ? _dragStart : null,
+        onHorizontalDragUpdate: _interactive
+            ? (details) =>
+                  _dragUpdate(details, trackSize.width - trackSize.height)
+            : null,
+        onHorizontalDragEnd: _interactive ? _dragEnd : null,
+        onHorizontalDragCancel: _interactive ? _dragCancel : null,
+        child: child,
+      ),
+    );
     if (widget._isMark) {
       return Semantics(
         toggled: checked,
         enabled: enabled,
         label: widget.semanticLabel,
         child: own(
-          Padding(
-            padding: style.padding?.resolve(states) ?? EdgeInsets.zero,
-            child: visual,
+          pushed(
+            Padding(
+              padding: style.padding?.resolve(states) ?? EdgeInsets.zero,
+              child: visual,
+            ),
           ),
         ),
       );
@@ -1592,49 +1615,37 @@ class _ExpressiveSwitchState extends State<ExpressiveSwitch>
         enabled: enabled,
         label: widget.semanticLabel,
         child: own(
-          Listener(
-            onPointerDown: _interactive ? (_) => _pointer(true) : null,
-            onPointerUp: (_) => _pointer(false),
-            onPointerCancel: (_) => _pointer(false),
-            child: GestureDetector(
-              onHorizontalDragStart: _interactive ? _dragStart : null,
-              onHorizontalDragUpdate: _interactive
-                  ? (details) =>
-                        _dragUpdate(details, trackSize.width - trackSize.height)
-                  : null,
-              onHorizontalDragEnd: _interactive ? _dragEnd : null,
-              onHorizontalDragCancel: _interactive ? _dragCancel : null,
-              // Press feedback is the pressable's ripple alone, over the thumb
-              // (Compose's thumb carries its `indication` before its
-              // `background`): `ripple(bounded = false, radius =
-              // StateLayerSize / 2)` centred on the thumb while the toggleable
-              // is the whole switch.
-              child: ExpressivePressable(
-                style: ExpressiveComponentThemeData(
-                  overlayColor: style.overlayColor,
-                ),
-                selected: checked,
-                shapes: ExpressivePressShapes.all(trackShape),
-                motion: ExpressiveSwitchBehavior.thumbMotion,
-                color: _clear,
-                contentColor: c.onSurface,
-                bounded: false,
-                rippleRadius: ExpressiveSwitchTokens.stateLayerSize / 2,
-                rippleRect: thumbRect,
-                role: ExpressivePressRole.none,
-                // A click over the switch, the arrow while off, on every
-                // platform, as material_ui's Switch (switch.dart's
-                // WidgetStateMouseCursor.clickable); the ripple's own default
-                // is the adaptive one, the arrow off the web.
-                mouseCursor: WidgetStateMouseCursor.clickable,
-                focusNode: widget.focusNode,
-                autofocus: widget.autofocus,
-                statesController: _states,
-                onPressed: _interactive ? _toggle : null,
-                child: Padding(
-                  padding: style.padding?.resolve(states) ?? EdgeInsets.zero,
-                  child: visual,
-                ),
+          pushed(
+            // Press feedback is the pressable's ripple alone, over the thumb
+            // (Compose's thumb carries its `indication` before its
+            // `background`): `ripple(bounded = false, radius =
+            // StateLayerSize / 2)` centred on the thumb while the toggleable
+            // is the whole switch.
+            ExpressivePressable(
+              style: ExpressiveComponentThemeData(
+                overlayColor: style.overlayColor,
+              ),
+              selected: checked,
+              shapes: ExpressivePressShapes.all(trackShape),
+              motion: ExpressiveSwitchBehavior.thumbMotion,
+              color: _clear,
+              contentColor: c.onSurface,
+              bounded: false,
+              rippleRadius: ExpressiveSwitchTokens.stateLayerSize / 2,
+              rippleRect: thumbRect,
+              role: ExpressivePressRole.none,
+              // A click over the switch, the arrow while off, on every
+              // platform, as material_ui's Switch (switch.dart's
+              // WidgetStateMouseCursor.clickable); the ripple's own default
+              // is the adaptive one, the arrow off the web.
+              mouseCursor: WidgetStateMouseCursor.clickable,
+              focusNode: widget.focusNode,
+              autofocus: widget.autofocus,
+              statesController: _states,
+              onPressed: _interactive ? _toggle : null,
+              child: Padding(
+                padding: style.padding?.resolve(states) ?? EdgeInsets.zero,
+                child: visual,
               ),
             ),
           ),
@@ -2239,6 +2250,7 @@ class ExpressiveSwitchRow extends StatelessWidget {
         onPressed: onChanged == null ? null : () => onChanged!(!value),
         control: ExpressiveSwitch.mark(
           value: value,
+          onChanged: onChanged,
           enabled: enabled && onChanged != null,
           checkedIcon: checkedIcon,
           uncheckedIcon: uncheckedIcon,

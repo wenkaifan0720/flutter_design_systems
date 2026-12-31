@@ -5,11 +5,13 @@ import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The texts of Retro Desktop's components that ui_core doesn't have, such as "Drop files here".
+import 'internal/texts.dart';
+
+/// The texts that Retro Desktop's components show when you give none, such as "Drop files here".
 ///
-/// They are English. For another language, extend this class and load it with a `LocalizationsDelegate` of your own.
-/// Common texts, such as Cancel and Close, are those of `RawWidgetsLocalizations` and come in 30 languages. Numbers and
-/// dates are in the language of the app.
+/// They are in the 30 languages of `RawWidgetsLocalizations`, which has the common ones, such as Cancel and Close. For
+/// another text or another language, extend this class and load it with a `LocalizationsDelegate` of your own. Numbers
+/// and dates are in the language of the app.
 ///
 /// ```dart
 /// MaterialApp(localizationsDelegates: const [RetroDesktopLocalizations.delegate], home: home)
@@ -36,11 +38,17 @@ abstract class RetroDesktopLocalizations {
               : RawWidgetsLocalizations.forLocale(
                   Localizations.localeOf(context),
                 )),
+      installed == null
+          ? RawTranslations.of(context, retroDesktopTexts)
+          : RawTranslations.forLocale(
+              Localizations.localeOf(context),
+              retroDesktopTexts,
+            ),
       localeName: installed?.localeName ?? 'en_US',
     );
   }
 
-  /// Loads the English texts for every language, with the numbers and dates of that language.
+  /// Loads Retro Desktop's texts for every language, with the numbers and dates of that language.
   static const LocalizationsDelegate<RetroDesktopLocalizations> delegate =
       _RetroDesktopLocalizationsDelegate();
 
@@ -95,19 +103,24 @@ abstract class RetroDesktopLocalizations {
   String pageOf(int page, int total) =>
       'Page ${formatInteger(page)} of ${formatInteger(total)}';
 
-  /// The text "Previous slide"; no component shows it.
+  /// The text "Previous slide".
+  @Deprecated('No component of Retro Desktop shows it.')
   String get previousSlide => 'Previous slide';
 
-  /// The text "Next slide"; no component shows it.
+  /// The text "Next slide".
+  @Deprecated('No component of Retro Desktop shows it.')
   String get nextSlide => 'Next slide';
 
-  /// The text "Play"; no component shows it.
+  /// The text "Play".
+  @Deprecated('No component of Retro Desktop shows it.')
   String get play => 'Play';
 
-  /// The text "Pause"; no component shows it.
+  /// The text "Pause".
+  @Deprecated('No component of Retro Desktop shows it.')
   String get pause => 'Pause';
 
-  /// A slide and how many there are; no component shows it.
+  /// A slide and how many there are.
+  @Deprecated('No component of Retro Desktop shows it.')
   String slideOf(int slide, int total) =>
       'Slide ${formatInteger(slide)} of ${formatInteger(total)}';
 
@@ -139,7 +152,8 @@ abstract class RetroDesktopLocalizations {
   /// The button that sends a message.
   String get send;
 
-  /// The text "Less"; no component shows it.
+  /// The text "Less".
+  @Deprecated('No component of Retro Desktop shows it.')
   String get less;
 
   /// The button for a greater number.
@@ -181,7 +195,8 @@ abstract class RetroDesktopLocalizations {
   /// The button that scrolls a row of tabs on.
   String get laterTabs;
 
-  /// The text "Average"; no component shows it.
+  /// The text "Average".
+  @Deprecated('No component of Retro Desktop shows it.')
   String get average;
 
   /// "Cut" in the menu of selected text.
@@ -328,14 +343,18 @@ class _StockWords extends RetroDesktopLocalizationsEn {
 
 // The words when no look delegate was supplied, or its stock English: the text menu says the app's own editing words
 // (flutter_localizations gives them in its language); where it gives none, ui_core's (RawWidgetsLocalizations, in 30
-// languages and the platform's wording); else English. A time picker's words and a picker's title are the app's
-// RawWidgetsLocalizations' (ui_core speaks 30 languages; the titles through its RawPickerWords); where they are its
-// English ones, the look's English.
+// languages and the platform's wording); else English. The others are the app's RawWidgetsLocalizations' too, or, where
+// those are its English ones, the look's English. The few that ui_core doesn't have are in internal/texts.dart.
 class _WidgetWords extends RetroDesktopLocalizationsEn {
-  _WidgetWords(WidgetsLocalizations? widgets, this.design, {super.localeName})
-    : widgets = widgets.runtimeType == DefaultWidgetsLocalizations
-          ? null
-          : widgets;
+  _WidgetWords(
+    WidgetsLocalizations? widgets,
+    this.design,
+    this._own, {
+    super.localeName,
+  }) : widgets = widgets.runtimeType == DefaultWidgetsLocalizations
+           ? null
+           : widgets;
+  final RawTranslations _own;
   final WidgetsLocalizations? widgets;
   final RawWidgetsLocalizations? design;
 
@@ -344,9 +363,68 @@ class _WidgetWords extends RetroDesktopLocalizationsEn {
 
   String _shared(String Function(RawWidgetsLocalizations) word, String own) {
     final said = design == null ? null : word(design!);
-    return said == null || said == word(_english) ? own : said;
+    return said == null || _own.isEnglish && said == word(_english)
+        ? own
+        : said;
   }
 
+  @override
+  String priorityLabel(int level) => _shared(
+    (l) => l.priorityLabel(formatInteger(level)),
+    super.priorityLabel(level),
+  );
+  @override
+  String completedCount(int done, int total) => _shared(
+    (l) => l.positionLabel(done, total),
+    super.completedCount(done, total),
+  );
+  @override
+  String pageOf(int page, int total) =>
+      _shared((l) => l.positionLabel(page, total), super.pageOf(page, total));
+  @override
+  String ratingOf(num value, int most) => _shared(
+    (l) => l.ratingValueLabel(value.toDouble(), most),
+    super.ratingOf(value, most),
+  );
+  @override
+  String get noData => _shared((l) => l.noDataLabel, super.noData);
+  @override
+  String get breadcrumbs =>
+      _shared((l) => l.breadcrumbLabel, super.breadcrumbs);
+  @override
+  String get pages => _shared((l) => l.paginationLabel, super.pages);
+  @override
+  String get dropFiles => _shared((l) => l.dropFilesLabel, super.dropFiles);
+  @override
+  String get chooseFiles =>
+      _shared((l) => l.chooseFilesButtonLabel, super.chooseFiles);
+  @override
+  String get removeFile =>
+      _shared((l) => l.tagInputDeleteLabel, super.removeFile);
+  @override
+  String get selectRow => _shared((l) => l.selectRowLabel, super.selectRow);
+  @override
+  String get selectAllRows =>
+      _shared((l) => l.selectAllButtonLabel, super.selectAllRows);
+  @override
+  String get reorder => _shared((l) => l.dragHandleLabel, super.reorder);
+  @override
+  String get tryAgain => _shared((l) => l.retryButtonLabel, super.tryAgain);
+  @override
+  String get send => _shared((l) => l.sendButtonLabel, super.send);
+  @override
+  String get more => _shared((l) => l.increaseButtonLabel, super.more);
+  @override
+  String get choose => _shared((l) => l.chooseButtonLabel, super.choose);
+  @override
+  String get mainNavigation =>
+      _shared((l) => l.mainNavigationLabel, super.mainNavigation);
+  @override
+  String get tabs => _shared((l) => l.tabBarLabel, super.tabs);
+  @override
+  String get earlierTabs => _own.text('earlierTabs', super.earlierTabs);
+  @override
+  String get laterTabs => _own.text('laterTabs', super.laterTabs);
   @override
   String get hour => _shared((l) => l.timePickerHourLabel, super.hour);
   @override

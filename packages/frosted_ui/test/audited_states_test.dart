@@ -314,7 +314,11 @@ void main() {
           ),
           brightness: brightness,
         );
-        final grip = find.bySemanticsLabel('Reorder').first;
+        final grip = find
+            .byWidgetPredicate(
+              (w) => w is Semantics && w.properties.label == 'Reorder',
+            )
+            .first;
         final rest = await paintOf(tester, grip);
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);

@@ -5,11 +5,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The texts of Terminal's components that ui_core doesn't have.
+import 'internal/texts.dart';
+
+/// The texts of Terminal's components, in small letters as in a terminal.
 ///
-/// They are in English, Arabic and German, without any setup. For another
-/// language, extend [DefaultTermLocalizations] and add a delegate for your
-/// class to the app's `localizationsDelegates`.
+/// They are in the 30 languages of `RawWidgetsLocalizations`, without any
+/// setup. For another text or another language, extend
+/// [DefaultTermLocalizations] and add a delegate for your class to the app's
+/// `localizationsDelegates`.
 ///
 /// ```dart
 /// Text(TermLocalizations.of(context).avatarGroupLabel(const ['Ada Lovelace', 'Alan Turing']))
@@ -29,18 +32,16 @@ abstract class TermLocalizations {
       switch (locale?.languageCode) {
         'ar' => const _ArabicTermLocalizations(),
         'de' => const _GermanTermLocalizations(),
-        null || 'en' => const DefaultTermLocalizations(),
-        _ => _SharedTermLocalizations(
-          RawWidgetsLocalizations.forLocale(locale!),
-        ),
+        final language?
+            when language != 'en' &&
+                supportedLocales.any((l) => l.languageCode == language) =>
+          _SharedTermLocalizations.forLocale(locale!),
+        _ => const DefaultTermLocalizations(),
       };
 
-  /// The languages Terminal has texts in.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('en'),
-    Locale('ar'),
-    Locale('de'),
-  ];
+  /// The languages Terminal has texts in, those of `RawWidgetsLocalizations`.
+  static const List<Locale> supportedLocales =
+      RawWidgetsLocalizations.supportedLocales;
 
   /// A delegate for an app's `localizationsDelegates`, which loads the texts in
   /// the app's language.
@@ -345,18 +346,40 @@ class DefaultTermLocalizations implements TermLocalizations {
   String get paletteKeysHint => '↑↓ move · ⏎ run · esc close';
 }
 
-// The text in a language Terminal does not speak: English, with ui_core's
-// words and digits where it counts or tells a place.
+// The texts in the other languages: ui_core's where it has them, in small
+// letters, or else Terminal's own.
 class _SharedTermLocalizations extends DefaultTermLocalizations {
-  const _SharedTermLocalizations(this._shared);
+  const _SharedTermLocalizations(this._shared, this._own, this._language);
+
+  factory _SharedTermLocalizations.forLocale(Locale locale) =>
+      _SharedTermLocalizations(
+        RawWidgetsLocalizations.forLocale(locale),
+        RawTranslations.forLocale(locale, termTexts),
+        locale.languageCode,
+      );
 
   final RawWidgetsLocalizations _shared;
+  final RawTranslations _own;
+  final String _language;
+
+  // [text] with a small first letter. Turkish has two of them for an I.
+  String _small(String text) {
+    if (text.isEmpty) return text;
+    final first = switch (text[0]) {
+      'İ' => 'i',
+      'I' when _language == 'tr' => 'ı',
+      final letter => letter.toLowerCase(),
+    };
+    return '$first${text.substring(1)}';
+  }
+
+  // [text] with signs in it, in the reading direction of the language.
+  String _keys(String text) =>
+      const {'fa', 'he', 'ur'}.contains(_language) ? '$_rtl$text' : text;
 
   @override
   String avatarGroupLabel(List<String> names) =>
-      '${_shared.formatDecimal(names.length)} '
-      '${names.length == 1 ? 'person' : 'people'}: '
-      '${names.join(_shared.listSeparator)}';
+      names.join(_shared.listSeparator);
 
   @override
   String pageLabel(int page) => _shared.formatDecimal(page);
@@ -367,10 +390,152 @@ class _SharedTermLocalizations extends DefaultTermLocalizations {
 
   @override
   String stepLabel(int step, int count, String label, String state) => [
-    _shared.tourStepLabel(step, count),
+    _small(_shared.tourStepLabel(step, count)),
     label,
     state,
   ].join(_shared.listSeparator);
+
+  @override
+  String get paginationLabel => _small(_shared.paginationLabel);
+
+  @override
+  String get previousPageLabel => _small(_shared.previousPageTooltip);
+
+  @override
+  String get nextPageLabel => _small(_shared.nextPageTooltip);
+
+  @override
+  String get breadcrumbLabel => _small(_shared.breadcrumbLabel);
+
+  @override
+  String get stepUpcomingLabel => _small(_shared.upcomingStepLabel);
+
+  @override
+  String get stepCurrentLabel => _small(_shared.currentStepLabel);
+
+  @override
+  String get stepDoneLabel => _small(_shared.workStateLabel(RawWorkState.done));
+
+  @override
+  String get stepFailedLabel =>
+      _small(_shared.workStateLabel(RawWorkState.failed));
+
+  @override
+  String get selectPageLabel => _small(_shared.selectAllButtonLabel);
+
+  @override
+  String get browseLabel => _small(_shared.chooseFileButtonLabel);
+
+  @override
+  String get typedConfirmationFieldLabel => _small(_shared.confirmButtonLabel);
+
+  @override
+  String get pullToRefreshLabel => _small(_shared.pullToRefreshLabel);
+
+  @override
+  String get releaseToRefreshLabel => _small(_shared.releaseToRefreshLabel);
+
+  @override
+  String get refreshingLabel => _small(_shared.refreshingMessage);
+
+  @override
+  String get refreshedLabel => _small(_shared.refreshedMessage);
+
+  @override
+  String get noValuesLabel => _small(_shared.noDataLabel);
+
+  @override
+  String get cancelLabel => _small(_shared.cancelButtonLabel);
+
+  @override
+  String get loadingLabel => _small(_shared.loadingLabel);
+
+  @override
+  String get searchingLabel => _small(_shared.loadingLabel);
+
+  @override
+  String get searchFailedLabel => _small(_shared.searchFailedMessage);
+
+  @override
+  String get retryLabel => _small(_shared.retryButtonLabel);
+
+  @override
+  String get noMatchLabel => _small(_shared.noResultsLabel);
+
+  @override
+  String get commandsLabel => _small(_shared.commandPaletteLabel);
+
+  @override
+  String get commandHint => _small(_shared.commandPaletteHint);
+
+  @override
+  String get noCommandLabel => _small(_shared.noResultsLabel);
+
+  @override
+  String get oneTimeCodeLabel => _small(_shared.oneTimeCodeLabel);
+
+  @override
+  String get confirmPrompt => _own.text('confirmPrompt', super.confirmPrompt);
+
+  @override
+  String get confirmPromptLabel =>
+      _own.text('confirmPromptLabel', super.confirmPromptLabel);
+
+  @override
+  String get noLabel => _own.text('noLabel', super.noLabel);
+
+  @override
+  String get noFileLabel => _own.text('noFileLabel', super.noFileLabel);
+
+  @override
+  String get showLabel => _own.text('showLabel', super.showLabel);
+
+  @override
+  String get hideLabel => _own.text('hideLabel', super.hideLabel);
+
+  @override
+  String removeLabel(String label) => _small(_shared.removeForLabel(label));
+
+  @override
+  String typedConfirmationLabel(String word) => _own.text(
+    'typedConfirmationLabel',
+    super.typedConfirmationLabel(word),
+    {'word': word},
+  );
+
+  @override
+  String get cancelKeyHint => _keys('esc $cancelLabel');
+
+  @override
+  String get closeKeyHint => _keys('esc ${_small(_shared.closeButtonLabel)}');
+
+  @override
+  String get paletteKeysHint =>
+      _keys(_own.text('paletteKeysHint', super.paletteKeysHint));
+
+  @override
+  String sparklineLabel(String first, String last, String least, String most) =>
+      _small(
+        [
+          _shared.chartRangeLabel(first, last),
+          _shared.chartExtremesLabel(least, most),
+        ].join(_shared.listSeparator),
+      );
+
+  @override
+  String paletteColorName(int index) => _palette(index, [
+    for (final name in const [
+      'black',
+      'red',
+      'green',
+      'yellow',
+      'blue',
+      'magenta',
+      'cyan',
+      'white',
+    ])
+      _own.text(name, name),
+  ], (name) => _own.text('bright', 'bright $name', {'color': name}));
 }
 
 /// The name of the colour at [index].
@@ -715,7 +880,7 @@ class _TermLocalizationsDelegate
   bool shouldReload(_TermLocalizationsDelegate old) => false;
 
   @override
-  String toString() => 'TermLocalizations.delegate(en, ar, de)';
+  String toString() => 'TermLocalizations.delegate(30 locales)';
 }
 
 class _DefaultTermLocalizationsDelegate

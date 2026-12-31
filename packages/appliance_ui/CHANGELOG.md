@@ -1,3 +1,29 @@
+## 5.11.0
+
+### Added
+
+- A finger or a mouse can push the knob of an `ApplianceSwitch` to the other side. Letting go past the middle turns it,
+  and so does a quick push. A tap turns it as before.
+- `ApplianceSpringValue` has `follows`, for something under a finger: it is at its value at once.
+
+### Changed
+
+- All texts of Appliance are now in the 30 languages of ui_core, such as "Total", "Password" and "Select row". Some of
+  them were in English in every language. An app needs nothing but `RawWidgetsLocalizations.delegates`, and texts you
+  give yourself still come first. It needs ui_core 3.24.0.
+
+### Fixed
+
+- The first digit in an `ApplianceDateTimePicker` starts where the text of an `ApplianceTextField` does, 12 px from
+  the edge. It was 4 px further in.
+- The options in the lists of `ApplianceSelect`, `ApplianceCombobox` and `ApplianceTagInput` start where the text in the
+  field does. They were 4 px further in.
+- In a select, letters typed quickly spell the start of an option.
+- In an `ApplianceToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab
+  goes on to it. Before, it left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+
 ## 5.10.0
 
 ### Added

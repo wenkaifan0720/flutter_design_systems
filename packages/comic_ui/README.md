@@ -48,14 +48,23 @@ For a coding agent there is a [skill](https://pub.dev/packages/skills), instruct
 ```dart
 import 'package:comic_ui/comic_ui.dart';
 
-void main() => runApp(
-  const ComicApp(
-    home: ComicScaffold(
-      topBar: ComicAppBar(title: Text('Books')),
-      body: ComicListSection(children: [ComicListTile(title: Text('Middlemarch'))]),
+void main() => runApp(const ComicApp(home: BooksPage()));
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => ComicScaffold(
+    topBar: const ComicAppBar(title: Text('Books')),
+    body: const ComicListSection(
+      children: [ComicListTile(title: Text('Middlemarch'))],
     ),
-  ),
-);
+    footer: ComicButton.filled(
+      onPressed: () => showComicSnackBar(context, 'Added'),
+      child: const Text('Add a book'),
+    ),
+  );
+}
 ```
 
 `ComicApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your `MaterialApp`:

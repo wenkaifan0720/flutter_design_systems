@@ -1023,6 +1023,7 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
 
   late final ExpressiveBackHandle _back = ExpressiveBackHandle(
     onBack: () => _request(false),
+    onEscape: _escape,
   );
 
   int get _shown => _stagger.value.truncate().clamp(0, widget.items.length);
@@ -1583,6 +1584,13 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
     );
   }
 
+  /// Closes the menu and gives the button the focus, also when a finger or a
+  /// mouse opened it.
+  void _escape() {
+    _request(false);
+    if (_toggleFocus.canRequestFocus) _toggleFocus.requestFocus();
+  }
+
   /// Closes the menu on Escape.
   bool _escapes(KeyEvent event) {
     if (!_expanded ||
@@ -1590,7 +1598,7 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
         event.logicalKey != LogicalKeyboardKey.escape) {
       return false;
     }
-    _request(false);
+    _escape();
     return true;
   }
 

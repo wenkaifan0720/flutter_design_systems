@@ -25,6 +25,8 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `Widget? trailing`: What is after the `label`, such as a colour.
 - `bool isError = false`: Whether it is shown as wrong.
 
+Used with it: [`TermFieldset`](rows-and-forms.md).
+
 ## Choose a delivery method
 
 Choose Pickup or Courier. Only one delivery method is current, and the confirmation repeats it.
@@ -47,27 +49,20 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
     constraints: const BoxConstraints(maxWidth: 360),
     child: Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('Delivery method'),
-            const SizedBox(height: 12),
-            RadioGroup<String>(
-              groupValue: delivery,
-              onChanged: (value) => setState(() => delivery = value!),
-              child: RawRadioGroupTraversal<String>(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final name in const ['Pickup', 'Courier'])
-                      TermRadio<String>(value: name, label: Text(name)),
-                  ],
-                ),
-              ),
+        RadioGroup<String>(
+          groupValue: delivery,
+          onChanged: (value) => setState(() => delivery = value!),
+          child: RawRadioGroupTraversal<String>(
+            child: TermFieldset(
+              labelText: 'Delivery method',
+              children: [
+                for (final name in const ['Pickup', 'Courier'])
+                  TermRadio<String>(value: name, label: Text(name)),
+              ],
             ),
-          ],
+          ),
         ),
         const SizedBox(height: 12),
         Text('Delivery: $delivery'),

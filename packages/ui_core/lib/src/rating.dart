@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'arrow_key_control.dart';
 import 'focus_shown.dart';
 import 'form_field.dart' show RawInputDecorator;
 import 'haptics.dart';
@@ -466,45 +467,47 @@ class _RawRatingState extends State<RawRating> {
       validationResult: wrong
           ? SemanticsValidationResult.invalid
           : SemanticsValidationResult.none,
-      child: Focus(
-        focusNode: _node,
-        autofocus: widget.autofocus,
-        canRequestFocus: _interactive,
-        skipTraversal: !_interactive,
-        includeSemantics: !widget.readOnly,
-        onKeyEvent: _onKey,
-        child: MouseRegion(
-          cursor: _interactive
-              ? widget.mouseCursor ?? SystemMouseCursors.click
-              : MouseCursor.defer,
-          onEnter: (_) => setState(() => _hovered = true),
-          onHover: _hover,
-          onExit: (_) => setState(() {
-            _hovered = false;
-            _preview = null;
-          }),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            onHorizontalDragDown: _interactive
-                ? (details) => _press(_valueAt(details.globalPosition))
-                : null,
-            onTapUp: _interactive
-                ? (details) {
-                    _node.requestFocus();
-                    final at = _valueAt(details.globalPosition);
-                    if (at != null) _change(at);
-                  }
-                : null,
-            onHorizontalDragStart: _interactive
-                ? (details) => _dragStart(details.globalPosition)
-                : null,
-            onHorizontalDragUpdate: _interactive
-                ? (details) => _dragTo(details.globalPosition)
-                : null,
-            onHorizontalDragEnd: _interactive ? (_) => _dragEnd() : null,
-            onHorizontalDragCancel: _interactive ? _dragEnd : null,
-            child: ExcludeSemantics(child: laidOut),
+      child: RawArrowKeyControl(
+        child: Focus(
+          focusNode: _node,
+          autofocus: widget.autofocus,
+          canRequestFocus: _interactive,
+          skipTraversal: !_interactive,
+          includeSemantics: !widget.readOnly,
+          onKeyEvent: _onKey,
+          child: MouseRegion(
+            cursor: _interactive
+                ? widget.mouseCursor ?? SystemMouseCursors.click
+                : MouseCursor.defer,
+            onEnter: (_) => setState(() => _hovered = true),
+            onHover: _hover,
+            onExit: (_) => setState(() {
+              _hovered = false;
+              _preview = null;
+            }),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onHorizontalDragDown: _interactive
+                  ? (details) => _press(_valueAt(details.globalPosition))
+                  : null,
+              onTapUp: _interactive
+                  ? (details) {
+                      _node.requestFocus();
+                      final at = _valueAt(details.globalPosition);
+                      if (at != null) _change(at);
+                    }
+                  : null,
+              onHorizontalDragStart: _interactive
+                  ? (details) => _dragStart(details.globalPosition)
+                  : null,
+              onHorizontalDragUpdate: _interactive
+                  ? (details) => _dragTo(details.globalPosition)
+                  : null,
+              onHorizontalDragEnd: _interactive ? (_) => _dragEnd() : null,
+              onHorizontalDragCancel: _interactive ? _dragEnd : null,
+              child: ExcludeSemantics(child: laidOut),
+            ),
           ),
         ),
       ),

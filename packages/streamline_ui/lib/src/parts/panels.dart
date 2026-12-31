@@ -451,14 +451,14 @@ class StreamlineSplitView extends StatelessWidget {
   Widget _build(BuildContext context) => RawSplitView(
     // Tab goes through one pane, then the other.
     first: FocusTraversalGroup(
-      policy: ReadingOrderTraversalPolicy(
+      policy: RawReadingOrderTraversalPolicy(
         requestFocusCallback: FocusTraversalGroup.maybeOf(context)
             ?.requestFocusCallback,
       ),
       child: AppContent(child: first),
     ),
     second: FocusTraversalGroup(
-      policy: ReadingOrderTraversalPolicy(
+      policy: RawReadingOrderTraversalPolicy(
         requestFocusCallback: FocusTraversalGroup.maybeOf(context)
             ?.requestFocusCallback,
       ),

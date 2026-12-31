@@ -11,6 +11,7 @@ import 'button.dart';
 import 'cut.dart';
 import 'day_scroll.dart';
 import 'error_cap.dart';
+import 'field_inset.dart';
 import 'error_field.dart';
 import 'label.dart';
 import 'named_ranges.dart';
@@ -561,8 +562,8 @@ class CyberdeckDatePicker extends StatelessWidget {
                                     layered.padding(
                                       Directionality.of(context),
                                     ) ??
-                                    const EdgeInsets.symmetric(
-                                      horizontal: CyberdeckSpacing.medium,
+                                    EdgeInsets.symmetric(
+                                      horizontal: cyberdeckFieldInset(theme),
                                     ),
                                 child: Row(
                                   children: [
@@ -862,7 +863,7 @@ class CyberdeckDateRangePicker extends StatelessWidget {
                                       Directionality.of(context),
                                     ) ??
                                     EdgeInsets.symmetric(
-                                      horizontal: CyberdeckSpacing.medium,
+                                      horizontal: cyberdeckFieldInset(theme),
                                       // Two lines keep clear of its edges.
                                       vertical: end == null
                                           ? 0

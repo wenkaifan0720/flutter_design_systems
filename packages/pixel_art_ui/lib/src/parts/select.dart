@@ -13,6 +13,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
+import 'field_rows.dart';
 import 'focus.dart';
 
 /// An option of a [PixelSelect].
@@ -143,9 +144,11 @@ class PixelSelect<T extends Object> extends StatelessWidget {
         surfaceBuilder: (context, info, menu) => PixelMenuWindow(
           animation: info.animation,
           style: menuStyle,
-          child: menu.buildList(
-            context,
-            padding: EdgeInsets.symmetric(vertical: grid.art(3)),
+          child: PixelFieldRows(
+            child: menu.buildList(
+              context,
+              padding: EdgeInsets.symmetric(vertical: grid.art(3)),
+            ),
           ),
         ),
       ),
@@ -376,7 +379,12 @@ class PixelMenuRow extends StatelessWidget {
             ..rect(canvas.width - 3, 0, 1, canvas.height, c.focus);
         },
         child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(6 * u, up * u, 5 * u, up * u),
+          padding: EdgeInsetsDirectional.fromSTEB(
+            PixelFieldRows.insetOf(context, menu: 6, field: 5) * u,
+            up * u,
+            5 * u,
+            up * u,
+          ),
           // Glyphs stand on the label's first line when it wraps.
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,

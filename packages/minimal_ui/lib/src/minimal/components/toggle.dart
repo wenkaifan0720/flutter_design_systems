@@ -23,7 +23,7 @@ import '../helpers/pointer_tint.dart';
 /// ```dart
 /// MinimalSwitch(value: remind, label: const Text('Reminders'), onChanged: (v) => setState(() => remind = v))
 /// ```
-class MinimalSwitch extends StatefulWidget {
+class MinimalSwitch extends StatelessWidget {
   /// A switch that is on when [value] is true.
   const MinimalSwitch({
     super.key,
@@ -61,89 +61,26 @@ class MinimalSwitch extends StatefulWidget {
   /// {@macro minimal.autofocus}
   final bool autofocus;
 
-  @override
-  State<MinimalSwitch> createState() => _MinimalSwitchState();
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(DiagnosticsProperty<bool>('value', value))
-      ..add(ObjectFlagProperty<ValueChanged<bool>>.has('onChanged', onChanged))
-      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
-      ..add(FlagProperty('showLabel', value: showLabel, ifTrue: 'showLabel'))
-      ..add(
-        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
-      )
-      ..add(
-        DiagnosticsProperty<FocusNode>(
-          'focusNode',
-          focusNode,
-          defaultValue: null,
-        ),
-      )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
-  }
-}
-
-// The track and thumb: a 32 × 18 track, 2 px of it showing around the
-// thumb; a style's sizes and padding draw over them.
-const Size _trackSize = Size(32, 18);
-const double _inset = 2;
-
-/// The sizes of a switch: its track, the gap around the thumb, the thumb and
-/// how far it moves.
-typedef _SwitchGeometry = ({
-  Size box,
-  EdgeInsets inset,
-  double thumb,
-  double travel,
-});
-
-/// The sizes that the style [so] gives.
-_SwitchGeometry _geometry(RawStyleOf so, TextDirection direction) {
-  final box = so.boxSize(_trackSize);
-  final inset = so.padding(direction) ?? const EdgeInsets.all(_inset);
-  final thumb = math.max(0.0, box.height - inset.vertical);
-  return (
-    box: box,
-    inset: inset,
-    thumb: thumb,
-    travel: math.max(1.0, box.width - thumb - inset.horizontal),
-  );
-}
-
-class _MinimalSwitchState extends State<MinimalSwitch> {
-  /// Where the thumb is while it is dragged, from 0 (off) to 1 (on).
-  double? _drag;
-
   void _commit(bool value) {
-    setState(() => _drag = null);
-    final onChanged = widget.onChanged;
-    if (onChanged != null && value != widget.value) {
-      HapticFeedback.selectionClick();
-      onChanged(value);
-    }
+    HapticFeedback.selectionClick();
+    onChanged?.call(value);
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final enabled = widget.onChanged != null;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final enabled = onChanged != null;
     final duration = MinimalMotion.of(context).fast;
-    final fraction = _drag ?? (widget.value ? 1.0 : 0.0);
-    final on = fraction >= 0.5;
     // In light the thumb is always the paper: a white knob, which holds 3:1
     // on every light accent and on the off track (ember's ink onAccent would
     // read as a hole in the track). In dark, on, it is the words the accent
     // carries (white on the standard indigo, the dark ink on graphite's and
     // ember's light fills); off, a ground-dark knob would read as a hole
     // punched in the grey track, so it takes the light ink.
-    final thumb = t.isLightAppearance
+    Color ink({required bool on}) => t.isLightAppearance
         ? t.card
         : (on ? t.primaryForeground : t.foreground);
-    final layers = <MinimalStyle?>[widget.style, t.components.switchTheme];
+    final layers = <MinimalStyle?>[style, t.components.switchTheme];
     // The track is a capsule by role (square under a square scale); the
     // thumb sits concentric inside it.
     final rest = RawStyleOf(layers, const {});
@@ -161,54 +98,39 @@ class _MinimalSwitchState extends State<MinimalSwitch> {
       heightFactor: 1,
       child: MinimalStillUnderPointer(
         child: MinimalPressable(
-          focusNode: widget.focusNode,
-          autofocus: widget.autofocus,
-          onPressed: enabled ? () => _commit(!widget.value) : null,
+          focusNode: focusNode,
+          autofocus: autofocus,
+          onPressed: enabled ? () => _commit(!value) : null,
           enabled: enabled,
-          shape: widget.showLabel ? t.shapes.mark : track,
+          shape: showLabel ? t.shapes.mark : track,
           // A bare mark stands on its start keyline, its target growing
           // toward the end (a list row's trailing slot says the end).
           tapAlignment: alignment,
 
           style: rest.press,
-          semanticLabel: minimalSlotText(widget.label),
+          semanticLabel: minimalSlotText(label),
           // On the pressable's own node: one control, a switch, that announces
           // its on/off state.
-          toggled: widget.value,
+          toggled: value,
           builder: (context, states) => _labelled(
             t,
             rest,
-            GestureDetector(
-              // The pressable owns the tap and its semantics; this only throws
-              // the thumb.
-              excludeFromSemantics: true,
-              onHorizontalDragStart: enabled
-                  ? (_) => setState(() => _drag = widget.value ? 1 : 0)
-                  : null,
-              onHorizontalDragUpdate: enabled
-                  ? (d) => setState(
-                      () => _drag =
-                          ((_drag ?? fraction) +
-                                  (rtl ? -1 : 1) * d.delta.dx / geo.travel)
-                              .clamp(0.0, 1.0),
-                    )
-                  : null,
-              onHorizontalDragEnd: enabled
-                  ? (_) => _commit((_drag ?? fraction) >= 0.5)
-                  : null,
-              onHorizontalDragCancel: () => setState(() => _drag = null),
-              child: AnimatedContainer(
+            RawSwitchDrag(
+              value: value,
+              onChanged: enabled ? _commit : null,
+              travel: geo.travel,
+              builder: (context, thumb) => AnimatedContainer(
                 duration: duration,
                 curve: MinimalMotion.of(context).curve,
                 width: geo.box.width,
                 height: geo.box.height,
                 padding: geo.inset,
-                decoration: _track(t, layers, states, fraction, track),
+                decoration: _track(t, layers, states, thumb.position, track),
                 child: AnimatedAlign(
                   // A dragged thumb follows the finger exactly.
-                  duration: _drag == null ? duration : Duration.zero,
+                  duration: thumb.isHeld ? Duration.zero : duration,
                   curve: MinimalMotion.of(context).curve,
-                  alignment: Alignment((rtl ? -1 : 1) * (fraction * 2 - 1), 0),
+                  alignment: AlignmentDirectional(thumb.position * 2 - 1, 0),
                   child: AnimatedContainer(
                     duration: duration,
                     curve: MinimalMotion.of(context).curve,
@@ -216,8 +138,8 @@ class _MinimalSwitchState extends State<MinimalSwitch> {
                     height: geo.thumb,
                     decoration: _knob(
                       t,
-                      RawStyleOf(layers, _at(states, on)),
-                      thumb,
+                      RawStyleOf(layers, _at(states, thumb.isOn)),
+                      ink(on: thumb.isOn),
                       track,
                       geo.inset.top,
                     ),
@@ -291,8 +213,8 @@ class _MinimalSwitchState extends State<MinimalSwitch> {
 
   /// The switch, with its label when that is shown.
   Widget _labelled(MinimalThemeData t, RawStyleOf rest, Widget track) {
-    final label = widget.label;
-    if (!widget.showLabel || label == null) return track;
+    final label = this.label;
+    if (!showLabel || label == null) return track;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -307,7 +229,7 @@ class _MinimalSwitchState extends State<MinimalSwitch> {
                 // The ink on or off: the quiet ink would read as disabled.
                 style: rest.text(
                   t.bodySmall,
-                  widget.onChanged != null ? t.foreground : t.mutedForeground,
+                  onChanged != null ? t.foreground : t.mutedForeground,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -318,4 +240,52 @@ class _MinimalSwitchState extends State<MinimalSwitch> {
       ],
     );
   }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<bool>('value', value))
+      ..add(ObjectFlagProperty<ValueChanged<bool>>.has('onChanged', onChanged))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
+      ..add(FlagProperty('showLabel', value: showLabel, ifTrue: 'showLabel'))
+      ..add(
+        DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+  }
+}
+
+// The track and thumb: a 32 × 18 track, 2 px of it showing around the
+// thumb; a style's sizes and padding draw over them.
+const Size _trackSize = Size(32, 18);
+const double _inset = 2;
+
+/// The sizes of a switch: its track, the gap around the thumb, the thumb and
+/// how far it moves.
+typedef _SwitchGeometry = ({
+  Size box,
+  EdgeInsets inset,
+  double thumb,
+  double travel,
+});
+
+/// The sizes that the style [so] gives.
+_SwitchGeometry _geometry(RawStyleOf so, TextDirection direction) {
+  final box = so.boxSize(_trackSize);
+  final inset = so.padding(direction) ?? const EdgeInsets.all(_inset);
+  final thumb = math.max(0.0, box.height - inset.vertical);
+  return (
+    box: box,
+    inset: inset,
+    thumb: thumb,
+    travel: math.max(1.0, box.width - thumb - inset.horizontal),
+  );
 }

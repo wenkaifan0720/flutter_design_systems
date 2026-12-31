@@ -79,7 +79,11 @@ class ApplianceOptionRow extends StatelessWidget {
         child: Padding(
           padding:
               row.padding(Directionality.of(context)) ??
-              const EdgeInsets.symmetric(horizontal: ApplianceSpacing.medium),
+              // The list's plate has the rest of a field's inset, so the label
+              // begins where the field's text does.
+              const EdgeInsets.symmetric(
+                horizontal: ApplianceSpacing.medium - ApplianceSpacing.tight,
+              ),
           child: Row(
             children: [
               if (leading case final glyph?) ...[

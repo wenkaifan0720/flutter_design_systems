@@ -1,3 +1,26 @@
+## 5.10.0
+
+### Added
+
+- The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
+  don't have to import ui_core for it.
+- A finger or a mouse can push the knob of a `BrutalSwitch` to the other side. Letting go past the middle turns it, and
+  so does a quick push. A tap turns it as before.
+
+### Changed
+
+- All texts of Brutalism are now in the 30 languages of ui_core, such as "3 rows", "Pages" and "Choose a file". Some of
+  them were in English in every language. An app needs nothing but `RawWidgetsLocalizations.delegates`, and texts you
+  give yourself still come first. It needs ui_core 3.24.0.
+
+### Fixed
+
+- A screen reader outlines the text of a `BrutalInputGroup` over the whole height of the group, up to its border. The
+  outline was as high as the line of text, 24 px.
+- In a menu and a select, letters typed quickly spell the start of an item.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+
 ## 5.9.0
 
 ### Added

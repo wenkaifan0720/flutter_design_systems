@@ -475,14 +475,7 @@ class _Pick extends CustomPainter {
   void _needle(Canvas c, double x) {
     final plot = d.plotArea;
     final rod = Rect.fromLTRB(x - 1, plot.top - 6, x + 1, plot.bottom);
-    c
-      ..drawRect(
-        rod.shift(const Offset(1.6, 1.6)),
-        Paint()
-          ..color = Color.fromRGBO(0, 0, 0, m.night ? 0.6 : 0.26)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2),
-      )
-      ..drawRect(rod, fill(m.accent));
+    m.needle(c, rod, const Offset(1.6, 1.6));
     final hub = RRect.fromRectAndRadius(
       Rect.fromCenter(center: Offset(x, plot.top - 7), width: 10, height: 6),
       const Radius.circular(3),

@@ -3,9 +3,10 @@ part of '../checks.dart';
 /// Finds fields with a control that a screen reader can't reach, or with a
 /// label that it reads twice.
 ///
-/// It checks only fields built with a [RawInputDecorator]. A screen reader
-/// can't reach two controls that share one semantics node, or a stepper's
-/// button under a node that takes its taps.
+/// It checks fields built with a [RawInputDecorator], and each [RawDateField],
+/// [RawTimeField] and [RawDateTimeField]. A screen reader can't reach two
+/// controls that share one semantics node, such as the day and the calendar
+/// button of a date, or a stepper's button under a node that takes its taps.
 ///
 /// ```dart
 /// const DesignFieldSemanticsCheck(label: 'Mine')
@@ -47,23 +48,31 @@ class DesignFieldSemanticsCheck implements DesignCheck {
       );
     }
     final view = View.of(context);
-    final fields = <(RawInputDecorator, RenderBox)>[];
-    void find(Element e) {
-      if (e.widget case final RawInputDecorator field) {
+    final fields = <(String?, RenderBox)>[];
+    void find(Element e, {bool inField = false}) {
+      final (isField, name) = switch (e.widget) {
+        RawInputDecorator(:final labelText) => (true, labelText),
+        // One in a field is checked with that.
+        RawDateTimeField(:final semanticLabel) ||
+        RawDateField(:final semanticLabel) ||
+        RawTimeField(:final semanticLabel) => (!inField, semanticLabel),
+        _ => (false, null),
+      };
+      if (isField) {
         final box = e.renderObject;
         if (box is RenderBox && box.attached && box.hasSize && _isShown(box)) {
-          fields.add((field, box));
+          fields.add((name, box));
         }
       }
-      e.visitChildren(find);
+      e.visitChildren((c) => find(c, inField: inField || isField));
     }
 
     find(context as Element);
     final placed = _placedNodes(semantics, view.devicePixelRatio);
     return DesignReport(label, [
-      for (final (field, box) in fields)
+      for (final (name, box) in fields)
         ..._FieldSemanticsReader(
-          field,
+          name,
           box,
           semantics,
           placed,
@@ -77,7 +86,7 @@ class DesignFieldSemanticsCheck implements DesignCheck {
 // Reads one field.
 class _FieldSemanticsReader {
   _FieldSemanticsReader(
-    this.field,
+    this.label,
     this.box,
     this.root,
     this.placed,
@@ -85,7 +94,7 @@ class _FieldSemanticsReader {
     this.viewId,
   );
 
-  final RawInputDecorator field;
+  final String? label;
   final RenderBox box;
   final SemanticsNode root;
   final List<(SemanticsNode, Rect)> placed;
@@ -100,7 +109,7 @@ class _FieldSemanticsReader {
   // the semantics tree of their own.
   final List<(RenderBox, RenderBox)> _presses = [];
 
-  late final String _name = switch (field.labelText) {
+  late final String _name = switch (label) {
     final label? when label.trim().isNotEmpty => 'a field "${label.trim()}"',
     _ => 'a field (${_nameOf(box)})',
   };
@@ -140,7 +149,7 @@ class _FieldSemanticsReader {
         'not on the button',
       );
     }
-    final words = field.labelText?.trim().toLowerCase() ?? '';
+    final words = label?.trim().toLowerCase() ?? '';
     if (words.isNotEmpty) {
       final area = _global(box).inflate(1);
       // A button beside the field's own control (a search field's Search

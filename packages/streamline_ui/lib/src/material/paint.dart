@@ -2,6 +2,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show paintSoftShadow;
 
 import 'ink.dart';
 
@@ -38,6 +39,52 @@ void innerShadowAll(
   Color color, {
   double dy = 1,
 }) => c.recess(r, r.shift(Offset(0, dy)).deflate(0.5), blur, color);
+
+/// Draws the shadow or the glow of any shape: [path] gives its outline in [box].
+///
+/// The shadow is worked out once for each [kind] and size of box.
+void softShape(
+  Canvas c,
+  Object kind,
+  Rect box,
+  Path Function(Rect box) path, {
+  required double sigma,
+  required Color color,
+}) => paintSoftShadow(
+  c,
+  RRect.fromRectAndRadius(box, Radius.zero),
+  shape: _Free(kind, path),
+  sigma: sigma,
+  color: color,
+);
+
+class _Free extends ShapeBorder {
+  const _Free(this.kind, this.path);
+
+  final Object kind;
+  final Path Function(Rect box) path;
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) => path(rect);
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) => path(rect);
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
+
+  @override
+  ShapeBorder scale(double t) => this;
+
+  @override
+  bool operator ==(Object other) => other is _Free && other.kind == kind;
+
+  @override
+  int get hashCode => kind.hashCode;
+}
 
 /// A paint of one [color].
 Paint fill(Color color) => Paint()..color = color;

@@ -33,12 +33,10 @@ import 'package:flutter/scheduler.dart';
 /// }
 /// ```
 ///
-/// It asks for frames only while what it moves is on the screen, not when that
-/// is scrolled away, in a hidden tab or under another page. Back in sight, it
-/// is where it would be by then.
-///
-/// With [steps] it asks for one frame a step, and in a browser for 30 a second
-/// where what turns is small: see [across].
+/// It asks for no frames while what it moves is out of sight. With [steps] it
+/// moves in steps, and asks for none between two of them. In a browser
+/// something small that turns moves 30 times a second: tell its size with
+/// [across].
 ///
 /// {@category Motion & haptics}
 class RawLoop extends ChangeNotifier {

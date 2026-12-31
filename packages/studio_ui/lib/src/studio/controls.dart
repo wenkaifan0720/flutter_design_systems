@@ -422,27 +422,29 @@ class _StudioFaderState extends State<StudioFader> {
       decreasedValue: enabled ? _say(prev) : null,
       onIncrease: enabled ? () => _set(next) : null,
       onDecrease: enabled ? () => _set(prev) : null,
-      child: FocusableActionDetector(
-        enabled: enabled,
-        focusNode: _focus,
-        autofocus: widget.autofocus,
-        mouseCursor: _cursor(thumb: false),
-        onShowHoverHighlight: (v) => setState(() => _hovered = v),
-        onFocusChange: _focusShown.onFocusChange,
-        shortcuts: _stepKeys(rtl, widget.axis),
-        actions: {
-          _StepIntent: CallbackAction<_StepIntent>(
-            onInvoke: (i) {
-              if (i.toEnd) {
-                _set(i.by < 0 ? widget.min : widget.max);
-              } else {
-                _set(widget.value + i.by * _step);
-              }
-              return null;
-            },
-          ),
-        },
-        child: ExcludeSemantics(child: fader),
+      child: RawArrowKeyControl(
+        child: FocusableActionDetector(
+          enabled: enabled,
+          focusNode: _focus,
+          autofocus: widget.autofocus,
+          mouseCursor: _cursor(thumb: false),
+          onShowHoverHighlight: (v) => setState(() => _hovered = v),
+          onFocusChange: _focusShown.onFocusChange,
+          shortcuts: _stepKeys(rtl, widget.axis),
+          actions: {
+            _StepIntent: CallbackAction<_StepIntent>(
+              onInvoke: (i) {
+                if (i.toEnd) {
+                  _set(i.by < 0 ? widget.min : widget.max);
+                } else {
+                  _set(widget.value + i.by * _step);
+                }
+                return null;
+              },
+            ),
+          },
+          child: ExcludeSemantics(child: fader),
+        ),
       ),
     );
   }

@@ -349,11 +349,7 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
     final chosen = widget.options.where((o) => o.value == widget.value);
     final selected = chosen.isEmpty ? null : chosen.first;
     // Dropdown's button: small 8 / 6, medium 12 / 10, large 18 / 12.
-    final (start, end) = switch (widget.size) {
-      Fluent2InputSize.small => (t.spacing.s, t.spacing.sNudge),
-      Fluent2InputSize.medium => (t.spacing.m, t.spacing.mNudge),
-      Fluent2InputSize.large => (18.0, t.spacing.m),
-    };
+    final (start, end) = (m.combined, m.root);
     final type = Fluent2FieldMetrics.typeOf(
       t,
       widget.size,
@@ -697,11 +693,7 @@ class _Fluent2ComboboxState<T> extends State<Fluent2Combobox<T>> {
       t,
       widget.size,
     ).merge(look.textStyle);
-    final (start, end) = switch (widget.size) {
-      Fluent2InputSize.small => (t.spacing.s, t.spacing.sNudge),
-      Fluent2InputSize.medium => (t.spacing.m, t.spacing.mNudge),
-      Fluent2InputSize.large => (18.0, t.spacing.m),
-    };
+    final (start, end) = (m.combined, m.root);
     // In a form's column, the column's width; elsewhere its widest
     // option's. Its list matches it.
     final content =
@@ -817,7 +809,7 @@ class _Fluent2ComboboxState<T> extends State<Fluent2Combobox<T>> {
                   child: Fluent2Pressable(
                     semantics: false,
                     onPressed: live
-                        ? () => field.focusNode.hasFocus
+                        ? () => field.isOpen
                               ? field.focusNode.unfocus()
                               : field.focusNode.requestFocus()
                         : null,

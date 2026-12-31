@@ -538,7 +538,8 @@ abstract final class _MenuMetrics {
 }
 
 /// [MinimalMenu.popover]. With [isWhole] the card may cover its control when
-/// neither side has enough room.
+/// neither side has enough room. [opener] is where the control stands that opens
+/// it; [context] when null.
 Future<T?> minimalPopover<T>(
   BuildContext context, {
   required Rect anchor,
@@ -547,6 +548,7 @@ Future<T?> minimalPopover<T>(
   double width = _MenuMetrics.width,
   MinimalStyle? style,
   bool isWhole = false,
+  BuildContext? opener,
 }) {
   final navigator = Navigator.of(context, rootNavigator: true);
   // The route mounts on the ROOT navigator, which may sit above a host
@@ -554,33 +556,70 @@ Future<T?> minimalPopover<T>(
   // as showDialog and showModalBottomSheet do. The card itself is built
   // inside them too, so its surface and its content read one scope.
   final themes = InheritedTheme.capture(from: context, to: navigator.context);
-  // Closed, the keys go back where they were: the control that opened it.
-  final returnTo = FocusManager.instance.primaryFocus;
   // From a control in a popover (a select in a filter popover), the popover
   // stays open under it.
-  return RawPopover.stayOpenWhile(
-    context,
-    navigator.push<T>(
-      _PopoverRoute<T>(
-        anchor: anchor,
-        label: semanticLabel,
-        dismissLabel:
-            '${MinimalLocalizations.of(context).dismiss} $semanticLabel',
-        width: width,
-        duration: MinimalMotion.of(context).fast,
-        themes: themes,
-        builder: builder,
-        style: style,
-        isWhole: isWhole,
+  return minimalFocusBack(
+    opener ?? context,
+    () => RawPopover.stayOpenWhile(
+      context,
+      navigator.push<T>(
+        _PopoverRoute<T>(
+          anchor: anchor,
+          label: semanticLabel,
+          dismissLabel:
+              '${MinimalLocalizations.of(context).dismiss} $semanticLabel',
+          width: width,
+          duration: MinimalMotion.of(context).fast,
+          themes: themes,
+          builder: builder,
+          style: style,
+          isWhole: isWhole,
+        ),
       ),
     ),
-  ).whenComplete(() {
-    if (returnTo != null &&
-        (returnTo.context?.mounted ?? false) &&
-        returnTo.canRequestFocus) {
-      returnTo.requestFocus();
+  );
+}
+
+/// Gives the keys back where they were once what [open] opened is closed. A
+/// finger or a mouse leaves the control at [opener], which opened it, without
+/// them: Escape gives them to it.
+Future<T?> minimalFocusBack<T>(
+  BuildContext opener,
+  Future<T?> Function() open,
+) {
+  final returnTo = FocusManager.instance.primaryFocus;
+  final control = _openerAt(opener);
+  return open().whenComplete(() {
+    final escaped = HardwareKeyboard.instance.isLogicalKeyPressed(
+      LogicalKeyboardKey.escape,
+    );
+    final to = escaped && returnTo is FocusScopeNode ? control : returnTo;
+    if (to != null && (to.context?.mounted ?? false) && to.canRequestFocus) {
+      to.requestFocus();
     }
   });
+}
+
+/// The control at [context], which opens something: the first in it that takes
+/// the focus, or the one it stands in.
+FocusNode? _openerAt(BuildContext context) {
+  final around = Focus.maybeOf(context, scopeOk: true, createDependency: false);
+  if (around == null) return null;
+  bool takes(FocusNode node) =>
+      node is! FocusScopeNode && node.canRequestFocus && !node.skipTraversal;
+  bool isIn(FocusNode node) {
+    var found = false;
+    node.context?.visitAncestorElements((element) {
+      found = identical(element, context);
+      return !found;
+    });
+    return found;
+  }
+
+  for (final node in around.descendants) {
+    if (takes(node) && isIn(node)) return node;
+  }
+  return takes(around) ? around : null;
 }
 
 class _PopoverRoute<T> extends PopupRoute<T> {
@@ -801,6 +840,8 @@ class _MenuSurfaceState extends State<_MenuSurface> {
     for (final item in widget.items) FocusNode(debugLabel: item.label),
   ];
 
+  final RawTypedLetters _letters = RawTypedLetters();
+
   // The item with the keys, or null.
   int? _place;
 
@@ -828,6 +869,7 @@ class _MenuSurfaceState extends State<_MenuSurface> {
 
   @override
   void dispose() {
+    _letters.dispose();
     _card.dispose();
     for (final node in _items) {
       node.dispose();
@@ -869,26 +911,14 @@ class _MenuSurfaceState extends State<_MenuSurface> {
     return null;
   }
 
-  /// The next item that starts with the letter of [event].
+  /// The item that the letter of [event] goes to.
   int? _typed(KeyEvent event) {
-    final keyboard = HardwareKeyboard.instance;
-    if (keyboard.isControlPressed ||
-        keyboard.isMetaPressed ||
-        keyboard.isAltPressed) {
-      return null;
-    }
-    final letter = event.character?.trim().toLowerCase() ?? '';
-    if (letter.isEmpty) return null;
-    final from = _place ?? -1;
-    final n = widget.items.length;
-    for (var step = 1; step <= n; step++) {
-      final i = (from + step) % n;
-      if (_enabled(i) &&
-          widget.items[i].label.trim().toLowerCase().startsWith(letter)) {
-        return i;
-      }
-    }
-    return null;
+    final letter = RawTypedLetters.letterOf(event);
+    if (letter == null) return null;
+    return _letters.next(letter, [
+      for (final (i, item) in widget.items.indexed)
+        _enabled(i) ? item.label.trim() : null,
+    ], _place ?? -1);
   }
 
   void _go(int i, ScrollPositionAlignmentPolicy policy) {

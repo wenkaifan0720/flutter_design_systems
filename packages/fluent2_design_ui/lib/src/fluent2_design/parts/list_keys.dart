@@ -212,21 +212,32 @@ class _Fluent2ListKeysState extends State<Fluent2ListKeys> {
     if (char == ' ' && !going) return KeyEventResult.ignored;
     _typed = (going ? _typed : '') + char.toLowerCase();
     _typedAt = now;
-    // The same letter again steps through the options starting with it;
-    // more letters keep the option they still spell.
+    var to = _spelled(at, fresh: !going);
+    // Letters that spell nothing start over from this one.
+    if (to == null && going) {
+      _typed = char.toLowerCase();
+      to = _spelled(at, fresh: true);
+    }
+    if (to != null) _focus(to);
+    return KeyEventResult.handled;
+  }
+
+  // The option that the typed letters go to. The same letter again steps
+  // through the options starting with it; more letters keep the option they
+  // still spell.
+  int? _spelled(int at, {required bool fresh}) {
     final one = _typed.split('').every((c) => c == _typed[0]);
     final prefix = one ? _typed[0] : _typed;
     final n = widget.nodes.length;
-    final from = at < 0 ? 0 : (one || !going ? at + 1 : at);
+    final from = at < 0 ? 0 : (one || fresh ? at + 1 : at);
     for (var k = 0; k < n; k++) {
       final i = (from + k) % n;
       if (_usable(i) &&
           widget.labels[i].toLowerCase().trimLeft().startsWith(prefix)) {
-        _focus(i);
-        break;
+        return i;
       }
     }
-    return KeyEventResult.handled;
+    return null;
   }
 
   @override

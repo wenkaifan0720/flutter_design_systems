@@ -1,4 +1,4 @@
-/// A test for the arrow keys in a design system's select ([testSelectKeys]).
+/// A test for the keyboard in a design system's select ([testSelectKeys]).
 ///
 /// ```dart
 /// testSelectKeys(
@@ -15,8 +15,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Tests that the arrow keys in a [select] start from its value, whether the list was opened with a click, Enter or
-/// Space.
+/// Tests that the arrow keys in a [select] start from its value, and that a typed letter goes to the option that starts
+/// with it, whether the list was opened with a click, Enter or Space.
 ///
 /// [app] puts a home page in the design system's app. [select] builds the select with the options, the value and the
 /// callback for a choice.
@@ -33,6 +33,7 @@ void testSelectKeys({
     for (final (value, key, press, choice) in const [
       ('Pears', LogicalKeyboardKey.arrowDown, 'Down', 'Plums'),
       ('Pears', LogicalKeyboardKey.arrowUp, 'Up', 'Apples'),
+      ('Pears', LogicalKeyboardKey.keyQ, 'q', 'Quinces'),
     ]) {
       testWidgets(
         "a select's list opened with $way: $press goes from $value to $choice",
@@ -57,7 +58,10 @@ void testSelectKeys({
             findsOneWidget,
             reason: 'The list is open.',
           );
-          await tester.sendKeyEvent(key);
+          await tester.sendKeyEvent(
+            key,
+            character: key == LogicalKeyboardKey.keyQ ? 'q' : null,
+          );
           await _rest(tester);
           await tester.sendKeyEvent(LogicalKeyboardKey.enter);
           await _rest(tester);

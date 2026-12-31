@@ -1,5 +1,6 @@
 ## 1.3.0
 
+- In a menu and a menu bar of a Mac, the same letter typed again goes to the next item that starts with it.
 - **In a browser an app that awaits `loadGlass()` starts after three seconds at most.** Where the connection hung it waited for a shader for as
   long as that took. Until the shaders are there glass is a plain fill, as under a `GlassHost`.
 - **A segmented control chooses the segment the press is let go on**, as on a Mac and an iPhone. Pressed on one and dragged to another, it chose
@@ -12,8 +13,9 @@
 - **With a Mac's sizes a click beside a `GlassSheet` leaves the sheet open**, as on a Mac, so give it a button that closes it. Escape and
   Command-Period still close it, and with `dismissible: true` a click beside it does as well.
 - **New: `GlassButton.isDefaultAction`.** Return presses that button wherever the keyboard is in its sheet or popover, also in a field, as
-  the default button on a Mac and on an iPad with a keyboard. Where Return starts a line in the field it does that. A field with an `onSubmitted` of its own keeps Return, and in a browser on a
-  phone or a tablet every field does, where the return key of the keyboard on the screen can't be told from a real one.
+  the default button on a Mac and on an iPad with a keyboard. Where Return starts a line in the field it does that. A field with an
+  `onSubmitted` of its own keeps Return, and in a browser on a phone or a tablet every field does, where the return key of the keyboard on the
+  screen can't be told from a real one.
 - **In an alert with a field Return calls the field's `onSubmitted` before it presses the default answer**, and a `GlassNumberField` tells its
   number. In a browser `onSubmitted` came after the answer, elsewhere not at all. In a field of several lines Return starts a line.
 - **With a Mac's sizes a second Escape leaves a `GlassSearchField`**, after the first has cleared it.
@@ -28,6 +30,8 @@
   its number and a `GlassComboBox` closes its list. If a click beside a field is to end it in your app, put an `Actions` for
   `EditableTextTapOutsideIntent` above it.
 - **With a Mac's sizes a `GlassTagInput` goes on taking letters after its first tag.** The cursor blinked on, and what one typed went nowhere.
+- **In a `GlassToolbar` the keyboard reaches the button after a search field or a slider.** Tab goes on to it. Before,
+  it left the toolbar.
 - **`GlassRefreshControl` goes by the height of its list**, as iOS's: the refresh starts once the list is a fifth of its height down, and the
   spokes come in on the way there. It took 335 points of finger everywhere, too many on a phone on its side and too few on an iPad.
 - **As the page scrolls while a menu folds back, the glass goes along, into its button where that is by then**, as on an iPhone. It went to

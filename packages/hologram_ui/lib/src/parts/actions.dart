@@ -1093,8 +1093,9 @@ class HologramToolbarDivider extends StatelessWidget {
 
 /// A bar of buttons for the content of a page.
 ///
-/// Tab goes to the bar, and the arrow keys move along it. With
-/// [overflowBuilder] the buttons that don't fit go into a menu.
+/// Tab goes to the bar, and the arrow keys move along it. From a search field
+/// or a slider in it, Tab goes on to the next control. With [overflowBuilder]
+/// the buttons that don't fit go into a menu.
 ///
 /// {@category Actions}
 class HologramToolbar extends StatelessWidget {

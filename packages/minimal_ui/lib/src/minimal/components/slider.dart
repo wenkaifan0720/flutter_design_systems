@@ -213,6 +213,10 @@ class _MinimalSliderState extends State<MinimalSlider> {
 
   double get _step => _span / (widget.divisions ?? 10);
 
+  // Page Up and Page Down.
+  double get _page =>
+      widget.divisions == null ? 2 * _step : math.max(_step, _span / 10);
+
   void _change(double v) {
     final next = _quantize(v);
     if (next == (_drag ?? widget.value)) return;
@@ -468,46 +472,54 @@ class _MinimalSliderState extends State<MinimalSlider> {
       decreasedValue: spoken(_quantize(v - _step)),
       onIncrease: enabled && v < widget.max ? () => _adjust(_step) : null,
       onDecrease: enabled && v > widget.min ? () => _adjust(-_step) : null,
-      child: FocusableActionDetector(
-        focusNode: widget.focusNode,
-        autofocus: widget.autofocus,
-        enabled: enabled,
-        onFocusChange: _shown.onFocusChange,
-        shortcuts: const <ShortcutActivator, Intent>{
-          SingleActivator(LogicalKeyboardKey.arrowRight): _Step(_Key.right),
-          SingleActivator(LogicalKeyboardKey.arrowLeft): _Step(_Key.left),
-          SingleActivator(LogicalKeyboardKey.arrowUp): _Step(_Key.up),
-          SingleActivator(LogicalKeyboardKey.arrowDown): _Step(_Key.down),
-          SingleActivator(LogicalKeyboardKey.home): _Step(_Key.home),
-          SingleActivator(LogicalKeyboardKey.end): _Step(_Key.end),
-        },
-        actions: <Type, Action<Intent>>{
-          _Step: CallbackAction<_Step>(
-            onInvoke: (intent) {
-              if (!enabled) return null;
-              switch (intent.key) {
-                case _Key.right:
-                  _adjust(rtl ? -_step : _step);
-                case _Key.left:
-                  _adjust(rtl ? _step : -_step);
-                case _Key.up:
-                  _adjust(_step);
-                case _Key.down:
-                  _adjust(-_step);
-                case _Key.home:
-                  _adjust(widget.min - widget.value);
-                case _Key.end:
-                  _adjust(widget.max - widget.value);
-              }
-              return null;
-            },
-          ),
-        },
-        child: ExcludeSemantics(
-          child: AnimatedOpacity(
-            opacity: enabled ? 1 : t.disabledOpacity,
-            duration: MinimalMotion.of(context).fast,
-            child: body,
+      child: RawArrowKeyControl(
+        child: FocusableActionDetector(
+          focusNode: widget.focusNode,
+          autofocus: widget.autofocus,
+          enabled: enabled,
+          onFocusChange: _shown.onFocusChange,
+          shortcuts: const <ShortcutActivator, Intent>{
+            SingleActivator(LogicalKeyboardKey.arrowRight): _Step(_Key.right),
+            SingleActivator(LogicalKeyboardKey.arrowLeft): _Step(_Key.left),
+            SingleActivator(LogicalKeyboardKey.arrowUp): _Step(_Key.up),
+            SingleActivator(LogicalKeyboardKey.arrowDown): _Step(_Key.down),
+            SingleActivator(LogicalKeyboardKey.pageUp): _Step(_Key.pageUp),
+            SingleActivator(LogicalKeyboardKey.pageDown): _Step(_Key.pageDown),
+            SingleActivator(LogicalKeyboardKey.home): _Step(_Key.home),
+            SingleActivator(LogicalKeyboardKey.end): _Step(_Key.end),
+          },
+          actions: <Type, Action<Intent>>{
+            _Step: CallbackAction<_Step>(
+              onInvoke: (intent) {
+                if (!enabled) return null;
+                switch (intent.key) {
+                  case _Key.right:
+                    _adjust(rtl ? -_step : _step);
+                  case _Key.left:
+                    _adjust(rtl ? _step : -_step);
+                  case _Key.up:
+                    _adjust(_step);
+                  case _Key.down:
+                    _adjust(-_step);
+                  case _Key.pageUp:
+                    _adjust(_page);
+                  case _Key.pageDown:
+                    _adjust(-_page);
+                  case _Key.home:
+                    _adjust(widget.min - widget.value);
+                  case _Key.end:
+                    _adjust(widget.max - widget.value);
+                }
+                return null;
+              },
+            ),
+          },
+          child: ExcludeSemantics(
+            child: AnimatedOpacity(
+              opacity: enabled ? 1 : t.disabledOpacity,
+              duration: MinimalMotion.of(context).fast,
+              child: body,
+            ),
           ),
         ),
       ),
@@ -515,7 +527,7 @@ class _MinimalSliderState extends State<MinimalSlider> {
   }
 }
 
-enum _Key { right, left, up, down, home, end }
+enum _Key { right, left, up, down, pageUp, pageDown, home, end }
 
 class _Step extends Intent {
   const _Step(this.key);

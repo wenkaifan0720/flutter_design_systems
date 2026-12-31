@@ -17,6 +17,7 @@ export 'package:ui_core/ui_core.dart'
         RawRadioGroupTraversal,
         RawStyle,
         RawTapTargetScope,
+        RawTapTargets,
         RawTextField,
         RawToastController,
         RawTypeface,

@@ -64,6 +64,7 @@ void main() {
   testFieldHeight(
     loadFonts: () => loadFontManifest(package: 'hyper_design_ui'),
     app: (child) => HyperApp(home: child),
+    lists: const {'select', 'combobox', 'tag input'},
     fields: {
       'text field': () => HyperTextField(controller: _words('')),
       'text field with a sign': () =>
@@ -111,8 +112,11 @@ void main() {
         lastDate: DateTime(2030),
       ),
       'time field': () => HyperTimeField(value: null, onChanged: (_) {}),
-      'tag input': () =>
-          HyperTagInput<String>(values: const [], onChanged: (_) {}),
+      'tag input': () => HyperTagInput<String>(
+        options: const ['Kitchen'],
+        values: const [],
+        onChanged: (_) {},
+      ),
       'tag input with a tag': () =>
           HyperTagInput<String>(values: const ['Hall'], onChanged: (_) {}),
       'combobox': () => HyperCombobox<String>(

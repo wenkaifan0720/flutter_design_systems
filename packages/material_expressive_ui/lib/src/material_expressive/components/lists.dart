@@ -1670,8 +1670,7 @@ class ExpressiveDivider extends StatelessWidget {
 /// A list whose rows can be moved by dragging them.
 ///
 /// Every row needs a key. Put an [ExpressiveReorderHandle] at the end of a row
-/// to drag it by. The list doesn't scroll by itself, so put it in a page that
-/// does.
+/// to drag it by. In a page that scrolls the list is as tall as its rows.
 ///
 /// ```dart
 /// ExpressiveReorderableListView(itemCount: tasks.length, onReorder: move, itemBuilder: (context, i) => ExpressiveListTile(key: ValueKey(tasks[i]), title: Text(tasks[i]), trailing: ExpressiveReorderHandle(index: i)))
@@ -1712,44 +1711,40 @@ class ExpressiveReorderableListView extends StatelessWidget {
       items.every((item) => item.key != null),
       'a reorderable item needs a key',
     );
-    return ScrollConfiguration(
-      behavior: ScrollConfiguration.of(context)
-          .copyWith(physics: const NeverScrollableScrollPhysics()),
-      child: RawReorderableList<Widget>(
-        items: items,
-        keyOf: (item) => item.key!,
-        labelOf: (item) {
-          if (item is ExpressiveListTile) {
-            final label = item.semanticLabel;
-            if (label != null) return label;
-            final title = item.title;
-            if (title is Text) {
-              final text =
-                  title.semanticsLabel ??
-                  title.data ??
-                  title.textSpan?.toPlainText();
-              if (text != null) return text;
-            }
+    return RawReorderableList<Widget>(
+      items: items,
+      keyOf: (item) => item.key!,
+      labelOf: (item) {
+        if (item is ExpressiveListTile) {
+          final label = item.semanticLabel;
+          if (label != null) return label;
+          final title = item.title;
+          if (title is Text) {
+            final text =
+                title.semanticsLabel ??
+                title.data ??
+                title.textSpan?.toPlainText();
+            if (text != null) return text;
           }
-          return ExpressiveLocalizations.of(context).reorder;
-        },
-        shrinkWrap: true,
-        longPressToDrag: false,
-        onReorder: onReorder,
-        proxyDecorator: (child, index, animation) => _Dragged(child: child),
-        itemBuilder: (context, item, reorder) => Padding(
-          padding: EdgeInsets.only(
-            bottom: segmented && reorder.index < itemCount - 1
-                ? ExpressiveListTokens.segmentedGap
-                : 0,
-          ),
-          child: _Segment(
-            index: segmented ? reorder.index : null,
-            count: segmented ? itemCount : null,
-            reorder: reorder,
-            containerColor: containerColor,
-            child: item,
-          ),
+        }
+        return ExpressiveLocalizations.of(context).reorder;
+      },
+      shrinkWrap: true,
+      longPressToDrag: false,
+      onReorder: onReorder,
+      proxyDecorator: (child, index, animation) => _Dragged(child: child),
+      itemBuilder: (context, item, reorder) => Padding(
+        padding: EdgeInsets.only(
+          bottom: segmented && reorder.index < itemCount - 1
+              ? ExpressiveListTokens.segmentedGap
+              : 0,
+        ),
+        child: _Segment(
+          index: segmented ? reorder.index : null,
+          count: segmented ? itemCount : null,
+          reorder: reorder,
+          containerColor: containerColor,
+          child: item,
         ),
       ),
     );
@@ -1978,6 +1973,8 @@ mixin _AnchoredSwipe<T extends StatefulWidget>
       _width = constraints.maxWidth;
       return GestureDetector(
         behavior: HitTestBehavior.translucent,
+        // A screen reader gets the row's actions, not the swipe.
+        excludeFromSemantics: true,
         onHorizontalDragStart: swipeEnabled ? _onDragStart : null,
         onHorizontalDragUpdate: swipeEnabled ? _onDragUpdate : null,
         onHorizontalDragEnd: swipeEnabled ? _onDragEnd : null,
@@ -2153,21 +2150,18 @@ class _ExpressiveSwipeToDismissState extends State<ExpressiveSwipeToDismiss>
     };
     return RawWebSemanticsActions(
       actions: actions,
-      child: Semantics(
-        customSemanticsActions: swipeEnabled ? actions : null,
-        child: swipeBox(
-          background: (logical) {
-            final direction = logical < 0
-                ? ExpressiveSwipeDirection.endToStart
-                : ExpressiveSwipeDirection.startToEnd;
-            return ExcludeSemantics(
-              child:
-                  widget.background?.call(context, direction) ??
-                  _defaultBackground(direction),
-            );
-          },
-          content: widget.child,
-        ),
+      child: swipeBox(
+        background: (logical) {
+          final direction = logical < 0
+              ? ExpressiveSwipeDirection.endToStart
+              : ExpressiveSwipeDirection.startToEnd;
+          return ExcludeSemantics(
+            child:
+                widget.background?.call(context, direction) ??
+                _defaultBackground(direction),
+          );
+        },
+        content: RawControlActions(actions: actions, child: widget.child),
       ),
     );
   }
@@ -2414,39 +2408,42 @@ class _ExpressiveSwipeActionsState extends State<ExpressiveSwipeActions>
           CustomSemanticsAction(label: expressiveChildText(action.label) ?? ''):
               action.onPressed,
     };
+    final pressed = switch (widget.child) {
+      final ExpressiveListTile tile =>
+        tile.enabled &&
+            (tile.onTap != null ||
+                tile.onLongPress != null ||
+                tile.onChanged != null),
+      _ => false,
+    };
     return RawWebSemanticsActions(
       // Open, the actions' own buttons are there.
       actions: settled == 0 ? actions : const {},
-      child: Semantics(
-        customSemanticsActions: widget.enabled ? actions : null,
-        child: Focus(
-          focusNode: _rowFocus,
-          canRequestFocus: widget.enabled,
-          skipTraversal: switch (widget.child) {
-            final ExpressiveListTile tile =>
-              tile.enabled &&
-                  (tile.onTap != null ||
-                      tile.onLongPress != null ||
-                      tile.onChanged != null),
-            _ => false,
-          },
-          onKeyEvent: _key,
-          child: Builder(
-            builder: (context) => ExpressiveFocusRingBox(
-              focused: Focus.of(context).hasPrimaryFocus,
-              shape:
-                  _Segment.of(context)?.corners ??
-                  context.expressiveTheme.shapes.small,
-              child: swipeBox(
-                background: (logical) => logical > 0
-                    ? _actions(widget.leading, true)
-                    : _actions(widget.trailing, false),
-                // Open, a tap on the row closes it instead of reaching the row.
-                content: GestureDetector(
-                  behavior: HitTestBehavior.deferToChild,
-                  onTap: settled == 0 ? null : _closeFromKeys,
-                  child: AbsorbPointer(
-                    absorbing: settled != 0,
+      child: Focus(
+        focusNode: _rowFocus,
+        canRequestFocus: widget.enabled,
+        skipTraversal: pressed,
+        // A row that can be pressed has the focus on its own button.
+        includeSemantics: !pressed,
+        onKeyEvent: _key,
+        child: Builder(
+          builder: (context) => ExpressiveFocusRingBox(
+            focused: Focus.of(context).hasPrimaryFocus,
+            shape:
+                _Segment.of(context)?.corners ??
+                context.expressiveTheme.shapes.small,
+            child: swipeBox(
+              background: (logical) => logical > 0
+                  ? _actions(widget.leading, true)
+                  : _actions(widget.trailing, false),
+              // Open, a tap on the row closes it instead of reaching the row.
+              content: GestureDetector(
+                behavior: HitTestBehavior.deferToChild,
+                onTap: settled == 0 ? null : _closeFromKeys,
+                child: AbsorbPointer(
+                  absorbing: settled != 0,
+                  child: RawControlActions(
+                    actions: actions,
                     child: widget.child,
                   ),
                 ),

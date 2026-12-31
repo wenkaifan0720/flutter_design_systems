@@ -39,14 +39,22 @@ class _AdjustZoomState extends State<AdjustZoom> {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      LedgerButtonRow(
-        children: [
-          LedgerButton(
-            Text('Out'),
-            onPressed: zoom > 10 ? () => setState(() => zoom -= 10) : null,
-          ),
-          LedgerButton(Text('In'), onPressed: () => setState(() => zoom += 10)),
-        ],
+      Semantics(
+        container: true,
+        explicitChildNodes: true,
+        label: 'Zoom',
+        child: LedgerButtonRow(
+          children: [
+            LedgerButton(
+              Text('Out'),
+              onPressed: zoom > 10 ? () => setState(() => zoom -= 10) : null,
+            ),
+            LedgerButton(
+              Text('In'),
+              onPressed: () => setState(() => zoom += 10),
+            ),
+          ],
+        ),
       ),
       const SizedBox(height: 12),
       Text('Zoom: $zoom%'),

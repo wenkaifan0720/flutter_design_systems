@@ -11,6 +11,7 @@ import '../material/surface.dart';
 import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'field_rows.dart';
 import 'menu.dart';
 import 'text_field.dart';
 
@@ -826,7 +827,7 @@ class _HologramComboboxState<T extends Object>
             style: widget.menuStyle,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
-              child: list,
+              child: HologramFieldRows(child: list),
             ),
           ),
         ),

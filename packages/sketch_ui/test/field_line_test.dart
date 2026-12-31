@@ -54,6 +54,7 @@ void _test(SketchThemeData Function() theme) {
   testFieldHeight(
     loadFonts: sketchLoadFonts,
     app: (child) => SketchApp(theme: theme(), home: child),
+    lists: const {'select', 'combobox', 'tag input'},
     fields: {
       'text field': () => SketchTextField(controller: _words('')),
       'text field with a sign': () =>
@@ -103,8 +104,11 @@ void _test(SketchThemeData Function() theme) {
         lastDate: DateTime(2030),
       ),
       'time field': () => SketchTimeField(value: null, onChanged: (_) {}),
-      'tag input': () =>
-          SketchTagInput<String>(values: const [], onChanged: (_) {}),
+      'tag input': () => SketchTagInput<String>(
+        options: const ['Kitchen'],
+        values: const [],
+        onChanged: (_) {},
+      ),
       'tag input with a tag': () =>
           SketchTagInput<String>(values: const ['Hall'], onChanged: (_) {}),
       'combobox': () =>

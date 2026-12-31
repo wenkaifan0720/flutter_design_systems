@@ -15,36 +15,44 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
     constraints: const BoxConstraints(maxWidth: 360),
     child: Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('Delivery method'),
-            const SizedBox(height: 12),
-            RadioGroup<String>(
-              groupValue: delivery,
-              onChanged: (value) => setState(() => delivery = value!),
-              child: RawRadioGroupTraversal<String>(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final name in const ['Pickup', 'Courier'])
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 8,
-                        children: [
-                          BrutalRadio<String>(value: name, semanticLabel: name),
-                          // The radio already announces this visible label.
-                          ExcludeSemantics(child: Text(name)),
-                        ],
+        RadioGroup<String>(
+          groupValue: delivery,
+          onChanged: (value) => setState(() => delivery = value!),
+          child: RawRadioGroupTraversal<String>(
+            child: BrutalFormField(
+              labelText: 'Delivery method',
+              mergeSemantics: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final name in const ['Pickup', 'Courier'])
+                    // A press on the words chooses too.
+                    MergeSemantics(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => setState(() => delivery = name),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: 8,
+                          children: [
+                            // The row takes the press, so the circle needs no
+                            // room beside it.
+                            RawTapTargetScope(
+                              targets: const RawTapTargets(touch: Size(24, 40)),
+                              child: BrutalRadio<String>(value: name),
+                            ),
+                            Flexible(child: Text(name)),
+                          ],
+                        ),
                       ),
-                  ],
-                ),
+                    ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
         const SizedBox(height: 12),
         Text('Delivery: $delivery'),

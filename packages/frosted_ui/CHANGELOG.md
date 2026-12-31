@@ -1,3 +1,35 @@
+## 5.13.0
+
+### Added
+
+- The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
+  don't have to import ui_core for it.
+- A finger or a mouse can push the knob of a `FrostedSwitch` to the other side, also in a `FrostedSwitchRow`. Letting go
+  past the middle turns it, and so does a quick push. A tap turns it as before.
+
+### Changed
+
+- All texts of Frosted are now in the 30 languages of ui_core, such as "Quick actions", "Money in" and "Pull to
+  refresh". Some of them were in English in every language. An app needs nothing but
+  `RawWidgetsLocalizations.delegates`, and texts you give yourself still come first. It needs ui_core 3.24.0.
+- With `FrostedScaffold.maxWidth` the page is in the middle of the space beside a sidebar. It was at the sidebar, with
+  the empty space all on the other side.
+
+### Fixed
+
+- The date in a `FrostedDateTimePicker` starts almost where the text in a `FrostedTextField` does. On a touch screen
+  it was 12 px further in, with a mouse 4. The highlight of a digit is narrower on a touch screen, like that with a
+  mouse.
+- The icon in a `FrostedSearchField` and the text after it are where they are in a `FrostedTextField`. They were 2 and 4
+  px further in.
+- In a `FrostedSlider` Page Up and Page Down move the value by a tenth of the range, and Home and End go to the ends.
+- In a `RawToolbar` of ui_core the keyboard reaches the control after a `FrostedSlider`: Tab goes on to it. Before, it
+  left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+- The buttons of a `FrostedButtonRow` that nearly fill the width fill it, such as in the footer of a page with a
+  `maxWidth` of 760. There 30 px were left on one side and 10 on the other.
+
 ## 5.12.0
 
 ### Added

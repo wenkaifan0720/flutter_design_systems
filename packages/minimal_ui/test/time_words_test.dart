@@ -198,7 +198,7 @@ void main() {
   });
 
   testWidgets('MinimalLocalizations.delegate gives every locale the shared '
-      'words in force, Minimal\'s own in English', (tester) async {
+      'words in force, and Minimal\'s own in its language', (tester) async {
     late MinimalLocalizations words;
     Widget probe() => Builder(
       builder: (context) {
@@ -219,7 +219,8 @@ void main() {
     expect(words.hour, 'Stunde');
     expect(words.back, 'Zurück');
     expect(words.tryAgain, isNot('Try again'));
-    expect(words.voiceMessage, 'Voice message');
+    expect(words.voiceMessage, 'Sprachnachricht');
+    expect(words.quantity, 'Menge');
     // An app's own shared words, as with no Minimal delegate.
     await tester.pumpWidget(
       _app(

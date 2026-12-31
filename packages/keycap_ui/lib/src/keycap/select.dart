@@ -366,9 +366,8 @@ class _KeycapSelectState<T> extends State<KeycapSelect<T>> {
                 items: items,
                 value: value,
                 rowHeight: height,
-                inset: widget.well
-                    ? keycapListInset(KeycapTheme.of(context))
-                    : KeycapSpacing.medium,
+                // The top of a key is inside its walls, a well has none.
+                inset: keycapListInset(theme) + (widget.well ? 0 : walls.side),
                 lightChosen: !_byPointer,
                 maxHeight: info.maxSize.height,
                 onChosen: (v) {

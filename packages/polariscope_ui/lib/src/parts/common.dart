@@ -29,6 +29,7 @@ Widget relieved(
       overflow:
           child.overflow ?? (maxLines != null ? TextOverflow.ellipsis : null),
       softWrap: child.softWrap,
+      semanticsLabel: child.semanticsLabel,
     );
   }
   return DefaultTextStyle.merge(

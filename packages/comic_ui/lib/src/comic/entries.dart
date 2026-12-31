@@ -960,7 +960,7 @@ class ComicRadio<T> {
   /// The label.
   final String label;
 
-  /// A quieter text below the label.
+  /// A quieter text below the label, which a screen reader reads as a hint.
   final String? note;
 
   /// Something before the label, such as a few colours. A screen reader doesn't
@@ -1168,6 +1168,7 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
       enabled: enabled,
       builder: (context, radio) => Semantics(
         label: o.label,
+        hint: o.note ?? comicTextOf(o.noteWidget),
         // An option of a group in error says it is invalid.
         validationResult: comicFieldInError(context)
             ? SemanticsValidationResult.invalid
@@ -1555,7 +1556,7 @@ class _ComicSegmentedState<T> extends State<ComicSegmentedButton<T>> {
         container: true,
         explicitChildNodes: true,
         role: SemanticsRole.radioGroup,
-        child: trough,
+        child: RawArrowKeyControl(child: trough),
       ),
     );
   }

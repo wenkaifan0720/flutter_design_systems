@@ -1,14 +1,14 @@
-/// The texts of Claymorphism's components that ui_core doesn't have.
+/// The few texts of Claymorphism's components with wording of their own.
 library;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The texts of Claymorphism's components that ui_core doesn't have, such as
-/// "Choose files". They are in English, except for those that ui_core has a
-/// text for in the user's language.
+/// The few texts of Claymorphism's components with wording of their own in
+/// English, such as "Choose files". In another language they are those of
+/// ui_core's `RawWidgetsLocalizations`.
 ///
-/// For another language, extend this class and load it with a
+/// To change them, extend this class and load it with a
 /// `LocalizationsDelegate` of your own.
 ///
 /// ```dart
@@ -45,12 +45,17 @@ class ClayLocalizations {
       '${const DefaultRawWidgetsLocalizations().formatDecimal(count)} new';
 }
 
-// Clay's words in another language when the app gives none: ui_core's where
-// it has the word, English where it has none.
+// Clay's texts in another language when the app gives none: ui_core's.
 class _ClayLocalizationsShared extends ClayLocalizations {
   const _ClayLocalizationsShared(this._shared);
 
   final RawWidgetsLocalizations _shared;
+
+  @override
+  String get chooseFilesLabel => _shared.chooseFilesButtonLabel;
+
+  @override
+  String get newActionLabel => _shared.createButtonLabel;
 
   @override
   String pageLabel(int page, int count) => _shared.positionLabel(page, count);

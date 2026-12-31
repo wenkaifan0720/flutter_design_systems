@@ -345,6 +345,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
       final box = anchor.findRenderObject()! as RenderBox;
       await minimalPopover<void>(
         context,
+        opener: anchor,
         isWhole: true,
         anchor: box.localToGlobal(Offset.zero) & box.size,
         semanticLabel: widget.labelText,
@@ -367,20 +368,24 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
       );
       return;
     }
-    final result = await showMinimalBottomSheet<DateTime>(
-      context,
-      title: Text(widget.labelText),
-      leading: MinimalSheetAction.cancel(
-        Text(MinimalLocalizations.of(context).cancel),
-      ),
-      trailing: MinimalSheetAction(
-        Text(MinimalLocalizations.of(context).done),
-        isDefaultAction: true,
-        onPressed: () => Navigator.of(context, rootNavigator: true).pop(draft),
-      ),
-      builder: (_) => StatefulBuilder(
-        builder: (context, update) => _InSheet(
-          child: _panel(mode, draft, (v) => update(() => draft = v)),
+    final result = await minimalFocusBack(
+      anchor,
+      () => showMinimalBottomSheet<DateTime>(
+        context,
+        title: Text(widget.labelText),
+        leading: MinimalSheetAction.cancel(
+          Text(MinimalLocalizations.of(context).cancel),
+        ),
+        trailing: MinimalSheetAction(
+          Text(MinimalLocalizations.of(context).done),
+          isDefaultAction: true,
+          onPressed: () =>
+              Navigator.of(context, rootNavigator: true).pop(draft),
+        ),
+        builder: (_) => StatefulBuilder(
+          builder: (context, update) => _InSheet(
+            child: _panel(mode, draft, (v) => update(() => draft = v)),
+          ),
         ),
       ),
     );
@@ -1463,6 +1468,8 @@ class MinimalDateTimePicker extends StatefulWidget {
 
 class _MinimalDateTimePickerState extends State<MinimalDateTimePicker> {
   final _box = GlobalKey();
+  // The button that opens the panel.
+  final _button = GlobalKey();
   bool _open = false;
 
   // The figures in a text field's box: its height, rim and corners, the
@@ -1676,6 +1683,7 @@ class _MinimalDateTimePickerState extends State<MinimalDateTimePicker> {
       final box = _box.currentContext!.findRenderObject()! as RenderBox;
       await minimalPopover<void>(
         context,
+        opener: _button.currentContext,
         isWhole: true,
         anchor: box.localToGlobal(Offset.zero) & box.size,
         semanticLabel: widget.labelText,
@@ -1692,22 +1700,25 @@ class _MinimalDateTimePickerState extends State<MinimalDateTimePicker> {
       // On a phone the month rises in the sheet, its header's Cancel and
       // Done the panel's, as the date picker's sheet holds them.
       RawDateTimePickerDetails? latest;
-      await showMinimalBottomSheet<void>(
-        context,
-        title: Text(widget.labelText),
-        leading: MinimalSheetAction.cancel(
-          Text(MinimalLocalizations.of(context).cancel),
-        ),
-        trailing: MinimalSheetAction(
-          Text(MinimalLocalizations.of(context).done),
-          isDefaultAction: true,
-          onPressed: () => latest?.commit?.call(),
-        ),
-        builder: (sheetContext) => _panel(
-          sheetContext,
-          actions: false,
-          close: () => Navigator.of(sheetContext, rootNavigator: true).pop(),
-          onBuilt: (picker) => latest = picker,
+      await minimalFocusBack(
+        _button.currentContext!,
+        () => showMinimalBottomSheet<void>(
+          context,
+          title: Text(widget.labelText),
+          leading: MinimalSheetAction.cancel(
+            Text(MinimalLocalizations.of(context).cancel),
+          ),
+          trailing: MinimalSheetAction(
+            Text(MinimalLocalizations.of(context).done),
+            isDefaultAction: true,
+            onPressed: () => latest?.commit?.call(),
+          ),
+          builder: (sheetContext) => _panel(
+            sheetContext,
+            actions: false,
+            close: () => Navigator.of(sheetContext, rootNavigator: true).pop(),
+            onBuilt: (picker) => latest = picker,
+          ),
         ),
       );
     }
@@ -1725,6 +1736,7 @@ class _MinimalDateTimePickerState extends State<MinimalDateTimePicker> {
       enabled: enabled,
       key: _box,
       trailing: MinimalIconButton(
+        key: _button,
         MinimalGlyph(
           RawGlyph.calendar,
           size: MinimalIconSize.i16,

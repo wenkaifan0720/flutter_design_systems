@@ -14,6 +14,7 @@ class TermSpring extends StatefulWidget {
     required this.builder,
     this.spatial = false,
     this.focus = false,
+    this.follows = false,
     this.child,
   });
 
@@ -29,6 +30,9 @@ class TermSpring extends StatefulWidget {
   /// Whether it is the focus, which appears at once if the device asks for less
   /// motion.
   final bool focus;
+
+  /// Whether it is at [target] at once, as for a knob under a finger.
+  final bool follows;
 
   /// Builds the widget with the value.
   final Widget Function(BuildContext context, double value, Widget? child)
@@ -53,7 +57,7 @@ class _TermSpringState extends State<TermSpring>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.target != widget.target) {
       final policy = RawMotionPolicy.of(context);
-      if (widget.focus && policy.reduceMotion) {
+      if (widget.follows || widget.focus && policy.reduceMotion) {
         _value.value = widget.target;
         return;
       }

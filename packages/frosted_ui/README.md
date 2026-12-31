@@ -48,14 +48,21 @@ For a coding agent there is a [skill](https://pub.dev/packages/skills), instruct
 ```dart
 import 'package:frosted_ui/frosted_ui.dart';
 
-void main() => runApp(
-  const FrostedApp(
-    home: FrostedScaffold(
-      topBar: FrostedAppBar(title: Text('Books')),
-      body: FrostedListTile(title: Text('Middlemarch')),
+void main() => runApp(const FrostedApp(home: BooksPage()));
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => FrostedScaffold(
+    topBar: const FrostedAppBar(title: Text('Books')),
+    body: const FrostedListTile(title: Text('Middlemarch')),
+    footer: FrostedButton(
+      onPressed: () => showFrostedSnackBar(context, const Text('Added')),
+      child: const Text('Add a book'),
     ),
-  ),
-);
+  );
+}
 ```
 
 `FrostedApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your `MaterialApp`:

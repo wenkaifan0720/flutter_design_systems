@@ -43,6 +43,7 @@ void main() {
   testFieldHeight(
     loadFonts: () => loadFontManifest(package: 'northern_lights_ui'),
     app: (child) => AuroraApp(home: child),
+    lists: const {'select', 'combobox', 'tag input'},
     fields: {
       'text field': () => AuroraTextField(controller: _words('')),
       'text field with a sign': () =>
@@ -97,8 +98,11 @@ void main() {
         lastDate: DateTime(2030),
       ),
       'time field': () => AuroraTimeField(value: null, onChanged: (_) {}),
-      'tag input': () =>
-          AuroraTagInput<String>(values: const [], onChanged: (_) {}),
+      'tag input': () => AuroraTagInput<String>(
+        options: const ['Kitchen'],
+        values: const [],
+        onChanged: (_) {},
+      ),
       'tag input with a tag': () =>
           AuroraTagInput<String>(values: const ['Hall'], onChanged: (_) {}),
       'combobox': () =>

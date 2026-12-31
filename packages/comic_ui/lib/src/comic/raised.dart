@@ -1064,7 +1064,7 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
 
   @override
   void dispose() {
-    _run?.cancel();
+    _letters.dispose();
     for (final node in _nodes) {
       node.dispose();
     }
@@ -1072,9 +1072,7 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
   }
 
   /// The letters typed so far. They are forgotten after a short pause.
-  String _typed = '';
-  Timer? _run;
-  static const _typeAhead = Duration(milliseconds: 700);
+  final RawTypedLetters _letters = RawTypedLetters();
 
   KeyEventResult _key(int index, KeyEvent event) {
     if (event is! KeyDownEvent || widget.onSelected == null) {
@@ -1124,24 +1122,15 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
       }
     }
     // A typed letter jumps to the next item its words start with; letters typed in a run spell the start.
-    final typed = _letter(event);
+    final typed = RawTypedLetters.letterOf(event);
     if (typed != null) {
       _quiet = false;
-      _typed += typed;
-      _run?.cancel();
-      _run = Timer(_typeAhead, () => _typed = '');
-      final from = enabled.indexOf(index);
-      // One letter looks past the active item, so the same letter steps through the items it starts; a longer run
-      // keeps the active item while it still fits. In a quiet menu nothing is active yet: the search starts on the
-      // item the keys stand on.
-      final skip = _typed.length == 1 && !wasQuiet ? 1 : 0;
-      for (var n = 0; n < enabled.length; n++) {
-        final i = enabled[(from + skip + n) % enabled.length];
-        if (widget.items[i].label.toLowerCase().startsWith(_typed)) {
-          _go(i, backwards: false);
-          break;
-        }
-      }
+      // In a quiet menu nothing is active yet, so the search starts at the item the keys stand on.
+      final from = enabled.indexOf(index) - (wasQuiet ? 1 : 0);
+      final to = _letters.next(typed, [
+        for (final i in enabled) widget.items[i].label,
+      ], from);
+      if (to != null) _go(enabled[to], backwards: false);
       return KeyEventResult.handled;
     }
     final backwards = key == LogicalKeyboardKey.arrowUp;
@@ -1161,19 +1150,6 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
       backwards: backwards || key == LogicalKeyboardKey.home,
     );
     return KeyEventResult.handled;
-  }
-
-  /// The letter of [event]; null for any other key.
-  static String? _letter(KeyEvent event) {
-    final character = event.character;
-    if (character == null || character.length != 1) return null;
-    final unit = character.codeUnitAt(0);
-    if (unit <= 0x20 || unit == 0x7f) return null;
-    final keys = HardwareKeyboard.instance;
-    if (keys.isControlPressed || keys.isMetaPressed || keys.isAltPressed) {
-      return null;
-    }
-    return character.toLowerCase();
   }
 
   /// Moves the focus to the choice at [next] and scrolls to it.
