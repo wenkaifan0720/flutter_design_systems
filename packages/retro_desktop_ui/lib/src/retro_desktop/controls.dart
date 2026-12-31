@@ -3510,6 +3510,10 @@ class _RenderGroupFrame extends RenderRetroDesktopPixelPaint {
 }
 
 /// A tab with a label and a number. No component uses it: [RetroDesktopTabBar] takes its tabs as widgets.
+@Deprecated(
+  'RetroDesktopTabBar takes its tabs as widgets. '
+  'This was deprecated in retro_desktop_ui 5.12.0 and goes in 6.0.',
+)
 class RetroDesktopFolderTab {
   /// A tab called [label].
   const RetroDesktopFolderTab(this.label, {this.count, this.key});

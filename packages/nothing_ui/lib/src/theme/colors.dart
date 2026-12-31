@@ -173,6 +173,10 @@ class NothingColors with Diagnosticable {
   final Color pick;
 
   /// Text and icons on [pick]. No component uses it.
+  @Deprecated(
+    'Nothing stands on pick. This has no effect. '
+    'This was deprecated in nothing_ui 1.2.0 and goes in 2.0.',
+  )
   final Color onPick;
 
   /// The switch that a page is about, and the chosen row of a short list.
@@ -294,6 +298,10 @@ class NothingColors with Diagnosticable {
     Color? main,
     Color? onMain,
     Color? pick,
+    @Deprecated(
+      'Nothing stands on pick. This has no effect. '
+      'This was deprecated in nothing_ui 1.2.0 and goes in 2.0.',
+    )
     Color? onPick,
     Color? plate,
     Color? onPlate,

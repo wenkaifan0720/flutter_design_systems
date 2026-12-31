@@ -996,6 +996,10 @@ class ComicTextField extends StatelessWidget {
     this.onEditingComplete,
     this.decorate,
     this.failureLine,
+    @Deprecated(
+      'It has no effect. '
+      'This was deprecated in comic_ui 5.13.0 and goes in 6.0.',
+    )
     this.nameOnly = false,
     this.showLabel = true,
     this.required = false,
@@ -1109,6 +1113,10 @@ class ComicTextField extends StatelessWidget {
   final Widget Function(Widget line)? failureLine;
 
   /// Has no effect.
+  @Deprecated(
+    'It has no effect. '
+    'This was deprecated in comic_ui 5.13.0 and goes in 6.0.',
+  )
   final bool nameOnly;
 
   /// Whether the label is shown. A screen reader reads it either way.

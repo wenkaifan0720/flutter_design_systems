@@ -36,6 +36,8 @@
 
 - Nine texts of `LedgerLocalizations` that no component shows: `statementBalance`, `due`, `savedAfter`, `budget`,
   `saved`, `cardNumber`, `cardExpires`, `cardCvc` and `nameOnCard`.
+- `LedgerThemeData.hatchGreen`, `LedgerShellAction.accent` and eleven sizes of `LedgerChromeMetrics`, such as `pageFoot`
+  and `sectionGap`. No component uses them. They go in 6.0.
 
 ### Fixed
 

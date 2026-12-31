@@ -49,6 +49,9 @@
 - A screen reader says whether the calendar of a `SketchDateTimePicker` is open, on the button that opens it.
 - In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
   buttons.
+- `fixedSize` in the style of a `SketchSwipeRow` sets the width of an action. It set that of the row too.
+- `fixedSize` in the style of a `SketchNumberField` sets the size of the field. It set that of its two buttons too,
+  which then ran out of the field.
 
 ## 5.9.0
 

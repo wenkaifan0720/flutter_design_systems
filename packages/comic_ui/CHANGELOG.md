@@ -26,6 +26,10 @@
   destination, the arrow keys, Home and End move between the destinations, and a screen reader hears tabs with their
   position, as in a `ComicAppShell`. It needs ui_core 3.24.0.
 
+### Deprecated
+
+- `ComicTextField.nameOnly`. It has no effect. It goes in 6.0.
+
 ### Fixed
 
 - The text in a `ComicInputGroup` starts where that in a `ComicTextField` does, with every border width and density.

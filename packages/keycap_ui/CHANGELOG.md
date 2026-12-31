@@ -28,6 +28,11 @@
   destination, the arrow keys, Home and End move between the destinations, and a screen reader hears tabs with their
   position, as in a `KeycapScaffold`. It needs ui_core 3.24.0.
 
+### Deprecated
+
+- `KeycapMetrics.fieldRadius` and `panelRadius`. No component uses them: a field has the small corner of the theme,
+  dialogs, sheets and menus have the medium one. They go in 6.0.
+
 ### Fixed
 
 - With a mouse the text in an empty `KeycapTagInput` starts where that in a `KeycapTextField` does. It was 2 px

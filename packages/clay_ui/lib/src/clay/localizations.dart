@@ -53,6 +53,10 @@ class ClayLocalizations {
       _translated?.chooseFilesLabel ?? 'Choose files';
 
   /// The text "New", for a button that makes something; no component shows it.
+  @Deprecated(
+    'No component shows it. '
+    'This was deprecated in clay_ui 5.11.0 and goes in 6.0.',
+  )
   String get newActionLabel => _translated?.newActionLabel ?? 'New';
 
   /// The name of the button for [page], of [count], in a [ClayPagination].

@@ -22,6 +22,10 @@
   arrow keys, Home and End move between the destinations, and a screen reader hears tabs with their position, as in a
   `ClayScaffold`. It needs ui_core 3.24.0.
 
+### Deprecated
+
+- `ClayLocalizations.newActionLabel`. No component shows it. It goes in 6.0.
+
 ### Fixed
 
 - A screen reader outlines the text of a `ClaySearchField`, and of a `ClayInputGroup` with a button in it, over the

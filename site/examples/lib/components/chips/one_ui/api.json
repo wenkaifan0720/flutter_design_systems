@@ -4,6 +4,9 @@
     "label",
     "selected",
     "onSelected",
+    "onPressed",
+    "onDeleted",
+    "deleteLabel",
     "icon"
   ]
 }

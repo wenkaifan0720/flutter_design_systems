@@ -14,6 +14,10 @@ import 'spring.dart';
 import 'styled.dart';
 
 /// Always null: Carbon's checkbox, radio and switch have no highlight.
+@Deprecated(
+  'It is always null. '
+  'This was deprecated in carbon_ui 5.11.0 and goes in 6.0.',
+)
 Color? carbonChoiceOverlay(
   CarbonColors c,
   Set<WidgetState> states, {

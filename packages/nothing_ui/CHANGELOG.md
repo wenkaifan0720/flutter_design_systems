@@ -20,6 +20,10 @@
   Home and End move between the destinations, and a screen reader hears tabs with their position, as in a
   `NothingScaffold`. It needs ui_core 3.24.0.
 
+### Deprecated
+
+- `NothingColors.onPick`. No component uses it. It goes in 2.0.
+
 ### Fixed
 
 - The options in the lists of `NothingCombobox`, while nothing is chosen, and `NothingTagInput` start where the text in

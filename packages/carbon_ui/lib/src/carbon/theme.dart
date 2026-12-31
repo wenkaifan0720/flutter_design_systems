@@ -649,6 +649,10 @@ class CarbonMetrics with Diagnosticable {
     this.buttonHeight = 48,
     this.smallButtonHeight = 32,
     this.fieldHeight = 48,
+    @Deprecated(
+      'CarbonTag.size sets the height of a tag. This has no effect. '
+      'This was deprecated in carbon_ui 5.11.0 and goes in 6.0.',
+    )
     this.tagHeight = 24,
     this.checkSide = 16,
     this.radioSide = 18,
@@ -656,7 +660,15 @@ class CarbonMetrics with Diagnosticable {
     this.switchThumb = 18,
     this.sliderThumb = 14,
     this.segmentedHeight = 48,
+    @Deprecated(
+      'A button is as high as its label needs. This has no effect. '
+      'This was deprecated in carbon_ui 5.11.0 and goes in 6.0.',
+    )
     this.labelInset = 6,
+    @Deprecated(
+      'A chip has a height of its own. This has no effect. '
+      'This was deprecated in carbon_ui 5.11.0 and goes in 6.0.',
+    )
     this.chipHeight = 32,
     this.tabHeight = 48,
     this.stateLayerSize = 40,
@@ -683,6 +695,10 @@ class CarbonMetrics with Diagnosticable {
 
   /// The height of a tag. No component uses it: [CarbonTag.size] sets the
   /// height.
+  @Deprecated(
+    'CarbonTag.size sets the height of a tag. This has no effect. '
+    'This was deprecated in carbon_ui 5.11.0 and goes in 6.0.',
+  )
   final double tagHeight;
 
   /// The width and height of a checkbox.
@@ -704,9 +720,17 @@ class CarbonMetrics with Diagnosticable {
   final double segmentedHeight;
 
   /// The least space above and below a button's label. No component uses it.
+  @Deprecated(
+    'A button is as high as its label needs. This has no effect. '
+    'This was deprecated in carbon_ui 5.11.0 and goes in 6.0.',
+  )
   final double labelInset;
 
   /// The height of a chip. No component uses it.
+  @Deprecated(
+    'A chip has a height of its own. This has no effect. '
+    'This was deprecated in carbon_ui 5.11.0 and goes in 6.0.',
+  )
   final double chipHeight;
 
   /// The height of a tab, at the standard density.
@@ -721,6 +745,10 @@ class CarbonMetrics with Diagnosticable {
     double? buttonHeight,
     double? smallButtonHeight,
     double? fieldHeight,
+    @Deprecated(
+      'CarbonTag.size sets the height of a tag. This has no effect. '
+      'This was deprecated in carbon_ui 5.11.0 and goes in 6.0.',
+    )
     double? tagHeight,
     double? checkSide,
     double? radioSide,
@@ -728,7 +756,15 @@ class CarbonMetrics with Diagnosticable {
     double? switchThumb,
     double? sliderThumb,
     double? segmentedHeight,
+    @Deprecated(
+      'A button is as high as its label needs. This has no effect. '
+      'This was deprecated in carbon_ui 5.11.0 and goes in 6.0.',
+    )
     double? labelInset,
+    @Deprecated(
+      'A chip has a height of its own. This has no effect. '
+      'This was deprecated in carbon_ui 5.11.0 and goes in 6.0.',
+    )
     double? chipHeight,
     double? tabHeight,
     double? stateLayerSize,
@@ -835,6 +871,10 @@ class CarbonMotion with Diagnosticable {
   /// Carbon's animations, unless you give others.
   const CarbonMotion({
     this.press = const RawMotion.timed(duration: fast01, curve: standardCurve),
+    @Deprecated(
+      'Colours change with state. This has no effect. '
+      'This was deprecated in carbon_ui 5.11.0 and goes in 6.0.',
+    )
     this.release = const RawMotion.timed(
       duration: fast01,
       curve: standardCurve,
@@ -842,11 +882,19 @@ class CarbonMotion with Diagnosticable {
     this.state = const RawMotion.timed(duration: fast01, curve: exitCurve),
     this.focus = RawMotion.none,
     this.panel = const RawMotion.timed(duration: fast02, curve: entranceCurve),
+    @Deprecated(
+      'Menus, lists and toasts close with panel. This has no effect. '
+      'This was deprecated in carbon_ui 5.11.0 and goes in 6.0.',
+    )
     this.panelExit = const RawMotion.timed(duration: fast02, curve: exitCurve),
     this.sheet = const RawMotion.timed(
       duration: moderate02,
       curve: expressiveEntranceCurve,
     ),
+    @Deprecated(
+      'Dialogs and sheets close with sheet. This has no effect. '
+      'This was deprecated in carbon_ui 5.11.0 and goes in 6.0.',
+    )
     this.sheetExit = const RawMotion.timed(
       duration: moderate02,
       curve: expressiveExitCurve,
@@ -923,6 +971,10 @@ class CarbonMotion with Diagnosticable {
 
   /// The colour of a button when it is let go. No component uses it: colours
   /// change with [state].
+  @Deprecated(
+    'Colours change with state. This has no effect. '
+    'This was deprecated in carbon_ui 5.11.0 and goes in 6.0.',
+  )
   final RawMotion release;
 
   /// A change of state: the colours of a button, a switch, or the line of a
@@ -937,6 +989,10 @@ class CarbonMotion with Diagnosticable {
 
   /// A menu, a list or a toast that closes. No component uses it: they close
   /// with [panel].
+  @Deprecated(
+    'Menus, lists and toasts close with panel. This has no effect. '
+    'This was deprecated in carbon_ui 5.11.0 and goes in 6.0.',
+  )
   final RawMotion panelExit;
 
   /// A dialog or a sheet that opens or closes.
@@ -944,6 +1000,10 @@ class CarbonMotion with Diagnosticable {
 
   /// A dialog or a sheet that closes. No component uses it: they close with
   /// [sheet].
+  @Deprecated(
+    'Dialogs and sheets close with sheet. This has no effect. '
+    'This was deprecated in carbon_ui 5.11.0 and goes in 6.0.',
+  )
   final RawMotion sheetExit;
 
   /// Text that arrives in a [CarbonArrivingText]. The change from one page to
@@ -973,6 +1033,10 @@ class CarbonMotion with Diagnosticable {
   ({double dampingRatio, double stiffness}) get pressSpring => springOf(press);
 
   /// [release] as a spring.
+  @Deprecated(
+    'Colours change with state. Use stateSpring. '
+    'This was deprecated in carbon_ui 5.11.0 and goes in 6.0.',
+  )
   ({double dampingRatio, double stiffness}) get releaseSpring =>
       springOf(release);
 
@@ -980,6 +1044,10 @@ class CarbonMotion with Diagnosticable {
   ({double dampingRatio, double stiffness}) get stateSpring => springOf(state);
 
   /// [focus] as a spring.
+  @Deprecated(
+    'The focus has no animation. This has no effect. '
+    'This was deprecated in carbon_ui 5.11.0 and goes in 6.0.',
+  )
   ({double dampingRatio, double stiffness}) get focusSpring => springOf(focus);
 
   /// [panel] as a spring.
@@ -994,12 +1062,24 @@ class CarbonMotion with Diagnosticable {
   /// A copy with the given animations replaced.
   CarbonMotion copyWith({
     RawMotion? press,
+    @Deprecated(
+      'Colours change with state. This has no effect. '
+      'This was deprecated in carbon_ui 5.11.0 and goes in 6.0.',
+    )
     RawMotion? release,
     RawMotion? state,
     RawMotion? focus,
     RawMotion? panel,
+    @Deprecated(
+      'Menus, lists and toasts close with panel. This has no effect. '
+      'This was deprecated in carbon_ui 5.11.0 and goes in 6.0.',
+    )
     RawMotion? panelExit,
     RawMotion? sheet,
+    @Deprecated(
+      'Dialogs and sheets close with sheet. This has no effect. '
+      'This was deprecated in carbon_ui 5.11.0 and goes in 6.0.',
+    )
     RawMotion? sheetExit,
     RawMotion? page,
     RawMotion? theme,

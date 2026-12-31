@@ -33,6 +33,8 @@
 
 - Seven texts of `RetroDesktopLocalizations` that no component shows: `previousSlide`, `nextSlide`, `slideOf`, `play`,
   `pause`, `less` and `average`.
+- `RetroDesktopStat.deltaGood`, `RetroDesktopTimings.pressCurve` and `RetroDesktopFolderTab`. No component uses them.
+  They go in 6.0.
 
 ### Fixed
 

@@ -342,7 +342,6 @@ class _ComicSearchFieldState extends State<ComicSearchField> {
       focusNode: widget.focusNode ?? _focus,
       labelText: widget.name,
       showLabel: false,
-      nameOnly: true,
       enabled: widget.enabled,
       autofocus: widget.autofocus,
       onEditingComplete: widget.onEditingComplete,

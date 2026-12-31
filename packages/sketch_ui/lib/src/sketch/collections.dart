@@ -1717,7 +1717,7 @@ class SketchSwipeRow extends StatelessWidget {
   final List<SketchSwipeAction> endActions;
 
   /// The style; it overrides [SketchThemeData.swipeActionsStyle]. It is for the
-  /// actions, and `fixedSize` sets their width. An action that destroys
+  /// actions, and `fixedSize` sets their width and the height of the row. An action that destroys
   /// something is always red. `side`, `shape`, `borderRadius`, `corners` and
   /// `shadows` do nothing.
   ///
@@ -1739,9 +1739,18 @@ class SketchSwipeRow extends StatelessWidget {
       data: a,
     );
     final width = rest.fixedSize?.width;
-    return sketchSized(
-      rest,
-      RawSwipeActions(
+    final sizes = sketchConstraints(rest);
+    return ConstrainedBox(
+      constraints: width == null || !width.isFinite
+          ? sizes
+          // The width is that of an action; the row keeps its own.
+          : BoxConstraints(
+              minWidth: rest.minimumSize?.width ?? 0,
+              maxWidth: rest.maximumSize?.width ?? double.infinity,
+              minHeight: sizes.minHeight,
+              maxHeight: sizes.maxHeight,
+            ),
+      child: RawSwipeActions(
         motion: RawMotion.spring(
           dampingRatio: spring.dampingRatio,
           stiffness: spring.stiffness,

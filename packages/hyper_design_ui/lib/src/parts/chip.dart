@@ -4,12 +4,14 @@ import 'package:ui_core/ui_core.dart';
 
 import '../face/face.dart';
 import '../face/ground.dart';
+import '../icons/icons.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 
-/// A small choice or filter that can be on or off.
+/// A small choice or filter that can be on or off. With [onPressed] it is a
+/// button, and with [onDeleted] it can be removed.
 ///
 /// ```dart
 /// HyperChip(
@@ -27,12 +29,18 @@ class HyperChip extends StatelessWidget {
     required this.label,
     this.selected = false,
     this.onSelected,
+    this.onPressed,
+    this.onDeleted,
+    this.deleteLabel,
     this.icon,
     this.enabled = true,
     this.focusNode,
     this.statesController,
     this.style,
-  });
+  }) : assert(
+         onSelected == null || onPressed == null,
+         'a press chooses the chip or acts, not both',
+       );
 
   /// The label.
   final Widget label;
@@ -40,8 +48,19 @@ class HyperChip extends StatelessWidget {
   /// Whether it is on.
   final bool selected;
 
-  /// Called with the new value. Without it the chip is only a label.
+  /// Called with the new value. Without it and [onPressed] the chip is only a
+  /// label.
   final ValueChanged<bool>? onSelected;
+
+  /// Called when pressed, for a chip that is a button.
+  final VoidCallback? onPressed;
+
+  /// Called by its remove button; null shows none.
+  final VoidCallback? onDeleted;
+
+  /// The name of the remove button for a screen reader; null is "Delete" in the
+  /// app's language with the label.
+  final String? deleteLabel;
 
   /// The icon before the label.
   final Widget? icon;
@@ -61,17 +80,29 @@ class HyperChip extends StatelessWidget {
   final HyperStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => onDeleted == null
+      ? _chip(context, null)
+      : IntrinsicWidth(
+          child: RawListRow(
+            control: _remove(context),
+            builder: (context, room) =>
+                _chip(context, SizedBox(width: 28, height: 0, child: room)),
+          ),
+        );
+
+  Widget _chip(BuildContext context, Widget? room) {
     final theme = HyperTheme.of(context);
     final layers = [style, theme.chipStyle];
     final change = onSelected;
+    final press =
+        onPressed ?? (change == null ? null : () => change(!selected));
     return RawButton(
-      onPressed: change == null || !enabled ? null : () => change(!selected),
+      onPressed: enabled ? press : null,
       selected: selected,
       semanticSelected: change == null ? null : selected,
       focusNode: focusNode,
       statesController: statesController,
-      mouseCursor: HyperPart.cursor(layers, enabled: enabled && change != null),
+      mouseCursor: HyperPart.cursor(layers, enabled: enabled && press != null),
       builder: (context, given, _) {
         // A chip that only says something is not off.
         final states = {
@@ -81,11 +112,7 @@ class HyperChip extends StatelessWidget {
         };
         final part = HyperPart(context, layers, states);
         final c = part.colors;
-        final ink = selected
-            ? (part.isDisabled
-                  ? part.onAccent.withValues(alpha: c.isDark ? 0.35 : 0.85)
-                  : part.look.foregroundColor ?? part.onAccent)
-            : part.ink(c.inkMuted);
+        final ink = _ink(part);
         final least = part.look.minimumSize;
         final glyph = icon;
         return HyperPressable(
@@ -110,7 +137,12 @@ class HyperChip extends StatelessWidget {
               ),
               child: Padding(
                 padding: part.padding(
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                  EdgeInsetsDirectional.fromSTEB(
+                    14,
+                    5,
+                    room == null ? 14 : 6,
+                    5,
+                  ),
                 ),
                 child: Center(
                   widthFactor: 1,
@@ -130,17 +162,69 @@ class HyperChip extends StatelessWidget {
                         )
                         .copyWith(color: ink),
                     iconSize: part.look.iconSize ?? 20,
-                    child: glyph == null
+                    child: glyph == null && room == null
                         ? label
                         : Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              glyph,
-                              const SizedBox(width: 6),
+                              if (glyph != null) ...[
+                                glyph,
+                                const SizedBox(width: 6),
+                              ],
                               Flexible(child: label),
+                              ?room,
                             ],
                           ),
                   ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  // The label's colour.
+  Color _ink(HyperPart part) => !selected
+      ? part.ink(part.colors.inkMuted)
+      : part.isDisabled
+      ? part.onAccent.withValues(alpha: part.colors.isDark ? 0.35 : 0.85)
+      : part.look.foregroundColor ?? part.onAccent;
+
+  Widget _remove(BuildContext context) {
+    final words = switch (label) {
+      Text(:final data?) => data,
+      Text(:final textSpan?) => textSpan.toPlainText(),
+      _ => null,
+    };
+    final delete = RawWidgetsLocalizations.of(context).deleteButtonTooltip;
+    return RawButton(
+      onPressed: enabled ? onDeleted : null,
+      semanticLabel: deleteLabel ?? [delete, ?words].join(' '),
+      builder: (context, states, _) {
+        final part = HyperPart(context, [
+          for (final layer in [style, HyperTheme.of(context).chipStyle])
+            hyperItemStyle(layer),
+        ], states);
+        return HyperPressable(
+          // As high as the chip, up to its end.
+          minSize: Size.square(
+            RawTapTargets.of(context).inputOn() == RawInput.touch ? 40 : 24,
+          ),
+          child: part.surface(
+            const HyperFace(fill: Color(0x00000000), radius: 100),
+            wash: selected ? const Color(0xFF000000) : null,
+            child: SizedBox.square(
+              dimension: 24,
+              child: Center(
+                child: HyperIcon(
+                  HyperIcons.close,
+                  size: 16,
+                  applyTextScaling: false,
+                  color: selected
+                      ? part.look.iconColor ?? _ink(part)
+                      : part.iconInk(part.colors.inkMuted),
                 ),
               ),
             ),
@@ -159,6 +243,8 @@ class HyperChip extends StatelessWidget {
       ..add(
         ObjectFlagProperty<ValueChanged<bool>>.has('onSelected', onSelected),
       )
+      ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
+      ..add(ObjectFlagProperty<VoidCallback>.has('onDeleted', onDeleted))
       ..add(
         DiagnosticsProperty<HyperStyle>('style', style, defaultValue: null),
       );
