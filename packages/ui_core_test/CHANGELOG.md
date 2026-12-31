@@ -22,6 +22,11 @@
   that are, for a page of your own.
 - `testTextsTranslated` in the same library: every text of a design system's `…Localizations` has a translation, and
   its own table has each of them in all 30 languages of ui_core, with the same placeholders.
+- `month_swipe.dart` with `testMonthSwipe` checks that a finger's throw turns the month of a calendar, in both text
+  directions, and that a short pull or a mouse doesn't. It needs ui_core 3.24.0.
+- `row_actions.dart` with `testRowMoves` and `testSwipeActions` checks that a screen reader can move a row and take its
+  swipe actions, and hears the row's name with them. `testRowMoves` also checks that Escape puts back a row that a
+  finger holds, which needs ui_core 3.24.0.
 
 ### Changed
 

@@ -15,6 +15,10 @@
   your own class extends `RawWidgetsLocalizations`, they are in English until you override them.
 - `RawTranslations` finds a text in the app's language in a table of your own, and puts names and numbers into it. Use
   it for texts of a design system that `RawWidgetsLocalizations` doesn't have.
+- A finger turns the month of a `RawCalendarDatePicker` by pulling its days to the side: the next month comes in beside
+  the finger. A throw turns it, or a pull past the middle, and a shorter one comes back. The selected day stays. In right
+  to left it goes the other way, and with Reduce Motion the month changes at once. A mouse pulls nothing, and in a list
+  that scrolls sideways the list takes the pull. `swipeToTurn: false` turns it off.
 
 ### Changed
 
@@ -47,6 +51,8 @@
   While the field kept the focus, only typing and the arrow keys did.
 - In Arabic, Hebrew, Persian and Urdu a name in Latin letters took the punctuation at its end to the other side, as
   "plan (2).pdf" in "Remove plan (2).pdf". Now it stays with the name. So does that of an Arabic name in English.
+- Escape puts back an item of a `RawReorderableList` that a finger or a mouse holds, and a dialog round the list stays
+  open. Before, the item moved all the same as it was let go.
 
 ## 3.23.0
 
