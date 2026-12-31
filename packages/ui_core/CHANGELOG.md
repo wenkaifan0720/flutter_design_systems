@@ -150,6 +150,8 @@
   or an iPad they moved it as a finger that drags it does.
 - With the pointer on the bar of a `RawScrollArea`, a wheel and two fingers scroll the page as anywhere else on it. The wheel did nothing
   there, and the page went against the fingers.
+- A field with an empty hint in a `RawTextFieldHint` is as high as one with words in it or with no hint. It was up to
+  1.5 pixels higher.
 
 ## 3.23.0
 

@@ -144,9 +144,9 @@ void testLeading({
       }))!;
     }
 
-    // In a test's font the letters of both words are as high.
+    // Both words are as high in any typeface.
     final tops = <int>[];
-    for (final (words, ownFirst) in [('One', true), ('Two', false)]) {
+    for (final (words, ownFirst) in [('New', true), ('Now', false)]) {
       await tester.pumpWidget(
         app(
           Builder(
