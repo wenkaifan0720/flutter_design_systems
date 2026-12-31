@@ -2936,308 +2936,314 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
           excluding: !shown,
           child: ExcludeSemantics(
             excluding: !shown,
-            child: _Place(
-              place: GlassBarPlace.top,
-              child: _capped(
-                context,
-                TonesChange(
-                  brightness: bar.brightness,
-                  builder: (context, dark, strong) {
-                    final ink = pageInk(context).at(dark, strong),
-                        desk = GlassSizes.isDesktopOf(context);
-                    Widget? middle, line;
-                    if (title != null && (bar.smallTitle || !bar.large)) {
-                      middle = Semantics(
-                        header: true,
-                        child: _TitleLines(
-                          start: over != null,
-                          children: [
-                            DefaultTextStyle.merge(
-                              style: TextStyle(
-                                // On a Mac as large as macOS's Title 3 (15), its second line as its Subheadline (11).
-                                fontSize: desk || subtitle != null ? 15 : 17,
-                                fontWeight: FontWeight.w600,
-                                height: 1.22,
-                                color: ink,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              // Over a subtitle each line has a box of its own width, laid out by [_TitleLines]; one cut short
-                              // starts at its box's start, flush with the other.
-                              textAlign: subtitle != null
-                                  ? TextAlign.start
-                                  : TextAlign.center,
-                              child: title,
-                            ),
-                            if (subtitle != null)
+            // One thing to a screen reader, so that it is read before the page, however wide that is.
+            child: Semantics(
+              container: true,
+              explicitChildNodes: true,
+              child: _Place(
+                place: GlassBarPlace.top,
+                child: _capped(
+                  context,
+                  TonesChange(
+                    brightness: bar.brightness,
+                    builder: (context, dark, strong) {
+                      final ink = pageInk(context).at(dark, strong),
+                          desk = GlassSizes.isDesktopOf(context);
+                      Widget? middle, line;
+                      if (title != null && (bar.smallTitle || !bar.large)) {
+                        middle = Semantics(
+                          header: true,
+                          child: _TitleLines(
+                            start: over != null,
+                            children: [
                               DefaultTextStyle.merge(
                                 style: TextStyle(
-                                  fontSize: desk ? 11 : 12,
+                                  // On a Mac as large as macOS's Title 3 (15), its second line as its Subheadline (11).
+                                  fontSize: desk || subtitle != null ? 15 : 17,
+                                  fontWeight: FontWeight.w600,
                                   height: 1.22,
-                                  color: _soft.at(dark, strong),
+                                  color: ink,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.start,
-                                child: subtitle,
+                                // Over a subtitle each line has a box of its own width, laid out by [_TitleLines]; one cut short
+                                // starts at its box's start, flush with the other.
+                                textAlign: subtitle != null
+                                    ? TextAlign.start
+                                    : TextAlign.center,
+                                child: title,
                               ),
+                              if (subtitle != null)
+                                DefaultTextStyle.merge(
+                                  style: TextStyle(
+                                    fontSize: desk ? 11 : 12,
+                                    height: 1.22,
+                                    color: _soft.at(dark, strong),
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.start,
+                                  child: subtitle,
+                                ),
+                            ],
+                          ),
+                        );
+                        // With a large title the small one is there only once the large one has gone; a screen reader hears the one that shows.
+                        if (bar.large) {
+                          middle = ListenableBuilder(
+                            listenable: _small,
+                            builder: (context, child) => ExcludeSemantics(
+                              excluding: _small.value < .5,
+                              child: child!,
+                            ),
+                            child: FadeTransition(
+                              opacity: _smallSeen,
+                              child: middle,
+                            ),
+                          );
+                        }
+                        // Where something else holds the middle, a title that isn't large has a line of its own under the buttons.
+                        if (!bar.smallTitle) (line, middle) = (middle, null);
+                      }
+                      final row = Positioned(
+                        left: 0,
+                        right: 0,
+                        top: 0,
+                        height: high + 2 * spare,
+                        child: _FoldingScope(
+                          folding: _folding,
+                          child: CustomMultiChildLayout(
+                            delegate: _TitleRow(
+                              Directionality.of(context),
+                              keep: keep,
+                              from: over,
+                              taken: taken,
+                              between: _betweenIn(context),
+                              folds: trailing.any(_folds),
+                              field: _searchRoom,
+                              first: pad ? 10 : 0,
+                            ),
+                            children: [
+                              if (title != null && _inRow)
+                                LayoutId(
+                                  id: #large,
+                                  child: _largeTitle(
+                                    ink: ink,
+                                    soft: _soft.at(dark, strong),
+                                    under: room?.under,
+                                  ),
+                                ),
+                              if (leading.isNotEmpty)
+                                LayoutId(
+                                  id: #leading,
+                                  child: BarSlot(
+                                    end: BarEnd.leading,
+                                    shown: shown,
+                                    child: _row(context, leading),
+                                  ),
+                                ),
+                              if (middle != null)
+                                LayoutId(
+                                  id: #title,
+                                  child: BarTitle(
+                                    shown: shown,
+                                    child: BesideGlass(
+                                      child: _TitleFit(
+                                        folding: _folding,
+                                        least: _TitleRow.least - _TitleRow.gap,
+                                        child: middle,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              if (inMiddle != null)
+                                LayoutId(
+                                  id: #search,
+                                  child: BarSlot(
+                                    end: BarEnd.trailing,
+                                    shown: shown,
+                                    child: BesideGlass(
+                                      child: SearchInMiddle(search: inMiddle),
+                                    ),
+                                  ),
+                                ),
+                              // Where the bar goes on over a column at the page's end, its buttons lie over that column too.
+                              if (trailing.isNotEmpty)
+                                LayoutId(
+                                  id: #trailing,
+                                  child: BarSlot(
+                                    end: BarEnd.trailing,
+                                    shown: shown,
+                                    child: beyond > 0
+                                        ? _Lift(child: _row(context, trailing))
+                                        : _row(context, trailing),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      );
+                      final large = bar.large && title != null,
+                          rise = math.max(_offset, 0.0);
+                      // The soft edge comes in over the first 6 points that go under the bar; where no list is known it is always there. Under a bar
+                      // that hides on scroll only what has gone under it counts: the page follows the large title as it folds and the bar as it goes,
+                      // as iOS's does, so neither has an edge on the way, and once the bar has gone there is none.
+                      // A search that stays under the bar has the page going under it from the first scroll, and once the bar has gone too.
+                      if (bar.controller case final FoundScroll found) {
+                        found.look();
+                      }
+                      _nothing = bar._overNothing;
+                      final under = _nothing
+                          ? 1.0
+                          : _page == null || more > 0
+                          ? (rise / _edgeIn).clamp(0.0, 1.0)
+                          : _gone && _ride.value >= 1
+                          ? 0.0
+                          : ((rise -
+                                        (bar.large
+                                            ? math.min(rise, _largeHigh)
+                                            : 0.0) -
+                                        _high * _ride.value) /
+                                    _edgeIn)
+                                .clamp(0.0, 1.0);
+                      // With less transparency or more contrast, what lies under the bar is blurred all but flat, scrolled or not. With more
+                      // contrast alone only a bar with buttons does so (over a photograph, one with buttons blurred, one with only a title not).
+                      // At rest nothing lies under a large title: there it comes with the first scroll, as the soft edge does.
+                      final dense = GlassScope.reduceTransparencyOf(context);
+                      final contrast =
+                          GlassScope.highContrastOf(context) &&
+                          (leading.isNotEmpty || trailing.isNotEmpty);
+                      // Under a large title the band goes as the title does: up with the page, and pulled down it leaves the gap clear, where the
+                      // refresh spinner shows (nothing of the page lies there).
+                      final lined = line == null
+                          ? 0.0
+                          : GlassNavigationBar.lineHeight;
+                      // It ends 10 under the buttons: 54 under the safe area on a phone and on an iPad, whose bar starts 10 higher, and as far
+                      // under a Mac's lower glass.
+                      final band =
+                          safe.top +
+                          (desk
+                              ? (high + _Keys._mac.height) / 2 +
+                                    GlassScrollEdge.foot -
+                                    GlassBarPlace.top.height
+                              : pad
+                              ? high
+                              : GlassScrollEdge.foot) +
+                          lined +
+                          more +
+                          (large
+                              ? math.max(_largeHigh - _offset.abs(), 0.0)
+                              : 0.0) -
+                          _high * _ride.value +
+                          (bar.scrollEdgeStyle == GlassScrollEdgeStyle.soft
+                              ? GlassScrollEdge.beyond
+                              : 0.0);
+                      return DefaultTextStyle.merge(
+                        style: const TextStyle(decoration: TextDecoration.none),
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            if (bar.controller case final list?)
+                              StatusBarTop(controller: list),
+                            if (!NoScrollEdge.of(context) &&
+                                (under > 0
+                                    ? bar.scrollEdge || dense || contrast
+                                    : !large && (dense || contrast)))
+                              Positioned(
+                                left: 0,
+                                right: 0,
+                                top: 0,
+                                height: band,
+                                child: GlassScrollEdge(
+                                  dark: dark,
+                                  shown: bar.scrollEdge ? under : 0,
+                                  color: bar.scrollEdgeColor,
+                                  flat: dense || contrast,
+                                  lift: contrast && !dense,
+                                  style: bar.scrollEdgeStyle,
+                                ),
+                              ),
+                            _rides(
+                              Padding(
+                                // The safe area is by sides, not by the way the words go: in right to left a sidebar's room is on the right.
+                                padding: EdgeInsets.only(
+                                  top: safe.top - spare,
+                                  left: side + safe.left,
+                                  right: side + safe.right,
+                                ),
+                                child: Stack(
+                                  clipBehavior: Clip.none,
+                                  children: [
+                                    // It goes up with the page, under the buttons, and fades as the small title comes.
+                                    if (large && !_inRow)
+                                      PositionedDirectional(
+                                        top: spare + high,
+                                        start: 0,
+                                        end: keep,
+                                        height: _largeHigh,
+                                        child: LayoutBuilder(
+                                          builder: (context, box) => OverflowBox(
+                                            alignment:
+                                                AlignmentDirectional.topStart,
+                                            maxHeight: double.infinity,
+                                            child: Padding(
+                                              padding: EdgeInsetsDirectional.only(
+                                                top:
+                                                    (pad ? 3.67 : 13.67) -
+                                                    (subtitle != null ? 5 : 0),
+                                                // On an iPad the title stands over the rows of a list: 20 in, and 16 in a narrow column.
+                                                start: over != null
+                                                    ? over
+                                                    : !pad
+                                                    ? 0
+                                                    : (box.maxWidth +
+                                                                      keep +
+                                                                      2 * side <
+                                                                  _narrow
+                                                              ? 16
+                                                              : 20) -
+                                                          side,
+                                              ),
+                                              child: _largeTitle(
+                                                ink: ink,
+                                                soft: _soft.at(dark, strong),
+                                                under: room?.under,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    row,
+                                    Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        SizedBox(height: spare + high),
+                                        if (line != null)
+                                          SizedBox(
+                                            height:
+                                                GlassNavigationBar.lineHeight,
+                                            child: Center(
+                                              child: BesideGlass(child: line),
+                                            ),
+                                          ),
+                                        SizedBox(
+                                          height: large && !_inRow
+                                              ? _largeHigh
+                                              : 10,
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ],
                         ),
                       );
-                      // With a large title the small one is there only once the large one has gone; a screen reader hears the one that shows.
-                      if (bar.large) {
-                        middle = ListenableBuilder(
-                          listenable: _small,
-                          builder: (context, child) => ExcludeSemantics(
-                            excluding: _small.value < .5,
-                            child: child!,
-                          ),
-                          child: FadeTransition(
-                            opacity: _smallSeen,
-                            child: middle,
-                          ),
-                        );
-                      }
-                      // Where something else holds the middle, a title that isn't large has a line of its own under the buttons.
-                      if (!bar.smallTitle) (line, middle) = (middle, null);
-                    }
-                    final row = Positioned(
-                      left: 0,
-                      right: 0,
-                      top: 0,
-                      height: high + 2 * spare,
-                      child: _FoldingScope(
-                        folding: _folding,
-                        child: CustomMultiChildLayout(
-                          delegate: _TitleRow(
-                            Directionality.of(context),
-                            keep: keep,
-                            from: over,
-                            taken: taken,
-                            between: _betweenIn(context),
-                            folds: trailing.any(_folds),
-                            field: _searchRoom,
-                            first: pad ? 10 : 0,
-                          ),
-                          children: [
-                            if (title != null && _inRow)
-                              LayoutId(
-                                id: #large,
-                                child: _largeTitle(
-                                  ink: ink,
-                                  soft: _soft.at(dark, strong),
-                                  under: room?.under,
-                                ),
-                              ),
-                            if (leading.isNotEmpty)
-                              LayoutId(
-                                id: #leading,
-                                child: BarSlot(
-                                  end: BarEnd.leading,
-                                  shown: shown,
-                                  child: _row(context, leading),
-                                ),
-                              ),
-                            if (middle != null)
-                              LayoutId(
-                                id: #title,
-                                child: BarTitle(
-                                  shown: shown,
-                                  child: BesideGlass(
-                                    child: _TitleFit(
-                                      folding: _folding,
-                                      least: _TitleRow.least - _TitleRow.gap,
-                                      child: middle,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            if (inMiddle != null)
-                              LayoutId(
-                                id: #search,
-                                child: BarSlot(
-                                  end: BarEnd.trailing,
-                                  shown: shown,
-                                  child: BesideGlass(
-                                    child: SearchInMiddle(search: inMiddle),
-                                  ),
-                                ),
-                              ),
-                            // Where the bar goes on over a column at the page's end, its buttons lie over that column too.
-                            if (trailing.isNotEmpty)
-                              LayoutId(
-                                id: #trailing,
-                                child: BarSlot(
-                                  end: BarEnd.trailing,
-                                  shown: shown,
-                                  child: beyond > 0
-                                      ? _Lift(child: _row(context, trailing))
-                                      : _row(context, trailing),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    );
-                    final large = bar.large && title != null,
-                        rise = math.max(_offset, 0.0);
-                    // The soft edge comes in over the first 6 points that go under the bar; where no list is known it is always there. Under a bar
-                    // that hides on scroll only what has gone under it counts: the page follows the large title as it folds and the bar as it goes,
-                    // as iOS's does, so neither has an edge on the way, and once the bar has gone there is none.
-                    // A search that stays under the bar has the page going under it from the first scroll, and once the bar has gone too.
-                    if (bar.controller case final FoundScroll found) {
-                      found.look();
-                    }
-                    _nothing = bar._overNothing;
-                    final under = _nothing
-                        ? 1.0
-                        : _page == null || more > 0
-                        ? (rise / _edgeIn).clamp(0.0, 1.0)
-                        : _gone && _ride.value >= 1
-                        ? 0.0
-                        : ((rise -
-                                      (bar.large
-                                          ? math.min(rise, _largeHigh)
-                                          : 0.0) -
-                                      _high * _ride.value) /
-                                  _edgeIn)
-                              .clamp(0.0, 1.0);
-                    // With less transparency or more contrast, what lies under the bar is blurred all but flat, scrolled or not. With more
-                    // contrast alone only a bar with buttons does so (over a photograph, one with buttons blurred, one with only a title not).
-                    // At rest nothing lies under a large title: there it comes with the first scroll, as the soft edge does.
-                    final dense = GlassScope.reduceTransparencyOf(context);
-                    final contrast =
-                        GlassScope.highContrastOf(context) &&
-                        (leading.isNotEmpty || trailing.isNotEmpty);
-                    // Under a large title the band goes as the title does: up with the page, and pulled down it leaves the gap clear, where the
-                    // refresh spinner shows (nothing of the page lies there).
-                    final lined = line == null
-                        ? 0.0
-                        : GlassNavigationBar.lineHeight;
-                    // It ends 10 under the buttons: 54 under the safe area on a phone and on an iPad, whose bar starts 10 higher, and as far
-                    // under a Mac's lower glass.
-                    final band =
-                        safe.top +
-                        (desk
-                            ? (high + _Keys._mac.height) / 2 +
-                                  GlassScrollEdge.foot -
-                                  GlassBarPlace.top.height
-                            : pad
-                            ? high
-                            : GlassScrollEdge.foot) +
-                        lined +
-                        more +
-                        (large
-                            ? math.max(_largeHigh - _offset.abs(), 0.0)
-                            : 0.0) -
-                        _high * _ride.value +
-                        (bar.scrollEdgeStyle == GlassScrollEdgeStyle.soft
-                            ? GlassScrollEdge.beyond
-                            : 0.0);
-                    return DefaultTextStyle.merge(
-                      style: const TextStyle(decoration: TextDecoration.none),
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          if (bar.controller case final list?)
-                            StatusBarTop(controller: list),
-                          if (!NoScrollEdge.of(context) &&
-                              (under > 0
-                                  ? bar.scrollEdge || dense || contrast
-                                  : !large && (dense || contrast)))
-                            Positioned(
-                              left: 0,
-                              right: 0,
-                              top: 0,
-                              height: band,
-                              child: GlassScrollEdge(
-                                dark: dark,
-                                shown: bar.scrollEdge ? under : 0,
-                                color: bar.scrollEdgeColor,
-                                flat: dense || contrast,
-                                lift: contrast && !dense,
-                                style: bar.scrollEdgeStyle,
-                              ),
-                            ),
-                          _rides(
-                            Padding(
-                              // The safe area is by sides, not by the way the words go: in right to left a sidebar's room is on the right.
-                              padding: EdgeInsets.only(
-                                top: safe.top - spare,
-                                left: side + safe.left,
-                                right: side + safe.right,
-                              ),
-                              child: Stack(
-                                clipBehavior: Clip.none,
-                                children: [
-                                  // It goes up with the page, under the buttons, and fades as the small title comes.
-                                  if (large && !_inRow)
-                                    PositionedDirectional(
-                                      top: spare + high,
-                                      start: 0,
-                                      end: keep,
-                                      height: _largeHigh,
-                                      child: LayoutBuilder(
-                                        builder: (context, box) => OverflowBox(
-                                          alignment:
-                                              AlignmentDirectional.topStart,
-                                          maxHeight: double.infinity,
-                                          child: Padding(
-                                            padding: EdgeInsetsDirectional.only(
-                                              top:
-                                                  (pad ? 3.67 : 13.67) -
-                                                  (subtitle != null ? 5 : 0),
-                                              // On an iPad the title stands over the rows of a list: 20 in, and 16 in a narrow column.
-                                              start: over != null
-                                                  ? over
-                                                  : !pad
-                                                  ? 0
-                                                  : (box.maxWidth +
-                                                                    keep +
-                                                                    2 * side <
-                                                                _narrow
-                                                            ? 16
-                                                            : 20) -
-                                                        side,
-                                            ),
-                                            child: _largeTitle(
-                                              ink: ink,
-                                              soft: _soft.at(dark, strong),
-                                              under: room?.under,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  row,
-                                  Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      SizedBox(height: spare + high),
-                                      if (line != null)
-                                        SizedBox(
-                                          height: GlassNavigationBar.lineHeight,
-                                          child: Center(
-                                            child: BesideGlass(child: line),
-                                          ),
-                                        ),
-                                      SizedBox(
-                                        height: large && !_inRow
-                                            ? _largeHigh
-                                            : 10,
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                    },
+                  ),
                 ),
               ),
             ),
