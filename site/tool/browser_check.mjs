@@ -44,8 +44,40 @@ export function errorsOf(tab) {
   return logged;
 }
 
+// Gives the apps in [tab] restFinger(): a finger comes down beside the window and stays, and the one before it is taken away. While one
+// is down RawDrawAhead (ui_core) draws none of the effects that a reader's first touch would wait for: some hundred frames for each app
+// of glass, which take a computer without a graphics card longer than all else. An app hears of a finger there and has nothing under it, so
+// nothing is pressed, and no page that opens lets go of it. liftFinger() takes it away.
+export const giveFinger = tab => tab.addInitScript(() => {
+  let finger = 100;
+  const send = (type, pointerId) => document.querySelector('flutter-view')?.dispatchEvent(new PointerEvent(type, {
+    bubbles: true, cancelable: true, composed: true, clientX: -9, clientY: -9, pointerId, pointerType: 'touch', isPrimary: true,
+    button: type === 'pointerdown' ? 0 : -1, buttons: type === 'pointerdown' ? 1 : 0,
+  }));
+  window.restFinger = () => {
+    send('pointerdown', ++finger);
+    send('pointercancel', finger - 1);
+  };
+  window.liftFinger = () => send('pointercancel', finger);
+});
+
+// Counts in flutterFrames the frames that each app in [tab] has drawn, and those it has asked for and that are still to come: Flutter asks
+// for one as long as anything moves. checkFrame is the browser's own, for a check that waits for one, and isn't counted.
+export const countFrames = tab => tab.addInitScript(() => {
+  window.flutterFrames = {waiting: 0, drawn: 0};
+  window.checkFrame = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = draw => {
+    flutterFrames.waiting++;
+    return checkFrame(now => {
+      flutterFrames.waiting--;
+      flutterFrames.drawn++;
+      draw(now);
+    });
+  };
+});
+
 // How many times as long as the others these looks take on GitHub's computers, which draw without a graphics card.
-const TIMES = {frosted: 12, polariscope: 3, liquid_glass: 2, cupertino: 0.5, material: 0.5};
+const TIMES = {frosted: 4, polariscope: 3, liquid_glass: 2, cupertino: 0.5, material: 0.5};
 
 // The [part]th of [parts] of [looks] that take about as long: looks, each with the piece of it that is here, the first of one
 // or more. A look that takes longer than a part is in several pieces.
@@ -93,7 +125,9 @@ export async function start(own = {}) {
     args,
     base: args.base.endsWith('/') ? args.base : args.base + '/',
     browser,
-    // The looks to check. One in several pieces is where its first is.
+    // The looks that --looks asks for, or all.
+    wanted,
+    // Those of them to check here. One in several pieces is where its first is.
     looks: Object.keys(lookData).filter(look => dealt.some(one => one.look === look && one.piece === 1)),
     // Whether [look] is to be checked on [page] here, for a check that takes a look in pieces: each has every so many of its pages.
     takes(look, page) {
