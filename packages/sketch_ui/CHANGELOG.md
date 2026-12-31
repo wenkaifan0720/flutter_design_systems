@@ -9,6 +9,9 @@
 - `SketchSwitchIndicator` has `onChanged`, so that a finger or a mouse can push the switch in a row of your own.
   `SketchSpringValue` has `follows`, for something under a finger: it is at its value at once.
 - `SketchListTile` takes a `focusNode`, so that the arrow keys of a `RawListSelection` can choose the rows of a list.
+- An app can say one text in other words and keep all others in the user's language. Extend
+  `DefaultRawWidgetsLocalizations`, which now comes with this package, with its new `forLocale` constructor. Before, all
+  others became English. It needs ui_core 3.24.0.
 
 ### Changed
 

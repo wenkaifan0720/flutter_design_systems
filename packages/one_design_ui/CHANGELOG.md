@@ -3,6 +3,9 @@
 ### Added
 
 - A quick push turns a `OneSwitch`, also when it ends before the middle.
+- An app can say one text in other words and keep all others in the user's language. Extend
+  `DefaultRawWidgetsLocalizations`, which now comes with this package, with its new `forLocale` constructor. Before, all
+  others became English. It needs ui_core 3.24.0.
 
 ### Changed
 

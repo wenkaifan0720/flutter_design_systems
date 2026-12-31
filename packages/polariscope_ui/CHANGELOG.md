@@ -5,6 +5,9 @@
 - A finger or a mouse can push the pin of a `PolariscopeSwitch` to the other side. Letting go past the middle turns it,
   and so does a quick push. A tap turns it as before.
 - `PolariscopeListTile` takes a `focusNode`, so that the arrow keys of a `RawListSelection` can choose the rows of a list.
+- An app can say one text in other words and keep all others in the user's language. Extend
+  `DefaultRawWidgetsLocalizations`, which now comes with this package, with its new `forLocale` constructor. Before, all
+  others became English. It needs ui_core 3.24.0.
 
 ### Changed
 
