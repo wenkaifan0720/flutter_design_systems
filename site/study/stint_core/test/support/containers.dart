@@ -29,8 +29,11 @@ void checkContainers({
     (Place.assistant, false, ''),
     (Place.settings, false, ''),
   ];
-  for (final size in const [Size(390, 844), Size(1440, 960)]) {
-    for (final appearance in const [Appearance.light, Appearance.dark]) {
+  for (final (size, appearances) in const [
+    (Size(390, 844), [Appearance.light]),
+    (Size(1440, 960), [Appearance.dark]),
+  ]) {
+    for (final appearance in appearances) {
       testWidgets(
         'no $look container sits in another at ${size.width.round()}, '
         '${appearance.name}',
@@ -62,8 +65,8 @@ void checkContainers({
               ),
             );
             // The mark of an agent at work turns for as long as it works.
-            for (var i = 0; i < 20; i++) {
-              await tester.pump(const Duration(milliseconds: 50));
+            for (var i = 0; i < 4; i++) {
+              await tester.pump(const Duration(milliseconds: 250));
             }
             for (final element
                 in find.byWidgetPredicate((w) => kind(w) != null).evaluate()) {

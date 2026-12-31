@@ -1,5 +1,5 @@
 // The phone on the Stint page and its keyboard: what the page draws and what the app makes of it. page_layout_test.mjs
-// runs these checks under the name phone. The app's own side is in site/examples/test/stint_phone_test.dart.
+// runs these checks under the name phone. The app's own side is in site/examples/test/stint_phone_checks.dart.
 //
 // - Wherever its place has room the phone stands in the middle of it, whole, never over full size and never under half
 //   of it, in the phone's proportions: from a wide screen to a narrow window with a mouse, and on a tablet.

@@ -4,11 +4,11 @@ Stint follows a five-person design studio through a work week. Each design syste
 
 To build Stint in another design system, follow the [contributor guide](CONTRIBUTING.md).
 
-Each directory is a member of the site's Flutter workspace. Run `flutter pub get` in `site/`. From a look directory such as `minimal_ui`, run `flutter run -d chrome`. Run `flutter test` from a look directory or `stint_core` to check its tests. Each edition's `resize_test.dart` widens its window from 390 to 1440 and narrows it again on every place, and fails if any part keeps asking for frames once the window is still. The [documentation site](../README.md) builds all available editions into its app switcher.
+Each directory is a member of the site's Flutter workspace. Run `flutter pub get` in `site/`. From a look directory such as `minimal_ui`, run `flutter run -d chrome`. Run `flutter test` from a look directory or `stint_core` to check its tests. An edition's tests are one file, `test/stint_test.dart`; `--plain-name "walk:"` runs one of its parts. What they ask is in [CONTRIBUTING.md](CONTRIBUTING.md#the-shared-checks). The [documentation site](../README.md) builds all available editions into its app switcher.
 
 ## Checks
 
-Run `bash site/tool/stint_gate.sh` before building or reviewing Stint. It runs strict analysis and every Stint test suite, including the shared Today check and the shared check of the parts an edition uses, and opens every page of every edition in English, Spanish and Arabic to see that no line ends inside a word. CI runs it whenever `site/` changes.
+Run `bash site/tool/stint_gate.sh` before building or reviewing Stint. It runs strict analysis and every Stint test suite, two beside each other; with the names of editions it runs theirs. CI runs it in shares of about the same length, by the times in `site/tool/stint_times.txt`, whenever `site/` changes.
 
 ## Click-through check
 

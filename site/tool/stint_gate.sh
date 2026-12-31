@@ -1,26 +1,25 @@
 #!/usr/bin/env bash
 # Stint's checks: run them before building or reviewing a change to Stint.
 #
-#   bash site/tool/stint_gate.sh                     everything, one after the other
-#   bash site/tool/stint_gate.sh edition_dir ...     the analysis and these editions' suites
-#   bash site/tool/stint_gate.sh --part PART         one part of everything, as CI runs them side by side
+#   bash site/tool/stint_gate.sh                          everything
+#   bash site/tool/stint_gate.sh edition_dir ...          the analysis and all that is asked of these editions
+#   bash site/tool/stint_gate.sh --part I/N [edition ...]  the I-th of N shares of that, as CI runs them side by side
+#   bash site/tool/stint_gate.sh --part GROUP:I/N         the same of a group: examples (the analysis and the
+#                                                         documentation's examples), liquid_glass, editions (the others)
 #
 # --unreleased, before any of these: while a package in packages/ has a version pub.dev doesn't, every one comes from
 # packages/, as build.sh has it. CI runs it so: a release's commit is checked before it is published.
 #
-# The parts: examples:I/N (the I-th of N shares of the site examples' tests; the first has the analysis too),
-# liquid_glass:I/N (the same of Liquid Glass's tests, which take as long as all the others' together) and editions:I/N
-# (of the other suites). All shares of all parts together are everything.
+# What there is to do, and how long it takes, is in stint_times.txt: the shares take about as long as each other.
 #
 # The site examples' generated libraries (examples/lib/generated/, which git ignores) are written first, as build.sh
 # writes them, so the checks run on a fresh checkout too.
 # 1. Strict analysis of the Stint editions and the site examples.
-# 2. Every Stint test suite: stint_core and each edition, which runs the shared Today check in English and Arabic,
-#    then every edition's places in Chinese and Spanish at phone and desktop width, and every edition in each
-#    accent the Stint page offers, light and dark, and every edition's words whole at large text and at each line's
-#    end, notices in their pane, tabs the same ones as their page changes, nothing at a page's foot behind the bar,
-#    nothing running off at the sizes the docs page gives Stint, every page in the middle of a wide window, and the
-#    keyboard: Tab's way through the panes and back, the shortcuts and what is heard (all of site/examples/test).
+# 2. Two at a time, the suites: stint_core's, each edition's, which are one file (Liquid Glass's are several), and
+#    examples/test/stint_test.dart, what is asked of all editions alike: its palettes, its words whole at large text,
+#    notices in their pane, tabs the same ones as their page changes, nothing at a page's foot behind the bar, every page
+#    in the middle of a wide window, and the keyboard: Tab's way through the panes and back, the shortcuts and what is
+#    heard. With everything, the tests of the documentation's own examples as well.
 # Then build the site and run site/tool/stint_click_test.mjs (see site/study/README.md).
 set -euo pipefail
 
@@ -32,46 +31,57 @@ if [[ "${1:-}" == --unreleased ]]; then
   unreleased=true
   shift
 fi
-analysis=true
-examples=true
-share=()
-examples_share=()
-editions=(stint_core)
-for dir in study/*_ui; do editions+=("$(basename "$dir")"); done
+index=0
+total=1
+group=
 if [[ "${1:-}" == --part ]]; then
-  part=${2:-}
-  if [[ ! "$part" =~ ^(examples|liquid_glass|editions):([1-9])/([1-9])$ ]] ||
-    [[ "${BASH_REMATCH[2]}" -gt "${BASH_REMATCH[3]}" ]]; then
-    echo "No part '$part': examples:I/N, liquid_glass:I/N or editions:I/N" >&2
+  if [[ ! "${2:-}" =~ ^((examples|liquid_glass|editions):)?([1-9][0-9]?)/([1-9][0-9]?)$ ]] ||
+    [[ "${BASH_REMATCH[3]}" -gt "${BASH_REMATCH[4]}" ]]; then
+    echo "No part '${2:-}': I/N, the I-th of N shares, or examples:I/N, liquid_glass:I/N or editions:I/N" >&2
     exit 2
   fi
-  index=$((BASH_REMATCH[2] - 1))
-  total=${BASH_REMATCH[3]}
-  all=("${editions[@]}")
-  editions=()
-  case "$part" in
-    examples:*)
-      examples_share=(--total-shards "$total" --shard-index "$index")
-      ((index == 0)) || analysis=false
-      ;;
-    liquid_glass:*)
-      editions=(liquid_glass_design_ui)
-      share=(--total-shards "$total" --shard-index "$index")
-      ;;
-    editions:*)
-      place=0
-      for edition in "${all[@]}"; do
-        [[ "$edition" == liquid_glass_design_ui ]] && continue
-        if ((place % total == index)); then editions+=("$edition"); fi
-        place=$((place + 1))
-      done
+  group=${BASH_REMATCH[2]}
+  index=$((BASH_REMATCH[3] - 1))
+  total=${BASH_REMATCH[4]}
+  shift 2
+fi
+
+# This share's work: the lines of stint_times.txt, the longest first, each to the share with the least so far.
+analysis=false
+examples=false
+suites=()
+looks=
+for edition in $(printf '%s\n' "$@" study/*_ui); do
+  if ! grep -q "^${edition#study/} " tool/stint_times.txt; then
+    echo "${edition#study/} has no line in site/tool/stint_times.txt: is that its name, or is it new?" >&2
+    exit 2
+  fi
+done
+while read -r name look; do
+  case "$name" in
+    analysis) analysis=true ;;
+    examples) examples=true ;;
+    *)
+      suites+=("$name")
+      [[ "$look" == - ]] || looks="$looks${looks:+,}$look"
       ;;
   esac
-  [[ "$part" == examples:* ]] || { analysis=false; examples=false; }
-elif [[ $# -gt 0 ]]; then
-  editions=("$@")
-  examples=false
-fi
+done < <(
+  awk -v wanted=" $* " -v group="$group" '
+    /^#/ || NF == 0 { next }
+    { own = $1 == "analysis" || $1 == "examples" ? "examples" : $1 ~ /^liquid_glass/ ? "liquid_glass" : "editions" }
+    group != "" && group != own { next }
+    # The analysis goes with any editions, what is no edition with all of them.
+    wanted !~ /[^ ]/ || $1 == "analysis" || index(wanted, " " $1 " ") { print $3 + $4, $1, $2 }' tool/stint_times.txt |
+    sort -k1,1nr -k2 |
+    awk -v own="$index" -v total="$total" '
+      {
+        least = 0
+        for (i = 1; i < total; i++) if (sum[i] < sum[least]) least = i
+        sum[least] += $1
+        if (least == own) print $2, $3
+      }'
+)
 
 docs=$(mktemp -d)
 wrote_overrides=false
@@ -103,18 +113,33 @@ if $analysis; then
   dart tool/check_site_looks.dart
 fi
 
-# An empty list is written so that the Mac's own bash (3.2) takes it too.
+# Runs one suite's tests, and says how they went once they are through.
+suite() {
+  local name=$1 status=0 dir=study/$1 tests=()
+  if [[ "$name" == examples ]]; then
+    dir=examples
+    if [[ -n "$looks" ]]; then tests+=(--dart-define="LOOKS=$looks" test/stint_test.dart); fi
+    if $examples; then
+      for file in examples/test/*_test.dart; do
+        [[ "$file" == */stint_test.dart ]] || tests+=("${file#examples/}")
+      done
+    fi
+  fi
+  echo "== Tests: $name$([[ "$name" != examples || -z "$looks" ]] || echo ", Stint in $looks")" >"$docs/$name.txt"
+  (cd "$dir" && flutter test --no-pub --concurrency=2 ${tests[@]+"${tests[@]}"}) >>"$docs/$name.txt" 2>&1 || status=$?
+  cat "$docs/$name.txt"
+  ((status == 0)) || touch "$docs/$name.failed"
+}
+export -f suite
+export docs looks examples
+if [[ -n "$looks" ]] || $examples; then suites=(examples ${suites[@]+"${suites[@]}"}); fi
 failed=()
-for edition in ${editions[@]+"${editions[@]}"}; do
-  echo "== Tests: $edition"
-  if ! (cd "study/$edition" && flutter test --no-pub ${share[@]+"${share[@]}"}); then failed+=("$edition"); fi
+if [[ ${#suites[@]} -gt 0 ]]; then printf '%s\n' "${suites[@]}" | xargs -P 2 -I{} bash -c 'suite "$1"' _ {}; fi
+for name in ${suites[@]+"${suites[@]}"}; do
+  if [[ -e "$docs/$name.failed" ]]; then failed+=("$name"); fi
 done
-if $examples; then
-  echo '== Tests: the site examples, every edition in every language and accent, its words, its panes and its keyboard'
-  if ! (cd examples && flutter test --no-pub ${examples_share[@]+"${examples_share[@]}"}); then failed+=(examples); fi
-fi
 if [[ ${#failed[@]} -gt 0 ]]; then
   echo "Failed suites: ${failed[*]}"
   exit 1
 fi
-echo "Stint checks passed: ${#editions[@]} suites$($examples && echo " and the site examples' tests" || true)"
+echo "Stint checks passed: ${suites[*]-none}"
