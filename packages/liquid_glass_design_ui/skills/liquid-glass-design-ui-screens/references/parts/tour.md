@@ -28,7 +28,7 @@ A tour leads people through a screen, one part at a time.
 
 ## Its pieces
 
-`GlassKind`: `regular`, `clear`, `sheet`
+`GlassKind`: `regular`, `clear`
 
 `GlassPopoverFeel(…)`: How a `GlassPopover` comes and goes: how long after it is asked it sets off, and the spring it moves by then, given by its duration and its bounce.
 

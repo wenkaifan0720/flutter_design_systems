@@ -25,8 +25,8 @@ A menu is a list of commands or choices that opens from a button.
 - `required List<Fluent2MenuItem<T>> items`: The entries, in order.
 - `String? title`: A heading above the entries.
 - `String? semanticLabel`: The name for a screen reader; `title` when null.
-- `BuildContext? anchor`
-- `RawPopoverAlign align = RawPopoverAlign.start`
+- `BuildContext? anchor`: `anchor` is another widget to open under.
+- `RawPopoverAlign align = RawPopoverAlign.start`: `align` is the edge to line up with.
 
 Fluent2Menu.show takes the context of the control that opens it (a Builder round it), not the page's.
 

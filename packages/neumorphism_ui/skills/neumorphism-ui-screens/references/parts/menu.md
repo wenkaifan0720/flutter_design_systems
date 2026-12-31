@@ -18,12 +18,12 @@ A menu is a list of commands or choices that opens from a button.
 - `required Rect anchor`: The place of the button that opens the menu, in screen coordinates.
 - `required List<NeumorphicMenuItem<T>> items`: The options of the menu; `selected` marks the current one.
 - `double? width`: The width of the menu.
-- `bool matchWidth = false`
-- `RawPopoverAlign align = RawPopoverAlign.start`
+- `bool matchWidth = false`: With `matchWidth` it is as wide as that place.
+- `RawPopoverAlign align = RawPopoverAlign.start`: `align` is whether it lines up with the start, the middle or the end of that place.
 - `bool useRootNavigator = true`: Whether it is over the whole app, not only over the nearest navigator.
 - `String? label`: The name of the menu for a screen reader.
-- `String? closeLabel`
-- `double? textStart`
+- `String? closeLabel`: `closeLabel` is what a screen reader calls the place beside it, where a press closes it; null takes a text in the app's language.
+- `double? textStart`: `textStart` is how far from the start the labels begin, for the list of a select; null leaves space for icons there.
 
 ## Its pieces
 

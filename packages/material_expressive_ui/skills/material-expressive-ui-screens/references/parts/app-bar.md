@@ -19,7 +19,7 @@ An app bar names the current page and holds its main actions.
 - `Widget? leading`: Something before the title; when null, the back or close button.
 - `List<Widget> actions = const <Widget>[]`: The buttons at the end.
 - `List<ExpressiveMenuEntry> overflow = const <ExpressiveMenuEntry>[]`: More entries for the menu.
-- `bool large = false`
+- `bool large = false`: With `large` it is an `ExpressiveAppBarSize.large` one.
 - `ExpressiveAppBarSize? size`: The size.
 - `bool centered = false`: Whether the title is in the middle.
 - `bool collapsing = false`: Whether a medium or large bar gets small when the page scrolls.

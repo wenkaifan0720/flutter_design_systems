@@ -29,7 +29,7 @@ A search field narrows a list to what matches the words typed into it.
 
 ## Its pieces
 
-`GlassKind`: `regular`, `clear`, `sheet`
+`GlassKind`: `regular`, `clear`
 
 ## Find a title
 

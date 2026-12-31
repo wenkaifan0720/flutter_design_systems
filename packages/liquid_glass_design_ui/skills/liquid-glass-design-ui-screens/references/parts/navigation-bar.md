@@ -37,7 +37,7 @@ Has to be true: `!shrinksOnScroll || controller != null`.
 
 ## Its pieces
 
-`GlassKind`: `regular`, `clear`, `sheet`
+`GlassKind`: `regular`, `clear`
 
 `GlassSearchTab(…)`: The search tab of a `GlassTabBar` along the bottom, chosen as the tab after the last of its tabs.
 

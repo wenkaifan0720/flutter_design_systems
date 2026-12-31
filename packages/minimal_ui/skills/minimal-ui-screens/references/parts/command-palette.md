@@ -25,8 +25,8 @@ A command palette finds a command by its name and runs it.
 
 - `BuildContext context`: A context inside the app, below its navigator.
 - `required List<MinimalCommandItem> actions`: The commands.
-- `String? title`: The title.
-- `String? subtitle`
+- `String? title`: `title` is its name for a screen reader.
+- `String? subtitle`: `subtitle` is a text above the search field.
 - `String? hintText`: Shown while the search field is empty; `MinimalLocalizations.commandHint` when null.
 - `Widget? emptyTitle`: Shown when nothing is found; `MinimalLocalizations.noMatchingCommands` when null.
 

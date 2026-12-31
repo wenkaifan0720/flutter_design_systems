@@ -36,7 +36,7 @@ A floating action button stays within reach while the page scrolls.
 - `required String label`: What a screen reader says for it.
 - `required VoidCallback onPressed`: What it does; the actions go back into the button after it.
 
-`GlassKind`: `regular`, `clear`, `sheet`
+`GlassKind`: `regular`, `clear`
 
 ## Create a note
 

@@ -24,7 +24,7 @@ Opens a dialog with a calendar and returns the chosen day.
 - `required DateTime lastDate`: The last day that can be chosen.
 - `DateTime? currentDate`: Today; null takes the device's date.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; null allows all.
-- `NothingStyle? calendarStyle`
+- `NothingStyle? calendarStyle`: `calendarStyle` is the style of the calendar, over `NothingThemeData.calendarStyle`.
 - `String? semanticLabel`: The name for a screen reader.
 
 ## `NothingSheet`

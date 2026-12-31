@@ -91,5 +91,3 @@ The sheet a page is drawn on: plain, ruled, squared, dotted or a picture.
 - `bool drawOn = true`: Whether check marks and the line for the keyboard focus are drawn from their start.
 - `bool pageTravel = true`: Whether a new page moves up as it opens.
 - `bool tilt = true`: Whether a dialog turns a little as it opens.
-
-`SketchPaperKind`: `plain`, `ruled`, `grid`, `dots`, `image`

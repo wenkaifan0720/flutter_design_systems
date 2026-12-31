@@ -6,7 +6,7 @@ A text field that is checked in a form.
 
 `NeumorphicTextFormField(…)`
 
-- `required String labelText`
+- `required String labelText`: `labelText` is the label above it.
 - `TextEditingController? controller`: The text; null creates a controller with the initial value.
 - `String? initialValue`: An optional value to initialize the form field to, or null otherwise.
 - `FocusNode? focusNode`: The focus node; null uses its own.
@@ -165,6 +165,5 @@ A key that goes in and fills while it is held, for what can't be undone.
 
 - `required Widget label`: Its label.
 - `Widget? note`: A second text below the label.
-- `String? value`: The value; null uses the text of the label.
 
 `NeumorphicStepStatus`: `past`, `live`, `next`

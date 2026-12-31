@@ -17,11 +17,11 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 - `BuildContext context`: A context inside the app, below its navigator.
 - `required WidgetBuilder builder`: Builds the content of the sheet.
 - `Widget? title`: The title of the sheet.
-- `Widget? subtitle`
+- `Widget? subtitle`: `subtitle` is a second text beside the title, such as the name of a project.
 - `MinimalSide side = MinimalSide.end`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
 - `double width = 380`: The width of the sheet.
-- `MinimalSheetAction? leading`
-- `MinimalSheetAction? trailing`
+- `MinimalSheetAction? leading`: `leading` is the second button, such as one to cancel.
+- `MinimalSheetAction? trailing`: `trailing` is the main button at the bottom.
 
 a side sheet comes from the start or the end.
 

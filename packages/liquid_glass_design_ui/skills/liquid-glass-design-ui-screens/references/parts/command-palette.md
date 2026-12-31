@@ -18,7 +18,7 @@ A command palette finds a command by its name and runs it.
 - `String? hintText`: The hint in the empty search field.
 - `String? emptyText`: The text when nothing is found.
 - `String? semanticLabel`: The name of the palette for a screen reader.
-- `Brightness? brightness`
+- `Brightness? brightness`: `brightness` is light or dark glass; the platform's when null.
 
 ## Its pieces
 

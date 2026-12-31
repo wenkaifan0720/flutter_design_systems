@@ -10,7 +10,7 @@ Shows a dialog and gives back its answer.
 - `required WidgetBuilder builder`: Builds what it shows.
 - `bool barrierDismissible = true`: With `barrierDismissible` false, a press beside it doesn't close it; Escape and back still do.
 - `bool useRootNavigator = true`: Whether it is over the whole app, not only over the nearest navigator.
-- `String? closeLabel`
+- `String? closeLabel`: `closeLabel` is what a screen reader calls the place beside it, where a press closes it; null takes a text in the app's language.
 
 ## `ComicSwitchRow`
 

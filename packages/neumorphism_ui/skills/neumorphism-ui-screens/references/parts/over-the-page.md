@@ -10,7 +10,7 @@ Opens a dialog and waits for its answer.
 - `required WidgetBuilder builder`: `builder` usually returns a `NeumorphicDialog`.
 - `bool barrierDismissible = true`: Escape and going back close it, and a press outside does too, unless `barrierDismissible` is false.
 - `bool useRootNavigator = true`: Whether it is over the whole app, not only over the nearest navigator.
-- `String? closeLabel`
+- `String? closeLabel`: `closeLabel` is what a screen reader calls the place beside it, where a press closes it; null takes a text in the app's language.
 
 ## `NeumorphicActionSheet`
 

@@ -99,10 +99,10 @@ Asks before something is done that can't be undone; gives true, false or null.
 
 - `required BuildContext context`: A context inside the app.
 - `required Widget title`: The title.
-- `Widget? content`
-- `String? okLabel`
+- `Widget? content`: `content` is the text below the title.
+- `String? okLabel`: `okLabel` is the label of the main button; null takes a text in the app's language.
 - `String? cancelLabel`: The label of the button that cancels.
-- `AntConfirmType type = AntConfirmType.confirm`
+- `AntConfirmType type = AntConfirmType.confirm`: `type` says what it is about, which gives it its icon and its colour.
 - `bool danger = false`: With `danger` the main button is red.
 - `String? semanticLabel`: The name for a screen reader.
 

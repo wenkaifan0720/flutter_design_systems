@@ -21,6 +21,8 @@ A grouped list puts rows that belong together under one name.
 - `EdgeInsetsGeometry? margin`: The room beside the rows.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
+Has to be true: `expanded || onExpansionChanged != null`; `onExpansionChanged == null || header != null`.
+
 `GlassListSection.column(…)`: Creates a section whose `children` lie on the page itself with no card, as iPadOS draws a list in the middle column of a `GlassSplitView`: hairlines between them, and a row that is `GlassListRow.selected` on a rounded card of its own.
 
 Used with it: [`GlassList`](app-and-page.md), [`GlassListRow`](list-row.md), [`GlassRowAccessory`](rows-and-forms.md).

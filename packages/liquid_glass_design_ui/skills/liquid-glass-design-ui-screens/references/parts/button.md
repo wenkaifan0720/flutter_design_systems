@@ -34,6 +34,8 @@ A button runs an action on the current screen.
 - `Widget? icon`: Comes before the `child`.
 - `required Widget child`: What is on it.
 
+Has to be true: `!repeats || onLongPress == null`.
+
 `GlassButton.round(…)`: Creates a round button with an `icon` on it. Also takes `double? diameter`. Needs `semanticLabel`, `icon`. Without `size`, `shape`, `child`.
 
 `GlassButton.plain(…)`: Creates a button without glass, for signs and words inside a page, as a row's key at its end or "Show all" over a list: an `icon`, words (`child`) or both. Without `kind`, `shape`, `tint`, `shown`, `from`, `union`. Has to be true: `icon != null || child != null`.
@@ -47,7 +49,7 @@ A button runs an action on the current screen.
 - `required double text`: The size of its words.
 - `required EdgeInsetsGeometry padding`: The room around what is on it.
 
-`GlassKind`: `regular`, `clear`, `sheet`
+`GlassKind`: `regular`, `clear`
 
 `GlassScope(…)`: Holds the page that the glass inside it looks through: put one around each screen's content.
 

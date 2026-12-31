@@ -20,7 +20,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 - `List<Widget> actions = const []`: The buttons at the bottom of the sheet.
 - `RawSheetEdge edge = RawSheetEdge.end`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
 - `double width = 400`: The width of the sheet.
-- `bool isDismissible = true`
+- `bool isDismissible = true`: `isDismissible` is whether a press outside and Escape close it.
 - `bool useRootNavigator = true`: Whether it is over the whole app, not only over the nearest navigator.
 - `String? semanticLabel`: The name of the sheet for a screen reader.
 

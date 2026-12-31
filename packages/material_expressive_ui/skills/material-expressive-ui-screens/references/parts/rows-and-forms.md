@@ -7,7 +7,7 @@ Large tiles to choose from, one or several.
 `ExpressiveChoiceGroup<T>.single(…)`
 
 - `required List<ExpressiveChoiceOption<T>> options`: The options, in order.
-- `required T? value`
+- `required T? value`: `value` is the selected option; null for none.
 - `required ValueChanged<T> onChanged`: It calls `onChanged` on every tap, also on the selected option.
 - `String? semanticLabel`: The name for a screen reader.
 

@@ -18,8 +18,8 @@ A toast says that something is done, and goes away by itself.
 - `String message`: The text of the toast.
 - `String? actionLabel`: The label of the button, such as "Undo".
 - `VoidCallback? onAction`: Called when the button is pressed.
-- `bool withDismissAction = false`
-- `bool actionOnNewLine = false`
+- `bool withDismissAction = false`: `withDismissAction` adds one to close it.
+- `bool actionOnNewLine = false`: `actionOnNewLine` is whether the button is below the message.
 - `ExpressiveSnackBarDuration? duration`: How long the message stays: by default 4 seconds, or with a button until it is closed.
 
 ## Its pieces

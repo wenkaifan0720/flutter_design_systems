@@ -18,7 +18,7 @@ Shows a panel at the side of the window.
 
 - `BuildContext context`: A context inside the app.
 - `required Widget Function(BuildContext, void Function()) builder`: `builder` gets a function that closes it.
-- `RawSheetEdge edge = RawSheetEdge.end`
+- `RawSheetEdge edge = RawSheetEdge.end`: `edge` is the side of the window it is at.
 - `double width = Fluent2ChromeMetrics.drawerWidth`: It is `width` wide, less in a narrow window.
 
 ## Its pieces

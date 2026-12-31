@@ -39,7 +39,7 @@ Has to be true: `undimmedUpTo == null || heights != null`; `height == null || he
 
 ## Its pieces
 
-`GlassKind`: `regular`, `clear`, `sheet`
+`GlassKind`: `regular`, `clear`
 
 `GlassShape.capsule()`: The outline of a `Glass`.
 

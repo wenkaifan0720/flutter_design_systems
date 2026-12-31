@@ -121,7 +121,7 @@ What is held, slid and let go, as a button that records.
 
 Has to be true: `rigidity > 0`; `bounciness >= 0`; `stickiness >= 0`; `growth >= 0`.
 
-`GlassKind`: `regular`, `clear`, `sheet`
+`GlassKind`: `regular`, `clear`
 
 `GlassOptics(…)`: How glass lets the page through, frosts it, bends it and catches the light.
 

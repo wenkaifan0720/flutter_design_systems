@@ -16,7 +16,7 @@ A toast says that something is done, and goes away by itself.
 
 - `BuildContext context`: A context inside the app.
 - `String message`: The text of the toast.
-- `Widget icon = const Icon(LucideIcons.check)`
+- `Widget icon = const Icon(LucideIcons.check)`: `icon` is before the text.
 - `String? actionLabel`: The label of the button, such as "Undo".
 - `VoidCallback? onActionPressed`: Called when the button is pressed.
 

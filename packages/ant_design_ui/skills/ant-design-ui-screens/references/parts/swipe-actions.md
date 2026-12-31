@@ -28,8 +28,8 @@ Swipe actions are commands that appear when a row is pulled aside.
 - `required VoidCallback onPressed`: Called when it is pressed, and by a full swipe when it is at the edge.
 - `bool primary = false`: Whether it has the primary colour; otherwise it is grey.
 - `AntHue? hue`: Another colour.
-- `bool danger = false`
-- `Widget? icon`
+- `bool danger = false`: `danger` makes it red, for one that deletes something.
+- `Widget? icon`: `icon` is its icon.
 
 Used with it: [`AntButton`](button.md), [`AntListItem`](list-row.md).
 

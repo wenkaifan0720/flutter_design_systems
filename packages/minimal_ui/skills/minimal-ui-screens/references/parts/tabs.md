@@ -29,8 +29,8 @@ Has to be true: `controller != null || selectedIndex != null`.
 `RawTabController(…)`: Holds which tab is selected.
 
 - `required int length`: The number of tabs.
-- `int initialIndex = 0`
-- `required TickerProvider vsync`
+- `int initialIndex = 0`: `initialIndex` is the tab that is selected at first.
+- `required TickerProvider vsync`: `vsync` is usually `this`, a `State` with a `SingleTickerProviderStateMixin`.
 - `RawMotion? motion`: How `animateTo` moves.
 
 Has to be true: `length >= 0`; `initialIndex >= 0 && (length == 0 || initialIndex < length)`; `dampingRatio > 0 && stiffness > 0`.

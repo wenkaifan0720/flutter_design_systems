@@ -49,7 +49,7 @@ Asks for a day.
 - `DateTime? currentDate`: Today; null takes the device's date.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; null allows all.
 - `Widget? title`: The title.
-- `WeStyle? calendarStyle`
+- `WeStyle? calendarStyle`: `calendarStyle` is the style of the calendar, over `WeThemeData.calendarStyle`.
 - `String? semanticLabel`: The name for a screen reader.
 
 ## `WeSideSheet`

@@ -87,8 +87,6 @@ A button that stays on or off.
 
 ## Its pieces
 
-`ExpressiveButtonKind`: `filled`, `tonal`, `outlined`, `elevated`, `text`
-
 `ExpressiveButtonShape`: `round`, `square`
 
 `ExpressiveButtonSize`: `extraSmall`, `small`, `medium`, `large`, `extraLarge`
@@ -130,15 +128,6 @@ A button that stays on or off.
 - `required void Function(BuildContext) onPressed`: Called when pressed.
 
 `ExpressiveFabSize`: `standard`, `medium`, `large`
-
-`ExpressiveOuterCorners(…)`: The corners of a component that a style's `corners` change.
-
-- `bool topStart = true`: Whether the top corner at the start changes.
-- `bool topEnd = true`: Whether the top corner at the end changes.
-- `bool bottomStart = true`: Whether the bottom corner at the start changes.
-- `bool bottomEnd = true`: Whether the bottom corner at the end changes.
-
-`ExpressivePressRole`: `button`, `toggle`, `tab`, `checkbox`, `radio`, `link`, `none`
 
 `ExpressivePressShapes(…)`: The shapes of a control in each state.
 

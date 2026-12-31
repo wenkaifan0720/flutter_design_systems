@@ -30,7 +30,7 @@ A one-time code field takes a code of a known length, with a place for each char
 
 ## Its pieces
 
-`GlassKind`: `regular`, `clear`, `sheet`
+`GlassKind`: `regular`, `clear`
 
 `RawOtpController(…)`: Holds the code of a `RawOtpField`.
 

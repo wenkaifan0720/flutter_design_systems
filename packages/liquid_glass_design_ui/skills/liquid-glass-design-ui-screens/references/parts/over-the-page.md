@@ -9,9 +9,9 @@ Asks a question in the middle of the screen.
 - `BuildContext context`: It is laid in the `Navigator` of `context`, or in the outermost one where that is in a `Navigator` under a tab bar or the like; the future ends once an answer has been chosen, as the alert starts to go, with that answer's `GlassAlertAction.value`.
 - `required String title`: A screen reader hears an alert called by `title`.
 - `String? message`: The text below the title.
-- `Widget? content`
+- `Widget? content`: `content` lies under the message, such as a field to type a name in.
 - `required List<GlassAlertAction> actions`: The actions.
-- `Brightness? brightness`
+- `Brightness? brightness`: `brightness` is light or dark glass; the platform's when null.
 
 ## `GlassAlertAction`
 
@@ -34,16 +34,16 @@ Brings a sheet up from code and hands back its answer.
 
 - `BuildContext context`: It is laid in the `Navigator` of `context`, or in the outermost one where that is in a `Navigator` under a tab bar or the like.
 - `required WidgetBuilder builder`: Builds what it shows.
-- `Key? from`
-- `List<double>? heights`
-- `Size cardSize = const Size(580, 660)`
-- `double margin = 8`
-- `Color? barrierColor`
+- `Key? from`: `from` is the key of what it grows out of: a `GlassButton`, a `GlassButtonGroup` or a `GlassSource`.
+- `List<double>? heights`: `heights` are the heights it can rest at, counted as in `GlassSheet.heights`; null makes it as high as what lies on it.
+- `Size cardSize = const Size(580, 660)`: `cardSize` is its size in the middle of a wide screen.
+- `double margin = 8`: `margin` is how far it stays away from the sides.
+- `Color? barrierColor`: `barrierColor` lies over the page under it; null takes a black.
 - `bool? dismissible`: A tap beside it, a pull, Escape and the system's back close it with null, unless `dismissible` is false: then only a pop does.
-- `bool? grabber`
-- `bool grouped = false`
+- `bool? grabber`: `grabber` is whether a grabber shows at its top; null shows one when it has several heights.
+- `bool grouped = false`: `grouped` is whether what lies on it is an inset grouped list.
 - `String? semanticLabel`: The name for a screen reader.
-- `Brightness? brightness`
+- `Brightness? brightness`: `brightness` is light or dark glass; the platform's when null.
 
 ## `GlassSheet`
 
@@ -78,13 +78,39 @@ Has to be true: `undimmedUpTo == null || heights != null`; `height == null || he
 
 Opens a menu out of the widget that asks, as from a row's own key.
 
-`showGlassMenu(context, …)` gives `Future<void>`: Opens a menu of `items` out of the widget at `context`, and ends once the menu closes: after the item that was chosen has been called, or after a tap beside it, Escape or the system's back.
+`showGlassMenu(context, …)` gives `Future<void>`: Opens a menu of `items`, or of what `itemBuilder` gives, out of the widget at `context`, and ends once the menu closes: after the item that was chosen has been called, or after a tap beside it, Escape or the system's back.
 
 - `BuildContext context`: That is so where the widget at `context` is a button of glass, a `GlassButton.plain` or a `GlassSource`, with nothing beside it.
-- `required List<GlassMenuItem> items`
-- `bool fixedOrder = false`
+- `List<GlassMenuItem>? items`: With `items` they stay as they are.
+- `List<GlassMenuItem> Function(BuildContext)? itemBuilder`: With `itemBuilder` the menu asks for its rows again after one of them was chosen that leaves it open (`GlassMenuItem.closeOnActivate`), and shows what they are now, as which of them is checked.
+- `bool fixedOrder = false`: With `fixedOrder` the rows keep their order from the top down, also where the menu opens upwards.
 - `String? semanticLabel`: `semanticLabel` is what a screen reader calls it.
-- `Brightness? brightness`
+- `Brightness? brightness`: `brightness` is light or dark glass; the platform's when null.
+
+Has to be true: `(items == null) != (itemBuilder == null)`.
+
+## `GlassMenuItem`
+
+One row of a menu, a submenu, a heading, a line between groups, or a few acts side by side.
+
+`GlassMenuItem(…)`
+
+- `required String label`: What the row says, and what a screen reader says; null for a divider and for `GlassMenuItem.icons`.
+- `String? subtitle`: A second line under the `label`, smaller and grey, as an iOS menu's subtitle: what the row stands for now, such as how many filters are on.
+- `Widget? icon`: Comes before the `label`.
+- `required VoidCallback? onPressed`: Called when the row is chosen, once the menu has begun to close; see `closeOnActivate`.
+- `bool isDestructiveAction = false`: Whether it destroys something: it is red in the iOS menu; a desktop's menu draws it as any row, as a Mac does.
+- `bool? checked`: Whether it is on, for a row that toggles: a check before it, and a screen reader hears it checked.
+- `MenuSerializableShortcut? shortcut`: Its keys, which a desktop's menu shows at its end ("⌘ R" on a Mac).
+- `bool closeOnActivate = true`: Whether the menu closes as the row is chosen.
+
+`GlassMenuItem.submenu(…)`: A row named `label` that opens `items`: over a phone's menu, under a heading of the same name; on a wider screen and on a desktop, beside the row. Also takes `required List<GlassMenuItem> items`. Without `onPressed`, `isDestructiveAction`, `checked`, `shortcut`, `closeOnActivate`.
+
+`GlassMenuItem.icons(…)`: The `items` side by side, by their icons, as the few that a menu is opened for most. Also takes `List<GlassMenuItem> items`. Without `label`, `subtitle`, `icon`, `onPressed`, `isDestructiveAction`, `checked`, `shortcut`, `closeOnActivate`.
+
+`GlassMenuItem.heading(…)`: What the rows after it have in common, small and grey over them, up to the next heading or divider. Without `subtitle`, `icon`, `onPressed`, `isDestructiveAction`, `checked`, `shortcut`, `closeOnActivate`.
+
+`GlassMenuItem.divider(…)`: A line that sets the rows before it apart from the rows after it. Without `label`, `subtitle`, `icon`, `onPressed`, `isDestructiveAction`, `checked`, `shortcut`, `closeOnActivate`.
 
 ## `GlassToastAnchor`
 
@@ -135,21 +161,7 @@ A thing a finger holds and carries off, by itself or out of its GlassContextMenu
 
 ## Its pieces
 
-`GlassKind`: `regular`, `clear`, `sheet`
-
-`GlassMenuItem(…)`: One line of a menu: something to do, a submenu of more of them, or a line between groups of rows.
-
-- `required String label`: What the row says, and what a screen reader says; null for a divider.
-- `String? subtitle`: A second line under the `label`, smaller and grey, as an iOS menu's subtitle: what the row stands for now, such as how many filters are on.
-- `Widget? icon`: Comes before the `label`.
-- `required VoidCallback? onPressed`: Called when the row is chosen, once the menu has begun to close.
-- `bool isDestructiveAction = false`: Whether it destroys something: it is red in the iOS menu; a desktop's menu draws it as any row, as a Mac does.
-- `bool? checked`: Whether it is on, for a row that toggles: a check before it, and a screen reader hears it checked.
-- `MenuSerializableShortcut? shortcut`: Its keys, which a desktop's menu shows at its end ("⌘ R" on a Mac).
-
-`GlassMenuItem.submenu(…)`: A row named `label` that opens `items`: over a phone's menu, under a heading of the same name; on a wider screen and on a desktop, beside the row. Also takes `required List<GlassMenuItem> items`. Without `onPressed`, `isDestructiveAction`, `checked`, `shortcut`.
-
-`GlassMenuItem.divider(…)`: A line that sets the rows before it apart from the rows after it. Without `label`, `subtitle`, `icon`, `onPressed`, `isDestructiveAction`, `checked`, `shortcut`.
+`GlassKind`: `regular`, `clear`
 
 `GlassShape.capsule()`: The outline of a `Glass`.
 

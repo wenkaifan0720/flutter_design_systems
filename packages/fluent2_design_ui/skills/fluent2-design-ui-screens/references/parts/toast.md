@@ -17,7 +17,7 @@ A toast says that something is done, and goes away by itself.
 - `BuildContext context`: A context inside the app.
 - `String message`: The text of the toast.
 - `String? title`: A title above the text.
-- `Fluent2ToastIntent tone = Fluent2ToastIntent.success`
+- `Fluent2ToastIntent tone = Fluent2ToastIntent.success`: `tone` is what it is about: success, news, a warning or an error.
 - `String? actionLabel`: The label of the button, such as "Undo".
 - `VoidCallback? onAction`: Called when the button is pressed.
 - `Duration? duration`: How long the toast stays: by default 4 seconds, or 10 with a button.

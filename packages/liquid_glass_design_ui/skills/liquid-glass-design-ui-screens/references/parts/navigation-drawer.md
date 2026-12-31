@@ -42,6 +42,8 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `bool expanded = true`: Whether its places show, where `onExpansionChanged` lets a person fold them.
 - `ValueChanged<bool>? onExpansionChanged`: Called with the new state when a person folds the section or opens it: by a press anywhere on its heading, by the arrow keys on it or by a screen reader.
 
+Has to be true: `expanded || onExpansionChanged != null`; `onExpansionChanged == null || title != null`.
+
 Used with it: [`GlassBarItem`](bars.md), [`GlassNavigationBar`](app-bar.md), [`GlassSplitView`](app-and-page.md).
 
 ## Choose from a sidebar

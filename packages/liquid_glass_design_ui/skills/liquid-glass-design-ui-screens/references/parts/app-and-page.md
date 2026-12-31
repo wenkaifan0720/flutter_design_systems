@@ -166,7 +166,7 @@ Marks a card, a picture or a row that a page or a sheet grows out of.
 
 ## Its pieces
 
-`GlassKind`: `regular`, `clear`, `sheet`
+`GlassKind`: `regular`, `clear`
 
 `GlassSearchTab(…)`: The search tab of a `GlassTabBar` along the bottom, chosen as the tab after the last of its tabs.
 
@@ -186,6 +186,8 @@ Marks a card, a picture or a row that a page or a sheet grows out of.
 - `required List<GlassSidebarItem<T>> items`: Its places, in reading order.
 - `bool expanded = true`: Whether its places show, where `onExpansionChanged` lets a person fold them.
 - `ValueChanged<bool>? onExpansionChanged`: Called with the new state when a person folds the section or opens it: by a press anywhere on its heading, by the arrow keys on it or by a screen reader.
+
+Has to be true: `expanded || onExpansionChanged != null`; `onExpansionChanged == null || title != null`.
 
 `GlassSplitColumns`: `automatic`, `all`, `doubleColumn`, `detailOnly`
 

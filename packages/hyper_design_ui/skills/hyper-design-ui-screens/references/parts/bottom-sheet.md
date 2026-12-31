@@ -19,7 +19,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 - `Widget? title`: The title of the sheet.
 - `List<Widget> actions = const []`: The buttons at the bottom of the sheet.
 - `String? semanticLabel`: The name of the sheet for a screen reader.
-- `Widget? trailing`
+- `Widget? trailing`: `trailing` is at the end of the title, such as a button that saves, or a menu.
 - `bool barrierDismissible = true`: Whether a press outside closes the sheet.
 - `bool showCloseButton = true`: Whether the sheet has a close button.
 - `List<double>? snapSizes`: The heights the sheet can stop at, as fractions of the screen's height.

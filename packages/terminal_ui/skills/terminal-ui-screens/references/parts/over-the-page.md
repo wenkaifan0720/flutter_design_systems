@@ -12,7 +12,7 @@ Asks a yes or no question and waits for the answer.
 - `required String confirmLabel`: The label of the confirming button.
 - `String? cancelLabel`: The label of the button that cancels.
 - `bool isDestructiveAction = false`: Whether it deletes something, which makes it red.
-- `String? typedConfirmation`
+- `String? typedConfirmation`: `typedConfirmation` is a text that must be typed before yes can be chosen; null for none.
 - `bool? sheet`: It is a sheet on a window less than 600 wide, unless you set `sheet`.
 
 ## `showTermDialog`

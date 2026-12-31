@@ -103,9 +103,11 @@ void main() {
 /// a box for each letter and icon.
 Future<void> _loadFonts() async {
   final manifest = await rootBundle.loadString('FontManifest.json');
-  for (final font in (jsonDecode(manifest) as List).cast<Map>()) {
+  final fonts = jsonDecode(manifest) as List<dynamic>;
+  for (final Map<String, dynamic> font in fonts.cast()) {
     final loader = FontLoader(font['family'] as String);
-    for (final file in (font['fonts'] as List).cast<Map>()) {
+    final files = font['fonts'] as List<dynamic>;
+    for (final Map<String, dynamic> file in files.cast()) {
       loader.addFont(rootBundle.load(file['asset'] as String));
     }
     await loader.load();

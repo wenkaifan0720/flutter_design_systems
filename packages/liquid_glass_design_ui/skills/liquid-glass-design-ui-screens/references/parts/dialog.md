@@ -17,9 +17,9 @@ A dialog puts one message or decision in front of the screen, which waits until 
 - `BuildContext context`: A context inside the app, below its navigator.
 - `required String title`: The title of the alert.
 - `String? message`: A text below the title.
-- `Widget? content`
+- `Widget? content`: `content` lies under the message, such as a field to type a name in.
 - `required List<GlassAlertAction> actions`: The buttons. Each closes the alert and then does what it does.
-- `Brightness? brightness`
+- `Brightness? brightness`: `brightness` is light or dark glass; the platform's when null.
 
 ## Its pieces
 

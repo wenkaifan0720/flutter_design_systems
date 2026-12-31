@@ -19,7 +19,7 @@ A toast says that something is done, and goes away by itself.
 - `Widget? title`: A title above the text.
 - `Widget? actionLabel`: The label of the button, such as "Undo".
 - `String? semanticLabel`: What a screen reader reads instead of the text.
-- `String? actionSemanticLabel`
+- `String? actionSemanticLabel`: `actionSemanticLabel` is the name of the button for a screen reader; null reads its label.
 - `VoidCallback? onAction`: Called when the button is pressed.
 - `Duration? duration`: How long the toast stays: by default 4 seconds, or 10 with a button.
 - `bool persist = false`: Whether the toast stays until it is closed.
