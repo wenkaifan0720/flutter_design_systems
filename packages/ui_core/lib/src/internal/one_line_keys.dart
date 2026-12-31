@@ -10,10 +10,10 @@ import 'package:flutter/widgets.dart';
 /// throws where the text doesn't begin at the left edge: centred, at the end,
 /// or in right-to-left text.
 class OneLineKeys extends StatelessWidget {
-  /// The keys for the field in [child].
+  /// Up, Down, Page Up and Page Down for the field in [child].
   const OneLineKeys({super.key, this.enabled = true, required this.child});
 
-  /// Whether the field has one line; when false the keys are the field's own.
+  /// Whether the field has one line; when false this changes nothing.
   final bool enabled;
 
   /// The widget with the [EditableText].
