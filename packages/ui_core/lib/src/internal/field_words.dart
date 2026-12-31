@@ -510,41 +510,55 @@ class RenderFieldWordsRoom extends RenderProxyBox implements RawPaintsNothing {
     return found;
   }
 
+  // A press above or below the entry's line is a press on the line, across from
+  // it: all that is round the line hears it, in the order it does there.
   @override
-  bool hitTest(BoxHitTestResult result, {required Offset position}) {
-    final before = result.path.length;
-    final hit = super.hitTest(result, position: position);
-    if (!size.contains(position)) return hit;
+  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
+      super.hitTest(result, position: _onLine(position) ?? position);
+
+  // The spot on the entry's line across from [position], or null where the
+  // press is on the line already, or is not the entry's.
+  Offset? _onLine(Offset position) {
+    if (!size.contains(position)) return null;
     final entry = _entry();
-    if (entry == null || !entry.hasSize || !entry.attached) return hit;
-    // What the press met in here. Something that lets it through, a MouseRegion
-    // with `opaque: false`, answers false for an entry that has it already.
-    final met = [for (final e in result.path.skip(before)) e.target];
-    if (met.any((target) => identical(target, entry))) return true;
-    // A box painted round the tags and the entry answers true for its padding;
-    // the press is the entry's all the same, unless a button has it.
-    if (hit &&
-        met.any((t) => t is RenderObject && RenderFieldWordsEntry._acts(t))) {
-      return true;
-    }
+    if (entry == null || !entry.hasSize || !entry.attached) return null;
     final toRoom = entry.getTransformTo(this);
     if (!MatrixUtils.transformRect(toRoom, entry.reach).contains(position)) {
-      return hit;
+      return null;
+    }
+    List<Object> metAt(Offset spot) {
+      final result = BoxHitTestResult();
+      super.hitTest(result, position: spot);
+      return [for (final e in result.path) e.target];
+    }
+
+    final met = metAt(position);
+    if (met.contains(entry)) return null;
+    // A button beside the entry keeps its press. A box round the entry doesn't,
+    // painted or with a tap of its own for the whole field.
+    final round = <RenderObject>{};
+    for (var up = entry.parent; up != null && up != this; up = up.parent) {
+      round.add(up);
+    }
+    if (met.any(
+      (t) =>
+          t is RenderObject &&
+          RenderFieldWordsEntry._acts(t) &&
+          !round.contains(t),
+    )) {
+      return null;
     }
     final toEntry = Matrix4.copy(toRoom);
-    if (toEntry.invert() == 0) return hit;
-    // Onto the entry's middle row, where its text line stands, across from
-    // the tap.
+    if (toEntry.invert() == 0) return null;
     final at = MatrixUtils.transformPoint(toEntry, position);
-    final onEntry = Offset(
-      at.dx.clamp(0.0, math.max(0.0, entry.size.width - 0.5)),
-      entry.size.height / 2,
+    final line = MatrixUtils.transformPoint(
+      toRoom,
+      Offset(
+        at.dx.clamp(0.0, math.max(0.0, entry.size.width - 0.5)),
+        entry.size.height / 2,
+      ),
     );
-    return result.addWithRawTransform(
-          transform: toEntry,
-          position: position,
-          hitTest: (result, _) => entry.hitTest(result, position: onEntry),
-        ) ||
-        hit;
+    // Something may lie on the line there, a button at its end.
+    return metAt(line).contains(entry) ? line : null;
   }
 }
