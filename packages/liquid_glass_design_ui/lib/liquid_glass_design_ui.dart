@@ -19,6 +19,7 @@ export 'package:ui_core/ui_core.dart'
         RawConfirmCallback,
         RawConfirmErrorCallback,
         RawHeatmapCell,
+        RawHoldRegion,
         RawInput,
         RawLineChange,
         RawMention,
@@ -229,6 +230,7 @@ export 'src/squircle.dart'
 export 'src/stat.dart' show GlassStat;
 export 'src/style.dart' show GlassFeel, GlassOptics, GlassSettings, GlassStyle;
 export 'src/swap.dart' show GlassSwap, GlassSwapStyle;
+export 'src/text_styles.dart' show GlassTextStyles;
 export 'src/tone.dart' show DefaultGlassTextTone, GlassTextTone;
 export 'src/tones.dart' show GlassAccent;
 export 'src/tab_bar.dart'

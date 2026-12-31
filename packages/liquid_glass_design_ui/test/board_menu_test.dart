@@ -9,6 +9,7 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 void main() {
   late Map<String, List<String>> lists;
   late List<String> told;
+  late StateSetter again;
   setUp(() {
     lists = {
       'To do': ['Paper', 'Ink'],
@@ -31,41 +32,52 @@ void main() {
     final page = Padding(
       padding: const EdgeInsets.all(40),
       child: StatefulBuilder(
-        builder: (context, setState) => GlassBoard<String>(
-          columns: [
-            for (final MapEntry(:key, :value) in lists.entries)
-              RawBoardColumn(id: key, label: key, items: [...value]),
-          ],
-          labelOf: (item) => item,
-          itemBuilder: (context, item) =>
-              SizedBox(height: 60, child: Text(item)),
-          onActivate: (item) => told.add('open $item'),
-          onMove: (move) => setState(() {
-            lists[move.from.column]!.removeAt(move.from.index);
-            lists[move.to.column]!.insert(move.to.index, move.item);
-          }),
-          menuOf: menu
-              ? (item) => [
-                  if (item != 'Type') ...[
-                    GlassMenuItem(
-                      label: 'Rename',
-                      onPressed: () => told.add('rename $item'),
-                    ),
-                    GlassMenuItem.submenu(
-                      label: 'Label',
-                      items: [
-                        GlassMenuItem(
-                          label: 'Red',
-                          onPressed: () => told.add('red $item'),
-                        ),
-                      ],
-                    ),
-                    const GlassMenuItem.divider(),
-                    const GlassMenuItem(label: 'Send', onPressed: null),
-                  ],
-                ]
-              : null,
-        ),
+        builder: (context, setState) {
+          again = setState;
+          return GlassBoard<String>(
+            columns: [
+              for (final MapEntry(:key, :value) in lists.entries)
+                RawBoardColumn(id: key, label: key, items: [...value]),
+            ],
+            labelOf: (item) => item,
+            itemBuilder: (context, item) =>
+                SizedBox(height: 60, child: Text(item)),
+            onActivate: (item) => told.add('open $item'),
+            onMove: (move) => setState(() {
+              lists[move.from.column]!.removeAt(move.from.index);
+              lists[move.to.column]!.insert(move.to.index, move.item);
+            }),
+            menuOf: menu
+                ? (item) => [
+                    if (item != 'Type') ...[
+                      GlassMenuItem(
+                        label: 'Rename',
+                        onPressed: () => told.add('rename $item'),
+                      ),
+                      GlassMenuItem.submenu(
+                        label: 'Label',
+                        items: [
+                          GlassMenuItem(
+                            label: 'Red',
+                            onPressed: () => told.add('red $item'),
+                          ),
+                        ],
+                      ),
+                      const GlassMenuItem.divider(),
+                      const GlassMenuItem(label: 'Send', onPressed: null),
+                      GlassMenuItem(
+                        label: 'Delete',
+                        onPressed: () => setState(() {
+                          for (final list in lists.values) {
+                            list.remove(item);
+                          }
+                        }),
+                      ),
+                    ],
+                  ]
+                : null,
+          );
+        },
       ),
     );
     await t.pumpWidget(
@@ -283,6 +295,48 @@ void main() {
       semantics.dispose();
     },
   );
+
+  // What the card and its menu had over the page goes with them.
+  for (final (way, close) in [
+    ('chosen in its menu', (WidgetTester t) => t.tap(find.text('Delete'))),
+    (
+      'as it goes home from a menu closed by a press',
+      (WidgetTester t) async {
+        await t.tapAt(const Offset(800, 1100));
+        await t.pump(const Duration(milliseconds: 80));
+        again(() => lists['To do']!.remove('Paper'));
+      },
+    ),
+    (
+      'as it goes home after the window changed',
+      (WidgetTester t) async {
+        t.view.physicalSize = const Size(834, 1100);
+        await t.pump(const Duration(milliseconds: 80));
+        again(() => lists['To do']!.remove('Paper'));
+      },
+    ),
+  ]) {
+    testWidgets('a card deleted, $way, leaves nothing', (t) async {
+      await pump(t);
+      final finger = await t.startGesture(at(t, 'Paper'));
+      await wait(t, 1000);
+      await finger.up();
+      await wait(t, 500);
+      expect(find.text('Rename'), findsOneWidget);
+      await close(t);
+      await t.pumpAndSettle();
+      expect(lists['To do'], ['Ink']);
+      expect(drawn(t), isNot(contains('Paper')));
+      expect(drawn(t), isNot(contains('left')));
+      expect(drawn(t), isNot(contains('Rename')));
+      // The page is as it was: the next card opens its menu.
+      final next = await t.startGesture(at(t, 'Ink'));
+      await wait(t, 1000);
+      await next.up();
+      await wait(t, 500);
+      expect(find.text('Rename'), findsOneWidget);
+    });
+  }
 
   testWidgets('without menuOf a hold picks it up, as before', (t) async {
     await pump(t, menu: false);

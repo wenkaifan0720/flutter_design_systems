@@ -9,8 +9,7 @@ import 'package:ui_core/ui_core.dart'
         RawBoardItemDetails,
         RawBoardMove,
         RawHaptics,
-        RawMotion,
-        RawWidgetsLocalizations;
+        RawMotion;
 
 import 'draggable.dart' show CarriedOff;
 import 'float.dart' show GlassContextMenu, MenuToldOutside;
@@ -218,7 +217,7 @@ class GlassBoard<T extends Object> extends StatelessWidget {
               useRootOverlay: menuOf != null && goesOver(context),
               actionsOf: menuOf == null
                   ? null
-                  : (item) => _actions(context, menuOf!(item)),
+                  : (item) => menuActions(context, menuOf!(item)),
               columnWidth: (columnWidth ?? size.wide) + 2 * Ring.wide,
               columnSpacing: size.apart - 2 * Ring.wide,
               itemSpacing: _between,
@@ -297,25 +296,6 @@ class GlassBoard<T extends Object> extends StatelessWidget {
       child: pickUp == null ? card : CarriedOff(onStart: pickUp, child: card),
     );
   }
-
-  // The menu's rows for a screen reader, those of a submenu after its name.
-  static Map<CustomSemanticsAction, VoidCallback> _actions(
-    BuildContext context,
-    List<GlassMenuItem> items, [
-    String before = '',
-  ]) => {
-    for (final GlassMenuItem(:label, :onPressed, items: more) in items)
-      if (label != null) ...{
-        if (onPressed != null)
-          CustomSemanticsAction(label: '$before$label'): onPressed,
-        if (more != null)
-          ..._actions(
-            context,
-            more,
-            '$before$label${RawWidgetsLocalizations.of(context).listSeparator}',
-          ),
-      },
-  };
 
   Widget _column(
     RawBoardColumnDetails<T> details,
