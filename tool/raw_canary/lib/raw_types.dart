@@ -114,6 +114,7 @@ const List<Type> rawTypes = [
   RawConfirmDetails,
   RawConfirmErrorCallback,
   RawContextMenu,
+  RawControlActions,
   RawControlBox,
   RawCorner,
   RawCornerBorder,

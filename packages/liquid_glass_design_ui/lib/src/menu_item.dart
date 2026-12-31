@@ -1,4 +1,7 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 /// One line of a menu: something to do, a submenu of more of them, or a line between groups of rows.
 ///
@@ -85,3 +88,23 @@ class GlassMenuItem {
   /// or [CallbackShortcuts].
   final MenuSerializableShortcut? shortcut;
 }
+
+/// What the rows of a menu do, for a screen reader, on what the menu belongs to: a submenu's after its name.
+@internal
+Map<CustomSemanticsAction, VoidCallback> menuActions(
+  BuildContext context,
+  List<GlassMenuItem> items, [
+  String before = '',
+]) => {
+  for (final GlassMenuItem(:label, :onPressed, items: more) in items)
+    if (label != null) ...{
+      if (onPressed != null)
+        CustomSemanticsAction(label: '$before$label'): onPressed,
+      if (more != null)
+        ...menuActions(
+          context,
+          more,
+          '$before$label${RawWidgetsLocalizations.of(context).listSeparator}',
+        ),
+    },
+};

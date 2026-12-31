@@ -51,6 +51,8 @@
   where nothing takes it, it goes back to its place. In a `GlassContextMenu` the hold opens the menu, and as the finger goes on, the menu
   closes and the thing goes along. A mouse carries it off at once.
 - **A list's row that is lifted by its `GlassContextMenu` takes the colour of its card along.** Its words lay on the dim alone.
+- **A screen reader finds a row, a card or a button in a `GlassContextMenu` as one thing**, with the menu's rows as its actions. It found the row
+  without a menu, and beside it something without a name that had one.
 - **New: `GlassButton.onGlass`**, a button that lies on a pane of your own, without glass of its own. It has the pane's colour, can be chosen
   (`selected`), and with a `diameter` the main one of several can be larger.
 - **New: `GlassButtonGroup.from` and `shown`.** A group of buttons can come out of another piece of glass and go back into it, as a
