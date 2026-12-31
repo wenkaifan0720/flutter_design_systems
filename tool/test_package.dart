@@ -2,7 +2,7 @@
 // file's first test warms that program up, which in a package of small files takes longer than the tests. Here the files
 // are dealt out over a few entries, written to build/test_entries, and each entry is one program.
 //
-//     dart tool/test_package.dart packages/minimal_ui [packages/minimal_ui/example ...] [--jobs 2] [--entries 6]
+//     dart tool/test_package.dart packages/minimal_ui [packages/minimal_ui/example ...] [--jobs 3] [--entries 9]
 //                                 [--part 1/2] [--record] [flutter test's own arguments]
 //
 // The files stay as they are: `flutter test` in the package runs the same tests, each file by itself. Those for a browser
@@ -30,7 +30,7 @@ void main(List<String> arguments) async {
     return value;
   }
 
-  final jobs = int.parse(option('--jobs') ?? '2');
+  final jobs = int.parse(option('--jobs') ?? '3');
   final wanted = int.parse(option('--entries') ?? '${jobs * 3}');
   final [part, parts] = [
     for (final n in (option('--part') ?? '1/1').split('/')) int.parse(n),
