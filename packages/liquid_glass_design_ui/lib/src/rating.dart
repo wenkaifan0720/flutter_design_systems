@@ -180,6 +180,7 @@ class GlassRating extends StatelessWidget {
                     style: TextStyle(
                       fontSize: Sizes.of(context).body,
                       height: 1.3,
+                      leadingDistribution: TextLeadingDistribution.even,
                       fontWeight: FontWeight.w600,
                       color: ink,
                       decoration: TextDecoration.none,

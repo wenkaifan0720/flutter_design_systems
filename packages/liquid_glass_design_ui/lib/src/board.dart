@@ -181,7 +181,10 @@ class GlassBoard<T extends Object> extends StatelessWidget {
                 (onGreyPage(context) ? _cardOnGrey : _card).at(dark, strong),
             words = TextStyle(
               fontSize: Sizes.of(context).body,
-              height: size.line / Sizes.of(context).body,
+              height: GlassSizes.isDesktopOf(context)
+                  ? macLineHeight
+                  : size.line / Sizes.of(context).body,
+              leadingDistribution: TextLeadingDistribution.even,
               fontWeight: FontWeight.w400,
               color: ink,
               decoration: TextDecoration.none,
@@ -262,6 +265,7 @@ class GlassBoard<T extends Object> extends StatelessWidget {
                     style: TextStyle(
                       fontSize: size.heading,
                       height: 1.25,
+                      leadingDistribution: TextLeadingDistribution.even,
                       fontWeight: FontWeight.w700,
                       color: ink,
                     ),

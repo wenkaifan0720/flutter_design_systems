@@ -1216,6 +1216,7 @@ class _ButtonState extends State<_Button>
         fontSize: keys.text,
         fontWeight: widget.dyed ? FontWeight.w600 : FontWeight.w500,
         height: 1.2,
+        leadingDistribution: TextLeadingDistribution.even,
         color: ink,
         decoration: TextDecoration.none,
       ),
@@ -2906,6 +2907,9 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                   builder: (context, dark, strong) {
                     final ink = pageInk(context).at(dark, strong),
                         desk = GlassSizes.isDesktopOf(context);
+                    // On a Mac as large as macOS's Title 3 (15), its second line as its Subheadline (11).
+                    final double size = desk || subtitle != null ? 15 : 17,
+                        second = desk ? 11 : 12;
                     Widget? middle, line;
                     if (title != null && (bar.smallTitle || !bar.large)) {
                       middle = Semantics(
@@ -2915,10 +2919,11 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                           children: [
                             DefaultTextStyle.merge(
                               style: TextStyle(
-                                // On a Mac as large as macOS's Title 3 (15), its second line as its Subheadline (11).
-                                fontSize: desk || subtitle != null ? 15 : 17,
+                                fontSize: size,
                                 fontWeight: FontWeight.w600,
-                                height: 1.22,
+                                height: _TitleLines.line(size),
+                                leadingDistribution:
+                                    TextLeadingDistribution.even,
                                 color: ink,
                               ),
                               maxLines: 1,
@@ -2933,8 +2938,10 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                             if (subtitle != null)
                               DefaultTextStyle.merge(
                                 style: TextStyle(
-                                  fontSize: desk ? 11 : 12,
-                                  height: 1.22,
+                                  fontSize: second,
+                                  height: _TitleLines.line(second),
+                                  leadingDistribution:
+                                      TextLeadingDistribution.even,
                                   color: _soft.at(dark, strong),
                                 ),
                                 maxLines: 1,
@@ -3218,7 +3225,8 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
         style: TextStyle(
           fontSize: GlassNavigationBar._largeWords,
           fontWeight: FontWeight.w700,
-          height: GlassNavigationBar._largeLine,
+          height: _TitleLines.line(GlassNavigationBar._largeWords),
+          leadingDistribution: TextLeadingDistribution.even,
           color: ink,
         ),
         maxLines: 1,
@@ -3237,7 +3245,8 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w400,
-                        height: 13.33 / 11,
+                        height: _TitleLines.line(11),
+                        leadingDistribution: TextLeadingDistribution.even,
                         color: soft,
                       ),
                       child: subtitle,
@@ -4331,6 +4340,7 @@ class GlassBarStatus extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 13,
                     height: 1.2,
+                    leadingDistribution: TextLeadingDistribution.even,
                     color: Color.lerp(
                       const Color(0xFF000000),
                       const Color(0xFFFFFFFF),
@@ -4822,6 +4832,16 @@ class _RenderFoot extends RenderShiftedBox {
 // short (iOS 27.2: "Inbox" over a subtitle cut at the buttons, both 16 in).
 class _TitleLines extends MultiChildRenderObjectWidget {
   const _TitleLines({required this.start, required super.children});
+
+  // A line's height for its size: 41, 21, 18, 15 and 13 points at 34, 17, 15, 12 and 11, and as much over that as leaves the letters where Apple's
+  // stand, in a browser's font too. [SystemTextStyle] says why.
+  static double line(double size) => switch (size) {
+    GlassNavigationBar._largeWords => 41 / 34,
+    17 => 21 / 17,
+    15 => 18.4 / 15,
+    12 => 14.9 / 12,
+    _ => 13.49 / 11,
+  };
 
   // At the start whether cut or not.
   final bool start;

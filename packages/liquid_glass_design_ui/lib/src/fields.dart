@@ -189,6 +189,7 @@ const _black = Color(0xFF000000), _white = Color(0xFFFFFFFF);
 TextStyle _wordsIn(Color ink, double size) => TextStyle(
   fontSize: size,
   height: 1.2,
+  leadingDistribution: TextLeadingDistribution.even,
   fontWeight: FontWeight.w400,
   color: ink,
   decoration: TextDecoration.none,
@@ -468,6 +469,15 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
         : single
         ? const GlassShape.capsule()
         : GlassShape.rounded(high / 2);
+    // Several lines stand on Apple's place in a picture, to a third of a point: up to 17 points their letters are drawn a point higher than
+    // that ([SystemTextStyle] says why), so they start a point lower.
+    final double low =
+        single ||
+            composer ||
+            desk ||
+            MediaQuery.textScalerOf(context).scale(sizes.body) > 18
+        ? 0
+        : 1;
     // A bordered box keeps 4.3 points above and below its line, 34 high at least, so it grows with the text as Apple's does: 34, 36, 42, 48, 56
     // and 72 at 17, 23, 28, 33, 40 and 53 points (at six text sizes); with more lines 3.2 points (72.3 for three at 17).
     // A message's keeps 16 before its words and 6.3 after what comes after them, which lies at its foot.
@@ -478,15 +488,17 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
           )
         : bordered
         ? EdgeInsets.symmetric(
-            horizontal: desk ? 8 : 7,
-            vertical: single ? 0 : 3.2,
-          )
+                horizontal: desk ? 8 : 7,
+                vertical: single ? 0 : 3.2,
+              ) -
+              EdgeInsets.only(bottom: low)
         : EdgeInsets.symmetric(
-            horizontal: plain ? sizes.inset : (desk ? 12 : 16),
-            vertical: single
-                ? 0
-                : (plain ? (desk ? 8 : 15) : (desk ? 10 : 13.8)),
-          );
+                horizontal: plain ? sizes.inset : (desk ? 12 : 16),
+                vertical: single
+                    ? 0
+                    : (plain ? (desk ? 8 : 15) : (desk ? 10 : 13.8)),
+              ) -
+              EdgeInsets.only(bottom: low);
     // One line keeps that room above and below its words alone, so that what lies beside them, as a key a finger reaches, may stand
     // taller than the line within the field's height.
     final double line = composer || !single
@@ -501,11 +513,11 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
     final size = MediaQuery.textScalerOf(context).scale(sizes.body),
         apart = composer
             // Messages' lines stand 20 points apart at 17, as close as the font's own.
-            ? (desk ? 16 / 13 : 20 / 17)
+            ? (desk ? macLineHeight : 20 / 17)
             : single
             ? null
             : desk
-            ? 16 / 13
+            ? macLineHeight
             : (1.12 * size + 3.1) / size;
     final trailing = widget.trailing;
     final accent = GlassScope.accentOf(context),
@@ -581,7 +593,10 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
                   words: sizes.body,
                   color: _suggested.at(dark, strong),
                 ),
-          style: _wordsIn(ink, sizes.body).copyWith(height: apart),
+          style: _wordsIn(ink, sizes.body).copyWith(
+            height: apart,
+            leadingDistribution: TextLeadingDistribution.even,
+          ),
           cursorColor: accent,
           selectionControls: _knobs(context, accent),
           contextMenuBuilder: _editMenu(widget.brightness),
@@ -654,9 +669,13 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
                           Expanded(
                             child: Padding(
                               // A message's words 10.3 from its top and foot, 6 on a Mac.
-                              padding: EdgeInsets.symmetric(
-                                vertical: composer ? (desk ? 6 : 10.33) : line,
-                              ),
+                              padding:
+                                  EdgeInsets.symmetric(
+                                    vertical: composer
+                                        ? (desk ? 6 : 10.33)
+                                        : line,
+                                  ) +
+                                  EdgeInsets.only(top: low),
                               child: Directionality(
                                 textDirection: way,
                                 child: SystemLine(
@@ -672,19 +691,25 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
                                             : _caret + 1,
                                       ),
                                       // A message's is one line, cut short, as Apple's in a field that grows: it holds the
-                                      // field's height once there are words.
-                                      child: Text(
-                                        widget.hintText ?? '',
-                                        textAlign: widget.textAlign,
-                                        maxLines: composer ? 1 : null,
-                                        overflow: composer
-                                            ? TextOverflow.ellipsis
-                                            : null,
-                                        style: TextStyle(
-                                          color: (glass ? _hintOnGlass : _hint)
-                                              .at(dark, strong),
-                                        ),
-                                      ),
+                                      // field's height once there are words. Without a hint there is no line: an empty one stands lower
+                                      // than the words, and made the field higher.
+                                      child: (widget.hintText ?? '').isEmpty
+                                          ? const SizedBox.shrink()
+                                          : Text(
+                                              widget.hintText!,
+                                              textAlign: widget.textAlign,
+                                              maxLines: composer ? 1 : null,
+                                              overflow: composer
+                                                  ? TextOverflow.ellipsis
+                                                  : null,
+                                              style: TextStyle(
+                                                color:
+                                                    (glass
+                                                            ? _hintOnGlass
+                                                            : _hint)
+                                                        .at(dark, strong),
+                                              ),
+                                            ),
                                     ),
                                   ),
                                 ),

@@ -169,6 +169,7 @@ class SuggestionRow extends StatelessWidget {
     style: TextStyle(
       fontSize: size,
       height: 1.2,
+      leadingDistribution: TextLeadingDistribution.even,
       color: color,
       decoration: TextDecoration.none,
     ),

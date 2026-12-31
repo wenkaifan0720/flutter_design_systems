@@ -1329,6 +1329,7 @@ class _GlassMeterState extends State<GlassMeter>
                           style: TextStyle(
                             fontSize: sizes.words,
                             height: 1.3,
+                            leadingDistribution: TextLeadingDistribution.even,
                             fontWeight: FontWeight.w600,
                             color: pageInk(context).at(dark, strong),
                           ),
@@ -1339,6 +1340,7 @@ class _GlassMeterState extends State<GlassMeter>
                           style: TextStyle(
                             fontSize: sizes.note,
                             height: 1.3,
+                            leadingDistribution: TextLeadingDistribution.even,
                             color: second,
                           ),
                           child: value,
@@ -1376,6 +1378,7 @@ class _GlassMeterState extends State<GlassMeter>
                     style: TextStyle(
                       fontSize: sizes.note,
                       height: 1.3,
+                      leadingDistribution: TextLeadingDistribution.even,
                       color: second,
                     ),
                     child: caption,
@@ -1528,6 +1531,7 @@ class _GlassStepProgressState extends State<GlassStepProgress>
           TextStyle(
             fontSize: Sizes.of(context).note,
             height: 1.3,
+            leadingDistribution: TextLeadingDistribution.even,
             fontWeight: weight,
           ),
         ),
@@ -1658,6 +1662,7 @@ class _GlassStepProgressState extends State<GlassStepProgress>
                       style: TextStyle(
                         fontSize: Sizes.of(context).note,
                         height: 1.3,
+                        leadingDistribution: TextLeadingDistribution.even,
                         fontWeight: FontWeight.w600,
                         color: ink,
                       ),
@@ -1733,6 +1738,7 @@ class _StepState extends State<_Step> with TickerProviderStateMixin, Hovers {
                 style: TextStyle(
                   fontSize: small,
                   height: 1,
+                  leadingDistribution: TextLeadingDistribution.even,
                   fontWeight: FontWeight.w600,
                   color: w.here ? w.accent : w.second,
                 ),
@@ -1777,6 +1783,7 @@ class _StepState extends State<_Step> with TickerProviderStateMixin, Hovers {
             style: TextStyle(
               fontSize: small,
               height: 1.3,
+              leadingDistribution: TextLeadingDistribution.even,
               color: w.here ? w.ink : w.second,
               fontWeight: w.here ? FontWeight.w600 : FontWeight.w400,
             ),

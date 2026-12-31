@@ -192,6 +192,7 @@ class _GlassTagState extends State<GlassTag>
                           style: TextStyle(
                             fontSize: Sizes.of(context).second,
                             height: desk ? 14 / 11 : null,
+                            leadingDistribution: TextLeadingDistribution.even,
                             color: pageInk(context).at(dark, strong),
                           ),
                           maxLines: 1,

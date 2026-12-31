@@ -170,6 +170,7 @@ class _PartsMeterState extends State<PartsMeter> {
     TextStyle words(double size, Color color) => TextStyle(
       fontSize: size,
       height: 1.3,
+      leadingDistribution: TextLeadingDistribution.even,
       fontWeight: FontWeight.w400,
       color: color,
       decoration: TextDecoration.none,
@@ -410,13 +411,19 @@ class _BarState extends State<_Bar> {
     final name = base.merge(
           TextStyle(
             fontSize: 13,
-            height: 16 / 13,
+            height: macLineHeight,
+            leadingDistribution: TextLeadingDistribution.even,
             fontWeight: FontWeight.w400,
             color: fullInk.at(w.dark, w.strong),
             decoration: TextDecoration.none,
           ),
         ),
-        amount = name.copyWith(fontSize: 11, height: 14 / 11, color: w.second);
+        amount = name.copyWith(
+          fontSize: 11,
+          height: 14 / 11,
+          leadingDistribution: TextLeadingDistribution.even,
+          color: w.second,
+        );
     // As wide as its words, so that where its tail goes is known as it is laid out.
     double measure(String text, TextStyle style) {
       final painter = TextPainter(
@@ -505,6 +512,7 @@ class _FreeWords extends StatelessWidget {
       TextStyle(
         fontSize: 13,
         height: 1,
+        leadingDistribution: TextLeadingDistribution.even,
         fontWeight: FontWeight.w400,
         color: ink,
         decoration: TextDecoration.none,

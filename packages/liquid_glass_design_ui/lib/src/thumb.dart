@@ -1560,6 +1560,7 @@ class _Named extends StatelessWidget {
                   TextStyle(
                     fontSize: 10,
                     height: 1.3,
+                    leadingDistribution: TextLeadingDistribution.even,
                     color: _macName
                         .at(dark, strong)
                         .withValues(alpha: off ? .255 : null),
@@ -1628,7 +1629,7 @@ class _Names extends CustomPainter {
         direction == TextDirection.rtl
             ? size.width - x - names[i].words.width
             : x,
-        -_up,
+        0,
       ),
     );
 

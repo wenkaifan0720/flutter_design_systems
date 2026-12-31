@@ -2284,7 +2284,7 @@ const _deskRows = _SideRows(
   end: 11,
   above: 8,
   words: 13,
-  line: 16 / 13,
+  line: macLineHeight,
   weight: FontWeight.w500,
   chosen: FontWeight.w600,
   icon: 20,
@@ -2676,6 +2676,7 @@ class GlassSidebar<T> extends StatelessWidget {
                         fontSize: desk ? 17 : 22,
                         fontWeight: shape.weigh(context, FontWeight.w700),
                         height: 1.2,
+                        leadingDistribution: TextLeadingDistribution.even,
                         color: ink,
                       ),
                       maxLines: 1,
@@ -2713,6 +2714,8 @@ class GlassSidebar<T> extends StatelessWidget {
                                   shape.headingWeight,
                                 ),
                                 height: 1.2,
+                                leadingDistribution:
+                                    TextLeadingDistribution.even,
                               ).merge(
                                 _tabs || desk
                                     ? glassTextStyle(
@@ -2950,6 +2953,9 @@ class GlassSidebar<T> extends StatelessWidget {
                                                     fontSize: 17,
                                                     fontWeight: FontWeight.w600,
                                                     height: 1.2,
+                                                    leadingDistribution:
+                                                        TextLeadingDistribution
+                                                            .even,
                                                     color: ink,
                                                     decoration:
                                                         TextDecoration.none,
@@ -3303,6 +3309,8 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
                                       chosen ? rows.chosen : rows.weight,
                                     ),
                                     height: rows.line,
+                                    leadingDistribution:
+                                        TextLeadingDistribution.even,
                                     color: color,
                                     decoration: TextDecoration.none,
                                   ),
@@ -3335,6 +3343,8 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
                                             rows.badgeWeight,
                                           ),
                                           height: 1.2,
+                                          leadingDistribution:
+                                              TextLeadingDistribution.even,
                                           decoration: TextDecoration.none,
                                         ).merge(badgeTone),
                                         maxLines: 1,
@@ -6266,6 +6276,7 @@ class GlassPagination extends StatelessWidget {
           TextStyle(
             fontSize: sizes.body,
             height: 1.2,
+            leadingDistribution: TextLeadingDistribution.even,
             decoration: TextDecoration.none,
             color: on ? _sideInk.at(dark, strong) : _offWords.at(dark, strong),
             fontFeatures: const [FontFeature.tabularFigures()],

@@ -719,7 +719,7 @@ class MenuCheck extends StatelessWidget {
   }
 }
 
-/// The words of a touch menu's row: its [label], and under it its [subtitle] in 13 points, its baseline 18.5 under the label's (the label
+/// The words of a touch menu's row: its [label], and under it its [subtitle] in 13 points, its letters 19 under the label's (the label
 /// where it is in a row without one), heard as one: "Filters, 3 on".
 class MenuWords extends StatelessWidget {
   /// Creates it.
@@ -775,14 +775,19 @@ class MenuWords extends StatelessWidget {
           children: [
             label,
             Padding(
-              padding: EdgeInsets.only(
-                top: .45 * MediaQuery.textScalerOf(context).scale(17) / 17,
-              ),
+              padding:
+                  const EdgeInsets.only(top: .87, bottom: .58) *
+                  (MediaQuery.textScalerOf(context).scale(17) / 17),
               child: Text(
                 subtitle,
+                // The last line ends with its letters: what it would have under them stands over the first, as in Apple's row.
+                textHeightBehavior: const TextHeightBehavior(
+                  applyHeightToLastDescent: false,
+                ),
                 style: const TextStyle(
                   fontSize: 13,
-                  height: 18 / 13,
+                  height: 18.2 / 13,
+                  leadingDistribution: TextLeadingDistribution.even,
                   decoration: TextDecoration.none,
                 ).merge(grey),
               ),

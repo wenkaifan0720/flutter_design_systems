@@ -714,7 +714,8 @@ class _GlassHoldToConfirmState extends State<GlassHoldToConfirm>
           child: DefaultTextStyle.merge(
             style: TextStyle(
               fontSize: size.text,
-              height: GlassSizes.isDesktopOf(context) ? 16 / 13 : null,
+              height: GlassSizes.isDesktopOf(context) ? macLineHeight : null,
+              leadingDistribution: TextLeadingDistribution.even,
               fontWeight: FontWeight.w400,
               decoration: TextDecoration.none,
             ),

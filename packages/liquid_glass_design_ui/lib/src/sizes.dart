@@ -48,6 +48,10 @@ class GlassSizes extends InheritedWidget {
 bool isMouse(PointerDeviceKind kind) =>
     kind == PointerDeviceKind.mouse || kind == PointerDeviceKind.trackpad;
 
+/// The height of a line of a Mac's 13 points, for its size: 16 points, and .2 that no line gets, as Flutter makes a line a whole number of
+/// points high. They keep the letters of Roboto, which a browser shows, where Apple's stand in theirs: with 16 they were drawn a point higher.
+const macLineHeight = 16.2 / 13;
+
 /// The numbers the parts take from [GlassSizes]. `doc/provenance.md` says where each comes from.
 class Sizes {
   const Sizes._({

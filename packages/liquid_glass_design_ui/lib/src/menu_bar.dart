@@ -17,6 +17,7 @@ import 'desk_menu.dart';
 import 'menu_item.dart';
 import 'over_all.dart';
 import 'resize.dart';
+import 'sizes.dart' show macLineHeight;
 import 'tones.dart';
 
 // Apple's menu bar, measured on a Mac: a strip 30 high with no plate of its own; titles in 13-point words about 22 apart, the first
@@ -389,7 +390,8 @@ class _GlassMenuBarState extends State<GlassMenuBar> with ClosesOnResize {
         final style = DefaultTextStyle.of(context).style.merge(
           TextStyle(
             fontSize: 13,
-            height: 16 / 13,
+            height: macLineHeight,
+            leadingDistribution: TextLeadingDistribution.even,
             color: ink.withValues(alpha: .85),
             decoration: TextDecoration.none,
           ),
