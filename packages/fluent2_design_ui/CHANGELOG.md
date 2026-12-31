@@ -1,3 +1,10 @@
+## 5.11.0
+
+### Fixed
+
+- Escape closes the calendar of a `Fluent2DateTimePicker` on a desktop, and the text of a `Fluent2InfoLabel`. The button
+  that opened it then gets the focus.
+
 ## 5.10.0
 
 ### Added
