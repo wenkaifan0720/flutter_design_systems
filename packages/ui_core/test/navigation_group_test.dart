@@ -15,10 +15,12 @@ void main() {
     List<String> names = _names,
     ValueChanged<int>? onSelected,
     bool named = false,
+    String? semanticLabel,
     Widget Function(int i)? inside,
   }) => harness(
     RawNavigationGroup(
       mode: mode,
+      semanticLabel: semanticLabel,
       selectedIndex: selected,
       count: names.length,
       child: Flex(
@@ -102,6 +104,11 @@ void main() {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(navigation(RawNavigationMode.sidebar));
     expect(find.bySemanticsLabel('Navigation menu'), findsOneWidget);
+    await tester.pumpWidget(
+      navigation(RawNavigationMode.sidebar, semanticLabel: 'Mailboxes'),
+    );
+    expect(find.bySemanticsLabel('Mailboxes'), findsOneWidget);
+    expect(find.bySemanticsLabel('Navigation menu'), findsNothing);
     semantics.dispose();
   });
 

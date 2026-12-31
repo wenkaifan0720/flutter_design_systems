@@ -49,6 +49,7 @@ class RawNavigationGroup extends StatelessWidget {
     required this.mode,
     required this.selectedIndex,
     required this.count,
+    this.semanticLabel,
     required this.child,
   });
 
@@ -61,6 +62,10 @@ class RawNavigationGroup extends StatelessWidget {
   /// How many destinations there are.
   final int count;
 
+  /// What a screen reader says for the navigation. By default a sidebar says
+  /// that it is the navigation menu, and a bar and a rail say nothing.
+  final String? semanticLabel;
+
   /// The navigation, with a [RawNavigationItem] round each destination. In a
   /// bar it holds nothing else that can be pressed.
   final Widget child;
@@ -72,9 +77,11 @@ class RawNavigationGroup extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       role: mode.isHorizontal ? SemanticsRole.tabBar : null,
-      label: mode == RawNavigationMode.sidebar
-          ? RawWidgetsLocalizations.of(context).drawerLabel
-          : null,
+      label:
+          semanticLabel ??
+          (mode == RawNavigationMode.sidebar
+              ? RawWidgetsLocalizations.of(context).drawerLabel
+              : null),
       child: RawRovingFocusGroup(
         orientation: mode.isHorizontal ? Axis.horizontal : Axis.vertical,
         child: _GroupScope(
@@ -92,7 +99,8 @@ class RawNavigationGroup extends StatelessWidget {
     properties
       ..add(EnumProperty<RawNavigationMode>('mode', mode))
       ..add(IntProperty('selectedIndex', selectedIndex))
-      ..add(IntProperty('count', count));
+      ..add(IntProperty('count', count))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }
 
