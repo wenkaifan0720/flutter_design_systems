@@ -38,8 +38,8 @@
     float: 0x1406, vec2: 0x8B50, vec3: 0x8B51, vec4: 0x8B52, int: 0x1404, ivec2: 0x8B53, ivec3: 0x8B54, ivec4: 0x8B55,
     uint: 0x1405, uvec2: 0x8DC6, uvec3: 0x8DC7, uvec4: 0x8DC8, mat2: 0x8B5A, mat3: 0x8B5B, mat4: 0x8B5C, sampler2D: 0x8B5E,
   };
-  const none = () => {};
-  const layer = window.programsAhead = { on: false, failed: 0, begin, end, left: () => 0, out: close };
+  const none = () => {}, zero = () => 0;
+  const layer = window.programsAhead = { on: false, failed: 0, begin, end, left: zero, out: close };
   let ahead = false, over = false, stop = none;
 
   function begin() {
@@ -231,7 +231,7 @@
       canvas.removeEventListener('webglcontextlost', lost);
       for (const n in own) if (g[n] === own[n]) { delete g[n]; if (given && n in after) g[n] = after[n]; }
       for (const undo of others) undo();
-      layer.left = () => 0;
+      layer.left = zero;
     };
     const lost = () => {
       open.clear();
