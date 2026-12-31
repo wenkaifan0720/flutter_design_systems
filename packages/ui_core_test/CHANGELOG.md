@@ -10,6 +10,10 @@
 - `held_keys.dart` with `testHeldKeys` checks that a button, a switch or a row acts once however long Space or Enter is
   held, and that a number field, a slider or a button that repeats on purpose goes on. It needs ui_core 3.25.0.
 
+### Changed
+
+- `testClosing` takes about half the time. What it asks is the same.
+
 ## 2.14.0
 
 ### Added
