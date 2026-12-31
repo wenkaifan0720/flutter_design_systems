@@ -53,6 +53,7 @@
 - **`Glass` that isn't shown keeps the keyboard out too.** Tab still went to the buttons on it.
 - **A `GlassSource` has a layer of its own only while something has grown out of it**, so that a list may have one in every row.
 
+
 ## 1.2.0
 
 - **In a browser, above all on an iPhone, the first menu, sheet, page and tab open without a long pause.** The page stood still for seconds
