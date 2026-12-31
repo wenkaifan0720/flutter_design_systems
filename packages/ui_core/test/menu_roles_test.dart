@@ -169,6 +169,28 @@ void main() {
     expect(roles(tester), isEmpty);
   });
 
+  inBrowser('a menu that fades in is a menu once it shows', (tester) async {
+    final fade = AnimationController(
+      vsync: tester,
+      duration: const Duration(milliseconds: 100),
+    );
+    addTearDown(fade.dispose);
+    await show(
+      tester,
+      menu(FadeTransition(opacity: fade, child: row('Rename'))),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    expect(roles(tester), isEmpty);
+    fade.forward();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(roles(tester), ['menu More', 'menuItem Rename']);
+    fade.reverse();
+    await tester.pumpAndSettle();
+    expect(roles(tester), isEmpty);
+  });
+
   inBrowser('a popover that Tab goes through is no menu', (tester) async {
     await show(tester, menu(row('Rename'), tabCloses: false));
     await tester.tap(find.text('Open'));

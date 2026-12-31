@@ -52,9 +52,9 @@ class _MenuScopeElement extends InheritedElement {
   }
 }
 
-// The items of one menu. Its node has no role while there is none: Flutter
-// refuses an empty menu in a debug build, and a screen reader would find
-// nothing in it.
+// The items of one menu, which hears of the first and of the last. Its node has
+// no role while there is none: Flutter refuses an empty menu in a debug build,
+// and a screen reader would find nothing in it.
 class _MenuItems {
   final Set<Element> _all = {};
 
@@ -178,8 +178,39 @@ class _RenderMenuBox extends RenderProxyBox {
         ..label = label
         ..textDirection = _textDirection;
     }
-    if (!_items.isEmpty) {
-      config.role = _isBar ? SemanticsRole.menuBar : SemanticsRole.menu;
+  }
+
+  // What is found in it decides, not what is built: rows that fade in are not
+  // there for a screen reader in the first frame.
+  @override
+  void assembleSemanticsNode(
+    SemanticsNode node,
+    SemanticsConfiguration config,
+    Iterable<SemanticsNode> children,
+  ) => super.assembleSemanticsNode(
+    node,
+    !_items.isEmpty && children.any(_hasItem)
+        ? (config.copy()
+            ..role = _isBar ? SemanticsRole.menuBar : SemanticsRole.menu)
+        : config,
+    children,
+  );
+
+  static bool _hasItem(SemanticsNode node) {
+    switch (node.role) {
+      case SemanticsRole.menuItem ||
+          SemanticsRole.menuItemCheckbox ||
+          SemanticsRole.menuItemRadio:
+        return true;
+      case SemanticsRole.menu || SemanticsRole.menuBar:
+        return false;
+      case _:
+        var found = false;
+        node.visitChildren((child) {
+          found = _hasItem(child);
+          return !found;
+        });
+        return found;
     }
   }
 }
