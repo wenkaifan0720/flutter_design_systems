@@ -1,5 +1,10 @@
 ## 3.23.0
 
+### Changed
+
+- `RawBackdropBlurLayer` cuts an `RRect` in the same way everywhere in a browser, as `RawClipRRect` does, so a page with
+  glass of several sizes compiles fewer shader programs on the first visit.
+
 ### Fixed
 
 - A `RawBoard` stays where it is when a column is added or removed. Everything jumped to the side.
