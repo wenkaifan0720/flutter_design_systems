@@ -132,6 +132,69 @@ void main() {
     }
   });
 
+  testWidgets('what is done beside the page waits for half a second, whatever '
+      'moves', (tester) async {
+    final spinner = AnimationController(
+      vsync: tester,
+      duration: const Duration(seconds: 1),
+    )..repeat();
+    final lull = await start(
+      tester,
+      RotationTransition(turns: spinner, child: const SizedBox.expand()),
+      null,
+      const Duration(seconds: 3),
+      true,
+    );
+    var come = 0;
+    Future<void> next() => lull.next(beside: true).then((_) => come++);
+    unawaited(next());
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(come, 1);
+    final finger = await tester.startGesture(const Offset(50, 50));
+    unawaited(next());
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(come, 1, reason: 'under a finger that rests');
+    await finger.up();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(come, 1);
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(come, 2);
+    spinner.dispose();
+  });
+
+  testWidgets('gives up beside what never rests', (tester) async {
+    final spinner = AnimationController(
+      vsync: tester,
+      duration: const Duration(seconds: 1),
+    )..repeat();
+    final lull = await start(
+      tester,
+      RotationTransition(turns: spinner, child: const SizedBox.expand()),
+    );
+    var come = 0;
+    unawaited(lull.next().then((_) => come++));
+    Future<void> wait(int seconds) async {
+      for (var i = 0; i < seconds * 2; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+    }
+
+    // A pump of half a second lets one look by, so a minute of looks takes ten.
+    await wait(580);
+    expect((come, lull.over), (0, false));
+    await wait(700);
+    expect((come, lull.over), (1, true));
+    unawaited(lull.next().then((_) => come++));
+    unawaited(lull.settled().then((_) => come++));
+    await tester.pump(const Duration(milliseconds: 20));
+    expect(come, 3, reason: 'and waits for nothing after that');
+    spinner.dispose();
+  });
+
   testWidgets('waits as long as something is pressed, and a second longer', (
     tester,
   ) async {

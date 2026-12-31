@@ -45,7 +45,17 @@ class Lull {
       _step = 50,
       _felt = 8,
       _frame = 17,
-      _news = 2;
+      _news = 2,
+      _beside = 500;
+
+  // It looks that often for a minute, then once a second, and after ten minutes no more: what never rests then goes without.
+  static const _often = 60000, _seldom = 1000, _longest = 600000;
+
+  static int _next(int waited) => waited < _often ? _step : _seldom;
+
+  /// Whether it has given up. Then [next] and [settled] come back at once, and nothing should be done any more.
+  bool get over => _over;
+  var _over = false;
 
   final Around? _around;
   final Duration? _most;
@@ -95,10 +105,14 @@ class Lull {
 
   bool get _moves => SchedulerBinding.instance.hasScheduledFrame;
 
-  bool _calm({required bool soon}) =>
+  bool _calm({required bool soon, required bool beside}) =>
       _held.isEmpty &&
-      _quiet >= _still &&
-      (!_moves || soon && _quiet >= (_most?.inMilliseconds ?? double.infinity));
+      (beside
+          ? _quiet >= _beside
+          : _quiet >= _still &&
+                (!_moves ||
+                    soon &&
+                        _quiet >= (_most?.inMilliseconds ?? double.infinity)));
 
   /// Whether to wait for each frame to be drawn. Flutter 3.47 shows an empty page on the web if a picture is read back while a frame is on
   /// its way. A test may ask for it.
@@ -119,9 +133,11 @@ class Lull {
   /// Comes back once the last frame has been drawn. The browser keeps the news of a frame that follows another closely until the next one, so
   /// where none comes this asks for it.
   Future<void> settled() async {
-    for (var i = 1; !drawn; i++) {
-      await Future<void>.delayed(const Duration(milliseconds: _step));
+    for (var i = 1, waited = 0; !drawn && !_over; i++) {
+      final step = _next(waited);
+      await Future<void>.delayed(Duration(milliseconds: step));
       if (i % _news == 0) SchedulerBinding.instance.scheduleFrame();
+      _over = (waited += step) >= _longest;
     }
   }
 
@@ -130,6 +146,8 @@ class Lull {
   ///
   /// [soon] is for what can't wait for good: it is let through while something moves, a second at least after the last of its kind.
   ///
+  /// [beside] is for what is done beside the page: half a second after the last touch is enough, whatever moves.
+  ///
   /// [after] something that worked so long that it could be felt a frame has room in any case. On the web an app may draw on the page's own
   /// thread, and what is done there without a pause holds the page: it then hears of no touch and draws no frame.
   ///
@@ -137,9 +155,10 @@ class Lull {
   Future<bool> next({
     Duration after = Duration.zero,
     bool soon = false,
+    bool beside = false,
     VoidCallback? waits,
   }) async {
-    var waited = false;
+    var waited = 0;
     await Future<void>.delayed(
       after.inMilliseconds < _felt
           ? Duration.zero
@@ -147,14 +166,18 @@ class Lull {
     );
     for (
       var i = 1;
-      !_calm(soon: soon) || !drawn || !(_around?.turn() ?? true);
+      !_over &&
+          (!_calm(soon: soon, beside: beside) ||
+              !drawn ||
+              !(_around?.turn() ?? true));
       i++
     ) {
-      if (!waited) waits?.call();
-      await Future<void>.delayed(const Duration(milliseconds: _step));
-      _quiet += _step;
-      waited = true;
-      if (!_calm(soon: soon)) {
+      if (waited == 0) waits?.call();
+      final step = _next(waited);
+      await Future<void>.delayed(Duration(milliseconds: step));
+      _quiet += step;
+      _over = (waited += step) >= _longest;
+      if (!_calm(soon: soon, beside: beside)) {
         _around?.rest();
       } else if (!drawn && i % _news == 0) {
         SchedulerBinding.instance.scheduleFrame();
@@ -163,7 +186,7 @@ class Lull {
     if (_most case final most? when _moves && !_briefly) {
       _quiet = math.min(_quiet, most.inMilliseconds - _still);
     }
-    return waited;
+    return waited > 0;
   }
 
   /// Stops listening.
