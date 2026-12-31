@@ -53,12 +53,18 @@ final _fields = <String, (Widget Function(NeumorphicStyle style), String)>{
   ),
   'text field': (
     (s) => NeumorphicTextField(
-      controller: TextEditingController(text: 'Living room'),
+      controller: _forThisTest(TextEditingController(text: 'Living room')),
       style: s,
     ),
     'Living room',
   ),
 };
+
+/// [made], disposed of when the test is over.
+T _forThisTest<T extends ChangeNotifier>(T made) {
+  addTearDown(made.dispose);
+  return made;
+}
 
 void main() {
   setUpAll(loadNeumorphicFonts);

@@ -26,6 +26,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'clipboard_utils.dart';
@@ -18572,45 +18573,50 @@ void main() {
     expect(controller.text, 'H');
   });
 
-  testWidgets('Cursor does not show when not focused', (
-    WidgetTester tester,
-  ) async {
-    // Regression test for https://github.com/flutter/flutter/issues/106512 .
-    final focusNode = FocusNode();
-    addTearDown(focusNode.dispose);
-    await tester.pumpWidget(
-      TestApp(
-        home: TestMaterial(
-          child: RawTextField(
-            builder: materialFrame,
-            focusNode: focusNode,
-            autofocus: true,
+  testWidgets(
+    'Cursor does not show when not focused',
+    (WidgetTester tester) async {
+      // Regression test for https://github.com/flutter/flutter/issues/106512 .
+      final focusNode = FocusNode();
+      addTearDown(focusNode.dispose);
+      await tester.pumpWidget(
+        TestApp(
+          home: TestMaterial(
+            child: RawTextField(
+              builder: materialFrame,
+              focusNode: focusNode,
+              autofocus: true,
+            ),
           ),
         ),
-      ),
-    );
-    assert(focusNode.hasFocus);
-    final EditableTextState editableTextState = tester.firstState(
-      find.byType(EditableText),
-    );
-    final RenderEditable renderEditable = editableTextState.renderEditable;
+      );
+      assert(focusNode.hasFocus);
+      final EditableTextState editableTextState = tester.firstState(
+        find.byType(EditableText),
+      );
+      final RenderEditable renderEditable = editableTextState.renderEditable;
 
-    focusNode.unfocus();
-    await tester.pump();
+      focusNode.unfocus();
+      await tester.pump();
 
-    for (var i = 0; i < 10; i += 10) {
-      // Make sure it does not paint for a period of time.
-      expect(renderEditable, paintsExactlyCountTimes(#drawRect, 0));
-      expect(tester.hasRunningAnimations, isFalse);
-      await tester.pump(const Duration(milliseconds: 29));
-    }
+      for (var i = 0; i < 10; i += 10) {
+        // Make sure it does not paint for a period of time.
+        expect(renderEditable, paintsExactlyCountTimes(#drawRect, 0));
+        expect(tester.hasRunningAnimations, isFalse);
+        await tester.pump(const Duration(milliseconds: 29));
+      }
 
-    // Refocus and it should paint the caret.
-    focusNode.requestFocus();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(renderEditable, isNot(paintsExactlyCountTimes(#drawRect, 0)));
-  });
+      // Refocus and it should paint the caret.
+      focusNode.requestFocus();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(renderEditable, isNot(paintsExactlyCountTimes(#drawRect, 0)));
+      // The field is painted once more, on a canvas that keeps no layers.
+    },
+    experimentalLeakTesting: LeakTesting.settings.withIgnored(
+      classes: ['LeaderLayer'],
+    ),
+  );
 
   // Regression test for https://github.com/flutter/flutter/issues/175511.
 

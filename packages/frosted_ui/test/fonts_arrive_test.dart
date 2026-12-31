@@ -3,6 +3,9 @@
 // FrostedTheme builds again when the platform says its fonts changed, so the
 // words take their width in the font that came, as a fresh layout gives them.
 // FrostedTheme alone does it, with no FrostedApp above.
+@Tags(['alone'])
+library;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';

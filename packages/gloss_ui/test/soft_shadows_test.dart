@@ -3,9 +3,14 @@
 // phone, where a page has time for a dozen.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
+import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 const _check = DesignBlurCheck(label: 'Gloss', mostOnWeb: 0);
+
+// The check paints a field that has the focus on a canvas that keeps no layers:
+// those the field makes for its selection stay behind.
+final _leaks = LeakTesting.settings.withIgnored(classes: ['LeaderLayer']);
 
 void main() {
   for (final brightness in Brightness.values) {
@@ -85,6 +90,6 @@ void main() {
       expect(await tester.runDesignCheck(_check), hasNoDesignProblems);
       await held.up();
       await tester.pumpAndSettle();
-    });
+    }, experimentalLeakTesting: _leaks);
   }
 }

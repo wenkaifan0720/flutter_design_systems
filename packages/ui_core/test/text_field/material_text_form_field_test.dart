@@ -16,6 +16,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'clipboard_utils.dart';
@@ -752,6 +753,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       expect(renderEditable, paintsExactlyCountTimes(#drawRect, 0));
     },
+    // Its field is painted once more, on a canvas that keeps no layers.
+    experimentalLeakTesting: LeakTesting.settings.withIgnored(
+      classes: ['LeaderLayer'],
+    ),
     skip: isBrowser,
   ); // [intended] We do not use Flutter-rendered context menu on the Web.
 

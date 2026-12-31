@@ -145,14 +145,18 @@ Widget _form() => BrutalScreen(
       ),
       BrutalTextField(
         labelText: 'Title',
-        controller: TextEditingController(text: 'Proof the studio map'),
+        controller: _forThisTest(
+          TextEditingController(text: 'Proof the studio map'),
+        ),
       ),
       BrutalTextField(
         labelText: 'Notes',
-        controller: TextEditingController(
-          text:
-              'Use the courtyard entrance on the public copy. Check the '
-              'step-free route with Sam before sending it to print.',
+        controller: _forThisTest(
+          TextEditingController(
+            text:
+                'Use the courtyard entrance on the public copy. Check the '
+                'step-free route with Sam before sending it to print.',
+          ),
         ),
         minLines: 3,
         maxLines: 5,
@@ -189,6 +193,12 @@ Widget _form() => BrutalScreen(
     ],
   ),
 );
+
+/// [made], disposed of when the test is over.
+T _forThisTest<T extends ChangeNotifier>(T made) {
+  addTearDown(made.dispose);
+  return made;
+}
 
 void main() {
   setUpAll(_loadFonts);

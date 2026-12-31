@@ -1,6 +1,9 @@
 // Parts that measure their words while they build measure again when a face
 // arrives after the first frame (on the web, Space Grotesk or a script's
 // fallback face often does): each then stands as one built after it.
+@Tags(['alone'])
+library;
+
 import 'dart:convert';
 
 import 'package:brutal_ui/brutal_ui.dart';

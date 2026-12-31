@@ -1,0 +1,4 @@
+# A file tagged `alone` reads what only the first to come sees, such as whether a typeface has been loaded: when a
+# package's files are run in one program (tool/test_package.dart), it keeps one of its own.
+tags:
+  alone: {}

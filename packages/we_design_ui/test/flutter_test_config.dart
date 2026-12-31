@@ -1,7 +1,11 @@
 // Every test here runs with leak tracking, as Flutter's own do: a
 // ChangeNotifier, a controller, a focus node or a picture a test or the
-// package makes and never disposes fails the test that made it. What the
-// test helpers make (a tester's own objects) is theirs to track.
+// package makes and never disposes fails the test that made it.
+//
+// What the test helpers make isn't told apart: that keeps a stack trace for
+// every object a test makes and takes nearly half of a run's time. A test
+// whose helper leaves an object behind says so itself, with
+// `experimentalLeakTesting:`.
 import 'dart:async';
 import 'dart:io';
 
@@ -15,9 +19,6 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   if (!kIsWeb) {
     LeakTesting.enable();
     LeakTracking.warnForUnsupportedPlatforms = false;
-    LeakTesting.settings = LeakTesting.settings.withIgnored(
-      createdByTestHelpers: true,
-    );
   }
   setUpAll(_loadFonts);
   answerTextActions();
