@@ -484,6 +484,7 @@ const List<Type> rawTypes = [
   RawTourCardBuilder,
   RawTourDetails,
   RawTourStep,
+  RawTranslations,
   RawTree,
   RawTreeController,
   RawTreeItem,
