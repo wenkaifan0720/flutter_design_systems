@@ -200,6 +200,25 @@ void main() {
       expect(_painted('Open'), isTrue, reason: 'the keys closed it');
     }, variant: _desktop);
 
+    testWidgets('opened by a press, Escape gives the focus back unpainted; the '
+        'next key shows it', (tester) async {
+      for (final kind in [PointerDeviceKind.mouse, PointerDeviceKind.touch]) {
+        await tester.pumpWidget(_page(_dialog));
+        await tester.tap(find.byKey(const ValueKey('Open')), kind: kind);
+        await tester.pumpAndSettle();
+        expect(_focusedOn('Keep editing'), isTrue);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(find.text('Discard changes?'), findsNothing);
+        expect(_focusedOn('Open'), isTrue, reason: 'given back');
+        expect(_painted('Open'), isFalse, reason: 'a press opened it');
+        await tester.sendKeyEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.pumpAndSettle();
+        expect(_painted('Open'), isTrue, reason: 'the keyboard is in use');
+        await tester.pumpWidget(const SizedBox());
+      }
+    }, variant: _desktop);
+
     testWidgets(
       'a click on an opener the keys had focused still opens it unpainted',
       (tester) async {

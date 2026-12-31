@@ -162,7 +162,7 @@ class _PixelTagInputState<T extends Object> extends State<PixelTagInput<T>> {
             style: widget.menuStyle,
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: grid.art(3)),
-              child: list,
+              child: PixelFieldRows(child: list),
             ),
           ),
         ),
@@ -212,7 +212,20 @@ class _PixelTagInputState<T extends Object> extends State<PixelTagInput<T>> {
                 ),
                 const PixelGapY(2),
               ],
-              field,
+              // The text starts where a text field's does.
+              Padding(
+                padding: EdgeInsetsDirectional.only(
+                  start: grid.art(
+                    pixelRoom(theme, (
+                      left: 2,
+                      top: 0,
+                      right: 0,
+                      bottom: 0,
+                    )).left,
+                  ),
+                ),
+                child: field,
+              ),
             ],
           ),
         ),

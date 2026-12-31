@@ -215,10 +215,11 @@ void main() {
     expect(words.selectPageLabel, de.selectAllButtonLabel);
     expect(words.busyLabel, de.loadingLabel);
     expect(words.stepOf(2, 4), de.tourStepLabel(2, 4));
-    // ui_core has no word for these: English.
+    expect(words.rowCount(3), de.rowCountLabel(3));
+    expect(words.chooseFileLabel, de.chooseFileButtonLabel);
+    await _show(tester, read(), locale: const Locale('en'));
     expect(words.rowCount(3), '3 rows');
     expect(words.chooseFileLabel, 'Choose a file');
-    await _show(tester, read(), locale: const Locale('en'));
     expect(words.selectPageLabel, 'Select the page');
     expect(words.busyLabel, 'busy');
     await _show(tester, read(), appWords: true);

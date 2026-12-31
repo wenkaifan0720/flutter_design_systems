@@ -1,7 +1,7 @@
 // A board: cards dragged by a mouse and a finger, moved with the keyboard, and
 // lists the app holds.
 import 'package:flutter/gestures.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,6 +47,8 @@ void main() {
     bool shown = true,
     bool touchDrags = true,
     Map<CustomSemanticsAction, VoidCallback> Function(String)? actionsOf,
+    PageStorageBucket? kept,
+    bool there = true,
   }) => harness(
     textDirection: direction,
     reduceMotion: still,
@@ -57,49 +59,60 @@ void main() {
         alignment: Alignment.topLeft,
         child: SizedBox.fromSize(
           size: size,
-          child: StatefulBuilder(
-            builder: (context, setState) => RawBoard<String>(
-              columnWidth: 200,
-              columnSpacing: 10,
-              itemSpacing: 10,
-              moveStep: step,
-              columns: [
-                for (final MapEntry(:key, :value) in lists.entries)
-                  RawBoardColumn(id: key, label: key, items: [...value]),
-              ],
-              labelOf: (item) => item,
-              canMove: canMove,
-              onActivate: onActivate,
-              touchDrags: touchDrags,
-              actionsOf: actionsOf,
-              onMove: moves_
-                  ? (move) {
-                      moves.add(move);
-                      if (makes) setState(() => make(move));
-                    }
-                  : null,
-              slotBuilder: (context) => const SizedBox(key: ValueKey('slot')),
-              columnBuilder: (context, column, cards) {
-                columns[column.column.id] = column;
-                return Column(
-                  children: [
-                    SizedBox(
-                      height: 20,
-                      child: Text('[${column.column.label}]'),
+          child: !there
+              ? null
+              : _keptIn(
+                  kept,
+                  StatefulBuilder(
+                    builder: (context, setState) => RawBoard<String>(
+                      key: kept == null ? null : const PageStorageKey('board'),
+                      columnWidth: 200,
+                      columnSpacing: 10,
+                      itemSpacing: 10,
+                      moveStep: step,
+                      columns: [
+                        for (final MapEntry(:key, :value) in lists.entries)
+                          RawBoardColumn(
+                            id: key,
+                            label: key,
+                            items: [...value],
+                          ),
+                      ],
+                      labelOf: (item) => item,
+                      canMove: canMove,
+                      onActivate: onActivate,
+                      touchDrags: touchDrags,
+                      actionsOf: actionsOf,
+                      onMove: moves_
+                          ? (move) {
+                              moves.add(move);
+                              if (makes) setState(() => make(move));
+                            }
+                          : null,
+                      slotBuilder: (context) =>
+                          const SizedBox(key: ValueKey('slot')),
+                      columnBuilder: (context, column, cards) {
+                        columns[column.column.id] = column;
+                        return Column(
+                          children: [
+                            SizedBox(
+                              height: 20,
+                              child: Text('[${column.column.label}]'),
+                            ),
+                            Expanded(child: cards),
+                          ],
+                        );
+                      },
+                      itemBuilder: (context, item, details) {
+                        built.add(item);
+                        if (!details.isDragged || details.lift.value == 0) {
+                          cards[item] = details;
+                        }
+                        return SizedBox(height: cardHeight, child: Text(item));
+                      },
                     ),
-                    Expanded(child: cards),
-                  ],
-                );
-              },
-              itemBuilder: (context, item, details) {
-                built.add(item);
-                if (!details.isDragged || details.lift.value == 0) {
-                  cards[item] = details;
-                }
-                return SizedBox(height: cardHeight, child: Text(item));
-              },
-            ),
-          ),
+                  ),
+                ),
         ),
       ),
     ),
@@ -846,6 +859,358 @@ void main() {
     expect(left('doing'), closeTo(start, 1));
   });
 
+  group('a column that comes or goes', () {
+    // The board's place, with every column 200 wide and 10 apart unless they
+    // fill it.
+    double left(WidgetTester tester, String column) =>
+        tester.getTopLeft(_column(column)).dx;
+    double width(WidgetTester tester, String column) =>
+        tester.getSize(_column(column)).width;
+    ScrollPosition across(WidgetTester tester) =>
+        tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+
+    // Puts [name] at [index], or takes it away without one.
+    void change(String name, [int? index]) {
+      final entries = lists.entries.where((e) => e.key != name).toList();
+      if (index != null) entries.insert(index, MapEntry(name, ['new']));
+      lists = Map.fromEntries(entries);
+    }
+
+    // Each frame until nothing moves, with what [read] says of it.
+    Future<List<S>> frames<S>(WidgetTester tester, S Function() read) async {
+      final all = [read()];
+      do {
+        await tester.pump(const Duration(milliseconds: 16));
+        all.add(read());
+      } while (tester.binding.hasScheduledFrame);
+      return all;
+    }
+
+    // From one value to another, a little in each frame and never back.
+    void expectGlides(List<double> way, double from, double to) {
+      expect(way.first, closeTo(from, .1));
+      expect(way.last, closeTo(to, .1));
+      for (var i = 1; i < way.length; i++) {
+        final by = (way[i] - way[i - 1]) * (to - from).sign;
+        expect(by, greaterThan(-.1), reason: '$way');
+        expect(by, lessThan((to - from).abs() / 3), reason: '$way');
+      }
+    }
+
+    const narrow = Size(450, 400);
+    setUp(() => lists['last'] = ['z']);
+
+    testWidgets('opens, and those after it glide aside', (tester) async {
+      await tester.pumpWidget(board(size: narrow));
+      change('next', 1);
+      await tester.pumpWidget(board(size: narrow));
+      final way = await frames(
+        tester,
+        () => (
+          left(tester, 'todo'),
+          left(tester, 'next'),
+          left(tester, 'doing'),
+          width(tester, 'next'),
+        ),
+      );
+      expect({for (final frame in way) frame.$1}, {0.0});
+      expect({for (final frame in way) frame.$2}, {210.0});
+      expectGlides([for (final frame in way) frame.$3], 210, 420);
+      // Its cards are laid out once, in the width they have in the end.
+      expect({for (final frame in way) frame.$4}, {200.0});
+    });
+
+    testWidgets('closes, and nothing of the app is asked about what is gone', (
+      tester,
+    ) async {
+      await tester.pumpWidget(board(size: narrow));
+      await focus(tester, 'd');
+      built.clear();
+      columns.clear();
+      change('doing');
+      await tester.pumpWidget(board(size: narrow));
+      final way = await frames(tester, () => left(tester, 'done'));
+      expectGlides(way, 420, 210);
+      expect(built.intersection({'d', 'e'}), isEmpty);
+      expect(columns.keys, isNot(contains('doing')));
+      expect(find.text('d'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('shows its last picture while it closes', (tester) async {
+      Future<int> dark() async {
+        final box = tester.renderObject<RenderRepaintBoundary>(
+          find.byKey(const ValueKey('page')),
+        );
+        return (await tester.runAsync(() async {
+          final image = await box.toImage();
+          final data = await image.toByteData();
+          image.dispose();
+          var count = 0;
+          // The second column's half of the page.
+          for (var y = 0; y < 100; y++) {
+            for (var x = 210; x < 300; x++) {
+              if (data!.getUint8((y * 450 + x) * 4 + 3) > 0) count++;
+            }
+          }
+          return count;
+        }))!;
+      }
+
+      Widget page() => RepaintBoundary(
+        key: const ValueKey('page'),
+        child: SizedBox.fromSize(
+          size: narrow,
+          child: board(size: narrow),
+        ),
+      );
+      await tester.pumpWidget(
+        Align(alignment: Alignment.topLeft, child: page()),
+      );
+      final before = await dark();
+      expect(before, greaterThan(0));
+      change('doing');
+      await tester.pumpWidget(
+        Align(alignment: Alignment.topLeft, child: page()),
+      );
+      expect(await dark(), before);
+      await tester.pumpAndSettle();
+      expect(await dark(), lessThan(before));
+    });
+
+    testWidgets('before what one looks at moves nothing on the screen', (
+      tester,
+    ) async {
+      for (final direction in TextDirection.values) {
+        double place(String column) => direction == TextDirection.ltr
+            ? left(tester, column)
+            : tester.getTopRight(_column(column)).dx;
+        await tester.pumpWidget(board(size: narrow, direction: direction));
+        across(tester).jumpTo(210);
+        await tester.pump();
+        final stood = place('doing');
+        change('first', 0);
+        await tester.pumpWidget(board(size: narrow, direction: direction));
+        var way = await frames(tester, () => (place('doing'), place('done')));
+        expect({for (final frame in way) frame.$1.round()}, {stood.round()});
+        expect(way.map((frame) => frame.$2.round()).toSet(), hasLength(1));
+        expect(across(tester).pixels, closeTo(420, .1));
+        change('first');
+        await tester.pumpWidget(board(size: narrow, direction: direction));
+        way = await frames(tester, () => (place('doing'), place('done')));
+        expect({for (final frame in way) frame.$1.round()}, {stood.round()});
+        expect(across(tester).pixels, closeTo(210, .1));
+      }
+    });
+
+    testWidgets('before what one looks at: the board comes back where it was', (
+      tester,
+    ) async {
+      final bucket = PageStorageBucket();
+      Future<void> show({required bool there}) =>
+          tester.pumpWidget(board(size: narrow, kept: bucket, there: there));
+      await show(there: true);
+      across(tester).jumpTo(210);
+      await tester.pumpAndSettle();
+      change('first', 0);
+      await show(there: true);
+      await tester.pumpAndSettle();
+      expect(across(tester).pixels, 420);
+      await show(there: false);
+      await show(there: true);
+      expect(across(tester).pixels, 420);
+    });
+
+    testWidgets(
+      'at the start of a wide board a new first one comes into view',
+      (tester) async {
+        await tester.pumpWidget(board(size: narrow));
+        change('first', 0);
+        await tester.pumpWidget(board(size: narrow));
+        expectGlides(await frames(tester, () => left(tester, 'todo')), 0, 210);
+        expect(across(tester).pixels, 0);
+      },
+    );
+
+    testWidgets('the columns of a board they fill make room, and it scrolls '
+        'nowhere meanwhile', (tester) async {
+      tester.view.physicalSize = const Size(1000, 600) * 3;
+      addTearDown(tester.view.reset);
+      lists.remove('last');
+      await tester.pumpWidget(board(size: const Size(850, 400)));
+      const three = (850 - 20) / 3, four = (850 - 30) / 4;
+      change('next', 1);
+      await tester.pumpWidget(board(size: const Size(850, 400)));
+      final way = await frames(
+        tester,
+        () => (
+          width(tester, 'todo'),
+          tester.getTopRight(_column('done')).dx,
+          across(tester).maxScrollExtent,
+        ),
+      );
+      expectGlides([for (final frame in way) frame.$1], three, four);
+      for (final (_, end, over) in way) {
+        expect(end, closeTo(850, .1));
+        expect(over, closeTo(0, .1));
+      }
+      change('next');
+      await tester.pumpWidget(board(size: const Size(850, 400)));
+      expectGlides(
+        await frames(tester, () => width(tester, 'todo')),
+        four,
+        three,
+      );
+    });
+
+    testWidgets('on a phone the column one looks at stays, and the board still '
+        'stops at it', (tester) async {
+      const phone = Size(200, 400);
+      await tester.pumpWidget(board(size: phone));
+      await tester.drag(find.text('[todo]'), const Offset(-130, 0));
+      await tester.pumpAndSettle();
+      final stood = left(tester, 'doing');
+      expect(across(tester).pixels, closeTo(180, .5));
+      change('first', 0);
+      await tester.pumpWidget(board(size: phone));
+      var way = await frames(tester, () => left(tester, 'doing').round());
+      expect(way.toSet(), {stood.round()});
+      expect(across(tester).pixels, closeTo(360, .5));
+      // The one looked at goes: the next is there in its place.
+      change('doing');
+      await tester.pumpWidget(board(size: phone));
+      way = await frames(tester, () => left(tester, 'done').round());
+      expect(way.last, stood.round());
+      expect(across(tester).pixels, closeTo(360, .5));
+      // The last two go: the board ends with the one before them.
+      change('done');
+      change('last');
+      await tester.pumpWidget(board(size: phone));
+      await tester.pumpAndSettle();
+      expect(tester.getTopRight(_column('todo')).dx, closeTo(200, .1));
+    });
+
+    testWidgets('with Reduce Motion it is there at once', (tester) async {
+      await tester.pumpWidget(board(size: narrow, still: true));
+      change('next', 1);
+      await tester.pumpWidget(board(size: narrow, still: true));
+      expect(left(tester, 'doing'), 420);
+      expect(width(tester, 'next'), 200);
+      change('next');
+      await tester.pumpWidget(board(size: narrow, still: true));
+      expect(left(tester, 'doing'), 210);
+      await tester.pumpAndSettle();
+      expect(left(tester, 'doing'), 210);
+    });
+
+    testWidgets('columns in another order are there at once, and the board '
+        'stands still', (tester) async {
+      await tester.pumpWidget(board(size: narrow));
+      across(tester).jumpTo(210);
+      await tester.pump();
+      lists = {
+        for (final name in ['todo', 'done', 'last', 'doing'])
+          name: lists[name]!,
+      };
+      await tester.pumpWidget(board(size: narrow));
+      expect(left(tester, 'done'), 0);
+      expect(left(tester, 'doing'), 420);
+      expect(across(tester).pixels, 210);
+    });
+
+    testWidgets('other columns altogether are there at once', (tester) async {
+      await tester.pumpWidget(board(size: narrow));
+      lists = {
+        'x': ['1'],
+        'y': ['2'],
+      };
+      await tester.pumpWidget(board(size: narrow));
+      expect(left(tester, 'y'), left(tester, 'x') + width(tester, 'x') + 10);
+    });
+
+    testWidgets('one that comes back as it closes opens from there', (
+      tester,
+    ) async {
+      await tester.pumpWidget(board(size: narrow));
+      final kept = lists;
+      change('doing');
+      await tester.pumpWidget(board(size: narrow));
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(milliseconds: 48));
+      final at = left(tester, 'done');
+      expect(at, inExclusiveRange(210, 420));
+      lists = kept;
+      await tester.pumpWidget(board(size: narrow));
+      expectGlides(await frames(tester, () => left(tester, 'done')), at, 420);
+      expect(find.text('d'), findsOneWidget);
+    });
+
+    testWidgets('on a grid the columns move in whole steps', (tester) async {
+      await tester.pumpWidget(board(size: narrow, step: const Size(10, 10)));
+      change('next', 1);
+      await tester.pumpWidget(board(size: narrow, step: const Size(10, 10)));
+      final way = await frames(tester, () => left(tester, 'doing'));
+      expect(way.last, 420);
+      for (final at in way) {
+        expect(at % 10, closeTo(0, .001), reason: '$way');
+      }
+    });
+
+    testWidgets('the focus and what a screen reader reads stay on their card', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(board(size: narrow));
+      await focus(tester, 'd');
+      SemanticsNode node() => tester.getSemantics(card('d'));
+      final id = node().id;
+      double heard() {
+        var rect = node().rect;
+        for (SemanticsNode? at = node(); at != null; at = at.parent) {
+          if (at.transform case final to?) {
+            rect = MatrixUtils.transformRect(to, rect);
+          }
+        }
+        return rect.left / tester.view.devicePixelRatio;
+      }
+
+      change('next', 1);
+      await tester.pumpWidget(board(size: narrow));
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(milliseconds: 64));
+      expect(node().id, id);
+      expect(heard(), closeTo(tester.getTopLeft(card('d')).dx, .1));
+      await tester.pumpAndSettle();
+      expect(node().id, id);
+      expect(heard(), closeTo(420, .1));
+      expect(
+        tester.widget<RawButton>(card('d')).focusNode!.hasPrimaryFocus,
+        isTrue,
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('a card in the hand stays there, and goes where it is let go', (
+      tester,
+    ) async {
+      lists.remove('last');
+      await tester.pumpWidget(board());
+      final gesture = await drag(tester, 'a', const Offset(250, 0));
+      expect(columns['doing']!.isTarget, isTrue);
+      final at = tester.getTopLeft(find.text('a').last);
+      change('next', 1);
+      await tester.pumpWidget(board());
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.text('a').last), at);
+      // The new column is under it now.
+      expect(columns['next']!.isTarget, isTrue);
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(moves.single.to.column, 'next');
+      expect(lists['next'], contains('a'));
+    });
+  });
+
   testWidgets('what the app puts at the top of a column comes into view', (
     tester,
   ) async {
@@ -1028,3 +1393,12 @@ void main() {
     }
   });
 }
+
+// All of the column with this name.
+Finder _column(String name) => find
+    .ancestor(of: find.text('[$name]'), matching: find.byType(Column))
+    .first;
+
+// [board] with its scroll positions in [bucket].
+Widget _keptIn(PageStorageBucket? bucket, Widget board) =>
+    bucket == null ? board : PageStorage(bucket: bucket, child: board);

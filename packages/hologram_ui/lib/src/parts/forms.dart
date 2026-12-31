@@ -8,6 +8,7 @@ import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'editing.dart';
+import 'field_rows.dart';
 import 'menu.dart';
 import 'text_field.dart';
 
@@ -452,7 +453,7 @@ class _HologramTagInputState<T extends Object>
             style: widget.menuStyle,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
-              child: list,
+              child: HologramFieldRows(child: list),
             ),
           ),
         ),
@@ -486,7 +487,13 @@ class _HologramTagInputState<T extends Object>
                       // The hint of an empty field has the whole line.
                       minWidth: tags.isEmpty ? double.infinity : 0,
                     ),
-                    child: IntrinsicWidth(stepWidth: 120, child: field),
+                    child: Padding(
+                      // Without tags the text starts where a text field's does.
+                      padding: EdgeInsetsDirectional.only(
+                        start: tags.isEmpty ? 6 : 0,
+                      ),
+                      child: IntrinsicWidth(stepWidth: 120, child: field),
+                    ),
                   ),
                 ),
               ],
@@ -609,6 +616,7 @@ class _HologramInputGroupState extends State<HologramInputGroup> {
     final room = theme.density.padding(
       const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
     );
+    final edge = theme.density.padding(const EdgeInsets.only(left: 14)).left;
     final air = own == null ? room.top : 0.0;
     final tall = _frameHeight(context, look) - (own?.vertical ?? 0);
     Widget addOn(Widget part) => DefaultTextStyle(
@@ -663,7 +671,11 @@ class _HologramInputGroupState extends State<HologramInputGroup> {
           states,
           layers,
           child,
-          padding: EdgeInsets.symmetric(horizontal: room.left),
+          // Text at the edge of the field is where a text field's is.
+          padding: EdgeInsetsDirectional.only(
+            start: lead == null ? edge : room.left,
+            end: end == null ? edge : room.left,
+          ),
         ),
         child: direction == null
             ? row
@@ -782,7 +794,7 @@ class HologramMultiSelect<T> extends StatelessWidget {
                 Expanded(
                   child: chosen.isEmpty
                       ? Padding(
-                          padding: const EdgeInsetsDirectional.only(start: 4),
+                          padding: const EdgeInsetsDirectional.only(start: 6),
                           child: Text(
                             hintText ?? '',
                             maxLines: 1,
@@ -829,23 +841,25 @@ class HologramMultiSelect<T> extends StatelessWidget {
           animation: info.animation,
           buildDown: info.side == RawPopoverSide.below,
           style: menuStyle,
-          child: MenuColumn(
-            maxHeight: info.maxSize.height,
-            items: [
-              for (final o in options)
-                RawButton(
-                  onPressed: () => flip(o),
-                  checked: values.contains(o),
-                  semanticLabel: labelOf(o),
-                  excludeSemantics: true,
-                  builder: (context, states, _) => HologramMenuRow(
-                    label: Text(labelOf(o)),
-                    states: states,
-                    chosen: values.contains(o),
-                    style: menuStyle,
+          child: HologramFieldRows(
+            child: MenuColumn(
+              maxHeight: info.maxSize.height,
+              items: [
+                for (final o in options)
+                  RawButton(
+                    onPressed: () => flip(o),
+                    checked: values.contains(o),
+                    semanticLabel: labelOf(o),
+                    excludeSemantics: true,
+                    builder: (context, states, _) => HologramMenuRow(
+                      label: Text(labelOf(o)),
+                      states: states,
+                      chosen: values.contains(o),
+                      style: menuStyle,
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

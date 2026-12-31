@@ -20,6 +20,8 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
+Used with it: [`ApplianceRadioGroup`](forms.md).
+
 ## Choose a delivery method
 
 Choose Pickup or Courier. Only one delivery method is current, and the confirmation repeats it.
@@ -42,39 +44,17 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
     constraints: const BoxConstraints(maxWidth: 360),
     child: Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('Delivery method'),
-            const SizedBox(height: 12),
-            RadioGroup<String>(
-              groupValue: delivery,
-              onChanged: (value) {
-                if (value != null) setState(() => delivery = value);
-              },
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final name in const ['Pickup', 'Courier'])
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 8,
-                      children: [
-                        ApplianceRadio<String>(
-                          value: name,
-                          semanticLabel: name,
-                        ),
-                        // The radio already announces this visible label.
-                        ExcludeSemantics(child: Text(name)),
-                      ],
-                    ),
-                ],
-              ),
-            ),
-          ],
+        // The group already announces its name.
+        const ExcludeSemantics(child: Text('Delivery method')),
+        const SizedBox(height: 12),
+        ApplianceRadioGroup<String>(
+          semanticLabel: 'Delivery method',
+          options: const ['Pickup', 'Courier'],
+          value: delivery,
+          labelOf: (name) => name,
+          onChanged: (value) => setState(() => delivery = value),
         ),
         const SizedBox(height: 12),
         Text('Delivery: $delivery'),

@@ -12,11 +12,12 @@ import 'ground.dart' show PageGround;
 import 'motion.dart';
 import 'over_all.dart';
 import 'page.dart' show OneFrame;
+import 'ring.dart' show GlassFocusRing;
 
 /// Marks a card, a picture or a row that a sheet or a page can grow out of, by its [key], and a menu that `showGlassMenu` opens from it.
 ///
 /// Glass needs no mark: a [GlassButton] or a [GlassButtonGroup] with a key is one by itself. While what grew out of it is open, its place is
-/// empty; it goes back into it as it closes.
+/// empty; it goes back into it as it closes. Put the ring that shows the keyboard in it too, a [GlassFocusRing], so that it goes along.
 ///
 /// ```dart
 /// GlassSource(

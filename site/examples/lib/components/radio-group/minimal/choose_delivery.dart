@@ -17,6 +17,7 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
       mainAxisSize: MainAxisSize.min,
       children: [
         MinimalRadioGroup<String>(
+          semanticLabel: 'Delivery method',
           value: delivery,
           options: const [
             MinimalRadioOption(value: 'Pickup', label: Text('Pickup')),

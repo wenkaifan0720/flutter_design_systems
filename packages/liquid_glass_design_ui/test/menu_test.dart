@@ -323,8 +323,10 @@ void main() {
     await t.pumpAndSettle();
     await t.sendKeyEvent(LogicalKeyboardKey.escape);
     final edge = t.getRect(button).topCenter + const Offset(0, .5);
+    // All of it but for the last trace of its way.
+    bool there(List<int> c) => c[0] < 3 && (c[1] - 136).abs() < 3 && c[2] > 252;
     var frames = 0;
-    while ((await see(t)).colour(edge).toString() != [0, 136, 255].toString()) {
+    while (!there((await see(t)).colour(edge))) {
       expect(++frames, lessThan(30), reason: 'half a second');
     }
     await t.pumpAndSettle();

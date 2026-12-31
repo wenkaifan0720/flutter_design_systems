@@ -577,6 +577,14 @@ class _RawOtpFieldState extends State<RawOtpField> {
     );
   }
 
+  // A code is one line, so Up, Down, Page Up and Page Down do nothing. The
+  // input's own action for them throws in a debug build, as the text is
+  // centred.
+  static final Map<Type, Action<Intent>> _noLines = {
+    ExtendSelectionVerticallyToAdjacentLineIntent: DoNothingAction(),
+    ExtendSelectionVerticallyToAdjacentPageIntent: DoNothingAction(),
+  };
+
   void _changed() {
     setState(() {});
     final value = _controller.value;
@@ -668,6 +676,7 @@ class _RawOtpFieldState extends State<RawOtpField> {
       backgroundCursorColor: clear,
       selectionColor: clear,
     );
+    final keyed = Actions(actions: _noLines, child: input);
     // One node: the input's, with the code's name, its length and whether
     // it is wrong on it. Its tap is the field's own (the input's renderer
     // ignores the pointer, so it gives the node none): a screen reader's
@@ -711,7 +720,7 @@ class _RawOtpFieldState extends State<RawOtpField> {
                       child: Opacity(
                         opacity: 0,
                         alwaysIncludeSemantics: true,
-                        child: input,
+                        child: keyed,
                       ),
                     ),
                   ),

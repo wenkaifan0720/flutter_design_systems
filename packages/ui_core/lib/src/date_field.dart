@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'arrow_key_control.dart';
 import 'form_field.dart' show RawInputDecorator;
 import 'internal/announce.dart';
 import 'internal/dates.dart';
@@ -1741,19 +1742,21 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
         onDecrease: down == null ? null : () => _step(part, -1),
         onTap: enabled ? tap : null,
         enabled: enabled,
-        child: Focus(
-          focusNode: node,
-          canRequestFocus: enabled,
-          skipTraversal: !enabled,
-          autofocus: autofocus && part == _segments.first,
-          onKeyEvent: (_, event) => _onKey(type, event),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            onTap: enabled ? tap : null,
-            child: ExcludeSemantics(
-              child: Builder(
-                builder: (context) => segmentBuilder(context, details),
+        child: RawArrowKeyControl(
+          child: Focus(
+            focusNode: node,
+            canRequestFocus: enabled,
+            skipTraversal: !enabled,
+            autofocus: autofocus && part == _segments.first,
+            onKeyEvent: (_, event) => _onKey(type, event),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onTap: enabled ? tap : null,
+              child: ExcludeSemantics(
+                child: Builder(
+                  builder: (context) => segmentBuilder(context, details),
+                ),
               ),
             ),
           ),

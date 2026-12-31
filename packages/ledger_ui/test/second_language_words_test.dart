@@ -290,12 +290,7 @@ void main() {
         findsOne,
       );
       expect(
-        find.bySemanticsLabel(
-          [
-            _german.tagInputDeleteLabel,
-            'Beleg.jpg',
-          ].join(_german.listSeparator),
-        ),
+        find.bySemanticsLabel(_german.removeForLabel('Beleg.jpg')),
         findsOne,
       );
       expect(words, contains(contains(_german.formatFileSize(1820000))));
@@ -344,9 +339,10 @@ void main() {
     expect(words.rangeFrom, de.dateRangeStartLabel);
     expect(words.backTo('Konto'), de.backButtonTooltip);
     expect(words.pageLabel(3, 9), de.positionLabel(3, 9));
-    // ui_core has no word for these: English.
-    expect(words.statementBalance, 'Statement balance');
-    expect(words.pullToFetch, 'Pull to fetch');
+    expect(words.pullToFetch, de.pullToRefreshLabel);
+    // Ledger's own, in its table of translations.
+    expect(words.pending, 'Vorgemerkt');
+    expect(words.unreadCount(3), 'Ungelesen: 3');
     await _show(tester, read(), locale: const Locale('en'));
     expect(words.date, 'Date');
     expect(words.working, 'Working…');

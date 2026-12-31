@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ui_core/src/internal/steady_round.dart';
 import 'package:ui_core/ui_core.dart';
 
 const _window = Size(400, 600);
@@ -1012,6 +1013,32 @@ void main() {
     expect(seen, greaterThan(alone + 20));
   });
 
+  testWidgets('it is cut steadily, whatever its outline', (tester) async {
+    debugSteadyRounds = true;
+    addTearDown(() => debugSteadyRounds = false);
+    _size(tester);
+    const box = Rect.fromLTWH(100, 100, 200, 100);
+    final given = RRect.fromRectAndRadius(box, const Radius.circular(20));
+    expect(steadyRound(given), isNot(given));
+    for (final opacity in [1.0, .5]) {
+      await tester.pumpWidget(
+        _app([
+          _light(),
+          Positioned.fromRect(
+            rect: box,
+            child: _Fading(opacity: opacity),
+          ),
+        ]),
+      );
+      final layer = tester.layers.whereType<RawBackdropBlurLayer>().single;
+      expect(layer.outline, given);
+      final scene = _Cuts();
+      layer.addToScene(scene);
+      expect(scene.cuts, [steadyRound(given)], reason: '$opacity');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('glass may change to a shape of another kind', (tester) async {
     _size(tester);
     const corners = BorderRadius.all(Radius.circular(20));
@@ -1163,6 +1190,61 @@ class _RenderStrange extends RenderBox {
 class _StrangeLayer extends ContainerLayer {}
 
 // Glass a render object paints itself, half come in.
+// Writes down the round boxes that a scene cuts.
+class _Cuts extends Fake implements ui.SceneBuilder {
+  final cuts = <RRect>[];
+
+  @override
+  ui.ClipRRectEngineLayer pushClipRRect(
+    RRect rrect, {
+    Clip clipBehavior = Clip.antiAlias,
+    ui.ClipRRectEngineLayer? oldLayer,
+  }) {
+    cuts.add(rrect);
+    return _CutLayer();
+  }
+
+  @override
+  ui.OffsetEngineLayer pushOffset(
+    double dx,
+    double dy, {
+    ui.OffsetEngineLayer? oldLayer,
+  }) => _MovedLayer();
+
+  @override
+  ui.OpacityEngineLayer pushOpacity(
+    int alpha, {
+    Offset? offset = Offset.zero,
+    ui.OpacityEngineLayer? oldLayer,
+  }) => _FadedLayer();
+
+  @override
+  void pop() {}
+
+  @override
+  void addPicture(
+    Offset offset,
+    ui.Picture picture, {
+    bool isComplexHint = false,
+    bool willChangeHint = false,
+  }) {}
+}
+
+class _CutLayer extends Fake implements ui.ClipRRectEngineLayer {
+  @override
+  void dispose() {}
+}
+
+class _MovedLayer extends Fake implements ui.OffsetEngineLayer {
+  @override
+  void dispose() {}
+}
+
+class _FadedLayer extends Fake implements ui.OpacityEngineLayer {
+  @override
+  void dispose() {}
+}
+
 class _Fading extends LeafRenderObjectWidget {
   const _Fading({this.opacity = .5, this.bare = false});
 

@@ -50,16 +50,26 @@ For a coding agent there is a [skill](https://pub.dev/packages/skills), instruct
 ```dart
 import 'package:nothing_ui/nothing_ui.dart';
 
-void main() => runApp(
-  const NothingApp(
-    home: Column(
-      children: [
-        NothingAppBar(title: Text('Books')),
-        NothingListGroup(children: [NothingListTile(title: Text('Middlemarch'))]),
-      ],
-    ),
-  ),
-);
+void main() => runApp(const NothingApp(home: BooksPage()));
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    spacing: 16,
+    children: [
+      const NothingAppBar(title: Text('Books')),
+      const NothingListGroup(
+        children: [NothingListTile(title: Text('Middlemarch'))],
+      ),
+      NothingButton.primary(
+        onPressed: () => showNothingToast(context, const Text('Added')),
+        child: const Text('Add a book'),
+      ),
+    ],
+  );
+}
 ```
 
 `NothingApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your `MaterialApp`:

@@ -12,6 +12,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
+import 'field_rows.dart';
 import 'option_views.dart';
 import 'select.dart';
 import 'well.dart';
@@ -216,7 +217,7 @@ class _NothingTagInputState<T extends Object>
                 style: widget.menuStyle,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: list,
+                  child: NothingFieldRows(child: list),
                 ),
               ),
             ),

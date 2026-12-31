@@ -53,7 +53,8 @@ export 'retro_desktop/moves.dart';
 export 'retro_desktop/pickers.dart';
 export 'retro_desktop/entries.dart';
 export 'retro_desktop/raised.dart';
-export 'retro_desktop/acts.dart' hide retroDesktopFieldEnd;
+export 'retro_desktop/acts.dart'
+    hide retroDesktopFieldEnd, retroDesktopFieldStart;
 export 'retro_desktop/tokens.dart';
 export 'retro_desktop/shapes.dart';
 export 'retro_desktop/desk.dart';
@@ -114,6 +115,7 @@ export 'package:ui_core/ui_core.dart' show RawSheetEdge;
 export 'package:ui_core/ui_core.dart' show RawSplitAction;
 export 'package:ui_core/ui_core.dart' show RawSwipeAction;
 export 'package:ui_core/ui_core.dart' show RawTapTargetScope;
+export 'package:ui_core/ui_core.dart' show RawTapTargets;
 export 'package:ui_core/ui_core.dart' show RawTextField;
 export 'package:ui_core/ui_core.dart' show RawToastController;
 export 'package:ui_core/ui_core.dart' show RawTreeController;

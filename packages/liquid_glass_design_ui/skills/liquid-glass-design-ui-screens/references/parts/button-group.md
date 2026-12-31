@@ -48,7 +48,7 @@ Used with it: [`GlassBarItem`](bars.md).
 
 ## Adjust zoom
 
-Use Out or In to change the zoom by ten percentage points. The current value appears below the controls.
+Press Out or In to change the zoom by ten percent. The zoom is shown below the buttons.
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -68,17 +68,22 @@ class _AdjustZoomState extends State<AdjustZoom> {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      GlassButtonGroup(
-        items: [
-          GlassBarItem(
-            label: const Text('Out'),
-            onPressed: zoom > 10 ? () => setState(() => zoom -= 10) : null,
-          ),
-          GlassBarItem(
-            label: const Text('In'),
-            onPressed: () => setState(() => zoom += 10),
-          ),
-        ],
+      Semantics(
+        container: true,
+        explicitChildNodes: true,
+        label: 'Zoom',
+        child: GlassButtonGroup(
+          items: [
+            GlassBarItem(
+              label: const Text('Out'),
+              onPressed: zoom > 10 ? () => setState(() => zoom -= 10) : null,
+            ),
+            GlassBarItem(
+              label: const Text('In'),
+              onPressed: () => setState(() => zoom += 10),
+            ),
+          ],
+        ),
       ),
       const SizedBox(height: 12),
       Text('Zoom: $zoom%'),

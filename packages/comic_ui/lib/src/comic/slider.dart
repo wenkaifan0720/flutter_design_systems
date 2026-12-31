@@ -181,6 +181,8 @@ class _ComicSliderState extends State<ComicSlider> {
   double? _moved;
   double get _span => widget.max - widget.min;
   double get _step => _span / (widget.divisions ?? 20);
+  // Page Up and Page Down.
+  double get _page => math.max(_step, _span / 10);
   double _snap(double value) {
     final v = value.clamp(widget.min, widget.max);
     return widget.divisions == null
@@ -238,6 +240,10 @@ class _ComicSliderState extends State<ComicSlider> {
       _set(widget.value + _step);
     } else if (key == LogicalKeyboardKey.arrowDown) {
       _set(widget.value - _step);
+    } else if (key == LogicalKeyboardKey.pageUp) {
+      _set(widget.value + _page);
+    } else if (key == LogicalKeyboardKey.pageDown) {
+      _set(widget.value - _page);
     } else if (key == LogicalKeyboardKey.home) {
       _set(widget.min);
     } else if (key == LogicalKeyboardKey.end) {
@@ -308,91 +314,94 @@ class _ComicSliderState extends State<ComicSlider> {
         return SizedBox(
           width: width,
           height: 48,
-          child: Focus(
-            canRequestFocus: false,
-            skipTraversal: true,
-            includeSemantics: false,
-            onKeyEvent: _keys,
-            child: FocusableActionDetector(
-              autofocus: widget.autofocus,
-              enabled: live,
-              focusNode: _focus,
-              mouseCursor: _cursor(thumb: false),
-              onFocusChange: (focused) {
-                _focusShown.onFocusChange(focused);
-                // The node says whether it holds the focus.
-                if (mounted) setState(() {});
-              },
-              onShowHoverHighlight: (value) => setState(() => _hovered = value),
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                excludeFromSemantics: true,
-                onTapDown: live
-                    ? (event) {
-                        _focus.requestFocus();
-                        _point(event.localPosition, width);
-                      }
-                    : null,
-                onTapUp: live ? (_) => _settle() : null,
-                onTapCancel: () => _moved = null,
-                onHorizontalDragStart: live
-                    ? (event) {
-                        _focus.requestFocus();
-                        setState(() => _dragging = true);
-                        _point(event.localPosition, width);
-                      }
-                    : null,
-                onHorizontalDragUpdate: live
-                    ? (event) => _point(event.localPosition, width)
-                    : null,
-                onHorizontalDragEnd: live
-                    ? (_) {
-                        setState(() => _dragging = false);
-                        _settle();
-                      }
-                    : null,
-                onHorizontalDragCancel: () {
-                  setState(() => _dragging = false);
-                  _moved = null;
+          child: RawArrowKeyControl(
+            child: Focus(
+              canRequestFocus: false,
+              skipTraversal: true,
+              includeSemantics: false,
+              onKeyEvent: _keys,
+              child: FocusableActionDetector(
+                autofocus: widget.autofocus,
+                enabled: live,
+                focusNode: _focus,
+                mouseCursor: _cursor(thumb: false),
+                onFocusChange: (focused) {
+                  _focusShown.onFocusChange(focused);
+                  // The node says whether it holds the focus.
+                  if (mounted) setState(() {});
                 },
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    AnimatedComicShape(
-                      shape: comicPartShape(t, look, RawCorner.extraSmall),
-                      builder: (context, shape) => CustomPaint(
-                        painter: _SliderInk(
-                          (widget.value - widget.min) / _span,
-                          t.colors,
-                          Directionality.of(context) == TextDirection.rtl,
-                          live,
-                          _focused,
-                          // The thumb grows under the drag, never under the pointer's approach.
-                          _dragging,
-                          t.focus,
-                          fill: look.backgroundColor,
-                          foreground: look.foregroundColor,
-                          side: comicBorderSide(
-                            t,
-                            look,
-                            t.colors.darkModeLine,
-                            2,
+                onShowHoverHighlight: (value) =>
+                    setState(() => _hovered = value),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  excludeFromSemantics: true,
+                  onTapDown: live
+                      ? (event) {
+                          _focus.requestFocus();
+                          _point(event.localPosition, width);
+                        }
+                      : null,
+                  onTapUp: live ? (_) => _settle() : null,
+                  onTapCancel: () => _moved = null,
+                  onHorizontalDragStart: live
+                      ? (event) {
+                          _focus.requestFocus();
+                          setState(() => _dragging = true);
+                          _point(event.localPosition, width);
+                        }
+                      : null,
+                  onHorizontalDragUpdate: live
+                      ? (event) => _point(event.localPosition, width)
+                      : null,
+                  onHorizontalDragEnd: live
+                      ? (_) {
+                          setState(() => _dragging = false);
+                          _settle();
+                        }
+                      : null,
+                  onHorizontalDragCancel: () {
+                    setState(() => _dragging = false);
+                    _moved = null;
+                  },
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      AnimatedComicShape(
+                        shape: comicPartShape(t, look, RawCorner.extraSmall),
+                        builder: (context, shape) => CustomPaint(
+                          painter: _SliderInk(
+                            (widget.value - widget.min) / _span,
+                            t.colors,
+                            Directionality.of(context) == TextDirection.rtl,
+                            live,
+                            _focused,
+                            // The thumb grows under the drag, never under the pointer's approach.
+                            _dragging,
+                            t.focus,
+                            fill: look.backgroundColor,
+                            foreground: look.foregroundColor,
+                            side: comicBorderSide(
+                              t,
+                              look,
+                              t.colors.darkModeLine,
+                              2,
+                            ),
+                            shape: shape,
+                            thumb: t.shapes.full,
                           ),
-                          shape: shape,
-                          thumb: t.shapes.full,
                         ),
                       ),
-                    ),
-                    // The thumb grabs: a region over it, where _SliderInk
-                    // puts it.
-                    Positioned(
-                      left: _thumbX(width, context) - 12,
-                      width: 24,
-                      top: 0,
-                      bottom: 0,
-                      child: MouseRegion(cursor: _cursor(thumb: true)),
-                    ),
-                  ],
+                      // The thumb grabs: a region over it, where _SliderInk
+                      // puts it.
+                      Positioned(
+                        left: _thumbX(width, context) - 12,
+                        width: 24,
+                        top: 0,
+                        bottom: 0,
+                        child: MouseRegion(cursor: _cursor(thumb: true)),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

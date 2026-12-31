@@ -1394,6 +1394,15 @@ abstract class StudioKit {
     required Widget child,
   }) => null;
 
+  /// [child], a row of a list with nowhere to carry it, with a menu of
+  /// [choices] that opens as it is held, where a system has one.
+  Widget heldInList(
+    BuildContext context, {
+    required String label,
+    required List<StudioChoice<VoidCallback>> choices,
+    required Widget child,
+  }) => child;
+
   /// A stage as the place to let go of a task, which is [over] it. A [shut] one
   /// takes nothing.
   Widget dropPlace(

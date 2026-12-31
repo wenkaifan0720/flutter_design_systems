@@ -56,16 +56,26 @@ For a coding agent there is a [skill](https://pub.dev/packages/skills), instruct
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';
 
-void main() => runApp(
-  const HyperApp(
-    home: Column(
-      children: [
-        HyperAppBar(title: Text('Books')),
-        HyperListGroup(children: [HyperListTile(title: Text('Middlemarch'))]),
-      ],
-    ),
-  ),
-);
+void main() => runApp(const HyperApp(home: BooksPage()));
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    spacing: 16,
+    children: [
+      const HyperAppBar(title: Text('Books')),
+      const HyperListGroup(
+        children: [HyperListTile(title: Text('Middlemarch'))],
+      ),
+      HyperButton.primary(
+        onPressed: () => showHyperToast(context, const Text('Added')),
+        child: const Text('Add a book'),
+      ),
+    ],
+  );
+}
 ```
 
 `HyperApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your `MaterialApp`:

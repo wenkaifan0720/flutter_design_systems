@@ -71,7 +71,7 @@ class SpectrumReorderableList<T extends Object> extends StatelessWidget {
 
   /// Its style, over [SpectrumThemeData.reorderableListStyle].
   /// `backgroundColor`, the border, `borderRadius` and `shadows` are for the
-  /// row that is moved and for the handles.
+  /// row that is moved, `iconColor` and `iconSize` for the handles.
   final SpectrumStyle? style;
 
   @override
@@ -121,8 +121,9 @@ class SpectrumReorderableList<T extends Object> extends StatelessWidget {
             child: Row(
               children: [
                 reorder.buildHandle(
-                  (context, states, _) =>
-                      _handle(SpectrumPart(context, layers, states)),
+                  (context, states, _) => _handle(
+                    SpectrumPart(context, [spectrumInnerStyle(layers)], states),
+                  ),
                 ),
                 // A finger's handle has room behind its grip already.
                 SizedBox(width: part.isMedium ? 4 : 0),

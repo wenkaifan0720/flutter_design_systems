@@ -3,10 +3,9 @@
 // the field's value does: the card's inset plus an option's leading air is
 // the field's text inset (shadcn's Select: trigger 12, content 4 + item 8),
 // the check at the trailing end. Read at 390 and 1440, standard and compact:
-// the combobox's hint, its typed words, with and without a glyph; the tag
-// input's (its suggestions open on its box, ui_core 0e25289dfd), alone on
-// its hint, which stands where the first tag's words will, and on its first
-// tag's words.
+// the combobox's hint, its typed words, with and without a glyph; the
+// multi-select's, whose hint stands where a text field's does and whose
+// options stay on that line when it has a tag.
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -125,10 +124,19 @@ void main() {
         }
       }, tags: tier);
 
-      testWidgets('$at: a tag input lists its options on its tags\' words', (
+      testWidgets('$at: a multi-select lists its options on its hint\'s line', (
         tester,
       ) async {
-        // Empty, its hint stands where the first tag's words will.
+        await _pump(
+          tester,
+          width,
+          density,
+          const MinimalTextField(hintText: _hint),
+        );
+        final field = tester.getTopLeft(find.text(_hint)).dx;
+        await tester.pumpWidget(const SizedBox());
+
+        // Empty, its hint stands where a text field's does.
         await _pump(
           tester,
           width,
@@ -141,15 +149,16 @@ void main() {
           ),
         );
         final hint = tester.getTopLeft(find.text(_hint)).dx;
-        await _expectOn(tester, hint, 'tag input, empty');
+        expect(hint, closeTo(field, 0.5), reason: 'the hint');
+        await _expectOn(tester, hint, 'multi-select, empty');
         expect(
           tester.getTopLeft(find.byType(EditableText)).dx,
           closeTo(hint, 0.5),
-          reason: 'tag input: the typed words',
+          reason: 'multi-select: the typed words',
         );
         await tester.pumpWidget(const SizedBox());
 
-        // With a tag, the options meet its words.
+        // With a tag, the options stay on that line.
         await _pump(
           tester,
           width,
@@ -161,9 +170,7 @@ void main() {
             hintText: _hint,
           ),
         );
-        final tag = tester.getTopLeft(find.text('Lisbon').first).dx;
-        expect(tag, closeTo(hint, 0.5), reason: "the tag's words");
-        await _expectOn(tester, tag, 'tag input, one tag');
+        await _expectOn(tester, hint, 'multi-select, one tag');
       }, tags: tier);
     }
   }

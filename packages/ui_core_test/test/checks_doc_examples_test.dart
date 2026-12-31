@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/action_sheet.dart';
 import 'package:ui_core_test/avatar_group.dart';
 import 'package:ui_core_test/drawn.dart';
+import 'package:ui_core_test/escape.dart';
 import 'package:ui_core_test/even_gaps.dart';
 import 'package:ui_core_test/field_height.dart';
 import 'package:ui_core_test/field_line.dart';
@@ -19,23 +20,32 @@ import 'package:ui_core_test/guidelines.dart';
 import 'package:ui_core_test/hint.dart';
 import 'package:ui_core_test/key_signs.dart';
 import 'package:ui_core_test/large_parts.dart';
+import 'package:ui_core_test/menu_tab.dart';
 import 'package:ui_core_test/message_in_view.dart';
+import 'package:ui_core_test/month_swipe.dart';
 import 'package:ui_core_test/named_date_ranges.dart';
+import 'package:ui_core_test/no_english_left.dart';
 import 'package:ui_core_test/page_keyboard.dart';
+import 'package:ui_core_test/page_keys.dart';
 import 'package:ui_core_test/page_time.dart';
 import 'package:ui_core_test/panel_theme.dart';
 import 'package:ui_core_test/round_ends.dart';
+import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/select_beside_combobox.dart';
 import 'package:ui_core_test/select_keys.dart';
 import 'package:ui_core_test/shader_pixels.dart';
 import 'package:ui_core_test/sheet.dart';
+import 'package:ui_core_test/slider_keys.dart';
 import 'package:ui_core_test/small_parts.dart';
 import 'package:ui_core_test/states_read.dart';
 import 'package:ui_core_test/status_bar.dart';
 import 'package:ui_core_test/swipe_back.dart';
+import 'package:ui_core_test/switch_drag.dart';
 import 'package:ui_core_test/text_actions.dart';
 import 'package:ui_core_test/toast.dart';
+import 'package:ui_core_test/toolbar_keys.dart';
 import 'package:ui_core_test/tooltip.dart';
+import 'package:ui_core_test/typed_letters.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:ui_core_test/whole_numbers.dart';
 import 'package:ui_core/ui_core.dart';
@@ -1107,6 +1117,259 @@ void _selectKeys() {
   );
 }
 
+/// The escape library's example.
+void _escape() {
+  testEscapeCloses(
+    app: (home) => PlannerApp(home: home),
+    parts: {
+      'a select': () => PlannerSelect(
+        options: const ['Hall', 'Garden'],
+        value: 'Hall',
+        onChanged: (_) {},
+      ),
+      'a time field': () => PlannerTimeField(
+        value: const PlannerTime(hour: 9, minute: 30),
+        onChanged: (_) {},
+      ),
+    },
+  );
+  testFieldOpensAgain(
+    app: (home) => PlannerApp(home: home),
+    fields: {
+      'a combobox': () => PlannerCombobox(
+        options: const ['Hall', 'Garden'],
+        onSelected: (_) {},
+      ),
+    },
+  );
+}
+
+/// A button with a menu.
+class PlannerMenu extends StatelessWidget {
+  /// A menu.
+  const PlannerMenu({super.key, required this.label, required this.items});
+
+  /// The button's name.
+  final String label;
+
+  /// The items, each with what it does.
+  final List<(String, VoidCallback)> items;
+
+  @override
+  Widget build(BuildContext context) => Text(label);
+}
+
+/// The typed_letters library's example.
+void _typedLetters() {
+  testTypedLetters(
+    app: (home) => PlannerApp(home: home),
+    menu: (items, onChosen) => PlannerMenu(
+      label: 'Sort',
+      items: [for (final item in items) (item, () => onChosen(item))],
+    ),
+  );
+}
+
+/// A slider.
+class PlannerSlider extends StatelessWidget {
+  /// A slider.
+  const PlannerSlider({
+    super.key,
+    required this.value,
+    required this.max,
+    required this.divisions,
+    required this.onChanged,
+  });
+
+  /// The value.
+  final double value;
+
+  /// The largest value.
+  final double max;
+
+  /// How many steps it has.
+  final int divisions;
+
+  /// Told of a new value.
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Text('$value of $max');
+}
+
+/// The slider_keys library's example.
+void _sliderKeys() {
+  testSliderKeys(
+    app: (home) => PlannerApp(home: home),
+    slider: (value, onChanged) => PlannerSlider(
+      value: value,
+      max: 100,
+      divisions: 20,
+      onChanged: onChanged,
+    ),
+  );
+}
+
+/// A list whose rows can be moved.
+class PlannerReorderableList extends StatelessWidget {
+  /// A list.
+  const PlannerReorderableList({
+    super.key,
+    required this.items,
+    required this.onReorder,
+  });
+
+  /// The rows.
+  final List<String> items;
+
+  /// Told of a moved row.
+  final void Function(int from, int to) onReorder;
+
+  @override
+  Widget build(BuildContext context) =>
+      Column(children: [for (final item in items) Text(item)]);
+}
+
+/// The row_actions library's example.
+void _rowMoves() {
+  testRowMoves(
+    app: (home) => PlannerApp(home: home),
+    list: (items, onReorder) =>
+        PlannerReorderableList(items: items, onReorder: onReorder),
+  );
+}
+
+/// The menu_tab library's example.
+void _menuTab() {
+  testTabLeavesMenu(
+    app: (home) => PlannerApp(home: home),
+    menus: {
+      'a menu': () =>
+          PlannerMenu(label: 'Sort', items: [('Name', () {}), ('Date', () {})]),
+    },
+  );
+}
+
+/// The page_keys library's example.
+void _pageKeys() {
+  testPageKeys(
+    app: (home) => PlannerApp(home: home),
+    page: (content) => PlannerPage(body: content),
+  );
+}
+
+/// The switch_drag library's example.
+void _switchDrag() {
+  testSwitchDrag(
+    app: (home) => PlannerApp(home: home),
+    control: (value, onChanged) =>
+        PlannerSwitch(value: value, onChanged: onChanged),
+  );
+  testSwitchRowDrag(
+    app: (home) => PlannerApp(home: home),
+    row: (value, onChanged) =>
+        PlannerSwitchRow(value: value, onChanged: onChanged),
+  );
+}
+
+/// A row that is a switch.
+class PlannerSwitchRow extends StatelessWidget {
+  /// A row that is on or off.
+  const PlannerSwitchRow({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  /// Whether it is on.
+  final bool value;
+
+  /// Told of its new value.
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox(height: 20);
+}
+
+/// The month_swipe library's example.
+void _monthSwipe() {
+  testMonthSwipe(
+    app: (home) => PlannerApp(home: home),
+    calendar: () =>
+        PlannerCalendar(value: DateTime(2026, 5, 6), onChanged: (_) {}),
+  );
+}
+
+/// A calendar.
+class PlannerCalendar extends StatelessWidget {
+  /// A calendar.
+  const PlannerCalendar({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  /// The selected day.
+  final DateTime value;
+
+  /// Called with the day the user selects.
+  final ValueChanged<DateTime> onChanged;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
+
+/// The toolbar_keys library's example.
+void _toolbarKeys() {
+  testToolbarKeys(
+    app: (home) => PlannerApp(home: home),
+    toolbar: (children) => PlannerToolbar(children: children),
+    button: (label, onPressed) =>
+        PlannerButton(onPressed: onPressed, child: Text(label)),
+    controls: const {'a search field': PlannerSearchField()},
+  );
+}
+
+/// A row of controls.
+class PlannerToolbar extends StatelessWidget {
+  /// A toolbar.
+  const PlannerToolbar({super.key, required this.children});
+
+  /// Its controls.
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Row(children: children);
+}
+
+/// A button.
+class PlannerButton extends StatelessWidget {
+  /// A button.
+  const PlannerButton({
+    super.key,
+    required this.onPressed,
+    required this.child,
+  });
+
+  /// Called on a press.
+  final VoidCallback onPressed;
+
+  /// Its label.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+/// A field for a search.
+class PlannerSearchField extends StatelessWidget {
+  /// A search field.
+  const PlannerSearchField({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
+
 /// A step of a [PlannerBreadcrumb].
 class PlannerCrumb {
   /// A step.
@@ -1419,7 +1682,7 @@ class PlannerSwitch extends StatelessWidget {
   final bool value;
 
   /// Told of its new value.
-  final ValueChanged<bool> onChanged;
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) => const SizedBox.square(dimension: 20);
@@ -1557,6 +1820,34 @@ class PlannerTextField extends StatelessWidget {
   );
 }
 
+/// The no English library's example.
+void _noEnglish() {
+  testNoEnglishLeft(
+    library: 'lib',
+    app: (locale, child) => PlannerApp(locale: locale, home: child),
+    parts: {
+      'text field': () => const PlannerTextField(),
+      'select': () =>
+          PlannerSelect(options: const ['Rom', 'Oslo'], onChanged: (_) {}),
+    },
+  );
+}
+
+/// A design system's own texts.
+const plannerTexts = {
+  'de': {'week': 'Woche {week}'},
+};
+
+/// [testTextsTranslated]'s example.
+void _translated() {
+  testTextsTranslated(
+    source: 'lib/src/localizations.dart',
+    english: {'PlannerLocalizationsEn'},
+    translated: {'_PlannerLocalizationsTranslated'},
+    texts: plannerTexts,
+  );
+}
+
 /// The hint library's example.
 void _hint() {
   testHint(
@@ -1663,6 +1954,15 @@ void main() {
     expect(_menuSheet, isNotNull);
     expect(_selectBesideCombobox, isNotNull);
     expect(_selectKeys, isNotNull);
+    expect(_escape, isNotNull);
+    expect(_typedLetters, isNotNull);
+    expect(_sliderKeys, isNotNull);
+    expect(_rowMoves, isNotNull);
+    expect(_menuTab, isNotNull);
+    expect(_pageKeys, isNotNull);
+    expect(_monthSwipe, isNotNull);
+    expect(_switchDrag, isNotNull);
+    expect(_toolbarKeys, isNotNull);
     expect(_evenGaps, isNotNull);
     expect(_wholeNumbers, isNotNull);
     expect(_fieldHeight, isNotNull);
@@ -1672,6 +1972,8 @@ void main() {
     expect(_statesRead, isNotNull);
     expect(_panelTheme, isNotNull);
     expect(_toast, isNotNull);
+    expect(_noEnglish, isNotNull);
+    expect(_translated, isNotNull);
     expect(_hint, isNotNull);
     expect(_tooltip, isNotNull);
     expect(_keySigns, isNotNull);

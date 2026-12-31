@@ -705,8 +705,16 @@ class _KeycapTagInputState<T extends Object> extends State<KeycapTagInput<T>> {
             shadows: sized.shadows,
           ),
           fieldBuilder: (context, field) => Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: KeycapSpacing.tight,
+            // Without tags the text starts where a text field's does.
+            padding: EdgeInsets.symmetric(
+              horizontal: widget.values.isEmpty
+                  ? math.max(
+                      0,
+                      KeycapSpacing.medium +
+                          theme.density.paddingDelta / 2 -
+                          KeycapSpacing.small,
+                    )
+                  : KeycapSpacing.tight,
             ),
             // Whether the suggestions show under it.
             child: Semantics(

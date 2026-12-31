@@ -1,11 +1,11 @@
-/// The texts that Pixel's components have by themselves, in English.
+/// The texts that Pixel's components have by themselves.
 library;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The strings that ui_core's `RawWidgetsLocalizations` doesn't have, in
-/// English. For another language, subclass it and add a
+/// The few texts that Pixel words itself. In another language they are those of
+/// ui_core's `RawWidgetsLocalizations`. For your own, subclass it and add a
 /// `LocalizationsDelegate<PixelLocalizations>` to the app's
 /// `localizationsDelegates`.
 ///
@@ -36,12 +36,17 @@ class PixelLocalizations {
   String get selectAllLabel => 'Select all';
 }
 
-// Pixel's words in another language when the app gives none: ui_core's where
-// it has the word, English where it has none.
+// Pixel's texts in another language when the app gives none: ui_core's.
 class _PixelLocalizationsShared extends PixelLocalizations {
   const _PixelLocalizationsShared(this._shared);
 
   final RawWidgetsLocalizations _shared;
+
+  @override
+  String get playLabel => _shared.playButtonLabel;
+
+  @override
+  String get pauseLabel => _shared.pauseButtonLabel;
 
   @override
   String get selectAllLabel => _shared.selectAllButtonLabel;

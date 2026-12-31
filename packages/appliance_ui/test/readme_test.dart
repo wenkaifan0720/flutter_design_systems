@@ -1,4 +1,4 @@
-// The README's first Dart block is the smallest app: at most 12 lines, it
+// The README's first Dart block is the smallest app: at most 20 lines, it
 // imports appliance_ui alone, calls runApp, mounts the app on ApplianceApp, and it
 // compiles (copied into a file in the package and analyzed).
 import 'dart:io';
@@ -13,7 +13,7 @@ void main() {
       final block = RegExp(r'```dart\n([\s\S]*?)```')
           .firstMatch(readme)!
           .group(1)!;
-      expect(block.trim().split('\n'), hasLength(lessThanOrEqualTo(12)));
+      expect(block.trim().split('\n'), hasLength(lessThanOrEqualTo(20)));
       expect(
         block,
         contains("import 'package:appliance_ui/appliance_ui.dart';"),

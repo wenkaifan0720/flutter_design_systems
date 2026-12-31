@@ -11,6 +11,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'backdrop_blur.dart' show RawPaintsNothing;
 import 'haptics.dart';
 import 'internal/announce.dart';
 import 'internal/option_list.dart' show RawRowReveal;
@@ -269,7 +270,8 @@ class RawBoard<T extends Object> extends StatefulWidget {
     ),
   }) : assert(columnWidth > 0);
 
-  /// The columns, in reading order.
+  /// The columns, in reading order. A new one opens its width and one that goes
+  /// closes it; what is on the screen stays there or glides aside.
   final List<RawBoardColumn<T>> columns;
 
   /// Returns the name of a card, for a screen reader: "Picked up, Order paper, To
@@ -338,11 +340,11 @@ class RawBoard<T extends Object> extends StatefulWidget {
   /// The name for a screen reader; null for none.
   final String? semanticLabel;
 
-  /// The steps in which cards move, for a design on a grid; null moves them
-  /// smoothly.
+  /// The steps in which cards and columns move, for a design on a grid; null
+  /// moves them smoothly.
   final Size? moveStep;
 
-  /// How the cards move to their place.
+  /// How the cards and the columns move to their place.
   final RawMotion motion;
 
   @override
@@ -480,9 +482,74 @@ class _Strip {
   }
 }
 
+// The place of a column in the board: open, on its way to that, or closing behind
+// a column that is gone.
+class _Slot {
+  _Slot(this.id);
+
+  final Object id;
+
+  // How far it was open as the last change of the columns began, and how wide its
+  // column was then; null for a new one, which has its last width from the start.
+  double _from = 0;
+  double? _widthFrom;
+
+  // As laid out: where it begins, how wide its column is, and how much of that
+  // shows.
+  double start = 0, width = 0, shown = 0;
+
+  // The column is gone. Its last picture, if it was drawn, stands in the place
+  // until that is closed: nothing is built for it any more.
+  bool isGone = false;
+  final LayerHandle<OffsetLayer> picture = LayerHandle();
+
+  double openAt(double change) =>
+      math.max(0, _from + ((isGone ? 0 : 1) - _from) * change);
+
+  double widthAt(double change, double to) => switch (_widthFrom) {
+    _ when isGone => width,
+    final from? => from + (to - from) * change,
+    null => to,
+  };
+
+  // Begins a change of the columns, the place [open] so far; null for a new one.
+  void begin(double? open) {
+    _from = open ?? 0;
+    _widthFrom = open == null ? null : width;
+  }
+
+  // Open whole, in the width of all.
+  void settle() {
+    _from = 1;
+    _widthFrom = null;
+  }
+
+  void leave(_RenderColumn? column) {
+    isGone = true;
+    picture.layer = column?.picture;
+  }
+
+  void comeBack() {
+    isGone = false;
+    picture.layer = null;
+  }
+
+  void dispose() => picture.layer = null;
+}
+
 class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     with TickerProviderStateMixin {
   final Map<Object, _Strip> _strips = {};
+  // The columns' places in reading order, those that close too.
+  List<_Slot> _slots = [];
+  // From 0 to 1 as the places open and close after the columns changed.
+  late final AnimationController _change = AnimationController.unbounded(
+    vsync: this,
+    value: 1,
+  )..addListener(_columnsMoved);
+  // The place that stays where it is on the screen meanwhile, and where it began.
+  _Slot? _anchor;
+  double _anchorFrom = 0;
   final Map<Object, FocusNode> _nodes = {};
   final OverlayPortalController _overlay = OverlayPortalController();
   ScrollController? _ownController;
@@ -575,8 +642,152 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
   }
 
   @override
+  void initState() {
+    super.initState();
+    _slots = [for (final column in widget.columns) _Slot(column.id)..settle()];
+  }
+
+  // Opens a place for each new column, and closes those of the columns that are
+  // gone.
+  void _arrange() {
+    final ids = [for (final column in widget.columns) column.id];
+    final here = {
+      for (final slot in _slots)
+        if (!slot.isGone) slot.id,
+    };
+    if (listEquals(ids, [
+      for (final slot in _slots)
+        if (!slot.isGone) slot.id,
+    ])) {
+      return;
+    }
+    final glides =
+        // In another order they are there at once, and other columns altogether
+        // are another board.
+        !setEquals(ids.toSet(), here) &&
+        ids.any(here.contains) &&
+        _width > 0 &&
+        widget.motion is! RawNoMotion &&
+        RawMotionScope.of(context) == RawMotionMode.full &&
+        TickerMode.valuesOf(context).enabled;
+    final anchor = glides ? _looksAt() : null;
+    final known = {for (final slot in _slots) slot.id: slot};
+    final open = {
+      for (final slot in _slots) slot.id: slot.openAt(_change.value),
+    };
+    // A place that closes stands behind the one it stood behind.
+    final closing = <Object?, List<_Slot>>{};
+    Object? last;
+    for (final slot in _slots) {
+      if (ids.contains(slot.id)) {
+        last = slot.id;
+        continue;
+      }
+      if (!glides) {
+        slot.dispose();
+        continue;
+      }
+      if (!slot.isGone) {
+        slot.leave(switch (_strips[slot.id]?.box.currentContext
+            ?.findRenderObject()) {
+          final _RenderColumn column => column,
+          _ => null,
+        });
+      }
+      (closing[last] ??= []).add(slot);
+    }
+    final slots = <_Slot>[...?closing[null]];
+    for (final id in ids) {
+      final old = known[id];
+      if (old != null && old.isGone) old.comeBack();
+      slots
+        ..add(old ?? _Slot(id))
+        ..addAll(closing[id] ?? const []);
+    }
+    for (final slot in slots) {
+      glides ? slot.begin(open[slot.id]) : slot.settle();
+    }
+    _slots = slots;
+    _anchor = anchor;
+    _anchorFrom = anchor?.start ?? 0;
+    if (!glides) {
+      _change.value = 1;
+      return;
+    }
+    _change.value = 0;
+    widget.motion.drive(_change, 1).whenComplete(() {
+      if (mounted) setState(_settleColumns);
+    });
+  }
+
+  // The column one looks at: the one with the focus, else the first that shows
+  // whole. Null at the start of a wide board, where a new first column comes into
+  // view.
+  _Slot? _looksAt() {
+    if (!_across.hasClients) return null;
+    final position = _across.position;
+    if (!position.hasPixels || !position.hasContentDimensions) return null;
+    if (!_stops && position.pixels <= position.minScrollExtent + 0.5) {
+      return null;
+    }
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final from =
+        position.pixels - (rtl ? widget.padding.right : widget.padding.left);
+    final focused = _nodes.entries
+        .where((entry) => entry.value.hasFocus)
+        .map((entry) => entry.key)
+        .firstOrNull;
+    if (focused != null) {
+      for (final slot in _slots) {
+        if (_strips[slot.id]?.items.containsKey(focused) ?? false) {
+          final sees =
+              slot.start + slot.width > from &&
+              slot.start < from + position.viewportDimension;
+          if (sees) return slot;
+        }
+      }
+    }
+    final slack = _stops ? _width / 2 : 0.5;
+    for (final slot in _slots) {
+      if (slot.start >= from - slack) return slot;
+    }
+    return _slots.lastOrNull;
+  }
+
+  void _settleColumns() {
+    for (final slot in _slots) {
+      slot.isGone ? slot.dispose() : slot.settle();
+    }
+    _slots = [
+      for (final slot in _slots)
+        if (!slot.isGone) slot,
+    ];
+    // Where the board stops at each column, a hand may have let go of it between
+    // two of them.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _change.isAnimating) return;
+      final anchor = _anchor;
+      _anchor = null;
+      if (_across.hasClients && anchor != null && anchor.start != _anchorFrom) {
+        // Moved as it was laid out, which saves no place to come back to.
+        _across.position.didEndScroll();
+      }
+      if (!_stops || _follows || !_across.hasClients) return;
+      if (_across.position.isScrollingNotifier.value) return;
+      final step = _width + widget.columnSpacing;
+      if (step > 0) _showColumn((_across.position.pixels / step).round());
+    });
+  }
+
+  // The columns glide under a card that a pointer holds.
+  void _columnsMoved() {
+    if (_follows) _follow();
+  }
+
+  @override
   void didUpdateWidget(RawBoard<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _arrange();
     List<Object> keys(RawBoard<T> board) => [
       for (final column in board.columns) ...[
         column.id,
@@ -620,6 +831,10 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     _lift.dispose();
     _landing.dispose();
     _flying.dispose();
+    _change.dispose();
+    for (final slot in _slots) {
+      slot.dispose();
+    }
     _ownController?.dispose();
     for (final strip in _strips.values) {
       strip.reveal.dispose();
@@ -881,7 +1096,12 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     final at = held.pointer;
     RawBoardColumn<T>? nearest;
     var least = double.infinity;
+    final opening = {
+      for (final slot in _slots)
+        if (slot.shown < slot.width) slot.id,
+    };
     for (final column in widget.columns) {
+      if (opening.contains(column.id)) continue;
       final rect = _Strip.rectOf(_strip(column.id).box);
       if (rect == null) continue;
       final away = at.dx < rect.left
@@ -1563,20 +1783,25 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
       physics: _stops
           ? _ColumnPhysics(
               step: () => _width + widget.columnSpacing,
-              // While a card moves it on, it stops nowhere.
-              rests: () => !_follows,
+              // While a card moves it on, or columns come and go, it stops
+              // nowhere.
+              rests: () => !_follows && !_change.isAnimating,
             )
           : null,
       child: SizedBox(
         height: constraints.maxHeight - widget.padding.vertical,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: _Columns(
+          slots: _slots,
+          change: _change,
+          width: math.max(0, _width),
+          spacing: widget.columnSpacing,
+          step: widget.moveStep?.width,
+          controller: _across,
+          anchor: _anchor,
           children: [
-            for (final (i, column) in columns.indexed) ...[
-              if (i > 0) SizedBox(width: widget.columnSpacing),
-              SizedBox(
+            for (final (i, column) in columns.indexed)
+              _Column(
                 key: _strip(column.id).box,
-                width: math.max(0, _width),
                 // Tab goes through one column, then the next.
                 child: FocusTraversalGroup(
                   policy: ReadingOrderTraversalPolicy(
@@ -1602,7 +1827,6 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
                   ),
                 ),
               ),
-            ],
           ],
         ),
       ),
@@ -1611,6 +1835,224 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
       onNotification: _scrolled,
       child: board,
     );
+  }
+}
+
+// A column. What was last drawn of it can be shown on after it is gone.
+class _Column extends SingleChildRenderObjectWidget {
+  const _Column({super.key, required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderColumn();
+}
+
+class _RenderColumn extends RenderProxyBox implements RawPaintsNothing {
+  @override
+  bool get isRepaintBoundary => true;
+
+  OffsetLayer? get picture => layer as OffsetLayer?;
+}
+
+// The columns beside each other, each in its place of [slots]. The places open and
+// close with [change] as this is laid out: no column is built again for it.
+class _Columns extends MultiChildRenderObjectWidget {
+  const _Columns({
+    required this.slots,
+    required this.change,
+    required this.width,
+    required this.spacing,
+    required this.step,
+    required this.controller,
+    required this.anchor,
+    required super.children,
+  });
+
+  final List<_Slot> slots;
+  final AnimationController change;
+  final double width;
+  final double spacing;
+  final double? step;
+  final ScrollController controller;
+  final _Slot? anchor;
+
+  @override
+  _RenderColumns createRenderObject(BuildContext context) =>
+      _RenderColumns(this, Directionality.of(context));
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderColumns renderObject) =>
+      renderObject.update(this, Directionality.of(context));
+}
+
+class _ColumnParentData extends ContainerBoxParentData<RenderBox> {
+  _Slot? slot;
+}
+
+class _RenderColumns extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _ColumnParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _ColumnParentData>
+    implements RawPaintsNothing {
+  _RenderColumns(this._widget, this._direction);
+
+  _Columns _widget;
+  TextDirection _direction;
+
+  void update(_Columns widget, TextDirection direction) {
+    final last = _widget;
+    _widget = widget;
+    if (!identical(last.slots, widget.slots) ||
+        last.width != widget.width ||
+        last.spacing != widget.spacing ||
+        last.step != widget.step ||
+        direction != _direction) {
+      _direction = direction;
+      markNeedsLayout();
+    }
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _ColumnParentData) {
+      child.parentData = _ColumnParentData();
+    }
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _widget.change.addListener(markNeedsLayout);
+  }
+
+  @override
+  void detach() {
+    _widget.change.removeListener(markNeedsLayout);
+    super.detach();
+  }
+
+  // In whole steps while it moves, where the design is on a grid.
+  double _stepped(double value) => switch (_widget.step) {
+    final step? when step > 0 && _widget.change.isAnimating =>
+      (value / step).roundToDouble() * step,
+    _ => value,
+  };
+
+  @override
+  void performLayout() {
+    final change = _widget.change.value;
+    final height = constraints.maxHeight;
+    final anchor = _widget.anchor;
+    final stood = anchor?.start;
+    var child = firstChild;
+    var start = 0.0;
+    for (final slot in _widget.slots) {
+      final width = slot.width = math.max(
+        0,
+        _stepped(slot.widthAt(change, _widget.width)),
+      );
+      final open = slot.openAt(change);
+      slot
+        ..start = _stepped(start)
+        ..shown = math.min(width, _stepped(open * width));
+      start += open * (width + _widget.spacing);
+      if (slot.isGone) continue;
+      final data = child!.parentData! as _ColumnParentData..slot = slot;
+      child.layout(BoxConstraints.tightFor(width: width, height: height));
+      child = data.nextSibling;
+    }
+    final end = _widget.slots.isEmpty
+        ? 0.0
+        : math.max(0.0, _stepped(start - _widget.spacing));
+    size = constraints.constrain(Size(end, height));
+    child = firstChild;
+    while (child != null) {
+      final data = child.parentData! as _ColumnParentData;
+      data.offset = Offset(_leftOf(data.slot!), 0);
+      child = data.nextSibling;
+    }
+    // Before the view asks how far it can scroll, so that nothing is drawn a frame
+    // late.
+    if (anchor != null && stood != null && stood != anchor.start) {
+      final controller = _widget.controller;
+      if (controller.positions.length == 1 && controller.position.hasPixels) {
+        controller.position.correctBy(anchor.start - stood);
+      }
+    }
+  }
+
+  double _leftOf(_Slot slot) => switch (_direction) {
+    TextDirection.ltr => slot.start,
+    TextDirection.rtl => size.width - slot.start - slot.width,
+  };
+
+  // What shows of a place that is not open whole. What a column draws over and
+  // under itself, such as its shadow, is not cut off.
+  Rect? _windowOf(_Slot slot) => slot.shown >= slot.width
+      ? null
+      : Rect.fromLTWH(
+          _direction == TextDirection.ltr
+              ? slot.start
+              : size.width - slot.start - slot.shown,
+          -size.height,
+          slot.shown,
+          size.height * 3,
+        );
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    var child = firstChild;
+    for (final slot in _widget.slots) {
+      final box = slot.isGone ? null : child;
+      if (box != null) {
+        child = (box.parentData! as _ColumnParentData).nextSibling;
+      }
+      if (slot.shown <= 0) continue;
+      final at = Offset(_leftOf(slot), 0);
+      void draw(PaintingContext context, Offset offset) {
+        if (box != null) {
+          context.paintChild(box, offset + at);
+        } else if (slot.picture.layer case final picture?) {
+          picture.offset = offset + at;
+          context.addLayer(picture);
+        }
+      }
+
+      if (_windowOf(slot) case final window?) {
+        context.pushClipRect(needsCompositing, offset, window, draw);
+      } else {
+        draw(context, offset);
+      }
+    }
+  }
+
+  @override
+  bool get alwaysNeedsCompositing => true;
+
+  @override
+  Rect? describeApproximatePaintClip(RenderObject child) =>
+      switch (child.parentData) {
+        _ColumnParentData(:final slot?) => _windowOf(slot),
+        _ => null,
+      };
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    var child = lastChild;
+    while (child != null) {
+      final box = child;
+      final data = box.parentData! as _ColumnParentData;
+      final window = data.slot == null ? null : _windowOf(data.slot!);
+      if (window == null || window.contains(position)) {
+        final hit = result.addWithPaintOffset(
+          offset: data.offset,
+          position: position,
+          hitTest: (result, at) => box.hitTest(result, position: at),
+        );
+        if (hit) return true;
+      }
+      child = data.previousSibling;
+    }
+    return false;
   }
 }
 

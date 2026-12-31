@@ -1,3 +1,37 @@
+## 5.13.0
+
+### Added
+
+- A finger or a mouse can push the knob of a `ComicSwitch` to the other side, also in a `ComicSwitchRow`. Letting go
+  past the middle turns it, and so does a quick push. A tap turns it as before.
+
+### Changed
+
+- All texts of Comic are now in the 30 languages of ui_core, such as "Drop files here", "You are here" and "Average".
+  Some of them were in English in every language. An app needs nothing but `RawWidgetsLocalizations.delegates`, and
+  texts you give yourself still come first. It needs ui_core 3.24.0.
+
+### Fixed
+
+- The text in a `ComicInputGroup` starts where that in a `ComicTextField` does, with every border width and density.
+  It was 2.5 px or more further in.
+- An icon at the start of a `ComicInputGroup` and the text after it are where they are in a `ComicTextField`. They were
+  4 px further out.
+- Page Up and Page Down move a `ComicSlider` by a tenth of its range.
+- In a menu the same letter typed again goes to the next item that starts with it.
+- In a `RawToolbar` of ui_core the keyboard reaches the control after a `ComicSlider` or a `ComicSegmentedButton`: Tab
+  goes on to it. Before, it left the toolbar.
+- A screen reader reads the note of a `ComicRadio` and of a `ComicChoice` as a hint. It read only the label.
+- A disabled action in a `ComicActionSheet` takes the border from the sheet's own style. It took the one from the theme's
+  `sheetStyle`.
+- The list of a `ComicMentions` has the corners of its style. They were always 16.
+- A `ComicThought` with a style keeps its capital letters.
+- `ComicAreaChart` and `ComicBarChart` have a `style`, as `ComicLineChart` has.
+- A `ComicButton` with `isDestructiveAction` takes the theme's `buttonStyle`, as every button with an outline does. It
+  took `filledButtonStyle`.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+
 ## 5.12.0
 
 ### Added

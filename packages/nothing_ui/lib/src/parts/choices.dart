@@ -576,12 +576,24 @@ Widget nothingSwitchFace(
   BuildContext context,
   NothingPart part, {
   required bool value,
-}) {
+  required ValueChanged<bool>? onChanged,
+}) => RawSwitchDrag(
+  value: value,
+  onChanged: onChanged,
+  builder: (context, thumb) => _switchFace(context, part, thumb),
+);
+
+Widget _switchFace(
+  BuildContext context,
+  NothingPart part,
+  RawSwitchThumb thumb,
+) {
+  final value = thumb.isOn;
   final c = part.colors;
   final calm = rawReduceMotionOf(context);
   final knob = part.look.iconColor ?? (value ? c.knobOn : c.knob);
   // Held, the knob grows toward the middle.
-  final held = part.isPressed && !part.isDisabled && !calm;
+  final held = (part.isPressed || thumb.isHeld) && !part.isDisabled && !calm;
   final fill = value ? c.trackOn : c.track;
   return part.surface(
     NothingFace(
@@ -594,11 +606,11 @@ Widget nothingSwitchFace(
       width: 40,
       height: 28,
       child: AnimatedAlign(
-        duration: calm ? Duration.zero : const Duration(milliseconds: 240),
+        duration: calm || thumb.isHeld
+            ? Duration.zero
+            : const Duration(milliseconds: 240),
         curve: nothingEase,
-        alignment: value
-            ? AlignmentDirectional.centerEnd
-            : AlignmentDirectional.centerStart,
+        alignment: AlignmentDirectional(thumb.position * 2 - 1, 0),
         child: Padding(
           padding: const EdgeInsets.all(1),
           child: AnimatedContainer(
@@ -678,7 +690,7 @@ class NothingSwitch extends StatelessWidget {
         return _labelled(
           part,
           label,
-          nothingSwitchFace(context, part, value: value),
+          nothingSwitchFace(context, part, value: value, onChanged: change),
           size: 28,
         );
       },

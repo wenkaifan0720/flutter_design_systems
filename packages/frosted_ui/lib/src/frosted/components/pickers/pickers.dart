@@ -1886,8 +1886,40 @@ class _DateTimeCardState extends State<_DateTimeCard> {
   }
 }
 
-// The room either side of a figure, for its tint.
+// The space on both sides of a figure, for its tint. Half of a slash is in it
+// too.
 const double _segmentRoom = 3;
+
+// The space on both sides of a figure in its target: all have the same, so that
+// two figures are as wide as the least target.
+double _segmentReach(BuildContext context) => math.max(
+  _segmentTint(context),
+  (FrostedBreakpoints.hitTargetOf(context) -
+          _figureWidth(
+            context,
+            RawWidgetsLocalizations.of(context).formatDecimal(10),
+          )) /
+      2,
+);
+
+double _segmentTint(BuildContext context) =>
+    _segmentRoom + _figureWidth(context, '/') / 2;
+
+double _figureWidth(BuildContext context, String text) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: DefaultTextStyle.of(context).style
+          .merge(_figures(context.frostedTheme)),
+    ),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
+}
 
 // A text field's recessed glass round the figures, its frost cleared while
 // the keys hold one of them, and [end] (the calendar button) at its end.
@@ -1913,7 +1945,11 @@ Widget _dateTimeGlass(
       error: error,
       enabled: !states.contains(WidgetState.disabled),
       padding: EdgeInsetsDirectional.only(
-        start: FrostedChromeMetrics.fieldInset - _segmentRoom,
+        // Two figures start where a text field's text does.
+        start: math.max(
+          0,
+          FrostedChromeMetrics.fieldInset - _segmentReach(context),
+        ),
         end: end == null ? FrostedChromeMetrics.fieldInset : FrostedSpacing.s4,
       ).resolve(Directionality.of(context)),
       child: Row(
@@ -1965,46 +2001,32 @@ Widget _dateTimeSegment(BuildContext context, RawDateSegmentDetails segment) {
   final t = context.frostedTheme;
   final focused = segment.states.contains(WidgetState.focused);
   final least = FrostedBreakpoints.hitTargetOf(context);
-  double width(String text) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: DefaultTextStyle.of(context).style.merge(_figures(t)),
-      ),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-    final w = painter.width;
-    painter.dispose();
-    return w;
-  }
-
-  // Room for half the slash drawn on the seam, and the figure's own.
-  final room = math.max(
-    _segmentRoom + width('/') / 2,
-    (least - width(RawWidgetsLocalizations.of(context).formatDecimal(10))) / 2,
-  );
+  final tint = _segmentTint(context);
   return ConstrainedBox(
     constraints: BoxConstraints(minWidth: least, minHeight: least),
     child: Center(
       widthFactor: 1,
       heightFactor: 1,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: focused
-              ? t.colorScheme.accent.withValues(alpha: 0.3)
-              : const Color(0x00000000),
-          borderRadius: BorderRadius.circular(FrostedCorners.r6),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: _segmentReach(context) - tint,
         ),
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: room, vertical: 2),
-          child: Text(
-            segment.text,
-            style: _figures(t).c(
-              segment.isPlaceholder
-                  ? t.colorScheme.textTertiary
-                  : t.colorScheme.textPrimary,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: focused
+                ? t.colorScheme.accent.withValues(alpha: 0.3)
+                : const Color(0x00000000),
+            borderRadius: BorderRadius.circular(FrostedCorners.r6),
+          ),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: tint, vertical: 2),
+            child: Text(
+              segment.text,
+              style: _figures(t).c(
+                segment.isPlaceholder
+                    ? t.colorScheme.textTertiary
+                    : t.colorScheme.textPrimary,
+              ),
             ),
           ),
         ),

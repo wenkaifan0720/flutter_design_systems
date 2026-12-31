@@ -1,0 +1,77 @@
+// Letters typed in a menu, the slider's keys, and what a screen reader can do with a row.
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:ui_core_test/row_actions.dart';
+import 'package:ui_core_test/slider_keys.dart';
+import 'package:ui_core_test/typed_letters.dart';
+
+void main() {
+  Widget app(Widget home) => GlassApp(home: home);
+
+  testTypedLetters(
+    app: app,
+    menu: (items, onChosen) => GlassMenu(
+      semanticLabel: 'Sort files',
+      items: [
+        for (final sort in items)
+          GlassMenuItem(label: sort, onPressed: () => onChosen(sort)),
+      ],
+      child: const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+        child: Text('Sort files'),
+      ),
+    ),
+  );
+
+  testSliderKeys(
+    app: app,
+    slider: (value, onChanged) => GlassSlider(
+      value: value,
+      max: 100,
+      step: 5,
+      ticks: const [
+        GlassSliderTick(0),
+        GlassSliderTick(25),
+        GlassSliderTick(50),
+        GlassSliderTick(75),
+        GlassSliderTick(100),
+      ],
+      semanticLabel: 'Volume',
+      onChanged: onChanged,
+    ),
+  );
+
+  testRowMoves(
+    app: app,
+    list: (items, onReorder) => GlassReorderableSection<String>(
+      items: items,
+      labelOf: (stop) => stop,
+      onReorder: onReorder,
+      itemBuilder: (context, stop, grabber) => GlassListRow(
+        title: Text(stop),
+        subtitle: const Text('Make first'),
+        trailing: grabber,
+        onTap: () {},
+      ),
+    ),
+  );
+
+  testSwipeActions(
+    app: app,
+    row: (title, action, onAction) => GlassSwipeRow(
+      endActions: [
+        GlassSwipeAction(
+          label: action,
+          icon: const SizedBox(width: 20, height: 20),
+          color: const Color(0xFF5856D6),
+          onPressed: onAction,
+        ),
+      ],
+      child: GlassListRow(
+        title: Text(title),
+        subtitle: const Text('Unread'),
+        onTap: () {},
+      ),
+    ),
+  );
+}

@@ -11,6 +11,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
+import 'field_rows.dart';
 import 'opening.dart';
 import 'text_field.dart';
 
@@ -443,8 +444,15 @@ class NothingMenuRow extends StatelessWidget {
     final given = part.look.backgroundColor;
     final rest = NothingPart(context, layers, const {}).look.backgroundColor;
     final mark = given == rest ? null : given;
+    final edge = part.isCompact ? 16.0 : 22.0;
     final room = part.padding(
-      EdgeInsets.symmetric(horizontal: part.isCompact ? 16 : 22, vertical: 8),
+      EdgeInsets.symmetric(
+        // With a tick before it a row is the same in every list.
+        horizontal: chosen == null
+            ? NothingFieldRows.insetOf(context, menu: edge, field: 16)
+            : edge,
+        vertical: 8,
+      ),
     );
     final aside = EdgeInsets.only(
       left: math.min(inset, room.left),

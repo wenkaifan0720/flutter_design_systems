@@ -120,8 +120,9 @@ mixin ExpressiveValueStart<W extends StatefulWidget> on State<W> {
       final entry = _entryIn(face);
       if (entry == null || !entry.hasSize) return;
       final left = entry.localToGlobal(Offset.zero, ancestor: face).dx;
+      // Right to left, the room for the caret comes before the text.
       final start = Directionality.of(context) == TextDirection.rtl
-          ? face.size.width - left - entry.size.width
+          ? face.size.width - left - entry.size.width + entry.cursorWidth + 1
           : left;
       if ((start - (valueStart ?? -1)).abs() > 0.01) {
         setState(() => valueStart = start);

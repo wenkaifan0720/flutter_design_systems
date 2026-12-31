@@ -170,32 +170,31 @@ class ClayEntryText extends StatelessWidget {
     final words = theme.textTheme.body
         .merge(textStyle)
         .copyWith(color: enabled ? c.text : c.textDisabled);
-    return RawCapCenter(
-      capHeightFactor: ClayTheme.of(context).capHeightFactor,
-      child: RawTextEntryBox(
-        minHeight: minHeight ?? clayGrownHeight(context, theme.controlHeight),
-        controller: controller,
-        hint: switch (hint ?? (hintText == null ? null : Text(hintText!))) {
-          final shown? => claySlot(
-            shown,
-            words.copyWith(color: enabled ? c.textSecondary : c.textDisabled),
-            (w, s) => Text(
-              w,
+    // One node for its name and its text, as high as the field and not as its
+    // line; never spread onto what holds it (a list's header below).
+    return _merged(
+      RawCapCenter(
+        capHeightFactor: ClayTheme.of(context).capHeightFactor,
+        child: RawTextEntryBox(
+          minHeight: minHeight ?? clayGrownHeight(context, theme.controlHeight),
+          controller: controller,
+          hint: switch (hint ?? (hintText == null ? null : Text(hintText!))) {
+            final shown? => claySlot(
+              shown,
+              words.copyWith(color: enabled ? c.textSecondary : c.textDisabled),
+              (w, s) => Text(
+                w,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: textAlign,
+                style: s,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              textAlign: textAlign,
-              style: s,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          null => null,
-        },
-        // One node, the field's own size, as the text field's: its name
-        // and its text together, never spread onto what holds it (a list's
-        // header below).
-        child: _merged(
-          Semantics(
+            null => null,
+          },
+          child: Semantics(
             label: semanticLabel,
             hint: hintText ?? clayTextOf(hint),
             child: RawTextField(

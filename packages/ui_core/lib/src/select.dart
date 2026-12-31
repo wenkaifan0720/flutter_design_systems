@@ -17,6 +17,7 @@ import 'menu_row.dart';
 import 'motion.dart' show RawMotion;
 import 'open_request.dart';
 import 'pressable.dart' show RawButton;
+import 'type_to_find.dart' show RawTypedLetters;
 
 /// What [RawSelect.fieldBuilder] gets to draw the field.
 ///
@@ -575,6 +576,7 @@ class _RawSelectState<T extends Object> extends State<RawSelect<T>> {
     useRootOverlay: p.useRootOverlay,
     consumeOutsideTaps: p.consumeOutsideTaps,
     semanticLabel: widget.semanticLabel,
+    tabCloses: true,
     onOpenChangeRequested: widget.onOpenChangeRequested,
     anchorBuilder: (context, anchor) => _field(
       context,
@@ -727,13 +729,9 @@ class _RawSelectList<T extends Object> extends StatefulWidget {
   State<_RawSelectList<T>> createState() => _RawSelectListState<T>();
 }
 
-// Typed letters go to the next option an option's words start with, round
-// past the end, so the same letter steps through the options it starts;
-// letters typed in a run (each within [_run] of the last) spell the start.
 class _RawSelectListState<T extends Object> extends State<_RawSelectList<T>> {
   final List<FocusNode> _nodes = [];
-  String _typed = '';
-  Timer? _pause;
+  final RawTypedLetters _letters = RawTypedLetters();
   // The option that takes the focus as the list mounts: in a list the
   // pointer opened, none (its surface keeps the keys, no option lit) or, as
   // its open place, the chosen one (lit as the pointer's).
@@ -774,8 +772,6 @@ class _RawSelectListState<T extends Object> extends State<_RawSelectList<T>> {
   // Where the popover's own keys go (no row lit), while this list holds
   // them.
   ValueNotifier<FocusOnKeyEventCallback?>? _onKey;
-
-  static const Duration _run = Duration(milliseconds: 700);
 
   // Where the keys start: the chosen option, else the first enabled one
   // going down ([step] 1), the last going up.
@@ -824,7 +820,7 @@ class _RawSelectListState<T extends Object> extends State<_RawSelectList<T>> {
   @override
   void dispose() {
     _release();
-    _pause?.cancel();
+    _letters.dispose();
     for (final n in _nodes) {
       n.dispose();
     }
@@ -876,37 +872,6 @@ class _RawSelectListState<T extends Object> extends State<_RawSelectList<T>> {
     return null;
   }
 
-  // The letter a key types, lower case; null for a key that types none (a
-  // space presses the option) or one held with Ctrl, Alt or Cmd.
-  static String? _letter(KeyEvent event) {
-    final c = event.character;
-    if (c == null || c.trim().isEmpty || c.codeUnitAt(0) < 0x20) return null;
-    final keys = HardwareKeyboard.instance;
-    if (keys.isControlPressed || keys.isAltPressed || keys.isMetaPressed) {
-      return null;
-    }
-    return c.toLowerCase();
-  }
-
-  // The option [typed] goes to from [from]: the next one it starts, the same
-  // letter again stepping on rather than spelling.
-  int? _typedTo(String typed, int from) {
-    final options = widget.options;
-    final n = options.length;
-    final letter = typed[typed.length - 1];
-    final query = typed.split('').every((c) => c == letter) ? letter : typed;
-    final start = from < 0 ? 0 : from + (query.length == 1 ? 1 : 0);
-    for (var k = 0; k < n; k++) {
-      final i = (start + k) % n;
-      final option = options[i];
-      if (widget.isEnabled(option) &&
-          widget.labelOf(option).toLowerCase().startsWith(query)) {
-        return i;
-      }
-    }
-    return null;
-  }
-
   // The pointer left the list, with the chosen option as the open place:
   // the place goes back to it, lit as the pointer's (the keys, moved last,
   // keep theirs).
@@ -946,17 +911,12 @@ class _RawSelectListState<T extends Object> extends State<_RawSelectList<T>> {
     } else if (key == LogicalKeyboardKey.end) {
       to = _next(n, -1);
     } else {
-      final letter = _letter(event);
+      final letter = RawTypedLetters.letterOf(event);
       if (letter == null) return KeyEventResult.ignored;
-      _typed += letter;
-      _pause?.cancel();
-      _pause = Timer(_run, () => _typed = '');
-      to = _typedTo(_typed, from);
-      // A run that spells nothing starts over from this letter.
-      if (to == null && _typed.length > 1) {
-        _typed = letter;
-        to = _typedTo(letter, from);
-      }
+      to = _letters.next(letter, [
+        for (final option in options)
+          widget.isEnabled(option) ? widget.labelOf(option) : null,
+      ], from);
     }
     if (to != null && to != from) _focus(to, from);
     return KeyEventResult.handled;

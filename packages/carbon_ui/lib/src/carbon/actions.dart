@@ -707,9 +707,10 @@ class CarbonKbd extends StatelessWidget {
 /// A bar of icon buttons and buttons that work on the same thing, such as a
 /// table.
 ///
-/// It is one Tab stop; the arrow keys move between the buttons. When they don't
-/// fit, it scrolls; with an [Expanded] or a [Spacer] among [children] it keeps
-/// to its width.
+/// It is one Tab stop; the arrow keys move between the buttons. From a search
+/// field or a slider in it, Tab goes on to the next control. When the buttons
+/// don't fit, it scrolls; with an [Expanded] or a [Spacer] among [children] it
+/// keeps to its width.
 ///
 /// ```dart
 /// CarbonToolbar(semanticLabel: 'Table actions', children: [CarbonIconButton(icon: const CarbonIcon(CarbonIcons.download), semanticLabel: 'Download', onPressed: download)])

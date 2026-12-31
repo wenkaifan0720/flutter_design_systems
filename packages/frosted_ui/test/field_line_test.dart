@@ -179,6 +179,9 @@ void main() {
         onChanged: (_) {},
       ),
     },
+    // A single figure stands in the middle of a part as wide as two figures, on
+    // a phone as wide as a finger.
+    ownStart: {'date and time field'},
   );
   // A search field is as high under a pointer as under a finger, 40.
   // Its fields have their names over them, so the button is measured against the well.

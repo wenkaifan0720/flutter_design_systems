@@ -105,9 +105,15 @@ void main() {
     expect(await pl(22), startsWith('22 osoby: '));
   });
 
-  testWidgets('a locale with no words of its own gets English', (tester) async {
+  testWidgets('without the app\'s words Polish has the names alone', (
+    tester,
+  ) async {
+    expect(await _heard(tester, 2, locale: const Locale('pl')), 'p1, p2');
+  });
+
+  testWidgets('a language Terminal doesn\'t have gets English', (tester) async {
     expect(
-      await _heard(tester, 2, locale: const Locale('pl')),
+      await _heard(tester, 2, locale: const Locale('sw')),
       '2 people: p1, p2',
     );
   });

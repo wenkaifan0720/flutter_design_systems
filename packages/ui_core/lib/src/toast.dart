@@ -421,7 +421,19 @@ class _ToastRecord {
 }
 
 class _JumpToToastIntent extends Intent {
-  const _JumpToToastIntent();
+  const _JumpToToastIntent(this.toaster);
+
+  // A toaster in another has the key first; it leaves it to the other one
+  // while it has no toast.
+  final RawToasterState toaster;
+}
+
+class _JumpToToast extends Action<_JumpToToastIntent> {
+  @override
+  bool isEnabled(_JumpToToastIntent intent) => intent.toaster._canJump;
+
+  @override
+  Object? invoke(_JumpToToastIntent intent) => intent.toaster._jump();
 }
 
 /// Shows and closes the toasts of a [RawToaster].
@@ -804,7 +816,11 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
     }
   }
 
-  Object? _jump(_JumpToToastIntent intent) {
+  bool get _canJump =>
+      (_cycle.currentState?.cycles ?? false) ||
+      !_aside && _shown.any((r) => !r.exiting);
+
+  Object? _jump() {
     // With other panes about (a shell's), F6 cycles through them all.
     final cycle = _cycle.currentState;
     if (cycle != null && cycle.cycles) {
@@ -946,9 +962,12 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
               ),
           ],
         );
+    // Without toasts it is no node. One of no size, which gets its first toast
+    // while a menu or a dialog silences the page, would keep that size and stay
+    // silent after it.
     stack = Semantics(
-      container: true,
-      explicitChildNodes: true,
+      container: _shown.isNotEmpty,
+      explicitChildNodes: _shown.isNotEmpty,
       label: _shown.isEmpty
           ? null
           : widget.regionLabel ??
@@ -978,16 +997,12 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
     final shortcut = widget.focusShortcut;
     if (shortcut != null) {
       app = Shortcuts(
-        shortcuts: {shortcut: const _JumpToToastIntent()},
+        shortcuts: {shortcut: _JumpToToastIntent(this)},
         // The keys alone: no semantics node of its own, which would merge the
         // nodes of what it holds (a heading and the text under it) into one.
         includeSemantics: false,
         child: Actions(
-          actions: {
-            _JumpToToastIntent: CallbackAction<_JumpToToastIntent>(
-              onInvoke: _jump,
-            ),
-          },
+          actions: {_JumpToToastIntent: _JumpToToast()},
           child: app,
         ),
       );

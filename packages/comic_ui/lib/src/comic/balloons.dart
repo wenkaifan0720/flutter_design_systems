@@ -814,8 +814,7 @@ class ComicThought extends StatelessWidget {
   /// Whether it has the small bubbles.
   final bool trail;
 
-  /// Its style, over [ComicComponentThemes.balloonStyle]. With it, the text
-  /// isn't put into capital letters.
+  /// Its style, over [ComicComponentThemes.balloonStyle].
   ///
   /// Doesn't use `shape`, `borderRadius` and `corners`.
   final ComicStyle? style;
@@ -862,9 +861,10 @@ class ComicThought extends StatelessWidget {
               ),
             );
           }
-          final words0 = style == null
-              ? upperCaseFor(said, Localizations.maybeLocaleOf(context))
-              : said;
+          final words0 = upperCaseFor(
+            said,
+            Localizations.maybeLocaleOf(context),
+          );
           final tp = TextPainter(
             text: TextSpan(text: words0, style: text),
             textDirection: Directionality.of(context),
@@ -903,7 +903,7 @@ class ComicThought extends StatelessWidget {
                     child: comicText(
                       words,
                       text,
-                      capitals: style == null,
+                      capitals: true,
                       textAlign: TextAlign.center,
                     ),
                   ),

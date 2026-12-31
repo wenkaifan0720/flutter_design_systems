@@ -1,3 +1,27 @@
+## 5.10.0
+
+### Added
+
+- A finger or a mouse can push the pin of a `PolariscopeSwitch` to the other side. Letting go past the middle turns it,
+  and so does a quick push. A tap turns it as before.
+
+### Changed
+
+- In a browser the soft space round the words of a `PolariscopeSlideToConfirm` and a `PolariscopeHoldToConfirm` is drawn
+  faster. It looks the same.
+
+### Fixed
+
+- A widget test in a browser (`flutter test --platform chrome`) of an app with `PolariscopeApp` ends without a pending timer. The
+  app waited for its shader, which never comes in a test.
+- The options in the lists of `PolariscopeSelect`, `PolariscopeCombobox` and `PolariscopeTagInput` start where the text
+  in the field does. They were 2 px further in.
+- A screen reader reads the `semanticsLabel` of a `Text` that you give to a widget. It read the text on the screen.
+- In a `PolariscopeToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it.
+  Before, it left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+
 ## 5.9.0
 
 ### Added

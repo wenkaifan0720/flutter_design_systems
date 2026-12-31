@@ -59,6 +59,7 @@ void _test(StreamlineThemeData Function() theme) {
   testFieldHeight(
     loadFonts: () => loadFontManifest(package: 'streamline_ui'),
     app: (child) => StreamlineApp(theme: theme(), home: child),
+    lists: const {'select', 'combobox', 'tag input'},
     fields: {
       'text field': () => StreamlineTextField(controller: _words('')),
       'text field with a sign': () =>
@@ -127,8 +128,11 @@ void _test(StreamlineThemeData Function() theme) {
       ),
       'time field': () => StreamlineTimeField(value: null, onChanged: (_) {}),
       'time picker': () => StreamlineTimePicker(value: null, onChanged: (_) {}),
-      'tag input': () =>
-          StreamlineTagInput<String>(values: const [], onChanged: (_) {}),
+      'tag input': () => StreamlineTagInput<String>(
+        options: const ['Kitchen'],
+        values: const [],
+        onChanged: (_) {},
+      ),
       'tag input with a tag': () =>
           StreamlineTagInput<String>(values: const ['Hall'], onChanged: (_) {}),
       'multi-select': () => StreamlineMultiSelect<int>(

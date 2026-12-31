@@ -72,7 +72,10 @@ class WePressPlace extends StatefulWidget {
         ?._place;
     if (pressed != null) return pressed;
     final window = MediaQuery.sizeOf(context);
-    final focused = FocusManager.instance.primaryFocus?.rect;
+    final focus = FocusManager.instance.primaryFocus;
+    // What has just left the app has no place.
+    final there = focus?.context?.findRenderObject()?.attached ?? false;
+    final focused = there ? focus!.rect : null;
     if (focused == null || focused.height > window.height / 2) {
       return window.center(Offset.zero);
     }

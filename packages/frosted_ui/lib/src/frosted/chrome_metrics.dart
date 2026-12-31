@@ -1797,10 +1797,10 @@ abstract final class FrostedChromeMetrics {
   static const double search = 44;
 
   /// The padding of a search field at its sides.
-  static const double searchInset = 16;
+  static const double searchInset = 14;
 
   /// The gap between the icon and the text of a search field.
-  static const double searchGap = 10;
+  static const double searchGap = 8;
 
   /// The icon of a search field.
   static const double searchGlyph = 18;

@@ -20,6 +20,7 @@ import 'paint.dart';
 import 'spring_value.dart';
 import 'type_ahead.dart';
 import 'ornaments.dart';
+import 'parts/field_rows.dart';
 import 'plate.dart';
 import 'theme.dart';
 
@@ -824,9 +825,8 @@ class LacquerSelect<T> extends StatefulWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Its style, over [LacquerThemeData.selectStyle].
-  ///
-  /// Doesn't use `backgroundColor` and `foregroundColor`.
+  /// Its style, over [LacquerThemeData.selectStyle]. `foregroundColor` is for
+  /// the chosen option.
   final LacquerStyle? style;
 
   @override
@@ -918,7 +918,10 @@ class _LacquerSelectState<T> extends State<LacquerSelect<T>> {
             final hover =
                 states.contains(WidgetState.hovered) ||
                 states.contains(WidgetState.pressed);
-            final words = !enabled
+            final now = look.at({...states, if (wrong) WidgetState.error});
+            final words = chosen != null && now.foregroundColor != null
+                ? now.foregroundColor
+                : !enabled
                 ? c.textDisabled
                 : chosen == null
                 ? c.textMuted
@@ -939,19 +942,17 @@ class _LacquerSelectState<T> extends State<LacquerSelect<T>> {
                       hover: h,
                       error: wrong,
                       enabled: enabled,
+                      fill: now.backgroundColor,
                       minHeight: height,
                       corners: look.corners,
                       shape: look.shape,
                       borderRadius: look.borderRadius,
-                      side: lacquerStateSide(
-                        look.at({...states, if (wrong) WidgetState.error}),
-                        theme,
-                      ),
+                      side: lacquerStateSide(now, theme),
                       child: Padding(
                         padding:
                             look.padding(Directionality.of(context)) ??
-                            const EdgeInsetsDirectional.only(
-                              start: 14,
+                            EdgeInsetsDirectional.only(
+                              start: 14 + theme.density.paddingDelta / 2,
                               end: 12,
                             ),
                         child: Row(
@@ -1265,11 +1266,12 @@ class LacquerMenuRow extends StatelessWidget {
             ),
           ),
           child: Padding(
-            // The panel's inset (4) and this (10) put a row's words on the
-            // field's words (14 in from its edge).
             padding:
                 layered.padding(Directionality.of(context)) ??
-                const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                EdgeInsets.symmetric(
+                  horizontal: LacquerFieldRows.insetOf(context, menu: 10),
+                  vertical: 8,
+                ),
             child: Row(
               children: [
                 if (leading != null) ...[
@@ -1406,39 +1408,41 @@ class _SelectListState<T> extends State<_SelectList<T>> {
           for (final (i, item) in items.indexed)
             item.enabled ? _nodes[i] : null,
         ],
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (i, item) in items.indexed)
-              MouseRegion(
-                onEnter: item.enabled
-                    ? (_) {
-                        if (_lit != i) setState(() => _lit = i);
-                        _nodes[i].requestFocus();
-                      }
-                    : null,
-                child: RawButton(
-                  onPressed: item.enabled
-                      ? () => widget.onChosen(item.value)
+        child: LacquerFieldRows(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, item) in items.indexed)
+                MouseRegion(
+                  onEnter: item.enabled
+                      ? (_) {
+                          if (_lit != i) setState(() => _lit = i);
+                          _nodes[i].requestFocus();
+                        }
                       : null,
-                  focusNode: _nodes[i],
-                  autofocus: i == _first,
-                  selected: item.value == widget.value,
-                  semanticSelected: item.value == widget.value,
-                  semanticLabel: lacquerTextOf(item.label),
-                  excludeSemantics: lacquerTextOf(item.label) != null,
-                  builder: (context, states, _) => LacquerMenuRow(
-                    label: item.label,
-                    enabled: item.enabled,
-                    chosen: item.value == widget.value,
-                    highlighted:
-                        item.enabled &&
-                        (_lit == i || states.contains(WidgetState.pressed)),
+                  child: RawButton(
+                    onPressed: item.enabled
+                        ? () => widget.onChosen(item.value)
+                        : null,
+                    focusNode: _nodes[i],
+                    autofocus: i == _first,
+                    selected: item.value == widget.value,
+                    semanticSelected: item.value == widget.value,
+                    semanticLabel: lacquerTextOf(item.label),
+                    excludeSemantics: lacquerTextOf(item.label) != null,
+                    builder: (context, states, _) => LacquerMenuRow(
+                      label: item.label,
+                      enabled: item.enabled,
+                      chosen: item.value == widget.value,
+                      highlighted:
+                          item.enabled &&
+                          (_lit == i || states.contains(WidgetState.pressed)),
+                    ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

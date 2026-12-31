@@ -11,7 +11,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 ## Go up to a parent folder
 
-From Drafts, choose Files to return to its parent folder. Open Drafts again to restore the trail.
+You are in Drafts. Choose Files to go up to that folder, then open Drafts again.
 
 ## Shared behaviour
 

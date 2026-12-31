@@ -1,3 +1,35 @@
+## 5.10.0
+
+### Added
+
+- The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
+  don't have to import ui_core for it.
+- A finger or a mouse can push the knob of a `LedgerSwitch` to the other side, also in a `LedgerToggleRow`. Letting go
+  past the middle turns it, and so does a quick push. A tap turns it as before.
+
+### Changed
+
+- All texts of Ledger are now in the 30 languages of ui_core, such as "Pending", "Suggested" and the names of the
+  charts. Some of them were in English in every language. An app needs nothing but `RawWidgetsLocalizations.delegates`,
+  and texts you give yourself still come first. It needs ui_core 3.24.0.
+- The middle of a `LedgerPieChart` says "Total" in every language. It was in English only, and other languages had no
+  text there.
+
+### Deprecated
+
+- Nine texts of `LedgerLocalizations` that no component shows: `statementBalance`, `due`, `savedAfter`, `budget`,
+  `saved`, `cardNumber`, `cardExpires`, `cardCvc` and `nameOnCard`.
+
+### Fixed
+
+- The first digit in a `LedgerDatePicker` with a time starts where the text in a `LedgerTextField` does. It was 2 px
+  further in.
+- In a `LedgerMenu` a typed letter goes to the next entry that starts with it.
+- In a `LedgerToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab goes
+  on to it. Before, it left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+
 ## 5.9.0
 
 ### Added

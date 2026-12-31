@@ -15,6 +15,7 @@ class CivicFitText extends StatelessWidget {
     required this.style,
     this.textAlign,
     this.most = CivicLayout.headingScaleMost,
+    this.semanticsLabel,
   });
 
   /// The text.
@@ -28,6 +29,9 @@ class CivicFitText extends StatelessWidget {
 
   /// How much the user's text size can enlarge it.
   final double most;
+
+  /// What a screen reader reads; [text] when null.
+  final String? semanticsLabel;
 
   /// The smallest scale it gets, to keep a word whole.
   static const double least = 0.75;
@@ -92,6 +96,7 @@ class CivicFitText extends StatelessWidget {
         maxLines: cut ? 1 : null,
         softWrap: !cut,
         overflow: cut ? TextOverflow.ellipsis : null,
+        semanticsLabel: semanticsLabel,
       );
     },
   );
@@ -113,6 +118,7 @@ Widget civicFitSlot(
       style: own == null ? style : style.merge(own),
       textAlign: slot.textAlign ?? textAlign,
       most: most,
+      semanticsLabel: slot.semanticsLabel,
     );
   }
   return civicText(slot, style, textAlign: textAlign);

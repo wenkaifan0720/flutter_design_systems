@@ -451,10 +451,9 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
           child: TermPane(
             raised: true,
             focused: true,
-            // A cell inside the frame each side, as a menu's: the keys'
-            // block and the chosen bar stand as far from the frame's sides
-            // as from its top and bottom lines.
-            padding: context.termGrid.cells(1),
+            // The rows' own cell is all the room: their words stand in the
+            // column of the field's, and the chosen bar a cell before them.
+            padding: EdgeInsets.zero,
             // The keys: the focus on the chosen one (it asks for it as it
             // mounts; with none chosen, the list's first) as the menu comes
             // up, a letter to the next it starts. Opened by the pointer, the

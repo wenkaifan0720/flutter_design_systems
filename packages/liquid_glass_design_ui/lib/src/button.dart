@@ -17,6 +17,7 @@ import 'hover.dart';
 import 'laws.dart';
 import 'line.dart';
 import 'motion.dart';
+import 'return_presses.dart';
 import 'ring.dart';
 import 'run.dart';
 import 'shade.dart';
@@ -167,6 +168,7 @@ class GlassButton extends StatefulWidget {
     this.union,
     this.focusNode,
     this.autofocus = false,
+    this.isDefaultAction = false,
     this.semanticLabel,
     this.expanded,
     this.icon,
@@ -192,6 +194,7 @@ class GlassButton extends StatefulWidget {
     this.union,
     this.focusNode,
     this.autofocus = false,
+    this.isDefaultAction = false,
     required this.semanticLabel,
     this.expanded,
     required Widget this.icon,
@@ -222,6 +225,7 @@ class GlassButton extends StatefulWidget {
     this.color,
     this.focusNode,
     this.autofocus = false,
+    this.isDefaultAction = false,
     this.semanticLabel,
     this.expanded,
     this.icon,
@@ -267,6 +271,7 @@ class GlassButton extends StatefulWidget {
     this.color,
     this.focusNode,
     this.autofocus = false,
+    this.isDefaultAction = false,
   }) : assert(icon != null || child != null),
        assert(
          diameter == null || child == null,
@@ -340,6 +345,14 @@ class GlassButton extends StatefulWidget {
 
   /// {@macro design.autofocus}
   final bool autofocus;
+
+  /// Whether Return presses it wherever the keyboard is in the [GlassSheet] or [GlassPopover] it lies in, as the default button on a Mac and on
+  /// an iPad with a keyboard. Space presses the button the keyboard is on.
+  ///
+  /// Return stays with a field where it starts a line, and with one that has a use for it: an `onSubmitted`, a `textInputAction` that goes to the next
+  /// field, or an open list of suggestions. In a browser on a phone or a tablet it stays with every field, as the return key of the keyboard on
+  /// the screen can't be told from a real one there. One button of a sheet at most; it doesn't look different, so mostly give it a [tint].
+  final bool isDefaultAction;
 
   /// What a screen reader calls it; the words on it when null.
   final String? semanticLabel;
@@ -735,58 +748,57 @@ class _GlassButtonState extends State<GlassButton>
         held = states.contains(WidgetState.pressed),
         icon = widget.icon,
         child = widget.child;
-    return Ring(
-      shown: states.contains(WidgetState.focused),
-      shape: const GlassShape.capsule(),
-      child: TonesChange(
-        brightness: widget.brightness,
-        builder: (context, dark, strong) {
-          final ink = states.contains(WidgetState.disabled)
-              ? _bareOff.at(dark, strong)
-              : widget.color ??
-                    controlTone(context, dark, strong, Tinted.words);
-          return Eased(
-            to: held ? .3 + .09 * dark : 1,
-            seconds: held || Moves.of(context) == Moves.none ? 0 : .5,
-            curve: const _LetGo(),
-            builder: (context, there, child) => WordsSource(
+    return TonesChange(
+      brightness: widget.brightness,
+      builder: (context, dark, strong) {
+        final ink = states.contains(WidgetState.disabled)
+            ? _bareOff.at(dark, strong)
+            : widget.color ?? controlTone(context, dark, strong, Tinted.words);
+        return Eased(
+          to: held ? .3 + .09 * dark : 1,
+          seconds: held || Moves.of(context) == Moves.none ? 0 : .5,
+          curve: const _LetGo(),
+          // The keyboard's ring goes along with it into a menu and back.
+          builder: (context, there, child) => WordsSource(
+            child: Ring(
+              shown: states.contains(WidgetState.focused),
               child: Strength(strength: there, child: child),
             ),
-            child: DefaultTextStyle.merge(
-              style: TextStyle(
-                fontSize: size.text,
-                height: !desk
-                    ? null
-                    : size.text == 11
-                    ? 14 / 11
-                    : 16 / 13,
-                fontWeight: FontWeight.w400,
-                decoration: TextDecoration.none,
-                color: ink,
-              ),
-              child: IconTheme.merge(
-                data: IconThemeData(
-                  size: size.text * 1.25,
-                  color: ink,
-                  applyTextScaling: true,
-                ),
-                child: child == null
-                    ? icon!
-                    : icon == null
-                    ? SystemLine(child: child)
-                    : Row(
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: size.text / 2,
-                        children: [
-                          icon,
-                          Flexible(child: SystemLine(child: child)),
-                        ],
-                      ),
-              ),
+          ),
+          child: DefaultTextStyle.merge(
+            style: TextStyle(
+              fontSize: size.text,
+              height: !desk
+                  ? null
+                  : size.text == 11
+                  ? 14 / 11
+                  : 16 / 13,
+              fontWeight: FontWeight.w400,
+              decoration: TextDecoration.none,
+              color: ink,
             ),
-          );
-        },
-      ),
+            child: IconTheme.merge(
+              data: IconThemeData(
+                size: size.text * 1.25,
+                color: ink,
+                applyTextScaling: true,
+              ),
+              child: child == null
+                  ? icon!
+                  : icon == null
+                  ? SystemLine(child: child)
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: size.text / 2,
+                      children: [
+                        icon,
+                        Flexible(child: SystemLine(child: child)),
+                      ],
+                    ),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -969,7 +981,7 @@ class _GlassButtonState extends State<GlassButton>
       excluding: !widget.shown,
       child: IgnorePointer(
         ignoring: !widget.shown,
-        child: RawTapTargetPadding(
+        child: _returns(
           child: RawButton(
             onPressed: widget.onPressed,
             onLongPress: widget.onLongPress,
@@ -989,6 +1001,16 @@ class _GlassButtonState extends State<GlassButton>
       ),
     ),
   );
+
+  Widget _returns({required Widget child}) {
+    child = RawTapTargetPadding(child: child);
+    return widget.isDefaultAction
+        ? ReturnButton(
+            onPressed: widget.shown ? widget.onPressed : null,
+            child: child,
+          )
+        : child;
+  }
 }
 
 // How a plain button comes back: a spring without a swing.

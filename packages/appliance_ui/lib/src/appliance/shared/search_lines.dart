@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 import '../feedback.dart';
 import '../menus.dart';
 import '../theme.dart';
+import 'field_rows.dart';
 
 /// The style of a suggestion, whose text begins at the same line as that of the
 /// field.
@@ -23,7 +24,9 @@ Widget applianceNothing(BuildContext context, String words) {
   return SizedBox(
     height: theme.controlHeight,
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: ApplianceSpacing.medium),
+      padding: EdgeInsets.symmetric(
+        horizontal: ApplianceFieldRows.insetOf(context),
+      ),
       child: Align(
         alignment: AlignmentDirectional.centerStart,
         child: Text(
@@ -41,7 +44,9 @@ Widget applianceSearching(BuildContext context) {
   return SizedBox(
     height: theme.controlHeight,
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: ApplianceSpacing.medium),
+      padding: EdgeInsets.symmetric(
+        horizontal: ApplianceFieldRows.insetOf(context),
+      ),
       child: Row(
         children: [
           const ApplianceProgressRing(

@@ -48,14 +48,21 @@ For a coding agent there is a [skill](https://pub.dev/packages/skills), instruct
 ```dart
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
-void main() => runApp(
-  const CyberdeckApp(
-    home: CyberdeckScreen(
-      topBar: CyberdeckAppBar(title: Text('Books')),
-      body: CyberdeckListTile(title: Text('Middlemarch')),
+void main() => runApp(const CyberdeckApp(home: BooksPage()));
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => CyberdeckScreen(
+    topBar: const CyberdeckAppBar(title: Text('Books')),
+    body: const CyberdeckListTile(title: Text('Middlemarch')),
+    footer: CyberdeckButton.primary(
+      onPressed: () => showCyberdeckToast(context, const Text('Added')),
+      child: const Text('Add a book'),
     ),
-  ),
-);
+  );
+}
 ```
 
 `CyberdeckApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your

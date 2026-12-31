@@ -326,12 +326,17 @@ class PixelSwitch extends StatelessWidget {
       builder: (context, states, _) => RawTapTargetPadding(
         child: PixelFocusMark(
           shown: states.contains(WidgetState.focused),
-          child: PixelFrames(
+          child: RawSwitchDrag(
             value: value,
-            frames: 4,
-            motion: theme.motion,
-            builder: (context, frame) =>
-                PixelSwitchFace(frame: frame, states: states, style: style),
+            onChanged: change,
+            builder: (context, thumb) => PixelFrames(
+              value: thumb.isOn,
+              frames: 4,
+              motion: theme.motion,
+              heldAt: thumb.isHeld ? thumb.position : null,
+              builder: (context, frame) =>
+                  PixelSwitchFace(frame: frame, states: states, style: style),
+            ),
           ),
         ),
       ),

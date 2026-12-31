@@ -1348,8 +1348,9 @@ class _FileRow extends StatelessWidget {
           if (onRemoved case final remove?)
             FrostedPressable(
               onPressed: remove,
-              semanticLabel:
-                  '${words.remove} ${frostedPlainText(file.name) ?? ''}',
+              semanticLabel: words.removeFile(
+                frostedPlainText(file.name) ?? '',
+              ),
               radius: 14,
               child: SizedBox.square(
                 dimension: 28,

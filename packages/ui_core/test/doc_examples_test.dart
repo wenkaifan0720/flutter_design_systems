@@ -665,6 +665,17 @@ final Map<String, DocExample> _examples = {
       ],
     ),
   ),
+  'RawArrowKeyControl': (context) {
+    KeyEventResult turnDial(FocusNode node, KeyEvent event) =>
+        KeyEventResult.ignored;
+    final Widget dial = SizedBox(key: UniqueKey());
+    return RawArrowKeyControl(
+      child: Focus(
+        onKeyEvent: turnDial,
+        child: SizedBox.square(dimension: 48, child: dial),
+      ),
+    );
+  },
   'RawToolbarOverflow': (context) => RawToolbar(
     semanticLabel: 'Editing',
     child: RawToolbarOverflow(
@@ -959,6 +970,27 @@ final Map<String, DocExample> _examples = {
       ),
     ),
   ),
+  'RawSwitchDrag': (context) => RawButton(
+    role: RawButtonRole.toggleSwitch,
+    checked: true,
+    onPressed: () {},
+    builder: (context, states, _) => RawSwitchDrag(
+      value: true,
+      onChanged: (value) {},
+      builder: (context, thumb) => SizedBox(
+        width: 44,
+        height: 24,
+        child: AnimatedAlign(
+          // While it is pushed, the thumb is where the finger is.
+          duration: thumb.isHeld
+              ? Duration.zero
+              : const Duration(milliseconds: 150),
+          alignment: AlignmentDirectional(2 * thumb.position - 1, 0),
+          child: const Text('●'),
+        ),
+      ),
+    ),
+  ),
   'RawSlider': (context) => RawSlider(
     value: 0.5,
     onChanged: (value) {},
@@ -1077,6 +1109,18 @@ final Map<String, DocExample> _examples = {
   'RawToaster': (context) => RawToaster(
     toastBuilder: (context, details) => Text(details.toast.message),
     child: const SizedBox(),
+  ),
+  'RawTypeToFind': (context) => RawTypeToFind(
+    child: Column(
+      children: [
+        for (final city in ['Lima', 'Lisbon', 'Oslo'])
+          RawButton(
+            onPressed: () {},
+            semanticLabel: city,
+            builder: (context, states, _) => Text(city),
+          ),
+      ],
+    ),
   ),
   'RawTooltipFocusTrigger': (context) => RawTooltip(
     semanticsTooltip: 'Save the report',
@@ -1308,6 +1352,12 @@ final Map<String, DocExample> _examples = {
       itemBuilder: (context, index) => Text('Row $index'),
     ),
   ),
+  'RawPageKeys': (context) => RawPageKeys(
+    child: ListView.builder(
+      itemCount: 50,
+      itemBuilder: (context, index) => Text('Row $index'),
+    ),
+  ),
   'RawHapticsScope': (context) =>
       const RawHapticsScope(haptics: RawHaptics.silent(), child: Text('Quiet')),
   'RawPickerColumn': (context) => RawPickerColumn(
@@ -1343,6 +1393,12 @@ final Map<String, DocExample> _examples = {
       Text(RawWidgetsLocalizations.of(context).tourStepLabel(2, 5)),
   'RawFileSizeFormatting': (context) =>
       Text(RawWidgetsLocalizations.of(context).formatFileSize(1572864)),
+  'RawTranslations': (context) => Text(
+    RawTranslations.of(context, const {
+      'de': {'week': 'Woche {week}'},
+      'ja': {'week': '第 {week} 週'},
+    }).text('week', 'Week 3', {'week': '3'}),
+  ),
   'RawGauge': (context) => RawGauge(
     value: 72,
     max: 120,
@@ -1634,6 +1690,10 @@ final Map<String, DocExample> _examples = {
     child: SafeArea(
       child: RawSteadyAlign(alignment: Alignment(0, -0.6), child: SizedBox()),
     ),
+  ),
+  'RawReadingOrderTraversalPolicy': (context) => FocusTraversalGroup(
+    policy: RawReadingOrderTraversalPolicy(),
+    child: const SizedBox(),
   ),
   'rawFocusInView': (context) => FocusTraversalGroup(
     policy: ReadingOrderTraversalPolicy(requestFocusCallback: rawFocusInView),

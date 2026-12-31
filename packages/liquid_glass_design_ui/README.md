@@ -51,20 +51,30 @@ For a coding agent there is a [skill](https://pub.dev/packages/skills), instruct
 ## A first app
 
 ```dart
+import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
-void main() => runApp(
-  const GlassApp(
-    home: Column(
-      children: [
-        GlassNavigationBar(title: Text('Books')),
-        GlassListSection(
-          children: [GlassListRow(title: Text('Middlemarch'))],
-        ),
-      ],
-    ),
-  ),
-);
+void main() => runApp(const GlassApp(home: BooksPage()));
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    spacing: 16,
+    children: [
+      const GlassNavigationBar(title: Text('Books')),
+      const GlassListSection(
+        children: [GlassListRow(title: Text('Middlemarch'))],
+      ),
+      GlassButton(
+        onPressed: () =>
+            GlassToaster.show(context, const RawToast(message: 'Added')),
+        child: const Text('Add a book'),
+      ),
+    ],
+  );
+}
 ```
 
 `GlassApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your `MaterialApp`:

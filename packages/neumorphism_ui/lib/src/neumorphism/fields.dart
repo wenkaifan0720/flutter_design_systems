@@ -615,6 +615,10 @@ class _NeumorphicInputGroupState extends State<NeumorphicInputGroup> {
                       most: groove.height - 8,
                       child: child,
                     );
+                    // At the edge of the field, as in a text field.
+                    final edge = t.density
+                        .padding(const EdgeInsets.only(left: 14))
+                        .left;
                     final faced = neumorphicFaceEnd(context, widget.trailing, (
                       height: groove.height,
                       end: widget.suffix == null ? groove.end : 0,
@@ -640,15 +644,24 @@ class _NeumorphicInputGroupState extends State<NeumorphicInputGroup> {
                           ],
                           if (widget.leading != null)
                             Padding(
-                              padding: const EdgeInsetsDirectional.only(
-                                start: 12,
+                              padding: EdgeInsetsDirectional.only(
+                                start: widget.prefix == null ? edge : 12,
                               ),
                               child: Center(child: beside(widget.leading!)),
                             ),
                           Expanded(
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
+                              padding: EdgeInsetsDirectional.only(
+                                start: widget.leading != null
+                                    ? neumorphicIconGap
+                                    : widget.prefix == null
+                                    ? edge
+                                    : 14,
+                                end:
+                                    widget.suffix == null &&
+                                        widget.trailing == null
+                                    ? edge
+                                    : 14,
                               ),
                               child: Center(
                                 child: _BareEditor(

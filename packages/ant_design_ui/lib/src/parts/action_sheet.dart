@@ -72,10 +72,10 @@ class AntActionSheet extends StatelessWidget {
   final Widget? cancelLabel;
 
   /// Its style, over [AntThemeData.actionSheetStyle]. `foregroundColor` and
-  /// `textStyle` are for the actions; `backgroundColor` is seen only behind
-  /// [extra].
+  /// `textStyle` are for the actions.
   ///
-  /// Uses only these, the border, `borderRadius`, `shadows` and `mouseCursor`.
+  /// Uses only these, `backgroundColor`, the border, `borderRadius`, `shadows`
+  /// and `mouseCursor`.
   final AntStyle? style;
 
   @override
@@ -192,10 +192,12 @@ class _Row extends StatelessWidget {
     builder: (context, states, _) {
       final part = AntPart(context, [antInnerStyle(layers)], states);
       final c = part.colors;
+      final own = RawStyleOf(layers, states).backgroundColor;
       final more = description;
       return AntSurface(
         face: AntFace(
-          fill: part.isPressed ? c.border : c.container,
+          fill: own ?? (part.isPressed ? c.border : c.container),
+          veil: own != null && part.isPressed ? antVeil : null,
           radius: 0,
           focus: part.isFocused && !part.isDisabled,
           focusGap: -3,

@@ -64,6 +64,7 @@ void main() {
   testFieldHeight(
     loadFonts: () => loadFontManifest(package: 'we_design_ui'),
     app: (child) => WeApp(home: child),
+    lists: const {'combobox', 'tag input'},
     fields: {
       'text field': () => WeTextField(controller: _words('')),
       'text field with a sign': () =>
@@ -111,8 +112,11 @@ void main() {
         lastDate: DateTime(2030),
       ),
       'time field': () => WeTimeField(value: null, onChanged: (_) {}),
-      'tag input': () =>
-          WeTagInput<String>(values: const [], onChanged: (_) {}),
+      'tag input': () => WeTagInput<String>(
+        options: const ['Kitchen'],
+        values: const [],
+        onChanged: (_) {},
+      ),
       'tag input with a tag': () =>
           WeTagInput<String>(values: const ['Hall'], onChanged: (_) {}),
       'combobox': () =>

@@ -11,12 +11,23 @@ void main() {
     loadFonts: () async {},
     app: (child) => WidgetsApp(
       color: const Color(0xFFFFFFFF),
-      builder: (context, _) => child,
+      builder: (context, _) => Overlay.wrap(child: child),
     ),
     onEdge: const {'text field with an end piece'},
+    ownStart: const {'date field'},
+    lists: const {'combobox'},
     fields: {
-      'text field': () => const _Field(),
-      'text field with a button': () => const _Field(end: _Button()),
+      'text field': () => const _Field(text: 'Hall'),
+      'text field with a button': () =>
+          const _Field(text: 'Hall', end: _Button()),
+      'select': () => const _Field(text: 'Loft'),
+      'combobox': () => const _WithList(),
+      // Something is drawn before the text.
+      'search field': () => const _Field(
+        start: SizedBox(width: 40, height: 28, child: _ink),
+        text: 'Hall',
+      ),
+      'date field': () => const _Field(text: '18', inset: 20),
       'text field with an end piece': () =>
           const _Field(end: SizedBox(width: 40, child: _ink)),
       'tag input with a tag': () => const _Field(
@@ -31,9 +42,11 @@ const _ink = ColoredBox(color: Color(0xFF3344AA), child: SizedBox.expand());
 
 // 48 high under a finger and 36 under a pointer, with what stands in it no higher, and more where the letters are larger.
 class _Field extends StatelessWidget {
-  const _Field({this.start, this.end});
+  const _Field({this.start, this.text = '', this.inset = 12, this.end});
 
   final Widget? start;
+  final String text;
+  final double inset;
   final Widget? end;
 
   @override
@@ -50,6 +63,10 @@ class _Field extends StatelessWidget {
         child: Row(
           children: [
             ?start,
+            Padding(
+              padding: EdgeInsetsDirectional.only(start: inset),
+              child: Text(text, maxLines: 1),
+            ),
             const Spacer(),
             if (end case final _Button button)
               // As far from the end as from the top.
@@ -66,6 +83,31 @@ class _Field extends StatelessWidget {
       ),
     );
   }
+}
+
+// A tap opens a list with two rows, one of them with a shortcut at its end.
+class _WithList extends StatelessWidget {
+  const _WithList();
+
+  @override
+  Widget build(BuildContext context) => RawPopover(
+    anchorBuilder: (context, anchor) => GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: anchor.toggle,
+      child: const _Field(text: 'Hall'),
+    ),
+    overlayBuilder: (context, info) => const Padding(
+      padding: EdgeInsetsDirectional.only(start: 12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [Text('Kitchen'), Spacer(), Text('K')]),
+          Text('Loft'),
+        ],
+      ),
+    ),
+  );
 }
 
 // The area that can be pressed is 44 high, higher than a pointer's field.

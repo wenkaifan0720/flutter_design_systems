@@ -48,16 +48,23 @@ For a coding agent there is a [skill](https://pub.dev/packages/skills), instruct
 ```dart
 import 'package:studio_ui/studio_ui.dart';
 
-void main() => runApp(
-  const StudioApp(
-    home: StudioScreen(
-      topBar: StudioAppBar(title: Text('Books')),
-      body: StudioListGroup(
-        children: [StudioListTile(title: Text('Middlemarch'))],
-      ),
+void main() => runApp(const StudioApp(home: BooksPage()));
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => StudioScreen(
+    topBar: const StudioAppBar(title: Text('Books')),
+    body: const StudioListGroup(
+      children: [StudioListTile(title: Text('Middlemarch'))],
     ),
-  ),
-);
+    footer: StudioButton.lit(
+      const Text('Add a book'),
+      onPressed: () => showStudioToast(context, 'Added'),
+    ),
+  );
+}
 ```
 
 `StudioApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your `MaterialApp`:

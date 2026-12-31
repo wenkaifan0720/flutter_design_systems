@@ -10,7 +10,8 @@ import 'ground.dart';
 
 /// A group of buttons for one thing, such as the text of a document.
 ///
-/// The Tab key reaches the group once, and the arrow keys move inside it.
+/// The Tab key reaches the group once, and the arrow keys move inside it. From
+/// a search field or a slider in it, Tab goes on to the next control.
 ///
 /// Without space for all buttons it scrolls; with an [overflowBuilder] the last
 /// ones go into a menu that you build, such as a [WeMenu].

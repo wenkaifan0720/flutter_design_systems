@@ -9,9 +9,9 @@ import 'internal/row_actions.dart';
 ///
 /// The control in [child] keeps its one node, with its name and its tap, and
 /// has [onLongPress] and [actions] there too. The control is the `RawButton`
-/// that fills at least half of [child]; what else is on it, such as a small
-/// button at the end of a row, stays a control of its own. Without such a
-/// control all of [child] is one node with its words, and has them.
+/// that fills more than half of [child], or all that a screen reader finds
+/// there; a small button beside it stays a control of its own. Without such a
+/// control all of [child] is one node with its text, and has them.
 ///
 /// It only adds to what a screen reader can do. The gesture itself is yours.
 ///
@@ -42,7 +42,8 @@ class RawControlActions extends StatelessWidget {
   });
 
   /// What a long press by a screen reader does. A control that has a long press
-  /// of its own keeps that.
+  /// of its own keeps that. VoiceOver on iOS has none, so what a menu offers
+  /// belongs in [actions] too.
   final VoidCallback? onLongPress;
 
   /// What a screen reader says that the long press does, such as "Show menu".
@@ -52,7 +53,8 @@ class RawControlActions extends StatelessWidget {
   /// What else can be done, by name.
   final Map<CustomSemanticsAction, VoidCallback> actions;
 
-  /// What the control is in.
+  /// What the control is in. With another [RawControlActions] in it the control
+  /// has what both do.
   final Widget child;
 
   @override

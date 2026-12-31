@@ -37,6 +37,7 @@ void main() {
   testFieldHeight(
     loadFonts: () => loadFontManifest(package: 'material_expressive_ui'),
     app: (child) => ExpressiveApp(home: child),
+    lists: const {'select', 'combobox', 'multi-select'},
     fields: {
       'text field': () => ExpressiveTextField(controller: _words('')),
       'text field with a sign': () =>

@@ -48,16 +48,24 @@ For a coding agent there is a [skill](https://pub.dev/packages/skills), instruct
 ```dart
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 
-void main() => runApp(
-  const PixelApp(
-    home: Column(
-      children: [
-        PixelAppBar(title: Text('Books')),
-        PixelListTile(title: Text('Middlemarch')),
-      ],
-    ),
-  ),
-);
+void main() => runApp(const PixelApp(home: BooksPage()));
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    spacing: 16,
+    children: [
+      const PixelAppBar(title: Text('Books')),
+      const PixelListTile(title: Text('Middlemarch')),
+      PixelButton.primary(
+        onPressed: () => showPixelToast(context, const Text('Added')),
+        child: const Text('Add a book'),
+      ),
+    ],
+  );
+}
 ```
 
 `PixelApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your `MaterialApp`:

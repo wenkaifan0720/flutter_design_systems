@@ -701,7 +701,7 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
 /// A switch. It can be pressed or dragged.
 ///
 /// {@category Inputs}
-class OneSwitch extends StatefulWidget {
+class OneSwitch extends StatelessWidget {
   /// A switch with the value [value].
   const OneSwitch({
     super.key,
@@ -740,8 +740,90 @@ class OneSwitch extends StatefulWidget {
   /// ([OneStyle.iconColor]), the text and the mouse cursor.
   final OneStyle? style;
 
+  // How far the knob goes.
+  static const double _way = 12;
+
+  // Let go, it is smaller at once, and has its size back as it lands.
+  static double _size(double far) =>
+      1 - 0.22 * math.min(1, far / 0.03) * math.min(1, (1 - far) / 0.4);
+
   @override
-  State<OneSwitch> createState() => _OneSwitchState();
+  Widget build(BuildContext context) {
+    final layers = [style, OneTheme.of(context).switchStyle];
+    final change = onChanged;
+    return RawButton(
+      role: RawButtonRole.toggleSwitch,
+      onPressed: change == null ? null : () => change(!value),
+      checked: value,
+      selected: value,
+      focusNode: focusNode,
+      autofocus: autofocus,
+      semanticLabel: semanticLabel,
+      statesController: statesController,
+      mouseCursor: OnePart.cursor(layers, enabled: change != null),
+      builder: (context, states, _) {
+        final part = OnePart(context, layers, states);
+        return _labelled(part, label, _track(part));
+      },
+    );
+  }
+
+  Widget _track(OnePart part) {
+    final c = part.colors;
+    final toEnd = part.direction == TextDirection.ltr ? 1.0 : -1.0;
+    final off = part.isDisabled ? c.off.withValues(alpha: 0.4) : c.off;
+    final knob = part.look.iconColor ?? c.knob;
+    return RawSwitchDrag(
+      value: value,
+      onChanged: onChanged,
+      builder: (context, thumb) => part.surface(
+        value ? oneAccentFace(part) : OneFace(fill: off, radius: 100),
+        washes: !part.isPressed,
+        child: SizedBox(
+          width: 32,
+          height: 20,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(start: 2),
+              child: OneSprung(
+                value: thumb.position,
+                motion: thumb.isHeld ? RawMotion.none : OneMotion.knob,
+                builder: (context, t, child) => Transform.translate(
+                  offset: Offset(_way * t * toEnd, 0),
+                  child: Transform.scale(
+                    scale: thumb.isHeld
+                        ? 1
+                        : _size((value ? t : 1 - t).clamp(0.0, 1.0)),
+                    child: child,
+                  ),
+                ),
+                child: OneHalo(
+                  part: part,
+                  shows: thumb.isHeld,
+                  // On the grey track of the dark look the knob has a ring.
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: knob,
+                      border: c.isDark && !value
+                          ? Border.all(
+                              color: Color.lerp(c.off, knob, 0.28)!,
+                              width: 2,
+                              strokeAlign: BorderSide.strokeAlignOutside,
+                            )
+                          : null,
+                    ),
+                    child: const SizedBox.square(dimension: 16),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -750,115 +832,5 @@ class OneSwitch extends StatefulWidget {
       ..add(FlagProperty('value', value: value, ifTrue: 'on', ifFalse: 'off'))
       ..add(ObjectFlagProperty<ValueChanged<bool>>.has('onChanged', onChanged))
       ..add(DiagnosticsProperty<OneStyle>('style', style, defaultValue: null));
-  }
-}
-
-class _OneSwitchState extends State<OneSwitch> {
-  // Where a finger holds the knob, 0 (off) to 1 (on); null when none does.
-  double? _held;
-
-  // How far the knob goes.
-  static const double _way = 12;
-
-  // Let go, it is smaller at once, and has its size back as it lands.
-  static double _size(double far) =>
-      1 - 0.22 * math.min(1, far / 0.03) * math.min(1, (1 - far) / 0.4);
-
-  void _drop() {
-    final held = _held;
-    if (held == null) return;
-    setState(() => _held = null);
-    final on = held >= 0.5;
-    if (on != widget.value) widget.onChanged?.call(on);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final layers = [widget.style, OneTheme.of(context).switchStyle];
-    final change = widget.onChanged;
-    final value = widget.value;
-    return RawButton(
-      role: RawButtonRole.toggleSwitch,
-      onPressed: change == null ? null : () => change(!value),
-      checked: value,
-      selected: value,
-      focusNode: widget.focusNode,
-      autofocus: widget.autofocus,
-      semanticLabel: widget.semanticLabel,
-      statesController: widget.statesController,
-      mouseCursor: OnePart.cursor(layers, enabled: change != null),
-      builder: (context, states, _) {
-        final part = OnePart(context, layers, states);
-        return _labelled(part, widget.label, _track(part));
-      },
-    );
-  }
-
-  Widget _track(OnePart part) {
-    final c = part.colors;
-    final value = widget.value;
-    final toEnd = part.direction == TextDirection.ltr ? 1.0 : -1.0;
-    final off = part.isDisabled ? c.off.withValues(alpha: 0.4) : c.off;
-    final knob = part.look.iconColor ?? c.knob;
-    final track = part.surface(
-      value ? oneAccentFace(part) : OneFace(fill: off, radius: 100),
-      washes: !part.isPressed,
-      child: SizedBox(
-        width: 32,
-        height: 20,
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Padding(
-            padding: const EdgeInsetsDirectional.only(start: 2),
-            child: OneSprung(
-              value: _held ?? (value ? 1 : 0),
-              motion: _held == null ? OneMotion.knob : RawMotion.none,
-              builder: (context, t, child) => Transform.translate(
-                offset: Offset(_way * t * toEnd, 0),
-                child: Transform.scale(
-                  scale: _held != null
-                      ? 1
-                      : _size((value ? t : 1 - t).clamp(0.0, 1.0)),
-                  child: child,
-                ),
-              ),
-              child: OneHalo(
-                part: part,
-                shows: _held != null,
-                // On the grey track of the dark look the knob has a ring.
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: knob,
-                    border: c.isDark && !value
-                        ? Border.all(
-                            color: Color.lerp(c.off, knob, 0.28)!,
-                            width: 2,
-                            strokeAlign: BorderSide.strokeAlignOutside,
-                          )
-                        : null,
-                  ),
-                  child: const SizedBox.square(dimension: 16),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    if (part.isDisabled) return track;
-    return GestureDetector(
-      excludeFromSemantics: true,
-      onHorizontalDragStart: (_) => setState(() => _held = value ? 1 : 0),
-      onHorizontalDragUpdate: (details) => setState(
-        () => _held = ((_held ?? 0) + details.delta.dx * toEnd / _way).clamp(
-          0.0,
-          1.0,
-        ),
-      ),
-      onHorizontalDragEnd: (_) => _drop(),
-      onHorizontalDragCancel: () => setState(() => _held = null),
-      child: track,
-    );
   }
 }

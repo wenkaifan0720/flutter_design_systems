@@ -93,9 +93,10 @@ class SpectrumTour extends StatelessWidget {
   final VoidCallback? onSkip;
 
   /// The style of the card, over [SpectrumThemeData.popoverStyle].
+  /// `foregroundColor` is for all its text, `textStyle` for the title.
   ///
-  /// Uses only `backgroundColor`, `sideColor`, `side`, `borderRadius`,
-  /// `shadows` and `padding`.
+  /// Uses only these, `backgroundColor`, the border, `borderRadius`, `shadows`
+  /// and `padding`.
   final SpectrumStyle? style;
 
   /// The page.
@@ -238,13 +239,14 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = SpectrumTheme.of(context);
-    final type = theme.textTheme;
+    final layers = [style, SpectrumTheme.of(context).popoverStyle];
+    final part = SpectrumPart(context, layers, const {});
+    final c = part.colors, type = part.type;
     final words = RawWidgetsLocalizations.of(context);
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: 336 * type.scale.factor),
       child: SpectrumFloating(
-        layers: [style, theme.popoverStyle],
+        layers: layers,
         padding: const EdgeInsets.all(24),
         child: RawScrollingBody(
           // Each step begins at its top.
@@ -255,12 +257,18 @@ class _Card extends StatelessWidget {
             children: [
               Text(
                 details.stepLabel,
-                style: type.ui.s.copyWith(color: theme.colors.detail),
+                style: type.ui.s.copyWith(color: part.ink(c.detail)),
               ),
               const SizedBox(height: 4),
               Semantics(
                 header: true,
-                child: DefaultTextStyle(style: type.title.l, child: step.title),
+                child: DefaultTextStyle(
+                  style: part.text(
+                    type.title.l,
+                    part.ink(type.title.l.color ?? c.heading),
+                  ),
+                  child: step.title,
+                ),
               ),
             ],
           ),
@@ -301,7 +309,7 @@ class _Card extends StatelessWidget {
               : Padding(
                   padding: const EdgeInsets.only(top: 5),
                   child: DefaultTextStyle(
-                    style: type.body.s.copyWith(color: theme.colors.subdued),
+                    style: type.body.s.copyWith(color: part.ink(c.subdued)),
                     child: step.body!,
                   ),
                 ),

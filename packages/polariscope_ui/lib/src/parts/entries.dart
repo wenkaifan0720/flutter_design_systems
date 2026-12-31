@@ -6,6 +6,7 @@ import '../theme/theme.dart';
 import '../theme/style.dart';
 import 'common.dart';
 import 'field.dart';
+import 'field_rows.dart';
 import 'kit.dart';
 
 /// A small button inside a text field, such as one that clears it.
@@ -421,13 +422,16 @@ class PolariscopeCombobox<T extends Object> extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: PolariscopeMenuSurface(
           style: menuStyle,
-          child: Padding(padding: const EdgeInsets.all(6), child: list),
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: PolariscopeFieldRows(child: list),
+          ),
         ),
       ),
       emptyBuilder: (context) {
         final menu = PolariscopeTheme.of(context);
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
           child: Text(
             RawWidgetsLocalizations.of(context).noResultsLabel,
             style: menu.textTheme.small.copyWith(color: menu.colors.inkSoft),

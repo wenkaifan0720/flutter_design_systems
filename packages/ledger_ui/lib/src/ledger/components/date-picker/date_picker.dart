@@ -29,6 +29,9 @@ import '../../style.dart';
 import '../../parts/styled.dart';
 import '../../parts/face.dart';
 
+// The space on both sides of a figure, for its highlight.
+const double _figureRoom = 2;
+
 /// What a [LedgerDatePicker] picks.
 enum LedgerDatePickerMode {
   /// A day.
@@ -561,7 +564,14 @@ class LedgerDateTimePicker extends StatelessWidget {
               Expanded(
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: segments,
+                  // The first figure stands where a text field's text starts,
+                  // and its highlight reaches past it.
+                  child: Transform.translate(
+                    offset: Directionality.of(context) == TextDirection.rtl
+                        ? const Offset(_figureRoom, 0)
+                        : const Offset(-_figureRoom, 0),
+                    child: segments,
+                  ),
                 ),
               ),
               trailing,
@@ -579,7 +589,7 @@ class LedgerDateTimePicker extends StatelessWidget {
             borderRadius: BorderRadius.circular(2),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
+            padding: const EdgeInsets.symmetric(horizontal: _figureRoom),
             child: Text(
               segment.text,
               style: figures.colored(

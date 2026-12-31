@@ -50,14 +50,21 @@ For a coding agent there is a [skill](https://pub.dev/packages/skills), instruct
 ```dart
 import 'package:carbon_ui/carbon_ui.dart';
 
-void main() => runApp(
-  const CarbonApp(
-    home: CarbonScreen(
-      topBar: CarbonAppBar(title: Text('Books')),
-      body: CarbonListTile(title: Text('Middlemarch')),
+void main() => runApp(const CarbonApp(home: BooksPage()));
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => CarbonScreen(
+    topBar: const CarbonAppBar(title: Text('Books')),
+    body: const CarbonListTile(title: Text('Middlemarch')),
+    footer: CarbonButton.primary(
+      onPressed: () => showCarbonToast(context, 'Added'),
+      child: const Text('Add a book'),
     ),
-  ),
-);
+  );
+}
 ```
 
 `CarbonApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your `MaterialApp`:

@@ -52,9 +52,11 @@ class WeFieldButton extends StatelessWidget {
   /// one.
   final bool? isSelected;
 
-  /// Its style, over [WeThemeData.iconButtonStyle].
+  /// Its style, over `iconColor` and `foregroundColor` of
+  /// [WeThemeData.iconButtonStyle].
   ///
-  /// Uses only `iconColor`.
+  /// Uses only these, `iconSize`, `backgroundColor`, the border,
+  /// `borderRadius` and `shadows`.
   final WeStyle? style;
 
   @override
@@ -103,9 +105,10 @@ Widget weFieldKey(
   double least = 40,
 }) {
   final part = WePart(context, [
-    for (final layer in [style, WeTheme.of(context).iconButtonStyle])
-      weItemStyle(layer),
+    style,
+    weItemStyle(WeTheme.of(context).iconButtonStyle),
   ], states);
+  final size = RawStyleOf([style], states).iconSize ?? 20;
   final own = part.iconInk(ink ?? part.colors.inkMuted);
   return part.surface(
     WeFace(
@@ -115,14 +118,14 @@ Widget weFieldKey(
     child: SizedBox.square(
       dimension: math.max(
         least,
-        MediaQuery.textScalerOf(context).scale(20) + 8,
+        MediaQuery.textScalerOf(context).scale(size) + 8,
       ),
       child: Center(
         child: IconTheme.merge(
           data: IconThemeData(
             // Half as strong while it is held.
             color: part.isPressed ? own.withValues(alpha: own.a / 2) : own,
-            size: 20,
+            size: size,
           ),
           child: icon,
         ),

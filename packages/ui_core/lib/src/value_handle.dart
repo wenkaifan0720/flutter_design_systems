@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'arrow_key_control.dart';
 import 'focus_shown.dart';
 import 'form_field.dart' show RawInputDecorator;
 import 'haptics.dart';
@@ -507,32 +508,35 @@ class _RawValueHandleState extends State<RawValueHandle> {
         skipTraversal: true,
         includeSemantics: false,
         onKeyEvent: _key,
-        child: FocusableActionDetector(
-          enabled: enabled,
-          focusNode: _node,
-          autofocus: widget.autofocus,
-          mouseCursor: cursor,
-          onFocusChange: _focus.onFocusChange,
-          child: Listener(
-            onPointerDown: (_) => _takeFocus(),
-            child: MouseRegion(
-              onEnter: (_) {
-                _hovered = true;
-                _putState(WidgetState.hovered, _enabled);
-              },
-              onExit: (_) {
-                _hovered = false;
-                _putState(WidgetState.hovered, false);
-              },
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minWidth: widget.minimumSize.width,
-                  minHeight: widget.minimumSize.height,
-                ),
-                child: Center(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  child: widget.builder(context, states),
+        child: RawArrowKeyControl(
+          axis: widget.axis == Axis.horizontal ? null : Axis.vertical,
+          child: FocusableActionDetector(
+            enabled: enabled,
+            focusNode: _node,
+            autofocus: widget.autofocus,
+            mouseCursor: cursor,
+            onFocusChange: _focus.onFocusChange,
+            child: Listener(
+              onPointerDown: (_) => _takeFocus(),
+              child: MouseRegion(
+                onEnter: (_) {
+                  _hovered = true;
+                  _putState(WidgetState.hovered, _enabled);
+                },
+                onExit: (_) {
+                  _hovered = false;
+                  _putState(WidgetState.hovered, false);
+                },
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: widget.minimumSize.width,
+                    minHeight: widget.minimumSize.height,
+                  ),
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: widget.builder(context, states),
+                  ),
                 ),
               ),
             ),

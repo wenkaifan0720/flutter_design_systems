@@ -11,6 +11,7 @@ import 'balloons.dart';
 import 'component_themes.dart';
 import 'knobs.dart' show ComicSpace;
 import 'parts/content.dart';
+import 'parts/corners.dart';
 import 'parts/glyph.dart';
 import 'parts/lettering.dart';
 import 'parts/style_guard.dart';
@@ -52,8 +53,9 @@ class ComicMentions extends StatelessWidget {
   /// Its style, over [ComicComponentThemes.mentionsStyle], then
   /// [ComicComponentThemes.menuStyle].
   ///
-  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `side` and
-  /// `textStyle`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `side`,
+  /// `shape`, `borderRadius`, `corners` and `textStyle`. The balloon has one
+  /// radius: that of the top left corner.
   final ComicStyle? style;
 
   @override
@@ -150,11 +152,21 @@ class _Balloon extends StatelessWidget {
       MediaQuery.sizeOf(context).width - 2 * ComicSpace.gap,
     );
     final side = comicBorderSide(t, look, c.darkModeLine, 3);
-    final shape = ComicBalloonBorder(
-      side: side,
-      tail: below ? ComicTail.top : ComicTail.bottomStart,
-      radius: 16,
+    final own = comicPartShape(
+      t,
+      look,
+      RawCorner.medium,
+      own: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(16)),
+      ),
     );
+    final shape = switch (own) {
+      ComicBalloonBorder() => own,
+      RoundedRectangleBorder(:final borderRadius) => ComicBalloonBorder(
+        radius: borderRadius.resolve(Directionality.of(context)).topLeft.x,
+      ),
+      _ => const ComicBalloonBorder(radius: 16),
+    }.copyWith(side: side, tail: below ? ComicTail.top : ComicTail.bottomStart);
     return SizedBox(
       width: width,
       child: CustomPaint(

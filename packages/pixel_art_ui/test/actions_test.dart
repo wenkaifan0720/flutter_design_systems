@@ -463,6 +463,30 @@ void main() {
         ? null
         : focusedName(FocusManager.instance.primaryFocus!);
 
+    testWidgets('an icon button says whether it is on', (tester) async {
+      for (final on in [true, false]) {
+        await tester.pumpWidget(
+          host(
+            PixelIconButton(
+              icon: const PixelIcon(PixelIcons.edit),
+              semanticLabel: 'Bold',
+              isSelected: on,
+              onPressed: () {},
+            ),
+          ),
+        );
+        expect(
+          tester.getSemantics(find.byType(PixelIconButton)),
+          isSemantics(
+            label: 'Bold',
+            isButton: true,
+            hasSelectedState: true,
+            isSelected: on,
+          ),
+        );
+      }
+    });
+
     testWidgets('one tab stop; arrows move and pass a control turned off', (
       tester,
     ) async {

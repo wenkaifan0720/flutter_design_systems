@@ -94,16 +94,14 @@ void main() {
     semantics.dispose();
   });
 
-  test('Comic\'s words in another language are English but for the words '
-      'ui_core shares', () {
+  test('Comic\'s words in another language are those of ui_core', () {
     final german = ComicLocalizations.forLocale(const Locale('de'));
     final shared = RawWidgetsLocalizations.forLocale(const Locale('de'));
     expect(german.tryAgain, shared.retryButtonLabel);
     expect(german.dismiss, shared.modalBarrierDismissLabel);
     expect(german.months.first, shared.formatMonth(DateTime(2000)));
     expect(german.weekdaysShort.first, shared.formatShortWeekday(1));
-    // Comic's own words stay in English.
-    expect(german.dropFiles, const ComicLocalizationsEn().dropFiles);
+    expect(german.dropFiles, shared.dropFilesLabel);
     expect(
       ComicLocalizations.forLocale(const Locale('en')),
       isA<ComicLocalizationsEn>(),

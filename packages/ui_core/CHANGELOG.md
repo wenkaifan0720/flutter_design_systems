@@ -8,23 +8,92 @@
 - `RawBoard.useRootOverlay` shows a dragged card in the root overlay, such as over a menu that opens there.
 - `RawBoard.actionsOf` gives a screen reader more actions for a card, such as the choices of its menu, beside the moves
   to another column.
+- In a `RawPopover` with `arrowKeyNavigation` a typed letter goes to the next item that starts with it, and letters typed
+  quickly spell the start of an item. `typeToFind: false` turns it off.
+- `RawTypeToFind` does the same in a menu or a list of your own, and `RawTypedLetters` finds the row in a list of labels.
+- `RawArrowKeyControl` marks a control of your own that uses the arrow keys itself, such as a dial. In a `RawToolbar`
+  Tab then goes on from it to the next control.
+- `RawWidgetsLocalizations` has 51 more texts, in all 30 languages: names that a screen reader says, such as
+  `breadcrumbLabel` and `paginationLabel`, the texts of buttons, such as `sendButtonLabel` and `removeForLabel`, the
+  hints of fields, such as `messageFieldHint`, states, such as `unreadLabel` and `noDataLabel`, and counts, such as
+  `nightCountLabel` ("3 nights") and `relativeDayLabel` ("3 days ago"). Several packages had them in English only. If
+  your own class extends `RawWidgetsLocalizations`, they are in English until you override them.
+- `RawTranslations` finds a text in the app's language in a table of your own, and puts names and numbers into it. Use
+  it for texts of a design system that `RawWidgetsLocalizations` doesn't have.
+- A finger turns the month of a `RawCalendarDatePicker` by pulling its days to the side: the next month comes in beside
+  the finger. A throw turns it, or a pull past the middle, and a shorter one comes back. The selected day stays. In right
+  to left it goes the other way, and with Reduce Motion the month changes at once. A mouse pulls nothing, and in a list
+  that scrolls sideways the list takes the pull. `swipeToTurn: false` turns it off.
+- `RawPageKeys` scrolls a page with Page Up, Page Down, Home and End, and in a browser with Space and the arrow keys. It
+  scrolls the list that the user pressed, scrolled or focused last, else the largest one. A control with the focus keeps
+  those that it uses, and nothing scrolls under a dialog, a sheet or a menu. `RawAdaptiveShell` and
+  `RawStatusBarScrollToTop` have it, so pages of a design system with one of them need nothing more. Before, these keys
+  did nothing on most pages until a control was focused. Put `RawPageKeys(enabled: false)` round an app to turn it off.
+- In a `RawTree` a typed letter goes to the next row in sight that starts with it, by its `labelOf`, and letters typed
+  quickly spell the start of a name.
 - On macOS and iOS Command-Period closes a dialog, a sheet, a popover, a menu and an image viewer as Escape does.
 - `RawLoop` is a clock for a motion that repeats without an end, such as a spinner or a blinking caret. It asks for
   frames only while what it moves is on the screen, not in a part that is scrolled away, in a tab that doesn't show or
   on a page under another. With `steps` it asks for one frame for each step. In a browser, which draws the whole page
   again for each frame, something small that turns takes 30 frames a second. `RawLoop.anyMoves` tells whether one is
   moving now.
-- `RawControlActions` gives a control more for a screen reader to do, such as the menu of a row that can be held. The
-  control stays one thing to hear, with its name and its tap. What a swipe row does joins it there.
+- `RawControlActions` gives a control more for a screen reader to do, such as the menu of a row that can be held, or the
+  actions of a swipe of your own. The control stays one thing to hear, with its name and its tap. What a
+  `RawSwipeActions` does joins it there.
 - `RawHoldRegion` tells when a control is held and let go, for something that goes on while a finger is down, such as a
   voice message that is recorded. It also tells how far the finger has moved, so that sliding away can cancel, and
   Escape cancels too. A short press is still the button's own.
+- `RawSwitchDrag` lets a finger or a mouse push the thumb of your own switch. It calls you with where the thumb is while
+  you draw it. Letting go past the middle turns the switch, and so does a throw. In right to left it goes the other way.
+- `RawReadingOrderTraversalPolicy` is the order for Tab in an app: through a page to its end, and then to its footer. With
+  Flutter's own, Tab goes from the last field in view to the footer, before the fields that are scrolled away.
 
 ### Changed
 
+- `RawBackdropBlurLayer` cuts an `RRect` in the same way everywhere in a browser, as `RawClipRRect` does, so a page with
+  glass of several sizes compiles fewer shader programs on the first visit.
+- In a `RawReorderableList` a screen reader hears the name of a row together with the actions that move it. Where the row
+  is a button, or has a handle, they were on an element without a name.
+- The actions of a `RawSwipeActions` are on the row's button when it fills more than half of the row or is all there is in
+  it, also when it is in a `Stack` or a `Row`.
+- Tab closes an open menu and goes on to the control after its button, and Shift+Tab closes it and goes back to the
+  button. This holds for a `RawSelect`, a `RawContextMenu`, a `RawMenuBar`, a `RawSplitButton` and a `RawPopover` with
+  `arrowKeyNavigation`. Tab went round among the items. With `RawPopover.tabCloses: false` it still does. In another
+  popover Tab still goes round, unless `tabCloses` is true.
 - The icon of a `RawWorkMark` runs on a `RawLoop`. While work goes on it no longer asks for frames when it is out of
   sight, and in a browser an icon of 22 pixels or less turns 30 times a second, so that a page with one on it leaves
   a phone more rest.
+- Escape no longer shows the focus. After a dialog, a menu or a popover that a finger or a mouse opened, the button that
+  opened it gets the focus back as before, but its focus ring shows only with the next key. If the keyboard was in use
+  already, the ring stays.
+
+### Fixed
+
+- A screen reader hears a toast that is shown as a row of a held menu is chosen, such as "Moved. Undo". It was on the
+  screen, but the reader never found it.
+- A `RawBoard` stays where it is when a column is added or removed. Everything jumped to the side.
+- A tap or a screen reader reaches the text of a `RawTagInput` over the whole height of the field, up to the lines of
+  tags above and below it. It was only as high as its line of text, or as the smallest tap target inside a
+  `RawInputDecorator`.
+- Escape closes a `RawPopover` that a finger or a mouse opened, also when nothing in it has the focus, or when a text
+  field on the page has it. The button that opened it then gets the focus, so that Tab goes on from there.
+- When Escape closes a menu, a dialog or a sheet that a finger or a mouse opened with a `RawButton`, that button gets
+  the focus. Nothing had it, and Tab began at the top of the page. This also works for a `PopupRoute` of your own.
+- In a `RawTextField` with one line, Up goes to the start of the text and Down to its end, also in text that is centred,
+  at the end or right to left. There a debug build threw an error.
+- In a `RawOtpField` Up, Down, Page Up and Page Down do nothing. A debug build threw an error.
+- With one `RawToaster` inside another, F6 goes to the messages of the outer one when the inner one has none.
+- In a `RawToolbar` the keyboard reaches the controls after a text field, a slider, a rating, a radio group or a date.
+  Tab goes on from there to the next control. Before, it left the toolbar, and the arrow keys did not lead out of the
+  field.
+- A press on the field of a `RawCombobox` or a `RawTagInput` opens its list again after Escape or a choice closed it.
+  While the field kept the focus, only typing and the arrow keys did.
+- In Arabic, Hebrew, Persian and Urdu a name in Latin letters took the punctuation at its end to the other side, as
+  "plan (2).pdf" in "Remove plan (2).pdf". Now it stays with the name. So does that of an Arabic name in English.
+- Escape puts back an item of a `RawReorderableList` that a finger or a mouse holds, and a dialog round the list stays
+  open. Before, the item moved all the same as it was let go.
+- In a `RawPopover` Tab goes through what scrolls to its end before it goes to a button below it. With a long list it
+  went to the button first.
 
 ### Fixed
 

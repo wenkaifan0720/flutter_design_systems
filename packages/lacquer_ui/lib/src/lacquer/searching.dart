@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'feedback.dart' show LacquerSpinner;
+import 'parts/field_rows.dart';
 import 'text_field.dart' show LacquerMenuRow;
 import 'theme.dart';
 
@@ -12,7 +13,13 @@ import 'theme.dart';
 Widget lacquerSearching(BuildContext context) {
   final theme = LacquerTheme.of(context);
   return Padding(
-    padding: const EdgeInsets.all(LacquerSpacing.medium),
+    padding: EdgeInsets.symmetric(
+      horizontal: LacquerFieldRows.insetOf(
+        context,
+        menu: LacquerSpacing.medium,
+      ),
+      vertical: LacquerSpacing.medium,
+    ),
     child: Row(
       children: [
         const ExcludeSemantics(child: LacquerSpinner(size: 16)),
@@ -32,15 +39,16 @@ Widget lacquerSearching(BuildContext context) {
 Widget lacquerSearchFailed(BuildContext context, RawSearchError error) {
   final theme = LacquerTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);
+  final side = LacquerFieldRows.insetOf(context, menu: LacquerSpacing.medium);
   return Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(
+        padding: EdgeInsets.fromLTRB(
+          side,
           LacquerSpacing.medium,
-          LacquerSpacing.medium,
-          LacquerSpacing.medium,
+          side,
           LacquerSpacing.small,
         ),
         child: Text(
