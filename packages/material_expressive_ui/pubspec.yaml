@@ -2,7 +2,7 @@ name: material_expressive_ui
 description: >-
   A design system for Flutter based on Google's Material 3 Expressive: large shapes, heavy text and buttons that
   change shape when pressed. Not affiliated with or endorsed by Google.
-version: 5.7.0
+version: 5.8.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/material_expressive/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/material_expressive_ui
@@ -32,7 +32,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.22.0
+  ui_core: ^3.23.0
   material_color_utilities: ^0.13.0
 
 dev_dependencies:
@@ -43,7 +43,7 @@ dev_dependencies:
     sdk: flutter
   leak_tracker_flutter_testing: any
   material_ui: ^1.9.0
-  ui_core_test: ^2.13.0
+  ui_core_test: ^2.14.0
 
 flutter:
   # Material's sparkle ripple (Android), copied with the ripple. Under lib/, so

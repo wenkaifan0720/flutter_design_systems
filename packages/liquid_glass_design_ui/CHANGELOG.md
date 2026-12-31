@@ -1,3 +1,5 @@
+## 1.2.0
+
 ## 1.1.0
 
 - **A form in a `GlassList` goes on under an iPhone's keyboard**, in a `GlassSheet` and on a page that ends at the keyboard: its rows shine through
