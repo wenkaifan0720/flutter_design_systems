@@ -65,6 +65,8 @@
   already, the ring stays.
 - In a browser two fingers on a trackpad open the row of a `RawSwipeActions`, as they do in an app. The row stayed shut, and the browser could go
   back a page. `onSwipingChanged` tells when a finger, or two on a trackpad, start to move the row and when they let go.
+- In a `RawTree` on macOS and iOS, Option with an arrow key or a press opens or closes a node with everything under it.
+  `expandAll` and `collapseAll` of `RawTreeController` take `under` for one node.
 
 ### Fixed
 

@@ -375,6 +375,26 @@ void main() {
     },
   );
 
+  testWidgets(
+    'on a Mac a click on the chevron with Option opens and closes all that is under it',
+    (t) async {
+      await show(t, desk: true, size: mac, expanded: const []);
+      for (final open in [true, false]) {
+        await t.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+        await t.tap(
+          find.descendant(of: row('Walks'), matching: find.byType(MenuChevron)),
+          kind: PointerDeviceKind.mouse,
+        );
+        await t.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+        await t.pumpAndSettle();
+        expect(files.isExpanded('Walks'), open);
+        expect(files.isExpanded('Coast'), open);
+        expect(words('Nazaré'), open ? findsOneWidget : findsNothing);
+      }
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+  );
+
   testWidgets('at 200 % every name is whole and the rows grow', (t) async {
     await show(t, text: 2);
     for (final name in ['Walks', 'Coast', 'Hills', 'Photos', 'Notes']) {

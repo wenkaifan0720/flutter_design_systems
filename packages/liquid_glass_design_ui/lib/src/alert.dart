@@ -21,6 +21,7 @@ import 'hover.dart' show hoverShown;
 import 'menu_panels.dart' show wideMenus;
 import 'motion.dart';
 import 'nav.dart' show PlainPress, offWordsAt;
+import 'enter.dart' show firstField;
 import 'over_all.dart' show navigatorOver;
 import 'own_keyboard.dart';
 import 'popover.dart';
@@ -911,7 +912,7 @@ class GlassAlert extends StatelessWidget {
                     if (content case final content?)
                       Padding(
                         padding: const EdgeInsets.fromLTRB(15, 16, 15, 0),
-                        child: content,
+                        child: _FieldFirst(child: content),
                       ),
                     if (together) answers,
                   ],
@@ -954,6 +955,49 @@ class GlassAlert extends StatelessWidget {
     // Space presses the answer the keyboard is on.
     return choose == null ? alert : ReturnPresses(press: choose, child: alert);
   }
+}
+
+// A field in an alert has the keyboard as the alert opens, as Apple's has, whether or not it asks for it (EditableText.autofocus). One that
+// asks goes before.
+class _FieldFirst extends StatefulWidget {
+  const _FieldFirst({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_FieldFirst> createState() => _FieldFirstState();
+}
+
+class _FieldFirstState extends State<_FieldFirst> {
+  final _node = FocusNode(
+    debugLabel: 'GlassAlert content',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !(ModalRoute.isCurrentOf(context) ?? true)) return;
+      FocusManager.instance.applyFocusChangesIfNeeded();
+      if (_node.hasFocus) return;
+      final first = firstField(_node);
+      if (first == null) return;
+      first.requestFocus();
+      FocusManager.instance.applyFocusChangesIfNeeded();
+    });
+  }
+
+  @override
+  void dispose() {
+    _node.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      Focus(focusNode: _node, child: widget.child);
 }
 
 // Measured on Apple's.

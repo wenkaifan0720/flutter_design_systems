@@ -62,6 +62,13 @@ void giveBack(FocusNode? node) {
   FocusManager.instance.applyFocusChangesIfNeeded();
 }
 
+/// The field in [inside] that the keyboard goes to first: one that asks for it (EditableText.autofocus), else the first of them.
+FocusNode? firstField(FocusNode inside) {
+  final fields = inside.traversalDescendants.where(isField);
+  return fields.where((e) => _field(e)!.widget.autofocus).firstOrNull ??
+      fields.firstOrNull;
+}
+
 /// Whether [node] is a text field's.
 bool isField(FocusNode? node) => _field(node) != null;
 
