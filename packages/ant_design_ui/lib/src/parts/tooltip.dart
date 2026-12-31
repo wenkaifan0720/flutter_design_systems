@@ -88,6 +88,7 @@ class AntTooltip extends StatelessWidget {
           reverseCurve: Curves.linear,
         ),
         positionDelegate: position,
+        ignorePointer: richMessage == null,
         // The control says the message.
         tooltipBuilder: (context, animation) => ExcludeSemantics(
           excluding: message != null,

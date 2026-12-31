@@ -1419,6 +1419,10 @@ class _ExpressiveTooltipState extends State<ExpressiveTooltip> {
   // stays while it is there: to read it, or to magnify it.
   bool _overTip = false;
 
+  // The one whose control the pointer is on, and the one whose tooltip it is
+  // on: a control under a tooltip shows its own in that one's place.
+  static _ExpressiveTooltipState? _atControl, _atTip;
+
   // Runs while the pointer may be on its way between the two.
   Timer? _leaving;
 
@@ -1524,6 +1528,8 @@ class _ExpressiveTooltipState extends State<ExpressiveTooltip> {
     _listened?.removeListener(_follow);
     _focusShown.dispose();
     _leaving?.cancel();
+    if (_atControl == this) _atControl = null;
+    if (_atTip == this) _atTip = null;
     if (_presenter._shown.value) {
       FocusManager.instance.removeEarlyKeyEventHandler(_escape);
     }
@@ -1533,15 +1539,25 @@ class _ExpressiveTooltipState extends State<ExpressiveTooltip> {
 
   Widget _bubble(BuildContext context, ExpressiveTooltipCaret? caret) =>
       MouseRegion(
+        // A click on a plain one goes to what is under it.
+        opaque: widget.message == null,
         onEnter: (_) {
+          if (_atControl != null && _atControl != this) {
+            return _presenter.hide();
+          }
           // One that fades away does not come back.
           _overTip = _presenter._shown.value;
+          _atTip = this;
         },
         onExit: (_) {
           _overTip = false;
+          if (_atTip == this) _atTip = null;
           _leave();
         },
-        child: _tip(caret),
+        child: IgnorePointer(
+          ignoring: widget.message != null,
+          child: _tip(caret),
+        ),
       );
 
   Widget _tip(ExpressiveTooltipCaret? caret) {
@@ -1590,10 +1606,13 @@ class _ExpressiveTooltipState extends State<ExpressiveTooltip> {
         child: MouseRegion(
           onEnter: (_) {
             _hovered = true;
+            _atControl = this;
+            if (_atTip != this) _atTip?._presenter.hide();
             _presenter.show(timeout: false);
           },
           onExit: (_) {
             _hovered = false;
+            if (_atControl == this) _atControl = null;
             _leave();
           },
           child: GestureDetector(

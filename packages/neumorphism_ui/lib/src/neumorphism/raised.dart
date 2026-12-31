@@ -1986,6 +1986,7 @@ class NeumorphicTooltip extends StatelessWidget {
         semanticsTooltip: message,
         hoverDelay: wait,
         positionDelegate: positionDelegate,
+        ignorePointer: true,
         // The tip fades on its own spring (_NeumorphicTipFade), from the way this animation runs; the tip stays in
         // the overlay until the spring has faded it out.
         animationStyle: _NeumorphicTipFade.life,

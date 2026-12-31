@@ -1531,6 +1531,7 @@ class CyberdeckTooltip extends StatelessWidget {
             semanticsTooltip: words,
             hoverDelay: const Duration(milliseconds: 450),
             positionDelegate: positionDelegate,
+            ignorePointer: richMessage == null,
             tooltipBuilder: (context, animation) => hidden
                 ? const SizedBox.shrink()
                 : FadeTransition(

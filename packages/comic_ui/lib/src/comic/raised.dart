@@ -1853,6 +1853,7 @@ class ComicTooltip extends StatelessWidget {
             reverseDuration: closing,
           ),
           positionDelegate: positionDelegate,
+          ignorePointer: true,
           tooltipBuilder: (context, shown) => ExcludeSemantics(
             child: _TipPresence(
               shown: shown,

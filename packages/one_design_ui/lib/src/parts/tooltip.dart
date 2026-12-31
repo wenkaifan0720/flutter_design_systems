@@ -65,6 +65,7 @@ class OneTooltip extends StatelessWidget {
         semanticsTooltip: message,
         hoverDelay: const Duration(milliseconds: 500),
         positionDelegate: position,
+        ignorePointer: richMessage == null,
         tooltipBuilder: (context, animation) => ExcludeSemantics(
           excluding: message != null,
           child: _build(context, animation),

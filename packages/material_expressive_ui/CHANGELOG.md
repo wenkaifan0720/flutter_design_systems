@@ -45,7 +45,8 @@
 - The menu of an `ExpressiveSplitButton` opens and closes with the movement of an `ExpressiveMenu`. It came and went at
   once.
 - An `ExpressiveTooltip` stays while the mouse is on it, so its text can be read and a rich one used, and Escape closes
-  it wherever the focus is.
+  it wherever the focus is. A plain one lets a click through to what is under it, and a button there shows its own
+  tooltip in its place.
 - No two slices of an `ExpressivePieChart` or parts of an `ExpressiveMeter` have the same colour, or nearly, in any
   scheme. In a quiet one all five could be nearly the same brown. One that is like another is darker or lighter now,
   also when there are more than the scheme has colours. It needs ui_core 3.24.0.

@@ -12,6 +12,8 @@ Widget _tooltip(Widget words, Widget child, {String? message}) =>
         builder: (context, positionDelegate) => RawTooltip(
           semanticsTooltip: message,
           positionDelegate: positionDelegate,
+          // With only its message it has nothing to press.
+          ignorePointer: message != null,
           tooltipBuilder: (context, animation) =>
               ExcludeSemantics(child: words),
           child: RawTooltipFocusTrigger(child: child),

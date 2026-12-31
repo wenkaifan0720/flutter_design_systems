@@ -36,6 +36,9 @@
 - No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
   palette. One that is like another is darker or lighter now, also when there are more than the theme has colours. It
   needs ui_core 3.24.0.
+- A `Fluent2Tooltip` lets a click, the wheel and the hover through to what is under it, and still stays while the mouse
+  is on it. In a column of buttons it kept the next one from its first click and its own tooltip. It needs ui_core
+  3.24.0.
 
 ## 5.10.0
 

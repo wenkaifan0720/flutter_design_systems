@@ -797,6 +797,7 @@ class GlossTooltip extends StatelessWidget {
         hoverDelay: const Duration(milliseconds: 500),
         dismissDelay: const Duration(milliseconds: 80),
         positionDelegate: positionDelegate,
+        ignorePointer: richMessage == null,
         // The capsule settles toward the side it took: above, until it has
         // been laid out once.
         tooltipBuilder: (context, animation) => ExcludeSemantics(

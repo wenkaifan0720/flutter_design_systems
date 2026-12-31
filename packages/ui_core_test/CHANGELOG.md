@@ -67,7 +67,9 @@
   of its place.
 - `testSelectKeys` also checks the closed select: Down, Up and Alt with Down open it at its value, a typed letter at the
   option that starts with it, and Alt with Up takes the option in the open list. It needs ui_core 3.24.0.
-- `testTooltip` also checks that a tooltip stays while the mouse is on it and that Escape closes it.
+- `testTooltip` also checks that a tooltip stays while the mouse is on it, that Escape closes it, and that a button
+  under it gets its click and shows its own tooltip. If that fails, set `ignorePointer` on the `RawTooltip` in a
+  `RawTooltipPlacement`. It needs ui_core 3.24.0.
 
 ### Fixed
 

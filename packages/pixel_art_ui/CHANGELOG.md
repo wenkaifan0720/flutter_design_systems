@@ -35,6 +35,9 @@
 - No two series of a `PixelBarChart` or slices of a `PixelDonutChart` look the same. With colours of one ink, as in the
   Handheld preset of the example, they were all alike: each has its own pattern of dots now, also in the legend. Two
   lines of a chart with nearly the same colour take another shade.
+- A `PixelTooltip` lets a click, the wheel and the hover through to what is under it, and still stays while the mouse is
+  on it. In a column of buttons it kept the next one from its first click and its own tooltip. One with a `richMessage`
+  still takes the clicks, as it may have a link in it. It needs ui_core 3.24.0.
 
 ## 5.8.0
 

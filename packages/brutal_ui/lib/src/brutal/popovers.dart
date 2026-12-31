@@ -275,6 +275,7 @@ class BrutalTooltip extends StatelessWidget {
           semanticsTooltip: message,
           hoverDelay: const Duration(milliseconds: 500),
           positionDelegate: positionDelegate,
+          ignorePointer: true,
           animationStyle: _TipFade.life,
           tooltipBuilder: (context, animation) => _TipFade(
             showing: animation,

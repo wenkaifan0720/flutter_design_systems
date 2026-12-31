@@ -88,6 +88,7 @@ class SpectrumTooltip extends StatelessWidget {
         semanticsTooltip: message,
         hoverDelay: wait,
         positionDelegate: position,
+        ignorePointer: richMessage == null,
         // Heard with the control.
         tooltipBuilder: (context, animation) => ExcludeSemantics(
           excluding: message != null,

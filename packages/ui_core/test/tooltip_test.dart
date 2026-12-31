@@ -348,6 +348,209 @@ void main() {
       expect(anchor, isNull);
     });
   });
+
+  // Two controls one under the other. The tip of the upper one opens below it,
+  // over the lower one.
+  group('A tip with ignorePointer', () {
+    late List<String> pressed;
+    late double scrolled;
+
+    setUp(() {
+      pressed = [];
+      scrolled = 0;
+    });
+
+    Widget control(String name, {bool ignorePointer = true}) =>
+        RawTooltipPlacement(
+          placement: const RawPopoverPlacement(gap: 8, matchAnchorWidth: false),
+          builder: (context, positionDelegate) => RawTooltip(
+            semanticsTooltip: 'About $name',
+            hoverDelay: const Duration(milliseconds: 500),
+            positionDelegate: positionDelegate,
+            ignorePointer: ignorePointer,
+            tooltipBuilder: (context, animation) =>
+                SizedBox(width: 120, height: 60, child: Text('About $name')),
+            child: RawTooltipFocusTrigger(
+              child: Listener(
+                behavior: HitTestBehavior.opaque,
+                onPointerDown: (_) => pressed.add(name),
+                onPointerSignal: (signal) {
+                  if (signal is! PointerScrollEvent) return;
+                  scrolled += signal.scrollDelta.dy;
+                },
+                child: const SizedBox(width: 80, height: 40),
+              ),
+            ),
+          ),
+        );
+
+    // [between] keeps the lower control from the tip's first pixels.
+    Future<TestGesture> show(
+      WidgetTester tester, {
+      bool ignorePointer = true,
+      double between = 24,
+    }) async {
+      await tester.pumpWidget(
+        harness(
+          Align(
+            alignment: Alignment.topCenter,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                control('one', ignorePointer: ignorePointer),
+                SizedBox(height: between),
+                control('two'),
+              ],
+            ),
+          ),
+        ),
+      );
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: const Offset(400, 500));
+      await mouse.moveTo(const Offset(400, 20));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      expect(find.text('About one'), findsOneWidget);
+      return mouse;
+    }
+
+    Future<void> moveTo(
+      WidgetTester tester,
+      TestGesture mouse,
+      Offset to,
+    ) async {
+      await mouse.moveTo(to);
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+
+    testWidgets('stays while the mouse is on it or on its way there, and goes '
+        'when the mouse has left', (tester) async {
+      final mouse = await show(tester);
+      // In the gap, for longer than the tip waits.
+      await moveTo(tester, mouse, const Offset(400, 44));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('About one'), findsOneWidget);
+      await moveTo(tester, mouse, const Offset(400, 56));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('About one'), findsOneWidget);
+
+      // Off it for a moment, and back.
+      await moveTo(tester, mouse, const Offset(200, 56));
+      await tester.pump(const Duration(milliseconds: 50));
+      await moveTo(tester, mouse, const Offset(400, 56));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('About one'), findsOneWidget);
+
+      await moveTo(tester, mouse, const Offset(200, 56));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pumpAndSettle();
+      expect(find.text('About one'), findsNothing);
+      expect(find.text('About two'), findsNothing);
+    });
+
+    testWidgets('stays for a mouse that comes to it round a corner', (
+      tester,
+    ) async {
+      final mouse = await show(tester);
+      // Beside both for a moment.
+      await moveTo(tester, mouse, const Offset(445, 30));
+      await moveTo(tester, mouse, const Offset(445, 45));
+      await moveTo(tester, mouse, const Offset(445, 60));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('About one'), findsOneWidget);
+      await moveTo(tester, mouse, const Offset(600, 60));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pumpAndSettle();
+      expect(find.text('About one'), findsNothing);
+    });
+
+    testWidgets('goes when the mouse stays beside both', (tester) async {
+      final mouse = await show(tester);
+      await moveTo(tester, mouse, const Offset(445, 30));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pumpAndSettle();
+      expect(find.text('About one'), findsNothing);
+      await moveTo(tester, mouse, const Offset(445, 60));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('About one'), findsNothing);
+    });
+
+    testWidgets('goes back to the control with the mouse', (tester) async {
+      final mouse = await show(tester);
+      await moveTo(tester, mouse, const Offset(400, 56));
+      await moveTo(tester, mouse, const Offset(400, 20));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('About one'), findsOneWidget);
+      await moveTo(tester, mouse, const Offset(400, 500));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pumpAndSettle();
+      expect(find.text('About one'), findsNothing);
+    });
+
+    testWidgets('leaves the control under it its tip', (tester) async {
+      final mouse = await show(tester);
+      await moveTo(tester, mouse, const Offset(400, 56));
+      await moveTo(tester, mouse, const Offset(400, 80));
+      expect(find.text('About two'), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.text('About one'), findsNothing);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('About two'), findsOneWidget);
+    });
+
+    testWidgets('leaves the control under it a press and the wheel, and goes '
+        'with the press', (tester) async {
+      final mouse = await show(tester, between: 0);
+      await mouse.moveTo(const Offset(400, 60));
+      await tester.sendEventToBinding(
+        const PointerScrollEvent(
+          position: Offset(400, 60),
+          scrollDelta: Offset(0, 30),
+        ),
+      );
+      await mouse.down(const Offset(400, 60));
+      await mouse.up();
+      await tester.pumpAndSettle();
+      expect(pressed, ['two']);
+      expect(scrolled, 30);
+      expect(find.text('About one'), findsNothing);
+    });
+
+    testWidgets('takes both without ignorePointer', (tester) async {
+      final mouse = await show(tester, ignorePointer: false, between: 0);
+      await mouse.moveTo(const Offset(400, 60));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('About one'), findsOneWidget);
+      await mouse.down(const Offset(400, 60));
+      await mouse.up();
+      expect(pressed, isEmpty);
+      await mouse.moveTo(const Offset(400, 500));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('does not come where the mouse has only passed', (
+      tester,
+    ) async {
+      final mouse = await show(tester);
+      await moveTo(tester, mouse, const Offset(400, 500));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      await moveTo(tester, mouse, const Offset(400, 20));
+      await moveTo(tester, mouse, const Offset(400, 56));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('About one'), findsNothing);
+    });
+
+    testWidgets('may be taken away with the mouse on it', (tester) async {
+      final mouse = await show(tester);
+      await moveTo(tester, mouse, const Offset(400, 56));
+      await tester.pumpWidget(harness(const SizedBox()));
+      await moveTo(tester, mouse, const Offset(400, 58));
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.takeException(), isNull);
+    });
+  });
 }
 
 const Key _arrow = Key('arrow');

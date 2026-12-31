@@ -525,6 +525,7 @@ class ClayTooltip extends StatelessWidget {
           reverseDuration: Duration(milliseconds: 300),
         ),
         positionDelegate: positionDelegate,
+        ignorePointer: true,
         // Down while the menu or popover its control opened is open: a
         // click on the web with its semantics on reaches the control as the
         // tree's tap, and the tip hears no pointer go down to hide it.

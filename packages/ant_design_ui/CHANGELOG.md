@@ -30,6 +30,9 @@
 - The lists of `AntAutoComplete`, `AntMultiSelect` and `AntMentions` close with the movement of Ant Design's select.
   They were gone at once.
 - Escape held down in an `AntSearch` clears it and no more. It also closed the dialog round it.
+- An `AntTooltip` lets a click, the wheel and the hover through to what is under it, and still stays while the mouse is
+  on it. In a column of buttons it kept the next one from its first click and its own tooltip. One with a `richMessage`
+  still takes the clicks, as it may have a link in it. It needs ui_core 3.24.0.
 
 ## 1.3.0
 

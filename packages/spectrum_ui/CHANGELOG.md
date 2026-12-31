@@ -29,6 +29,9 @@
 - A finger hits the cross of a tag in a `SpectrumTagInput` over 40 x 40 px, or 40 x 37 in one of several lines. It was
   30 x 30.
 - Escape held down in a `SpectrumSearchField` clears it and no more. It also closed the dialog round it.
+- A `SpectrumTooltip` lets a click, the wheel and the hover through to what is under it, and still stays while the mouse
+  is on it. In a column of buttons it kept the next one from its first click and its own tooltip. One with a
+  `richMessage` still takes the clicks, as it may have a link in it. It needs ui_core 3.24.0.
 
 ## 1.2.0
 

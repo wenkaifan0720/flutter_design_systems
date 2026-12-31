@@ -39,6 +39,9 @@
   that were scrolled away. It does the same in a dialog and a sheet.
 - In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
   there. On a phone nothing changes.
+- A `RetroDesktopTooltip` lets a click, the wheel and the hover through to what is under it, and still stays while the
+  mouse is on it. In a column of buttons it kept the next one from its first click and its own tooltip. One with a
+  `content` still takes the clicks, as it may have a link in it. It needs ui_core 3.24.0.
 
 ## 5.11.0
 

@@ -73,6 +73,10 @@
 - `debugRawWebSemanticsOverride` makes parts such as `RawProgressSemantics` act in a test as they do in a browser.
 - `RawProgressSemantics` tells a screen reader the name of a progress bar or a ring that you draw yourself, and how far
   the work is. In a browser it is a progress bar there too. A `RawProgress` has this already.
+- `ignorePointer` on a `RawTooltip` in a `RawTooltipPlacement`, with a `RawTooltipFocusTrigger` round its control: the
+  tooltip still stays while the mouse is on it, but a click, the wheel and the hover go through to what is under it,
+  such as the next button of a column. Without it the tooltip took that button's first click and kept its tooltip from
+  showing.
 
 ### Changed
 
