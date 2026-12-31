@@ -1,5 +1,8 @@
 ## 1.3.0
 
+- **A `GlassMenuPicker` has the keys of a closed select**, on a Mac and with a keyboard on an iPad or an iPhone. Down, Up and Alt with Down open
+  its menu, and a letter opens it at the option that starts with it. In the open menu Alt with Up chooses the option the keys are on. On an
+  iPad and an iPhone the keys now start on its value, not on the first option. It needs ui_core 3.24.0.
 - In a menu and a menu bar of a Mac, the same letter typed again goes to the next item that starts with it.
 - **In a browser an app that awaits `loadGlass()` starts after three seconds at most.** Where the connection hung it waited for a shader for as
   long as that took. Until the shaders are there glass is a plain fill, as under a `GlassHost`.
