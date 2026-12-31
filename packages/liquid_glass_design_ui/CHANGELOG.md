@@ -51,6 +51,9 @@
 - **New: `RawHoldRegion`** tells when a button is held and let go, for a voice message that is recorded while a finger is down.
 - **An icon in a `DefaultGlassTextTone` is as faint as the words beside it.** It stayed in the full colour.
 - **`Glass` that isn't shown keeps the keyboard out too.** Tab still went to the buttons on it.
+- **A `GlassTooltip` stays while the mouse is on it or on the short way to it**, so that someone who magnifies the screen can read it to its end.
+  It went as the mouse left the control. A press, a wheel and a hover still reach what lies under it, and over another control with a tooltip
+  that one's shows instead.
 - **A `GlassSource` has a layer of its own only while something has grown out of it**, so that a list may have one in every row. Put a
   `RepaintBoundary` round what moves by itself in a card, such as a video: the page round the card is painted with it otherwise.
 
