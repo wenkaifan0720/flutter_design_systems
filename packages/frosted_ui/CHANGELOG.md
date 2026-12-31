@@ -6,6 +6,8 @@
   until they were fully there.
 - An action sheet on a phone can be seen on its whole way in and out. It moved by the height of the screen, so that it was
   gone at once, long before the page behind it was bright again.
+- A click takes the focus ring away from a radio button and from a segment, as from every other control. It stayed until
+  the focus moved on.
 
 ## 5.13.0
 

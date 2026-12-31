@@ -731,17 +731,15 @@ class _BrutalRadioState<T> extends State<_BrutalRadio<T>> {
     // A radio of a set in a field in error.
     final wrong = RawInputDecorator.isErrorOf(context);
     return MergeSemantics(
-      child: RawRadio<T>(
+      child: RawRadioButton<T>(
         value: radio.value,
-        mouseCursor: WidgetStateMouseCursor.clickable,
-        toggleable: false,
         focusNode: _node,
         autofocus: radio.autofocus,
         groupRegistry: group ?? _lone,
         enabled: radio.enabled ?? (group != null || radio.onChanged != null),
-        builder: (context, state) {
+        builder: (context, state, radioStates) {
           final states = {
-            ...state.states,
+            ...radioStates,
             if (state.downPosition != null) WidgetState.pressed,
             if (wrong) WidgetState.error,
           };
@@ -1280,15 +1278,12 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
           ),
         },
         child: MergeSemantics(
-          child: RawRadio<T>(
+          child: RawRadioButton<T>(
             value: s.value,
-            mouseCursor: WidgetStateMouseCursor.clickable,
-            toggleable: false,
             focusNode: node,
-            autofocus: false,
             groupRegistry: RadioGroup.maybeOf<T>(context),
             enabled: onChanged != null,
-            builder: (context, radio) => Semantics(
+            builder: (context, radio, radioStates) => Semantics(
               label: s.semanticLabel ?? brutalTextOf(s.label),
               child: ExcludeSemantics(
                 // All of it takes a press, its gaps too, as RawRadio's
@@ -1303,7 +1298,7 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
                     widest,
                     chosen,
                     {
-                      ...radio.states,
+                      ...radioStates,
                       if (radio.downPosition != null) WidgetState.pressed,
                     },
                     layers,

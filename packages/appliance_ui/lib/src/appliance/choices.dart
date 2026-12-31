@@ -513,17 +513,15 @@ class _ApplianceRadioState<T> extends State<ApplianceRadio<T>> {
   Widget build(BuildContext context) {
     final group = RadioGroup.maybeOf<T>(context);
     return MergeSemantics(
-      child: RawRadio<T>(
+      child: RawRadioButton<T>(
         value: widget.value,
-        mouseCursor: WidgetStateMouseCursor.clickable,
-        toggleable: false,
         focusNode: _focus,
         autofocus: widget.autofocus,
         groupRegistry: group,
         enabled: widget.enabled && group != null,
-        builder: (context, radio) {
+        builder: (context, radio, radioStates) {
           final states = {
-            ...radio.states,
+            ...radioStates,
             if (radio.downPosition != null) WidgetState.pressed,
             // In a field in error, as each radio of a group in error is.
             if (RawInputDecorator.isErrorOf(context)) WidgetState.error,
@@ -870,18 +868,15 @@ class _ApplianceRadioRow<T> extends StatelessWidget {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     return MergeSemantics(
-      child: RawRadio<T>(
+      child: RawRadioButton<T>(
         value: value,
-        mouseCursor: WidgetStateMouseCursor.clickable,
-        toggleable: false,
         focusNode: focusNode,
-        autofocus: false,
         groupRegistry: RadioGroup.maybeOf<T>(context),
         enabled: enabled,
-        builder: (context, radio) {
+        builder: (context, radio, radioStates) {
           // The radio's states, and pressed while a press is down on it.
           final states = {
-            ...radio.states,
+            ...radioStates,
             if (radio.downPosition != null) WidgetState.pressed,
             // In a field in error, as each radio of a group in error is.
             if (RawInputDecorator.isErrorOf(context)) WidgetState.error,
@@ -1622,15 +1617,12 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
   ) {
     final label = s.semanticLabel ?? applianceTextOf(s.label);
     return MergeSemantics(
-      child: RawRadio<int>(
+      child: RawRadioButton<int>(
         value: i,
-        mouseCursor: WidgetStateMouseCursor.clickable,
-        toggleable: false,
         focusNode: node,
-        autofocus: false,
         groupRegistry: RadioGroup.maybeOf<int>(context),
         enabled: enabled,
-        builder: (context, radio) => Semantics(
+        builder: (context, radio, radioStates) => Semantics(
           label: label,
           child: ExcludeSemantics(
             // All of its box takes a press, its gaps too:
@@ -1644,7 +1636,7 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
                 s,
                 chosen,
                 {
-                  ...radio.states,
+                  ...radioStates,
                   if (radio.downPosition != null) WidgetState.pressed,
                 },
                 words,
