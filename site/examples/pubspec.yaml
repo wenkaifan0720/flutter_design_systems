@@ -49,7 +49,7 @@ dependencies:
   carbon_ui: ^5.9.1
   pixel_art_ui: ^5.7.2
   polariscope_ui: ^5.8.0
-  liquid_glass_design_ui: ^1.0.1
+  liquid_glass_design_ui: ^1.2.0
   stint_material:
     path: ../study/material_ui
   stint_cupertino:
