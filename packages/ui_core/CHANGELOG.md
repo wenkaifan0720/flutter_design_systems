@@ -31,6 +31,7 @@
   menu keeps it.
 - Page Up and Page Down go through the options of a `RawSelect`, the commands of a `RawCommandPalette` and the rows of a
   `RawDataTable`: as many on as can be seen, less one.
+- A double click on the divider of a `RawSplitView` puts it back where it was at first. Two taps with a finger don't.
 - In a `RawTree` a typed letter goes to the next row in sight that starts with it, by its `labelOf`, and letters typed
   quickly spell the start of a name.
 - On macOS and iOS Command-Period closes a dialog, a sheet, a popover, a menu and an image viewer as Escape does.
