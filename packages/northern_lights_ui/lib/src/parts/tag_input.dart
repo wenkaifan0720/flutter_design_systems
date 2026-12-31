@@ -195,7 +195,7 @@ class _AuroraTagInputState<T extends Object> extends State<AuroraTagInput<T>> {
             hintText: widget.values.isEmpty ? widget.hintText : null,
             enabled: enabled,
             minSize: Size(96, touch ? 44 : 28),
-            onSubmitted: (_) => field.submit(),
+            onEditingComplete: field.submit,
           ),
           tagBuilder: (context, value, tag) => tag.withRemoveTarget(
             _tag(

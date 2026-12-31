@@ -138,7 +138,7 @@ class WeCombobox<T extends Object> extends StatelessWidget {
         errorText: errorText,
         required: required,
         enabled: enabled,
-        onSubmitted: (_) => field.submit(),
+        onEditingComplete: field.submit,
         style: style,
         // It ends where the arrow of a select does.
         trailing: Align(

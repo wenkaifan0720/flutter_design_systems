@@ -129,7 +129,7 @@ class SpectrumCommandPalette extends StatelessWidget {
                   hintText ??
                   RawWidgetsLocalizations.of(context).searchFieldLabel,
               prefix: const SpectrumIcon(SpectrumIcons.search),
-              onSubmitted: (_) => field.submit(),
+              onEditingComplete: field.submit,
             ),
             // The ring round the field stays clear of the first row.
             layoutBuilder: (context, field, results) => RawScrollingBody(

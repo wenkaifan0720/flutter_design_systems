@@ -1503,7 +1503,7 @@ class PolariscopeCommandPalette extends StatelessWidget {
                   hintText ??
                   RawWidgetsLocalizations.of(context).searchFieldLabel,
               leading: const PolariscopeIcon(PolariscopeIcons.search),
-              onSubmitted: (_) => field.submit(),
+              onEditingComplete: field.submit,
             ),
             groupBuilder: (context, group) => Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(10, 12, 10, 4),

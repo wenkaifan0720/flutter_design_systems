@@ -1,5 +1,10 @@
 ## 1.4.0
 
+### Fixed
+
+- Enter in a `SpectrumComboBox` or a `SpectrumTagInput` chooses an option and leaves the focus in the field, so that you
+  can type the next one. The field lost the focus and the keyboard.
+
 ## 1.3.0
 
 ### Added

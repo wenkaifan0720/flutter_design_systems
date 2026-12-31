@@ -902,7 +902,7 @@ class CyberdeckCommandPalette extends StatelessWidget {
                 size: 18,
                 color: c.textMuted,
               ),
-              onSubmitted: (_) => field.submit(),
+              onEditingComplete: field.submit,
             ),
             groupBuilder: (context, group) => Padding(
               padding: const EdgeInsets.fromLTRB(

@@ -138,7 +138,7 @@ class NothingCommandPalette extends StatelessWidget {
                     hintText ??
                     RawWidgetsLocalizations.of(context).searchFieldLabel,
                 leading: const NothingIcon(NothingIcons.search),
-                onSubmitted: (_) => field.submit(),
+                onEditingComplete: field.submit,
               ),
             ),
             groupBuilder: (context, group) => Padding(
