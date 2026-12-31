@@ -14,6 +14,8 @@
 - **New: the sections of a `GlassSidebar` and a `GlassListSection` fold under their heading**, as in Apple's Mail, Files and Notes. Give a section
   `expanded` and `onExpansionChanged`: a press anywhere on the heading, Return, the arrow keys or a screen reader folds it, and the app keeps
   which are shut. A sidebar's heading now goes on to a second line at the largest sizes of text, where it was cut off.
+- **New: `GlassCalendar.multiple`**, for several single days: a tap chooses one more, another on it lets it go. Each has a disc of its own, also beside
+  another, as in SwiftUI's MultiDatePicker.
 - **On an iPad a mouse and a trackpad open a menu as they press**, as in Apple's apps: a `GlassMenu`, the menu of a bar's button and of a
   `GlassSplitButton`, and with the second button a `GlassContextMenu`. Kept down, moved on to a row and let go there, it chooses that row; a
   click leaves the menu open. It opened only as the button was let go. A finger opens it as before.
@@ -43,6 +45,8 @@
 - On the accent, the subtitle, the value, the badge and the chevron of a chosen `GlassListRow` are white at .8, as in an iPad's own lists. The
   words were a little paler, the chevron all white.
 - On an iPad two fingers on a trackpad take a page back from 550 points a second on, as on Apple's; it was 750, as for a finger.
+- **A calendar stays on the month it was paged to when the app builds.** With a `selectableDayPredicate` written in place, `GlassCalendar` went back to
+  the chosen day's month each time, and one for a stretch of days did as its last day was chosen.
 - **A dark `GlassSheet` over a bright page that isn't dimmed (`undimmedUpTo`) is as dark as Apple's.** It got lighter with the page: over white it
   was a mid grey, a good deal lighter than a menu or a popover there. Over a dimmed page a sheet looks as before.
 - **What is wrong with a plain field, the row of a card, keeps its room to the card's lower edge.** The words touched it.
