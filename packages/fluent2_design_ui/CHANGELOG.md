@@ -21,6 +21,8 @@
 
 ### Fixed
 
+- For a screen reader the button of a `Fluent2Popover` says itself whether the popover is open, not an element without a
+  name round it.
 - A screen reader says whether the calendar of a `Fluent2DateTimePicker` or the menu with the other buttons of a
   `Fluent2Toolbar` is open, on the button that opens it.
 - A button or a row with a `Fluent2ProgressBar` in it is a button for a screen reader. It was a progress bar.

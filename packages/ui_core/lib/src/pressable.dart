@@ -23,6 +23,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'focus_shown.dart';
+import 'internal/anchor_open.dart';
 import 'internal/chat_semantics.dart';
 import 'internal/face_scope.dart';
 import 'internal/field_menu_keys.dart';
@@ -511,22 +512,21 @@ class RawButton extends StatefulWidget {
   }
 }
 
-// A button in the menu of a text field, for the menu's keys.
 /// Tells the button in [child] whether what it opens is open, for a screen
 /// reader. It is for a button of a design system that has no parameter for it.
 ///
 /// ```dart
-/// RawPopover(
-///   anchorBuilder: (context, anchor) => RawOpener(
-///     isOpen: anchor.isOpen,
-///     child: RawButton(
-///       onPressed: anchor.toggle,
-///       builder: (context, states, _) => const Text('Filters'),
-///     ),
+/// RawOpener(
+///   isOpen: false,
+///   child: RawButton(
+///     onPressed: () {},
+///     builder: (context, states, _) => const Text('Filters'),
 ///   ),
-///   overlayBuilder: (context, info) => const Text('No filters yet'),
 /// )
 /// ```
+///
+/// The button that opens a `RawPopover` needs none, when its
+/// [RawButton.onPressed] is the popover's `RawOverlayAnchor.toggle`.
 ///
 /// A [RawButton] with an [RawButton.expanded] of its own keeps that. One without
 /// an [RawButton.onPressed], or inside another button, says nothing.
@@ -539,10 +539,12 @@ class RawOpener extends InheritedWidget {
   /// Whether what the button opens is open; null when it opens nothing.
   final bool? isOpen;
 
-  /// What the nearest one above [context] tells, for a button of your own that
-  /// isn't a [RawButton].
-  static bool? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<RawOpener>()?.isOpen;
+  /// Whether what a button at [context] opens is open, for a button of your own
+  /// that isn't a [RawButton]; null when it opens nothing. With [onPressed] also
+  /// for the button that opens a `RawPopover`.
+  static bool? maybeOf(BuildContext context, {VoidCallback? onPressed}) =>
+      context.dependOnInheritedWidgetOfExactType<RawOpener>()?.isOpen ??
+      AnchorOpen.openedBy(context, onPressed);
 
   @override
   bool updateShouldNotify(RawOpener oldWidget) => isOpen != oldWidget.isOpen;
@@ -554,6 +556,7 @@ class RawOpener extends InheritedWidget {
   }
 }
 
+// A button in the menu of a text field, for the menu's keys.
 class _MenuButton implements FieldMenuButton {
   _MenuButton(this._button);
 
@@ -1028,7 +1031,11 @@ class RawButtonState extends State<RawButton> {
     final reach = _reach = widget.reach ?? RawPressReach.of(context);
     // Disabled, it takes no press, as an InkWell with no onTap takes none.
     final taps = widget.onPressed != null && enabled;
-    final expanded = widget.expanded ?? (taps ? opener?.isOpen : null);
+    final expanded =
+        widget.expanded ??
+        (taps
+            ? RawOpener.maybeOf(context, onPressed: widget.onPressed)
+            : null);
     Widget node = reach == RawPressReach.fallback
         ? GestureDetector(
             behavior: HitTestBehavior.opaque,

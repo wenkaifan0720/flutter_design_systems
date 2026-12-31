@@ -57,6 +57,10 @@ void main() => testOpenAndClosed(
           _button('More', anchor.toggle, expanded: anchor.isOpen),
       overlayBuilder: (context, info) => _button('Rename', () {}),
     ),
+    'a button with the press of its popover': () => RawPopover(
+      anchorBuilder: (context, anchor) => _button('More', anchor.toggle),
+      overlayBuilder: (context, info) => _button('Rename', () {}),
+    ),
     'a button in a RawOpener': () => RawPopover(
       anchorBuilder: (context, anchor) => RawOpener(
         isOpen: anchor.isOpen,

@@ -1,9 +1,71 @@
-// A button that opens something says whether it is open, in every look: a select, a
-// split button, and a date or a time picker that opens in place. Those that open a
-// dialog are left out, and so are menus and popovers.
+// A button that opens something says whether it is open, in every look: a menu, a
+// popover, a select, a split button, and a date or a time picker that opens in
+// place. Those that open a dialog are left out.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/open_closed.dart';
+import 'package:design_system_examples/components/menu/ant/sort_files.dart' as ant_menu;
+import 'package:design_system_examples/components/popover/ant/read_sharing_details.dart' as ant_popover;
+import 'package:design_system_examples/components/menu/appliance/sort_files.dart' as appliance_menu;
+import 'package:design_system_examples/components/popover/appliance/read_sharing_details.dart' as appliance_popover;
+import 'package:design_system_examples/components/menu/brutal/sort_files.dart' as brutal_menu;
+import 'package:design_system_examples/components/popover/brutal/read_sharing_details.dart' as brutal_popover;
+import 'package:design_system_examples/components/menu/carbon/sort_files.dart' as carbon_menu;
+import 'package:design_system_examples/components/popover/carbon/read_sharing_details.dart' as carbon_popover;
+import 'package:design_system_examples/components/menu/civic/sort_files.dart' as civic_menu;
+import 'package:design_system_examples/components/popover/civic/read_sharing_details.dart' as civic_popover;
+import 'package:design_system_examples/components/menu/clay/sort_files.dart' as clay_menu;
+import 'package:design_system_examples/components/popover/clay/read_sharing_details.dart' as clay_popover;
+import 'package:design_system_examples/components/menu/comic/sort_files.dart' as comic_menu;
+import 'package:design_system_examples/components/popover/comic/read_sharing_details.dart' as comic_popover;
+import 'package:design_system_examples/components/menu/cyberdeck/sort_files.dart' as cyberdeck_menu;
+import 'package:design_system_examples/components/popover/cyberdeck/read_sharing_details.dart' as cyberdeck_popover;
+import 'package:design_system_examples/components/menu/fluent2/sort_files.dart' as fluent2_menu;
+import 'package:design_system_examples/components/popover/fluent2/read_sharing_details.dart' as fluent2_popover;
+import 'package:design_system_examples/components/menu/frosted/sort_files.dart' as frosted_menu;
+import 'package:design_system_examples/components/popover/frosted/read_sharing_details.dart' as frosted_popover;
+import 'package:design_system_examples/components/menu/gloss/sort_files.dart' as gloss_menu;
+import 'package:design_system_examples/components/popover/gloss/read_sharing_details.dart' as gloss_popover;
+import 'package:design_system_examples/components/menu/hologram/sort_files.dart' as hologram_menu;
+import 'package:design_system_examples/components/popover/hologram/read_sharing_details.dart' as hologram_popover;
+import 'package:design_system_examples/components/menu/hyper/sort_files.dart' as hyper_menu;
+import 'package:design_system_examples/components/popover/hyper/read_sharing_details.dart' as hyper_popover;
+import 'package:design_system_examples/components/menu/keycap/sort_files.dart' as keycap_menu;
+import 'package:design_system_examples/components/popover/keycap/read_sharing_details.dart' as keycap_popover;
+import 'package:design_system_examples/components/menu/lacquer/sort_files.dart' as lacquer_menu;
+import 'package:design_system_examples/components/popover/lacquer/read_sharing_details.dart' as lacquer_popover;
+import 'package:design_system_examples/components/menu/ledger/sort_files.dart' as ledger_menu;
+import 'package:design_system_examples/components/popover/ledger/read_sharing_details.dart' as ledger_popover;
+import 'package:design_system_examples/components/menu/material_expressive/sort_files.dart' as material_expressive_menu;
+import 'package:design_system_examples/components/popover/material_expressive/read_sharing_details.dart' as material_expressive_popover;
+import 'package:design_system_examples/components/menu/minimal/sort_files.dart' as minimal_menu;
+import 'package:design_system_examples/components/popover/minimal/read_sharing_details.dart' as minimal_popover;
+import 'package:design_system_examples/components/menu/neumorphism/sort_files.dart' as neumorphism_menu;
+import 'package:design_system_examples/components/popover/neumorphism/read_sharing_details.dart' as neumorphism_popover;
+import 'package:design_system_examples/components/menu/northern_lights/sort_files.dart' as northern_lights_menu;
+import 'package:design_system_examples/components/popover/northern_lights/read_sharing_details.dart' as northern_lights_popover;
+import 'package:design_system_examples/components/menu/nothing/sort_files.dart' as nothing_menu;
+import 'package:design_system_examples/components/popover/nothing/read_sharing_details.dart' as nothing_popover;
+import 'package:design_system_examples/components/menu/one_ui/sort_files.dart' as one_ui_menu;
+import 'package:design_system_examples/components/popover/one_ui/read_sharing_details.dart' as one_ui_popover;
+import 'package:design_system_examples/components/menu/pixel_art/sort_files.dart' as pixel_art_menu;
+import 'package:design_system_examples/components/popover/pixel_art/read_sharing_details.dart' as pixel_art_popover;
+import 'package:design_system_examples/components/menu/polariscope/sort_files.dart' as polariscope_menu;
+import 'package:design_system_examples/components/popover/polariscope/read_sharing_details.dart' as polariscope_popover;
+import 'package:design_system_examples/components/menu/retro_desktop/sort_files.dart' as retro_desktop_menu;
+import 'package:design_system_examples/components/popover/retro_desktop/read_sharing_details.dart' as retro_desktop_popover;
+import 'package:design_system_examples/components/menu/sketch/sort_files.dart' as sketch_menu;
+import 'package:design_system_examples/components/popover/sketch/read_sharing_details.dart' as sketch_popover;
+import 'package:design_system_examples/components/menu/spectrum/sort_files.dart' as spectrum_menu;
+import 'package:design_system_examples/components/popover/spectrum/read_sharing_details.dart' as spectrum_popover;
+import 'package:design_system_examples/components/menu/streamline/sort_files.dart' as streamline_menu;
+import 'package:design_system_examples/components/popover/streamline/read_sharing_details.dart' as streamline_popover;
+import 'package:design_system_examples/components/menu/studio/sort_files.dart' as studio_menu;
+import 'package:design_system_examples/components/popover/studio/read_sharing_details.dart' as studio_popover;
+import 'package:design_system_examples/components/menu/terminal/sort_files.dart' as terminal_menu;
+import 'package:design_system_examples/components/popover/terminal/read_sharing_details.dart' as terminal_popover;
+import 'package:design_system_examples/components/menu/weui/sort_files.dart' as weui_menu;
+import 'package:design_system_examples/components/popover/weui/read_sharing_details.dart' as weui_popover;
 import 'package:design_system_examples/components/date-picker/ant/set_due_date.dart'
     as ant_date_picker;
 import 'package:design_system_examples/components/date-picker/appliance/set_due_date.dart'
@@ -344,6 +406,8 @@ _looks = {
   'ant': (
     ant.wrapLook,
     {
+      'a menu': ant_menu.SortFiles.new,
+      'a popover': ant_popover.ReadSharingDetails.new,
       'a select': ant_select.ChoosePaper.new,
       'a date picker': ant_date_picker.SetDueDate.new,
       'a date range picker': ant_date_range_picker.BookDates.new,
@@ -362,6 +426,8 @@ _looks = {
   'appliance': (
     appliance.wrapLook,
     {
+      'a menu': appliance_menu.SortFiles.new,
+      'a popover': appliance_popover.ReadSharingDetails.new,
       'a select': appliance_select.ChoosePaper.new,
       'a date picker': appliance_date_picker.SetDueDate.new,
       'a date range picker': appliance_date_range_picker.BookDates.new,
@@ -374,6 +440,8 @@ _looks = {
   'brutal': (
     brutal.wrapLook,
     {
+      'a menu': brutal_menu.SortFiles.new,
+      'a popover': brutal_popover.ReadSharingDetails.new,
       'a select': brutal_select.ChoosePaper.new,
       'a date picker': brutal_date_picker.SetDueDate.new,
       'a date range picker': brutal_date_range_picker.BookDates.new,
@@ -386,6 +454,8 @@ _looks = {
   'carbon': (
     carbon.wrapLook,
     {
+      'a menu': carbon_menu.SortFiles.new,
+      'a popover': carbon_popover.ReadSharingDetails.new,
       'a select': carbon_select.ChoosePaper.new,
       'a date picker': carbon_date_picker.SetDueDate.new,
       'a date range picker': carbon_date_range_picker.BookDates.new,
@@ -398,6 +468,8 @@ _looks = {
   'civic': (
     civic.wrapLook,
     {
+      'a menu': civic_menu.SortFiles.new,
+      'a popover': civic_popover.ReadSharingDetails.new,
       'a select': civic_select.ChoosePaper.new,
       'a date range picker': civic_date_range_picker.BookDates.new,
       'a date and time picker': civic_date_time_picker.ScheduleCall.new,
@@ -409,6 +481,8 @@ _looks = {
   'clay': (
     clay.wrapLook,
     {
+      'a menu': clay_menu.SortFiles.new,
+      'a popover': clay_popover.ReadSharingDetails.new,
       'a select': clay_select.ChoosePaper.new,
       'a date picker': clay_date_picker.SetDueDate.new,
       'a date range picker': clay_date_range_picker.BookDates.new,
@@ -421,6 +495,8 @@ _looks = {
   'comic': (
     comic.wrapLook,
     {
+      'a menu': comic_menu.SortFiles.new,
+      'a popover': comic_popover.ReadSharingDetails.new,
       'a select': comic_select.ChoosePaper.new,
       'a time picker': comic_time_picker.SetReminder.new,
       'a split button': comic_split_button.SaveOptions.new,
@@ -431,6 +507,8 @@ _looks = {
   'cyberdeck': (
     cyberdeck.wrapLook,
     {
+      'a menu': cyberdeck_menu.SortFiles.new,
+      'a popover': cyberdeck_popover.ReadSharingDetails.new,
       'a select': cyberdeck_select.ChoosePaper.new,
       'a date picker': cyberdeck_date_picker.SetDueDate.new,
       'a date range picker': cyberdeck_date_range_picker.BookDates.new,
@@ -443,6 +521,8 @@ _looks = {
   'fluent2': (
     fluent2.wrapLook,
     {
+      'a menu': fluent2_menu.SortFiles.new,
+      'a popover': fluent2_popover.ReadSharingDetails.new,
       'a select': fluent2_select.ChoosePaper.new,
       'a date picker': fluent2_date_picker.SetDueDate.new,
       'a time picker': fluent2_time_picker.SetReminder.new,
@@ -456,6 +536,8 @@ _looks = {
   'frosted': (
     frosted.wrapLook,
     {
+      'a menu': frosted_menu.SortFiles.new,
+      'a popover': frosted_popover.ReadSharingDetails.new,
       'a select': frosted_select.ChoosePaper.new,
       'a split button': frosted_split_button.SaveOptions.new,
     },
@@ -465,6 +547,8 @@ _looks = {
   'gloss': (
     gloss.wrapLook,
     {
+      'a menu': gloss_menu.SortFiles.new,
+      'a popover': gloss_popover.ReadSharingDetails.new,
       'a select': gloss_select.ChoosePaper.new,
       'a date picker': gloss_date_picker.SetDueDate.new,
       'a date range picker': gloss_date_range_picker.BookDates.new,
@@ -477,6 +561,8 @@ _looks = {
   'hologram': (
     hologram.wrapLook,
     {
+      'a menu': hologram_menu.SortFiles.new,
+      'a popover': hologram_popover.ReadSharingDetails.new,
       'a select': hologram_select.ChoosePaper.new,
       'a date picker': hologram_date_picker.SetDueDate.new,
       'a date range picker': hologram_date_range_picker.BookDates.new,
@@ -489,6 +575,8 @@ _looks = {
   'hyper': (
     hyper.wrapLook,
     {
+      'a menu': hyper_menu.SortFiles.new,
+      'a popover': hyper_popover.ReadSharingDetails.new,
       'a select': hyper_select.ChoosePaper.new,
       'a date picker': hyper_date_picker.SetDueDate.new,
       'a date range picker': hyper_date_range_picker.BookDates.new,
@@ -501,6 +589,8 @@ _looks = {
   'keycap': (
     keycap.wrapLook,
     {
+      'a menu': keycap_menu.SortFiles.new,
+      'a popover': keycap_popover.ReadSharingDetails.new,
       'a select': keycap_select.ChoosePaper.new,
       'a date picker': keycap_date_picker.SetDueDate.new,
       'a date range picker': keycap_date_range_picker.BookDates.new,
@@ -514,6 +604,8 @@ _looks = {
   'lacquer': (
     lacquer.wrapLook,
     {
+      'a menu': lacquer_menu.SortFiles.new,
+      'a popover': lacquer_popover.ReadSharingDetails.new,
       'a select': lacquer_select.ChoosePaper.new,
       'a date picker': lacquer_date_picker.SetDueDate.new,
       'a date range picker': lacquer_date_range_picker.BookDates.new,
@@ -526,6 +618,8 @@ _looks = {
   'ledger': (
     ledger.wrapLook,
     {
+      'a menu': ledger_menu.SortFiles.new,
+      'a popover': ledger_popover.ReadSharingDetails.new,
       'a select': ledger_select.ChoosePaper.new,
       'a date picker': ledger_date_picker.SetDueDate.new,
       'a date range picker': ledger_date_range_picker.BookDates.new,
@@ -543,6 +637,10 @@ _looks = {
   'minimal': (
     minimal.wrapLook,
     {
+      'a menu': minimal_menu.SortFiles.new,
+      'a popover': minimal_popover.ReadSharingDetails.new,
+      'a menu': material_expressive_menu.SortFiles.new,
+      'a popover': material_expressive_popover.ReadSharingDetails.new,
       'a select': minimal_select.ChoosePaper.new,
       'a date picker': minimal_date_picker.SetDueDate.new,
       'a date range picker': minimal_date_range_picker.BookDates.new,
@@ -556,6 +654,8 @@ _looks = {
   'neumorphism': (
     neumorphism.wrapLook,
     {
+      'a menu': neumorphism_menu.SortFiles.new,
+      'a popover': neumorphism_popover.ReadSharingDetails.new,
       'a select': neumorphism_select.ChoosePaper.new,
       'a split button': neumorphism_split_button.SaveOptions.new,
     },
@@ -565,6 +665,8 @@ _looks = {
   'northern_lights': (
     northern_lights.wrapLook,
     {
+      'a menu': northern_lights_menu.SortFiles.new,
+      'a popover': northern_lights_popover.ReadSharingDetails.new,
       'a select': northern_lights_select.ChoosePaper.new,
       'a date picker': northern_lights_date_picker.SetDueDate.new,
       'a date range picker': northern_lights_date_range_picker.BookDates.new,
@@ -578,6 +680,8 @@ _looks = {
   'nothing': (
     nothing.wrapLook,
     {
+      'a menu': nothing_menu.SortFiles.new,
+      'a popover': nothing_popover.ReadSharingDetails.new,
       'a select': nothing_select.ChoosePaper.new,
       'a date picker': nothing_date_picker.SetDueDate.new,
       'a date range picker': nothing_date_range_picker.BookDates.new,
@@ -590,6 +694,8 @@ _looks = {
   'one_ui': (
     one_ui.wrapLook,
     {
+      'a menu': one_ui_menu.SortFiles.new,
+      'a popover': one_ui_popover.ReadSharingDetails.new,
       'a select': one_ui_select.ChoosePaper.new,
       'a date picker': one_ui_date_picker.SetDueDate.new,
       'a date range picker': one_ui_date_range_picker.BookDates.new,
@@ -602,6 +708,8 @@ _looks = {
   'pixel_art': (
     pixel_art.wrapLook,
     {
+      'a menu': pixel_art_menu.SortFiles.new,
+      'a popover': pixel_art_popover.ReadSharingDetails.new,
       'a select': pixel_art_select.ChoosePaper.new,
       'a date picker': pixel_art_date_picker.SetDueDate.new,
       'a date range picker': pixel_art_date_range_picker.BookDates.new,
@@ -614,6 +722,8 @@ _looks = {
   'polariscope': (
     polariscope.wrapLook,
     {
+      'a menu': polariscope_menu.SortFiles.new,
+      'a popover': polariscope_popover.ReadSharingDetails.new,
       'a select': polariscope_select.ChoosePaper.new,
       'a date picker': polariscope_date_picker.SetDueDate.new,
       'a date range picker': polariscope_date_range_picker.BookDates.new,
@@ -626,6 +736,8 @@ _looks = {
   'retro_desktop': (
     retro_desktop.wrapLook,
     {
+      'a menu': retro_desktop_menu.SortFiles.new,
+      'a popover': retro_desktop_popover.ReadSharingDetails.new,
       'a select': retro_desktop_select.ChoosePaper.new,
       'a split button': retro_desktop_split_button.SaveOptions.new,
     },
@@ -635,6 +747,8 @@ _looks = {
   'sketch': (
     sketch.wrapLook,
     {
+      'a menu': sketch_menu.SortFiles.new,
+      'a popover': sketch_popover.ReadSharingDetails.new,
       'a select': sketch_select.ChoosePaper.new,
       'a date picker': sketch_date_picker.SetDueDate.new,
       'a date range picker': sketch_date_range_picker.BookDates.new,
@@ -647,6 +761,8 @@ _looks = {
   'spectrum': (
     spectrum.wrapLook,
     {
+      'a menu': spectrum_menu.SortFiles.new,
+      'a popover': spectrum_popover.ReadSharingDetails.new,
       'a select': spectrum_select.ChoosePaper.new,
       'a date picker': spectrum_date_picker.SetDueDate.new,
       'a date range picker': spectrum_date_range_picker.BookDates.new,
@@ -659,6 +775,8 @@ _looks = {
   'streamline': (
     streamline.wrapLook,
     {
+      'a menu': streamline_menu.SortFiles.new,
+      'a popover': streamline_popover.ReadSharingDetails.new,
       'a select': streamline_select.ChoosePaper.new,
       'a date picker': streamline_date_picker.SetDueDate.new,
       'a date range picker': streamline_date_range_picker.BookDates.new,
@@ -672,6 +790,8 @@ _looks = {
   'studio': (
     studio.wrapLook,
     {
+      'a menu': studio_menu.SortFiles.new,
+      'a popover': studio_popover.ReadSharingDetails.new,
       'a select': studio_select.ChoosePaper.new,
       'a date picker': studio_date_picker.SetDueDate.new,
       'a date range picker': studio_date_range_picker.BookDates.new,
@@ -684,6 +804,8 @@ _looks = {
   'terminal': (
     terminal.wrapLook,
     {
+      'a menu': terminal_menu.SortFiles.new,
+      'a popover': terminal_popover.ReadSharingDetails.new,
       'a select': terminal_select.ChoosePaper.new,
       'a date picker': terminal_date_picker.SetDueDate.new,
       'a date range picker': terminal_date_range_picker.BookDates.new,
@@ -696,6 +818,8 @@ _looks = {
   'weui': (
     weui.wrapLook,
     {
+      'a menu': weui_menu.SortFiles.new,
+      'a popover': weui_popover.ReadSharingDetails.new,
       'a select': weui_select.ChoosePaper.new,
       'a date picker': weui_date_picker.SetDueDate.new,
       'a date range picker': weui_date_range_picker.BookDates.new,

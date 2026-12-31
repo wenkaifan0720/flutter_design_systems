@@ -27,6 +27,8 @@
 
 ### Fixed
 
+- For a screen reader the button of a `NeumorphicPopover` says itself whether the popover is open, not an element
+  without a name round it.
 - A button or a row with a `NeumorphicLinearProgressIndicator` or a `NeumorphicCircularProgressIndicator` in it is a
   button for a screen reader. It was a progress bar.
 - With a mouse the text in a `NeumorphicInputGroup` starts where that in a `NeumorphicTextField` does. It was 4 px

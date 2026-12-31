@@ -62,6 +62,55 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a popover tells the button that opens it, and no other', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    Tristate said(String label) => tester
+        .getSemantics(find.text(label))
+        .getSemanticsData()
+        .flagsCollection
+        .isExpanded;
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xFFFFFFFF),
+        builder: (context, _) => Overlay.wrap(
+          child: Center(
+            child: RawPopover(
+              // The page stays in reach, to hear the button.
+              blockSemantics: false,
+              anchorBuilder: (context, outer) => RawPopover(
+                anchorBuilder: (context, inner) => Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    button(onPressed: outer.toggle),
+                    button(onPressed: inner.toggle, child: const Text('Sort')),
+                    button(onPressed: () {}, child: const Text('Save')),
+                  ],
+                ),
+                overlayBuilder: (context, info) => const Text('By name'),
+              ),
+              overlayBuilder: (context, info) => const Text('Rename'),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(said('More'), Tristate.isFalse);
+    expect(said('Sort'), Tristate.isFalse);
+    expect(said('Save'), Tristate.none);
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rename'), findsOneWidget);
+    expect(said('More'), Tristate.isTrue);
+    expect(said('Sort'), Tristate.isFalse);
+    expect(said('Save'), Tristate.none);
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    expect(said('More'), Tristate.isFalse);
+    semantics.dispose();
+  });
+
   testWidgets('a button that is disabled or inside another says nothing', (
     tester,
   ) async {

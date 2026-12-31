@@ -283,7 +283,9 @@ class _MinimalPressableState extends State<MinimalPressable> {
     final opener = context.dependOnInheritedWidgetOfExactType<RawOpener>();
     var child = widget.child ?? widget.builder!(context, states);
     if (opener != null) child = RawOpener(isOpen: null, child: child);
-    final open = enabled ? opener?.isOpen : null;
+    final open = enabled
+        ? RawOpener.maybeOf(context, onPressed: widget.onPressed)
+        : null;
     if (widget.enabled && widget.onPressed == null) return child;
     // The tap target is the outermost layer: laid out at the floor, so the
     // area a tap reaches is the box a screen reader outlines (the node
