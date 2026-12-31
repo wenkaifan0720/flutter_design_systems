@@ -328,15 +328,14 @@ class _RadioState<T> extends State<PolariscopeRadio<T>> {
     }
     final words = _words;
     return MergeSemantics(
-      child: RawRadio<T>(
+      child: RawRadioButton<T>(
         value: widget.value,
         mouseCursor: cursor ?? WidgetStateMouseCursor.clickable,
-        toggleable: false,
         focusNode: _node,
         autofocus: widget.autofocus,
         groupRegistry: group,
         enabled: widget.enabled ?? true,
-        builder: (context, radio) {
+        builder: (context, radio, radioStates) {
           Widget face = MouseRegion(
             onEnter: (e) => _hear(e.kind == PointerDeviceKind.mouse),
             onExit: (_) => _hear(false),
@@ -345,7 +344,7 @@ class _RadioState<T> extends State<PolariscopeRadio<T>> {
               // takes a press only where its face is hit.
               behavior: HitTestBehavior.opaque,
               child: _face(context, {
-                ...radio.states,
+                ...radioStates,
                 if (radio.downPosition != null) WidgetState.pressed,
                 if (_heard) WidgetState.hovered,
               }, radio.value ?? false),

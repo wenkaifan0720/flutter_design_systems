@@ -7,7 +7,6 @@ import '../../parts/signal.dart';
 import '../../parts/cap_label.dart';
 import '../../parts/corners.dart';
 import '../../parts/choice_face.dart';
-import '../../parts/keys_shown.dart';
 import '../../parts/sizes.dart';
 import '../../parts/well.dart';
 import '../../parts/windows.dart';
@@ -538,41 +537,19 @@ class _RadioPress<T> extends StatefulWidget {
 }
 
 class _RadioPressState<T> extends State<_RadioPress<T>> {
-  final FocusNode _node = FocusNode();
   // A pointer can hover even when touch was the last input, as over a
   // pressable.
   bool _hover = false;
 
   @override
-  void initState() {
-    super.initState();
-    Fluent2KeysShown.addListener(_changed);
-  }
-
-  @override
-  void dispose() {
-    Fluent2KeysShown.removeListener(_changed);
-    _node.dispose();
-    super.dispose();
-  }
-
-  void _changed() {
-    if (mounted) setState(() {});
-  }
-
-  @override
   Widget build(BuildContext context) {
     final registry = RadioGroup.maybeOf<T>(context);
     final enabled = widget.enabled && registry != null;
-    return RawRadio<T>(
+    return RawRadioButton<T>(
       value: widget.value,
-      mouseCursor: WidgetStateMouseCursor.clickable,
-      toggleable: false,
-      focusNode: _node,
-      autofocus: false,
       groupRegistry: registry,
       enabled: enabled,
-      builder: (context, radio) => Semantics(
+      builder: (context, radio, radioStates) => Semantics(
         label: widget.label,
         child: ExcludeSemantics(
           child: MouseRegion(
@@ -582,10 +559,7 @@ class _RadioPressState<T> extends State<_RadioPress<T>> {
             child: MetaData(
               behavior: HitTestBehavior.opaque,
               child: widget.builder(context, {
-                for (final state in radio.states)
-                  if (state != WidgetState.hovered &&
-                      (state != WidgetState.focused || Fluent2KeysShown.shown))
-                    state,
+                ...radioStates.difference(const {WidgetState.hovered}),
                 if (enabled && _hover) WidgetState.hovered,
                 if (enabled && radio.downPosition != null) WidgetState.pressed,
               }),

@@ -61,7 +61,7 @@ class LacquerGroupRadios<T> extends StatelessWidget {
 
 /// One radio button of a [RadioGroup], which [builder] draws. Without a group
 /// above it, it is disabled.
-class LacquerGroupRadio<T> extends StatefulWidget {
+class LacquerGroupRadio<T> extends StatelessWidget {
   /// A radio for [value].
   const LacquerGroupRadio({
     required this.value,
@@ -87,28 +87,6 @@ class LacquerGroupRadio<T> extends StatefulWidget {
   /// Whether pressing it again deselects it.
   final bool toggleable;
 
-  @override
-  State<LacquerGroupRadio<T>> createState() => _LacquerGroupRadioState<T>();
-}
-
-class _LacquerGroupRadioState<T> extends State<LacquerGroupRadio<T>> {
-  final FocusNode _node = FocusNode();
-
-  // Focus shows after a key only, never after a touch or a click. Made with
-  // the radio, not at its first focus: it hears which input came last from
-  // then on, the key that brings the focus too.
-  late final RawFocusShown _shown;
-  bool _keyboard = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _shown = RawFocusShown((on) => setState(() => _keyboard = on));
-    _node.addListener(_moved);
-  }
-
-  void _moved() => _shown.onFocusChange(_node.hasFocus);
-
   // A click while it can be chosen, else the pointer round it.
   static final WidgetStateProperty<MouseCursor> _cursor =
       WidgetStateProperty.resolveWith(
@@ -118,38 +96,27 @@ class _LacquerGroupRadioState<T> extends State<LacquerGroupRadio<T>> {
       );
 
   @override
-  void dispose() {
-    _node.removeListener(_moved);
-    _shown.dispose();
-    _node.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final registry = RadioGroup.maybeOf<T>(context);
     // In a field in error each radio shows it and is heard as invalid.
     final wrong = RawInputDecorator.isErrorOf(context);
     return MergeSemantics(
-      child: RawRadio<T>(
-        value: widget.value,
+      child: RawRadioButton<T>(
+        value: value,
         mouseCursor: _cursor,
-        toggleable: widget.toggleable,
-        focusNode: _node,
-        autofocus: false,
+        toggleable: toggleable,
         groupRegistry: registry,
-        enabled: widget.enabled && registry != null,
-        builder: (context, radio) => Semantics(
-          label: widget.label,
+        enabled: enabled && registry != null,
+        builder: (context, radio, radioStates) => Semantics(
+          label: label,
           validationResult: wrong
               ? SemanticsValidationResult.invalid
               : SemanticsValidationResult.none,
           child: ExcludeSemantics(
             child: MetaData(
               behavior: HitTestBehavior.opaque,
-              child: widget.builder(context, {
-                ...radio.states.where((s) => s != WidgetState.focused),
-                if (_keyboard) WidgetState.focused,
+              child: builder(context, {
+                ...radioStates,
                 if (radio.downPosition != null) WidgetState.pressed,
                 if (wrong) WidgetState.error,
               }),
