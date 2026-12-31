@@ -1012,6 +1012,31 @@ void main() {
     expect(seen, greaterThan(alone + 20));
   });
 
+  testWidgets('glass may change to a shape of another kind', (tester) async {
+    _size(tester);
+    const corners = BorderRadius.all(Radius.circular(20));
+    const shapes = <ShapeBorder>[
+      RoundedRectangleBorder(borderRadius: corners),
+      ContinuousRectangleBorder(borderRadius: corners),
+      RoundedRectangleBorder(),
+      ContinuousRectangleBorder(borderRadius: corners),
+      RoundedRectangleBorder(borderRadius: corners),
+      RoundedRectangleBorder(),
+    ];
+    for (final shape in shapes) {
+      await tester.pumpWidget(
+        _app([
+          _light(),
+          Center(
+            child: SizedBox.square(dimension: 100, child: _glass(shape: shape)),
+          ),
+        ]),
+      );
+      expect(tester.takeException(), isNull, reason: '$shape');
+      expect(RawBackdropScope.debugFrame.alone, 0);
+    }
+  });
+
   testWidgets('what lies on the glass fades with it', (tester) async {
     _size(tester);
     Uint8List? half;

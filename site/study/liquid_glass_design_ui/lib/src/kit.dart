@@ -998,7 +998,7 @@ class _Button extends StatelessWidget implements _OnBar {
   }
 }
 
-/// The search over a page's tasks: a field in the page's grey, as Apple's under a title.
+/// The search over a page's tasks: glass, as Apple's under a title.
 class _Search extends StatelessWidget {
   const _Search({required this.hint, required this.clear, required this.controller, required this.onChanged});
 
@@ -1028,10 +1028,7 @@ class _Search extends StatelessWidget {
           onChanged: onChanged,
         );
       }
-      return GlassSettings(
-        glass: false,
-        child: GlassSearchField(controller: controller, hintText: hint, clearLabel: clear, onChanged: onChanged, onClose: close),
-      );
+      return GlassSearchField(controller: controller, hintText: hint, clearLabel: clear, onChanged: onChanged, onClose: close);
     },
   );
 }

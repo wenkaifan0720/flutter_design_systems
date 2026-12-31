@@ -326,6 +326,7 @@ void main() {
   testWidgets('a screen reader reaches only the dialog', (t) async {
     final semantics = t.ensureSemantics();
     screen(t, const Size(402, 874));
+    await t.runAsync(() => GlassPrograms.bring(GlassProgram.values));
     await t.pumpWidget(app());
     expect(find.bySemanticsLabel('Add'), findsOneWidget);
     await t.tap(find.bySemanticsLabel('Add'));

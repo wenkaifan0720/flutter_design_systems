@@ -305,6 +305,31 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('a screen reader reaches each part and the calendar button', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        host(
+          RetroDesktopDateTimePicker(
+            labelText: 'Call at',
+            value: DateTime(2026, 12, 14, 9, 30),
+            firstDate: DateTime(2026),
+            lastDate: DateTime(2027),
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      for (final part in [
+        ...['Month', 'Day', 'Year', 'Hour', 'Minute', 'AM/PM'],
+        'Select date',
+      ]) {
+        // Heard as one, each would have the names of all.
+        expect(_data(tester, part).label, part);
+      }
+      handle.dispose();
+    });
+
     testWidgets('right to left, day and night, open', (tester) async {
       final handle = tester.ensureSemantics();
       for (final brightness in Brightness.values) {

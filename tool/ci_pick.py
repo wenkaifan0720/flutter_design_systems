@@ -3,7 +3,8 @@
 
   By hand with packages=all     everything. A release waits for this run.
   By hand with packages=a,b     these packages, their pages of the documentation and their editions of Stint.
-                                "site" is the whole documentation and every edition.
+                                "packages" is every package without them, "site" the whole documentation and every
+                                edition: the two halves of a run of everything.
   A pull request, a push        what it changes. If that is ui_core or ui_core_test, every package is analyzed too, and
                                 three design systems run their tests; the release's run has them all.
   A push to main                of what it changes, what has not passed yet with the code it has now.
@@ -13,6 +14,8 @@ CI calls it without arguments: it reads the event from the environment, and writ
 and what they are to the run's summary. To see what it would pick for some changed files:
 
   python3 tool/ci_pick.py packages/gloss_ui/lib/gloss_ui.dart site/study/gloss_ui/lib/app.dart
+
+For one part of a package's tests: --tests <folder> <part, from 0> <parts> prints its files.
 
 To see which packages have not passed on GitHub with the code they have at HEAD (tool/release.sh waits until none is left):
 
@@ -93,6 +96,8 @@ class Pick:
         for name in names:
             if name == 'site':
                 self.site = True
+            elif name == 'packages':
+                self.packages.update(self.repository.folders)
             elif name in self.repository.folders:
                 self.packages.add(name)
                 self.systems.update(system for system, package in self.repository.systems.items() if package == name)
@@ -234,7 +239,22 @@ def changed_since(before):
     return git('diff', '--name-only', before, 'HEAD').splitlines() if before and known(before) else None
 
 
+def tests_of(folder, part, parts):
+    """The test files in [folder] that part number [part] of [parts] runs, the parts about equally long. Files stay whole,
+    as some tests need the ones before them in their file."""
+    files = [os.path.join(where, name) for where, _, names in os.walk(folder) for name in names if name.endswith('_test.dart')]
+    shares = [[0, []] for _ in range(parts)]
+    for file in sorted(files, key=lambda file: (-os.path.getsize(file), file)):
+        share = min(shares, key=lambda share: share[0])
+        share[0] += os.path.getsize(file)
+        share[1].append(file)
+    return sorted(shares[part][1])
+
+
 def main():
+    if sys.argv[1:2] == ['--tests']:
+        print('\n'.join(tests_of(sys.argv[2], int(sys.argv[3]), int(sys.argv[4]))))
+        return
     pick = Pick(Repository())
     event = os.environ.get('GITHUB_EVENT_NAME')
     if sys.argv[1:2] == ['--untested']:

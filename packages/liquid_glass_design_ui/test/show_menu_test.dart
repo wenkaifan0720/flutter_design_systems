@@ -118,6 +118,39 @@ void main() {
     });
   }
 
+  // How many frames of 16 ms its rows are still there after [close].
+  Future<int> goes(WidgetTester t, Future<void> Function() close) async {
+    await close();
+    var frames = 0;
+    await t.pump();
+    while (find.text('Date').evaluate().isNotEmpty) {
+      frames++;
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    return frames;
+  }
+
+  for (final (way, close) in <(String, Future<void> Function(WidgetTester))>[
+    ('a tap beside it', (t) => t.tapAt(const Offset(40, 650))),
+    ('Escape', (t) => t.sendKeyEvent(LogicalKeyboardKey.escape)),
+    ("the system's back", (t) => t.binding.handlePopRoute()),
+    ('the item chosen', (t) => t.tap(find.text('Date'))),
+  ]) {
+    testWidgets('$way: it folds back into the widget it came out of', (
+      t,
+    ) async {
+      final told = await open(t);
+      final frames = await goes(t, () => close(t));
+      expect(frames, inInclusiveRange(10, 30));
+      expect(told.last, 'closed');
+      await rest(t);
+      expect(route(), findsNothing);
+      await t.tap(find.text('Sort'));
+      await rest(t);
+      expect(find.text('Date'), findsOneWidget);
+    });
+  }
+
   for (final at in [Alignment.topRight, Alignment.bottomLeft]) {
     testWidgets('it opens over the widget that asked for it, $at', (t) async {
       await open(t, at: at);

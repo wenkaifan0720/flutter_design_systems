@@ -1073,9 +1073,12 @@ class RetroDesktopDateTimePicker extends StatelessWidget {
           alwaysUse24HourFormat: alwaysUse24HourFormat,
           semanticLabel: labelText ?? semanticLabel,
           autofocus: autofocus,
-          // As much room round it as round the other fields, on a desk.
-          frameBuilder: (context, states, parts) =>
-              RetroDesktopReach(child: box.frame(context, states, parts)),
+          // As much room round it as round the other fields, on a desk. Without
+          // keepsPoint a screen reader hears its parts and its button as one.
+          frameBuilder: (context, states, parts) => RetroDesktopReach(
+            keepsPoint: true,
+            child: box.frame(context, states, parts),
+          ),
           literalBuilder: box.literal,
           segmentBuilder: box.segment,
           // The time's line under the day's, where both do not fit.
