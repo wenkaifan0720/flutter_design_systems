@@ -38,6 +38,7 @@ class StreamlineListTile extends StatelessWidget {
     this.onTap,
     this.selected = false,
     this.enabled = true,
+    this.focusNode,
     this.style,
   });
 
@@ -62,6 +63,9 @@ class StreamlineListTile extends StatelessWidget {
 
   /// Whether it can be used.
   final bool enabled;
+
+  /// The focus node; null creates one.
+  final FocusNode? focusNode;
 
   /// Its style, over [StreamlineThemeData.listRowStyle]. Uses `backgroundColor`
   /// for the tint of a chosen one, `foregroundColor`, `textStyle`,
@@ -140,6 +144,7 @@ class StreamlineListTile extends StatelessWidget {
     }
     return RawButton(
       onPressed: enabled ? tap : null,
+      focusNode: focusNode,
       mouseCursor: cursorOf(layers),
       selected: selected,
       semanticSelected: selected ? true : null,

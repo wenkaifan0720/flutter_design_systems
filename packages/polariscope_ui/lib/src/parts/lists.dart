@@ -32,6 +32,7 @@ class PolariscopeListTile extends StatelessWidget {
     this.onTap,
     this.selected = false,
     this.enabled = true,
+    this.focusNode,
     this.style,
   });
 
@@ -57,6 +58,9 @@ class PolariscopeListTile extends StatelessWidget {
 
   /// Whether it can be used.
   final bool enabled;
+
+  /// The focus node; null creates one.
+  final FocusNode? focusNode;
 
   /// Its style, over [PolariscopeThemeData.listRowStyle].
   ///
@@ -178,6 +182,7 @@ class PolariscopeListTile extends StatelessWidget {
     if (tap == null) return body(const {});
     return RawButton(
       onPressed: enabled ? tap : null,
+      focusNode: focusNode,
       selected: selected,
       semanticSelected: selected ? true : null,
       // A control at the row's end (its menu, a switch) keeps a node of its

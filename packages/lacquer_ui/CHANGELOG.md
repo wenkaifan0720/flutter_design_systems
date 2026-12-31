@@ -8,6 +8,7 @@
   Letting go past the middle turns it, and so does a quick push. A tap turns it as before.
 - `LacquerSwitchIndicator` has `onChanged`, so that a finger or a mouse can push the switch in a row of your own, and
   `LacquerStateSprings` has `thumb` for a switch that you draw yourself.
+- `LacquerListTile` takes a `focusNode`, so that the arrow keys of a `RawListSelection` can choose the rows of a list.
 
 ### Changed
 

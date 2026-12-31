@@ -3,6 +3,7 @@
 ### Added
 
 - A finger or a mouse can push the switch in a `StudioListTile.toggle`.
+- `StudioListTile` takes a `focusNode`, so that the arrow keys of a `RawListSelection` can choose the rows of a list.
 
 ### Changed
 

@@ -380,6 +380,7 @@ class SketchListTile extends StatelessWidget {
     this.selected = false,
     this.enabled = true,
     this.showChevron,
+    this.focusNode,
     this.style,
   });
 
@@ -417,6 +418,9 @@ class SketchListTile extends StatelessWidget {
   /// Whether an arrow at the end shows that the row opens something. Null shows
   /// it when there is an [onTap] and no [trailing].
   final bool? showChevron;
+
+  /// The focus node; null creates one.
+  final FocusNode? focusNode;
 
   /// The style; it overrides [SketchThemeData.listTileStyle]. A row has no
   /// outline: `side`, `shape`, `borderRadius`, `corners` and `shadows` do
@@ -583,6 +587,7 @@ class SketchListTile extends StatelessWidget {
     }
     return RawButton(
       onPressed: enabled ? onTap : null,
+      focusNode: focusNode,
       selected: selected,
       semanticSelected: selected ? true : null,
       // A control at the row's end (its menu, a switch) keeps a node of its

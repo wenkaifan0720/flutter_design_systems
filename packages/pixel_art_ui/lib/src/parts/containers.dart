@@ -173,6 +173,7 @@ class PixelListTile extends StatelessWidget {
     this.selected = false,
     this.enabled = true,
     this.statesController,
+    this.focusNode,
     this.style,
   });
 
@@ -202,6 +203,9 @@ class PixelListTile extends StatelessWidget {
 
   /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
+
+  /// The focus node; null creates one.
+  final FocusNode? focusNode;
 
   /// Its style, over [PixelThemeData.listTileStyle].
   ///
@@ -331,6 +335,7 @@ class PixelListTile extends StatelessWidget {
     }
     return RawButton(
       onPressed: enabled ? tap : null,
+      focusNode: focusNode,
       selected: selected,
       // The chosen row says so, as it shows it.
       semanticSelected: selected ? true : null,

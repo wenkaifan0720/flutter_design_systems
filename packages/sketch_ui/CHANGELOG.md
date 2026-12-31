@@ -8,6 +8,7 @@
   Letting go past the middle turns it, and so does a quick push. A tap turns it as before.
 - `SketchSwitchIndicator` has `onChanged`, so that a finger or a mouse can push the switch in a row of your own.
   `SketchSpringValue` has `follows`, for something under a finger: it is at its value at once.
+- `SketchListTile` takes a `focusNode`, so that the arrow keys of a `RawListSelection` can choose the rows of a list.
 
 ### Changed
 
