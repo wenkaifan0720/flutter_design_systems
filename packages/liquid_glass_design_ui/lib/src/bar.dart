@@ -2264,7 +2264,7 @@ class GlassNavigationBar extends StatefulWidget {
   final Widget? title;
 
   /// Words under the title in a soft grey, on one line: 12 points under the small title, 11 under a [large] one, which then stands a
-  /// little higher in a bar a little higher, as iOS's navigation subtitle does.
+  /// little lower in a bar a little higher, as iOS's navigation subtitle does.
   final Widget? subtitle;
 
   /// What lies at the start: groups of buttons.
@@ -2372,8 +2372,8 @@ class GlassNavigationBar extends StatefulWidget {
           _largeLine;
   static const _largeWords = 34.0, _largeLine = 1.2;
 
-  // Measured on Apple's: a subtitle under a large title makes the bar 19.33 higher (187.33 against 168 under a safe area of 62) and the
-  // title 5 higher; its 11 points stand 38.33 under the title's top, 16 in.
+  // Measured on Apple's, over every kind of list: a subtitle under a large title makes the bar 19.33 higher (193.33 against 174 under a safe
+  // area of 68) and the title stand 3 lower; the line of its 11 points starts 38.33 under the title's top, 16 in.
   static const _largeSub = 19.33;
 
   // Measured on Apple's.
@@ -3148,9 +3148,16 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                           maxHeight: double.infinity,
                                           child: Padding(
                                             padding: EdgeInsetsDirectional.only(
-                                              top:
-                                                  (pad ? 3.67 : 13.67) -
-                                                  (subtitle != null ? 5 : 0),
+                                              // Alone it is a little under Apple's, so that it goes 2.33 down for Apple's 3.
+                                              top: pad
+                                                  ? 3.67 -
+                                                        (subtitle != null
+                                                            ? 5
+                                                            : 0)
+                                                  : 13.67 +
+                                                        (subtitle != null
+                                                            ? 2.33
+                                                            : 0),
                                               // On an iPad the title stands over the rows of a list: 20 in, and 16 in a narrow column.
                                               start: over != null
                                                   ? over
@@ -3238,9 +3245,9 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   title,
-                  // Measured on Apple's: 11 points in the subtitle grey, its line 2.33 into the title's.
+                  // Measured on Apple's: 11 points in the subtitle grey, its line 2.67 into the title's.
                   Transform.translate(
-                    offset: const Offset(0, -2.33),
+                    offset: const Offset(0, -2.67),
                     child: DefaultTextStyle.merge(
                       style: TextStyle(
                         fontSize: 11,

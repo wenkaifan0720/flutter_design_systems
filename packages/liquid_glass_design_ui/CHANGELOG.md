@@ -69,6 +69,8 @@
   style that sets its own `leadingDistribution` keeps it.
 - **A tooltip's words, a code field's digits and the second line of a menu's row stand where Apple's do**, and in a browser the words of a
   table with a Mac's sizes too.
+- **On a phone a large title and the `subtitle` under it stand where Apple's do**, seven points lower. The bar is as high as before, so nothing
+  under it moves.
 - **New: `GlassTextStyles`**, Apple's text styles from large title to caption, a phone's or a Mac's.
 - **New: `RawHoldRegion`** tells when a button is held and let go, for a voice message that is recorded while a finger is down.
 - **An icon in a `DefaultGlassTextTone` is as faint as the words beside it.** It stayed in the full colour.

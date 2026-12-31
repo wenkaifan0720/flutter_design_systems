@@ -7,7 +7,7 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
 // A badge on a bar's button and a subtitle under a large title, as iOS 27.2's (iPhone 17 Pro, safe area 62): a count of 3 on a bell at
 // 286 to 325.3 in a group whose glass is 61.33 to 105.33 stands at 310 to 328, 59.33 to 77.33; "12 unread" under the large title "Inbox"
-// makes the bar end at 187.33 where it ends at 168 without, the title 5 points higher.
+// makes the bar end at 187.33 where it ends at 168 without, the title's letters on 155 and the subtitle's on 171.33.
 void main() {
   setUpAll(loadGlass);
 
@@ -274,7 +274,7 @@ void main() {
   });
 
   testWidgets(
-    'a subtitle under a large title makes the bar higher and the title stand higher',
+    'a subtitle under a large title makes the bar higher and the title stand lower',
     (t) async {
       final without = await show(t);
       // The large title, where the small one is there too, faded.
@@ -292,7 +292,11 @@ void main() {
       expect(top, moreOrLessEquals(187.33, epsilon: .05));
       expect(
         t.getTopLeft(large('Inbox')).dy,
-        moreOrLessEquals(before - 5, epsilon: .05),
+        moreOrLessEquals(before + 2.33, epsilon: .05),
+      );
+      expect(
+        t.getTopLeft(large('12 unread')).dy - t.getTopLeft(large('Inbox')).dy,
+        moreOrLessEquals(38.33, epsilon: .05),
       );
       final words = t.widget<RichText>(large('12 unread'));
       expect(words.text.style!.fontSize, 11);
