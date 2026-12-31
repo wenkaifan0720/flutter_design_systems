@@ -80,10 +80,6 @@
 - `RawNavigationGroup` with a `RawNavigationItem` round each destination gives a navigation bar, a rail or a sidebar that
   stands without a `RawAdaptiveShell` what the shell's has: one Tab stop, arrow keys that move, Enter that opens, and tabs
   with their position for a screen reader.
-- `RawListSelection` chooses the rows of a list with the keyboard and the mouse, as the lists of a desktop do: arrows,
-  typed letters, Shift for a range, Cmd or Ctrl for single rows, and Enter or a double click to open. It works in a list
-  that builds its rows as they come into view. The keyboard stays in the list when the page beside it has a `Navigator` of
-  its own, unless something in that page asks for the focus.
 - A double click on a row of a `RawDataTable` calls `onActivate`, also when the table is `selectable`.
 - `ignorePointer` on a `RawTooltip` in a `RawTooltipPlacement`, with a `RawTooltipFocusTrigger` round its control: the
   tooltip still stays while the mouse is on it, but a click, the wheel and the hover go through to what is under it,
@@ -94,7 +90,6 @@
   that builds its rows as they come into view. The keyboard stays in the list when the page beside it has a `Navigator` of
   its own, unless something in that page asks for the focus. With `arrowsSelect` off the arrow keys only move, and Space
   or Enter chooses.
-- `RawRowActions` offers the actions of a row to a screen reader, for a swipe of your own.
 
 ### Changed
 
