@@ -17,7 +17,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `Widget? title`: Its title, in the middle of its head.
 - `required List<GlassSidebarSection<T>> sections`: Its places, in sections.
 - `required T? value`: The place chosen; none when null.
-- `ValueChanged<T>? onChanged`: Called with the place a finger or a key chooses; nothing can be chosen when null.
+- `ValueChanged<T>? onChanged`: Called with the place a finger, a click or a key chooses, also for every arrow; nothing can be chosen when null.
 - `List<GlassBarItem> actions = const []`: Buttons at the end of the head of the sidebar.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `String? semanticLabel`: What a screen reader calls the list of places.
@@ -44,7 +44,7 @@ Used with it: [`GlassBarItem`](bars.md), [`GlassNavigationBar`](app-bar.md), [`G
 
 ## Choose from a sidebar
 
-Choose Home or Search from the open panel. The current page is printed below it.
+Choose Home or Search in the open drawer. The page below names the place that is open.
 
 ```dart
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;

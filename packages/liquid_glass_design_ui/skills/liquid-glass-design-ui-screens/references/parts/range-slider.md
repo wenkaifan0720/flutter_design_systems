@@ -47,7 +47,7 @@ Used with it: [`GlassSizes`](app-and-page.md).
 
 ## Choose a price range
 
-Adjust each end of the price filter. The readout gives the lowest and highest prices in dollars.
+Move each end of the price filter. The lowest and the highest price are written out in dollars.
 
 ```dart
 import 'package:flutter/widgets.dart';

@@ -48,7 +48,7 @@ Used with it: [`GlassBarItem`](bars.md).
 
 ## Adjust zoom
 
-Use Out or In to change the zoom by ten percentage points. The current value appears below the controls.
+Press Out or In to change the zoom by ten percent. The zoom is shown below the buttons.
 
 ```dart
 import 'package:flutter/widgets.dart';
