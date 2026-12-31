@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart' show ContainerLayer, Layer;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -572,5 +573,73 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Date'), findsOneWidget);
     expect(reds(await see(t)), rest);
+  });
+
+  testWidgets('a source in each row of a list has no layer until it is lent', (
+    t,
+  ) async {
+    await ready(t);
+    int layers(Layer layer) {
+      var n = 1;
+      if (layer is ContainerLayer) {
+        for (Layer? it = layer.firstChild; it != null; it = it.nextSibling) {
+          n += layers(it);
+        }
+      }
+      return n;
+    }
+
+    int all() => layers(t.binding.renderViews.first.debugLayer!);
+    // At rest, as it scrolls, and with the third lent.
+    Future<List<int>> count({required bool marked}) async {
+      final list = ScrollController();
+      addTearDown(list.dispose);
+      await t.pumpWidget(const SizedBox());
+      await t.pumpWidget(
+        GlassApp(
+          home: SingleChildScrollView(
+            controller: list,
+            child: Column(
+              children: [
+                for (var i = 0; i < 30; i++)
+                  SizedBox(
+                    height: 44,
+                    child: marked
+                        ? GlassSource(key: ValueKey(i), child: Text('Row $i'))
+                        : Text('Row $i'),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final out = [all()];
+      list.animateTo(
+        30,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.linear,
+      );
+      await t.pump();
+      for (var i = 0; i < 3; i++) {
+        await t.pump(const Duration(milliseconds: 50));
+        out.add(all());
+      }
+      await t.pumpAndSettle();
+      out.add(all());
+      if (!marked) return out;
+      final third = t.allRenderObjects.whereType<SourceBox>().elementAt(2);
+      third.lent = true;
+      await t.pump();
+      expect(third.held!.attached, isTrue);
+      expect(all(), greaterThan(out.last));
+      third.lent = false;
+      await t.pump();
+      expect(third.held, isNull);
+      expect(all(), out.last);
+      return out;
+    }
+
+    expect(await count(marked: true), await count(marked: false));
   });
 }
