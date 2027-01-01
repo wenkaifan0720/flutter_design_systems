@@ -204,6 +204,10 @@
   when it found nothing.
 - On an iPad the frame that a mouse draws round cards (`frameBuilder` of a `RawListSelection`) adds the cards it touches to the chosen ones while
   Shift is held, as iPadOS does. It took out those that were chosen. With Cmd it still turns them over.
+- A `RawTagInput` and a `RawNumberField` keep the keyboard as a `RawInputDecorator` comes round them, for an error say. Their text field was built
+  anew and lost it.
+- A tag input whose design lays the tags in its text field keeps them apart for a screen reader while the field shows an error. They were read as a
+  part of the field's name then, and couldn't be removed.
 
 ## 3.27.0
 

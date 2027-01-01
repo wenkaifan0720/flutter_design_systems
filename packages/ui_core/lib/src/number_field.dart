@@ -620,7 +620,7 @@ class _RawNumberFieldState extends State<RawNumberField> {
     // field's node.
     final words = RawFieldWords.maybeOf(context);
     final entry = _Entry(
-      child: words == null ? field : RawFieldWordsCarried(child: field),
+      child: RawFieldWordsCarried(isOn: words != null, child: field),
     );
     return _FieldNode(
       properties: SemanticsProperties(
