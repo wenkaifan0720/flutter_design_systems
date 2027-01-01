@@ -1359,6 +1359,8 @@ Where ours knowingly differs from Apple's.
 - A button of glass in the accent or another colour keeps it in a Mac's window that isn't in use. Only Apple's buttons without glass were measured there.
 - Under a panel of the system's, as the one that opens a file, a Mac's window goes grey while its app is still in use. Flutter's documentation speaks
   of the app alone, so ours should keep its colours there; not tried.
+- On Windows a popover opened within about a second of the app's first picture is a plain pane with its tail for up to half a second, until
+  its shader is there, and then turns to glass. Menus, sheets and alerts are of glass from the start. On an iPhone it is a frame or two.
 - No clear style for a whole page. Clear glass under a part's words hardly show over black in the light in our tests, and in the dark a white page has to be darkened to a grey for them, so `GlassKind.clear` stays a choice for single panes, as on Apple's platforms, where the Clear look dims what lies behind it.
 - A page that came out of something, pulled back slowly and in steps: Apple's sets off when the finger has gone about 24 points, ours always after
   6 or 7, as Apple's does under a quick finger (tp_down, tp_side against finger 1 and 2).

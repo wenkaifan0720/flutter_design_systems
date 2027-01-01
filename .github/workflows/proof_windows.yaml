@@ -1,6 +1,6 @@
 name: proof-windows
 
-# How Liquid Glass starts in Chrome on Windows and in a Windows app. Only on its own branch.
+# What a screen reader is told of Liquid Glass on Windows. Only on its own branch.
 on:
   push:
     branches: [proof/windows]
@@ -9,26 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  chrome:
-    if: false
-    runs-on: windows-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: The published pages in Chrome
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force pictures, "$env:RUNNER_TEMP\pw" | Out-Null
-          npm install --prefix "$env:RUNNER_TEMP\pw" --no-audit --no-fund playwright-core@1.56.1
-          node .github/proof/chrome.mjs "$env:RUNNER_TEMP\pw" "$env:GITHUB_WORKSPACE\pictures"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: chrome
-          path: pictures
-          retention-days: 7
-
-  windows:
+  reader:
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
@@ -42,55 +23,55 @@ jobs:
           "$env:RUNNER_TEMP\flutter\bin" | Out-File $env:GITHUB_PATH -Append
       - name: Resolve the workspace
         run: flutter pub get
-      - name: Build the gallery's page
+      - name: Build the pages
         shell: pwsh
         working-directory: packages/liquid_glass_design_ui/example
         run: |
           flutter create --platforms=windows --project-name liquid_glass_design_ui_example .
-          # From a folder with "skia" in its name it starts without Impeller.
+          # From a folder with "ex_mode" in its name it answers by Flutter's newer, experimental way.
           $main = 'windows/runner/main.cpp'; $line = '  project.set_dart_entrypoint_arguments'
-          $with = "  if (::wcsstr(::GetCommandLineW(), L`"skia`") != nullptr) {`n    project.set_impeller_switch(flutter::ImpellerSwitch::Disabled);`n  }`n" + $line
+          $with = "  if (::wcsstr(::GetCommandLineW(), L`"ex_mode`") != nullptr) {`n    project.set_accessibility_mode(flutter::AccessibilityMode::IAccessibleEx);`n  }`n" + $line
           (Get-Content $main -Raw).Replace($line, $with) | Set-Content $main -NoNewline
-          flutter build windows --release -t lib/proof.dart
+          flutter build windows --release -t lib/reader.dart
+          Copy-Item -Recurse build/windows/x64/runner/Release "$env:RUNNER_TEMP\ex_mode"
+          Copy-Item -Recurse build/windows/x64/runner/Release "$env:RUNNER_TEMP\pages"
       - name: A larger screen, where the machine allows it
         continue-on-error: true
         shell: powershell
         run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
-      - name: Find it
-        shell: pwsh
-        timeout-minutes: 22
-        run: ./.github/proof/find.ps1
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: pictures-windows
-          path: pictures
-          retention-days: 7
-
-  linux:
-    if: false
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          flutter-version: 3.47.0
-          channel: stable
-          cache: true
-      - run: sudo apt-get update && sudo apt-get install -y ninja-build libgtk-3-dev xvfb ffmpeg mesa-utils
-      - name: Resolve the workspace
-        run: flutter pub get
-      - name: Build the gallery's page
-        working-directory: packages/liquid_glass_design_ui/example
+      - run: python -m pip install --quiet comtypes==1.5.1 pillow==13.0.0
+      - name: What Windows shows of each page
+        timeout-minutes: 14
+        continue-on-error: true
+        run: python .github/proof/reader.py "$env:RUNNER_TEMP\pages\liquid_glass_design_ui_example.exe" read
+      - name: Windows' own controls, and ours by the newer way
+        timeout-minutes: 6
+        continue-on-error: true
         run: |
-          flutter create --platforms=linux --project-name liquid_glass_design_ui_example .
-          flutter build linux --release -t lib/proof.dart
-      - name: Photograph them
-        run: bash .github/proof/start.sh
+          python .github/proof/reader.py .github/proof/standard.ps1 read --name windows --pages standard
+          python .github/proof/reader.py "$env:RUNNER_TEMP\ex_mode\liquid_glass_design_ui_example.exe" read --name newer --pages buttons,toggles,sliders,fields,off
+      - name: What NVDA says
+        timeout-minutes: 12
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $to = "$env:RUNNER_TEMP\nvda"; New-Item -ItemType Directory -Force $to | Out-Null
+          Invoke-WebRequest https://www.nvaccess.org/files/nvda/releases/2026.3/nvda_2026.3.exe -OutFile "$to\setup.exe"
+          $by = Get-AuthenticodeSignature "$to\setup.exe"; "$($by.Status) $($by.SignerCertificate.Subject)"
+          if ($by.Status -ne 'Valid' -or $by.SignerCertificate.Subject -notmatch 'NV Access') { throw 'Not signed by NV Access' }
+          $p = Start-Process "$to\setup.exe" '--create-portable-silent', "--portable-path=$to\own" -PassThru; $p.WaitForExit(150000) | Out-Null
+          New-Item -ItemType Directory -Force "$to\own\userConfig" | Out-Null
+          "[general]`n`tshowWelcomeDialogAtStartup = False`n`tsaveConfigurationOnExit = False`n`tlanguage = en`n[update]`n`tautoCheck = False`n`tstartupNotification = False`n`taskedAllowUsageStats = True`n`tallowUsageStats = False`n[speech]`n`tsynth = silence`n" | Set-Content "$to\own\userConfig\nvda.ini"
+          Get-ChildItem "$to\own" -Filter *.exe | ForEach-Object { $_.Name }
+          python .github/proof/reader.py "$env:RUNNER_TEMP\pages\liquid_glass_design_ui_example.exe" read --name said --pages buttons,toggles,segments,menus,menubar,fields,lists,tables,sheet,alert,toasts,sliders,off,sidebar,palette --nvda "$to\own\nvda.exe" "$to\nvda.log"
+          python .github/proof/reader.py .github/proof/standard.ps1 read --name saidwindows --pages standard --nvda "$to\own\nvda.exe" "$to\nvda2.log"
+      - name: NVDA's log
+        if: always()
+        shell: pwsh
+        run: Copy-Item "$env:RUNNER_TEMP\nvda\*.log" read -ErrorAction SilentlyContinue; exit 0
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: pictures-linux
-          path: pictures
+          name: reader
+          path: read
           retention-days: 7

@@ -47,7 +47,6 @@ flutter:
   shaders:
     - shaders/glass.frag
     - shaders/still.frag
-    - shaders/tinted.frag
     - shaders/bar.frag
     - shaders/group.frag
     - shaders/blur.frag

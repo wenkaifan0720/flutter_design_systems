@@ -17,7 +17,7 @@ enum GlassProgram {
   /// The lens over a chosen place.
   lens(3),
 
-  /// One pane that is touched, or of a style with optics of its own.
+  /// One pane that is touched or tinted, or of a style with optics of its own.
   glass(2),
 
   /// One pane with a tail.
@@ -31,9 +31,6 @@ enum GlassProgram {
 
   /// One pane of the standard glass that is neither touched nor tinted.
   still(2),
-
-  /// The same, tinted.
-  tinted(2),
 
   /// The pane of a tab bar at rest with the chosen tab's mark on it.
   bar(3),
@@ -80,7 +77,6 @@ abstract final class GlassPrograms {
   /// Asks for [program] if it isn't there; [news] tells once it has come. What a touch brings up asks as the finger comes down, and has it
   /// by the next frame.
   static void want(GlassProgram program) {
-    asked?.call(program);
     if (plain || has(program)) return;
     _missed.add(program);
     if (!_lost.contains(program)) unawaited(bring([program]));
@@ -89,14 +85,13 @@ abstract final class GlassPrograms {
   /// Whether [program] is there.
   static bool has(GlassProgram program) => _there.containsKey(program);
 
-  /// The program to draw the standard glass with that nobody touches, [tinted] or not, or null while there is none. That of a tab bar draws
-  /// the same as plain glass where it is given no mark, and that of touched glass the same as tinted glass where it is given no light.
-  static GlassProgram? atRest({required bool tinted}) =>
-      (tinted
-              ? const [GlassProgram.tinted, GlassProgram.glass]
-              : const [GlassProgram.still, GlassProgram.bar])
-          .where(has)
-          .firstOrNull;
+  /// The program to draw glass with that has no colour of its own and that nobody touches, or null while there is none. That of a tab bar
+  /// draws the same where it is given no mark.
+  static GlassProgram? get plainGlass => has(.still)
+      ? .still
+      : has(.bar)
+      ? .bar
+      : null;
 
   /// Whether all that takes these [programs] can be drawn as it will stay. Asks for what is missing.
   static bool meet(Set<GlassProgram> programs) {
@@ -130,10 +125,7 @@ abstract final class GlassPrograms {
   static var withoutWasm = kIsWeb && !kIsWasm;
 
   // Those every page with glass is drawn with, where the others are better loaded one by one.
-  static Iterable<GlassProgram>? first; // of the measuring alone
-  static void Function(GlassProgram)? asked;
-  static Iterable<GlassProgram> get _first => first ?? _firsts;
-  static Iterable<GlassProgram> get _firsts => switch (defaultTargetPlatform) {
+  static Iterable<GlassProgram> get _first => switch (defaultTargetPlatform) {
     TargetPlatform.iOS ||
     TargetPlatform.macOS ||
     TargetPlatform.windows when !kIsWeb => const [.blur],
