@@ -1401,11 +1401,13 @@ class RawCalendarDatePicker extends StatefulWidget {
   final Widget Function(BuildContext context, int weekday, String label)?
   weekdayBuilder;
 
-  /// Draws round the seven days of a week, with [RawCalendarUnit.week]. Its states
-  /// are the whole week's: hovered, pressed, focused, selected or disabled. Each
-  /// day is drawn as in a range. Null shows only the days.
+  /// Draws round the seven days of a week, with [RawCalendarUnit.week]. `week` is
+  /// its first day, and the states are the whole week's: hovered, pressed, focused,
+  /// selected or disabled. Each day is drawn as in a range. Null shows only the
+  /// days.
   final Widget Function(
     BuildContext context,
+    RawCalendarDayDetails week,
     Set<WidgetState> states,
     Widget days,
   )?
@@ -1558,6 +1560,7 @@ class RawCalendarDatePicker extends StatefulWidget {
         ObjectFlagProperty<
           Widget Function(
             BuildContext context,
+            RawCalendarDayDetails week,
             Set<WidgetState> states,
             Widget days,
           )
@@ -2057,7 +2060,8 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
           ]);
           return numbered(
             week.first,
-            widget.weekBuilder?.call(context, states, seven) ?? seven,
+            widget.weekBuilder?.call(context, days.first, states, seven) ??
+                seven,
           );
         },
       );
