@@ -799,9 +799,10 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
     // A node of its own, whatever lies round it: a field merged into its neighbours, or into a stack it shares, is heard as part of them, and
     // on the web keys don't reach it.
     field = Semantics(
-      // In a number field it is part of the field's node, which says its number and steps it.
+      // In a number field it is part of the field's node, which says its number and steps it. So it is in a tag field with an error.
       container:
-          context.getInheritedWidgetOfExactType<_InNumberField>() == null,
+          !(context.dependOnInheritedWidgetOfExactType<PartOfField>()?.isPart ??
+              false),
       label: widget.semanticLabel,
       child: field,
     );
@@ -2583,7 +2584,7 @@ class GlassNumberField extends StatelessWidget {
       semanticFormatterCallback: semanticFormatterCallback,
       repeatDelay: _wait,
       repeatInterval: _pace,
-      fieldBuilder: (context, field) => _InNumberField(
+      fieldBuilder: (context, field) => PartOfField(
         // A click beside it that leaves it the keyboard tells the number typed too: a button there reads the app's.
         child: FieldKeys(
           beside: field.onEditingComplete,
@@ -2734,12 +2735,17 @@ class GlassNumberField extends StatelessWidget {
   }
 }
 
-// Round a number field's own text field, whose node is the number field's.
-class _InNumberField extends InheritedWidget {
-  const _InNumberField({required super.child});
+/// Round the text field of a number field or a tag field, whether its node [isPart] of that field's own. Not exported.
+@internal
+class PartOfField extends InheritedWidget {
+  /// Marks [child].
+  const PartOfField({super.key, this.isPart = true, required super.child});
+
+  /// Whether it is.
+  final bool isPart;
 
   @override
-  bool updateShouldNotify(_InNumberField old) => false;
+  bool updateShouldNotify(PartOfField old) => old.isPart != isPart;
 }
 
 // A half of a number field's stepper: its part of the grey capsule, darker while it is held, and its sign, grey where it can go no further.

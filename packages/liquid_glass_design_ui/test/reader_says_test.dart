@@ -243,6 +243,28 @@ void main() {
     expect(order, hasLength(2));
   });
 
+  testWidgets('a tag field says its error on its text field', (t) async {
+    Widget field(String? error) => SizedBox(
+      width: 360,
+      child: GlassTagInput<String>(
+        values: const ['Lisbon', 'Oslo'],
+        onChanged: (_) {},
+        semanticLabel: 'Cities',
+        errorText: error,
+      ),
+    );
+    await show(t, field(null));
+    await show(t, field('Two at most'));
+    var node = t.getSemantics(find.byType(EditableText));
+    while (node.isMergedIntoParent) {
+      node = node.parent!;
+    }
+    final data = node.getSemanticsData();
+    expect(data.flagsCollection.isTextField, true);
+    expect(data.label, contains('Cities'));
+    expect(data.hint, 'Two at most');
+  });
+
   testWidgets('the question names a group of radio buttons', (t) async {
     await show(
       t,
