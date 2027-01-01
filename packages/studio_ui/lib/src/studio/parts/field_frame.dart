@@ -76,14 +76,8 @@ class StudioFieldFrame extends StatelessWidget {
               child: StudioFieldLabel(shownLabel, enabled: enabled),
             ),
           parts.control,
-          // The words are the control's hint. Where the platform makes no
-          // announcement, the error's line is a live region beside it, as
-          // ui_core draws it.
+          // The words are the control's hint.
           ExcludeSemantics(
-            excluding:
-                said == null ||
-                said.isEmpty ||
-                MediaQuery.supportsAnnounceOf(context),
             child: StudioFieldMessage(
               helper: studioTextOr(helper, helperText),
               error: shownError,

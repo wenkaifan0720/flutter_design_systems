@@ -241,6 +241,16 @@ Widget retroDesktopFieldNote(
   );
 }
 
+/// The [error] under a control, with the space above it.
+Widget retroDesktopErrorLine(BuildContext context, Widget error) => Padding(
+  padding: const EdgeInsets.only(top: RetroDesktopSpacing.s6),
+  child: retroDesktopFieldNote(
+    retroDesktopThemeHere(context),
+    error,
+    error: true,
+  ),
+);
+
 /// The heavier outline of a field that is wrong. It is drawn only while [on].
 Widget retroDesktopErrorEdge(
   RetroDesktopThemeData t,

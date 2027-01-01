@@ -636,13 +636,11 @@ class CyberdeckDatePicker extends StatelessWidget {
         ),
       ),
     );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        picker,
-        if (isError) CyberdeckFieldMessage(errorText: errorText, error: error),
-      ],
+    return cyberdeckErrorField(
+      errorText: errorText,
+      error: error,
+      enabled: enabled,
+      child: picker,
     );
   }
 }
@@ -959,13 +957,10 @@ class CyberdeckDateRangePicker extends StatelessWidget {
         ),
       ),
     );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        picker,
-        if (isError) CyberdeckFieldMessage(errorText: errorText),
-      ],
+    return cyberdeckErrorField(
+      errorText: errorText,
+      enabled: enabled,
+      child: picker,
     );
   }
 }

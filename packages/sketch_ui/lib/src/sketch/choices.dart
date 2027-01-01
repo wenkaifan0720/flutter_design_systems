@@ -17,7 +17,7 @@ import 'parts/state_wash.dart';
 import 'parts/styled.dart';
 import 'pencil.dart';
 import 'effects.dart';
-import 'text_field.dart';
+import 'error_under.dart';
 import 'parts/words.dart';
 import 'theme.dart';
 
@@ -409,11 +409,10 @@ class SketchRadioGroup<T> extends StatelessWidget {
             )
           : Wrap(spacing: SketchSpacing.large, children: rows),
     );
-    // In error the group stands in a field that says what is wrong under it.
-    if (errorText == null && error == null) return group;
-    return SketchField(
-      errorText: errorText,
+    return RawErrorBelow(
+      errorText: errorText ?? (error == null ? null : sketchStringOf(error)),
       error: error,
+      errorBuilder: sketchErrorLine,
       enabled: change != null,
       mergeSemantics: false,
       child: group,

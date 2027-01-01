@@ -509,6 +509,7 @@ class _MinimalInputRowState extends State<MinimalInputRow> {
     final lift = so.lift(t, null);
     final field = Semantics(
       label: widget.labelText,
+      hint: error,
       child: MinimalTextField(
         bare: true,
         textStyle: valueType,
@@ -546,92 +547,95 @@ class _MinimalInputRowState extends State<MinimalInputRow> {
     );
     final message = error == null
         ? null
-        : Semantics(
-            liveRegion: true,
+        // The field says it as its hint.
+        : ExcludeSemantics(
             child: Text(error, style: t.caption.c(t.destructiveText)),
           );
     // The whole row is the field's target, well past the tap floor: a tap
     // on the label or in the row's padding focuses the field. The field's
     // own tap (placing the caret) wins the arena where it lands. The pointer
     // shows the text cursor over all of it, as over the field.
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: widget.enabled ? _focus.requestFocus : null,
-      child: MouseRegion(
-        cursor: widget.enabled ? SystemMouseCursors.text : MouseCursor.defer,
-        // Disabled, the words dim; the rule keeps its neighbours' strength.
-        child: Container(
-          constraints: so.boxConstraints(
-            BoxConstraints(minHeight: t.rowHeight),
-          ),
-          padding:
-              so.paddingIn(context) ??
-              const EdgeInsets.symmetric(vertical: MinimalSpacing.s12),
-          decoration: fill == null && lift == null && !so.shaped
-              ? null
-              : minimalFrame(
-                  so.outline(t, RawCorner.none),
-                  fill: fill,
-                  shadows: lift,
-                ),
-          // Painted over the row's foot, as every ruled row's: the label
-          // and the field are centred on the whole row.
-          foregroundDecoration: BoxDecoration(
-            border: Border(
-              bottom: so.side ?? minimalLineSide(ruleColor, t.hairline),
+    return RawErrorAnnouncer(
+      errorText: error,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.enabled ? _focus.requestFocus : null,
+        child: MouseRegion(
+          cursor: widget.enabled ? SystemMouseCursors.text : MouseCursor.defer,
+          // Disabled, the words dim; the rule keeps its neighbours' strength.
+          child: Container(
+            constraints: so.boxConstraints(
+              BoxConstraints(minHeight: t.rowHeight),
             ),
-          ),
-          // Disabled, the row says so round its label and its field alike.
-          child: Semantics(
-            enabled: widget.enabled ? null : false,
-            child: Opacity(
-              opacity: widget.enabled ? 1 : t.disabledOpacity,
-              child: LayoutBuilder(
-                builder: (context, c) {
-                  if (c.maxWidth < _RowMetrics.stackBelow) {
+            padding:
+                so.paddingIn(context) ??
+                const EdgeInsets.symmetric(vertical: MinimalSpacing.s12),
+            decoration: fill == null && lift == null && !so.shaped
+                ? null
+                : minimalFrame(
+                    so.outline(t, RawCorner.none),
+                    fill: fill,
+                    shadows: lift,
+                  ),
+            // Painted over the row's foot, as every ruled row's: the label
+            // and the field are centred on the whole row.
+            foregroundDecoration: BoxDecoration(
+              border: Border(
+                bottom: so.side ?? minimalLineSide(ruleColor, t.hairline),
+              ),
+            ),
+            // Disabled, the row says so round its label and its field alike.
+            child: Semantics(
+              enabled: widget.enabled ? null : false,
+              child: Opacity(
+                opacity: widget.enabled ? 1 : t.disabledOpacity,
+                child: LayoutBuilder(
+                  builder: (context, c) {
+                    if (c.maxWidth < _RowMetrics.stackBelow) {
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          label,
+                          const SizedBox.square(dimension: MinimalSpacing.s4),
+                          field,
+                          if (message != null) ...[
+                            const SizedBox.square(dimension: MinimalSpacing.s4),
+                            message,
+                          ],
+                        ],
+                      );
+                    }
+                    final labelWidth = (c.maxWidth * _RowMetrics.labelShare)
+                        .clamp(_RowMetrics.labelMin, _RowMetrics.labelMax);
+                    // The message starts under the field it describes, not under
+                    // the label.
                     return Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        label,
-                        const SizedBox.square(dimension: MinimalSpacing.s4),
-                        field,
-                        if (message != null) ...[
-                          const SizedBox.square(dimension: MinimalSpacing.s4),
-                          message,
-                        ],
+                        Row(
+                          crossAxisAlignment: widget.maxLines > 1
+                              ? CrossAxisAlignment.start
+                              : CrossAxisAlignment.center,
+                          children: [
+                            SizedBox(width: labelWidth, child: label),
+                            const SizedBox.square(dimension: MinimalSpacing.s8),
+                            Expanded(child: field),
+                          ],
+                        ),
+                        if (message != null)
+                          Padding(
+                            padding: EdgeInsetsDirectional.only(
+                              top: MinimalSpacing.s4,
+                              start: labelWidth + MinimalSpacing.s8,
+                            ),
+                            child: message,
+                          ),
                       ],
                     );
-                  }
-                  final labelWidth = (c.maxWidth * _RowMetrics.labelShare)
-                      .clamp(_RowMetrics.labelMin, _RowMetrics.labelMax);
-                  // The message starts under the field it describes, not under
-                  // the label.
-                  return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        crossAxisAlignment: widget.maxLines > 1
-                            ? CrossAxisAlignment.start
-                            : CrossAxisAlignment.center,
-                        children: [
-                          SizedBox(width: labelWidth, child: label),
-                          const SizedBox.square(dimension: MinimalSpacing.s8),
-                          Expanded(child: field),
-                        ],
-                      ),
-                      if (message != null)
-                        Padding(
-                          padding: EdgeInsetsDirectional.only(
-                            top: MinimalSpacing.s4,
-                            start: labelWidth + MinimalSpacing.s8,
-                          ),
-                          child: message,
-                        ),
-                    ],
-                  );
-                },
+                  },
+                ),
               ),
             ),
           ),

@@ -25,6 +25,7 @@ import 'helpers/cell_bank.dart';
 import 'helpers/eased_lines.dart';
 import 'helpers/reach.dart' show NeumorphicSurfacePlace, NeumorphicOwnRoot;
 import 'helpers/error_line.dart';
+import 'helpers/error_under.dart';
 import 'helpers/field_hooks.dart';
 import 'helpers/panel.dart' show neumorphicFieldTextStart;
 import 'editing.dart';
@@ -745,45 +746,45 @@ class _NeumorphicCodeFieldState extends State<NeumorphicInputOtp> {
     final error = widget.errorText;
     if (decorate != null) {
       // Under a form's hooks the form names the code and says its failure, on the code's one node.
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (label != null) ...[
-            ExcludeSemantics(
-              child: Text(
-                label,
-                style: t.textTheme.caption.copyWith(
-                  fontWeight: FontWeight.w700,
+      return RawErrorAnnouncer(
+        errorText: failureLine == null ? error : null,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (label != null) ...[
+              ExcludeSemantics(
+                child: Text(
+                  label,
+                  style: t.textTheme.caption.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
+              const SizedBox(height: 8),
+            ],
+            NeumorphicOutOfUse(
+              off: !widget.enabled,
+              child: MergeSemantics(child: decorate(field)),
             ),
-            const SizedBox(height: 8),
-          ],
-          NeumorphicOutOfUse(
-            off: !widget.enabled,
-            child: MergeSemantics(child: decorate(field)),
-          ),
-          // The help or the failure eases in under the boxes.
-          NeumorphicHintSlot(
-            child: error != null
-                ? KeyedSubtree(
-                    key: const ValueKey<bool>(true),
-                    child: (failureLine ?? (child) => child)(
-                      NeumorphicErrorLine(
-                        live: failureLine == null,
-                        child: Text(error),
+            // The help or the failure eases in under the boxes.
+            NeumorphicHintSlot(
+              child: error != null
+                  ? KeyedSubtree(
+                      key: const ValueKey<bool>(true),
+                      child: (failureLine ?? (child) => child)(
+                        NeumorphicErrorLine(live: false, child: Text(error)),
                       ),
-                    ),
-                  )
-                : helper != null
-                ? ExcludeSemantics(
-                    key: const ValueKey<bool>(false),
-                    child: Text(helper, style: t.textTheme.caption),
-                  )
-                : null,
-          ),
-        ],
+                    )
+                  : helper != null
+                  ? ExcludeSemantics(
+                      key: const ValueKey<bool>(false),
+                      child: Text(helper, style: t.textTheme.caption),
+                    )
+                  : null,
+            ),
+          ],
+        ),
       );
     }
     return RawInputDecorator(
@@ -1871,17 +1872,12 @@ class NeumorphicRadioGroup<T> extends StatelessWidget {
       options.map((o) => o.value).toSet().length == options.length,
       'Radio values must be distinct.',
     );
-    final errorText = this.errorText;
-    if (errorText != null) {
-      // The field writes the failure under the options and marks each of them; each keeps its own node.
-      return NeumorphicFormField(
-        errorText: errorText,
-        enabled: onChanged != null,
-        group: true,
-        child: _group(),
-      );
-    }
-    return _group();
+    // The failure is under the options and marks each of them; each keeps its own node.
+    return neumorphicErrorUnder(
+      errorText: errorText,
+      enabled: onChanged != null,
+      child: _group(),
+    );
   }
 
   Widget _group() {
@@ -3135,18 +3131,10 @@ class NeumorphicFileUpload extends StatelessWidget {
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
-    final errorText = this.errorText;
-    if (errorText == null) return _built(context);
-    // The field writes the failure under the part, the look's mark leading it, and says it as the part's hint; the
-    // part is heard as invalid.
-    return NeumorphicFormField(
+    return neumorphicErrorUnder(
       errorText: errorText,
       enabled: onPressed != null,
-      group: true,
-      child: Semantics(
-        validationResult: SemanticsValidationResult.invalid,
-        child: Builder(builder: _built),
-      ),
+      child: Builder(builder: _built),
     );
   }
 

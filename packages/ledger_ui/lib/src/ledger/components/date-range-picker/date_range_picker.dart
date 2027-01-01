@@ -137,6 +137,8 @@ class LedgerDateRangePicker extends StatefulWidget {
 }
 
 class _LedgerDateRangePickerState extends State<LedgerDateRangePicker> {
+  // The months keep their focus as an error comes and goes.
+  final GlobalKey _months = GlobalKey();
   late RawCalendarController _controller = _make();
 
   RawCalendarController _make() => RawCalendarController(
@@ -185,7 +187,7 @@ class _LedgerDateRangePickerState extends State<LedgerDateRangePicker> {
       widget.style,
       context.ledgerTheme.components.calendar,
     ], const {}).padding(Directionality.of(context));
-    var picker = _picker(context);
+    Widget picker = KeyedSubtree(key: _months, child: _picker(context));
     // Its own error, or the error of a field round it: the months close on
     // the danger rule, the error's words under it; heard as invalid.
     final errorText = widget.errorText;
@@ -217,7 +219,10 @@ class _LedgerDateRangePickerState extends State<LedgerDateRangePicker> {
         ),
       );
     }
-    return room == null ? picker : Padding(padding: room, child: picker);
+    return RawErrorAnnouncer(
+      errorText: errorText,
+      child: room == null ? picker : Padding(padding: room, child: picker),
+    );
   }
 
   Widget _picker(BuildContext context) {

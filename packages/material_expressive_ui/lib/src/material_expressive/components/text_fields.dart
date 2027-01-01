@@ -3332,14 +3332,13 @@ class _ExpressiveCodeInputState extends State<ExpressiveInputOtp> {
         ],
       ),
     );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+    return RawErrorBelow(
+      errorText: widget.errorText,
+      enabled: enabled,
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        field,
-        if (widget.errorText != null)
-          ExpressiveFieldError(Text(widget.errorText!)),
-      ],
+      errorBuilder: (context, error) =>
+          ExcludeSemantics(child: ExpressiveFieldError(error)),
+      child: field,
     );
   }
 }

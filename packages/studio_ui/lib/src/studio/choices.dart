@@ -13,8 +13,8 @@ import 'package:ui_core/ui_core.dart';
 
 import 'component_themes.dart';
 import 'parts/control_light.dart';
+import 'parts/error_under.dart';
 import 'parts/corners.dart';
-import 'parts/field_frame.dart';
 
 import 'surface.dart';
 import 'theme.dart';
@@ -827,10 +827,7 @@ class _StudioRadioGroupBodyState<T> extends State<_StudioRadioGroupBody<T>> {
         ),
       ),
     );
-    // In error, the group stands in a field that says what is wrong under it;
-    // its radios read the field's error.
-    if (group.errorText == null && group.error == null) return body;
-    return StudioFieldFrame(
+    return studioErrorUnder(
       errorText: group.errorText,
       error: group.error,
       enabled: onChanged != null,

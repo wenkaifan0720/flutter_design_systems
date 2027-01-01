@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
 import '../helpers/cap_label.dart';
+import '../helpers/error_under.dart';
 import '../helpers/field.dart';
 import '../helpers/styled.dart';
 import '../helpers/trailing_glyph.dart';
@@ -264,11 +265,8 @@ class _MinimalSelectState<T> extends State<MinimalSelect<T>> {
     // A form row spans its column at every width, as a text field and every
     // other form row do, so a form's rows end on one edge.
     final row = _row(t, icon, chosen, chosenIcon);
-    final errorText = widget.errorText;
-    if (errorText == null) return row;
-    // The message under the row, as a form field prints it, heard with it.
-    return MinimalFormField(
-      errorText: errorText,
+    return minimalErrorUnder(
+      errorText: widget.errorText,
       enabled: _enabled,
       child: row,
     );

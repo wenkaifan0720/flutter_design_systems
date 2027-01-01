@@ -27,6 +27,7 @@ import 'helpers/corners.dart';
 import 'helpers/cell_bank.dart';
 import 'helpers/eased_lines.dart';
 import 'helpers/error_line.dart';
+import 'helpers/error_under.dart';
 import 'helpers/field_hooks.dart';
 import 'helpers/geometry.dart';
 import 'helpers/inner_shade.dart';
@@ -4508,73 +4509,76 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
                   ),
           ),
         );
-        return RawInputDecorator(
-          labelText: own ? label : null,
-          helperText: own ? helper : null,
-          errorText: own ? error : null,
-          isError: error != null,
-          enabled: widget.enabled,
-          focusNode: _focus,
-          child: box,
-          builder: (context, parts) => Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (label != null && !nameOnly) ...[
-                // A field being typed in names itself in the pigment's ink: its deeper well alone is barely deeper
-                // in dark mode, and the caret blinks, so focus would have no steady mark but the edge.
-                NeumorphicFieldLabel(
-                  focused: _focused,
-                  style: t.textTheme.caption.copyWith(
-                    fontWeight: FontWeight.w700,
+        return RawErrorAnnouncer(
+          errorText: own || failureLine != null ? null : error,
+          child: RawInputDecorator(
+            labelText: own ? label : null,
+            helperText: own ? helper : null,
+            errorText: own ? error : null,
+            isError: error != null,
+            enabled: widget.enabled,
+            focusNode: _focus,
+            child: box,
+            builder: (context, parts) => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (label != null && !nameOnly) ...[
+                  // A field being typed in names itself in the pigment's ink: its deeper well alone is barely deeper
+                  // in dark mode, and the caret blinks, so focus would have no steady mark but the edge.
+                  NeumorphicFieldLabel(
+                    focused: _focused,
+                    style: t.textTheme.caption.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                    child: widget.label != null
+                        ? ExcludeSemantics(child: widget.label!)
+                        : parts.label ?? ExcludeSemantics(child: Text(label)),
                   ),
-                  child: widget.label != null
-                      ? ExcludeSemantics(child: widget.label!)
-                      : parts.label ?? ExcludeSemantics(child: Text(label)),
-                ),
-                const SizedBox(height: 8),
-              ],
-              parts.control,
-              // The help or the failure eases in under the field.
-              NeumorphicHintSlot(
-                child: !lines
-                    ? null
-                    : error != null
-                    ? KeyedSubtree(
-                        key: const ValueKey<bool>(true),
-                        child: (failureLine ?? (child) => child)(
-                          // The decorator's error line is the field's announcement; a form's own is the form's.
-                          // The mark leads the line, as under every field: one place for it, whatever stands at the
-                          // field's end.
-                          NeumorphicErrorLine(
-                            live: !own && failureLine == null,
-                            child: widget.error ?? parts.error ?? Text(error),
+                  const SizedBox(height: 8),
+                ],
+                parts.control,
+                // The help or the failure eases in under the field.
+                NeumorphicHintSlot(
+                  child: !lines
+                      ? null
+                      : error != null
+                      ? KeyedSubtree(
+                          key: const ValueKey<bool>(true),
+                          child: (failureLine ?? (child) => child)(
+                            // The decorator's error line is the field's announcement; a form's own is the form's.
+                            // The mark leads the line, as under every field: one place for it, whatever stands at the
+                            // field's end.
+                            NeumorphicErrorLine(
+                              live: false,
+                              child: widget.error ?? parts.error ?? Text(error),
+                            ),
                           ),
-                        ),
-                      )
-                    : helper != null
-                    ? DefaultTextStyle.merge(
-                        key: const ValueKey<bool>(false),
-                        style: t.textTheme.caption,
-                        child: widget.helper != null
-                            ? ExcludeSemantics(child: widget.helper!)
-                            : parts.helper ??
-                                  ExcludeSemantics(child: Text(helper)),
-                      )
-                    : null,
-              ),
-              if (widget.counter ?? neumorphicTextOf(widget.counterText)
-                  case final counter?) ...[
-                const SizedBox(height: 6),
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: DefaultTextStyle.merge(
-                    style: t.textTheme.micro,
-                    child: counter,
-                  ),
+                        )
+                      : helper != null
+                      ? DefaultTextStyle.merge(
+                          key: const ValueKey<bool>(false),
+                          style: t.textTheme.caption,
+                          child: widget.helper != null
+                              ? ExcludeSemantics(child: widget.helper!)
+                              : parts.helper ??
+                                    ExcludeSemantics(child: Text(helper)),
+                        )
+                      : null,
                 ),
+                if (widget.counter ?? neumorphicTextOf(widget.counterText)
+                    case final counter?) ...[
+                  const SizedBox(height: 6),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: DefaultTextStyle.merge(
+                      style: t.textTheme.micro,
+                      child: counter,
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         );
       },
@@ -4907,18 +4911,10 @@ class NeumorphicSelectField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final errorText = this.errorText;
-    if (errorText == null) return _built(context);
-    // The field writes the failure under the part, the look's mark leading it, and says it as the part's hint; the
-    // part is heard as invalid.
-    return NeumorphicFormField(
+    return neumorphicErrorUnder(
       errorText: errorText,
       enabled: onPressed != null,
-      group: true,
-      child: Semantics(
-        validationResult: SemanticsValidationResult.invalid,
-        child: Builder(builder: _built),
-      ),
+      child: Builder(builder: _built),
     );
   }
 
@@ -5471,18 +5467,10 @@ class NeumorphicNumberField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final errorText = this.errorText;
-    if (errorText == null) return _built(context);
-    // The field writes the failure under the part, the look's mark leading it, and says it as the part's hint; the
-    // part is heard as invalid.
-    return NeumorphicFormField(
+    return neumorphicErrorUnder(
       errorText: errorText,
       enabled: onChanged != null,
-      group: true,
-      child: Semantics(
-        validationResult: SemanticsValidationResult.invalid,
-        child: Builder(builder: _built),
-      ),
+      child: Builder(builder: _built),
     );
   }
 

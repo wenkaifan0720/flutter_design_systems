@@ -13,6 +13,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../chrome_metrics.dart';
 import '../../parts/cap_center.dart';
 import '../../parts/corners.dart';
+import '../../parts/error_under.dart';
 import '../../parts/end_glyph.dart';
 import '../../parts/face.dart';
 import '../../parts/field_frame.dart';
@@ -1860,24 +1861,6 @@ class LedgerStepper extends StatelessWidget {
 
     // The error under the sum in the danger ink, as a field writes it; the
     // figure's node says it as its hint.
-    Widget withError(Widget figure) => errorText == null
-        ? figure
-        : Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: centred
-                ? CrossAxisAlignment.center
-                : CrossAxisAlignment.start,
-            children: [
-              figure,
-              ExcludeSemantics(
-                child: Text(
-                  errorText,
-                  textAlign: centred ? TextAlign.center : TextAlign.start,
-                  style: t.bodySmall.sized(12).line(16).colored(t.over),
-                ),
-              ),
-            ],
-          );
     return Semantics(
       container: true,
       label: labelText,
@@ -1890,8 +1873,12 @@ class LedgerStepper extends StatelessWidget {
       decreasedValue: canLower ? display(value - step) : null,
       onIncrease: canRaise ? () => onChanged!(value + step) : null,
       onDecrease: canLower ? () => onChanged!(value - step) : null,
-      child: withError(
-        showRings
+      child: LedgerErrorUnder(
+        errorText: errorText,
+        crossAxisAlignment: centred
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.start,
+        child: showRings
             ? Padding(
                 padding:
                     so.padding(Directionality.of(context)) ??

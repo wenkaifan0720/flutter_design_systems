@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'editing.dart';
+import 'error_under.dart';
 import 'icons.dart';
 import 'parts/words.dart';
 import 'parts/field_box.dart' show SketchOwnFocus;
@@ -108,7 +109,6 @@ class SketchField extends StatelessWidget {
       final small = theme.textTheme.bodySmall;
       final shownError = error ?? parts.error;
       final shownHelper = helper ?? parts.helper;
-      final line = (small.fontSize ?? 14) * (small.height ?? 1);
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -143,32 +143,7 @@ class SketchField extends StatelessWidget {
             ),
           parts.control,
           if (shownError != null)
-            Padding(
-              padding: const EdgeInsets.only(top: SketchSpacing.small),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    height: line,
-                    child: Center(
-                      child: sketchGlyph(
-                        context,
-                        RawGlyph.error,
-                        size: 16,
-                        color: c.danger,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: SketchSpacing.small),
-                  Expanded(
-                    child: DefaultTextStyle(
-                      style: small.copyWith(color: c.danger),
-                      child: shownError,
-                    ),
-                  ),
-                ],
-              ),
-            )
+            sketchErrorLine(context, shownError)
           else if (shownHelper != null && !parts.isError)
             Padding(
               padding: const EdgeInsets.only(top: SketchSpacing.small),

@@ -23,6 +23,7 @@ import 'helpers/reach.dart' show neumorphicAtEnd;
 import 'helpers/day_face.dart';
 import 'helpers/eased_lines.dart';
 import 'helpers/error_line.dart';
+import 'helpers/error_under.dart';
 import 'helpers/out_of_use.dart';
 import 'helpers/moulded.dart';
 import 'helpers/icon_slot.dart';
@@ -272,18 +273,10 @@ class _NeumorphicDatePickerState extends State<NeumorphicDatePicker> {
   // on a phone it spans the column.
   @override
   Widget build(BuildContext context) {
-    final errorText = widget.errorText;
-    if (errorText == null) return _built(context);
-    // The field writes the failure under the part, the look's mark leading it, and says it as the part's hint; the
-    // part is heard as invalid.
-    return NeumorphicFormField(
-      errorText: errorText,
+    return neumorphicErrorUnder(
+      errorText: widget.errorText,
       enabled: widget.onChanged != null,
-      group: true,
-      child: Semantics(
-        validationResult: SemanticsValidationResult.invalid,
-        child: Builder(builder: _built),
-      ),
+      child: Builder(builder: _built),
     );
   }
 
@@ -680,18 +673,10 @@ class NeumorphicTimePicker extends StatelessWidget {
   final String? periodLabel;
   @override
   Widget build(BuildContext context) {
-    final errorText = this.errorText;
-    if (errorText == null) return _built(context);
-    // The field writes the failure under the part, the look's mark leading it, and says it as the part's hint; the
-    // part is heard as invalid.
-    return NeumorphicFormField(
+    return neumorphicErrorUnder(
       errorText: errorText,
       enabled: onChanged != null,
-      group: true,
-      child: Semantics(
-        validationResult: SemanticsValidationResult.invalid,
-        child: Builder(builder: _built),
-      ),
+      child: Builder(builder: _built),
     );
   }
 

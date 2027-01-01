@@ -12,6 +12,7 @@ import 'package:ui_core/ui_core.dart';
 import '../component_themes.dart';
 import 'form.dart' show ExpressiveFormField;
 import '../parts/cap_label.dart';
+import '../parts/error_line.dart';
 import '../parts/group_radio.dart';
 import '../parts/list_item_shapes.dart';
 import '../parts/reach.dart';
@@ -937,18 +938,14 @@ class ExpressiveRadioGroup<T> extends StatelessWidget {
   final String? semanticLabel;
 
   @override
-  Widget build(BuildContext context) {
-    final errorText = this.errorText;
-    if (errorText == null) return _group(context);
-    // The field writes the message and marks the radios inside it; each
-    // keeps its own node.
-    return ExpressiveFormField(
-      errorText: errorText,
-      enabled: onChanged != null,
-      group: true,
-      child: Builder(builder: _group),
-    );
-  }
+  Widget build(BuildContext context) => RawErrorBelow(
+    errorText: errorText,
+    errorBuilder: expressiveErrorLine,
+    enabled: onChanged != null,
+    mergeSemantics: false,
+    // In a context of its own, in which it finds the error.
+    child: Builder(builder: _group),
+  );
 
   Widget _group(BuildContext context) {
     final onChanged = this.onChanged;

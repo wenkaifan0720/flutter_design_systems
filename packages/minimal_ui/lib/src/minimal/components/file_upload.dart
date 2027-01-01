@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
 import '../helpers/dash_paint.dart';
+import '../helpers/error_under.dart';
 import '../helpers/field.dart' show MinimalFieldErrorScope;
 import '../helpers/styled.dart';
 import '../component_themes.dart';
@@ -224,16 +225,12 @@ class MinimalFileUpload extends StatelessWidget {
       invalid: wrong,
       child: face,
     );
-    final message = errorText;
-    // The message under the zone, as a form field prints it, above the
-    // files.
-    final told = message == null
-        ? zone
-        : MinimalFormField(
-            errorText: message,
-            enabled: onBrowse != null,
-            child: zone,
-          );
+    // The message stands above the files.
+    final told = minimalErrorUnder(
+      errorText: errorText,
+      enabled: onBrowse != null,
+      child: zone,
+    );
     if (files.isEmpty) return told;
     return Column(
       mainAxisSize: MainAxisSize.min,

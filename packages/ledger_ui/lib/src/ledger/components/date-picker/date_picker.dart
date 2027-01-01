@@ -10,6 +10,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../chrome_metrics.dart';
 import '../../format.dart';
 import '../../parts/corners.dart';
+import '../../parts/error_under.dart';
 import '../../parts/field_frame.dart';
 import '../../parts/state_face.dart';
 import '../../localizations.dart';
@@ -321,26 +322,11 @@ class _LedgerDatePickerState extends State<LedgerDatePicker> {
     // the card under the title's rule (a tablet's 640 sheet, not 416 of it).
     // The error under the picker, in the danger ink; the picker's node says
     // it as its hint.
-    final errorText = widget.errorText;
-    final withError = errorText == null
-        ? body
-        : Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: _lineGap,
-            children: [
-              body,
-              ExcludeSemantics(
-                child: Text(
-                  errorText,
-                  style: context.ledgerTheme.bodySmall
-                      .sized(12)
-                      .line(16)
-                      .colored(context.ledgerTheme.over),
-                ),
-              ),
-            ],
-          );
+    final withError = LedgerErrorUnder(
+      errorText: widget.errorText,
+      spacing: _lineGap,
+      child: body,
+    );
     final measured =
         widget.presentation != LedgerDatePickerPresentation.compact &&
         MediaQuery.widthOf(context) >= LedgerLayout.measuredFrom &&
