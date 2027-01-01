@@ -50,11 +50,28 @@ void main() {
           final app = await tester.runAsync(
             () => openPlain(
               look,
-              StintLaunch(place: Place.tasks, detail: true, language: lang),
+              // The list: the board gives its whole width to an open task.
+              StintLaunch(
+                place: Place.tasks,
+                detail: true,
+                arrangement: Arrangement.list,
+                language: lang,
+              ),
             ),
           );
           await tester.pumpWidget(app!);
           for (var i = 0; i < 4; i++) {
+            await tester.pump(const Duration(milliseconds: 400));
+          }
+          // Three tasks are enough of a list: ST-109, ST-119 and ST-129.
+          final search = find.descendant(
+            of: find.byWidgetPredicate(
+              (w) => w is StintPane && w.kind == StintPaneKind.list,
+            ),
+            matching: find.byType(EditableText),
+          );
+          if (search.evaluate().isNotEmpty) {
+            await tester.enterText(search.first, '9');
             await tester.pump(const Duration(milliseconds: 400));
           }
           Future<FocusNode> step({bool back = false}) async {
@@ -65,7 +82,11 @@ void main() {
             if (back) {
               await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
             }
-            await tester.pump(const Duration(milliseconds: 50));
+            // Where the stops stand is laid out; nothing looks at the picture.
+            await tester.pump(
+              const Duration(milliseconds: 50),
+              EnginePhase.layout,
+            );
             return FocusManager.instance.primaryFocus!;
           }
 
@@ -86,7 +107,9 @@ void main() {
             seen.add(node);
             seenPanes.add(paneOf(node));
           }
-          expect(panes, contains('detail'));
+          // The widest window shows both in every design system, the other one
+          // where the sidebar leaves room for it.
+          expect(panes, containsAll(['detail', if (width >= 1440) 'list']));
           // Each pane is one run round the cycle, the runs in the panes'
           // order: chrome, the page, its list, the open task.
           final from = runsOf(panes);
@@ -128,7 +151,7 @@ void main() {
           );
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pump(const Duration(seconds: 1));
-        });
+        }, semanticsEnabled: false);
       }
     }
   }
