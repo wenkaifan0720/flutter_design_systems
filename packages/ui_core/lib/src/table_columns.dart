@@ -223,18 +223,21 @@ class RawTableColumns extends StatefulWidget {
   final ScrollController? controller;
 
   /// Whether a mouse has to hold a heading too before it moves, as a finger
-  /// does.
+  /// does: for a design system in which a mouse does what a finger does, as on an
+  /// iPad.
   final bool moveAfterHold;
 
   /// Painted behind the cells of a column while it is moved, as high as each
-  /// line. A line can have its own ([RawTableLine.heldDecoration]).
+  /// line: the ground of a card, or the lines at a column's sides. A line on
+  /// another ground can have its own ([RawTableLine.heldDecoration]).
   final Decoration? heldDecoration;
 
-  /// How opaque a column is while it is moved.
+  /// How opaque a column is while it is moved: 1 for a card, less where the
+  /// others should show through.
   final double heldOpacity;
 
-  /// How far off their line the cells of a column are while it is moved; the
-  /// [heldDecoration] stays on it.
+  /// How far off their line the cells of a column are while it is moved, for one
+  /// that is lifted; the [heldDecoration] stays on the line.
   final Offset heldOffset;
 
   /// How the columns glide to their new places.
@@ -1234,12 +1237,15 @@ class RawTableHeadings extends StatelessWidget {
   /// Where a heading stands that is lower than the others.
   final CrossAxisAlignment crossAxisAlignment;
 
-  /// Draws an edge that can be dragged, in the middle of the area for it;
-  /// [WidgetState.dragged] is in the states meanwhile. Null draws nothing.
+  /// Draws an edge that can be dragged, with its middle at the end of the
+  /// column; [WidgetState.dragged] is in the states meanwhile. A finger needs to
+  /// see a grip there. Null draws nothing, which will do for a mouse: its pointer
+  /// changes over the edge.
   final Widget Function(BuildContext context, Set<WidgetState> states)?
   edgeBuilder;
 
-  /// How far the area for an edge reaches into its column, and past it.
+  /// How far the area for an edge reaches into its column, and past it: a few
+  /// pixels for a mouse, and for a finger as far as the words beside it allow.
   final double edgeBefore;
 
   /// See [edgeBefore].
@@ -1266,7 +1272,13 @@ class RawTableHeadings extends StatelessWidget {
               children: [
                 for (var i = 0; i < children.length; i++)
                   table._canSize(i)
-                      ? _Edge(table: table, index: i, builder: edgeBuilder)
+                      ? _Edge(
+                          table: table,
+                          index: i,
+                          before: edgeBefore,
+                          after: edgeAfter,
+                          builder: edgeBuilder,
+                        )
                       : const SizedBox.shrink(),
               ],
             ),
@@ -1402,10 +1414,17 @@ class _Heading extends StatelessWidget {
 }
 
 class _Edge extends StatelessWidget {
-  const _Edge({required this.table, required this.index, this.builder});
+  const _Edge({
+    required this.table,
+    required this.index,
+    required this.before,
+    required this.after,
+    this.builder,
+  });
 
   final _RawTableColumnsState table;
   final int index;
+  final double before, after;
   final Widget Function(BuildContext context, Set<WidgetState> states)? builder;
 
   @override
@@ -1452,11 +1471,18 @@ class _Edge extends StatelessWidget {
       index: index,
       child: switch (builder) {
         null => null,
-        final build => Center(
-          child: ValueListenableBuilder(
-            valueListenable: table._dragging,
-            builder: (context, dragged, _) =>
-                build(context, {if (dragged == index) WidgetState.dragged}),
+        final build => Padding(
+          // In the middle of what is as far on both sides of the column's end.
+          padding: EdgeInsetsDirectional.only(
+            start: math.max(0, before - after),
+            end: math.max(0, after - before),
+          ),
+          child: Center(
+            child: ValueListenableBuilder(
+              valueListenable: table._dragging,
+              builder: (context, dragged, _) =>
+                  build(context, {if (dragged == index) WidgetState.dragged}),
+            ),
           ),
         ),
       },
