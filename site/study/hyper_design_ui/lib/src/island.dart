@@ -1,10 +1,10 @@
 part of '../stint_hyper_design.dart';
 
 /// The island of the phone that the documentation draws round the app
-/// ([StintIsland]), grown to hold what runs, on every page but Today, which
-/// says it itself: a black piece round it, on the line of the phone's signs,
-/// with the agents' mark before it and the timer behind it. The page keeps no
-/// room for it. A press opens the timer and the agents on one card.
+/// ([StintIsland]), grown to hold the agents at work, on every page but Today,
+/// which says it itself: a black piece round it, on the line of the phone's
+/// signs, with their mark before it and how many they are behind it. The page
+/// keeps no room for it. A press opens the agents on a card.
 ///
 /// Where no phone is drawn there is none, and nothing in its place.
 class _Island extends StatefulWidget {
@@ -13,15 +13,14 @@ class _Island extends StatefulWidget {
   /// Where the phone's own island stands.
   final Rect place;
 
-  /// Whether something runs that the page doesn't say.
+  /// Whether an agent is at work and the page doesn't say so.
   final bool shows;
 
-  /// Whether something runs that [host]'s page doesn't say itself.
+  /// Whether an agent is at work and [host]'s page doesn't say so itself.
   static bool hasFor(_WorkspaceState host) =>
       host.c.place != Place.today &&
       host.c.state == DataState.ready &&
-      (host.timer.task != null && host.c.data.timer != null ||
-          agents(host.crew).isNotEmpty);
+      agents(host.crew).isNotEmpty;
 
   /// The agents at work.
   static List<AtWork> agents(StintCrew crew) => [
@@ -122,15 +121,11 @@ class _IslandState extends State<_Island> with SingleTickerProviderStateMixin {
   }
 
   Widget _grownPiece(BuildContext context) {
-    final host = context.host, crew = context.crew, c = crew.c, w = c.words;
-    final task = c.data.timer == null ? null : host.timer.task;
+    final crew = context.crew, w = context.words;
     final agents = _Island.agents(crew);
     final label = [
-      if (task != null) ...[w.runningTimer, c.projectName(task.project)],
-      if (agents.isNotEmpty) ...[
-        w.atWorkNow,
-        for (final now in agents) crew.shortName(now.who),
-      ],
+      w.atWorkNow,
+      for (final now in agents) crew.shortName(now.who),
     ].join(w.listSeparator);
     final night = HyperThemeData.dark(
       feel: context.look.feel,
@@ -151,18 +146,7 @@ class _IslandState extends State<_Island> with SingleTickerProviderStateMixin {
         child: Builder(
           builder: (context) => DefaultTextStyle.merge(
             style: TextStyle(color: night.colors.ink),
-            child: _On(
-              _Ground.card,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 22,
-                children: [
-                  if (task != null) _TimerCard(task, close: close),
-                  if (agents.isNotEmpty) _AgentsCard(close: close),
-                ],
-              ),
-            ),
+            child: _On(_Ground.card, child: _AgentsCard(close: close)),
           ),
         ),
       ),
@@ -190,19 +174,15 @@ class _IslandState extends State<_Island> with SingleTickerProviderStateMixin {
                   child: FadeTransition(
                     opacity: _signs,
                     child: _beside(
-                      agents.isNotEmpty
-                          ? const HyperWorkMark(
-                              state: HyperWorkState.working,
-                              size: 20,
-                            )
-                          : _ProjectTile(task!.project, size: 22),
+                      const HyperWorkMark(
+                        state: HyperWorkState.working,
+                        size: 20,
+                      ),
                       DefaultTextStyle(
                         style: night.textTheme.control.copyWith(
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
-                        child: task != null
-                            ? const _Elapsed(small: true)
-                            : Text(w.number(agents.length)),
+                        child: Text(w.number(agents.length)),
                       ),
                     ),
                   ),
@@ -264,69 +244,6 @@ class _FromIsland extends CustomClipper<RRect> {
   @override
   bool shouldReclip(_FromIsland oldClipper) =>
       oldClipper.reach != reach || oldClipper.island != island;
-}
-
-/// The running timer, opened from the island: what it runs on, how long, and
-/// the way to stop it from any page.
-class _TimerCard extends StatelessWidget {
-  const _TimerCard(this.task, {required this.close});
-
-  final Task task;
-  final VoidCallback close;
-
-  @override
-  Widget build(BuildContext context) {
-    final host = context.host, c = context.crew.c, w = c.words;
-    final type = context.look.textTheme;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          spacing: 12,
-          children: [
-            _ProjectTile(task.project, size: 40),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 2,
-                children: [
-                  Text(w.text(task.title), style: type.bodyStrong),
-                  Text(c.projectName(task.project), style: type.secondary),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        const Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: _Elapsed(size: 56),
-        ),
-        const SizedBox(height: 14),
-        StintPair(
-          spacing: 10,
-          runSpacing: 10,
-          first: HyperButton(
-            size: HyperButtonSize.medium,
-            onPressed: () {
-              close();
-              host.showTimer();
-            },
-            child: Text(w.today),
-          ),
-          second: HyperButton.primary(
-            size: HyperButtonSize.medium,
-            onPressed: () {
-              close();
-              c.stopTimer();
-            },
-            child: Text(w.stopTimer),
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 /// The agents at work, opened from the island: each with its task and how far

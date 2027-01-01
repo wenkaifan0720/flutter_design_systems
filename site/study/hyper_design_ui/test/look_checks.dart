@@ -7,7 +7,8 @@ import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
 
 // What is HyperOS's own on the pages: Today is a weather page, every other place
-// white groups. On the documentation's drawn phone its island holds what runs.
+// white groups. On the documentation's drawn phone its island holds the agents at
+// work.
 void main() {
   const w = StintWords();
   final studio = StudioTester(
@@ -52,9 +53,7 @@ void main() {
   Finder island() => find.byWidgetPredicate(
     (widget) => widget is HyperPopover && widget.width == 344,
   );
-  Finder runs(StintWords w) => find.bySemanticsLabel(
-    RegExp('^${w.runningTimer}.*${w.atWorkNow}|^${w.atWorkNow}'),
-  );
+  Finder runs(StintWords w) => find.bySemanticsLabel(RegExp('^${w.atWorkNow}'));
 
   // Until all is still an agent would be through with its work.
   Future<void> moment(WidgetTester tester) async {
@@ -120,7 +119,7 @@ void main() {
 
       for (final theme in ['day', 'night']) {
         for (final width in [402.0, 834.0, 1440.0]) {
-          // The timer and the agents run, and in an empty team nothing does.
+          // Agents are at work, and in an empty team nobody is.
           final page = await title('page=time&theme=$theme', width);
           final still = await title('page=time&theme=$theme', width, resting());
           expect(page.top, still.top, reason: '$theme at ${width.round()}');
@@ -150,11 +149,11 @@ void main() {
       expect((black.top, black.bottom), (place.top, place.bottom));
       expect(black.left, inInclusiveRange(97, place.left - 20));
       expect(black.right, inInclusiveRange(place.right + 20, 332));
-      final time = tester.getRect(
-        find.descendant(of: island(), matching: find.textContaining(':')),
+      final count = tester.getRect(
+        find.descendant(of: island(), matching: find.byType(Text)),
       );
-      expect(time.left, greaterThanOrEqualTo(place.right));
-      expect(time.right, lessThan(black.right));
+      expect(count.left, greaterThanOrEqualTo(place.right));
+      expect(count.right, lessThan(black.right));
       expect(tester.takeException(), isNull);
     }
     // Nothing runs in an empty team: the phone's own stays as it is.
@@ -162,29 +161,6 @@ void main() {
     await drawnPhone.open(tester, 'page=tasks', repository: resting());
     expect(grown, isNot(contains(true)));
     expect(island(), findsNothing);
-  });
-
-  testWidgets('the timer stops in the island, from any page', (tester) async {
-    await onPhone(tester, 'page=projects');
-    await tester.tap(island());
-    await moment(tester);
-    expect(find.text('Proof the studio map'), findsOneWidget);
-    // One card for all that runs, in the middle of the screen.
-    expect(find.text(w.atWorkNow), findsOneWidget);
-    expect(
-      tester.getRect(find.widgetWithText(HyperButton, w.today)).left +
-          tester.getRect(find.widgetWithText(HyperButton, w.stopTimer)).right,
-      moreOrLessEquals(402, epsilon: 1),
-    );
-    await tester.tap(find.text(w.stopTimer));
-    await moment(tester);
-    // The agents go on.
-    expect(island(), findsOneWidget);
-    expect(
-      find.descendant(of: island(), matching: find.textContaining(':')),
-      findsNothing,
-    );
-    expect(tester.takeException(), isNull);
   });
 
   testWidgets("the island opens an agent's task", (tester) async {
