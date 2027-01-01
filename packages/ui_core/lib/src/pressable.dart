@@ -94,10 +94,9 @@ enum RawButtonRole {
 /// and [onPressed] null it is busy: it keeps its focus, and a press does
 /// nothing.
 ///
-/// [WidgetState.focused] is set only after a key, not after a tap, unless
-/// [focusOnClick] is true. The tap
-/// target is only as large as what is drawn, or [minimumSize]; a
-/// `RawTapTargetPadding` makes it larger:
+/// [WidgetState.focused] is set only after a key, or with [focusOnClick] after
+/// a click too. The tap target is only as large as what is drawn, or
+/// [minimumSize]; a `RawTapTargetPadding` makes it larger:
 ///
 /// ```dart
 /// RawTapTargetPadding(

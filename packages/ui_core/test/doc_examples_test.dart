@@ -1485,6 +1485,13 @@ final Map<String, DocExample> _examples = {
       child: const Text('Preview'),
     ),
   ),
+  'RawDevice.of': (context) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(size: const Size(390, 844)),
+    child: const RawPlatformScope(
+      platform: TargetPlatform.iOS,
+      child: Text('Preview'),
+    ),
+  ),
   'RawStatusBarScrollToTop': (context) => RawStatusBarScrollToTop(
     child: ListView.builder(
       primary: true,
