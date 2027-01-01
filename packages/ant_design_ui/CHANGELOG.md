@@ -8,6 +8,8 @@
   are the phone's.
 - `AntDevice.tablet` has Ant Design's components in its large size, for a finger: controls 40 high, and words of 16 in
   fields and buttons.
+- **`AntDataGrid` is a table of thousands of rows**, with cells that people select, copy and change, check boxes, groups with totals, trees, pinned
+  columns with Ant Design's shadow and rows that a server loads. `size` and `bordered` are as in Ant Design's Table.
 
 ### Changed
 
