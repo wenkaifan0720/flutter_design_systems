@@ -100,9 +100,9 @@ def plain(expression):
 
 
 HEAD = """// The phone numbers of each country: how they are written, how long they are and
-// what is left out of them from abroad. From libphonenumber {version}
-// (Apache-2.0, see THIRD_PARTY_NOTICES), by tool/phone_data.py. Don't edit it by
-// hand.
+// what is left out of them from abroad. Reduced from the metadata of
+// libphonenumber {version} (Apache-2.0, see THIRD_PARTY_NOTICES) by
+// tool/phone_data.py. Don't edit it by hand.
 
 // A country has a line on its numbers, and then one for each way of writing them.
 // Semicolons stand between the fields of a line.

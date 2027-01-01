@@ -54,6 +54,28 @@ Widget kitInputGroupDemo(Brightness brightness) => kitScreen(
       ],
     ),
     kitSection(
+      'Phone and money',
+      children: [
+        _Kept<RawPhoneNumber>(
+          const RawPhoneNumber('+442079460018'),
+          (value, onChanged) => MinimalPhoneField(
+            labelText: 'Phone',
+            value: value,
+            onChanged: onChanged,
+          ),
+        ),
+        _Kept<RawMoney>(
+          const RawMoney(8500, 'EUR'),
+          (value, onChanged) => MinimalMoneyField(
+            labelText: 'Hourly rate',
+            value: value,
+            currencies: const ['EUR', 'GBP', 'USD'],
+            onChanged: onChanged,
+          ),
+        ),
+      ],
+    ),
+    kitSection(
       'Password',
       children: [
         // A password typed, so the eye has something to show.
@@ -168,6 +190,17 @@ class _FormState extends State<_Form> {
               onChanged: (_) => setState(() {}),
             ),
           ),
+          const SizedBox(height: MinimalSpacing.s16),
+          MinimalPhoneFormField(
+            labelText: 'Phone',
+            helperText: 'For a message when it is ready.',
+            initialCountry: 'GB',
+          ),
+          const SizedBox(height: MinimalSpacing.s16),
+          MinimalMoneyFormField(
+            labelText: 'Monthly budget',
+            currencies: const ['GBP', 'EUR', 'USD'],
+          ),
           const SizedBox.square(dimension: MinimalSpacing.s16),
           // The form's act stands at its end, as a dialog's and a sheet's
           // do (the create-habit form above puts its own there too).
@@ -221,3 +254,22 @@ Widget kitSpecimenFormField() => const Padding(
     child: MinimalTextField(hintText: 'Acme'),
   ),
 );
+
+/// A field that keeps its value, [first] to begin with.
+class _Kept<T> extends StatefulWidget {
+  const _Kept(this.first, this.field);
+
+  final T first;
+  final Widget Function(T? value, ValueChanged<T?> onChanged) field;
+
+  @override
+  State<_Kept<T>> createState() => _KeptState<T>();
+}
+
+class _KeptState<T> extends State<_Kept<T>> {
+  late T? value = widget.first;
+
+  @override
+  Widget build(BuildContext context) =>
+      widget.field(value, (next) => setState(() => value = next));
+}

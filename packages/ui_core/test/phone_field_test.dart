@@ -378,6 +378,37 @@ void main() {
     expect(field.errorText, 'This phone number is too long');
   });
 
+  testWidgets('after another country the next key goes on with the number', (
+    t,
+  ) async {
+    await show(t, value: const RawPhoneNumber('+442079460018'), focused: false);
+    field.onCountryChanged!('DE');
+    await t.pump();
+    expect(focus.hasFocus, isTrue);
+    expect(text.selection, TextSelection.collapsed(offset: text.text.length));
+    await leave(t);
+    field.onCountryChanged!('DE');
+    await t.pump();
+    expect(text.selection, TextSelection.collapsed(offset: text.text.length));
+  }, variant: TargetPlatformVariant.desktop());
+
+  testWidgets('a number unlike any other is worth a word, but no error', (
+    t,
+  ) async {
+    await show(t);
+    await type(t, '6079460018');
+    expect(field.noticeText, isNull);
+    await leave(t);
+    expect(field.noticeText, 'Check this phone number');
+    expect(field.errorText, isNull);
+    expect(field.states, isNot(contains(WidgetState.error)));
+    focus.requestFocus();
+    await t.pump();
+    caret(text.text.length);
+    await erase(t);
+    expect(field.noticeText, isNull);
+  });
+
   testWidgets('what the app gives is shown', (t) async {
     await show(t, value: const RawPhoneNumber('+78001234567'), focused: false);
     expect(text.text, '800 123-45-67');

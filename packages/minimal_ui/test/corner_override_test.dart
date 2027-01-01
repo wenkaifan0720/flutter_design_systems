@@ -155,6 +155,25 @@ final Map<String, _Part> _parts = {
     ),
     RawCorner.small,
   ),
+  'MinimalPhoneField': _p(
+    (s) => SizedBox(
+      width: 320,
+      child: MinimalPhoneField(value: null, onChanged: (_) {}, style: s),
+    ),
+    RawCorner.small,
+  ),
+  'MinimalMoneyField': _p(
+    (s) => SizedBox(
+      width: 320,
+      child: MinimalMoneyField(
+        value: null,
+        currencies: const ['EUR', 'GBP'],
+        onChanged: (_) {},
+        style: s,
+      ),
+    ),
+    RawCorner.small,
+  ),
   'MinimalCombobox': _p(
     (s) => SizedBox(
       width: 320,

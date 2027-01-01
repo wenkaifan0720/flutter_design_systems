@@ -208,11 +208,25 @@ void main() {
     testWidgets('it takes no more decimals than there are', (t) async {
       await show(t);
       expect((await type(t, '8.509')).last, '8.50|');
-      caret(3);
-      expect(await put(t, '7'), '8.5|0');
+      expect(await put(t, '7'), '8.50|');
       caret(1);
       expect(await put(t, '7'), '87|.50');
       expect(told.last, const RawMoney(8750, 'EUR'));
+    });
+
+    testWidgets('a digit before full decimals takes the place of the next', (
+      t,
+    ) async {
+      await show(t, value: const RawMoney(8500, 'EUR'));
+      text.selection = const TextSelection(baseOffset: 0, extentOffset: 2);
+      expect(await type(t, '90.505'), [
+        '9|.00',
+        '90|.00',
+        '90.|00',
+        '90.5|0',
+        '90.50|',
+        '90.50|',
+      ]);
     });
 
     testWidgets('a decimal sign can come afterwards, and only one', (t) async {
@@ -462,6 +476,11 @@ void main() {
     await show(t, locale: const Locale('de'), focused: false);
     expect((field.sign, field.signFirst), ('€', false));
     expect(field.onCurrencyChanged, isNull);
+    // Between right-to-left words the sign is on the left, at the end.
+    for (final language in ['ar', 'fa', 'he', 'ur']) {
+      await show(t, locale: Locale(language), focused: false);
+      expect((field.sign, field.signFirst), ('€', false), reason: language);
+    }
   });
 
   testWidgets('too low and too high are said once the focus has left', (

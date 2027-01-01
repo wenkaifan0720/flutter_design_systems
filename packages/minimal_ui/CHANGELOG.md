@@ -4,10 +4,17 @@
 
 - **`MinimalWizard` is a form in steps**, for a page or a sheet. Next checks the fields of a step; a step can be skipped or depend on
   an answer. The last button checks all steps again, is busy while your app saves, and says above it what failed.
+- **`MinimalPhoneField` takes a phone number of any country.** It writes the number as its country does while you type, and
+  a number pasted with its calling code changes the country. The list of countries has a search. It needs ui_core 3.28.0.
+- **`MinimalMoneyField` takes an amount of money**, a `RawMoney`. It parts the thousands while you type and fills in the cents
+  as you leave it. With several currencies the sign is a button to choose one.
+- `MinimalPhoneFormField` and `MinimalMoneyFormField` are the same in a `MinimalForm`.
 
 ### Changed
 
 - With a large text size, `MinimalStepProgress` names only the current step sooner, before the names are cut off.
+- While a button in a `MinimalInputGroup` or a `MinimalPasswordField` has the focus, only the button has a ring. The field around it had
+  one too.
 
 ### Fixed
 

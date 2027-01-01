@@ -1,4 +1,4 @@
-libphonenumber (9.0.46): the phone numbers of every country in internal/phone_data.dart, made from its PhoneNumberMetadata.xml by tool/phone_data.py, and the examples in test/data/phone_numbers.txt. internal/phone_text.dart follows its rules for writing a number while it is typed. ui_core carries no dependency on libphonenumber.
+libphonenumber (9.0.46): the phone numbers of every country in internal/phone_data.dart, which are changed: reduced from its PhoneNumberMetadata.xml by tool/phone_data.py to what the field needs; and the examples in test/data/phone_numbers.txt. internal/phone_text.dart follows its rules for writing a number while it is typed. ui_core carries no dependency on libphonenumber.
 
 
                                  Apache License

@@ -1,0 +1,464 @@
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:minimal_ui/minimal_ui.dart';
+import 'package:ui_core/names.dart';
+import 'package:ui_core/ui_core.dart' show RawCommandPalette;
+
+void main() {
+  const london = RawPhoneNumber('+442079460018');
+
+  Future<void> show(
+    WidgetTester t,
+    Widget Function(StateSetter setState) child, {
+    Size window = const Size(900, 700),
+    Locale locale = const Locale('en'),
+    double textScale = 1,
+  }) async {
+    t.view
+      ..devicePixelRatio = 1
+      ..physicalSize = window;
+    addTearDown(t.view.reset);
+    t.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await t.pumpWidget(
+      MinimalApp(
+        locale: locale,
+        supportedLocales: [locale],
+        localizationsDelegates: const [
+          RawCountryNamesDelegate(),
+          RawCurrencyNamesDelegate(),
+        ],
+        home: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              width: 360,
+              child: StatefulBuilder(builder: (_, setState) => child(setState)),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+  }
+
+  Finder text(String words) => find.text(words);
+  TextEditingValue value(WidgetTester t, [int at = 0]) => t
+      .widgetList<EditableText>(find.byType(EditableText))
+      .elementAt(at)
+      .controller
+      .value;
+
+  // Every name a screen reader finds.
+  List<String> heard(WidgetTester t) {
+    final all = <String>[];
+    void walk(SemanticsNode node) {
+      if (node.label.isNotEmpty) all.add(node.label);
+      node.visitChildren((child) {
+        walk(child);
+        return true;
+      });
+    }
+
+    walk(t.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!);
+    return all;
+  }
+
+  for (final (window, place) in [
+    (const Size(900, 700), 'a window'),
+    (const Size(390, 800), 'a phone'),
+  ]) {
+    testWidgets(
+      'on $place the country is found by its name, and the focus goes '
+      'back to the number',
+      (t) async {
+        RawPhoneNumber? phone = london;
+        await show(
+          t,
+          (setState) => MinimalPhoneField(
+            labelText: 'Phone',
+            value: phone,
+            onChanged: (number) => setState(() => phone = number),
+          ),
+          window: window,
+        );
+        expect(value(t).text, '20 7946 0018');
+        await t.tap(text('GB +44'));
+        await t.pumpAndSettle();
+        // The search field has the keyboard as the list opens.
+        expect(find.byType(EditableText), findsNWidgets(2));
+        t.testTextInput.enterText('germ');
+        await t.pumpAndSettle();
+        expect(text('Germany'), findsOneWidget);
+        expect(text('France'), findsNothing);
+        await t.testTextInput.receiveAction(TextInputAction.done);
+        await t.pumpAndSettle();
+        expect(find.byType(EditableText), findsOneWidget);
+        expect(text('DE +49'), findsOneWidget);
+        expect(phone?.number, '+492079460018');
+        expect(
+          t.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
+          isTrue,
+        );
+        expect(t.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets('the next key after choosing a country goes on with the number', (
+    t,
+  ) async {
+    await show(t, (_) => MinimalPhoneField(value: london, onChanged: (_) {}));
+    // Once from nowhere, and once from the number.
+    for (var i = 0; i < 2; i++) {
+      await t.tap(find.textContaining('+').first);
+      await t.pumpAndSettle();
+      t.testTextInput.enterText(i == 0 ? 'france' : 'spain');
+      await t.pumpAndSettle();
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      await t.pumpAndSettle();
+      final now = value(t);
+      expect(
+        now.selection,
+        TextSelection.collapsed(offset: now.text.length),
+        reason: '$i',
+      );
+    }
+  }, variant: TargetPlatformVariant.desktop());
+
+  testWidgets('the search stays where it is while the list gets shorter, over '
+      'the keyboard of a phone too', (t) async {
+    for (final (window, keyboard) in [
+      (const Size(900, 500), 0.0),
+      (const Size(390, 800), 330.0),
+    ]) {
+      await show(
+        t,
+        (_) => Padding(
+          padding: EdgeInsets.only(top: window.height / 2),
+          child: MinimalPhoneField(value: london, onChanged: (_) {}),
+        ),
+        window: window,
+      );
+      await t.tap(text('GB +44'));
+      t.view.viewInsets = FakeViewPadding(bottom: keyboard);
+      await t.pumpAndSettle();
+      final search = find.byType(EditableText).last;
+      final place = t.getRect(search);
+      expect(place.bottom, lessThan(window.height - keyboard));
+      t.testTextInput.enterText('germany');
+      await t.pumpAndSettle();
+      expect(t.getTopLeft(search), place.topLeft, reason: '$window');
+      expect(
+        t.getRect(text('Germany')).bottom,
+        lessThan(window.height - keyboard),
+      );
+      expect(t.takeException(), isNull);
+      await t.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('a country is found by its code and by its calling code', (
+    t,
+  ) async {
+    await show(
+      t,
+      (_) => MinimalPhoneField(
+        labelText: 'Phone',
+        value: london,
+        onChanged: (_) {},
+      ),
+    );
+    await t.tap(text('GB +44'));
+    await t.pumpAndSettle();
+    for (final (query, name) in [
+      ('de', 'Germany'),
+      ('+81', 'Japan'),
+      ('81', 'Japan'),
+      ('united k', 'United Kingdom'),
+    ]) {
+      t.testTextInput.enterText(query);
+      await t.pumpAndSettle();
+      final first = t.widget<Semantics>(
+        find
+            .descendant(
+              of: find.byType(RawCommandPalette),
+              matching: find.byWidgetPredicate(
+                (w) =>
+                    w is Semantics && (w.properties.label ?? '').contains('+'),
+              ),
+            )
+            .first,
+      );
+      expect(first.properties.label, startsWith('$name, '), reason: query);
+    }
+    // The codes end on one line, as the names begin on one.
+    t.testTextInput.enterText('un');
+    await t.pumpAndSettle();
+    expect({
+      for (final code in ['+44', '+1']) t.getTopRight(text(code).last).dx,
+    }, hasLength(1));
+    expect({
+      for (final name in ['United Kingdom', 'United States'])
+        t.getTopLeft(text(name)).dx,
+    }, hasLength(1));
+  });
+
+  testWidgets('a screen reader hears names, not codes and signs', (t) async {
+    final semantics = t.ensureSemantics();
+    await show(
+      t,
+      (_) => Column(
+        children: [
+          MinimalPhoneField(
+            labelText: 'Phone',
+            value: london,
+            onChanged: (_) {},
+          ),
+          MinimalMoneyField(
+            labelText: 'Hourly rate',
+            value: const RawMoney(8500, 'EUR'),
+            onChanged: (_) {},
+          ),
+          MinimalMoneyField(
+            labelText: 'Budget',
+            value: const RawMoney(8500, 'EUR'),
+            currencies: const ['EUR', 'GBP'],
+            onChanged: (_) {},
+          ),
+        ],
+      ),
+    );
+    final names = heard(t);
+    expect(names, contains('Country, United Kingdom, +44'));
+    expect(names, contains('Phone'));
+    expect(names, contains('Hourly rate\nEuro'));
+    expect(names, contains('Currency, Euro'));
+    expect(names.join(), isNot(contains('GB +44')));
+    expect(names.join(), isNot(contains('€')));
+    semantics.dispose();
+  });
+
+  testWidgets(
+    'the keys reach the button and the text, and only one of them has '
+    'a ring',
+    (t) async {
+      await show(t, (_) => MinimalPhoneField(value: london, onChanged: (_) {}));
+      Decoration? over(Finder at) => t
+          .widgetList<Container>(
+            find.descendant(of: at, matching: find.byType(Container)),
+          )
+          .map((box) => box.foregroundDecoration)
+          .nonNulls
+          .first;
+      final button = find.byType(MinimalPressable);
+      Decoration? frame() => over(find.byType(MinimalPhoneField));
+      final (frameAtRest, buttonAtRest) = (frame(), over(button));
+      await t.sendKeyEvent(LogicalKeyboardKey.tab);
+      await t.pumpAndSettle();
+      expect(
+        (frame() == frameAtRest, over(button) == buttonAtRest),
+        (true, false),
+      );
+      await t.sendKeyEvent(LogicalKeyboardKey.tab);
+      await t.pumpAndSettle();
+      expect(
+        (frame() == frameAtRest, over(button) == buttonAtRest),
+        (false, true),
+      );
+    },
+  );
+
+  testWidgets('another currency is chosen beside the amount', (t) async {
+    RawMoney? rate = const RawMoney(123450, 'EUR');
+    await show(
+      t,
+      (setState) => MinimalMoneyField(
+        labelText: 'Hourly rate',
+        value: rate,
+        currencies: const ['EUR', 'GBP'],
+        onChanged: (money) => setState(() => rate = money),
+      ),
+    );
+    expect(value(t).text, '1,234.50');
+    await t.tap(text('€'));
+    await t.pumpAndSettle();
+    await t.tap(text('British Pound'));
+    await t.pumpAndSettle();
+    expect(rate, const RawMoney(123450, 'GBP'));
+    expect(text('£'), findsOneWidget);
+  });
+
+  testWidgets('the sign stands where the language has it', (t) async {
+    for (final (language, before) in [
+      ('en', true),
+      ('de', false),
+      ('ar', true),
+      ('fa', true),
+    ]) {
+      await show(
+        t,
+        locale: Locale(language),
+        (_) => MinimalMoneyField(
+          labelText: 'x',
+          value: const RawMoney(8500, 'EUR'),
+          onChanged: (_) {},
+        ),
+      );
+      expect(
+        t.getCenter(text('€')).dx < t.getCenter(find.byType(EditableText)).dx,
+        before,
+        reason: language,
+      );
+    }
+  });
+
+  testWidgets('a number is read from left to right in Arabic too, and the list '
+      'is in Arabic', (t) async {
+    await show(
+      t,
+      locale: const Locale('ar'),
+      (_) => MinimalPhoneField(
+        labelText: 'الهاتف',
+        value: london,
+        onChanged: (_) {},
+      ),
+    );
+    final number = find.byType(EditableText);
+    expect(t.getCenter(text('GB +44')).dx, lessThan(t.getCenter(number).dx));
+    expect(t.widget<EditableText>(number).textDirection, TextDirection.ltr);
+    // The label stays at the right.
+    expect(t.getTopRight(text('الهاتف')).dx, greaterThan(600));
+    await t.tap(text('GB +44'));
+    await t.pumpAndSettle();
+    expect(text('ألمانيا'), findsNothing);
+    t.testTextInput.enterText('ألم');
+    await t.pumpAndSettle();
+    expect(text('ألمانيا'), findsOneWidget);
+    expect(
+      t.getCenter(text('ألمانيا')).dx,
+      greaterThan(t.getCenter(text('+49')).dx),
+    );
+  });
+
+  testWidgets('in a narrow column with large text nothing is cut off', (
+    t,
+  ) async {
+    await show(
+      t,
+      window: const Size(320, 800),
+      textScale: 2,
+      (_) => Column(
+        children: [
+          MinimalPhoneField(value: london, onChanged: (_) {}),
+          MinimalMoneyField(
+            value: const RawMoney(123450, 'EUR'),
+            currencies: const ['EUR', 'GBP'],
+            onChanged: (_) {},
+          ),
+        ],
+      ),
+    );
+    expect(t.takeException(), isNull);
+    await t.tap(text('GB +44'));
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('a disabled one does nothing', (t) async {
+    await show(
+      t,
+      (_) => const Column(
+        children: [
+          MinimalPhoneField(labelText: 'Phone', value: london),
+          MinimalMoneyField(
+            value: RawMoney(100, 'EUR'),
+            currencies: ['EUR', 'GBP'],
+          ),
+        ],
+      ),
+    );
+    await t.tap(text('GB +44'), warnIfMissed: false);
+    await t.tap(text('€'), warnIfMissed: false);
+    await t.pumpAndSettle();
+    expect(find.byType(EditableText), findsNWidgets(2));
+    expect(text('British Pound'), findsNothing);
+  });
+
+  group('in a form', () {
+    late RawPhoneNumber? phone;
+    late RawMoney? rate;
+    late bool sent;
+    late BuildContext form;
+
+    Widget fields(StateSetter _) => MinimalForm(
+      onSubmitted: () => sent = true,
+      child: Builder(
+        builder: (context) {
+          form = context;
+          return Column(
+            children: [
+              MinimalPhoneFormField(
+                labelText: 'Phone',
+                initialCountry: 'GB',
+                required: true,
+                validator: (number) => number == null ? 'Enter one' : null,
+                onSaved: (number) => phone = number,
+              ),
+              MinimalMoneyFormField(
+                labelText: 'Rate',
+                currencies: const ['EUR'],
+                min: const RawMoney(1000, 'EUR'),
+                onSaved: (money) => rate = money,
+              ),
+            ],
+          );
+        },
+      ),
+    );
+
+    setUp(() => sent = false);
+
+    testWidgets(
+      'the validator speaks first, then the field, and the focus goes '
+      'to the number',
+      (t) async {
+        await show(t, fields);
+        expect(MinimalForm.submit(form), isFalse);
+        await t.pumpAndSettle();
+        expect(text('Enter one'), findsOneWidget);
+        final number = find.byType(EditableText).first;
+        expect(t.widget<EditableText>(number).focusNode.hasFocus, isTrue);
+        await t.enterText(number, '2079');
+        await t.pumpAndSettle();
+        expect(text('This phone number is too short'), findsOneWidget);
+        await t.enterText(number, '2079460018');
+        await t.pumpAndSettle();
+        expect(text('This phone number is too short'), findsNothing);
+        await t.enterText(find.byType(EditableText).last, '5');
+        expect(MinimalForm.submit(form), isFalse);
+        await t.pumpAndSettle();
+        expect(text('Must be €10.00 or more'), findsOneWidget);
+        await t.enterText(find.byType(EditableText).last, '85');
+        expect(MinimalForm.submit(form), isTrue);
+        expect((phone, rate), (london, const RawMoney(8500, 'EUR')));
+        expect(sent, isTrue);
+      },
+    );
+
+    testWidgets('a number unlike any other gets a word and passes, and a reset '
+        'empties the fields', (t) async {
+      await show(t, fields);
+      await t.enterText(find.byType(EditableText).first, '6079460018');
+      await t.enterText(find.byType(EditableText).last, '85');
+      await t.pumpAndSettle();
+      expect(text('Check this phone number'), findsOneWidget);
+      expect(MinimalForm.submit(form), isTrue);
+      MinimalForm.reset(form);
+      await t.pumpAndSettle();
+      expect((value(t).text, value(t, 1).text), ('', ''));
+    });
+  });
+}
