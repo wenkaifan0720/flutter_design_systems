@@ -2,6 +2,8 @@
 
 - **New: `GlassDevice.mobile` and `.desktop` choose whose design the parts have**, a phone's or a Mac's: `device:` of `GlassApp` and `GlassHost` for
   an app, `GlassDeviceScope` for a part of it, and `GlassDevice.of(context)` tells your own widgets. An app that sets none looks as before.
+- **What opens from a part with a device of its own has that device too**: a sheet, the menu of `showGlassMenu`, the command palette, the image
+  viewer, a field's menu and what is dragged. They had the app's; an alert had the part's already.
 - `GlassSizes` is deprecated and does what it did until 2.0.0. `dart fix --apply` writes `GlassDeviceScope` for it; for `GlassSizes.isDesktopOf(context)`
   write `GlassDevice.of(context) == GlassDevice.desktop`.
 - **`RawPlatformScope` comes with the package**, for a preview of an iPhone on a computer: round it with the phone's platform and a `MediaQuery` of

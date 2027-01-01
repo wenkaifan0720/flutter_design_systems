@@ -72,7 +72,7 @@ class GlassDeviceScope extends StatelessWidget {
   'Use GlassDeviceScope, or device: of GlassApp for a whole app. '
   'Deprecated since 1.7.0, goes in 2.0.0.',
 )
-class GlassSizes extends InheritedWidget {
+class GlassSizes extends InheritedTheme {
   /// The sizes of a phone's and an iPad's parts for [child].
   @Deprecated(
     'Use GlassDeviceScope(device: GlassDevice.mobile), or device: of GlassApp for a whole app. '
@@ -104,6 +104,11 @@ class GlassSizes extends InheritedWidget {
     'Deprecated since 1.7.0, goes in 2.0.0.',
   )
   static bool isDesktopOf(BuildContext context) => macSizesAt(context);
+
+  // So that what Flutter draws in another place of the tree, a field's menu or what is dragged, keeps the device of where it came from.
+  @override
+  Widget wrap(BuildContext context, Widget child) =>
+      GlassSizes._(device: _device, child: child);
 
   @override
   bool updateShouldNotify(GlassSizes old) => old._device != _device;

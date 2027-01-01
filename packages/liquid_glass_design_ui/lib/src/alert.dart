@@ -1348,14 +1348,7 @@ Future<Object?> showGlassAlert(
   required Brightness? brightness,
   required Widget Function(VoidCallback close) alert,
 }) {
-  final (navigator, over) = navigatorOver(context);
-  // As large as the parts of the page that asks, where that has its sizes from further in than the navigator.
-  final desk = macSizesAt(context);
-  Widget look(Widget child) => over(
-    desk
-        ? GlassDeviceScope(device: GlassDevice.desktop, child: child)
-        : GlassDeviceScope(device: GlassDevice.mobile, child: child),
-  );
+  final (navigator, look) = navigatorOver(context);
   // The tint under it greys while it comes and is there, and comes back as it starts to go.
   final dim = TintDimScope.maybeOf(context);
   return (

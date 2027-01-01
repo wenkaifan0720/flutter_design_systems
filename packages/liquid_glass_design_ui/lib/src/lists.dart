@@ -1075,11 +1075,10 @@ class GlassReorderableSection<T extends Object> extends StatelessWidget {
                 shrinkWrap: true,
                 padding: EdgeInsets.zero,
                 proxyDecorator: (child, index, animation) {
-                  final desk = macSizesAt(context);
-                  Widget lifted = _Lifted(
+                  final lifted = _Lifted(
                     animation: animation,
                     // A Mac's pointer carries a row at its own size.
-                    grows: !plain && !desk,
+                    grows: !plain && !macSizesAt(context),
                     color: Color.lerp(
                       card,
                       const Color(0xFF000000),
@@ -1087,12 +1086,7 @@ class GlassReorderableSection<T extends Object> extends StatelessWidget {
                     )!,
                     child: child,
                   );
-                  if (plain) lifted = PlainRows(child: lifted);
-                  // It is carried over the page, where the list's own sizes don't reach.
-                  return GlassDeviceScope(
-                    device: desk ? GlassDevice.desktop : GlassDevice.mobile,
-                    child: lifted,
-                  );
+                  return plain ? PlainRows(child: lifted) : lifted;
                 },
                 itemBuilder: (context, item, reorder) => _Standing(
                   first: reorder.index == 0,
