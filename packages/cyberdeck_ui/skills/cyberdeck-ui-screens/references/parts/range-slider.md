@@ -20,6 +20,7 @@ A range slider sets a lowest and a highest value on one track.
 - `int? divisions`: How many steps there are; null allows every value.
 - `String? startLabel`: The name of the first handle for a screen reader.
 - `String? endLabel`: The name of the second handle for a screen reader.
+- `String Function(double)? valueText`: Writes a value for a screen reader, such as "$20"; null reads how far along the line it is.
 
 ## Its pieces
 
@@ -58,6 +59,7 @@ class _ChoosePriceRangeState extends State<ChoosePriceRange> {
           divisions: 20,
           startLabel: 'Minimum price',
           endLabel: 'Maximum price',
+          valueText: (v) => '\$${v.round()}',
           onChanged: (next) => setState(() => prices = next),
         ),
         const SizedBox(height: 12),
@@ -134,6 +136,7 @@ class _ShowPricesState extends State<ShowPrices> {
             divisions: 20,
             startLabel: 'Minimum price',
             endLabel: 'Maximum price',
+            valueText: (v) => '\$${v.round()}',
             onChanged: (next) => setState(() => prices = next),
           ),
           const SizedBox(height: 12),

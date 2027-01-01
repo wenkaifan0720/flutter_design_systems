@@ -32,10 +32,11 @@ A menu bar holds all the commands of an app in a row of named menus.
 - `Widget? labelWidget`: Shown in place of `label`; null shows `label`.
 - `Widget? leading`: Shown before the label, such as an icon; null for none.
 - `String? accessKey`: The letter that chooses it at once while its menu is open, such as "N" for New.
+- `bool isRadio = false`: Whether it is one of several of which one is `checked`, such as the way a list is sorted.
 
 Has to be true: `accessKey == null || accessKey.length == 1`.
 
-`RawMenuEntry.divider(…)`: A line between items. Without `label`, `onPressed`, `children`, `shortcut`, `checked`, `data`, `isDestructiveAction`, `labelWidget`, `leading`, `accessKey`.
+`RawMenuEntry.divider(…)`: A line between items. Without `label`, `onPressed`, `children`, `shortcut`, `checked`, `data`, `isDestructiveAction`, `labelWidget`, `leading`, `accessKey`, `isRadio`.
 
 ## Run an editing command
 
