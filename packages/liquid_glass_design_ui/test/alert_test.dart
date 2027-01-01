@@ -265,6 +265,37 @@ void main() {
       expect(ran, ['Cancel']);
     });
 
+    for (final (many, answers) in [
+      ('one answer', ['OK']),
+      ('two', ['Clear', 'Keep']),
+    ]) {
+      testWidgets(
+        '$many and no Cancel: Escape and Command-Period do nothing, as on a Mac; Android\'s back closes it',
+        (t) async {
+          Object? answer = 'none yet';
+          await open(
+            t,
+            (context) async => answer = await showGlassAlert(
+              context,
+              title: 'The list is long',
+              actions: [for (final label in answers) act(label)],
+            ),
+          );
+          await t.sendKeyEvent(LogicalKeyboardKey.escape);
+          await t.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+          await t.sendKeyEvent(LogicalKeyboardKey.period);
+          await t.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+          await t.pumpAndSettle();
+          expect(find.byType(GlassAlert), findsOneWidget);
+          await t.binding.handlePopRoute();
+          await t.pumpAndSettle();
+          expect(find.byType(GlassAlert), findsNothing);
+          expect(answer, isNull);
+          expect(ran, isEmpty);
+        },
+      );
+    }
+
     testWidgets(
       'focus starts on no answer, as on an iPhone; Tab reaches Cancel first',
       (t) async {

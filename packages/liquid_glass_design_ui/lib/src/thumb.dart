@@ -1513,6 +1513,8 @@ class _GlassSliderState extends State<GlassSlider>
         max: widget.max,
         axis: widget.axis,
         step: _stops.by,
+        // AppKit's goes to an end, beside marks too.
+        pageStep: form.mac ? widget.max - widget.min : null,
         clampValue: (value) => _stops.key(widget.value, value),
         onChanged: widget.onChanged,
         onChangeStart: widget.onChangeStart,
@@ -2258,6 +2260,7 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
         max: widget.max,
         clampValue: (value) => _stops.key(_at[i], value, lo, hi),
         step: _stops.by,
+        pageStep: _form.mac ? widget.max - widget.min : null,
         onChanged: !enabled
             ? null
             : (v) {

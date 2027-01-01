@@ -200,7 +200,8 @@ void main() {
         expect(await press(back), 'Share');
         expect(await press(LogicalKeyboardKey.arrowDown), 'Rename');
         expect(await press(LogicalKeyboardKey.arrowUp), 'Share');
-        expect(await press(LogicalKeyboardKey.arrowUp), 'Endings');
+        expect(await press(LogicalKeyboardKey.arrowUp), 'Share');
+        expect(await press(LogicalKeyboardKey.end), 'Endings');
         expect(await press(LogicalKeyboardKey.arrowUp), 'Hidden');
         // Over the heading.
         expect(await press(LogicalKeyboardKey.arrowUp), 'Move');

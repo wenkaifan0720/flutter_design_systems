@@ -3,6 +3,13 @@
 - **New: `minIcon` and `maxIcon` on `GlassSlider`**, for a picture at each end of its line, as an iPhone has a quiet and a loud speaker. They are as large as
   the page's words, and a tap on them does nothing. Upright the one for the most is on top.
 - **New: `altStep` on `GlassSlider`**: how far an arrow key goes on a Mac while Option is held, such as 1 where the step is 10.
+- **Changed: menus with a Mac's sizes do what a Mac's do under a mouse and the keys**, as measured beside AppKit's own. A submenu comes a quarter of a
+  second after its row is lit, so that none flashes up as the pointer goes down past it; a click or the arrow opens it at once. Pressed on one row and let
+  go on another, that one is chosen; let go beside the menu, it closes. The arrows stop at the first and the last row instead of going round, Page Up and
+  Page Down go there, and Escape in a submenu closes all of the menu, not the submenu alone.
+- **Changed: an alert always gets its answer.** Where none of the answers is a Cancel, Escape now leaves the alert open, on every device with keys, as on
+  a Mac. It closed the alert, and `showGlassAlert` ended with null. Give the answer that Escape should choose `cancel: true`. Android's back still
+  closes such an alert, with null.
 - **Digits can be typed into the wheels of a time with a finger**, as on an iPhone: a tap on the chosen hour or minute brings a number keyboard, and 845 is 8:45.
   It is in `GlassDateWheel` and in the small glass that a time of `GlassDatePicker` opens.
 - **On an iPad a finger that is still down opens a submenu and goes on into it**, in a menu and in a context menu: held on a row with a submenu for a moment it opens
@@ -22,6 +29,11 @@
   `GlassPageRoute` with a `from` that isn't there, or under Reduce Motion.
 - **A place of a sidebar and a row of a middle column are chosen by a finger that goes along on them**, as a list's rows: lifted on the same row it counts, past its edge it
   doesn't. After 18 points of way it was lost.
+- **A menu with a Mac's sizes that is taller than the window goes on by itself** with the pointer at its upper or lower edge, where an arrow shows that
+  there is more, as a Mac's. It had a scroll bar, and the wheel alone turned it.
+- **A double click on the edge of a Mac's sidebar makes it as wide as its longest row**, as a Mac's does, between the least and the largest width. It
+  gave back the width the app had set; a sidebar that is no `GlassSidebar` still gets that one.
+- **Page Up and Page Down take a slider with a Mac's sizes to its ends**, as AppKit's. They went by a tenth.
 
 ## 1.9.0
 

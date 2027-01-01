@@ -28,6 +28,7 @@ import 'package:flutter/services.dart'
         KeyEvent,
         KeyUpEvent,
         LogicalKeyboardKey;
+import 'package:flutter/rendering.dart' show RenderSliverMultiBoxAdaptor;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show
@@ -4726,8 +4727,9 @@ class GlassSplitView extends StatefulWidget {
   /// What a screen reader says for Back, which goes back a column where the columns are a stack; the word of the app's language when null.
   final String? backLabel;
 
-  /// How wide the sidebar is with a Mac's sizes ([GlassDevice]) until its edge is dragged, and again after a double click on the edge. A new
-  /// width takes the place of the dragged one, so an app can give back what [onSidebarWidthChanged] told it.
+  /// How wide the sidebar is with a Mac's sizes ([GlassDevice]) until its edge is dragged. A new width takes the place of the dragged one, so an
+  /// app can give back what [onSidebarWidthChanged] told it. A double click on the edge makes a [GlassSidebar] as wide as the longest of its
+  /// rows, and gives any other sidebar this width again.
   final double sidebarWidth;
 
   /// The least width the sidebar can be dragged to with a Mac's sizes. Past half of it the sidebar folds away.
@@ -4860,6 +4862,32 @@ class _GlassSplitViewState extends State<GlassSplitView>
   double _deskSideOf(double window) {
     final (least, most) = _sideRange(window);
     return clampDouble(_dragged ?? widget.sidebarWidth, least, most);
+  }
+
+  // How wide the sidebar, now [wide], is with all the words of the rows its list has built; null where it is no [GlassSidebar].
+  double? _sideFits(double wide) {
+    double? fits;
+    void measure(RenderObject it) {
+      if (it is! RenderSliverMultiBoxAdaptor) return it.visitChildren(measure);
+      for (var row = it.firstChild; row != null; row = it.childAfter(row)) {
+        final own = row.getMaxIntrinsicWidth(double.infinity);
+        fits = math.max(fits ?? 0, own + wide - row.size.width);
+      }
+    }
+
+    void find(Element element) {
+      if (element.widget is GlassSidebar) {
+        measure(element.findRenderObject()!);
+      } else if (fits == null) {
+        element.visitChildElements(find);
+      }
+    }
+
+    void side(Element element) => identical(element.widget, widget.sidebar)
+        ? find(element)
+        : element.visitChildElements(side);
+    context.visitChildElements(side);
+    return fits;
   }
 
   void _widen(double to, double window) {
@@ -5668,8 +5696,10 @@ class _GlassSplitViewState extends State<GlassSplitView>
                         onDrag: (by) => _drag(by, media.size),
                         onUp: () => setState(() => _held = null),
                         onMoved: (to) => _widen(to, media.size.width),
-                        onReset: () =>
-                            _widen(widget.sidebarWidth, media.size.width),
+                        onFit: () => _widen(
+                          _sideFits(sideWide) ?? widget.sidebarWidth,
+                          media.size.width,
+                        ),
                       ),
                     ),
                   ),
@@ -5730,7 +5760,7 @@ class _GlassSplitViewState extends State<GlassSplitView>
   }
 }
 
-// The edge of a desktop's sidebar: dragged, moved by the arrow keys, and a slider to a screen reader. A double click gives the width back.
+// The edge of a desktop's sidebar: dragged, moved by the arrow keys, and a slider to a screen reader. A double click fits it to its rows.
 class _SideEdge extends StatelessWidget {
   const _SideEdge({
     required this.wide,
@@ -5740,13 +5770,13 @@ class _SideEdge extends StatelessWidget {
     required this.onDrag,
     required this.onUp,
     required this.onMoved,
-    required this.onReset,
+    required this.onFit,
   });
 
   final double wide;
   final (double, double) range;
   final bool held;
-  final VoidCallback onDown, onUp, onReset;
+  final VoidCallback onDown, onUp, onFit;
   final ValueChanged<double> onDrag, onMoved;
 
   // Both ways, as a Mac's, also at the least width, where it still folds; at the largest only back.
@@ -5775,7 +5805,7 @@ class _SideEdge extends StatelessWidget {
           onDrag(rtl ? -details.delta.dx : details.delta.dx),
       onHorizontalDragEnd: (_) => onUp(),
       onHorizontalDragCancel: held ? onUp : null,
-      onDoubleTap: onReset,
+      onDoubleTap: onFit,
       child: RawValueHandle(
         value: wide,
         min: range.$1,

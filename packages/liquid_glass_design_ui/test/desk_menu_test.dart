@@ -17,6 +17,8 @@ import 'solid.dart';
 // submenu's first row level with its row and its side 5.5 into the menu.
 void main() {
   late List<String> ran;
+  // How long the pointer rests on a row before its submenu comes.
+  const rests = Duration(milliseconds: 260);
   setUp(() => ran = []);
 
   GlassMenuItem act(
@@ -357,7 +359,7 @@ void main() {
     );
 
     testWidgets(
-      'the arrows go through the rows past lines and off rows, wrap, Home and End go to the ends',
+      'the arrows go through the rows past lines and off rows and stop at the last, Home and End go to the ends',
       (t) async {
         await show(t);
         await rightClick(t, const Offset(150, 150));
@@ -395,11 +397,11 @@ void main() {
         );
         await key(LogicalKeyboardKey.arrowDown);
         await key(LogicalKeyboardKey.arrowDown);
-        expect(at(), 'Rotate Left', reason: 'it wraps');
-        await key(LogicalKeyboardKey.end);
-        expect(at(), 'Delete Photograph');
+        expect(at(), 'Delete Photograph', reason: 'the last one');
         await key(LogicalKeyboardKey.home);
         expect(at(), 'Rotate Left');
+        await key(LogicalKeyboardKey.end);
+        expect(at(), 'Delete Photograph');
         await key(LogicalKeyboardKey.keyD);
         expect(at(), 'Duplicate', reason: 'a typed letter');
         await key(LogicalKeyboardKey.enter);
@@ -461,7 +463,7 @@ void main() {
         await show(t);
         final mouse = await rightClick(t, const Offset(150, 150));
         await mouse.moveTo(t.getCenter(find.text('Adjust')));
-        await t.pumpAndSettle();
+        await t.pump(rests);
         expect(find.text('Light'), findsOneWidget);
         final menu = panel(t), sub = panel(t, 1);
         expect(sub.left, menu.right - 5.5);
@@ -486,7 +488,7 @@ void main() {
         final mouse = await rightClick(t, const Offset(150, 150));
         final adjust = row(t, 'Adjust');
         await mouse.moveTo(Offset(adjust.right - 30, adjust.center.dy));
-        await t.pumpAndSettle();
+        await t.pump(rests);
         final sub = panel(t, 1);
         // Down and right, towards the submenu's lower part, over Set as Wallpaper and Duplicate.
         final wallpaper = row(t, 'Set as Wallpaper'),
@@ -513,7 +515,7 @@ void main() {
     );
 
     testWidgets(
-      'forward opens a submenu at its first row, back and Escape close only it',
+      'forward opens a submenu at its first row, back closes it alone',
       (t) async {
         await show(t);
         await rightClick(t, const Offset(150, 150));
@@ -530,12 +532,6 @@ void main() {
         await t.pump();
         expect(find.text('Light'), findsNothing);
         expect(marked(t, 'Adjust'), isTrue);
-        await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-        await t.pump();
-        await t.sendKeyEvent(LogicalKeyboardKey.escape);
-        await t.pump();
-        expect(find.text('Light'), findsNothing);
-        expect(find.byType(DeskMenu), findsOneWidget);
         await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
         await t.pump();
         await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
@@ -562,7 +558,7 @@ void main() {
           reason: 'shortcuts at the left end',
         );
         await mouse.moveTo(t.getCenter(find.text('Adjust')));
-        await t.pumpAndSettle();
+        await t.pump(rests);
         expect(panel(t, 1).right, moreOrLessEquals(p.left + 5.5));
         await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
         await t.pump();
@@ -751,7 +747,7 @@ void main() {
         );
         await t.sendKeyEvent(LogicalKeyboardKey.space);
         await t.pumpAndSettle();
-        await t.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+        await t.sendKeyEvent(LogicalKeyboardKey.end);
         await t.sendKeyEvent(LogicalKeyboardKey.enter);
         await t.pumpAndSettle();
         expect(ran, ['Size']);
@@ -966,8 +962,8 @@ void main() {
       await key(t, LogicalKeyboardKey.home);
       inView(t, 'Option 0');
       expect(row(t, 'Option 0').top, panel(t).top + 5);
-      // Round over the top to the last row, whose submenu is as tall.
-      await key(t, LogicalKeyboardKey.arrowUp);
+      // At the last row, whose submenu is as tall.
+      await key(t, LogicalKeyboardKey.end);
       inView(t, 'More');
       expect(row(t, 'More').bottom, panel(t).bottom - 5);
       await key(t, LogicalKeyboardKey.arrowRight);
@@ -978,20 +974,53 @@ void main() {
       expect(ran, ['Choice 59']);
     });
 
-    testWidgets('its scroll bar stays off the round corners', (t) async {
+    testWidgets('goes on by itself with the pointer at an edge', (t) async {
       await show(t, screen: const Size(1200, 500), entries: many());
-      await rightClick(t, const Offset(150, 150));
-      final bar = t
-          .widgetList<CustomPaint>(
-            find.descendant(
-              of: find.byType(DeskMenu),
-              matching: find.byType(CustomPaint),
-            ),
-          )
-          .map((paint) => paint.foregroundPainter)
-          .whereType<ScrollbarPainter>()
-          .single;
-      expect(bar.padding, const EdgeInsets.symmetric(vertical: 9));
+      final mouse = await rightClick(t, const Offset(150, 150));
+      await t.pump();
+      final all = panel(t);
+      bool signs(AxisDirection way) => t
+          .widgetList<MenuChevron>(find.byType(MenuChevron))
+          .any((sign) => sign.way == way);
+      expect(signs(AxisDirection.down), isTrue);
+      expect(signs(AxisDirection.up), isFalse);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.foregroundPainter is ScrollbarPainter,
+        ),
+        findsNothing,
+      );
+      final top = row(t, 'Option 0').top;
+      await mouse.moveTo(Offset(all.center.dx, all.bottom - 8));
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+      expect(top - row(t, 'Option 0').top, moreOrLessEquals(275, epsilon: 8));
+      expect(signs(AxisDirection.up), isTrue);
+      // The rows under the sign are neither marked nor pressed.
+      expect(
+        [for (var i = 0; i < 60; i++) i].any((i) => marked(t, 'Option $i')),
+        isFalse,
+      );
+      await mouse.down(Offset(all.center.dx, all.bottom - 8));
+      await mouse.up();
+      await t.pump();
+      expect(ran, isEmpty);
+      // Off it, it stands.
+      await mouse.moveTo(all.center);
+      await t.pump();
+      final now = row(t, 'Option 0').top;
+      await t.pump(const Duration(seconds: 1));
+      expect(row(t, 'Option 0').top, now);
+      // At the end the sign goes, and the last row comes under the pointer.
+      await mouse.moveTo(Offset(all.center.dx, all.bottom - 8));
+      for (var i = 0; i < 60; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      expect(signs(AxisDirection.down), isFalse);
+      expect(row(t, 'Option 59').bottom, all.bottom - 5);
+      await mouse.moveBy(const Offset(1, 0));
+      await t.pump();
+      expect(marked(t, 'Option 59'), isTrue);
     }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
     testWidgets('scrolls to the row a letter goes to', (t) async {
