@@ -669,6 +669,8 @@ const Map<String, String> _frameless = {
   'MinimalSchedule': 'lays out events by days; they are shapes.mark',
   'MinimalScheduleEvent': 'shapes.mark; cut off where it goes on',
   'MinimalContents': 'lays out links; its rows are shapes.small and its list is the menu panel',
+  'MinimalDraggable': 'the row of a list, or the shape that the app gives it',
+  'MinimalDragTarget': 'the row of a list, or the shape that the app gives it',
   'MinimalHoverCard': 'an overlay: its card is shapes.medium',
   'MinimalScrollArea': 'a scroll region; its focus ring is shapes.small',
   'MinimalResizable': 'two panes and a divider; its grip is shapes.mark',
