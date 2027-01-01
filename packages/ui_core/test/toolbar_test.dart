@@ -621,6 +621,8 @@ void main() {
       List<String>? pressed,
       Map<String, FocusNode>? nodes,
       bool Function(int)? isSeparator,
+      bool always = false,
+      bool byRank = false,
       List<String> labels = const ['Cut', 'Copy', '|', 'Paste', 'Find'],
     }) => SizedBox(
       width: width,
@@ -631,6 +633,8 @@ void main() {
           child: RawToolbarOverflow(
             spacing: 4,
             isSeparator: isSeparator,
+            alwaysShowsOverflow: always,
+            priorityOf: byRank ? (i) => 0 : null,
             overflowBuilder: (context, hidden) {
               seen?.add(hidden);
               return _button('More', node: nodes?['More'], width: 40);
@@ -698,6 +702,67 @@ void main() {
       expect(find.bySemanticsLabel('More'), findsNothing);
       handle.dispose();
     });
+
+    for (final byRank in [false, true]) {
+      testWidgets('an overflow control that always stands follows the last '
+          'child, by rank: $byRank', (tester) async {
+        final handle = tester.ensureSemantics();
+        final seen = <List<int>>[];
+        final nodes = _nodes(['Cut', 'Copy', 'Paste', 'Find', 'More']);
+        Future<void> pump(double width, {bool always = true}) async {
+          await tester.pumpWidget(
+            harness(
+              Center(
+                child: overflow(
+                  width: width,
+                  seen: seen,
+                  nodes: nodes,
+                  always: always,
+                  byRank: byRank,
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+        }
+
+        Finder button(String label) => find.ancestor(
+          of: find.text(label),
+          matching: find.byType(RawButton),
+        );
+
+        await pump(400);
+        expect(seen.last, isEmpty);
+        expect(find.bySemanticsLabel('More'), findsOneWidget);
+        expect(
+          tester.getRect(button('More')).left,
+          tester.getRect(button('Find')).right + 4,
+        );
+        nodes['Find']!.requestFocus();
+        await tester.pump();
+        await _key(tester, LogicalKeyboardKey.arrowRight);
+        expect(nodes['More']!.hasPrimaryFocus, isTrue);
+
+        // As wide as the line wants to be, every child still fits; 1 less and
+        // the last goes into the menu.
+        final line = find.byType(RawToolbarOverflow);
+        final whole = tester
+            .renderObject<RenderBox>(line)
+            .getMaxIntrinsicWidth(double.infinity);
+        expect(whole, tester.getSize(line).width);
+        await pump(whole);
+        expect(seen.last, isEmpty);
+        await pump(whole - 1);
+        expect(seen.last, [4]);
+
+        // Room for the children alone is enough where it needn't stand.
+        await pump(whole - 44, always: false);
+        expect(seen.last, isEmpty);
+        expect(find.semantics.byLabel('More'), findsNothing);
+        expect(find.semantics.byLabel('Find'), findsOne);
+        handle.dispose();
+      });
+    }
 
     testWidgets('narrow: the last fold into the overflow control, gone from '
         'sight, a tap, the keys and a screen reader', (tester) async {

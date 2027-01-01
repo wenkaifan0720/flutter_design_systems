@@ -116,7 +116,8 @@ function renderSettings() {
     if (iframe.src !== target.href) iframe.src = target;
     example.querySelector('.open-preview').href = target;
     for (const button of example.querySelectorAll('[data-width]')) {
-      button.setAttribute('aria-pressed', button.dataset.width === state.width);
+      const {width, computer} = button.dataset;
+      button.setAttribute('aria-pressed', width === state.width && (!computer || computer === computerOf(appearance, state.preset, state.adjust)));
     }
     const settings = {
       theme: [state.theme === 'night', 'Dark', 'Light'],
@@ -255,6 +256,10 @@ specimens.addEventListener('click', async event => {
     return;
   }
   if (button.dataset.width) state.width = button.dataset.width;
+  if (button.dataset.computer) {
+    state.adjust = withComputer(appearance, state.preset, state.adjust, button.dataset.computer);
+    keepAdjust(select.value, {adjust: state.adjust, preset: state.preset, accent: state.palette});
+  }
   switch (button.dataset.setting) {
     case 'theme':
       state.theme = state.theme === 'day' ? 'night' : 'day';
@@ -276,8 +281,10 @@ for (const [group, key] of [[styleGroup, 'preset'], [paletteGroup, 'palette']]) 
     if (key === 'preset') {
       state.theme = pairedTheme(appearance, value, state.theme);
       // A style brings its own settings.
-      if (state.adjust) keepAdjust(select.value, {});
-      state.adjust = '';
+      if (state.adjust) {
+        state.adjust = computerAlone(state.adjust);
+        keepAdjust(select.value, {adjust: state.adjust, preset: value, accent: state.palette});
+      }
     }
     renderSettings();
   });

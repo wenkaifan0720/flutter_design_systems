@@ -31,6 +31,7 @@ Map<String, Object> lookAppearance(String id) {
     'stylesAlike': ?look['stylesAlike'],
     'renamedStyles': ?look['renamedStyles'],
     if (adjustable.containsKey(id)) 'adjust': true,
+    'computers': ?adjustable[id]?['computers'],
   };
 }
 
@@ -111,12 +112,17 @@ String lookSelect(
       '<span class="chevron" aria-hidden="true"></span></div>';
 }
 
-/// The Desktop and Phone frame widths of a component example.
-String frameButtons(String label, {required bool desktopPressed}) =>
-    '<div class="frame-options" role="group" aria-label="$label">'
-    '<button type="button" data-width="1440" aria-pressed="$desktopPressed" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button>'
-    '<button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button>'
-    '</div>';
+/// The Desktop and Phone frame widths of a component example. In a look with
+/// several designs for a computer each of them stands in place of Desktop.
+String frameButtons(String label, String look, {required bool desktopPressed}) {
+  final computers =
+      ((adjustable[look]?['computers'] as Json?)?['names'] as Json?) ??
+      const <String?, dynamic>{null: 'Desktop'};
+  return '<div class="frame-options" role="group" aria-label="$label">'
+      '${[for (final (i, MapEntry(key: computer, value: name)) in computers.entries.indexed) '<button type="button" data-width="1440"${computer == null ? '' : ' data-computer="$computer"'} aria-pressed="${desktopPressed && i == 0}" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>$name</button>'].join()}'
+      '<button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button>'
+      '</div>';
+}
 
 /// A labelled row of one-choice chips, which a script fills: hidden until it does.
 String chipRow(String id, String label, String set, {String link = ''}) =>

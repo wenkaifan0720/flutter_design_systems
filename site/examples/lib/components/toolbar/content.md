@@ -14,6 +14,10 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 Turn on Bold and Italic: the note below changes as you go. Clear formatting turns every style off.
 
+## The commands of an app
+
+Add a note under New, then remove it with the bin. The order of the list is under More, where the commands that people need less always are.
+
 ## Let people arrange the tools
 
 Press Customize toolbar, then drag a tool into the bar, along it or out of it, or press it. Show as List does the same with the keyboard. The order is your app's to keep: save the list that `onOrderChanged` gives, and pass it back as `order` at the next start.

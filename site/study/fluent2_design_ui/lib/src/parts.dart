@@ -274,12 +274,17 @@ class _WordKey extends StatelessWidget {
   );
 }
 
-/// A finger has larger buttons than a pointer.
+/// A finger has larger buttons than a pointer. In Fluent's design for phones all
+/// sizes are a finger's.
 Fluent2ButtonSize _sizeOf(BuildContext context) =>
-    context.isPhone ? Fluent2ButtonSize.large : Fluent2ButtonSize.medium;
+    context.isPhone && !context.onMobile
+    ? Fluent2ButtonSize.large
+    : Fluent2ButtonSize.medium;
 
 Fluent2InputSize _fieldOf(BuildContext context) =>
-    context.isPhone ? Fluent2InputSize.large : Fluent2InputSize.medium;
+    context.isPhone && !context.onMobile
+    ? Fluent2InputSize.large
+    : Fluent2InputSize.medium;
 
 /// A button with a sign for its words.
 class _SignAct extends StatelessWidget {

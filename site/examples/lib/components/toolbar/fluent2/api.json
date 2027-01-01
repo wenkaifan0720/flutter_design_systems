@@ -3,8 +3,9 @@
   "parameters": [
     "semanticLabel",
     "items",
+    "moreEntries",
     "size",
     "vertical"
   ],
-  "keyboardNote": "Tools that don’t fit go into a menu behind the More button at the end."
+  "keyboardNote": "Tools that don’t fit go into a menu behind the More button at the end, before what you give it as `moreEntries`. Resting the mouse on a tool without its label shows the label, and the shortcut after it."
 }

@@ -623,6 +623,31 @@ abstract final class Fluent2WinMetrics {
   /// The height of a menu row.
   static const double menuItem = 32;
 
+  /// The height of a command bar.
+  static const double commandBar = 48;
+
+  /// The height of a button in a command bar, and the width of one that shows
+  /// only its icon.
+  static const double commandButton = 36;
+
+  /// The space at each side of a button in a command bar.
+  static const double commandMargin = 2;
+
+  /// The space inside a button with a label in a command bar.
+  static const double commandPadding = 10;
+
+  /// The space between the icon and the label of a command.
+  static const double commandGap = 8;
+
+  /// An icon in a command bar.
+  static const double commandGlyph = 16;
+
+  /// The space at the start of a command bar.
+  static const double commandBarEdge = 4;
+
+  /// The height of the line between two commands.
+  static const double commandLine = 32;
+
   /// The room over and under the rows of a menu, inside its border.
   static const EdgeInsets menuPadding = EdgeInsets.symmetric(vertical: 2);
 

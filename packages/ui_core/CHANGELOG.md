@@ -97,6 +97,8 @@
   Flutter's own `ReorderableDragStartListener` in an item does nothing any more. `feedbackBuilder` draws what goes along under the pointer.
 - Eight texts in all languages: `allDayLabel`, `freeTimeLabel`, `weekLabel`, `agendaLabel`, `scheduleViewLabel`, `eventCountLabel`,
   `moreCountLabel` and `dayCountLabel`; and `formatMonthRange`, which writes the months of a week ("Dec 2026 – Jan 2027").
+- `alwaysShowsOverflow` of a `RawToolbarOverflow` keeps its button there when every child fits, for a menu that always
+  has some commands in it.
 
 ### Changed
 

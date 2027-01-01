@@ -1737,21 +1737,26 @@ class Fluent2CompoundButton extends StatelessWidget {
 /// Fluent2MenuButton(icon: Fluent2Icon(Fluent2Icons.arrowSort), onPressed: () => Fluent2Menu.show(context, items: sorts), child: Text('Sort'))
 /// ```
 class Fluent2MenuButton extends StatelessWidget {
-  /// A menu button with [child] as its label.
+  /// A menu button with [child] as its label, or with only an [icon].
   const Fluent2MenuButton({
-    required this.child,
+    this.child,
     required this.onPressed,
     this.appearance = Fluent2ButtonAppearance.secondary,
     this.size = Fluent2ButtonSize.medium,
     this.icon,
+    this.semanticLabel,
     this.style,
     this.focusNode,
     this.autofocus = false,
     super.key,
-  });
+  }) : assert(
+         child != null || (icon != null && semanticLabel != null),
+         'A button without a label needs an icon and a semanticLabel.',
+       );
 
-  /// The label. Text that is too long takes a second line.
-  final Widget child;
+  /// The label. Text that is too long takes a second line. Null shows only
+  /// [icon].
+  final Widget? child;
 
   /// {@macro fluent2.onPressed}
   final VoidCallback? onPressed;
@@ -1764,6 +1769,9 @@ class Fluent2MenuButton extends StatelessWidget {
 
   /// An icon before [child].
   final Widget? icon;
+
+  /// The name for a screen reader; the text of [child] when null.
+  final String? semanticLabel;
 
   /// Its style, over the theme's for its [appearance].
   final Fluent2Style? style;
@@ -1795,7 +1803,7 @@ class Fluent2MenuButton extends StatelessWidget {
           focusNode: focusNode,
           autofocus: autofocus,
           onPressed: onPressed,
-          semanticLabel: fluent2PlainText(child),
+          semanticLabel: semanticLabel ?? fluent2PlainText(child),
           hint: Fluent2Localizations.of(context).opensMenu,
           radius: look.radius,
           shape: look.outlines,
@@ -1818,16 +1826,17 @@ class Fluent2MenuButton extends StatelessWidget {
                           color: face.glyph,
                           active: fluent2IconActiveOn(states),
                         ),
-                        SizedBox(width: m.gap),
+                        if (child != null) SizedBox(width: m.gap),
                       ],
-                      Flexible(
-                        child: look.words(
-                          context,
-                          states,
-                          face.foreground,
-                          child,
+                      if (child case final child?)
+                        Flexible(
+                          child: look.words(
+                            context,
+                            states,
+                            face.foreground,
+                            child,
+                          ),
                         ),
-                      ),
                       const SizedBox(width: Fluent2Spacing.xs),
                       Icon(
                         m.chevron > 12
@@ -1851,7 +1860,7 @@ class Fluent2MenuButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(fluent2WidgetProperty('child', child))
+      ..add(fluent2WidgetProperty('child', child, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onPressed', onPressed))
       ..add(
         EnumProperty<Fluent2ButtonAppearance>(
@@ -1868,6 +1877,7 @@ class Fluent2MenuButton extends StatelessWidget {
         ),
       )
       ..add(fluent2WidgetProperty('icon', icon, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
       )

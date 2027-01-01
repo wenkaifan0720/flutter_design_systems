@@ -34,13 +34,22 @@ Fluent2ThemeData siteTheme(
   return p == null ? base : p.theme(brightness).copyWith(colors: base.colors);
 }
 
-/// [siteTheme] with what the page round it has changed ([siteSettings]).
+/// [siteTheme] as the device at [context] shows it, with what the page round it
+/// has changed ([siteSettings]). A style for Windows stays one everywhere.
 Fluent2ThemeData siteThemeOn(
   BuildContext context,
   String? style,
   String? palette,
   Brightness brightness,
-) => siteSettings.on(context, siteTheme(style, palette, brightness));
+) {
+  final theme = siteTheme(style, palette, brightness);
+  return siteSettings.on(
+    context,
+    theme.device == Fluent2Device.web
+        ? theme.copyWith(device: Fluent2Device.adaptive(context))
+        : theme,
+  );
+}
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the
 /// roles each palette's own swatches show, in their order.

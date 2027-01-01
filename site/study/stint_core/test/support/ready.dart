@@ -63,17 +63,21 @@ Future<bool> standIn(WidgetTester tester) async {
   missing.removeAll(_stoodIn);
   if (missing.isEmpty) return false;
   _stoodIn.addAll(missing);
+  await tester.runAsync(() => loadRobotoAs(missing));
+  return true;
+}
+
+/// Loads Roboto under the names of [faces], fonts that come with a phone and that
+/// a test hasn't got.
+Future<void> loadRobotoAs(Iterable<String> faces) async {
   final fonts =
       '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
-  await tester.runAsync(() async {
-    for (final face in missing) {
-      final loader = FontLoader(face);
-      for (final weight in ['Regular', 'Medium', 'Bold']) {
-        final bytes = File('$fonts/Roboto-$weight.ttf').readAsBytesSync();
-        loader.addFont(Future.value(ByteData.sublistView(bytes)));
-      }
-      await loader.load();
+  for (final face in faces) {
+    final loader = FontLoader(face);
+    for (final weight in ['Regular', 'Medium', 'Bold']) {
+      final bytes = File('$fonts/Roboto-$weight.ttf').readAsBytesSync();
+      loader.addFont(Future.value(ByteData.sublistView(bytes)));
     }
-  });
-  return true;
+    await loader.load();
+  }
 }

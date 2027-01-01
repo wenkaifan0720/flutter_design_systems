@@ -10,6 +10,7 @@ import '../../parts/in_row.dart';
 import '../../parts/sizes.dart';
 import '../../parts/well.dart';
 import '../../parts/mobile.dart';
+import '../../parts/relief.dart';
 import '../../parts/windows.dart';
 import '../../styled.dart';
 import '../../theme.dart';
@@ -582,15 +583,18 @@ class _PhoneTrack extends StatelessWidget {
             child: SizedBox.square(
               dimension: height,
               child: Center(
-                child: AnimatedContainer(
-                  duration: duration,
-                  curve: t.motion.easyEase,
-                  width: knob,
-                  height: knob,
-                  decoration: BoxDecoration(
-                    color: ink,
-                    shape: BoxShape.circle,
-                    boxShadow: off ? null : t.shadows.shadow4,
+                child: fluent2Cast(
+                  off ? null : t.shadows.shadow4,
+                  BorderRadius.circular(height / 2),
+                  AnimatedContainer(
+                    duration: duration,
+                    curve: t.motion.easyEase,
+                    width: knob,
+                    height: knob,
+                    decoration: BoxDecoration(
+                      color: ink,
+                      shape: BoxShape.circle,
+                    ),
                   ),
                 ),
               ),

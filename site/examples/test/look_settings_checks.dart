@@ -82,6 +82,24 @@ void main() {
       }
     });
 
+    if (look.settings.computers case final computers?) {
+      test('$id: every style can be shown in each design for a computer', () {
+        expect(computers.options.length, greaterThan(1));
+        for (final style in look.styles) {
+          for (final value in computers.values) {
+            expect(look.computer(style, changed: value), value, reason: style);
+          }
+        }
+        // What the pages are told.
+        final told = look.toJson()['computers']! as Map<String, Object>;
+        final own = told['own']! as Map<String, String>;
+        expect(told['names'], computers.options);
+        for (final style in look.styles) {
+          expect(own[style] ?? computers.values.first, look.computer(style));
+        }
+      });
+    }
+
     test('$id: what goes away with another setting is there without it', () {
       for (final setting in look.settings.all) {
         if (setting.goneWith case (final id, final value)) {

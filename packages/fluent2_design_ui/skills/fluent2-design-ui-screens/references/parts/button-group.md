@@ -20,17 +20,21 @@ A button group joins a few buttons that act on the same thing.
 
 ## Its pieces
 
-`Fluent2ToolbarItem.button(…)`: A button, a toggle or a divider in a `Fluent2Toolbar` or a `Fluent2ToolbarGroup`.
+`Fluent2ToolbarItem.button(…)`: A button, a toggle, a button with a menu or a divider in a `Fluent2Toolbar` or a `Fluent2ToolbarGroup`.
 
 - `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
 - `required Widget icon`: The icon; null for a divider.
 - `required String label`: The label, shown with `showLabel`, and the name for a screen reader.
 - `required VoidCallback? onPressed`: Called when a button is pressed; null disables it.
 - `bool showLabel = false`: Whether the label is shown after the icon.
+- `String? shortcut`: Its keyboard shortcut as text, such as "Ctrl+S", shown in the tooltip and in the menu of a toolbar without room for the button.
+- `String? tooltip`: The tooltip, for more than the `label` says; null shows the label of an item that shows only its icon, and the `shortcut`.
 
 `Fluent2ToolbarItem.toggle(…)`: A button that is on or off, with `icon`. Also takes `required bool checked`, `required ValueChanged<bool>? onChanged`, `Widget? checkedIcon`. Without `onPressed`.
 
-`Fluent2ToolbarItem.divider(…)`: A line between two groups of buttons. Without `icon`, `label`, `onPressed`, `showLabel`.
+`Fluent2ToolbarItem.menu(…)`: A button that opens a menu with `entries`, with `icon`. Also takes `required List<RawMenuEntry> entries`. Without `onPressed`, `shortcut`.
+
+`Fluent2ToolbarItem.divider(…)`: A line between two groups of buttons. Without `icon`, `label`, `onPressed`, `showLabel`, `shortcut`, `tooltip`.
 
 ## Adjust zoom
 
