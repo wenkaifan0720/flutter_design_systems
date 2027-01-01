@@ -795,8 +795,7 @@ class RawDataGridController<R extends Object>
        );
 
   /// A grid of rows that a server or a database has: [load] is called for some of
-  /// them, [rowsPerLoad] at a time, as people come to them. It sorts and searches
-  /// too, as each request says what by.
+  /// them, [rowsPerLoad] at a time, as people come to them, sort or search.
   ///
   /// ```dart
   /// RawDataGridController<Uri>.lazy(
@@ -825,12 +824,10 @@ class RawDataGridController<R extends Object>
   /// The grid asks again when people want it to or come back to them.
   ///
   /// With [save] people change the rows, in columns with a `withValue`. A change is
-  /// shown at once. If the server refuses it, or [save] throws, the old value comes back
-  /// and the cell is marked ([RawDataGridCell.errorText]); Enter opens it with what
-  /// people had typed.
+  /// shown at once. If the server refuses it, or [save] throws, the old value comes
+  /// back and the cell is marked ([RawDataGridCell.errorText]).
   ///
-  /// A database on the device is loaded from in the same way, and [load] may answer
-  /// without a [Future].
+  /// A database on the device can answer [load] without a [Future].
   RawDataGridController.lazy({
     required FutureOr<RawDataGridResponse<R>> Function(
       RawDataGridRequest<R> request,
@@ -1909,9 +1906,8 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
   /// place of its `before` and give the controller the new rows
   /// ([RawDataGridController.rows]), which needs a `rowKey` for it.
   ///
-  /// To undo a call, put each `before` there again. An action for
-  /// [UndoTextIntent] in an [Actions] around the grid is called for Ctrl+Z, while
-  /// no cell is edited. Null: the grid is only to read.
+  /// To undo a call, put each `before` there again. An [Actions] around the grid
+  /// gets an [UndoTextIntent] for Ctrl+Z. Null: the grid is only to read.
   ///
   /// A [RawDataGridController.lazy] with a `save` puts and saves the rows itself. Then
   /// you need this only to undo ([RawDataGridController.change]).

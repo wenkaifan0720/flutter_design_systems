@@ -37,8 +37,7 @@ const double _row = 32;
 ///
 /// The controller's `groupBy` makes groups with totals,
 /// [RawDataGridController.tree] shows things that hold others, and
-/// [RawDataGridController.lazy] loads rows from a server as people come to them, and
-/// saves what they change.
+/// [RawDataGridController.lazy] has the rows of a server.
 ///
 /// ```dart
 /// MinimalDataGrid<({String task, double hours})>(controller: entries, semanticLabel: 'Time entries')

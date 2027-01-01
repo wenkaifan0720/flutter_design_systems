@@ -47,7 +47,7 @@ typedef RawChartOverviewPartBuilder = Widget Function(
 );
 
 /// A small chart of everything, to put below a [RawChart] with the same
-/// [range]. A window shows which part the charts show.
+/// [range]. A window shows what the charts show.
 ///
 /// People drag the window or one of its two handles, or press beside it to bring
 /// it there. The keyboard and a screen reader reach the start, the window and
@@ -82,7 +82,7 @@ class RawChartOverview extends StatefulWidget {
     this.motion,
   }) : assert(handleWidth > 0);
 
-  /// Which part the charts show.
+  /// What the charts show.
   final RawChartRangeController range;
 
   /// The data. The points of each series are in order of their x values.

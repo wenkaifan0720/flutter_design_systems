@@ -234,7 +234,7 @@ class RawChartDetails {
   /// The states: hovered, and focused (by the keyboard).
   final Set<WidgetState> states;
 
-  /// The part that a mouse is marking to zoom to, across the whole [plotArea];
+  /// The area that a mouse is marking to zoom to, across the whole [plotArea];
   /// null for none. Draw it over the plot, such as in a light tint.
   final Rect? marked;
 
@@ -381,13 +381,10 @@ String _xText(
 /// tooltip that you draw. Set [interaction] when the chart is in a card that
 /// opens on a tap, or in a list.
 ///
-/// With a [range] people can zoom in along the x axis: with two fingers, by
-/// marking a part with the mouse, with Control and the wheel, or with + and -.
-/// Put a [RawChartOverview] below it, or a row of buttons such as "Last 7 days",
-/// so that everyone finds the way back.
+/// With a [range] people can zoom in along the x axis. Put a [RawChartOverview]
+/// below it, or buttons such as "Last 7 days", so that they find the way back.
 ///
-/// It fills the space it gets. A screen reader hears [semanticLabel] and a
-/// summary of the data, and can go through the points.
+/// A screen reader hears [semanticLabel] and a summary of the data.
 ///
 /// ```dart
 /// RawChart(

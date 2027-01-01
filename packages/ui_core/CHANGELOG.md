@@ -159,7 +159,7 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   people let go. A screen reader doesn't say every second.
 - `formatPlaybackTime`, `timeLeftLabel` and `secondCountLabel` write a time as a player does, in all languages.
 - **People zoom in a `RawChart`** when you give it a `range`: with two fingers, with Control or Command and the wheel, or by marking a part with the
-  mouse. Then one finger or a sideways wheel moves it, and at its end goes on to the page or the pager around it. The keys + and - zoom, 0 or a
+  mouse. Then one finger or a sideways wheel moves it, and at its end goes on to the page or the pager around it. + and - zoom, 0 or a
   double click shows all, and Shift with an arrow moves it. The heights follow what is in view: they grow at once and shrink when the hand lets go.
 - **Several charts show the same part** when they have the same `RawChartRangeController`. Its value is a `RawChartRange`, such as
   `RawChartRange.last(30)` for the last 30 days, which stays there as new days come, and `null` is everything. So "7 days, 30 days, All" is a row

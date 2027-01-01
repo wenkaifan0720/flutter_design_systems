@@ -77,7 +77,7 @@ class RawChartRange {
 /// controller to several charts and they move together.
 ///
 /// The [value] is null for everything. Set it from buttons of your own, such as
-/// "Last 7 days". People change it with two fingers, by marking a part with the
+/// "Last 7 days". People change it with two fingers, by marking a stretch with the
 /// mouse, with the keyboard or in a [RawChartOverview].
 ///
 /// Dispose it when you no longer need it.
