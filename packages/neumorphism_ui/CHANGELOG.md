@@ -13,6 +13,8 @@
 - The first toast makes room for the second with a movement. It jumped.
 - A knob of a `NeumorphicRangeSlider` and of a `NeumorphicColorPicker` stays visible while you hold it. It lay flush
   with the ground, so that the line had a gap where it was.
+- A sheet that you open with a key in a window of 1024 or wider has the focus on its first control, as on a phone.
+  Nothing in it had the focus.
 - With the keyboard focus on the menu of a `NeumorphicSplitButton` no light falls on its first button. A white bar lay
   over its end.
 - A `NeumorphicCombobox` and a `NeumorphicMultiSelect` show the focus again as soon as their list closes. They waited

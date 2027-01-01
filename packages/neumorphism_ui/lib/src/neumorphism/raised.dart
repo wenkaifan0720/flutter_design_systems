@@ -174,6 +174,29 @@ class _RaisedRoute<T> extends PopupRoute<T>
   final String closeLabel;
   CurvedAnimation? _curve;
 
+  // A sheet that a key opens gives its first control the focus, as RawBottomSheetRoute does on a phone.
+  @override
+  void install() {
+    final focus = FocusManager.instance;
+    final opener = focus.primaryFocus;
+    final byKey =
+        kind == _RaisedKind.sheet &&
+        opener != null &&
+        opener is! FocusScopeNode &&
+        focus.highlightMode == FocusHighlightMode.traditional;
+    super.install();
+    if (!byKey) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // After the navigator and an autofocus in the sheet.
+      scheduleMicrotask(() {
+        final page = subtreeContext;
+        if (!isCurrent || page == null || !page.mounted) return;
+        final scope = FocusScope.of(page);
+        if (scope.hasPrimaryFocus) scope.nextFocus();
+      });
+    });
+  }
+
   @override
   void dispose() {
     _curve?.dispose();
