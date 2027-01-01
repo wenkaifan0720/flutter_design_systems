@@ -243,7 +243,9 @@ class _SideRow extends StatelessWidget {
           children: [
             IconTheme.merge(
               data: IconThemeData(color: open ? c.ink : c.inkMuted),
-              child: SizedBox(width: 28, child: Center(child: mark)),
+              // In large text a sign grows to this square and stays in the
+              // middle of the row.
+              child: SizedBox.square(dimension: 28, child: Center(child: mark)),
             ),
             Expanded(
               child: Text(
