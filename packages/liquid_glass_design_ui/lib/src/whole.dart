@@ -4,23 +4,34 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawPaintsNothing;
 
-/// Keeps the words of [child] whole: where its longest word has no room, all of it gets as much smaller as that takes.
+/// Keeps the words of [child] whole: where its longest word has no room, all of it gets as much smaller as that takes, down to [least]. What
+/// has no room then is cut off on one line with an ellipsis.
 class WholeWords extends SingleChildRenderObjectWidget {
   /// Creates it.
-  const WholeWords({super.key, this.group, required Widget super.child});
+  const WholeWords({
+    super.key,
+    this.group,
+    this.least = 0,
+    required Widget super.child,
+  });
 
   /// Others that get smaller together with it.
   final WordGroup? group;
 
+  /// How much of its size it keeps at least.
+  final double least;
+
   @override
   RenderWholeWords createRenderObject(BuildContext context) =>
-      RenderWholeWords(group);
+      RenderWholeWords(group, least);
 
   @override
   void updateRenderObject(
     BuildContext context,
     RenderWholeWords renderObject,
-  ) => renderObject.group = group;
+  ) => renderObject
+    ..group = group
+    ..least = least;
 }
 
 /// Parts with words that stay of one size: where the longest word of all has no room, all of them get smaller. Needs a [WordRoom] around them.
@@ -119,6 +130,12 @@ class _RenderWordRoom extends RenderProxyBox {
 
   @override
   void performLayout() {
+    // The longest word of those that are cut off is that of the whole ones.
+    invokeLayoutCallback<BoxConstraints>((_) {
+      for (final part in _widget.group._parts) {
+        part._mend();
+      }
+    });
     if (_read()) {
       invokeLayoutCallback<BoxConstraints>((_) {
         for (final part in _widget.group._parts) {
@@ -134,7 +151,7 @@ class _RenderWordRoom extends RenderProxyBox {
 /// Lays out a [WholeWords].
 class RenderWholeWords extends RenderProxyBox implements RawPaintsNothing {
   /// Creates it.
-  RenderWholeWords(this._group);
+  RenderWholeWords(this._group, [this._least = 0]);
 
   /// Others that get smaller together with it.
   set group(WordGroup? value) {
@@ -148,6 +165,45 @@ class RenderWholeWords extends RenderProxyBox implements RawPaintsNothing {
   WordGroup? _group;
   double _scale = 1;
 
+  /// How much of their size the words keep at least.
+  set least(double value) {
+    if (value == _least) return;
+    _least = value;
+    markNeedsLayout();
+  }
+
+  double _least;
+
+  // The texts that are cut off, as the app gave them: how many lines they may take, and what becomes of the rest.
+  final _cut = <RenderParagraph, (int?, TextOverflow)>{};
+
+  void _cutOff() {
+    void visit(RenderObject part) {
+      if (part is! RenderParagraph) return part.visitChildren(visit);
+      _cut[part] = (part.maxLines, part.overflow);
+      part
+        ..maxLines = 1
+        ..overflow = TextOverflow.ellipsis;
+    }
+
+    visit(child!);
+  }
+
+  void _mend() {
+    for (final MapEntry(key: part, value: (lines, overflow)) in _cut.entries) {
+      // Built anew since, it is as the app gives it now.
+      if (!part.attached ||
+          part.maxLines != 1 ||
+          part.overflow != TextOverflow.ellipsis) {
+        continue;
+      }
+      part
+        ..maxLines = lines
+        ..overflow = overflow;
+    }
+    _cut.clear();
+  }
+
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
@@ -160,28 +216,31 @@ class RenderWholeWords extends RenderProxyBox implements RawPaintsNothing {
     super.detach();
   }
 
-  (double, BoxConstraints) _fit(BoxConstraints room) {
+  // How much of their size they have in [room], the room that is for them at their own size, and whether they are cut off.
+  (double, BoxConstraints, bool) _fit(BoxConstraints room) {
     final child = this.child;
-    if (child == null || !room.hasBoundedWidth) return (1, room);
+    if (child == null || !room.hasBoundedWidth) return (1, room, false);
     final word =
         _group?._word ??
         child.getMinIntrinsicWidth(double.infinity).ceilToDouble();
-    return room.maxWidth >= word
-        ? (1, room)
-        : (
-            room.maxWidth / word,
-            BoxConstraints(
-              maxWidth: word,
-              maxHeight: room.maxHeight / room.maxWidth * word,
-            ),
-          );
+    if (room.maxWidth >= word) return (1, room, false);
+    final scale = math.max(room.maxWidth / word, math.min(_least, 1.0));
+    return (
+      scale,
+      BoxConstraints(
+        maxWidth: room.maxWidth / scale,
+        maxHeight: room.maxHeight / scale,
+      ),
+      scale * word > room.maxWidth + .01,
+    );
   }
 
   @override
   Size computeDryLayout(BoxConstraints constraints) {
-    final (scale, room) = _fit(constraints);
+    final (scale, room, cut) = _fit(constraints);
     return constraints.constrain(
-      (child?.getDryLayout(room) ?? Size.zero) * scale,
+      (child?.getDryLayout(cut ? const BoxConstraints() : room) ?? Size.zero) *
+          scale,
     );
   }
 
@@ -190,8 +249,11 @@ class RenderWholeWords extends RenderProxyBox implements RawPaintsNothing {
     BoxConstraints constraints,
     TextBaseline baseline,
   ) {
-    final (scale, room) = _fit(constraints);
-    final line = child?.getDryBaseline(room, baseline);
+    final (scale, room, cut) = _fit(constraints);
+    final line = child?.getDryBaseline(
+      cut ? const BoxConstraints() : room,
+      baseline,
+    );
     return line == null ? null : line * scale;
   }
 
@@ -211,7 +273,9 @@ class RenderWholeWords extends RenderProxyBox implements RawPaintsNothing {
 
   @override
   void performLayout() {
-    final (scale, room) = _fit(constraints);
+    if (_cut.isNotEmpty) invokeLayoutCallback<BoxConstraints>((_) => _mend());
+    final (scale, room, cut) = _fit(constraints);
+    if (cut) invokeLayoutCallback<BoxConstraints>((_) => _cutOff());
     _scale = scale;
     size = constraints.constrain(
       ((child?..layout(room, parentUsesSize: true))?.size ?? Size.zero) * scale,

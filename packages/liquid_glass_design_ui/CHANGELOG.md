@@ -1,3 +1,9 @@
+## 1.9.0
+
+- **The words of a `GlassSegmentedControl` with too many places can be read.** They got smaller until the longest one fitted, twelve months on a phone to
+  3 points. Now they go down to 11 points, 10 with a Mac's sizes, and what is still too long ends in an ellipsis, as on an iPhone.
+- **An open menu folds back into its button under an alert that comes by itself**, as on an iPhone. It was gone in one frame.
+
 ## 1.8.0
 
 - **With a Mac's design an app goes calm while another window is in use**, as a Mac's own do. Buttons in the accent or another colour are as plain
