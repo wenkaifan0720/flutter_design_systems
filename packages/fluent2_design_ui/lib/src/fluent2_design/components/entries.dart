@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../parts/calendar.dart';
 import '../parts/relief.dart';
 import '../icons.dart';
 import '../localizations.dart';
@@ -23,7 +24,6 @@ import 'raised.dart';
 import 'tag/tag.dart';
 
 import '../styled.dart';
-import 'icon/icon.dart';
 import '../parts/words.dart';
 import '../parts/subtle.dart';
 
@@ -826,10 +826,12 @@ class Fluent2DateRangePicker extends StatelessWidget {
     this.months,
     this.namedRanges = const [],
     this.firstDayOfWeek,
+    this.showWeekNumbers,
     this.invalid = false,
   });
 
-  /// The selected range, and the days that can be selected.
+  /// The selected range, and the days that can be selected. With another [RawCalendarController.unit] the user selects
+  /// whole weeks, months, quarters or years.
   final RawCalendarController controller;
 
   /// Called with the new range; its end is missing until the user picks it.
@@ -843,6 +845,10 @@ class Fluent2DateRangePicker extends StatelessWidget {
 
   /// The first day of the week, from [DateTime.monday] to [DateTime.sunday]; the one of the app's language when null.
   final int? firstDayOfWeek;
+
+  /// Whether the number of each week stands beside it. When null, it does where the user selects weeks that begin on
+  /// Monday.
+  final bool? showWeekNumbers;
 
   /// Whether it has a red border for an error. A form field with an error sets it too.
   final bool invalid;
@@ -860,9 +866,12 @@ class Fluent2DateRangePicker extends StatelessWidget {
     final t = context.fluent2Theme;
     final c = t.colors;
     final words = Fluent2Localizations.of(context);
-    // The month buttons come before the grid, as they stand over it.
-    Widget first(Widget button) =>
-        FocusTraversalOrder(order: const NumericFocusOrder(0), child: button);
+    final numbers = fluent2NumbersWeeks(
+      context,
+      show: showWeekNumbers,
+      unit: controller.unit,
+      firstDayOfWeek: firstDayOfWeek,
+    );
     final wrong = invalid || RawInputDecorator.isErrorOf(context);
     final picker = LayoutBuilder(
       builder: (context, box) {
@@ -875,12 +884,16 @@ class Fluent2DateRangePicker extends StatelessWidget {
             (Fluent2Layout.controlExtent(context, 32) / 2).ceilToDouble() * 2;
         final list = namedRanges.isEmpty ? 0.0 : _namedWidth + t.spacing.xxl;
         final count = months ?? (room - list >= 640 ? 2 : 1);
-        final least = 7 * cell * count + t.spacing.xxl * (count - 1);
+        final least =
+            (numbers ? 8 : 7) * cell * count + t.spacing.xxl * (count - 1);
+        final row = math.max(cell, RawTapTargets.of(context).sizeOn().height);
         final beside = namedRanges.isNotEmpty && room >= least + list;
         final grid = RawCalendarDatePicker(
           controller: controller,
           months: count,
           firstWeekday: firstDayOfWeek,
+          showWeekNumbers: numbers,
+          periodColumns: 4,
           minDayWidth: cell,
           onChanged: (_) => onChanged?.call(controller.selectedRange),
           monthLabel: words.monthYear,
@@ -898,75 +911,46 @@ class Fluent2DateRangePicker extends StatelessWidget {
               ),
             ),
           ),
-          headerBuilder: (context, h) {
-            final start = controller.month;
-            final place =
-                (h.month.year - start.year) * 12 + h.month.month - start.month;
-            return Padding(
-              padding: EdgeInsets.only(bottom: t.spacing.s),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Padding(
-                      padding: EdgeInsetsDirectional.only(start: t.spacing.xs),
-                      child: Text(
-                        h.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: t.body1Strong,
-                      ),
-                    ),
-                  ),
-                  // Months side by side share a pair of arrows: back over the
-                  // first, on over the last.
-                  if (place == 0)
-                    first(
-                      Fluent2IconButton(
-                        const Fluent2Icon(Fluent2Icons.chevronLeft),
-                        semanticLabel: RawWidgetsLocalizations.of(context)
-                            .previousMonthTooltip,
-                        size: Fluent2ButtonSize.small,
-                        onPressed: h.previous,
-                      ),
-                    ),
-                  // A middle one keeps the room of one, so that the weeks stand level.
-                  if (place > 0 || count == 1)
-                    Visibility(
-                      visible: place == count - 1,
-                      maintainState: true,
-                      maintainAnimation: true,
-                      maintainSize: true,
-                      child: first(
-                        Fluent2IconButton(
-                          const Fluent2Icon(Fluent2Icons.chevronRight),
-                          semanticLabel: RawWidgetsLocalizations.of(context)
-                              .nextMonthTooltip,
-                          size: Fluent2ButtonSize.small,
-                          onPressed: h.next,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            );
-          },
+          // Months side by side share a pair of arrows: back over the first, on
+          // over the last.
+          headerBuilder: (context, header) => Fluent2CalendarHeading(
+            header,
+            sideways: true,
+            previous: header.index == 0,
+            next: header.index == count - 1,
+          ),
+          weekBuilder: (context, states, days) => Fluent2CalendarWeek(
+            states.difference(const {WidgetState.selected}),
+            height: _RangeDay.discOf(cell),
+            days: days,
+          ),
+          weekNumberBuilder: (context, week, label) =>
+              Fluent2WeekNumber(label, height: row),
           // The band runs from the start to the end, or to the day the
           // pointer or the keyboard rests on after the first press
           // (isPreviewEnd), which stands as the end it would be. A start
           // leads the band only when the range or its preview runs past it.
-          dayBuilder: (context, day, states) => _RangeDay(
-            day,
-            states,
-            cell,
-            first:
-                firstDayOfWeek ??
-                RawWidgetsLocalizations.of(context).firstDayOfWeek,
-            lead:
-                day.isRangeStart &&
-                ((day.inRange && !day.isRangeEnd) ||
-                    (day.inPreview && !day.isPreviewEnd)),
-            tail: !day.isRangeStart && (day.isRangeEnd || day.isPreviewEnd),
-          ),
+          dayBuilder: (context, day, states) => switch (day.unit) {
+            RawCalendarUnit.day || RawCalendarUnit.week => _RangeDay(
+              day,
+              states,
+              cell,
+              first:
+                  firstDayOfWeek ??
+                  RawWidgetsLocalizations.of(context).firstDayOfWeek,
+              lead:
+                  day.isRangeStart &&
+                  ((day.inRange && !day.isRangeEnd) ||
+                      (day.inPreview && !day.isPreviewEnd)),
+              tail: !day.isRangeStart && (day.isRangeEnd || day.isPreviewEnd),
+            ),
+            _ => Fluent2CalendarPeriod(
+              day,
+              states,
+              live: day.enabled,
+              inRangePicker: true,
+            ),
+          },
         );
         final calendar = FocusTraversalGroup(
           policy: OrderedTraversalPolicy(
@@ -1071,6 +1055,13 @@ class Fluent2DateRangePicker extends StatelessWidget {
         ], ifEmpty: null),
       )
       ..add(IntProperty('firstDayOfWeek', firstDayOfWeek, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(FlagProperty('invalid', value: invalid, ifTrue: 'invalid'));
   }
 }
@@ -1103,6 +1094,11 @@ class _RangeDay extends StatelessWidget {
   /// Whether the range ends on this day.
   final bool tail;
 
+  /// The height of the disc and the band in a day that is [cell] wide: 28 on a 32
+  /// day; 4 short of a larger cell (a raised floor's), as the date picker's phone
+  /// disc, so the chosen ground fills its cell and two weeks' bands never touch.
+  static double discOf(double cell) => cell > 32 ? cell - 4 : 28;
+
   @override
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
@@ -1114,21 +1110,21 @@ class _RangeDay extends StatelessWidget {
     final live = day.enabled;
     final press = states.press;
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    // A whole week runs on into the month beside it.
+    final week = Fluent2CalendarWeek.statesOf(context);
     // The band reaches half a device pixel into a neighbour only where the
     // neighbour carries it on: not past its row's ends, nor its month's.
     final date = day.date;
     final reach = 1 / MediaQuery.devicePixelRatioOf(context) / 2;
-    final opens = date.weekday == first || date.day == 1;
+    final opens = date.weekday == first || (week == null && date.day == 1);
     final last = first == DateTime.monday ? DateTime.sunday : first - 1;
     final closes =
         date.weekday == last ||
-        DateTime(date.year, date.month, date.day + 1).month != date.month;
+        (week == null &&
+            DateTime(date.year, date.month, date.day + 1).month != date.month);
     final toStart = opens ? 0.0 : reach;
     final toEnd = closes ? 0.0 : reach;
-    // The disc and the band: 28 on a 32 day; 4 short of a larger cell (a
-    // raised floor's), as the date picker's phone disc, so the chosen ground
-    // fills its cell and two weeks' bands never touch.
-    final disc = cell > 32 ? cell - 4 : 28.0;
+    final disc = discOf(cell);
     final height = math.max(cell, RawTapTargets.of(context).sizeOn().height);
     // A day outside the band under the pointer or a press: Fluent's
     // calendar tints and its static ink, as the date picker's day.
@@ -1138,7 +1134,10 @@ class _RangeDay extends StatelessWidget {
         !end &&
         !band &&
         !tinted &&
-        (press == Fluent2Press.hover || press == Fluent2Press.pressed);
+        const {
+          Fluent2Press.hover,
+          Fluent2Press.pressed,
+        }.contains((week ?? states).press);
     final ink = !live
         ? c.neutralForegroundDisabled
         : end
@@ -1153,7 +1152,7 @@ class _RangeDay extends StatelessWidget {
     final Widget face = Stack(
       alignment: Alignment.center,
       children: [
-        if (band && day.inMonth)
+        if (band && (day.inMonth || week != null))
           Positioned.fill(
             child: FractionallySizedBox(
               alignment: !half

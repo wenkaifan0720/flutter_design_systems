@@ -7,6 +7,7 @@ A date range picker takes a first and a last day.
 **Use instead:**
 
 - [`Fluent2DatePicker`](date-picker.md) for a single day.
+- [`Fluent2DatePicker`](month-picker.md) for a single month, quarter, year or week.
 - [`Fluent2RangeSlider`](range-slider.md) for a lowest and a highest number.
 
 ## How it is made
@@ -18,6 +19,7 @@ A date range picker takes a first and a last day.
 - `int? months`: How many months are shown; when null, two where there is space for them, else one.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges with a name, such as "Last 7 days", that the user selects with one press.
 - `int? firstDayOfWeek`: The first day of the week, from `DateTime.monday` to `DateTime.sunday`; the one of the app's language when null.
+- `bool? showWeekNumbers`: Whether the number of each week stands beside it.
 - `bool invalid = false`: Whether it has a red border for an error.
 
 ## Its pieces
@@ -181,6 +183,62 @@ class _NamedRangesState extends State<NamedRanges> {
           const SizedBox(height: 12),
           ListenableBuilder(
             listenable: period,
+            builder: (context, _) => Text(shown(context)),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+```
+
+## Choose whole months
+
+A budget runs over months, not days. Press August and then October: your app gets August 1 to October 31.
+
+```dart
+import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+
+class MonthRange extends StatefulWidget {
+  const MonthRange({super.key});
+  @override
+  State<MonthRange> createState() => _MonthRangeState();
+}
+
+class _MonthRangeState extends State<MonthRange> {
+  final months = RawCalendarController(
+    unit: RawCalendarUnit.month,
+    firstDate: DateTime(2024),
+    lastDate: DateTime(2026, 12, 31),
+    // A set day for this page; an app leaves it out.
+    currentDate: DateTime(2026, 11, 12),
+    mode: RawCalendarMode.range,
+  );
+  @override
+  void dispose() {
+    months.dispose();
+    super.dispose();
+  }
+
+  String shown(BuildContext context) {
+    final start = months.selectedRange?.start;
+    final end = months.selectedRange?.end;
+    if (start == null || end == null) return 'Choose the first month';
+    final dates = RawWidgetsLocalizations.of(context);
+    return 'Shown: ${dates.formatMediumDate(start)} – ${dates.formatMediumDate(end)}';
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Fluent2DateRangePicker(controller: months, months: 1),
+          const SizedBox(height: 12),
+          ListenableBuilder(
+            listenable: months,
             builder: (context, _) => Text(shown(context)),
           ),
         ],

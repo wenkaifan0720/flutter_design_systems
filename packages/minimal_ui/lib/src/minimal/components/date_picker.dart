@@ -373,8 +373,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
 
   // The day as the app's language writes a date in a field, as the calendar
   // it opens reads: Material's date field does the same.
-  String _dateText(DateTime value) => minimalDateText(
-    context,
+  String _dateText(DateTime value) => RawPeriodWords.of(context).dateLabel(
     value,
     unit: widget.mode._unit,
     firstWeekday: _firstWeekday,

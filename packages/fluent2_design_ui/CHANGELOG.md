@@ -1,4 +1,4 @@
-## 5.15.0
+## 5.16.0
 
 ### Added
 
@@ -28,6 +28,11 @@
 - `Fluent2SplitButton.selected` is for a split button that turns something on and off, such as a list with the kinds of
   list in its menu. It needs ui_core 3.28.0.
 - `Fluent2Slider` has an `axis`: with `Axis.vertical` it stands upright, with its largest value at the top.
+- `Fluent2Calendar.unit` and `Fluent2DatePicker.unit` take a whole week, a month, a quarter or a year and not only a
+  day. A `Fluent2DateRangePicker` does so with the `unit` of its controller. They need ui_core 3.29.0.
+- `Fluent2Calendar.multiple` is a calendar for several days: a press adds one or takes it away.
+- `showWeekNumbers` puts the number of each week beside it, `firstDayOfWeek` sets where a week begins, and `selectable`
+  says which days can be picked.
 
 ### Changed
 
@@ -45,6 +50,8 @@
   `Fluent2TextField` with `password` too, and needs ui_core 3.28.0.
 - On Windows an icon keeps its shape under the pointer, as in Windows 11. It was drawn filled there, as on the web. The
   icon of a toggle or a tab that is on is still filled.
+- The name of the month over a calendar is now a button: it leads to the months of the year, and from there to other
+  years.
 
 ### Fixed
 
