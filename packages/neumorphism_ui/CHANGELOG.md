@@ -11,6 +11,8 @@
 - Escape while you drag a dial, a colour or the divider between two panes puts it back where the drag began. In a dialog it closed the
   dialog, and the value stayed where the pointer was.
 - The first toast makes room for the second with a movement. It jumped.
+- A knob of a `NeumorphicRangeSlider` and of a `NeumorphicColorPicker` stays visible while you hold it. It lay flush
+  with the ground, so that the line had a gap where it was.
 - With the keyboard focus on the menu of a `NeumorphicSplitButton` no light falls on its first button. A white bar lay
   over its end.
 - A `NeumorphicCombobox` and a `NeumorphicMultiSelect` show the focus again as soon as their list closes. They waited

@@ -1531,7 +1531,8 @@ class _Handle extends StatelessWidget {
               style: style,
               themeStyle: themeStyle,
               states: states,
-              depression: states.contains(WidgetState.pressed) ? .6 : 0,
+              // Held, it comes closer to the groove and still stands out of it: flush, it would be a gap in the line.
+              depression: states.contains(WidgetState.pressed) ? .2 : 0,
               // A plain thumb, as a slider's: the pigment point on a range's handles made two sliders of one kind
               // look apart. Only a colour's handle carries a point, the colour it stands on.
               child: point == null
