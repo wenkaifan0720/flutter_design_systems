@@ -41,6 +41,7 @@
   into a dialog is in the upper half there, as every dialog.
 - A mouse that marks words in a field and rests past its edge scrolls the field on, faster the farther away it is, as on a Mac. Before, the
   field went on only while the mouse moved.
+- The numbers of a `RawPicker` stay whole when you pull it past its end on the web. A fade round the wheel cut them off.
 
 ## 3.26.0
 
