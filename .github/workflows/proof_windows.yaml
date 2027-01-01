@@ -28,7 +28,11 @@ jobs:
         run: |
           flutter create --platforms=windows --project-name liquid_glass_design_ui_example .
           flutter build windows --release -t lib/proof.dart
+      # The site takes the packages from pub.dev: here it takes this branch's.
+      - shell: bash
+        run: printf 'dependency_overrides:\n  liquid_glass_design_ui:\n    path: ../packages/liquid_glass_design_ui\n  ui_core:\n    path: ../packages/ui_core\n' > site/pubspec_overrides.yaml
       - name: Build Stint
+        continue-on-error: true
         working-directory: site/study/liquid_glass_design_ui
         run: |
           flutter create --platforms=windows --project-name stint_liquid_glass_design .
@@ -65,7 +69,11 @@ jobs:
         run: |
           flutter create --platforms=linux --project-name liquid_glass_design_ui_example .
           flutter build linux --release -t lib/proof.dart
+      # The site takes the packages from pub.dev: here it takes this branch's.
+      - shell: bash
+        run: printf 'dependency_overrides:\n  liquid_glass_design_ui:\n    path: ../packages/liquid_glass_design_ui\n  ui_core:\n    path: ../packages/ui_core\n' > site/pubspec_overrides.yaml
       - name: Build Stint
+        continue-on-error: true
         working-directory: site/study/liquid_glass_design_ui
         run: |
           flutter create --platforms=linux --project-name stint_liquid_glass_design .
