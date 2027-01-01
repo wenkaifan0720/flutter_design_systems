@@ -239,6 +239,8 @@ class _Fluent2TabViewState<T extends Object> extends State<Fluent2TabView<T>> {
           : (drag, index) => accept(drag.taken, index),
       onAdd: widget.onAdd,
       equalWidths: widget.equalWidths,
+      // A phone's close button is wider, and the name needs its room too.
+      minTabWidth: fluent2OnMobile(t) ? 144 : 100,
       padding: const EdgeInsets.symmetric(
         horizontal: Fluent2WinMetrics.tabViewFoot,
       ),

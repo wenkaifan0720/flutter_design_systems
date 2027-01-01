@@ -274,6 +274,24 @@ void main() {
     });
   }
 
+  test('on a phone the tabs scroll before their names are cut', (tester) async {
+    await _pump(
+      tester,
+      const _Editor(files: ['Plan', 'Food', 'Maps', 'Huts']),
+      device: Fluent2Device.mobile,
+      window: const Size(402, 600),
+    );
+    final name = tester.renderObject<RenderParagraph>(find.text('Plan'));
+    expect(name.didExceedMaxLines, isFalse);
+    expect(
+      name.size.width,
+      greaterThanOrEqualTo(name.getMaxIntrinsicWidth(900)),
+    );
+    await tester.drag(find.text('Plan'), const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Huts').hitTestable(), findsOne);
+  });
+
   test('the keys close, open and change tabs', (tester) async {
     final page = await _pump(tester, const _Editor());
     await _click(tester, find.text('Plan'));
