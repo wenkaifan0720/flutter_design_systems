@@ -1,3 +1,9 @@
+## 1.7.0
+
+- **While cards in a grid are chosen, a finger goes sideways over them to choose each that it comes to**, as in Photos on an iPhone: in a
+  `RawListSelection` with `grid` and `editing`. A card that it leaves again is as it was. Up and down it scrolls the page as before, and near the bars
+  the page scrolls under it. Meanwhile the page is swiped back from its edge alone. It needs ui_core 3.27.0.
+
 ## 1.6.0
 
 - **Several rows are chosen by drawing a finger along their circles**, as in Mail on an iPhone. Put the list in a `RawListSelection` with
