@@ -17,6 +17,20 @@ void main() {
       find.text('More'),
       find.text('Rename'),
     ),
+    'a menu bar': (
+      ClayMenuBar(
+        menus: [
+          ClayMenuBarMenu(
+            label: 'File',
+            items: [
+              ClayMenuItem(label: const Text('New note'), onPressed: () {}),
+            ],
+          ),
+        ],
+      ),
+      find.text('File'),
+      find.text('New note'),
+    ),
     'a select': (
       ClaySelect<String>(
         labelText: 'Paper size',
@@ -62,7 +76,7 @@ void main() {
       for (; inside.evaluate().isNotEmpty && ms < 400; ms += 10) {
         await tester.pump(const Duration(milliseconds: 10));
       }
-      expect(ms, inInclusiveRange(80, 170));
+      expect(ms, inInclusiveRange(80, 150));
     });
   }
 }
