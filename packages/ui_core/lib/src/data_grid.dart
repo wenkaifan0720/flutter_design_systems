@@ -196,7 +196,8 @@ class RawDataGridColumn<R extends Object> extends RawDataColumn<R> {
        );
 
   /// The width it has at first. The columns without one share what the others
-  /// leave, all the same width.
+  /// leave, all the same width. Larger text makes it wider, as it does
+  /// [minWidth] and [maxWidth].
   final double? width;
 
   /// The least and the greatest width.
@@ -208,7 +209,7 @@ class RawDataGridColumn<R extends Object> extends RawDataColumn<R> {
   /// Where it stays while the others scroll; null scrolls with them.
   ///
   /// The pinned columns scroll too where they would take more than half of the
-  /// width, such as on a phone.
+  /// width, such as on a phone: those at the end first, then those at the start.
   final RawDataGridPin? pinned;
 
   /// Whether people can change its width.
@@ -267,12 +268,16 @@ class RawDataGridColumn<R extends Object> extends RawDataColumn<R> {
         : text;
   }
 
-  RawTableColumn get _place => RawTableColumn(
+  // Its place in the grid, whose text is [grown] times as large as usual.
+  RawTableColumn _placed(double grown) => RawTableColumn(
     id: id,
     label: label,
-    width: width,
-    minWidth: minWidth,
-    maxWidth: maxWidth,
+    width: switch (width) {
+      final width? => width * grown,
+      null => null,
+    },
+    minWidth: minWidth * grown,
+    maxWidth: maxWidth * grown,
     resizable: resizable,
     movable: movable,
     hideable: hideable,
@@ -818,8 +823,11 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
   late List<RawTableColumn> columns = _places;
 
   List<RawTableColumn> get _places => [
-    for (final column in widget.controller.columns) column._place,
+    for (final column in widget.controller.columns) column._placed(_grown),
   ];
+
+  // How much larger than usual the text is.
+  double _grown = 1;
 
   @override
   List<int> get zones => [
@@ -832,7 +840,11 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
   ];
 
   @override
-  bool scrolls(int i) => model.zoneOf(i) == 0 || !(_grid?.pins ?? true);
+  bool scrolls(int i) => switch (model.zoneOf(i)) {
+    < 0 => !(_grid?.pins.start ?? true),
+    > 0 => !(_grid?.pins.end ?? true),
+    _ => true,
+  };
 
   @override
   RawTableLayout get layout => widget.layout;
@@ -862,12 +874,25 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final grown = MediaQuery.textScalerOf(context).scale(14) / 14;
+    if (grown == _grown) return;
+    _grown = grown;
+    _syncColumns();
+  }
+
+  @override
   void didUpdateWidget(RawDataGrid<R> old) {
     super.didUpdateWidget(old);
     if (widget.controller != old.controller) {
       _unlisten(old.controller);
       _listen(widget.controller);
     }
+    _syncColumns();
+  }
+
+  void _syncColumns() {
     final before = columns;
     columns = _places;
     syncColumns(before);
@@ -904,10 +929,10 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
   void _slid() {
     if (!_along.hasClients) return;
     final ScrollPosition(:pixels, :maxScrollExtent) = _along.position;
-    final pins = _grid?.pins ?? false;
+    final pins = _grid?.pins ?? (start: false, end: false);
     _under.value = (
-      start: pins && pixels > .5,
-      end: pins && pixels < maxScrollExtent - .5,
+      start: pins.start && pixels > .5,
+      end: pins.end && pixels < maxScrollExtent - .5,
     );
   }
 
@@ -1395,38 +1420,40 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
         child: Stack(
           fit: StackFit.passthrough,
           children: [
-            MouseRegion(
-              onHover: (event) {
-                if (event.kind == PointerDeviceKind.touch) return;
-                _mouse = _grid?.globalToLocal(event.position);
-                _hover();
-              },
-              onExit: (_) {
-                _mouse = null;
-                _hover();
-              },
-              child: NotificationListener<ScrollMetricsNotification>(
-                onNotification: (_) {
-                  _slid();
-                  return false;
+            _bars(
+              MouseRegion(
+                onHover: (event) {
+                  if (event.kind == PointerDeviceKind.touch) return;
+                  _mouse = _grid?.globalToLocal(event.position);
+                  _hover();
                 },
-                child: _gestures(
-                  GridScrollView(
-                    viewportKey: _view,
-                    verticalDetails: ScrollableDetails.vertical(
-                      controller: _down,
+                onExit: (_) {
+                  _mouse = null;
+                  _hover();
+                },
+                child: NotificationListener<ScrollMetricsNotification>(
+                  onNotification: (_) {
+                    _slid();
+                    return false;
+                  },
+                  child: _gestures(
+                    GridScrollView(
+                      viewportKey: _view,
+                      verticalDetails: ScrollableDetails.vertical(
+                        controller: _down,
+                      ),
+                      horizontalDetails: ScrollableDetails.horizontal(
+                        controller: _along,
+                        reverse: rtl,
+                      ),
+                      columns: model,
+                      rowCount: controller.rowCount,
+                      rowExtent: widget.rowExtent,
+                      headingExtent: widget.headingExtent,
+                      semanticLabel: widget.semanticLabel,
+                      range: _chosen,
+                      delegate: _delegate..refresh(),
                     ),
-                    horizontalDetails: ScrollableDetails.horizontal(
-                      controller: _along,
-                      reverse: rtl,
-                    ),
-                    columns: model,
-                    rowCount: controller.rowCount,
-                    rowExtent: widget.rowExtent,
-                    headingExtent: widget.headingExtent,
-                    semanticLabel: widget.semanticLabel,
-                    range: _chosen,
-                    delegate: _delegate..refresh(),
                   ),
                 ),
               ),
@@ -1434,6 +1461,26 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
             Positioned.fill(child: cursorOverAll()),
           ],
         ),
+      ),
+    );
+  }
+
+  // The scroll bars that the app has elsewhere, which Flutter leaves out round
+  // what scrolls both ways. The one at the side begins under the headings.
+  Widget _bars(Widget child) {
+    final media = MediaQuery.of(context),
+        behavior = ScrollConfiguration.of(context),
+        rtl = Directionality.of(context) == TextDirection.rtl;
+    return MediaQuery(
+      data: media.copyWith(padding: EdgeInsets.only(top: widget.headingExtent)),
+      child: behavior.buildScrollbar(
+        context,
+        behavior.buildScrollbar(
+          context,
+          MediaQuery(data: media, child: child),
+          ScrollableDetails.horizontal(controller: _along, reverse: rtl),
+        ),
+        ScrollableDetails.vertical(controller: _down),
       ),
     );
   }

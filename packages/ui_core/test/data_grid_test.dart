@@ -87,6 +87,7 @@ void main() {
     Locale locale = const Locale('en'),
     bool changes = true,
     Widget Function(BuildContext context)? handle,
+    double text = 1,
   }) => t.pumpWidget(
     Localizations(
       locale: locale,
@@ -97,9 +98,10 @@ void main() {
       child: Directionality(
         textDirection: way,
         child: MediaQuery(
-          data: const MediaQueryData(
-            size: Size(800, 600),
+          data: MediaQueryData(
+            size: const Size(800, 600),
             supportsAnnounce: true,
+            textScaler: TextScaler.linear(text),
           ),
           child: Shortcuts(
             shortcuts: WidgetsApp.defaultShortcuts,
@@ -243,11 +245,62 @@ void main() {
       expect(at(t, '9999.48'), const Offset(620, 400));
     });
 
-    testWidgets('a narrow window lets the pinned columns go too', (t) async {
+    testWidgets('a narrow window lets the pinned columns go too, those at the '
+        'end first', (t) async {
       await show(t, width: 360);
       await wheel(t, const Offset(100, 0));
+      expect(at(t, 'Name').dx, 0);
+      expect(find.text('Hours'), findsNothing);
+      await show(t, width: 200);
       expect(at(t, 'Name').dx, -100);
     });
+
+    testWidgets('larger text makes the columns wider, but not those that '
+        'people have set', (t) async {
+      await show(t);
+      expect(at(t, 'Column 3').dx, 120 + 200);
+      await show(t, text: 1.5);
+      expect(at(t, 'Column 3').dx, (120 + 200) * 1.5);
+      await show(t);
+      expect(at(t, 'Column 3').dx, 120 + 200);
+      layout = const RawTableLayout(widths: {'c1': 130});
+      await show(t, text: 1.5);
+      expect(at(t, 'Column 2').dx, 120 * 1.5 + 130);
+    });
+
+    testWidgets('in a wide window the columns stand side by side', (t) async {
+      layout = RawTableLayout(
+        shown: {for (var i = 4; i < 49; i++) 'c$i': false},
+      );
+      await show(t);
+      expect(at(t, 'Column 3').dx, 120 + 200);
+      expect(at(t, 'Hours').dx, 120 + 300);
+      expect(states['1 hours'], isEmpty);
+      await t.tapAt(const Offset(430, 30), kind: PointerDeviceKind.mouse);
+      await t.pump();
+      expect(controller.range.value?.column, 'hours');
+    });
+
+    testWidgets('it has the scroll bars of the app, which select nothing', (
+      t,
+    ) async {
+      await show(t);
+      expect(find.byType(RawScrollbar), findsNWidgets(2));
+      await wheel(t, const Offset(0, 10));
+      await t.pump(const Duration(milliseconds: 400));
+      // Under the headings, where the thumb begins.
+      final mouse = await t.startGesture(
+        const Offset(797, 24),
+        kind: PointerDeviceKind.mouse,
+      );
+      await t.pump();
+      await mouse.moveBy(const Offset(0, 100));
+      await t.pump();
+      await mouse.up();
+      await t.pumpAndSettle();
+      expect(controller.range.value, isNull);
+      expect(find.text('0.1'), findsNothing);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
     testWidgets('right to left', (t) async {
       await show(t, way: TextDirection.rtl);

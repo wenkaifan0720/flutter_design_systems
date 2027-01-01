@@ -312,13 +312,15 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
 
   ChildVicinity _at(RenderBox child) => parentDataOf(child).vicinity;
 
-  /// Whether the pinned columns stay where they are. In a narrow window they
-  /// would leave too little room, so they scroll with the others.
-  bool get pins => _pins;
-  bool _pins = true;
+  /// Whether the pinned columns at each side stay where they are. In a narrow
+  /// window, where they would leave too little room, they scroll with the others:
+  /// those at the end first.
+  ({bool start, bool end}) get pins => _pins;
+  ({bool start, bool end}) _pins = (start: true, end: true);
 
-  // How wide the pinned columns are at each side.
-  double _before = 0, _after = 0;
+  // How wide the pinned columns are at each side, and where the last one ends:
+  // in a wide window before the grid does.
+  double _before = 0, _after = 0, _end = 0;
 
   // Cells that share an edge have to share its pixel too. The edge is rounded
   // where it is in the table, so that no cell changes its size on the way.
@@ -327,7 +329,11 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
   // A little more than is seen, so that a screen reader finds what comes next.
   static const _ahead = 120.0;
 
-  int _sideOf(int column) => _pins ? _columns.zoneOf(column).sign : 0;
+  int _sideOf(int column) => switch (_columns.zoneOf(column)) {
+    < 0 when _pins.start => -1,
+    > 0 when _pins.end => 1,
+    _ => 0,
+  };
 
   // Where the column [i] begins and ends, counted from the start of the grid.
   ({double left, double right}) _spanOf(int i) {
@@ -335,7 +341,7 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     final by =
         switch (_sideOf(i)) {
           < 0 => 0.0,
-          > 0 => viewportDimension.width - _snap(total),
+          > 0 => _end - _snap(total),
           _ => -_snap(horizontalOffset.pixels),
         } +
         _snap(shifts[i] ?? 0);
@@ -361,9 +367,11 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
         .where((i) => _columns.zoneOf(i).sign == side)
         .fold(0, (sum, i) => sum + widths[i]);
     final before = wide(-1), after = wide(1);
-    _pins = before + after <= width / 2;
-    _before = _pins ? _snap(before) : 0;
-    _after = _pins ? _snap(after) : 0;
+    final start = before <= width / 2;
+    _pins = (start: start, end: (start ? before : 0) + after <= width / 2);
+    _before = _pins.start ? _snap(before) : 0;
+    _after = _pins.end ? _snap(after) : 0;
+    _end = math.min(width, _snap(total));
     final head = math.min(_snap(_headingExtent), height);
     _head = head;
     verticalOffset.applyContentDimensions(
@@ -378,7 +386,7 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
       final (:left, :right) = _spanOf(i);
       if (_sideOf(i) != 0 ||
           i == kept ||
-          right > _before - _ahead && left < width - _after + _ahead) {
+          right > _before - _ahead && left < _end - _after + _ahead) {
         places.add((column: i, left: left, width: right - left));
       }
     }
@@ -453,13 +461,13 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
     final seen = _framed = Rect.fromLTRB(
       first < 0 ? 0 : _before,
       _head,
-      last > 0 ? width : width - _after,
+      last > 0 ? width : _end - _after,
       math.max(_head, height),
     );
     var left = _spanOf(shown.first).left, right = _spanOf(shown.last).right;
     // Where it goes from pinned columns to the others it has no gap.
     if (first < 0 && last == 0) right = math.max(right, _before);
-    if (first == 0 && last > 0) left = math.min(left, width - _after);
+    if (first == 0 && last > 0) left = math.min(left, _end - _after);
     // Thousands of rows are too high to be painted, so it ends soon after what
     // is seen of it.
     final around = seen.inflate(GridExtra.handleExtent);
@@ -641,8 +649,8 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
   Rect _clipOf(_Part part) {
     final (left, right) = switch (part.side) {
       < 0 => (0.0, _before),
-      > 0 => (size.width - _after, size.width),
-      _ => (_before, size.width - _after),
+      > 0 => (_end - _after, size.width),
+      _ => (_before, _end - _after),
     };
     final top = part.heading ? 0.0 : _head,
         bottom = part.heading ? _head : size.height;
