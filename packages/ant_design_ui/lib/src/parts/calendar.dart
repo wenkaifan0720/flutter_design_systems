@@ -423,15 +423,8 @@ class _AntCalendarState extends State<AntCalendar> {
     final isDay = day.unit == RawCalendarUnit.day;
     final isStart = day.isRangeStart;
     final isEnd = day.isRangeEnd || day.isPreviewEnd;
-    final chosen = (day.selected || isStart || isEnd) && day.inMonth;
-    final whole = switch (_controller.selectedRange) {
-      RawDateRange(:final start, :final end?) => start != end,
-      _ => false,
-    };
-    final banded =
-        (day.inRange || day.inPreview) &&
-        day.inMonth &&
-        (whole || day.inPreview);
+    final chosen = day.isChosen && day.inMonth;
+    final banded = day.inBand && day.inMonth;
     final off = part.isDisabled;
     final corner = Radius.circular(part.corners.sm);
     final joins = banded && chosen;
@@ -500,37 +493,22 @@ class _AntCalendarState extends State<AntCalendar> {
     );
   }
 
-  // Whether [day] is in a week that is chosen, or of a range in its first or last.
-  bool _isInChosenWeek(DateTime day) {
-    bool isWeekOf(DateTime first) =>
-        !day.isBefore(first) &&
-        day.isBefore(DateTime(first.year, first.month, first.day + 7));
-    if (!widget._range) return _isSelected(day);
-    return switch (_controller.preview ?? _controller.selectedRange) {
-      null => false,
-      RawDateRange(:final start, :final end) =>
-        isWeekOf(start) ||
-            end != null && isWeekOf(DateTime(end.year, end.month, end.day - 6)),
-    };
-  }
-
   // A day of a week that is chosen as a whole.
   Widget _weekDay(AntPart part, RawCalendarDayDetails day, double size) {
     final c = part.colors;
     final off = part.isDisabled;
-    final chosen = _isInChosenWeek(day.date);
-    final place = (day.date.weekday - _firstWeekday) % 7;
+    final chosen = day.isChosen;
     return _banded(
       part,
       color: off
           ? null
           : chosen
           ? c.primary.base
-          : day.inRange || day.inPreview
+          : day.inBand
           ? c.primary.bg
           : null,
-      isFirst: place == 0 && !_numbersWeeks,
-      isLast: place == 6,
+      isFirst: day.isRowStart && !_numbersWeeks,
+      isLast: day.isRowEnd,
       size: size,
       child: CustomPaint(
         painter: _Band(
@@ -651,12 +629,12 @@ class _AntCalendarState extends State<AntCalendar> {
         ? _weekNumbered(number)
         : null;
     final day = first == null ? null : _controller.dayOf(first, inMonth: first);
-    final chosen = first != null && _isInChosenWeek(first);
+    final chosen = day != null && day.isChosen;
     return _banded(
       part,
       color: chosen
           ? c.primary.base
-          : day != null && (day.inRange || day.inPreview)
+          : day != null && day.inBand
           ? c.primary.bg
           : null,
       isFirst: true,
