@@ -438,6 +438,21 @@ void main() {
     await mouse.removePointer();
   });
 
+  testWidgets('the row under a mouse that selects is hovered too', (t) async {
+    await show(t);
+    final mouse = await t.startGesture(
+      const Offset(400, 50),
+      kind: PointerDeviceKind.mouse,
+    );
+    await mouse.moveTo(const Offset(400, 110));
+    await t.pump();
+    expect(states['4 hours'], contains(WidgetState.hovered));
+    await mouse.up();
+    await t.pump();
+    expect(states['1 hours'], isNot(contains(WidgetState.hovered)));
+    expect(states['4 hours'], contains(WidgetState.hovered));
+  });
+
   group('values', () {
     final one = [
       _Entry(
@@ -812,6 +827,21 @@ void main() {
       await t.pump(const Duration(milliseconds: 600));
       expect(where(), '9 c2');
       await finger.up();
+      await t.pump();
+      // Under the pinned column, a dot goes with the corner it belongs to.
+      await wheel(t, const Offset(130, 0));
+      expect(
+        t.getRect(dots.first).overlaps(const Rect.fromLTWH(0, 0, 800, 420)),
+        isFalse,
+      );
+      expect(t.getCenter(dots.last), const Offset(190, 220));
+      await wheel(t, const Offset(100, 0));
+      expect(
+        t.getRect(dots.last).overlaps(const Rect.fromLTWH(0, 0, 800, 420)),
+        isFalse,
+      );
+      await wheel(t, const Offset(-230, 0));
+      expect(t.getCenter(dots.first), const Offset(220, 200));
       // A mouse needs none.
       await t.tapAt(const Offset(230, 50), kind: PointerDeviceKind.mouse);
       await t.pump();

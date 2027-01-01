@@ -1179,6 +1179,7 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
 
   void _pointerMove(PointerMoveEvent event) {
     if (event.kind == PointerDeviceKind.mouse) {
+      _mouseAt(event.position);
       _draw(event.position);
     } else if ((event.position - _down0).distance > kTouchSlop) {
       _hold?.cancel();
@@ -1401,6 +1402,11 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
   };
 
   // The rows go on under a mouse that stands still.
+  void _mouseAt(Offset position) {
+    _mouse = _grid?.globalToLocal(position);
+    _hover();
+  }
+
   void _hover() => _hovered.value = switch (_mouse) {
     null => null,
     final at => _grid?.rowAt(at),
@@ -1424,8 +1430,7 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
               MouseRegion(
                 onHover: (event) {
                   if (event.kind == PointerDeviceKind.touch) return;
-                  _mouse = _grid?.globalToLocal(event.position);
-                  _hover();
+                  _mouseAt(event.position);
                 },
                 onExit: (_) {
                   _mouse = null;

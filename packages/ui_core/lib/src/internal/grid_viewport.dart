@@ -482,13 +482,14 @@ class RenderGridViewport extends RenderTwoDimensionalViewport {
       (GridExtra.firstHandle, frame.topLeft),
       (GridExtra.lastHandle, frame.bottomRight),
     ]) {
-      // At the edge of the grid it is seen whole.
+      // At the edge of the grid it is seen whole. With its corner out of sight
+      // it is too, but it is still there for a finger that pulls it.
       final at = seen.inflate(1).contains(corner)
           ? Offset(
               clampDouble(corner.dx, 8, math.max(8, width - 8)),
               clampDouble(corner.dy, 8, math.max(8, height - 8)),
             )
-          : corner;
+          : const Offset(-GridExtra.handleExtent, -GridExtra.handleExtent);
       put(
         x,
         Rect.fromCenter(
