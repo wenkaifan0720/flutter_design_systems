@@ -95,6 +95,7 @@ export 'src/page_transitions.dart';
 export 'src/pagination.dart';
 export 'src/paint.dart';
 export 'src/palette.dart';
+export 'src/period_words.dart';
 export 'src/platform.dart';
 export 'src/scrolling_body.dart';
 export 'src/status_bar.dart' show RawStatusBarScrollToTop;

@@ -75,6 +75,15 @@
   edges, and `onTurnPage` turns to the next week while something rests there. `onWillAccept` refuses what doesn't belong there.
   The keyboard goes from cell to cell, and Shift, a mouse or a finger selects several (`RawDataGridController.range`),
   which Ctrl+C copies for a spreadsheet. A screen reader hears where people go.
+- **A calendar selects whole weeks, months, quarters or years too**: `RawCalendarController(unit: RawCalendarUnit.month)`, one, several or a range of
+  them. A month is the `DateTime` of its first day, and a range runs to the last day of its last month. A year stands on one page, as many months
+  in a row as their names have room for, and the keyboard, a screen reader and `selectable` work as they do for days.
+- **The name of the month leads to the other months and years**, so that a date of birth is a few presses away. `RawCalendarHeaderDetails.zoomOut`
+  is the press for it, and `previousLabel` and `nextLabel` name the two arrows there. A `headerBuilder` of your own works as before without them.
+- `showWeekNumbers` of a `RawCalendarDatePicker` puts the number of each week beside it. `rawWeekOf` counts them, as in ISO 8601 where weeks begin
+  on Monday. `weekBuilder` draws round a week that is selected as a whole.
+- `RawPeriodWords` names a quarter and a week in 30 languages, such as "Q4 2026" and "Week 53 of 2026".
+- `RawNamedDateRange.lastMonth()` and the others have their name in the app's language when you give none. It is the one that `RawFilterWords` has.
 - `submenuDelay` of a `RawMenuBar`, a `RawContextMenu` and a `RawSubmenuRow` is how long the pointer rests on an item before its submenu
   opens, and on another one before it closes, such as 400 milliseconds on Windows.
 - `listPadding` of a `RawCommandPalette` is the space around its results, which scrolls with them, and `onReset` of a `RawFormField` is
