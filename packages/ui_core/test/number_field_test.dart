@@ -60,6 +60,7 @@ class _Host extends StatefulWidget {
     this.fractionDigits,
     this.locale,
     this.say,
+    this.repeatSteps,
   });
 
   final double? value;
@@ -70,6 +71,7 @@ class _Host extends StatefulWidget {
   final int? fractionDigits;
   final Locale? locale;
   final String Function(double)? say;
+  final int Function(Duration held)? repeatSteps;
 
   @override
   State<_Host> createState() => _HostState();
@@ -94,6 +96,7 @@ class _HostState extends State<_Host> {
         step: widget.step,
         fractionDigits: widget.fractionDigits,
         semanticFormatterCallback: widget.say,
+        repeatSteps: widget.repeatSteps,
         onChanged: widget.enabled
             ? (next) => setState(() {
                 sent.add(next);
@@ -504,6 +507,45 @@ void main() {
         await wait(8);
         expect(_host.value, 8, reason: '$kind: let go');
       }
+    });
+
+    testWidgets('a long hold takes several steps at once, and begins with one '
+        'again when the pointer comes back', (tester) async {
+      await tester.pumpWidget(
+        harness(
+          RawPressReachScope(
+            reach: const RawPressReach.beyondEdge(0),
+            child: _Host(
+              value: 1,
+              max: 31,
+              repeatSteps: (held) => held < const Duration(seconds: 1) ? 1 : 5,
+            ),
+          ),
+        ),
+      );
+      Future<void> wait(int repeats) async {
+        for (var i = 0; i < repeats; i++) {
+          await tester.pump(const Duration(milliseconds: 80));
+        }
+      }
+
+      final plus = tester.getCenter(find.text('+'));
+      final hold = await tester.startGesture(plus);
+      await tester.pump(const Duration(milliseconds: 400));
+      // Held for 400 and seven times 80 milliseconds.
+      await wait(7);
+      expect(_host.value, 9);
+      await wait(1);
+      expect(_host.value, 10, reason: 'the next multiple of five');
+      await wait(2);
+      expect(_host.value, 20);
+      await hold.moveBy(const Offset(200, 0));
+      await hold.moveTo(plus);
+      await wait(1);
+      expect(_host.value, 21);
+      await wait(11);
+      expect(_host.value, 31, reason: 'not past the limit');
+      await hold.up();
     });
 
     testWidgets('a button at its limit takes its taps', (tester) async {
