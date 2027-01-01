@@ -126,6 +126,7 @@ const List<Type> rawTypes = [
   RawCounter,
   RawCounterDetails,
   RawCounterTransitionBuilder,
+  RawCurrencyNames,
   RawDashedBorder,
   RawDataColumn,
   RawDataGrid,
