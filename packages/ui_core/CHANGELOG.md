@@ -305,6 +305,9 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
 - **On a folding phone a popover stands in the half that its button is in**, held like a book and half open on a table, and so do menus, context
   menus, hover cards, tooltips, the list of a `RawSelect` and the card of a `RawTour`. They lay across the fold. One that you place yourself, with a
   `positionDelegate`, still has the whole screen.
+- An empty `errorText` of a `RawInputDecorator` marks the field as wrong and says nothing to a screen reader. It was told an empty message, and the help
+  text began with a full stop.
+- The `error` widget of a `RawErrorBelow` is read once. With an `errorText` beside it a screen reader read it a second time under the control.
 
 ## 3.27.0
 

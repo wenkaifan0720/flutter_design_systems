@@ -23,6 +23,8 @@
   destinations ran out of it, where nobody could reach them.
 - On a phone held sideways it, a `RetroDesktopNavigationRail` and a `RetroDesktopNavigationDrawer` keep clear of the
   notch. It lay over the icons.
+- A screen reader reads an `error` of your own that isn't a `Text` on a field without an `errorText`. It said nothing of it.
+  The error of a search field was read twice.
 
 ## 5.14.0
 

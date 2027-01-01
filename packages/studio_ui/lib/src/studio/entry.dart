@@ -1227,7 +1227,11 @@ class StudioFormField extends StatelessWidget {
                       style: theme.textTheme.caption.copyWith(
                         color: c.dangerLegend,
                       ),
-                      child: wrong,
+                      // The field says its words; an error without any is read itself.
+                      child: ExcludeSemantics(
+                        excluding: parts.errorText != null,
+                        child: wrong,
+                      ),
                     ),
                   ),
                 ],

@@ -62,12 +62,14 @@ class GlossFieldFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final errorWords = glossErrorWords(error, errorText);
     // One tree with words or without: an error that comes or goes keeps the
     // control's element, and the focus in it.
     return RawInputDecorator(
       labelText: label != null ? glossLabelText(label) : labelText,
       helperText: helper != null ? glossLabelText(helper) : helperText,
-      errorText: error != null ? glossLabelText(error) : errorText,
+      errorText: errorWords,
+      isError: error != null,
       enabled: enabled,
       builder: (context, parts) {
         final message = GlossFieldMessage(
@@ -98,7 +100,11 @@ class GlossFieldFrame extends StatelessWidget {
                       ),
               ),
             parts.control,
-            ExcludeSemantics(child: message),
+            // The field says its words; an error without any is read itself.
+            ExcludeSemantics(
+              excluding: error == null || errorWords != null,
+              child: message,
+            ),
           ],
         );
       },

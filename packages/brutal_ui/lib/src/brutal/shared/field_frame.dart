@@ -116,7 +116,11 @@ class BrutalFieldFrame extends StatelessWidget {
           children: [
             if (labelLine != null) ExcludeSemantics(child: labelLine),
             parts.control,
-            ExcludeSemantics(child: message),
+            // The field says its words; an error without any is read itself.
+            ExcludeSemantics(
+              excluding: error == null || errorWords!.isNotEmpty,
+              child: message,
+            ),
           ],
         );
       },
