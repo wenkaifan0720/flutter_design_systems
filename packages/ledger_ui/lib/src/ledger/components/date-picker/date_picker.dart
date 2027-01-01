@@ -2405,7 +2405,6 @@ class LedgerTimeRangePicker extends StatelessWidget {
           value: range,
           onChanged: change,
           alwaysUse24HourFormat: use24hFormat ? true : null,
-          semanticLabel: labelText,
           frameBuilder: (context, states, times) => line.frame(
             context,
             states,
