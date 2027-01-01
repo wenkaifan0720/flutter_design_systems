@@ -1,8 +1,11 @@
 import '../../stint_core/test/support/pages.dart';
 import 'support/stint.dart';
 
+// Every page in each of its states is drawn with its glass once, where it is measured in the picture; what is asked without one is asked on
+// plain panes.
 void main() => checkPages(
-  app: stint,
+  app: stintPlain,
+  measured: stint,
   sleeps: true,
   loadFonts: loadFaces,
   filterStopsUnless: 'the options are rows with a checkmark, each a button',

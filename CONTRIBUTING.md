@@ -23,9 +23,10 @@ dart format --output=none --set-exit-if-changed packages/ui_core
 ```
 
 The last line runs where a package keeps `dart fix` tests (a `test_fixes` folder beside its `lib/fix_data.yaml`).
-CI runs the same checks on every pull request and every push to `main`, for each package changed, and for every
-package when `ui_core`, `ui_core_test` or the layout review changes. A pull request that changes a package outside
-the workspace fails: add it to the members in the root `pubspec.yaml`.
+CI runs the same checks on every pull request, for each package changed, and for every package when `ui_core`,
+`ui_core_test` or the layout review changes. A push to `main` has only the checks that stand under "CI also runs" below,
+as its packages have been tested before. A pull request that changes a package outside the workspace fails: add it to
+the members in the root `pubspec.yaml`.
 
 A maintainer can start CI by hand on any branch:
 
