@@ -534,6 +534,7 @@ class _CivicTextFieldState extends State<CivicTextField> {
         }
         return CivicFieldFrame(
           parts: civicFieldSlots(
+            context,
             parts,
             label: widget.label,
             helper: widget.helper,

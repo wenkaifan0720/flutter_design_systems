@@ -223,6 +223,7 @@ class CivicRulePainter extends CustomPainter {
 /// [parts] with widgets instead of the texts. An [error] that isn't a [Text]
 /// needs an error text too, for a screen reader.
 RawInputDecoratorDetails civicFieldSlots(
+  BuildContext context,
   RawInputDecoratorDetails parts, {
   Widget? label,
   Widget? helper,

@@ -130,6 +130,7 @@ class CivicFieldset extends StatelessWidget {
       errorMarksInside: false,
       builder: (context, parts) => CivicFieldFrame(
         parts: civicFieldSlots(
+          context,
           parts,
           label: label,
           helper: helper,
