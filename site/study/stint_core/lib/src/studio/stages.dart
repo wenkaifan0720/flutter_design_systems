@@ -149,9 +149,9 @@ class _StagesState extends State<Stages> {
         final held = host.kit.held<Task>(
           anchor,
           data: task,
-          label: name,
+          label: rowMenuName(host, task),
           still: picking,
-          choices: taskChoices(host, task),
+          choices: rowChoices(host, task),
           onLifted: lift,
           onLetGo: letGo,
           child: TaskRow(host, task, hasMenu: false),

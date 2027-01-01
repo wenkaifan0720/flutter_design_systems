@@ -1466,8 +1466,8 @@ abstract class StudioKit {
   /// [data]. Null where a hold carries it off at once, and its menu opens when
   /// it is let go on the spot.
   ///
-  /// While it is [still], as rows are being picked, neither happens, and what
-  /// [child] shows can go on from what it was.
+  /// While it is [still], as rows are being picked, its menu opens and it stays
+  /// where it is, and what [child] shows can go on from what it was.
   Widget? held<T extends Object>(
     BuildContext context, {
     required T data,
@@ -1480,7 +1480,7 @@ abstract class StudioKit {
   }) => null;
 
   /// [child], a row of a list, with a menu of [choices] at the pointer
-  /// ([MenuAtPointer]). In a look that has one it opens as the row is held, too.
+  /// ([MenuAtPointer]), which opens as a finger holds the row, too.
   Widget heldInList(
     BuildContext context, {
     required String label,
@@ -1490,8 +1490,13 @@ abstract class StudioKit {
     open: choices.isEmpty
         ? null
         : (anchor, _) => offer(anchor, label: label, choices: choices),
+    held: true,
     child: child,
   );
+
+  /// Whether a menu shows what a group of its choices is called
+  /// ([StudioChoice.group]).
+  bool get menusHaveHeadings => false;
 
   /// A stage as the place to let go of a task, which is [over] it. A [shut] one
   /// takes nothing.

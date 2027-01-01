@@ -32,6 +32,7 @@ import 'stint_shortcut_checks.dart' as shortcut;
 import 'stint_side_edges_checks.dart' as side_edges;
 import 'stint_side_name_line_checks.dart' as side_name_line;
 import 'stint_soft_shadows_checks.dart' as soft_shadows;
+import 'stint_status_bar_checks.dart' as status_bar;
 import 'stint_tab_order_checks.dart' as tab_order;
 import 'stint_tab_round_checks.dart' as tab_round;
 import 'stint_tabs_keep_state_checks.dart' as tabs_keep_state;
@@ -82,6 +83,7 @@ void main() {
   group('side edges:', side_edges.main);
   group('side name line:', side_name_line.main);
   group('soft shadows:', soft_shadows.main);
+  group('status bar:', status_bar.main);
   group('tab order:', tab_order.main);
   group('tab round:', tab_round.main);
   group('tabs keep state:', tabs_keep_state.main);

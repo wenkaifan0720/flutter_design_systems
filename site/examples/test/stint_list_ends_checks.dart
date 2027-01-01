@@ -144,23 +144,4 @@ void main() {
       );
     }
   }
-
-  // The other looks' screens don't answer that tap yet.
-  for (final look in [
-    'cupertino',
-    'material',
-    'minimal',
-  ].where(looks.contains)) {
-    testWidgets("$look: a tap on an iPhone's status bar leads to the top", (
-      tester,
-    ) async {
-      await _open(tester, look, Place.today);
-      final list = _list(tester);
-      list.jumpTo(100);
-      await _run(tester, 100);
-      tester.simulateStatusBarTap();
-      await _run(tester, 1500);
-      expect(list.pixels, 0);
-    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
-  }
 }

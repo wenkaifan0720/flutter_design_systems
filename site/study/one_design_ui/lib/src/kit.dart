@@ -13,7 +13,8 @@ const _icons = {
   StudioSign.complete: OneIcons.success,
   StudioSign.selectSeveral: OneIcons.checklistOutline,
   StudioSign.picked: OneIcons.success,
-  StudioSign.notPicked: OneIcons.busy,
+  // The circle of the one that is picked.
+  StudioSign.notPicked: OneIconData('M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0'),
   StudioSign.filters: OneIcons.sliders,
   StudioSign.play: OneIcons.play,
   StudioSign.pause: OneIcons.pause,

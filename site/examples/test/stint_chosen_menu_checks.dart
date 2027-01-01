@@ -1,5 +1,6 @@
-// Several tasks are chosen: a right click on one of them opens one menu for all
-// of them, and one on another task is about that one alone and leaves them chosen.
+// Several tasks are chosen: a right click on one of them, or a finger that stays on
+// it, opens one menu for all of them, which says how many they are. On another task
+// it is about that one alone and leaves them chosen.
 import 'package:design_system_examples/generated/studies.dart' as studies;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
@@ -24,6 +25,56 @@ Finder _saying(String words) => find.byWidgetPredicate(
 
 void main() {
   for (final look in looks) {
+    // What the menu of two calls marking them done: under a heading its name alone.
+    String bothDone(StintWords w) =>
+        look == 'liquid_glass' ? w.complete : w.toSeveral(w.complete, 2);
+
+    testWidgets('$look: on a phone a chosen task is held for all of them', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(402, 874)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final app = await tester.runAsync(
+        () => studies.openStudy(look, const StintLaunch(place: Place.tasks)),
+      );
+      await tester.pumpWidget(app!);
+      await _rest(tester);
+      final host = tester
+          .widget<StudioScope>(find.byType(StudioScope).first)
+          .host
+          .currentState!;
+      final c = host.c, w = host.w;
+      // Two that one sees, from top to bottom.
+      final [one, two, ...] = [
+        for (final task in c.data.tasks)
+          if (_saying(w.text(task.title)).evaluate().isNotEmpty) task,
+      ];
+      c.pickOnly({one.id, two.id});
+      await _rest(tester);
+      await tester.longPress(_saying(w.text(two.title)).first);
+      await _rest(tester);
+      expect(c.selected, {one.id, two.id}, reason: 'held, not pressed');
+      if (look == 'liquid_glass') {
+        expect(_saying(w.selected(2)), findsWidgets);
+      }
+      await tester.tap(_saying(bothDone(w)).last);
+      await _rest(tester);
+      expect(
+        [
+          for (final task in c.data.tasks)
+            if (task.id == one.id || task.id == two.id) task.done,
+        ],
+        [true, true],
+      );
+      expect(c.selecting, isFalse);
+
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 6));
+    });
+
     testWidgets('$look: a right click on a chosen task is about all of them', (
       tester,
     ) async {
@@ -54,9 +105,9 @@ void main() {
         await _rest(tester);
       }
 
-      Future<void> done() async {
+      Future<void> done([String? name]) async {
         await tester.tap(
-          _saying(w.complete).last,
+          _saying(name ?? w.complete).last,
           kind: PointerDeviceKind.mouse,
         );
         await _rest(tester);
@@ -84,12 +135,7 @@ void main() {
 
       // On one of them: both.
       await rightClick(two);
-      expect(
-        _saying(w.complete).evaluate().length,
-        greaterThan(before),
-        reason: 'a menu on a chosen task',
-      );
-      await done();
+      await done(bothDone(w));
       expect([one, two, four].map(isDone), [true, true, false]);
       expect(c.selecting, isFalse);
 

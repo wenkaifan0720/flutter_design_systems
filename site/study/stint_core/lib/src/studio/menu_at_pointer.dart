@@ -7,11 +7,19 @@ import 'package:flutter/widgets.dart';
 /// fingers on a trackpad, on a Mac with Control and a click too. The Menu key and
 /// Shift-F10 open it at what has the keyboard's focus.
 class MenuAtPointer extends StatefulWidget {
-  const MenuAtPointer({super.key, required this.open, required this.child});
+  const MenuAtPointer({
+    super.key,
+    required this.open,
+    this.held = false,
+    required this.child,
+  });
 
   /// Opens the menu at [anchor], a place without a size, which is [at] in the
   /// window. Null opens none.
   final void Function(BuildContext anchor, Offset at)? open;
+
+  /// Whether a finger that stays on [child] opens it, too.
+  final bool held;
 
   final Widget child;
 
@@ -101,6 +109,24 @@ class _MenuAtPointerState extends State<MenuAtPointer> {
                       tap.onSecondaryTapUp = (details) =>
                           _open(details.globalPosition),
                 ),
+            if (widget.held)
+              LongPressGestureRecognizer:
+                  GestureRecognizerFactoryWithHandlers<
+                    LongPressGestureRecognizer
+                  >(
+                    () => LongPressGestureRecognizer(
+                      debugOwner: this,
+                      supportedDevices: const {
+                        PointerDeviceKind.touch,
+                        PointerDeviceKind.stylus,
+                        PointerDeviceKind.invertedStylus,
+                      },
+                    ),
+                    (hold) => hold.onLongPressStart = (details) {
+                      HapticFeedback.selectionClick();
+                      _open(details.globalPosition);
+                    },
+                  ),
             if (defaultTargetPlatform == TargetPlatform.macOS)
               _ControlClick:
                   GestureRecognizerFactoryWithHandlers<_ControlClick>(

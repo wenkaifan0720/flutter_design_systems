@@ -5,6 +5,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../stint_core.dart';
 import 'faces.dart';
+import 'places.dart' show UpAndDown;
 import 'studio.dart';
 
 /// How many signs a look has for new projects.
@@ -269,7 +270,7 @@ class _WaysInSightState extends State<_WaysInSight> {
         children: [
           Flexible(
             child: ClipRect(
-              clipper: const _UpAndDown(),
+              clipper: const UpAndDown(),
               child: SingleChildScrollView(
                 clipBehavior: Clip.none,
                 child: widget.fields,
@@ -283,17 +284,4 @@ class _WaysInSightState extends State<_WaysInSight> {
       ),
     );
   }
-}
-
-/// Cuts what scrolls at its top and foot, and leaves the edges and the shadows of
-/// the fields whole at the sides.
-class _UpAndDown extends CustomClipper<Rect> {
-  const _UpAndDown();
-
-  @override
-  Rect getClip(Size size) =>
-      Rect.fromLTRB(-32, 0, size.width + 32, size.height);
-
-  @override
-  bool shouldReclip(_UpAndDown oldClipper) => false;
 }

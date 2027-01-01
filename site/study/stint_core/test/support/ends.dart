@@ -80,17 +80,22 @@ void checkFacesAtEnds(StudioTester studio, {Finder? card}) {
   const w = StintWords();
   testWidgets('a sign keeps its room in a face in large text', (tester) async {
     for (final size in [24.0, 36.0]) {
-      // The face's width, and what each thing in it has of that.
-      Future<(double, List<double>)> shares(int scale) async {
+      // The face's width, what each thing in it has of that, and how much the
+      // look says a face grows.
+      Future<(double, List<double>, double)> shares(int scale) async {
         await studio.open(tester, 'page=today&scale=$scale', width: 402);
         const key = ValueKey('the face');
+        var growth = 1.0;
         final entry = OverlayEntry(
-          builder: (context) => Center(
-            child: KeyedSubtree(
-              key: key,
-              child: context.kit.face(context, 'pin', size: size),
-            ),
-          ),
+          builder: (context) {
+            growth = context.kit.faceGrowth(context);
+            return Center(
+              child: KeyedSubtree(
+                key: key,
+                child: context.kit.face(context, 'pin', size: size),
+              ),
+            );
+          },
         );
         tester.state<OverlayState>(find.byType(Overlay).first).insert(entry);
         await tester.pump();
@@ -105,12 +110,13 @@ void checkFacesAtEnds(StudioTester studio, {Finder? card}) {
         entry.remove();
         await tester.pump();
         entry.dispose();
-        return (wide, shares);
+        return (wide, shares, growth);
       }
 
-      final (wide, own) = await shares(1);
-      final (large, now) = await shares(2);
-      expect(large, inInclusiveRange(wide, wide * 1.5 + 1));
+      final (wide, own, _) = await shares(1);
+      final (large, now, growth) = await shares(2);
+      // A face that is written, as in Terminal, grows as its letters do.
+      expect(large, inInclusiveRange(wide, wide * math.max(1.5, growth) + 1));
       expect(now, hasLength(own.length));
       for (final (i, share) in now.indexed) {
         expect(share, lessThan(own[i] + .06), reason: 'part $i at $size');

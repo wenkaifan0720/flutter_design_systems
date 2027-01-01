@@ -686,12 +686,8 @@ class TaskRow extends StatelessWidget {
       child: hasMenu
           ? kit.heldInList(
               context,
-              label: _chosenWith(c, task) > 1
-                  ? w.selected(_chosenWith(c, task))
-                  : w.text(task.title),
-              choices: c.selecting
-                  ? _choicesAmong(host, task)
-                  : taskChoices(host, task),
+              label: rowMenuName(host, task),
+              choices: rowChoices(host, task),
               child: row,
             )
           : row,
@@ -854,13 +850,27 @@ List<StudioChoice<VoidCallback>> taskChoices(StudioHost host, Task task) {
   ];
 }
 
+/// What the menu of [task]'s row is called: as the task, or how many are picked
+/// with it.
+String rowMenuName(StudioHost host, Task task) =>
+    switch (_chosenWith(host.c, task)) {
+      1 => host.w.text(task.title),
+      final count => host.w.selected(count),
+    };
+
+/// The menu of [task]'s row: its own ([taskChoices]), or the one while rows are
+/// picked.
+List<StudioChoice<VoidCallback>> rowChoices(StudioHost host, Task task) =>
+    host.c.selecting ? _choicesAmong(host, task) : taskChoices(host, task);
+
 /// How many tasks the menu of [task]'s row is about while rows are picked: all
 /// that are, on one of them, and [task] alone on another.
 int _chosenWith(StintController c, Task task) =>
     c.selecting && c.selected.contains(task.id) ? c.selected.length : 1;
 
 /// The menu of [task]'s row while rows are picked. One that is about several
-/// says how many; what it does to [task] alone leaves the others picked.
+/// says how many, each choice by itself where a menu has no heading; what it
+/// does to [task] alone leaves the others picked.
 List<StudioChoice<VoidCallback>> _choicesAmong(StudioHost host, Task task) {
   final c = host.c, kit = host.kit, count = _chosenWith(c, task);
   return [
@@ -870,7 +880,9 @@ List<StudioChoice<VoidCallback>> _choicesAmong(StudioHost host, Task task) {
     ).indexed)
       StudioChoice(
         act.run,
-        act.name,
+        count > 1 && !kit.menusHaveHeadings
+            ? host.w.toSeveral(act.name, count)
+            : act.name,
         leading: kit.sign(act.sign),
         danger: act.sign == StudioSign.delete,
         group: i == 0 && count > 1 ? host.w.selected(count) : null,

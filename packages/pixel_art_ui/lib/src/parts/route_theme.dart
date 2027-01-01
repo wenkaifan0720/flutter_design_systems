@@ -62,6 +62,39 @@ class PixelModalRoute<T> extends RawModalDialogRoute<T> {
   }
 }
 
+/// A sheet. As a dialog in the middle of a wide window it goes as a
+/// [PixelModalRoute] does; at the foot of the window it slides all the way.
+class PixelSheetRoute<T> extends RawBottomSheetRoute<T> {
+  /// A route that [builder] draws.
+  PixelSheetRoute({
+    required super.builder,
+    super.motion,
+    super.constraints,
+    super.dialogFrom,
+    super.transitionBuilder,
+    super.snapSizes,
+    super.useSafeArea,
+    super.coversNavigationBar,
+    super.semanticLabel,
+    super.barrierDismissible,
+    super.barrierBuilder,
+  });
+
+  bool _isDialog = false;
+
+  @override
+  RawBottomSheetBuilder get builder => (context, details) {
+    _isDialog = details.isDialog;
+    return super.builder(context, details);
+  };
+
+  @override
+  Simulation createSimulation({required bool forward}) {
+    final way = super.createSimulation(forward: forward);
+    return forward || !_isDialog ? way : _Gone(way);
+  }
+}
+
 class _Gone extends Simulation {
   _Gone(this.way) : super(tolerance: way.tolerance);
 

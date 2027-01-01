@@ -13,7 +13,10 @@ const _icons = {
   StudioSign.complete: NothingIcons.success,
   StudioSign.selectSeveral: NothingIcons.checklist,
   StudioSign.picked: NothingIcons.success,
-  StudioSign.notPicked: NothingIcons.busy,
+  // The circle of the one that is picked.
+  StudioSign.notPicked: NothingIconData(
+    'M3.25 12a8.75 8.75 0 1 0 17.5 0a8.75 8.75 0 1 0 -17.5 0',
+  ),
   StudioSign.filters: NothingIcons.filter,
   StudioSign.play: NothingIcons.play,
   StudioSign.pause: NothingIcons.pause,

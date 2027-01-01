@@ -13,7 +13,10 @@ const _icons = {
   StudioSign.complete: StreamlineIcons.success,
   StudioSign.selectSeveral: StreamlineIcons.list,
   StudioSign.picked: StreamlineIcons.success,
-  StudioSign.notPicked: StreamlineIcons.busy,
+  // The circle of the one that is picked.
+  StudioSign.notPicked: StreamlineIconData(
+    'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0',
+  ),
   StudioSign.filters: StreamlineIcons.filter,
   StudioSign.play: StreamlineIcons.play,
   StudioSign.pause: StreamlineIcons.pause,
