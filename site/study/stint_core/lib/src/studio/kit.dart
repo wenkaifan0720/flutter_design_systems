@@ -619,6 +619,14 @@ abstract class StudioKit {
   /// The [row] of [id] in a [pickingList], and [row] itself anywhere else.
   Widget listedRow(BuildContext context, String id, Widget row) => row;
 
+  /// The open [task] beside its list, in which [marked] tasks are marked: for a
+  /// look that says there how many, in the place of the one.
+  Widget besideMarked(
+    BuildContext context, {
+    required int marked,
+    required Widget task,
+  }) => task;
+
   /// A list of what is done, for a look that tells it apart from what is still
   /// to do.
   Widget settled(Widget list) => list;

@@ -166,8 +166,12 @@ class _PanesState extends State<_Panes> with SingleTickerProviderStateMixin {
                       if (!_beside) return;
                       if (await host.mayLeave() && mounted) host.leaveTask();
                     },
-                    child: OpenedPage(
-                      child: TaskPage(key: ValueKey(id), host: host, id: id),
+                    child: host.kit.besideMarked(
+                      context,
+                      marked: host.c.selecting ? 0 : host.c.selected.length,
+                      task: OpenedPage(
+                        child: TaskPage(key: ValueKey(id), host: host, id: id),
+                      ),
                     ),
                   ),
                 ),

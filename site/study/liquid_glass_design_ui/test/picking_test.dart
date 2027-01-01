@@ -141,8 +141,13 @@ void main() {
 
     await click(names[0]);
     expect(marked(), [0]);
+    final task = find.text(w.stage).hitTestable();
+    expect(task, findsOneWidget);
     await click(names[2], held: LogicalKeyboardKey.shiftLeft);
     expect(marked(), [0, 1, 2]);
+    // The page beside them says how many, in the place of the one that is open.
+    expect(find.text(w.tasksSelected(3)), findsOneWidget);
+    expect(task, findsNothing);
     await click(names[4], held: LogicalKeyboardKey.metaLeft);
     expect(marked(), [0, 1, 2, 4]);
     await click(names[1], held: LogicalKeyboardKey.metaLeft);
@@ -168,6 +173,8 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await wait(tester, 800);
     expect(marked(), [0], reason: 'the one that is open');
+    expect(find.text(w.tasksSelected(3)), findsNothing);
+    expect(task, findsOneWidget);
     await click(names[4], held: LogicalKeyboardKey.shiftLeft);
     expect(marked(), [0, 1, 2, 4]);
     await click(names[1]);
