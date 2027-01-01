@@ -28,6 +28,8 @@
   They were a Mac's signs, ⇧⌘N, everywhere.
 - **A list on a sheet, a wheel and a page that came out of a card run on when the finger rests for a moment before it leaves**, as on an iPhone and as
   every other page did already. They stopped dead there, in a busy browser most of all.
+- **A finger that rests on segments, a switch or a slider's knob for a moment keeps hold of it when it goes on down the page**, as on an iPhone. The
+  page scrolled and nothing was chosen.
 - **F3 and Shift+F3 go to the next and the previous match in a `GlassFindBar`** on Windows and Linux, beside Ctrl+G.
 
 ## 1.7.0
