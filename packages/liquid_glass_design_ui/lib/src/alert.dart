@@ -68,7 +68,7 @@ class GlassAlertAction {
   final bool isDestructiveAction;
 
   /// Whether it puts the question away without doing anything. It stands first in the row, last when the answers are stacked, and Escape
-  /// chooses it. A confirmation dialog leaves it out: a tap beside the dialog does the same.
+  /// chooses it; an alert without one stays for Escape. A confirmation dialog leaves it out: a tap beside the dialog does the same.
   final bool cancel;
 
   /// Whether it is the answer an alert suggests, as Save once a name is typed: filled with the accent, its words white, and Return chooses
@@ -1284,12 +1284,14 @@ class _FieldFirstState extends State<_FieldFirst> {
 ///
 /// The page dims as it comes (white to 204; in the dark to half), and the alert comes with it, larger and settling: from 1.16 times its
 /// size to its own in about .2 s, as Apple's does. Chosen, it fades where it is as the page brightens, in about .15 s. A tap beside
-/// it does nothing; Escape and Android's back choose the answer that [GlassAlertAction.cancel]s, or close it when there is none. Focus
+/// it does nothing. Escape chooses the answer that [GlassAlertAction.cancel]s; where none does it is a question that waits for its answer, and
+/// Escape does nothing, as on a Mac. Android's back chooses that answer too, or closes the alert when there is none. Focus
 /// starts in a field the alert holds, else on no answer, as on an iPhone: Tab reaches the first. A screen reader hears an alert called by
 /// [title].
 ///
 /// It is laid in the [Navigator] of [context], or in the outermost one where that is in a [Navigator] under a tab bar or the like; the future ends
-/// once an answer has been chosen, as the alert starts to go, with that answer's [GlassAlertAction.value].
+/// once an answer has been chosen, as the alert starts to go, with that answer's [GlassAlertAction.value], or null where Android's back closed it
+/// without one.
 ///
 /// [content] lies under the message, such as a field to type a name in. [brightness] is light or dark glass; the platform's when null.
 /// [onDontAskAgainChanged], [dontAskAgainLabel] and [onHelp] are [GlassAlert]'s; help leaves the alert open.
@@ -1321,6 +1323,7 @@ Future<Object?> showGlassAlert(
     context,
     title: title,
     brightness: brightness,
+    escapes: actions.any((a) => a.cancel),
     alert: (close) => GlassAlert(
       title: title,
       message: message,
@@ -1346,6 +1349,7 @@ Future<Object?> showGlassAlert(
   BuildContext context, {
   required String? title,
   required Brightness? brightness,
+  bool escapes = true, // whether Escape closes it
   required Widget Function(VoidCallback close) alert,
 }) {
   final (navigator, look) = navigatorOver(context);
@@ -1362,6 +1366,7 @@ Future<Object?> showGlassAlert(
         TextDirection.rtl => Offset.zero,
       },
       semanticLabel: title,
+      closeOnEscape: escapes,
       // Painted by itself: Flutter's own barrier eases its colour, which the spring already does.
       barrierBuilder: (context, animation) =>
           look(PageDim(animation: animation, brightness: brightness)),

@@ -4,6 +4,8 @@
   second after its row is lit, so that none flashes up as the pointer goes down past it; a click or the arrow opens it at once. Pressed on one row and let
   go on another, that one is chosen; let go beside the menu, it closes. The arrows stop at the first and the last row instead of going round, Page Up and
   Page Down go there, and Escape in a submenu closes all of the menu, not the submenu alone.
+- **Changed: Escape leaves an alert alone when none of its answers is a Cancel**, on every device with keys, as on a Mac. It closed the alert, and
+  `showGlassAlert` ended without an answer. Give the answer that Escape should choose `cancel: true`. Android's back closes such an alert as before.
 
 ## 1.9.0
 
