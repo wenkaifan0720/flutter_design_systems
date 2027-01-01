@@ -940,20 +940,35 @@ mixin _Ranging
     RawWidgetsLocalizations l,
   ) {
     final (first, last) = _points.between((domain.xMin, domain.xMax));
-    return [
-      for (var i = first; i <= last; i++)
-        RawScaleTick(
-          value: i.toDouble(),
-          position: scale.map(i.toDouble()),
-          label: _xText(
-            i.toDouble(),
-            l,
-            axis: RawChartXAxis.band,
-            categories: widget.categories,
-            format: null,
-            gap: 1,
-          ),
-        ),
-    ];
+    return _LazyTicks(last - first + 1, (i) {
+      final value = (first + i).toDouble();
+      return RawScaleTick(
+        value: value,
+        position: scale.map(value),
+        label: _xLabel(value, l),
+      );
+    });
   }
+}
+
+// Writes a tick when it is read: a design shows few of a thousand bars' names.
+class _LazyTicks extends ListBase<RawScaleTick> {
+  _LazyTicks(this._length, this._tickAt);
+
+  final int _length;
+  final RawScaleTick Function(int index) _tickAt;
+
+  @override
+  int get length => _length;
+
+  @override
+  set length(int value) => throw UnsupportedError('the ticks are read only');
+
+  @override
+  RawScaleTick operator [](int index) =>
+      _tickAt(RangeError.checkValidIndex(index, this, null, _length));
+
+  @override
+  void operator []=(int index, RawScaleTick value) =>
+      throw UnsupportedError('the ticks are read only');
 }
