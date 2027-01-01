@@ -72,7 +72,10 @@ class _GlassRowsState extends State<GlassRows>
   ScrollPosition? _list;
   bool _inside = false; // whether that list is on the glass that opened
   _GlassRowState? _keyed; // the row the keyboard is on
-  Timer? _wait;
+  Timer? _wait, _opens;
+  _GlassRowState?
+  _resting; // the one under the finger that opens if it stays there
+  RowsCovered? _covered;
   int? _pointer;
   Offset _from = Offset.zero, _at = Offset.zero;
   bool _marks = false;
@@ -84,6 +87,8 @@ class _GlassRowsState extends State<GlassRows>
     final scope = context.dependOnInheritedWidgetOfExactType<RowsScope>(),
         opened = scope?.opened;
     _label = scope?.label;
+    final covered = context.dependOnInheritedWidgetOfExactType<RowsCovered>();
+    _covered = covered?.covered ?? false ? covered : null;
     if (opened != _opened) {
       _opened?._all.remove(this);
       _opened = opened?.._all.add(this);
@@ -105,6 +110,7 @@ class _GlassRowsState extends State<GlassRows>
     _opened?._all.remove(this);
     _list?.removeListener(_scrolled);
     _wait?.cancel();
+    _opens?.cancel();
     _mark.dispose();
     super.dispose();
   }
@@ -137,6 +143,33 @@ class _GlassRowsState extends State<GlassRows>
     return on != null && _rows.contains(on) && on.widget.onTap != null
         ? on
         : _rowAt(at);
+  }
+
+  // A finger is at [at], or a mouse that is pressed.
+  void _slide(Offset at) {
+    _point(at, 1);
+    final row = _under(at);
+    if (row == _resting) return;
+    _opens?.cancel();
+    _resting = row;
+    if (row?.widget.onRest == null) return;
+    _opens = Timer(_rest, () {
+      if (mounted && row == _resting) row!.widget.onRest?.call();
+    });
+  }
+
+  void _unmark() {
+    _opens?.cancel();
+    _on = _resting = null;
+    _mark.hide();
+  }
+
+  // Whether [at] is on them.
+  bool _holds(Offset at) {
+    final box = context.findRenderObject();
+    return box is RenderBox &&
+        box.hasSize &&
+        (Offset.zero & box.size).contains(box.globalToLocal(at));
   }
 
   void _point(Offset at, double share) {
@@ -172,6 +205,8 @@ class _GlassRowsState extends State<GlassRows>
   }
 
   void _choose(Offset at) {
+    _opens?.cancel();
+    _resting = null;
     final row = _under(at);
     _on = null;
     row == null ? _mark.hide() : _mark.clear();
@@ -184,10 +219,10 @@ class _GlassRowsState extends State<GlassRows>
     _from = _at = event.position;
     _on = _rowAt(_at);
     _marks = event.kind == PointerDeviceKind.mouse && !presentsAsPhone(context);
-    if (_marks) return _point(_at, 1);
+    if (_marks) return _slide(_at);
     _wait = Timer(_rest, () {
       _marks = true;
-      _point(_at, 1);
+      _slide(_at);
     });
   }
 
@@ -208,14 +243,17 @@ class _GlassRowsState extends State<GlassRows>
       _marks = true;
       _wait?.cancel();
     }
-    if (_marks) _point(_at, 1);
+    if (!_marks) return;
+    _covered == null ? _slide(_at) : _opened?.point(_at);
   }
 
   void _up(PointerUpEvent event) {
     if (!mounted || event.pointer != _pointer) return;
     _wait?.cancel();
     _pointer = null;
-    _choose(event.position);
+    _covered == null
+        ? _choose(event.position)
+        : _opened?.choose(event.position);
   }
 
   // A list that scrolls has taken the finger, or follows the keyboard, whose row keeps its mark.
@@ -227,8 +265,8 @@ class _GlassRowsState extends State<GlassRows>
   void _leave() {
     if (!mounted) return;
     _wait?.cancel();
-    _pointer = _on = null;
-    _mark.hide();
+    _pointer = null;
+    _unmark();
   }
 
   @override
@@ -301,7 +339,9 @@ class _RowsIn extends InheritedWidget {
 class GlassRow extends StatefulWidget {
   /// Creates it.
   const GlassRow({super.key, required this.onTap, required this.child})
-    : checked = null;
+    : checked = null,
+      onRest = null,
+      open = false;
 
   /// The same, with what only this package's own parts set.
   @internal
@@ -309,6 +349,8 @@ class GlassRow extends StatefulWidget {
     super.key,
     required this.onTap,
     required this.checked,
+    this.onRest,
+    this.open = false,
     required this.child,
   });
 
@@ -319,6 +361,14 @@ class GlassRow extends StatefulWidget {
   /// of its own.
   @internal
   final bool? checked;
+
+  /// Called once a finger that is down has been on it for .15 s: for a row whose submenu opens beside it.
+  @internal
+  final VoidCallback? onRest;
+
+  /// Whether that submenu is open. The finger that lifts on the row leaves it so.
+  @internal
+  final bool open;
 
   /// What is on it.
   final Widget child;
@@ -387,18 +437,37 @@ class OpenedRows {
   /// Whether there are none.
   bool get isEmpty => _all.isEmpty;
 
-  /// That finger is at [at] on the screen.
+  /// That finger is at [at] on the screen. Rows whose submenu is open take none of it.
   void point(Offset at) {
     for (final rows in _all) {
-      if (!rows._scrolls) rows._point(at, 1);
+      if (rows._covered != null) {
+        rows._unmark();
+      } else if (!rows._scrolls) {
+        rows._slide(at);
+      }
     }
   }
 
-  /// It lets go there.
+  /// It lets go there: on a row, which is chosen, or on rows whose submenu is open, which puts that away. On the row the submenu came out of, or
+  /// beside them all, nothing happens.
   void choose(Offset at) {
-    for (final rows in _all.toList()) {
+    final free = [
+          for (final rows in _all)
+            if (rows._covered == null) rows,
+        ],
+        under = free.any((rows) => rows._holds(at))
+            ? null
+            : _all.where((rows) => rows._holds(at)).lastOrNull,
+        shut = under?._rowAt(at)?.widget.open ?? false
+            ? null
+            : under?._covered?.shut;
+    for (final rows in _all) {
+      if (rows._covered != null) rows._unmark();
+    }
+    for (final rows in free) {
       if (!rows._scrolls) rows._choose(at);
     }
+    shut?.call();
   }
 
   /// Something else has taken it.
@@ -407,6 +476,27 @@ class OpenedRows {
       rows._leave();
     }
   }
+}
+
+/// Tells rows whether they take no finger for now.
+class RowsCovered extends InheritedWidget {
+  /// Creates it.
+  const RowsCovered({
+    super.key,
+    required this.covered,
+    required this.shut,
+    required super.child,
+  });
+
+  /// Whether a submenu of theirs is open, or they are on their way out.
+  final bool covered;
+
+  /// Puts that submenu away; null where there is none.
+  final VoidCallback? shut;
+
+  @override
+  bool updateShouldNotify(RowsCovered old) =>
+      covered != old.covered || shut != old.shut;
 }
 
 /// Tells rows which glass they lie on.

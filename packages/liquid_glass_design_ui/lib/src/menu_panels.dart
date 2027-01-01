@@ -280,17 +280,17 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
       ink: ink,
       child: content,
     );
+    final open = more && subs.elementAtOrNull(depth)?.item == item;
     final row = GlassRow.internal(
       key: more && !heading ? _subRows.putIfAbsent(item, GlobalKey.new) : null,
       onTap: act,
       checked: item.on,
+      // Beside its row a submenu opens for a finger that is still down, which goes on into it; over the menu, as on a phone, once it lifts.
+      onRest: more && wide ? act : null,
+      open: open,
       // On a wider screen the row whose submenu is open stays marked.
       child: more && wide
-          ? _Opened(
-              open: subs.elementAtOrNull(depth)?.item == item,
-              ink: menuInk.at(dark, strong),
-              child: words,
-            )
+          ? _Opened(open: open, ink: menuInk.at(dark, strong), child: words)
           : words,
     );
     if (!more || !wide) return row;
@@ -315,7 +315,14 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
       onTap: under ? () => shutSubs(depth) : null,
       child: AbsorbPointer(
         absorbing: under,
-        child: ExcludeFocus(excluding: under, child: rows),
+        child: ExcludeFocus(
+          excluding: under,
+          child: RowsCovered(
+            covered: depth != subs.length,
+            shut: under ? () => shutSubs(depth) : null,
+            child: rows,
+          ),
+        ),
       ),
     );
   }

@@ -5,6 +5,8 @@
 - **New: `altStep` on `GlassSlider`**: how far an arrow key goes on a Mac while Option is held, such as 1 where the step is 10.
 - **Digits can be typed into the wheels of a time with a finger**, as on an iPhone: a tap on the chosen hour or minute brings a number keyboard, and 845 is 8:45.
   It is in `GlassDateWheel` and in the small glass that a time of `GlassDatePicker` opens.
+- **On an iPad a finger that is still down opens a submenu and goes on into it**, in a menu and in a context menu: held on a row with a submenu for a moment it opens
+  beside the row, and letting go on one of its rows chooses that. It opened only once the finger lifted, and another tap chose.
 
 ## 1.9.0
 
