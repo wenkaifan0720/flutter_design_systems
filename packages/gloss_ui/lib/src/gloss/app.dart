@@ -8,6 +8,7 @@ import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'device.dart';
 import 'display.dart';
 import 'navigation.dart';
 import 'overlays.dart';
@@ -58,6 +59,7 @@ class GlossApp extends StatefulWidget {
     this.darkTheme,
     this.brightness,
     this.density,
+    this.device,
     this.locale,
     this.localizationsDelegates,
     this.localeListResolutionCallback,
@@ -93,6 +95,7 @@ class GlossApp extends StatefulWidget {
     this.darkTheme,
     this.brightness,
     this.density,
+    this.device,
     this.locale,
     this.localizationsDelegates,
     this.localeListResolutionCallback,
@@ -189,6 +192,13 @@ class GlossApp extends StatefulWidget {
 
   /// How tall controls are; see [GlossHost.density].
   final GlossDensity? density;
+
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `GlossDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [GlossTheme] around it.
+  final GlossDevice? device;
 
   /// The app's language, as [WidgetsApp.locale]; null follows the device.
   final Locale? locale;
@@ -335,6 +345,7 @@ class GlossApp extends StatefulWidget {
       ..add(
         EnumProperty<Brightness>('brightness', brightness, defaultValue: null),
       )
+      ..add(EnumProperty<GlossDevice>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<GlossDensity>(
           'density',
@@ -455,6 +466,7 @@ class _GlossAppState extends State<GlossApp> {
       darkTheme: widget.darkTheme,
       brightness: widget.brightness,
       density: widget.density,
+      device: widget.device,
       child: FocusTraversalGroup(policy: _order, child: app),
     );
   }
@@ -538,6 +550,7 @@ class GlossHost extends StatelessWidget {
     this.darkTheme,
     this.brightness,
     this.density,
+    this.device,
     required this.child,
   });
 
@@ -553,6 +566,13 @@ class GlossHost extends StatelessWidget {
   /// How tall controls are, in both modes; null keeps the theme's.
   final GlossDensity? density;
 
+  /// The device that the components are made for, in both themes: a computer, or a
+  /// phone and a tablet. `GlossDevice.adaptive(context)` is the one that the app
+  /// runs on. When null, it is that of the theme.
+  ///
+  /// For a part of a page, set `device` in the theme of the [GlossTheme] around it.
+  final GlossDevice? device;
+
   /// The app.
   final Widget child;
 
@@ -563,7 +583,9 @@ class GlossHost extends StatelessWidget {
         (wanted == Brightness.dark ? darkTheme : theme) ??
         GlossThemeData.jade(wanted);
     final tight = density;
-    final data = tight == null ? chosen : chosen.copyWith(density: tight);
+    final data = tight == null && device == null
+        ? chosen
+        : chosen.copyWith(density: tight, device: device);
     // Light to dark, one palette to another: the app moves to the new theme
     // (at once under Reduce Motion), as MaterialApp's theme does.
     return RawGradientHost(
@@ -619,6 +641,7 @@ class GlossHost extends StatelessWidget {
           defaultValue: null,
         ),
       )
+      ..add(EnumProperty<GlossDevice>('device', device, defaultValue: null))
       ..add(
         DiagnosticsProperty<GlossDensity>(
           'density',

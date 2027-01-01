@@ -1,5 +1,12 @@
 ## 5.14.0
 
+### Added
+
+- `GlossDevice` says which device the components are made for. With `desktop` controls are 40 high and rows of a menu
+  36. With `mobile`, for a phone and a tablet, controls are 48 high and rows of a menu 44. Set `device` on `GlossApp`,
+  on a `GlossHost` or in `GlossThemeData`. Without it the device decides, as before. With `mobile` a mouse gets the
+  room of a finger too, for a till or a screen on a wall. A `density` still sets the sizes whatever the device is.
+
 ## 5.13.0
 
 ### Added
