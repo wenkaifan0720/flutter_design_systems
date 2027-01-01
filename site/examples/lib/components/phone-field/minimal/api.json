@@ -1,0 +1,11 @@
+{
+  "widget": "MinimalPhoneField",
+  "parameters": [
+    "labelText",
+    "value",
+    "initialCountry",
+    "helperText",
+    "errorText",
+    "onChanged"
+  ]
+}
