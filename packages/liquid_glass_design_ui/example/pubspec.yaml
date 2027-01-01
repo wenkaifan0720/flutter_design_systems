@@ -25,28 +25,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: false
-  shaders:
-    - proof_cheap/now_still.frag
-    - proof_cheap/now_bar.frag
-    - proof_cheap/now_glass.frag
-    - proof_cheap/still_dye.frag
-    - proof_cheap/still_shade.frag
-    - proof_cheap/still_fine.frag
-    - proof_cheap/still_all.frag
-    - proof_cheap/bar_dye.frag
-    - proof_cheap/bar_shade.frag
-    - proof_cheap/bar_fine.frag
-    - proof_cheap/bar_bent.frag
-    - proof_cheap/bar_flat.frag
-    - proof_cheap/bar_all.frag
-    - proof_cheap/x_bar_nobent.frag
-    - proof_cheap/x_bar_noloop.frag
-    - proof_cheap/x_bar_noheld.frag
-    - proof_cheap/glass_shade.frag
-    - proof_cheap/glass_fine.frag
-    - proof_cheap/glass_span.frag
-    - proof_cheap/glass_all.frag
-    - proof_cheap/x_glass_nolegible.frag
   assets:
     - assets/meadow.jpg
     - assets/cliffs.jpg

@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/needs.dart';
 import 'package:liquid_glass_design_ui/src/programs.dart';
+import 'package:liquid_glass_design_ui/src/slab.dart' show tintedByGlass;
 import 'package:liquid_glass_design_ui/src/warm_up.dart';
 
 // Started by a double click it draws every shader once, then the page, and writes beside itself how long each took.
@@ -59,6 +60,7 @@ Future<void> main() async {
   GlassPrograms.asked = (p) {
     if (known.add(p)) say('asked ${p.name}');
   };
+  tintedByGlass = env['PROOF_TINT'] == 'glass';
   if (env['PROOF_FIRST'] case final first?) {
     GlassPrograms.first = [
       for (final n in first.split('+')) GlassProgram.values.byName(n),
@@ -183,7 +185,7 @@ class Proof extends StatefulWidget {
 }
 
 class _ProofState extends State<Proof> {
-  final _menu = GlobalKey(), _photo = GlobalKey();
+  final _menu = GlobalKey(), _photo = GlobalKey(), _save = GlobalKey();
   final _scroll = ScrollController();
   final _toggle = GlobalKey();
   bool _sheet = false, _on = true, _popover = false;
@@ -200,6 +202,20 @@ class _ProofState extends State<Proof> {
 
   Future<void> _wait(int ms) =>
       Future<void>.delayed(Duration(milliseconds: ms));
+
+  // A finger that rests on it for [held].
+  Future<void> _press(Offset at, Duration held) async {
+    final binding = GestureBinding.instance, view = View.of(context).viewId;
+    binding.handlePointerEvent(
+      PointerDownEvent(position: at, pointer: 9, viewId: view),
+    );
+    say('down');
+    await Future<void>.delayed(held);
+    binding.handlePointerEvent(
+      PointerUpEvent(position: at, pointer: 9, viewId: view),
+    );
+    say('up');
+  }
 
   void _click(Offset at, {int buttons = kPrimaryButton}) {
     final binding = GestureBinding.instance, view = View.of(context).viewId;
@@ -256,6 +272,8 @@ class _ProofState extends State<Proof> {
         setState(() => _popover = true);
       case 'switch':
         _click(_middle(_toggle));
+      case 'save':
+        await _press(_middle(_save), const Duration(milliseconds: 600));
       case 'context':
         _click(_middle(_photo), buttons: kSecondaryButton);
       case 'bar':
@@ -398,6 +416,7 @@ class _ProofState extends State<Proof> {
                   child: const Text('Clear'),
                 ),
                 GlassButton(
+                  key: _save,
                   onPressed: () {},
                   tint: const Color(0xFF0088FF),
                   child: const Text('Save'),

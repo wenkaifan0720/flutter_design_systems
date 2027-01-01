@@ -17,20 +17,23 @@ enum GlassProgram {
   /// The lens over a chosen place.
   lens(3),
 
-  /// One pane that is touched or tinted, or of a style with optics of its own.
+  /// One pane that is touched, or of a style with optics of its own.
   glass(2),
-
-  /// Panes that flow together.
-  group(2),
 
   /// One pane with a tail.
   tail(2),
+
+  /// Panes that flow together.
+  group(2),
 
   /// What lies on glass that opens or closes.
   words(1),
 
   /// One pane of the standard glass that is neither touched nor tinted.
   still(2),
+
+  /// The same, tinted.
+  tinted(2),
 
   /// The pane of a tab bar at rest with the chosen tab's mark on it.
   bar(3),
@@ -86,13 +89,14 @@ abstract final class GlassPrograms {
   /// Whether [program] is there.
   static bool has(GlassProgram program) => _there.containsKey(program);
 
-  /// The program to draw glass with that has no colour of its own and that nobody touches, or null while there is none. That of a tab bar
-  /// draws the same where it is given no mark.
-  static GlassProgram? get plainGlass => has(.still)
-      ? .still
-      : has(.bar)
-      ? .bar
-      : null;
+  /// The program to draw the standard glass with that nobody touches, [tinted] or not, or null while there is none. That of a tab bar draws
+  /// the same as plain glass where it is given no mark, and that of touched glass the same as tinted glass where it is given no light.
+  static GlassProgram? atRest({required bool tinted}) =>
+      (tinted
+              ? const [GlassProgram.tinted, GlassProgram.glass]
+              : const [GlassProgram.still, GlassProgram.bar])
+          .where(has)
+          .firstOrNull;
 
   /// Whether all that takes these [programs] can be drawn as it will stay. Asks for what is missing.
   static bool meet(Set<GlassProgram> programs) {
