@@ -14,9 +14,14 @@
 
 ### Changed
 
-- With the Windows flavour the navigation pane is 320 wide and its rows stand 40 apart, as in Windows 11. They were 260
+- On Windows the navigation pane is 320 wide and its rows stand 40 apart, as in Windows 11. They were 260
   and 42. `sidebarWidth` of `Fluent2AppShell` sets another width. The icon of the selected row stays as it is; it was
   drawn filled.
+
+### Deprecated
+
+- `Fluent2Flavor` and `flavor` are now `Fluent2Device` and `device`, on `Fluent2App`, `Fluent2Host` and in the theme.
+  `dart fix --apply` renames them. The old names go in 6.0.
 
 ## 5.13.0
 

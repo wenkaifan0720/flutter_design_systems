@@ -1,6 +1,6 @@
 // Fluent 2 as Windows 11 draws it: WinUI 3's theme resources, read from
 // microsoft-ui-xaml (MIT) at 8b908ce2, the values the parts take in
-// the Windows flavour. Not exported.
+// the Windows version. Not exported.
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -14,7 +14,7 @@ import '../theme.dart';
 import 'high_contrast.dart';
 
 /// Whether [t] is the Windows version.
-bool fluent2OnWindows(Fluent2ThemeData t) => t.flavor == Fluent2Flavor.windows;
+bool fluent2OnWindows(Fluent2ThemeData t) => t.device == Fluent2Device.windows;
 
 /// The colours of WinUI, for the Windows version. Each has the name of its
 /// resource there.

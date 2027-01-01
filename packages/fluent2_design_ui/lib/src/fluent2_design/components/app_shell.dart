@@ -366,7 +366,7 @@ class _Fluent2AppShellState extends State<Fluent2AppShell> {
     return Container(
       width:
           widget._sidebarWidth ??
-          Fluent2NavigationDrawer.widthOf(collapsed: false, flavor: t.flavor),
+          Fluent2NavigationDrawer.widthOf(collapsed: false, device: t.device),
       decoration: BoxDecoration(color: t.background),
       // On Windows the pane stands on the ground with no edge of its own:
       // the content layer's hairline parts them.

@@ -33,7 +33,7 @@ Fluent looks a little different on the web and in Windows. The components have t
 
 ```dart
 Fluent2App(
-  flavor: Fluent2Flavor.windows,
+  device: Fluent2Device.windows,
   home: const HomePage(),
 )
 ```
@@ -43,7 +43,7 @@ move or close a window, so take a plugin such as [`window_manager`](https://pub.
 
 ```dart
 Fluent2App(
-  flavor: Fluent2Flavor.windows,
+  device: Fluent2Device.windows,
   builder: (context, pages) => Overlay.wrap(
     child: Column(
       children: [

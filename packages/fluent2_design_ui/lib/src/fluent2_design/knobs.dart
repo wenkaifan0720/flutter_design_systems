@@ -16,12 +16,9 @@ import 'fonts.dart';
 /// yourself still wins.
 ///
 /// ```dart
-/// final theme = Fluent2ThemeData.lapis(
-///   Brightness.light,
-///   Fluent2Flavor.adaptivePlatformFlavor,
-/// );
+/// Fluent2App(device: Fluent2Device.windows, home: const Text('Inbox'))
 /// ```
-enum Fluent2Flavor {
+enum Fluent2Device {
   /// Fluent 2 for the web, as in Fluent UI React.
   web,
 
@@ -29,9 +26,13 @@ enum Fluent2Flavor {
   windows;
 
   /// [windows] on Windows, else [web].
-  static Fluent2Flavor get adaptivePlatformFlavor =>
+  static Fluent2Device get adaptivePlatformFlavor =>
       defaultTargetPlatform == TargetPlatform.windows ? windows : web;
 }
+
+/// The old name of [Fluent2Device].
+@Deprecated('Use Fluent2Device. It goes in 6.0.')
+typedef Fluent2Flavor = Fluent2Device;
 
 /// How compact the controls are, like Material's `VisualDensity`. Each step of
 /// [vertical] changes a control's height by 4, and each step of [horizontal]
@@ -164,7 +165,7 @@ class Fluent2Typeface with Diagnosticable {
 
   /// Segoe UI Variable, the Windows 11 font, which comes with the system and
   /// isn't bundled. Where it is missing, Segoe UI is used, then Fluent2 Text.
-  /// The default with [Fluent2Flavor.windows].
+  /// The default with [Fluent2Device.windows].
   static const Fluent2Typeface windows = _Fluent2WindowsTypeface();
 
   /// The font family.

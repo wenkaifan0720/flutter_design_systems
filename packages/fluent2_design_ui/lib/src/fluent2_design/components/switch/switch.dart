@@ -377,7 +377,7 @@ class _Track extends StatelessWidget {
   }
 }
 
-/// The track in the Windows flavor.
+/// The track on Windows.
 class _WinTrack extends StatelessWidget {
   const _WinTrack({
     required this.thumb,

@@ -30,8 +30,8 @@ final touchFloorGuideline = DesignTapTargetGuideline(
 );
 
 /// Fluent2 Text, the bundled face drawn to Segoe UI's measures, under the
-/// desktop flavour's Segoe UI Variable families, which a test can't load: the
-/// options and presets tests draw that flavour in its stand-in.
+/// Windows version's Segoe UI Variable families, which a test can't load: the
+/// options and presets tests draw that version in its stand-in.
 Future<void> loadDesktopStandInFonts() async {
   for (final family in const [
     'Segoe UI Variable Small',

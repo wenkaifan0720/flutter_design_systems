@@ -67,7 +67,7 @@ class _PaneState extends State<_Pane> {
 Future<void> _pump(
   WidgetTester tester,
   Widget home, {
-  Fluent2Flavor flavor = Fluent2Flavor.windows,
+  Fluent2Device device = Fluent2Device.windows,
   Size size = const Size(1200, 700),
   TextDirection direction = TextDirection.ltr,
 }) async {
@@ -76,7 +76,7 @@ Future<void> _pump(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     Fluent2App(
-      flavor: flavor,
+      device: device,
       brightness: Brightness.light,
       builder: (context, child) =>
           Directionality(textDirection: direction, child: child!),
@@ -314,7 +314,7 @@ void main() {
     });
 
     testWidgets('has the sizes of Fluent on the web', (tester) async {
-      await _pump(tester, const _Pane(selected: 1), flavor: Fluent2Flavor.web);
+      await _pump(tester, const _Pane(selected: 1), device: Fluent2Device.web);
       expect(tester.getSize(find.byType(Fluent2NavigationDrawer)).width, 260);
       final home = tester.getTopLeft(find.text('Home')).dx;
       expect(home, 50);

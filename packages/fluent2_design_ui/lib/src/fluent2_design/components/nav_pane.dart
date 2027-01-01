@@ -97,12 +97,12 @@ class Fluent2NavigationDrawer extends StatelessWidget {
   /// The width: 260, or 320 in the design for Windows, and 48 when [collapsed].
   static double widthOf({
     required bool collapsed,
-    Fluent2Flavor flavor = Fluent2Flavor.web,
+    Fluent2Device device = Fluent2Device.web,
   }) => collapsed
       ? Fluent2ChromeMetrics.paneRail
-      : switch (flavor) {
-          Fluent2Flavor.web => Fluent2ChromeMetrics.paneWidth,
-          Fluent2Flavor.windows => Fluent2WinMetrics.paneWidth,
+      : switch (device) {
+          Fluent2Device.web => Fluent2ChromeMetrics.paneWidth,
+          Fluent2Device.windows => Fluent2WinMetrics.paneWidth,
         };
 
   /// Its style, over [Fluent2ComponentThemes.navigationDrawer], around the whole component; see [Fluent2Styled].
@@ -215,7 +215,7 @@ class Fluent2NavigationDrawer extends StatelessWidget {
       selectedIndex: selected,
       count: fluent2Destinations([...items, ...footer]).length,
       child: SizedBox(
-        width: widthOf(collapsed: collapsed, flavor: t.flavor),
+        width: widthOf(collapsed: collapsed, device: t.device),
         child: ColoredBox(
           color: solid ? t.colors.neutralBackground2 : t.background,
           child: SafeArea(

@@ -1,5 +1,5 @@
-// The Windows flavour's laws: every WinUI token is its XAML value, every
-// metric its resource, the web flavour stays 0.9.1's, and the flavour moves
+// The Windows version's laws: every WinUI token is its XAML value, every
+// metric its resource, the web version stays 0.9.1's, and the version moves
 // only what is its own.
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -181,11 +181,11 @@ void main() {
     expect(Fluent2WinMetrics.fastOutSlowIn, const Cubic(0, 0, 0, 1));
   });
 
-  test('the web flavour is the default and 0.9.1\'s', () {
+  test('the web version is the default and 0.9.1\'s', () {
     for (final p in testPalettes) {
       for (final b in Brightness.values) {
         final web = testTheme(p.id, b);
-        expect(web.flavor, Fluent2Flavor.web);
+        expect(web.device, Fluent2Device.web);
         expect(identical(web, testTheme(p.id, b)), isTrue);
         expect(web.typeface, Fluent2Typeface.look);
         expect(web.shapeScheme, Fluent2ThemeData.defaultShapeScheme);
@@ -196,8 +196,8 @@ void main() {
 
   test('the Windows preset: Mica fallback, Segoe UI Variable, 4 and 8', () {
     for (final b in Brightness.values) {
-      final win = testTheme(testPalettes.first.id, b, Fluent2Flavor.windows);
-      expect(win.flavor, Fluent2Flavor.windows);
+      final win = testTheme(testPalettes.first.id, b, Fluent2Device.windows);
+      expect(win.device, Fluent2Device.windows);
       expect(
         win.background.toARGB32(),
         b == Brightness.dark ? 0xFF202020 : 0xFFF3F3F3,
@@ -223,20 +223,20 @@ void main() {
     }
   });
 
-  test('the flavour moves only its own values, and back', () {
+  test('the version moves only its own values, and back', () {
     final web = testTheme(testPalettes.first.id, Brightness.light);
     expect(
       web
-          .copyWith(flavor: Fluent2Flavor.windows)
-          .copyWith(flavor: Fluent2Flavor.web),
+          .copyWith(device: Fluent2Device.windows)
+          .copyWith(device: Fluent2Device.web),
       web,
     );
     const clear = Color(0x00000000);
     final own = web
         .copyWith(background: clear)
-        .copyWith(flavor: Fluent2Flavor.windows);
+        .copyWith(device: Fluent2Device.windows);
     expect(own.background, clear);
-    final win = web.copyWith(flavor: Fluent2Flavor.windows);
+    final win = web.copyWith(device: Fluent2Device.windows);
     expect(win.copyWith(background: clear).background, clear);
     expect(
       win
@@ -250,20 +250,20 @@ void main() {
     for (final platform in TargetPlatform.values) {
       debugDefaultTargetPlatformOverride = platform;
       expect(
-        Fluent2Flavor.adaptivePlatformFlavor,
+        Fluent2Device.adaptivePlatformFlavor,
         platform == TargetPlatform.windows
-            ? Fluent2Flavor.windows
-            : Fluent2Flavor.web,
+            ? Fluent2Device.windows
+            : Fluent2Device.web,
       );
     }
     debugDefaultTargetPlatformOverride = null;
   });
 
-  testWidgets('Fluent2Host(flavor:) themes what it holds', (tester) async {
+  testWidgets('Fluent2Host(device:) themes what it holds', (tester) async {
     late Fluent2ThemeData theme;
     await tester.pumpWidget(
       Fluent2App(
-        flavor: Fluent2Flavor.windows,
+        device: Fluent2Device.windows,
         home: Builder(
           builder: (context) {
             theme = context.fluent2Theme;
@@ -272,18 +272,56 @@ void main() {
         ),
       ),
     );
-    expect(theme.flavor, Fluent2Flavor.windows);
+    expect(theme.device, Fluent2Device.windows);
     expect(theme.shapeScheme, Fluent2ThemeData.windowsShapeScheme);
   });
 
-  testWidgets('Fluent2Host(flavor:) turns the themes it is given', (
+  // ignore_for_file: deprecated_member_use_from_same_package
+  testWidgets('the old name flavor still sets the device', (tester) async {
+    late Fluent2ThemeData app, part;
+    await tester.pumpWidget(
+      Fluent2App(
+        flavor: Fluent2Flavor.windows,
+        home: Builder(
+          builder: (context) {
+            app = context.fluent2Theme;
+            return Fluent2Host(
+              flavor: Fluent2Flavor.windows,
+              child: Builder(
+                builder: (context) {
+                  part = context.fluent2Theme;
+                  return const SizedBox();
+                },
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    expect(app.device, Fluent2Device.windows);
+    expect(app.flavor, Fluent2Device.windows);
+    expect(part.device, Fluent2Device.windows);
+    expect(
+      Fluent2ThemeData.lapis().copyWith(flavor: Fluent2Flavor.windows).device,
+      Fluent2Device.windows,
+    );
+    expect(
+      Fluent2ThemeData.from(
+        brand: const Color(0xFF107C10),
+        flavor: Fluent2Flavor.windows,
+      ).device,
+      Fluent2Device.windows,
+    );
+  });
+
+  testWidgets('Fluent2Host(device:) turns the themes it is given', (
     tester,
   ) async {
     late Fluent2ThemeData theme;
     final id = testPalettes[1].id;
     await tester.pumpWidget(
       Fluent2App(
-        flavor: Fluent2Flavor.windows,
+        device: Fluent2Device.windows,
         light: testTheme(id, Brightness.light),
         dark: testTheme(id, Brightness.dark),
         home: Builder(
@@ -294,33 +332,33 @@ void main() {
         ),
       ),
     );
-    expect(theme.flavor, Fluent2Flavor.windows);
-    expect(theme, testTheme(id, Brightness.light, Fluent2Flavor.windows));
+    expect(theme.device, Fluent2Device.windows);
+    expect(theme, testTheme(id, Brightness.light, Fluent2Device.windows));
   });
 
   // What the comparison with Microsoft's images moved: read off the drawn
-  // widgets, in both flavours.
+  // widgets, in both versions.
   Future<void> pumpIn(
     WidgetTester tester,
-    Fluent2Flavor flavor,
+    Fluent2Device device,
     Widget child,
   ) => tester.pumpWidget(
     Fluent2App(
-      flavor: flavor,
+      device: device,
       brightness: Brightness.light,
       home: Center(child: child),
     ),
   );
 
-  for (final flavor in Fluent2Flavor.values) {
-    final windows = flavor == Fluent2Flavor.windows;
+  for (final device in Fluent2Device.values) {
+    final windows = device == Fluent2Device.windows;
     testWidgets(
-      'a ${flavor.name} menu row: glyph column ${windows ? 'kept' : 'dropped'}, '
+      'a ${device.name} menu row: glyph column ${windows ? 'kept' : 'dropped'}, '
       'clear at rest ${windows ? 'yes' : 'no'}',
       (tester) async {
         await pumpIn(
           tester,
-          flavor,
+          device,
           Fluent2Menu<String>(
             onSelected: (_) {},
             items: const [
@@ -354,11 +392,11 @@ void main() {
       },
     );
 
-    testWidgets('a ${flavor.name} InfoBar sets its message '
+    testWidgets('a ${device.name} InfoBar sets its message '
         '${windows ? '12' : 'a space'} after its title', (tester) async {
       await pumpIn(
         tester,
-        flavor,
+        device,
         const SizedBox(
           width: 600,
           child: Fluent2MessageBar(title: Text('Title'), body: Text('Body')),
@@ -400,7 +438,7 @@ void main() {
   testWidgets('a Windows mixed check box draws the 8 x 1 dash', (tester) async {
     await pumpIn(
       tester,
-      Fluent2Flavor.windows,
+      Fluent2Device.windows,
       Fluent2Checkbox(
         value: null,
         label: const Text('Mixed'),
@@ -432,15 +470,15 @@ void main() {
         };
       });
 
-  for (final flavor in Fluent2Flavor.values) {
-    final windows = flavor == Fluent2Flavor.windows;
-    testWidgets('a ${flavor.name} list group and stat card '
+  for (final device in Fluent2Device.values) {
+    final windows = device == Fluent2Device.windows;
+    testWidgets('a ${device.name} list group and stat card '
         '${windows ? 'cast no shadow (WinUI cards)' : 'stand on shadows'}', (
       tester,
     ) async {
       await pumpIn(
         tester,
-        flavor,
+        device,
         const SizedBox(
           width: 400,
           child: Column(
@@ -456,13 +494,13 @@ void main() {
       expect(shadowed(tester, find.byType(Fluent2Stat)), !windows);
     });
 
-    testWidgets('a ${flavor.name} chosen list row '
+    testWidgets('a ${device.name} chosen list row '
         '${windows ? 'wears' : 'goes without'} the selection pill', (
       tester,
     ) async {
       await pumpIn(
         tester,
-        flavor,
+        device,
         SizedBox(
           width: 400,
           child: Column(
@@ -497,10 +535,10 @@ void main() {
   for (final brightness in Brightness.values) {
     testWidgets('a Windows card themed apart from its page (${brightness.name} '
         'on the other) lays its fill over its own ground', (tester) async {
-      final theme = testTheme('lapis', brightness, Fluent2Flavor.windows);
+      final theme = testTheme('lapis', brightness, Fluent2Device.windows);
       await tester.pumpWidget(
         Fluent2App(
-          flavor: Fluent2Flavor.windows,
+          device: Fluent2Device.windows,
           brightness: brightness == Brightness.dark
               ? Brightness.light
               : Brightness.dark,

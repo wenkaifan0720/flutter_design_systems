@@ -8,7 +8,7 @@ Future<void> _pump(
   WidgetTester tester,
   Widget bar, {
   Size window = const Size(1000, 600),
-  Fluent2Flavor flavor = Fluent2Flavor.windows,
+  Fluent2Device device = Fluent2Device.windows,
   TextDirection direction = TextDirection.ltr,
   double scale = 1,
 }) async {
@@ -20,7 +20,7 @@ Future<void> _pump(
   addTearDown(tester.platformDispatcher.clearAllTestValues);
   await tester.pumpWidget(
     Fluent2App(
-      flavor: flavor,
+      device: device,
       brightness: Brightness.light,
       home: Directionality(
         textDirection: direction,
@@ -337,7 +337,7 @@ void main() {
     var closed = false;
     await tester.pumpWidget(
       Fluent2App(
-        flavor: Fluent2Flavor.windows,
+        device: Fluent2Device.windows,
         builder: (context, child) => Column(
           children: [
             Fluent2TitleBar(
@@ -375,7 +375,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       Fluent2App(
-        flavor: Fluent2Flavor.windows,
+        device: Fluent2Device.windows,
         builder: (context, child) => Overlay.wrap(
           child: Column(
             children: [

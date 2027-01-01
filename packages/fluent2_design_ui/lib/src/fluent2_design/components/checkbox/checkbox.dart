@@ -192,7 +192,7 @@ class _Indicator extends StatelessWidget {
     });
   }
 
-  /// The box in the Windows flavor.
+  /// The box on Windows.
   Widget _windows(BuildContext context, Fluent2ThemeData t) {
     final w = Fluent2WinColors.of(t);
     final a = Fluent2WinAccent.of(t);
