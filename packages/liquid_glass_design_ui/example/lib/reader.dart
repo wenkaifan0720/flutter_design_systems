@@ -296,6 +296,15 @@ Future<void> main(List<String> words) async {
       _say('SEMANTICS ${SemanticsBinding.instance.semanticsEnabled}');
   SemanticsBinding.instance.addSemanticsEnabledListener(semantics);
   semantics();
+  // How long the app stood still: a reader waits for it.
+  var last = DateTime.now();
+  Timer.periodic(const Duration(milliseconds: 20), (_) {
+    final now = DateTime.now();
+    final still = now.difference(last).inMilliseconds;
+    if (still > 300)
+      _say('${now.millisecondsSinceEpoch} STOOD STILL $still ms');
+    last = now;
+  });
   // What the app is told of VoiceOver, and when.
   bool? runs;
   Timer.periodic(const Duration(milliseconds: 20), (_) {

@@ -90,6 +90,11 @@ class _HiddenTextState extends State<HiddenText> {
   // One view holds what is typed in all of the app's fields.
   static bool _isEditorHidden = false;
 
+  late final _life = AppLifecycleListener(
+    onHide: _lookAgain,
+    onShow: _lookAgain,
+  );
+
   _As _as = _As.itself, _next = _As.itself;
 
   // What the system edits in the place of the text, from the moment VoiceOver
@@ -107,7 +112,8 @@ class _HiddenTextState extends State<HiddenText> {
   @override
   void initState() {
     super.initState();
-    SemanticsBinding.instance.addSemanticsEnabledListener(_semanticsChange);
+    _life;
+    SemanticsBinding.instance.addSemanticsEnabledListener(_lookAgain);
     widget.controller.addListener(_type);
     widget.focusNode.addListener(_takeKeyboard);
     _look();
@@ -131,17 +137,18 @@ class _HiddenTextState extends State<HiddenText> {
 
   @override
   void dispose() {
-    SemanticsBinding.instance.removeSemanticsEnabledListener(_semanticsChange);
+    SemanticsBinding.instance.removeSemanticsEnabledListener(_lookAgain);
     widget.controller.removeListener(_type);
     widget.focusNode.removeListener(_takeKeyboard);
     _trying?.cancel();
     _resting?.cancel();
     _asking?.cancel();
+    _life.dispose();
     _standIn?.dispose();
     super.dispose();
   }
 
-  void _semanticsChange() => setState(_look);
+  void _lookAgain() => setState(_look);
 
   void _look() {
     final mayBeHeard =
@@ -149,7 +156,8 @@ class _HiddenTextState extends State<HiddenText> {
         SemanticsBinding.instance.semanticsEnabled &&
         defaultTargetPlatform == TargetPlatform.macOS &&
         MacReader.system != null;
-    if (!mayBeHeard) {
+    // Nobody reads what is hidden, and as it comes back it is asked at once.
+    if (!mayBeHeard || !SchedulerBinding.instance.framesEnabled) {
       _asking?.cancel();
       _asking = null;
     } else {

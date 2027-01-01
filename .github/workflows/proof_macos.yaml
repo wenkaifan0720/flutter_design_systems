@@ -23,11 +23,11 @@ jobs:
           npm ci --omit=optional --ignore-scripts --no-audit --no-fund
           node_modules/.bin/guidepup setup --ci
           node_modules/.bin/guidepup install voiceover
-      - name: VoiceOver starts
-        timeout-minutes: 3
-        run: |
-          system_profiler SPDisplaysDataType || true
-          node .github/proof/voice.mjs
+      # Before it is ever started here: what the system says then, and behind it.
+      - run: |
+          osascript -l JavaScript -e "ObjC.import('AppKit'); $.NSWorkspace.sharedWorkspace.isVoiceOverEnabled"
+          defaults read com.apple.universalaccess voiceOverOnOffKey || true
+          pgrep -x VoiceOver || echo "not there"
       - name: Flutter 3.47.0
         run: |
           git clone --quiet --depth 1 --branch 3.47.0 https://github.com/flutter/flutter "$RUNNER_TEMP/flutter"
@@ -54,7 +54,7 @@ jobs:
         timeout-minutes: 17
         run: |
           app=$(find packages/liquid_glass_design_ui/example/build/macos/Build/Products/Release -maxdepth 1 -name '*.app')
-          node .github/proof/voice.mjs "$app/Contents/MacOS/$(basename "$app" .app)" read after/plain,after/plain_secret,fields,beside,stands,shown "after=$RUNNER_TEMP/after/build/macos/Build/Products/Release/plain.app/Contents/MacOS/plain"
+          node .github/proof/voice.mjs "$app/Contents/MacOS/$(basename "$app" .app)" read cleared,after/plain,after/plain_secret,after/plain+again,stands,beside "after=$RUNNER_TEMP/after/build/macos/Build/Products/Release/plain.app/Contents/MacOS/plain"
       - name: Should the app have crashed
         if: always()
         run: cp ~/Library/Logs/DiagnosticReports/liquid_glass*.ips read/ 2> /dev/null || true

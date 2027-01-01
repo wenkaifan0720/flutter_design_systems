@@ -58,7 +58,7 @@ const STEPS = {
 };
 const KEYS = { tab: 48, space: 49, enter: 36, escape: 53, left: 123, right: 124, down: 125, up: 126, back: 51, a: 0, z: 6 };
 
-const script = (text) => run('/usr/bin/osascript', ['-e', text], { timeout: 15000 }).then((o) => o.stdout.trim());
+const script = (text, limit = 15000) => run('/usr/bin/osascript', ['-e', text], { timeout: limit }).then((o) => o.stdout.trim());
 const events = (text) => script(`tell application "System Events" to ${text}`);
 
 // VoiceOver tells its last words alone, so they are asked for all the time, and each that differs from the one before is kept.
@@ -116,7 +116,7 @@ for (const kind of [$.kCGEventMouseMoved, $.kCGEventLeftMouseDown, $.kCGEventLef
 // Every element that holds a text one can write, and the one with the keyboard. The value is what any program with the user's leave gets.
 const FIELD = ['AXRole', 'AXSubrole', 'AXDescription', 'AXValue', 'AXProtectedContent', 'AXContainsProtectedContent'];
 const PART = ['AXRole', 'AXDescription', 'AXTitle', 'AXValue', 'AXValueDescription', 'AXSelected', 'AXExpanded', 'AXEnabled'];
-const fieldsOf = (pid, what = FIELD, roles = ['AXText']) => script(`on told(one_)
+const fieldsOf = (pid, what = FIELD, roles = ['AXText'], from = 'app_', limit = 15000) => script(`on told(one_)
   tell application "System Events"
     set line_ to ""
     repeat with what_ in {${what.map((one) => `"${one}"`).join(', ')}}
@@ -146,14 +146,15 @@ on walk(one_, deep_)
   return all_
 end walk
 tell application "System Events" to set app_ to (first process whose unix id is ${pid})
-set all_ to my walk(app_, 0)
+tell application "System Events" to set from_ to ${from}
+set all_ to my walk(from_, 0)
 try
   tell application "System Events" to set on_ to value of attribute "AXFocusedUIElement" of app_
   set all_ to all_ & "with the keys: " & my told(on_)
 on error fault_
   set all_ to all_ & "with the keys: " & fault_
 end try
-return all_`).catch((fault) => `NOT ANSWERED ${fault.message.split('\n').slice(-3).join(' ')}`);
+return all_`, limit).catch((fault) => `NOT ANSWERED ${fault.message.split('\n').slice(-3).join(' ')}`);
 
 const picture = (to) => run('/usr/sbin/screencapture', ['-x', '-t', 'jpg', to], { timeout: 15000 }).catch((e) => console.log('no picture:', e.message));
 
@@ -195,6 +196,7 @@ async function page(app, name, folder) {
     say('> opens');
     await listened(before, 2500, 9000);
     say(`in front: ${await events('get name of first process whose frontmost is true')}`);
+    for (const until = Date.now() + 20000; (await events(`count of windows of (first process whose unix id is ${program.pid})`).catch(() => '0')) === '0' && Date.now() < until; ) await pause(300);
     const [x, y, , high] = (await events(`get {position, size} of window 1 of (first process whose unix id is ${program.pid})`)).split(',').map(Number);
     await picture(path.join(folder, `${name}_1.jpg`));
     for (const step of STEPS[name.split('+')[0]]) {
@@ -267,8 +269,15 @@ async function page(app, name, folder) {
   }
 }
 
-// What the system says itself, asked by another program.
-const runs = () => run('/usr/bin/osascript', ['-l', 'JavaScript', '-e', "ObjC.import('AppKit'); $.NSWorkspace.sharedWorkspace.isVoiceOverEnabled"], { timeout: 15000 }).then((o) => o.stdout.trim(), (fault) => `NOT ANSWERED ${fault.message}`);
+// What the system says itself, asked by another program; whether the program is there; and the setting behind it.
+const runs = async () => {
+  const says = await run('/usr/bin/osascript', ['-l', 'JavaScript', '-e', "ObjC.import('AppKit'); $.NSWorkspace.sharedWorkspace.isVoiceOverEnabled"], { timeout: 15000 }).then((o) => o.stdout.trim(), () => 'NOT ANSWERED');
+  const there = await run('/usr/bin/pgrep', ['-x', 'VoiceOver']).then(() => 'is there', () => 'is not there');
+  const setting = await run('/usr/bin/defaults', ['read', 'com.apple.universalaccess', 'voiceOverOnOffKey']).then((o) => o.stdout.trim(), () => 'none');
+  return `${says}, the program ${there}, the setting ${setting}`;
+};
+// Guidepup quits the program and leaves the setting on; the user's own switch takes it back.
+const switchedOff = () => run('/usr/bin/defaults', ['write', 'com.apple.universalaccess', 'voiceOverOnOffKey', '-bool', 'false']).then(() => 'set to off', (fault) => `NOT SET ${fault.message}`);
 
 // A password while the reader is off and another program has the semantics on, as a window manager does; then the reader begins, with the
 // keyboard in it; and [over] the other way round: the reader ends. No letter of it may be heard.
@@ -280,10 +289,11 @@ async function turned(app, folder, over) {
   const program = spawn(app, [], { env: { ...process.env, READER_PAGE: 'stands', READER_ASK: ask }, stdio: 'ignore' });
   const one = `(first process whose unix id is ${program.pid})`;
   const log = () => (fs.existsSync(ask + '.log') ? fs.readFileSync(ask + '.log', 'utf8') : '');
-  const given = async (when) => say(`${when}: isVoiceOverEnabled ${await runs()}\n    ${(await fieldsOf(program.pid, FIELD, ['AXText', 'AXStaticText'])).trim().replaceAll('\n', '\n    ')}`);
+  const given = async (when) => say(`${when}: isVoiceOverEnabled ${await runs()}\n    ${(await fieldsOf(program.pid, FIELD, ['AXText', 'AXStaticText'], 'window 1 of app_', 60000)).trim().replaceAll('\n', '\n    ')}`);
   const type = async (letters) => { for (const letter of letters) await events(`keystroke "${letter}"`), await pause(350); };
   try {
     for (const until = Date.now() + 40000; !/READY/.test(log()) && Date.now() < until; ) await pause(200);
+    for (const until = Date.now() + 20000; (await events(`count of windows of ${one}`).catch(() => '0')) === '0' && Date.now() < until; ) await pause(300);
     await events(`set frontmost of ${one} to true`);
     await pause(1500);
     if (!over) {
@@ -304,9 +314,10 @@ async function turned(app, folder, over) {
     if (over) {
       asking.kill();
       await voiceOver.stop();
+      say(`ended: ${await runs()}; ${await switchedOff()}`);
     } else {
       await voiceOver.start({ capture: false, restoreUserScreenReader: false });
-      say('started');
+      say(`started: ${await runs()}`);
       listen();
     }
     await pause(over ? 2500 : 9000);

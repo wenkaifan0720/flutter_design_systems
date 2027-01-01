@@ -1,5 +1,6 @@
 // Ordinary text fields and nothing else, built twice: with ui_core as it was published and as it is here. What VoiceOver says of both is laid
 // side by side. The page "plain_secret" has a password at its end.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/semantics.dart';
@@ -17,6 +18,14 @@ void main() {
   void semantics() =>
       say('SEMANTICS ${SemanticsBinding.instance.semanticsEnabled}');
   SemanticsBinding.instance.addSemanticsEnabledListener(semantics);
+  // How long the app stood still: a reader waits for it.
+  var last = DateTime.now();
+  Timer.periodic(const Duration(milliseconds: 20), (_) {
+    final now = DateTime.now();
+    final still = now.difference(last).inMilliseconds;
+    if (still > 300) say('${now.millisecondsSinceEpoch} STOOD STILL $still ms');
+    last = now;
+  });
   WidgetsBinding.instance.addPostFrameCallback((_) {
     semantics();
     say('READY');
