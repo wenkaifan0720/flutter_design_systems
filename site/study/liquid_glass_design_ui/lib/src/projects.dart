@@ -128,15 +128,15 @@ class _ProjectTable extends StatelessWidget {
     final (sign, hue) = _projectSign(context, id);
     final used = c.minutesOn(id), needs = crew.needsIn(id), over = used > plan.budget;
     return [
-      _Named(_Disc(sign, hue.at(context), size: 22), c.projectName(id), end: needs > 0 ? _Count(needs, label: w.waitingForYou(needs)) : null),
+      _Named(_Disc(sign, hue.at(context), size: 24), c.projectName(id), end: needs > 0 ? _Count(needs, label: w.waitingForYou(needs)) : null),
       Text(w.stageName(plan.stage)),
       Text(w.dueDate(plan.end), semanticsLabel: [w.due, w.dueDate(plan.end)].join(w.listSeparator)),
       Align(
         alignment: AlignmentDirectional.centerStart,
         child: GlassAvatarGroup(
-          size: 22,
+          size: 24,
           semanticLabel: [for (final who in plan.members) c.personName(who)].join(w.listSeparator),
-          children: [for (final who in plan.members) _Face(who, size: 22)],
+          children: [for (final who in plan.members) _Face(who, size: 24)],
         ),
       ),
       _Used(
@@ -190,7 +190,7 @@ class _TeamTable extends StatelessWidget {
         key: ValueKey(who),
         onActivate: who == 'maya' ? null : () => host.message(who),
         cells: [
-          _Named(_Face(who, size: 22), c.personName(who)),
+          _Named(_Face(who, size: 24), c.personName(who)),
           // Heard each says what its column's title says.
           Text(c.roleOf(who)),
           Text(now, semanticsLabel: said, overflow: TextOverflow.ellipsis),
@@ -281,12 +281,26 @@ class _InColumnsState extends State<_InColumns> {
           sortAscending: _up,
           columns: [
             for (final (i, title) in widget.titles.indexed)
-              GlassTableColumn(label: Text(title), onSort: widget.rows.every((row) => row.by[i] != null) ? _sort : null),
+              GlassTableColumn(label: _ColumnTitle(title, sorted: i == _by), onSort: widget.rows.every((row) => row.by[i] != null) ? _sort : null),
           ],
           rows: _rows,
         ),
       ),
     ],
+  );
+}
+
+/// What a table's column is called: with a Mac's sizes as large as what stands under it, and told from that by its grey.
+class _ColumnTitle extends StatelessWidget {
+  const _ColumnTitle(this.title, {this.sorted = false});
+
+  final String title;
+  final bool sorted;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    title,
+    style: GlassSizes.isDesktopOf(context) ? TextStyle(fontSize: 13, fontWeight: sorted ? FontWeight.w600 : FontWeight.w500, color: _Ink.secondary.at(context)) : null,
   );
 }
 

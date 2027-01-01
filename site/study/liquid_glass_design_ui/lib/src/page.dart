@@ -91,6 +91,7 @@ class _Floats extends InheritedWidget {
 /// another ([back]) has none of those, so that they go with the page they are on.
 class _Page extends StatefulWidget {
   const _Page({
+    super.key,
     required this.title,
     this.facts,
     this.brief,
@@ -144,6 +145,9 @@ class _Page extends StatefulWidget {
 
   /// How wide a page is at the least whose bar has its switch in the middle, as Calendar's has Day to Year.
   static const switchFrom = 720.0;
+
+  /// The same over the tasks, whose list gets narrow as one of them opens beside it and has to stay in its place.
+  static const tasksFrom = 440.0;
 
   /// Whether the page scrolls its [body]. One that scrolls by itself may take the whole screen ([fills]), and leaves free what [_Room] says.
   final bool scroll, fills;
@@ -204,7 +208,7 @@ class _PageState extends State<_Page> {
     final side = math.max(margin, (room - most) / 2);
     final sides = EdgeInsets.only(left: safe.left + side, right: safe.right + side);
     // With a Mac's sizes the bar holds the page's switch in its middle, and its ends stand over the ends of the page.
-    final desk = GlassSizes.isDesktopOf(context) && frame == _Frame.side, taken = desk && room >= _Page.switchFrom && !largeText(context);
+    final desk = GlassSizes.isDesktopOf(context) && frame == _Frame.side, taken = desk && room >= (page.tasks ? _Page.tasksFrom : _Page.switchFrom) && !largeText(context);
     final bar = GlassNavigationBar.topOf(context) + frame.barHigh;
     // Under the places along the top a page says its name on itself.
     final named = frame == _Frame.strip && first;
@@ -316,6 +320,8 @@ class _PageState extends State<_Page> {
                 ),
               ),
             Positioned(
+              // The same one whatever lies under it: over a list there is a ground which a board has not, and the search keeps the keyboard.
+              key: const ValueKey('bar'),
               top: 0,
               // As far past the page as the window begins before it, so that its middle is the page's.
               left: rtl && !desk ? 0 : -from,
@@ -354,12 +360,15 @@ class _PageState extends State<_Page> {
     return textWidth(context, facts, const TextStyle(fontSize: 12)) <= room - 2 * (16 + 44 + 12) ? facts : brief;
   }
 
-  /// How wide the search over the tasks is in a bar [room] wide: as much as the switch in its middle leaves, between 130 and 220.
+  /// How wide the search over the tasks is in a bar [room] wide: as much as the switch in its middle leaves, between 130 and 220. In a narrow bar
+  /// the switch moves aside for it.
   double _findWide(BuildContext context, double room) {
     final w = context.words;
     final words = [for (final one in Arrangement.values) textWidth(context, w.arrangementName(one), const TextStyle(fontSize: 13, fontWeight: FontWeight.w500))];
     final middle = (words.reduce(math.max) + 24) * words.length + 8;
-    return ((room - 2 * GlassListSection.marginOf(context).left - middle) / 2 - 2 * (_barSign + 12) - 16).clamp(130.0, 220.0);
+    final inner = room - 2 * GlassListSection.marginOf(context).left, signs = 2 * (_barSign + 8);
+    final beside = (inner - middle) / 2 - signs - 24;
+    return beside >= 130 ? math.min(beside, 220) : (inner - textWidth(context, widget.title, _title) - middle - signs - 32).clamp(90.0, 130.0);
   }
 
   Widget _bar(BuildContext context, _Frame frame, StudioText text, {required bool first, required bool aside, required double room}) {
@@ -447,7 +456,10 @@ class _PageState extends State<_Page> {
               ),
             ),
         ],
-        trailing: acts,
+        trailing: !taken
+            ? acts
+            // What the bar is told of the window's sides holds for the bar. The name of a key that comes up under it has the whole page.
+            : [for (final act in acts) MediaQuery(data: MediaQuery.of(context).copyWith(padding: MediaQuery.paddingOf(this.context)), child: act)],
       ),
     );
   }

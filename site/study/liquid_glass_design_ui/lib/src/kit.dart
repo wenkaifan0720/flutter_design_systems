@@ -115,7 +115,10 @@ class _GlassKit extends StudioKit {
   }) => Builder(
     builder: (context) => _SheetBar.maybeOf(context) != null
         ? _NewTask(back: back, create: footer, body: body)
-        : _Page(title: title, back: back, acts: acts, scroll: scroll, fills: body is _TalkFrame, footer: footer, tasks: title == context.words.tasks && back == null, most: whole || title == context.words.tasks ? 1200 : 760, body: body),
+        : _Page(
+            // The board and the list are one page: its search keeps the keyboard from one to the other.
+            key: title == context.words.tasks && back == null ? context.workspace._tasks : null,
+            title: title, back: back, acts: acts, scroll: scroll, fills: body is _TalkFrame, footer: footer, tasks: title == context.words.tasks && back == null, most: whole || title == context.words.tasks ? 1200 : 760, body: body),
   );
 
   /// The tick in a sheet's head is what makes a new task, in every window.

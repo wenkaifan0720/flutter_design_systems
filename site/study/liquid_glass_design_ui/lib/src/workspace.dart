@@ -24,7 +24,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   StudioKit get kit => _GlassKit(desk: GlassSizes.isDesktopOf(context));
 
   /// The page shown, and a phone's bar: under one key each keeps what it is at as the page round it changes.
-  final _pane = GlobalKey(), _foot = GlobalKey();
+  final _pane = GlobalKey(), _foot = GlobalKey(), _tasks = GlobalKey();
   final toaster = GlobalKey<GlassToasterState>();
 
   // What the tour points at on Today.

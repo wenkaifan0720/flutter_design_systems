@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/lens.dart' show LensPane;
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_core/studio.dart';
 import 'package:ui_core/ui_core.dart' show RawBoard;
@@ -443,6 +444,82 @@ void main() {
       }
     }, variant: deviceAt(width));
   }
+
+  // What is chosen in [bar] has its mark run to it from the one before, whatever else changes with the page.
+  Future<void> marksRun(WidgetTester tester, Finder bar, List<String> names) async {
+    final pane = find.descendant(of: bar, matching: find.byType(LensPane));
+    double? mark() => pane.evaluate().isEmpty ? null : tester.getRect(pane.first).left + tester.widget<LensPane>(pane.first).motion.middle;
+    for (final name in names) {
+      final from = mark()!, way = <double?>[];
+      await tester.tap(find.descendant(of: bar, matching: find.text(name)).first);
+      for (var i = 0; i < 50; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        way.add(mark());
+      }
+      await settle(tester);
+      final to = mark()!;
+      expect((to - from).abs(), greaterThan(20), reason: 'to $name');
+      bool between(double? at) => at != null && (at - from) / (to - from) > .15 && (at - from) / (to - from) < .85;
+      expect(way.where(between), isNotEmpty, reason: 'to $name: from $from to $to by $way');
+    }
+  }
+
+  for (final width in [402.0, 834.0]) {
+    testWidgets('the mark of the places runs from one to the next at ${width.round()}, with the timer over them or without', (tester) async {
+      await studio.open(tester, 'page=today', width: width, height: width == 402 ? 874 : 1194);
+      await marksRun(tester, find.byType(GlassTabBar), [for (final place in [Place.tasks, Place.today, Place.time, Place.projects, Place.chats]) w.nameOf(place)]);
+    });
+  }
+
+  testWidgets('the mark of the switch in a Mac\'s bar runs from one view to the next', (tester) async {
+    final bar = find.descendant(of: find.byType(GlassNavigationBar).first, matching: find.byWidgetPredicate((part) => part is GlassSegmentedControl));
+    await studio.open(tester, 'page=project&id=guide', width: 1440, height: 900);
+    await marksRun(tester, bar, [w.tasks, w.files, w.talk]);
+    await studio.open(tester, 'page=tasks', width: 1440, height: 900);
+    await marksRun(tester, bar, [w.arrangementName(Arrangement.list), w.arrangementName(Arrangement.board)]);
+    await studio.open(tester, 'page=time', width: 1440, height: 900);
+    await marksRun(tester, bar, [w.report, w.timesheet]);
+    await studio.open(tester, 'page=projects', width: 1440, height: 900);
+    await marksRun(tester, bar, [w.team, w.projects]);
+  }, variant: deviceAt(1440));
+
+  testWidgets('the search of the tasks keeps what is written and the keyboard as the board becomes a list', (tester) async {
+    await studio.open(tester, 'page=tasks', width: 1440, height: 900);
+    final field = find.descendant(of: find.byType(GlassNavigationBar).first, matching: find.byType(EditableText));
+    await tester.tap(field);
+    await settle(tester);
+    await tester.enterText(field, 'map');
+    await settle(tester);
+    final state = tester.state(field);
+    await press(tester, w.arrangementName(Arrangement.list));
+    expect(tester.state(field), same(state));
+    expect(tester.widget<EditableText>(field).controller.text, 'map');
+  }, variant: deviceAt(1440));
+
+  testWidgets('a key of a Mac\'s bar has its name under it for a mouse that rests on it', (tester) async {
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: const Offset(700, 600));
+    addTearDown(mouse.removePointer);
+    for (final (page, names) in [
+      ('tasks', [w.filters, w.newTask]),
+      ('today', [w.startNew, w.searchOrAsk]),
+      ('project&id=guide', [w.searchOrAsk, w.editProject, w.aboutIt]),
+    ]) {
+      await studio.open(tester, 'page=$page', width: 1440, height: 900);
+      for (final name in names) {
+        final key = tester.getRect(find.byWidgetPredicate((part) => part is GlassTooltip && part.message == name));
+        await mouse.moveTo(key.center);
+        await tester.pump(const Duration(seconds: 2));
+        await settle(tester);
+        // The one in the page's line is the panel's own name.
+        final tip = [for (final said in find.text(name).evaluate()) tester.getRect(find.byElementPredicate((e) => e == said))].firstWhere((at) => at.top > key.center.dy);
+        // It begins at the pointer, or ends near the window's end.
+        expect(tip.left < key.right + 24 && tip.right > key.left - 24, isTrue, reason: '$page: $name at $tip, its key at $key');
+        await mouse.moveTo(const Offset(700, 600));
+        await settle(tester);
+      }
+    }
+  }, variant: deviceAt(1440));
 
   testWidgets('with a Mac\'s sizes nothing shows through a page\'s title as the page scrolls', (tester) async {
     for (final page in ['tasks&layout=list', 'today', 'time', 'project&id=guide']) {

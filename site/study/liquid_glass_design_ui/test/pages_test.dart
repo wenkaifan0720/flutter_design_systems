@@ -14,7 +14,8 @@ void main() => checkPages(
     'the filters': 'a popover points with its tail at the middle of its key',
     'the dots of a chat': 'a Mac\'s menu opens in line with the start of its key',
   },
-  // A project's tasks have the key for a new one in the bar, which its other views have not: the glass there grows round it.
+  // A project's tasks have the key for a new one in the bar, which its other views have not. Over an inspector the search beside it takes its
+  // place a picture late.
   switchesUnless: {
     for (final (sign, what) in [(CupertinoIcons.plus, 'is gone'), (CupertinoIcons.search, 'moves')]) '"${String.fromCharCode(sign.codePoint)}" $what': 'the key for a new task comes and goes',
   },

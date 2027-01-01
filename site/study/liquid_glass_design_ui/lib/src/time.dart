@@ -299,9 +299,9 @@ class _HoursTable extends StatelessWidget {
       child: GlassTable(
         background: false,
         columns: [
-          GlassTableColumn(label: Text(w.name)),
-          for (final project in projects) GlassTableColumn(label: Text(c.projectName(project))),
-          GlassTableColumn(label: Text(w.total)),
+          GlassTableColumn(label: _ColumnTitle(w.name)),
+          for (final project in projects) GlassTableColumn(label: _ColumnTitle(c.projectName(project))),
+          GlassTableColumn(label: _ColumnTitle(w.total)),
         ],
         rows: [
           for (final (who, minutes) in rows)
