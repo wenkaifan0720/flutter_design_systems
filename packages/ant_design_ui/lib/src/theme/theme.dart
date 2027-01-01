@@ -106,7 +106,8 @@ class AntThemeData with Diagnosticable {
   AntThemeData({
     required this.desktop,
     required this.mobile,
-    this.formFactor,
+    AntDevice? device,
+    @Deprecated('Use device. It goes in 2.0.') AntFormFactor? formFactor,
     RawGlyphs? glyphs,
     this.buttonStyle,
     this.inputStyle,
@@ -185,7 +186,15 @@ class AntThemeData with Diagnosticable {
     this.confirmStyle,
     this.valuePickerStyle,
     this.meterStyle,
-  }) : glyphs = glyphs ?? antGlyphs;
+  }) : device = device ?? _deviceOf(formFactor),
+       glyphs = glyphs ?? antGlyphs;
+
+  static AntDevice? _deviceOf(AntFormFactor? formFactor) =>
+      switch (formFactor) {
+        null => null,
+        AntFormFactor.desktop => AntDevice.desktop,
+        AntFormFactor.mobile => AntDevice.mobile,
+      };
 
   /// The light theme.
   ///
@@ -193,9 +202,9 @@ class AntThemeData with Diagnosticable {
   /// [error]. [fontSize] is the size of text, [borderRadius] the corners of a
   /// button and [controlHeight] its height on a desktop.
   ///
-  /// A window narrower than 600 shows the phone's components, a wider one the
-  /// desktop's; set [formFactor] to show only one of them. [density] is for the
-  /// desktop only.
+  /// [device] sets whose components are shown, as [AntApp.device] does; when null,
+  /// a window narrower than 600 shows the phone's and a wider one the desktop's.
+  /// [density] is for a desktop and a tablet.
   factory AntThemeData.light({
     Color primary = AntColors.daybreak,
     Color? success,
@@ -207,7 +216,8 @@ class AntThemeData with Diagnosticable {
     double borderRadius = 6,
     double controlHeight = 32,
     AntDensity density = AntDensity.standard,
-    AntFormFactor? formFactor,
+    AntDevice? device,
+    @Deprecated('Use device. It goes in 2.0.') AntFormFactor? formFactor,
     RawGlyphs? glyphs,
     AntStyle? buttonStyle,
     AntStyle? inputStyle,
@@ -311,7 +321,7 @@ class AntThemeData with Diagnosticable {
       fontSize: fontSize,
       borderRadius: borderRadius,
     ),
-    formFactor: formFactor,
+    device: device ?? _deviceOf(formFactor),
     glyphs: glyphs,
     buttonStyle: buttonStyle,
     inputStyle: inputStyle,
@@ -404,7 +414,8 @@ class AntThemeData with Diagnosticable {
     double borderRadius = 6,
     double controlHeight = 32,
     AntDensity density = AntDensity.standard,
-    AntFormFactor? formFactor,
+    AntDevice? device,
+    @Deprecated('Use device. It goes in 2.0.') AntFormFactor? formFactor,
     RawGlyphs? glyphs,
     AntStyle? buttonStyle,
     AntStyle? inputStyle,
@@ -508,7 +519,7 @@ class AntThemeData with Diagnosticable {
       fontSize: fontSize,
       borderRadius: borderRadius,
     ),
-    formFactor: formFactor,
+    device: device ?? _deviceOf(formFactor),
     glyphs: glyphs,
     buttonStyle: buttonStyle,
     inputStyle: inputStyle,
@@ -658,15 +669,26 @@ class AntThemeData with Diagnosticable {
     );
   }
 
-  /// The colours, text styles, sizes and corners on a desktop.
+  /// The colours, text styles, sizes and corners on a desktop. A tablet has the
+  /// same, and its controls are a step larger.
   final AntTokens desktop;
 
   /// The colours, text styles, sizes and corners on a phone.
   final AntTokens mobile;
 
-  /// Whether the components for a desktop or a phone are shown; when null, by
-  /// the width of the window.
-  final AntFormFactor? formFactor;
+  /// The device whose components are shown; when null, by the width of the
+  /// window: a phone's below 600, else a desktop's.
+  ///
+  /// The theme that [AntTheme.of] returns always has one.
+  final AntDevice? device;
+
+  /// The old name of [device], for a desktop or a phone alone.
+  @Deprecated('Use device. It goes in 2.0.')
+  AntFormFactor? get formFactor => switch (device) {
+    null => null,
+    AntDevice.desktop || AntDevice.tablet => AntFormFactor.desktop,
+    AntDevice.mobile => AntFormFactor.mobile,
+  };
 
   /// The icons of the components, such as the one to close.
   final RawGlyphs glyphs;
@@ -906,11 +928,15 @@ class AntThemeData with Diagnosticable {
 
   /// Whether the phone's components are shown. Correct in the theme that
   /// [AntTheme.of] returns.
-  bool get isMobile => formFactor == AntFormFactor.mobile;
+  bool get isMobile => device == AntDevice.mobile;
 
   /// The colours, text styles, sizes and corners of the components that are
   /// shown.
-  AntTokens get tokens => isMobile ? mobile : desktop;
+  late final AntTokens tokens = switch (device) {
+    AntDevice.mobile => mobile,
+    AntDevice.tablet => desktop.copyWith(metrics: desktop.metrics.forTablet),
+    AntDevice.desktop || null => desktop,
+  };
 
   /// The colours.
   AntColors get colors => tokens.colors;
@@ -928,6 +954,7 @@ class AntThemeData with Diagnosticable {
   bool get isDark => colors.isDark;
 
   /// This theme with the components of [formFactor].
+  @Deprecated('Use copyWith(device: …). It goes in 2.0.')
   AntThemeData at(AntFormFactor formFactor) =>
       formFactor == this.formFactor ? this : copyWith(formFactor: formFactor);
 
@@ -935,7 +962,8 @@ class AntThemeData with Diagnosticable {
   AntThemeData copyWith({
     AntTokens? desktop,
     AntTokens? mobile,
-    AntFormFactor? formFactor,
+    AntDevice? device,
+    @Deprecated('Use device. It goes in 2.0.') AntFormFactor? formFactor,
     RawGlyphs? glyphs,
     AntStyle? buttonStyle,
     AntStyle? inputStyle,
@@ -1017,7 +1045,7 @@ class AntThemeData with Diagnosticable {
   }) => AntThemeData(
     desktop: desktop ?? this.desktop,
     mobile: mobile ?? this.mobile,
-    formFactor: formFactor ?? this.formFactor,
+    device: device ?? _deviceOf(formFactor) ?? this.device,
     glyphs: glyphs ?? this.glyphs,
     buttonStyle: buttonStyle ?? this.buttonStyle,
     inputStyle: inputStyle ?? this.inputStyle,
@@ -1110,7 +1138,7 @@ class AntThemeData with Diagnosticable {
   List<Object?> get _all => [
     desktop,
     mobile,
-    formFactor,
+    device,
     glyphs,
     buttonStyle,
     inputStyle,
@@ -1205,13 +1233,7 @@ class AntThemeData with Diagnosticable {
     properties
       ..add(DiagnosticsProperty<AntTokens>('desktop', desktop))
       ..add(DiagnosticsProperty<AntTokens>('mobile', mobile))
-      ..add(
-        EnumProperty<AntFormFactor>(
-          'formFactor',
-          formFactor,
-          defaultValue: null,
-        ),
-      );
+      ..add(EnumProperty<AntDevice>('device', device, defaultValue: null));
   }
 }
 
@@ -1239,7 +1261,7 @@ class AntTheme extends StatelessWidget {
   static const RawTapTargets tapTargets = RawTapTargets.fallback;
 
   static final AntThemeData _fallback = AntThemeData.light(
-    formFactor: AntFormFactor.desktop,
+    device: AntDevice.desktop,
   );
 
   /// The theme above [context]; without one, the light theme for a desktop.
@@ -1253,11 +1275,16 @@ class AntTheme extends StatelessWidget {
   static Widget glyph(BuildContext context, RawGlyph glyph) =>
       of(context).glyphs.build(context, glyph);
 
+  static AntDevice _byWidth(BuildContext context) =>
+      MediaQuery.sizeOf(context).width < 600
+      ? AntDevice.mobile
+      : AntDevice.desktop;
+
   @override
   Widget build(BuildContext context) {
     final data = antResolve(
       this.data,
-      formFactor: this.data.formFactor ?? AntFormFactor.of(context),
+      device: this.data.device ?? _byWidth(context),
       platform: RawPlatformScope.of(context),
       strong: MediaQuery.maybeHighContrastOf(context) ?? false,
     );

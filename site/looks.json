@@ -122,7 +122,7 @@
     "settings": {
       "primary": "the main colour: one of Ant Design’s hues, such as AntHue.purple.color, or your own. Its ten steps are worked out from it. Blue by default.",
       "density": "how close things stand on a computer. AntDensity.compact is Ant Design’s own compact look.",
-      "formFactor": "whether the parts are the computer’s or the phone’s. Without it the width of the window decides, at 600.",
+      "device": "whether the parts are those for a computer, a tablet or a phone. AntDevice.adaptive(context) asks the device; without it the width of the window decides, at 600.",
       "borderRadius": "the corner of a button, 6 by default. The other corners follow.",
       "controlHeight": "the height of a button, 32 by default. The other sizes follow.",
       "fontSize": "the size of words, 14 by default. The headings follow.",

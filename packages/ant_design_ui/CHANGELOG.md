@@ -1,3 +1,23 @@
+## 1.8.0
+
+### Added
+
+- `AntDevice` says which components an app has: `desktop`, `tablet` or `mobile`. Set `device` on `AntApp`, on an
+  `AntHost` or in `AntThemeData`. `AntDevice.adaptive(context)` asks the device, so that a narrow window on a computer
+  keeps the computer's components and a phone held sideways the phone's. Without it nothing changes: under 600 wide they
+  are the phone's.
+- `AntDevice.tablet` has Ant Design's components in its large size, for a finger: controls 40 high, and words of 16 in
+  fields and buttons.
+
+### Changed
+
+- `AntFormFactor`, `formFactor` and `AntThemeData.at` are deprecated for `AntDevice` and `device`. They go in 2.0.
+
+### Fixed
+
+- An `AntLayout` with the phone's components in a window 600 wide or more shows its `sider` and its `header` if it has
+  no `navBar` and no `tabBar`. It showed neither.
+
 ## 1.7.0
 
 ### Added

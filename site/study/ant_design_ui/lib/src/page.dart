@@ -49,7 +49,25 @@ class _Page extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (phone) ?bar,
-                if (phone && under != null) _InCard(child: under!),
+                if (phone && under != null)
+                  _InCard(
+                    child: context.look.isMobile
+                        ? under!
+                        // In a narrow window on a computer the views keep no
+                        // room at their sides of their own.
+                        : DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: colors.container,
+                              border: Border(
+                                bottom: BorderSide(color: colors.border),
+                              ),
+                            ),
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(horizontal: side),
+                              child: under,
+                            ),
+                          ),
+                  ),
                 if (!scroll && head != null)
                   Padding(
                     padding: margins.copyWith(top: side),

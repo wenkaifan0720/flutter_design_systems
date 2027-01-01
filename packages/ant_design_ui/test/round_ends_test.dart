@@ -6,7 +6,7 @@ import 'package:ui_core_test/round_ends.dart';
 void _tap() {}
 
 Widget _app(double? most, Widget home) {
-  final theme = AntThemeData.light(formFactor: AntFormFactor.desktop);
+  final theme = AntThemeData.light(device: AntDevice.desktop);
   final corners = AntCorners(xs: 0, sm: 0, base: 0, lg: 0, fullMaxRadius: most);
   return AntApp(
     key: UniqueKey(),

@@ -51,9 +51,9 @@ void main() {
   });
 
   testWidgets('an app can fix one of the two sets', (tester) async {
-    final phone = AntThemeData.light(formFactor: AntFormFactor.mobile);
+    final phone = AntThemeData.light(device: AntDevice.mobile);
     expect((await _themeAt(tester, 1200, theme: phone)).isMobile, isTrue);
-    final wide = AntThemeData.light(formFactor: AntFormFactor.desktop);
+    final wide = AntThemeData.light(device: AntDevice.desktop);
     expect((await _themeAt(tester, 390, theme: wide)).isMobile, isFalse);
   });
 
@@ -71,12 +71,12 @@ void main() {
       return tester.getSize(find.byType(AntSurface).first).height;
     }
 
-    final wide = AntThemeData.light(formFactor: AntFormFactor.desktop);
+    final wide = AntThemeData.light(device: AntDevice.desktop);
     expect(await high(wide), 32);
     expect(await high(wide, AntSize.small), 24);
     expect(await high(wide, AntSize.large), 40);
     final compact = AntThemeData.light(
-      formFactor: AntFormFactor.desktop,
+      device: AntDevice.desktop,
       density: AntDensity.compact,
     );
     expect(await high(compact), 28);

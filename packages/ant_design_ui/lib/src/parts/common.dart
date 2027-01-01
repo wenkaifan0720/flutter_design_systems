@@ -23,15 +23,22 @@ class AntPart {
     List<AntStyle?> layers,
     Set<WidgetState> states, {
     AntSize size = AntSize.middle,
-  }) : this._(AntTheme.of(context), context, layers, states, size);
+    bool control = true,
+  }) : this._(AntTheme.of(context), context, layers, states, size, control);
 
   AntPart._(
     this.theme,
     this.context,
     List<AntStyle?> layers,
     Set<WidgetState> given,
-    this.size,
-  ) : // A phone's parts know no pointer over them.
+    this.asked,
+    this.isControl,
+  ) : size = theme.device != AntDevice.tablet || !isControl
+          ? asked
+          : asked == AntSize.small
+          ? AntSize.middle
+          : AntSize.large,
+      // A phone's parts know no pointer over them.
       states = theme.isMobile && given.contains(WidgetState.hovered)
           ? given.difference(const {WidgetState.hovered})
           : given,
@@ -44,8 +51,14 @@ class AntPart {
   /// The current states.
   final Set<WidgetState> states;
 
-  /// The size.
+  /// The size it was given.
+  final AntSize asked;
+
+  /// The size it is drawn in: a control is a step larger on a tablet.
   final AntSize size;
+
+  /// Whether it is a control, which a finger needs larger.
+  final bool isControl;
 
   /// The theme.
   final AntThemeData theme;
@@ -64,6 +77,10 @@ class AntPart {
 
   /// The heights and spaces.
   AntMetrics get metrics => theme.metrics;
+
+  /// Those of what nobody presses, on a tablet as large as on a desktop.
+  AntMetrics get still =>
+      isMobile ? theme.mobile.metrics : theme.desktop.metrics;
 
   /// The corners of the theme.
   AntCorners get corners => theme.corners;
@@ -90,7 +107,7 @@ class AntPart {
   bool get isSelected => states.contains(WidgetState.selected);
 
   /// The height of a control of this size.
-  double get height => metrics.height(size);
+  double get height => (isControl ? metrics : still).height(asked);
 
   /// The radius of a control of this size.
   double get radius => corners.of(size);

@@ -6,8 +6,8 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `AntApp`: The app itself: theme, dark theme, page motion, messages. AntApp.router takes a router. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 20 more.
-- `AntHost`: Round every page of an app that stands on another app widget. Needs `child`. Takes `theme`, `darkTheme`, `brightness`, `scrollBehavior`.
+- `AntApp`: The app itself: theme, dark theme, page motion, messages. AntApp.router takes a router. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 21 more.
+- `AntHost`: Round every page of an app that stands on another app widget. Needs `child`. Takes `theme`, `darkTheme`, `device`, `brightness`, `scrollBehavior`.
 - `AntPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `maintainState`, `fullscreenDialog`, `allowSnapshotting`, `requestFocus`.
 - `AntPage`: A page in a router's list of pages. Needs `child`. Takes `maintainState`, `fullscreenDialog`, `allowSnapshotting`, `canPop`, `onPopInvoked`, `name`, `arguments`.
 - `AntMenu`: The app's places in an AntSider, or along the top. Needs `items`, `value`, `onChanged`. Takes `mode`, `collapsed`, `dark`, `initiallyOpen`.

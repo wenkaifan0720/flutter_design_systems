@@ -135,7 +135,7 @@ class AntTooltip extends StatelessWidget {
             constraints: BoxConstraints(
               maxWidth: 250,
               minWidth: 28,
-              minHeight: part.metrics.controlHeight,
+              minHeight: part.still.controlHeight,
             ),
             child: Padding(
               padding: part.padding(
@@ -194,7 +194,7 @@ Widget antBubble(BuildContext context, Widget child) {
       child: Container(
         constraints: BoxConstraints(
           minWidth: 28,
-          minHeight: part.metrics.controlHeight,
+          minHeight: part.still.controlHeight,
         ),
         padding: EdgeInsets.symmetric(
           horizontal: part.metrics.xs,

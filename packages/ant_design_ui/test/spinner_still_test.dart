@@ -19,7 +19,7 @@ void main() {
     await show(
       tester,
       const AntSpin(size: AntSize.large),
-      theme: AntThemeData.light(formFactor: AntFormFactor.mobile),
+      theme: AntThemeData.light(device: AntDevice.mobile),
     );
     // It stands: nothing is left to draw.
     expect(tester.binding.hasScheduledFrame, isFalse);

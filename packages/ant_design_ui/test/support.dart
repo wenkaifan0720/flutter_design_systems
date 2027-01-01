@@ -92,12 +92,12 @@ Future<Color> pixel(WidgetTester tester, Offset place) async {
 /// overflows and none throws.
 void buildsEverywhere(Map<String, Widget Function()> parts) {
   for (final MapEntry(key: name, value: build) in parts.entries) {
-    for (final form in AntFormFactor.values) {
+    for (final form in AntDevice.values) {
       testWidgets('$name builds everywhere, ${form.name}', (tester) async {
         for (final theme in [
-          AntThemeData.light(formFactor: form),
-          AntThemeData.dark(formFactor: form),
-          AntThemeData.light(formFactor: form, density: AntDensity.compact),
+          AntThemeData.light(device: form),
+          AntThemeData.dark(device: form),
+          AntThemeData.light(device: form, density: AntDensity.compact),
         ]) {
           await show(tester, build(), theme: theme, settle: false);
           await tester.pump(const Duration(milliseconds: 400));
@@ -108,7 +108,7 @@ void buildsEverywhere(Map<String, Widget Function()> parts) {
             await show(
               tester,
               build(),
-              theme: AntThemeData.light(formFactor: form),
+              theme: AntThemeData.light(device: form),
               scale: scale,
               width: width,
               direction: direction,

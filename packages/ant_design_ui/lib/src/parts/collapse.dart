@@ -126,7 +126,7 @@ class AntCollapse<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final layers = [style, AntTheme.of(context).collapseStyle];
-    final part = AntPart(context, layers, const {}, size: size);
+    final part = AntPart(context, layers, const {}, size: size, control: false);
     final c = part.colors;
     final phone = part.isMobile;
     final edge = part.rimOr(c.border);
@@ -203,7 +203,7 @@ class AntCollapse<T> extends StatelessWidget {
     final c = part.colors;
     final m = part.metrics;
     final phone = part.isMobile;
-    final body = switch (size) {
+    final body = switch (part.size) {
       _ when phone => const EdgeInsets.all(12),
       AntSize.small => EdgeInsets.all(m.sm),
       AntSize.middle => EdgeInsets.fromLTRB(
@@ -250,7 +250,7 @@ class AntCollapse<T> extends StatelessWidget {
           onPressed: details.toggle,
           mouseCursor: AntPart.cursor(layers, enabled: details.toggle != null),
           builder: (context, states, _) => _title(
-            AntPart(context, layers, states, size: size),
+            AntPart(context, layers, states, size: size, control: false),
             panel,
             details,
           ),
@@ -369,7 +369,7 @@ class AntCollapse<T> extends StatelessWidget {
           padding: part.padding(
             phone
                 ? const EdgeInsets.all(12)
-                : switch (size) {
+                : switch (part.size) {
                     AntSize.small => EdgeInsets.symmetric(
                       horizontal: m.sm,
                       vertical: m.xs,
