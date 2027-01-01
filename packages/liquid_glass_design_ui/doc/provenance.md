@@ -1356,6 +1356,7 @@ Where ours knowingly differs from Apple's.
   at twice the text size.
 - An app on macOS that was opened behind another one, and has never been in use, keeps its colours: Flutter tells it nothing of its window until that
   changes for the first time (`WidgetsBinding.lifecycleState` is null; 3.47.0, macOS 27.3). Apple's is grey from the start.
+- A button of glass in the accent or another colour keeps it in a Mac's window that isn't in use. Only Apple's buttons without glass were measured there.
 - Under a panel of the system's, as the one that opens a file, a Mac's window goes grey while its app is still in use. Flutter's documentation speaks
   of the app alone, so ours should keep its colours there; not tried.
 - No clear style for a whole page. Clear glass under a part's words hardly show over black in the light in our tests, and in the dark a white page has to be darkened to a grey for them, so `GlassKind.clear` stays a choice for single panes, as on Apple's platforms, where the Clear look dims what lies behind it.
