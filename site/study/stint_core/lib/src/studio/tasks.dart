@@ -461,14 +461,24 @@ Task? taskAt(BuildContext board, Offset at) {
 }
 
 /// The open tasks by when they are due.
-class _ListPage extends StatelessWidget {
+class _ListPage extends StatefulWidget {
   const _ListPage(this.host, {required this.wide});
 
   final StudioHost host;
   final bool wide;
 
   @override
+  State<_ListPage> createState() => _ListPageState();
+}
+
+class _ListPageState extends State<_ListPage> {
+  /// Each task's row is the same one, with its focus, as others come and go
+  /// before it, whatever a look puts round its rows.
+  final _rows = <String, GlobalKey>{};
+
+  @override
   Widget build(BuildContext context) {
+    final host = widget.host, wide = widget.wide;
     final kit = context.kit, c = host.c, w = host.w;
     final rows = c.visible;
     final narrowed = c.filters.narrows && c.data.tasks.isNotEmpty;
@@ -536,7 +546,19 @@ class _ListPage extends StatelessWidget {
                           context,
                           title: due?.name(w),
                           aside: due == null ? null : w.number(tasks.length),
-                          rows: [for (final task in tasks) TaskRow(host, task)],
+                          rows: [
+                            for (final task in tasks)
+                              // A kit may give what it puts round a row the
+                              // row's own key: the one to keep stands inside.
+                              KeyedSubtree(
+                                key: ValueKey(task.id),
+                                child: TaskRow(
+                                  key: _rows[task.id] ??= GlobalKey(),
+                                  host,
+                                  task,
+                                ),
+                              ),
+                          ],
                         ),
                       ),
                   ],

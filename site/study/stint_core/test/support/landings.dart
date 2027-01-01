@@ -201,6 +201,29 @@ void checkLandings(StudioTester studio) {
     await landed(tester, Place.today, 'a tab');
   });
 
+  testWidgets('the keyboard stays on its task as agents finish others', (
+    tester,
+  ) async {
+    await mouseOn(tester, 1440);
+    await studio.open(
+      tester,
+      'page=tasks&layout=list&status=done',
+      width: 1440,
+      height: 1200,
+    );
+    FocusNode? row() =>
+        nodeAt(control(starting('Return the sample boards')).evaluate().last);
+    final node = row()!..requestFocus();
+    await tester.pump();
+    expect(words(tester), isNot(contains('Add up November')));
+    // The sum is done after 24 seconds, and comes over the others.
+    await letWork(tester);
+    await letWork(tester);
+    expect(words(tester), contains('Add up November'));
+    expect(focus(), node, reason: at());
+    expect(row(), node);
+  }, variant: deviceAt(1440));
+
   testWidgets('a new chat keeps the keyboard, and the tour gives it to Today', (
     tester,
   ) async {
