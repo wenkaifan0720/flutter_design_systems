@@ -102,6 +102,7 @@ class ClayMenu extends StatelessWidget {
         dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
         stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
       ),
+      closeMotion: clayListCloses(context),
       arrowKeyNavigation: true,
       semanticLabel: semanticLabel,
       placement: RawPopoverPlacement(
@@ -217,6 +218,7 @@ class ClayContextMenu extends StatelessWidget {
         dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
         stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
       ),
+      closeMotion: clayListCloses(context),
       semanticLabel: semanticLabel,
       menuChildren: [
         for (final item in items)
@@ -355,6 +357,7 @@ class ClayPopover extends StatelessWidget {
       dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
       stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
     ),
+    closeMotion: clayListCloses(context),
     semanticLabel: semanticLabel,
     placement: RawPopoverPlacement(
       side: side,
@@ -431,6 +434,7 @@ class ClayHoverCard extends StatelessWidget {
       dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
       stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
     ),
+    closeMotion: clayListCloses(context),
     controller: controller,
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,

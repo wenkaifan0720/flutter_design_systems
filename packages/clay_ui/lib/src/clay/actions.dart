@@ -692,6 +692,7 @@ class ClaySplitButton extends StatelessWidget {
               dampingRatio: theme.motion.panelSpring.dampingRatio,
               stiffness: theme.motion.panelSpring.stiffness,
             ),
+            closeMotion: clayListCloses(context),
             label: clayTextOf(label) ?? '',
             onPressed: onPressed,
             actions: actions,

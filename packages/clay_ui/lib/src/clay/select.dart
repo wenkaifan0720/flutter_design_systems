@@ -245,6 +245,7 @@ class ClaySelect<T> extends StatelessWidget {
                   .dampingRatio,
               stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
             ),
+            closeMotion: clayListCloses(context),
             arrowKeyNavigation: true,
             semanticLabel: labelText ?? clayTextOf(label),
             placement: const RawPopoverPlacement(

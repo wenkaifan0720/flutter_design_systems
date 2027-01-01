@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- A list, a menu, a popover or a calendar is gone as soon as it has shrunk. It stood there small for a moment and then
+  vanished, so that it seemed stuck.
 - The list of a `ClayMentions` opens and closes with a movement, as that of a `ClaySelect` does. It was there and gone
   at once.
 - Escape while you drag a dial, a colour or the divider between two panes puts it back where the drag began. In a dialog it closed the
