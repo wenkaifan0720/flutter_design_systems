@@ -326,6 +326,7 @@ class _Fluent2MenuState<T> extends State<Fluent2Menu<T>> {
                                 itemBuilder: rows.row,
                                 dividerBuilder: rows.line,
                                 surfaceBuilder: rows.panel,
+                                submenuDelay: rows.submenuDelay(context),
                               )
                             else
                               _MenuRow<T>(
