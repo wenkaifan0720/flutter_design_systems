@@ -1008,6 +1008,19 @@ final Map<String, DocExample> _examples = {
     RawFilterOperator.before,
     RawFilterDate.weekday(DateTime.friday),
   ),
+  'RawFilterRows': (context) {
+    final details = RawFilterSelectDetails(
+      semanticLabel: 'Field',
+      labels: const ['Title', 'Due date'],
+      selected: null,
+      onSelected: (index) {},
+    );
+    return RawFilterRows(
+      semanticLabel: details.semanticLabel,
+      rows: details.rows,
+      rowBuilder: (context, row, states) => Text(row.label),
+    );
+  },
   'RawFilterWords': (context) {
     const fields = [RawFilterField<Task>.text('title', label: 'Title')];
     final filter = RawFilterGroup.fromJson('["title","empty"]', fields);
@@ -1453,6 +1466,16 @@ final Map<String, DocExample> _examples = {
         widthFactor: details.fraction ?? 0.3,
         child: const ColoredBox(color: Color(0xFF2563EB)),
       ),
+    ),
+  ),
+  'RawValueSemantics': (context) => const RawValueSemantics(
+    container: true,
+    label: 'Storage',
+    value: '70%',
+    child: SizedBox(
+      width: 80,
+      height: 4,
+      child: ColoredBox(color: Color(0xFF2563EB)),
     ),
   ),
   'RawProgressSemantics': (context) => const RawProgressSemantics(

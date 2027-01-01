@@ -10,6 +10,11 @@
 - On a tablet and a computer the calendar of a `LedgerDateField` and a `LedgerDateRangeField` opens under the field, and
   a press on a day takes it. It opened in a dialog with a button for it. On a phone it still opens in a sheet.
 
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `LedgerBreadcrumb`, `LedgerSettingRow`, `LedgerStepper`, `LedgerSparkline` and
+  `LedgerWeekStrip` after the name, such as "Guests, 2". It read the name alone.
+
 ## 5.13.0
 
 ### Added

@@ -3,8 +3,10 @@
   "group": "Inputs",
   "title": "Time range picker",
   "opens": "click",
+  "opensNotIn": ["carbon", "material_expressive", "spectrum"],
+  "scrollsIn": ["ant", "fluent2"],
   "opener": "hours",
-  "previewHeight": 420,
+  "previewHeight": 540,
   "phonePreviewHeight": 680,
   "examples": {
     "set-opening-hours": "Set opening hours"

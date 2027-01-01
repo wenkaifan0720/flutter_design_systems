@@ -18,6 +18,7 @@ value that is dragged or changed with the keyboard.
 | A button that says whether what it opens is open | `RawOpener` | (none) |
 | A menu in a route of your own, for a screen reader in a browser | `RawMenuSemantics` | (none) |
 | The name of a dialog or a sheet of your own, for a screen reader | `RawPageSemantics` | (none) |
+| The name and the value of a widget that is no control, such as a ring or a chart | `RawValueSemantics` | `Semantics.value` |
 | Command palette | `RawCommandPalette`, `showRawCommandPalette` | |
 | Data table | `RawDataTable`, `RawDataTableController` | `DataTable` |
 | Disclosure and accordion | `RawDisclosure`, `RawAccordion` | `ExpansionTile`, `ExpansionPanelList` |

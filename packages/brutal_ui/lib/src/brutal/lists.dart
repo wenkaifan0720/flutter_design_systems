@@ -540,7 +540,7 @@ class BrutalListTile extends StatelessWidget {
     }
 
     if (onTap == null) {
-      return Semantics(
+      return RawValueSemantics(
         container: true,
         selected: selected ? true : null,
         label: semanticLabel,

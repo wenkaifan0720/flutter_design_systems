@@ -877,7 +877,7 @@ class RetroDesktopAmount extends StatelessWidget {
 
   Widget _bare(BuildContext context) {
     final t = retroDesktopThemeHere(context);
-    return Semantics(
+    return RawValueSemantics(
       label: retroDesktopPlainText(label),
       value:
           '$value${unit == null ? '' : ' ${retroDesktopPlainText(unit) ?? ''}'}${was == null ? '' : ', $was'}',

@@ -6668,7 +6668,7 @@ class _ExpressiveScrollFieldState extends State<ExpressiveScrollField> {
     final ring =
         states.contains(WidgetState.focused) &&
         !states.contains(WidgetState.disabled);
-    return Semantics(
+    return RawValueSemantics(
       label: widget.label,
       value: _spoken(index),
       enabled: enabled,

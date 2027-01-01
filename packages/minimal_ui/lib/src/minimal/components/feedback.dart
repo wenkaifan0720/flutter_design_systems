@@ -433,7 +433,7 @@ class MinimalMeter extends StatelessWidget {
     final rim = so.borderSide(null, t.hairline);
     final bar = so.boxSize(const Size(double.infinity, _height));
     final duration = MinimalMotion.of(context).base;
-    return Semantics(
+    return RawValueSemantics(
       container: true,
       label: minimalSlotText(label),
       value: reading,

@@ -1004,7 +1004,7 @@ class StudioStepper extends StatelessWidget {
         errorText != null ||
         error != null ||
         RawInputDecorator.isErrorOf(context);
-    return Semantics(
+    return RawValueSemantics(
       container: true,
       label: semanticLabel,
       value: text(value),

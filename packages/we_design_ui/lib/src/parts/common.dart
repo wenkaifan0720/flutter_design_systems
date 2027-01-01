@@ -98,13 +98,13 @@ class WePart {
   /// The height of the head of a table.
   double get headHeight => isDesktop ? 36 : 44;
 
-  /// The space above and below the words of a field.
+  /// The space above and below the text of a field.
   double get fieldRoom => isDesktop ? 12 : 16;
 
   /// The space above and below what is in a row.
   double get rowRoom => isDesktop ? 8 : 12;
 
-  /// The space above and below the words of a small button or a chip.
+  /// The space above and below the text of a small button or a chip.
   double get smallRoom => isDesktop ? 5 : 6;
 
   /// The size of an icon in a row.

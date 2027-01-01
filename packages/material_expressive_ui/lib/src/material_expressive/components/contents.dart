@@ -15,6 +15,7 @@ import '../internal/tokens/standard_menu_tokens.g.dart';
 import '../motion.dart';
 import '../parts/state_container.dart';
 import '../spacing.dart';
+import '../states.dart';
 import '../theme.dart';
 
 export 'package:ui_core/ui_core.dart'
@@ -244,12 +245,8 @@ class _Top extends StatelessWidget {
   Widget build(BuildContext context) => RawContentsMenu(
     contents: contents,
     pagePadding: ExpressiveChromeMetrics.margin,
-    buttonBuilder: (context, anchor, margin) => RawButton(
-      onPressed: anchor.toggle,
-      expanded: anchor.isOpen,
-      builder: (context, states, _) =>
-          _face(context, states, margin, isOpen: anchor.isOpen),
-    ),
+    buttonBuilder: (context, anchor, margin) =>
+        _button(context, anchor, margin),
     overlayBuilder: (context, info) {
       final t = context.expressiveTheme;
       // Its spring can pass 1.
@@ -277,16 +274,13 @@ class _Top extends StatelessWidget {
     },
   );
 
-  Widget _face(
-    BuildContext context,
-    Set<WidgetState> states,
-    double margin, {
-    required bool isOpen,
-  }) {
+  Widget _button(BuildContext context, RawOverlayAnchor anchor, double margin) {
     final t = context.expressiveTheme, c = t.colors;
-    return ExpressiveStateContainer(
-      states: states,
-      shape: t.shapes.none,
+    return ExpressivePressable(
+      onPressed: anchor.toggle,
+      expanded: anchor.isOpen,
+      shapes: ExpressivePressShapes.all(t.shapes.none),
+      motion: ExpressiveMotionKey.fastSpatial,
       // That of a bar with the page under it.
       color: c.surfaceContainer,
       contentColor: c.onSurface,
@@ -310,7 +304,7 @@ class _Top extends StatelessWidget {
               ),
             ),
             ExpressiveSpringValue(
-              value: isOpen ? .5 : 0,
+              value: anchor.isOpen ? .5 : 0,
               motion: ExpressiveMotionKey.defaultSpatial,
               builder: (context, turns, arrow) =>
                   Transform.rotate(angle: turns * 2 * math.pi, child: arrow),

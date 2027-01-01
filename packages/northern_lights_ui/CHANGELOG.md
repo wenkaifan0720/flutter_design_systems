@@ -1,5 +1,10 @@
 ## 1.6.0
 
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `AuroraStepProgress` and `AuroraTimeline` after the name, such as "Payment, done". It
+  read the name alone.
+
 ## 1.5.0
 
 ### Added

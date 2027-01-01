@@ -451,7 +451,7 @@ class TermNumberField extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         key('-', down),
-        Semantics(
+        RawValueSemantics(
           label: semanticLabel,
           validationResult: wrong
               ? SemanticsValidationResult.invalid

@@ -577,7 +577,7 @@ class ComicBadge extends StatelessWidget {
           t.colors.darkModeLine,
           2,
         );
-    return Semantics(
+    return RawValueSemantics(
       label: semanticLabel,
       value: RawWidgetsLocalizations.of(context).formatDecimal(count),
       child: ExcludeSemantics(

@@ -613,7 +613,7 @@ class TermMeter extends StatelessWidget {
     ];
     return termSized(
       own,
-      Semantics(
+      RawValueSemantics(
         label: termTextOf(label),
         value: termTextOf(said) ?? percent,
         excludeSemantics: true,

@@ -16,6 +16,11 @@
 
 - A press on the month's name over an `ExpressiveCalendar` leads to the months, and one on the year to the years.
 
+### Fixed
+
+- On a Mac, VoiceOver reads the value of `ExpressivePageDots`, `ExpressiveSparkline`, `ExpressiveScrollField`, `ExpressiveMeter`
+  and `ExpressiveNumberField` after the name, such as "Storage, 70%". It read the name alone. A check box that is mixed says so.
+
 ## 5.11.0
 
 ### Added

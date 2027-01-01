@@ -144,7 +144,7 @@ class WeTimeline extends StatelessWidget {
           ),
           WeTimelineStatus.error => words.workStateLabel(RawWorkState.failed),
         };
-    return Semantics(
+    return RawValueSemantics(
       value: said == '' ? null : said,
       child: _EntryLayout(
         rule: isLast

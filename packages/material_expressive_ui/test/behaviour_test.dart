@@ -245,6 +245,29 @@ final _parts = <String, _Part>{
     keys: false,
     pressable: false,
   ),
+  // On a phone its first stop is the button that opens the list: the callback
+  // tells the section that is read, which opening the list doesn't change.
+  'ExpressiveContents': _Part(
+    (hit) => SizedBox(
+      height: 480,
+      child: ExpressiveContents(
+        onChanged: _on(hit),
+        child: const SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              RawContentsHeading(label: 'Arrive', child: Text('Arrive')),
+              SizedBox(height: 600),
+              RawContentsHeading(label: 'Leave', child: Text('Leave')),
+              SizedBox(height: 600),
+            ],
+          ),
+        ),
+      ),
+    ),
+    keys: false,
+    disables: false,
+  ),
   'ExpressiveChip': _Part(
     (hit) => ExpressiveChip.assist(const Text('Directions'), onPressed: hit),
   ),
@@ -1375,7 +1398,9 @@ void main() {
             await tester.tap(_live(), warnIfMissed: false);
           }
           await tester.pumpAndSettle();
-          expect(tester.hasRunningAnimations, isFalse);
+          // Not hasRunningAnimations: an open overlay keeps a callback for the
+          // next frame, whenever that is, and asks for none.
+          expect(tester.binding.hasScheduledFrame, isFalse);
           expect(tester.takeException(), isNull);
         },
       );

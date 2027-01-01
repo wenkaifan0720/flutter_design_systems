@@ -12,6 +12,8 @@
   computer in a narrow window too. For the larger ones set `device: NothingDevice.mobile`.
 - On a computer the words of an empty `NothingTagInput` and of the options under a `NothingCombobox` begin where those
   of a `NothingTextField` do, and all fields are as high as it with large text too.
+- On a Mac, VoiceOver reads the value of `NothingStepProgress` and `NothingTimeline` after the name, such as "Payment, done". It
+  read the name alone.
 
 ## 1.5.0
 

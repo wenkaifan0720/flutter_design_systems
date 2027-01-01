@@ -507,7 +507,7 @@ class LedgerSparkline extends StatelessWidget {
     String p(double v) =>
         format?.call(v) ?? l.formatFigure(v, fractionDigits: 2);
     final up = values.last >= values.first;
-    return Semantics(
+    return RawValueSemantics(
       label: label,
       // Its first and last values, in the reader's words and digits.
       value: l.chartRangeLabel(p(values.first), p(values.last)),

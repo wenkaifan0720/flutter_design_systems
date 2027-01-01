@@ -48,7 +48,7 @@ class OneStepProgress extends StatelessWidget {
     final rest = OnePart(context, layers, const {});
     final c = rest.colors;
     final quiet = rest.theme.textTheme.secondary;
-    Widget step(int i, Widget child) => Semantics(
+    Widget step(int i, Widget child) => RawValueSemantics(
       container: true,
       label: steps[i],
       value: i < currentStep ? words.doneButtonLabel : null,

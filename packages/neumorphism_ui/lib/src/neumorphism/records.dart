@@ -135,7 +135,7 @@ class NeumorphicTimeline extends StatelessWidget {
                     stop.mark == null ? 0.0 : marked / 2,
                   );
                   return MergeSemantics(
-                    child: Semantics(
+                    child: RawValueSemantics(
                       value: spoken,
                       child: CustomPaint(
                         painter: _TimelineRail(
@@ -562,7 +562,7 @@ class NeumorphicMeter extends StatelessWidget {
       t.progressIndicatorStyle,
     ], NeumorphicStatesScope.of(context));
     final groove = neumorphicSizeOf(look, const Size(double.infinity, 10));
-    return Semantics(
+    return RawValueSemantics(
       container: true,
       label: neumorphicStringOf(label),
       value: neumorphicStringOf(reading),

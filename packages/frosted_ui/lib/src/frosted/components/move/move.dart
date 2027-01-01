@@ -627,7 +627,7 @@ class FrostedPageDots extends StatelessWidget {
 
     final live = onChanged;
     if (live == null) {
-      return Semantics(
+      return RawValueSemantics(
         label: semanticLabel,
         value: words.page(selectedIndex + 1, pageCount),
         excludeSemantics: true,

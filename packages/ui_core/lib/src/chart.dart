@@ -26,6 +26,7 @@ import 'internal/wheel_drag.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'value_handle.dart';
+import 'value_semantics.dart';
 import 'web_semantics_actions.dart';
 
 part 'chart_overview.dart';
@@ -859,7 +860,7 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
     final drawn = ExcludeSemantics(child: child);
     return RawWebSemanticsActions(
       actions: actions,
-      child: Semantics(
+      child: RawValueSemantics(
         container: true,
         label: label,
         value: value,
