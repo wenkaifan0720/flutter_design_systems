@@ -1291,12 +1291,18 @@ class CarbonToaster extends StatelessWidget {
   }
 }
 
-// What showCarbonToast asks of a toast's look, carried in [RawToast.data].
-class _ToastLook {
-  const _ToastLook(this.tone, this.caption, this.lowContrast);
+/// How a [CarbonToaster] draws a [RawToast] that has this as its [RawToast.data].
+class CarbonToastLook {
+  /// A toast in the colours of [tone], with a [caption] under its text.
+  const CarbonToastLook(this.tone, this.caption, this.lowContrast);
 
+  /// Its tone: the icon and the line at its start.
   final CarbonTone tone;
+
+  /// A small text under the message; null for none.
   final String? caption;
+
+  /// Whether it has a light tint of its [tone], and not the page's opposite.
   final bool lowContrast;
 }
 
@@ -1343,9 +1349,9 @@ class _Toast extends StatelessWidget {
     final c = theme.colors;
     final t = details.toast;
     final data = t.data;
-    final look = data is _ToastLook
+    final look = data is CarbonToastLook
         ? data
-        : const _ToastLook(CarbonTone.info, null, false);
+        : const CarbonToastLook(CarbonTone.info, null, false);
     final ink = carbonNotificationColors(
       c,
       look.tone,
@@ -1528,7 +1534,7 @@ RawToastController showCarbonToast(
     duration: actionLabel != null && duration != null && duration < _withAction
         ? _withAction
         : duration,
-    data: _ToastLook(tone, caption, lowContrast),
+    data: CarbonToastLook(tone, caption, lowContrast),
   ),
 );
 

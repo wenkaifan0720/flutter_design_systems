@@ -2,11 +2,11 @@ import 'package:carbon_ui/carbon_ui.dart';
 
 import '../kit.dart';
 
-/// The accordion, the data table and the tree.
+/// The accordion, the data table, the data grid and the tree.
 Widget kitCollectionsDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Accordion, table and tree',
-  sections: const [_Accordion(), _Table(), _Tree()],
+  sections: const [_Accordion(), _Table(), _Grid(), _Tree()],
 );
 
 class _Accordion extends StatelessWidget {
@@ -84,6 +84,69 @@ class _TableState extends State<_Table> {
       CarbonDataTable<Map<String, String>>(
         controller: _books,
         cell: (book, column) => book[column] ?? '',
+      ),
+    ],
+  );
+}
+
+class _Grid extends StatefulWidget {
+  const _Grid();
+
+  @override
+  State<_Grid> createState() => _GridState();
+}
+
+class _GridState extends State<_Grid> {
+  static const _branches = ['Harbour', 'Old town', 'Station'];
+
+  final _loans = RawDataGridController<int>(
+    rows: [for (var i = 0; i < 3000; i++) i],
+    groupBy: const ['branch'],
+    columns: [
+      const RawDataGridColumn.selection(),
+      RawDataGridColumn.text(
+        id: 'card',
+        label: 'Card',
+        minWidth: 110,
+        valueOf: (loan) => 'No. ${4100 + loan}',
+      ),
+      RawDataGridColumn.date(
+        id: 'due',
+        label: 'Due',
+        width: 130,
+        valueOf: (loan) => DateTime(2027, 1, 4 + loan % 20),
+      ),
+      RawDataGridColumn.text(
+        id: 'branch',
+        label: 'Branch',
+        width: 120,
+        valueOf: (loan) => _branches[loan * 5 % 7 % 3],
+      ),
+      RawDataGridColumn.number(
+        id: 'books',
+        label: 'Books',
+        width: 90,
+        hasTotal: true,
+        valueOf: (loan) => loan % 4 + 1,
+      ),
+    ],
+  );
+
+  @override
+  void dispose() {
+    _loans.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => KitSection(
+    title: 'Data grid',
+    note: 'Thousands of rows: drag over cells, or tap one and pull its dots, and copy them into a spreadsheet.',
+    card: false,
+    children: [
+      SizedBox(
+        height: 360,
+        child: CarbonDataGrid<int>(controller: _loans, semanticLabel: 'Loans'),
       ),
     ],
   );
