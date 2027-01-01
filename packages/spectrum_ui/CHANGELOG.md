@@ -14,8 +14,6 @@
 - `SpectrumTimeRangePicker` is a text field for a start and an end, such as opening hours, also over midnight. It shows the
   length beside them.
 - `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
 - **`SpectrumDataGrid` is a table of thousands of rows**, with cells that people select, copy and change, check boxes, groups with
   totals, trees, pinned columns and rows that a server loads. `density` and `quiet` are as in `SpectrumTable`.
 
@@ -24,13 +22,26 @@
 - The `scale` of `SpectrumThemeData` is deprecated for `device`. It goes in 2.0. `SpectrumScale` stays: it is the size
   that a device has.
 - A press on the month's name over a calendar leads to the months, and one on the year to the years.
-- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
 
 ### Fixed
 
 - The edge round the days of a range is as thick at its round ends as over and under the days.
 - On a Mac, VoiceOver reads the value of `SpectrumStepProgress` and `SpectrumTimeline` after the name, such as "Payment, done". It
   read the name alone.
+
+## 1.6.0
+
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
+
+### Changed
+
+- Charts, gauges, rulers and dials write a negative number with a real minus sign, "−5" and not "-5".
+
+### Fixed
+
 - A submenu of a `SpectrumMenu` has its own width on a phone, and lies over its menu where there is no room beside it. It
   was squeezed into what was left there. It needs ui_core 3.28.0.
 - On a phone held sideways a `SpectrumSideNavigation` and the side of a `SpectrumScaffold` keep clear of the notch. It
