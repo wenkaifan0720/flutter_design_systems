@@ -913,6 +913,12 @@ class _RenderFieldSemantics extends RenderSemanticsProxy
   String? get saysHint => (_shape?.carried ?? false) ? null : _hint;
 
   @override
+  bool takesIn({required bool isApart}) => switch (_shape) {
+    final shape? => shape.single || shape.entry && !isApart,
+    null => false,
+  };
+
+  @override
   void performLayout() {
     super.performLayout();
     final last = _shape;

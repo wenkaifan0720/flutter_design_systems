@@ -76,6 +76,10 @@ abstract interface class RawFieldSays {
 
   /// The hint it says; null for none.
   String? get saysHint;
+
+  /// Whether what is in it is on its node, if that [isApart], on a node of its
+  /// own, or not.
+  bool takesIn({required bool isApart});
 }
 
 /// Makes the text entry of a tag input one element for a screen reader, with the
@@ -315,6 +319,8 @@ class RenderFieldWordsEntry extends RenderProxyBox implements RawPaintsNothing {
     super.paint(context, offset);
   }
 
+  /// What the field is called; it says so on its own node.
+  String? get name => _name;
   String? _name;
   set name(String? value) {
     if (value == _name) return;

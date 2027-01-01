@@ -357,6 +357,81 @@ void main() {
     expect(data().label, 'Your address');
   });
 
+  // A palette's field describes itself by what is in it: nobody in there may
+  // ask it to.
+  testWidgets('a hint is said once in a field within a label within a field', (
+    tester,
+  ) async {
+    Widget field(Widget child, [String? name]) => RawInputDecorator(
+      labelText: name,
+      builder: (context, parts) => parts.control,
+      child: child,
+    );
+    Widget label(Widget child, [String? name]) =>
+        Semantics(container: true, label: name, child: child);
+    Widget entry(RawComboboxField? palette) => RawTextField(
+      controller: palette?.controller,
+      focusNode: palette?.focusNode,
+      hintText: 'Find',
+    );
+    final shapes = <String, Widget Function(RawComboboxField? palette)>{
+      'a field': (p) => field(entry(p)),
+      'a label in a field': (p) => field(label(entry(p))),
+      'a named label in a field': (p) => field(label(entry(p), 'Find')),
+      'a label in a named field': (p) => field(label(entry(p)), 'Find'),
+      'three deep': (p) => field(label(field(label(field(label(entry(p))))))),
+      'three deep, a field named': (p) =>
+          field(label(field(label(field(label(entry(p)))), 'Find'))),
+      'in a named field with a button': (p) => field(
+        SizedBox(
+          width: 300,
+          child: Row(
+            children: [
+              Expanded(child: entry(p)),
+              RawButton(
+                onPressed: () {},
+                builder: (context, states, _) => const Text('Clear'),
+              ),
+            ],
+          ),
+        ),
+        'Find',
+      ),
+      'in a dialog of that name': (p) => Semantics(
+        container: true,
+        explicitChildNodes: true,
+        label: 'Find',
+        child: field(label(entry(p))),
+      ),
+    };
+    for (final inPalette in [false, true]) {
+      for (final MapEntry(key: what, value: page) in shapes.entries) {
+        await tester.pumpWidget(
+          harness(
+            KeyedSubtree(
+              key: UniqueKey(),
+              child: inPalette
+                  ? RawCommandPalette(
+                      commands: const [],
+                      fieldBuilder: (context, palette) => page(palette),
+                      itemBuilder: (context, command, states) =>
+                          Text(command.label),
+                    )
+                  : page(null),
+            ),
+          ),
+        );
+        final reason = '$what, in a palette: $inPalette';
+        expect(tester.takeException(), isNull, reason: reason);
+        var node = tester.getSemantics(find.byType(EditableText));
+        while (node.isMergedIntoParent) {
+          node = node.parent!;
+        }
+        expect(node.getSemanticsData().label, 'Find', reason: reason);
+      }
+    }
+  });
+
   testWidgets('the days are named by their month, whatever its header is', (
     tester,
   ) async {
