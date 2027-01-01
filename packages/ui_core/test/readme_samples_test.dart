@@ -198,6 +198,7 @@ void main() {
   });
 
   testWidgets('the date field picks a day from its month', (tester) async {
+    final year = DateTime.now().year;
     DateTime? picked;
     await tester.pumpWidget(
       _host(
@@ -209,8 +210,8 @@ void main() {
               child: NotesDateField(
                 label: 'Due',
                 value: picked,
-                firstDate: DateTime(2026),
-                lastDate: DateTime(2100),
+                firstDate: DateTime(year),
+                lastDate: DateTime(year + 2),
                 onChanged: (day) => setState(() => picked = day),
               ),
             ),
