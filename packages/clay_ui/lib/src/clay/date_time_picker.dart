@@ -1,4 +1,4 @@
-/// A field for a date and a time.
+/// A field for a date and a time, and one for a range of times.
 library;
 
 import 'dart:math' as math;
@@ -9,7 +9,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
-import 'pickers.dart' show ClayCalendar, ClayTime;
+import 'choices.dart' show ClaySegment, ClaySegmentedButton;
+import 'pickers.dart' show ClayCalendar, ClayTime, ClayTimePicker;
 import 'select.dart' show ClayMenuReveal;
 import 'shared/corners.dart';
 import 'shared/date_figure.dart';
@@ -91,31 +92,13 @@ class ClayDateTimePicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
-    final type = theme.textTheme;
     final words = RawWidgetsLocalizations.of(context);
     final enabled = onChanged != null;
     final inError =
         errorText != null ||
         error != null ||
         RawInputDecorator.isErrorOf(context);
-    // The pills, and the well round them, grow by as much as the figures'
-    // line grows at a large text size, as the time field's do.
-    double lineAt(TextScaler scaler) {
-      final painter = TextPainter(
-        text: TextSpan(text: words.formatDecimal(0), style: type.body),
-        textDirection: TextDirection.ltr,
-        textScaler: scaler,
-      );
-      final line = painter.preferredLineHeight;
-      painter.dispose();
-      return line;
-    }
-
-    final grown = math.max(
-      0.0,
-      lineAt(MediaQuery.textScalerOf(context)) - lineAt(TextScaler.noScaling),
-    );
-    final height = theme.controlHeight + grown;
+    final height = _heightOf(context);
     final pill = height - 12;
     return ClayFieldDecorator(
       labelText: labelText,
@@ -160,7 +143,9 @@ class ClayDateTimePicker extends StatelessWidget {
             height: height,
             end: Padding(
               padding: const EdgeInsetsDirectional.only(end: 6),
-              child: _CalendarBall(
+              child: _WellBall(
+                glyph: RawGlyph.calendar,
+                semanticLabel: words.datePickerHelpText,
                 anchor: anchor,
                 enabled: enabled,
                 size: theme.controlHeight - 12,
@@ -290,6 +275,359 @@ class ClayDateTimePicker extends StatelessWidget {
   }
 }
 
+/// A field to type a start and an end into, such as opening hours, with a button
+/// that opens wheels for both. It shows how long the range is.
+///
+/// An end before the start is on the next day, as of a night shift, and the field
+/// says so.
+///
+/// ```dart
+/// ClayTimeRangePicker(labelText: 'Doors', value: hours, onChanged: (next) => setState(() => hours = next))
+/// ```
+class ClayTimeRangePicker extends StatelessWidget {
+  /// A field with [value].
+  const ClayTimeRangePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.label,
+    this.helper,
+    this.error,
+    this.minuteInterval = 5,
+    this.alwaysUse24HourFormat,
+  }) : assert(minuteInterval > 0 && 60 % minuteInterval == 0);
+
+  /// The range; null while it isn't complete.
+  final RawTimeRange? value;
+
+  /// Called with the range when both times are complete. Called with null when a
+  /// part is deleted, and when both times are the same: the field then shows that
+  /// as an error. Null disables it.
+  final ValueChanged<RawTimeRange?>? onChanged;
+
+  /// The label above it.
+  final String? labelText;
+
+  /// The help text under it.
+  final String? helperText;
+
+  /// The error text under it.
+  final String? errorText;
+
+  /// A label of your own, instead of [labelText].
+  final Widget? label;
+
+  /// A help text of your own, instead of [helperText].
+  final Widget? helper;
+
+  /// An error of your own, instead of [errorText].
+  final Widget? error;
+
+  /// The step between minutes on the wheels.
+  final int minuteInterval;
+
+  /// Whether times have 24 hours; null follows the device.
+  final bool? alwaysUse24HourFormat;
+
+  @override
+  Widget build(BuildContext context) =>
+      RawTimeRangeDraft(value: value, onChanged: onChanged, builder: _build);
+
+  Widget _build(
+    BuildContext context,
+    RawTimeRange? range,
+    ValueChanged<RawTimeRange?>? change,
+  ) {
+    final theme = ClayTheme.of(context);
+    final c = theme.colors;
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    final enabled = change != null;
+    final isWrong = range != null && range.isEmpty;
+    final errorText =
+        this.errorText ?? (isWrong ? periods.sameTimesLabel : null);
+    final inError =
+        errorText != null ||
+        error != null ||
+        RawInputDecorator.isErrorOf(context);
+    final height = _heightOf(context);
+    return ClayFieldDecorator(
+      labelText: labelText,
+      label: label,
+      helperText: helperText,
+      helper: helper,
+      errorText: errorText,
+      error: error,
+      enabled: enabled,
+      child: RawPopover(
+        motion: RawMotion.spring(
+          dampingRatio: theme.motion.panelSpring.dampingRatio,
+          stiffness: theme.motion.panelSpring.stiffness,
+        ),
+        closeMotion: clayListCloses(context),
+        // The slab is named for what it is: the field already says its
+        // label.
+        semanticLabel: words.timePickerDialHelpText,
+        placement: const RawPopoverPlacement(
+          gap: ClaySpacing.small,
+          margin: ClaySpacing.small,
+          fit: RawPopoverFit.whole,
+          matchAnchorWidth: false,
+        ),
+        anchorBuilder: (context, anchor) => RawTimeRangeField(
+          value: range,
+          onChanged: change,
+          alwaysUse24HourFormat: alwaysUse24HourFormat,
+          semanticLabel: labelText ?? clayTextOf(label),
+          frameBuilder: (context, states, times) => _well(
+            context,
+            {
+              ...states,
+              if (anchor.isOpen) WidgetState.focused,
+              if (inError) WidgetState.error,
+            },
+            // On one line, or under one another where that is too long.
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: ClaySpacing.small,
+              children: [
+                times,
+                if (range != null && !isWrong)
+                  // A screen reader hears it with the range.
+                  ExcludeSemantics(
+                    child: Padding(
+                      // Where the figures begin, on a line of its own.
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: ClayDateFigure.room,
+                        vertical: ClaySpacing.small,
+                      ),
+                      child: Text(
+                        [
+                          periods.durationLabel(range.duration),
+                          if (range.endsNextDay) periods.nextDayLabel,
+                        ].join(' · '),
+                        style: theme.textTheme.caption.copyWith(
+                          color: enabled ? c.textSecondary : c.textDisabled,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            height: height,
+            end: Padding(
+              padding: const EdgeInsetsDirectional.only(end: 6),
+              child: _WellBall(
+                glyph: RawGlyph.clock,
+                semanticLabel: words.timePickerDialHelpText,
+                anchor: anchor,
+                enabled: enabled,
+                size: theme.controlHeight - 12,
+              ),
+            ),
+          ),
+          separatorBuilder: (context) => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: ClaySpacing.tight),
+            child: _literal(context, '–', enabled: enabled),
+          ),
+          literalBuilder: (context, literal) =>
+              _literal(context, literal, enabled: enabled),
+          segmentBuilder: (context, segment) => _segment(
+            context,
+            segment,
+            enabled: enabled,
+            height: height,
+            pill: height - 12,
+          ),
+        ),
+        overlayBuilder: (context, info) => ClayMenuReveal(
+          info: info,
+          child: ClaySurface(
+            decoration: clayMenuDecoration(theme),
+            child: SingleChildScrollView(
+              primary: false,
+              padding: const EdgeInsets.all(ClaySpacing.medium),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 340),
+                child: _TimeRangeDrums(
+                  value: range,
+                  h24:
+                      alwaysUse24HourFormat ??
+                      MediaQuery.alwaysUse24HourFormatOf(context),
+                  minuteInterval: minuteInterval,
+                  onCancel: info.close,
+                  onCommit: (next) {
+                    info.close();
+                    change?.call(next);
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<RawTimeRange>('value', value, defaultValue: null),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(IntProperty('minuteInterval', minuteInterval, defaultValue: 5));
+  }
+}
+
+// What a time range picker opens: one set of wheels for the start and the end.
+// They change a draft until OK.
+class _TimeRangeDrums extends StatefulWidget {
+  const _TimeRangeDrums({
+    required this.value,
+    required this.h24,
+    required this.minuteInterval,
+    required this.onCancel,
+    required this.onCommit,
+  });
+
+  final RawTimeRange? value;
+  final bool h24;
+  final int minuteInterval;
+  final VoidCallback onCancel;
+  final ValueChanged<RawTimeRange> onCommit;
+
+  @override
+  State<_TimeRangeDrums> createState() => _TimeRangeDrumsState();
+}
+
+class _TimeRangeDrumsState extends State<_TimeRangeDrums> {
+  late RawTimeRange _draft;
+  bool _isEnd = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Without a range the hour that comes.
+    final next = DateTime.now().hour + 1;
+    _draft =
+        widget.value ??
+        RawTimeRange(
+          ClayTime(hour: next % 24, minute: 0),
+          ClayTime(hour: (next + 1) % 24, minute: 0),
+        );
+  }
+
+  void _setTime(ClayTime time) => setState(
+    () => _draft = _isEnd
+        ? RawTimeRange(_draft.start, time)
+        : RawTimeRange(time, _draft.end),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    String named(String name, ClayTime time) =>
+        '$name ${words.formatTimeOfDay(time, alwaysUse24HourFormat: widget.h24)}';
+    final commit = _draft.isEmpty ? null : () => widget.onCommit(_draft);
+    return CallbackShortcuts(
+      bindings: {
+        if (commit != null) ...{
+          // Not as it repeats: Enter may still be down from opening the wheels.
+          const SingleActivator(
+            LogicalKeyboardKey.enter,
+            includeRepeats: false,
+          ): commit,
+          const SingleActivator(
+            LogicalKeyboardKey.numpadEnter,
+            includeRepeats: false,
+          ): commit,
+        },
+      },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: ClaySpacing.regular,
+        children: [
+          ClaySegmentedButton(
+            expanded: true,
+            segments: [
+              ClaySegment(
+                value: false,
+                label: Text(named(periods.startTimeLabel, _draft.start)),
+              ),
+              ClaySegment(
+                value: true,
+                label: Text(named(periods.endTimeLabel, _draft.end)),
+              ),
+            ],
+            selected: _isEnd,
+            onChanged: (isEnd) => setState(() => _isEnd = isEnd),
+          ),
+          Center(
+            heightFactor: 1,
+            child: MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(alwaysUse24HourFormat: widget.h24),
+              child: ClayTimePicker(
+                value: _isEnd ? _draft.end : _draft.start,
+                minuteInterval: widget.minuteInterval,
+                onChanged: _setTime,
+              ),
+            ),
+          ),
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: ClaySpacing.small,
+            runSpacing: ClaySpacing.small,
+            children: [
+              ClayButton.text(
+                onPressed: widget.onCancel,
+                child: Text(words.cancelButtonLabel),
+              ),
+              ClayButton.filled(
+                onPressed: commit,
+                child: Text(words.okButtonLabel),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// The height of a field's well. The pills, and the well round them, grow by as
+// much as the figures' line grows at a large text size, as the time field's do.
+double _heightOf(BuildContext context) {
+  final theme = ClayTheme.of(context);
+  double lineAt(TextScaler scaler) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: RawWidgetsLocalizations.of(context).formatDecimal(0),
+        style: theme.textTheme.body,
+      ),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+    );
+    final line = painter.preferredLineHeight;
+    painter.dispose();
+    return line;
+  }
+
+  return theme.controlHeight +
+      math.max(
+        0.0,
+        lineAt(MediaQuery.textScalerOf(context)) - lineAt(TextScaler.noScaling),
+      );
+}
+
 // A field's well: pressed into the clay, its figures at its start and
 // [end] at its end; it grows when the time moves under the day.
 Widget _well(
@@ -386,13 +724,17 @@ Widget _segment(
 
 // The ball at the well's end that opens the slab: pressed while it is open,
 // rimmed under focus.
-class _CalendarBall extends StatelessWidget {
-  const _CalendarBall({
+class _WellBall extends StatelessWidget {
+  const _WellBall({
+    required this.glyph,
+    required this.semanticLabel,
     required this.anchor,
     required this.enabled,
     required this.size,
   });
 
+  final RawGlyph glyph;
+  final String semanticLabel;
   final RawOverlayAnchor anchor;
   final bool enabled;
   final double size;
@@ -402,10 +744,9 @@ class _CalendarBall extends StatelessWidget {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final round = clayRoundEnd(theme, size / 2);
-    final words = RawWidgetsLocalizations.of(context);
     return RawButton(
       onPressed: enabled ? anchor.toggle : null,
-      semanticLabel: words.datePickerHelpText,
+      semanticLabel: semanticLabel,
       expanded: anchor.isOpen,
       mouseCursor: SystemMouseCursors.click,
       builder: (context, states, _) {
@@ -424,7 +765,7 @@ class _CalendarBall extends StatelessWidget {
             child: Center(
               child: clayGlyph(
                 context,
-                RawGlyph.calendar,
+                glyph,
                 size: 18,
                 color: !enabled
                     ? c.textDisabled
