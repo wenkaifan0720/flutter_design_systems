@@ -33,6 +33,7 @@ class _OpenMoreState extends State<OpenMore> {
       constraints: const BoxConstraints(maxWidth: 400),
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        spacing: 12,
         children: [
           SizedBox(
             height: 160,
