@@ -34,6 +34,11 @@ abstract interface class MacElements {
   /// Tells VoiceOver that the keyboard has come to [element].
   void goTo(Object element);
 
+  /// The element of the text field that the view for what is being typed belongs
+  /// to, or null: as long as nothing is typed in the next field, that is the last
+  /// one.
+  Object? get typedIn;
+
   /// Gives the keyboard back to the app, where a text field of the system's has
   /// it. True if one had.
   bool takeKeyboard();

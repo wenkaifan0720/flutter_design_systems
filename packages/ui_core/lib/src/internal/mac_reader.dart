@@ -14,9 +14,8 @@ library;
 //   comes to the app any more.
 //
 // Not mended: a second window with an engine of its own has no semantics, so
-// nothing in it is named. And as the keyboard comes to a field, the name of the
-// field that was typed in before may be said first: Flutter's view for what is
-// typed still belongs to that one.
+// nothing in it is named. And as the keyboard comes back to a password, its
+// length may be said once by the name of the field typed in before.
 
 import 'dart:async';
 
@@ -54,6 +53,9 @@ class MacReader {
   // Where VoiceOver is still to go, and where it was to go last.
   SemanticsNode? _goal, _place;
   void Function()? _otherwise;
+
+  // The name that the field typed in last has for the moment.
+  String? _lent;
 
   Timer? _timer;
 
@@ -105,7 +107,27 @@ class MacReader {
   void goTo(SemanticsNode? node, {void Function()? otherwise}) {
     _goal = _place = hasVoiceOver ? node : null;
     _otherwise = otherwise;
-    if (_goal != null) _begin();
+    if (_goal case final goal?) {
+      if (_isTyping) _lend(goal);
+      _begin();
+    }
+  }
+
+  // VoiceOver also asks the view for what is being typed, which still belongs to
+  // the field that was typed in before. Until [node] has been told, that one has
+  // its name.
+  void _lend(SemanticsNode node) {
+    final mac = system, last = mac?.typedIn;
+    if (mac == null || last == null) return;
+    final before = mac.nameOf(last);
+    if (before.isEmpty ||
+        before != _lent &&
+            !_fields.values.any((field) => field.name == before)) {
+      return;
+    }
+    // A hidden text has its length in the lines after its name.
+    final name = _fields[node]?.name ?? node.getSemanticsData().label.trim();
+    mac.name(last, _lent = name.split('\n').first);
   }
 
   // A name of several lines is read as one.
@@ -149,6 +171,7 @@ class MacReader {
   void _end() {
     _untold.clear();
     _hasTaken = false;
+    _lent = null;
     if (_goal == null) return;
     _goal = null;
     _otherwise?.call();
@@ -195,7 +218,10 @@ class MacReader {
     final name = _fields[field]!.name;
     final before = mac.nameOf(element);
     // One it has from Flutter, or from the app, stays.
-    if (name == null || before.isNotEmpty && before != _names[field]) return;
+    if (name == null ||
+        before.isNotEmpty && before != _names[field] && before != _lent) {
+      return;
+    }
     mac.name(element, _names[field] = name);
   }
 

@@ -172,6 +172,19 @@ class _Elements implements MacElements {
   ];
 
   @override
+  Object? get typedIn {
+    for (final view in _viewsIn(_windows)) {
+      for (final editor in _editorsIn(view).take(1)) {
+        final field = _ask(editor, 'delegate');
+        if (field == nullptr || !_isField(field)) continue;
+        final cell = _ask(field, 'cell');
+        if (cell != nullptr) return cell;
+      }
+    }
+    return null;
+  }
+
+  @override
   bool takeKeyboard() {
     for (final view in _viewsIn(_windows)) {
       final window = _ask(view, 'window');
