@@ -2,11 +2,21 @@
 
 ### Added
 
-- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
-  which rows are in sight. They need ui_core 3.28.0.
 - `HyperDevice` says which device the components are made for: `desktop`, with fields 46 high and buttons 42, or `mobile` for a phone and a tablet.
   Set `device` on `HyperApp`, on a `HyperHost` or in `HyperThemeData`. `HyperDevice.adaptive(context)` asks the device.
   Without it nothing changes. A `density` still sets the sizes whatever the device is.
+
+### Fixed
+
+- With a `density` fields and the rows of a menu lose as much height as buttons do. With `RawDensity.compact` a field is
+  46 high and was 52. Nothing gets lower than 28 by it.
+
+## 1.5.0
+
+### Added
+
+- `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
+  which rows are in sight. They need ui_core 3.28.0.
 
 ### Changed
 
@@ -18,8 +28,6 @@
   showed the new ones.
 - On a phone held sideways a `HyperNavigationRail` and the floating bar of a `HyperScaffold` keep clear of the notch.
   It lay over the icons.
-- With a `density` fields and the rows of a menu lose as much height as buttons do. With `RawDensity.compact` a field is
-  46 high and was 52. Nothing gets lower than 28 by it.
 
 ## 1.4.0
 
