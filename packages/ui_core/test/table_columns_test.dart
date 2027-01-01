@@ -707,7 +707,7 @@ void main() {
         await t.pumpAndSettle();
       }
 
-      const size = {'Make column wider', 'Make column narrower'};
+      const size = {'Make column wider', 'Make column narrower', 'Hide column'};
       final ltr = way == TextDirection.ltr;
       final later = ltr ? 'Move right' : 'Move left',
           sooner = ltr ? 'Move left' : 'Move right';

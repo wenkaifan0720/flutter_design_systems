@@ -1,3 +1,15 @@
+## 3.27.0
+
+### Added
+
+- **People hide and show the columns of a `RawTableColumns`.** `RawTableColumns.choicesOf` gives a menu of yours the columns in their order, each
+  with whether it shows and what turns it over, and `showAllOf` shows them all. The others take the room of a column that goes, each the same, and
+  give it back. `RawTableHeadings.onChooseColumns` opens the menu from a heading with Shift+F10 or the menu key, and a screen reader has it and "Hide
+  column" as actions. `hideable: false` keeps a column in the table, and `startsHidden` leaves it out until somebody asks for it. All columns can be
+  hidden unless you say so; the last one that shows stays.
+- `RawTableLayout.shown` says which columns are hidden, and `withColumn` hides or shows one from your own code. A layout that an app saved with an
+  earlier version reads as before, and its JSON has a new key only once somebody hid or showed a column.
+
 ## 3.26.0
 
 ### Added
