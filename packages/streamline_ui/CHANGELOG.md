@@ -18,6 +18,7 @@
 - A menu, the list of a select or another field, a popover, a tooltip, the command palette and a toast fade as they
   leave, as a dialog does. They stood there whole until the end and were gone in one frame, the command palette over a
   page that was bright again.
+- A row taken up in a `StreamlineReorderableList` hides the rows it passes over. Their words were read through its own.
 
 ## 5.11.0
 

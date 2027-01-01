@@ -353,8 +353,8 @@ class StreamlineReorderableList<T extends Object> extends StatelessWidget {
             ? SystemMouseCursors.grabbing
             : SystemMouseCursors.grab,
       ),
-      // The row taken up slides along the rail, the lamp behind it lit: no
-      // lift, no shadow.
+      // The row taken up is a plate which slides along the rail over the others,
+      // the lamp behind it lit: no lift, no shadow.
       proxyDecorator: (child, index, animation) => StreamlinePaint(
         painter: _HeldRowPainter(m, theme.shapes.row),
         child: child,
@@ -473,8 +473,11 @@ class _HeldRowPainter extends CustomPainter {
   final double radius;
 
   @override
-  void paint(Canvas c, Size s) =>
-      m.flush(c, rr(Offset.zero & s, radius), PV.rest, lamp: 1);
+  void paint(Canvas c, Size s) {
+    final r = rr(Offset.zero & s, radius);
+    c.rrect(r, Ink(m.enamel));
+    m.flush(c, r, PV.rest, lamp: 1);
+  }
 
   @override
   bool shouldRepaint(_HeldRowPainter old) => old.m != m || old.radius != radius;
