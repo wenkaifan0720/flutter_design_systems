@@ -504,7 +504,7 @@ void main() {
     expect(chosen, {5, 6, 9, 10});
     await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await t.pumpAndSettle();
-    expect(chosen, {6});
+    expect(chosen, {10});
     // After a click on the background nothing is chosen, and the keys are still the list's.
     await t.tapAt(gap(1, 1), kind: PointerDeviceKind.mouse);
     await t.pump();
@@ -520,6 +520,26 @@ void main() {
     await t.pump();
     expect(chosen, {0});
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+  testWidgets('after a frame Left and Up go on from its first card, Right and '
+      'Down from its last row', (t) async {
+    await grid(t);
+    for (final (key, to) in [
+      (LogicalKeyboardKey.arrowLeft, 4),
+      (LogicalKeyboardKey.arrowUp, 1),
+      (LogicalKeyboardKey.arrowRight, 10),
+      (LogicalKeyboardKey.arrowDown, 13),
+    ]) {
+      final mouse = await press(t, gap(1, 1));
+      await mouse.moveTo(const Offset(430, 400));
+      await mouse.up();
+      await t.pumpAndSettle();
+      expect(chosen, {5, 6, 9, 10});
+      await t.sendKeyEvent(key);
+      await t.pumpAndSettle();
+      expect(chosen, {to}, reason: key.debugName);
+    }
+  });
 
   group('the arrow keys', () {
     Future<void> go(

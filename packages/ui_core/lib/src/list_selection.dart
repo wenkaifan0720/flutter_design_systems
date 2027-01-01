@@ -567,6 +567,27 @@ class _RawListSelectionState<T extends Object>
     };
   }
 
+  // The card that Down and Right go on from: the last one that a key or a click
+  // went to. After a frame it is the first chosen one in the last row with one.
+  T _firstInLastRow() {
+    if (_lead case final lead? when widget.selected.contains(lead)) return lead;
+    final chosen = _places()
+      ..removeWhere((card, _) => !widget.selected.contains(card));
+    var card = widget.values.lastWhere(widget.selected.contains);
+    while (chosen.containsKey(card)) {
+      final before = cardNextTo(
+        chosen,
+        card,
+        Directionality.of(context) == TextDirection.ltr
+            ? TraversalDirection.left
+            : TraversalDirection.right,
+      );
+      if (before == null) break;
+      card = before;
+    }
+    return card;
+  }
+
   // The card that an arrow key goes to from [at]; [at] itself where none is.
   T _cardNextTo(T at, TraversalDirection way) {
     final places = _places(), values = widget.values;
@@ -799,7 +820,8 @@ class _RawListSelectionState<T extends Object>
       final current = _at,
           at = current == null ? -1 : widget.values.indexOf(current);
       if (widget.grid && at >= 0) {
-        _moveTo(_cardNextTo(widget.values[at], way), extend: shift);
+        final from = _arrowsSelect && down ? _firstInLastRow() : current!;
+        _moveTo(_cardNextTo(from, way), extend: shift);
         return KeyEventResult.handled;
       }
       final to = alt
