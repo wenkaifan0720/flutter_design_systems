@@ -1,5 +1,10 @@
 ## 5.12.0
 
+### Changed
+
+- In a wide window a sheet unrolls as a `PixelDialog` does, from a bar to the whole box. It faded in from a little
+  below.
+
 ### Fixed
 
 - A row that is lifted out of a `PixelReorderableList` leaves the dots under it in the list. They went along below its

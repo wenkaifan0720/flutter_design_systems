@@ -1096,6 +1096,9 @@ Future<T?> _pushSheet<T>(
       coversNavigationBar: true,
       constraints: BoxConstraints(maxWidth: widest),
       dialogFrom: dialogFrom,
+      // In a wide window it opens as a dialog does.
+      transitionBuilder: (context, animation, _, child) =>
+          dressed(PixelUnroll(animation: animation, child: child)),
       motion: theme.motion.travel(4),
       snapSizes: snapSizes,
       barrierDismissible: barrierDismissible,
