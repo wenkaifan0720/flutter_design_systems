@@ -861,13 +861,13 @@ abstract class RawWidgetsLocalizations {
   /// there ("Crop image").
   String get cropImageLabel => 'Crop image';
 
-  /// The tooltip of a button that turns an image left by 90 degrees ("Turn
+  /// The tooltip of a button that turns an image left by 90 degrees ("Rotate
   /// left").
-  String get turnLeftTooltip => 'Turn left';
+  String get turnLeftTooltip => 'Rotate left';
 
-  /// The tooltip of a button that turns an image right by 90 degrees ("Turn
+  /// The tooltip of a button that turns an image right by 90 degrees ("Rotate
   /// right").
-  String get turnRightTooltip => 'Turn right';
+  String get turnRightTooltip => 'Rotate right';
 
   /// The tooltip of a button that mirrors an image left to right ("Mirror").
   String get mirrorTooltip => 'Mirror';
@@ -1743,10 +1743,11 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   String get cropImageLabel => _translated?.cropImageLabel ?? 'Crop image';
 
   @override
-  String get turnLeftTooltip => _translated?.turnLeftTooltip ?? 'Turn left';
+  String get turnLeftTooltip => _translated?.turnLeftTooltip ?? 'Rotate left';
 
   @override
-  String get turnRightTooltip => _translated?.turnRightTooltip ?? 'Turn right';
+  String get turnRightTooltip =>
+      _translated?.turnRightTooltip ?? 'Rotate right';
 
   @override
   String get mirrorTooltip => _translated?.mirrorTooltip ?? 'Mirror';

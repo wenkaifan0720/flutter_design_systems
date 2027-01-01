@@ -459,7 +459,7 @@ final Map<String, DocExample> _examples = {
           Expanded(child: image),
           GestureDetector(
             onTap: details.turnRight,
-            child: const Text('Turn right'),
+            child: const Text('Rotate right'),
           ),
         ],
       ),

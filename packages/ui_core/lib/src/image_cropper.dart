@@ -171,7 +171,7 @@ typedef RawImageCropLayoutBuilder = Widget Function(
 ///       Expanded(child: image),
 ///       GestureDetector(
 ///         onTap: details.turnRight,
-///         child: const Text('Turn right'),
+///         child: const Text('Rotate right'),
 ///       ),
 ///     ],
 ///   ),
