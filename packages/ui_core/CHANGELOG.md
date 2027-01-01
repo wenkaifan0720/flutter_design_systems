@@ -19,6 +19,9 @@
 - Page Up and Page Down scroll the page on a tablet with a keyboard, also when a sidebar beside it is a list, too. Flutter's own action threw
   an error there.
 - A toast makes room for the next one with a movement, and the others close up with one as it leaves. They jumped.
+- A menu that a key opens starts on its first item also where the mouse rests over another one, and a key that scrolls a
+  menu keeps its place. The item under the mouse took the focus, so that Enter chose the wrong one. It waits for the
+  mouse to move now, and so does a submenu.
 
 ## 3.25.0
 

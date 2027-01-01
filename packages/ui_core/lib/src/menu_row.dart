@@ -147,6 +147,9 @@ class _RawMenuRowState extends State<RawMenuRow> {
   FocusNode get _node =>
       widget.focusNode ?? (_own ??= FocusNode(debugLabel: 'menu row'));
 
+  // Whether the pointer came over the row by its own move.
+  bool _underPointer = false;
+
   @override
   void dispose() {
     _own?.dispose();
@@ -172,9 +175,8 @@ class _RawMenuRowState extends State<RawMenuRow> {
 
   @override
   Widget build(BuildContext context) {
-    final shared = widget.highlightFollowsPointer
-        ? RawSurfaceFocus.maybeOf(context)
-        : null;
+    final surface = RawSurfaceFocus.maybeOf(context);
+    final shared = widget.highlightFollowsPointer ? surface : null;
     final node = _node;
     Widget row = RawButton(
       focusNode: node,
@@ -211,19 +213,28 @@ class _RawMenuRowState extends State<RawMenuRow> {
     );
     final onPointerOver = widget.onPointerOver;
     if (shared != null || onPointerOver != null) {
+      void enter() {
+        if (shared != null) _over(shared);
+        if (_underPointer) return;
+        _underPointer = true;
+        onPointerOver?.call();
+      }
+
       row = MouseRegion(
+        // A key may bring the row under a pointer that rests, as the menu opens
+        // or scrolls: it waits for the pointer to move.
         onEnter: (_) {
-          if (shared != null) _over(shared);
-          onPointerOver?.call();
+          if (surface?.byPointer.value ?? true) enter();
         },
         // Not a finger's hover: the web sends one as a finger lifts, and no
         // exit follows it.
-        onHover: shared == null
-            ? null
-            : (event) {
-                if (event.kind != PointerDeviceKind.touch) _over(shared);
-              },
-        onExit: shared == null ? null : (_) => _left(shared),
+        onHover: (event) {
+          if (event.kind != PointerDeviceKind.touch) enter();
+        },
+        onExit: (_) {
+          _underPointer = false;
+          if (shared != null) _left(shared);
+        },
         child: row,
       );
     }
