@@ -143,6 +143,19 @@ final _parts =
         ),
         _hover,
       ),
+      'the card of a tour': (
+        () {
+          final target = GlobalKey();
+          return RawTour(
+            steps: [RawTourStep(target: target)],
+            step: 0,
+            onStepChanged: (_) {},
+            cardBuilder: (context, tour) => _surface(const Size(280, 180)),
+            child: SizedBox.expand(key: target),
+          );
+        },
+        (_) async {},
+      ),
     };
 
 void main() {
@@ -216,6 +229,33 @@ void main() {
       await tester.pumpAndSettle();
       final panel = tester.getRect(find.byKey(_panel));
       expect(half.expandToInclude(panel), half, reason: '$panel');
+    });
+  }
+
+  for (final (where, size, fold, half) in const [
+    ('where reading starts', _book, _bookFold, Rect.fromLTRB(0, 0, 455.5, 669)),
+    ('in the upper half', _table, _tableFold, Rect.fromLTRB(0, 0, 669, 455.5)),
+  ]) {
+    testWidgets('the card of a tour that points at nothing stands $where, as a '
+        'dialog', (tester) async {
+      open(tester, size);
+      await tester.pumpWidget(
+        _page(
+          _navigator(
+            RawTour(
+              steps: const [RawTourStep()],
+              step: 0,
+              onStepChanged: (_) {},
+              cardBuilder: (context, tour) => _surface(const Size(280, 180)),
+              child: const SizedBox.expand(),
+            ),
+          ),
+          size: size,
+          fold: fold,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(find.byKey(_panel)), half.center);
     });
   }
 
