@@ -430,6 +430,42 @@ void main() {
       expect(find.text('+ Title'), findsOneWidget);
     });
 
+    testWidgets('the dates asked for most come first, the weekdays last', (
+      tester,
+    ) async {
+      await _pump(tester, (key) => _App(key: key));
+      await _tap(tester, 'Add filter');
+      await _tap(tester, '+ Due date');
+      final dates = [
+        for (final text in tester.widgetList<Text>(
+          find.descendant(
+            of: find.byType(Wrap).last,
+            matching: find.byType(Text),
+          ),
+        ))
+          text.data,
+      ];
+      expect(dates.take(8), [
+        'today',
+        'tomorrow',
+        'yesterday',
+        'this week',
+        'next week',
+        'last week',
+        'last 7 days',
+        'last 30 days',
+      ]);
+      expect(dates.skip(dates.length - 7), [
+        'Sunday',
+        'Monday',
+        'Tuesday',
+        'Wednesday',
+        'Thursday',
+        'Friday',
+        'Saturday',
+      ]);
+    });
+
     testWidgets('yes is a whole condition at once', (tester) async {
       final app = await _pump(tester, (key) => _App(key: key));
       await _tap(tester, 'Add filter');

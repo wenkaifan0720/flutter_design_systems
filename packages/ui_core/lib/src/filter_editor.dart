@@ -141,7 +141,8 @@ class RawFilterValueDetails {
   /// names of those that a search found.
   final ValueChanged<List<RawFilterOption>>? onOptionsChanged;
 
-  /// The dates to offer beside a calendar, from "yesterday" to "next year".
+  /// The dates to offer beside a calendar, from "today" and "this week" to the
+  /// weekdays.
   final List<RawFilterDate> dates;
 
   /// The texts, with [RawFilterWords.dateLabel] for [dates].
@@ -1075,24 +1076,24 @@ class _RawFilterEditorState extends State<RawFilterEditor> {
   }
 
   static List<RawFilterDate> _datesFrom(int firstWeekday) => [
-    const RawFilterDate.daysFromToday(-1),
     const RawFilterDate.today(),
     const RawFilterDate.daysFromToday(1),
-    for (var i = 0; i < 7; i++)
-      RawFilterDate.weekday((firstWeekday - 1 + i) % 7 + 1),
+    const RawFilterDate.daysFromToday(-1),
+    RawFilterDate.thisWeek(firstWeekday: firstWeekday),
+    RawFilterDate.nextWeek(firstWeekday: firstWeekday),
+    RawFilterDate.lastWeek(firstWeekday: firstWeekday),
     const RawFilterDate.lastDays(7),
     const RawFilterDate.lastDays(30),
     const RawFilterDate.nextDays(7),
     const RawFilterDate.nextDays(30),
-    RawFilterDate.lastWeek(firstWeekday: firstWeekday),
-    RawFilterDate.thisWeek(firstWeekday: firstWeekday),
-    RawFilterDate.nextWeek(firstWeekday: firstWeekday),
-    const RawFilterDate.lastMonth(),
     const RawFilterDate.thisMonth(),
     const RawFilterDate.nextMonth(),
-    const RawFilterDate.lastYear(),
+    const RawFilterDate.lastMonth(),
     const RawFilterDate.thisYear(),
     const RawFilterDate.nextYear(),
+    const RawFilterDate.lastYear(),
+    for (var i = 0; i < 7; i++)
+      RawFilterDate.weekday((firstWeekday - 1 + i) % 7 + 1),
   ];
 
   Widget _group(
