@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui_example/fields.dart';
 
+import 'support/bring.dart';
+
 void main() {
   testWidgets(
     'the places screen searches in its bar, and its commands choose a stay',
@@ -33,7 +35,7 @@ void main() {
         page.jumpTo(page.pixels + 300);
         await t.pump();
       }
-      await t.ensureVisible(find.byType(GlassBarSearch));
+      await bring(t, find.byType(GlassBarSearch));
       await t.pumpAndSettle();
       await t.tap(
         find
@@ -129,7 +131,7 @@ void main() {
           page.jumpTo(page.pixels + 300);
           await t.pump();
         }
-        await t.ensureVisible(part);
+        await bring(t, part);
         // The spinner near the progress never settles.
         await t.pump(const Duration(seconds: 1));
       }

@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui_example/catalogue.dart';
 
+import 'support/bring.dart';
+
 // The catalogue's panes that flow together: a finger takes the drop or the pane at once, in any direction, and the page under them stays
 // where it was.
 void main() {
@@ -37,8 +39,7 @@ void main() {
     expect(glass, findsNWidgets(2));
     final page = t.state<ScrollableState>(find.byType(Scrollable).first);
     Future<void> drag(Finder part, Offset by) async {
-      // In the middle of the screen, clear of the bar over its top, whatever lies above it on the page.
-      await Scrollable.ensureVisible(t.element(part), alignment: .5);
+      await bring(t, part);
       await t.pump();
       final at = t.getTopLeft(part), scrolled = page.position.pixels;
       final finger = await t.startGesture(

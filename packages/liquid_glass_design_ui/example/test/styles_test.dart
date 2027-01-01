@@ -4,6 +4,8 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui_example/catalogue.dart';
 import 'package:liquid_glass_design_ui_example/styles.dart';
 
+import 'support/bring.dart';
+
 void main() {
   Future<void> open(
     WidgetTester t,
@@ -78,6 +80,8 @@ void main() {
         -200,
         scrollable: find.byType(Scrollable).first,
       );
+      await bring(t, find.text('Ice'));
+      await t.pump();
       final ice = find
           .ancestor(of: find.text('Ice'), matching: find.byType(Row))
           .first;

@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui_example/catalogue.dart';
 
+import 'support/bring.dart';
+
 // The catalogue's swipe demo: a letter deleted with its destructive action goes out over frames, as Apple's rows do. Every row of its list
 // has a key, the "Bring them back" row too; one row without a key and the list changes at once.
 void main() {
@@ -36,7 +38,7 @@ void main() {
       state.position.jumpTo(state.position.pixels + 400);
       await t.pump(const Duration(milliseconds: 100));
     }
-    await t.ensureVisible(mira.first);
+    await bring(t, mira.first);
     await t.pump(const Duration(seconds: 1));
     final w = t.getSize(mira.first).width;
     await t.drag(mira.first, Offset(-w * .9, 0));
