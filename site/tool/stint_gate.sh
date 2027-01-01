@@ -84,10 +84,12 @@ share=$(
       # The line "asked" itself is the time until the first edition is asked.
       $2 == "asked" && $3 == "" { start = $1; next }
       { all += $1 }
+      $2 ~ /^examples/ { pieces++ }
       $2 != "asked" { print; next }
       { asked += time[++n] = $1; look[n] = $3 }
       END {
-        for (shares = 1; shares < total && shares < n; shares++)
+        # A share with a piece of "examples", which is of the same folder, has no room for them.
+        for (shares = 1; shares < total - pieces && shares < n; shares++)
           if (start + asked / shares <= (all + start * shares) / total / 3) break
         for (i = 1; i <= n; i++) {
           least = 1
@@ -106,7 +108,8 @@ share=$(
         if (folder == "asked") folder = "examples"
         least = -1
         for (i = 0; i < total; i++) {
-          time = longer(sum[i] + $1, 3 * (busy[i, folder] + $1))
+          # Of two that are through at the same time, the one with less beside it.
+          time = longer(sum[i] + $1, 3 * (busy[i, folder] + $1)) + sum[i] / 1000
           if (least < 0 || time < shortest) { least = i; shortest = time }
         }
         sum[least] += $1

@@ -62,6 +62,11 @@ class Pick(unittest.TestCase):
         self.docs, self.stint = ([job['name'] for job in self.jobs[matrix]] for matrix in ('previews', 'stint'))
         return [job['label'] for job in self.jobs['packages']]
 
+    def stint_of(self, *editions):
+        """The names of the jobs that Stint in these few [editions] takes."""
+        parts, name = ci_pick.stint_parts(editions), ', '.join(editions)
+        return [f'{name} ({part}/{parts})' for part in range(1, parts + 1)] if parts > 1 else [name]
+
     def test_nothing_runs_again_that_passed(self):
         self.assertEqual(self.pick([(NEW, self.all)], {}), [])
         self.assertEqual([self.jobs[of] for of in ('published', 'webkit', 'analysis')], ['', [], False])
@@ -166,7 +171,7 @@ class Pick(unittest.TestCase):
     def test_a_design_system_brings_back_its_pages_and_its_edition(self):
         for file in ['packages/gloss_ui/lib/src/a.dart', 'site/study/gloss_ui/lib/a.dart']:
             self.pick([(NEW, self.all)], {NEW: [file]})
-            self.assertEqual((self.docs, self.stint), (['pages of gloss'], ['gloss_ui']), file)
+            self.assertEqual((self.docs, self.stint), (['pages of gloss'], self.stint_of('gloss_ui')), file)
         for file in ['packages/gloss_ui/test/a_test.dart', 'packages/gloss_ui/CHANGELOG.md', 'packages/gloss_ui/README.md']:
             self.pick([(NEW, self.all)], {NEW: [file]})
             self.assertEqual((self.docs, self.stint), ([], []), file)
@@ -191,13 +196,12 @@ class Pick(unittest.TestCase):
 
     def test_its_pages_run_again_when_a_run_was_stopped_before_all_their_parts(self):
         changed = {OLD: ['packages/frosted_ui/lib/src/a.dart', 'packages/liquid_glass_design_ui/lib/a.dart']}
-        editions = ['frosted_ui', 'liquid_glass_design_ui']
-        stint = ci_pick.stint_parts(editions)
-        parts = {'Docs pages of frosted, liquid_glass ({}/3)': 3, f"Stint, {', '.join(editions)} ({{}}/{stint})": stint}
+        pages = [f'Docs pages of frosted, liquid_glass ({part}/3)' for part in range(1, 4)]
+        stint = ['Stint, ' + name for name in self.stint_of('frosted_ui', 'liquid_glass_design_ui')]
         for last, runs_again in [('cancelled', True), (True, False)]:
-            jobs = {name.format(part): True if part < of else last for name, of in parts.items() for part in range(1, of + 1)}
+            jobs = {**dict.fromkeys(pages + stint, True), pages[-1]: last, stint[-1]: last}
             self.pick([(NEW, jobs), (OLD, self.all)], changed)
-            self.assertEqual([len(self.docs), len(self.stint)], [3, stint] if runs_again else [0, 0])
+            self.assertEqual([len(self.docs), len(self.stint)], [3, len(stint)] if runs_again else [0, 0])
 
     def test_each_check_of_its_pages_has_a_part(self):
         for system, parts in [('frosted', 3), ('gloss', 1)]:
@@ -279,7 +283,7 @@ class Pick(unittest.TestCase):
     def test_a_push_tests_what_was_red(self):
         red = next(name for name in self.all if name.startswith('Stint, '))
         jobs = self.pushed(self.all | {red: False}, ['packages/gloss_ui/lib/src/a.dart', 'site/study/gloss_ui/lib/app.dart'])
-        self.assertEqual([job['name'] for job in jobs['stint']], ['gloss_ui'])
+        self.assertEqual([job['name'] for job in jobs['stint']], self.stint_of('gloss_ui'))
         self.assertEqual((jobs['packages'], jobs['published']), ([], ''))
         jobs = self.pushed(self.all | {'gloss_ui': False}, ['packages/gloss_ui/lib/src/a.dart'])
         self.assertEqual([job['package'] for job in jobs['packages']], ['gloss_ui'])
