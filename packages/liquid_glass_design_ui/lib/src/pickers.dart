@@ -22,6 +22,7 @@ import 'dim.dart' show Tinted;
 import 'faint.dart';
 import 'glass.dart';
 import 'grip.dart';
+import 'hand.dart' show OtherScrolling;
 import 'on_glass.dart' show OnSheet;
 import 'over_all.dart' show placeOver;
 import 'page.dart';
@@ -1737,28 +1738,13 @@ class _Wheels extends StatelessWidget {
   }
 }
 
-// The app's scrolling, [inner], for wheels, which a gentle flick doesn't throw.
-class _WheelScroll extends ScrollBehavior {
-  const _WheelScroll(this.inner);
-
-  final ScrollBehavior inner;
+// The app's scrolling, for wheels, which a gentle flick doesn't throw.
+class _WheelScroll extends OtherScrolling {
+  const _WheelScroll(super.inner);
 
   @override
   ScrollPhysics getScrollPhysics(BuildContext context) =>
-      _WheelPhysics(parent: inner.getScrollPhysics(context));
-
-  @override
-  Set<PointerDeviceKind> get dragDevices => inner.dragDevices;
-
-  @override
-  Widget buildOverscrollIndicator(
-    BuildContext context,
-    Widget child,
-    ScrollableDetails details,
-  ) => inner.buildOverscrollIndicator(context, child, details);
-
-  @override
-  bool shouldNotify(_WheelScroll old) => inner != old.inner;
+      _WheelPhysics(parent: super.getScrollPhysics(context));
 }
 
 class _WheelPhysics extends ScrollPhysics {

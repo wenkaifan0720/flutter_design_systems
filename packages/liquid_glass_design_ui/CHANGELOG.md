@@ -24,6 +24,8 @@
   apps there. F10 did already.
 - **The command palette writes its commands' keys as the system does**, "Ctrl Shift N" on Windows, Linux and Android, and a screen reader hears them so.
   They were a Mac's signs, ⇧⌘N, everywhere.
+- **A list on a sheet, a wheel and a page that came out of a card run on when the finger rests for a moment before it leaves**, as on an iPhone and as
+  every other page did already. They stopped dead there, in a busy browser most of all.
 - **F3 and Shift+F3 go to the next and the previous match in a `GlassFindBar`** on Windows and Linux, beside Ctrl+G.
 
 ## 1.7.0
