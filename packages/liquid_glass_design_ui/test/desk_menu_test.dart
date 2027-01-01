@@ -17,6 +17,8 @@ import 'solid.dart';
 // submenu's first row level with its row and its side 5.5 into the menu.
 void main() {
   late List<String> ran;
+  // How long the pointer rests on a row before its submenu comes.
+  const rests = Duration(milliseconds: 260);
   setUp(() => ran = []);
 
   GlassMenuItem act(
@@ -357,7 +359,7 @@ void main() {
     );
 
     testWidgets(
-      'the arrows go through the rows past lines and off rows, wrap, Home and End go to the ends',
+      'the arrows go through the rows past lines and off rows and stop at the last, Home and End go to the ends',
       (t) async {
         await show(t);
         await rightClick(t, const Offset(150, 150));
@@ -395,11 +397,11 @@ void main() {
         );
         await key(LogicalKeyboardKey.arrowDown);
         await key(LogicalKeyboardKey.arrowDown);
-        expect(at(), 'Rotate Left', reason: 'it wraps');
-        await key(LogicalKeyboardKey.end);
-        expect(at(), 'Delete Photograph');
+        expect(at(), 'Delete Photograph', reason: 'the last one');
         await key(LogicalKeyboardKey.home);
         expect(at(), 'Rotate Left');
+        await key(LogicalKeyboardKey.end);
+        expect(at(), 'Delete Photograph');
         await key(LogicalKeyboardKey.keyD);
         expect(at(), 'Duplicate', reason: 'a typed letter');
         await key(LogicalKeyboardKey.enter);
@@ -461,7 +463,7 @@ void main() {
         await show(t);
         final mouse = await rightClick(t, const Offset(150, 150));
         await mouse.moveTo(t.getCenter(find.text('Adjust')));
-        await t.pumpAndSettle();
+        await t.pump(rests);
         expect(find.text('Light'), findsOneWidget);
         final menu = panel(t), sub = panel(t, 1);
         expect(sub.left, menu.right - 5.5);
@@ -486,7 +488,7 @@ void main() {
         final mouse = await rightClick(t, const Offset(150, 150));
         final adjust = row(t, 'Adjust');
         await mouse.moveTo(Offset(adjust.right - 30, adjust.center.dy));
-        await t.pumpAndSettle();
+        await t.pump(rests);
         final sub = panel(t, 1);
         // Down and right, towards the submenu's lower part, over Set as Wallpaper and Duplicate.
         final wallpaper = row(t, 'Set as Wallpaper'),
@@ -513,7 +515,7 @@ void main() {
     );
 
     testWidgets(
-      'forward opens a submenu at its first row, back and Escape close only it',
+      'forward opens a submenu at its first row, back closes it alone',
       (t) async {
         await show(t);
         await rightClick(t, const Offset(150, 150));
@@ -530,12 +532,6 @@ void main() {
         await t.pump();
         expect(find.text('Light'), findsNothing);
         expect(marked(t, 'Adjust'), isTrue);
-        await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-        await t.pump();
-        await t.sendKeyEvent(LogicalKeyboardKey.escape);
-        await t.pump();
-        expect(find.text('Light'), findsNothing);
-        expect(find.byType(DeskMenu), findsOneWidget);
         await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
         await t.pump();
         await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
@@ -562,7 +558,7 @@ void main() {
           reason: 'shortcuts at the left end',
         );
         await mouse.moveTo(t.getCenter(find.text('Adjust')));
-        await t.pumpAndSettle();
+        await t.pump(rests);
         expect(panel(t, 1).right, moreOrLessEquals(p.left + 5.5));
         await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
         await t.pump();
@@ -751,7 +747,7 @@ void main() {
         );
         await t.sendKeyEvent(LogicalKeyboardKey.space);
         await t.pumpAndSettle();
-        await t.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+        await t.sendKeyEvent(LogicalKeyboardKey.end);
         await t.sendKeyEvent(LogicalKeyboardKey.enter);
         await t.pumpAndSettle();
         expect(ran, ['Size']);
@@ -966,8 +962,8 @@ void main() {
       await key(t, LogicalKeyboardKey.home);
       inView(t, 'Option 0');
       expect(row(t, 'Option 0').top, panel(t).top + 5);
-      // Round over the top to the last row, whose submenu is as tall.
-      await key(t, LogicalKeyboardKey.arrowUp);
+      // At the last row, whose submenu is as tall.
+      await key(t, LogicalKeyboardKey.end);
       inView(t, 'More');
       expect(row(t, 'More').bottom, panel(t).bottom - 5);
       await key(t, LogicalKeyboardKey.arrowRight);

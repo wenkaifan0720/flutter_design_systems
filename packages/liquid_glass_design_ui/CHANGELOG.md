@@ -1,3 +1,10 @@
+## 1.10.0
+
+- **Changed: menus with a Mac's sizes do what a Mac's do under a mouse and the keys**, as measured beside AppKit's own. A submenu comes a quarter of a
+  second after its row is lit, so that none flashes up as the pointer goes down past it; a click or the arrow opens it at once. Pressed on one row and let
+  go on another, that one is chosen; let go beside the menu, it closes. The arrows stop at the first and the last row instead of going round, Page Up and
+  Page Down go there, and Escape in a submenu closes all of the menu, not the submenu alone.
+
 ## 1.9.0
 
 - **New: `onPressed` on `GlassMenu` and `GlassBarItem.menu`**, for a button that does one thing when it is tapped and has a menu for the rest: a new note,

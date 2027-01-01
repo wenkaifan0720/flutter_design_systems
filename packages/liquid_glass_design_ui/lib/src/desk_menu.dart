@@ -156,6 +156,16 @@ const double _off = .25, _strongShortcut = .60;
 const _fades = Duration(milliseconds: 200),
     _blinks = Duration(milliseconds: 60),
     _chosenFor = Duration(milliseconds: 100);
+// A submenu comes this long after the pointer has lit its row (NSMenu, macOS 26.7: .28, .21 and .27 s).
+const _rests = Duration(milliseconds: 250);
+// A mouse chooses where it lets go, which the menu sees itself; the rows hear the others.
+const _taps = {
+  PointerDeviceKind.touch,
+  PointerDeviceKind.stylus,
+  PointerDeviceKind.invertedStylus,
+  PointerDeviceKind.trackpad,
+  PointerDeviceKind.unknown,
+};
 const _ink = Tones(
   Color(0xFF000000),
   Color(0xFFFFFFFF),
@@ -242,12 +252,12 @@ class _Level {
     return null;
   }
 
-  // The next row the keys can reach from [from] going [step], wrapping; null: there is none. Icons side by side are one row, where the keys come
-  // back to the one marked last.
+  // The next row the keys can reach from [from] going [step]; null: there is none. Icons side by side are one row, where the keys come back to
+  // the one marked last.
   int? next(int from, int step) {
-    final n = items.length, here = _beside[from];
-    for (var k = 1; k <= n; k++) {
-      final i = ((from + step * k) % n + n) % n, line = _beside[i];
+    final here = _beside[from];
+    for (var i = from + step; i >= 0 && i < items.length; i += step) {
+      final line = _beside[i];
       if (!canPoint(i) || line != null && line == here) continue;
       if (line == null) return i;
       if (_icon case final icon? when _beside[icon] == line && canPoint(icon)) {
@@ -284,10 +294,11 @@ class DeskHeld extends ChangeNotifier {
 /// can be checked and a shortcut column, the row under the pointer or the keys in an accent capsule with white words, and submenus beside
 /// the row that opens them, on hover.
 ///
-/// It fills the overlay it lies in: a press beside its panels, Escape at its top level or a choice asks [onClose]. The arrows go through
-/// the rows (forward opens a submenu, back closes it, and at the top level asks [onAcross] for the menu beside it, as in a menu bar), Home
-/// and End go to the ends, Return and Space choose, and typed letters go to the row whose label starts with them. A pointer that heads from
-/// a submenu's row into the submenu across other rows keeps it open.
+/// It fills the overlay it lies in: a press beside its panels, Escape or a choice asks [onClose]. The arrows go through the rows and stop at
+/// both ends (forward opens a submenu, back closes it, and at the top level asks [onAcross] for the menu beside it, as in a menu bar), Home,
+/// End, Page Up and Page Down go to the ends, Return and Space choose, and typed letters go to the row whose label starts with them. A
+/// submenu comes as the pointer has rested on its row a moment, or at once by a click; a pointer that heads from there into the submenu
+/// across other rows keeps it open. A pointer pressed in it and let go on another row chooses that one, and let go beside it closes it.
 class DeskMenu extends StatefulWidget {
   /// Creates it.
   const DeskMenu({
@@ -353,6 +364,7 @@ class _DeskMenuState extends State<DeskMenu> {
   Offset? _apex; // where the pointer last was on the row whose submenu is open
 
   final _scroll = ScrollController();
+  int? _mouse; // the pointer pressed in a panel and still down
 
   // Where the pointer was last, and whether the keys have marked a row since: one that only rests takes the mark back when it moves, not when
   // a row comes under it as the menu scrolls.
@@ -479,6 +491,12 @@ class _DeskMenuState extends State<DeskMenu> {
 
   bool get _rtl => Directionality.of(context) == TextDirection.rtl;
 
+  // Marks row [i] of level [l], with no submenu of it yet, and closes the deeper ones.
+  void _light(int l, int? i) => setState(() {
+    _levels[l].at = i;
+    _levels = _levels.sublist(0, l + 1);
+  });
+
   // Marks row [i] of level [l] and shows its submenu, or closes the deeper ones.
   void _mark(int l, int? i) {
     _grace?.cancel();
@@ -555,18 +573,24 @@ class _DeskMenuState extends State<DeskMenu> {
       });
       return;
     }
-    if (target != null && level.items[target].items != null) _apex = at;
-    if (level.at != target ||
-        (target != null &&
-            level.items[target].items != null &&
-            _levels.length == l + 1)) {
-      _mark(l, target);
+    final opens = target != null && level.items[target].items != null;
+    if (opens) _apex = at;
+    final waits = level.at == target && (_grace?.isActive ?? false);
+    if (level.at != target) {
+      _grace?.cancel();
+      _light(l, target);
+    }
+    if (opens && !waits && _levels.length == l + 1) {
+      _grace = Timer(_rests, () {
+        if (mounted) _mark(l, target);
+      });
     }
   }
 
   void _leave(int l) {
     // A submenu that is open keeps its row marked; elsewhere the pointer leaving the panel marks nothing.
     if (_levels.length > l + 1) return;
+    _grace?.cancel();
     if (_levels[l].at != null) setState(() => _levels[l].at = null);
   }
 
@@ -652,6 +676,31 @@ class _DeskMenuState extends State<DeskMenu> {
     _close();
   }
 
+  void _pressedIn(PointerDownEvent e) {
+    if (e.kind == PointerDeviceKind.mouse && e.buttons == kPrimaryButton) {
+      _mouse = e.pointer;
+    }
+  }
+
+  // A mouse pressed in a panel lets go: on a row that one is chosen, also another than it was pressed on, and beside the panels the menu closes.
+  void _released(PointerUpEvent e) {
+    if (e.pointer != _mouse) return;
+    _mouse = null;
+    final here = (context.findRenderObject()! as RenderBox).globalToLocal(
+      e.position,
+    );
+    final l = _place.rects.lastIndexWhere((panel) => panel.contains(here));
+    if (l < 0) {
+      if (!(widget.hole?.contains(here) ?? false)) _close();
+      return;
+    }
+    for (var i = 0; i < _levels[l].items.length; i++) {
+      if (_rowRect(_levels[l], i)?.contains(here) ?? false) {
+        return _press(l, i);
+      }
+    }
+  }
+
   int get _active {
     for (var l = _levels.length - 1; l >= 0; l--) {
       if (_levels[l].at != null) return l;
@@ -690,6 +739,7 @@ class _DeskMenuState extends State<DeskMenu> {
             : LogicalKeyboardKey.arrowLeft;
     void move(int? i) {
       if (i == null) return;
+      _grace?.cancel();
       setState(() {
         level.at = i;
         _levels = _levels.sublist(0, l + 1);
@@ -702,9 +752,11 @@ class _DeskMenuState extends State<DeskMenu> {
       move(level.next(from ?? -1, 1));
     } else if (key == LogicalKeyboardKey.arrowUp) {
       move(level.next(from ?? level.items.length, -1));
-    } else if (key == LogicalKeyboardKey.home) {
+    } else if (key == LogicalKeyboardKey.home ||
+        key == LogicalKeyboardKey.pageUp) {
       move(level.next(-1, 1));
-    } else if (key == LogicalKeyboardKey.end) {
+    } else if (key == LogicalKeyboardKey.end ||
+        key == LogicalKeyboardKey.pageDown) {
       move(level.next(level.items.length, -1));
     } else if ((key == forward || key == back) &&
         at != null &&
@@ -734,11 +786,7 @@ class _DeskMenuState extends State<DeskMenu> {
       // Still down from the button that opened it, or held on, it presses nothing.
       if (event is KeyDownEvent) _enter();
     } else if (key == LogicalKeyboardKey.escape) {
-      if (_levels.length > 1) {
-        setState(() => _levels = _levels.sublist(0, _levels.length - 1));
-      } else {
-        _close();
-      }
+      _close();
     } else if (key == LogicalKeyboardKey.tab) {
       // The keys stay in the menu.
     } else if (RawTypedLetters.letterOf(event) case final letter?) {
@@ -801,22 +849,26 @@ class _DeskMenuState extends State<DeskMenu> {
                   for (var l = 0; l < _levels.length; l++)
                     LayoutId(
                       id: l,
-                      child: _Panel(
-                        level: _levels[l],
-                        least: _leastOf(l),
-                        scroll: l == 0 ? _scroll : null,
-                        ink: ink,
-                        brightness: widget.brightness,
-                        label: l == 0
-                            ? widget.label ??
-                                  RawWidgetsLocalizations.of(context)
-                                      .popupMenuLabel
-                            : _levels[l - 1].items[_levels[l - 1].at!].label,
-                        hasKeys: widget.takesFocus && l == _keysAt,
-                        open: l + 1 < _levels.length ? _levels[l].at : null,
-                        onHover: (i, at) => _hover(l, i, at),
-                        onLeave: () => _leave(l),
-                        onPress: (i) => _press(l, i),
+                      child: Listener(
+                        onPointerDown: _pressedIn,
+                        onPointerUp: _released,
+                        child: _Panel(
+                          level: _levels[l],
+                          least: _leastOf(l),
+                          scroll: l == 0 ? _scroll : null,
+                          ink: ink,
+                          brightness: widget.brightness,
+                          label: l == 0
+                              ? widget.label ??
+                                    RawWidgetsLocalizations.of(context)
+                                        .popupMenuLabel
+                              : _levels[l - 1].items[_levels[l - 1].at!].label,
+                          hasKeys: widget.takesFocus && l == _keysAt,
+                          open: l + 1 < _levels.length ? _levels[l].at : null,
+                          onHover: (i, at) => _hover(l, i, at),
+                          onLeave: () => _leave(l),
+                          onPress: (i) => _press(l, i),
+                        ),
                       ),
                     ),
                 ],
@@ -1323,6 +1375,7 @@ class _Icon extends StatelessWidget {
             onHover: (e) => onHover(e.position),
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
+              supportedDevices: _taps,
               onTap: enabled ? onPress : null,
               child: Container(
                 width: _iconWideAt(scaler),
@@ -1456,6 +1509,7 @@ class _Row extends StatelessWidget {
           onHover: (e) => onHover(e.position),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
+            supportedDevices: _taps,
             onTap: enabled ? onPress : null,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: _pad),
