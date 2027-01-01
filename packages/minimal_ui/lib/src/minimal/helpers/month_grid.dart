@@ -308,6 +308,7 @@ class MinimalMonthGrid extends StatelessWidget {
   // A whole week: the highlight and the focus ring go round its seven days.
   static Widget _week(
     BuildContext context,
+    RawCalendarDayDetails week,
     Set<WidgetState> states,
     Widget days,
   ) => Stack(
