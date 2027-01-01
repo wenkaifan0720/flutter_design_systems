@@ -47,7 +47,7 @@ jobs:
         timeout-minutes: 15
         run: |
           app=$(find packages/liquid_glass_design_ui/example/build/macos/Build/Products/Release -maxdepth 1 -name '*.app')
-          node .github/proof/voice.mjs "$app/Contents/MacOS/$(basename "$app" .app)" read alert,sheet,palette,fields,menus,menubar,off,toasts,lists,panels,buttons,toggles,segments,sliders,sidebar,tables,messages
+          node .github/proof/voice.mjs "$app/Contents/MacOS/$(basename "$app" .app)" read sheet,alert,palette,panels,fields,fields+,menus,menus+,off,toggles,toggles+,buttons+,segments,tables,lists,sliders
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

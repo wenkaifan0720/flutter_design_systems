@@ -162,13 +162,23 @@ class _Heard {
 
   // The [name] of [page], or all that an alert says: these systems read the
   // question after its title. Where the keyboard stands on the name, it has
-  // been heard; on Windows also where it stands in the group of that name, which
-  // is read with what has the keyboard (heard from NVDA; a Mac's VoiceOver and
-  // Linux's Orca weren't asked).
+  // been heard. Windows also reads the group of that name with what has the
+  // keyboard in it. A Mac goes to the group by itself where nothing else is
+  // left, but not if somebody types in it. (As NVDA and VoiceOver said it;
+  // Linux's Orca wasn't asked.)
   String _wordsOf(SemanticsNode page, SemanticsNode name) {
-    final heard = defaultTargetPlatform == TargetPlatform.windows
-        ? _holdsFocus(name)
-        : _hasFocus(name);
+    final heard =
+        _hasFocus(name) ||
+        switch (defaultTargetPlatform) {
+          TargetPlatform.windows => _holds(name, _hasFocus),
+          TargetPlatform.macOS =>
+            _isAlone(name) &&
+                !_holds(
+                  name,
+                  (node) => _hasFocus(node) && node.flagsCollection.isTextField,
+                ),
+          _ => false,
+        };
     if (page.role != SemanticsRole.alertDialog) return heard ? '' : name.label;
     final words = {name.label};
     void visit(SemanticsNode node) {
@@ -190,11 +200,29 @@ class _Heard {
   static bool _hasFocus(SemanticsNode node) =>
       node.flagsCollection.isFocused == Tristate.isTrue;
 
-  static bool _holdsFocus(SemanticsNode node) {
-    if (_hasFocus(node)) return true;
+  static bool _holds(SemanticsNode node, bool Function(SemanticsNode) test) {
+    if (test(node)) return true;
     var holds = false;
-    node.visitChildren((child) => !(holds = _holdsFocus(child)));
+    node.visitChildren((child) => !(holds = _holds(child, test)));
     return holds;
+  }
+
+  // Whether nothing is beside [node] but what closes it.
+  static bool _isAlone(SemanticsNode node) {
+    for (var on = node; on.parent != null; on = on.parent!) {
+      var isAlone = true;
+      on.parent!.visitChildren((other) {
+        return isAlone = other == on || !_holds(other, _isSomething);
+      });
+      if (!isAlone) return false;
+    }
+    return true;
+  }
+
+  static bool _isSomething(SemanticsNode node) {
+    final data = node.getSemanticsData();
+    return !data.hasAction(SemanticsAction.dismiss) &&
+        (data.actions != 0 || data.label.isNotEmpty || data.value.isNotEmpty);
   }
 
   void _say(SemanticsNode node, String words) {

@@ -3,10 +3,12 @@
 // no screen reader is needed. Only on its own branch.
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
@@ -210,6 +212,7 @@ Future<void> main() async {
     ),
   );
   await WidgetsBinding.instance.waitUntilFirstFrameRasterized;
+  if (Platform.environment.containsKey('READER_FOLLOW')) _follow();
   _say('READY');
   Timer.periodic(const Duration(milliseconds: 40), (_) {
     if (!_ask.existsSync()) return;
@@ -352,6 +355,54 @@ Widget _rows() => SingleChildScrollView(
     ],
   ),
 );
+
+// An experiment: says what the keyboard goes to, where a key has brought it there and not the screen reader.
+void _follow() {
+  final owner = RendererBinding.instance.renderViews.first.owner!;
+  var pressed = DateTime(2000);
+  HardwareKeyboard.instance.addHandler((_) {
+    pressed = DateTime.now();
+    return false;
+  });
+  SemanticsNode? last;
+  Timer? soon;
+  void read() {
+    SemanticsNode? on;
+    void look(SemanticsNode node) {
+      if (node.flagsCollection.isFocused == Tristate.isTrue) on = node;
+      node.visitChildren((child) {
+        look(child);
+        return true;
+      });
+    }
+
+    final root = owner.semanticsOwner?.rootSemanticsNode;
+    if (root != null) look(root);
+    if (on == last) return;
+    last = on;
+    if (on == null ||
+        DateTime.now().difference(pressed) > const Duration(seconds: 1)) {
+      return;
+    }
+    soon?.cancel();
+    soon = Timer(const Duration(milliseconds: 250), () {
+      final said = on!.getSemanticsData();
+      final words = [
+        said.label,
+        said.value,
+        said.hint,
+      ].where((one) => one.isNotEmpty).join(', ');
+      _say('FOCUS $words');
+      SemanticsService.sendAnnouncement(
+        RendererBinding.instance.renderViews.first.flutterView,
+        words,
+        TextDirection.ltr,
+      );
+    });
+  }
+
+  Timer.periodic(const Duration(milliseconds: 50), (_) => read());
+}
 
 // Presses a part as a screen reader does, or says where it is, in logical pixels, and how high all is. The last one is the one on top, and one
 // that can be pressed goes before words of the same name.

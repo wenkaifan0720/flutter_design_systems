@@ -13,26 +13,26 @@ const { voiceOver } = createRequire(import.meta.url)('@guidepup/guidepup');
 const run = promisify(execFile);
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
-// The steps of each page, as on Windows. key: one; type: letters; click: the mouse on the named part; do: the reader's own press;
-// walk: Tab so many times; next: VoiceOver's own next part; tree: the app's own semantics; wait: milliseconds.
+// The steps of each page. key: one; type: letters; click: the mouse on the named part; do: pressed through the app's semantics; walk: Tab so
+// many times; next, in, act: VoiceOver's own next part, into a group, and press; tree: the app's own semantics; wait: milliseconds.
+// With a + the app itself says what the keyboard goes to, which Flutter doesn't tell a Mac: an experiment of this page alone.
 const STEPS = {
-  buttons: ['tree', 'walk 12', 'do Save draft', 'do Grid', 'click Save options', 'tree', 'key down', 'key enter'],
-  toggles: ['tree', 'walk 8', 'do Reminders', 'do Email receipt', 'do All alerts', 'do Courier'],
-  segments: ['tree', 'walk 6', 'do Month', 'do Activity', 'do Search', 'click Month', 'key left'],
-  menus: ['tree', 'walk 1', 'key enter', 'tree', 'key down', 'key down', 'key enter', 'click Photo options', 'do Dates', 'key down', 'key down', 'key down', 'key down', 'key escape'],
-  menubar: ['tree', 'click Edit', 'tree', 'key down', 'key down', 'key enter', 'key escape'],
-  fields: ['tree', 'walk 10', 'click Draft title', 'type Ab', 'click Sample password', 'type xyz', 'click Search titles', 'type tra', 'click Copies', 'key up', 'click Project name', 'type a', 'tree', 'click Destination', 'type l', 'tree', 'key down', 'key enter', 'click Paper size', 'key down', 'key enter'],
-  lists: ['tree', 'walk 10', 'do Post', 'do Trips', 'do Files', 'click Files', 'key right', 'key down'],
-  messages: ['tree', 'do Edit', 'tree', 'do Ada', 'click Ben'],
-  tables: ['tree', 'walk 8', 'do Units', 'do Item', 'click Pens', 'key down', 'do A-105'],
-  sheet: ['tree', 'walk 1', 'key enter', 'wait 900', 'tree', 'walk 2', 'key escape', 'wait 700'],
-  panels: ['tree', 'click Sharing details', 'wait 500', 'tree', 'key escape', 'wait 400', 'click File actions', 'wait 500', 'tree', 'key escape', 'wait 400', 'click File details', 'wait 500'],
-  alert: ['tree', 'walk 1', 'key enter', 'wait 900', 'tree', 'walk 3', 'key escape', 'wait 700'],
-  toasts: ['tree', 'do Save draft', 'wait 500', 'tree', 'wait 5500', 'do Go offline', 'wait 500', 'tree'],
-  sliders: ['tree', 'walk 5', 'click Volume', 'key right', 'key right'],
-  palette: ['tree', 'walk 1', 'key enter', 'wait 600', 'tree', 'key down', 'key down', 'key up', 'type res', 'key enter', 'wait 500'],
-  off: ['tree', 'walk 6', 'do Guests', 'key right', 'key up', 'next 12'],
-  sidebar: ['tree', 'walk 3', 'do Sent', 'click Drafts', 'key up'],
+  sheet: ['walk 1', 'key enter', 'wait 900', 'next 4', 'key escape', 'wait 700'],
+  alert: ['walk 1', 'key enter', 'wait 900', 'next 6', 'key escape', 'wait 700'],
+  palette: ['walk 1', 'key enter', 'wait 600', 'tree', 'key down', 'type res', 'key enter', 'wait 500'],
+  panels: ['click Sharing details', 'wait 500', 'next 2', 'key escape', 'wait 400'],
+  fields: ['tree', 'next 16'],
+  'fields+': ['walk 10', 'click Project name', 'type a', 'key tab'],
+  menus: ['act', 'next 3', 'act', 'wait 500'],
+  'menus+': ['walk 1', 'key enter', 'key down', 'key down', 'key enter', 'click Photo options', 'key down', 'key down', 'key down', 'key escape'],
+  off: ['tree', 'next 12'],
+  toggles: ['next 10', 'act'],
+  'toggles+': ['walk 8'],
+  'buttons+': ['walk 12'],
+  segments: ['in', 'next 2', 'act'],
+  tables: ['next 10'],
+  lists: ['next 10'],
+  sliders: ['next 5'],
 };
 const KEYS = { tab: 48, enter: 36, escape: 53, left: 123, right: 124, down: 125, up: 126 };
 
@@ -85,7 +85,7 @@ async function page(app, name, folder) {
   const ask = path.join(folder, `ask_${name}.txt`);
   const answer = path.join(folder, 'own.txt');
   const before = heard.length;
-  const program = spawn(app, [], { env: { ...process.env, READER_PAGE: name, READER_ASK: ask }, stdio: 'ignore' });
+  const program = spawn(app, [], { env: { ...process.env, READER_PAGE: name.replace('+', ''), READER_ASK: ask, ...(name.endsWith('+') && { READER_FOLLOW: '1' }) }, stdio: 'ignore' });
 
   // The app answers in a file: its semantics, where a part is, or that it was pressed.
   async function own(question) {
@@ -126,6 +126,8 @@ async function page(app, name, folder) {
         const from = heard.length;
         if (verb === 'walk') await events(`key code ${KEYS.tab}`);
         else if (verb === 'next') await events('key code 124 using {control down, option down}');
+        else if (verb === 'in') await events('key code 125 using {control down, option down, shift down}');
+        else if (verb === 'act') await events('key code 49 using {control down, option down}');
         else if (verb === 'key') await events(`key code ${KEYS[what]}`);
         else if (verb === 'type') for (const letter of what) await events(`keystroke "${letter}"`), await pause(350);
         else if (verb === 'wait') await pause(Number(what));
