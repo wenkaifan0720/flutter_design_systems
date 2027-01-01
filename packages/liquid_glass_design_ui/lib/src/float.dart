@@ -58,7 +58,7 @@ import 'squircle.dart';
 // Measured on Apple's context menus: where the menu comes, at the accessibility sizes, and beside the middle.
 /// Lifts [child] out of the page under a finger that rests on it, and shows a menu of [items] with it, as iOS shows a context menu.
 ///
-/// Under the finger [child] grows a little, with a shadow round it. Held for .42 s, on an iPad for .34 s, it opens, also when the finger goes after that: the page
+/// Under the finger [child] grows a little, with a shadow round it. Held for .42 s, on an iPad for .35 s, it opens, also when the finger goes after that: the page
 /// dims as it does under an alert, [child] lifts to 1.14 times its size with a soft shadow under it, and the menu comes out from behind it,
 /// 20 below it where [child] is in the upper half of the screen, 20 above it in the lower half. The finger can go on into the rows and choose
 /// one by letting go there; a tap beside them, Escape or the system's back put it all away. Where lifted [child] and the menu don't fit
@@ -163,10 +163,10 @@ const _holds = Duration(milliseconds: 420),
     _growth = Duration(milliseconds: 650),
     _press = 1.075;
 
-// On an iPad (iPadOS 27.2, four holds) all of that comes sooner: gone at .31 s it was no hold, gone at .355 s the menu comes, and it takes the
+// On an iPad (iPadOS 27.2, 18 holds) all of that comes sooner: gone at .342 s it was no hold, gone at .351 s the menu comes, and it takes the
 // finger about .15 s earlier than on an iPhone (.79 to .81 s after it came down, where that is .94 to .99).
 double _pace(BuildContext context) =>
-    MediaQuery.sizeOf(context).shortestSide >= 600 ? .8 : 1;
+    MediaQuery.sizeOf(context).shortestSide >= 600 ? .825 : 1;
 
 // The hold's growth: nothing for the first .16 s of the .65, then 1 - (1 - x)^1.3 of the rest, within half a point of Apple's.
 class _Grow extends Curve {

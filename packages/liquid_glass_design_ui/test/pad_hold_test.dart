@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
 // How long a thing is held until its menu comes (iOS and iPadOS 27.2, by the app's own clock): on an iPhone a finger gone at .397 s has tapped
-// and one gone at .432 s has held, on an iPad .311 s is no hold yet and .355 s is one.
+// and one gone at .432 s has held, on an iPad .342 s is no hold yet and .351 s is one.
 void main() {
   const phone = Size(402, 874), pad = Size(834, 1194), lying = Size(1194, 834);
 
@@ -50,11 +50,11 @@ void main() {
     expect(await held(t, phone, 432), 'menu');
   });
 
-  testWidgets('on an iPad from .36 s on, whichever way it is held', (t) async {
+  testWidgets('on an iPad from .35 s on, whichever way it is held', (t) async {
     for (final size in [pad, lying]) {
       expect(await held(t, size, 260), 'tap');
-      expect(await held(t, size, 311), 'tap');
-      expect(await held(t, size, 355), 'menu');
+      expect(await held(t, size, 342), 'tap');
+      expect(await held(t, size, 351), 'menu');
     }
   });
 
