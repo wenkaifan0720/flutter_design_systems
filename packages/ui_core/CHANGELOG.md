@@ -2,6 +2,10 @@
 
 ### Added
 
+- **VoiceOver on a Mac goes where the keyboard goes.** Tab, and the arrow keys in a menu or a list, said nothing. Now it reads what has the
+  keyboard and stands on it, and its own key presses that. In a dialog or a sheet that opens it reads the name first. An app that announces these
+  places itself has to leave that out.
+- **Text fields have their names for VoiceOver on a Mac.** Each was "edit text".
 - `RawCalendarDatePicker.periodColumns` is how many months or years stand in a row, such as four.
 - `RawPeriodWords.dateLabel` is the text of a field for a day or for a whole week, month, quarter or year, and `rangeLabel`
   that of a range of them, such as "October – November 2026".
@@ -35,6 +39,10 @@
 - VoiceOver on a Mac says of a check box that it is mixed (`RawWidgetsLocalizations.mixedLabel`, in 30 languages). It said "unchecked" alone.
 - On macOS, Windows and Linux a read-only text field that opens something, such as a select, is a button for a screen reader. It was a text
   that can't be pressed.
+- With VoiceOver on a Mac, a button that changes the text of a field, such as "Clear", keeps the keyboard. The field took it, and no key reached
+  the app any more.
+- VoiceOver on a Mac no longer reads a password out: a field with `obscureText` is heard by its name, as a secure text field, and by its length.
+  While VoiceOver is off, other programs find the text field there, such as a password manager.
 - While a mouse drags something, the widgets under it no longer light up, open tooltips or change the cursor. A wheel still scrolls them.
 - `selectedRows` of a table with very many rows comes at once. With 100,000 selected and some filtered out it took seconds.
 
