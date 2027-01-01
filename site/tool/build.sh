@@ -72,10 +72,12 @@ overrides="$root/site/pubspec_overrides.yaml"
 wrote_overrides=false
 some_routes=false
 pages=
+# The pages' generator, compiled once for every time it is called here.
+generator="$root/site/.dart_tool/generate.dill"
 finish() {
   if [[ -n "$pages" ]]; then wait "$pages" || true; fi
   # Every look's routes again, as flutter run and the checks want them. GitHub's checks of a few looks read none.
-  if $some_routes && [[ -z "$looks" || -z "${GITHUB_ACTIONS:-}" ]]; then dart "$root/site/tool/generate.dart" --routes all; fi
+  if $some_routes && [[ -z "$looks" || -z "${GITHUB_ACTIONS:-}" ]]; then dart "$generator" --routes all; fi
   if $wrote_overrides; then
     rm -f "${overrides:?}"
     # The lock file as it was: git ignores it, so a fresh checkout has none.
@@ -100,6 +102,7 @@ if $unreleased; then
 fi
 echo "== the site on $built_on"
 flutter pub get
+dart compile kernel tool/generate.dart -o "$generator" >/dev/null
 # Writes every page into docs/, and the example app's routes unless [--pages] says not to.
 write_pages() {
   # The colours the Style and Palette chips draw and what each preset changes, read from each look's theme, and the
@@ -108,7 +111,7 @@ write_pages() {
     --dart-define=swatches="$root/build/site-swatches.json" \
     --dart-define=presets="$root/build/site-presets.json" \
     --dart-define=adjust="$root/build/site-adjust.json") &&
-    dart tool/generate.dart "$stage/docs" "$@"
+    dart "$generator" "$stage/docs" "$@"
 }
 
 # Compiles the example app, as the routes last written, into docs/<build>.
@@ -188,7 +191,7 @@ else
   for app in "${builds[@]}"; do
     routes=$app
     if [[ -z "$looks" && "$app" == examples ]]; then routes=all; fi
-    dart tool/generate.dart --routes "$routes" ${looks:+--looks "$looks"}
+    dart "$generator" --routes "$routes" ${looks:+--looks "$looks"}
     build_app "$app"
   done
   written=0
