@@ -1,3 +1,5 @@
+## 1.8.0
+
 ## 1.7.0
 
 - **New: `GlassDevice.mobile` and `.desktop` choose whose design the parts have**, a phone's or a Mac's: `device:` of `GlassApp` and `GlassHost` for
