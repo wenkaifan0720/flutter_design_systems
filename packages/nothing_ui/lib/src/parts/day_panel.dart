@@ -15,6 +15,10 @@ import 'opening.dart';
 /// Opens a dialog with a calendar, and returns the chosen day, or null. For a
 /// field, use a [NothingDatePicker].
 ///
+/// With [unit] it is for a whole week, month, quarter or year, and returns its
+/// first day. [firstWeekday] and [showWeekNumbers] are as in a
+/// [NothingCalendar].
+///
 /// [calendarStyle] is the style of the calendar, over
 /// [NothingThemeData.calendarStyle].
 ///
@@ -33,8 +37,11 @@ Future<DateTime?> showNothingDatePicker({
   DateTime? initialDate,
   required DateTime firstDate,
   required DateTime lastDate,
+  RawCalendarUnit unit = RawCalendarUnit.day,
   DateTime? currentDate,
   bool Function(DateTime day)? selectableDayPredicate,
+  int? firstWeekday,
+  bool? showWeekNumbers,
   NothingStyle? calendarStyle,
   String? semanticLabel,
 }) => showNothingDialog<DateTime>(
@@ -45,6 +52,9 @@ Future<DateTime?> showNothingDatePicker({
     value: initialDate,
     firstDate: firstDate,
     lastDate: lastDate,
+    unit: unit,
+    firstWeekday: firstWeekday,
+    showWeekNumbers: showWeekNumbers,
     currentDate: currentDate,
     selectable: selectableDayPredicate,
     calendarStyle: calendarStyle,
@@ -62,6 +72,9 @@ NothingChooser nothingDayChooser({
   required DateTime? value,
   required DateTime firstDate,
   required DateTime lastDate,
+  RawCalendarUnit unit = RawCalendarUnit.day,
+  int? firstWeekday,
+  bool? showWeekNumbers,
   DateTime? currentDate,
   bool Function(DateTime day)? selectableDayPredicate,
   NothingStyle? calendarStyle,
@@ -72,6 +85,9 @@ NothingChooser nothingDayChooser({
     value: value,
     firstDate: firstDate,
     lastDate: lastDate,
+    unit: unit,
+    firstWeekday: firstWeekday,
+    showWeekNumbers: showWeekNumbers,
     currentDate: currentDate,
     selectable: selectableDayPredicate,
     calendarStyle: calendarStyle,
@@ -102,6 +118,9 @@ class _DayPanel extends StatefulWidget {
     required this.value,
     required this.firstDate,
     required this.lastDate,
+    required this.unit,
+    required this.firstWeekday,
+    required this.showWeekNumbers,
     required this.currentDate,
     required this.selectable,
     required this.calendarStyle,
@@ -113,6 +132,9 @@ class _DayPanel extends StatefulWidget {
 
   final DateTime? value;
   final DateTime firstDate, lastDate;
+  final RawCalendarUnit unit;
+  final int? firstWeekday;
+  final bool? showWeekNumbers;
   final DateTime? currentDate;
   final bool Function(DateTime day)? selectable;
   final NothingStyle? calendarStyle;
@@ -135,6 +157,7 @@ class _DayPanelState extends State<_DayPanel> {
   late final RawCalendarController _controller = RawCalendarController(
     firstDate: widget.firstDate,
     lastDate: widget.lastDate,
+    unit: widget.unit,
     selectedDate: _day,
     currentDate: widget.currentDate,
     selectable: widget.selectable,
@@ -157,15 +180,25 @@ class _DayPanelState extends State<_DayPanel> {
     final asks = widget.asks;
     final day = _day;
     final clear = widget.onClear;
+    final unit = widget.unit;
+    final numbers =
+        (widget.showWeekNumbers ?? unit == RawCalendarUnit.week) &&
+        unit.index <= RawCalendarUnit.week.index;
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Band(day ?? widget.currentDate ?? DateTime.now()),
+        _Band(
+          day ?? widget.currentDate ?? DateTime.now(),
+          unit: unit,
+          firstWeekday: widget.firstWeekday,
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
           child: NothingMonths(
             controller: _controller,
+            firstWeekday: widget.firstWeekday,
+            showWeekNumbers: numbers,
             autofocus: true,
             dense: true,
             onChanged: _choose,
@@ -201,7 +234,7 @@ class _DayPanelState extends State<_DayPanel> {
     final wide = SizedBox(
       width: NothingSpread.of(context)
           ? null
-          : 7 * NothingMonths.dayOf(context, dense: true) + 24,
+          : (numbers ? 8 : 7) * NothingMonths.dayOf(context, dense: true) + 24,
       child: content,
     );
     if (!asks) return wide;
@@ -221,17 +254,25 @@ class _DayPanelState extends State<_DayPanel> {
   }
 }
 
-// The year, and under it the day in large letters.
+// The year, and under it the day in large letters, or what else is chosen.
 class _Band extends StatelessWidget {
-  const _Band(this.day);
+  const _Band(this.day, {required this.unit, required this.firstWeekday});
 
   final DateTime day;
+  final RawCalendarUnit unit;
+  final int? firstWeekday;
 
   @override
   Widget build(BuildContext context) {
     final part = NothingPart(context, const [], const {});
     final c = part.colors;
     final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    final period = periods.dateLabel(
+      day,
+      unit: unit,
+      firstWeekday: firstWeekday,
+    );
     final small = part.isCompact;
     TextStyle style(double size) => NothingTextTheme.sized(
       part.type.title,
@@ -246,24 +287,34 @@ class _Band extends StatelessWidget {
               ? const EdgeInsets.fromLTRB(20, 13, 20, 13)
               : const EdgeInsets.fromLTRB(24, 16, 24, 16),
           child: Semantics(
-            label: words.formatFullDate(day),
+            label: unit == RawCalendarUnit.day
+                ? words.formatFullDate(day)
+                : period,
             liveRegion: true,
             excludeSemantics: true,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  words.formatYear(day),
-                  style: style(small ? 14 : 16).copyWith(
-                    color: c.onBand.withValues(alpha: c.isDark ? 0.39 : 0.88),
+                // The name of a week has its year.
+                if (unit != RawCalendarUnit.year &&
+                    unit != RawCalendarUnit.week)
+                  Text(
+                    words.formatYear(day),
+                    style: style(small ? 14 : 16).copyWith(
+                      color: c.onBand.withValues(alpha: c.isDark ? 0.39 : 0.88),
+                    ),
                   ),
-                ),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
                   child: Text(
-                    words.formatShortMonthDay(day),
+                    switch (unit) {
+                      RawCalendarUnit.day => words.formatShortMonthDay(day),
+                      RawCalendarUnit.month => words.formatMonth(day),
+                      RawCalendarUnit.quarter => periods.quarterLabel(day),
+                      RawCalendarUnit.week || RawCalendarUnit.year => period,
+                    },
                     maxLines: 1,
                     style: style(small ? 27 : 34),
                   ),
