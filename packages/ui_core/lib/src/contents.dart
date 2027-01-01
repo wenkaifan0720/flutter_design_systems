@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -289,6 +290,7 @@ class RawContents extends StatefulWidget {
     this.topBuilder,
     this.sideWidth = 220,
     this.minPageWidth = 680,
+    this.maxPageWidth = double.infinity,
     required this.child,
   });
 
@@ -312,6 +314,10 @@ class RawContents extends StatefulWidget {
   /// How wide the page is at least beside that list.
   final double minPageWidth;
 
+  /// How wide the page is at most. In more room it stands in the middle, together
+  /// with its list, and a wheel or a finger beside them scrolls it too.
+  final double maxPageWidth;
+
   /// The page, with its scroll view.
   final Widget child;
 
@@ -333,7 +339,14 @@ class RawContents extends StatefulWidget {
       ..add(ObjectFlagProperty.has('sideBuilder', sideBuilder))
       ..add(ObjectFlagProperty.has('topBuilder', topBuilder))
       ..add(DoubleProperty('sideWidth', sideWidth, defaultValue: 220))
-      ..add(DoubleProperty('minPageWidth', minPageWidth, defaultValue: 680));
+      ..add(DoubleProperty('minPageWidth', minPageWidth, defaultValue: 680))
+      ..add(
+        DoubleProperty(
+          'maxPageWidth',
+          maxPageWidth,
+          defaultValue: double.infinity,
+        ),
+      );
   }
 }
 
@@ -581,6 +594,71 @@ class _RawContentsState extends State<RawContents> {
     }
   }
 
+  // The page, if it can be scrolled.
+  ScrollPosition? get _scrollable {
+    if (_places.isEmpty) return null;
+    final position = _places.first.home.position;
+    return position.physics.shouldAcceptUserOffset(position) ? position : null;
+  }
+
+  // A wheel over the list or beside the page, which moved nothing there.
+  void _wheel(PointerSignalEvent event) {
+    final position = _scrollable;
+    if (position == null || event is! PointerScrollEvent) return;
+    final delta = axisDirectionIsReversed(position.axisDirection)
+        ? -event.scrollDelta.dy
+        : event.scrollDelta.dy;
+    final to = clampDouble(
+      position.pixels + delta,
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
+    if (to == position.pixels) return;
+    GestureBinding.instance.pointerSignalResolver.register(
+      event,
+      (_) => position.pointerScroll(delta),
+    );
+  }
+
+  Drag? _drag;
+
+  // A finger or a trackpad there does the same.
+  Widget _scrollsBeside({required Widget child}) {
+    final behavior = ScrollConfiguration.of(context);
+    return Listener(
+      onPointerSignal: _wheel,
+      behavior: HitTestBehavior.translucent,
+      child: RawGestureDetector(
+        excludeFromSemantics: true,
+        behavior: HitTestBehavior.translucent,
+        gestures: {
+          _DragBeside: GestureRecognizerFactoryWithHandlers<_DragBeside>(
+            () => _DragBeside(() => _scrollable != null),
+            (drag) => drag
+              ..onStart = (details) {
+                _drag = _scrollable?.drag(details, () => _drag = null);
+              }
+              ..onUpdate = (details) {
+                _drag?.update(details);
+              }
+              ..onEnd = (details) {
+                _drag?.end(details);
+              }
+              ..onCancel = () {
+                _drag?.cancel();
+              }
+              ..gestureSettings = MediaQuery.maybeGestureSettingsOf(context)
+              ..velocityTrackerBuilder = behavior.velocityTrackerBuilder(
+                context,
+              )
+              ..supportedDevices = behavior.dragDevices,
+          ),
+        },
+        child: child,
+      ),
+    );
+  }
+
   // The list, if there are two headings. The page is built before it, so its
   // headings are known from the first frame on.
   Widget _list(RawContentsBuilder builder, {required bool isSide}) =>
@@ -610,65 +688,88 @@ class _RawContentsState extends State<RawContents> {
       // Who goes by keys or with a screen reader comes to the list first.
       return FocusTraversalGroup(
         policy: OrderedTraversalPolicy(requestFocusCallback: requestFocus),
-        child: CustomMultiChildLayout(
-          delegate: _Layout(
-            isWide: isWide,
-            textDirection: Directionality.of(context),
-          ),
-          children: [
-            LayoutId(
-              id: _Slot.page,
-              child: Semantics(
-                sortKey: const OrdinalSortKey(1),
-                child: FocusTraversalOrder(
-                  order: const NumericFocusOrder(1),
-                  child: FocusTraversalGroup(
-                    policy: ReadingOrderTraversalPolicy(
-                      requestFocusCallback: requestFocus,
-                    ),
-                    child: NotificationListener<ScrollMetricsNotification>(
-                      onNotification: _measured,
-                      child: NotificationListener<ScrollNotification>(
-                        onNotification: _scrolled,
-                        child: ContentsScope(
-                          headings: _headings,
-                          child: widget.child,
+        child: _scrollsBeside(
+          child: CustomMultiChildLayout(
+            delegate: _Layout(
+              isWide: isWide,
+              maxPageWidth: widget.maxPageWidth,
+              textDirection: Directionality.of(context),
+            ),
+            children: [
+              LayoutId(
+                id: _Slot.page,
+                child: Semantics(
+                  sortKey: const OrdinalSortKey(1),
+                  child: FocusTraversalOrder(
+                    order: const NumericFocusOrder(1),
+                    child: FocusTraversalGroup(
+                      policy: ReadingOrderTraversalPolicy(
+                        requestFocusCallback: requestFocus,
+                      ),
+                      child: NotificationListener<ScrollMetricsNotification>(
+                        onNotification: _measured,
+                        child: NotificationListener<ScrollNotification>(
+                          onNotification: _scrolled,
+                          child: ContentsScope(
+                            headings: _headings,
+                            child: widget.child,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-            if (builder != null)
-              LayoutId(
-                id: _Slot.list,
-                child: Semantics(
-                  sortKey: const OrdinalSortKey(0),
-                  child: FocusTraversalOrder(
-                    order: const NumericFocusOrder(0),
-                    child: FocusTraversalGroup(
-                      policy: ReadingOrderTraversalPolicy(
-                        requestFocusCallback: requestFocus,
+              if (builder != null)
+                LayoutId(
+                  id: _Slot.list,
+                  child: Semantics(
+                    sortKey: const OrdinalSortKey(0),
+                    child: FocusTraversalOrder(
+                      order: const NumericFocusOrder(0),
+                      child: FocusTraversalGroup(
+                        policy: ReadingOrderTraversalPolicy(
+                          requestFocusCallback: requestFocus,
+                        ),
+                        child: _list(builder, isSide: isWide),
                       ),
-                      child: _list(builder, isSide: isWide),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       );
     },
   );
 }
 
+// Scrolls a page from beside it, if the page scrolls.
+class _DragBeside extends VerticalDragGestureRecognizer {
+  _DragBeside(this.canDrag);
+
+  final ValueGetter<bool> canDrag;
+
+  @override
+  bool isPointerAllowed(PointerEvent event) =>
+      canDrag() && super.isPointerAllowed(event);
+
+  @override
+  bool isPointerPanZoomAllowed(PointerPanZoomStartEvent event) =>
+      canDrag() && super.isPointerPanZoomAllowed(event);
+}
+
 enum _Slot { page, list }
 
 class _Layout extends MultiChildLayoutDelegate {
-  _Layout({required this.isWide, required this.textDirection});
+  _Layout({
+    required this.isWide,
+    required this.maxPageWidth,
+    required this.textDirection,
+  });
 
   final bool isWide;
+  final double maxPageWidth;
   final TextDirection textDirection;
 
   @override
@@ -690,30 +791,32 @@ class _Layout extends MultiChildLayoutDelegate {
               ),
       );
     }
-    final isRtl = textDirection == TextDirection.rtl;
-    if (isWide) {
-      layoutChild(
-        _Slot.page,
-        BoxConstraints.tight(Size(size.width - taken.width, size.height)),
-      );
-      positionChild(_Slot.page, Offset(isRtl ? taken.width : 0, 0));
-      positionChild(
-        _Slot.list,
-        Offset(isRtl ? 0 : size.width - taken.width, 0),
-      );
-    } else {
-      layoutChild(
-        _Slot.page,
-        BoxConstraints.tight(Size(size.width, size.height - taken.height)),
-      );
-      positionChild(_Slot.page, Offset(0, taken.height));
-      if (hasChild(_Slot.list)) positionChild(_Slot.list, Offset.zero);
-    }
+    final beside = isWide ? taken.width : 0.0,
+        top = isWide ? 0.0 : taken.height;
+    final page = Size(
+          math.min(size.width - beside, maxPageWidth),
+          size.height - top,
+        ),
+        left = (size.width - page.width - beside) / 2,
+        isRtl = textDirection == TextDirection.rtl;
+    layoutChild(_Slot.page, BoxConstraints.tight(page));
+    positionChild(_Slot.page, Offset(isRtl ? left + beside : left, top));
+    if (!hasChild(_Slot.list)) return;
+    positionChild(
+      _Slot.list,
+      !isWide
+          ? Offset.zero
+          : isRtl
+          ? Offset(left, 0)
+          : Offset(left + page.width, 0),
+    );
   }
 
   @override
   bool shouldRelayout(_Layout old) =>
-      old.isWide != isWide || old.textDirection != textDirection;
+      old.isWide != isWide ||
+      old.maxPageWidth != maxPageWidth ||
+      old.textDirection != textDirection;
 }
 
 /// Draws one entry of a [RawContentsList]. `states` has [WidgetState.selected]
