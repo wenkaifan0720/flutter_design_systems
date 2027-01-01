@@ -1,5 +1,10 @@
 ## 5.14.0
 
+### Added
+
+- `PolariscopeContents` lists the headings of a long page beside it, marks the one that is read and goes to any of
+  them. On a phone a button above the page opens the list.
+
 ### Fixed
 
 - On a Mac, VoiceOver reads the value of `PolariscopeStepProgress` after the name, such as "Payment, done". It read the name
