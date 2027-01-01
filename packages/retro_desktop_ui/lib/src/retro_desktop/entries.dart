@@ -112,6 +112,10 @@ class RetroDesktopDateField extends StatefulWidget {
     this.semanticLabel,
     this.firstDate,
     this.lastDate,
+    this.unit = RawCalendarUnit.day,
+    this.currentDate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.validator,
     this.onSaved,
     this.autovalidateMode,
@@ -158,6 +162,18 @@ class RetroDesktopDateField extends StatefulWidget {
 
   /// The last day that can be chosen; null is 31 December 2100.
   final DateTime? lastDate;
+
+  /// What is chosen: a day, or a whole week, month, quarter or year. [value] is its first day.
+  final RawCalendarUnit unit;
+
+  /// The day that is marked as today; null takes the device's date.
+  final DateTime? currentDate;
+
+  /// The first day of the week, such as `DateTime.monday`; null follows the language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the numbers where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Checks the day in a form and returns an error text, or null when it is right.
   final FormFieldValidator<DateTime>? validator;
@@ -206,6 +222,28 @@ class RetroDesktopDateField extends StatefulWidget {
       )
       ..add(
         DiagnosticsProperty<DateTime>('lastDate', lastDate, defaultValue: null),
+      )
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<DateTime>(
+          'currentDate',
+          currentDate,
+          defaultValue: null,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
       )
       ..add(
         ObjectFlagProperty<FormFieldValidator<DateTime>>.has(
@@ -262,6 +300,10 @@ class _DateFieldState extends State<RetroDesktopDateField> {
         value: widget.value,
         firstDate: widget.firstDate,
         lastDate: widget.lastDate,
+        unit: widget.unit,
+        today: widget.currentDate,
+        firstWeekday: widget.firstWeekday,
+        showWeekNumbers: widget.showWeekNumbers,
         title: widget.labelText ?? retroDesktopPlainText(widget.label),
       );
       if (mounted && day != null) changed(day);
@@ -314,7 +356,16 @@ class _DateFieldState extends State<RetroDesktopDateField> {
       context,
       focus: _focus,
       autofocus: widget.autofocus,
-      shown: day == null ? null : RetroDesktopFormat.mediumDate(context, day),
+      shown: day == null
+          ? null
+          : widget.unit == RawCalendarUnit.day
+          ? RetroDesktopFormat.mediumDate(context, day)
+          : RawPeriodWords.of(context).dateLabel(
+              day,
+              unit: widget.unit,
+              firstWeekday: widget.firstWeekday,
+              numbersWeeks: widget.showWeekNumbers ?? true,
+            ),
       hintText:
           widget.hintText ??
           retroDesktopPlainText(widget.hint) ??
@@ -483,6 +534,9 @@ class RetroDesktopDateRangeField extends StatefulWidget {
     required this.lastDate,
     this.onChanged,
     this.currentDate,
+    this.unit = RawCalendarUnit.day,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.namedRanges = const [],
     this.labelText,
     this.label,
@@ -512,6 +566,15 @@ class RetroDesktopDateRangeField extends StatefulWidget {
 
   /// The day that is marked as today; null takes the device's date.
   final DateTime? currentDate;
+
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
+  /// The first day of the week, such as `DateTime.monday`; null follows the language.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it in the calendar. Null shows the numbers where weeks are chosen.
+  final bool? showWeekNumbers;
 
   /// Ranges with a name, such as "Last 7 days", to choose beside the calendar.
   final List<RawNamedDateRange> namedRanges;
@@ -574,6 +637,21 @@ class RetroDesktopDateRangeField extends StatefulWidget {
         DiagnosticsProperty<DateTime>(
           'currentDate',
           currentDate,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
           defaultValue: null,
         ),
       )
@@ -651,6 +729,9 @@ class _DateRangeFieldState extends State<RetroDesktopDateRangeField> {
                 firstDate: widget.firstDate,
                 lastDate: widget.lastDate,
                 currentDate: widget.currentDate,
+                unit: widget.unit,
+                firstWeekday: widget.firstWeekday,
+                showWeekNumbers: widget.showWeekNumbers,
                 namedRanges: widget.namedRanges,
                 onChanged: (next) => change(() => span = next),
               ),
@@ -690,6 +771,13 @@ class _DateRangeFieldState extends State<RetroDesktopDateRangeField> {
         autofocus: widget.autofocus,
         shown: start == null || end == null
             ? null
+            : widget.unit != RawCalendarUnit.day
+            ? RawPeriodWords.of(context).rangeLabel(
+                widget.value!,
+                unit: widget.unit,
+                firstWeekday: widget.firstWeekday,
+                numbersWeeks: widget.showWeekNumbers ?? true,
+              )
             : rangeWords(
                 context,
                 start.year == end.year

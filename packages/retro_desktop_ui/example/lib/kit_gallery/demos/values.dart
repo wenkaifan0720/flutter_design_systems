@@ -33,6 +33,33 @@ Widget kitSpecimenDialPicker() => kitValue(
   ),
 );
 
+/// The month of a bill.
+Widget kitSpecimenMonthPicker() => kitValue<DateTime>(
+  DateTime(2026, 11),
+  (value, change) => RetroDesktopDateField(
+    labelText: 'Bill for',
+    unit: RawCalendarUnit.month,
+    value: value,
+    onChanged: change,
+    firstDate: DateTime(2024),
+    lastDate: DateTime(2027),
+    currentDate: DateTime(2026, 11, 6),
+  ),
+);
+
+/// A shop's hours, typed or picked.
+Widget kitSpecimenTimeRangePicker() => kitValue<RawTimeRange?>(
+  const RawTimeRange(
+    RawTimeOfDay(hour: 9, minute: 0),
+    RawTimeOfDay(hour: 17, minute: 30),
+  ),
+  (value, change) => RetroDesktopTimeRangePicker(
+    labelText: 'Opening hours',
+    value: value,
+    onChanged: change,
+  ),
+);
+
 /// A call's day and time, typed or picked.
 Widget kitSpecimenDateTimePicker() => kitValue<DateTime?>(
   DateTime(2026, 12, 14, 9, 30),
