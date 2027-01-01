@@ -259,6 +259,38 @@ void main() {
     expect(cell(t, 'date'), along);
   });
 
+  testWidgets('on a Mac a bar shows how far it is scrolled sideways', (
+    t,
+  ) async {
+    const bar = Color(0x59000000);
+    final table = find.byType(GlassTable);
+    await show(t, mac: true);
+    await t.sendEventToBinding(
+      PointerScrollEvent(
+        position: t.getCenter(table),
+        scrollDelta: const Offset(50, 0),
+      ),
+    );
+    await t.pump(const Duration(milliseconds: 300));
+    expect(t.renderObject(table), isNot(paints..rrect(color: bar)));
+    layout = const GlassTableLayout(
+      widths: {'name': 500, 'date': 400, 'size': 200, 'kind': 200},
+    );
+    await t.pumpWidget(const SizedBox());
+    await show(t, mac: true);
+    await t.sendEventToBinding(
+      PointerScrollEvent(
+        position: t.getCenter(table),
+        scrollDelta: const Offset(50, 0),
+      ),
+    );
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
+    expect(t.renderObject(table), paints..rrect(color: bar));
+    await t.pumpAndSettle(const Duration(seconds: 1));
+    expect(t.renderObject(table), isNot(paints..rrect(color: bar)));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
   testWidgets('two fingers on a trackpad scroll it, over a grip too', (
     t,
   ) async {

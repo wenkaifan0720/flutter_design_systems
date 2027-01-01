@@ -9,7 +9,7 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'app.dart' show PageOver;
+import 'app.dart' show PageOver, SidewaysBar;
 import 'built_in_words.dart';
 import 'card_shape.dart';
 import 'check_mark.dart';
@@ -5095,6 +5095,7 @@ class GlassTable extends StatelessWidget {
               ),
               child: table,
             );
+            table = SidewaysBar(child: table);
           }
           if (!(background ?? !desk)) return table;
           return ColoredBox(color: sheet, child: table);
