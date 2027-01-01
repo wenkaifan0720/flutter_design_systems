@@ -15,7 +15,7 @@ import 'package:liquid_glass_design_ui/src/faint.dart' show Strength;
 import 'package:liquid_glass_design_ui/src/ring.dart' show Ring;
 import 'package:liquid_glass_design_ui/src/window_active.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawPalette, RawPlatformScope, RawTapTargetScope;
+    show RawPalette, RawPlatformScope, rawShortcutKeys, RawTapTargetScope;
 
 import 'scene.dart';
 
@@ -2597,17 +2597,18 @@ void main() {
       'on Windows and Linux its keys are in the words on those keyboards, seen and heard',
       (t) async {
         await ready(t);
+        const album = SingleActivator(
+          LogicalKeyboardKey.keyN,
+          control: true,
+          shift: true,
+        );
         final semantics = t.ensureSemantics();
         await t.pumpWidget(
           routed(
             offered: [
               GlassCommand(
                 label: 'New Album',
-                shortcut: const SingleActivator(
-                  LogicalKeyboardKey.keyN,
-                  control: true,
-                  shift: true,
-                ),
+                shortcut: album,
                 onPressed: () {},
               ),
               GlassCommand(
@@ -2623,13 +2624,11 @@ void main() {
         );
         await open(t);
         final keys = find.byType(ShortcutKeySign);
-        // GNOME writes Shift first.
-        final held = defaultTargetPlatform == TargetPlatform.linux
-            ? ['Shift', 'Ctrl']
-            : ['Ctrl', 'Shift'];
+        // The system's order, which ui_core knows.
+        final order = rawShortcutKeys(t.element(keys.first), album);
+        expect(order, unorderedEquals(['Ctrl', 'Shift', 'N']));
         expect(t.widgetList<ShortcutKeySign>(keys).map((k) => k.name), [
-          ...held,
-          'N',
+          ...order,
           'Alt',
           'Del',
         ]);
@@ -2642,7 +2641,7 @@ void main() {
         );
         expect(
           t.getSemantics(find.text('New Album')),
-          isSemantics(label: 'New Album', hint: '${held.join(' ')} N'),
+          isSemantics(label: 'New Album', hint: order.join(' ')),
         );
         expect(
           t.getSemantics(find.text('Delete Photograph')),
