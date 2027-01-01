@@ -9,6 +9,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:ui_core/src/internal/mac_elements.dart';
+import 'package:ui_core/src/internal/mac_reader.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'docs/action_sheet_file_actions.dart' as action_sheet_file_actions;
@@ -170,6 +172,8 @@ const _pages = <String, List<(Widget, double, double)>>{
   'many': [(_Many(), 1200, 620)],
   'buttoned': [(_Buttoned(), 420, 420)],
   'typed': [(_Typed(), 420, 420)],
+  'own': [(_Own(), 420, 420)],
+  'secret': [(_Secret(), 420, 420)],
 };
 
 void _say(String what) =>
@@ -219,8 +223,12 @@ Future<void> main() async {
     if (event.type == SemanticsAction.showOnScreen) return;
     _say('ACTION ${event.type.name} "${nameOf(event.nodeId)}"');
   });
-  if (Platform.environment['READER_FOLLOW'] case final how?) {
-    followFocus(how, _say);
+  switch (Platform.environment['READER_FOLLOW']) {
+    case 'plain':
+      MacReader.elements = const _Untold();
+    case final how?:
+      followFocus(how, _say);
+    case null:
   }
   _say('READY');
   Timer.periodic(const Duration(milliseconds: 40), (_) {
@@ -531,6 +539,69 @@ class _ButtonedState extends State<_Buttoned> {
       GlassButton(onPressed: () {}, child: const Text('Done')),
     ],
   );
+}
+
+// Liquid Glass's own fields with a button in them, in the order of the page before.
+class _Own extends StatefulWidget {
+  const _Own();
+
+  @override
+  State<_Own> createState() => _OwnState();
+}
+
+class _OwnState extends State<_Own> {
+  final _secret = TextEditingController(text: 'plum');
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 20,
+    children: [
+      GlassButton(onPressed: () {}, child: const Text('Save')),
+      GlassPasswordField(
+        controller: _secret,
+        semanticLabel: 'Password',
+        hideOnBlur: false,
+      ),
+      const GlassSearchField(hintText: 'Search titles'),
+      GlassButton(onPressed: () {}, child: const Text('Done')),
+    ],
+  );
+}
+
+// A password that is hidden, shown and hidden again, and a code that is no secret.
+class _Secret extends StatelessWidget {
+  const _Secret();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 20,
+    children: [
+      const GlassPasswordField(semanticLabel: 'Password', hideOnBlur: false),
+      const GlassOtpField(length: 4, semanticLabel: 'Code from your phone'),
+      GlassButton(onPressed: () {}, child: const Text('Done')),
+    ],
+  );
+}
+
+// As on a Mac that isn't told.
+class _Untold implements MacElements {
+  const _Untold();
+
+  @override
+  List<Object> get pages => const [];
+
+  @override
+  List<Object> childrenOf(Object element) => const [];
+
+  @override
+  String nameOf(Object element) => '';
+
+  @override
+  void keepSecret(Object element, {required bool isSecret}) {}
 }
 
 // The same words typed in a field whose text stands beside its button, and in one that is a node alone.

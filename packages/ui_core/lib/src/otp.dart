@@ -10,6 +10,7 @@ import 'form_field.dart' show RawInputDecorator;
 import 'internal/browser_menu.dart';
 import 'internal/control_click.dart';
 import 'internal/decimal.dart' show digitValue;
+import 'internal/desktop_semantics.dart';
 import 'internal/field_menu_keys.dart';
 import 'internal/key_owner.dart' show opensContextMenu;
 import 'internal/page_scrolls.dart';
@@ -489,6 +490,7 @@ class _RawOtpFieldState extends State<RawOtpField> {
   @override
   void initState() {
     super.initState();
+    RawDesktopSemantics.ensure();
     _controller.addListener(_changed);
     _focus.addListener(_focusChanged);
     if (_controller.isComplete) _completed = _controller.value;

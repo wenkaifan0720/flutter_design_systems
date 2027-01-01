@@ -15,7 +15,7 @@ const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
 // The steps of each page. key: one; type: letters; click: the mouse on the named part; do: pressed through the app's semantics; walk: Tab so
 // many times, each heard to its end; fast: as many one right after the other; pair: a key, so many milliseconds, a key; next, in, act:
-// VoiceOver's own next part, into a group, and press; cost: what finding the keyboard's place costs; tree: the app's own semantics; wait:
+// VoiceOver's own next part, into a group, and press; ax: what macOS gives a screen reader of each text field; cost: what finding the keyboard's place costs; tree: the app's own semantics; wait:
 // milliseconds. After a + the app tells macOS where the keyboard goes, which Flutter doesn't; see mac_focus.dart for the ways.
 const STEPS = {
   buttons: ['walk 3', 'act', 'key space', 'fast 5', 'next 2', 'walk 1', 'act'],
@@ -31,6 +31,8 @@ const STEPS = {
   toasts: ['walk 2', 'pair enter 700 tab', 'wait 2500'],
   many: ['cost', 'walk 1', 'cost'],
   typed: ['walk 1', 'type plum pie', 'key left', 'key left', 'key option+left', 'key shift+right', 'key shift+right', 'key option+shift+right', 'key command+a', 'key right', 'key back', 'walk 2', 'type plum pie', 'key left', 'key left', 'key option+left', 'key shift+right', 'key shift+right', 'key option+shift+right', 'key command+a', 'key right', 'key back'],
+  secret: ['walk 1', 'ax', 'type plum', 'ax', 'key left', 'key left', 'key shift+right', 'key command+a', 'key right', 'walk 1', 'key shift+tab', 'key left', 'walk 1', 'key space', 'ax', 'key shift+tab', 'ax', 'key left', 'key left', 'key command+a', 'type fig', 'walk 1', 'key space', 'key shift+tab', 'ax', 'key left', 'key command+a', 'walk 2', 'type 42', 'key left', 'ax'],
+  own: ['next 6', 'walk 3', 'act', 'walk 1', 'type fig', 'next 2', 'act', 'walk 1', 'tree'],
   buttoned: ['next 6', 'walk 3', 'act', 'walk 1', 'type fig', 'next 2', 'act', 'walk 1', 'tree'],
 };
 const KEYS = { tab: 48, space: 49, enter: 36, escape: 53, left: 123, right: 124, down: 125, up: 126, back: 51, a: 0 };
@@ -90,6 +92,23 @@ for (const kind of [$.kCGEventMouseMoved, $.kCGEventLeftMouseDown, $.kCGEventLef
 }`], { timeout: 15000 });
 }
 
+// The value is what any program with the user's leave gets.
+const fieldsOf = (pid) => script(`tell application "System Events" to tell (first process whose unix id is ${pid})
+  set all_ to ""
+  repeat with one_ in (entire contents of window 1)
+    try
+      if role of one_ is "AXTextField" then
+        set all_ to all_ & "subrole " & (subrole of one_ as text) & ", value " & (value of one_ as text) & ", called " & (description of one_ as text)
+        repeat with what_ in (name of attributes of one_)
+          if what_ contains "rotected" then set all_ to all_ & ", " & what_ & " " & (value of attribute what_ of one_ as text)
+        end repeat
+        set all_ to all_ & linefeed
+      end if
+    end try
+  end repeat
+  return all_
+end tell`).catch((fault) => `NOT ANSWERED ${fault.message.split('\n').pop()}`);
+
 const picture = (to) => run('/usr/sbin/screencapture', ['-x', '-t', 'jpg', to], { timeout: 15000 }).catch((e) => console.log('no picture:', e.message));
 
 async function page(app, name, folder) {
@@ -131,6 +150,10 @@ async function page(app, name, folder) {
       const what = step.slice(verb.length + 1);
       if (verb === 'tree') {
         say(`\n----- the app's own\n${await own()}`);
+        continue;
+      }
+      if (verb === 'ax') {
+        say(`\n  ${(await fieldsOf(program.pid)).replaceAll('\n', '\n  ')}`);
         continue;
       }
       const times = verb === 'walk' || verb === 'next' ? Number(what) : 1;

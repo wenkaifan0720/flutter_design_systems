@@ -47,7 +47,7 @@ jobs:
         timeout-minutes: 15
         run: |
           app=$(find packages/liquid_glass_design_ui/example/build/macos/Build/Products/Release -maxdepth 1 -name '*.app')
-          node .github/proof/voice.mjs "$app/Contents/MacOS/$(basename "$app" .app)" read buttoned,typed,fields,buttoned+ownset
+          node .github/proof/voice.mjs "$app/Contents/MacOS/$(basename "$app" .app)" read secret,own,secret+plain
       - name: Should the app have crashed
         if: always()
         run: cp ~/Library/Logs/DiagnosticReports/liquid_glass*.ips read/ 2> /dev/null || true

@@ -1,0 +1,204 @@
+/// A Mac's elements, asked with AppKit's own public calls. Not exported.
+library;
+
+import 'dart:convert';
+import 'dart:ffi';
+
+import 'package:flutter/foundation.dart';
+
+import 'mac_elements.dart';
+
+typedef _Id = Pointer<Void>;
+typedef _Text = Pointer<Uint8>;
+
+/// The elements of the Mac the app runs on; null in any other place.
+///
+/// An app may present itself as on another system than it runs on, and a test
+/// runs without an app.
+MacElements? macElements() =>
+    defaultTargetPlatform == TargetPlatform.macOS &&
+        const [
+          'NSApp',
+          'NSAccessibilitySecureTextFieldSubrole',
+        ].every(_app.providesSymbol) &&
+        _app.lookup<_Id>('NSApp').value != nullptr
+    ? const _Elements()
+    : null;
+
+final DynamicLibrary _app = DynamicLibrary.process();
+
+class _Elements implements MacElements {
+  const _Elements();
+
+  @override
+  List<Object> get pages {
+    // AppKit is the main thread's alone. Dart runs on it, unless an app turns
+    // that off.
+    if (!_isTrue(_class('NSThread'), _selector('isMainThread'))) {
+      return const [];
+    }
+    final pages = <_Id>[];
+    // Flutter's elements are no views, and lie in its view.
+    void look(_Id view, int depth) {
+      for (final child in childrenOf(view)) {
+        if (!_isOf(child, _isKind, _view)) {
+          pages.add(child);
+        } else if (depth < 4) {
+          look(child, depth + 1);
+        }
+      }
+    }
+
+    // Its view has the controller for the next responder. No other is asked:
+    // the system's own panels are none of ours.
+    void find(_Id view, int depth) {
+      final next = _ask(view, 'nextResponder');
+      if (next != nullptr && _isOf(next, _isKind, _controller)) {
+        look(view, 0);
+      } else if (depth < 12) {
+        _all(_ask(view, 'subviews')).forEach((part) => find(part, depth + 1));
+      }
+    }
+
+    for (final window in _all(_ask(_nsApp, 'windows'))) {
+      final content = _ask(window, 'contentView');
+      if (content != nullptr) find(content, 0);
+    }
+    return pages;
+  }
+
+  @override
+  List<_Id> childrenOf(Object element) =>
+      _all(_ask(element as _Id, 'accessibilityChildren'));
+
+  @override
+  String nameOf(Object element) {
+    for (final what in const ['accessibilityLabel', 'accessibilityTitle']) {
+      final name = _read(_ask(element as _Id, what));
+      if (name.isNotEmpty) return name;
+    }
+    // A text on the page is called by what it says.
+    return _read(_ask(element as _Id, 'accessibilityRole')) == 'AXStaticText'
+        ? _read(_ask(element, 'accessibilityValue'))
+        : '';
+  }
+
+  // What AppKit's own field for passwords says of itself.
+  @override
+  void keepSecret(Object element, {required bool isSecret}) {
+    _give(
+      element as _Id,
+      'setAccessibilitySubrole:',
+      isSecret
+          ? _app.lookup<_Id>('NSAccessibilitySecureTextFieldSubrole').value
+          : nullptr,
+    );
+    final isProtected = _selector('setAccessibilityProtectedContent:');
+    if (_knows(element, isProtected)) _setTrue(element, isProtected, isSecret);
+  }
+}
+
+// Objective-C's public runtime, as far as it is needed here.
+_Id get _nsApp => _app.lookup<_Id>('NSApp').value;
+final _Id _view = _class('NSView');
+final _Id _controller = _class('FlutterViewController');
+final _Id _string = _class('NSString');
+final _Id _isKind = _selector('isKindOfClass:');
+final _send = _app
+    .lookupFunction<_Id Function(_Id, _Id), _Id Function(_Id, _Id)>(
+      'objc_msgSend',
+    );
+final _count = _app
+    .lookupFunction<Size Function(_Id, _Id), int Function(_Id, _Id)>(
+      'objc_msgSend',
+    );
+final _at = _app
+    .lookupFunction<_Id Function(_Id, _Id, Size), _Id Function(_Id, _Id, int)>(
+      'objc_msgSend',
+    );
+final _isOf = _app
+    .lookupFunction<Bool Function(_Id, _Id, _Id), bool Function(_Id, _Id, _Id)>(
+      'objc_msgSend',
+    );
+final _isTrue = _app
+    .lookupFunction<Bool Function(_Id, _Id), bool Function(_Id, _Id)>(
+      'objc_msgSend',
+    );
+final _set = _app
+    .lookupFunction<Void Function(_Id, _Id, _Id), void Function(_Id, _Id, _Id)>(
+      'objc_msgSend',
+    );
+final _setTrue = _app
+    .lookupFunction<
+      Void Function(_Id, _Id, Bool),
+      void Function(_Id, _Id, bool)
+    >('objc_msgSend');
+
+bool _knows(_Id object, _Id method) =>
+    _isOf(object, _selector('respondsToSelector:'), method);
+
+// What [object] answers, or null where it doesn't know the question.
+_Id _ask(_Id object, String what) {
+  final method = _selector(what);
+  return _knows(object, method) ? _send(object, method) : nullptr;
+}
+
+void _give(_Id object, String method, _Id value) {
+  final known = _selector(method);
+  if (_knows(object, known)) _set(object, known, value);
+}
+
+List<_Id> _all(_Id array) => array == nullptr
+    ? const []
+    : [
+        for (
+          var i = 0, count = _count(array, _selector('count'));
+          i < count;
+          i++
+        )
+          _at(array, _selector('objectAtIndex:'), i),
+      ];
+
+String _read(_Id text) {
+  if (text == nullptr || !_isOf(text, _isKind, _string)) return '';
+  final bytes = _send(text, _selector('UTF8String')).cast<Uint8>();
+  if (bytes == nullptr) return '';
+  var length = 0;
+  while (bytes[length] != 0) {
+    length++;
+  }
+  return utf8.decode(bytes.asTypedList(length), allowMalformed: true);
+}
+
+final Map<String, _Id> _selectors = {};
+_Id _selector(String name) => _selectors[name] ??= _with(
+  name,
+  _app.lookupFunction<_Id Function(_Text), _Id Function(_Text)>(
+    'sel_registerName',
+  ),
+);
+_Id _class(String name) => _with(
+  name,
+  _app.lookupFunction<_Id Function(_Text), _Id Function(_Text)>(
+    'objc_getClass',
+  ),
+);
+
+final _malloc = _app.lookupFunction<_Text Function(Size), _Text Function(int)>(
+  'malloc',
+);
+final _free = _app.lookupFunction<Void Function(_Text), void Function(_Text)>(
+  'free',
+);
+T _with<T>(String words, T Function(_Text text) use) {
+  final bytes = utf8.encode(words);
+  final text = _malloc(bytes.length + 1);
+  text.asTypedList(bytes.length + 1)
+    ..setAll(0, bytes)
+    ..[bytes.length] = 0;
+  try {
+    return use(text);
+  } finally {
+    _free(text);
+  }
+}
