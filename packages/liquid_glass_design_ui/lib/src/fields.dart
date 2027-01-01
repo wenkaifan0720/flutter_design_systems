@@ -32,6 +32,7 @@ import 'menu_panels.dart' show wideMenus;
 import 'motion.dart';
 import 'over_all.dart' show navigatorOver;
 import 'plain_rows.dart';
+import 'pulled_past.dart' show PulledPast;
 import 'reader.dart';
 import 'return_presses.dart';
 import 'ring.dart';
@@ -430,7 +431,8 @@ class GlassTextField extends StatefulWidget {
   }
 }
 
-class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
+class _GlassTextFieldState extends State<GlassTextField>
+    with _KeyRing, PulledPast {
   TextEditingController? _own;
   TextEditingController get _words =>
       widget.controller ?? (_own ??= TextEditingController());
@@ -601,6 +603,7 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
           submitted: widget.onSubmitted,
         );
         return RawTextField(
+          scrollController: scroll,
           controller: _words,
           textDirection: way,
           textAlign: widget.textAlign,
@@ -1543,7 +1546,7 @@ class SearchPill extends StatefulWidget {
   State<SearchPill> createState() => _SearchPillState();
 }
 
-class _SearchPillState extends State<SearchPill> with _KeyRing {
+class _SearchPillState extends State<SearchPill> with _KeyRing, PulledPast {
   // Apple's secondary label.
   static const _hint = Tones(
     Color(0x993C3C43),
@@ -1718,6 +1721,7 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
                                   child: field,
                                 ),
                                 child: RawTextField(
+                                  scrollController: scroll,
                                   controller: widget.controller,
                                   focusNode: widget.focusNode,
                                   // The cursor stays where it was when the focus comes back from a menu.
@@ -1970,7 +1974,7 @@ class BarNameField extends StatefulWidget {
 }
 
 /// Ends the field from outside ([keep]).
-class BarNameFieldState extends State<BarNameField> {
+class BarNameFieldState extends State<BarNameField> with PulledPast {
   // Marked from the end to the start, so that a name too long for the field shows its start.
   late final _words = TextEditingController.fromValue(
     TextEditingValue(
@@ -2063,6 +2067,7 @@ class BarNameFieldState extends State<BarNameField> {
                         container: true,
                         label: words.rename,
                         child: RawTextField(
+                          scrollController: scroll,
                           controller: _words,
                           focusNode: _focus,
                           selectAllOnFocus: false,
@@ -4410,7 +4415,8 @@ class GlassCommandPalette extends StatefulWidget {
   }
 }
 
-class _GlassCommandPaletteState extends State<GlassCommandPalette> {
+class _GlassCommandPaletteState extends State<GlassCommandPalette>
+    with PulledPast {
   String get _hint => widget.hintText ?? BuiltInWords.of(context).typeCommand;
 
   final _text = TextEditingController();
@@ -4711,6 +4717,7 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
                       // Its name goes with the hint as somebody types.
                       label: _text.text.isEmpty ? null : _hint,
                       child: RawTextField(
+                        scrollController: scroll,
                         controller: _text,
                         focusNode: _focus,
                         hintText: _hint,
