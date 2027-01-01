@@ -583,6 +583,7 @@ class _GlyphPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final pen = Paint()
       ..color = color
+      ..strokeWidth = 1
       ..style = PaintingStyle.stroke;
     switch (glyph) {
       case _Glyph.minimize:
