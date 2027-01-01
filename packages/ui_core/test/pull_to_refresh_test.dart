@@ -118,6 +118,39 @@ void main() {
     });
   }
 
+  // A bouncing list gives way by a share of its height, and by no more: in a
+  // short one 80 pixels would never come.
+  for (final (height, pulled) in [(120.0, 300.0), (120.0, 60.0)]) {
+    testWidgets('a list ${height.round()} high, pulled by ${pulled.round()}', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        harness(
+          Center(
+            child: SizedBox(
+              height: height,
+              child: _view(physics: const BouncingScrollPhysics()),
+            ),
+          ),
+        ),
+      );
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byType(RawRefreshIndicator)),
+      );
+      for (var i = 0; i < 20; i++) {
+        await gesture.moveBy(Offset(0, pulled / 20));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      final far = pulled > 100;
+      expect(_state!.progress, far ? greaterThan(1) : lessThan(1));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(_refreshes, far ? 1 : 0);
+      _pending?.complete();
+      await tester.pumpAndSettle();
+    });
+  }
+
   testWidgets('a screen reader and the app can refresh without a pull', (
     tester,
   ) async {
