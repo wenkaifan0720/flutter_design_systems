@@ -18,6 +18,10 @@ Use Save in the Notes bar. The status changes from Unsaved to Saved.
 
 Press the title to open its menu and choose Rename. Type a name and press Enter to keep it, or Escape to leave it as it was.
 
+## Keep a search in sight
+
+Scroll the list: the title goes small, the search stays under it, and the bar keeps the grey of the page. Type some letters to see the trees that have them.
+
 ## Shared behaviour
 
 - **Keyboard and focus.** The bar takes no focus of its own. Its actions are Tab stops, in reading order.

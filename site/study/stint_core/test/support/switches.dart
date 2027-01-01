@@ -85,6 +85,17 @@ void checkSwitches(
           final room = body.evaluate().isEmpty
               ? Offset.zero & tester.view.physicalSize
               : tester.getRect(body.last);
+          // What belongs to the side of a page has a key there, by the same name.
+          final sides = [
+            for (final side
+                in find
+                    .byWidgetPredicate(
+                      (pane) =>
+                          pane is StintPane && pane.kind == StintPaneKind.side,
+                    )
+                    .evaluate())
+              tester.getRect(find.byElementPredicate((e) => e == side)),
+          ];
           final found = {for (final name in names) name: <SemanticsNode>[]};
           final said = {for (final name in names) name: tab(name)};
           for (final node in heard(tester)) {
@@ -98,7 +109,9 @@ void checkSwitches(
                 continue;
               }
               final place = placeOf(node);
-              if (room.contains(place.center) && place.height <= 64) {
+              if (room.contains(place.center) &&
+                  !sides.any((side) => side.contains(place.center)) &&
+                  place.height <= 64) {
                 found[name]!.add(node);
               }
             }

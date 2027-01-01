@@ -67,6 +67,14 @@ class _RoomPageState extends State<RoomPage> {
             title: c.projectName(id),
             facts: [c.clientName(plan.client), w.stageName(plan.stage)],
             back: widget.onBack,
+            act: view == RoomView.tasks && kit.newTaskInBar
+                ? kit.signButton(
+                    context,
+                    StudioSign.add,
+                    w.newTask,
+                    () => context.host.create(project: id),
+                  )
+                : null,
             views: StudioViews(
               label: c.projectName(id),
               names: [
@@ -258,18 +266,19 @@ class _RoomTasks extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: kit.apart(20),
       children: [
-        kit.over(
-          KitText(
-            w.openTaskCount(c.openTasksIn(project)),
-            style: text.small.copyWith(color: text.faint),
+        if (!kit.newTaskInBar)
+          kit.over(
+            KitText(
+              w.openTaskCount(c.openTasksIn(project)),
+              style: text.small.copyWith(color: text.faint),
+            ),
+            kit.button(
+              context,
+              w.newTask,
+              () => context.host.create(project: project),
+              sign: kit.sign(StudioSign.add),
+            ),
           ),
-          kit.button(
-            context,
-            w.newTask,
-            () => context.host.create(project: project),
-            sign: kit.sign(StudioSign.add),
-          ),
-        ),
         if (tasks.values.every((of) => of.isEmpty))
           kit.empty(context, title: w.noTasks)
         else

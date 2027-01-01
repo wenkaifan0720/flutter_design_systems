@@ -7,6 +7,7 @@ extension _Today on _WorkspaceState {
     final faced = frameOf(context) != _Frame.side;
     return _Page(
       title: w.today,
+      timed: true,
       spot: commandSpot,
       // The day in one quiet line under the title.
       lead: w.dayHeading(studyToday),
@@ -23,7 +24,7 @@ extension _Today on _WorkspaceState {
       ],
       body: WhenReady(
         this,
-        builder: (context) => _Columns(
+        builder: (context) => _timed(context, spot: timerSpot, _Columns(
           first: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -45,11 +46,19 @@ extension _Today on _WorkspaceState {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [KeyedSubtree(key: planSpot, child: const _Plan()), const AtWorkNow()],
           ),
-        ),
+        )),
       ),
     );
   }
 }
+
+/// A page under the timer, where that has no place at the window's foot.
+Widget _timed(BuildContext context, Widget page, {Key? spot}) => context.workspace.beside
+    ? Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [_TimerCard(key: spot), page],
+      )
+    : page;
 
 /// New: its menu comes out of the key's own glass.
 class _New extends StatelessWidget implements _OnBar {

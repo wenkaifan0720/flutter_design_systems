@@ -25,6 +25,29 @@
   where there is no room for all, the table scrolls sideways, on a desktop with a bar. Your app keeps the `GlassTableLayout` and can save it
   as JSON. A `GlassTableColumn` has a `width`, a `minWidth` and a `maxWidth`, and `resizable` and `movable` hold one in place.
 
+## 1.5.1
+
+- **With an iPad's sizes the second button of a mouse or a trackpad opens the menu of a button**, as on an iPad: of a `GlassMenu`, of a
+  `GlassBarItem.menu` in a bar and of a `GlassSplitButton`, there on its words too. It did nothing. In a browser it does so where your app has turned
+  the browser's own menu off, with `BrowserContextMenu.disableContextMenu`.
+- **A `GlassTabBar` whose `accessory`, `search` or `shrinksOnScroll` changes with the tab moves its mark to the new tab**, as a bar does that
+  always has the same. Its tabs were made anew and the mark stood at the new one at once. The accessory fades in and out where it stands, as Apple's
+  does, and the bar's height goes along; until it has faded, the widget you gave is still there. Two or three tabs get wider and narrower on the way.
+- **Over an inspector the buttons of a `GlassNavigationBar` are at their places at once when one of them comes or goes.** For one picture they stood
+  as far off as that button is wide.
+- **`GlassScrollEdgeStyle.hard` with a Mac's sizes is a Mac's own**: a bar you give it lets a sixth of what scrolls under it show through, where it let
+  half, under the page's own colour, so that words under the bar are hardly seen. It was an iPhone's.
+- **In dark mode a bar with a Mac's sizes is a little lighter than its page**, as a Mac's, where it was nearly black. In light mode it looks as
+  before.
+- **`GlassScrollEdgeStyle.soft` with a Mac's sizes is what a bar has by itself there**, as on a Mac: an even veil down to the bar's foot. It thinned out
+  past it, as an iPhone's.
+- Edges on a phone and an iPad look as before.
+- **With an iPad's sizes a long click opens a `GlassContextMenu`**, as a finger that rests there does and as on an iPad: what is held lifts, and the
+  pointer can go on to a row. It counted as a click. A right click still shows the menu alone at the pointer.
+- **The initials in a `GlassAvatar` and a `GlassAvatarGroup` are larger**, as large in their circle as those of Apple's Contacts: 18.6 points in a circle
+  of 40, where they were 13.6, and 12 in a group. In a group they stand in the middle of what the next circle leaves of theirs, all in one size, the
+  largest at which every pair fits. In a circle under 18 points the first letter stands alone, and in a large circle they are lighter.
+
 ## 1.5.0
 
 - **With a Mac's sizes the system's blue is a Mac's own, #007AFF in light and dark mode**, for every part and for `GlassScope.accentOf`: a switch, a

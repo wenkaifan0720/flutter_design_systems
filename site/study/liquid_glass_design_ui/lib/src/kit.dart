@@ -115,7 +115,10 @@ class _GlassKit extends StudioKit {
   }) => Builder(
     builder: (context) => _SheetBar.maybeOf(context) != null
         ? _NewTask(back: back, create: footer, body: body)
-        : _Page(title: title, back: back, acts: acts, scroll: scroll, fills: body is _TalkFrame, footer: footer, most: whole || title == context.words.tasks ? 1200 : 760, body: body),
+        : _Page(
+            // The board and the list are one page: its search keeps the keyboard from one to the other.
+            key: title == context.words.tasks && back == null ? context.workspace._tasks : null,
+            title: title, back: back, acts: acts, scroll: scroll, fills: body is _TalkFrame, footer: footer, tasks: title == context.words.tasks && back == null, most: whole || title == context.words.tasks ? 1200 : 760, body: body),
   );
 
   /// The tick in a sheet's head is what makes a new task, in every window.
@@ -130,7 +133,20 @@ class _GlassKit extends StudioKit {
     required Widget Function(Widget body, Widget side) together,
     required Widget body,
     required Widget? side,
-  }) => _Sided(side: side, page: page(body));
+  }) {
+    final host = context.workspace, w = context.words, project = host.c.place == Place.projects ? host.c.openedProject : null;
+    return _Sided(
+      side: side,
+      title: host.openTask == null ? w.aboutIt : w.details,
+      act: project == null ? null : _SignKey(StudioSign.edit, label: w.editProject, onPressed: () => host.editProject(project)),
+      page: page(body),
+    );
+  }
+
+  /// In an inspector its head says it, in the line of the page's bar.
+  @override
+  Widget factsHead(BuildContext context, String title, {Widget? act, bool next = false}) =>
+      !next && StintPane.of(context) == StintPaneKind.side ? const SizedBox.shrink() : super.factsHead(context, title, act: act, next: next);
 
   @override
   bool hasRoomBeside(BuildContext context, double room, {required bool fits}) => _Sided.fits(context, room);
@@ -173,6 +189,19 @@ class _GlassKit extends StudioKit {
 
   @override
   Widget views(BuildContext context, StudioViews views, {bool wide = false}) => _Views(views, wide: wide && context.isPhone);
+
+  /// What the bar holds, the page does without: of what narrows its tasks down there are the filters that are on.
+  @override
+  Widget controls(BuildContext context, Widget child) {
+    if (!_InBarToo.of(context)) return child;
+    final c = context.host.c, w = context.words;
+    if (c.filters.chosen == 0) return const SizedBox.shrink();
+    return RawChipGroup(
+      spacing: 8,
+      runSpacing: 8,
+      children: [for (final one in c.chosenFilters) chip(context, one.label, remove: (w.remove(one.label), one.clear))],
+    );
+  }
 
   /// The field for a comment floats over the page, which tells how much that covers.
   @override
@@ -657,6 +686,29 @@ class _GlassKit extends StudioKit {
   bool get talkBarRunsOn => true;
 
   @override
+  bool get newTaskInBar => true;
+
+  /// Groups of as many choices beside each other, and everybody under them in pairs, so that all of it ends at one height.
+  @override
+  Widget filterGroups(BuildContext context, {Widget? status, Widget? sort, required Widget project, required Widget assignee, required Widget labels}) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    // A list's card has room under it already.
+    children: [
+      Row(
+        key: FilterFields.columns,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 16,
+        children: [
+          Expanded(child: _Form([?status, project])),
+          Expanded(child: _Form([?sort, labels])),
+        ],
+      ),
+      _Form([if (assignee case final _Choices choices) choices.inPairs else assignee]),
+    ],
+  );
+
+  @override
   Widget talkFrame(BuildContext context, {required bool beside, required Widget talk, required Widget field}) => _TalkFrame(talk: talk, field: field);
 
   @override
@@ -881,7 +933,12 @@ class _GlassKit extends StudioKit {
           padding: const EdgeInsets.only(top: 16),
           child: GlassBoard<Task>(
             semanticLabel: label,
-            columns: columns,
+            // A Mac's names are as large as the other headings in a page, and smaller than its title.
+            columns: !desk
+                ? columns
+                : [
+                    for (final one in columns) RawBoardColumn(id: one.id, label: one.label, items: one.items, labelWidget: Text(one.label, style: text(context).heading)),
+                  ],
             columnWidth: math.max(largeText(context) ? 260 : 176, ((box.maxWidth - 60) / 4).floorToDouble()),
             keyOf: (task) => task.id,
             labelOf: (task) => context.words.text(task.title),
@@ -1013,7 +1070,7 @@ class _MessageCard extends StatelessWidget {
           color: _Ink.onTalk.at(context),
           shape: const GlassRoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(22))),
         ),
-        child: Padding(padding: GlassSizes.isDesktopOf(context) ? const EdgeInsets.all(14) : const EdgeInsets.all(16), child: child),
+        child: Padding(padding: GlassSizes.isDesktopOf(context) ? const EdgeInsets.all(14) : const EdgeInsets.all(16), child: _OnCard(child: child)),
       ),
     ),
   );
@@ -1036,10 +1093,20 @@ class _Need extends StatelessWidget {
         endActions: [
           if (about case final Need need) GlassSwipeAction(label: w.later, icon: const Icon(CupertinoIcons.clock), color: _hues['quill']!.at(context), onPressed: () => host.later(need)),
         ],
-        child: _Card(room: 0, child: child),
+        child: _Card(room: 0, child: _OnCard(child: child)),
       ),
     );
   }
+}
+
+/// Whether what is built here lies on a card that asks for an answer.
+class _OnCard extends InheritedWidget {
+  const _OnCard({required super.child});
+
+  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_OnCard>() != null;
+
+  @override
+  bool updateShouldNotify(_OnCard old) => false;
 }
 
 /// A button in words. Over the page it is glass; on a card it is Apple's plain one, grey, or in the accent what an agent would press.
@@ -1064,7 +1131,7 @@ class _Button extends StatelessWidget implements _OnBar {
 
   @override
   Widget build(BuildContext context) {
-    final icon = sign == null ? null : ExcludeSemantics(child: sign);
+    final icon = sign == null ? null : ExcludeSemantics(child: sign), desk = GlassSizes.isDesktopOf(context);
     if (_InBar.of(context)) return GlassButtonGroup(items: [item(context)]);
     // In an inspector, which is grey itself, a grey button would not be seen.
     final inside = StintPane.of(context) == StintPaneKind.side && act == StudioAct.plain;
@@ -1074,9 +1141,10 @@ class _Button extends StatelessWidget implements _OnBar {
       onPressed: onPressed,
       // The main way out of a sheet answers Return.
       isDefaultAction: act == StudioAct.main && _SheetBar.maybeOf(context) != null,
-      size: wide || tall
+      // A Mac's small one is too little to answer with: on a card it is a large one, elsewhere the usual.
+      size: wide || tall || desk && small && _OnCard.of(context)
           ? GlassButtonSize.large
-          : small
+          : small && !desk
           ? GlassButtonSize.small
           : GlassButtonSize.medium,
       tint: switch (act) {
