@@ -14,6 +14,7 @@ import '../haptics.dart';
 import '../motion.dart';
 import 'announce.dart';
 import 'cancel_key.dart';
+import 'carried.dart';
 import 'drags.dart' show SlopDragRecognizer;
 import 'web_views.dart';
 
@@ -659,9 +660,10 @@ class DragLayer extends StatelessWidget {
     final held = dragging._held;
     if (held == null) return const SizedBox.shrink();
     return Positioned.fill(
-      child: MouseRegion(
-        cursor: held.landing ? MouseCursor.defer : held.cursor,
-        hitTestBehavior: HitTestBehavior.translucent,
+      child: CarriedCover(
+        isCarried: () => !held.landing,
+        cursor: held.cursor,
+        hidesHover: held.kind == PointerDeviceKind.mouse,
         child: IgnorePointer(
           child: ExcludeSemantics(
             child: ExcludeFocus(
