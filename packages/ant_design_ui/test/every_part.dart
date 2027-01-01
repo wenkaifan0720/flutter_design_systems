@@ -509,6 +509,30 @@ final Map<String, Widget Function()> everyPart = {
     lastDate: DateTime(2030),
     onChanged: any,
   ),
+  'week picker': () => AntDatePicker(
+    labelText: 'Sprint',
+    unit: RawCalendarUnit.week,
+    value: DateTime(2026, 12, 15),
+    firstDate: DateTime(2020),
+    lastDate: DateTime(2030),
+    onChanged: any,
+  ),
+  'month range picker': () => AntDateRangePicker(
+    labelText: 'Report',
+    unit: RawCalendarUnit.month,
+    value: AntDateRange(start: DateTime(2026, 10), end: DateTime(2026, 12, 31)),
+    firstDate: DateTime(2020),
+    lastDate: DateTime(2030),
+    onChanged: any,
+  ),
+  'time range picker': () => const AntTimeRangePicker(
+    labelText: 'Night shift',
+    value: RawTimeRange(
+      AntTimeOfDay(hour: 22, minute: 0),
+      AntTimeOfDay(hour: 6, minute: 0),
+    ),
+    onChanged: any,
+  ),
   'time picker': () => const AntTimePicker(
     labelText: 'Starts at',
     value: AntTimeOfDay(hour: 14, minute: 5),
