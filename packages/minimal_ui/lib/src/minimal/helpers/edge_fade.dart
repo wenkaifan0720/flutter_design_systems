@@ -1,18 +1,25 @@
 import 'package:flutter/widgets.dart';
 
-/// Fades the edges of a row that scrolls sideways, on the side where there is
-/// more.
+/// Fades the edges of something that scrolls, such as a row of tabs, on the side
+/// where there is more.
 class MinimalEdgeFade extends StatefulWidget {
   /// Fades the edges of [child] over [width].
   const MinimalEdgeFade({
     super.key,
     required this.child,
+    this.axis = Axis.horizontal,
     this.width = extent,
     this.reach = 0,
-  });
+  }) : assert(
+         reach == 0 || axis == Axis.horizontal,
+         'reach is for a row that scrolls sideways',
+       );
 
-  /// The horizontal scroll view, or a widget around it.
+  /// The scroll view, or a widget around it.
   final Widget child;
+
+  /// The direction in which [child] scrolls.
+  final Axis axis;
 
   /// How wide the fade is.
   final double width;
@@ -29,15 +36,16 @@ class MinimalEdgeFade extends StatefulWidget {
 }
 
 class _MinimalEdgeFadeState extends State<MinimalEdgeFade> {
-  /// Whether there is more to the left, and to the right.
+  /// Whether there is more to the left, and to the right; with a vertical
+  /// [MinimalEdgeFade.axis] above, and below.
   bool _left = false;
   bool _right = false;
 
   bool _read(ScrollMetrics metrics) {
-    if (metrics.axis != Axis.horizontal) return false;
+    if (metrics.axis != widget.axis) return false;
     final before = metrics.extentBefore > _slack;
     final after = metrics.extentAfter > _slack;
-    final reversed = metrics.axisDirection == AxisDirection.left;
+    final reversed = axisDirectionIsReversed(metrics.axisDirection);
     final left = reversed ? after : before;
     final right = reversed ? before : after;
     if (left != _left || right != _right) {
@@ -56,10 +64,12 @@ class _MinimalEdgeFadeState extends State<MinimalEdgeFade> {
   static const Color _clear = Color(0x00FFFFFF);
 
   Shader _mask(Rect bounds, {required bool left, required bool right}) {
-    final run = bounds.width <= 0
-        ? 0.0
-        : (widget.width / bounds.width).clamp(0.0, 0.5);
+    final isVertical = widget.axis == Axis.vertical;
+    final length = isVertical ? bounds.height : bounds.width;
+    final run = length <= 0 ? 0.0 : (widget.width / length).clamp(0.0, 0.5);
     return LinearGradient(
+      begin: isVertical ? Alignment.topCenter : Alignment.centerLeft,
+      end: isVertical ? Alignment.bottomCenter : Alignment.centerRight,
       colors: [
         left ? _clear : _opaque,
         _opaque,

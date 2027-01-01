@@ -8,7 +8,6 @@ A number field takes a number, typed or changed in steps.
 
 - [`AuroraSlider`](slider.md) when a rough value will do.
 - [`AuroraRulerPicker`](ruler-picker.md) for a value people look for on a scale, such as a weight.
-- [`AuroraTextField`](text-field.md) for digits that are not an amount, such as a phone number.
 
 ## How it is made
 

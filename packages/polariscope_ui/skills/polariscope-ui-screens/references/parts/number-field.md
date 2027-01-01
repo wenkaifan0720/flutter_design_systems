@@ -8,7 +8,6 @@ A number field takes a number, typed or changed in steps.
 
 - [`PolariscopeSlider`](slider.md) when a rough value will do.
 - [`PolariscopeRulerPicker`](ruler-picker.md) for a value people look for on a scale, such as a weight.
-- [`PolariscopeTextField`](text-field.md) for digits that are not an amount, such as a phone number.
 
 ## How it is made
 
