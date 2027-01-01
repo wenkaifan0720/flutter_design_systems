@@ -55,6 +55,7 @@ void main() {
     Locale locale = const Locale('en'),
     int months = 1,
     double width = 350,
+    int? periodColumns,
     int? firstWeekday,
     bool? showWeekNumbers,
     List<RawNamedDateRange>? ranges,
@@ -95,6 +96,7 @@ void main() {
                     RawCalendarDatePicker(
                       controller: c,
                       months: months,
+                      periodColumns: periodColumns ?? 3,
                       firstWeekday: firstWeekday,
                       showWeekNumbers: showWeekNumbers,
                       autofocus: true,
@@ -355,6 +357,31 @@ void main() {
       await keys(t, [up, end]);
       expect(marked(t, '<'), 'Aug<');
       expect(t.takeException(), isNull);
+    });
+
+    testWidgets('as many stand in a row as the design system says', (t) async {
+      final c = calendar(RawCalendarUnit.month);
+      double rowOf(String name) => t.getCenter(find.text(name)).dy;
+      for (final (columns, last, next) in [
+        (3, 'Mar', 'Apr'),
+        (4, 'Apr', 'May'),
+      ]) {
+        await show(t, c, periodColumns: columns);
+        expect(rowOf(last), rowOf('Jan'), reason: '$columns in a row');
+        expect(
+          rowOf(next),
+          greaterThan(rowOf('Jan')),
+          reason: '$columns in a row',
+        );
+      }
+      // The arrow down goes to the one below: from November to July and back.
+      await t.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await t.pump();
+      expect(c.focusedDay, DateTime(2026, 7, 12));
+      // Where four don't fit, three do, though not in the words of each language.
+      await show(t, c, periodColumns: 4, width: 200);
+      expect(rowOf('Mar'), rowOf('Jan'));
+      expect(rowOf('Apr'), greaterThan(rowOf('Jan')));
     });
 
     testWidgets('have room in every language with text twice as large', (

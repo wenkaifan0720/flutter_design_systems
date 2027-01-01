@@ -1,3 +1,11 @@
+## 3.29.0
+
+### Added
+
+- `RawCalendarDatePicker.periodColumns` is how many months or years stand in a row, such as four.
+- `RawPeriodWords.dateLabel` is the text of a field for a day or for a whole week, month, quarter or year, and `rangeLabel`
+  that of a range of them, such as "October – November 2026". It was in Minimal before.
+
 ## 3.28.0
 
 ### Added

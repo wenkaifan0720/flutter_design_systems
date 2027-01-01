@@ -373,7 +373,7 @@ class _MinimalDateRangePickerState extends State<MinimalDateRangePicker> {
     final label = widget.labelText;
     final text = value == null
         ? (widget.hintText ?? words.choose)
-        : minimalRangeText(context, value, unit: widget.unit);
+        : RawPeriodWords.of(context).rangeLabel(value, unit: widget.unit);
     final wrong =
         widget.invalid ||
         widget.errorText != null ||
