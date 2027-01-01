@@ -9,7 +9,11 @@ import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 
 import 'fields_more.dart' show RetroDesktopFormField;
 import 'parts/face.dart'
-    show retroDesktopErrorEdge, retroDesktopFieldNote, retroDesktopSurface;
+    show
+        retroDesktopErrorEdge,
+        retroDesktopErrorLine,
+        retroDesktopFieldNote,
+        retroDesktopSurface;
 
 import 'package:ui_core/ui_core.dart';
 
@@ -207,21 +211,19 @@ class _DatePickerState extends State<RetroDesktopDatePicker> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final errorText = widget.errorText;
-    if (errorText == null) return _edged(context);
-    // The field writes the failure under the part, the warning sign leading it, and says it as the part's hint; the
-    // part is heard as invalid.
-    return RetroDesktopFormField(
-      errorText: errorText,
-      enabled: widget.onChanged != null,
-      mergeSemantics: false,
-      child: Semantics(
-        validationResult: SemanticsValidationResult.invalid,
-        child: Builder(builder: _edged),
-      ),
-    );
-  }
+  // The part says the failure as its hint and is heard as invalid.
+  Widget build(BuildContext context) => RawErrorBelow(
+    errorText: widget.errorText,
+    errorBuilder: retroDesktopErrorLine,
+    enabled: widget.onChanged != null,
+    mergeSemantics: false,
+    child: Semantics(
+      validationResult: widget.errorText == null
+          ? SemanticsValidationResult.none
+          : SemanticsValidationResult.invalid,
+      child: Builder(builder: _edged),
+    ),
+  );
 
   // The part's box takes the heavier edge while it is wrong (its own error, or a field's round it), as a field's box
   // does.
@@ -1053,43 +1055,43 @@ class RetroDesktopDateTimePicker extends StatelessWidget {
     );
     final note = errorText ?? helperText;
     final here = retroDesktopThemeHere(context);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // The box speaks its name, so the line above it is drawn only.
-        if (labelText != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.s6),
-            child: ExcludeSemantics(
-              child: Text(labelText!, style: here.textTheme.body),
+    return RawErrorAnnouncer(
+      errorText: errorText,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // The box speaks its name, so the line above it is drawn only.
+          if (labelText != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.s6),
+              child: ExcludeSemantics(
+                child: Text(labelText!, style: here.textTheme.body),
+              ),
             ),
+          RawDateTimeField(
+            value: value,
+            onChanged: onChanged,
+            firstDate: firstDate,
+            lastDate: lastDate,
+            alwaysUse24HourFormat: alwaysUse24HourFormat,
+            semanticLabel: labelText ?? semanticLabel,
+            autofocus: autofocus,
+            // As much room round it as round the other fields, on a desk. Without
+            // keepsPoint a screen reader hears its parts and its button as one.
+            frameBuilder: (context, states, parts) => RetroDesktopReach(
+              keepsPoint: true,
+              child: box.frame(context, states, parts),
+            ),
+            literalBuilder: box.literal,
+            segmentBuilder: box.segment,
+            // The time's line under the day's, where both do not fit.
+            runSpacing: RetroDesktopSpacing.s4,
+            separatorBuilder: (context) =>
+                const SizedBox(width: RetroDesktopSpacing.s12),
           ),
-        RawDateTimeField(
-          value: value,
-          onChanged: onChanged,
-          firstDate: firstDate,
-          lastDate: lastDate,
-          alwaysUse24HourFormat: alwaysUse24HourFormat,
-          semanticLabel: labelText ?? semanticLabel,
-          autofocus: autofocus,
-          // As much room round it as round the other fields, on a desk. Without
-          // keepsPoint a screen reader hears its parts and its button as one.
-          frameBuilder: (context, states, parts) => RetroDesktopReach(
-            keepsPoint: true,
-            child: box.frame(context, states, parts),
-          ),
-          literalBuilder: box.literal,
-          segmentBuilder: box.segment,
-          // The time's line under the day's, where both do not fit.
-          runSpacing: RetroDesktopSpacing.s4,
-          separatorBuilder: (context) =>
-              const SizedBox(width: RetroDesktopSpacing.s12),
-        ),
-        if (note != null)
-          Semantics(
-            liveRegion: errorText != null,
-            child: Padding(
+          if (note != null)
+            Padding(
               padding: const EdgeInsets.only(top: RetroDesktopSpacing.s6),
               child: retroDesktopFieldNote(
                 here,
@@ -1097,8 +1099,8 @@ class RetroDesktopDateTimePicker extends StatelessWidget {
                 error: errorText != null,
               ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -1223,21 +1225,19 @@ class RetroDesktopTimePicker extends StatelessWidget {
   /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
-    final errorText = this.errorText;
-    if (errorText == null) return _edged(context);
-    // The field writes the failure under the part, the warning sign leading it, and says it as the part's hint; the
-    // part is heard as invalid.
-    return RetroDesktopFormField(
-      errorText: errorText,
-      enabled: onChanged != null,
-      mergeSemantics: false,
-      child: Semantics(
-        validationResult: SemanticsValidationResult.invalid,
-        child: Builder(builder: _edged),
-      ),
-    );
-  }
+  // The part says the failure as its hint and is heard as invalid.
+  Widget build(BuildContext context) => RawErrorBelow(
+    errorText: errorText,
+    errorBuilder: retroDesktopErrorLine,
+    enabled: onChanged != null,
+    mergeSemantics: false,
+    child: Semantics(
+      validationResult: errorText == null
+          ? SemanticsValidationResult.none
+          : SemanticsValidationResult.invalid,
+      child: Builder(builder: _edged),
+    ),
+  );
 
   // The part's box takes the heavier edge while it is wrong (its own error, or a field's round it), as a field's box
   // does.

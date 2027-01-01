@@ -391,9 +391,7 @@ class Fluent2ActionSheet<T> extends StatelessWidget {
     Widget card(Widget child) => dialog
         ? Fluent2SheetCard.dialog(child: child)
         : Fluent2SheetCard.bottom(child: child);
-    final sheet = Semantics(
-      scopesRoute: true,
-      explicitChildNodes: true,
+    final sheet = RawPageSemantics(
       child: card(
         SafeArea(
           top: false,

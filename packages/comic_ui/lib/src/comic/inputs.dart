@@ -169,45 +169,52 @@ Widget _fieldColumn(
   String? label,
   String? helper,
   String? error,
+  // Whether the control says the error as its hint.
+  bool hinted = true,
   Widget Function(Widget line)? failureLine,
 }) {
   final c = t.colors;
   Widget? wrong;
   if (error != null) {
-    final line = Semantics(
-      container: true,
-      liveRegion: true,
-      child: Text(error, style: t.type.small.copyWith(color: c.tones.danger)),
+    final words = Text(
+      error,
+      style: t.type.small.copyWith(color: c.tones.danger),
     );
+    final line = hinted
+        ? ExcludeSemantics(child: words)
+        : Semantics(container: true, child: words);
     wrong = failureLine?.call(line) ?? line;
   }
   // The error reaches the editor inside, which says it is invalid itself (the
   // textbox, not a wrapper round it), and the frame, which takes the danger
   // tone.
-  return Builder(
-    builder: (context) => comicFieldTrouble(
-      error: error != null || comicFieldInError(context),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (label != null) ...[
-            ExcludeSemantics(child: Text(label, style: t.type.title)),
-            const SizedBox(height: ComicSpace.close),
+  return RawErrorAnnouncer(
+    errorText: failureLine == null ? error : null,
+    child: Builder(
+      builder: (context) => comicFieldTrouble(
+        error: error != null || comicFieldInError(context),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (label != null) ...[
+              ExcludeSemantics(child: Text(label, style: t.type.title)),
+              const SizedBox(height: ComicSpace.close),
+            ],
+            child,
+            if (error != null || helper != null) ...[
+              const SizedBox(height: ComicSpace.close),
+              error == null
+                  ? ExcludeSemantics(
+                      child: Text(
+                        helper!,
+                        style: t.type.small.copyWith(color: c.textSecondary),
+                      ),
+                    )
+                  : wrong!,
+            ],
           ],
-          child,
-          if (error != null || helper != null) ...[
-            const SizedBox(height: ComicSpace.close),
-            error == null
-                ? ExcludeSemantics(
-                    child: Text(
-                      helper!,
-                      style: t.type.small.copyWith(color: c.textSecondary),
-                    ),
-                  )
-                : wrong!,
-          ],
-        ],
+        ),
       ),
     ),
   );
@@ -2871,6 +2878,7 @@ class _ComicInputOtpState extends State<ComicInputOtp> {
       t,
       label: widget.labelText,
       error: widget.errorText,
+      hinted: false,
       failureLine: widget.failureLine,
       child: Align(
         alignment: AlignmentDirectional.centerStart,

@@ -1217,6 +1217,32 @@ final Map<String, DocExample> _examples = {
       builder: (context, states) => const Text('Name'),
     ),
   ),
+  'RawErrorAnnouncer': (context) => RawErrorAnnouncer(
+    errorText: 'Pick a day',
+    child: Column(
+      children: [
+        RawButton(
+          semanticHint: 'Pick a day',
+          isError: true,
+          onPressed: () {},
+          builder: (context, states, child) => const Text('Any day'),
+        ),
+        const ExcludeSemantics(child: Text('Pick a day')),
+      ],
+    ),
+  ),
+  'RawErrorBelow': (context) => RawErrorBelow(
+    errorText: 'Pick one',
+    errorBuilder: (context, error) => error,
+    child: RawButton(
+      onPressed: () {},
+      builder: (context, states, child) => const Text('Delivery'),
+    ),
+  ),
+  'RawPageSemantics': (context) => const RawPageSemantics(
+    label: 'Share',
+    child: Column(children: [Text('Share'), Text('Only with your team')]),
+  ),
   'RawOpener': (context) => RawOpener(
     isOpen: false,
     child: RawButton(
@@ -2497,11 +2523,7 @@ final Map<String, DocExample> _examples = {
   'RawModalRoute': (context) => RawModalRoute<void>(
     builder: (context, details) => Align(
       alignment: Alignment.bottomCenter,
-      child: Semantics(
-        namesRoute: true,
-        header: true,
-        child: const Text('Lemon tart'),
-      ),
+      child: Semantics(header: true, child: const Text('Lemon tart')),
     ),
   ),
   'RawModalRoute.closeOnEscape': (context) => RawModalRoute<void>(

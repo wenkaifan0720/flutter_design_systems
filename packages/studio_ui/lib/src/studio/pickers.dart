@@ -16,6 +16,7 @@ import 'lettering.dart';
 import 'parts/corners.dart';
 import 'parts/named_ranges.dart';
 import 'parts/control_light.dart';
+import 'parts/error_under.dart';
 import 'parts/field_frame.dart';
 
 import 'button.dart';
@@ -1831,8 +1832,7 @@ class StudioTimePicker extends StatelessWidget {
       component: StudioTheme.of(context).components.timePicker,
       child: _build(context),
     );
-    if (errorText == null && error == null) return picker;
-    return StudioFieldFrame(
+    return studioErrorUnder(
       errorText: errorText,
       error: error,
       enabled: onChanged != null,

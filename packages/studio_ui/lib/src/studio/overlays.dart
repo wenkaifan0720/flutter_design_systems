@@ -174,10 +174,7 @@ class StudioDialog extends StatelessWidget {
       ),
       child: ConstrainedBox(
         constraints: layered.within(const BoxConstraints(maxWidth: 440)),
-        child: Semantics(
-          scopesRoute: true,
-          namesRoute: true,
-          explicitChildNodes: true,
+        child: RawPageSemantics(
           label: studioPlainText(title),
           child: DecoratedBox(
             decoration: studioShadowed(
@@ -410,9 +407,7 @@ class StudioSheetPage<T> extends Page<T> {
       return _WholePageRoute<T>(
         settings: this,
         motionDuration: spring.settle,
-        pageBuilder: (context, _, _) => Semantics(
-          scopesRoute: true,
-          explicitChildNodes: true,
+        pageBuilder: (context, _, _) => RawPageSemantics(
           child: scoped(
             Builder(
               builder: (context) => StudioSurface(
@@ -549,10 +544,7 @@ class StudioSheet extends StatelessWidget {
           maxHeight: size.height * 0.9,
         ),
       ),
-      child: Semantics(
-        scopesRoute: true,
-        namesRoute: true,
-        explicitChildNodes: true,
+      child: RawPageSemantics(
         label: studioPlainText(title),
         child: DecoratedBox(
           decoration: studioShadowed(

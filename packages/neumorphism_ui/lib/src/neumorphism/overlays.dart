@@ -249,10 +249,7 @@ class NeumorphicSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final words = NeumorphicLocalizations.of(context);
-    return Semantics(
-      scopesRoute: true,
-      namesRoute: true,
-      explicitChildNodes: true,
+    return RawPageSemantics(
       label: neumorphicStringOf(title),
       child: NeumorphicSurface(
         cast: NeumorphicSurfaceLevel.slab,

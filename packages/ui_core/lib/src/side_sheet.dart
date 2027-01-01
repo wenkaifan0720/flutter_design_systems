@@ -10,6 +10,7 @@ import 'barrier.dart';
 import 'internal/barrier_clip.dart';
 import 'internal/gesture_focus.dart';
 import 'internal/kept_clear.dart';
+import 'internal/page_node.dart';
 import 'internal/painted_barrier.dart';
 import 'internal/route_requests.dart';
 import 'internal/route_spring.dart';
@@ -165,7 +166,9 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
   /// Whether a drag to its edge closes it.
   final bool dragToClose;
 
-  /// The sheet's name for a screen reader.
+  /// The sheet's name for a screen reader; null uses its title, which is its
+  /// first `Semantics` with `header`, or else
+  /// [RawWidgetsLocalizations.dialogLabel].
   final String? semanticLabel;
 
   /// Draws the barrier in place of its colour; null uses the colour.
@@ -355,11 +358,9 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
       child: SizedBox(
         width: w,
         height: double.infinity,
-        child: Semantics(
-          scopesRoute: true,
-          namesRoute: true,
-          explicitChildNodes: true,
+        child: PageNode(
           label: semanticLabel,
+          fallbackLabel: RawWidgetsLocalizations.of(context).dialogLabel,
           child: _DragToClose(
             route: this,
             enabled: dragToClose,

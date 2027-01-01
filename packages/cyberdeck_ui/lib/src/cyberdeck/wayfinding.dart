@@ -1014,17 +1014,20 @@ Future<RawCommand?> showCyberdeckCommandPalette({
 }) => cyberdeckRaise<RawCommand>(
   context: context,
   steady: true,
-  builder: (dialogContext) => ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 480),
-    child: CyberdeckCommandPalette(
-      commands: commands,
-      hintText: hintText,
-      style: style,
-      autofocus: true,
-      onSelected: (cmd) {
-        Navigator.of(dialogContext).pop(cmd);
-        cmd.onPressed?.call();
-      },
+  builder: (dialogContext) => RawPageSemantics(
+    label: RawWidgetsLocalizations.of(dialogContext).commandPaletteLabel,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 480),
+      child: CyberdeckCommandPalette(
+        commands: commands,
+        hintText: hintText,
+        style: style,
+        autofocus: true,
+        onSelected: (cmd) {
+          Navigator.of(dialogContext).pop(cmd);
+          cmd.onPressed?.call();
+        },
+      ),
     ),
   ),
 );

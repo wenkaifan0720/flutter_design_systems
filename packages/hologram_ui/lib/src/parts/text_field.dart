@@ -16,6 +16,7 @@ import 'common.dart'
         hologramFieldHeight,
         hologramGlyphSize;
 import 'editing.dart';
+import 'inputs.dart' show HologramFieldButton;
 
 /// The label, the help text and the error text of a field, for a component of
 /// your own.
@@ -444,7 +445,9 @@ class _HologramTextFieldState extends State<HologramTextField> {
             details.editableText,
           ],
         );
-        final end = details.isError
+        // A button stays in error, such as the one that shows a password.
+        final button = widget.trailing is HologramFieldButton;
+        final end = details.isError && !button
             ? HologramTheme.glyph(context, RawGlyph.error)
             : widget.trailing;
         final height = hologramFieldHeight(context, look);
@@ -526,7 +529,7 @@ class _HologramTextFieldState extends State<HologramTextField> {
                     const SizedBox(width: 8),
                     IconTheme.merge(
                       data: IconThemeData(
-                        color: details.isError ? c.danger : glyph,
+                        color: details.isError && !button ? c.danger : glyph,
                         size: hologramGlyphSize(context, 18),
                       ),
                       child: beside(end),

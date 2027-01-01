@@ -1018,6 +1018,7 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
       isOptionEnabled: widget.isOptionEnabled,
       highlightFollowsPointer: widget.highlightFollowsPointer,
       focusedByKeysOnly: widget.focusedByKeysOnly,
+      typed: _controller.text.isNotEmpty,
       displayStringForOption: widget.displayStringForOption,
       optionBuilder: widget.optionBuilder,
       surfaceBuilder: _surfaceBuilder,

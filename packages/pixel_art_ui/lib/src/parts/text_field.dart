@@ -22,6 +22,7 @@ import 'field.dart';
 import 'field_rows.dart';
 import 'focus.dart';
 import 'in_field.dart';
+import 'inputs.dart' show PixelFieldButton;
 import 'select.dart';
 
 part 'tag_input.dart';
@@ -419,7 +420,8 @@ class _PixelTextFieldState extends State<PixelTextField> {
         );
         if (widget._bare) return text;
         final error = details.isError;
-        final end = error
+        // A button stays in error, such as the one that shows a password.
+        final end = error && widget.trailing is! PixelFieldButton
             ? PixelIcon(PixelIcons.error, color: c.danger.face)
             : widget.trailing;
         final oneLine = widget.maxLines == 1;

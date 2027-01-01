@@ -939,10 +939,7 @@ class ClayFileDrop extends StatelessWidget {
             ),
           ),
           message: switch (errorText) {
-            final error? => clayErrorLine(
-              context,
-              clayErrorWords(context, error),
-            ),
+            final error? => clayErrorLine(context, clayErrorWords(error)),
             null => null,
           },
         ),

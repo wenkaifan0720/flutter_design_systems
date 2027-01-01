@@ -673,7 +673,6 @@ class GlossFileDrop extends StatelessWidget {
   // The well, its error under it, as a field's. The button says the error,
   // so the label and the words in the well are read as they are without one.
   Widget _buildPart(BuildContext context) {
-    final message = GlossFieldMessage(errorText: errorText);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -682,10 +681,7 @@ class GlossFileDrop extends StatelessWidget {
           context,
           wrong: errorText != null || RawInputDecorator.isErrorOf(context),
         ),
-        if (errorText != null && !MediaQuery.supportsAnnounceOf(context))
-          message
-        else
-          ExcludeSemantics(child: message),
+        ExcludeSemantics(child: GlossFieldMessage(errorText: errorText)),
       ],
     );
   }

@@ -17,6 +17,7 @@ value that is dragged or changed with the keyboard.
 | Opening a select of your own from the keyboard (arrows, letters, Alt with an arrow) | `RawSelectKeys` | (none) |
 | A button that says whether what it opens is open | `RawOpener` | (none) |
 | A menu in a route of your own, for a screen reader in a browser | `RawMenuSemantics` | (none) |
+| The name of a dialog or a sheet of your own, for a screen reader | `RawPageSemantics` | (none) |
 | Command palette | `RawCommandPalette`, `showRawCommandPalette` | |
 | Data table | `RawDataTable`, `RawDataTableController` | `DataTable` |
 | Disclosure and accordion | `RawDisclosure`, `RawAccordion` | `ExpansionTile`, `ExpansionPanelList` |

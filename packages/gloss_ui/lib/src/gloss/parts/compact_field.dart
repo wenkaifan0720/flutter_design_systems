@@ -15,16 +15,12 @@ Widget glossCompactField({
 }) => RawInputDecorator(
   errorText: errorText,
   enabled: enabled,
-  builder: (context, parts) {
-    final message = GlossFieldMessage(errorText: parts.errorText);
-    return MessageUnder(
-      control: parts.control,
-      message:
-          parts.errorText != null && !MediaQuery.supportsAnnounceOf(context)
-          ? message
-          : ExcludeSemantics(child: message),
-    );
-  },
+  builder: (context, parts) => MessageUnder(
+    control: parts.control,
+    message: ExcludeSemantics(
+      child: GlossFieldMessage(errorText: parts.errorText),
+    ),
+  ),
   child: Builder(
     builder: (context) =>
         builder(context, RawInputDecorator.isErrorOf(context)),

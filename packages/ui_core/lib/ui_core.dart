@@ -96,6 +96,7 @@ export 'src/number_field.dart';
 export 'src/open_request.dart';
 export 'src/otp.dart';
 export 'src/page_keys.dart';
+export 'src/page_semantics.dart';
 export 'src/page_transitions.dart';
 export 'src/pagination.dart';
 export 'src/paint.dart';

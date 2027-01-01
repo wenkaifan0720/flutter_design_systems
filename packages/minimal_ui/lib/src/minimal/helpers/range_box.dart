@@ -6,11 +6,11 @@ import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
-import '../components/form_field.dart';
 import '../components/pressable.dart';
 import '../glyphs.dart';
 import '../theme.dart';
 import 'controls.dart';
+import 'error_under.dart';
 import 'field.dart';
 import 'styled.dart';
 import 'tap_band.dart';
@@ -190,7 +190,9 @@ Widget minimalLabelledBox(
       MinimalTapBand(child: box),
     ],
   );
-  if (errorText == null) return field;
-  // The message under the field, as a form field prints it.
-  return MinimalFormField(errorText: errorText, enabled: enabled, child: field);
+  return minimalErrorUnder(
+    errorText: errorText,
+    enabled: enabled,
+    child: field,
+  );
 }

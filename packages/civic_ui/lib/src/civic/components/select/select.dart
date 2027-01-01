@@ -199,7 +199,6 @@ class _CivicSelectState<T> extends State<CivicSelect<T>> {
       focusNode: _focus,
       builder: (context, parts) => CivicFieldFrame(
         parts: civicFieldSlots(
-          context,
           parts,
           label: widget.label,
           helper: widget.helper,

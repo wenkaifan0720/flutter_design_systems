@@ -15,6 +15,10 @@
   showed another number.
 - A `KeycapTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
   showed the new ones.
+- A screen reader hears the error of a `KeycapRadioGroup`, a `KeycapStepper` and a `KeycapDropZone` once as it comes,
+  and stays in the field meanwhile. It needs ui_core 3.28.0.
+- A screen reader hears the name of a `KeycapSideSheet` as it opens, and on a computer the keyboard focus goes into it.
+  It needs ui_core 3.28.0.
 
 ## 5.13.0
 

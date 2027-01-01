@@ -459,55 +459,55 @@ class ComicSelect<T> extends StatelessWidget {
     // The field takes its column's width, as a text field does; its list matches the field.
     return comicDropdownWidth(
       context,
-      Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ComicMenuAnchor<T>(
-            matchAnchorWidth: true,
-            items: [
-              for (final option in options)
-                ComicMenuItem(
-                  option.value,
-                  option.label,
-                  labelWidget: option.labelWidget,
-                  selected: option.value == value,
-                  enabled: option.enabled,
-                ),
-            ],
-            onSelected: onChanged,
-            // The field draws the label and speaks it as its name.
-            // In error, the field's rim in the danger tone, as a text field's.
-            builder: (context, open) => comicFieldTrouble(
-              error: errorText != null || comicFieldInError(context),
-              child: RawSelectKeys(
-                isOpen: ComicMenuOpen.of(context) ?? false,
-                onOpen: onChanged == null ? null : open,
-                child: ComicSelectField(
-                  focusNode: focusNode,
-                  autofocus: autofocus,
-                  style: style,
-                  labelText: labelText,
-                  value: text,
-                  onPressed: onChanged == null ? null : open,
+      RawErrorAnnouncer(
+        errorText: errorText,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ComicMenuAnchor<T>(
+              matchAnchorWidth: true,
+              items: [
+                for (final option in options)
+                  ComicMenuItem(
+                    option.value,
+                    option.label,
+                    labelWidget: option.labelWidget,
+                    selected: option.value == value,
+                    enabled: option.enabled,
+                  ),
+              ],
+              onSelected: onChanged,
+              // The field draws the label and speaks it as its name.
+              // In error, the field's rim in the danger tone, as a text field's.
+              builder: (context, open) => comicFieldTrouble(
+                error: errorText != null || comicFieldInError(context),
+                child: RawSelectKeys(
+                  isOpen: ComicMenuOpen.of(context) ?? false,
+                  onOpen: onChanged == null ? null : open,
+                  child: ComicSelectField(
+                    focusNode: focusNode,
+                    autofocus: autofocus,
+                    style: style,
+                    labelText: labelText,
+                    value: text,
+                    onPressed: onChanged == null ? null : open,
+                  ),
                 ),
               ),
             ),
-          ),
-          if (errorText != null || helperText != null) ...[
-            const SizedBox(height: ComicSpace.close),
-            Semantics(
-              liveRegion: errorText != null,
-              child: Text(
+            if (errorText != null || helperText != null) ...[
+              const SizedBox(height: ComicSpace.close),
+              Text(
                 errorText ?? helperText!,
                 // The error in the danger tone, as a text field prints it.
                 style: errorText == null
                     ? t.type.small
                     : t.type.small.copyWith(color: t.colors.tones.danger),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -1812,105 +1812,108 @@ class _ComicFileDropState extends State<ComicFileUpload> {
     );
     return comicSized(
       look,
-      Semantics(
-        label: widget.labelText,
-        container: true,
-        explicitChildNodes: true,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // The field label's face, as a text field's and a select's: the
-            // look's small capitals are a section's, not a field's.
-            ExcludeSemantics(
-              child: Text(widget.labelText, style: t.type.title),
-            ),
-            const SizedBox(height: ComicSpace.close),
-            well,
-            if (widget.errorText != null) ...[
-              const SizedBox(height: ComicSpace.close),
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  widget.errorText!,
-                  style: t.type.small.copyWith(color: c.tones.danger),
-                ),
+      RawErrorAnnouncer(
+        errorText: widget.errorText,
+        child: Semantics(
+          label: widget.labelText,
+          hint: widget.errorText,
+          container: true,
+          explicitChildNodes: true,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // The field label's face, as a text field's and a select's: the
+              // look's small capitals are a section's, not a field's.
+              ExcludeSemantics(
+                child: Text(widget.labelText, style: t.type.title),
               ),
-            ],
-            for (final (i, file) in widget.files.indexed) ...[
               const SizedBox(height: ComicSpace.close),
-              DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: c.card,
-                  shape: t.shapes.small.copyWith(
-                    // An inked contour, as every box on the page has (a hairline read as a web page's).
-                    side: BorderSide(
-                      color: file.error != null
-                          ? c.tones.danger
-                          : c.darkModeLine,
-                      width: t.borderWidth(2),
+              well,
+              if (widget.errorText != null) ...[
+                const SizedBox(height: ComicSpace.close),
+                ExcludeSemantics(
+                  child: Text(
+                    widget.errorText!,
+                    style: t.type.small.copyWith(color: c.tones.danger),
+                  ),
+                ),
+              ],
+              for (final (i, file) in widget.files.indexed) ...[
+                const SizedBox(height: ComicSpace.close),
+                DecoratedBox(
+                  decoration: ShapeDecoration(
+                    color: c.card,
+                    shape: t.shapes.small.copyWith(
+                      // An inked contour, as every box on the page has (a hairline read as a web page's).
+                      side: BorderSide(
+                        color: file.error != null
+                            ? c.tones.danger
+                            : c.darkModeLine,
+                        width: t.borderWidth(2),
+                      ),
+                    ),
+                  ),
+                  child: Padding(
+                    // The row's corner takes its bite out of the leading padding.
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      12 + corner,
+                      6 + corner,
+                      4,
+                      6 + corner,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                file.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: t.type.body.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              if (file.error != null)
+                                Text(
+                                  file.error!,
+                                  style: t.type.small.copyWith(
+                                    color: c.tones.danger,
+                                  ),
+                                )
+                              else if (file.size != null)
+                                Text(file.size!, style: t.type.small),
+                              if (file.progress != null) ...[
+                                const SizedBox(height: ComicSpace.tight),
+                                ComicLinearProgressIndicator(
+                                  value: file.progress,
+                                  semanticLabel: file.name,
+                                  height: 8,
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        // The remove stands bare in the row's frame, clear of the progress bar beside it.
+                        if (widget.onRemove != null) ...[
+                          const SizedBox(width: ComicSpace.close),
+                          ComicIconButton(
+                            const ComicGlyph(RawGlyph.clear),
+                            style: comicInFieldIcon,
+                            semanticLabel: words.removeFile(file.name),
+                            onPressed: () => widget.onRemove!(i),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ),
-                child: Padding(
-                  // The row's corner takes its bite out of the leading padding.
-                  padding: EdgeInsetsDirectional.fromSTEB(
-                    12 + corner,
-                    6 + corner,
-                    4,
-                    6 + corner,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              file.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: t.type.body.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            if (file.error != null)
-                              Text(
-                                file.error!,
-                                style: t.type.small.copyWith(
-                                  color: c.tones.danger,
-                                ),
-                              )
-                            else if (file.size != null)
-                              Text(file.size!, style: t.type.small),
-                            if (file.progress != null) ...[
-                              const SizedBox(height: ComicSpace.tight),
-                              ComicLinearProgressIndicator(
-                                value: file.progress,
-                                semanticLabel: file.name,
-                                height: 8,
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      // The remove stands bare in the row's frame, clear of the progress bar beside it.
-                      if (widget.onRemove != null) ...[
-                        const SizedBox(width: ComicSpace.close),
-                        ComicIconButton(
-                          const ComicGlyph(RawGlyph.clear),
-                          style: comicInFieldIcon,
-                          semanticLabel: words.removeFile(file.name),
-                          onPressed: () => widget.onRemove!(i),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

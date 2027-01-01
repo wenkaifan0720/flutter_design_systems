@@ -12,6 +12,7 @@ import 'package:ui_core/ui_core.dart';
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
 import '../helpers/controls.dart';
+import '../helpers/error_under.dart';
 import '../helpers/field.dart' show MinimalFieldErrorScope;
 import '../helpers/press_feedback.dart';
 import '../helpers/styled.dart';
@@ -348,10 +349,8 @@ class MinimalRadioGroup<T> extends StatelessWidget {
         ),
       ),
     );
-    if (errorText == null) return group;
-    // The message under the options, as a form field prints it; the field
-    // keeps each option's own node.
-    return MinimalFormField(
+    // Each option keeps its own node.
+    return minimalErrorUnder(
       errorText: errorText,
       group: true,
       enabled: onChanged != null,

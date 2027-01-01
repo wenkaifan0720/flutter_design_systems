@@ -46,6 +46,8 @@
 - The back and menu buttons of a `Fluent2TitleBar` have the corners of the theme. They were always 4.
 - A `Fluent2Tree` keeps its open items and the focus when it gets new `items`. Enter opens an item with children, and a
   screen reader hears which item is selected.
+- A screen reader hears the name of a `Fluent2Dialog`, a `Fluent2Sheet`, a `Fluent2ActionSheet` and a `Fluent2Flyout` as
+  it opens, and on a computer the keyboard focus goes into it. It needs ui_core 3.28.0.
 
 ## 5.14.0
 

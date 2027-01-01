@@ -1123,17 +1123,10 @@ class ApplianceDropZone extends StatelessWidget {
               errorText: error,
               label: null,
               helper: null,
-              // Out of the tree where the platform takes announcements (the
-              // key announces it), else a live region, as a field's line.
+              // The key says it.
               error: error == null
                   ? null
-                  : MediaQuery.supportsAnnounceOf(context)
-                  ? ExcludeSemantics(child: Text(error))
-                  : Semantics(
-                      container: true,
-                      liveRegion: true,
-                      child: Text(error),
-                    ),
+                  : ExcludeSemantics(child: Text(error)),
               required: false,
               enabled: onPressed != null,
               focused: false,

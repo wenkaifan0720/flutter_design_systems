@@ -16,6 +16,9 @@
   switch.
 - The page of `CarbonPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
+- The first arrow key in the list of a `CarbonCombobox` or a `CarbonTagInput` is heard by a screen reader. After a text
+  was typed it goes to the next row at once, and Enter takes the marked row.
+- A `CarbonTextField` with something at its end stays the same field for a screen reader as a warning comes.
 
 ## 5.13.0
 

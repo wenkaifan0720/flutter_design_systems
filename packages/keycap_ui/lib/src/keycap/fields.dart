@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart';
 import 'editing.dart';
 import 'cap.dart';
 import 'parts/backlight.dart';
+import 'parts/error_under.dart';
 import 'dates.dart' show KeycapDatePicker;
 import 'parts/small_key.dart';
 import 'select.dart' show KeycapSelect;
@@ -834,20 +835,15 @@ class KeycapStepper extends StatelessWidget {
   final String? errorText;
 
   @override
-  Widget build(BuildContext context) {
-    final errorText = this.errorText;
-    if (errorText == null) return _stepper(context);
-    // The field writes the message; the number inside it takes the error.
-    return KeycapField(
-      errorText: errorText,
-      enabled: onChanged != null,
-      mergeSemantics: false,
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: Builder(builder: _stepper),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => RawErrorBelow(
+    errorText: errorText,
+    errorBuilder: keycapErrorLine,
+    enabled: onChanged != null,
+    mergeSemantics: false,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    // In a context of its own, in which it finds the error.
+    child: Builder(builder: _stepper),
+  );
 
   Widget _stepper(BuildContext context) {
     final theme = KeycapTheme.of(context);
@@ -1132,10 +1128,7 @@ class KeycapField extends StatelessWidget {
     focusNode: focusNode,
     mergeSemantics: mergeSemantics,
     builder: (context, parts) {
-      final theme = KeycapTheme.of(context);
-      final c = theme.colors;
-      final secondary = theme.textTheme.secondary;
-      final line = (secondary.fontSize ?? 14) * (secondary.height ?? 1);
+      final secondary = KeycapTheme.of(context).textTheme.secondary;
       final label = this.label ?? (labelText == null ? null : Text(labelText!));
       final shownError = error ?? parts.error;
       final shownHelper = helper ?? parts.helper;
@@ -1152,32 +1145,7 @@ class KeycapField extends StatelessWidget {
             ),
           parts.control,
           if (shownError != null)
-            Padding(
-              padding: const EdgeInsets.only(top: KeycapSpacing.small),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    height: line,
-                    child: Center(
-                      child: keycapGlyph(
-                        context,
-                        RawGlyph.error,
-                        size: 16,
-                        color: c.dangerText,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: KeycapSpacing.small),
-                  Expanded(
-                    child: DefaultTextStyle(
-                      style: secondary.copyWith(color: c.dangerText),
-                      child: shownError,
-                    ),
-                  ),
-                ],
-              ),
-            )
+            keycapErrorLine(context, shownError)
           else if (shownHelper != null && !parts.isError)
             Padding(
               padding: const EdgeInsets.only(top: KeycapSpacing.small),

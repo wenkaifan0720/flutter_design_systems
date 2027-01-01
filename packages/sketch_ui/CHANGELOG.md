@@ -19,6 +19,8 @@
   through the words.
 - The page of `SketchPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
+- A screen reader hears the error of a `SketchRadioGroup` once as it comes, and stays in the field meanwhile. It needs
+  ui_core 3.28.0.
 
 ## 5.12.0
 

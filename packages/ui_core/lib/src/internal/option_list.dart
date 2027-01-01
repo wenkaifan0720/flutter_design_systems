@@ -491,6 +491,7 @@ class RawOptionList<T extends Object> extends StatefulWidget {
     required this.highlightFollowsPointer,
     required this.focusedByKeysOnly,
     this.opensHighlighted = false,
+    required this.typed,
     required this.displayStringForOption,
     required this.optionBuilder,
     required this.surfaceBuilder,
@@ -531,6 +532,10 @@ class RawOptionList<T extends Object> extends StatefulWidget {
   /// the list opens.
   final bool opensHighlighted;
 
+  /// Whether the [options] are for a text that was typed, of which Enter takes
+  /// the highlighted one.
+  final bool typed;
+
   /// The text of an option, which is announced.
   final String Function(T option) displayStringForOption;
 
@@ -570,7 +575,8 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
     implements _KeyedRows {
   late int _highlighted = widget.start;
   _HighlightedBy _by = _HighlightedBy.opening;
-  int? _announced;
+  // The option last announced; null makes the next one heard in any case.
+  String? _announced;
 
   final RawRowReveal _reveal = RawRowReveal();
   // The row last brought into view for the highlight.
@@ -579,6 +585,7 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
   @override
   void initState() {
     super.initState();
+    if (widget.typed) _by = _HighlightedBy.typing;
     if (widget.keys._openedByKey) _by = _HighlightedBy.key;
     widget.keys._attach(this);
     // Opened: the chosen option in view, else the highlighted one.
@@ -594,13 +601,14 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
       oldWidget.keys._detach(this);
       widget.keys._attach(this);
     }
+    if (widget.typed && _by == _HighlightedBy.opening) {
+      _by = _HighlightedBy.typing;
+    }
     if (!_same(oldWidget)) {
       final kept = oldWidget.foundFor == widget.foundFor
           ? _placeOf(oldWidget)
           : -1;
       if (kept >= 0) {
-        // The same option in another place: nothing to announce.
-        if (_announced == _highlighted) _announced = kept;
         _highlighted = kept;
       } else {
         _highlighted = widget.start;
@@ -652,6 +660,7 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
 
   void _moveTo(int index, [_HighlightedBy by = _HighlightedBy.key]) {
     if (index == _highlighted && by == _by) return;
+    if (index != _highlighted) _announced = null;
     setState(() {
       _highlighted = index;
       _by = by;
@@ -718,15 +727,18 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
   @override
   Widget build(BuildContext context) {
     final highlighted = _highlighted < _count ? _highlighted : -1;
-    if (_announced != highlighted && highlighted >= 0 && _announced != null) {
+    // A press that opens the list says none: nobody went to an option yet.
+    if (highlighted >= 0 && _by != _HighlightedBy.opening) {
       final message = widget.displayStringForOption(
         widget.options[highlighted],
       );
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) rawAnnounce(context, message);
-      });
+      if (_announced != message) {
+        _announced = message;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) rawAnnounce(context, message);
+        });
+      }
     }
-    _announced = highlighted;
     // Every move of the highlight keeps its row in view.
     if (highlighted != _shownRow) {
       _shownRow = highlighted;

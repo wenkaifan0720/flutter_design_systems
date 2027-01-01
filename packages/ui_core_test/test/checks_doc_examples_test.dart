@@ -9,11 +9,13 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/action_sheet.dart';
+import 'package:ui_core_test/arrows_heard.dart';
 import 'package:ui_core_test/avatar_group.dart';
 import 'package:ui_core_test/click_focus.dart';
 import 'package:ui_core_test/closing.dart';
 import 'package:ui_core_test/drawn.dart';
 import 'package:ui_core_test/enter_in_field.dart';
+import 'package:ui_core_test/error_heard.dart';
 import 'package:ui_core_test/escape.dart';
 import 'package:ui_core_test/even_gaps.dart';
 import 'package:ui_core_test/field_height.dart';
@@ -35,6 +37,7 @@ import 'package:ui_core_test/named_date_ranges.dart';
 import 'package:ui_core_test/navigation_keys.dart';
 import 'package:ui_core_test/no_english_left.dart';
 import 'package:ui_core_test/open_closed.dart';
+import 'package:ui_core_test/opens_heard.dart';
 import 'package:ui_core_test/page_keyboard.dart';
 import 'package:ui_core_test/page_keys.dart';
 import 'package:ui_core_test/page_time.dart';
@@ -1281,6 +1284,58 @@ void _menuRoles() {
   );
 }
 
+/// The arrows_heard library's example.
+void _arrowsHeard() {
+  testArrowsHeard(
+    app: (home) => PlannerApp(home: home),
+    lists: {
+      'a select': (
+        () => PlannerSelect(
+          options: const ['Hall', 'Garden'],
+          value: 'Hall',
+          onChanged: (_) {},
+        ),
+        const ['Hall', 'Garden'],
+      ),
+    },
+  );
+}
+
+/// The opens_heard library's example.
+void _opensHeard() {
+  testOpensHeard(
+    app: (home) => PlannerApp(home: home),
+    opens: {
+      'a sheet': (
+        () => Builder(
+          builder: (context) => PlannerButton(
+            onPressed: () => unawaited(
+              showPlannerSheet<void>(
+                context: context,
+                title: const Text('New task'),
+                builder: (context) => const Text('Nothing in it yet.'),
+              ),
+            ),
+            child: const Text('Add'),
+          ),
+        ),
+        'New task',
+      ),
+    },
+  );
+}
+
+/// The error_heard library's example.
+void _errorHeard() {
+  testErrorHeard(
+    app: (home) => PlannerApp(home: home),
+    fields: {
+      'a text field': (error) =>
+          PlannerTextField(hintText: 'City', errorText: error),
+    },
+  );
+}
+
 /// The open_closed library's example.
 void _openAndClosed() {
   testOpenAndClosed(
@@ -2211,6 +2266,7 @@ class PlannerTextField extends StatelessWidget {
     super.key,
     this.controller,
     this.hintText,
+    this.errorText,
     this.minLines,
     this.maxLines = 1,
     this.trailing,
@@ -2221,6 +2277,9 @@ class PlannerTextField extends StatelessWidget {
 
   /// What an empty field shows.
   final String? hintText;
+
+  /// What is wrong in it.
+  final String? errorText;
 
   /// What stands at its end.
   final Widget? trailing;
@@ -2415,6 +2474,9 @@ void main() {
     expect(_escape, isNotNull);
     expect(_openAndClosed, isNotNull);
     expect(_menuRoles, isNotNull);
+    expect(_arrowsHeard, isNotNull);
+    expect(_opensHeard, isNotNull);
+    expect(_errorHeard, isNotNull);
     expect(_typedLetters, isNotNull);
     expect(_listKeys, isNotNull);
     expect(_heldKeys, isNotNull);

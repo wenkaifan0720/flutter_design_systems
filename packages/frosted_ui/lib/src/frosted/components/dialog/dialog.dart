@@ -174,10 +174,7 @@ class FrostedDialog extends StatelessWidget {
       frostedLitEdge(t, t.glass.sheetEdge),
       FrostedStrokes.regular,
     );
-    return Semantics(
-      scopesRoute: true,
-      namesRoute: true,
-      explicitChildNodes: true,
+    return RawPageSemantics(
       label: frostedPlainText(title),
       child: ConstrainedBox(
         // A style's size in place of the dialog's 340 at most.

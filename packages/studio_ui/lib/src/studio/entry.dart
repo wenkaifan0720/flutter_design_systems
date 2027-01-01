@@ -15,6 +15,7 @@ import 'component_themes.dart';
 import 'lettering.dart';
 import 'button.dart';
 import 'parts/control_light.dart';
+import 'parts/error_under.dart';
 import 'parts/field_frame.dart';
 import 'parts/in_field.dart';
 import 'parts/searching.dart';
@@ -956,8 +957,7 @@ class StudioStepper extends StatelessWidget {
       component: StudioTheme.of(context).components.stepper,
       child: _build(context),
     );
-    if (errorText == null && error == null) return stepper;
-    return StudioFieldFrame(
+    return studioErrorUnder(
       errorText: errorText,
       error: error,
       enabled: onChanged != null,

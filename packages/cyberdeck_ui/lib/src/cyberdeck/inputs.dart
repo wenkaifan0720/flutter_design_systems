@@ -386,6 +386,8 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
     );
     // The label's words, said by the field: the label drawn over it is quiet.
     final name = widget.labelText ?? cyberdeckSemanticLabelOf(widget.label);
+    final errorWords =
+        widget.errorText ?? cyberdeckSemanticLabelOf(widget.error);
     final body = RawInputGroup(
       focusNode: _focus,
       enabled: widget.enabled,
@@ -518,6 +520,7 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
         Semantics(
           container: true,
           label: name,
+          hint: errorWords,
           child: RawTextEntryBox(
             minHeight: tall,
             child: Padding(
@@ -571,33 +574,41 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
         ),
       ),
     );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (widget.label ??
-                (widget.labelText == null ? null : Text(widget.labelText!))
-            case final label?)
-          ExcludeSemantics(
-            excluding: name != null,
-            child: CyberdeckFieldLabel(
-              label,
-              enabled: widget.enabled,
-              isError: isError,
+    return RawErrorAnnouncer(
+      errorText: errorWords,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (widget.label ??
+                  (widget.labelText == null ? null : Text(widget.labelText!))
+              case final label?)
+            ExcludeSemantics(
+              excluding: name != null,
+              child: CyberdeckFieldLabel(
+                label,
+                enabled: widget.enabled,
+                isError: isError,
+              ),
             ),
-          ),
-        body,
-        if (widget.errorText != null ||
-            widget.helperText != null ||
-            widget.error != null ||
-            widget.helper != null)
-          CyberdeckFieldMessage(
-            errorText: widget.errorText,
-            helperText: widget.helperText,
-            error: widget.error,
-            helper: widget.helper,
-          ),
-      ],
+          body,
+          if (widget.errorText != null ||
+              widget.helperText != null ||
+              widget.error != null ||
+              widget.helper != null)
+            // The field says its error; the drawn line is silent.
+            ExcludeSemantics(
+              excluding: errorWords != null,
+              child: cyberdeckMessageLine(
+                context,
+                errorText: widget.errorText,
+                helperText: widget.helperText,
+                error: widget.error,
+                helper: widget.helper,
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -1393,8 +1404,12 @@ class CyberdeckSelect<T> extends StatelessWidget {
               isError: isError,
             ),
           ),
-        select,
-        if (isError) CyberdeckFieldMessage(errorText: errorText, error: error),
+        cyberdeckErrorField(
+          errorText: errorText,
+          error: error,
+          enabled: enabled,
+          child: select,
+        ),
       ],
     );
   }

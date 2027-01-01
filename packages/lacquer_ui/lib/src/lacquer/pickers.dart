@@ -8,6 +8,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'error_under.dart';
+
 import 'button.dart';
 import 'fonts.dart';
 import 'corners.dart';
@@ -1753,20 +1755,15 @@ class LacquerTimePicker extends StatelessWidget {
   final String? errorText;
 
   @override
-  Widget build(BuildContext context) {
-    final errorText = this.errorText;
-    if (errorText == null) return _picker(context);
-    // The field writes the message; the drums inside it take the error.
-    return LacquerField(
-      errorText: errorText,
-      enabled: onChanged != null,
-      mergeSemantics: false,
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: Builder(builder: _picker),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => RawErrorBelow(
+    errorText: errorText,
+    errorBuilder: lacquerErrorLine,
+    enabled: onChanged != null,
+    mergeSemantics: false,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    // In a context of its own, in which it finds the error.
+    child: Builder(builder: _picker),
+  );
 
   Widget _picker(BuildContext context) {
     final theme = LacquerTheme.of(context);
