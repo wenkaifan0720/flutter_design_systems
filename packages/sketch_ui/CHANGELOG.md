@@ -1,5 +1,9 @@
 ## 5.13.0
 
+### Fixed
+
+- A `SketchBadge` with one figure is round in large text. It was higher than wide.
+
 ## 5.12.0
 
 ### Added
