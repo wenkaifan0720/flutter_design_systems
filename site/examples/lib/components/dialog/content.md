@@ -14,6 +14,10 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 Open the details, then close the dialog. The focus goes back to the button that opened it.
 
+## Stop asking
+
+Choose Delete photo, tick Don’t ask again and choose Delete. The next photo goes without a question. With a Mac’s sizes, as in a browser on a computer, the question mark in the corner opens help and the alert stays open.
+
 ## Shared behaviour
 
 - **Keyboard and focus.** Tab stays inside the dialog while it is open. Where an action is destructive, the focus begins on the safe one, such as Cancel. Escape closes the dialog, and the focus goes back to where it was.
