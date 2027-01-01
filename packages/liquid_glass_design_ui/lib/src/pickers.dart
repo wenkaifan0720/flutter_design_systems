@@ -2265,7 +2265,12 @@ class _TypedWheelsState extends State<_TypedWheels> {
               rendererIgnoresPointer: true,
               showCursor: false,
               // Smaller words make a phone's browser zoom in.
-              style: const TextStyle(color: clear, fontSize: 16, height: 1),
+              style: const TextStyle(
+                color: clear,
+                fontSize: 16,
+                height: 1,
+                leadingDistribution: TextLeadingDistribution.even,
+              ),
               cursorColor: clear,
               backgroundCursorColor: clear,
               inputFormatters: [
