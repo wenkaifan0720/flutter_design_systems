@@ -110,6 +110,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Divider](parts/divider.md), `LedgerDivider`: A divider is a line between two parts of a page. Use it where space alone doesn’t keep them apart. Takes `label`, `strong`, `total`, `vertical`.
 - [Scroll area](parts/scroll-area.md), `LedgerScrollArea`: A scroll area keeps long content in a part of the page that scrolls by itself. Use it when what is around it has to stay in view. Needs `controller`, `child`. Takes `axis`.
 - No resizable panels: A ledger page keeps its measure: its columns are set, never dragged apart.
+- No docked panels: only Minimal has them so far.
 - [Carousel](parts/carousel.md), `LedgerCarousel`: A carousel shows a short series of items that people move through sideways. Use it for a few things worth a look each, such as the rooms of a house. Needs `itemCount`, `itemBuilder`. Takes `height`, `viewportFraction`, `controller`, `onPageChanged`.
 - [Reorderable list](parts/reorderable-list.md), `LedgerReorderableList`: A reorderable list lets people put its rows in their own order. Use it when the order is theirs to choose, such as the stops of a trip. Needs `items`, `onReorder`, `labelOf`, `itemBuilder`. Takes `keyOf`.
 - [Board](parts/board.md), `LedgerBoard`: A board shows cards in columns, and people drag a card to another place or another column. Use it for work that goes through a few steps, such as tasks that are waiting, started or finished. Needs `columns`, `labelOf`, `itemBuilder`. Takes `onMove`, `canMove`, `keyOf`, `onActivate`, `columnWidth`, `padding`, `controller`.
