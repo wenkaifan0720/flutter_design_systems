@@ -9,6 +9,11 @@
   `HyperMotion`.
 - The skill `hyper-design-ui-screens` has a page on making a component of your own, with a whole example.
 
+### Fixed
+
+- A press beside a sheet of `showHyperBottomSheet` in a wide window closes it. It did nothing, and a drag there moved
+  the sheet. The same goes for `showHyperActionSheet` with `dialogFrom: null`. It needs ui_core 3.26.0.
+
 ## 1.3.0
 
 ### Fixed

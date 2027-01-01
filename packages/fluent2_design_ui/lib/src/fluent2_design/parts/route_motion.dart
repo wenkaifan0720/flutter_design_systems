@@ -28,6 +28,7 @@ Widget fluent2Fade(Animation<double> presence, Widget child) => AnimatedBuilder(
 
 /// Places a bottom sheet's [child]: at the bottom, at most 600 wide and
 /// [maxHeight] tall; with [fill] it takes all the height it is offered.
+@Deprecated('Use the constraints of a RawBottomSheetRoute. It goes in 6.0.')
 Widget fluent2BottomSheetPlace({
   required double maxHeight,
   required Widget child,

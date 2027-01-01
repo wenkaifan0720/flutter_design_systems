@@ -287,30 +287,28 @@ Future<void> showNothingActionSheet({
           motion: nothingSheetMotion,
           closeMotion: nothingSheetMotion,
           useSafeArea: true,
+          // Its card is at most 480 wide, with 12 at each side.
+          constraints: const BoxConstraints(maxWidth: 504),
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
           builder: (context, details) => dressed(
-            Align(
-              alignment: Alignment.bottomCenter,
-              heightFactor: 1,
-              child: NothingActionSheet(
-                title: title,
-                message: message,
-                cancelLabel: cancelLabel,
-                onCancel: details.close,
-                style: style,
-                actions: [
-                  for (final action in actions)
-                    NothingSheetAction(
-                      action.label,
-                      icon: action.icon,
-                      isDestructiveAction: action.isDestructiveAction,
-                      onPressed: action.onPressed == null
-                          ? null
-                          : () => Navigator.of(context).pop(action),
-                    ),
-                ],
-              ),
+            NothingActionSheet(
+              title: title,
+              message: message,
+              cancelLabel: cancelLabel,
+              onCancel: details.close,
+              style: style,
+              actions: [
+                for (final action in actions)
+                  NothingSheetAction(
+                    action.label,
+                    icon: action.icon,
+                    isDestructiveAction: action.isDestructiveAction,
+                    onPressed: action.onPressed == null
+                        ? null
+                        : () => Navigator.of(context).pop(action),
+                  ),
+              ],
             ),
           ),
         ),

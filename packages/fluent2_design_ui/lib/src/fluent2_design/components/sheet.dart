@@ -558,9 +558,15 @@ class Fluent2Sheet extends StatelessWidget {
         semanticLabel: title.isEmpty ? null : title,
         // A tablet's sheet stands no wider than the desktop's dialog, as
         // showFluent2BottomSheet's, centred over the window's foot.
+        constraints: const BoxConstraints(
+          maxWidth: Fluent2ChromeMetrics.dialogWidth,
+        ),
         builder: (sheetContext, details) => themes.wrap(
-          fluent2BottomSheetPlace(
-            maxHeight: most,
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: double.infinity,
+              maxHeight: most,
+            ),
             child: PrimaryScrollController(
               controller: details.scrollController,
               child: shell(sheetContext),
@@ -645,9 +651,11 @@ class Fluent2Sheet extends StatelessWidget {
       snapSizes: drawer ? null : const [Fluent2ChromeMetrics.sheetMaxFraction],
       // Clear of a phone's status bar, however tall its content.
       useSafeArea: drawer,
-      builder: (sheetContext, details) => fluent2BottomSheetPlace(
-        maxHeight: most,
-        fill: !drawer,
+      constraints: const BoxConstraints(
+        maxWidth: Fluent2ChromeMetrics.dialogWidth,
+      ),
+      builder: (sheetContext, details) => ConstrainedBox(
+        constraints: BoxConstraints(minWidth: double.infinity, maxHeight: most),
         child: PrimaryScrollController(
           controller: details.scrollController,
           child: card(sheetContext, _SheetPlace.bottom),

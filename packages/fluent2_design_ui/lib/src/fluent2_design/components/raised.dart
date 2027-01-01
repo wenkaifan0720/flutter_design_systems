@@ -12,7 +12,6 @@ import '../chrome_metrics.dart';
 import '../icons.dart';
 import '../parts/measure.dart';
 import '../parts/rise.dart';
-import '../parts/route_motion.dart';
 import '../theme.dart';
 import 'button/button.dart';
 import 'dialog/dialog.dart';
@@ -228,7 +227,12 @@ Widget _sheetWidth(BuildContext context, double maxWidth, Widget sheet) {
 Future<T?> showFluent2BottomSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
-}) => _raise<T>(context, builder: builder, dialogFrom: null);
+}) => _raise<T>(
+  context,
+  builder: (context) =>
+      SizedBox(width: double.infinity, child: builder(context)),
+  dialogFrom: null,
+);
 
 // The sheet at the window's foot, and in the middle of one [dialogFrom] wide.
 Future<T?> _raise<T>(
@@ -244,6 +248,9 @@ Future<T?> _raise<T>(
       // Clear of a phone's status bar, and over its navigation bar.
       useSafeArea: true,
       coversNavigationBar: true,
+      constraints: const BoxConstraints(
+        maxWidth: Fluent2ChromeMetrics.dialogWidth,
+      ),
       dialogFrom: dialogFrom,
       motion: const RawMotion.spring(
         dampingRatio: Fluent2Motion.springDamping,
@@ -253,8 +260,10 @@ Future<T?> _raise<T>(
           .modalBarrierDismissLabel,
       barrierColor: t.overlay,
       builder: (sheetContext, details) => themes.wrap(
-        fluent2BottomSheetPlace(
-          maxHeight: Fluent2Sheet.maxHeight(context),
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: Fluent2Sheet.maxHeight(context),
+          ),
           child: PrimaryScrollController(
             controller: details.scrollController,
             child: RawRoutePresentationScope(

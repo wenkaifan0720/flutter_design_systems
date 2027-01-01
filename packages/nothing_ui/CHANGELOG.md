@@ -6,6 +6,11 @@
   It works with a finger, a mouse, the keyboard and a screen reader, and gives its builder the states to draw.
 - The skill `nothing-ui-screens` has a page on making a component of your own, with a whole example.
 
+### Fixed
+
+- A press beside a sheet of `showNothingBottomSheet` or `showNothingActionSheet` in a wide window closes it. It did
+  nothing, and a drag there moved the sheet. It needs ui_core 3.26.0.
+
 ## 1.3.0
 
 ### Fixed

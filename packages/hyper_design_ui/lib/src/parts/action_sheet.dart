@@ -213,33 +213,31 @@ Future<void> showHyperActionSheet({
         RawBottomSheetRoute<HyperSheetAction>(
           coversNavigationBar: true,
           useSafeArea: true,
+          // Its card is at most 480 wide, with 12 at each side.
+          constraints: const BoxConstraints(maxWidth: 504),
           dialogFrom: dialogFrom,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
           motion: HyperMotion.sheet,
           closeMotion: HyperMotion.sheetOut,
           builder: (context, details) => dressed(
-            Align(
-              alignment: Alignment.bottomCenter,
-              heightFactor: 1,
-              child: HyperActionSheet(
-                title: title,
-                message: message,
-                cancelLabel: cancelLabel,
-                onCancel: details.close,
-                style: style,
-                actions: [
-                  for (final action in actions)
-                    HyperSheetAction(
-                      action.label,
-                      icon: action.icon,
-                      isDestructiveAction: action.isDestructiveAction,
-                      onPressed: action.onPressed == null
-                          ? null
-                          : () => Navigator.of(context).pop(action),
-                    ),
-                ],
-              ),
+            HyperActionSheet(
+              title: title,
+              message: message,
+              cancelLabel: cancelLabel,
+              onCancel: details.close,
+              style: style,
+              actions: [
+                for (final action in actions)
+                  HyperSheetAction(
+                    action.label,
+                    icon: action.icon,
+                    isDestructiveAction: action.isDestructiveAction,
+                    onPressed: action.onPressed == null
+                        ? null
+                        : () => Navigator.of(context).pop(action),
+                  ),
+              ],
             ),
           ),
         ),
