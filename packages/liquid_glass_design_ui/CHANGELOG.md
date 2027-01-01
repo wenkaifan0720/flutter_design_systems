@@ -1,5 +1,7 @@
 ## 1.5.3
 
+- **In a browser a `GlassTabBar` with an `accessory`, or one that gets small as the page scrolls, hears every tap and slide on its tabs.** After a change
+  of tab the next one that began on the chosen tab was not heard, and neither was a quick tap back to the tab before.
 - **All of a tab bar's glass chooses a tab**, up to its rim and round its ends, as on an iPhone: a `GlassTabBar` along the bottom, a strip and a
   rail, and the pages of a `GlassPagination`. A tap within 4 points of the edge did nothing.
 - **A tap anywhere on a search field begins to write**, on its lens and at both ends too, as on an iPhone and a Mac; with a Mac's sizes a click there

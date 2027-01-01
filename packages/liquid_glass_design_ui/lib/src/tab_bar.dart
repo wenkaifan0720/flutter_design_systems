@@ -2849,10 +2849,12 @@ class _Within extends CustomClipper<Path> {
       .expandToInclude(_folding.at(size) & Size(_folding.width, size.height))
       .inflate(40);
 
+  // Both as round boxes, which are always drawn the same way round. Flutter's outline of a squircle runs the other way in a browser (3.47): where
+  // the two lie over each other the path had a hole, and a finger that came down on the lens fell through it.
   @override
   Path getClip(Size size) {
     final path = Path()..addRRect(glass(size));
-    if (lens(size) case final lens?) path.addRSuperellipse(lens);
+    if (lens(size) case final lens?) path.addRRect(Squircle.rounded(lens));
     return path;
   }
 
