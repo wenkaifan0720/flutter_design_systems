@@ -30,6 +30,7 @@
   move one by its heading, with the keyboard and a screen reader too. Where the columns need more room than there is, the table scrolls
   sideways, its headings with it. No cell is built again while a hand drags. `RawTableLine`, `RawTableHeadings` and `RawTableCells` lay out
   the table's lines, and a design system says how an edge and a held column look. Your app keeps the `RawTableLayout` and can save it as JSON.
+- `placement` of a `RawMenuBar` says where its menus open, such as right below their names with a `gap` of 0.
 
 ### Fixed
 

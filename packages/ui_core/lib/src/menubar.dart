@@ -171,11 +171,15 @@ class RawMenuBar extends StatefulWidget {
     this.semanticLabel,
     this.highlightFollowsPointer = true,
     this.mouseCursor,
+    this.placement = const RawPopoverPlacement(),
     this.motion,
     this.closeMotion,
     this.openOnPress = false,
     this.usesAccessKeys,
   });
+
+  /// Where a menu opens; a submenu opens beside its item.
+  final RawPopoverPlacement placement;
 
   /// Whether a menu opens as soon as the mouse is pressed, as on Windows and on
   /// a Mac, and not when it is let go.
@@ -268,6 +272,13 @@ class RawMenuBar extends StatefulWidget {
           'mouseCursor',
           mouseCursor,
           defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawPopoverPlacement>(
+          'placement',
+          placement,
+          defaultValue: const RawPopoverPlacement(),
         ),
       )
       ..add(
@@ -619,6 +630,7 @@ class _RawMenuBarState extends State<RawMenuBar> {
       includeSemantics: false,
       onKeyEvent: (node, event) => _barKey(i, node, event),
       child: RawPopover(
+        placement: widget.placement,
         motion: widget.motion,
         closeMotion: widget.closeMotion,
         controller: _menus[i],

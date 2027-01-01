@@ -261,6 +261,48 @@ void main() {
     });
   });
 
+  testWidgets('placement says where a menu opens', (tester) async {
+    Widget bar(RawPopoverPlacement? placement) {
+      const menus = [
+        RawMenuEntry(
+          label: 'File',
+          children: [RawMenuEntry(label: 'New')],
+        ),
+      ];
+      Widget item(_, RawMenuEntry entry, _, _) =>
+          SizedBox(width: 60, height: 30, child: Text(entry.label));
+      Widget surface(_, _, List<Widget> items) => Column(children: items);
+      return harness(
+        Align(
+          alignment: Alignment.topLeft,
+          child: placement == null
+              ? RawMenuBar(
+                  menus: menus,
+                  itemBuilder: item,
+                  surfaceBuilder: surface,
+                )
+              : RawMenuBar(
+                  menus: menus,
+                  itemBuilder: item,
+                  surfaceBuilder: surface,
+                  placement: placement,
+                ),
+        ),
+      );
+    }
+
+    for (final (placement, at) in [
+      (null, const Offset(8, 34)),
+      (const RawPopoverPlacement(gap: 0, margin: 0), const Offset(0, 30)),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(bar(placement));
+      await tester.tap(find.text('File'));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.text('New')), at);
+    }
+  });
+
   group('accessKey', () {
     testWidgets('Alt with its letter opens a menu, and a letter chooses there', (
       tester,
