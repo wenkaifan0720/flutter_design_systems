@@ -53,6 +53,12 @@
   and a button tries again what failed. To copy rows that aren't there yet it loads them first, and a message says so. With a `save` it
   saves what people type: a cell that the server refuses is marked, a tooltip says why, and a message has a button to mend it. Groups and
   their sums can come from the server too.
+- **`MinimalVideoControls` are the controls over a video**: play, a line with the chapters and what is loaded, ten seconds back and on,
+  speed, loudness, subtitles and the whole window. They go away while it plays and come back with the mouse, a tap or a key, and the
+  keys are those of players in a browser. With a mouse they are in one row, and for a finger the large buttons are in the middle. What
+  has no room goes into one menu.
+- **`MinimalAudioControls` are the same for a podcast or a song**, in one row or with the line above the buttons. Neither plays anything:
+  give them a `RawPlayback` of video_player, media_kit, just_audio or a player of your own. They need ui_core 3.28.0.
 
 ### Changed
 

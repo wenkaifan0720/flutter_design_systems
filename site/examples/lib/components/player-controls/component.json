@@ -1,0 +1,13 @@
+{
+  "order": 82.5,
+  "group": "Containers",
+  "title": "Player controls",
+  "examples": {
+    "watch-recording": "Watch a recording",
+    "hear-episode": "Hear an episode"
+  },
+  "previewHeight": 390,
+  "examplePreviewHeights": {
+    "hear-episode": { "previewHeight": 230 }
+  }
+}
