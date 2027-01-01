@@ -79,6 +79,18 @@
   opens, and on another one before it closes, such as 400 milliseconds on Windows.
 - `listPadding` of a `RawCommandPalette` is the space around its results, which scrolls with them, and `onReset` of a `RawFormField` is
   that of Flutter's `FormField`.
+- The items of a `RawReorderableList` go to the other targets of a `RawDragArea` too, and the `selected` ones together. With the keyboard Alt+Enter
+  takes an item, or Space on its handle, and a screen reader has "Pick up". A list alone is used as before. What drags an item is `reorder.handle`:
+  Flutter's own `ReorderableDragStartListener` in an item does nothing any more.
+- **`RawDragPlaces` has many places in one widget, such as the times of a schedule.** A place is a value of your app: you say which one is at a point,
+  which one comes next and where it is. The arrow keys and a screen reader go from one to the next and say each one, the schedule scrolls near its
+  edges, and `onTurnPage` turns to the next week while something rests there. `onWillAccept` refuses what doesn't belong there.
+- **`RawDataGrid` is a table of thousands of rows** that scrolls down under its headings and sideways. It builds only
+  the cells on the screen, so 10,000 rows scroll as easily as 100. Columns can stay at either side
+  (`RawDataGridColumn.pinned`), and people make them wider, move them and hide them as in `RawTableColumns`, with the
+  same `RawTableLayout`. `RawDataGridColumn.number`, `.money` and `.date` write their values in the app's language.
+  The keyboard goes from cell to cell, and Shift, a mouse or a finger selects several (`RawDataGridController.range`),
+  which Ctrl+C copies for a spreadsheet. A screen reader hears where people go.
 
 ### Fixed
 
@@ -91,6 +103,9 @@
   closed. The pointer has a moment to go across other commands into the submenu.
 - The row of a submenu has the `mouseCursor` of its menu. It had the hand in every design.
 - A card of a `RawBoard` that the mouse flicks into another column goes there, also if the button is up before the next frame. It went back.
+- Escape that puts back a held card of a `RawBoard` goes no further: a dialog round the board stays open.
+- The items of a `RawReorderableList` keep their state as they go to another place, and they take it at once where the app moves them. The item you
+  let go of is where you held it, also after the list has scrolled far. Under Reduce Motion the others make room at once.
 
 ## 3.27.0
 
