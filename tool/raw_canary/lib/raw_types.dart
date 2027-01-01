@@ -148,6 +148,7 @@ const List<Type> rawTypes = [
   RawDensity,
   RawDestinationBuilder,
   RawDestinationDetails,
+  RawDevice,
   RawDialBuilder,
   RawDialDetails,
   RawDialPicker,
