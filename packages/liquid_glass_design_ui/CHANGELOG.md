@@ -29,6 +29,8 @@
   something lies on a red wash.
 - **With Increase Contrast the red words of an answer that destroys something can be read**, in an alert and in a `GlassConfirmationDialog`: deeper in
   light mode, paler in dark mode, 4.5 to 1 on the answer's fill and more, where they had 2 to 5.
+- **A long menu with checks opens at its top**, as Apple's. It opened with the first checked row in the middle, so that with larger text its first
+  rows were out of sight. A `GlassMenuPicker` still opens at its choice.
 
 ## 1.4.0
 
