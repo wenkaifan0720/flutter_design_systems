@@ -20,6 +20,7 @@ import 'choices.dart';
 import 'common.dart';
 import 'field.dart';
 import 'route_theme.dart';
+import 'turned_light.dart';
 
 // An app bar's band, as tall as a bar with keys; a sidebar's name stands in
 // one as tall.
@@ -1562,12 +1563,9 @@ Future<void> showPolariscopeCommandPalette(
               onSelected: (c) => Navigator.of(context).pop(c),
             );
             if (!reduce) {
-              // It drops into place rather than fading: the material is
-              // never drawn translucent.
-              palette = SlideTransition(
-                position: details.animation.drive(
-                  Tween(begin: const Offset(0, -0.04), end: Offset.zero),
-                ),
+              palette = OpeningPane(
+                animation: details.animation,
+                from: const Offset(0, -0.04),
                 child: palette,
               );
             }
