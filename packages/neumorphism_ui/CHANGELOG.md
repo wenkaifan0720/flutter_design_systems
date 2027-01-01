@@ -1,12 +1,5 @@
 ## 5.16.0
 
-### Fixed
-
-- On a Mac, VoiceOver reads the value of `NeumorphicSparkline`, `NeumorphicPageDots`, `NeumorphicStepProgress`,
-  `NeumorphicTimeline` and `NeumorphicMeter` after the name, such as "Storage, 70%". It read the name alone.
-
-## 5.15.0
-
 ### Added
 
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
@@ -18,6 +11,8 @@
 
 ### Fixed
 
+- On a Mac, VoiceOver reads the value of `NeumorphicSparkline`, `NeumorphicPageDots`, `NeumorphicStepProgress`,
+  `NeumorphicTimeline` and `NeumorphicMeter` after the name, such as "Storage, 70%". It read the name alone.
 - A `NeumorphicTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin",
   it showed the new ones.
 - A screen reader hears the error of a `NeumorphicTextField`, a one-time code, a `NeumorphicRadioGroup`, a
@@ -28,6 +23,8 @@
 - On a phone held sideways a `NeumorphicNavigationRail`, a `NeumorphicNavigationDrawer`, a `NeumorphicNavigationBar`
   and the side of a `NeumorphicAppShell` keep clear of the notch. It lay over the icons.
 - A screen reader finds the words of an `error` widget once, with its field. It read them a second time under it.
+- On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
+  the menus of macOS. It went on to the next.
 
 ## 5.14.0
 

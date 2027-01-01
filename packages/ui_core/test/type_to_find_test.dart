@@ -193,4 +193,94 @@ void main() {
     expect(_focused(), 'Lima');
     await _pause(tester);
   });
+
+  // AppKit's list goes on to the next such row after a pause, and stays where it
+  // is while the same letter is typed quickly (macOS 27.3); its menu stays on the
+  // first (macOS 26).
+  for (final (platform, inMenu, paused, quick) in const [
+    (TargetPlatform.macOS, false, [1, 2, 3, 1], [1, 1, 1]),
+    (TargetPlatform.macOS, true, [1, 1, 1, 1], [1, 1, 1]),
+    (TargetPlatform.windows, false, [1, 2, 3, 1], [1, 2, 3]),
+    (TargetPlatform.windows, true, [1, 2, 3, 1], [1, 2, 3]),
+  ]) {
+    testWidgets(
+      'the same letter again in a ${inMenu ? 'menu' : 'list'}, ${platform.name}',
+      (tester) async {
+        final rows = [
+              'Apples',
+              'Bananas',
+              'Berries',
+              'Blueberries',
+              'Cherries',
+            ],
+            letters = RawTypedLetters(inMenu: inMenu);
+        addTearDown(letters.dispose);
+        var at = 0;
+        int type(String letter) => at = letters.next(letter, rows, at) ?? at;
+        expect([
+          for (final _ in paused)
+            await () async {
+              final to = type('b');
+              await _pause(tester);
+              return to;
+            }(),
+        ], paused);
+        at = 0;
+        expect([for (final _ in quick) type('b')], quick);
+        await _pause(tester);
+        // More letters spell a row, and one that goes on with nothing starts anew.
+        expect([type('b'), type('l')], [anything, 3]);
+        expect(type('c'), 4);
+        await _pause(tester);
+      },
+      variant: TargetPlatformVariant.only(platform),
+    );
+  }
+
+  testWidgets(
+    "on a Mac a popover's letters are a menu's, and those of a list aren't",
+    (tester) async {
+      await tester.pumpWidget(
+        _app(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              RawPopover(
+                arrowKeyNavigation: true,
+                anchorBuilder: (context, anchor) => RawButton(
+                  onPressed: anchor.toggle,
+                  builder: (context, _, _) => const Text('Cities'),
+                ),
+                overlayBuilder: (context, _) =>
+                    Column(children: [for (final city in cities) _row(city)]),
+              ),
+              RawTypeToFind(
+                child: Column(
+                  children: [for (final city in cities) _row('$city too')],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 2; i++) {
+        await _type(tester, 'l');
+        expect(_focused(), 'Lima');
+        await _pause(tester);
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      for (final city in ['Lisbon', 'Lima']) {
+        await _type(tester, 'l');
+        expect(_focused(), '$city too');
+        await _pause(tester);
+      }
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+  );
 }

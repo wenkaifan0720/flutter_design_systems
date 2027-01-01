@@ -1059,7 +1059,7 @@ class NeumorphicMenu<T> extends StatefulWidget {
 
 class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
   final List<FocusNode> _nodes = [];
-  final RawTypedLetters _letters = RawTypedLetters();
+  final RawTypedLetters _letters = RawTypedLetters(inMenu: true);
   bool _keyboardFocus = false;
 
   /// The space between the edge of the list and its rows.

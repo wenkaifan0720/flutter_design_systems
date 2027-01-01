@@ -1546,6 +1546,7 @@ class _MenuState<T> extends State<RetroDesktopMenu<T>> {
         style: widget.style,
         padding: const EdgeInsets.symmetric(vertical: RetroDesktopSpacing.s4),
         child: RawTypeToFind(
+          inMenu: true,
           child: Focus(
             canRequestFocus: false,
             skipTraversal: true,

@@ -1,12 +1,5 @@
 ## 5.17.0
 
-### Fixed
-
-- On a Mac, VoiceOver reads the value of `FrostedSparkline`, `FrostedRadio` and `FrostedPageDots` after the name, such as
-  "Revenue, 3 to 8". It read the name alone. A check box that is mixed says so.
-
-## 5.16.0
-
 ### Added
 
 - `RawSliverList` and `RawListController` come with the package: a long list that goes to a row by its index, opens at one and knows
@@ -18,6 +11,8 @@
 
 ### Fixed
 
+- On a Mac, VoiceOver reads the value of `FrostedSparkline`, `FrostedRadio` and `FrostedPageDots` after the name, such as
+  "Revenue, 3 to 8". It read the name alone. A check box that is mixed says so.
 - The page of `FrostedPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
 - A `FrostedTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
@@ -31,6 +26,8 @@
 - On a phone held sideways they, a `FrostedNavigationRail` and the floating bar keep clear of the notch. It lay over
   the icons.
 - A screen reader reads an `error` of your own that isn't a `Text` on a field without an `errorText`. It said nothing of it.
+- On a Mac a typed letter in an open menu or list of choices goes to the first item that starts with it, each time, as in
+  the menus of macOS. It went on to the next.
 
 ## 5.15.0
 
