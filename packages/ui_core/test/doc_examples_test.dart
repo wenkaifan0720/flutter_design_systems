@@ -2401,6 +2401,33 @@ final Map<String, DocExample> _examples = {
       ),
     );
   },
+  'RawTabStrip': (context) {
+    const titles = {'1': 'Offer', '2': 'Invoice', '3': 'Plan'};
+    final open = [...titles.keys];
+    String? shown = '1';
+    return StatefulBuilder(
+      builder: (context, setState) {
+        return RawTabStrip<String>(
+          tabs: open,
+          selected: shown,
+          labelOf: (id) => titles[id]!,
+          onChanged: (id) => setState(() => shown = id),
+          onClose: (id, next) => setState(() {
+            open.remove(id);
+            shown = next;
+          }),
+          onReorder: (from, to) =>
+              setState(() => open.insert(to, open.removeAt(from))),
+          tabBuilder: (context, id, details) => Row(
+            children: [
+              Expanded(child: Text(titles[id]!)),
+              details.buildClose((context, states, _) => const Text('×')),
+            ],
+          ),
+        );
+      },
+    );
+  },
   'RawCarouselController': (context) {
     final controller = _own(RawCarouselController());
     return Column(

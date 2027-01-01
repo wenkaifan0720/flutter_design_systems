@@ -12,6 +12,10 @@
 - `onChanged` of a `RawForm` is called when the value of a field changes, as Flutter's `Form` has it. `RawFormState.validate()` checks the
   fields and leaves the focus where it is, and `focusFirstError()` goes to the first field that is wrong, such as after a server's answer.
 - Two texts in all languages: `skippedLabel` and `actionFailedMessage`.
+- **`RawTabStrip` is a row of tabs that open, close and move**, such as the documents of an app. The tabs share the width, and the row
+  scrolls where they don't fit. After a close with the mouse they keep their width until it leaves the row, so that the next close
+  button is under it. The mouse, a finger and the keyboard move a tab, also out of the row to another one or to any target in the same
+  `RawDragArea`. Ctrl+Tab, Ctrl+W and Ctrl+T work from anywhere on the page.
 - **`RawMoney` is an amount of money in whole cents**, or in the smallest coin of any other currency, so that adding amounts up loses none.
   `RawWidgetsLocalizations.formatMoney` writes it as people do in the app's language, such as "€85.00" or "85,00 €".
 - **`RawMoneyField` is a field for it.** It parts the thousands while one types, with the caret behind the digit it was behind, fills in the cents

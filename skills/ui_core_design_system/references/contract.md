@@ -484,6 +484,12 @@ arrows (mirrored right to left), Home and End, tabs turned off passed over,
 and a tab bar's semantics. Put a scroll view round the group, not inside
 it. Give the type when `groupValue` may be null (`RawTabGroup<String>`).
 
+Tabs that the user opens, closes and moves, such as documents, are a
+`RawTabStrip<T>`. It knows them by what they stand for, not by their number,
+and has no view: the app shows the selected one. Draw a tab in `tabBuilder`,
+its close button with `details.buildClose`, and give what goes along with the
+pointer a shadow where `details.isFeedback`.
+
 ```dart
 return RawTabGroup<T>(
   groupValue: value,
@@ -762,7 +768,7 @@ what it already announces, and which keys it takes.
 | Ruler picker, dial picker | `RawRulerPicker`, `RawDialPicker` |
 | Wheel picker, colour picker | `RawPicker`, `RawColorPicker` |
 | App shell, navigation bar, rail, drawer | `RawAdaptiveShell` (`extendBody` for navigation that floats over the page) |
-| Tabs | `RawTabBar`, `RawTabGroup` |
+| Tabs | `RawTabBar`, `RawTabGroup`; `RawTabStrip` for documents that open, close and move |
 | Menubar, command palette | `RawMenuBar`, `RawCommandPalette` |
 | Menu, context menu | `RawContextMenu`, `RawPopover` with `RawMenuRow`s and `RawSubmenuRow`s, `RawMenuEntry` |
 | Data table | `RawDataTableController` |
