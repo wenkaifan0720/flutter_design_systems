@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 import 'anchored_overlay.dart' show RawPopoverTapRegion;
 import 'form_field.dart';
 import 'internal/announce.dart';
+import 'internal/arrow_sides.dart';
 import 'internal/browser_focus.dart';
 import 'internal/browser_menu.dart';
 import 'internal/caret_fade.dart';
@@ -2161,7 +2162,10 @@ class _RawTextFieldState extends State<RawTextField>
         skipTraversal: true,
         includeSemantics: false,
         onKeyEvent: _onKey,
-        child: editable,
+        child: ArrowSides(
+          stopsAtEnd: () => _suggested != null,
+          child: editable,
+        ),
       ),
     );
 
@@ -2179,18 +2183,6 @@ class _RawTextFieldState extends State<RawTextField>
                     _StopAtTextEnd<DeleteToNextWordBoundaryIntent>(this),
                 DeleteToLineBreakIntent:
                     _StopAtTextEnd<DeleteToLineBreakIntent>(this),
-                ExtendSelectionToNextWordBoundaryIntent:
-                    _StopAtTextEnd<ExtendSelectionToNextWordBoundaryIntent>(
-                      this,
-                    ),
-                ExtendSelectionToNextWordBoundaryOrCaretLocationIntent:
-                    _StopAtTextEnd<
-                      ExtendSelectionToNextWordBoundaryOrCaretLocationIntent
-                    >(this),
-                ExtendSelectionToLineBreakIntent:
-                    _StopAtTextEnd<ExtendSelectionToLineBreakIntent>(this),
-                ExpandSelectionToLineBreakIntent:
-                    _StopAtTextEnd<ExpandSelectionToLineBreakIntent>(this),
                 // Flutter's field has one action for both, of their shared kind.
                 ExtendSelectionVerticallyToAdjacentLineIntent:
                     _StopAtTextEnd<DirectionalCaretMovementIntent>(this),
