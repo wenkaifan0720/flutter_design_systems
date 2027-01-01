@@ -4,11 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_minimal/design/theme.dart';
-import 'package:stint_minimal/fonts.dart';
 import 'package:stint_minimal/stint_minimal.dart';
 
 import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/screen.dart';
+import 'fonts.dart';
 
 // What is Minimal's own on the pages: one sheet whose lines begin on one edge,
 // and the styles it can wear.
@@ -17,7 +17,7 @@ void main() {
   final studio = StudioTester(
     (launch, repository) =>
         StintMinimal(launch: launch, repository: repository),
-    loadFonts: loadMinimalSiteFonts,
+    loadFonts: loadTestFonts,
   );
 
   checkFacesAtEnds(studio);

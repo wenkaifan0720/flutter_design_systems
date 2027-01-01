@@ -441,7 +441,7 @@ class DrawnPage {
             start,
             film
                 ? _markOnFilm(picture, box, start)
-                : _mark(picture, box, start),
+                : _mark(picture, box, start, aside: names.first.pane == null),
             // A card may reach a little further than its row, though not to what
             // stands beside it.
             (
@@ -503,21 +503,54 @@ bool _onBoard(Element element) {
 
 // The mark before the words of the row [box], over all its height: two faces
 // may stand one lower than the other.
-(double, double)? _mark(_Picture picture, Rect box, double words) {
-  double? from, to;
-  for (var y = box.center.dy - 12; y <= box.center.dy + 12; y += 3) {
-    if (y < box.top + 2 || y > box.bottom - 2) continue;
-    // A chosen row has a ground of its own, which may begin with a round end.
+(double, double)? _mark(
+  _Picture picture,
+  Rect box,
+  double words, {
+  required bool aside,
+}) {
+  // A chosen row has a ground of its own, which may begin with a round end.
+  int groundAt(double y) {
     var start = box.left.round() - 1;
     while (start < words - 3 && !picture.alike(start, words.round() - 3, y)) {
       start++;
     }
+    return start;
+  }
+
+  final side = aside ? _side(picture, box, words, groundAt) : 0;
+  double? from, to;
+  for (var y = box.center.dy - 12; y <= box.center.dy + 12; y += 3) {
+    if (y < box.top + 2 || y > box.bottom - 2) continue;
+    final start = math.max(groundAt(y), side);
     final drawn = picture.drawn(y, start.toDouble(), words - 2, across: true);
     if (drawn == null) continue;
     from = from == null || drawn.$1 < from ? drawn.$1 : from;
     to = to == null || drawn.$2 > to ? drawn.$2 : to;
   }
   return from == null ? null : (from, to!);
+}
+
+// In the list beside the page a line may run down the rows' side, and a chosen
+// row may have an arrow: narrow, at the row's start and clear of its mark. Where
+// that has ended, or the row's start.
+int _side(
+  _Picture picture,
+  Rect box,
+  double words,
+  int Function(double y) groundAt,
+) {
+  final begin = box.left.round() - 1, last = words.round() - 3;
+  final drawn = <int>{
+    for (var y = box.top + 2; y <= box.bottom - 2; y++)
+      for (var x = groundAt(y); x < last; x++)
+        if (!picture.alike(x, last, y)) x,
+  }.toList()..sort();
+  if (drawn.isEmpty || drawn.first > box.left + 8) return begin;
+  for (var i = 1; i < drawn.length && drawn[i - 1] - drawn.first < 4; i++) {
+    if (drawn[i] - drawn[i - 1] >= 8) return drawn[i - 1] + 1;
+  }
+  return begin;
 }
 
 // The same on glass or film, whose colours change along the row: what changes

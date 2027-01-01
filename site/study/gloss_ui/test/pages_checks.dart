@@ -1,7 +1,7 @@
-import 'package:stint_gloss/fonts.dart';
 import 'package:stint_gloss/stint_gloss.dart';
 
 import '../../stint_core/test/support/pages.dart';
+import 'fonts.dart';
 
 // A key of the bar has its word under it. It is measured down its middle, which
 // in some words is a gap between two letters.
@@ -11,7 +11,7 @@ void main() => checkPages(
   design: 'gloss_ui',
   app: (launch, repository) =>
       StintGloss(launch: launch, repository: repository),
-  loadFonts: loadGlossSiteFonts,
+  loadFonts: loadTestFonts,
   roles: (width) {
     final phone = width < 600;
     return {

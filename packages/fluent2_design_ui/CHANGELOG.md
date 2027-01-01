@@ -25,6 +25,9 @@
   searches for the text, or takes the suggestion that an arrow key has gone to.
 - A `Fluent2SpinButton` can be empty: with a null `value` it shows its `hintText`, and `onClear` is called when the user
   deletes the number. On Windows a button in the field deletes it too.
+- `Fluent2SplitButton.selected` is for a split button that turns something on and off, such as a list with the kinds of
+  list in its menu. It needs ui_core 3.28.0.
+- `Fluent2Slider` has an `axis`: with `Axis.vertical` it stands upright, with its largest value at the top.
 
 ### Changed
 
@@ -66,6 +69,8 @@
   the `trailing` of a `Fluent2TextField`. This needs ui_core 3.28.0.
 - A `Fluent2SearchBox` in a `Fluent2FormField` has the field's label for a screen reader also while it has text. It was
   "Search" then.
+- An outline `Fluent2ToggleButton` or `Fluent2IconButton` that is on has a thicker line, as in Microsoft's Fluent 2. Without
+  an icon it looked the same as one that is off.
 
 ## 5.14.0
 

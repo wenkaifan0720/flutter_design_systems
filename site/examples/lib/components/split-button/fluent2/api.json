@@ -4,6 +4,7 @@
     "child",
     "onPressed",
     "actions",
+    "selected",
     "menuLabel"
   ]
 }

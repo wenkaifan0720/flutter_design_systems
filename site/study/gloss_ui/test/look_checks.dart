@@ -8,13 +8,13 @@ import 'package:gloss_ui/gloss_ui.dart'
     show GlossBar, GlossButton, GlossColors, GlossSurface, GlossTheme;
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_gloss/design/presets/grand_piano.dart' as piano;
-import 'package:stint_gloss/fonts.dart';
 import 'package:stint_gloss/stint_gloss.dart';
 import 'package:ui_core/ui_core.dart' show RawButton;
 
 import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/entries.dart';
 import '../../stint_core/test/support/screen.dart';
+import 'fonts.dart';
 
 // What is Gloss's own on the pages: the toolbar over the window, the source list,
 // the drawer a task slides out in, wells that add up, and the styles it can wear.
@@ -22,7 +22,7 @@ void main() {
   const w = StintWords();
   final studio = StudioTester(
     (launch, repository) => StintGloss(launch: launch, repository: repository),
-    loadFonts: loadGlossSiteFonts,
+    loadFonts: loadTestFonts,
   );
   checkEnds(studio, design: 'gloss_ui');
   checkFacesAtEnds(studio);

@@ -13,6 +13,10 @@ A split button joins an action with a menu of its variants.
 
 Press Save to save the draft. Open the menu beside it and choose Save a copy instead.
 
+## Turn a list on and off
+
+Press the button to turn the list on or off. Open the menu beside it and choose Tasks: the list is on, and the button keeps the kind you chose.
+
 ## Shared behaviour
 
 - **Keyboard and focus.** Enter or Space runs the action. In most design systems Down opens the menu from either half. The arrow keys go through it, and Escape closes it. The focus goes back to the half that opened it.

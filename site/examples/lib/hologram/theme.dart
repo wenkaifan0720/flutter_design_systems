@@ -1,5 +1,6 @@
 import 'package:hologram_ui/hologram_ui.dart';
 import 'package:stint_hologram/design/theme.dart';
+export 'package:stint_hologram/fonts.dart' show siteStyleFonts;
 export 'package:stint_hologram/stint_hologram.dart' show loadHologramSite;
 
 Widget wrapLook(

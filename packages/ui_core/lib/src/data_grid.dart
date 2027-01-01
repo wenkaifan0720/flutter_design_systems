@@ -1958,7 +1958,9 @@ class RawDataGrid<R extends Object> extends StatefulWidget {
   cellBuilder;
 
   /// Draws a cell in the line of a group, and in the last line, which has the
-  /// totals and stays at the bottom. Null shows only the texts.
+  /// totals and stays at the bottom. What that one draws above itself, such as a
+  /// shadow 1 pixel high, lies over the line of the last row. Null shows only the
+  /// texts.
   final Widget Function(BuildContext context, RawDataGridSummary<R> summary)?
   summaryBuilder;
 
@@ -4037,7 +4039,14 @@ class _RawDataGridState<R extends Object> extends State<RawDataGrid<R>>
               index: i,
               before: 0,
               after: 0,
-              builder: widget.edgeBuilder,
+              builder: switch (widget.edgeBuilder) {
+                // Its edge is at the other side.
+                final build? when column.pinned == RawDataGridPin.end => (
+                  context,
+                  states,
+                ) => Transform.flip(flipX: true, child: build(context, states)),
+                final build => build,
+              },
             ),
           ),
       ],
@@ -4179,6 +4188,7 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
         isOpen = controller._isOpen(line),
         toggle = isFirst && line.holds ? _toggle : null,
         error = grid._errorOf(line.key, _column.id);
+    final turns = canChange && _column._isYesNo;
     final cell = Semantics(
       hint: error,
       selected: _states.contains(WidgetState.selected) || _current
@@ -4187,6 +4197,8 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
       expanded: toggle == null ? null : isOpen,
       onTap: row == null && toggle != null
           ? toggle
+          : turns
+          ? () => _put(_column.valueOf?.call(row) != true)
           : () => grid._press(place, opens: true),
       customSemanticsActions: {
         CustomSemanticsAction(
@@ -4194,7 +4206,7 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
               ? words.expandedIconTapHint
               : words.collapsedIconTapHint,
         ): ?toggle,
-        if (canChange)
+        if (canChange && !turns)
           CustomSemanticsAction(label: words.editButtonLabel): () {
             grid
               .._ask(place)
@@ -4230,9 +4242,9 @@ class _CellState<R extends Object> extends State<_Cell<R>> {
               ),
             ),
     );
+    // One thing for a screen reader, also with a tooltip or a checkbox in it.
     return error == null
-        ? cell
-        // One thing for a screen reader, also with a tooltip in it.
+        ? (turns ? MergeSemantics(child: cell) : cell)
         : MergeSemantics(
             child: CellReason(
               isAt:

@@ -360,6 +360,30 @@ class _StudyState extends State<_Study> {
       for (final MapEntry(:key, :value) in params.entries)
         if (key is String && (value is String || value is num)) key: '$value',
     };
+    _ask(p);
+  }
+
+  /// What the page asked for while the typefaces of its style were on their way.
+  Map<String, String>? _coming;
+
+  /// Takes [p] once the typefaces of its style are loaded, so that no letters
+  /// jump: with what the page asks for until then.
+  void _ask(Map<String, String> p) {
+    final all = _coming = {...?_coming, ...p};
+    void take() {
+      // More came, and waits for its own.
+      if (!mounted || !identical(all, _coming)) return;
+      _coming = null;
+      _take(all);
+    }
+
+    final fonts = _settings.styleFonts;
+    if (fonts == null || fonts.has(all['preset'])) return take();
+    // Without them the style is drawn in a typeface of the browser's.
+    fonts.load(all['preset']).then((_) => take(), onError: (_) => take());
+  }
+
+  void _take(Map<String, String> p) {
     final scale = double.tryParse(p['scale'] ?? '');
     final language = StintLanguage.values.asNameMap()[p['lang']];
     final theme = switch (p['theme']) {
