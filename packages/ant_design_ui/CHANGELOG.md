@@ -14,6 +14,8 @@
 - `AntTimeRangePicker` takes a start and an end, such as opening hours, also over midnight. People type the times or choose
   them in columns, where OK goes from the start to the end.
 - `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
+- **`AntDataGrid` is a table of thousands of rows**, with cells that people select, copy and change, check boxes, groups with totals, trees, pinned
+  columns with Ant Design's shadow and rows that a server loads. `size` and `bordered` are as in Ant Design's Table.
 
 ### Changed
 

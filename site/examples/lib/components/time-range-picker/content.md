@@ -16,7 +16,7 @@ Choose when a shop opens and closes. You see how long that is. Then choose an en
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The hours and the minutes of both times are four Tab stops. Up and Down step them.
-- **Screen readers.** The field is read with both times, the length and whether the end is on the next day.
-- **The same time twice** is no range. The picker says so, and your app doesn’t get it.
+- **Keyboard and focus.** Tab goes through the start and then the end. Up and Down step a time or go through its list.
+- **Screen readers.** Both times are read, with the length and whether the end is on the next day.
+- **The same time twice** is no range. The picker doesn’t offer it or says what is wrong, and your app doesn’t get it.
 - **Clock changes.** The length is that of an ordinary day, as the picker knows no date.

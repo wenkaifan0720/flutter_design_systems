@@ -1,3 +1,13 @@
 {
-  "gap": "only Minimal has one so far. A data table sorts and selects some dozens of rows."
+  "widget": "AntDataGrid",
+  "parameters": [
+    "controller",
+    "semanticLabel",
+    "layout",
+    "onLayoutChanged",
+    "onRowsChanged",
+    "cellBuilder",
+    "size",
+    "bordered"
+  ]
 }

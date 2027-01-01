@@ -12,11 +12,24 @@ export 'package:ui_core/ui_core.dart'
         RawButton,
         RawButtonRole,
         RawCalendarUnit,
+        RawDataGridCell,
+        RawDataGridChange,
+        RawDataGridColumn,
+        RawDataGridController,
+        RawDataGridGroup,
+        RawDataGridPin,
+        RawDataGridRange,
+        RawDataGridRequest,
+        RawDataGridResponse,
+        RawDataGridSaved,
         RawListController,
         RawMenuEntry,
+        RawMoney,
         RawNamedDateRange,
         RawOverlayAnchor,
         RawSliverList,
+        RawSortDirection,
+        RawTableLayout,
         RawTapTargetScope,
         RawTapTargets,
         RawTimeRange,
@@ -53,6 +66,7 @@ export 'src/parts/command_palette.dart';
 export 'src/parts/compact.dart' show AntCompact;
 export 'src/parts/confirm.dart';
 export 'src/parts/counter.dart';
+export 'src/parts/data_grid.dart';
 export 'src/parts/data_table.dart';
 export 'src/parts/date_picker.dart' hide AntTimeColumns;
 export 'src/parts/descriptions.dart';

@@ -5,6 +5,11 @@
 - **`MinimalDraggable` and `MinimalDragTarget` let people drag things into places**, such as files into folders, by mouse, finger, keyboard and
   screen reader. The selected ones go together. The page "Drag and drop" shows it, and how files from another app get there.
 - `editor` of a `MinimalMentions`, for mentions and commands in any text editor, such as one for formatted text. It needs ui_core 3.29.0.
+- A `MinimalDataGrid` has check boxes that select rows, with a `RawDataGridColumn.selection()`.
+
+### Fixed
+
+- A screen reader hears the name of a `MinimalDataGrid` where it opens the menu of its cells.
 
 ## 5.13.0
 

@@ -371,7 +371,9 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
         16 +
         t.spacing.sNudge +
         widest +
-        t.spacing.s;
+        (widget.options.any((o) => o.secondary != null)
+            ? t.spacing.m
+            : t.spacing.s);
   }
 
   @override

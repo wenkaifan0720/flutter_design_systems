@@ -18,6 +18,8 @@ import '../../parts/cap_label.dart';
 import '../../parts/chosen.dart';
 import '../../parts/corners.dart';
 import '../../parts/field_text.dart';
+import '../../parts/in_row.dart';
+import '../../parts/measure.dart';
 import '../../parts/mobile.dart';
 import '../../parts/relief.dart';
 import '../../parts/signal.dart';
@@ -2101,6 +2103,14 @@ class Fluent2OptionSurface extends StatelessWidget {
   /// selected. Null leaves room for a check mark before them.
   final ({double icon, double label})? columns;
 
+  // The share of [secondary] in the room for both texts: more than half only
+  // where the label needs less.
+  double _secondShare(BuildContext context, Fluent2ThemeData t) {
+    final own = fluent2TextWidth(context, [secondary!], t.caption1);
+    final first = fluent2TextWidth(context, [label], t.body1);
+    return own > first ? own / (own + first) : .5;
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
@@ -2156,6 +2166,12 @@ class Fluent2OptionSurface extends StatelessWidget {
             : null,
       );
     }
+    final words = fluent2Text(
+      content ?? Text(label),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: t.body1.c(ink),
+    );
     final row = Container(
       constraints: BoxConstraints(
         minHeight: Fluent2Layout.controlExtent(
@@ -2168,7 +2184,8 @@ class Fluent2OptionSurface extends StatelessWidget {
       padding: EdgeInsetsDirectional.fromSTEB(
         columns?.icon ?? t.spacing.sNudge,
         t.spacing.sNudge,
-        t.spacing.s,
+        // Clear of a long list's scroll bar.
+        secondary == null ? t.spacing.s : t.spacing.m,
         t.spacing.sNudge,
       ),
       decoration: BoxDecoration(
@@ -2206,24 +2223,16 @@ class Fluent2OptionSurface extends StatelessWidget {
             ],
           ],
           // The second word at the row's end, as Fluent's secondary
-          // content stands; each takes at most half the room when both run
+          // content stands; it takes at most half the room when both run
           // long.
           Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Flexible(
-                  child: fluent2Text(
-                    content ?? Text(label),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: t.body1.c(ink),
-                  ),
-                ),
-                if (secondary != null) ...[
-                  SizedBox(width: t.spacing.s),
-                  Flexible(
-                    child: Text(
+            child: secondary == null
+                ? words
+                : Fluent2RowLine(
+                    gap: t.spacing.s,
+                    endShare: _secondShare(context, t),
+                    title: words,
+                    end: Text(
                       secondary!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -2234,9 +2243,6 @@ class Fluent2OptionSurface extends StatelessWidget {
                       ),
                     ),
                   ),
-                ],
-              ],
-            ),
           ),
         ],
       ),

@@ -64,6 +64,36 @@ AntDataTableController<String> _jobs() => _forThisTest(
     ..toggleExpanded('Harbour film'),
 );
 
+RawDataGridController<String> _works() => _forThisTest(
+  RawDataGridController(
+    rows: const ['Harbour film', 'Studio map'],
+    rowKey: (row) => row,
+    columns: [
+      const RawDataGridColumn.selection(),
+      RawDataGridColumn.text(
+        id: 'name',
+        label: 'Project',
+        width: 140,
+        valueOf: (row) => row,
+        withValue: (row, name) => name,
+      ),
+      RawDataGridColumn.yesNo(
+        id: 'long',
+        label: 'Long',
+        width: 80,
+        valueOf: (row) => row.length > 10,
+      ),
+      RawDataGridColumn.number(
+        id: 'letters',
+        label: 'Letters',
+        width: 80,
+        hasTotal: true,
+        valueOf: (row) => row.length,
+      ),
+    ],
+  ),
+);
+
 const _week = ['Mon', 'Tue', 'Wed'];
 const _visits = AntChartSeries(
   label: 'Visits',
@@ -602,6 +632,17 @@ final Map<String, Widget Function()> everyPart = {
     detailBuilder: (context, row) => const Text('Cut by hand'),
     cellBuilder: (context, row, column) =>
         Text(column.id == 'name' ? row : '${row.length}'),
+  ),
+  // Without headings to drag and check boxes to change: a press beside those
+  // pulls the edge of the column, or chooses the cell, while a screen reader has
+  // the whole heading or cell. The grid's own tests have both.
+  'data grid': () => SizedBox(
+    height: 200,
+    child: AntDataGrid<String>(
+      controller: _works(),
+      semanticLabel: 'Projects',
+      onRowsChanged: any,
+    ),
   ),
   'tree': () => AntTree<String>(
     controller: _folders(),

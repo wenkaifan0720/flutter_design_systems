@@ -16,10 +16,20 @@
   holds its x value, and your app can set it, such as from the row of a table.
 - **`RawMentions` works in any text editor**, such as one for formatted text: give it a `RawMentionsEditor` with the editor's text, its focus
   node, where a word is and how a mention goes in. Lists, search, commands, keys and screen readers work as in a `RawTextField`.
+- **Check boxes that select rows in a `RawDataGrid`**: give it a `RawDataGridColumn.selection()`. The one in the heading selects all
+  (`RawDataGridHeading.selection`, `onSelectAll`), Shift selects a range, and Space turns all the selected cells over. The column stays at the
+  start, and is neither copied nor pasted over. `selectedKeys` of the controller also has the rows of a server that aren't loaded any more.
+
+### Changed
+
+- What a pinned cell of a `RawDataGrid` draws beside itself, such as a shadow, lies over the columns that scroll away under it.
+- In a `RawDataGrid` too narrow for its pinned columns those at both ends scroll along, and not only those at the start.
 
 ### Fixed
 
 - While a mouse drags something, the widgets under it no longer light up, open tooltips or change the cursor. A wheel still scrolls them.
+- `selectedRows` of a table with very many rows comes at once. With 100,000 selected and some filtered out it took seconds.
+- `edgeBuilder` of a `RawDataGrid` draws the edge of a column pinned at the end at its own side.
 
 ## 3.28.0
 

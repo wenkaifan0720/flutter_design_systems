@@ -59,6 +59,7 @@ class Fluent2MenuBar extends StatelessWidget {
       menus: menus,
       semanticLabel: semanticLabel,
       openOnPress: true,
+      submenuDelay: rows.submenuDelay(context),
       mouseCursor: fluent2PressCursor,
       placement: RawPopoverPlacement(
         gap: fluent2OnWindows(t) ? 0 : t.spacing.xs,

@@ -5,6 +5,8 @@
 - `period_pickers.dart` with `testPeriodPickers` checks date pickers that take whole weeks, months, quarters or years: what
   a press gives, the way from the days to the years, the keyboard, and the room on a phone with large text. Its
   `testTimeRangePicker` does the same for a picker of a range of times. Both need ui_core 3.29.0.
+- `data_grid.dart` with `testDataGrid` checks what a design system draws round a `RawDataGrid`: rows on their way and ones that failed, cells that
+  people change, check boxes, groups, trees, sums, menus and large text. It needs ui_core 3.29.0.
 
 ## 2.17.0
 
