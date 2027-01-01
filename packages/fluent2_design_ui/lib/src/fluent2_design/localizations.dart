@@ -277,13 +277,13 @@ abstract class Fluent2Localizations {
   String get collapseNavigation;
 
   /// "Minimize", for the button of a [Fluent2TitleBar].
-  String get minimizeWindow;
+  String get minimizeWindow => 'Minimize';
 
   /// "Maximize", for the button of a [Fluent2TitleBar].
-  String get maximizeWindow;
+  String get maximizeWindow => 'Maximize';
 
   /// "Restore down", for the button of a [Fluent2TitleBar] whose window fills the screen.
-  String get restoreWindow;
+  String get restoreWindow => 'Restore down';
 
   /// "Got it", for the button of a teaching popover.
   String get gotIt;
