@@ -29,6 +29,8 @@ class RawTableColumn {
     this.maxWidth = double.infinity,
     this.resizable = true,
     this.movable = true,
+    this.hideable = true,
+    this.startsHidden = false,
   }) : assert(minWidth >= 0 && minWidth <= maxWidth);
 
   /// Its name in a [RawTableLayout]. Keep it from one version of your app to the
@@ -56,6 +58,13 @@ class RawTableColumn {
   /// column goes past it.
   final bool movable;
 
+  /// Whether people can hide it. Your app still can, in the [RawTableLayout].
+  final bool hideable;
+
+  /// Whether it is hidden until people show it, or your app does
+  /// ([RawTableLayout.withColumn]).
+  final bool startsHidden;
+
   double _within(double width) => width.clamp(minWidth, maxWidth);
 
   @override
@@ -67,14 +76,26 @@ class RawTableColumn {
       other.minWidth == minWidth &&
       other.maxWidth == maxWidth &&
       other.resizable == resizable &&
-      other.movable == movable;
+      other.movable == movable &&
+      other.hideable == hideable &&
+      other.startsHidden == startsHidden;
 
   @override
-  int get hashCode =>
-      Object.hash(id, label, width, minWidth, maxWidth, resizable, movable);
+  int get hashCode => Object.hash(
+    id,
+    label,
+    width,
+    minWidth,
+    maxWidth,
+    resizable,
+    movable,
+    hideable,
+    startsHidden,
+  );
 }
 
-/// The widths and the order that people gave the columns of a table.
+/// The widths and the order that people gave the columns of a table, and which
+/// of them they hid.
 ///
 /// Your app keeps it, and can write it down with [toJson].
 ///
@@ -86,6 +107,7 @@ class RawTableLayout {
     this.order = const [],
     this.widths = const {},
     this.room,
+    this.shown = const {},
   });
 
   /// The layout that [toJson] wrote. What it doesn't know it passes over.
@@ -102,6 +124,11 @@ class RawTableLayout {
               key: value.toDouble(),
       },
       room: room is num && room.isFinite ? room.toDouble() : null,
+      shown: {
+        if (json['shown'] case final Map<Object?, Object?> all)
+          for (final MapEntry(:key, :value) in all.entries)
+            if (key is String && value is bool) key: value,
+      },
     );
   }
 
@@ -116,11 +143,66 @@ class RawTableLayout {
   /// it, they fill a wider or narrower table too.
   final double? room;
 
+  /// The columns that people hid or showed, by their ids: false for one that is
+  /// hidden, and true for one that started hidden
+  /// ([RawTableColumn.startsHidden]) and isn't any more. The others are as they
+  /// started.
+  ///
+  /// A hidden column keeps its place in [order] and its width in [widths]. When
+  /// all are hidden, the table shows the first one your app gives.
+  final Map<String, bool> shown;
+
+  /// This layout with the column [id] shown or hidden, as people do it.
+  ///
+  /// If the columns filled the table, the others share the room that it leaves
+  /// or takes, each the same. A column that is hidden while nobody has changed a
+  /// width leaves its room to those without a [RawTableColumn.width].
+  RawTableLayout withColumn(String id, {required bool shown}) {
+    final own = widths[id],
+        others = [
+          for (final other in widths.keys)
+            if (other != id && (this.shown[other] ?? true)) other,
+        ],
+        taken = others.fold<double>(0, (sum, other) => sum + widths[other]!),
+        was = own != null && (this.shown[id] ?? true);
+    final fills =
+        own != null &&
+        was != shown &&
+        room != null &&
+        others.isNotEmpty &&
+        (taken + (was ? own : 0) - room!).abs() < .5;
+    final to = {...widths};
+    if (fills) {
+      var left = shown ? -own : own;
+      // Those that come down to nothing stay there, and the rest give more.
+      for (var open = others; open.isNotEmpty && left != 0;) {
+        final each = left / open.length;
+        left = 0;
+        for (final other in open) {
+          final width = to[other]! + each;
+          if (width < 0) left += width;
+          to[other] = math.max(0, width);
+        }
+        open = [
+          for (final other in open)
+            if (to[other]! > 0) other,
+        ];
+      }
+    }
+    return RawTableLayout(
+      order: order,
+      widths: to,
+      room: room,
+      shown: {...this.shown, id: shown},
+    );
+  }
+
   /// The layout as JSON.
   Map<String, Object?> toJson() => {
     'order': order,
     'widths': widths,
     'room': ?room,
+    if (shown.isNotEmpty) 'shown': shown,
   };
 
   @override
@@ -128,7 +210,8 @@ class RawTableLayout {
       other is RawTableLayout &&
       listEquals(other.order, order) &&
       mapEquals(other.widths, widths) &&
-      other.room == room;
+      other.room == room &&
+      mapEquals(other.shown, shown);
 
   @override
   int get hashCode => Object.hash(
@@ -138,6 +221,10 @@ class RawTableLayout {
         Object.hash(key, value),
     ]),
     room,
+    Object.hashAllUnordered([
+      for (final MapEntry(:key, :value) in shown.entries)
+        Object.hash(key, value),
+    ]),
   );
 }
 
@@ -243,6 +330,32 @@ class RawTableColumns extends StatefulWidget {
   static ValueListenable<String?> movingOf(BuildContext context) =>
       _Scope.of(context)._movingId;
 
+  /// The columns of the table round [context] in their order, the hidden ones
+  /// too, for a menu that hides and shows them.
+  static List<RawTableColumnChoice> choicesOf(BuildContext context) {
+    final table = _Scope.of(context);
+    return [
+      for (final i in table._columns.all)
+        RawTableColumnChoice._(
+          table._columns.columns[i],
+          shown: !table._columns.hidden.value.contains(i),
+          onPressed: table._canHide(i)
+              ? () => table._show([i], on: false)
+              : table._canShow(i)
+              ? () => table._show([i], on: true)
+              : null,
+        ),
+    ];
+  }
+
+  /// Shows all columns of the table round [context] that people can show; null
+  /// when none of them is hidden.
+  static VoidCallback? showAllOf(BuildContext context) {
+    final table = _Scope.of(context),
+        away = table._columns.all.where(table._canShow).toList();
+    return away.isEmpty ? null : () => table._show(away, on: true);
+  }
+
   @override
   State<RawTableColumns> createState() => _RawTableColumnsState();
 
@@ -317,6 +430,30 @@ class RawTableColumns extends StatefulWidget {
   }
 }
 
+/// A column in a menu that hides and shows the columns of a table:
+/// [RawTableColumns.choicesOf].
+///
+/// {@category Data display}
+@immutable
+class RawTableColumnChoice {
+  const RawTableColumnChoice._(
+    this.column, {
+    required this.shown,
+    required this.onPressed,
+  });
+
+  /// The column.
+  final RawTableColumn column;
+
+  /// Whether it shows now.
+  final bool shown;
+
+  /// Hides it if it shows, and shows it if it doesn't; null for a column that
+  /// stays as it is: one that isn't [RawTableColumn.hideable], and the last one
+  /// that shows.
+  final VoidCallback? onPressed;
+}
+
 class _RawTableColumnsState extends State<RawTableColumns>
     with TickerProviderStateMixin {
   late final _Columns _columns = _Columns(widget.columns, widget.layout);
@@ -348,8 +485,64 @@ class _RawTableColumnsState extends State<RawTableColumns>
       _still();
     }
     // What is held stays under the pointer, whatever layout the app gives meanwhile.
-    _columns.set(widget.columns, _held ? null : widget.layout);
+    _hiding(() => _columns.set(widget.columns, _held ? null : widget.layout));
   }
+
+  // The others make room for a column that [change] shows, and take that of one it hides.
+  void _hiding(VoidCallback change) {
+    final from = _columns.places, before = _columns.hidden.value;
+    change();
+    if (setEquals(before, _columns.hidden.value)) return;
+    _glideAll(from);
+    _leave(before);
+  }
+
+  final _headings = <_HeadingState>{};
+
+  // A heading that had the keyboard is hidden: the next one gets it, or the one before.
+  void _leave(Set<int> before) {
+    final gone = _columns.hidden.value.difference(before);
+    final left = _headings
+        .where((one) => gone.contains(one.widget.index) && one.hasKeyboard)
+        .firstOrNull;
+    if (left == null) return;
+    final all = _columns.all, place = all.indexOf(left.widget.index);
+    final next = [...all.skip(place + 1), ...all.take(place).toList().reversed];
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final i in next) {
+        for (final one in _headings) {
+          if (one.widget.index == i && one.takeKeyboard()) return;
+        }
+      }
+    });
+  }
+
+  // Hides the columns or shows them, as people ask for it.
+  void _show(Iterable<int> which, {required bool on}) {
+    _hiding(() => _columns.show(which, on: on));
+    _tell();
+    final labels = [for (final i in which) ?_columns.columns[i].label];
+    if (labels.isEmpty) return;
+    final words = RawWidgetsLocalizations.of(context), all = labels.join(', ');
+    rawAnnounce(
+      context,
+      on
+          ? words.tableColumnShownMessage(all)
+          : words.tableColumnHiddenMessage(all),
+    );
+  }
+
+  // The last column that shows can't be hidden.
+  bool _canHide(int i) =>
+      widget.onLayoutChanged != null &&
+      _columns.columns[i].hideable &&
+      _columns.order.length > 1 &&
+      !_columns.hidden.value.contains(i);
+
+  bool _canShow(int i) =>
+      widget.onLayoutChanged != null &&
+      _columns.columns[i].hideable &&
+      _columns.hidden.value.contains(i);
 
   @override
   void initState() {
@@ -610,6 +803,7 @@ class _RawTableColumnsState extends State<RawTableColumns>
   void _glideAll(Map<int, double> from) {
     for (final MapEntry(key: i, value: start) in from.entries) {
       if (i < _columns.columns.length &&
+          !_columns.hidden.value.contains(i) &&
           (start - _columns.starts[i]).abs() > .5) {
         _glide(i, start);
       }
@@ -619,7 +813,7 @@ class _RawTableColumnsState extends State<RawTableColumns>
   // The app keeps the layout. What it hasn't taken once it has built goes back.
   void _tell() {
     if (_columns.settled(widget.layout)) return;
-    widget.onLayoutChanged?.call(_columns.now);
+    widget.onLayoutChanged?.call(_columns.told);
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
         if (mounted && !_held) _columns.set(widget.columns, widget.layout);
@@ -732,6 +926,10 @@ class _Columns extends ChangeNotifier {
   RawTableLayout _layout;
   double _room = 0;
 
+  // All columns in their order, and those of them that don't show.
+  List<int> all = const [];
+  final hidden = ValueNotifier<Set<int>>(const {});
+
   // The columns as they show; the width of each, and where it starts, in the app's order.
   final orders = ValueNotifier<List<int>>(const []);
   List<int> get order => orders.value;
@@ -753,20 +951,23 @@ class _Columns extends ChangeNotifier {
   void moved() => moves.tell();
 
   Map<int, double> get places => {
-    for (var i = 0; i < columns.length; i++) i: starts[i] + (shifts[i] ?? 0),
+    for (final i in order) i: starts[i] + (shifts[i] ?? 0),
   };
 
   // Whether nothing differs from [layout], such as after a press that moved nothing.
   bool settled(RawTableLayout layout) {
     final other = _Columns(columns, layout)..room(_room);
     final same =
-        listEquals(other.order, order) && listEquals(other.widths, widths);
+        listEquals(other.all, all) &&
+        setEquals(other.hidden.value, hidden.value) &&
+        listEquals(other.widths, widths);
     other.dispose();
     return same;
   }
 
   @override
   void dispose() {
+    hidden.dispose();
     orders.dispose();
     moves.dispose();
     super.dispose();
@@ -775,23 +976,41 @@ class _Columns extends ChangeNotifier {
   final lines = <_RenderCells>{}, whole = <_RenderLine>{};
 
   RawTableLayout get now => RawTableLayout(
-    order: [for (final i in order) columns[i].id],
-    widths: {for (var i = 0; i < columns.length; i++) columns[i].id: widths[i]},
+    order: [for (final i in all) columns[i].id],
+    // A hidden one is as wide as it was when it comes back.
+    widths: {
+      for (final (i, RawTableColumn(:id)) in columns.indexed)
+        id: ?hidden.value.contains(i) ? _layout.widths[id] : widths[i],
+    },
     room: _room,
+    shown: _layout.shown,
   );
+
+  // Until people change a width or a place, the columns go on sharing the room by themselves.
+  RawTableLayout get told => _layout.widths.isEmpty ? _layout : now;
+
+  void show(Iterable<int> which, {required bool on}) {
+    _layout = which.fold(
+      told,
+      (layout, i) => layout.withColumn(columns[i].id, shown: on),
+    );
+    _resolve();
+    notifyListeners();
+  }
 
   void set(List<RawTableColumn> columns, RawTableLayout? layout) {
     final same = listEquals(columns, this.columns);
     if (same && (layout == null || layout == _layout)) return;
     assert(_named(columns));
-    final before = (order, widths);
+    final before = (order, widths, hidden.value);
     // Columns that change while one is dragged keep the widths they have.
     _layout = layout ?? now;
     this.columns = columns;
     _resolve();
     if (!same ||
         !listEquals(order, before.$1) ||
-        !listEquals(widths, before.$2)) {
+        !listEquals(widths, before.$2) ||
+        !setEquals(hidden.value, before.$3)) {
       notifyListeners();
     }
   }
@@ -813,7 +1032,12 @@ class _Columns extends ChangeNotifier {
   }
 
   void arrange(List<int> order) {
-    this.order = order;
+    // The hidden ones keep their places between the others.
+    final shown = order.iterator;
+    all = [
+      for (final i in all)
+        hidden.value.contains(i) ? i : (shown..moveNext()).current,
+    ];
     _layout = now;
     _place();
     notifyListeners();
@@ -825,32 +1049,59 @@ class _Columns extends ChangeNotifier {
 
   void _resolve() {
     final known = _layout.widths, room = _layout.room;
-    final to = List<double?>.generate(
-      columns.length,
-      (i) => switch (known[columns[i].id] ?? columns[i].width) {
-        null => null,
-        final width => columns[i]._within(width),
-      },
-    );
-    final open = [
-      for (var i = 0; i < to.length; i++)
-        if (to[i] == null) i,
+    final away = {
+      for (final (i, column) in columns.indexed)
+        if (!(_layout.shown[column.id] ?? !column.startsHidden)) i,
+    };
+    // A table without a column would be nothing at all.
+    if (columns.isNotEmpty && away.length == columns.length) away.remove(0);
+    if (!setEquals(away, hidden.value)) hidden.value = away;
+    final there = [
+      for (var i = 0; i < columns.length; i++)
+        if (!away.contains(i)) i,
     ];
-    widths = [for (final width in to) width ?? 0];
-    final taken = widths.fold<double>(0, (sum, width) => sum + width);
+    double? wide(int i) {
+      final RawTableColumn(:id, :width, :resizable) = columns[i];
+      return resizable ? known[id] ?? width : width ?? known[id];
+    }
+
+    // Those that people showed for the first time, among others that have their widths.
+    final fresh = {
+      if (known.isNotEmpty)
+        for (final i in there)
+          if (!known.containsKey(columns[i].id) &&
+              (_layout.shown[columns[i].id] ?? false))
+            i,
+    };
+    widths = [
+      for (final (i, column) in columns.indexed)
+        switch (wide(i) ?? (fresh.contains(i) ? 100 : null)) {
+          null => 0,
+          final width => column._within(width),
+        },
+    ];
+    final open = [
+      for (final i in there)
+        if (wide(i) == null && !fresh.contains(i)) i,
+    ];
+    double sum(Iterable<int> of) => of.fold(0, (sum, i) => sum + widths[i]);
+    final taken = sum(there);
+    // As wide as the layout says they were, before their limits.
+    final said = there.fold<double>(
+      0,
+      (sum, i) =>
+          fresh.contains(i) ? sum : sum + (known[columns[i].id] ?? widths[i]),
+    );
     if (open.isNotEmpty) {
       // A new one beside others that have their widths isn't squeezed in between them.
       final least = known.isEmpty ? 0.0 : 100.0 * open.length;
       _share(open, math.max(_room - taken, least));
-    } else if (room != null && (taken - room).abs() < .5) {
+    } else if (room != null && (said - room).abs() < .5) {
       final sizable = [
-        for (var i = 0; i < columns.length; i++)
-          if (columns[i].resizable) i,
+        for (final i in there)
+          if (columns[i].resizable && !fresh.contains(i)) i,
       ];
-      _share(
-        sizable,
-        sizable.fold<double>(_room - taken, (sum, i) => sum + widths[i]),
-      );
+      _share(sizable, _room - taken + sum(sizable));
     }
     _place();
   }
@@ -883,19 +1134,23 @@ class _Columns extends ChangeNotifier {
 
   void _place() {
     final at = {for (var i = 0; i < columns.length; i++) columns[i].id: i};
-    final shown = [
+    final to = [
       for (final id in {..._layout.order}) ?at[id],
     ];
     // One the layout doesn't know stands after the one the app gives before it.
     for (var i = 0; i < columns.length; i++) {
-      if (!shown.contains(i)) {
-        shown.insert(i == 0 ? 0 : shown.indexOf(i - 1) + 1, i);
+      if (!to.contains(i)) {
+        to.insert(i == 0 ? 0 : to.indexOf(i - 1) + 1, i);
       }
     }
-    order = shown;
+    all = to;
+    order = [
+      for (final i in to)
+        if (!hidden.value.contains(i)) i,
+    ];
     starts = List.filled(columns.length, 0);
     total = 0;
-    for (final i in shown) {
+    for (final i in order) {
       starts[i] = total;
       total += widths[i];
     }
@@ -1370,12 +1625,21 @@ class RawTableCells extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => _Cells(
-    columns: _Scope.of(context)._columns,
-    way: Directionality.of(context),
-    align: crossAxisAlignment,
-    children: children,
-  );
+  Widget build(BuildContext context) {
+    final columns = _Scope.of(context)._columns;
+    return ValueListenableBuilder(
+      valueListenable: columns.hidden,
+      builder: (context, hidden, _) => _Cells(
+        columns: columns,
+        way: Directionality.of(context),
+        align: crossAxisAlignment,
+        children: [
+          for (final (i, child) in children.indexed)
+            hidden.contains(i) ? const SizedBox.shrink() : child,
+        ],
+      ),
+    );
+  }
 }
 
 /// The headings of a [RawTableColumns], with an edge after each that people drag.
@@ -1394,6 +1658,7 @@ class RawTableHeadings extends StatelessWidget {
     this.edgeBuilder,
     this.edgeBefore = 3,
     this.edgeAfter = 2,
+    this.onChooseColumns,
   });
 
   /// The headings.
@@ -1416,6 +1681,12 @@ class RawTableHeadings extends StatelessWidget {
   /// See [edgeBefore].
   final double edgeAfter;
 
+  /// Opens your menu that hides and shows columns, at the heading of a column,
+  /// with what [RawTableColumns.choicesOf] gives for the heading's context.
+  /// Shift+F10 and the menu key ask for it on a heading that has the keyboard,
+  /// and a screen reader has it as an action. Null: there is none.
+  final void Function(BuildContext heading, String id)? onChooseColumns;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -1433,7 +1704,13 @@ class RawTableHeadings extends StatelessWidget {
         >.has('edgeBuilder', edgeBuilder),
       )
       ..add(DoubleProperty('edgeBefore', edgeBefore, defaultValue: 3))
-      ..add(DoubleProperty('edgeAfter', edgeAfter, defaultValue: 2));
+      ..add(DoubleProperty('edgeAfter', edgeAfter, defaultValue: 2))
+      ..add(
+        ObjectFlagProperty<void Function(BuildContext heading, String id)?>.has(
+          'onChooseColumns',
+          onChooseColumns,
+        ),
+      );
   }
 
   @override
@@ -1445,27 +1722,35 @@ class RawTableHeadings extends StatelessWidget {
           crossAxisAlignment: crossAxisAlignment,
           children: [
             for (final (i, child) in children.indexed)
-              _Heading(table: table, index: i, child: child),
+              _Heading(
+                table: table,
+                index: i,
+                onChooseColumns: onChooseColumns,
+                child: child,
+              ),
           ],
         ),
         if (table.widget.onLayoutChanged != null)
           Positioned.fill(
-            child: _Cells(
-              columns: table._columns,
-              way: Directionality.of(context),
-              edges: (before: edgeBefore, after: edgeAfter),
-              children: [
-                for (var i = 0; i < children.length; i++)
-                  table._canSize(i)
-                      ? _Edge(
-                          table: table,
-                          index: i,
-                          before: edgeBefore,
-                          after: edgeAfter,
-                          builder: edgeBuilder,
-                        )
-                      : const SizedBox.shrink(),
-              ],
+            child: ValueListenableBuilder(
+              valueListenable: table._columns.hidden,
+              builder: (context, hidden, _) => _Cells(
+                columns: table._columns,
+                way: Directionality.of(context),
+                edges: (before: edgeBefore, after: edgeAfter),
+                children: [
+                  for (var i = 0; i < children.length; i++)
+                    table._canSize(i) && !hidden.contains(i)
+                        ? _Edge(
+                            table: table,
+                            index: i,
+                            before: edgeBefore,
+                            after: edgeAfter,
+                            builder: edgeBuilder,
+                          )
+                        : const SizedBox.shrink(),
+                ],
+              ),
             ),
           ),
       ],
@@ -1500,25 +1785,93 @@ class _RenderEdgesUnder extends RenderStack {
   }
 }
 
-class _Heading extends StatelessWidget {
+class _Heading extends StatefulWidget {
   const _Heading({
     required this.table,
     required this.index,
+    required this.onChooseColumns,
     required this.child,
   });
 
   final _RawTableColumnsState table;
   final int index;
+  final void Function(BuildContext heading, String id)? onChooseColumns;
   final Widget child;
 
   @override
+  State<_Heading> createState() => _HeadingState();
+}
+
+class _HeadingState extends State<_Heading> {
+  final _node = FocusNode(
+    debugLabel: 'RawTableHeadings',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+
+  // Behind an open menu too.
+  bool get hasKeyboard =>
+      _node.enclosingScope?.focusedChild?.ancestors.contains(_node) ?? false;
+
+  bool takeKeyboard() {
+    final to = _node.traversalDescendants.firstOrNull;
+    to?.requestFocus();
+    return to != null;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.table._headings.add(this);
+  }
+
+  @override
+  void didUpdateWidget(_Heading old) {
+    super.didUpdateWidget(old);
+    old.table._headings.remove(this);
+    widget.table._headings.add(this);
+  }
+
+  @override
+  void dispose() {
+    widget.table._headings.remove(this);
+    _node.dispose();
+    super.dispose();
+  }
+
+  void _choose() {
+    final _Heading(:table, :index) = widget;
+    widget.onChooseColumns!(context, table._columns.columns[index].id);
+  }
+
+  KeyEventResult _key(KeyEvent event) {
+    if (widget.onChooseColumns != null && _asksForMenu(event)) {
+      _choose();
+      return KeyEventResult.handled;
+    }
+    return widget.table._key(widget.index, event, context);
+  }
+
+  // Shift+F10 or the menu key.
+  static bool _asksForMenu(KeyEvent event) {
+    final keys = HardwareKeyboard.instance;
+    return event is KeyDownEvent &&
+        (event.logicalKey == LogicalKeyboardKey.contextMenu ||
+            event.logicalKey == LogicalKeyboardKey.f10 &&
+                keys.isShiftPressed &&
+                !keys.isControlPressed &&
+                !keys.isAltPressed &&
+                !keys.isMetaPressed);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final _Heading(:table, :index, :child) = widget;
     if (table.widget.onLayoutChanged == null) return child;
     return Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
+      focusNode: _node,
       includeSemantics: false,
-      onKeyEvent: (_, event) => table._key(index, event, context),
+      onKeyEvent: (_, event) => _key(event),
       child: RawDragEscape(
         value: null,
         onEscape: (_) => table._putBack(),
@@ -1542,6 +1895,7 @@ class _Heading extends StatelessWidget {
   }
 
   Map<CustomSemanticsAction, VoidCallback> _actions(BuildContext context) {
+    final _Heading(:table, :index) = widget;
     final move = WidgetsLocalizations.of(context),
         size = RawWidgetsLocalizations.of(context),
         left = Directionality.of(context) == TextDirection.ltr ? -1 : 1;
@@ -1558,10 +1912,16 @@ class _Heading extends StatelessWidget {
         CustomSemanticsAction(label: size.tableColumnNarrowerLabel): () =>
             table._widen(index, -10),
       },
+      if (table._canHide(index))
+        CustomSemanticsAction(label: size.tableColumnHideLabel): () =>
+            table._show([index], on: false),
+      if (widget.onChooseColumns != null)
+        CustomSemanticsAction(label: size.tableColumnsChooseLabel): _choose,
     };
   }
 
   Map<Type, GestureRecognizerFactory> _gestures() {
+    final _Heading(:table, :index) = widget;
     final hold = table.widget.moveAfterHold;
     const mouse = {PointerDeviceKind.mouse};
     return {

@@ -16,6 +16,14 @@
   sees which row the menu is for. A chosen row has none.
 - **With a Mac's sizes a row of a `GlassReorderableSection` keeps its size while a mouse carries it.** It grew a little, as under a finger. In a
   part of a page with sizes of its own it also took the other ones as long as it was carried.
+- **People hide and show the columns of a `GlassTable`**, as in Apple's tables. With a Mac's sizes a right click on the titles opens a menu with the
+  columns, ticked where they show, "Hide" for the one that was clicked, and Show All; with an iPad's sizes ··· after the titles does, as in Files. On a
+  title that has the keyboard Shift+F10 or the menu key opens it, and a screen reader has it as an action. The other columns share the room of one that
+  goes and give it back. **Every table with `onLayoutChanged` has the menu now**: `hideable: false` on a `GlassTableColumn` keeps one in the table,
+  and on all of them there is no menu. `startsHidden` leaves a column out until somebody shows it, and `layout.withColumn('size', shown: false)`
+  hides one from your own code. A `GlassTableLayout` saved before reads as it did.
+- **A tap beside a `GlassNavigationBar`'s title takes the page to its top without the bar's `controller`, too**, on a phone and a tablet: where the
+  page scrolls by its `PrimaryScrollController`, as a `ListView` without a controller does there. In a split view it is the list under that bar alone.
 
 ## 1.6.0
 

@@ -49,6 +49,22 @@ void main() {
     }
   });
 
+  testWidgets("a tap beside a page's name takes what it scrolls to the top", (tester) async {
+    for (final link in ['page=time', 'page=tasks', 'page=detail']) {
+      await open(tester, link, phone);
+      final list = tester
+          .stateList<ScrollableState>(find.byType(Scrollable).hitTestable())
+          .firstWhere((list) => list.axisDirection == AxisDirection.down && list.position.maxScrollExtent > 100)
+          .position;
+      list.jumpTo(100);
+      await wait(tester, 400);
+      await tester.tapAt(const Offset(160, 24));
+      await wait(tester, 1200);
+      expect(list.pixels, 0, reason: link);
+      await close(tester);
+    }
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   testWidgets('a held task offers its menu, and is carried on to a stage', (tester) async {
     await open(tester, 'page=tasks', phone);
     const name = 'Hang the courtyard signs';

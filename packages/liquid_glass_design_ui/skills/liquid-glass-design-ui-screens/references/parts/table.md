@@ -20,8 +20,8 @@ A table sets the same facts of several items side by side.
 - `Set<LocalKey>? selected`: The keys of the chosen rows; null where the rows say it themselves (`GlassTableRow.selected`).
 - `ValueChanged<Set<LocalKey>>? onSelectionChanged`: Called with the keys of the rows chosen by a click or a key.
 - `bool multipleSelection = false`: Whether several rows can be chosen.
-- `GlassTableLayout layout = const GlassTableLayout()`: The widths and the order people gave the columns, as `onLayoutChanged` told them; none at first.
-- `ValueChanged<GlassTableLayout>? onLayoutChanged`: Called with the new layout when someone has changed a column's width or place.
+- `GlassTableLayout layout = const GlassTableLayout()`: The widths and the order people gave the columns, and which they hid, as `onLayoutChanged` told them; none at first.
+- `ValueChanged<GlassTableLayout>? onLayoutChanged`: Called with the new layout when someone has changed a column's width or place, or has hidden or shown one.
 - `bool enabled = true`: Whether titles and rows take taps.
 - `bool? background`: Whether it paints its page under the rows, white or black, dark grey with a Mac's sizes (`GlassDevice`).
 - `ScrollController? controller`: Scrolls the rows from outside.
@@ -43,6 +43,8 @@ Has to be true: `sortColumnIndex == null || sortColumnIndex < columns.length`.
 - `double maxWidth = double.infinity`: See `minWidth`.
 - `bool resizable = true`: Whether people can change its width, in a table with `GlassTable.onLayoutChanged`.
 - `bool movable = true`: Whether people can move it, in a table with `GlassTable.onLayoutChanged`.
+- `bool hideable = true`: Whether people can hide it, in a table with `GlassTable.onLayoutChanged`.
+- `bool startsHidden = false`: Whether it is hidden until somebody shows it: people in the table's menu, or the app with the `withColumn` of the `GlassTable.layout`.
 
 Has to be true: `minWidth >= 0 && minWidth <= maxWidth`.
 

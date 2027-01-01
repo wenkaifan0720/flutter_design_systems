@@ -20,12 +20,14 @@ import 'cut_words.dart' show CutWords;
 import 'faint.dart';
 import 'field_error.dart' show RowError;
 import 'fields.dart' show GlassNumberField, GlassTextField, firstLetterWay;
-import 'float.dart' show MenuChevron;
+import 'float.dart' show GlassContextMenu, MenuByClick, MenuChevron, openMenuIn;
 import 'fold_section.dart';
 import 'glass.dart';
 import 'list_index.dart';
 import 'ground.dart';
 import 'margin.dart';
+import 'menu.dart' show GlassMenu;
+import 'menu_item.dart' show GlassMenuItem;
 import 'menu_picker.dart' show GlassMenuPicker;
 import 'bar.dart' show ColumnRows, RenderBadgeRoom, inGlassBar;
 import 'fonts.dart';
@@ -5080,7 +5082,7 @@ const _titleOff = Tones(
   Color(0x263C3C43),
   Color(0x26EBEBF5),
 );
-const _white = Color(0xFFFFFFFF), _whiteHalf = Color(0x80FFFFFF);
+const _white = Color(0xFFFFFFFF), _onCapsule = Color(0x99EBEBF5);
 
 // A Mac's table: the grey of a title held down, the chevron of the sorted one, and how far the chosen row's fill is from
 // the table's sides.
@@ -5101,7 +5103,8 @@ const _deskSide = 10.0;
 /// How a [GlassTableColumn] sorts: called with the column's index and whether the rows should now go up.
 typedef GlassTableSort = void Function(int columnIndex, bool ascending);
 
-/// The widths and the order that people gave the columns of a [GlassTable]. The app keeps it, and can write it down with `toJson`.
+/// The widths and the order that people gave the columns of a [GlassTable], and which of them they hid. The app keeps it, and can write it
+/// down with `toJson`.
 typedef GlassTableLayout = RawTableLayout;
 
 /// A column of a [GlassTable]: its title in the header and what a tap on the title does.
@@ -5121,6 +5124,8 @@ class GlassTableColumn {
     this.maxWidth = double.infinity,
     this.resizable = true,
     this.movable = true,
+    this.hideable = true,
+    this.startsHidden = false,
   }) : assert(minWidth >= 0 && minWidth <= maxWidth);
 
   /// Its name in a [GlassTableLayout], for a table with [GlassTable.onLayoutChanged]. Keep it from one version of the app to the next, so
@@ -5148,6 +5153,12 @@ class GlassTableColumn {
 
   /// Whether people can move it, in a table with [GlassTable.onLayoutChanged]. One that they can't keeps its place: no other goes past it.
   final bool movable;
+
+  /// Whether people can hide it, in a table with [GlassTable.onLayoutChanged]. The app still can, in the [GlassTable.layout].
+  final bool hideable;
+
+  /// Whether it is hidden until somebody shows it: people in the table's menu, or the app with the `withColumn` of the [GlassTable.layout].
+  final bool startsHidden;
 }
 
 /// A row of a [GlassTable]: a cell for each column.
@@ -5230,11 +5241,17 @@ class GlassTableRow {
 /// all, the table scrolls sideways. The app hears once, when the pointer lets go, and gives the table what it heard as its [layout]. Escape
 /// puts back what is held, and the app hears nothing.
 ///
+/// They hide and show columns in a menu, too, but those with `hideable: false`: with a Mac's sizes a right click on the titles opens it, as in
+/// Apple's tables, with an iPad's sizes the ··· after them, and on a title that has the keyboard Shift+F10 or the menu key. The others share the
+/// room of a column that goes and give it back. The last one that shows stays, and where the rows open, the first. Where only one column shows,
+/// it is the first that isn't hidden.
+///
 /// ```dart
 /// GlassTable(
 ///   columns: const [
-///     GlassTableColumn(id: 'name', label: Text('Name'), movable: false),
+///     GlassTableColumn(id: 'name', label: Text('Name'), movable: false, hideable: false),
 ///     GlassTableColumn(id: 'size', label: Text('Size'), width: 90),
+///     GlassTableColumn(id: 'tags', label: Text('Tags'), width: 120, startsHidden: true),
 ///   ],
 ///   rows: rows,
 ///   layout: layout,
@@ -5296,12 +5313,12 @@ class GlassTable extends StatelessWidget {
   /// Whether several rows can be chosen.
   final bool multipleSelection;
 
-  /// The widths and the order people gave the columns, as [onLayoutChanged] told them; none at first. A new one that comes while a column is
-  /// held waits until it is let go. The cells of a row and [sortColumnIndex] stay in the order of [columns].
+  /// The widths and the order people gave the columns, and which they hid, as [onLayoutChanged] told them; none at first. A new one that comes
+  /// while a column is held waits until it is let go. The cells of a row and [sortColumnIndex] stay in the order of [columns].
   final GlassTableLayout layout;
 
-  /// Called with the new layout when someone has changed a column's width or place. Null: they can't. In a table whose rows open, the first
-  /// column stays first, with the arrows.
+  /// Called with the new layout when someone has changed a column's width or place, or has hidden or shown one. Null: they can't. In a table
+  /// whose rows open, the first column stays first, with the arrows.
   final ValueChanged<GlassTableLayout>? onLayoutChanged;
 
   /// Whether titles and rows take taps. Where it can't be used the titles turn a faint grey; the rows look as they do.
@@ -5339,7 +5356,9 @@ class GlassTable extends StatelessWidget {
               !compact &&
               (onLayoutChanged != null ||
                   layout != const GlassTableLayout() ||
-                  columns.any((column) => column.width != null));
+                  columns.any(
+                    (column) => column.width != null || column.startsHidden,
+                  ));
           assert(
             !laid ||
                 onLayoutChanged == null ||
@@ -5347,6 +5366,32 @@ class GlassTable extends StatelessWidget {
             'The columns of a table with onLayoutChanged have ids.',
           );
           String idOf(int i) => columns[i].id ?? '$i';
+          // The first column that shows, in the app's order.
+          final lead = opens
+              ? 0
+              : math.max(
+                  0,
+                  [
+                    for (final (i, column) in columns.indexed)
+                      layout.shown[idOf(i)] ?? !column.startsHidden,
+                  ].indexOf(true),
+                );
+          bool hideable(int i) => columns[i].hideable && !(opens && i == 0);
+          // A menu hides and shows columns. With an iPad's sizes a button for it ends the titles, where the table can't be used too.
+          final arranged =
+              laid &&
+              onLayoutChanged != null &&
+              columns.length > 1 &&
+              Iterable<int>.generate(columns.length).any(hideable);
+          final choose = arranged && enabled, dots = arranged && !desk;
+          final sides = _columnsSide(sizes, desk: desk, dots: dots);
+          final names = {
+            for (final (i, column) in columns.indexed)
+              idOf(i): switch (_words(column.label)) {
+                '' => idOf(i),
+                final words => words,
+              },
+          };
           final own = selected != null || onSelectionChanged != null;
           assert(
             !own || rows.every((row) => row.key != null),
@@ -5378,7 +5423,8 @@ class GlassTable extends StatelessWidget {
               press: press,
               node: node,
               compact: compact,
-              laid: laid,
+              lead: lead,
+              laid: laid ? sides : null,
               s: s,
               // A chosen row hides the separator above it too; a list has none under its last row.
               ruled:
@@ -5451,7 +5497,8 @@ class GlassTable extends StatelessWidget {
                   onSelectChanged!(true);
                 }
               },
-              labelOf: (value) => _words(rows[at(value)].cells.firstOrNull),
+              labelOf: (value) =>
+                  _words(rows[at(value)].cells.elementAtOrNull(lead)),
               onActivate: rows.any((row) => row.onActivate != null)
                   ? (value) => rows[at(value)].onActivate?.call()
                   : null,
@@ -5473,7 +5520,8 @@ class GlassTable extends StatelessWidget {
             enabled: enabled,
             laid: laid ? idOf(i) : null,
             changes:
-                change != null && (columns[i].resizable || columns[i].movable),
+                change != null &&
+                (columns[i].resizable || columns[i].movable || choose),
             s: s,
             color: !enabled
                 ? _titleOff.at(dark, strong)
@@ -5485,39 +5533,69 @@ class GlassTable extends StatelessWidget {
           );
           final sheet = (desk ? _deskSheet : _sheet).at(dark, strong),
               rule = _tableRule.at(dark, strong);
+          Widget menu({String? of, required Widget child}) => choose
+              ? _ColumnsMenu(
+                  names: names,
+                  of: of,
+                  brightness: brightness,
+                  child: child,
+                )
+              : child;
+          Widget titles() => RawTableLine(
+            child: Padding(
+              padding: sides,
+              child: RawTableHeadings(
+                onChooseColumns: choose
+                    ? (heading, _) => openMenuIn(heading)
+                    : null,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                // A Mac's takes the pointer from 3 before the line to 2 after it. Files' on an iPad is a grip 4 by 29, grey, and in the
+                // accent while it is dragged; its area is 44 wide, ours ends where the next words begin.
+                edgeBefore: desk ? 3 : 22,
+                edgeAfter: desk ? 2 : 14,
+                edgeBuilder: desk
+                    ? null
+                    : (context, states) => SizedBox(
+                        width: 4,
+                        height: 29,
+                        child: ColoredBox(
+                          color: states.contains(WidgetState.dragged)
+                              ? tint
+                              : rule,
+                        ),
+                      ),
+                children: [
+                  for (var i = 0; i < columns.length; i++)
+                    menu(of: idOf(i), child: title(i)),
+                ],
+              ),
+            ),
+          );
           Widget table = compact
               ? list
               : Column(
                   mainAxisSize: fits ? MainAxisSize.min : MainAxisSize.max,
                   children: [
-                    if (laid)
-                      RawTableLine(
-                        child: Padding(
-                          padding: _columnsSide(sizes, desk: desk),
-                          child: RawTableHeadings(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            // A Mac's takes the pointer from 3 before the line to 2 after it. Files' on an iPad is a grip 4 by 29, grey, and in the
-                            // accent while it is dragged; its area is 44 wide, ours ends where the next words begin.
-                            edgeBefore: desk ? 3 : 22,
-                            edgeAfter: desk ? 2 : 14,
-                            edgeBuilder: desk
-                                ? null
-                                : (context, states) => SizedBox(
-                                    width: 4,
-                                    height: 29,
-                                    child: ColoredBox(
-                                      color:
-                                          states.contains(WidgetState.dragged)
-                                          ? tint
-                                          : rule,
-                                    ),
-                                  ),
-                            children: [
-                              for (var i = 0; i < columns.length; i++) title(i),
-                            ],
+                    if (dots)
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ClipRect(
+                              clipper: _BeforeDots(Directionality.of(context)),
+                              child: MenuByClick(child: menu(child: titles())),
+                            ),
                           ),
-                        ),
+                          _ColumnsDots(
+                            names: enabled ? names : null,
+                            brightness: brightness,
+                            width: sizes.inset + _dotsAfter - 2,
+                            s: s,
+                            color: enabled ? tint : _titleOff.at(dark, strong),
+                          ),
+                        ],
                       )
+                    else if (laid)
+                      MenuByClick(child: menu(child: titles()))
                     else
                       Padding(
                         // Apple's words take 400 of a phone's 440 points at most (a line 399.3 wide).
@@ -5553,17 +5631,29 @@ class GlassTable extends StatelessWidget {
                     maxWidth: column.maxWidth,
                     resizable: column.resizable,
                     movable: column.movable && !(opens && i == 0),
+                    hideable: hideable(i),
+                    startsHidden: column.startsHidden && !(opens && i == 0),
                   ),
               ],
-              layout: opens && layout.order.isNotEmpty
+              layout: opens && layout != const GlassTableLayout()
                   ? GlassTableLayout(
-                      order: [idOf(0), ...layout.order],
+                      order: [
+                        if (layout.order.isNotEmpty) ...[
+                          idOf(0),
+                          ...layout.order,
+                        ],
+                      ],
                       widths: layout.widths,
                       room: layout.room,
+                      shown: {
+                        for (final MapEntry(:key, :value)
+                            in layout.shown.entries)
+                          if (key != idOf(0)) key: value,
+                      },
                     )
                   : layout,
               onLayoutChanged: change,
-              padding: _columnsSide(sizes, desk: desk),
+              padding: sides,
               // A Mac's goes at half strength between two lines, the others showing through; Files' is lifted as a card.
               moveAfterHold: !desk,
               heldOpacity: desk ? .5 : 1,
@@ -5586,9 +5676,151 @@ class GlassTable extends StatelessWidget {
 
 // Where the columns that people can change begin and end: their lines stand 3 before a Mac's next cell, and Files' grips so that the words after
 // one begin 14 from its middle. The words of the first column stay where they are in a table of equal columns.
-EdgeInsetsDirectional _columnsSide(Sizes sizes, {required bool desk}) {
+EdgeInsetsDirectional _columnsSide(
+  Sizes sizes, {
+  required bool desk,
+  required bool dots,
+}) {
   final side = desk ? _deskSide : sizes.inset, by = _before(desk: desk);
-  return EdgeInsetsDirectional.only(start: side - by, end: side + by);
+  return EdgeInsetsDirectional.only(
+    start: side - by,
+    end: side + (dots ? _dotsAfter : by),
+  );
+}
+
+// Files' ··· on an iPad: three dots of 4, 19 wide in all, that end where the lines under the rows do, 34 after the middle of the last grip. They
+// answer a press from that grip on, 44 wide.
+const _dotsAfter = 34.0;
+
+class _ColumnsDots extends StatelessWidget {
+  const _ColumnsDots({
+    required this.names,
+    required this.brightness,
+    required this.width,
+    required this.s,
+    required this.color,
+  });
+
+  // The columns' names by their ids; null where the table can't be used.
+  final Map<String, String>? names;
+  final Brightness? brightness;
+  final double width, s;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final dots = SizedBox(
+      width: 44,
+      height: _line(_subheadline(s)) + 22,
+      child: CustomPaint(painter: _DotsPainter(color, math.min(s / 17, 1.5))),
+    );
+    return SizedBox(
+      width: width,
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: switch (names) {
+          null => dots,
+          final names => GlassMenu.internal(
+            glass: false,
+            brightness: brightness,
+            semanticLabel: RawWidgetsLocalizations.of(context).tableMenuLabel,
+            items: _columnRows(context, names),
+            child: dots,
+          ),
+        },
+      ),
+    );
+  }
+}
+
+class _DotsPainter extends CustomPainter {
+  const _DotsPainter(this.color, this.scale);
+
+  final Color color;
+  final double scale;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    for (final at in [-7.5, 0.0, 7.5]) {
+      canvas.drawCircle(size.center(Offset(at * scale, 0)), 2 * scale, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DotsPainter old) =>
+      old.color != color || old.scale != scale;
+}
+
+// Scrolled sideways, the titles end before the ···; a lifted one still stands out over them.
+class _BeforeDots extends CustomClipper<Rect> {
+  const _BeforeDots(this.way);
+
+  final TextDirection way;
+
+  @override
+  Rect getClip(Size size) => way == TextDirection.ltr
+      ? Rect.fromLTRB(-100, -100, size.width, size.height + 100)
+      : Rect.fromLTRB(0, -100, size.width + 100, size.height + 100);
+
+  @override
+  bool shouldReclip(_BeforeDots old) => old.way != way;
+}
+
+// The menu that hides and shows a table's columns, as Apple's Table has it on a Mac: first the column [of], whose title was clicked, then all in
+// the order they stand, with ticks, and Show All. With an iPad's sizes it is Files': the columns that can go.
+List<GlassMenuItem> _columnRows(
+  BuildContext context,
+  Map<String, String> names, {
+  String? of,
+}) {
+  final words = RawWidgetsLocalizations.of(context),
+      desk = macSizesAt(context),
+      choices = RawTableColumns.choicesOf(context);
+  return [
+    if (desk)
+      for (final one in choices)
+        if (one.column.id == of && one.shown && one.onPressed != null) ...[
+          GlassMenuItem(
+            label: words.tableMenuHideLabel(names[of]!),
+            onPressed: one.onPressed,
+          ),
+          const GlassMenuItem.divider(),
+        ],
+    for (final one in choices)
+      if (desk || one.column.hideable)
+        GlassMenuItem(
+          label: names[one.column.id]!,
+          checked: one.shown,
+          onPressed: one.onPressed,
+        ),
+    const GlassMenuItem.divider(),
+    GlassMenuItem(
+      label: words.tableMenuShowAllLabel,
+      onPressed: RawTableColumns.showAllOf(context),
+    ),
+  ];
+}
+
+class _ColumnsMenu extends StatelessWidget {
+  const _ColumnsMenu({
+    required this.names,
+    required this.of,
+    required this.brightness,
+    required this.child,
+  });
+
+  final Map<String, String> names;
+  final String? of;
+  final Brightness? brightness;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => GlassContextMenu(
+    brightness: brightness,
+    items: _columnRows(context, names, of: of),
+    child: child,
+  );
 }
 
 double _before({required bool desk}) => desk ? 3 : 6;
@@ -5934,6 +6166,7 @@ class _TableRow extends StatefulWidget {
     required this.press,
     required this.node,
     required this.compact,
+    required this.lead,
     required this.laid,
     required this.s,
     required this.ruled,
@@ -5953,8 +6186,10 @@ class _TableRow extends StatefulWidget {
   final VoidCallback? press;
   final FocusNode? node;
   final bool compact, ruled, enabled;
-  // Whether the columns have their own widths.
-  final bool laid;
+  // The first column that shows: its words are in the ink, and on a phone they are all there is.
+  final int lead;
+  // What columns of their own widths keep free beside them; null where all are as wide.
+  final EdgeInsetsDirectional? laid;
   // Whether a row of the table opens: the words of each leave room for an arrow.
   final bool opens;
   final double s, dark, strong;
@@ -6013,7 +6248,7 @@ class _TableRowState extends State<_TableRow>
   Widget build(BuildContext context) {
     final row = widget.row, line = _face(context);
     // What is inside the row stays in view where the columns scroll sideways.
-    Widget along(Widget line) => widget.laid
+    Widget along(Widget line) => widget.laid != null
         ? RawTableLine(
             // A lifted column's card has the chosen row's colour in it.
             heldDecoration: widget.chosen && !macSizesAt(context)
@@ -6208,13 +6443,13 @@ class _TableRowState extends State<_TableRow>
         half = _half.at(w.dark, w.strong);
     final style = _lines(sizes.body, s, desk: desk);
     Widget cell(int i, Widget child) => DefaultTextStyle.merge(
-      // On the capsule the other columns are white at half, as Apple's; with more contrast all white, to read well.
+      // On the capsule the other columns are in the dark's second grey, as in Files; with more contrast all white, to read well.
       style: style.copyWith(
         color: chosen && !w.compact
-            ? (i == 0 || desk
+            ? (i == w.lead || desk
                   ? _white
-                  : Color.lerp(_whiteHalf, _white, w.strong))
-            : (i == 0 || desk ? ink : half),
+                  : Color.lerp(_onCapsule, _white, w.strong))
+            : (i == w.lead || desk ? ink : half),
       ),
       maxLines: 1,
       softWrap: false,
@@ -6240,13 +6475,13 @@ class _TableRowState extends State<_TableRow>
             ),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: row.cells.isEmpty
+              child: row.cells.length <= w.lead
                   ? null
                   : Padding(
                       padding: EdgeInsetsDirectional.only(
                         end: row.onExpansionChanged == null ? 0 : .706 * s + 12,
                       ),
-                      child: cell(0, row.cells.first),
+                      child: cell(w.lead, row.cells[w.lead]),
                     ),
             ),
           ),
@@ -6276,13 +6511,13 @@ class _TableRowState extends State<_TableRow>
       final before = _before(desk: desk);
       content = SizedBox(
         height: height,
-        child: w.laid
+        child: w.laid != null
             ? Stack(
                 fit: StackFit.expand,
                 children: [
                   capsule(const SizedBox.expand()),
                   Padding(
-                    padding: _columnsSide(sizes, desk: desk),
+                    padding: w.laid!,
                     child: RawTableCells(
                       children: [
                         for (var i = 0; i < row.cells.length; i++)

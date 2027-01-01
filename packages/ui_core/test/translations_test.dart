@@ -75,6 +75,13 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _words = {
   'zoomOutTooltip': (l) => l.zoomOutTooltip,
   'tableColumnWiderLabel': (l) => l.tableColumnWiderLabel,
   'tableColumnNarrowerLabel': (l) => l.tableColumnNarrowerLabel,
+  'tableMenuHideLabel': (l) => l.tableMenuHideLabel('Done'),
+  'tableMenuShowAllLabel': (l) => l.tableMenuShowAllLabel,
+  'tableMenuLabel': (l) => l.tableMenuLabel,
+  'tableColumnHideLabel': (l) => l.tableColumnHideLabel,
+  'tableColumnsChooseLabel': (l) => l.tableColumnsChooseLabel,
+  'tableColumnHiddenMessage': (l) => l.tableColumnHiddenMessage('Done'),
+  'tableColumnShownMessage': (l) => l.tableColumnShownMessage('Done'),
   'imageErrorLabel': (l) => l.imageErrorLabel,
   'boardPickedUpLabel': (l) => l.boardPickedUpLabel,
   'boardPutDownLabel': (l) => l.boardPutDownLabel,
@@ -443,6 +450,7 @@ void main() {
       'searchWebButtonLabel': (l) => l.searchWebButtonLabel,
       'shareButtonLabel': (l) => l.shareButtonLabel,
       'noSpellCheckReplacementsLabel': (l) => l.noSpellCheckReplacementsLabel,
+      'tableMenuShowAllLabel': (l) => l.tableMenuShowAllLabel,
     };
     try {
       for (final platform in TargetPlatform.values) {

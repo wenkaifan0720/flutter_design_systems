@@ -206,7 +206,7 @@ class _OpenOrderState extends State<OpenOrder> {
 
 ## Arrange the columns
 
-Drag the line after a heading to make its column wider or narrower, or click it twice to fit the column to its words. Drag a heading to move its column. With a finger, drag the grip after a heading, and hold a heading before you move it. Reset columns brings back the first layout.
+Drag the line after a heading to make its column wider or narrower, or click it twice to fit the column to its words. Drag a heading to move its column. With a finger, drag the grip after a heading, and hold a heading before you move it. To hide a column or show one, click the headings with the right button and choose it in the menu; on an iPad the three dots after the headings open it. Reset columns brings back the first layout.
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -221,9 +221,9 @@ class ArrangeColumns extends StatefulWidget {
 
 class _ArrangeColumnsState extends State<ArrangeColumns> {
   static const files = [
-    ('Budget', '12 May', '48 KB', 'Sheet'),
-    ('Notes of the spring meeting', '3 May', '16 KB', 'Text'),
-    ('Floor plan', '28 April', '2.1 MB', 'Picture'),
+    ('Budget', '12 May', '48 KB', 'Sheet', 'Work'),
+    ('Notes of the spring meeting', '3 May', '16 KB', 'Text', 'Work'),
+    ('Floor plan', '28 April', '2.1 MB', 'Picture', 'Home'),
   ];
 
   // Keep it where your app keeps its settings: toJson writes it down.
@@ -261,6 +261,7 @@ class _ArrangeColumnsState extends State<ArrangeColumns> {
                   id: 'name',
                   label: Text('Name'),
                   minWidth: 120,
+                  hideable: false,
                 ),
                 GlassTableColumn(
                   id: 'changed',
@@ -269,15 +270,22 @@ class _ArrangeColumnsState extends State<ArrangeColumns> {
                 ),
                 GlassTableColumn(id: 'size', label: Text('Size'), width: 100),
                 GlassTableColumn(id: 'kind', label: Text('Kind'), width: 110),
+                GlassTableColumn(
+                  id: 'folder',
+                  label: Text('Folder'),
+                  width: 110,
+                  startsHidden: true,
+                ),
               ],
               rows: [
-                for (final (file, changed, size, kind) in files)
+                for (final (file, changed, size, kind, folder) in files)
                   GlassTableRow(
                     cells: [
                       phone ? name(file, '$changed, $size') : Text(file),
                       Text(changed),
                       Text(size),
                       Text(kind),
+                      Text(folder),
                     ],
                   ),
               ],
