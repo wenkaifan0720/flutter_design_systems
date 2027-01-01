@@ -825,7 +825,8 @@ double iosPull(double finger, double length) =>
 ///     37.8 (1 - e^(-f / 46.4)) + .626 d (1 - e^(-f / (1.185 d)))
 ///
 /// points past it: at first it keeps up with the finger and a little more, and then it gives less and less, up to .626 d + 37.8. With a Mac's
-/// sizes it lies a twentieth of the two fingers' way past it. Going back, it retraces the same way, and a step that reaches the edge goes one to one up to it. Letting go, and flinging, are
+/// sizes two fingers pull it past its edge by .07 of their way, and down over a [GlassRefreshControl] by all of it for the first 69 points. Going
+/// back, it retraces the same way, and a step that reaches the edge goes one to one up to it. Letting go, and flinging, are
 /// [BouncingScrollPhysics]'s; under a finger that rests and goes on, it goes on at once, where those wait for 3.5 points. Which list lies
 /// under a large title it learns through [GlassScrollBehavior], which a [GlassApp] gives, so a list given these physics of its own learns
 /// it too; under a large title the app draws itself, set [largeTitle].
@@ -870,8 +871,9 @@ class GlassBouncingScrollPhysics extends ScrollPhysics implements GoesFurther {
   // A deep part that grows with the list: how far it goes at most, and the finger's scale for it, as shares of the list's length.
   static const _deep = .626, _deepFinger = 1.185, _phone = 956.0;
 
-  // Past the edge of a Mac's list two fingers have a twentieth of their way: 7 points for 160, and 20 for 400 (SwiftUI's, macOS 26).
-  static const _mac = .05;
+  // Past the edge of a Mac's list two fingers have .07 of their way: 14 points for 200, and 28 for 400. Where they pull a refresh down it comes along
+  // for 69 first (SwiftUI's, macOS 27.3).
+  static const _mac = .07, _macAlong = 69.0;
   bool get _onMac => switch (_list) {
     final list? when list.mounted => macSizesAt(list),
     _ => false,
@@ -983,11 +985,19 @@ class GlassBouncingScrollPhysics extends ScrollPhysics implements GoesFurther {
         sign = offset.sign,
         d = _length(position);
     final large = largeTitle || _markOn(_largeTitles, _list) != null,
-        mac = _onMac;
-    double pastBy(double finger) =>
-        mac ? _mac * finger : _past(finger, d, large);
-    double fingerAt(double past) =>
-        mac ? past / _mac : _fingerFor(past, d, large);
+        mac = _onMac,
+        pulled = switch (_list) {
+          final list? => _refreshed[list] ?? false,
+          _ => false,
+        };
+    // How far along it comes past its top or past its foot, before it gives.
+    double along(bool top) => top && pulled ? _macAlong : 0;
+    double pastBy(double finger, bool top) => mac
+        ? math.min(finger, along(top)) + _mac * math.max(finger - along(top), 0)
+        : _past(finger, d, large);
+    double fingerAt(double past, bool top) => mac
+        ? math.min(past, along(top)) + math.max(past - along(top), 0) / _mac
+        : _fingerFor(past, d, large);
     // Until its large title is gone a page moves one to one, however short it is.
     final end = math.max(
       position.maxScrollExtent + furtherOf(_list),
@@ -1001,16 +1011,17 @@ class GlassBouncingScrollPhysics extends ScrollPhysics implements GoesFurther {
         : position.minScrollExtent - position.pixels;
     if (behind > 0) {
       // Back from past the other edge: along the same curve, and one to one once there.
-      final finger = fingerAt(behind);
+      final finger = fingerAt(behind, !toStart);
       return sign *
           (step <= finger
-              ? behind - pastBy(finger - step)
+              ? behind - pastBy(finger - step, !toStart)
               : behind + step - finger);
     }
     final room = math.max(-ahead, 0.0);
     if (step <= room) return offset;
     final past = math.max(ahead, 0.0);
-    return sign * (room + pastBy(fingerAt(past) + step - room) - past);
+    return sign *
+        (room + pastBy(fingerAt(past, toStart) + step - room, toStart) - past);
   }
 }
 
@@ -1339,6 +1350,13 @@ class _PullPhysics extends ScrollPhysics implements GoesFurther {
 // The controllers of what scrolls as a page, each with how many parts mark it, and of those large titles ride on, each with the titles.
 final _pages = Expando<int>('pages'),
     _largeTitles = Expando<List<LargeTitle>>('large titles');
+
+// The lists a refresh is pulled down over, each by its [Scrollable].
+final _refreshed = Expando<bool>('pulled to refresh');
+
+/// Marks [scrollable], a [Scrollable]'s own context, as what a refresh is pulled down over ([on]), or takes such a mark away. Not exported.
+void markRefreshed(BuildContext scrollable, bool on) =>
+    _refreshed[scrollable] = on ? true : null;
 
 // The controllers of bars that found their lists by themselves, each by its list.
 final _standsFor = Expando<ScrollController>('stands for');

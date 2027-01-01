@@ -1,0 +1,185 @@
+import 'dart:async';
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+import 'scene.dart';
+
+// A refresh with a Mac's sizes, as SwiftUI's on macOS 27.3: two fingers bring the list along for 69 points, from there by .07 of their way; 105 down it
+// refreshes, with the fingers still there, and rests 65 down.
+void main() {
+  late ScrollController list;
+  late List<Completer<void>> runs;
+  final refresher = GlobalKey<GlassRefreshControlState>();
+  const at = Offset(450, 300);
+  final mac = TargetPlatformVariant.only(TargetPlatform.macOS);
+
+  setUp(() {
+    list = ScrollController();
+    runs = [];
+  });
+  tearDown(() => list.dispose());
+
+  Future<void> page(
+    WidgetTester t, {
+    GlassDevice device = GlassDevice.desktop,
+    ScrollController? across,
+  }) async {
+    await ready(t, size: const Size(900, 600));
+    await t.pumpWidget(
+      GlassApp(
+        device: device,
+        home: GlassRefreshControl(
+          key: refresher,
+          onRefresh: () {
+            runs.add(Completer());
+            return runs.last.future;
+          },
+          child: ListView(
+            controller: list,
+            children: [
+              if (across != null)
+                SizedBox(
+                  height: 400,
+                  child: ListView(
+                    controller: across,
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      for (var i = 0; i < 20; i++)
+                        SizedBox(width: 200, child: Text('across $i')),
+                    ],
+                  ),
+                ),
+              for (var i = 0; i < 40; i++)
+                SizedBox(height: 40, child: Text('$i')),
+            ],
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+  }
+
+  // Two fingers that go [way] in steps of 20; [tell] has each step.
+  Future<TestGesture> fingers(
+    WidgetTester t,
+    Offset way, {
+    void Function(double way)? tell,
+  }) async {
+    final hand = await t.createGesture(kind: PointerDeviceKind.trackpad);
+    await hand.panZoomStart(at);
+    for (var gone = 20.0; gone <= way.distance; gone += 20) {
+      await hand.panZoomUpdate(at, pan: way / way.distance * gone);
+      await t.pump(const Duration(milliseconds: 16));
+      tell?.call(gone);
+    }
+    return hand;
+  }
+
+  // While it refreshes the spinner turns, so nothing settles.
+  Future<void> rest(WidgetTester t) async {
+    for (var i = 0; i < 40; i++) {
+      await t.pump(const Duration(milliseconds: 50));
+    }
+  }
+
+  testWidgets('pulled far enough it refreshes', (t) async {
+    await page(t);
+    double? firedAt;
+    final hand = await fingers(
+      t,
+      const Offset(0, 800),
+      tell: (way) {
+        final down = -list.offset;
+        if (way <= 60) expect(down, inInclusiveRange(way - 20, way));
+        if (way == 400) expect(down, inInclusiveRange(89, 94));
+        if (runs.isNotEmpty) firedAt ??= down;
+      },
+    );
+    expect(firedAt, inInclusiveRange(105, 107));
+    await hand.panZoomEnd();
+    await rest(t);
+    expect(list.offset, moreOrLessEquals(-65, epsilon: .1));
+    runs.single.complete();
+    await t.pumpAndSettle();
+    expect(list.offset, 0);
+  }, variant: mac);
+
+  testWidgets('less, or thrown, it goes back', (t) async {
+    await page(t);
+    await (await fingers(t, const Offset(0, 400))).panZoomEnd();
+    await t.pumpAndSettle();
+    expect(list.offset, 0);
+    final hand = await t.createGesture(kind: PointerDeviceKind.trackpad);
+    await hand.panZoomStart(at);
+    for (var i = 1; i < 5; i++) {
+      await hand.panZoomUpdate(
+        at,
+        pan: Offset(0, 40.0 * i),
+        timeStamp: Duration(milliseconds: 16 * i),
+      );
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    await hand.panZoomEnd(timeStamp: const Duration(milliseconds: 70));
+    await t.pumpAndSettle();
+    expect(list.offset, 0);
+    expect(runs, isEmpty);
+  }, variant: mac);
+
+  testWidgets('a wheel stops at the top', (t) async {
+    await page(t);
+    final mouse = TestPointer(1, PointerDeviceKind.mouse);
+    await t.sendEventToBinding(mouse.hover(at));
+    for (var i = 0; i < 20; i++) {
+      await t.sendEventToBinding(mouse.scroll(const Offset(0, -100)));
+      await t.pump(const Duration(milliseconds: 16));
+      expect(list.offset, 0);
+    }
+    expect(runs, isEmpty);
+  }, variant: mac);
+
+  testWidgets('a list across the page in it, and the foot, give a little', (
+    t,
+  ) async {
+    final across = ScrollController();
+    addTearDown(across.dispose);
+    await page(t, across: across);
+    var hand = await fingers(t, const Offset(400, 0));
+    expect(-across.offset, inInclusiveRange(26, 28.1));
+    await hand.panZoomEnd();
+    await t.pumpAndSettle();
+    // The foot is a guess until the last rows are there.
+    list.jumpTo(list.position.maxScrollExtent);
+    await t.pumpAndSettle();
+    hand = await fingers(t, const Offset(0, -400));
+    expect(
+      list.offset - list.position.maxScrollExtent,
+      inInclusiveRange(26, 28.1),
+    );
+    await hand.panZoomEnd();
+    await t.pumpAndSettle();
+    expect(runs, isEmpty);
+  }, variant: mac);
+
+  testWidgets('started by a button it rests at the same place', (t) async {
+    await page(t);
+    unawaited(refresher.currentState!.refresh());
+    await rest(t);
+    expect(list.offset, moreOrLessEquals(-65, epsilon: .1));
+    runs.single.complete();
+    await t.pumpAndSettle();
+  }, variant: mac);
+
+  testWidgets("with an iPad's sizes as on an iPad", (t) async {
+    await page(t, device: GlassDevice.mobile);
+    final hand = await fingers(t, const Offset(0, 400));
+    expect(runs, hasLength(1));
+    await hand.panZoomEnd();
+    await rest(t);
+    expect(list.offset, moreOrLessEquals(-60, epsilon: .1));
+    runs.single.complete();
+    await t.pumpAndSettle();
+  }, variant: mac);
+}

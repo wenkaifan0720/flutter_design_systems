@@ -5,8 +5,8 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
 import 'scene.dart';
 
-// Two fingers on a trackpad that pull a list past its end: a twentieth of their way with a Mac's sizes, as SwiftUI's on a Mac (7 points for 160,
-// 20 for 400); with an iPad's as an iPad's.
+// Two fingers on a trackpad that pull a list past its end: .07 of their way with a Mac's sizes, as SwiftUI's on a Mac (14 points for 200, 28 for 400);
+// with an iPad's as an iPad's.
 void main() {
   for (final device in GlassDevice.values) {
     for (final large in [false, true]) {
@@ -56,13 +56,22 @@ void main() {
             for (var way = 20.0; way <= 400; way += 20) {
               await to(way);
               if (way == 160) {
-                expect(past(), desk ? inInclusiveRange(6, 8) : greaterThan(60));
+                expect(
+                  past(),
+                  desk ? inInclusiveRange(9.5, 11.5) : greaterThan(60),
+                );
               }
             }
-            expect(past(), desk ? inInclusiveRange(19, 20) : greaterThan(140));
+            expect(
+              past(),
+              desk ? inInclusiveRange(26.5, 28.1) : greaterThan(140),
+            );
             // Back the same way.
             await to(200);
-            expect(past(), desk ? inInclusiveRange(9, 10) : greaterThan(70));
+            expect(
+              past(),
+              desk ? inInclusiveRange(12.5, 14.1) : greaterThan(70),
+            );
             // The first 20 went by before the list had them.
             await to(20);
             expect(past(), moreOrLessEquals(0, epsilon: .5));

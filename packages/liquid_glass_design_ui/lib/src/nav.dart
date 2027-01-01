@@ -55,7 +55,7 @@ import 'package:ui_core/ui_core.dart'
         RawWidgetsLocalizations,
         rawFocusInView;
 
-import 'app.dart' show GlassPageRoute, iosPull;
+import 'app.dart' show GlassPageRoute, iosPull, markRefreshed;
 import 'bar.dart';
 import 'beside.dart';
 import 'built_in_words.dart';
@@ -1710,6 +1710,13 @@ const _barFoot = 10.0,
     _refreshAt = .2,
     _refreshHold = 60.0,
     _fullSpoke = .576;
+// A Mac's, pulled by two fingers (SwiftUI's ScrollView, macOS 27.3): the spinner is 24 across, 32.5 under where the page begins, and its spokes darken
+// all together with the list's way down, to 55 % at 105 points, where the refresh starts. The list holds 65 down.
+const _gapToSpinnerMac = 32.5,
+    _spinAcrossMac = 24.0,
+    _refreshAtMac = 105.0,
+    _refreshHoldMac = 65.0,
+    _fullSpokeMac = .55;
 const _spokeFrom = [.018, .061, .097, .116, .128, .135, .141, .146];
 
 // Let go, the list comes back to its hold quickest at first, settled in .5 s: a spring of no overshoot at ω0 17.
@@ -1747,11 +1754,10 @@ const _trail = [.365, .318, .282, .231, .188, .149, .118, .059];
 /// )
 /// ```
 ///
-/// With a Mac's sizes two fingers pull a list past its top only a little, as on a Mac, and start nothing: give the page a button or a menu row
-/// with Command-R there too.
+/// With a Mac's sizes two fingers on a trackpad pull it, as on a Mac. A mouse can't, nor can a trackpad in a browser, so give the page a button or a menu
+/// row with Command-R too: both call [GlassRefreshControlState.refresh], which starts one from anywhere.
 ///
-/// A screen reader gets a "Refresh" action on the list and hears when a refresh starts and ends. [GlassRefreshControlState.refresh] starts
-/// one from anywhere else.
+/// A screen reader gets a "Refresh" action on the list and hears when a refresh starts and ends.
 class GlassRefreshControl extends StatefulWidget {
   /// Pull to refresh for [child].
   const GlassRefreshControl({
@@ -1843,12 +1849,31 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
   ScrollPosition? get _position =>
       _hasList ? Scrollable.maybeOf(_list!)?.position : null;
 
+  // The list two fingers pull further than others with a Mac's sizes, by its [Scrollable].
+  BuildContext? _marked;
+  void _mark(BuildContext? scrollable) {
+    if (identical(scrollable, _marked)) return;
+    if (_marked case final old?) markRefreshed(old, false);
+    if (scrollable != null) markRefreshed(scrollable, true);
+    _marked = scrollable;
+  }
+
+  bool _mac = false;
+  double get _holdAt => _mac ? _refreshHoldMac : _refreshHold;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _mac = macSizesAt(context);
+  }
+
   // Takes the list at [list] as the one to pull. After another one it starts anew, as the finger that pulled the last has no hold of it, and
   // comes down too while that refreshes.
   void _find(BuildContext list) {
     if (identical(list, _list)) return;
     final first = _list == null;
     _list = list;
+    _mark(Scrollable.maybeOf(list)?.context);
     if (first) return;
     _drag = false;
     _letGo = true;
@@ -1864,6 +1889,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
 
   @override
   void dispose() {
+    _mark(null);
     _spin.dispose();
     _turn.dispose();
     _shade.dispose();
@@ -1892,8 +1918,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
     unawaited(calm ? _shade.forward(from: 1) : _shade.forward());
     _spin.restart();
     if (_position case final position?
-        when position.pixels >= position.minScrollExtent - _refreshHold &&
-            !_drag) {
+        when position.pixels >= position.minScrollExtent - _holdAt && !_drag) {
       _hold(position);
     }
     try {
@@ -1921,7 +1946,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
   void _hold(ScrollPosition position) {
     if (position is! ScrollActivityDelegate || (_held?.on ?? false)) return;
     final delegate = position as ScrollActivityDelegate,
-        to = position.minScrollExtent - _refreshHold;
+        to = position.minScrollExtent - _holdAt;
     final from = Moves.of(context) == Moves.none ? to : position.pixels;
     void still() => position.beginActivity(
       _held = _Holding(delegate, vsync: this, from: to, to: to),
@@ -1965,7 +1990,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
         ? e.position.dy
         : math.min(_anchor, e.position.dy);
     _travel = math.max(0, e.position.dy - _anchor);
-    if (_letGo) return;
+    if (_letGo || _mac) return;
     _opened.value = _share(_travel);
     if (!_refreshing && _drag && _opened.value >= _refreshAt) {
       unawaited(refresh());
@@ -1998,13 +2023,15 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
       _letGoPull = pull;
     }
     _pull.value = pull;
-    _opened.value = _share(
-      !_letGo
-          ? _travel
-          : (_letGoPull > 0
-                ? _letGoTravel * math.min(pull / _letGoPull, 1)
-                : 0),
-    );
+    _opened.value = _mac
+        ? _refreshAt * pull / _refreshAtMac
+        : _share(
+            !_letGo
+                ? _travel
+                : (_letGoPull > 0
+                      ? _letGoTravel * math.min(pull / _letGoPull, 1)
+                      : 0),
+          );
     if (n is ScrollUpdateNotification &&
         n.dragDetails != null &&
         !_refreshing &&
@@ -2031,7 +2058,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
             widget.edgeOffset ??
             (bar == null
                 ? MediaQuery.paddingOf(context).top
-                : bar.scrolled.top - _barFoot),
+                : bar.scrolled.top - (_mac ? 0 : _barFoot)),
         words = RawWidgetsLocalizations.of(context);
     return Semantics(
       container: true,
@@ -2058,7 +2085,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
                   top: edge,
                   left: 0,
                   right: 0,
-                  height: _gapToSpinner + _spinAcross / 2 + _refreshHold,
+                  height: _gapToSpinner + _spinAcross / 2 + _holdAt,
                   child: IgnorePointer(
                     child: TonesChange(
                       brightness: widget.brightness,
@@ -2071,6 +2098,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
                             shade: _shade,
                             step: _spin,
                             refreshing: _refreshing,
+                            mac: _mac,
                             there: () => _hasList,
                             ink: Color.lerp(
                               const Color(0xFF000000),
@@ -2146,20 +2174,22 @@ class _RefreshPainter extends CustomPainter {
     required this.shade,
     required this.step,
     required this.refreshing,
+    required this.mac,
     required this.there,
     required this.ink,
   }) : super(repaint: Listenable.merge([pull, opened, turn, shade, step]));
 
   final ValueListenable<double> pull, opened, turn, shade;
   final RawLoop step;
-  final bool refreshing;
+  final bool refreshing, mac;
 
   /// Whether there is a list: with none there is no gap over it.
   final bool Function() there;
   final Color ink;
 
   // How dark a spoke is once the list is [opened] by so much of its height.
-  static double _revealed(int spoke, double opened) {
+  double _revealed(int spoke, double opened) {
+    if (mac) return _fullSpokeMac * math.min(opened / _refreshAt, 1);
     final from = _spokeFrom[spoke],
         t = ((opened - from) / (_refreshAt - from)).clamp(0.0, 1.0);
     return _fullSpoke * t * t * (3 - 2 * t);
@@ -2174,24 +2204,29 @@ class _RefreshPainter extends CustomPainter {
     // It stays put as the gap opens; while it refreshes it goes up with a list scrolled up past the hold.
     final centre = Offset(
       size.width / 2,
-      _gapToSpinner + (refreshing ? math.min(0.0, gap - _refreshHold) : 0),
+      (mac ? _gapToSpinnerMac : _gapToSpinner) +
+          (refreshing
+              ? math.min(0.0, gap - (mac ? _refreshHoldMac : _refreshHold))
+              : 0),
     );
+    final scale = mac ? _spinAcrossMac / _spinAcross : 1.0,
+        full = mac ? _fullSpokeMac : _fullSpoke;
     final paint = Paint()
-      ..strokeWidth = _spokeWide
+      ..strokeWidth = _spokeWide * scale
       ..strokeCap = StrokeCap.round;
     final head = step.step,
         mix = Curves.easeInOut.transform(shade.value.clamp(0.0, 1.0));
     for (var i = 0; i < 8; i++) {
       final shown = refreshing || shade.value > 0
-          ? _fullSpoke + (_trail[(head - i) % 8] - _fullSpoke) * mix
+          ? full + (_trail[(head - i) % 8] - full) * mix
           : _revealed(i, opened.value);
       if (shown <= 0) continue;
       final angle = turn.value + i * math.pi / 4,
           way = Offset(math.sin(angle), -math.cos(angle));
       paint.color = ink.withValues(alpha: shown);
       canvas.drawLine(
-        centre + way * (_spokeIn + _spokeWide / 2),
-        centre + way * (_spinAcross / 2 - _spokeWide / 2),
+        centre + way * (_spokeIn + _spokeWide / 2) * scale,
+        centre + way * (_spinAcross / 2 - _spokeWide / 2) * scale,
         paint,
       );
     }
@@ -2199,7 +2234,7 @@ class _RefreshPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RefreshPainter old) =>
-      old.refreshing != refreshing || old.ink != ink;
+      old.refreshing != refreshing || old.mac != mac || old.ink != ink;
 }
 
 // ---------------------------------------------------------------------------------------------------------------- the iPad's columns
