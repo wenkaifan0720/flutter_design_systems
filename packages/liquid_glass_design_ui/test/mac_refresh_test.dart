@@ -26,6 +26,7 @@ void main() {
     WidgetTester t, {
     GlassDevice device = GlassDevice.desktop,
     ScrollController? across,
+    ScrollController? inside,
   }) async {
     await ready(t, size: const Size(900, 600));
     await t.pumpWidget(
@@ -49,6 +50,17 @@ void main() {
                     children: [
                       for (var i = 0; i < 20; i++)
                         SizedBox(width: 200, child: Text('across $i')),
+                    ],
+                  ),
+                ),
+              if (inside != null)
+                SizedBox(
+                  height: 400,
+                  child: ListView(
+                    controller: inside,
+                    children: [
+                      for (var i = 0; i < 40; i++)
+                        SizedBox(height: 40, child: Text('inside $i')),
                     ],
                   ),
                 ),
@@ -160,6 +172,21 @@ void main() {
     );
     await hand.panZoomEnd();
     await t.pumpAndSettle();
+    expect(runs, isEmpty);
+  }, variant: mac);
+
+  testWidgets('a list in the page in it gives a little and starts nothing', (
+    t,
+  ) async {
+    final inside = ScrollController();
+    addTearDown(inside.dispose);
+    await page(t, inside: inside);
+    final hand = await fingers(t, const Offset(0, 800));
+    expect(-inside.offset, inInclusiveRange(54, 56.1));
+    expect(list.offset, 0);
+    await hand.panZoomEnd();
+    await t.pumpAndSettle();
+    expect(inside.offset, 0);
     expect(runs, isEmpty);
   }, variant: mac);
 
