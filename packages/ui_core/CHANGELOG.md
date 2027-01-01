@@ -1,3 +1,5 @@
+## 3.29.0
+
 ## 3.28.0
 
 New: a data grid, a schedule, a filter, forms in steps, panels that dock, document tabs, an image cropper, controls for a player,
