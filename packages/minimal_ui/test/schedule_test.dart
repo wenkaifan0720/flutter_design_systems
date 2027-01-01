@@ -379,6 +379,50 @@ void main() {
     expect(shown, findsNothing);
   }, variant: _mac);
 
+  testWidgets('a month on a phone folds to a week, and turns by weeks', (
+    tester,
+  ) async {
+    final controller = await _pump(
+      tester,
+      (c) => _schedule(controller: c, view: const RawScheduleView.month()),
+      size: _phone,
+    );
+    expect(find.bySemanticsLabel('Next month'), findsOne);
+    final list = tester.getTopLeft(find.text('Tuesday, January 5, 2027')).dy;
+    await tester.drag(find.text('Review'), const Offset(0, -80));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.text('Tuesday, January 5, 2027')).dy,
+      closeTo(list - 5 * 56, 1),
+    );
+    expect(find.bySemanticsLabel('Next month'), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Next page'));
+    await tester.pumpAndSettle();
+    expect(controller.date, _at(12));
+  });
+
+  testWidgets('the name of an event stays in sight as the hours scroll', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      (c) => _schedule(
+        controller: c,
+        view: const RawScheduleView.days(3),
+        events: [_booking('Night', _at(5, 0), _at(5, 14))],
+      ),
+    );
+    final hours = find.byWidgetPredicate(
+      (w) => w is Scrollable && w.axis == Axis.vertical,
+    );
+    final top = tester.getTopLeft(hours).dy;
+    expect(
+      tester.state<ScrollableState>(hours).position.pixels,
+      greaterThan(0),
+    );
+    expect(tester.getTopLeft(find.text('Night')).dy, closeTo(top, 4));
+  });
+
   testWidgets('a ring turns while events are on their way', (tester) async {
     final answer = Completer<void>();
     await _pump(
