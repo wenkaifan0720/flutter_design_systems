@@ -36,13 +36,20 @@ void main() {
       await tester.tap(day);
       for (var frame = 0; frame < 40; frame++) {
         await tester.pump(const Duration(milliseconds: 16));
-        final painter = tester
-            .widgetList<CustomPaint>(
-              find.ancestor(of: day, matching: find.byType(CustomPaint)),
+        final plaque = find
+            .byWidgetPredicate(
+              (widget) =>
+                  widget is CustomPaint &&
+                  widget.painter is LacquerPlatePainter,
             )
-            .map((paint) => paint.painter)
-            .whereType<LacquerPlatePainter>()
-            .first;
+            .evaluate()
+            .lastWhere((plate) {
+              final box = plate.renderObject! as RenderBox;
+              final at = box.globalToLocal(tester.getCenter(day));
+              return box.size.contains(at);
+            });
+        final painter =
+            (plaque.widget as CustomPaint).painter! as LacquerPlatePainter;
         final drawn = Color.alphaBlend(
           painter.plate.fill ?? const Color(0x00000000),
           page,
