@@ -155,4 +155,42 @@ void main() {
       TargetPlatform.macOS,
     }),
   );
+
+  testWidgets(
+    "an app's test finds the field by its name, on a Mac too",
+    (t) async {
+      final seeing = t.ensureSemantics();
+      await ready(t);
+      await t.pumpWidget(
+        stage(
+          overlaid(
+            const Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GlassPasswordField(semanticLabel: 'Password'),
+                GlassTextField(semanticLabel: 'Name'),
+              ],
+            ),
+          ),
+        ),
+      );
+      for (final name in ['Password', 'Name']) {
+        final found = find.bySemanticsLabel(name);
+        expect(found, findsOneWidget);
+        expect(
+          t.getSemantics(found),
+          isSemantics(label: name, isTextField: true),
+        );
+        expect(
+          find.descendant(of: found, matching: find.byType(EditableText)),
+          findsOneWidget,
+        );
+      }
+      seeing.dispose();
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.macOS,
+    }),
+  );
 }

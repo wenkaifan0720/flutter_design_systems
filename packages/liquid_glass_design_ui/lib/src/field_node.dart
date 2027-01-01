@@ -49,6 +49,13 @@ class _RenderFieldNode extends RenderSemanticsAnnotations {
 
   SemanticsNode? _words;
 
+  // The words: an app's test that looks for the field by its name, as with `find.bySemanticsLabel`, finds the same node as on other systems.
+  @override
+  SemanticsNode? get debugSemantics {
+    final node = super.debugSemantics;
+    return node == null ? null : _words ?? node;
+  }
+
   @override
   void assembleSemanticsNode(
     SemanticsNode node,
