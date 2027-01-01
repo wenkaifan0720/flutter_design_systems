@@ -4,7 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawKeepClearEdge, RawToasterKeepClear, rawReduceMotionOf;
+    show RawKeepClearEdge, RawPageKeys, RawToasterKeepClear, rawReduceMotionOf;
 
 import 'models.dart' show Place;
 import 'page_turn.dart';
@@ -154,7 +154,10 @@ class StintPane extends StatelessWidget {
     child: switch (kind) {
       StintPaneKind.body => WideWindow._(
         side: centred ? 0 : WideWindow.sideOf(context),
-        child: PageTurn(place: place, child: child),
+        // Page Down scrolls the page, also where the look has no shell round it.
+        child: RawPageKeys(
+          child: PageTurn(place: place, child: child),
+        ),
       ),
       // A list on its own, as a table is, is the page.
       StintPaneKind.list => LayoutBuilder(

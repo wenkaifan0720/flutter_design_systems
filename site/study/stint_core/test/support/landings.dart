@@ -118,6 +118,40 @@ void checkLandings(StudioTester studio) {
     expect(shown(), place, reason: '$way, then Down and Up');
   }
 
+  testWidgets('Page Down and Home scroll a page that nobody has touched', (
+    tester,
+  ) async {
+    await mouseOn(tester, 1440);
+    await studio.open(tester, 'page=time', width: 1440, height: 560);
+    ScrollPosition? page() {
+      final lists =
+          tester
+              .stateList<ScrollableState>(
+                find.descendant(
+                  of: find.byType(PlaceOfPage).last,
+                  matching: find.byType(Scrollable),
+                ),
+              )
+              .where((list) => list.position.axis == Axis.vertical)
+              .where((list) => list.position.maxScrollExtent > 0)
+              .toList()
+            ..sort(
+              (a, b) => b.context.size!.width.compareTo(a.context.size!.width),
+            );
+      return lists.firstOrNull?.position;
+    }
+
+    final list = page();
+    // One screen is enough for the week in a terminal.
+    if (list == null) return;
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+    await settle(tester);
+    expect(list.pixels, greaterThan(0));
+    await tester.sendKeyEvent(LogicalKeyboardKey.home);
+    await settle(tester);
+    expect(list.pixels, 0);
+  });
+
   testWidgets('the keyboard goes along to the next page in a window', (
     tester,
   ) async {
