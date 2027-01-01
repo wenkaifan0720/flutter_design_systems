@@ -871,9 +871,10 @@ class _DayHead extends StatelessWidget {
                       : Axis.horizontal,
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: MinimalSpacing.s4,
                   children: [
                     label,
-                    _DayNumber(number, width: 22, isToday: day.isToday),
+                    _DayNumber(number, width: null, isToday: day.isToday),
                   ],
                 ),
               ),
@@ -894,7 +895,9 @@ class _DayNumber extends StatelessWidget {
   });
 
   final String number;
-  final double width;
+
+  /// Null: as wide as the number.
+  final double? width;
   final bool isToday, isChosen, isQuiet;
 
   @override
@@ -905,8 +908,9 @@ class _DayNumber extends StatelessWidget {
         : isQuiet
         ? t.textTertiary
         : t.foreground;
-    return Container(
-      width: minimalGrownHeight(context, width),
+    final width = this.width;
+    final child = Container(
+      width: width == null ? null : minimalGrownHeight(context, width),
       height: minimalGrownHeight(context, 26),
       alignment: Alignment.center,
       decoration: minimalFrame(
@@ -924,6 +928,7 @@ class _DayNumber extends StatelessWidget {
         ),
       ),
     );
+    return width == null ? IntrinsicWidth(child: child) : child;
   }
 }
 
