@@ -88,8 +88,9 @@ void componentText(
       '## ${component.examples.values.first}',
       gapWords(id, reason),
     ] else ...[
-      for (final MapEntry(key: example, value: heading)
-          in component.examples.entries) ...[
+      for (final MapEntry(key: example, value: heading) in component.examplesOf(
+        id,
+      )) ...[
         '## $heading',
         if (component.without(id, example) case final reason?)
           gapWords(id, reason)

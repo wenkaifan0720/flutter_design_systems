@@ -17,6 +17,10 @@ Sort by Units to put the smallest number first, then sort once more to turn the 
 
 Use the arrow at the start of a row to see what was ordered. Sort by Total: an open row stays open.
 
+## Arrange the columns
+
+Drag the line after a heading to make its column wider or narrower, or click it twice to fit the column to its words. Drag a heading to move its column. With a finger, drag the grip after a heading, and hold a heading before you move it. Reset columns brings back the first layout.
+
 ## Shared behaviour
 
 - **Keyboard and focus.** A heading that sorts is a Tab stop. The rows are one more: Up and Down go from row to row, Home and End to the ends, Space chooses a row, with Shift a run of rows, and Enter opens one.

@@ -355,6 +355,11 @@ class Component {
       parameters = ((data['parameters'] as Json?) ?? const {})
           .cast<String, String>(),
       examples = (data['examples'] as Json).cast<String, String>(),
+      examplesIn = {
+        for (final MapEntry(:key, :value)
+            in ((data['examplesIn'] as Json?) ?? const {}).entries)
+          key: (value! as List).cast<String>(),
+      },
       examplePreviewHeights = {
         for (final MapEntry(:key, :value)
             in ((data['examplePreviewHeights'] as Json?) ?? const {}).entries)
@@ -414,6 +419,13 @@ class Component {
       lookPreviewHeights[look]?.phonePreviewHeight ??
       phonePreviewHeight;
   final Map<String, String> examples;
+
+  /// The looks that alone have an example, for what only they can do; the pages of the others don't mention it.
+  final Map<String, List<String>> examplesIn;
+
+  /// The examples on the page of [look], with those it has to say why it goes without.
+  Iterable<MapEntry<String, String>> examplesOf(String look) => examples.entries
+      .where((example) => examplesIn[example.key]?.contains(look) ?? true);
   late final api = {
     for (final look in looks.keys)
       look: readJson(folder.uri.resolve('$look/api.json'), named),
@@ -495,6 +507,19 @@ Map<String, Component> discoverComponents() {
         );
       }
     }
+    for (final MapEntry(key: example, value: own)
+        in component.examplesIn.entries) {
+      if (!component.examples.containsKey(example) ||
+          own.isEmpty ||
+          !own.every(looks.containsKey)) {
+        throw StateError(
+          '$slug: examplesIn needs one of its examples, with the looks of looks.json that have it: $example',
+        );
+      }
+    }
+    if (looks.keys.any((look) => component.examplesOf(look).isEmpty)) {
+      throw StateError('$slug needs an example for every look');
+    }
     for (final entry in component.api.entries) {
       final config = entry.value;
       // Flutter's own libraries have their words here, a package of ours in its comments.
@@ -508,10 +533,13 @@ Map<String, Component> discoverComponents() {
         }
       } else if (config['widget'] is String && named(config['parameters'])) {
         final without = (config['without'] as Json?) ?? const {};
-        if (without.length < component.examples.length &&
+        final here = {
+          for (final example in component.examplesOf(entry.key)) example.key,
+        };
+        if (without.length < here.length &&
             without.entries.every(
               (e) =>
-                  component.examples.containsKey(e.key) &&
+                  here.contains(e.key) &&
                   e.value is String &&
                   (e.value! as String).trim().isNotEmpty,
             ) &&
@@ -829,7 +857,7 @@ void generateRoutes([String build = 'all', Set<String>? some]) {
     for (final MapEntry(key: slug, value: component) in components.entries) {
       final config = component.api[id]!;
       if (config.containsKey('gap')) continue;
-      for (final example in component.examples.keys) {
+      for (final MapEntry(key: example) in component.examplesOf(id)) {
         if (component.without(id, example) != null) continue;
         final alias = 'example${builders.length}';
         final path = sourcePath(id, slug, example);
@@ -1071,8 +1099,9 @@ String bodyFor(
   final entry = component.api[id]!;
   if (entry['gap'] case final String reason) return gapText(id, reason);
   final result = StringBuffer();
-  for (final MapEntry(key: example, value: heading)
-      in component.examples.entries) {
+  for (final MapEntry(key: example, value: heading) in component.examplesOf(
+    id,
+  )) {
     if (component.without(id, example) case final reason?) {
       result.write('''
 <section class="without" id="$example">

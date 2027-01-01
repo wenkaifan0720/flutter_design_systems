@@ -62,8 +62,16 @@ class DocsPart {
         json['order']! as int,
         folder,
       );
-      final headings = (json['examples']! as Map<String, Object?>)
-          .cast<String, String>();
+      // An example that only some design systems have is named with them.
+      final only =
+          (json['examplesIn'] as Map<String, Object?>?) ??
+          const <String, Object?>{};
+      final headings = {
+        for (final MapEntry(:key, :value)
+            in (json['examples']! as Map<String, Object?>).entries)
+          if ((only[key] as List<Object?>?)?.contains(page.look) ?? true)
+            key: value! as String,
+      };
       parts.add(part.._readLook(page, headings));
     }
     return parts..sort((a, b) => a.order.compareTo(b.order));

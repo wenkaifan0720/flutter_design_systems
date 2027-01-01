@@ -2,16 +2,24 @@
   "widget": "GlassTable",
   "keyboardNote": {
     "sort-stock": "On a phone the table shows its first column alone, as a list without headings to press. The example puts the units below the name there, and a menu sorts the rows.",
-    "open-order": "On a phone the table shows its first column alone, with the arrow at the end of the row. The example puts the total below the order there. Your code keeps which rows are open, with `expanded` and `onExpansionChanged`."
+    "open-order": "On a phone the table shows its first column alone, with the arrow at the end of the row. The example puts the total below the order there. Your code keeps which rows are open, with `expanded` and `onExpansionChanged`.",
+    "arrange-columns": "With the keyboard on a heading, Alt (Option on a Mac) with the left or right arrow moves the column, and Shift with them makes it narrower or wider. Escape puts back what is held. Where there is no room for all columns the table scrolls sideways. On a phone it shows the first one alone, and there is nothing to arrange."
   },
   "parameters": [
     "columns",
     "rows",
     "sortColumnIndex",
     "sortAscending",
+    "layout",
+    "onLayoutChanged",
     "enabled",
     "background",
     "GlassTableColumn",
+    "GlassTableColumn.id",
+    "GlassTableColumn.width",
+    "GlassTableColumn.minWidth",
+    "GlassTableColumn.resizable",
+    "GlassTableColumn.movable",
     "GlassTableRow"
   ]
 }
