@@ -39,6 +39,7 @@ class LedgerEndGlyph extends StatelessWidget {
     LucideIcons.chevronLeft: 8,
     LucideIcons.chevronDown: 5,
     LucideIcons.chevronUp: 5,
+    LucideIcons.chevronsUpDown: 6,
     LucideIcons.check: 3,
     LucideIcons.x: 5,
     LucideIcons.arrowRight: 4,

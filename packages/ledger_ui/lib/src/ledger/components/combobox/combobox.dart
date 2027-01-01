@@ -189,9 +189,9 @@ class LedgerCombobox<T extends Object> extends StatelessWidget {
           // keeps the focus (a browser's then takes no typing).
           onEditingComplete: field.submit,
           trailing: ExcludeSemantics(
-            child: LedgerRoleGlyph(
-              RawGlyph.dropdown,
+            child: LedgerEndGlyph(
               LucideIcons.chevronsUpDown,
+              role: RawGlyph.dropdown,
               size:
                   LedgerStyleOf([
                     style,
