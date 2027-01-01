@@ -51,7 +51,7 @@ A data grid is a table of thousands of rows whose cells people can select, copy 
 - `bool cycleToUnsorted = true`: Whether a third press on a heading ends the sorting.
 - `List<String> groupBy = const []`: The ids of the columns whose values make groups, such as the client and, in each group, the project.
 
-`RawDataGridController<R>.tree(…)`: A grid of things that hold others, such as projects and their parts: those at the top are `roots`, and `childrenOf` gives what is in one. Also takes `required List<R> roots`, `required Iterable<R> Function(R) childrenOf`. Without `rows`, `groupBy`.
+`RawDataGridController<R>.tree(…)`: A grid of things that hold others, such as projects and their tasks: those at the top are `roots`, and `childrenOf` gives what is in one. Also takes `required List<R> roots`, `required Iterable<R> Function(R) childrenOf`. Without `rows`, `groupBy`.
 
 `RawTableLayout(…)`: The widths and the order that people gave the columns of a table, and which of them they hid.
 

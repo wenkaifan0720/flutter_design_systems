@@ -113,7 +113,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Accordion](parts/accordion.md), `ApplianceAccordion`: An accordion is a stack of headings that each open their own text. Use it for questions and answers, or groups of settings. Needs `children`. Takes `expanded`, `initiallyExpanded`, `onExpansionChanged`, `multiple`, `collapsible`.
 - [Table](parts/table.md), `ApplianceTable`: A table sets the same facts of several items side by side. Use it for comparing a few items, such as the prices of three plans. Needs `columns`, `rows`. Takes `cellBuilder`.
 - [Data table](parts/data-table.md), `ApplianceDataTable`: A data table is a table whose rows people can sort. Use it for records people work with, such as stock or invoices. Needs `controller`, `cellText`. Takes `cellBuilder`, `detailBuilder`, `selectable`, `onActivate`, `rowLabel`.
-- No data grid: It comes with a later version.
+- No data grid: only Minimal has one so far. A data table sorts and selects some dozens of rows.
 - [Divider](parts/divider.md), `ApplianceDivider`: A divider is a line between two parts of a page. Use it where space alone doesn’t keep them apart. Takes `indent`, `endIndent`, `vertical`.
 - [Scroll area](parts/scroll-area.md), `ApplianceScrollArea`: A scroll area keeps long content in a part of the page that scrolls by itself. Use it when what is around it has to stay in view. Needs `child`. Takes `controller`, `axis`.
 - [Resizable panels](parts/resizable-panels.md), `ApplianceSplitView`: Resizable panels are two panes with an edge between them that people can move. Use them on a wide window, for two views used together, such as a list and a message. Needs `first`, `second`. Takes `axis`, `fraction`, `initialFraction`, `onChanged`, `minFirst`, `minSecond`.
