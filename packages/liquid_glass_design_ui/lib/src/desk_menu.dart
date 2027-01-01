@@ -156,6 +156,9 @@ const double _off = .25, _strongShortcut = .60;
 const _fades = Duration(milliseconds: 200),
     _blinks = Duration(milliseconds: 60),
     _chosenFor = Duration(milliseconds: 100);
+// Taller than the window, it goes on by itself while the pointer is at the edge where there is more, as high there as a row: 15 rows of NSMenu's
+// took it 1.3 s (macOS 26.7). How the sign there looks is ours.
+const double _edge = _row, _onward = 275;
 // A submenu comes this long after the pointer has lit its row (NSMenu, macOS 26.7: .28, .21 and .27 s).
 const _rests = Duration(milliseconds: 250);
 // A mouse chooses where it lets go, which the menu sees itself; the rows hear the others.
@@ -192,6 +195,7 @@ class _Level {
   final _beside = <int, (int, int)>{}; // the first and the last of its line
   final Rect? from; // the row that opened it, in the menu's coordinates
   final rows = <int, GlobalKey>{};
+  bool above = false, below = false; // whether there is more than shows
 
   // The row marked, and the icon marked last.
   int? get at => _at;
@@ -525,9 +529,12 @@ class _DeskMenuState extends State<DeskMenu> {
     final box = row.findRenderObject()!, list = Scrollable.of(row).position;
     final view = RenderAbstractViewport.of(box);
     // From where it stands at the foot to where it stands at the top.
-    final last = view.getOffsetToReveal(box, 0).offset - _pad,
-        first = view.getOffsetToReveal(box, 1).offset + _pad;
-    final to = math.min(math.max(list.pixels, first), last);
+    final last = view.getOffsetToReveal(box, 0).offset,
+        first = view.getOffsetToReveal(box, 1).offset;
+    // Clear of an edge that stands for more, and at the menu's own with the gap there.
+    final to = math
+        .min(math.max(list.pixels, first + _edge), last - _edge)
+        .clamp(0.0, list.maxScrollExtent);
     if (to != list.pixels) list.jumpTo(to);
   }
 
@@ -694,8 +701,14 @@ class _DeskMenuState extends State<DeskMenu> {
       if (!(widget.hole?.contains(here) ?? false)) _close();
       return;
     }
-    for (var i = 0; i < _levels[l].items.length; i++) {
-      if (_rowRect(_levels[l], i)?.contains(here) ?? false) {
+    // At an edge that stands for more the rows are hidden.
+    final level = _levels[l], panel = _place.rects[l];
+    if (level.above && here.dy < panel.top + _edge ||
+        level.below && here.dy > panel.bottom - _edge) {
+      return;
+    }
+    for (var i = 0; i < level.items.length; i++) {
+      if (_rowRect(level, i)?.contains(here) ?? false) {
         return _press(l, i);
       }
     }
@@ -867,6 +880,10 @@ class _DeskMenuState extends State<DeskMenu> {
                           open: l + 1 < _levels.length ? _levels[l].at : null,
                           onHover: (i, at) => _hover(l, i, at),
                           onLeave: () => _leave(l),
+                          onEdge: () {
+                            _grace?.cancel();
+                            _light(l, null);
+                          },
                           onPress: (i) => _press(l, i),
                         ),
                       ),
@@ -979,6 +996,7 @@ class _GoingState extends State<_Going> with SingleTickerProviderStateMixin {
                             : null,
                         onHover: (_, _) {},
                         onLeave: () {},
+                        onEdge: () {},
                         onPress: (_) {},
                       ),
                     ),
@@ -1086,6 +1104,7 @@ class _Panel extends StatelessWidget {
     required this.open,
     required this.onHover,
     required this.onLeave,
+    required this.onEdge,
     required this.onPress,
   });
 
@@ -1098,7 +1117,7 @@ class _Panel extends StatelessWidget {
   final bool hasKeys; // whether a screen reader finds the keyboard in it
   final int? open;
   final void Function(int i, Offset at) onHover;
-  final VoidCallback onLeave;
+  final VoidCallback onLeave, onEdge;
   final ValueChanged<int> onPress;
 
   @override
@@ -1217,105 +1236,100 @@ class _Panel extends StatelessWidget {
               width: width,
               child: MouseRegion(
                 onExit: (_) => onLeave(),
-                child: MediaQuery(
-                  // Keeps the scroll bar, 6 wide, off the round corners.
-                  data: MediaQuery.of(context).copyWith(
-                    padding: const EdgeInsets.symmetric(vertical: _radius - 3),
-                  ),
-                  child: SingleChildScrollView(
-                    primary: false,
-                    controller: scroll,
-                    padding: const EdgeInsets.symmetric(vertical: _pad),
-                    child: DefaultTextStyle(
-                      style: style,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (var i = 0; i < items.length; i++)
-                            if (level.isIcon(i)) ...[
-                              if (level.lastFrom(i) case final last?)
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: _pad,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      for (var j = i; j <= last; j++)
-                                        _Icon(
-                                          key: level.keyOf(j),
-                                          entry: items[j],
-                                          marked: level.at == j,
-                                          hasKeys: hasKeys,
-                                          enabled: level.canPoint(j),
-                                          ink: ink,
-                                          onHover: (at) => onHover(j, at),
-                                          onPress: () => onPress(j),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                            ] else if (items[i].isHeading)
-                              Semantics(
-                                container: true,
-                                header: true,
-                                child: Container(
-                                  height: rowHigh,
-                                  alignment: AlignmentDirectional.centerStart,
-                                  padding: EdgeInsetsDirectional.only(
-                                    start: checks ? _checkedAt : _labelAt,
-                                    end: _endAt,
-                                  ),
-                                  child: RawCapCenter(
-                                    child: Text(
-                                      items[i].label!,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: headed,
-                                    ),
-                                  ),
-                                ),
-                              )
-                            else if (items[i].isDivider)
+                child: _Long(
+                  level: level,
+                  scroll: scroll,
+                  ink: ink,
+                  onEdge: onEdge,
+                  child: DefaultTextStyle(
+                    style: style,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = 0; i < items.length; i++)
+                          if (level.isIcon(i)) ...[
+                            if (level.lastFrom(i) case final last?)
                               Padding(
-                                padding: EdgeInsetsDirectional.only(
-                                  start: labelAt,
-                                  end: _endAt - 3.5,
-                                  top: (_sepHigh - 1) / 2,
-                                  bottom: (_sepHigh - 1) / 2,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: _pad,
                                 ),
-                                child: SizedBox(
-                                  height: 1,
-                                  child: ColoredBox(
-                                    color: ink.withValues(
-                                      alpha: .10 + .04 * ink.r,
-                                    ),
+                                child: Row(
+                                  children: [
+                                    for (var j = i; j <= last; j++)
+                                      _Icon(
+                                        key: level.keyOf(j),
+                                        entry: items[j],
+                                        marked: level.at == j,
+                                        hasKeys: hasKeys,
+                                        enabled: level.canPoint(j),
+                                        ink: ink,
+                                        onHover: (at) => onHover(j, at),
+                                        onPress: () => onPress(j),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                          ] else if (items[i].isHeading)
+                            Semantics(
+                              container: true,
+                              header: true,
+                              child: Container(
+                                height: rowHigh,
+                                alignment: AlignmentDirectional.centerStart,
+                                padding: EdgeInsetsDirectional.only(
+                                  start: checks ? _checkedAt : _labelAt,
+                                  end: _endAt,
+                                ),
+                                child: RawCapCenter(
+                                  child: Text(
+                                    items[i].label!,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: headed,
                                   ),
                                 ),
-                              )
-                            else
-                              _Row(
-                                key: level.keyOf(i),
-                                entry: items[i],
-                                shortcut: keys[i],
-                                marked: level.at == i,
-                                hasKeys: hasKeys,
-                                open: open == i,
-                                enabled: level.canPoint(i),
-                                high: _rowHighAt(scaler, items[i]),
-                                labelAt: labelAt,
-                                checks: checks,
-                                iconSide: icons ? iconSide : null,
-                                modsWidth: mods,
-                                lastWidth: last,
-                                keyWide: keyWide,
-                                signSide: signSide,
-                                ink: ink,
-                                onHover: (at) => onHover(i, at),
-                                onPress: () => onPress(i),
                               ),
-                        ],
-                      ),
+                            )
+                          else if (items[i].isDivider)
+                            Padding(
+                              padding: EdgeInsetsDirectional.only(
+                                start: labelAt,
+                                end: _endAt - 3.5,
+                                top: (_sepHigh - 1) / 2,
+                                bottom: (_sepHigh - 1) / 2,
+                              ),
+                              child: SizedBox(
+                                height: 1,
+                                child: ColoredBox(
+                                  color: ink.withValues(
+                                    alpha: .10 + .04 * ink.r,
+                                  ),
+                                ),
+                              ),
+                            )
+                          else
+                            _Row(
+                              key: level.keyOf(i),
+                              entry: items[i],
+                              shortcut: keys[i],
+                              marked: level.at == i,
+                              hasKeys: hasKeys,
+                              open: open == i,
+                              enabled: level.canPoint(i),
+                              high: _rowHighAt(scaler, items[i]),
+                              labelAt: labelAt,
+                              checks: checks,
+                              iconSide: icons ? iconSide : null,
+                              modsWidth: mods,
+                              lastWidth: last,
+                              keyWide: keyWide,
+                              signSide: signSide,
+                              ink: ink,
+                              onHover: (at) => onHover(i, at),
+                              onPress: () => onPress(i),
+                            ),
+                      ],
                     ),
                   ),
                 ),
@@ -1326,6 +1340,146 @@ class _Panel extends StatelessWidget {
       ),
     );
   }
+}
+
+// The rows of a panel. Where there is more than shows, that edge has a sign, and the rows go on for as long as the pointer is there.
+class _Long extends StatefulWidget {
+  const _Long({
+    required this.level,
+    required this.scroll,
+    required this.ink,
+    required this.onEdge,
+    required this.child,
+  });
+
+  final _Level level;
+  final ScrollController? scroll;
+  final Color ink;
+  final VoidCallback onEdge; // the pointer has come to an edge
+  final Widget child;
+
+  @override
+  State<_Long> createState() => _LongState();
+}
+
+class _LongState extends State<_Long> with SingleTickerProviderStateMixin {
+  late final _own = ScrollController();
+  ScrollController get _scroll => widget.scroll ?? _own;
+
+  int _way = 0; // where it goes on to: 1 down, -1 up
+  Duration _last = Duration.zero;
+  late final _goes = createTicker((now) {
+    final by = (now - _last).inMicroseconds / 1e6 * _onward * _way,
+        all = _scroll.position;
+    _last = now;
+    all.jumpTo((all.pixels + by).clamp(0, all.maxScrollExtent));
+  });
+
+  void _go(int way) {
+    widget.onEdge();
+    _goes.stop();
+    _way = way;
+    _last = Duration.zero;
+    _goes.start();
+  }
+
+  bool _look(ScrollMetrics now) {
+    final above = now.extentBefore > .5, below = now.extentAfter > .5;
+    final level = widget.level;
+    // The edge goes as its end is reached, and with it what would tell that the pointer left.
+    if (_way > 0 ? !below : !above) _goes.stop();
+    if (above != level.above || below != level.below) {
+      setState(() {
+        level
+          ..above = above
+          ..below = below;
+      });
+    }
+    return false;
+  }
+
+  // The wheel turns it there too.
+  void _wheel(PointerSignalEvent e) {
+    if (e is! PointerScrollEvent) return;
+    GestureBinding.instance.pointerSignalResolver.register(
+      e,
+      (_) => _scroll.position.pointerScroll(e.scrollDelta.dy),
+    );
+  }
+
+  @override
+  void dispose() {
+    _goes.dispose();
+    _own.dispose();
+    super.dispose();
+  }
+
+  Widget _sign(AxisDirection way) => Positioned(
+    top: way == AxisDirection.up ? 0 : null,
+    bottom: way == AxisDirection.down ? 0 : null,
+    left: 0,
+    right: 0,
+    height: _edge,
+    child: MouseRegion(
+      onEnter: (_) => _go(way == AxisDirection.down ? 1 : -1),
+      onExit: (_) => _goes.stop(),
+      child: Listener(
+        behavior: HitTestBehavior.opaque,
+        onPointerSignal: _wheel,
+        child: Center(
+          child: MenuChevron(
+            way: way,
+            height: 9,
+            weight: 1.5,
+            color: widget.ink.withValues(alpha: .85),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final above = widget.level.above, below = widget.level.below;
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: (n) => _look(n.metrics),
+      child: NotificationListener<ScrollUpdateNotification>(
+        onNotification: (n) => _look(n.metrics),
+        child: Stack(
+          children: [
+            ClipRect(
+              clipper: _Between(above ? _edge : 0, below ? _edge : 0),
+              child: ScrollConfiguration(
+                behavior: ScrollConfiguration.of(context)
+                    .copyWith(scrollbars: false),
+                child: SingleChildScrollView(
+                  primary: false,
+                  controller: _scroll,
+                  padding: const EdgeInsets.symmetric(vertical: _pad),
+                  child: widget.child,
+                ),
+              ),
+            ),
+            if (above) _sign(AxisDirection.up),
+            if (below) _sign(AxisDirection.down),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Between extends CustomClipper<Rect> {
+  const _Between(this.top, this.bottom);
+
+  final double top, bottom;
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTRB(0, top, size.width, size.height - bottom);
+
+  @override
+  bool shouldReclip(_Between old) => top != old.top || bottom != old.bottom;
 }
 
 // One of the icons side by side: its name comes as a pointer rests on it.

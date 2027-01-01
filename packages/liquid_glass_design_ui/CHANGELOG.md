@@ -4,6 +4,8 @@
   second after its row is lit, so that none flashes up as the pointer goes down past it; a click or the arrow opens it at once. Pressed on one row and let
   go on another, that one is chosen; let go beside the menu, it closes. The arrows stop at the first and the last row instead of going round, Page Up and
   Page Down go there, and Escape in a submenu closes all of the menu, not the submenu alone.
+- **A menu with a Mac's sizes that is taller than the window goes on by itself** with the pointer at its upper or lower edge, where an arrow shows that
+  there is more, as a Mac's. It had a scroll bar, and the wheel alone turned it.
 - **Changed: Escape leaves an alert alone when none of its answers is a Cancel**, on every device with keys, as on a Mac. It closed the alert, and
   `showGlassAlert` ended without an answer. Give the answer that Escape should choose `cancel: true`. Android's back closes such an alert as before.
 - **A double click on the edge of a Mac's sidebar makes it as wide as its longest row**, as a Mac's does, between the least and the largest width. It

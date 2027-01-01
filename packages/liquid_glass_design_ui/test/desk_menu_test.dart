@@ -974,20 +974,53 @@ void main() {
       expect(ran, ['Choice 59']);
     });
 
-    testWidgets('its scroll bar stays off the round corners', (t) async {
+    testWidgets('goes on by itself with the pointer at an edge', (t) async {
       await show(t, screen: const Size(1200, 500), entries: many());
-      await rightClick(t, const Offset(150, 150));
-      final bar = t
-          .widgetList<CustomPaint>(
-            find.descendant(
-              of: find.byType(DeskMenu),
-              matching: find.byType(CustomPaint),
-            ),
-          )
-          .map((paint) => paint.foregroundPainter)
-          .whereType<ScrollbarPainter>()
-          .single;
-      expect(bar.padding, const EdgeInsets.symmetric(vertical: 9));
+      final mouse = await rightClick(t, const Offset(150, 150));
+      await t.pump();
+      final all = panel(t);
+      bool signs(AxisDirection way) => t
+          .widgetList<MenuChevron>(find.byType(MenuChevron))
+          .any((sign) => sign.way == way);
+      expect(signs(AxisDirection.down), isTrue);
+      expect(signs(AxisDirection.up), isFalse);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.foregroundPainter is ScrollbarPainter,
+        ),
+        findsNothing,
+      );
+      final top = row(t, 'Option 0').top;
+      await mouse.moveTo(Offset(all.center.dx, all.bottom - 8));
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+      expect(top - row(t, 'Option 0').top, moreOrLessEquals(275, epsilon: 8));
+      expect(signs(AxisDirection.up), isTrue);
+      // The rows under the sign are neither marked nor pressed.
+      expect(
+        [for (var i = 0; i < 60; i++) i].any((i) => marked(t, 'Option $i')),
+        isFalse,
+      );
+      await mouse.down(Offset(all.center.dx, all.bottom - 8));
+      await mouse.up();
+      await t.pump();
+      expect(ran, isEmpty);
+      // Off it, it stands.
+      await mouse.moveTo(all.center);
+      await t.pump();
+      final now = row(t, 'Option 0').top;
+      await t.pump(const Duration(seconds: 1));
+      expect(row(t, 'Option 0').top, now);
+      // At the end the sign goes, and the last row comes under the pointer.
+      await mouse.moveTo(Offset(all.center.dx, all.bottom - 8));
+      for (var i = 0; i < 60; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      expect(signs(AxisDirection.down), isFalse);
+      expect(row(t, 'Option 59').bottom, all.bottom - 5);
+      await mouse.moveBy(const Offset(1, 0));
+      await t.pump();
+      expect(marked(t, 'Option 59'), isTrue);
     }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
     testWidgets('scrolls to the row a letter goes to', (t) async {
