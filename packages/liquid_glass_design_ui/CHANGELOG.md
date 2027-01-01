@@ -5,6 +5,8 @@
 - **On a folding phone held like a book a `GlassSheet` stands in one half of the screen**, the one where reading starts, as Apple's does, also one that
   `showGlassSheet` opens; `anchorPoint` chooses the other. It lay across the fold. Half open on a table it goes over the fold, as before, and keeps
   to one half only where a hinge hides a strip of the screen. Flutter doesn't tell of an iPhone's fold yet, so this is for Android for now.
+- **A popover, a menu and a context menu stand in the half of what they point at**, and on a table over the fold or under it, as the menus of Apple's
+  Photos do. They lay across the fold.
 - **An alert stands in the trailing half of the book there**, as Apple's does. On a table it is in the upper one, as before.
 
 ## 1.7.0

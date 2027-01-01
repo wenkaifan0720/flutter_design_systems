@@ -26,6 +26,7 @@ import 'beside_open.dart';
 import 'change.dart';
 import 'concentric.dart';
 import 'faint.dart';
+import 'fold.dart' show halfAt;
 import 'glass.dart';
 import 'group.dart';
 import 'hover.dart';
@@ -37,7 +38,7 @@ import 'near_tap.dart' show NearTap;
 import 'over_all.dart';
 import 'page.dart';
 import 'passage.dart';
-import 'popover.dart' show overlayOrigin, popoverShapeAt;
+import 'popover.dart' show overlayOrigin, popoverShapeAt, roomFrom;
 import 'programs.dart';
 import 'resize.dart';
 import 'ring.dart';
@@ -1240,6 +1241,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
   FocusNode? _before; // what had the focus as it opened, which gets it back after a finger or a pointer
   bool _escaped = false; // whether Escape closes it
   Offset _inset = Offset.zero; // where the safe area starts, which is where the open glass is laid out
+  Rect? _half; // of a screen that folds, which the button is in
   bool _ringed = false;
   late final _focus = RawFocusShown((shown) => setState(() => _ringed = shown));
   late UnfoldMotion _motion = UnfoldMotion(this)..addListener(_moved);
@@ -1333,8 +1335,13 @@ class _GlassUnfoldState extends State<GlassUnfold>
   (Rect, Offset) _measured(RenderBox box) {
     final safe = paddingOver(context) + insetsOver(context),
         more = RawPopoverPadding.of(context),
-        inset = Offset(safe.left + more.left, safe.top + more.top);
-    return (placeOf(box, context).shift(-inset), inset);
+        at = placeOf(box, context),
+        half = _half = halfAt(context, at.center),
+        inset = Offset(
+          math.max(safe.left + more.left, half?.left ?? 0),
+          math.max(safe.top + more.top, half?.top ?? 0),
+        );
+    return (at.shift(-inset), inset);
   }
 
   @override
@@ -1876,7 +1883,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
                   ),
                 // The glass is laid out where the safe area of its button starts.
                 Positioned.fromRect(
-                  rect: (_inset - overlayOrigin(context)) & room,
+                  rect: roomFrom(_inset, overlayOrigin(context), room, _half),
                   child: GoesWith(
                     motion: _motion,
                     piece: () => _goesInto,
