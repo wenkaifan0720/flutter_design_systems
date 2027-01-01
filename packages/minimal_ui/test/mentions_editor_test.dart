@@ -1,6 +1,5 @@
 // Mentions in a text editor that isn't a field of this package: here Flutter's own.
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
