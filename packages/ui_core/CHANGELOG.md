@@ -113,6 +113,8 @@ languages.
 
 **For a screen reader**
 
+- **On iOS a double tap past the end of a field's words selects the last word**, and the menu comes, as in Apple's fields. It put the
+  caret there and nothing else. A mouse's double click does what it did.
 - On a Mac, Windows and Linux it hears toasts, live regions and alerts, which Flutter doesn't pass on there. If your app announces the same
   text itself, take that out, or it is heard twice.
 - It hears the name of a dialog, a sheet or a popover as it opens, the option that Enter takes while one types, and the error of a field on
