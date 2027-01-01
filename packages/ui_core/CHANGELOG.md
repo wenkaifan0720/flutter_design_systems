@@ -4,10 +4,6 @@
 
 - **`RawMoney` is an amount of money in whole cents**, or in the smallest coin of any other currency, so that adding amounts up loses none.
   `RawWidgetsLocalizations.formatMoney` writes it as people do in the app's language, such as "€85.00" or "85,00 €".
-- **`RawWizard` is a form in steps.** Each step has its own fields, which Next checks; the last button checks all steps again and
-  opens the first that is wrong. A step can be skipped, depend on an answer or ask a server. The back button of a phone or a
-  browser goes a step back, and `confirmLeave` asks before something typed is lost. `RawWizard.of(context)` goes to a step from
-  inside another. When your app's answer throws, `errorMessage` says what to tell people near the buttons.
 - `rawCloseRoute` closes the dialog or the sheet around a button, as `RawBottomSheetDetails.close` does, where the details aren't at hand.
   A `Navigator.maybePop` in its place is a step back in a wizard.
 - Two texts in all languages: `skippedLabel` and `actionFailedMessage`.
