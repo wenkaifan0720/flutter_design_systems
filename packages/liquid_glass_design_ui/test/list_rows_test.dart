@@ -605,16 +605,25 @@ void main() {
     },
   );
 
-  testWidgets('a row that goes is not read or touched', (t) async {
+  testWidgets('a row that goes is not read or touched, and the keyboard passes '
+      'it', (t) async {
     final s = t.ensureSemantics();
     await show(t);
     final at = t.getCenter(find.text('Row 3'));
     expect(heard(t), contains('Row 3'));
+    FocusNode of(int id) =>
+        Focus.of(t.element(find.text('Row $id')), createDependency: false);
+    final keys = of(3)..requestFocus();
+    await t.pump();
+    expect(keys.hasPrimaryFocus, isTrue);
     change(() => ids.remove(3));
     await t.pump();
     await t.pump(_frame);
     expect(heard(t), isNot(contains('Row 3')));
     expect(heard(t), contains('Row 4'));
+    expect(keys.hasFocus, isFalse);
+    expect(keys.canRequestFocus, isFalse);
+    expect(of(4).canRequestFocus, isTrue);
     await t.tapAt(at - const Offset(0, 20));
     expect(taps, isEmpty);
     await t.pumpAndSettle();
