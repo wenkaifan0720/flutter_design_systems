@@ -81,6 +81,8 @@
 
 ### Fixed
 
+- **The first page with a `MinimalTabBar` opens faster in a browser.** It stood still for up to a quarter of a second. Tabs that fit
+  are no longer drawn in a layer of their own for a fade that doesn't show, and the line under the chosen tab is drawn ahead.
 - The circles of a `MinimalStepProgress` with `onStepPressed` stay where they are when a step is done. On a phone they moved apart.
 - The page of `MinimalPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.

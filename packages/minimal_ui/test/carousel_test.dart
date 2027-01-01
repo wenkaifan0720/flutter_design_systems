@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:minimal_ui/minimal_ui.dart';
+import 'package:minimal_ui/minimal_parts.dart';
 
 import 'support/directional_page.dart';
 
@@ -23,7 +23,7 @@ void main() {
       await tester.pumpAndSettle();
       final fade = find.descendant(
         of: find.byType(MinimalCarouselView),
-        matching: find.byType(ShaderMask),
+        matching: find.byType(MinimalEdgeFade),
       );
       expect(fade, fraction < 1 ? findsOneWidget : findsNothing);
     });

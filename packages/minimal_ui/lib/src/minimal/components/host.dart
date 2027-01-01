@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
+import 'package:ui_core/ui_core.dart' show RawDrawAhead;
 
 import '../chrome_metrics.dart';
 import '../knobs.dart';
@@ -83,7 +84,10 @@ class MinimalHost extends StatelessWidget {
           child: Builder(
             builder: (context) => ColoredBox(
               color: context.minimalTheme.background,
-              child: MinimalToaster(child: child),
+              child: RawDrawAhead(
+                windowPieces: const [_tabLine],
+                child: MinimalToaster(child: child),
+              ),
             ),
           ),
         ),
@@ -128,3 +132,20 @@ class MinimalHost extends StatelessWidget {
       );
   }
 }
+
+// The line under the chosen tab of a [MinimalTabBar], too faint to see. A box
+// with only two corners rounded has a program of its own in a browser, which
+// would stop for it as the first page with tabs opens.
+Widget _tabLine(BuildContext context) => const Align(
+  alignment: Alignment.topLeft,
+  child: SizedBox(
+    width: 48,
+    height: 2,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: Color(0x01808080),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(1)),
+      ),
+    ),
+  ),
+);

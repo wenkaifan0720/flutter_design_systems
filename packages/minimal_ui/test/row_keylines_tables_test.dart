@@ -4,7 +4,7 @@
 // first line; a sideways table's band and rules reaching the frame's edge
 // under the faded words; a reorderable row with no ground of its own.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:minimal_ui/minimal_ui.dart';
+import 'package:minimal_ui/minimal_parts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'support/plain_page.dart';
@@ -293,7 +293,7 @@ void main() {
       // the words and stop short of the edge.
       expect(
         find.descendant(
-          of: find.byType(ShaderMask),
+          of: find.byType(MinimalEdgeFade),
           matching: find.byWidgetPredicate(_bandOf(t.muted)),
         ),
         findsNothing,
@@ -332,11 +332,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(ShaderMask), findsOneWidget);
+      expect(find.byType(MinimalEdgeFade), findsOneWidget);
       final t = tester.element(find.text('Ana Souza')).minimalTheme;
       expect(
         find.descendant(
-          of: find.byType(ShaderMask),
+          of: find.byType(MinimalEdgeFade),
           matching: find.byWidgetPredicate(_bandOf(t.muted)),
         ),
         findsNothing,
