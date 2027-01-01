@@ -106,7 +106,7 @@ const _english = {
   'decreaseButtonLabel': 'Decrease',
   'amountTooLowLabel': 'Must be 10 or more',
   'amountTooHighLabel': 'Must be 10 or less',
-  'amountUnreadableLabel': "Can't read the pasted amount",
+  'amountUnreadableLabel': "Can't read this amount",
   'phoneTooShortLabel': 'This phone number is too short',
   'phoneTooLongLabel': 'This phone number is too long',
   'phoneUnknownLabel': 'Check this phone number',

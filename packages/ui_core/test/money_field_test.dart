@@ -156,14 +156,15 @@ void main() {
       ('English', const Locale('en'), '1,000', '1,000', 100000),
       ('English', const Locale('en'), '1,000.50', '1,000.50', 100050),
       ('English', const Locale('en'), '1,000,000', '1,000,000', 100000000),
-      ('English', const Locale('en'), '1.000', '1.00', 100),
+      ('English', const Locale('en'), '1.234,50', '1,234.50', 123450),
       ('English', const Locale('en'), '1,5', '1,5', 150),
       ('German', const Locale('de'), '1.000', '1.000', 100000),
       ('German', const Locale('de'), '1.234,50', '1.234,50', 123450),
       ('German', const Locale('de'), '1.5', '1.5', 150),
-      ('German', const Locale('de'), '1,000', '1,00', 100),
+      ('German', const Locale('de'), '1,234.50', '1.234,50', 123450),
       ('Swiss German', swiss, "1'000", '1.000', 100000),
       ('Swiss German', swiss, "1'234,5", '1.234,5', 123450),
+      ('French', const Locale('fr'), '1.234,5', '1 234,5', 123450),
       ('French', const Locale('fr'), '1 000', '1 000', 100000),
       ('French', const Locale('fr'), '1\u{202F}234,5', '1 234,5', 123450),
       ('French', const Locale('fr'), '1234.5', '1 234,5', 123450),
@@ -207,11 +208,12 @@ void main() {
 
     testWidgets('it takes no more decimals than there are', (t) async {
       await show(t);
-      expect((await type(t, '8.509')).last, '8.50|');
-      expect(await put(t, '7'), '8.50|');
+      expect((await type(t, '8.50')).last, '8.50|');
       caret(1);
       expect(await put(t, '7'), '87|.50');
       expect(told.last, const RawMoney(8750, 'EUR'));
+      text.clear();
+      expect((await type(t, '0.509')).last, '0.50|');
     });
 
     testWidgets('a digit before full decimals takes the place of the next', (
@@ -225,8 +227,68 @@ void main() {
         '90.|00',
         '90.5|0',
         '90.50|',
-        '90.50|',
+        '90.505|',
       ]);
+    });
+
+    testWidgets('three digits after the decimal sign, and then another sign', (
+      t,
+    ) async {
+      await show(t);
+      expect(await type(t, '1.234,50'), [
+        '1|',
+        '1.|',
+        '1.2|',
+        '1.23|',
+        '1.234|',
+        '1,234.|',
+        '1,234.5|',
+        '1,234.50|',
+      ]);
+      expect(told.last, const RawMoney(123450, 'EUR'));
+      text.clear();
+      expect((await type(t, '1.234.567,8')).last, '1,234,567.8|');
+      await show(t, locale: const Locale('de'));
+      text.clear();
+      expect((await type(t, '1,234.50')).last, '1.234,50|');
+      expect(told.last, const RawMoney(123450, 'EUR'));
+      await show(t, currencies: const ['KWD']);
+      text.clear();
+      expect((await type(t, '1.234.')).last, '1.234|');
+      expect(told.last, const RawMoney(1234, 'KWD'));
+      expect(await put(t, ','), '1,234.|');
+    });
+
+    testWidgets('three digits after the decimal sign, and nothing more', (
+      t,
+    ) async {
+      await show(t);
+      expect((await type(t, '1.2345')).last, '1.234|');
+      // Neither a thousand nor €1.23.
+      expect(told.last, isNull);
+      expect(field.errorText, isNull);
+      await erase(t);
+      expect(now(), '1.23|');
+      expect(told.last, const RawMoney(123, 'EUR'));
+      await put(t, '4');
+      await leave(t);
+      expect(text.text, '1.234');
+      expect(field.errorText, "Can't read this amount");
+      expect(
+        RawMoneyField.errorOf(
+          null,
+          const DefaultRawWidgetsLocalizations(),
+          text: text.text,
+        ),
+        "Can't read this amount",
+      );
+      focus.requestFocus();
+      await t.pump();
+      text.clear();
+      await t.pump();
+      expect(field.errorText, isNull);
+      await leave(t);
+      expect((text.text, field.errorText), ('', null));
     });
 
     testWidgets('a decimal sign can come afterwards, and only one', (t) async {

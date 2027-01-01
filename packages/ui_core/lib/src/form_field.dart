@@ -492,6 +492,7 @@ class RawFormField<T> extends FormField<T> {
     super.initialValue,
     super.validator,
     super.onSaved,
+    super.onReset,
     super.autovalidateMode,
     super.enabled,
     super.forceErrorText,
