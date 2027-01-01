@@ -186,7 +186,11 @@ class _Question extends StatelessWidget {
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: CivicSpacing.s4,
+                // In Arabic the line under a link stands deeper, clear of the
+                // letters that reach down.
+                spacing: Directionality.of(context) == TextDirection.rtl
+                    ? CivicSpacing.s12
+                    : CivicSpacing.s4,
                 children: [
                   _LinkWords(question),
                   Text(facts.join(w.dot), style: text.quiet),

@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:civic_ui/civic_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_civic/fonts.dart';
 import 'package:stint_civic/stint_civic.dart';
@@ -50,6 +53,27 @@ void main() {
     final link = tester.getRect(find.text(w.openTheTalk));
     final asks = find.textContaining(RegExp(r'^Pin · Field\sguide'));
     expect(link.top, greaterThan(tester.getRect(asks).bottom));
+  });
+
+  testWidgets('in Arabic the line under a question keeps off who asks', (
+    tester,
+  ) async {
+    const ar = StintWords(StintLanguage.ar);
+    await studio.open(tester, 'page=today&lang=ar', width: 402, height: 2000);
+    final question = ar.questionOn(CardKind.names);
+    final name = tester.renderObject<RenderParagraph>(find.text(question));
+    final depth = name
+        .getBoxesForSelection(
+          TextSelection(baseOffset: 0, extentOffset: question.length),
+        )
+        .map((box) => name.localToGlobal(Offset(0, box.bottom)).dy)
+        .reduce(math.max);
+    final asks = tester
+        .renderObjectList<RenderParagraph>(find.textContaining('Quill'))
+        .map((text) => text.localToGlobal(Offset.zero).dy)
+        .where((top) => top > name.localToGlobal(Offset.zero).dy)
+        .reduce(math.min);
+    expect(asks, greaterThanOrEqualTo(depth + 2));
   });
 
   testWidgets('the tasks to switch to stand under their own name', (
