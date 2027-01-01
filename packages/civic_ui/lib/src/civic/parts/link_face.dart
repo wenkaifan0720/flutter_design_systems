@@ -14,6 +14,7 @@ class CivicLinkText extends StatelessWidget {
     required this.states,
     required this.child,
     this.quiet = false,
+    this.isCurrent = false,
     this.textStyle,
     this.style,
   });
@@ -26,6 +27,10 @@ class CivicLinkText extends StatelessWidget {
 
   /// Whether it has the text colour, not the link colour.
   final bool quiet;
+
+  /// Whether it is where the reader is: bold, in the text colour and without a
+  /// line.
+  final bool isCurrent;
 
   /// The text style, over the theme's.
   final TextStyle? textStyle;
@@ -46,7 +51,7 @@ class CivicLinkText extends StatelessWidget {
         ? t.textDisabled
         : textStyle?.color ??
               so.foregroundColor ??
-              (quiet ? t.textPrimary : t.action);
+              (quiet || isCurrent ? t.textPrimary : t.action);
     // A pointer over it thickens the line under the words and deepens
     // their colour; a press takes them the rest of the way to the ink, as
     // a link held down does on a public service's page.
@@ -86,7 +91,8 @@ class CivicLinkText extends StatelessWidget {
               child: CivicUnderlined(
                 style: base.copyWith(
                   color: Color.lerp(deep(press), t.onFocus, focus),
-                  decoration: disabled
+                  fontWeight: isCurrent ? FontWeight.w700 : null,
+                  decoration: disabled || isCurrent
                       ? TextDecoration.none
                       : TextDecoration.underline,
                   decorationColor: Color.lerp(

@@ -51,7 +51,8 @@ class CivicSectionHeader extends StatelessWidget {
       ),
     );
     final end = action;
-    return Padding(
+    final name = civicTextOf(title);
+    final header = Padding(
       padding:
           so.padding(Directionality.of(context)) ??
           const EdgeInsets.only(bottom: CivicSpacing.s12),
@@ -64,6 +65,14 @@ class CivicSectionHeader extends StatelessWidget {
               children: [heading, end],
             ),
     );
+    // For the contents of a page.
+    return name == null
+        ? header
+        : RawContentsHeading(
+            label: name,
+            includeSemantics: false,
+            child: header,
+          );
   }
 
   @override
