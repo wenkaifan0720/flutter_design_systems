@@ -10,7 +10,6 @@ import 'package:liquid_glass_design_ui/src/composer.dart'
     show composerInBrowser;
 import 'package:liquid_glass_design_ui/src/fields.dart' show ComposerField;
 import 'package:liquid_glass_design_ui/src/ring.dart' show Ring;
-import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 import 'scene.dart';
 

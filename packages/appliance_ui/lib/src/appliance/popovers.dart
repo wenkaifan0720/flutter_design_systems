@@ -118,6 +118,7 @@ class AppliancePopover extends StatelessWidget {
       stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
           .stiffness,
     ),
+    closeMotion: applianceListCloses(ApplianceTheme.of(context).motion),
     semanticLabel: semanticLabel,
     placement: RawPopoverPlacement(
       align: alignEnd ? RawPopoverAlign.end : RawPopoverAlign.start,
@@ -191,6 +192,7 @@ class ApplianceHoverCard extends StatelessWidget {
       stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
           .stiffness,
     ),
+    closeMotion: applianceListCloses(ApplianceTheme.of(context).motion),
     controller: controller,
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
@@ -261,39 +263,44 @@ class ApplianceTooltip extends StatelessWidget {
           hoverDelay: const Duration(milliseconds: 500),
           positionDelegate: positionDelegate,
           ignorePointer: true,
-          tooltipBuilder: (context, animation) => ExcludeSemantics(
-            child: FadeTransition(
-              opacity: animation,
-              // The window's widest; the placement keeps it on the screen.
-              child: ConstrainedBox(
-                constraints: layered.boxOf(const BoxConstraints(maxWidth: 260)),
-                child: Container(
-                  padding:
-                      layered.padding(Directionality.of(context)) ??
-                      const EdgeInsets.symmetric(
-                        horizontal: ApplianceSpacing.small + 2,
-                        vertical: ApplianceSpacing.tight + 2,
-                      ),
-                  decoration: _tooltipGlass(
-                    c,
-                    layered.backgroundColor ?? c.display,
-                    theme.radiusSmallKey - 2,
-                    applianceOuterCorners(
-                      theme,
-                      layered,
-                      theme.radiusSmallKey - 2,
-                      Directionality.of(context),
-                    ),
-                    side: layered.side,
-                    shadows: layered.shadows,
+          tooltipBuilder: (context, animation) => RawTooltipContent(
+            animation: animation,
+            child: ExcludeSemantics(
+              child: FadeTransition(
+                opacity: animation,
+                // The window's widest; the placement keeps it on the screen.
+                child: ConstrainedBox(
+                  constraints: layered.boxOf(
+                    const BoxConstraints(maxWidth: 260),
                   ),
-                  child: applianceWindowFigures(
-                    theme,
-                    Text(
-                      message,
-                      style: layered.text(
-                        theme.textTheme.secondary.copyWith(
-                          color: layered.foregroundColor ?? c.onDisplay,
+                  child: Container(
+                    padding:
+                        layered.padding(Directionality.of(context)) ??
+                        const EdgeInsets.symmetric(
+                          horizontal: ApplianceSpacing.small + 2,
+                          vertical: ApplianceSpacing.tight + 2,
+                        ),
+                    decoration: _tooltipGlass(
+                      c,
+                      layered.backgroundColor ?? c.display,
+                      theme.radiusSmallKey - 2,
+                      applianceOuterCorners(
+                        theme,
+                        layered,
+                        theme.radiusSmallKey - 2,
+                        Directionality.of(context),
+                      ),
+                      side: layered.side,
+                      shadows: layered.shadows,
+                    ),
+                    child: applianceWindowFigures(
+                      theme,
+                      Text(
+                        message,
+                        style: layered.text(
+                          theme.textTheme.secondary.copyWith(
+                            color: layered.foregroundColor ?? c.onDisplay,
+                          ),
                         ),
                       ),
                     ),
@@ -465,6 +472,7 @@ class ApplianceMenu extends StatelessWidget {
       stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
           .stiffness,
     ),
+    closeMotion: applianceListCloses(ApplianceTheme.of(context).motion),
     arrowKeyNavigation: true,
     semanticLabel: semanticLabel,
     placement: const RawPopoverPlacement(
@@ -523,6 +531,7 @@ class ApplianceContextMenu extends StatelessWidget {
       stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
           .stiffness,
     ),
+    closeMotion: applianceListCloses(ApplianceTheme.of(context).motion),
     menuChildren: entries,
     semanticLabel: semanticLabel,
     itemBuilder: (context, entry, level, states) =>
@@ -842,6 +851,7 @@ class ApplianceTour extends StatelessWidget {
         dampingRatio: applianceSpringOf(theme.motion.lid).dampingRatio,
         stiffness: applianceSpringOf(theme.motion.lid).stiffness,
       ),
+      closeMotion: applianceListCloses(theme.motion),
       barrierBuilder: (context, hole, radius) =>
           RawTourBarrier(hole: hole, radius: radius, color: c.scrim),
       cardBuilder: (context, tour) => ApplianceMenuReveal(

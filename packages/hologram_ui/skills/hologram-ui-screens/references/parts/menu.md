@@ -33,10 +33,11 @@ A menu is a list of commands or choices that opens from a button.
 - `Widget? labelWidget`: Shown in place of `label`; null shows `label`.
 - `Widget? leading`: Shown before the label, such as an icon; null for none.
 - `String? accessKey`: The letter that chooses it at once while its menu is open, such as "N" for New.
+- `bool isRadio = false`: Whether it is one of several of which one is `checked`, such as the way a list is sorted.
 
 Has to be true: `accessKey == null || accessKey.length == 1`.
 
-`RawMenuEntry.divider(…)`: A line between items. Without `label`, `onPressed`, `children`, `shortcut`, `checked`, `data`, `isDestructiveAction`, `labelWidget`, `leading`, `accessKey`.
+`RawMenuEntry.divider(…)`: A line between items. Without `label`, `onPressed`, `children`, `shortcut`, `checked`, `data`, `isDestructiveAction`, `labelWidget`, `leading`, `accessKey`, `isRadio`.
 
 `RawOverlayAnchor(…)`: What `RawPopover.anchorBuilder` gets to open and close the popover.
 

@@ -22,8 +22,8 @@ typedef _Option = ({
 final _options = <_Option>[
   (id: 'default', apply: (t) => t),
   (
-    id: 'flavor_windows',
-    apply: (t) => t.copyWith(flavor: Fluent2Flavor.windows),
+    id: 'device_windows',
+    apply: (t) => t.copyWith(device: Fluent2Device.windows),
   ),
   (
     id: 'brand_green',

@@ -145,7 +145,7 @@ class _GlassTimelineState extends State<GlassTimeline>
     final entries = widget.entries,
         scaler = MediaQuery.textScalerOf(context),
         sizes = Sizes.of(context),
-        apart = GlassSizes.isDesktopOf(context) ? 10.0 : 12.0;
+        apart = macSizesAt(context) ? 10.0 : 12.0;
     return TonesChange(
       brightness: widget.brightness,
       builder: (context, dark, strong) {

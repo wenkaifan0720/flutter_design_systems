@@ -756,8 +756,8 @@ class RawTextField extends StatefulWidget {
   /// has the focus.
   final bool? cursorOpacityAnimates;
 
-  /// Moves the caret; null is two device pixels to the left on iOS and macOS,
-  /// and nothing elsewhere.
+  /// Moves the caret; null is two device pixels to the left on iOS and macOS, at
+  /// most one logical pixel, and nothing elsewhere.
   final Offset? cursorOffset;
 
   /// The colour of the caret; null uses [DefaultSelectionStyle.cursorColor], or
@@ -1433,9 +1433,11 @@ class _RawTextFieldSelectionGestureDetectorBuilder
   }
 }
 
-// The caret's shift on iOS and macOS, in physical pixels, as Material's
-// iOSHorizontalOffset.
-const int _iOSHorizontalOffset = -2;
+// The caret's shift on iOS and macOS: two physical pixels to the left, as
+// Material's iOSHorizontalOffset. Where a pixel is as large as a logical one,
+// those two would put it on the last letter.
+Offset _appleCursorOffset(BuildContext context) =>
+    Offset(-2 / math.max(2, MediaQuery.devicePixelRatioOf(context)), 0);
 
 // The caret's colour while the field has no focus, as Material's
 // (CupertinoColors.inactiveGray).
@@ -1660,10 +1662,30 @@ class _RawTextFieldState extends State<RawTextField>
     close: () => _editableText?.hideToolbar(false),
   );
 
+  // Control Y does again what was undone on Windows and Linux. Flutter has only
+  // Control Shift Z for it there. A browser does both by itself.
+  static const SingleActivator _redo = SingleActivator(
+    LogicalKeyboardKey.keyY,
+    control: true,
+  );
+
+  bool _redoes(KeyEvent event) =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.windows ||
+          defaultTargetPlatform == TargetPlatform.linux) &&
+      _redo.accepts(event, HardwareKeyboard.instance);
+
   // The Menu key, or Shift with F10, opens the menu, whose keys come before the
   // field's own. Apple's systems have no such key.
-  KeyEventResult _onMenuKey(FocusNode node, KeyEvent event) {
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (_menuKeys.isOpen) return _menuKeys.onKeyEvent(event);
+    if (_redoes(event)) {
+      Actions.maybeInvoke(
+        FocusManager.instance.primaryFocus?.context ?? context,
+        const RedoTextIntent(SelectionChangedCause.keyboard),
+      );
+      return KeyEventResult.handled;
+    }
     final apple =
         defaultTargetPlatform == TargetPlatform.macOS ||
         defaultTargetPlatform == TargetPlatform.iOS;
@@ -2182,20 +2204,14 @@ class _RawTextFieldState extends State<RawTextField>
         paintCursorAboveText = true;
         cursorOpacityAnimates ??= RawCaretFade.iOS;
         cursorRadius ??= const Radius.circular(2.0);
-        cursorOffset ??= Offset(
-          _iOSHorizontalOffset / MediaQuery.devicePixelRatioOf(context),
-          0,
-        );
+        cursorOffset ??= _appleCursorOffset(context);
         autocorrectionTextRectColor = selectionColor;
       case TargetPlatform.macOS:
         forcePressEnabled = false;
         paintCursorAboveText = true;
         cursorOpacityAnimates ??= false;
         cursorRadius ??= const Radius.circular(2.0);
-        cursorOffset ??= Offset(
-          _iOSHorizontalOffset / MediaQuery.devicePixelRatioOf(context),
-          0,
-        );
+        cursorOffset ??= _appleCursorOffset(context);
         followScreenReaderFocus();
       case TargetPlatform.android:
       case TargetPlatform.fuchsia:
@@ -2217,7 +2233,7 @@ class _RawTextFieldState extends State<RawTextField>
         canRequestFocus: false,
         skipTraversal: true,
         includeSemantics: false,
-        onKeyEvent: _onMenuKey,
+        onKeyEvent: _onKey,
         child: editable,
       ),
     );

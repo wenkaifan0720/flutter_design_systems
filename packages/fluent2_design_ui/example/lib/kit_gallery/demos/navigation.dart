@@ -12,6 +12,10 @@ Widget kitNavigationDemo(Brightness brightness) => kitScreen(
   title: 'Rail, pages, steps & commands',
   sections: [
     kitSection('The app\'s shell', children: [kitSpecimenAppShell()]),
+    kitSection(
+      'The window\'s title bar',
+      children: [kitSpecimenTitleBar(), kitSpecimenTitleBar(search: true)],
+    ),
     kitSection('Navigation rail', children: [kitSpecimenNavigationRail()]),
     kitSection(
       'Nav pane beside the page',
@@ -50,6 +54,31 @@ Widget kitSpecimenAppShell() {
           body: const SizedBox(height: 120),
         ),
       ),
+    ),
+  );
+}
+
+/// The title bar of a window on Windows: with a name alone, or with [search]
+/// and the account, for which a phone is too narrow.
+Widget kitSpecimenTitleBar({bool search = false}) {
+  var maximized = false;
+  return StatefulBuilder(
+    builder: (context, set) => LayoutBuilder(
+      builder: (context, box) {
+        final more = search && box.maxWidth >= 480;
+        return Fluent2TitleBar(
+          icon: const Fluent2Icon(Fluent2Icons.mail),
+          title: const Text('Northwind'),
+          onBack: search ? () {} : null,
+          content: more ? Fluent2SearchBox(onChanged: (_) {}) : null,
+          actions: [if (more) const Fluent2Avatar(name: 'Ada Lovelace')],
+          onMove: () {},
+          onMinimize: () {},
+          onMaximize: () => set(() => maximized = !maximized),
+          maximized: maximized,
+          onClose: () {},
+        );
+      },
     ),
   );
 }

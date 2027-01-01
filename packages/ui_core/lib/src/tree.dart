@@ -1,14 +1,25 @@
 /// A tree of nodes that open and close, such as folders and files.
 library;
 
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'drag_area.dart';
+import 'haptics.dart';
+import 'internal/drag_page.dart';
+import 'internal/dragging.dart';
 import 'internal/key_owner.dart';
 import 'localizations.dart';
+import 'motion.dart';
 import 'pressable.dart';
 import 'type_to_find.dart';
+import 'web_semantics_actions.dart';
 
 /// Holds the nodes of a [RawTree], and which are open and selected. You create
 /// it and dispose it.
@@ -176,6 +187,56 @@ class RawTreeRow<T extends Object> {
   final int siblingCount;
 }
 
+/// A node that the user puts in another place of a [RawTree].
+///
+/// Take the node out of the children of [fromParent] at [fromIndex], put it into
+/// those of [parent] at [index], and call [RawTreeController.refresh].
+///
+/// {@category Data display}
+@immutable
+class RawTreeMove<T extends Object> {
+  /// A move of [node].
+  const RawTreeMove({
+    required this.node,
+    required this.fromParent,
+    required this.fromIndex,
+    required this.parent,
+    required this.index,
+  });
+
+  /// The node that is moved, with everything under it.
+  final T node;
+
+  /// The parent it has; null at the top.
+  final T? fromParent;
+
+  /// Its place among the children of [fromParent], from 0.
+  final int fromIndex;
+
+  /// The parent it gets; null at the top.
+  final T? parent;
+
+  /// Its place among the children of [parent], from 0, counted without the node
+  /// itself.
+  final int index;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RawTreeMove<T> &&
+      other.node == node &&
+      other.fromParent == fromParent &&
+      other.fromIndex == fromIndex &&
+      other.parent == parent &&
+      other.index == index;
+
+  @override
+  int get hashCode => Object.hash(node, fromParent, fromIndex, parent, index);
+
+  @override
+  String toString() =>
+      'RawTreeMove($node, $fromParent $fromIndex → $parent $index)';
+}
+
 /// What [RawTree.rowBuilder] gets to draw a row.
 ///
 /// {@category Data display}
@@ -189,6 +250,7 @@ class RawTreeItem<T extends Object> {
     required this.selected,
     required this.states,
     required this.toggle,
+    this.isTarget = false,
   });
 
   /// The node and its place in the tree.
@@ -203,11 +265,16 @@ class RawTreeItem<T extends Object> {
   /// Whether it is selected.
   final bool selected;
 
-  /// The row's states; [WidgetState.focused] while the keyboard is on it.
+  /// The row's states; [WidgetState.focused] while the keyboard is on it, and
+  /// [WidgetState.dragged] in its place while the node is moved.
   final Set<WidgetState> states;
 
   /// Opens or closes it, for a press on the arrow.
   final VoidCallback toggle;
+
+  /// Whether the node that is moved goes into this one. Show it as on a folder
+  /// that something is held over.
+  final bool isTarget;
 }
 
 /// A tree of the nodes in [controller]. A press on a row selects it; it also
@@ -237,10 +304,17 @@ class RawTree<T extends Object> extends StatefulWidget {
     required this.rowBuilder,
     required this.labelOf,
     this.onActivate,
+    this.onMove,
+    this.canMove,
+    this.lineBuilder,
+    this.feedbackBuilder,
     this.levelHint,
     this.semanticLabel,
     this.mouseCursor,
-  });
+  }) : assert(
+         onMove == null || lineBuilder != null,
+         'Show where a node goes between two rows: set lineBuilder.',
+       );
 
   /// Holds the nodes, and which are open and selected. You create it and
   /// dispose it.
@@ -259,6 +333,39 @@ class RawTree<T extends Object> extends StatefulWidget {
   /// Called when a node without children is pressed, such as to open a file,
   /// and for Enter on any node. Null makes Enter open and close.
   final ValueChanged<T>? onActivate;
+
+  /// Called when a node is put in another place; null disables moving. A mouse
+  /// drags it, and a finger that holds it first. Alt+Enter, on a Mac Option+Return,
+  /// takes it with the keyboard; the arrow keys move it, Enter puts it down and
+  /// Escape puts it back. A closed node opens as something rests on it.
+  ///
+  /// The selected nodes go together ([RawTreeController.multiSelectionEnabled]).
+  /// It is called once for each, in order and before anything is drawn, so an app
+  /// can undo them as one step. Each place is counted after the move before it.
+  ///
+  /// ```dart
+  /// RawTree<String>(
+  ///   controller: controller,
+  ///   labelOf: (node) => node,
+  ///   rowBuilder: (context, item) => Text(item.row.node),
+  ///   lineBuilder: (context, depth) => const SizedBox(height: 2),
+  ///   onMove: (move) {},
+  /// )
+  /// ```
+  final ValueChanged<RawTreeMove<T>>? onMove;
+
+  /// Returns whether a node can go to a place, such as into a folder but not into
+  /// a file; null allows every place. A node never goes into itself.
+  final bool Function(RawTreeMove<T> move)? canMove;
+
+  /// Builds the line between two rows where a node would go. Begin it where a row
+  /// of that `depth` begins. Needed with [onMove].
+  final Widget Function(BuildContext context, int depth)? lineBuilder;
+
+  /// Builds what goes along under the pointer as a node is moved, at most as large
+  /// as its row: give it a background, as it lies over other rows. Null shows the
+  /// row itself.
+  final Widget Function(BuildContext context, RawDrag<T> drag)? feedbackBuilder;
 
   /// What a screen reader hears about the place of a row; null uses
   /// [RawWidgetsLocalizations.treeLevelHint].
@@ -290,6 +397,21 @@ class RawTree<T extends Object> extends StatefulWidget {
       ..add(ObjectFlagProperty<String Function(T node)>.has('labelOf', labelOf))
       ..add(ObjectFlagProperty<ValueChanged<T>>.has('onActivate', onActivate))
       ..add(
+        ObjectFlagProperty<ValueChanged<RawTreeMove<T>>>.has('onMove', onMove),
+      )
+      ..add(
+        ObjectFlagProperty<bool Function(RawTreeMove<T> move)>.has(
+          'canMove',
+          canMove,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<
+          Widget Function(BuildContext context, int depth)
+        >.has('lineBuilder', lineBuilder),
+      )
+      ..add(ObjectFlagProperty.has('feedbackBuilder', feedbackBuilder))
+      ..add(
         ObjectFlagProperty<
           String Function(int level, int position, int count)
         >.has('levelHint', levelHint),
@@ -298,8 +420,114 @@ class RawTree<T extends Object> extends StatefulWidget {
   }
 }
 
-class _RawTreeState<T extends Object> extends State<RawTree<T>> {
+// Where the nodes that are moved would go.
+@immutable
+class _Place<T extends Object> {
+  const _Place(this.parent, {this.before, this.isInto = false});
+
+  // The node they go under; null at the top.
+  final T? parent;
+
+  // The child of it they go before; null behind the last.
+  final T? before;
+
+  // Over the parent itself, so that no line shows the place.
+  final bool isInto;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _Place<T> &&
+      other.parent == parent &&
+      other.before == before &&
+      other.isInto == isInto;
+
+  @override
+  int get hashCode => Object.hash(parent, before, isInto);
+}
+
+// How a row shows the place.
+enum _Shows { lineAbove, lineBelow, target }
+
+// The nodes that are moved.
+class _HeldNodes<T extends Object> extends DraggedThing implements NearSpot {
+  _HeldNodes(
+    this.tree,
+    this.page,
+    this.node,
+    this.items, {
+    required this.face,
+    required super.byKeys,
+  });
+
+  final _RawTreeState<T> tree;
+  final DragPage page;
+
+  @override
+  Object get taken => node;
+
+  // The one that was taken; [items] go along with it.
+  final T node;
+  final WidgetBuilder face;
+
+  @override
+  final List<T> items;
+
+  // The parent it was put under.
+  T? put;
+
+  @override
+  RawMotion get motion => dragGoesBack;
+
+  @override
+  RenderBox? get home => tree._rows[node]?.box;
+
+  @override
+  Widget build(BuildContext context, Animation<double> lift) => face(context);
+
+  @override
+  DragSpot? spotNear(Offset at) => tree._isBelow(at) ? tree : null;
+
+  @override
+  void changed() {
+    for (final item in {node, ...items}) {
+      tree._rows[item]?.changed();
+    }
+  }
+
+  @override
+  void putBack() => page.end(this);
+
+  @override
+  void released() => page.end(this);
+
+  @override
+  bool settle({required bool putBack}) {
+    if (!tree.mounted) return false;
+    final words = RawWidgetsLocalizations.of(tree.context);
+    page.dragging.say(switch (page.placedAt) {
+      final place? when !putBack => [
+        words.boardPutDownLabel,
+        place,
+      ].join(words.listSeparator),
+      _ => words.boardPutBackLabel,
+    });
+    final home = this.home;
+    // It went into a closed node, and the focus with it.
+    if (home == null && byKeys) tree._focusFolder(put);
+    return home != null;
+  }
+
+  @override
+  void reveal() {
+    if (byKeys) home?.showOnScreen();
+  }
+}
+
+class _RawTreeState<T extends Object> extends State<RawTree<T>>
+    with TickerProviderStateMixin
+    implements DragSpot {
   final Map<T, FocusNode> _nodes = {};
+  final Map<T, _TreeRowState<T>> _rows = {};
   final RawTypedLetters _letters = RawTypedLetters();
   T? _current;
 
@@ -310,17 +538,31 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _findPage();
+  }
+
+  @override
   void didUpdateWidget(RawTree<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller.removeListener(_changed);
       widget.controller.addListener(_changed);
+      _letGoOfLost();
     }
+    if ((oldWidget.onMove == null) != (widget.onMove == null)) _findPage();
   }
 
   @override
   void dispose() {
     widget.controller.removeListener(_changed);
+    _rest?.cancel();
+    _closes?.cancel();
+    _page
+      ?..removeListener(_carried)
+      ..removeSpot(this);
+    _own?.dispose();
     _letters.dispose();
     for (final n in _nodes.values) {
       n.dispose();
@@ -328,10 +570,17 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>> {
     super.dispose();
   }
 
-  void _changed() => setState(() {});
+  void _changed() {
+    setState(() {});
+    _letGoOfLost();
+  }
 
-  FocusNode _node(T node) =>
-      _nodes.putIfAbsent(node, () => FocusNode(debugLabel: 'RawTree row'));
+  FocusNode _node(T node) => _nodes.putIfAbsent(
+    node,
+    () =>
+        FocusNode(debugLabel: 'RawTree row')
+          ..addListener(() => _focusChanged(node)),
+  );
 
   void _focus(T node) {
     setState(() => _current = node);
@@ -375,6 +624,13 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>> {
   KeyEventResult _key(RawTreeRow<T> row, int index, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
+    }
+    if (_heldByKeys case final held? when held.node == row.node) {
+      return _page!.key(held, event);
+    }
+    if (takesWithAltEnter(event) && widget.onMove != null && !isTextFocused) {
+      _pickUp(row.node);
+      return KeyEventResult.handled;
     }
     // A text field in a row (a file's new name) keeps its keys.
     final deep = _deep;
@@ -445,11 +701,607 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>> {
     return KeyEventResult.handled;
   }
 
+  // -- Moving nodes ------------------------------------------------------
+
+  // What carries the nodes: the page round the tree, else its own.
+  DragPage? _page, _own;
+
+  // Where the held nodes would go, and the row that shows it.
+  _Place<T>? _place;
+  (T, _Shows, int)? _shown;
+  // What the pointer was over as the place was looked for last: the row, and the
+  // quarter of it.
+  (List<RawTreeRow<T>>, int, int)? _over;
+  // Opens the node that something rests on.
+  Timer? _rest;
+
+  // The rows as they were built last.
+  List<RawTreeRow<T>> _built = const [];
+
+  // The nodes that were open as something was taken, and what closes the others
+  // again once it has gone on.
+  Set<T>? _wasOpen;
+  Timer? _closes;
+  Set<T> _left = {};
+
+  void _findPage() {
+    final page =
+        DragPageScope.maybeOf(context) ??
+        (widget.onMove == null ? null : _own ??= DragPage(this, vsync: this));
+    _own?.dragging.letGoIfHidden();
+    if (identical(page, _page)) return;
+    _page
+      ?..removeListener(_carried)
+      ..removeSpot(this);
+    _page = page
+      ?..addListener(_carried)
+      ..spots.add(this);
+  }
+
+  _HeldNodes<T>? get _held => switch (_page?.dragging.held) {
+    final _HeldNodes<T> held when identical(held.tree, this) => held,
+    _ => null,
+  };
+
+  _HeldNodes<T>? get _heldByKeys => switch (_held) {
+    final held? when held.byKeys && !held.landing => held,
+    _ => null,
+  };
+
+  // The rows by their nodes.
+  List<RawTreeRow<T>>? _mapped;
+  Map<T, RawTreeRow<T>> _byNode = {};
+  RawTreeRow<T>? _rowOf(T? node) {
+    final rows = widget.controller.rows;
+    if (!identical(rows, _mapped)) {
+      _mapped = rows;
+      _byNode = {for (final row in rows) row.node: row};
+    }
+    return _byNode[node];
+  }
+
+  List<T> _childrenOf(T? parent) => parent == null
+      ? widget.controller._roots
+      : widget.controller.childrenOf(parent);
+
+  bool _isOpen(T node) =>
+      widget.controller.isExpanded(node) && widget.controller.hasChildren(node);
+
+  // Whether [node] is [round] or lies under it.
+  bool _isWithin(T? node, T round) {
+    for (var at = node; at != null; at = _rowOf(at)?.parent) {
+      if (at == round) return true;
+    }
+    return false;
+  }
+
+  // The children of [parent] that stay where they are, from the one at [from].
+  T? _firstChild(_HeldNodes<T> held, T? parent, {int from = 0}) =>
+      _childrenOf(parent)
+          .skip(from)
+          .where((child) => !held.items.contains(child))
+          .firstOrNull;
+
+  // The nodes that go with [node]: what is selected, without what lies under
+  // another of them.
+  List<T> _takenWith(T node) {
+    final c = widget.controller;
+    final together = {
+      if (c.multiSelectionEnabled && c.isSelected(node))
+        ...c._selected
+      else
+        ..._page!.takenWith<T>(node),
+    };
+    final taken = <T>[];
+    int? under;
+    for (final row in c.rows) {
+      if (under != null && row.depth > under) continue;
+      under = null;
+      if (!together.contains(row.node)) continue;
+      under = row.depth;
+      taken.add(row.node);
+    }
+    return List.unmodifiable(taken);
+  }
+
+  _HeldNodes<T> _take(T node, {required bool byKeys}) {
+    final page = _page!, build = widget.rowBuilder;
+    final item = _itemOf(_rowOf(node)!, const {}), items = _takenWith(node);
+    final feedback = widget.feedbackBuilder;
+    final themes = InheritedTheme.capture(
+      from: context,
+      to: page.state.context,
+    );
+    return _HeldNodes(
+      this,
+      page,
+      node,
+      items,
+      byKeys: byKeys,
+      face: (context) => themes.wrap(
+        feedback == null
+            ? Builder(builder: (context) => build(context, item))
+            : HeldWhere(
+                page: page,
+                child: Builder(
+                  builder: (context) =>
+                      feedback(context, RawDrag(taken: node, items: items)),
+                ),
+              ),
+      ),
+    );
+  }
+
+  RawTreeItem<T> _itemOf(RawTreeRow<T> row, Set<WidgetState> states) {
+    final c = widget.controller, node = row.node;
+    return RawTreeItem(
+      row: row,
+      hasChildren: c.hasChildren(node),
+      expanded: c.isExpanded(node),
+      selected: c.isSelected(node),
+      states: states,
+      toggle: () => _toggle(node),
+      isTarget: switch (_shown) {
+        (final target, _Shows.target, _) => target == node,
+        _ => false,
+      },
+    );
+  }
+
+  void _pointerDown(T node, PointerDownEvent event) {
+    final page = _page;
+    if (page == null ||
+        widget.onMove == null ||
+        event.buttons != kPrimaryButton ||
+        page.dragging.held != null) {
+      return;
+    }
+    page.dragging.pointerDown(
+      event,
+      key: node,
+      rest: kLongPressTimeout,
+      take: (position) {
+        final box = _rows[node]?.box;
+        if (!mounted || box == null || _rowOf(node) == null) return null;
+        if (page.dragging.held != null) return null;
+        return page.takeAt(
+          _take(node, byKeys: false)..size = box.size,
+          corner: box.localToGlobal(Offset.zero),
+          pointer: position,
+        );
+      },
+    );
+  }
+
+  void _pickUp(T node) {
+    final page = _page, row = _rowOf(node);
+    if (page == null || row == null || page.dragging.held != null) return;
+    _node(node).requestFocus();
+    final held = _take(node, byKeys: true);
+    // It starts where it is.
+    _place = _placeAfter(held, row);
+    _mark();
+    page.take(held, label: widget.labelOf(node), at: this);
+  }
+
+  // The focus left a node that the keyboard holds: it is put down.
+  void _focusChanged(T node) {
+    bool isLeft() =>
+        _heldByKeys?.node == node && !(_nodes[node]?.hasFocus ?? true);
+    if (!isLeft()) return;
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (mounted && isLeft()) _page!.dragging.put(_held!, commit: true);
+      })
+      ..ensureVisualUpdate();
+  }
+
+  void _focusFolder(T? folder) {
+    for (var at = folder; at != null; at = null) {
+      if (_rowOf(at) != null) _focus(at);
+    }
+  }
+
+  // The app took away what is held: nothing is held any more.
+  void _letGoOfLost() {
+    final held = _held;
+    if (held == null || held.landing) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !identical(held, _held) || held.landing) return;
+      if (held.items.every((node) => _rowOf(node) != null)) return;
+      _page!.dragging.letGo();
+      held.changed();
+    });
+  }
+
+  // The moves that bring [nodes] to [to], each counted after those before it.
+  // One that is there already isn't moved.
+  List<RawTreeMove<T>> _movesTo(List<T> nodes, _Place<T> to) {
+    final lists = <T?, List<T>>{};
+    List<T> of(T? parent) => lists[parent] ??= [..._childrenOf(parent)];
+    final moves = <RawTreeMove<T>>[];
+    for (final node in nodes) {
+      final parent = _rowOf(node)?.parent;
+      final from = of(parent), into = of(to.parent);
+      final at = from.indexOf(node);
+      if (at < 0) continue;
+      from.removeAt(at);
+      final before = to.before;
+      final index = before == null ? into.length : into.indexOf(before);
+      if (index < 0) return const [];
+      into.insert(index, node);
+      if (parent == to.parent && at == index) continue;
+      moves.add(
+        RawTreeMove(
+          node: node,
+          fromParent: parent,
+          fromIndex: at,
+          parent: to.parent,
+          index: index,
+        ),
+      );
+    }
+    return moves;
+  }
+
+  _Place<T>? _firstAllowed(_HeldNodes<T> held, Iterable<_Place<T>> places) {
+    final can = widget.canMove;
+    for (final place in places) {
+      if (can == null || _movesTo(held.items, place).every(can)) return place;
+    }
+    return null;
+  }
+
+  // Behind [row], beside it.
+  _Place<T> _placeAfter(_HeldNodes<T> held, RawTreeRow<T> row) => _Place(
+    row.parent,
+    before: _firstChild(held, row.parent, from: row.position + 1),
+  );
+
+  // The row at [at] on the screen, as built last, and how far down in it from 0
+  // to 1: below 0 above the first row, above 1 below the last.
+  (int, double)? _rowAt(Offset at) {
+    final tree = context.findRenderObject();
+    if (tree is! RenderBox || !tree.hasSize) return null;
+    final y = tree.globalToLocal(at).dy;
+    var low = 0, high = _built.length - 1;
+    while (low <= high) {
+      final middle = (low + high) ~/ 2;
+      final box = _rows[_built[middle].node]?.box;
+      if (box == null) return null;
+      final top = box.localToGlobal(Offset.zero, ancestor: tree).dy;
+      if (y < top) {
+        high = middle - 1;
+      } else if (y >= top + box.size.height) {
+        low = middle + 1;
+      } else {
+        return (middle, (y - top) / math.max(1, box.size.height));
+      }
+    }
+    if (_built.isEmpty) return null;
+    return low >= _built.length ? (_built.length - 1, 2) : (low, -1);
+  }
+
+  // Below the last row, in what scrolls the tree.
+  bool _isBelow(Offset at) {
+    if (!mounted) return false;
+    final tree = context.findRenderObject(),
+        list = context
+            .findAncestorStateOfType<ScrollableState>()
+            ?.context
+            .findRenderObject();
+    return tree is RenderBox &&
+        list is RenderBox &&
+        tree.globalToLocal(at).dy >= tree.size.height &&
+        list.size.contains(list.globalToLocal(at));
+  }
+
+  // The places that a pointer on [row] may mean, the likeliest first. In the upper
+  // quarter of a row that is before it, in the lower one behind it, and between
+  // them in it. Where none of these is allowed, as in folders that sort what is in
+  // them, it is the node that the row is in.
+  List<_Place<T>> _placesOn(
+    _HeldNodes<T> held,
+    RawTreeRow<T> row,
+    int quarter,
+  ) {
+    final node = row.node;
+    final before = _Place<T>(row.parent, before: node),
+        into = _Place<T>(node, isInto: true),
+        after = _isOpen(node)
+            ? _Place<T>(node, before: _firstChild(held, node))
+            : _placeAfter(held, row);
+    return [
+      ...switch (quarter) {
+        0 => [before, into, after],
+        1 => [into, before, after],
+        2 => [into, after, before],
+        _ => [after, into, before],
+      },
+      if (row.parent case final parent?) _Place(parent, isInto: true),
+    ];
+  }
+
+  @override
+  bool takes(DraggedThing thing) =>
+      widget.onMove != null &&
+      thing is _HeldNodes<T> &&
+      identical(thing.tree, this);
+
+  @override
+  void aim(DraggedThing thing, double seconds) {
+    final held = thing as _HeldNodes<T>;
+    final found = _rowAt(held.pointer);
+    if (found == null) return _goTo(held, null);
+    final (index, down) = found;
+    final quarter = down > 1 ? 4 : (down * 4).floor().clamp(0, 3);
+    final over = (_built, index, quarter);
+    if (over == _over) return;
+    _over = over;
+    final row = _built[index];
+    _goTo(
+      held,
+      quarter == 4
+          ? _firstAllowed(held, [_Place<T>(null)])
+          : held.items.any((item) => _isWithin(row.node, item))
+          ? null
+          : _firstAllowed(held, _placesOn(held, row, quarter)),
+    );
+  }
+
+  void _goTo(_HeldNodes<T> held, _Place<T>? to) {
+    if (to == _place) return;
+    _place = to;
+    _mark();
+    _rest?.cancel();
+    if (held.byKeys) return;
+    RawHaptics.of(context).selectionChanged?.call();
+    final folder = to != null && to.isInto ? to.parent : null;
+    if (folder == null || _isOpen(folder)) return;
+    _rest = Timer(dragOpensAfter, () {
+      if (!mounted || _place != to) return;
+      widget.controller.expand(folder);
+      _page?.dragging.follow();
+    });
+  }
+
+  // Shows the place, and no longer the one before.
+  void _mark() {
+    final before = _shown, now = _shown = _showing();
+    if (before == now) return;
+    for (final node in {before?.$1, now?.$1}) {
+      _rows[node]?.changed();
+    }
+  }
+
+  // The row that shows the place, how, and how deep a line begins.
+  (T, _Shows, int)? _showing() {
+    final place = _place;
+    if (place == null) return null;
+    final rows = widget.controller.rows, parent = _rowOf(place.parent);
+    if (place.parent != null && parent == null) return null;
+    if (place.isInto) return (parent!.node, _Shows.target, 0);
+    if (place.before case final before?) {
+      final row = _rowOf(before);
+      return row == null ? null : (before, _Shows.lineAbove, row.depth);
+    }
+    // Behind everything that is in the parent.
+    final depth = parent == null ? 0 : parent.depth + 1;
+    var next = parent == null ? rows.length : rows.indexOf(parent) + 1;
+    while (next < rows.length && rows[next].depth >= depth) {
+      next++;
+    }
+    if (next < rows.length) return (rows[next].node, _Shows.lineAbove, depth);
+    return rows.isEmpty ? null : (rows.last.node, _Shows.lineBelow, depth);
+  }
+
+  @override
+  void leave(DraggedThing thing) {
+    _rest?.cancel();
+    _place = null;
+    _over = null;
+    if (mounted) _mark();
+  }
+
+  @override
+  bool put(DraggedThing thing) {
+    final held = thing as _HeldNodes<T>, place = _place, move = widget.onMove;
+    if (place == null || move == null) return false;
+    held.put = place.parent;
+    _movesTo(held.items, place).forEach(move);
+    return true;
+  }
+
+  // All places there are, from top to bottom.
+  List<_Place<T>> _places(_HeldNodes<T> held) {
+    final places = <_Place<T>>[];
+    void walk(T? parent) {
+      for (final node in _childrenOf(parent)) {
+        if (held.items.contains(node)) continue;
+        places.add(_Place(parent, before: node));
+        _isOpen(node) ? walk(node) : places.add(_Place(node, isInto: true));
+      }
+      places.add(_Place(parent));
+    }
+
+    walk(null);
+    return places;
+  }
+
+  // The place to come to from outside with [step].
+  _Place<T>? _entry(_HeldNodes<T> held, DragStep step) {
+    final places = _places(held);
+    final fromEnd = step == DragStep.up || step == DragStep.last;
+    return _firstAllowed(held, fromEnd ? places.reversed : places);
+  }
+
+  // The next allowed place above or below [place].
+  _Place<T>? _beside(
+    _HeldNodes<T> held,
+    _Place<T> place, {
+    required bool isBelow,
+  }) {
+    final places = _places(held);
+    return _firstAllowed(
+      held,
+      (isBelow ? places : places.reversed)
+          .skipWhile((other) => other != place)
+          .skip(1),
+    );
+  }
+
+  @override
+  void enter(DraggedThing thing, DragStep step) {
+    final held = thing as _HeldNodes<T>;
+    _goTo(held, _entry(held, step));
+  }
+
+  @override
+  bool step(DraggedThing thing, DragStep step) {
+    final held = thing as _HeldNodes<T>, place = _place;
+    if (place == null) return false;
+    final to = switch (step) {
+      DragStep.down || DragStep.next => _beside(held, place, isBelow: true),
+      DragStep.up || DragStep.last => _beside(held, place, isBelow: false),
+      _
+          when (step == DragStep.right) ==
+              (Directionality.of(context) == TextDirection.ltr) =>
+        _into(held, place),
+      _ => _outOf(held, place),
+    };
+    if (to == null) return false;
+    _goTo(held, to);
+    return true;
+  }
+
+  @override
+  String? labelAfter(
+    DraggedThing thing,
+    DragStep step, {
+    required bool enters,
+  }) {
+    final held = thing as _HeldNodes<T>, place = _place;
+    final to = enters
+        ? _entry(held, step)
+        : place == null
+        ? null
+        : _beside(held, place, isBelow: step == DragStep.next);
+    return to == null ? null : _labelOf(to, held);
+  }
+
+  // Opens a closed node and goes into it.
+  _Place<T>? _into(_HeldNodes<T> held, _Place<T> place) {
+    final folder = place.parent;
+    if (!place.isInto || folder == null) return null;
+    if (_isOpen(folder) || !widget.controller.hasChildren(folder)) return null;
+    final to = _firstAllowed(held, [
+      _Place(folder, before: _firstChild(held, folder)),
+    ]);
+    widget.controller.expand(folder);
+    return to ?? place;
+  }
+
+  // Out of the node that the place is in, behind that.
+  _Place<T>? _outOf(_HeldNodes<T> held, _Place<T> place) {
+    final folder = place.isInto ? _rowOf(place.parent)?.parent : place.parent;
+    final row = _rowOf(folder);
+    return row == null ? null : _firstAllowed(held, [_placeAfter(held, row)]);
+  }
+
+  @override
+  String get placeLabel => switch (_place) {
+    final place? => _labelOf(place, _held),
+    null => '',
+  };
+
+  String _labelOf(_Place<T> place, _HeldNodes<T>? held) {
+    final parent = place.parent;
+    if (place.isInto && parent != null) return widget.labelOf(parent);
+    final words = RawWidgetsLocalizations.of(context);
+    final moved = held?.items ?? const [];
+    final others = [
+      for (final child in _childrenOf(parent))
+        if (!moved.contains(child)) child,
+    ];
+    final before = place.before;
+    final at = before == null ? others.length : others.indexOf(before);
+    return [
+      ?parent == null ? widget.semanticLabel : widget.labelOf(parent),
+      words.positionLabel(at + 1, others.length + moved.length),
+    ].join(words.listSeparator);
+  }
+
+  @override
+  Rect? get placeRect => rectInView(_rows[_shown?.$1]?.box);
+
+  @override
+  void reveal() => bringIntoView(_rows[_shown?.$1]?.box);
+
+  @override
+  bool? get hasScrolled => null;
+
+  // Something in the page was taken, goes on or was let go of: a node that opened
+  // for it closes again.
+  void _carried() {
+    final held = _page?.dragging.held;
+    if (held != null && !held.byKeys && !held.landing) {
+      if (_wasOpen != null) return;
+      _wasOpen = {...widget.controller._expanded};
+      _closes = Timer.periodic(dragOpensAfter, (_) => _closeLeft());
+      return;
+    }
+    if (_wasOpen == null) return;
+    final over = _page?.placedAt == null ? null : _nodeUnder(held);
+    _closes?.cancel();
+    _closeAll([
+      for (final node in _opened)
+        if (!_isWithin(over, node)) node,
+    ]);
+    _wasOpen = null;
+    _left = {};
+  }
+
+  Set<T> get _opened =>
+      widget.controller._expanded.difference(_wasOpen ?? const {});
+
+  T? _nodeUnder(DraggedThing? held) {
+    final tree = context.findRenderObject();
+    if (held == null || tree is! RenderBox || !tree.hasSize) return null;
+    if (!tree.size.contains(tree.globalToLocal(held.pointer))) return null;
+    final row = _rowAt(held.pointer);
+    return row == null ? null : _built[row.$1].node;
+  }
+
+  // Closes what was opened and then left, a while after that.
+  void _closeLeft() {
+    if (!mounted || _opened.isEmpty) return;
+    final over = _nodeUnder(_page?.dragging.held);
+    final left = {
+      for (final node in _opened)
+        if (!_isWithin(over, node)) node,
+    };
+    _closeAll(left.intersection(_left));
+    _left = left;
+  }
+
+  void _closeAll(Iterable<T> nodes) {
+    if (nodes.isEmpty || !mounted) return;
+    nodes.toList().forEach(widget.controller.collapse);
+    _page?.dragging.follow();
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = widget.controller;
-    final rows = c.rows;
+    final rows = _built = c.rows;
     final shown = {for (final r in rows) r.node};
+    // The app may have taken away where it would go.
+    if (_place case final place?
+        when place.parent != null && !shown.contains(place.parent) ||
+            place.before != null && !shown.contains(place.before)) {
+      _place = null;
+    }
+    _shown = _showing();
     final hidden = [
       for (final e in _nodes.entries)
         if (!shown.contains(e.key)) e,
@@ -473,43 +1325,23 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>> {
         : rows
               .firstWhere((r) => c.isSelected(r.node), orElse: () => rows.first)
               .node;
-    final children = <Widget>[];
-    for (var i = 0; i < rows.length; i++) {
-      final row = rows[i];
-      final node = row.node;
-      final focus = _node(node)..skipTraversal = node != stop;
-      final parentCount = row.siblingCount;
-      final open = c.hasChildren(node) ? c.isExpanded(node) : null;
-      children.add(
-        RawButton(
-          key: ValueKey<Object>(node),
-          focusNode: focus,
-          onPressed: () => _press(row),
-          mouseCursor: widget.mouseCursor,
-          onKeyEvent: (n, event) => _key(row, i, event),
-          selected: c.isSelected(node),
-          semanticSelected: c.isSelected(node),
-          expanded: open,
-          semanticLabel: widget.labelOf(node),
-          semanticHint:
-              (widget.levelHint ??
-              RawWidgetsLocalizations.of(context)
-                  .treeLevelHint)(row.depth + 1, row.position + 1, parentCount),
-          excludeSemantics: true,
-          builder: (context, states, _) => widget.rowBuilder(
-            context,
-            RawTreeItem(
-              row: row,
-              hasChildren: c.hasChildren(node),
-              expanded: c.isExpanded(node),
-              selected: c.isSelected(node),
-              states: states,
-              toggle: () => _toggle(node),
-            ),
-          ),
-        ),
-      );
+    for (final row in rows) {
+      _node(row.node).skipTraversal = row.node != stop;
     }
+    final column = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, row) in rows.indexed)
+          _TreeRow<T>(
+            key: ValueKey<Object>(row.node),
+            tree: this,
+            row: row,
+            index: i,
+          ),
+      ],
+    );
+    final own = identical(_page, _own) ? _own : null;
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -519,10 +1351,139 @@ class _RawTreeState<T extends Object> extends State<RawTree<T>> {
           requestFocusCallback: FocusTraversalGroup.maybeOf(context)
               ?.requestFocusCallback,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: children,
+        child: widget.onMove == null
+            ? column
+            : MetaData(
+                metaData: this,
+                behavior: HitTestBehavior.translucent,
+                child: own == null
+                    ? column
+                    : DragPageLayer(page: own, child: column),
+              ),
+      ),
+    );
+  }
+}
+
+// A row of the tree. As nodes are moved only the rows that change are built again.
+class _TreeRow<T extends Object> extends StatefulWidget {
+  const _TreeRow({
+    super.key,
+    required this.tree,
+    required this.row,
+    required this.index,
+  });
+
+  final _RawTreeState<T> tree;
+  final RawTreeRow<T> row;
+  final int index;
+
+  @override
+  State<_TreeRow<T>> createState() => _TreeRowState<T>();
+}
+
+class _TreeRowState<T extends Object> extends State<_TreeRow<T>> {
+  @override
+  void initState() {
+    super.initState();
+    widget.tree._rows[widget.row.node] = this;
+  }
+
+  @override
+  void dispose() {
+    final rows = widget.tree._rows, node = widget.row.node;
+    if (identical(rows[node], this)) rows.remove(node);
+    super.dispose();
+  }
+
+  void changed() {
+    if (mounted) setState(() {});
+  }
+
+  RenderBox? get box => switch (mounted ? context.findRenderObject() : null) {
+    final RenderBox box when box.attached && box.hasSize => box,
+    _ => null,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final tree = widget.tree, row = widget.row, node = row.node;
+    final c = tree.widget.controller, moves = tree.widget.onMove != null;
+    final words = RawWidgetsLocalizations.of(context);
+    final held = tree._held;
+    final isHeld =
+        held != null && (held.node == node || held.items.contains(node));
+    final byKeys = switch (tree._heldByKeys) {
+      final held? when held.node == node => held,
+      _ => null,
+    };
+    final actions = {
+      if (moves && byKeys == null)
+        CustomSemanticsAction(label: words.boardPickUpLabel): () =>
+            tree._pickUp(node),
+    };
+    Widget face(BuildContext context, Set<WidgetState> states) =>
+        tree.widget.rowBuilder(
+          context,
+          tree._itemOf(row, {...states, if (isHeld) WidgetState.dragged}),
+        );
+    final button = RawButton(
+      focusNode: tree._node(node),
+      onPressed: byKeys == null
+          ? () => tree._press(row)
+          : () => tree._page!.dragging.put(byKeys, commit: true),
+      mouseCursor: tree.widget.mouseCursor,
+      onKeyEvent: (_, event) => tree._key(row, widget.index, event),
+      selected: c.isSelected(node),
+      semanticSelected: c.isSelected(node),
+      expanded: c.hasChildren(node) ? c.isExpanded(node) : null,
+      semanticLabel: tree.widget.labelOf(node),
+      semanticHint: [
+        (tree.widget.levelHint ?? words.treeLevelHint)(
+          row.depth + 1,
+          row.position + 1,
+          row.siblingCount,
+        ),
+        if (moves) words.boardItemHint(altEnterLabel(context)),
+      ].join(words.listSeparator),
+      excludeSemantics: !moves,
+      // In the button, so that the actions are its own.
+      builder: (context, states, _) => moves
+          ? HeldSemantics(
+              page: byKeys == null ? null : tree._page,
+              actions: actions,
+              child: ExcludeSemantics(child: face(context, states)),
+            )
+          : face(context, states),
+    );
+    if (!moves) return button;
+    return RawWebSemanticsActions(
+      actions: actions,
+      child: Listener(
+        onPointerDown: (event) => tree._pointerDown(node, event),
+        child: Stack(
+          fit: StackFit.passthrough,
+          clipBehavior: Clip.none,
+          children: [
+            button,
+            if (tree._shown case (final at, final how, final depth)
+                when at == node && how != _Shows.target)
+              Positioned(
+                left: 0,
+                right: 0,
+                top: how == _Shows.lineAbove ? 0 : null,
+                bottom: how == _Shows.lineBelow ? 0 : null,
+                // Half on each of the two rows.
+                child: FractionalTranslation(
+                  translation: Offset(0, how == _Shows.lineAbove ? -.5 : .5),
+                  child: IgnorePointer(
+                    child: ExcludeSemantics(
+                      child: tree.widget.lineBuilder!(context, depth),
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );

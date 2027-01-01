@@ -43,6 +43,8 @@ Has to be true: `!shrinksOnScroll || controller != null`.
 
 ## Its pieces
 
+`GlassDevice`: `mobile`, `desktop`
+
 `GlassKind`: `regular`, `clear`
 
 `GlassMoreTab(…)`: The More tab of a `GlassTabBar` along the bottom, where an app has more places than a phone's bar has room for: five, search counted.
@@ -67,7 +69,7 @@ Has to be true: `!shrinksOnScroll || controller != null`.
 - `required String label`: Its name, which a screen reader says too.
 - `Widget? icon`: Shown above the `label` in a bar along the bottom and on a rail; a strip leaves it out.
 
-Used with it: [`GlassList`](app-and-page.md), [`GlassListRow`](list-row.md), [`GlassListSection`](grouped-list.md), [`GlassRowAccessory`](rows-and-forms.md), [`GlassSizes`](app-and-page.md).
+Used with it: [`GlassDeviceScope`](app-and-page.md), [`GlassList`](app-and-page.md), [`GlassListRow`](list-row.md), [`GlassListSection`](grouped-list.md), [`GlassRowAccessory`](rows-and-forms.md).
 
 ## Switch destinations
 
@@ -145,7 +147,8 @@ class _OpenMoreState extends State<OpenMore> {
 
   // More is for a phone's bar: with a Mac's sizes all the tabs are in it.
   @override
-  Widget build(BuildContext context) => GlassSizes.touch(
+  Widget build(BuildContext context) => GlassDeviceScope(
+    device: GlassDevice.mobile,
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 400),
       child: Column(

@@ -277,29 +277,34 @@ class BrutalTooltip extends StatelessWidget {
           positionDelegate: positionDelegate,
           ignorePointer: true,
           animationStyle: _TipFade.life,
-          tooltipBuilder: (context, animation) => _TipFade(
-            showing: animation,
-            child: ExcludeSemantics(
-              child: ConstrainedBox(
-                constraints: layered.boxOf(const BoxConstraints(maxWidth: 240)),
-                child: ColoredBox(
-                  color: layered.backgroundColor ?? c.foreground,
-                  child: Padding(
-                    padding:
-                        layered.padding(Directionality.of(context)) ??
-                        const EdgeInsets.symmetric(
-                          horizontal: BrutalSpacing.small,
-                          vertical: 6,
-                        ),
-                    child: Text(
-                      message,
-                      style: layered.text(
-                        theme.textTheme.caption.copyWith(
-                          color:
-                              layered.foregroundColor ??
-                              c.onColor(
-                                layered.backgroundColor ?? c.foreground,
-                              ),
+          tooltipBuilder: (context, animation) => RawTooltipContent(
+            animation: animation,
+            child: _TipFade(
+              showing: animation,
+              child: ExcludeSemantics(
+                child: ConstrainedBox(
+                  constraints: layered.boxOf(
+                    const BoxConstraints(maxWidth: 240),
+                  ),
+                  child: ColoredBox(
+                    color: layered.backgroundColor ?? c.foreground,
+                    child: Padding(
+                      padding:
+                          layered.padding(Directionality.of(context)) ??
+                          const EdgeInsets.symmetric(
+                            horizontal: BrutalSpacing.small,
+                            vertical: 6,
+                          ),
+                      child: Text(
+                        message,
+                        style: layered.text(
+                          theme.textTheme.caption.copyWith(
+                            color:
+                                layered.foregroundColor ??
+                                c.onColor(
+                                  layered.backgroundColor ?? c.foreground,
+                                ),
+                          ),
                         ),
                       ),
                     ),

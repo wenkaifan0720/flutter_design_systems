@@ -4,45 +4,127 @@ import 'package:flutter/widgets.dart';
 
 import 'hover.dart' show presentsAsDesktop;
 
-/// How large the parts below it are: as a phone and an iPad have them, for a finger, or as a Mac has them, for a pointer.
+/// The device whose design the parts have: an iPhone's and an iPad's, for a finger, or a Mac's, for a pointer.
 ///
-/// Every part goes by it, its words too. Without one they go by the device the app presents: a Mac's sizes on macOS, Windows and Linux and
-/// in a browser there, the larger ones elsewhere. Put one over an app, or over a part of one, to choose. With a Mac's sizes a menu that a
-/// pointer or a key opens is a Mac's too, its rows 24 high. What a pointer marks elsewhere stays with the device.
+/// Every part goes by it, its words too: how large it is, and on a Mac also which controls, menus and sheets it has. An app gives one to
+/// [GlassApp.device] or [GlassHost.device], a part of it has a [GlassDeviceScope]. Without one it is the device the app presents: a Mac's on
+/// macOS, Windows and Linux and in a browser there, a phone's elsewhere. Between an iPhone's and an iPad's the window decides.
+///
+/// What a pointer marks as it passes stays with the system the app runs on, whatever is chosen here: a shop's touch screen on Windows with
+/// [GlassDevice.mobile] still answers a mouse.
+enum GlassDevice {
+  /// An iPhone's and an iPad's.
+  mobile,
+
+  /// A Mac's.
+  desktop;
+
+  /// The device of the parts at [context], which is built again when it changes.
+  static GlassDevice of(BuildContext context) =>
+      macSizesAt(context) ? desktop : mobile;
+}
+
+/// Gives the parts of [child] the design of one [device], where that isn't the app's.
 ///
 /// ```dart
-/// GlassSizes.touch(child: GlassApp(home: const Inbox()))
+/// GlassDeviceScope(device: GlassDevice.mobile, child: const OrderPreview())
 /// ```
-class GlassSizes extends InheritedWidget {
-  /// A phone's and an iPad's sizes for [child].
-  const GlassSizes.touch({super.key, required super.child}) : _desktop = false;
+///
+/// It chooses the design and nothing else: on a computer a mouse still marks what it passes. A preview of an iPhone there takes three lines,
+/// the last one where the app sets a device of its own:
+///
+/// ```dart
+/// RawPlatformScope(
+///   platform: TargetPlatform.iOS,
+///   child: MediaQuery(
+///     data: MediaQuery.of(context).copyWith(size: const Size(402, 874)),
+///     child: GlassDeviceScope(device: GlassDevice.mobile, child: const OrderPreview()),
+///   ),
+/// )
+/// ```
+class GlassDeviceScope extends StatelessWidget {
+  /// The design of [device] for [child].
+  const GlassDeviceScope({
+    super.key,
+    required this.device,
+    required this.child,
+  });
 
-  /// A Mac's sizes for [child].
-  const GlassSizes.desktop({super.key, required super.child}) : _desktop = true;
+  /// Whose design the parts have; as without this scope when null.
+  final GlassDevice? device;
 
-  final bool _desktop;
-
-  /// Whether the parts at [context] have a Mac's sizes.
-  static bool isDesktopOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<GlassSizes>()?._desktop ??
-      presentsAsDesktop(context);
+  /// What has those parts.
+  final Widget child;
 
   @override
-  bool updateShouldNotify(GlassSizes old) => old._desktop != _desktop;
+  Widget build(BuildContext context) =>
+      GlassSizes._(device: device ?? GlassSizes._around(context), child: child);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      FlagProperty(
-        'sizes',
-        value: _desktop,
-        ifTrue: 'desktop',
-        ifFalse: 'touch',
-      ),
-    );
+    properties.add(EnumProperty<GlassDevice>('device', device));
   }
 }
+
+/// The name of [GlassDeviceScope] before 1.7.0.
+@Deprecated(
+  'Use GlassDeviceScope, or device: of GlassApp for a whole app. '
+  'Deprecated since 1.7.0, goes in 2.0.0.',
+)
+class GlassSizes extends InheritedTheme {
+  /// The sizes of a phone's and an iPad's parts for [child].
+  @Deprecated(
+    'Use GlassDeviceScope(device: GlassDevice.mobile), or device: of GlassApp for a whole app. '
+    'Deprecated since 1.7.0, goes in 2.0.0.',
+  )
+  const GlassSizes.touch({super.key, required super.child})
+    : _device = GlassDevice.mobile;
+
+  /// A Mac's sizes for [child].
+  @Deprecated(
+    'Use GlassDeviceScope(device: GlassDevice.desktop), or device: of GlassApp for a whole app. '
+    'Deprecated since 1.7.0, goes in 2.0.0.',
+  )
+  const GlassSizes.desktop({super.key, required super.child})
+    : _device = GlassDevice.desktop;
+
+  const GlassSizes._({required GlassDevice? device, required super.child})
+    : _device = device;
+
+  // Null where nobody chose one.
+  final GlassDevice? _device;
+
+  static GlassDevice? _around(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<GlassSizes>()?._device;
+
+  /// Whether the parts at [context] have a Mac's sizes.
+  @Deprecated(
+    'Use GlassDevice.of(context) == GlassDevice.desktop. '
+    'Deprecated since 1.7.0, goes in 2.0.0.',
+  )
+  static bool isDesktopOf(BuildContext context) => macSizesAt(context);
+
+  // So that what Flutter draws in another place of the tree, a field's menu or what is dragged, keeps the device of where it came from.
+  @override
+  Widget wrap(BuildContext context, Widget child) =>
+      GlassSizes._(device: _device, child: child);
+
+  @override
+  bool updateShouldNotify(GlassSizes old) => old._device != _device;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(EnumProperty<GlassDevice>('device', _device));
+  }
+}
+
+/// Whether the parts at [context] are a Mac's: [GlassDevice.of], as a word of its own.
+bool macSizesAt(BuildContext context) => switch (GlassSizes._around(context)) {
+  final device? => device == GlassDevice.desktop,
+  null => presentsAsDesktop(context),
+};
 
 /// Whether a pointer of [kind] is a mouse or a trackpad, not a finger or a pen.
 bool isMouse(PointerDeviceKind kind) =>
@@ -55,7 +137,7 @@ const macLineHeight = 16.13 / 13;
 /// The height of a line of [Sizes.words], for its size: 19 points for 15 and 17 for a Mac's 13. At 1.3 the 19.5 for 15 became 20.
 const wordsLineHeight = 1.29;
 
-/// The numbers the parts take from [GlassSizes]. `doc/provenance.md` says where each comes from.
+/// The numbers the parts take from [GlassDevice]. `doc/provenance.md` says where each comes from.
 class Sizes {
   const Sizes._({
     required this.body,
@@ -161,7 +243,7 @@ class Sizes {
   );
 
   /// Those at [context].
-  static Sizes of(BuildContext context) => !GlassSizes.isDesktopOf(context)
+  static Sizes of(BuildContext context) => !macSizesAt(context)
       ? touch
       : FormRows.of(context)
       ? form

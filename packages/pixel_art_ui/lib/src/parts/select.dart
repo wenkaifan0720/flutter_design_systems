@@ -294,8 +294,7 @@ class PixelMenuWindow extends StatelessWidget {
             : AnimatedBuilder(
                 animation: travel,
                 builder: (context, child) => PixelReveal(
-                  fraction: const PixelSteps(3)
-                      .transform(travel.value.clamp(0.0, 1.0)),
+                  fraction: pixelOpening(3, travel.value),
                   child: child,
                 ),
                 child: child,

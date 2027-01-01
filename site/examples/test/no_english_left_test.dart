@@ -26,9 +26,9 @@ const _flutter = {'material', 'cupertino'};
 /// Still comes with both leading distributions in two text styles.
 const _mixesLeadings = {'liquid_glass'};
 
-/// Words that are the same in German, how a colour's code is written, and the
-/// name of the area with the toasts: that is above the example, in the app's own
-/// language.
+/// Words that are the same in German, the code of a country, how a colour's code
+/// is written, and the name of the area with the toasts: that is above the
+/// example, in the app's own language.
 const _allowed = {
   'Mo',
   'Fr',
@@ -45,6 +45,7 @@ const _allowed = {
   'Minimum',
   'OK',
   'Tabs',
+  'US',
   '#RRGGBB',
   'HEX',
   'Notifications',

@@ -3,7 +3,7 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:ui_core/ui_core.dart'
     show RawButton, RawListSelection, RawListSelectionItem;
 
-/// Photographs in a grid, chosen by a frame that a mouse draws round them.
+/// Photographs in a grid, chosen by a frame that a mouse draws round them or by a finger that goes over them.
 class PhotographsTrial extends StatefulWidget {
   /// Shows them.
   const PhotographsTrial({super.key, required this.brightness});
@@ -18,6 +18,7 @@ class PhotographsTrial extends StatefulWidget {
 class _PhotographsTrialState extends State<PhotographsTrial> {
   static final _shots = List.generate(40, (i) => i);
   Set<int> _chosen = const {};
+  bool _choosing = false;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -25,10 +26,24 @@ class _PhotographsTrialState extends State<PhotographsTrial> {
     children: [
       Padding(
         padding: const EdgeInsets.only(bottom: 12),
-        child: Text(
-          _chosen.isEmpty
-              ? '${_shots.length} photographs'
-              : '${_chosen.length} of ${_shots.length} chosen',
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                _chosen.isEmpty
+                    ? '${_shots.length} photographs'
+                    : '${_chosen.length} of ${_shots.length} chosen',
+              ),
+            ),
+            GlassButton(
+              onPressed: () => setState(() {
+                _choosing = !_choosing;
+                _chosen = const {};
+              }),
+              brightness: widget.brightness,
+              child: Text(_choosing ? 'Done' : 'Select'),
+            ),
+          ],
         ),
       ),
       SizedBox(
@@ -38,6 +53,7 @@ class _PhotographsTrialState extends State<PhotographsTrial> {
           selected: _chosen,
           multiple: true,
           grid: true,
+          editing: _choosing,
           frameBuilder: (context) =>
               GlassSelectionFrame(brightness: widget.brightness),
           onChanged: (now) => setState(() => _chosen = now),
@@ -56,6 +72,7 @@ class _PhotographsTrialState extends State<PhotographsTrial> {
                     focusNode: card.focusNode,
                     onPressed: card.press,
                     selected: card.selected,
+                    semanticSelected: card.selected,
                     semanticLabel: 'Photograph ${shot + 1}',
                     builder: (context, states, _) => GlassFocusRing(
                       shown: states.contains(WidgetState.focused),
@@ -67,23 +84,29 @@ class _PhotographsTrialState extends State<PhotographsTrial> {
                         ),
                         foregroundDecoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(10),
-                          border: card.selected
+                          border: card.selected && !card.editing
                               ? Border.all(
                                   color: const Color(0xFF0A7AFF),
                                   width: 3,
                                 )
                               : null,
                         ),
-                        child: Image.asset(
-                          'assets/${const ['meadow', 'cliffs', 'night'][shot % 3]}.jpg',
-                          fit: BoxFit.none,
-                          scale: 2,
-                          alignment: Alignment(
-                            -1 + (shot * 7 % 11) / 5,
-                            -1 + (shot * 5 % 9) / 4,
-                          ),
-                          gaplessPlayback: true,
-                          excludeFromSemantics: true,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Image.asset(
+                              'assets/${const ['meadow', 'cliffs', 'night'][shot % 3]}.jpg',
+                              fit: BoxFit.none,
+                              scale: 2,
+                              alignment: Alignment(
+                                -1 + (shot * 7 % 11) / 5,
+                                -1 + (shot * 5 % 9) / 4,
+                              ),
+                              gaplessPlayback: true,
+                              excludeFromSemantics: true,
+                            ),
+                            if (card.editing && card.selected) const _Check(),
+                          ],
                         ),
                       ),
                     ),
@@ -94,5 +117,22 @@ class _PhotographsTrialState extends State<PhotographsTrial> {
         ),
       ),
     ],
+  );
+}
+
+// The check in the corner of a photograph that is chosen: a picture of one, the press is the photograph's.
+class _Check extends StatelessWidget {
+  const _Check();
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.bottomEnd,
+    child: IgnorePointer(
+      child: ExcludeFocus(
+        child: ExcludeSemantics(
+          child: GlassCheckCircle(value: true, onChanged: (_) {}),
+        ),
+      ),
+    ),
   );
 }

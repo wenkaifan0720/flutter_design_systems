@@ -6,13 +6,13 @@ import 'package:flutter/widgets.dart';
 import '../icons.dart';
 import '../localizations.dart';
 import '../parts/chosen.dart';
+import '../parts/nav_rows.dart';
 import '../parts/well.dart';
 import '../theme.dart';
 import 'button/button.dart';
 import 'nav_bar.dart';
 import 'nav_pane.dart';
 import 'pressable/pressable.dart';
-import 'tooltip/tooltip.dart';
 
 import 'package:ui_core/ui_core.dart';
 
@@ -70,14 +70,13 @@ class Fluent2NavigationRail extends StatelessWidget {
 
   Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
-    final go = onDestinationSelected;
     // Under a finger a destination spans the rail (48, past the floor's
     // 40) wide; the end stroke is drawn over the rail, not beside its items.
     final touch = Fluent2Layout.padded(context);
     return RawNavigationGroup(
       mode: RawNavigationMode.rail,
       selectedIndex: selectedIndex,
-      count: items.length,
+      count: fluent2Destinations(items).length,
       semanticLabel: semanticLabel,
       child: Container(
         width: 48,
@@ -92,33 +91,15 @@ class Fluent2NavigationRail extends StatelessWidget {
           children: [
             ?header,
             Expanded(
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: touch ? 0 : t.spacing.xs,
-                  ),
-                  child: Column(
-                    spacing: t.spacing.xxs,
-                    children: [
-                      for (final (i, item) in items.indexed)
-                        Fluent2Tooltip(
-                          message: item.label,
-                          position: Fluent2TooltipPosition.after,
-                          child: RawNavigationItem(
-                            index: i,
-                            child: Fluent2NavigationDrawerItem(
-                              key: item.key,
-                              icon: item.icon,
-                              selectedIcon: item.selectedIcon,
-                              label: item.label,
-                              selected: i == selectedIndex,
-                              collapsed: true,
-                              onPressed: go == null ? null : () => go(i),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: touch ? 0 : t.spacing.xs,
+                ),
+                child: Fluent2NavRows(
+                  items: items,
+                  selectedIndex: selectedIndex,
+                  onSelected: onDestinationSelected,
+                  collapsed: true,
                 ),
               ),
             ),
@@ -221,6 +202,7 @@ class Fluent2Pagination extends StatelessWidget {
     Widget number(int p) {
       final current = p == page;
       return Fluent2Pressable(
+        key: ValueKey(p),
         mouseCursor: fluent2PressCursor,
         onPressed: go == null ? null : () => go(p),
         semanticLabel: words.pageNumber(p),

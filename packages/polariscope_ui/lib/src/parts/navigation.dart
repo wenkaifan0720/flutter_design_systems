@@ -20,6 +20,7 @@ import 'choices.dart';
 import 'common.dart';
 import 'field.dart';
 import 'route_theme.dart';
+import 'turned_light.dart';
 
 // An app bar's band, as tall as a bar with keys; a sidebar's name stands in
 // one as tall.
@@ -215,37 +216,33 @@ class _Plate extends StatelessWidget {
             mould: Mould(ground: c.plate, radius: radius, plate: true),
             focused: f != null,
             focusBox: f == null ? null : at(f),
-            child: Stack(
-              children: [
-                if (selected >= 0 && selected < n)
-                  SelectionSlide(
-                    rect: at(selected),
-                    builder: (context, rect) => rect == null
-                        ? const SizedBox.shrink()
-                        : Positioned.fromRect(
-                            rect: rect,
-                            child: SelectionPrint(
-                              radius: math.max(0, radius - pad),
-                              inset: 0,
+            child: SelectionSlide(
+              rect: selected >= 0 && selected < n ? at(selected) : null,
+              print: SelectionPrint(
+                radius: math.max(0, radius - pad),
+                inset: 0,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(pad),
+                child: vertical
+                    ? Column(
+                        children: [
+                          for (final (i, p) in places.indexed)
+                            SizedBox(
+                              height: extent,
+                              child: PrintPlace(rect: at(i), child: p),
                             ),
-                          ),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.all(pad),
-                  child: vertical
-                      ? Column(
-                          children: [
-                            for (final p in places)
-                              SizedBox(height: extent, child: p),
-                          ],
-                        )
-                      : Row(
-                          children: [
-                            for (final p in places) Expanded(child: p),
-                          ],
-                        ),
-                ),
-              ],
+                        ],
+                      )
+                    : Row(
+                        children: [
+                          for (final (i, p) in places.indexed)
+                            Expanded(
+                              child: PrintPlace(rect: at(i), child: p),
+                            ),
+                        ],
+                      ),
+              ),
             ),
           ),
         );
@@ -499,14 +496,17 @@ class _RailState extends State<PolariscopeNavigationRail> {
             excludeSemantics: true,
             builder: (context, states, _) {
               _focus(i, focusedIn(states));
-              return _placeFace(
-                context,
-                widget.destinations[i],
-                among: widget.destinations,
-                current: i == widget.selectedIndex,
-                focused: focusedIn(states),
-                wide: widget.extended,
-                enabled: choose != null,
+              return PrintedItem(
+                selected: i == widget.selectedIndex,
+                builder: (context, printed) => _placeFace(
+                  context,
+                  widget.destinations[i],
+                  among: widget.destinations,
+                  current: printed,
+                  focused: focusedIn(states),
+                  wide: widget.extended,
+                  enabled: choose != null,
+                ),
               );
             },
           ),
@@ -1563,12 +1563,9 @@ Future<void> showPolariscopeCommandPalette(
               onSelected: (c) => Navigator.of(context).pop(c),
             );
             if (!reduce) {
-              // It drops into place rather than fading: the material is
-              // never drawn translucent.
-              palette = SlideTransition(
-                position: details.animation.drive(
-                  Tween(begin: const Offset(0, -0.04), end: Offset.zero),
-                ),
+              palette = OpeningPane(
+                animation: details.animation,
+                from: const Offset(0, -0.04),
                 child: palette,
               );
             }

@@ -13,7 +13,8 @@ class _OrderFilesState extends State<OrderFiles> {
 
   // Only with a Mac's sizes has a segment a menu.
   @override
-  Widget build(BuildContext context) => GlassSizes.desktop(
+  Widget build(BuildContext context) => GlassDeviceScope(
+    device: GlassDevice.desktop,
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [

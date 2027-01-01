@@ -54,6 +54,22 @@ void main() {
     expect(ends, hasLength(1));
   });
 
+  testWidgets('a sign at the side stays beside its words in large text', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=today&scale=2', width: 1440);
+    final signs = find.descendant(
+      of: find.byType(StintOpenRow),
+      matching: find.byType(PolariscopeIcon),
+    );
+    expect(signs, findsAtLeast(6));
+    for (final sign in signs.evaluate()) {
+      // It is drawn from the top of its box, as wide as the box.
+      final box = sign.size!;
+      expect(box.width, box.height, reason: '${sign.widget}');
+    }
+  });
+
   testWidgets('the nearer a task is due the more bands run through it', (
     tester,
   ) async {

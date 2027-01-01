@@ -508,20 +508,23 @@ class FrostedTooltip extends StatelessWidget {
           touchDelay: showDuration,
           positionDelegate: positionDelegate,
           ignorePointer: true,
-          tooltipBuilder: (context, animation) => ExcludeSemantics(
-            child: _TooltipBubble(
-              presence: animation,
-              message: message,
-              slab: bubble.fill ?? t.colorScheme.surfaceInverse,
-              style: bubble.resolveTextStyle(
-                t.textTheme.labelMedium.c(t.colorScheme.textInverse),
+          tooltipBuilder: (context, animation) => RawTooltipContent(
+            animation: animation,
+            child: ExcludeSemantics(
+              child: _TooltipBubble(
+                presence: animation,
+                message: message,
+                slab: bubble.fill ?? t.colorScheme.surfaceInverse,
+                style: bubble.resolveTextStyle(
+                  t.textTheme.labelMedium.c(t.colorScheme.textInverse),
+                ),
+                shadows: bubble.lift(t.shadows.menu),
+                shape: cut,
+                radius: corner,
+                padding: bubble.padding,
+                constraints: bubble.sizeConstraints,
+                side: bubble.side,
               ),
-              shadows: bubble.lift(t.shadows.menu),
-              shape: cut,
-              radius: corner,
-              padding: bubble.padding,
-              constraints: bubble.sizeConstraints,
-              side: bubble.side,
             ),
           ),
           // It shows on the keyboard's focus as well.

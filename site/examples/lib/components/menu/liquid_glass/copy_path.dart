@@ -15,7 +15,8 @@ class _CopyPathState extends State<CopyPath> {
 
   // Only with a Mac's sizes does a menu follow the Option key.
   @override
-  Widget build(BuildContext context) => GlassSizes.desktop(
+  Widget build(BuildContext context) => GlassDeviceScope(
+    device: GlassDevice.desktop,
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [

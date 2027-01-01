@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 // The sidebar on a Mac against Mail's on macOS 27; and that an iPad's stays its own.
 void main() {

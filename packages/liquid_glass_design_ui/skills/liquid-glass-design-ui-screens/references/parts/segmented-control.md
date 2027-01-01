@@ -25,7 +25,11 @@ A segmented control is a row of short options, one of which is always on.
 - `Map<T, String> tooltips = const {}`: What each of the `children` is for, in a few words, by its key: it comes as a pointer rests on it, as a `GlassTooltip`, and a screen reader hears it.
 - `Map<T, List<GlassMenuItem>> menus = const {}`: The rows of a menu that one of the `children` has besides what it stands for, by its key, such as the kinds of a list.
 
-Used with it: [`GlassMenuItem`](over-the-page.md), [`GlassSizes`](app-and-page.md).
+## Its pieces
+
+`GlassDevice`: `mobile`, `desktop`
+
+Used with it: [`GlassDeviceScope`](app-and-page.md), [`GlassMenuItem`](over-the-page.md).
 
 ## Choose a reporting period
 
@@ -85,7 +89,8 @@ class _OrderFilesState extends State<OrderFiles> {
 
   // Only with a Mac's sizes has a segment a menu.
   @override
-  Widget build(BuildContext context) => GlassSizes.desktop(
+  Widget build(BuildContext context) => GlassDeviceScope(
+    device: GlassDevice.desktop,
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [

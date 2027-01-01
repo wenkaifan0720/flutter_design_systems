@@ -64,13 +64,13 @@ class MacScaled extends StatelessWidget {
       context.dependOnInheritedWidgetOfExactType<_Drawn>()?.mac ?? false;
 
   @override
-  Widget build(BuildContext context) => GlassSizes.isDesktopOf(context)
+  Widget build(BuildContext context) => macSizesAt(context)
       ? _Drawn(
           by: _by * Scaled.of(context),
           mac: true,
           child: _Scaled(
             by: _by,
-            child: GlassSizes.touch(child: child),
+            child: GlassDeviceScope(device: GlassDevice.mobile, child: child),
           ),
         )
       : child;

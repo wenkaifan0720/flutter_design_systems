@@ -1,0 +1,624 @@
+/// What picks up a thing, carries it under a pointer and puts it down. Inside
+/// ui_core; not exported.
+library;
+
+import 'dart:math' as math;
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+
+import '../haptics.dart';
+import '../motion.dart';
+import 'announce.dart';
+import 'drags.dart' show SlopDragRecognizer;
+
+// How long the place is still looked for once nothing moves.
+const Duration _settles = Duration(milliseconds: 500);
+
+/// A thing that is picked up, as the widget it comes from knows it.
+abstract class DraggedThing {
+  /// A thing that is picked up, with the keyboard if [byKeys].
+  DraggedThing({required this.byKeys});
+
+  /// Picked up with the keyboard: it stays in its widget, and no copy of it
+  /// follows a pointer.
+  final bool byKeys;
+
+  /// Let go of, on its way to its place.
+  bool landing = false;
+
+  /// Its size under a pointer.
+  Size size = Size.zero;
+
+  /// Where in it the pointer holds it.
+  Offset grab = Offset.zero;
+
+  /// Where the pointer is, in the view.
+  Offset pointer = Offset.zero;
+
+  /// What is taken: the thing itself, and what goes along with it.
+  List<Object> get items;
+
+  /// The one of [items] that was taken itself.
+  Object? get taken => items.firstOrNull;
+
+  /// The cursor while a mouse holds it.
+  MouseCursor get cursor => SystemMouseCursors.grabbing;
+
+  /// How it moves to its place.
+  RawMotion get motion;
+
+  /// Its box in the place it goes to; null while that isn't built.
+  RenderBox? get home;
+
+  /// Draws the copy under the pointer.
+  Widget build(BuildContext context, Animation<double> lift);
+
+  /// Where the copy is drawn if it is at [at], for a design on a grid. [home] is
+  /// where it goes once it is let go of.
+  Offset stepped(Offset at, {Offset? home}) => at;
+
+  /// Rebuilds the widget it comes from: it was picked up, or is home.
+  void changed();
+
+  /// Gives it back its old place: it was let go of where nothing took it.
+  void putBack();
+
+  /// Called in the frame after it was let go of, when the app has moved it or
+  /// not: says where it is. Returns false if the app took it away.
+  bool settle({required bool putBack});
+
+  /// Brings its place into view, once it is on its way there.
+  void reveal();
+
+  /// Called once nothing holds it any more, though it wasn't put down.
+  void released() {}
+}
+
+/// Where a [DraggedThing] can be put.
+abstract interface class DropTarget {
+  /// Called in each frame while [thing] is over it: finds the place for it, and
+  /// scrolls near an edge. [seconds] is the time since the last frame.
+  void aim(DraggedThing thing, double seconds);
+
+  /// Puts [thing] in the place that was found; false if there is none.
+  bool put(DraggedThing thing);
+}
+
+// A pointer that is down on a thing, from there until it is up: a gesture of the
+// design system's own can pick the thing up with it.
+class _Down {
+  _Down(this.key, this.take, PointerDownEvent event)
+    : pointer = event.pointer,
+      start = event.position,
+      now = event.position;
+
+  final Object key;
+  final GestureMultiDragStartCallback take;
+  final int pointer;
+  final Offset start;
+  Offset now;
+
+  // The thing it has picked up.
+  Drag? drag;
+}
+
+/// Picks up one thing at a time, carries it and puts it down. A [State] has one,
+/// shows its [DragLayer] and disposes it.
+class Dragging {
+  /// The dragging of [_state]. [targetAt] returns what is at a point of the view,
+  /// such as the widget itself everywhere if it is alone.
+  Dragging(this._state, {required TickerProvider vsync, required this.targetAt})
+    : lift = AnimationController(vsync: vsync),
+      _landing = AnimationController(vsync: vsync) {
+    lift.addStatusListener(_lowered);
+    _landing.addListener(_flyHome);
+    _ticker = vsync.createTicker(_tick);
+  }
+
+  final State _state;
+
+  /// Returns where a thing can be put at a point of the view.
+  final DropTarget? Function(Offset at) targetAt;
+
+  /// From 0 to 1 as a thing is picked up, and back to 0 as it is put down.
+  final AnimationController lift;
+
+  /// The thing that is picked up.
+  DraggedThing? get held => _held;
+  DraggedThing? _held;
+
+  /// The thing whose [lift] runs, held or just put down.
+  DraggedThing? get lifted => _lifted;
+  DraggedThing? _lifted;
+
+  // Where the copy is: its top left corner in the view.
+  final ValueNotifier<Offset> _flying = ValueNotifier(Offset.zero);
+  // What a screen reader is told, where the platform takes no announcements.
+  final ValueNotifier<String> _said = ValueNotifier('');
+  final OverlayPortalController _overlay = OverlayPortalController();
+
+  // The way home: from where it was let go of to [_home], in the view.
+  final AnimationController _landing;
+  Offset _landedFrom = Offset.zero;
+  Offset _home = Offset.zero;
+
+  // Runs while a held thing moves or moves something on, and a moment longer:
+  // what makes room for it still glides. The time of its last frame, and of the
+  // last one in which something moved.
+  late final Ticker _ticker;
+  Duration _last = Duration.zero, _stirred = Duration.zero;
+  // Where the pointer was as a frame last looked what is there.
+  Offset? _aimedAt;
+
+  MultiDragGestureRecognizer? _recognizer;
+  _Down? _down;
+
+  /// Whether a pointer holds a thing.
+  bool get follows => switch (_held) {
+    final held? => !held.byKeys && !held.landing,
+    null => false,
+  };
+
+  /// The top left corner of the copy under the pointer, in the view.
+  Offset get corner => _flying.value;
+
+  /// Frees what it holds.
+  void dispose() {
+    // A pointer may still move what was held.
+    _held = null;
+    HardwareKeyboard.instance.removeHandler(_escape);
+    _recognizer?.dispose();
+    _up();
+    _ticker.dispose();
+    lift.dispose();
+    _landing.dispose();
+    _flying.dispose();
+    _said.dispose();
+  }
+
+  /// Tells a screen reader [message].
+  void say(String message) {
+    final context = _state.context;
+    if (MediaQuery.maybeSupportsAnnounceOf(context) ?? false) {
+      rawAnnounce(context, message);
+    } else {
+      _said.value = message;
+    }
+  }
+
+  // -- The pointer -----------------------------------------------------
+
+  /// A pointer went down on the thing [key]. A mouse picks it up as it moves, a
+  /// finger after it has rested for [rest]: zero picks it up as the finger moves
+  /// too, and null leaves a finger to [pickUp].
+  /// [take] picks it up with [takeAt].
+  void pointerDown(
+    PointerDownEvent event, {
+    required Object key,
+    required Duration? rest,
+    required GestureMultiDragStartCallback take,
+  }) {
+    _up();
+    final down = _down = _Down(key, take, event);
+    GestureBinding.instance.pointerRouter.addRoute(event.pointer, _goesOn);
+    _recognizer?.dispose();
+    _recognizer = null;
+    final mouse =
+        event.kind == PointerDeviceKind.mouse ||
+        event.kind == PointerDeviceKind.trackpad;
+    if (!mouse && rest == null) return;
+    final context = _state.context;
+    _recognizer =
+        (mouse || rest == Duration.zero
+              ? SlopDragRecognizer(debugOwner: _state)
+              : DelayedMultiDragGestureRecognizer(
+                  debugOwner: _state,
+                  delay: rest!,
+                ))
+          ..gestureSettings = MediaQuery.maybeGestureSettingsOf(context)
+          ..onStart = ((position) {
+            final drag = take(position);
+            if (drag != null &&
+                event.kind == PointerDeviceKind.touch &&
+                rest != Duration.zero) {
+              RawHaptics.of(context).longPress?.call();
+            }
+            return drag == null ? null : _AtPointer(drag, down);
+          })
+          ..addPointer(event);
+  }
+
+  /// Picks up the thing [key] with the pointer that is down on it, for the
+  /// design system's own gesture. It follows that pointer itself from here on:
+  /// in another place the thing is a new widget, and the gesture is gone with the
+  /// old one.
+  void pickUp(Object key) {
+    final down = _down;
+    if (down == null || down.key != key || down.drag != null) return;
+    down.drag = down.take(down.start)
+      ?..update(DragUpdateDetails(globalPosition: down.now));
+  }
+
+  void _goesOn(PointerEvent event) {
+    final down = _down;
+    if (down == null) return;
+    down.now = event.position;
+    switch (event) {
+      case PointerMoveEvent():
+        down.drag?.update(DragUpdateDetails(globalPosition: event.position));
+      case PointerUpEvent():
+        _up();
+        down.drag?.end(DragEndDetails());
+      case PointerCancelEvent():
+        _up();
+        down.drag?.cancel();
+    }
+  }
+
+  void _up() {
+    final down = _down;
+    _down = null;
+    if (down == null) return;
+    GestureBinding.instance.pointerRouter.removeRoute(down.pointer, _goesOn);
+  }
+
+  // -- Picking up and carrying -----------------------------------------
+
+  /// Picks up [thing] with the keyboard.
+  void take(DraggedThing thing) {
+    _held = _lifted = thing;
+    _aimedAt = null;
+    thing.changed();
+    _driveLift(1);
+  }
+
+  /// Picks up [thing], whose top left corner is [corner], with a pointer at
+  /// [pointer], and returns what moves it.
+  Drag takeAt(
+    DraggedThing thing, {
+    required Offset corner,
+    required Offset pointer,
+  }) {
+    thing
+      ..grab = pointer - corner
+      ..pointer = pointer;
+    _flying.value = corner;
+    _landing.value = 0;
+    take(thing);
+    _overlay.show();
+    HardwareKeyboard.instance.addHandler(_escape);
+    follow();
+    return _ThingDrag(this, thing);
+  }
+
+  // Escape puts back a thing a pointer holds, wherever the focus is.
+  bool _escape(KeyEvent event) {
+    final held = _held;
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.escape ||
+        held == null ||
+        held.landing) {
+      return false;
+    }
+    put(held, commit: false);
+    return true;
+  }
+
+  void _moveTo(DraggedThing thing, Offset pointer) {
+    if (!identical(_held, thing) || thing.landing) return;
+    thing.pointer = pointer;
+    _flying.value = pointer - thing.grab;
+    follow();
+  }
+
+  /// Looks for the place again: the thing under a pointer has moved, or what is
+  /// under it.
+  void follow() {
+    _stirred = _last;
+    if (_ticker.isActive) return;
+    _last = _stirred = Duration.zero;
+    _ticker.start();
+  }
+
+  void _tick(Duration elapsed) {
+    final held = _held;
+    if (held == null || held.landing) return;
+    final seconds = (elapsed - _last).inMicroseconds / 1e6;
+    _last = elapsed;
+    _aimedAt = held.pointer;
+    targetAt(held.pointer)?.aim(held, seconds);
+    if (elapsed - _stirred > _settles) _ticker.stop();
+  }
+
+  void _driveLift(double to) => _lifted?.motion.drive(
+    lift,
+    to,
+    mode: RawMotionScope.of(_state.context),
+    effects: true,
+  );
+
+  void _lowered(AnimationStatus status) {
+    final lifted = _lifted;
+    if (!status.isDismissed || _held != null || lifted == null) return;
+    if (!_state.mounted) return;
+    _lifted = null;
+    lifted.changed();
+  }
+
+  // -- Putting down ----------------------------------------------------
+
+  /// Lets go of [thing]: where it is, or with [commit] false in its old place.
+  /// The app moves it or not, and it goes to where the app then has it.
+  void put(DraggedThing thing, {required bool commit}) {
+    if (!_state.mounted || !identical(_held, thing) || thing.landing) return;
+    _ticker.stop();
+    final target = targetAt(thing.pointer);
+    // Let go of before a frame has looked where the pointer is.
+    if (commit && !thing.byKeys && _aimedAt != thing.pointer) {
+      target?.aim(thing, 0);
+    }
+    thing.landing = true;
+    final isPut = commit && (target?.put(thing) ?? false);
+    if (!isPut) thing.putBack();
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (!_state.mounted || !identical(_held, thing)) return;
+        if (!thing.settle(putBack: !isPut)) {
+          letGo();
+          thing.changed();
+          return;
+        }
+        if (thing.byKeys) {
+          _held = null;
+          thing.changed();
+          _driveLift(0);
+        } else {
+          _land(thing);
+        }
+        thing.reveal();
+      })
+      ..ensureVisualUpdate();
+  }
+
+  void _land(DraggedThing thing) {
+    _landedFrom = _flying.value;
+    _landing.value = 0;
+    _driveLift(0);
+    thing.motion
+        .drive(
+          _landing,
+          1,
+          // Under Reduce Motion it is there at once.
+          mode: RawMotionScope.of(_state.context) == RawMotionMode.full
+              ? RawMotionMode.full
+              : RawMotionMode.off,
+        )
+        .whenComplete(() {
+          if (!_state.mounted || !identical(_held, thing)) return;
+          _held = null;
+          thing.changed();
+          _stopFlying();
+        });
+  }
+
+  // Draws a thing let go of on its way to its place, wherever that scrolls to.
+  void _flyHome() {
+    final held = _held;
+    if (held == null || !held.landing) return;
+    final box = held.home;
+    if (box == null || !box.attached || !box.hasSize) return;
+    _home = box.localToGlobal(Offset.zero);
+    _flying.value = Offset.lerp(_landedFrom, _home, _landing.value)!;
+  }
+
+  /// Brings a thing that is on its way home there at once: the next one is taken.
+  void land() {
+    final held = _held;
+    if (held == null || !held.landing) return;
+    _held = null;
+    held.changed();
+    _stopFlying();
+  }
+
+  /// Ends a hold with nothing more to show. Rebuild the widget after it, unless
+  /// that is being built.
+  void letGo() {
+    final held = _held;
+    _held = null;
+    _stopFlying();
+    _driveLift(0);
+    held?.released();
+  }
+
+  /// Call it from [State.didChangeDependencies]. Hidden with a thing in hand or
+  /// on its way home (another tab in front), nothing moves, so the thing would
+  /// stay over the app.
+  void letGoIfHidden() {
+    final hidden = !TickerMode.valuesOf(_state.context).enabled;
+    if (!hidden || _held == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final held = _held;
+      if (!_state.mounted || held == null) return;
+      letGo();
+      held.changed();
+    });
+  }
+
+  void _stopFlying() {
+    _ticker.stop();
+    _landing.stop();
+    HardwareKeyboard.instance.removeHandler(_escape);
+    // The overlay is built by the frame under way.
+    if (_overlay.isShowing) {
+      if (SchedulerBinding.instance.schedulerPhase ==
+          SchedulerPhase.persistentCallbacks) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (_state.mounted && _held == null && _overlay.isShowing) {
+            _overlay.hide();
+          }
+        });
+      } else {
+        _overlay.hide();
+      }
+    }
+  }
+}
+
+class _ThingDrag extends Drag {
+  _ThingDrag(this.dragging, this.thing);
+
+  final Dragging dragging;
+  final DraggedThing thing;
+
+  @override
+  void update(DragUpdateDetails details) =>
+      dragging._moveTo(thing, details.globalPosition);
+
+  @override
+  void end(DragEndDetails details) => dragging.put(thing, commit: true);
+
+  @override
+  void cancel() => dragging.put(thing, commit: false);
+}
+
+// A drag where its pointer is. Flutter begins one where the pointer went down, also
+// if that is far from there by now.
+class _AtPointer implements Drag {
+  _AtPointer(this.drag, this.down);
+
+  final Drag drag;
+  final _Down down;
+
+  @override
+  void update(DragUpdateDetails details) =>
+      drag.update(DragUpdateDetails(globalPosition: down.now));
+
+  @override
+  void end(DragEndDetails details) => drag.end(details);
+
+  @override
+  void cancel() => drag.cancel();
+}
+
+/// Shows [child], and over everything the thing that [dragging] carries.
+class DragLayer extends StatelessWidget {
+  /// The layer of [dragging] over [child].
+  const DragLayer({
+    super.key,
+    required this.dragging,
+    required this.useRootOverlay,
+    required this.child,
+  });
+
+  /// What carries the things.
+  final Dragging dragging;
+
+  /// Whether the copy is in the root overlay and not in the nearest one.
+  final bool useRootOverlay;
+
+  /// The widget whose things are carried.
+  final Widget child;
+
+  // The thing under the pointer, with a cursor that holds it wherever it goes.
+  Widget _copy(BuildContext context) {
+    final held = dragging._held;
+    if (held == null) return const SizedBox.shrink();
+    return Positioned.fill(
+      child: MouseRegion(
+        cursor: held.landing ? MouseCursor.defer : held.cursor,
+        hitTestBehavior: HitTestBehavior.translucent,
+        child: IgnorePointer(
+          child: ExcludeSemantics(
+            child: ExcludeFocus(
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    width: held.size.width,
+                    height: held.size.height,
+                    child: ValueListenableBuilder(
+                      valueListenable: dragging._flying,
+                      builder: (context, at, child) {
+                        final overlay = Overlay.of(
+                          dragging._state.context,
+                          rootOverlay: useRootOverlay,
+                        ).context.findRenderObject();
+                        final shown = held.stepped(
+                          at,
+                          home: held.landing ? dragging._home : null,
+                        );
+                        return Transform.translate(
+                          offset: overlay is RenderBox && overlay.hasSize
+                              ? overlay.globalToLocal(shown)
+                              : shown,
+                          child: child,
+                        );
+                      },
+                      child: RepaintBoundary(
+                        child: held.build(context, dragging.lift),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.passthrough,
+    children: [
+      OverlayPortal(
+        controller: dragging._overlay,
+        overlayLocation: useRootOverlay
+            ? OverlayChildLocation.rootOverlay
+            : OverlayChildLocation.nearestOverlay,
+        overlayChildBuilder: _copy,
+        child: child,
+      ),
+      Positioned(
+        width: 1,
+        height: 1,
+        child: ValueListenableBuilder(
+          valueListenable: dragging._said,
+          builder: (context, said, _) => said.isEmpty
+              ? const SizedBox.expand()
+              : Semantics(
+                  container: true,
+                  liveRegion: true,
+                  label: said,
+                  child: const SizedBox.expand(),
+                ),
+        ),
+      ),
+    ],
+  );
+}
+
+/// How far past the start (below 0) or the end (above) of a box [reach] wide
+/// [at] is, as a share of it: how fast a held thing scrolls the box there.
+double pastEdge(double at, double start, double end, double reach) =>
+    at < start + reach
+    ? -math.min(1.0, (start + reach - at) / reach)
+    : at > end - reach
+    ? math.min(1.0, (at - end + reach) / reach)
+    : 0;
+
+/// Scrolls [controller] by [by], as far as it goes.
+void scrollOn(ScrollController controller, double by) {
+  if (by == 0 || !controller.hasClients) return;
+  final position = controller.position;
+  final to = (position.pixels + by).clamp(
+    position.minScrollExtent,
+    position.maxScrollExtent,
+  );
+  if (to != position.pixels) position.jumpTo(to);
+}

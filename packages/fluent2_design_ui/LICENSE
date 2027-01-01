@@ -23,6 +23,8 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 This package carries work of others under their own licenses. Each license's full text is in THIRD_PARTY_NOTICES/:
 
 - fluent-system-icons-MIT.txt
+- fluentui-android-MIT.txt
+- fluentui-apple-MIT.txt
 - fluentui-react-components-9-MIT.txt
 - fluentui-tokens-1.0.0-alpha.25-MIT.txt
 - fonts-CascadiaMono-OFL-1.1.txt

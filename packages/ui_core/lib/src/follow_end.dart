@@ -414,6 +414,9 @@ class _RawFollowEndState extends State<RawFollowEnd>
         notification.metrics.axis != Axis.vertical) {
       return false;
     }
+    // Something else scrolls it, such as a tap on the status bar: on the way to
+    // the end each tick would take that back.
+    if (notification is ScrollStartNotification) _stop();
     if (notification is ScrollUpdateNotification) {
       if (_isEcho(notification.metrics)) {
         // Nor does it spring back from past its end.

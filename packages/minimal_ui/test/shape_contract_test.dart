@@ -408,6 +408,28 @@ final Map<String, _Framed> _framed = {
     ),
     _small,
   ),
+  'MinimalPhoneField': _f(
+    () => SizedBox(
+      width: 320,
+      child: MinimalPhoneField(
+        labelText: 'Phone',
+        value: null,
+        onChanged: (_) {},
+      ),
+    ),
+    _small,
+  ),
+  'MinimalMoneyField': _f(
+    () => SizedBox(
+      width: 320,
+      child: MinimalMoneyField(
+        labelText: 'Price',
+        value: const RawMoney(8500, 'EUR'),
+        onChanged: (_) {},
+      ),
+    ),
+    _small,
+  ),
   'MinimalPasswordField': _f(
     () => const SizedBox(
       width: 320,
@@ -525,6 +547,8 @@ const Map<String, String> _frameless = {
       'full-bleed chrome: the bar, rail and sidebar faces; their press wash is '
       'shapes.small',
   'MinimalTextFormField': 'a MinimalTextField in a form, which draws the frame',
+  'MinimalPhoneFormField': 'a MinimalPhoneField in a form',
+  'MinimalMoneyFormField': 'a MinimalMoneyField in a form',
   'MinimalTabBar': 'an underline indicator; its focus ring is shapes.mark',
   'MinimalBreadcrumb': 'words; each crumb is a pressable on shapes.mark',
   'MinimalLink': 'words; its pressable is shapes.mark',
@@ -621,6 +645,7 @@ const Map<String, String> _frameless = {
   'MinimalSheet': 'a side panel: shapes.large on its inner corners only',
   'MinimalPopover': 'an overlay: its card is shapes.medium',
   'MinimalTour': 'an overlay: its card is the kit panel, shapes.medium',
+  'MinimalWizard': 'lays out a form in steps',
   'MinimalHoverCard': 'an overlay: its card is shapes.medium',
   'MinimalScrollArea': 'a scroll region; its focus ring is shapes.small',
   'MinimalResizable': 'two panes and a divider; its grip is shapes.mark',
@@ -1390,6 +1415,29 @@ void main() {
             hintText: 'site',
             prefixText: 'https://',
             enabled: enabled,
+            errorText: error,
+          ),
+        ),
+        press: null,
+        errs: true,
+      ),
+      'MinimalPhoneField': _stated(
+        ({enabled = true, error}) => sized(
+          MinimalPhoneField(
+            value: null,
+            onChanged: enabled ? (_) {} : null,
+            errorText: error,
+          ),
+        ),
+        press: null,
+        errs: true,
+      ),
+      'MinimalMoneyField': _stated(
+        ({enabled = true, error}) => sized(
+          MinimalMoneyField(
+            value: null,
+            currencies: const ['EUR'],
+            onChanged: enabled ? (_) {} : null,
             errorText: error,
           ),
         ),

@@ -13,6 +13,7 @@ import 'internal/kept_clear.dart';
 import 'internal/painted_barrier.dart';
 import 'internal/route_requests.dart';
 import 'internal/route_spring.dart';
+import 'internal/screen_part.dart';
 import 'internal/shadow_way.dart';
 import 'internal/taken_pointer.dart';
 import 'localizations.dart';
@@ -64,7 +65,7 @@ class RawSideSheetDetails {
 /// It is as high as the window, but stands above a `RawAdaptiveShell`'s
 /// navigation bar and the on-screen keyboard. Escape, Android's back button, a
 /// tap on the barrier and a drag to its edge close it; with Reduce Motion it
-/// fades.
+/// fades. On a folding screen held like a book it stays in the half at its edge.
 ///
 /// ```dart
 /// RawSideSheetRoute<void>(
@@ -219,9 +220,7 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
     final barrier = clippedModalBarrier(
       this,
       _barrierClip,
-      onDismiss: asksBeforeClose
-          ? () => requestClose(RawOpenChangeReason.outsidePress)
-          : null,
+      onDismiss: () => requestClose(RawOpenChangeReason.outsidePress),
     );
     final paint = barrierBuilder;
     return paint == null ? barrier : paintedBarrier(paint, animation!, barrier);
@@ -319,9 +318,16 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
   }
 
   double _panelWidth(BuildContext context) {
-    final screen = MediaQuery.sizeOf(context).width;
-    return width.clamp(0.0, (screen - minGap).clamp(0.0, screen));
+    final room = _partOf(context).width;
+    return width.clamp(0.0, (room - minGap).clamp(0.0, room));
   }
+
+  Rect _partOf(BuildContext context) => screenPartOf(
+    context,
+    toward: _side(context) == AxisDirection.left
+        ? Alignment.topLeft
+        : Alignment.topRight,
+  );
 
   AxisDirection _side(BuildContext context) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -337,6 +343,8 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
   ) {
     final side = _side(context);
     final w = _panelWidth(context);
+    final part = _partOf(context);
+    final round = roundPart(part, MediaQuery.sizeOf(context));
     _barrierClip.value = side == AxisDirection.left
         ? EdgeInsets.only(left: w)
         : EdgeInsets.only(right: w);
@@ -380,14 +388,14 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
     // It stands on the shell's navigation bar the nearest toaster keeps
     // clear (not on a page's foot, which it covers); the bar takes the
     // bottom inset under it. A keyboard comes up over the bar.
-    return Builder(
+    final standing = Builder(
       builder: (context) {
         final keyboard = MediaQuery.viewInsetsOf(context).bottom;
         return RawAboveKeyboard(
           child: KeptFloorBuilder(
             route: this,
             builder: (context, floor) {
-              final under = math.max(0.0, floor - keyboard);
+              final under = math.max(0.0, floor - round.bottom - keyboard);
               return Padding(
                 padding: EdgeInsets.only(bottom: under),
                 child: MediaQuery(
@@ -402,6 +410,15 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
           ),
         );
       },
+    );
+    return Padding(
+      padding: round,
+      child: Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context).removeDisplayFeatures(part),
+          child: standing,
+        ),
+      ),
     );
   }
 

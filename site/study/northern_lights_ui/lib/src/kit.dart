@@ -64,7 +64,11 @@ class _OfficeKit extends StudioKit {
 
   @override
   Widget face(BuildContext context, String who, {double size = 36}) =>
-      _Face(who, size: size);
+      _Face(who, size: size * faceGrowth(context));
+
+  @override
+  double faceGrowth(BuildContext context) =>
+      math.min(MediaQuery.textScalerOf(context).scale(36) / 36, 1.5);
 
   @override
   Widget projectMark(

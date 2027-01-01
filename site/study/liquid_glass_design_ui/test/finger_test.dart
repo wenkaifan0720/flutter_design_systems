@@ -49,6 +49,40 @@ void main() {
     }
   });
 
+  testWidgets("a tap beside a page's name takes what it scrolls to the top", (tester) async {
+    for (final link in ['page=time', 'page=tasks', 'page=detail', 'page=project']) {
+      await open(tester, link, phone);
+      final list = tester
+          .stateList<ScrollableState>(find.byType(Scrollable).hitTestable())
+          .firstWhere((list) => list.axisDirection == AxisDirection.down && list.position.maxScrollExtent > 100)
+          .position;
+      list.jumpTo(100);
+      await wait(tester, 400);
+      await tester.tapAt(const Offset(160, 24));
+      await wait(tester, 1200);
+      expect(list.pixels, 0, reason: link);
+      await close(tester);
+    }
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('a tap on the status bar leads to how a talk began', (tester) async {
+    tester.view
+      ..padding = const FakeViewPadding(top: 62, bottom: 34)
+      ..viewPadding = const FakeViewPadding(top: 62, bottom: 34);
+    await open(tester, 'page=project', phone);
+    final talk = tester
+        .stateList<ScrollableState>(find.byType(Scrollable).hitTestable())
+        .firstWhere((list) => list.axisDirection == AxisDirection.down && list.position.maxScrollExtent > 100)
+        .position;
+    // At rest at its end.
+    await wait(tester, 1000);
+    expect(talk.pixels, talk.maxScrollExtent);
+    tester.simulateStatusBarTap();
+    await wait(tester, 1200);
+    expect(talk.pixels, 0);
+    await close(tester);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   testWidgets('a held task offers its menu, and is carried on to a stage', (tester) async {
     await open(tester, 'page=tasks', phone);
     const name = 'Hang the courtyard signs';

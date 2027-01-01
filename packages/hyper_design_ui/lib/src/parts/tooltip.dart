@@ -67,9 +67,12 @@ class HyperTooltip extends StatelessWidget {
         hoverDelay: const Duration(milliseconds: 500),
         positionDelegate: position,
         ignorePointer: richMessage == null,
-        tooltipBuilder: (context, animation) => ExcludeSemantics(
-          excluding: message != null,
-          child: _build(context, animation),
+        tooltipBuilder: (context, animation) => RawTooltipContent(
+          animation: animation,
+          child: ExcludeSemantics(
+            excluding: message != null,
+            child: _build(context, animation),
+          ),
         ),
         child: RawTooltipFocusTrigger(child: child),
       ),

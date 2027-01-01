@@ -345,6 +345,7 @@ Read [references/form.md](references/form.md) before you write a page whose answ
 | Rows (settings, a list, facts) | `GlassListSection` with `GlassListRow`, plain cards | `Glass` behind text |
 | A row that opens a page | `GlassListRow` with `accessory: GlassRowAccessory.chevron` | a button in the row |
 | Buttons of a bar | `GlassButtonGroup`: those that belong together share one glass | single buttons in a row |
+| Tools of a desktop app's bar that each person wants in another order | `GlassCustomizableGroup` with a `GlassCustomizableItem` for each tool. Save the list `onOrderChanged:` gives, and pass it back as `order:` at the next start. Put Customize Toolbar… in the app's own View menu too, with `GlassCustomizableGroup.customize(context)`; tools everybody needs stay in a `GlassButtonGroup` beside it | a settings page with a switch for each tool |
 | More than five main places on a phone | `GlassTabBar` with `more: GlassMoreTab(…)`: it shows four tabs and More, which opens a page of yours that lists the tabs from `GlassTabBar.shownOf` on | six tabs or more in the bar |
 | A sign or words to press inside the page | `GlassButton.plain`, without glass | a `GlassButton` in a row |
 | The one thing that matters most on a page | `tint:` on one `GlassButton` | `tint:` on several |
@@ -353,7 +354,7 @@ Read [references/form.md](references/form.md) before you write a page whose answ
 | A list and the details of one item, from 600 wide | `GlassSplitView`, the list as its `content:` and the page as its `detail:` | two columns by hand |
 | Several rows to delete, move or mark at once | `RawListSelection` with `multiple: true` and `editing: true` round the list, each row in a `RawListSelectionItem`: a `GlassListRow` shows its circle by itself, and a finger draws along the circles | a `GlassCheckbox` in each row |
 | Several cards of a grid, chosen with a mouse | `RawListSelection` with `multiple: true`, `grid: true` and a `GlassSelectionFrame` from its `frameBuilder` | a box to tick on every card |
-| A table whose columns people widen and move | `GlassTable` with `layout:` and `onLayoutChanged:`; keep the `GlassTableLayout` with `toJson` | a menu of widths |
+| A table whose columns people widen, move and hide | `GlassTable` with `layout:` and `onLayoutChanged:`; keep the `GlassTableLayout` with `toJson`. The menu that hides and shows columns comes with it: `GlassTableColumn(hideable: false)` for one that stays, `GlassTableColumn(startsHidden: true)` for one that is asked for | a menu of widths, or of columns beside the table |
 | Kinds of one value, on a desktop | `menus:` of a `GlassSegmentedControl`, and the same rows in a menu of the bar on a phone | a second `GlassSegmentedControl` |
 | A second act beside a command, for those who know it | `alternate:` of a `GlassMenuItem`, shown while Option is held on a desktop; have it in a place of its own, too | a row more in every menu |
 | A control that is missing here: a player, a button held to record, a dock of tools, a price over a map | [references/components.md](references/components.md), on `Glass` with `touch:` | a half-clear `Container` |

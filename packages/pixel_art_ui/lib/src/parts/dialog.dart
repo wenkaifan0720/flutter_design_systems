@@ -236,9 +236,7 @@ class PixelScrim extends StatelessWidget {
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: animation,
     builder: (context, _) {
-      final level =
-          (const PixelSteps(4).transform(animation.value.clamp(0.0, 1.0)) * 8)
-              .round();
+      final level = (pixelOpening(4, animation.value) * 8).round();
       return PixelPaint(
         painter: (canvas) => canvas.dither(
           0,
@@ -257,7 +255,7 @@ class PixelScrim extends StatelessWidget {
 /// Opens a dialog in steps: its box grows from a bar to the full height.
 ///
 /// {@category Overlays}
-class PixelUnroll extends StatelessWidget {
+class PixelUnroll extends StatefulWidget {
   /// Opens [child] with [animation].
   const PixelUnroll({super.key, required this.animation, required this.child});
 
@@ -268,11 +266,19 @@ class PixelUnroll extends StatelessWidget {
   final Widget child;
 
   @override
+  State<PixelUnroll> createState() => _PixelUnrollState();
+}
+
+class _PixelUnrollState extends State<PixelUnroll> {
+  // The dialog keeps its state from the bar to the whole box.
+  final GlobalKey _key = GlobalKey();
+
+  @override
   Widget build(BuildContext context) => AnimatedBuilder(
-    animation: animation,
-    child: child,
+    animation: widget.animation,
+    child: KeyedSubtree(key: _key, child: widget.child),
     builder: (context, child) {
-      final t = animation.value.clamp(0.0, 1.0);
+      final t = widget.animation.value.clamp(0.0, 1.0);
       if (t >= 1 || PixelMotion.reducedIn(context)) return child!;
       final frame = (t * 4).floor();
       return PixelUnrollFrame(frame: frame, child: child!);
@@ -318,6 +324,8 @@ class PixelUnrollFrame extends StatelessWidget {
         maintainSize: true,
         maintainAnimation: true,
         maintainState: true,
+        // A field with autofocus has the keyboard from the first step.
+        maintainFocusability: true,
         child: child,
       ),
     );

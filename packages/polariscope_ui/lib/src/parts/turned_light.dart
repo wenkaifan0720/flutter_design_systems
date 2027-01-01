@@ -32,6 +32,36 @@ class TurnedLight extends SingleChildRenderObjectWidget {
         ..from = from;
 }
 
+/// A pane that opens: its light comes on as it moves into its place from
+/// [from], a part of its size away, and goes out on the way back.
+class OpeningPane extends StatelessWidget {
+  /// Round [child].
+  const OpeningPane({
+    super.key,
+    required this.animation,
+    required this.from,
+    required this.child,
+  });
+
+  /// How far it is open, from 0 to 1; a spring may pass 1.
+  final Animation<double> animation;
+
+  /// Where it starts.
+  final Offset from;
+
+  /// The pane.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TurnedLight(
+    presence: animation,
+    child: SlideTransition(
+      position: animation.drive(Tween(begin: from, end: Offset.zero)),
+      child: child,
+    ),
+  );
+}
+
 class _RenderTurnedLight extends RenderProxyBox {
   _RenderTurnedLight(this._presence, this._from);
 

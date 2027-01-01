@@ -12,6 +12,8 @@ import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart' show LogicalKeyboardKey, rootBundle;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/names.dart';
+import 'package:ui_core/phone.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'behaviour_harness.dart';
@@ -33,11 +35,24 @@ class _FadeIn extends RawArrivalPainter {
 
 typedef _Message = ({List<double> levels, Duration length});
 
+typedef Task = ({String title, DateTime due});
+
+final List<Uri> servers = [Uri.parse('http://localhost:8080')];
+
 class _Player {
   Duration position = Duration.zero;
 
   void seek(Duration to) => position = to;
 }
+
+Widget _pin(Widget button, {required bool pinned}) => RawTooltip(
+  semanticsTooltip: pinned ? 'Unpin' : 'Pin',
+  tooltipBuilder: (context, animation) => RawTooltipContent(
+    animation: animation,
+    child: Text(pinned ? 'Unpin' : 'Pin'),
+  ),
+  child: button,
+);
 
 final Map<String, DocExample> _examples = {
   'avatarGroupStep': (context) {
@@ -232,6 +247,74 @@ final Map<String, DocExample> _examples = {
       ],
     ),
     onMove: (move) {},
+  ),
+  'RawDragArea': (context) => RawDragArea(
+    child: Column(
+      children: [
+        RawDragTarget<String>(
+          label: 'Bills',
+          onAccept: (drag) {},
+          builder: (context, drag) => Text(drag == null ? 'Bills' : 'Here'),
+        ),
+        RawDraggable<String>(
+          data: 'March.pdf',
+          label: 'March',
+          builder: (context, states) => const Text('March'),
+        ),
+      ],
+    ),
+  ),
+  'RawDraggable': (context) => RawDragArea(
+    child: RawDraggable<String>(
+      data: 'March.pdf',
+      label: 'March',
+      builder: (context, states) => Opacity(
+        opacity: states.contains(WidgetState.dragged) ? 0.4 : 1,
+        child: const Text('March'),
+      ),
+    ),
+  ),
+  'RawDragTarget': (context) => RawDragArea(
+    child: RawDragTarget<String>(
+      label: 'Invoices',
+      onAccept: (drag) {},
+      builder: (context, drag) => ColoredBox(
+        color: Color(drag == null ? 0xFFEEEEEE : 0xFFBBDDFF),
+        child: const Text('Invoices'),
+      ),
+    ),
+  ),
+  'RawDragHandle': (context) => RawDragArea(
+    child: RawDraggable<String>(
+      data: 'Lunch',
+      label: 'Lunch',
+      edges: const {RawDragEdge.end},
+      builder: (context, states) => const Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text('Lunch'),
+          RawDragHandle(
+            edge: RawDragEdge.end,
+            child: SizedBox(height: 12, width: 40),
+          ),
+        ],
+      ),
+    ),
+  ),
+  'RawDragPlaces': (context) => RawDragArea(
+    child: RawDragPlaces<String, int>(
+      label: 'Shelf',
+      placeAt: (drag, at) => (at.dx - drag.grab.dx + 30) ~/ 60,
+      nextPlace: (drag, from, way) => switch (way) {
+        AxisDirection.right when from != 4 => (from ?? -1) + 1,
+        AxisDirection.left when from != null && from > 0 => from - 1,
+        _ => null,
+      },
+      rectOf: (place) => Rect.fromLTWH(place * 60, 0, 60, 80),
+      placeLabel: (place) => '${place + 1} of 5',
+      onAccept: (drag, place) {},
+      builder: (context, drag, place) => Text('${place ?? 'Empty'}'),
+    ),
   ),
   'RawViewerImage': (context) => const RawViewerImage(
     NetworkImage('https://example.com/bison.jpg'),
@@ -747,6 +830,44 @@ final Map<String, DocExample> _examples = {
   ),
   'RawCommandShortcut': (context) =>
       RawCommandShortcut(onOpen: () {}, child: const SizedBox()),
+  'RawFilterField': (context) {
+    final fields = <RawFilterField<Task>>[
+      RawFilterField.text(
+        'title',
+        label: 'Title',
+        valueOf: (task) => task.title,
+      ),
+      RawFilterField.date(
+        'due',
+        label: 'Due date',
+        valueOf: (task) => task.due,
+      ),
+    ];
+    return fields;
+  },
+  'RawFilterDate': (context) => const RawFilterCondition(
+    'due',
+    RawFilterOperator.before,
+    RawFilterDate.weekday(DateTime.friday),
+  ),
+  'RawFilterWords': (context) {
+    const fields = [RawFilterField<Task>.text('title', label: 'Title')];
+    final filter = RawFilterGroup.fromJson('["title","empty"]', fields);
+    return Text(RawFilterWords.of(context).describe(filter, fields));
+  },
+  'RawFilterWords, a text of your own': (context) =>
+      Text(TaskFilterWords.of(context).addFilterLabel),
+  'RawFilterGroup': (context) => const RawFilterGroup.all([
+    RawFilterCondition(
+      'due',
+      RawFilterOperator.before,
+      RawFilterDate.weekday(DateTime.friday),
+    ),
+    RawFilterGroup.any([
+      RawFilterCondition('project', RawFilterOperator.anyOf, {'guide', 'shop'}),
+      RawFilterCondition('hours', RawFilterOperator.greaterThan, 2),
+    ]),
+  ]),
   'RawTableColumns': (context) {
     var layout = const RawTableLayout();
     void keepLayout(RawTableLayout now) => layout = now;
@@ -801,11 +922,60 @@ final Map<String, DocExample> _examples = {
       ],
     ),
   ),
+  'RawDataGrid': (context) {
+    final controller = _own(
+      RawDataGridController<Uri>(rows: servers, columns: const []),
+    );
+    return RawDataGrid<Uri>(
+      controller: controller,
+      semanticLabel: 'Servers',
+      rowExtent: 32,
+      headingBuilder: (context, heading) => Text(heading.column.label),
+      cellBuilder: (context, cell) => Text(cell.text),
+    );
+  },
+  'RawDataGridController': (context) => _own(
+    RawDataGridController<Uri>(
+      rows: servers,
+      columns: [
+        RawDataGridColumn.text(
+          id: 'host',
+          label: 'Host',
+          valueOf: (server) => server.host,
+        ),
+        RawDataGridColumn.number(
+          id: 'port',
+          label: 'Port',
+          width: 80,
+          valueOf: (server) => server.port,
+        ),
+      ],
+    ),
+  ),
   'RawInputDecorator': (context) => RawInputDecorator(
     labelText: 'Email',
     builder: (context, parts) =>
         Column(children: [?parts.label, parts.control]),
     child: const Text('field'),
+  ),
+  'RawFieldFormat': (context) => Text('${const IbanFormat().asTyped('DE89')}'),
+  'RawFieldFormat.formatter': (context) => RawTextField(
+    inputFormatters: [const RawMaskFormat('## ##').formatter],
+    builder: (context, field) => field.editableText,
+  ),
+  'RawFormattedField': (context) => RawFormattedField<String>(
+    format: const RawMaskFormat('#### #### #### ####'),
+    value: '4111111111111111',
+    onChanged: (digits) {},
+    fieldBuilder: (context, field) => EditableText(
+      controller: field.controller,
+      focusNode: field.focusNode,
+      keyboardType: field.keyboardType,
+      inputFormatters: field.inputFormatters,
+      style: const TextStyle(),
+      cursorColor: const Color(0xFF000000),
+      backgroundCursorColor: const Color(0xFF808080),
+    ),
   ),
   'RawForm': (context) => RawForm(onSubmitted: () {}, child: const SizedBox()),
   'RawFormField': (context) => RawFormField<String>(
@@ -1129,6 +1299,27 @@ final Map<String, DocExample> _examples = {
       builder: (context, states) => const Text('Rename'),
     ),
   ),
+  'RawSubmenuRow': (context) => RawPopover(
+    arrowKeyNavigation: true,
+    anchorBuilder: (context, anchor) => RawButton(
+      onPressed: anchor.toggle,
+      builder: (context, states, _) => const Text('More'),
+    ),
+    overlayBuilder: (context, info) => RawSubmenuRow(
+      entry: RawMenuEntry(
+        label: 'Move to',
+        children: [
+          RawMenuEntry(
+            label: 'Archive',
+            onPressed: () => info.closeFor(RawOpenChangeReason.itemPress),
+          ),
+        ],
+      ),
+      itemBuilder: (context, entry, level, states) => Text(entry.label),
+      surfaceBuilder: (context, info, items) =>
+          Column(mainAxisSize: MainAxisSize.min, children: items),
+    ),
+  ),
   'RawScrollArea': (context) {
     final controller = _own(ScrollController());
     return RawScrollArea(
@@ -1347,6 +1538,7 @@ final Map<String, DocExample> _examples = {
   'RawWrap': (context) => const IntrinsicWidth(
     child: RawWrap(spacing: 8, children: [Text('Ada'), Text('Kit')]),
   ),
+  'RawTooltipContent': (context) => _pin(const Text('Pin'), pinned: false),
   'RawTooltipSemantics': (context) => RawTooltipSemantics(
     child: RawTooltip(
       semanticsTooltip: 'Save',
@@ -1445,6 +1637,21 @@ final Map<String, DocExample> _examples = {
       controller: controller,
       labelOf: (node) => node,
       rowBuilder: (context, item) => Text(item.row.node),
+    );
+  },
+  'RawTree.onMove': (context) {
+    final controller = _own(
+      RawTreeController<String>(
+        roots: const ['src'],
+        childrenOf: (node) => const [],
+      ),
+    );
+    return RawTree<String>(
+      controller: controller,
+      labelOf: (node) => node,
+      rowBuilder: (context, item) => Text(item.row.node),
+      lineBuilder: (context, depth) => const SizedBox(height: 2),
+      onMove: (move) {},
     );
   },
   'RawTreeController': (context) => _own(
@@ -1572,6 +1779,11 @@ final Map<String, DocExample> _examples = {
       child: Text('Preview'),
     ),
   ),
+  'RawSystemSettings': (context) {
+    final solid = RawSystemSettings.of(context).reduceTransparency;
+    final color = Color(solid ? 0xFF202020 : 0x80202020);
+    return ColoredBox(color: color, child: const Text('Files'));
+  },
   'RawStatusBarScrollToTop': (context) => RawStatusBarScrollToTop(
     child: ListView.builder(
       primary: true,
@@ -1730,6 +1942,58 @@ final Map<String, DocExample> _examples = {
     cardBuilder: (context, tour) => Text(tour.stepLabel),
     child: const SizedBox(),
   ),
+  'RawMoney': (context) {
+    const rate = RawMoney(8500, 'EUR'); // €85.00
+    const hours = 12;
+    final total = RawMoney(rate.minorUnits * hours, rate.currency);
+    return Text('${total.minorUnits}', textDirection: TextDirection.ltr);
+  },
+  'RawSchedule': (context) {
+    final nine = DateTime(2027, 1, 5, 9);
+    final meetings = [
+      (title: 'Review', from: nine, to: nine.add(const Duration(hours: 1))),
+    ];
+    final schedule = RawSchedule(
+      view: const RawScheduleView.days(3),
+      events: meetings,
+      slotOf: (meeting) => RawScheduleSlot(meeting.from, meeting.to),
+      labelOf: (meeting) => meeting.title,
+      eventBuilder: (context, event) => ColoredBox(
+        color: const Color(0xFFCFE0FF),
+        child: Text('${event.label}, ${event.timeLabel}'),
+      ),
+    );
+    return schedule;
+  },
+  'RawScheduleSlot': (context) {
+    final review = RawScheduleSlot(
+      DateTime(2027, 1, 5, 9, 30),
+      DateTime(2027, 1, 5, 11),
+    );
+    final holiday = RawScheduleSlot.allDay(
+      DateTime(2027, 1, 6),
+      DateTime(2027, 1, 8),
+    );
+    return Text('${review.duration}, ${holiday.lastDay}');
+  },
+  'RawWizard': (context) => RawWizard(
+    steps: const [
+      RawWizardStep(id: 'name', title: 'Name', child: SizedBox()),
+      RawWizardStep(id: 'review', title: 'Review', child: SizedBox()),
+    ],
+    onFinished: () {},
+    builder: (context, wizard) => Column(
+      children: [
+        Text('${wizard.stepLabel}, ${wizard.step.title}'),
+        wizard.body,
+        RawButton(
+          onPressed: wizard.onNext,
+          focusNode: wizard.nextFocusNode,
+          builder: (context, states, _) => const Text('Next'),
+        ),
+      ],
+    ),
+  ),
   'RawTourBarrier': (context) =>
       const RawTourBarrier(hole: Rect.fromLTWH(16, 80, 120, 40)),
   'RawDateTimeField': (context) => RawDateTimeField(
@@ -1746,6 +2010,51 @@ final Map<String, DocExample> _examples = {
     value: const RawTimeOfDay(hour: 9, minute: 30),
     onChanged: (time) {},
     segmentBuilder: (context, details) => Text(details.text),
+  ),
+  'RawPhoneNumber': (context) {
+    final number = RawPhoneNumber.tryParse('020 7946 0018', country: 'GB');
+    final toStore = number?.number; // +442079460018
+    final toShow = number?.formatted; // +44 20 7946 0018
+    return Text('$toShow $toStore');
+  },
+  'RawPhoneField': (context) => RawPhoneField(
+    value: const RawPhoneNumber('+442079460018'),
+    onChanged: (number) {},
+    fieldBuilder: (context, field) => EditableText(
+      controller: field.controller,
+      focusNode: field.focusNode,
+      keyboardType: field.keyboardType,
+      inputFormatters: field.inputFormatters,
+      autofillHints: field.autofillHints,
+      textDirection: TextDirection.ltr,
+      style: const TextStyle(),
+      cursorColor: const Color(0xFF000000),
+      backgroundCursorColor: const Color(0xFF808080),
+    ),
+  ),
+  'RawCountryNamesDelegate': (context) => WidgetsApp(
+    color: const Color(0xFF000000),
+    localizationsDelegates: const [
+      ...RawWidgetsLocalizations.delegates,
+      RawCountryNamesDelegate(),
+      RawCurrencyNamesDelegate(),
+    ],
+    supportedLocales: RawWidgetsLocalizations.supportedLocales,
+    builder: (context, child) => const Placeholder(),
+  ),
+  'RawMoneyField': (context) => RawMoneyField(
+    value: const RawMoney(8500, 'EUR'),
+    currencies: const ['EUR'],
+    onChanged: (money) {},
+    fieldBuilder: (context, field) => EditableText(
+      controller: field.controller,
+      focusNode: field.focusNode,
+      keyboardType: field.keyboardType,
+      inputFormatters: field.inputFormatters,
+      style: const TextStyle(),
+      cursorColor: const Color(0xFF000000),
+      backgroundCursorColor: const Color(0xFF808080),
+    ),
   ),
   'RawNumberField': (context) => RawNumberField(
     value: 2,
@@ -2546,6 +2855,10 @@ final Map<String, DocExample> _examples = {
   ),
   'RawCorners.horizontal': (context) =>
       const RawCorners.horizontal(start: RawCorner.full, end: RawCorner.none),
+  'rawCloseRoute': (context) => RawButton(
+    onPressed: () => rawCloseRoute(context),
+    builder: (context, states, _) => const Text('Close'),
+  ),
   'rawShadowExtent': (context) => rawShadowExtent(const [
     BoxShadow(color: Color(0x33000000), offset: Offset(0, 4), blurRadius: 8),
   ]),
@@ -2816,6 +3129,13 @@ final extensions = RawThemeExtensions(const [
 final glow = extensions.get<BrandGlow>()?.glow;
 
 /// [DefaultRawWidgetsLocalizations]'s example: an app with one text of its own.
+class TaskFilterWords extends RawFilterWords {
+  TaskFilterWords.of(super.context) : super.of();
+
+  @override
+  String get addFilterLabel => 'Narrow down';
+}
+
 class AppTexts extends DefaultRawWidgetsLocalizations {
   AppTexts(super.locale) : super.forLocale();
 
@@ -2865,6 +3185,28 @@ void main() {
     examples: _examples,
     wrap: harness,
   );
+}
+
+/// The format of [RawFieldFormat]'s example.
+class IbanFormat extends RawFieldFormat<String> {
+  const IbanFormat();
+
+  @override
+  bool keeps(String character) => RegExp('[A-Za-z0-9]').hasMatch(character);
+
+  @override
+  String? asTyped(String kept) => kept.length > 34
+      ? null
+      : kept.toUpperCase().replaceAllMapped(
+          RegExp('.{4}(?=.)'),
+          (four) => '${four[0]} ',
+        );
+
+  @override
+  String? read(String kept) => kept.length < 15 ? null : kept.toUpperCase();
+
+  @override
+  String write(String value) => value;
 }
 
 /// A look's tooltip, for the examples: [RawTooltip] saying [message].

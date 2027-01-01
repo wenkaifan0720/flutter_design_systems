@@ -1535,41 +1535,44 @@ class CyberdeckTooltip extends StatelessWidget {
             ignorePointer: richMessage == null,
             tooltipBuilder: (context, animation) => hidden
                 ? const SizedBox.shrink()
-                : FadeTransition(
-                    opacity: animation,
-                    child: ExcludeSemantics(
-                      child: ConstrainedBox(
-                        constraints: cyberdeckConstraints(
-                          layered,
-                          maxWidth: math.max(240, least?.width ?? 0),
-                        ),
-                        child: DecoratedBox(
-                          decoration: ShapeDecoration(
-                            color: layered.backgroundColor ?? c.text,
-                            shape: border.copyWith(
-                              side:
-                                  layered.side ??
-                                  BorderSide(
-                                    color: layered.sideColor ?? c.fillEdge,
-                                    width: theme.stroke,
-                                  ),
-                            ),
+                : RawTooltipContent(
+                    animation: animation,
+                    child: FadeTransition(
+                      opacity: animation,
+                      child: ExcludeSemantics(
+                        child: ConstrainedBox(
+                          constraints: cyberdeckConstraints(
+                            layered,
+                            maxWidth: math.max(240, least?.width ?? 0),
                           ),
-                          child: Padding(
-                            padding:
-                                layered.padding(Directionality.of(context)) ??
-                                const EdgeInsets.symmetric(
-                                  horizontal: CyberdeckSpacing.small,
-                                  vertical: CyberdeckSpacing.tight,
+                          child: DecoratedBox(
+                            decoration: ShapeDecoration(
+                              color: layered.backgroundColor ?? c.text,
+                              shape: border.copyWith(
+                                side:
+                                    layered.side ??
+                                    BorderSide(
+                                      color: layered.sideColor ?? c.fillEdge,
+                                      width: theme.stroke,
+                                    ),
+                              ),
+                            ),
+                            child: Padding(
+                              padding:
+                                  layered.padding(Directionality.of(context)) ??
+                                  const EdgeInsets.symmetric(
+                                    horizontal: CyberdeckSpacing.small,
+                                    vertical: CyberdeckSpacing.tight,
+                                  ),
+                              child: Text.rich(
+                                richMessage ?? TextSpan(text: message),
+                                style: cyberdeckTextOf(
+                                  theme.textTheme.caption.copyWith(
+                                    color:
+                                        layered.foregroundColor ?? c.background,
+                                  ),
+                                  layered.textStyle,
                                 ),
-                            child: Text.rich(
-                              richMessage ?? TextSpan(text: message),
-                              style: cyberdeckTextOf(
-                                theme.textTheme.caption.copyWith(
-                                  color:
-                                      layered.foregroundColor ?? c.background,
-                                ),
-                                layered.textStyle,
                               ),
                             ),
                           ),

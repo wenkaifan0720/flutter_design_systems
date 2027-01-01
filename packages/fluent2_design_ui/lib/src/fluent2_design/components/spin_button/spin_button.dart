@@ -9,6 +9,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../icons.dart';
 import '../../parts/measure.dart';
+import '../../parts/mobile.dart';
 import '../../theme.dart';
 import '../input/field_core.dart';
 import '../pressable/pressable.dart';
@@ -156,14 +157,24 @@ class _Fluent2SpinButtonState extends State<Fluent2SpinButton> {
     final small = widget.size == Fluent2InputSize.small;
     final format = widget.format;
     final look = Fluent2StyleOf([widget.style, t.textFieldTheme], const {});
-    final style = (small ? t.caption1 : t.body1)
-        .merge(look.textStyle)
-        .c(live ? c.neutralForeground1 : c.neutralForegroundDisabled);
-    final h = small ? 24.0 : 32.0;
+    final style =
+        Fluent2FieldMetrics.typeOf(
+              t,
+              small ? Fluent2InputSize.small : Fluent2InputSize.medium,
+            )
+            .merge(look.textStyle)
+            .c(live ? c.neutralForeground1 : c.neutralForegroundDisabled);
+    final m = Fluent2FieldMetrics.of(widget.size, t, widget.appearance);
+    final phone = fluent2OnMobile(t);
+    final h = phone
+        ? m.height
+        : small
+        ? 24.0
+        : 32.0;
     // Fluent's SpinButton draws its border in an overlay over the root's
     // padding (10, small 8), so the words start that far from the edge,
     // the stroke inside it.
-    final strokes = Fluent2FieldFrame.strokesOf(widget.appearance);
+    final strokes = Fluent2FieldFrame.strokesOf(widget.appearance, t);
     // Under a finger the two steppers stand side by side, each a target as
     // tall as the field (or the floor, raised past it) square, and the field
     // grows by the room they add, so the figures keep theirs.
@@ -283,7 +294,9 @@ class _Fluent2SpinButtonState extends State<Fluent2SpinButton> {
             editable: true,
             minHeight: h,
             padding: EdgeInsetsDirectional.only(
-              start: (small ? t.spacing.s : t.spacing.mNudge) - strokes.left,
+              start: phone
+                  ? m.combined
+                  : (small ? t.spacing.s : t.spacing.mNudge) - strokes.left,
             ),
             child: SizedBox(
               height: line,

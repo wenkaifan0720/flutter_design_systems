@@ -86,10 +86,13 @@ class CivicTooltip extends StatelessWidget {
           // nothing (CivicTipHold).
           tooltipBuilder: (context, animation) => CivicTipHold.of(context)
               ? const SizedBox.shrink()
-              : ExcludeSemantics(
-                  child: _TipSpring(
-                    showing: animation,
-                    builder: (context, presence) => _plate(context, presence),
+              : RawTooltipContent(
+                  animation: animation,
+                  child: ExcludeSemantics(
+                    child: _TipSpring(
+                      showing: animation,
+                      builder: (context, presence) => _plate(context, presence),
+                    ),
                   ),
                 ),
           child: RawTooltipFocusTrigger(child: child),

@@ -113,6 +113,24 @@ void main() {
     expect(figure.center.dx, closeTo(disc.center.dx, 1));
   });
 
+  testWidgets('one figure stands in a round disc in large text', (
+    tester,
+  ) async {
+    for (final scale in [1.0, 2.0, 3.0]) {
+      await tester.pumpWidget(
+        SketchApp(
+          home: MediaQuery.withClampedTextScaling(
+            minScaleFactor: scale,
+            maxScaleFactor: scale,
+            child: const Center(child: SketchBadge(count: 2)),
+          ),
+        ),
+      );
+      final disc = tester.getSize(find.byType(SketchBadge));
+      expect(disc.width, closeTo(disc.height, .5), reason: '$scale: $disc');
+    }
+  });
+
   testWidgets('a long count keeps its figures in the disc', (tester) async {
     await tester.pumpWidget(
       const SketchApp(home: Center(child: SketchBadge(count: 120))),

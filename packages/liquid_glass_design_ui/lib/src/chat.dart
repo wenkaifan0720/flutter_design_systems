@@ -25,6 +25,7 @@ import 'ring.dart';
 import 'run.dart';
 import 'sizes.dart';
 import 'tones.dart';
+import 'unmarked.dart';
 
 const _second = Tones(
   Color(0x993C3C43),
@@ -271,7 +272,7 @@ class _Message extends StatelessWidget {
 
 // A bubble's corners: half its height with one line.
 Radius _round(BuildContext context) =>
-    Radius.circular(GlassSizes.isDesktopOf(context) ? 13.5 : 18);
+    Radius.circular(macSizesAt(context) ? 13.5 : 18);
 
 class _Bubble extends StatefulWidget {
   const _Bubble({
@@ -353,7 +354,7 @@ class _BubbleState extends State<_Bubble>
             ),
           ),
           child: Padding(
-            padding: GlassSizes.isDesktopOf(context)
+            padding: macSizesAt(context)
                 ? const EdgeInsets.symmetric(horizontal: 10, vertical: 5)
                 : const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             child: DefaultTextStyle.merge(
@@ -364,9 +365,13 @@ class _BubbleState extends State<_Bubble>
                 color: words,
                 decoration: TextDecoration.none,
               ),
-              child: IconTheme.merge(
-                data: IconThemeData(color: words),
-                child: widget.child,
+              // On the accent a wash of it wouldn't show what is marked.
+              child: DefaultSelectionStyle.merge(
+                selectionColor: mine ? words.withValues(alpha: .35) : null,
+                child: IconTheme.merge(
+                  data: IconThemeData(color: words),
+                  child: widget.child,
+                ),
               ),
             ),
           ),
@@ -443,7 +448,7 @@ class _FailedState extends State<_Failed> {
       ),
     );
     final retry = widget.retry;
-    if (retry == null) return ExcludeSemantics(child: mark);
+    if (retry == null) return ExcludeSemantics(child: unmarked(context, mark));
     return RawTapTargetPadding(
       child: RawButton(
         onPressed: retry,
@@ -455,7 +460,7 @@ class _FailedState extends State<_Failed> {
         },
         builder: (context, states, _) => Strength(
           strength: states.contains(WidgetState.pressed) ? .6 : 1,
-          child: Ring(shown: _focused, child: mark),
+          child: Ring(shown: _focused, child: unmarked(context, mark)),
         ),
       ),
     );

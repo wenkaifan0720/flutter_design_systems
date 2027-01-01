@@ -3,6 +3,10 @@
   "parameters": [
     "items",
     "selectedIndex",
-    "onDestinationSelected"
+    "onDestinationSelected",
+    "footer",
+    "search",
+    "collapsed",
+    "onToggle"
   ]
 }

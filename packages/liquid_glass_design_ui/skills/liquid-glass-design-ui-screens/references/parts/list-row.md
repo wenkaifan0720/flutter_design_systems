@@ -31,9 +31,11 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 ## Its pieces
 
+`GlassDevice`: `mobile`, `desktop`
+
 `GlassRowRole`: `plain`, `action`, `destructive`
 
-Used with it: [`GlassBarItem`](bars.md), [`GlassBarRoom`](app-and-page.md), [`GlassButtonGroup`](button-group.md), [`GlassList`](app-and-page.md), [`GlassListSection`](grouped-list.md), [`GlassNavigationBar`](app-bar.md), [`GlassRowAccessory`](rows-and-forms.md), [`GlassSizes`](app-and-page.md).
+Used with it: [`GlassBarItem`](bars.md), [`GlassBarRoom`](app-and-page.md), [`GlassButtonGroup`](button-group.md), [`GlassDeviceScope`](app-and-page.md), [`GlassList`](app-and-page.md), [`GlassListSection`](grouped-list.md), [`GlassNavigationBar`](app-bar.md), [`GlassRowAccessory`](rows-and-forms.md).
 
 ## Read a message
 
@@ -161,7 +163,8 @@ class JumpToLetter extends StatelessWidget {
 
   // The index is for a finger: with a Mac's sizes a list has none.
   @override
-  Widget build(BuildContext context) => GlassSizes.touch(
+  Widget build(BuildContext context) => GlassDeviceScope(
+    device: GlassDevice.mobile,
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 440),
       child: SizedBox(
@@ -219,7 +222,8 @@ class _ChooseMessagesState extends State<ChooseMessages> {
 
   // As on a phone. A finger and the mouse both draw along the circles.
   @override
-  Widget build(BuildContext context) => GlassSizes.touch(
+  Widget build(BuildContext context) => GlassDeviceScope(
+    device: GlassDevice.mobile,
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 440),
       child: SizedBox(

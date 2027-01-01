@@ -138,6 +138,19 @@ void main() {
     c.undoDelete(deleted);
     expect(c.data.tasks.length, 105);
   });
+  test('what is done to another task leaves the picked ones picked', () {
+    final c = StintController(StintRepository());
+    addTearDown(c.dispose);
+    c.pickOnly({'ST-101', 'ST-102'});
+    c.changeTasks(['ST-103'], done: true);
+    expect(c.selected, {'ST-101', 'ST-102'});
+    c.deleteTasks(['ST-101']);
+    expect(c.selected, {'ST-102'});
+    expect(c.selecting, isTrue);
+    c.changeTasks(['ST-102'], done: true);
+    expect(c.selected, isEmpty);
+    expect(c.selecting, isFalse);
+  });
   test('one deleted task is said as one', () {
     for (final (language, one, several) in [
       (StintLanguage.en, 'Task deleted', 'Tasks deleted'),

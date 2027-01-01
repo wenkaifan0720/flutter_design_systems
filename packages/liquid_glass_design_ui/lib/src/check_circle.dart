@@ -82,7 +82,7 @@ class GlassCheckCircle extends StatelessWidget {
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  /// How wide the circle is at the usual size of text, in points; 17 where the parts have a Mac's sizes ([GlassSizes]).
+  /// How wide the circle is at the usual size of text, in points; 17 where the parts have a Mac's sizes ([GlassDevice]).
   static const diameter = 22.0;
 
   // Apple's circle against the size of body text: in step with it up to 23 points (22 at 17); at the accessibility sizes, 28 to 53 points of

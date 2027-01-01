@@ -73,6 +73,11 @@ final Map<String, List<Object>> _expected = {
   'RawBesideOrUnder': ['spacing: 12.0', 'underSpacing: 2.0'],
   'RawMenuBar': ['menus: []', 'has itemBuilder', 'has surfaceBuilder'],
   'RawMenuRow': ['has onPressed', 'semanticLabel: "Rename"', 'has builder'],
+  'RawSubmenuRow': [
+    'entry: "Move to"',
+    'has itemBuilder',
+    'has surfaceBuilder',
+  ],
   'RawOtpField': ['has slotBuilder'],
   'RawButton': ['has builder'],
   'RawRefreshIndicator': ['has onRefresh', 'has indicatorBuilder'],
@@ -80,6 +85,13 @@ final Map<String, List<Object>> _expected = {
     'values: RawRangeValues(0.2, 0.8)',
     'has trackBuilder',
     'has thumbBuilder',
+  ],
+  'RawSchedule': [
+    'view: week',
+    'events: 0',
+    'has slotOf',
+    'has labelOf',
+    'has eventBuilder',
   ],
   'RawSlider': ['value: 0.5', 'has trackBuilder'],
   'RawPagination': ['page: 0', 'count: 3', 'disabled', 'has itemBuilder'],
@@ -537,6 +549,12 @@ Map<String, Widget> _parts() {
       thumbBuilder: _b3,
       trackBuilder: _b2,
     ),
+    'RawSchedule': RawSchedule<String>(
+      events: const [],
+      slotOf: (_) => RawScheduleSlot(DateTime(2027), DateTime(2027)),
+      labelOf: (event) => event,
+      eventBuilder: _b2,
+    ),
     'RawSlider': const RawSlider(value: .5, onChanged: null, trackBuilder: _b2),
     'RawPagination': const RawPagination(
       page: 0,
@@ -575,6 +593,11 @@ Map<String, Widget> _parts() {
       onPressed: () {},
       semanticLabel: 'Rename',
       builder: _b2,
+    ),
+    'RawSubmenuRow': RawSubmenuRow(
+      entry: const RawMenuEntry(label: 'Move to', children: []),
+      itemBuilder: (_, _, _, _) => _box,
+      surfaceBuilder: (_, _, _) => _box,
     ),
     'RawBesideOrUnder': const RawBesideOrUnder(
       spacing: 12,

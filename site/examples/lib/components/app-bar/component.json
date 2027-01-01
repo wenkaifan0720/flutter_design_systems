@@ -1,5 +1,5 @@
 {
-  "order": 42,
+  "order": 44,
   "group": "Navigation",
   "title": "App bar",
   "lookPreviewHeights": {
@@ -11,7 +11,8 @@
   "examples": {
     "save-note": "Save a note from the app bar",
     "rename-note": "Rename from the title",
-    "find-tree": "Keep a search in sight"
+    "find-tree": "Keep a search in sight",
+    "window-title-bar": "Draw a window's title bar"
   },
   "examplesIn": {
     "rename-note": [
@@ -19,6 +20,9 @@
     ],
     "find-tree": [
       "liquid_glass"
+    ],
+    "window-title-bar": [
+      "fluent2"
     ]
   },
   "examplePreviewHeights": {

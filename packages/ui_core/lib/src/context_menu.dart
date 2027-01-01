@@ -61,6 +61,7 @@ class RawContextMenu extends StatefulWidget {
     this.enableFeedback = true,
     this.useRootOverlay = false,
     this.consumeOutsideTaps = false,
+    this.placement,
     this.motion,
     this.closeMotion,
     @Deprecated(
@@ -72,6 +73,7 @@ class RawContextMenu extends StatefulWidget {
     )
     this.stiffness = 1400,
     this.mouseCursor,
+    this.submenuDelay,
   }) : assert(dampingRatio > 0 && stiffness > 0);
 
   /// The semantics identifier of the "Show menu" button that screen readers get
@@ -137,9 +139,17 @@ class RawContextMenu extends StatefulWidget {
   /// Whether a tap that closes the menu does nothing else, also one on [child].
   final bool consumeOutsideTaps;
 
+  /// Where the menu opens, from the point of the click; null is 2 pixels below it
+  /// and 8 from the edges of the screen. A submenu opens beside its item, as far
+  /// from the edges. Both are as wide as their items.
+  final RawPopoverPlacement? placement;
+
   /// The mouse cursor over the items; a [WidgetStateMouseCursor] can differ by
   /// state. Null uses the click cursor over items that can be selected.
   final MouseCursor? mouseCursor;
+
+  /// As [RawMenuBar.submenuDelay].
+  final Duration? submenuDelay;
 
   /// How the menu opens and closes. Null is `RawMotion.spring(dampingRatio: 1,
   /// stiffness: 1400)`, or the old [dampingRatio] and [stiffness].
@@ -181,6 +191,13 @@ class RawContextMenu extends StatefulWidget {
       ),
     );
     properties
+      ..add(
+        DiagnosticsProperty<Duration>(
+          'submenuDelay',
+          submenuDelay,
+          defaultValue: null,
+        ),
+      )
       ..add(IterableProperty<RawMenuEntry>('menuChildren', menuChildren))
       ..add(
         ObjectFlagProperty<RawMenuItemBuilder>.has('itemBuilder', itemBuilder),
@@ -257,6 +274,13 @@ class RawContextMenu extends StatefulWidget {
           'consumeOutsideTaps',
           value: consumeOutsideTaps,
           ifTrue: 'consumes outside taps',
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawPopoverPlacement>(
+          'placement',
+          placement,
+          defaultValue: null,
         ),
       )
       ..add(
@@ -526,6 +550,8 @@ class _RawContextMenuState extends State<RawContextMenu> {
 
   @override
   Widget build(BuildContext context) {
+    // 2 px off the point, so a pointer resting there lights no row.
+    final placement = widget.placement ?? const RawPopoverPlacement(gap: 2);
     return RawPopover(
       // Its anchor is a region, not a control: focus goes back where it
       // was, never to the region's first control.
@@ -535,8 +561,16 @@ class _RawContextMenuState extends State<RawContextMenu> {
       arrowKeyNavigation: true,
       semanticLabel: widget.semanticLabel,
       blockSemantics: widget.blockSemantics,
-      // 2 px off the point, so a pointer resting there lights no row.
-      placement: const RawPopoverPlacement(gap: 2, matchAnchorWidth: false),
+      placement: RawPopoverPlacement(
+        side: placement.side,
+        align: placement.align,
+        gap: placement.gap,
+        margin: placement.margin,
+        flip: placement.flip,
+        preferredExtent: placement.preferredExtent,
+        fit: placement.fit,
+        matchAnchorWidth: false,
+      ),
       onOpenChanged: _openChanged,
       onOpenChangeRequested: widget.onOpenChangeRequested,
       useRootOverlay: widget.useRootOverlay,
@@ -555,8 +589,10 @@ class _RawContextMenuState extends State<RawContextMenu> {
           dividerBuilder: widget.dividerBuilder,
           highlightFollowsPointer: widget.highlightFollowsPointer,
           mouseCursor: widget.mouseCursor,
+          submenuDelay: widget.submenuDelay,
           motion: widget._token,
           closeMotion: widget.closeMotion,
+          margin: placement.margin,
         ),
       ),
     );

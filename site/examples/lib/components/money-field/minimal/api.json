@@ -1,0 +1,12 @@
+{
+  "widget": "MinimalMoneyField",
+  "parameters": [
+    "labelText",
+    "value",
+    "currencies",
+    "min",
+    "max",
+    "errorText",
+    "onChanged"
+  ]
+}

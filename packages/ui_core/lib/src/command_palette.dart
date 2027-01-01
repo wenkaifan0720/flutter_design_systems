@@ -146,6 +146,7 @@ class RawCommandPalette extends StatefulWidget {
     this.layoutBuilder,
     this.score = rawMatchScore,
     this.maxHeight = 360,
+    this.listPadding = EdgeInsets.zero,
     this.semanticLabel,
     this.resultsMessage,
     this.controller,
@@ -194,6 +195,9 @@ class RawCommandPalette extends StatefulWidget {
 
   /// The greatest height of the results; more scroll.
   final double maxHeight;
+
+  /// The space around the results, which scrolls with them.
+  final EdgeInsetsGeometry listPadding;
 
   /// The name of the results for a screen reader; null uses
   /// [RawWidgetsLocalizations.commandPaletteLabel].
@@ -275,6 +279,13 @@ class RawCommandPalette extends StatefulWidget {
         ),
       )
       ..add(DoubleProperty('maxHeight', maxHeight, defaultValue: 360))
+      ..add(
+        DiagnosticsProperty<EdgeInsetsGeometry>(
+          'listPadding',
+          listPadding,
+          defaultValue: EdgeInsets.zero,
+        ),
+      )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         ObjectFlagProperty<String Function(int count)>.has(
@@ -647,7 +658,7 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
             child: ExcludeFocus(
               child: ListView(
                 controller: _reveal.controller,
-                padding: EdgeInsets.zero,
+                padding: widget.listPadding,
                 shrinkWrap: true,
                 children: items,
               ),

@@ -543,7 +543,9 @@ abstract final class _MenuMetrics {
 
 /// [MinimalMenu.popover]. With [isWhole] the card may cover its control when
 /// neither side has enough room. With [isMenu] Tab closes it. [opener] is where
-/// the control stands that opens it; [context] when null.
+/// the control stands that opens it; [context] when null. [tallest] is the height
+/// of a card that gets shorter while it is open: its place is chosen for it, so
+/// that its top stays where it is.
 Future<T?> minimalPopover<T>(
   BuildContext context, {
   required Rect anchor,
@@ -554,6 +556,7 @@ Future<T?> minimalPopover<T>(
   bool isWhole = false,
   bool isMenu = false,
   BuildContext? opener,
+  double tallest = 0,
 }) {
   final navigator = Navigator.of(context, rootNavigator: true);
   // The route mounts on the ROOT navigator, which may sit above a host
@@ -580,6 +583,7 @@ Future<T?> minimalPopover<T>(
           style: style,
           isWhole: isWhole,
           tabCloses: isMenu,
+          tallest: tallest,
         ),
       ),
     ),
@@ -640,6 +644,7 @@ class _PopoverRoute<T> extends PopupRoute<T> with RawMenuRoute<T> {
     this.style,
     this.isWhole = false,
     this.tabCloses = false,
+    this.tallest = 0,
   });
 
   final Rect anchor;
@@ -653,6 +658,7 @@ class _PopoverRoute<T> extends PopupRoute<T> with RawMenuRoute<T> {
   final WidgetBuilder builder;
   final MinimalStyle? style;
   final bool isWhole;
+  final double tallest;
 
   // For a menu; in another card Tab moves on.
   @override
@@ -689,6 +695,7 @@ class _PopoverRoute<T> extends PopupRoute<T> with RawMenuRoute<T> {
           direction: Directionality.of(context),
           // What is typed stays in view over an on-screen keyboard.
           isWhole: isWhole && m.viewInsets.bottom == 0,
+          tallest: tallest,
           safe: EdgeInsets.fromLTRB(
             m.padding.left,
             m.padding.top,
@@ -763,6 +770,7 @@ class _PopoverLayout extends SingleChildLayoutDelegate {
     required this.width,
     required this.direction,
     required this.isWhole,
+    required this.tallest,
     required this.safe,
   });
 
@@ -770,6 +778,7 @@ class _PopoverLayout extends SingleChildLayoutDelegate {
   final double width;
   final TextDirection direction;
   final bool isWhole;
+  final double tallest;
   final EdgeInsets safe;
 
   double _top() => safe.top + _MenuMetrics.edge;
@@ -797,10 +806,12 @@ class _PopoverLayout extends SingleChildLayoutDelegate {
   @override
   Offset getPositionForChild(Size size, Size childSize) {
     final top = _top();
-    final lowest = math.max(top, _bottom(size) - childSize.height);
-    final y = childSize.height <= _below(size) || _below(size) >= _above()
+    final most = getConstraintsForChild(BoxConstraints.tight(size)).maxHeight;
+    final height = math.max(childSize.height, math.min(tallest, most));
+    final lowest = math.max(top, _bottom(size) - height);
+    final y = height <= _below(size) || _below(size) >= _above()
         ? anchor.bottom + _MenuMetrics.gap
-        : anchor.top - _MenuMetrics.gap - childSize.height;
+        : anchor.top - _MenuMetrics.gap - height;
     final minX = safe.left + _MenuMetrics.edge;
     final maxX = math.max(
       minX,
@@ -824,6 +835,7 @@ class _PopoverLayout extends SingleChildLayoutDelegate {
       width != old.width ||
       direction != old.direction ||
       isWhole != old.isWhole ||
+      tallest != old.tallest ||
       safe != old.safe;
 }
 

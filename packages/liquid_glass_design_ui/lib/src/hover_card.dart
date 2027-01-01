@@ -23,7 +23,7 @@ import 'over_all.dart';
 import 'popover.dart';
 import 'ring.dart';
 import 'run.dart';
-import 'sizes.dart' show GlassSizes;
+import 'sizes.dart' show macSizesAt;
 
 /// A card that comes out of a link while a pointer rests on it, and points at it with its tail: the glass and the spring of a [GlassPopover].
 ///
@@ -192,7 +192,7 @@ class _GlassHoverCardState extends State<GlassHoverCard>
   }
 
   // What the card points at: with a Mac's sizes the wash under the link and the keyboard's ring round that, not into them.
-  Rect _box(Rect link) => !GlassSizes.isDesktopOf(context)
+  Rect _box(Rect link) => !macSizesAt(context)
       ? link
       : _Wash.box(link.size).shift(link.topLeft).inflate(_ring ? Ring.wide : 0);
 

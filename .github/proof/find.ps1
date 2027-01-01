@@ -1,4 +1,4 @@
-# What the first window of a Liquid Glass app waits for on Windows: each kind of start three times, by turns.
+# What ui_core hears of Windows' switches for animations and transparency, and Control Y in a field.
 $ErrorActionPreference = 'Continue'
 $out = "$env:GITHUB_WORKSPACE\pictures"; New-Item -ItemType Directory -Force $out | Out-Null
 $log = "$out\log.txt"; $env:PROOF_LOG = $log
@@ -47,49 +47,26 @@ $dumps = "$env:RUNNER_TEMP\dumps"; New-Item -ItemType Directory -Force $dumps | 
 $wer = 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps'; New-Item -Force $wer | Out-Null
 Set-ItemProperty $wer -Name DumpFolder -Type ExpandString -Value $dumps; Set-ItemProperty $wer -Name DumpType -Type DWord -Value 1
 
-# Starts [exe], tells when its window is there, and photographs it at the seconds of [at].
-function Watch($exe, $proof, $name, $at, $limit) {
-  $env:PROOF = $proof; $w = [Diagnostics.Stopwatch]::StartNew(); $p = Start-Process $exe -PassThru -RedirectStandardError "$out\stderr.txt"; $null = $p.Handle; $seen = $false
-  Say "== ${name}: started"
-  while ($w.Elapsed.TotalSeconds -lt $limit -and !$p.HasExited) {
-    $p.Refresh()
-    if (!$seen -and $p.MainWindowHandle -ne 0) { $seen = $true; Say "== ${name}: window after $([int]$w.ElapsedMilliseconds) ms" }
-    if ($at.Count -gt 0 -and $w.Elapsed.TotalSeconds -ge $at[0]) { Photograph ("${name}_{0:00}" -f $at[0]); $at = @($at | Select-Object -Skip 1) }
-    if ($seen -and $at.Count -eq 0) { break }
-    Start-Sleep -Milliseconds 50
-  }
-  if (!$seen) { Say "== ${name}: no window in $([int]$w.Elapsed.TotalSeconds) s" }
-  if ($p.HasExited) { Say "== ${name}: ended after $([int]$w.ElapsedMilliseconds) ms with $('0x{0:X8}' -f $p.ExitCode)" } else { Say "== ${name}: processor time $([int]$p.TotalProcessorTime.TotalSeconds) s"; Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
-  Get-Content "$out\stderr.txt" -ErrorAction SilentlyContinue | Select-Object -First 8 | ForEach-Object { Say "stderr $_" }
-  Start-Sleep 2
+Add-Type @'
+using System; using System.Runtime.InteropServices;
+public class Moves {
+  [DllImport("user32.dll", SetLastError = true)] static extern bool SystemParametersInfoW(uint a, uint p, IntPtr v, uint w);
+  [DllImport("user32.dll", SetLastError = true)] static extern bool SystemParametersInfoW(uint a, uint p, ref int v, uint w);
+  public static bool Set(bool on) { return SystemParametersInfoW(0x1043, 0, on ? new IntPtr(1) : IntPtr.Zero, 3); }
+  public static int Get() { int v = -1; SystemParametersInfoW(0x1042, 0, ref v, 0); return v; }
 }
-function Look($exe, $name, $proof, $first, $load, $at) {
-  $env:PROOF = $proof; $env:PROOF_NAME = $name; $env:PROOF_FIRST = $first; $env:PROOF_LOAD = $load; $env:PROOF_AT = $at
-  if (!$first) { Remove-Item Env:PROOF_FIRST -ErrorAction SilentlyContinue }
-  $w = [Diagnostics.Stopwatch]::StartNew(); $from = [DateTimeOffset]::Now.ToUnixTimeMilliseconds(); $p = Start-Process $exe -PassThru -RedirectStandardError "$out\stderr.txt"; $null = $p.Handle; $seen = $false
-  Say "$from $($name): START"
-  while ($w.Elapsed.TotalSeconds -lt 12 -and !$p.HasExited) {
-    $p.Refresh(); if (!$seen -and $p.MainWindowHandle -ne 0) { $seen = $true; Say "$([DateTimeOffset]::Now.ToUnixTimeMilliseconds()) $($name): WINDOW" }
-    Start-Sleep -Milliseconds 20
-  }
-  if ($p.HasExited) { Say "0 $($name): ENDED $('0x{0:X8}' -f $p.ExitCode)" } else { Say "0 $($name): CPU $([int]$p.TotalProcessorTime.TotalMilliseconds) ms"; Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
-  Start-Sleep 1
+'@
+function Hold($k, $with) { foreach ($w in $with) { [Proof]::keybd_event($w, [byte][Proof]::MapVirtualKey($w, 0), 0, 0) }; Key $k; foreach ($w in $with) { [Proof]::keybd_event($w, [byte][Proof]::MapVirtualKey($w, 0), 2, 0) }; Start-Sleep -Milliseconds 900 }
+function Away { Say "-- another window, then back"; $n = Start-Process notepad -PassThru; Start-Sleep 3; Stop-Process -Id $n.Id -Force; Start-Sleep 1; Click 640 200; Start-Sleep 2 }
+function Run($name) { Say "== $name"; $env:PROOF = $name; $p = Start-Process $gallery -PassThru; Ready $script:n; $script:n++; Start-Sleep 2; return $p }
+$n = 1
+foreach ($on in $true, $false) {
+  Say "== switch to $on : $([Moves]::Set($on)), Windows says $([Moves]::Get())"
+  $p = Run "animations $on"
+  Say "-- switched while it runs: $([Moves]::Set(!$on)), Windows says $([Moves]::Get())"; Away
+  if ($on) { Click 640 380; Start-Sleep 1; Key 0x41; Start-Sleep 1; Key 0x42; Start-Sleep 1; Say "-- Ctrl+Z"; Hold 0x5A @(0x11); Say "-- Ctrl+Y"; Hold 0x59 @(0x11); Photograph 'field' }
+  Stop-Process -Id $p.Id -Force; Start-Sleep 1
 }
-$skia = "$env:RUNNER_TEMP\skia"; Copy-Item (Split-Path $gallery) $skia -Recurse; $skia = "$skia\$(Split-Path $gallery -Leaf)"
-# Once without counting: Windows reads the files for the first time.
-Look $gallery 'warm' 'empty,light,desktop' '' '' '2500'
-foreach ($i in 1..3) {
-  Look $gallery 'empty' 'empty,light,desktop' '' '' '2500'
-  Look $gallery 'words, all first' 'words,light,desktop' '' '' '2500'
-  Look $gallery 'page, all first' 'buttons,light,desktop' '' '' '2500'
-  Look $gallery 'page, all first, no loadGlass' 'buttons,light,desktop' '' 'no' '2500'
-  Look $gallery 'page, as on a Mac' 'buttons,light,desktop' 'blur' '' '2500'
-  Look $gallery 'words, as on a Mac' 'words,light,desktop' 'blur' '' '2500'
-  Look $gallery 'menu at once, as on a Mac' 'menu,light,desktop' 'blur' '' '200'
-  Look $gallery 'menu at 5 s, as on a Mac' 'menu,light,desktop' 'blur' '' '5000'
-  Look $gallery 'menu at once, all first' 'menu,light,desktop' '' '' '200'
-  Look $skia 'empty, skia' 'empty,light,desktop' '' '' '2500'
-  Look $skia 'page, skia' 'buttons,light,desktop' '' '' '2500'
-}
-Photograph 'end'
+[Moves]::Set($true) | Out-Null
+foreach ($on in 0, 1) { Effects $on; $p = Run "transparency effects $on"; Stop-Process -Id $p.Id -Force; Start-Sleep 1 }
 exit 0

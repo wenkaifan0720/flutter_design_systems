@@ -8,7 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/desk_menu.dart' show DeskMenu;
 import 'package:liquid_glass_design_ui/src/unfold.dart' show UnfoldWords;
-import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 // A tab view's sidebar, against a SwiftUI TabView with .sidebarAdaptable on the iPadOS 27.2 simulator, an iPad Pro 13-inch
 // in landscape (1376 by 1032 points).

@@ -36,7 +36,8 @@ class _FindTreeState extends State<FindTree> {
         if (tree.toLowerCase().contains(words.trim().toLowerCase())) tree,
     ];
     // As on a phone. With a Mac's sizes the search stands beside the title.
-    return GlassSizes.touch(
+    return GlassDeviceScope(
+      device: GlassDevice.mobile,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 440),
         child: SizedBox(

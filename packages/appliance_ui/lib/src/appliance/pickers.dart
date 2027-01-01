@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'finish.dart';
 import 'localizations.dart';
 import 'material.dart';
 import 'select.dart';
@@ -271,6 +272,7 @@ class _ApplianceComboboxState<T extends Object>
             widget.labelText ??
             applianceTextOf(widget.label),
         motion: _listMotion(context),
+        closeMotion: applianceListCloses(ApplianceTheme.of(context).motion),
         surfaceBuilder: _plate,
         emptyBuilder: (context) => applianceNothing(
           context,
@@ -572,6 +574,7 @@ class _ApplianceTagInputState<T extends Object>
               applianceTextOf(widget.label),
           deleteLabel: widget.deleteLabel,
           motion: _listMotion(context),
+          closeMotion: applianceListCloses(ApplianceTheme.of(context).motion),
           surfaceBuilder: _plate,
           optionBuilder: (context, option, states) => _option(
             context,

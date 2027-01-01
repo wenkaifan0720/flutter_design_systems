@@ -240,9 +240,7 @@ class _PartsMeterState extends State<PartsMeter> {
 
 // Whether part [i] is as strong as ever: the others stand back while one is picked. On a Mac the callout alone tells, as in the Finder.
 bool _isLit(BuildContext context, RawPartsMeterDetails details, int i) =>
-    details.active == null ||
-    details.active == i ||
-    GlassSizes.isDesktopOf(context);
+    details.active == null || details.active == i || macSizesAt(context);
 
 class _Lit extends StatelessWidget {
   const _Lit({required this.lit, required this.child});
@@ -344,7 +342,7 @@ class _BarState extends State<_Bar> {
   Widget build(BuildContext context) {
     final w = widget,
         details = w.details,
-        desk = GlassSizes.isDesktopOf(context),
+        desk = macSizesAt(context),
         high = desk ? _macHigh : _high,
         rtl = Directionality.of(context) == TextDirection.rtl,
         free = details.free;
@@ -459,10 +457,7 @@ class _BarState extends State<_Bar> {
     return Positioned(
       left: left,
       width: across,
-      bottom:
-          (GlassSizes.isDesktopOf(context) ? _macHigh : _high) +
-          GlassTail.height +
-          1,
+      bottom: (macSizesAt(context) ? _macHigh : _high) + GlassTail.height + 1,
       child: IgnorePointer(
         child: ExcludeSemantics(
           child: Glass(

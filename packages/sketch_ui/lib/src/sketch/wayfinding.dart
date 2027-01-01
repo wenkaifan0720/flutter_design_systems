@@ -296,6 +296,7 @@ class SketchPagination extends StatelessWidget {
                           )
                         else
                           _PageKey(
+                            key: ValueKey(p),
                             layers: layers,
                             label: words.formatDecimal(p),
                             semanticLabel: words.positionLabel(p, pageCount),
@@ -334,6 +335,7 @@ class SketchPagination extends StatelessWidget {
 
 class _PageKey extends StatelessWidget {
   const _PageKey({
+    super.key,
     required this.layers,
     required this.label,
     required this.semanticLabel,

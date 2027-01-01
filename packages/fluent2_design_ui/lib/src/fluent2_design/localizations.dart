@@ -276,6 +276,15 @@ abstract class Fluent2Localizations {
   /// "Collapse navigation", for the button of the navigation pane.
   String get collapseNavigation;
 
+  /// "Minimize", for the button of a [Fluent2TitleBar].
+  String get minimizeWindow => 'Minimize';
+
+  /// "Maximize", for the button of a [Fluent2TitleBar].
+  String get maximizeWindow => 'Maximize';
+
+  /// "Restore down", for the button of a [Fluent2TitleBar] whose window fills the screen.
+  String get restoreWindow => 'Restore down';
+
   /// "Got it", for the button of a teaching popover.
   String get gotIt;
 
@@ -583,6 +592,12 @@ class Fluent2LocalizationsEn extends Fluent2Localizations {
   String get collapseNavigation =>
       _translated?.collapseNavigation ?? 'Collapse navigation';
   @override
+  String get minimizeWindow => _translated?.minimizeWindow ?? 'Minimize';
+  @override
+  String get maximizeWindow => _translated?.maximizeWindow ?? 'Maximize';
+  @override
+  String get restoreWindow => _translated?.restoreWindow ?? 'Restore down';
+  @override
   String get gotIt => _translated?.gotIt ?? 'Got it';
   @override
   String get teachingTip => _translated?.teachingTip ?? 'Teaching tip';
@@ -805,6 +820,17 @@ class _Fluent2LocalizationsShared extends Fluent2LocalizationsEn {
 
   @override
   String get toolbar => _own.text('toolbar', super.toolbar);
+
+  @override
+  String get minimizeWindow =>
+      _own.text('minimizeWindow', super.minimizeWindow);
+
+  @override
+  String get maximizeWindow =>
+      _own.text('maximizeWindow', super.maximizeWindow);
+
+  @override
+  String get restoreWindow => _own.text('restoreWindow', super.restoreWindow);
 
   @override
   String get progress => _own.text('progress', super.progress);

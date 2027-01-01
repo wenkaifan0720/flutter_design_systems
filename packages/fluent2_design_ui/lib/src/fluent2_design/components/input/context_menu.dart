@@ -9,8 +9,8 @@ import 'package:ui_core/ui_core.dart';
 import '../../chrome_metrics.dart';
 import '../../localizations.dart';
 import '../../parts/field_text.dart';
+import '../../parts/mobile.dart';
 import '../../parts/menu_lead.dart';
-import '../../parts/relief.dart';
 import '../../parts/windows.dart';
 import '../../theme.dart';
 import '../menu/menu.dart';
@@ -88,9 +88,9 @@ class Fluent2FieldContextMenu extends StatelessWidget {
         child: DefaultTextStyle(
           style: fluent2MaterialBodyStyle(t),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minWidth: Fluent2ChromeMetrics.menuMinWidth,
-              maxWidth: Fluent2ChromeMetrics.menuMaxWidth,
+            constraints: BoxConstraints(
+              minWidth: Fluent2Mobile.menuMinWidth(t),
+              maxWidth: Fluent2Mobile.menuMaxWidth(t),
             ),
             child: IntrinsicWidth(
               child: _plate(
@@ -181,16 +181,21 @@ class _MenuLayout extends SingleChildLayoutDelegate {
 // ([Fluent2WinSurface]).
 Widget _plate(Fluent2ThemeData t, Widget child) => fluent2OnWindows(t)
     ? Fluent2WinSurface(
-        padding: const EdgeInsets.all(Fluent2ChromeMetrics.menuPadding),
+        padding: Fluent2Mobile.menuPadding(t),
         shadows: t.shadows.shadow16,
         child: child,
       )
     : Container(
-        padding: const EdgeInsets.all(Fluent2ChromeMetrics.menuPadding),
+        padding: fluent2OnMobile(t)
+            ? Fluent2Mobile.menuPadding(t)
+            : const EdgeInsets.all(Fluent2ChromeMetrics.menuPadding),
+        clipBehavior: fluent2OnMobile(t) ? Clip.antiAlias : Clip.none,
         decoration: RawBoxDecoration(
           color: t.colors.neutralBackground1,
-          borderRadius: BorderRadius.circular(t.radiusMedium),
-          border: Border.all(color: fluent2FloatingLine(t, t.shadows.shadow16)),
+          borderRadius: Fluent2Mobile.menuRadius(t),
+          border: Border.all(
+            color: Fluent2Mobile.menuLine(t, t.shadows.shadow16),
+          ),
           boxShadow: t.shadows.shadow16,
         ),
         child: child,

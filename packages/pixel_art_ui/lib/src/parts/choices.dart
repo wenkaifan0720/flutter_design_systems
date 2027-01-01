@@ -15,6 +15,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
 import 'focus.dart';
+import 'thumb.dart';
 
 final PixelBitmap _check = PixelBitmap(const [
   '......#',
@@ -406,28 +407,12 @@ class PixelSwitchFace extends StatelessWidget {
         const steps = [1, 4, 6, 9, 11];
         final x = steps[frame.clamp(0, 4)];
         final tx = canvas.rtl ? tw - x - 10 : x;
-        final thumb = PixelShape.box(10, 10, PixelCorners.large);
-        final r = c.surface;
-        final face = disabled
-            ? c.well.face
-            : pressed
-            ? r.shade
-            : (c.isDark ? const Color(0xFFF4F4FF) : r.light);
-        canvas.shape(thumb, face, dx: tx, dy: 1);
-        if (effects.bevels && !disabled) {
-          final (light, shade) = thumb.erode().bevel(rtl: canvas.rtl);
-          canvas
-            ..runs(light, const Color(0xFFFFFFFF), dx: tx, dy: 1)
-            ..runs(
-              shade,
-              c.isDark ? const Color(0xFFB8BCE0) : c.well.band,
-              dx: tx,
-              dy: 1,
-            );
-        }
-        canvas.runs(
-          thumb.outline(),
-          disabled ? c.textFaint : (on ? fill.edge : c.well.edge),
+        canvas.thumb(
+          colors: c,
+          outline: on ? fill.edge : c.well.edge,
+          bevels: effects.bevels,
+          disabled: disabled,
+          held: pressed,
           dx: tx,
           dy: 1,
         );

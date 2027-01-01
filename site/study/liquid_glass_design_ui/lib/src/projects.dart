@@ -3,7 +3,7 @@ part of '../stint_liquid_glass_design.dart';
 extension _Projects on _WorkspaceState {
   /// The projects as Reminders lists its lists, or the team; on a Mac each with its facts in columns.
   Widget overview() {
-    final team = c.projectView == ProjectView.team, table = GlassSizes.isDesktopOf(context) && !largeText(context);
+    final team = c.projectView == ProjectView.team, table = GlassDevice.of(context) == GlassDevice.desktop && !largeText(context);
     return _Page(
       title: w.projects,
       most: table ? 1200 : 760,
@@ -300,7 +300,7 @@ class _ColumnTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     title,
-    style: GlassSizes.isDesktopOf(context) ? TextStyle(fontSize: 13, fontWeight: sorted ? FontWeight.w600 : FontWeight.w500, color: _Ink.secondary.at(context)) : null,
+    style: GlassDevice.of(context) == GlassDevice.desktop ? TextStyle(fontSize: 13, fontWeight: sorted ? FontWeight.w600 : FontWeight.w500, color: _Ink.secondary.at(context)) : null,
   );
 }
 

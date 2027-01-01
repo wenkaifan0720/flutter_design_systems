@@ -48,7 +48,8 @@ class Fluent2App extends StatefulWidget {
     this.brightness,
     this.platform,
     this.density,
-    this.flavor,
+    this.device,
+    @Deprecated('Use device. It goes in 6.0.') this.flavor,
     this.customize,
     this.locale,
     this.localizationsDelegates,
@@ -86,7 +87,8 @@ class Fluent2App extends StatefulWidget {
     this.brightness,
     this.platform,
     this.density,
-    this.flavor,
+    this.device,
+    @Deprecated('Use device. It goes in 6.0.') this.flavor,
     this.customize,
     this.locale,
     this.localizationsDelegates,
@@ -185,9 +187,13 @@ class Fluent2App extends StatefulWidget {
   /// [Fluent2Host.density].
   final Fluent2Density? density;
 
-  /// The web or the Windows version; when null, each theme's own. See
-  /// [Fluent2Host.flavor].
-  final Fluent2Flavor? flavor;
+  /// The design for the web, for Windows or for phones; when null, each theme's
+  /// own. See [Fluent2Host.device].
+  final Fluent2Device? device;
+
+  /// The old name of [device].
+  @Deprecated('Use device. It goes in 6.0.')
+  final Fluent2Device? flavor;
 
   /// Changes both themes. See [Fluent2Host.customize].
   final Fluent2ThemeData Function(Fluent2ThemeData theme)? customize;
@@ -347,7 +353,7 @@ class Fluent2App extends StatefulWidget {
           defaultValue: null,
         ),
       )
-      ..add(EnumProperty<Fluent2Flavor>('flavor', flavor, defaultValue: null))
+      ..add(EnumProperty<Fluent2Device>('device', device, defaultValue: null))
       ..add(
         ObjectFlagProperty<Fluent2ThemeData Function(Fluent2ThemeData)>.has(
           'customize',
@@ -470,7 +476,8 @@ class _Fluent2AppState extends State<Fluent2App> {
       brightness: widget.brightness,
       platform: widget.platform,
       density: widget.density,
-      flavor: widget.flavor,
+      // ignore: deprecated_member_use_from_same_package
+      device: widget.device ?? widget.flavor,
       customize: widget.customize,
       child: FocusTraversalGroup(policy: _order, child: app),
     );

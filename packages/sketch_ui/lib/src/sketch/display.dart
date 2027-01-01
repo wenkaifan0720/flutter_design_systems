@@ -775,11 +775,25 @@ class SketchBadge extends StatelessWidget {
         .copyWith(color: layered.foregroundColor);
     final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.4);
     final figureSize = scaler.scale(figure.fontSize ?? 15);
+    final padding = sketchPadding(
+      layered,
+      context,
+      const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+    );
+    // Round for one figure, in large text too.
+    final high = math.max<double>(
+      20,
+      figureSize * (figure.height ?? 1.1) + padding.vertical,
+    );
     final badge = Semantics(
       label: semanticLabel ?? text,
       excludeSemantics: true,
       child: ConstrainedBox(
-        constraints: sketchConstraints(layered, minWidth: 20, minHeight: 20),
+        constraints: sketchConstraints(
+          layered,
+          minWidth: high,
+          minHeight: high,
+        ),
         child: SketchFrame(
           seed: 0x6264,
           decoration: sketchDecoration(
@@ -795,11 +809,7 @@ class SketchBadge extends StatelessWidget {
             size: const Size(28, 20),
           ),
           child: Padding(
-            padding: sketchPadding(
-              layered,
-              context,
-              const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-            ),
+            padding: padding,
             // The figure at a size the hand's small figures read at, its
             // capitals on the disc's middle. The hand's figures lean: their
             // ink stands an eighth of their size past their advance's

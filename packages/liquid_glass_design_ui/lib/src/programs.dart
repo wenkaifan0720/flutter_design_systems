@@ -77,7 +77,6 @@ abstract final class GlassPrograms {
   /// Asks for [program] if it isn't there; [news] tells once it has come. What a touch brings up asks as the finger comes down, and has it
   /// by the next frame.
   static void want(GlassProgram program) {
-    asked?.call(program);
     if (plain || has(program)) return;
     _missed.add(program);
     if (!_lost.contains(program)) unawaited(bring([program]));
@@ -126,15 +125,10 @@ abstract final class GlassPrograms {
   static var withoutWasm = kIsWeb && !kIsWasm;
 
   // Those every page with glass is drawn with, where the others are better loaded one by one.
-  static Iterable<GlassProgram>? first; // of the measuring alone
-  static void Function(GlassProgram)? asked;
-  static Iterable<GlassProgram> get _first =>
-      first ??
-      switch (defaultTargetPlatform) {
-        TargetPlatform.iOS ||
-        TargetPlatform.macOS when !kIsWeb => const [.blur],
-        _ => GlassProgram.values,
-      };
+  static Iterable<GlassProgram> get _first => switch (defaultTargetPlatform) {
+    TargetPlatform.iOS || TargetPlatform.macOS when !kIsWeb => const [.blur],
+    _ => GlassProgram.values,
+  };
 
   /// Loads what glass can't be drawn without, once, unless it stays [plain]; [anyway] asks for it in every build.
   static Future<void> load({bool anyway = false}) async {

@@ -18,6 +18,7 @@ import 'internal/list_open.dart';
 import 'internal/list_side.dart';
 import 'internal/menu_scope.dart';
 import 'internal/option_list.dart';
+import 'internal/overlay_order.dart';
 import 'internal/flutter_portal.dart';
 import 'localizations.dart';
 import 'motion.dart' show RawMotion;
@@ -881,42 +882,43 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
           },
           // A pick in the list is a press in a popover the field is in, which
           // stays open.
-          optionsViewBuilder: (context, onSelected, options) =>
-              RawPopoverTapRegion(
-                child: RawListSide(
-                  field: this.context,
-                  asked: OptionsViewOpenDirection.down,
-                  opensUp: _above,
-                  onFlip: (above) {
-                    if (mounted && above != _above) {
-                      setState(() => _above = above);
-                    }
-                  },
-                  child: RawListSideScope(
-                    side: _side,
-                    child: RawListPlace(
-                      child:
-                          options.length == 1 &&
-                              identical(options.single, _searching)
-                          ? RawSearchScope(
-                              run: _run,
-                              child: ListenableBuilder(
-                                listenable: _run,
-                                builder: (context, _) {
-                                  final view = _searchView(context, onSelected);
-                                  return identical(view, _nothing)
-                                      ? view
-                                      : _keys.surface(view);
-                                },
-                              ),
-                            )
-                          : _keys.surface(
-                              _list(options.cast<T>().toList(), onSelected),
+          optionsViewBuilder: (context, onSelected, options) => OverlayOrder(
+            child: RawPopoverTapRegion(
+              child: RawListSide(
+                field: this.context,
+                asked: OptionsViewOpenDirection.down,
+                opensUp: _above,
+                onFlip: (above) {
+                  if (mounted && above != _above) {
+                    setState(() => _above = above);
+                  }
+                },
+                child: RawListSideScope(
+                  side: _side,
+                  child: RawListPlace(
+                    child:
+                        options.length == 1 &&
+                            identical(options.single, _searching)
+                        ? RawSearchScope(
+                            run: _run,
+                            child: ListenableBuilder(
+                              listenable: _run,
+                              builder: (context, _) {
+                                final view = _searchView(context, onSelected);
+                                return identical(view, _nothing)
+                                    ? view
+                                    : _keys.surface(view);
+                              },
                             ),
-                    ),
+                          )
+                        : _keys.surface(
+                            _list(options.cast<T>().toList(), onSelected),
+                          ),
                   ),
                 ),
               ),
+            ),
+          ),
         ),
       ),
     );

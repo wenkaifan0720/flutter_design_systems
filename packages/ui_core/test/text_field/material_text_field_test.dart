@@ -12670,14 +12670,15 @@ void main() {
     );
 
     await gesture.moveTo(textOffsetToPosition(tester, 56));
-    // To the edge of the screen basically.
+    // Past the edge of the screen, where Flutter's field stops at 56. This one
+    // goes on to the end while the mouse rests there.
     await tester.pumpAndSettle();
     expect(
       controller.selection,
-      const TextSelection(baseOffset: 19, extentOffset: 56),
+      const TextSelection(baseOffset: 19, extentOffset: 66),
     );
 
-    // Keep moving out.
+    // Back to a letter that shows now.
     await gesture.moveTo(textOffsetToPosition(tester, 62));
     await tester.pumpAndSettle();
     expect(
@@ -12701,10 +12702,11 @@ void main() {
       const TextSelection(baseOffset: 19, extentOffset: 66),
     );
 
-    // The last character is now on screen near the right edge.
+    // The last character is now on screen near the right edge, with the room
+    // of the caret after it.
     expect(
       textOffsetToPosition(tester, 66).dx,
-      moreOrLessEquals(TestSemantics.fullScreen.width, epsilon: 2.0),
+      moreOrLessEquals(TestSemantics.fullScreen.width - 2, epsilon: 2.0),
     );
 
     // The first character is now offscreen to the left.

@@ -92,6 +92,12 @@ void main() {
       await t.pumpAndSettle();
       expect(did, isEmpty);
       expect(scroll.offset, 0);
+      // So does one on its words.
+      scroll.jumpTo(400);
+      await t.pump();
+      await t.tap(find.text('Title'));
+      await t.pumpAndSettle();
+      expect(scroll.offset, 0);
       // Right under it the page has it, and the button its own.
       await t.tapAt(Offset(size.width * .25, foot + 2));
       await t.pumpAndSettle();
@@ -120,6 +126,64 @@ void main() {
       expect(scroll.offset, lessThan(300));
     }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
   }
+
+  testWidgets(
+    "one that isn't told of its list takes the page's own to its top, "
+    "and not another column's",
+    (t) async {
+      await ready(t, size: const Size(820, 1180));
+      final page = ScrollController(initialScrollOffset: 400);
+      addTearDown(page.dispose);
+      Widget column(String name) => ListView.builder(
+        key: ValueKey(name),
+        primary: true,
+        itemExtent: 44,
+        itemCount: 100,
+        itemBuilder: (context, i) => Text('$name $i'),
+      );
+      await t.pumpWidget(
+        GlassApp(
+          debugShowCheckedModeBanner: false,
+          home: PrimaryScrollController(
+            controller: page,
+            child: Row(
+              children: [
+                SizedBox(width: 300, child: column('Side')),
+                Expanded(
+                  child: Stack(
+                    children: [
+                      column('Page'),
+                      const Align(
+                        alignment: Alignment.topCenter,
+                        child: GlassNavigationBar(title: Text('Title')),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await t.pump(const Duration(milliseconds: 600));
+      final [side, list] = [
+        for (final name in ['Side', 'Page'])
+          t
+              .state<ScrollableState>(
+                find.descendant(
+                  of: find.byKey(ValueKey(name)),
+                  matching: find.byType(Scrollable),
+                ),
+              )
+              .position,
+      ];
+      await t.tapAt(const Offset(400, 20));
+      await t.pumpAndSettle();
+      expect(list.pixels, 0);
+      expect(side.pixels, 400);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
 
   for (final (name, size, safe, mac) in [
     (

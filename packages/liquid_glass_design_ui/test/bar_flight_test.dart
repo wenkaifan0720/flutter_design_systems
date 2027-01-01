@@ -15,7 +15,6 @@ import 'package:liquid_glass_design_ui/src/page.dart' show PageLayer;
 import 'package:liquid_glass_design_ui/src/soft.dart' show Soft;
 // ignore: implementation_imports
 import 'package:liquid_glass_design_ui/src/warm_up.dart' show WarmUp;
-import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 import 'scene.dart';
 

@@ -7,6 +7,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 **Use instead:**
 
 - [`Fluent2ToolbarGroup`](button-group.md) for two to four buttons.
+- [`Fluent2MenuBar`](menu-bar.md) for all the commands of a desktop app.
 - [`Fluent2AppBar`](app-bar.md) for the title and the actions of a page.
 
 ## How it is made

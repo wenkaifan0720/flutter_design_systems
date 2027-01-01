@@ -4,7 +4,6 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 // The numbers are Apple's, from our captures of SwiftUI's split views, sidebar and inspector on the iPadOS 27.2 simulator, an iPad Pro
 // 11-inch: 1210 by 834 points in landscape, 834 by 1210 upright.

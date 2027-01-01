@@ -38,6 +38,7 @@ class MinimalBareTextField extends StatelessWidget {
     this.onSubmitted,
     this.onEditingComplete,
     this.suggestion,
+    this.textDirection,
   });
 
   /// The text, as `TextField.controller`.
@@ -110,6 +111,9 @@ class MinimalBareTextField extends StatelessWidget {
   /// How the text could go on, as [RawTextField.suggestion].
   final String? suggestion;
 
+  /// As `TextField.textDirection`.
+  final TextDirection? textDirection;
+
   @override
   Widget build(BuildContext context) {
     final frame = MinimalTextFieldFrame.of(context, focusNode);
@@ -135,6 +139,7 @@ class MinimalBareTextField extends StatelessWidget {
       onChanged: onChanged,
       onSubmitted: onSubmitted,
       onEditingComplete: onEditingComplete,
+      textDirection: textDirection,
       cursorColor: context.minimalTheme.primary,
       selectionColor: minimalSelectionColor(context.minimalTheme),
       cursorWidth: MinimalFieldMetrics.cursor,

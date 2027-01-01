@@ -119,7 +119,7 @@ class _Playing extends StatelessWidget {
     final (:task, :choices, :next) = host.timer;
     final active = task != null && c.data.timer != null, shown = active ? task : next;
     // In the row of a bar that has shrunk there is room for the task and its key alone.
-    final inline = GlassTabBar.accessoryPlaceOf(context) == GlassAccessoryPlace.inline, desk = GlassSizes.isDesktopOf(context);
+    final inline = GlassTabBar.accessoryPlaceOf(context) == GlassAccessoryPlace.inline, desk = GlassDevice.of(context) == GlassDevice.desktop;
     final spent = active ? c.estimateAt(c.repository.now()) : null;
     return MediaQuery.withNoTextScaling(
       child: Padding(
@@ -215,7 +215,7 @@ class _BarKey extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final desk = GlassSizes.isDesktopOf(context);
+    final desk = GlassDevice.of(context) == GlassDevice.desktop;
     return GlassButton.plain(
       onPressed: onPressed,
       semanticLabel: label,
@@ -244,7 +244,7 @@ class _Timer extends StatelessWidget {
     final host = context.host, kit = context.kit, text = kit.text(context), c = context.crew.c, w = c.words, running = c.data.timer;
     final (:task, :choices, :next) = host.timer;
     final active = running != null && task != null, shown = active ? task : next;
-    final desk = GlassSizes.isDesktopOf(context);
+    final desk = GlassDevice.of(context) == GlassDevice.desktop;
     final change = kit.button(context, w.switchTask, choices.isEmpty ? null : () => _switchTask(context), wide: large);
     final key = GlassSettings(
       glass: false,

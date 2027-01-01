@@ -13,6 +13,7 @@ import '../../parts/corners.dart';
 import '../../parts/footer_band.dart';
 import '../../parts/label_room.dart';
 import '../../parts/measure.dart';
+import '../../parts/mobile.dart';
 import '../../parts/menu_lead.dart';
 import '../../parts/menu_surface.dart';
 import '../../parts/sizes.dart';
@@ -61,19 +62,20 @@ enum Fluent2ButtonAppearance {
 
 /// A button's size.
 enum Fluent2ButtonSize {
-  /// 24 tall.
+  /// 24 tall; 28 on a phone.
   small,
 
-  /// 32 tall.
+  /// 32 tall; on a phone 40 with iOS and 36 with Android.
   medium,
 
-  /// 40 tall.
+  /// 40 tall; on a phone 52 with iOS and 48 with Android.
   large,
 }
 
 /// A button's corners.
 enum Fluent2ButtonShape {
-  /// The theme's corners, 4 by default.
+  /// The theme's corners, 4 by default. On a phone with iOS 8, and 12 for a
+  /// large button.
   rounded,
 
   /// Fully round ends; a circle for an icon button.
@@ -160,7 +162,10 @@ final class Fluent2ButtonColors with Diagnosticable {
       final own = of(t, appearance, press, checked: checked);
       return Fluent2ButtonColors(
         fill: own.fill,
-        stroke: own.stroke,
+        stroke:
+            fluent2OnMobile(t) && appearance == Fluent2ButtonAppearance.outline
+            ? t.danger
+            : own.stroke,
         foreground: t.danger,
         glyph: t.danger,
       );
@@ -178,6 +183,35 @@ final class Fluent2ButtonColors with Diagnosticable {
             : fluent2Step(t, c.neutralStrokeDisabled),
         foreground: c.neutralForegroundDisabled,
         glyph: c.neutralForegroundDisabled,
+      );
+    }
+    // On a phone the outline button and the one without a background are in
+    // the brand colour.
+    if (fluent2OnMobile(t) &&
+        (appearance == Fluent2ButtonAppearance.outline ||
+            appearance == Fluent2ButtonAppearance.subtle)) {
+      final ink = press.pick(
+        c.compoundBrandForeground1,
+        c.compoundBrandForeground1Hover,
+        c.compoundBrandForeground1Pressed,
+      );
+      return Fluent2ButtonColors(
+        fill: checked
+            ? fluent2SubtleStep(t, c.subtleBackgroundSelected)
+            : press.pick(
+                c.subtleBackground,
+                fluent2SubtleStep(t, c.subtleBackgroundHover),
+                fluent2SubtleStep(t, c.subtleBackgroundPressed),
+              ),
+        stroke: appearance == Fluent2ButtonAppearance.outline
+            ? press.pick(
+                c.brandStroke1,
+                c.compoundBrandStrokeHover,
+                c.compoundBrandStrokePressed,
+              )
+            : c.transparentStroke,
+        foreground: ink,
+        glyph: ink,
       );
     }
     switch (appearance) {
@@ -411,16 +445,59 @@ final class Fluent2ButtonMetrics {
   /// The size of a menu button's chevron.
   double get chevron => height > 32 ? 16 : 12;
 
-  /// The measures of [size].
-  static Fluent2ButtonMetrics of(Fluent2ButtonSize size) => switch (size) {
-    Fluent2ButtonSize.small => const Fluent2ButtonMetrics._(24, 8, 64, 20, 4),
-    Fluent2ButtonSize.medium => const Fluent2ButtonMetrics._(32, 12, 96, 20, 6),
-    Fluent2ButtonSize.large => const Fluent2ButtonMetrics._(40, 16, 96, 24, 6),
-  };
+  /// The measures of [size] in [theme]; the web's when that is null.
+  static Fluent2ButtonMetrics of(
+    Fluent2ButtonSize size, [
+    Fluent2ThemeData? theme,
+  ]) {
+    if (theme != null && fluent2OnMobile(theme)) {
+      // `minContainerHeight` and `horizontalPadding` of ButtonTokenSet.swift;
+      // `fixedHeight` and `padding` of ButtonTokens.kt. iOS's kit leaves the
+      // icon's size to the app: Android's. Neither has a least width.
+      final apple = theme.onApple;
+      return switch (size) {
+        Fluent2ButtonSize.small => const Fluent2ButtonMetrics._(
+          28,
+          8,
+          0,
+          16,
+          4,
+        ),
+        Fluent2ButtonSize.medium =>
+          apple
+              ? const Fluent2ButtonMetrics._(40, 12, 0, 20, 8)
+              : const Fluent2ButtonMetrics._(36, 12, 0, 20, 8),
+        Fluent2ButtonSize.large =>
+          apple
+              ? const Fluent2ButtonMetrics._(52, 20, 0, 20, 8)
+              : const Fluent2ButtonMetrics._(48, 20, 0, 20, 8),
+      };
+    }
+    return switch (size) {
+      Fluent2ButtonSize.small => const Fluent2ButtonMetrics._(24, 8, 64, 20, 4),
+      Fluent2ButtonSize.medium => const Fluent2ButtonMetrics._(
+        32,
+        12,
+        96,
+        20,
+        6,
+      ),
+      Fluent2ButtonSize.large => const Fluent2ButtonMetrics._(
+        40,
+        16,
+        96,
+        24,
+        6,
+      ),
+    };
+  }
 
   /// The label's text style at [size].
   static TextStyle typeOf(Fluent2ThemeData t, Fluent2ButtonSize size) =>
       switch (size) {
+        Fluent2ButtonSize.small || Fluent2ButtonSize.medium
+            when fluent2OnMobile(t) =>
+          Fluent2Mobile.pick(t, t.caption1Strong, Fluent2Mobile.body2(t, 500)),
         Fluent2ButtonSize.small => t.caption1,
         // On Windows a button's words are regular (`Button`'s FontWeight
         // Normal at `ControlContentThemeFontSize`, 14).
@@ -430,17 +507,31 @@ final class Fluent2ButtonMetrics {
         Fluent2ButtonSize.large => t.subtitle2,
       };
 
+  /// Where the corners of a rounded button of [size] are on the corner scale.
+  @internal
+  static RawCorner stepOf(Fluent2ThemeData t, Fluent2ButtonSize size) =>
+      !fluent2OnMobile(t)
+      ? RawCorner.small
+      : t.onApple
+      ? (size == Fluent2ButtonSize.large
+            ? RawCorner.extraLarge
+            : RawCorner.large)
+      // ButtonTokens.kt; Microsoft's pictures show about 8 for a large one.
+      : (size == Fluent2ButtonSize.small ? RawCorner.large : RawCorner.small);
+
   /// The corner radius of [shape] at [height] in [theme]; Fluent's own when
-  /// that is null.
+  /// that is null. [size] is for a phone's, which aren't all the same.
   static double radiusOf(
     Fluent2ButtonShape shape,
     double height, [
     Fluent2ThemeData? theme,
+    Fluent2ButtonSize size = Fluent2ButtonSize.medium,
   ]) {
     final c =
         (theme?.shapeScheme ?? Fluent2ThemeData.defaultShapeScheme).corners;
     return switch (shape) {
-      Fluent2ButtonShape.rounded => c.small,
+      Fluent2ButtonShape.rounded =>
+        theme == null ? c.small : c.radius(stepOf(theme, size)),
       Fluent2ButtonShape.circular => fluent2RoundEnd(c, height),
       Fluent2ButtonShape.square => Fluent2Radius.none,
     };
@@ -634,7 +725,7 @@ final class Fluent2ButtonLook {
   final bool danger;
 
   /// Fluent's measures for [size].
-  Fluent2ButtonMetrics get metrics => Fluent2ButtonMetrics.of(size);
+  Fluent2ButtonMetrics get metrics => Fluent2ButtonMetrics.of(size, t);
 
   List<Fluent2Style?> get _themes => [
     if (icon) t.iconButtonTheme,
@@ -664,7 +755,7 @@ final class Fluent2ButtonLook {
 
   /// Where the button's own corners are on the corner scale.
   RawCorner get step => switch (shape ?? Fluent2ButtonShape.rounded) {
-    Fluent2ButtonShape.rounded => RawCorner.small,
+    Fluent2ButtonShape.rounded => Fluent2ButtonMetrics.stepOf(t, size),
     Fluent2ButtonShape.circular => RawCorner.full,
     Fluent2ButtonShape.square => RawCorner.none,
   };
@@ -702,6 +793,7 @@ final class Fluent2ButtonLook {
     shape ?? Fluent2ButtonShape.rounded,
     height,
     t,
+    size,
   );
 
   /// The space at each side at the theme's density.

@@ -307,6 +307,7 @@ class LacquerPagination extends StatelessWidget {
                             )
                           else
                             _PageKey(
+                              key: ValueKey(p),
                               style: keyStyle,
                               label: words.formatDecimal(p),
                               semanticLabel: words.positionLabel(p, pageCount),
@@ -349,6 +350,7 @@ class LacquerPagination extends StatelessWidget {
 
 class _PageKey extends StatelessWidget {
   const _PageKey({
+    super.key,
     required this.label,
     required this.semanticLabel,
     required this.current,

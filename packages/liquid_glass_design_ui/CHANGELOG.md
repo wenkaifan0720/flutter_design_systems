@@ -1,3 +1,59 @@
+## 1.8.0
+
+## 1.7.0
+
+- **New: `GlassDevice.mobile` and `.desktop` choose whose design the parts have**, a phone's or a Mac's: `device:` of `GlassApp` and `GlassHost` for
+  an app, `GlassDeviceScope` for a part of it, and `GlassDevice.of(context)` tells your own widgets. An app that sets none looks as before.
+- **What opens from a part with a device of its own has that device too**: a sheet, the menu of `showGlassMenu`, the command palette, the image
+  viewer, a field's menu and what is dragged. They had the app's; an alert had the part's already.
+- `GlassSizes` is deprecated and does what it did until 2.0.0. `dart fix --apply` writes `GlassDeviceScope` for it; for `GlassSizes.isDesktopOf(context)`
+  write `GlassDevice.of(context) == GlassDevice.desktop`.
+- **`RawPlatformScope` comes with the package**, for a preview of an iPhone on a computer: round it with the phone's platform and a `MediaQuery` of
+  its size.
+- **New: `GlassCustomizableGroup`, a toolbar that each person arranges**, as in a Mac's apps. Command and a drag move a tool along the bar or out of
+  it, a right click takes it out or opens the palette of all tools, and the palette has them as a list too, for the keys and a screen reader. On an
+  iPad the ··· menu opens it. Your app saves the order from `onOrderChanged` and gives it back as `order`.
+- **New: `GlassSelectionArea`, words on a page that can be marked and copied**, across several texts. A finger marks with the knobs, the magnifier and the
+  menu of a field, a mouse as it is pulled, and Command-C copies. Each text is copied on a line of its own. The page scrolls as before, the swipes
+  of a list stay, and buttons and links in it answer. What a control says isn't marked. On iOS the menu has Look Up and Search Web too, and Share
+  on an iPhone. While a finger rests near the edge of the page, or a mouse past it, the page scrolls on and what comes is marked as well.
+- **People hide and show the columns of a `GlassTable`**, as in Apple's tables. With a Mac's sizes a right click on the titles opens a menu with the
+  columns, ticked where they show, "Hide" for the one that was clicked, and Show All; with an iPad's sizes ··· after the titles does, as in Files. On a
+  title that has the keyboard Shift+F10 or the menu key opens it, and a screen reader has it as an action. The other columns share the room of one that
+  goes and give it back. **Every table with `onLayoutChanged` has the menu now**: `hideable: false` on a `GlassTableColumn` keeps one in the table,
+  and on all of them there is no menu. `startsHidden` leaves a column out until somebody shows it, and `layout.withColumn('size', shown: false)`
+  hides one from your own code. A `GlassTableLayout` saved before reads as it did.
+- **A finger beside a button presses it**, as on an iPhone: up to 18 points outside its shape, 12 above and below and 10 beside where it stands in a row
+  that can be tapped itself, and the nearer one of two. That is a `GlassButton`, a `GlassChip`, a `GlassUnfold` and a `GlassLink` on a line of its
+  own. Menus, pickers and split buttons don't, as on an iPhone, nor does a button in a bar, where the glass is shared out already. An iPad's trackpad
+  presses one up to 15 points off; with a Mac's sizes nothing beside a button does. No layout changes, and a drag from there still scrolls. Something
+  of your app's own that takes taps, close to a button, keeps those that land on it. A test that taps just beside a button and expects nothing now
+  presses it.
+- **While cards in a grid are chosen, a finger goes sideways over them to choose each that it comes to**, as in Photos on an iPhone: in a
+  `RawListSelection` with `grid` and `editing`. A card that it leaves again is as it was. Up and down it scrolls the page as before, and near the bars
+  the page scrolls under it. Meanwhile the page is swiped back from its edge alone.
+- **Marked words are as on iOS 27 and macOS 27.** The knobs are your accent itself, where they were a darker blue, and the wash under the words is a fifth
+  of it, in dark mode a third; with a Mac's sizes it is a Mac's. It was the same quarter of the accent everywhere.
+- **A tap beside a `GlassNavigationBar`'s title takes the page to its top without the bar's `controller`, too**, on a phone and a tablet: where the
+  page scrolls by its `PrimaryScrollController`, as a `ListView` without a controller does there. In a split view it is the list under that bar alone. A tap
+  on the title's own words does the same.
+- **With a Mac's sizes the chosen place of a `GlassSidebar`, and the chosen row of a list in a `GlassSplitView`, stays in the accent for as long as it
+  has the keyboard**, as on a Mac. It turned grey as a menu opened, and stayed so after a click had shut it, while the arrow keys still moved it. In
+  a sidebar of tabs it was grey after a click too. A click on a button or a menu leaves the keyboard where it is; Tab and a field take it.
+- **With a Mac's sizes a `GlassListRow` has a ring in the accent while its `GlassContextMenu` is open by a right click**, as on a Mac, so that one
+  sees which row the menu is for. A chosen row has none.
+- **With a Mac's sizes a row of a `GlassReorderableSection` keeps its size while a mouse carries it.** It grew a little, as under a finger. In a
+  part of a page with sizes of its own it also took the other ones as long as it was carried.
+- **A `GlassDraggable` that was let go is a part of its page again as soon as it is back in its place.** It stayed on top for a second, over a page
+  that came meanwhile, too.
+- **The command palette's keyboard begins with a capital**, as that of a `GlassSearchField` does and the searches of Apple's apps. Both have a
+  `textCapitalization` now: `TextCapitalization.none` gives what was there.
+- **Arabic words are whole in a `GlassTabBar.strip` at large text sizes**, in an app with a font of its own: at twice the size the strip had 41 points
+  for a line of 44. In a `GlassSlideToConfirm` they stand in its middle; they were up to 6 points lower.
+- **Grey Arabic words in a list have one grey**, as on an iPhone. In Chrome and Safari they had a darker spot wherever two letters join, most of all in
+  a section's bold header. In a page from right to left a list's headers, footers, subtitles and values are opaque now, in the colour they had; on
+  the page itself, where `GlassApp` has its `pageColor`.
+
 ## 1.6.1
 
 - **Fixed: on Windows an app with Liquid Glass ended before its window came.** Direct3D, through which Flutter draws there, needed up to 7
