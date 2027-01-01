@@ -164,6 +164,8 @@
   Latin word in an Arabic text the caret goes on to the same side, as in a Mac's own fields. A mail address in an Arabic field is gone through as before.
 - Under a `RawPressReach.beyondEdge` a held button of a `RawNumberField` stops as the pointer leaves it, and goes on when it comes back, as a
   `RawButton` does. It went on up to 18 pixels outside, and then stopped for good.
+- In an app on Windows, a `RawDateField`, a `RawTimeField` and a `RawDateTimeField` no longer throw a `PlatformException` as the keyboard
+  focus comes to them. It left them without a connection to the touch keyboard.
 
 ## 3.27.0
 
