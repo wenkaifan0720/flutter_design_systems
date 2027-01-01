@@ -9,6 +9,9 @@
   Delete too.
 - **A plain list's headings stay with a Mac's sizes too**, as in a list on a Mac: under a bar, and without one at the top of the list. The next
   heading goes in under the one that stands and then takes its place.
+- **With a Mac's design a `GlassSplitView` hides its sidebar by itself in a window too narrow for all its columns**, and shows it again with the room,
+  as a Mac's does. It went by whether the window was wider than high: a page beside a list could be 156 points wide, and a large window higher than
+  wide had no sidebar. One hidden by hand stays hidden. On an iPad the page of a narrow window keeps at least 320 points too.
 - **The keys bring no row under a heading that stands**: with an arrow up or Shift-Tab, on an iPad as well, the row went in under it.
 
 ## 1.8.0
