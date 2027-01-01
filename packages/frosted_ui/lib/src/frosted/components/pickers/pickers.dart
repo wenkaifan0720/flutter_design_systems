@@ -714,7 +714,7 @@ bool _sameDay(DateTime a, DateTime b) =>
 /// whole date of a day. [showFrostedDatePicker] shows it in a dialog.
 ///
 /// ```dart
-/// FrostedDatePicker(value: due, firstDate: DateTime(2026), lastDate: DateTime(2027, 12, 31), onChanged: (d) => setState(() => due = d))
+/// FrostedDatePicker(value: due, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (d) => setState(() => due = d))
 /// ```
 class FrostedDatePicker extends StatefulWidget {
   /// A calendar with [value] selected.
@@ -1210,7 +1210,7 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
 /// [initialDate], or else in the month of [currentDate].
 ///
 /// ```dart
-/// final day = await showFrostedDatePicker(context, initialDate: due, first: DateTime(2026), last: DateTime(2027, 12, 31));
+/// final day = await showFrostedDatePicker(context, initialDate: due, first: DateTime(2026), last: DateTime(2030));
 /// ```
 Future<DateTime?> showFrostedDatePicker(
   BuildContext context, {
@@ -1595,7 +1595,7 @@ class _PickerCardState extends State<_PickerCard> {
 /// the time is below the day.
 ///
 /// ```dart
-/// FrostedDateTimePicker(labelText: 'Call starts', value: start, firstDate: DateTime(2026), lastDate: DateTime(2027, 12, 31), onChanged: (when) => setState(() => start = when))
+/// FrostedDateTimePicker(labelText: 'Call starts', value: start, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (when) => setState(() => start = when))
 /// ```
 class FrostedDateTimePicker extends StatelessWidget {
   /// A field for a day with a time.

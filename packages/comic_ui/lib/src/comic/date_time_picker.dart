@@ -33,7 +33,7 @@ import 'theme.dart';
 /// [onChanged] is called once both are complete, never with the day alone.
 ///
 /// ```dart
-/// ComicDateTimePicker(labelText: 'Call starts', value: DateTime(2026, 11, 12, 9), firstDate: DateTime(2026, 11), lastDate: DateTime(2026, 12, 31), onChanged: (when) {})
+/// ComicDateTimePicker(labelText: 'Call starts', value: DateTime(2026, 11, 12, 9), firstDate: DateTime(2026, 11), lastDate: DateTime(2030), onChanged: (when) {})
 /// ```
 class ComicDateTimePicker extends StatelessWidget {
   /// A field with [value].

@@ -270,7 +270,7 @@ class _EndBottom extends CustomPainter {
 /// twice its size.
 ///
 /// ```dart
-/// BrutalCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), selectedDate: day, onDateChanged: (d) => setState(() => day = d))
+/// BrutalCalendar(firstDate: DateTime(2026), lastDate: DateTime(2030), selectedDate: day, onDateChanged: (d) => setState(() => day = d))
 /// ```
 class BrutalCalendar extends StatefulWidget {
   /// A calendar to choose one day.
@@ -907,7 +907,7 @@ Widget _labelled(
 /// American English.
 ///
 /// ```dart
-/// BrutalDatePicker(labelText: 'Date', value: day, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (d) => setState(() => day = d))
+/// BrutalDatePicker(labelText: 'Date', value: day, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (d) => setState(() => day = d))
 /// ```
 class BrutalDatePicker extends StatelessWidget {
   /// A field for a date.
@@ -1071,7 +1071,7 @@ class BrutalDatePicker extends StatelessWidget {
 /// months in a window of 600 or wider. Choosing both ends closes it.
 ///
 /// ```dart
-/// BrutalDateRangePicker(labelText: 'Dates', value: span, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (r) => setState(() => span = r))
+/// BrutalDateRangePicker(labelText: 'Dates', value: span, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (r) => setState(() => span = r))
 /// ```
 class BrutalDateRangePicker extends StatelessWidget {
   /// A field for a range of dates.

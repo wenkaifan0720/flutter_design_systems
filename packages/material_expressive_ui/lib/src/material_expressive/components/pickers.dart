@@ -3405,7 +3405,7 @@ class _ExpressiveDockedDatePickerState
 /// button.
 ///
 /// ```dart
-/// ExpressiveDateTimePicker(label: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
+/// ExpressiveDateTimePicker(label: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (next) => setState(() => callAt = next))
 /// ```
 class ExpressiveDateTimePicker extends StatelessWidget {
   /// A field with [value].
@@ -7691,7 +7691,7 @@ double _timeSupportingHeight(BuildContext context) {
 /// month.
 ///
 /// ```dart
-/// ExpressiveCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), value: day, onChanged: setDay)
+/// ExpressiveCalendar(firstDate: DateTime(2026), lastDate: DateTime(2030), value: day, onChanged: setDay)
 /// ```
 class ExpressiveCalendar extends StatefulWidget {
   /// A calendar to choose one day.

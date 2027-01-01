@@ -492,7 +492,7 @@ final Map<String, DocExample> _examples = {
     final controller = _own(
       RawCalendarController(
         firstDate: DateTime(2026),
-        lastDate: DateTime(2027),
+        lastDate: DateTime(2030),
       ),
     );
     return RawCalendarDatePicker(
@@ -516,7 +516,7 @@ final Map<String, DocExample> _examples = {
     final calendar = _own(
       RawCalendarController(
         firstDate: DateTime(2026),
-        lastDate: DateTime(2027),
+        lastDate: DateTime(2030),
         mode: RawCalendarMode.range,
       ),
     );
@@ -540,7 +540,7 @@ final Map<String, DocExample> _examples = {
     );
   },
   'RawCalendarController': (context) => _own(
-    RawCalendarController(firstDate: DateTime(2026), lastDate: DateTime(2027)),
+    RawCalendarController(firstDate: DateTime(2026), lastDate: DateTime(2030)),
   ),
   'RawCarousel': (context) => RawCarousel(
     itemCount: 3,
@@ -1705,7 +1705,7 @@ final Map<String, DocExample> _examples = {
   'RawDateTimePicker': (context) => RawDateTimePicker(
     initialValue: DateTime(2026, 12, 10, 9, 30),
     firstDate: DateTime(2026),
-    lastDate: DateTime(2027),
+    lastDate: DateTime(2030),
     onCommit: (when) {},
     builder: (context, picker) => Column(
       mainAxisSize: MainAxisSize.min,

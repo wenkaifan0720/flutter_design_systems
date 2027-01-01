@@ -837,7 +837,7 @@ Widget _weekday(BuildContext context, int weekday, String label) {
 /// keyboard, the arrow keys move between the days.
 ///
 /// ```dart
-/// RetroDesktopCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), value: DateTime(2026, 11, 6), onChanged: (day) {})
+/// RetroDesktopCalendar(firstDate: DateTime(2026), lastDate: DateTime(2030), value: DateTime(2026, 11, 6), onChanged: (day) {})
 /// ```
 class RetroDesktopCalendar extends StatelessWidget {
   /// A calendar for one day, or for what [controller] chooses.
@@ -1086,7 +1086,7 @@ class _CalendarHostState extends State<_CalendarHost> {
 /// A calendar to choose a first and a last day from. In a form, use a [RetroDesktopDateRangeField].
 ///
 /// ```dart
-/// RetroDesktopDateRangePicker(labelText: 'Stay', firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (_) {})
+/// RetroDesktopDateRangePicker(labelText: 'Stay', firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (_) {})
 /// ```
 class RetroDesktopDateRangePicker extends StatefulWidget {
   /// A calendar that shows [value].

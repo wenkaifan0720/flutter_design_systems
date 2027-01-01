@@ -29,6 +29,7 @@ class _BookDatesState extends State<BookDates> {
             labelText: 'Stay',
             firstDate: DateTime(2026, 11),
             lastDate: DateTime(2026, 12, 31),
+            currentDate: DateTime(2026, 11, 12),
             value: stay,
             onChanged: (next) => setState(() => stay = next),
           ),

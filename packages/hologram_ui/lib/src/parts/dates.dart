@@ -84,7 +84,7 @@ const double _monthGap = 20;
 /// month.
 ///
 /// ```dart
-/// HologramCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), selectedDate: day, onDateChanged: (d) => setState(() => day = d))
+/// HologramCalendar(firstDate: DateTime(2026), lastDate: DateTime(2030), selectedDate: day, onDateChanged: (d) => setState(() => day = d))
 /// ```
 ///
 /// {@category Parts}
@@ -748,7 +748,7 @@ class _PickerWell extends StatelessWidget {
 /// calendar. With [clearable] there is a button to remove the date.
 ///
 /// ```dart
-/// HologramDatePicker(labelText: 'Due', value: due, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (d) => setState(() => due = d))
+/// HologramDatePicker(labelText: 'Due', value: due, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (d) => setState(() => due = d))
 /// ```
 ///
 /// {@category Parts}
@@ -912,7 +912,7 @@ class _HologramDatePickerState extends State<HologramDatePicker> {
 /// are chosen. With [clearable] there is a button to remove the range.
 ///
 /// ```dart
-/// HologramDateRangePicker(labelText: 'Away', value: away, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (r) => setState(() => away = r))
+/// HologramDateRangePicker(labelText: 'Away', value: away, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (r) => setState(() => away = r))
 /// ```
 ///
 /// {@category Parts}
@@ -1286,7 +1286,7 @@ class HologramTimeField extends StatelessWidget {
 /// the old value.
 ///
 /// ```dart
-/// HologramDateTimePicker(labelText: 'Starts', value: at, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (t) => setState(() => at = t))
+/// HologramDateTimePicker(labelText: 'Starts', value: at, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (t) => setState(() => at = t))
 /// ```
 ///
 /// {@category Parts}

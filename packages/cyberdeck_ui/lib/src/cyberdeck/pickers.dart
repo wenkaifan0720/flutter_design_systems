@@ -31,7 +31,7 @@ export 'package:ui_core/ui_core.dart'
 /// one, use a [CyberdeckDatePicker].
 ///
 /// ```dart
-/// CyberdeckCalendar(firstDate: DateTime(2025), lastDate: DateTime(2027), selectedDate: DateTime(2026, 11, 23), onChanged: (_) {})
+/// CyberdeckCalendar(firstDate: DateTime(2025), lastDate: DateTime(2030), selectedDate: DateTime(2026, 11, 23), onChanged: (_) {})
 /// ```
 class CyberdeckCalendar extends StatefulWidget {
   /// A calendar from [firstDate] to [lastDate].
@@ -675,7 +675,7 @@ CyberdeckStyle? _openedMonth(CyberdeckThemeData theme, CyberdeckStyle? style) {
 /// A field for a range of days, which opens a [CyberdeckCalendar].
 ///
 /// ```dart
-/// CyberdeckDateRangePicker(labelText: 'Reading sprint', value: RawDateRange(DateTime(2026, 11, 20), DateTime(2026, 11, 27)), firstDate: DateTime(2025), lastDate: DateTime(2027), onChanged: (_) {})
+/// CyberdeckDateRangePicker(labelText: 'Reading sprint', value: RawDateRange(DateTime(2026, 11, 20), DateTime(2026, 11, 27)), firstDate: DateTime(2025), lastDate: DateTime(2030), onChanged: (_) {})
 /// ```
 class CyberdeckDateRangePicker extends StatelessWidget {
   /// A field with the range [value].

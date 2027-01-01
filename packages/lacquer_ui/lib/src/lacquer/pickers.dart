@@ -71,7 +71,7 @@ String _twoDigits(RawWidgetsLocalizations words, int n) => n < 10
 /// months, and Enter or Space chooses a day.
 ///
 /// ```dart
-/// LacquerCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), selectedDate: day, onDateChanged: setDay)
+/// LacquerCalendar(firstDate: DateTime(2026), lastDate: DateTime(2030), selectedDate: day, onDateChanged: setDay)
 /// ```
 class LacquerCalendar extends StatefulWidget {
   /// A calendar to choose one day.
@@ -852,7 +852,7 @@ String _rangeWords(
 /// window.
 ///
 /// ```dart
-/// LacquerDateRangePicker(labelText: 'Away', value: away, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: setAway)
+/// LacquerDateRangePicker(labelText: 'Away', value: away, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: setAway)
 /// ```
 class LacquerDateRangePicker extends StatelessWidget {
   /// A field with [value].
@@ -1069,7 +1069,7 @@ class LacquerTimeField extends StatelessWidget {
 /// In the calendar, OK sets both; Cancel and Escape change nothing.
 ///
 /// ```dart
-/// LacquerDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
+/// LacquerDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (next) => setState(() => callAt = next))
 /// ```
 class LacquerDateTimePicker extends StatelessWidget {
   /// A field with [value].

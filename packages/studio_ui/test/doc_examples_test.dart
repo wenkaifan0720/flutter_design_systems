@@ -865,7 +865,7 @@ final Map<String, DocExample> _examples = {
     DateTime? day = DateTime(2026, 11, 16);
     return StudioCalendar(
       firstDate: DateTime(2026),
-      lastDate: DateTime(2027),
+      lastDate: DateTime(2030),
       selectedDate: day,
       onDateChanged: (d) => setState(() => day = d),
     );
@@ -876,7 +876,7 @@ final Map<String, DocExample> _examples = {
       labelText: 'Release date',
       value: day,
       firstDate: DateTime(2026),
-      lastDate: DateTime(2027),
+      lastDate: DateTime(2030),
       onChanged: (d) => setState(() => day = d),
     );
   },
@@ -886,7 +886,7 @@ final Map<String, DocExample> _examples = {
       labelText: 'Recording days',
       value: span,
       firstDate: DateTime(2026),
-      lastDate: DateTime(2027),
+      lastDate: DateTime(2030),
       onChanged: (r) => setState(() => span = r),
     );
   },
@@ -896,7 +896,7 @@ final Map<String, DocExample> _examples = {
       labelText: 'Call at',
       value: callAt,
       firstDate: DateTime(2026),
-      lastDate: DateTime(2027),
+      lastDate: DateTime(2030),
       onChanged: (next) => setState(() => callAt = next),
     );
   },

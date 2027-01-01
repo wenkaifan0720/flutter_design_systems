@@ -78,7 +78,7 @@ int _cell(BuildContext context) {
 /// months.
 ///
 /// ```dart
-/// PixelCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), selectedDate: day, onDateChanged: (d) => setState(() => day = d))
+/// PixelCalendar(firstDate: DateTime(2026), lastDate: DateTime(2030), selectedDate: day, onDateChanged: (d) => setState(() => day = d))
 /// ```
 ///
 /// {@category Forms}
@@ -713,7 +713,7 @@ class _PickerWell extends StatelessWidget {
 /// calls [onChanged].
 ///
 /// ```dart
-/// PixelDatePicker(labelText: 'Due back', value: due, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (d) => setState(() => due = d))
+/// PixelDatePicker(labelText: 'Due back', value: due, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (d) => setState(() => due = d))
 /// ```
 ///
 /// {@category Forms}
@@ -900,7 +900,7 @@ String _spanText(
 /// and calls [onChanged].
 ///
 /// ```dart
-/// PixelDateRangePicker(labelText: 'Away', value: away, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (r) => setState(() => away = r))
+/// PixelDateRangePicker(labelText: 'Away', value: away, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (r) => setState(() => away = r))
 /// ```
 ///
 /// {@category Forms}
@@ -1291,7 +1291,7 @@ class PixelTimeField extends StatelessWidget {
 /// without a change.
 ///
 /// ```dart
-/// PixelDateTimePicker(labelText: 'Starts', value: at, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (t) => setState(() => at = t))
+/// PixelDateTimePicker(labelText: 'Starts', value: at, firstDate: DateTime(2026), lastDate: DateTime(2030), onChanged: (t) => setState(() => at = t))
 /// ```
 ///
 /// {@category Forms}

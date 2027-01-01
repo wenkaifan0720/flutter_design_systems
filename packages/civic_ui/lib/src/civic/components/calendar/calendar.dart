@@ -23,7 +23,7 @@ export 'package:ui_core/ui_core.dart'
 /// that opens a calendar, a [CivicDatePicker].
 ///
 /// Keep a `RawCalendarController(firstDate: DateTime(2026), lastDate:
-/// DateTime(2027, 12, 31))` in the page's state, here `dates`:
+/// DateTime(2030))` in the page's state, here `dates`:
 ///
 /// ```dart
 /// CivicCalendar(

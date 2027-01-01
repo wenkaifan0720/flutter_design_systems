@@ -650,7 +650,7 @@ final Map<String, DocExample> _examples = {
     final calendar = _own(
       RawCalendarController(
         firstDate: DateTime(2026),
-        lastDate: DateTime(2027),
+        lastDate: DateTime(2030),
       ),
     );
     return ComicCalendar(
@@ -663,7 +663,7 @@ final Map<String, DocExample> _examples = {
     void setState(VoidCallback fn) => fn();
     return ComicDateRangePicker(
       firstDate: DateTime(2026),
-      lastDate: DateTime(2027),
+      lastDate: DateTime(2030),
       value: stay,
       onChanged: (next) => setState(() => stay = next),
     );
@@ -673,7 +673,7 @@ final Map<String, DocExample> _examples = {
       final stay = await showComicDateRangePicker(
         context,
         firstDate: DateTime(2026),
-        lastDate: DateTime(2027),
+        lastDate: DateTime(2030),
       );
     }
 
@@ -1848,7 +1848,7 @@ final Map<String, DocExample> _examples = {
     labelText: 'Call starts',
     value: DateTime(2026, 11, 12, 9),
     firstDate: DateTime(2026, 11),
-    lastDate: DateTime(2026, 12, 31),
+    lastDate: DateTime(2030),
     onChanged: (when) {},
   ),
   'ComicStat': (context) => const ComicStat(

@@ -35,7 +35,7 @@ export 'package:ui_core/ui_core.dart' show RawTimeOfDay;
 ///       'For example, ${CivicDatePicker.exampleOf(context, DateTime(2026, 3, 27))}',
 ///   value: start,
 ///   firstDate: DateTime(2026),
-///   lastDate: DateTime(2026, 12, 31),
+///   lastDate: DateTime(2030),
 ///   onChanged: (day) => setState(() => start = day),
 /// )
 /// ```
@@ -361,7 +361,7 @@ class _CalendarButton extends StatelessWidget {
 ///   labelText: 'When will your visitor stay?',
 ///   value: stay,
 ///   firstDate: DateTime(2026),
-///   lastDate: DateTime(2026, 12, 31),
+///   lastDate: DateTime(2030),
 ///   onChanged: (range) => setState(() => stay = range),
 /// )
 /// ```
