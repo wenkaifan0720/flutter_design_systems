@@ -1,0 +1,12 @@
+{
+  "order": 36.5,
+  "group": "Inputs",
+  "title": "Time range picker",
+  "opens": "click",
+  "opener": "hours",
+  "previewHeight": 420,
+  "phonePreviewHeight": 680,
+  "examples": {
+    "set-opening-hours": "Set opening hours"
+  }
+}

@@ -6,6 +6,7 @@ A time picker takes a time of day.
 
 **Use instead:**
 
+- [Time range picker](../time-range-picker/) for a start and an end.
 - [Date-time picker](../date-time-picker/) for a time on a certain day.
 - [Number field](../number-field/) for a length of time, such as 45 minutes.
 

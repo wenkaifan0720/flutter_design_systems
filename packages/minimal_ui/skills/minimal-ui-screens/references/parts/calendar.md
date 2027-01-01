@@ -16,10 +16,16 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `required DateTime lastDate`: The last day that can be chosen.
 - `DateTime? value`: The chosen day.
 - `ValueChanged<DateTime>? onChanged`: Called with the day that is chosen; null only shows the days.
+- `RawCalendarUnit unit = RawCalendarUnit.day`: What is chosen: a day, or a whole week, month, quarter or year.
 - `DateTime? currentDate`: The day marked as today; null uses the device's date.
 - `int months = 1`: How many months it shows, side by side where there is room.
 - `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses the language's.
+- `bool? showWeekNumbers`: Whether the number of each week stands beside it.
 - `bool Function(DateTime)? selectable`: Which days between `firstDate` and `lastDate` can be chosen; null for all.
+
+## Its pieces
+
+`RawCalendarUnit`: `day`, `week`, `month`, `quarter`, `year`
 
 ## Choose a day on the calendar
 

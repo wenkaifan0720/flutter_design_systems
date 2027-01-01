@@ -5,10 +5,15 @@
   "opens": "click",
   "opensNotIn": ["comic", "fluent2", "ledger/named-ranges", "liquid_glass", "material_expressive", "neumorphism", "retro_desktop/named-ranges"],
   "scrollsIn": ["material"],
-  "opener": "choose|select|stay|period",
+  "opener": "choose|select|stay|period|months",
   "previewHeight": 640,
+  "examplePreviewHeights": { "month-range": { "previewHeight": 400 } },
   "examples": {
     "book-dates": "Book a date range",
-    "named-ranges": "Choose a period by its name"
+    "named-ranges": "Choose a period by its name",
+    "month-range": "Choose whole months"
+  },
+  "examplesIn": {
+    "month-range": ["minimal"]
   }
 }

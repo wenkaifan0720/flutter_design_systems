@@ -1,0 +1,10 @@
+{
+  "widget": "MinimalTimeRangePicker",
+  "parameters": [
+    "labelText",
+    "value",
+    "use24HourFormat",
+    "errorText",
+    "onChanged"
+  ]
+}

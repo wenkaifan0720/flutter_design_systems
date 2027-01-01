@@ -1,0 +1,12 @@
+{
+  "widget": "MinimalDatePicker",
+  "parameters": [
+    "mode",
+    "value",
+    "firstDate",
+    "lastDate",
+    "firstWeekday",
+    "showWeekNumbers",
+    "onChanged"
+  ]
+}
