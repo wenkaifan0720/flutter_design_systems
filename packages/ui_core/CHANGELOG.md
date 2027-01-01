@@ -2,41 +2,18 @@
 
 ### Added
 
-- **`RawMoney` is an amount of money in whole cents**, or in the smallest coin of any other currency, so that adding amounts up loses none.
-  `RawWidgetsLocalizations.formatMoney` writes it as people do in the app's language, such as "€85.00" or "85,00 €".
-- `rawCloseRoute` closes the dialog or the sheet around a button, as `RawBottomSheetDetails.close` does, where the details aren't at hand.
-  A `Navigator.maybePop` in its place is a step back in a wizard.
-- Two texts in all languages: `skippedLabel` and `actionFailedMessage`.
-- `onChanged` of a `RawForm` is called when the value of a field changes, as Flutter's `Form` has it. `RawFormState.validate()` checks the
-  fields and leaves the focus where it is, and `focusFirstError()` goes to the first field that is wrong, such as after a server's answer.
-- `RawTooltipContent` keeps what a tooltip shows as it was while the tooltip goes away. Put it round what the
-  `tooltipBuilder` of a `RawTooltip` builds.
-- `transitionBuilder` of a `RawBottomSheetRoute` and a `RawBottomSheetPage` draws how a sheet comes and goes where it
-  stands in the middle of a wide window (`dialogFrom`), in place of the fade from a little below.
 - **`RawWizard` is a form in steps.** Each step has its own fields, which Next checks; the last button checks all steps again and
   opens the first that is wrong. A step can be skipped, depend on an answer or ask a server. The back button of a phone or a
   browser goes a step back, and `confirmLeave` asks before something typed is lost. `RawWizard.of(context)` goes to a step from
   inside another. When your app's answer throws, `errorMessage` says what to tell people near the buttons. In a sheet that is a
   dialog, the head stays where it is from step to step.
-- `RawSubmenuRow` is a row that opens a menu beside it, for a menu of your own with `RawMenuRow`s. A `RawMenuBar` and a
-  `RawContextMenu` had such rows already.
-- `isRadio` of a `RawMenuEntry` and a `RawMenuRow` is for a choice of one in a menu, such as the way a list is sorted. A screen reader
-  says so, and the design can draw a dot in place of the check mark.
-- **`RawFilter`: conditions such as "Due date: before Friday", as a value of your app.** A `RawFilterCondition`, or a `RawFilterGroup` of several with
-  all or any, equal by its content. Name your fields once (`RawFilterField`), and `filter.matcher(fields)` tests a row. A `RawFilterDate` such as
-  Friday, the last 7 days or this week stays what it says. `toJson` and `RawFilterGroup.fromJson` write and read it, also for an address, and
-  `onLeftOut` tells your app of a condition that its fields no longer have.
-- **`RawFilterEditor` lets people put such conditions together**, as a bar with a chip for each, or as a panel with groups
-  (`RawFilterEditor.panel`). A chip opens in a popover, or in a sheet on a phone. The keyboard and a screen reader reach all of it, and your app
-  only gets conditions that are whole. `RawFilterWords` says a condition in 30 languages, each in its own order, and names a saved filter.
-- **Things are dragged from any place of a page to another**, such as a card from a list into a folder of a tree. Put a `RawDragArea` round both, a
-  `RawDraggable` round each card and a `RawDragTarget` round each folder. A mouse takes a card as it moves, a finger after it has held it, and with the
-  keyboard Space takes it, the arrow keys go to the targets, Enter puts it there and Escape puts it back. A screen reader has "Pick up" as an
-  action and says each place. What is `selected` goes along, a closed folder opens as a card rests on it, and the page scrolls near its edges.
-  `RawDragArea.of(context).startDrag` begins a drag of your own, such as of files from another app.
-- In a `RawDragArea` the cards of a `RawBoard` go into the other targets of the page too, such as a bin or a folder, and the `selected` cards go
-  together. `onMove` is called once for each. A board alone works as before.
-- `boardPickUpLabel` of `RawWidgetsLocalizations` is the word for taking a thing to move it, in all languages.
+- `rawCloseRoute` closes the dialog or the sheet around a button, as `RawBottomSheetDetails.close` does, where the details aren't at hand.
+  A `Navigator.maybePop` in its place is a step back in a wizard.
+- `onChanged` of a `RawForm` is called when the value of a field changes, as Flutter's `Form` has it. `RawFormState.validate()` checks the
+  fields and leaves the focus where it is, and `focusFirstError()` goes to the first field that is wrong, such as after a server's answer.
+- Two texts in all languages: `skippedLabel` and `actionFailedMessage`.
+- **`RawMoney` is an amount of money in whole cents**, or in the smallest coin of any other currency, so that adding amounts up loses none.
+  `RawWidgetsLocalizations.formatMoney` writes it as people do in the app's language, such as "€85.00" or "85,00 €".
 - **`RawMoneyField` is a field for it.** It parts the thousands while one types, with the caret behind the digit it was behind, fills in the cents
   as the focus leaves, and reads a pasted "€1.234,50" or "1 234,50". A full stop or a comma works as the decimal sign on any keyboard, so that
   "1.5" typed in a German app is one and a half and not fifteen. With more than one currency your design system puts a list beside it, and
@@ -49,12 +26,19 @@
 - **`RawFormattedField` writes what is typed in a format**, such as a card number in fours: `RawMaskFormat('#### #### #### ####')`. The caret stays
   behind the character it was behind, and a pasted number may have other marks. For a format that a mask can't describe, extend `RawFieldFormat`;
   its `formatter` writes the text of any other text field.
-- `RawMenuBar.showsAccessKeysOf(context)` says when to show the letters that open the menus: while Alt is held, and as long
-  as the keyboard is in the bar after it. Ask it in your `itemBuilder` and underline the letter.
+- **`RawFilter`: conditions such as "Due date: before Friday", as a value of your app.** A `RawFilterCondition`, or a `RawFilterGroup` of several with
+  all or any, equal by its content. Name your fields once (`RawFilterField`), and `filter.matcher(fields)` tests a row. A `RawFilterDate` such as
+  Friday, the last 7 days or this week stays what it says. `toJson` and `RawFilterGroup.fromJson` write and read it, also for an address, and
+  `onLeftOut` tells your app of a condition that its fields no longer have.
+- **`RawFilterEditor` lets people put such conditions together**, as a bar with a chip for each, or as a panel with groups
+  (`RawFilterEditor.panel`). A chip opens in a popover, or in a sheet on a phone. The keyboard and a screen reader reach all of it, and your app
+  only gets conditions that are whole. `RawFilterWords` says a condition in 30 languages, each in its own order, and names a saved filter.
 - **`RawDataGrid` is a table of thousands of rows** that scrolls down under its headings and sideways. It builds only
   the cells on the screen, so 10,000 rows scroll as easily as 100. Columns can stay at either side
   (`RawDataGridColumn.pinned`), and people make them wider, move them and hide them as in `RawTableColumns`, with the
   same `RawTableLayout`. `RawDataGridColumn.number`, `.money` and `.date` write their values in the app's language.
+  The keyboard goes from cell to cell, and Shift, a mouse or a finger selects several (`RawDataGridController.range`),
+  which Ctrl+C copies for a spreadsheet. A screen reader hears where people go.
 - **`RawSchedule` shows an app's events by days and hours**, as in a calendar app: a day or several, a week, a month, a list, or people and rooms
   beside each other (`RawScheduleView`). The events are of any type and in any number; only those in sight are built. Those at the same time stand
   beside each other, each as wide as it can be, and what has no room is together as "12 more". Whole days and events of 24 hours or more stand above
@@ -63,27 +47,45 @@
   shows the hours of other time zones beside (`RawScheduleZone`).
 - Seven texts in all languages: `allDayLabel`, `freeTimeLabel`, `weekLabel`, `agendaLabel`, `eventCountLabel`, `moreCountLabel` and
   `dayCountLabel`.
+- **Things are dragged from any place of a page to another**, such as a card from a list into a folder of a tree. Put a `RawDragArea` round both, a
+  `RawDraggable` round each card and a `RawDragTarget` round each folder. A mouse takes a card as it moves, a finger after it has held it, and with the
+  keyboard Space takes it, the arrow keys go to the targets, Enter puts it there and Escape puts it back. A screen reader has "Pick up" as an
+  action and says each place. What is `selected` goes along, a closed folder opens as a card rests on it, and the page scrolls near its edges.
+  `RawDragArea.of(context).startDrag` begins a drag of your own, such as of files from another app.
+- In a `RawDragArea` the cards of a `RawBoard` go into the other targets of the page too, such as a bin or a folder, and the `selected` cards go
+  together. `onMove` is called once for each. A board alone works as before.
 - **`RawTree.onMove`: people put the nodes of a tree in another order and into one another**, by mouse, by a finger that holds a row, and with
   Alt+Enter (Option+Return on a Mac) and the arrow keys. `canMove` refuses a place, `lineBuilder` draws the line between two rows,
   `RawTreeItem.isTarget` marks the folder that a node goes into, and `feedbackBuilder` draws what goes along under the pointer.
-- **`RawDragHandle` is a grip that a finger drags without holding first.** With an `edge` it makes the thing longer or shorter, such as an event by
-  its end. With the keyboard Shift with an arrow key does that, and a screen reader has "Move the start" and "Move the end" (`RawDraggable.edges`).
-  `startDrag` with an `edge` draws a new event.
-- `boardPickUpLabel`, `dragStartLabel` and `dragEndLabel` of `RawWidgetsLocalizations` are the words for it, in all languages.
+- The items of a `RawReorderableList` go to the other targets of a `RawDragArea` too, and the `selected` ones together. With the keyboard Alt+Enter
+  takes an item, or Space on its handle, and a screen reader has "Pick up". A list alone is used as before.
 - **`RawDragPlaces` has many places in one widget, such as the times of a schedule.** A place is a value of your app: you say which one is at a point,
   which one comes next and where it is. The arrow keys and a screen reader go from one to the next and say each one, the schedule scrolls near its
   edges, and `onTurnPage` turns to the next week while something rests there. `onWillAccept` refuses what doesn't belong there.
-  The keyboard goes from cell to cell, and Shift, a mouse or a finger selects several (`RawDataGridController.range`),
-  which Ctrl+C copies for a spreadsheet. A screen reader hears where people go.
+- **`RawDragHandle` is a grip that a finger drags without holding first.** With an `edge` it makes the thing longer or shorter, such as an event by
+  its end. With the keyboard Shift with an arrow key does that, and a screen reader has "Move the start" and "Move the end" (`RawDraggable.edges`).
+  `startDrag` with an `edge` draws a new event.
+- `boardPickUpLabel` of `RawWidgetsLocalizations` is the word for taking a thing to move it, in all languages.
+- `boardPickUpLabel`, `dragStartLabel` and `dragEndLabel` of `RawWidgetsLocalizations` are the words for it, in all languages.
 - `submenuDelay` of a `RawMenuBar`, a `RawContextMenu` and a `RawSubmenuRow` is how long the pointer rests on an item before its submenu
   opens, and on another one before it closes, such as 400 milliseconds on Windows.
+- `RawSubmenuRow` is a row that opens a menu beside it, for a menu of your own with `RawMenuRow`s. A `RawMenuBar` and a
+  `RawContextMenu` had such rows already.
+- `isRadio` of a `RawMenuEntry` and a `RawMenuRow` is for a choice of one in a menu, such as the way a list is sorted. A screen reader
+  says so, and the design can draw a dot in place of the check mark.
+- `RawMenuBar.showsAccessKeysOf(context)` says when to show the letters that open the menus: while Alt is held, and as long
+  as the keyboard is in the bar after it. Ask it in your `itemBuilder` and underline the letter.
+- `RawTooltipContent` keeps what a tooltip shows as it was while the tooltip goes away. Put it round what the
+  `tooltipBuilder` of a `RawTooltip` builds.
+- `transitionBuilder` of a `RawBottomSheetRoute` and a `RawBottomSheetPage` draws how a sheet comes and goes where it
+  stands in the middle of a wide window (`dialogFrom`), in place of the fade from a little below.
 - `listPadding` of a `RawCommandPalette` is the space around its results, which scrolls with them, and `onReset` of a `RawFormField` is
   that of Flutter's `FormField`.
-- The items of a `RawReorderableList` go to the other targets of a `RawDragArea` too, and the `selected` ones together. With the keyboard Alt+Enter
-  takes an item, or Space on its handle, and a screen reader has "Pick up". A list alone is used as before. What drags an item is `reorder.handle`:
-  Flutter's own `ReorderableDragStartListener` in an item does nothing any more.
-  The keyboard goes from cell to cell, and Shift, a mouse or a finger selects several (`RawDataGridController.range`),
-  which Ctrl+C copies for a spreadsheet. A screen reader hears where people go.
+
+### Changed
+
+- What drags an item of a `RawReorderableList` is `reorder.handle`. If your app put Flutter's own `ReorderableDragStartListener` into an item, put
+  `reorder.handle` there: Flutter's does nothing in this list any more.
 
 ### Fixed
 
