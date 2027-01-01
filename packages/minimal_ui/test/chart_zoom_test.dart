@@ -123,6 +123,70 @@ void main() {
     expect(line.$2.dx, bars.$2.dx);
   });
 
+  testWidgets('a long line has its hole at the selected point', (tester) async {
+    await tester.pumpWidget(
+      chartHost(
+        SizedBox(
+          width: 600,
+          child: MinimalLineChart(
+            series: [
+              MinimalChartSeries('Visits', [
+                for (var i = 0; i < 300; i++) 10.0 + i % 9,
+              ]),
+            ],
+            labels: [for (var i = 0; i < 300; i++) 'D$i'],
+            height: 120,
+          ),
+        ),
+      ),
+    );
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    for (final part in [0.0, 0.1, 0.5, 1.0]) {
+      final chart = tester.getRect(find.byType(MinimalLineChart));
+      await mouse.moveTo(
+        Offset.lerp(chart.topLeft, chart.topRight, part)! +
+            Offset(
+              part == 0
+                  ? 60
+                  : part == 1
+                  ? -2
+                  : 0,
+              40,
+            ),
+      );
+      await tester.pumpAndSettle();
+      final pieces = <List<Offset>>[];
+      final cut = <bool>[];
+      var clipped = false;
+      expect(
+        find
+            .descendant(
+              of: find.byType(MinimalLineChart),
+              matching: find.byType(CustomPaint),
+            )
+            .first,
+        paints..everything((method, args) {
+          if (method == #clipPath) clipped = true;
+          if (method == #restore) clipped = false;
+          if (method == #drawPoints) {
+            pieces.add(args[1] as List<Offset>);
+            cut.add(clipped);
+          }
+          return true;
+        }),
+      );
+      // Two long pieces in full, a short one with the hole, and no point left out.
+      expect(cut, [false, false, true]);
+      final [before, after, near] = pieces;
+      expect(before.last, near.first);
+      expect(near.last, after.first);
+      expect(before.length + near.length + after.length, 300 + 2);
+      expect(near.length, lessThan(12));
+    }
+  });
+
   testWidgets('the steps of a low chart stand apart', (tester) async {
     await tester.pumpWidget(chartHost(_dashboard(_range())));
     final figures = [
