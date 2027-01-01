@@ -135,9 +135,9 @@ void main() {
                           child: Center(child: Text(_marks(day, states))),
                         );
                       },
-                      weekBuilder: (context, states, days) => DecoratedBox(
+                      weekBuilder: (context, week, states, days) => DecoratedBox(
                         key: ValueKey(
-                          'week${states.contains(WidgetState.focused) ? '<' : ''}'
+                          'week${week.selected ? '*' : ''}${states.contains(WidgetState.focused) ? '<' : ''}'
                           '${states.contains(WidgetState.hovered) ? '^' : ''}',
                         ),
                         decoration: const BoxDecoration(),
@@ -642,6 +642,17 @@ void main() {
       expect(c.selectedDate, DateTime(2026, 11, 8));
       await show(t, c, locale: const Locale('de'));
       expect(c.selectedDate, DateTime(2026, 11, 9));
+    });
+
+    testWidgets('what is round a week knows whether it is chosen', (t) async {
+      await show(t, calendar(RawCalendarUnit.week, selected: today));
+      expect(
+        find.ancestor(
+          of: find.text('11='),
+          matching: find.byKey(const ValueKey('week*')),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a range of weeks over the end of a year', (t) async {

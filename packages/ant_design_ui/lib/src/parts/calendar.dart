@@ -384,7 +384,7 @@ class _AntCalendarState extends State<AntCalendar> {
         weekNumberBuilder: (context, week, label) => day == null
             ? _phoneWeekNumber(part, label)
             : _weekNumber(part, week, label, day),
-        weekBuilder: (context, states, days) =>
+        weekBuilder: (context, week, states, days) =>
             _week(AntPart(context, layers, states), days, day),
         dayBuilder: (context, details, states) {
           final part = AntPart(context, layers, {

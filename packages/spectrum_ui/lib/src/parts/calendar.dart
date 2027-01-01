@@ -462,7 +462,7 @@ class SpectrumMonths extends StatelessWidget {
           ),
         ),
       ),
-      weekBuilder: (context, states, days) =>
+      weekBuilder: (context, week, states, days) =>
           _week(SpectrumPart(context, layers, states), days, size: day),
       dayBuilder: (context, details, states) {
         final part = SpectrumPart(context, layers, {
