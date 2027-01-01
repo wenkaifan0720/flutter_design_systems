@@ -2,7 +2,7 @@ part of '../stint_nothing.dart';
 
 /// Everything there is to open, beside the page of a wide window: the places,
 /// the projects and the chats, each with what is new in it. At the foot stands
-/// what runs, on every page but Today, and Maya.
+/// Maya.
 class _SideList extends StatefulWidget {
   const _SideList();
 
