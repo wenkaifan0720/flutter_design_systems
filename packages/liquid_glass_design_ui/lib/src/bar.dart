@@ -30,6 +30,7 @@ import 'group.dart' show GlassGroup;
 import 'found_scroll.dart';
 import 'hover.dart';
 import 'keyboard_gate.dart';
+import 'large_sign.dart';
 import 'laws.dart';
 import 'line.dart';
 import 'lists.dart' show BadgesOff;
@@ -1614,7 +1615,8 @@ class _ButtonState extends State<_Button>
         child: button,
       );
     }
-    return item._toggles
+    final own = item.semanticLabel ?? item._ownLabel?.call(context);
+    final whole = item._toggles
         ? RawRovingFocusItem(
             focusNode: _focus,
             enabled: !off,
@@ -1625,8 +1627,17 @@ class _ButtonState extends State<_Button>
         ? _holdable(button)
         : menu == null || menu.isEmpty
         ? button
-        // A mouse gets a desktop's menu there, from its press.
-        : UnfoldHold(mouse: !desk, child: button);
+        // A mouse gets a desktop's menu there, from its press. While a finger's press shows the button large, the menu opens as it lifts.
+        : UnfoldHold(
+            mouse: !desk,
+            finger: !showsLargeSigns(context),
+            child: button,
+          );
+    return LargeSigns.one(
+      icon: item.icon,
+      name: label ?? (own == null ? null : Text(own)),
+      child: whole,
+    );
   }
 }
 

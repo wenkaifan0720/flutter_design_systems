@@ -7,6 +7,9 @@
   It is in `GlassDateWheel` and in the small glass that a time of `GlassDatePicker` opens.
 - **On an iPad a finger that is still down opens a submenu and goes on into it**, in a menu and in a context menu: held on a row with a submenu for a moment it opens
   beside the row, and letting go on one of its rows chooses that. It opened only once the finger lifted, and another tap chose.
+- **With very large text a finger on a tab or a button of a bar shows it large in the middle of the screen**, as on an iPhone: its picture and its name on a grey
+  square, from the first accessibility size of text on. It goes along with the finger to the next tab, and letting go chooses as always. A button that opens a
+  menu does so as the finger lifts there. Nothing changes at other sizes of text, for a mouse or for a screen reader.
 
 ## 1.9.0
 

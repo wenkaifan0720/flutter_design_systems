@@ -28,6 +28,7 @@ import 'fonts.dart';
 import 'glass.dart';
 import 'keyboard_gate.dart';
 import 'keyboard_ride.dart';
+import 'large_sign.dart';
 import 'laws.dart';
 import 'line.dart';
 import 'lens.dart' show LensFeel, LensMotion, LensPane, LensPlaces, LensRoom;
@@ -800,125 +801,139 @@ class GlassTabBar extends StatelessWidget {
                   .clamp(least, least * 21 / 17)
             : least,
         grow = name - least;
-    return StripWords(
-      on: _strip,
-      child: WholeGlass(
-        edge: 4,
-        child: SizedBox(
-          height: _strip ? sizes.key - 8 + grow * 1.25 : 54,
-          child: Faint(
-            off: choose == null,
-            // What grows with the page's text on a tab, as a badge does, finds its size here.
-            child: _PageText(
-              scaler: MediaQuery.textScalerOf(context),
-              child: MediaQuery.withNoTextScaling(
-                child: TonesChange(
-                  brightness: on,
-                  builder: (context, night, strong) {
-                    final tone = accentWords(context, night, strong),
-                        ink = _ink.at(night, strong),
-                        mark = _mark(ink, glassy),
-                        // The chosen tab greys under what is presented, as an iPhone's does; an iPad's at the top keeps its colour.
-                        accent = _chosen(
-                          _strip ? tone : greyed(context, tone, Tinted.tab),
-                          ink,
-                          mark,
-                        );
-                    Widget item(BuildContext context, int i, bool chosen) =>
-                        _tab(
+    return LargeSigns(
+      child: StripWords(
+        on: _strip,
+        child: WholeGlass(
+          edge: 4,
+          child: SizedBox(
+            height: _strip ? sizes.key - 8 + grow * 1.25 : 54,
+            child: Faint(
+              off: choose == null,
+              // What grows with the page's text on a tab, as a badge does, finds its size here.
+              child: _PageText(
+                scaler: MediaQuery.textScalerOf(context),
+                child: MediaQuery.withNoTextScaling(
+                  child: TonesChange(
+                    brightness: on,
+                    builder: (context, night, strong) {
+                      final tone = accentWords(context, night, strong),
+                          ink = _ink.at(night, strong),
+                          mark = _mark(ink, glassy),
+                          // The chosen tab greys under what is presented, as an iPhone's does; an iPad's at the top keeps its colour.
+                          accent = _chosen(
+                            _strip ? tone : greyed(context, tone, Tinted.tab),
+                            ink,
+                            mark,
+                          );
+                      Widget item(BuildContext context, int i, bool chosen) {
+                        final tab = _tab(
                           context,
                           list[i],
                           chosen,
                           chosen ? accent : ink,
                           name,
                         );
-                    if (!_strip) {
-                      return GlassChoice.tabs(
-                        count: list.length,
+                        // An iPad's strip has none: its names grow.
+                        return _strip
+                            ? tab
+                            : LargeSign(
+                                icon: list[i].icon,
+                                name: Text(list[i].label),
+                                child: tab,
+                              );
+                      }
+
+                      if (!_strip) {
+                        return GlassChoice.tabs(
+                          count: list.length,
+                          chosen: at,
+                          onChosen: choose,
+                          onChosenAgain: onChosenAgain,
+                          fill: mark,
+                          tinted: mark != null,
+                          brightness: on,
+                          semanticLabel: semanticLabel,
+                          itemBuilder: item,
+                          overlap: compact
+                              ? 2 *
+                                    ((search?.opensField ?? false
+                                            ? _endsBySearch
+                                            : _ends) -
+                                        4)
+                              : GlassChoice.overlap,
+                        );
+                      }
+                      // On a desktop the split view has one of its own.
+                      final show = SplitBarScope.toggleOf(context) == null
+                              ? onShowSidebar
+                              : null,
+                          toggle = (56 * sizes.sign).round() + grow * 1.375,
+                          grown = name / least,
+                          desk = macSizesAt(context);
+                      return _Pages(
                         chosen: at,
-                        onChosen: choose,
-                        onChosenAgain: onChosenAgain,
-                        fill: mark,
-                        tinted: mark != null,
-                        brightness: on,
-                        semanticLabel: semanticLabel,
-                        itemBuilder: item,
-                        overlap: compact
-                            ? 2 *
-                                  ((search?.opensField ?? false
-                                          ? _endsBySearch
-                                          : _ends) -
-                                      4)
-                            : GlassChoice.overlap,
-                      );
-                    }
-                    // On a desktop the split view has one of its own.
-                    final show = SplitBarScope.toggleOf(context) == null
-                            ? onShowSidebar
-                            : null,
-                        toggle = (56 * sizes.sign).round() + grow * 1.375,
-                        grown = name / least,
-                        desk = macSizesAt(context);
-                    return _Pages(
-                      chosen: at,
-                      widths: [
-                        for (final tab in tabs)
-                          math.min(
-                                _stripName(context, tab.label, name),
-                                name * _stripMost,
-                              ) +
-                              2 * (desk ? 14 : 16),
-                      ],
-                      fixed:
-                          (show == null ? 0 : toggle) +
-                          (search == null
-                              ? 0
-                              : _Pages.search * sizes.sign + grow * 1.25),
-                      sign: sizes.sign,
-                      grown: grown,
-                      ink: ink,
-                      toggle: show == null
-                          ? null
-                          : _ShowSidebar(
-                              onPressed: show,
-                              label:
-                                  showSidebarLabel ??
-                                  BuiltInWords.of(context).showSidebar,
-                              ink: ink,
-                              width: toggle,
-                              grown: grown,
-                            ),
-                      choice: (share, ahead, staying) => GlassChoice.strip(
-                        count: tabs.length + (search == null ? 0 : 1),
-                        chosen: at,
-                        onChosen: choose,
-                        onChosenAgain: onChosenAgain,
-                        // As an iPad's, the chosen tab's mark is gone as soon as its page turns away, and back once it is whole.
-                        fill:
-                            at < tabs.length && (share(at) < 1 || !staying(at))
-                            ? const Color(0x00000000)
-                            : mark,
-                        tinted: mark != null,
-                        brightness: on,
-                        semanticLabel: semanticLabel,
-                        itemBuilder: (context, i, chosen) => i == tabs.length
-                            ? _SearchPlace(
+                        widths: [
+                          for (final tab in tabs)
+                            math.min(
+                                  _stripName(context, tab.label, name),
+                                  name * _stripMost,
+                                ) +
+                                2 * (desk ? 14 : 16),
+                        ],
+                        fixed:
+                            (show == null ? 0 : toggle) +
+                            (search == null
+                                ? 0
+                                : _Pages.search * sizes.sign + grow * 1.25),
+                        sign: sizes.sign,
+                        grown: grown,
+                        ink: ink,
+                        toggle: show == null
+                            ? null
+                            : _ShowSidebar(
+                                onPressed: show,
                                 label:
-                                    search!.label ??
-                                    RawWidgetsLocalizations.of(context)
-                                        .searchFieldLabel,
-                                ink: chosen ? accent : ink,
-                                width: _Pages.search * sizes.sign + grow * 1.25,
-                                grown: grown * sizes.sign,
-                              )
-                            : _Share(
-                                share: share(i),
-                                ahead: ahead(i),
-                                child: item(context, i, chosen),
+                                    showSidebarLabel ??
+                                    BuiltInWords.of(context).showSidebar,
+                                ink: ink,
+                                width: toggle,
+                                grown: grown,
                               ),
-                      ),
-                    );
-                  },
+                        choice: (share, ahead, staying) => GlassChoice.strip(
+                          count: tabs.length + (search == null ? 0 : 1),
+                          chosen: at,
+                          onChosen: choose,
+                          onChosenAgain: onChosenAgain,
+                          // As an iPad's, the chosen tab's mark is gone as soon as its page turns away, and back once it is whole.
+                          fill:
+                              at < tabs.length &&
+                                  (share(at) < 1 || !staying(at))
+                              ? const Color(0x00000000)
+                              : mark,
+                          tinted: mark != null,
+                          brightness: on,
+                          semanticLabel: semanticLabel,
+                          itemBuilder: (context, i, chosen) => i == tabs.length
+                              ? _SearchPlace(
+                                  label:
+                                      search!.label ??
+                                      RawWidgetsLocalizations.of(context)
+                                          .searchFieldLabel,
+                                  ink: chosen ? accent : ink,
+                                  width:
+                                      _Pages.search * sizes.sign + grow * 1.25,
+                                  grown: grown * sizes.sign,
+                                )
+                              : _Share(
+                                  share: share(i),
+                                  ahead: ahead(i),
+                                  child: item(context, i, chosen),
+                                ),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
@@ -2503,27 +2518,31 @@ class _AlongState extends State<_Along> with TickerProviderStateMixin {
             child: _reached(
               _onCircle,
               when: !whole,
-              child: RawButton(
-                onPressed: choose == null
-                    ? null
-                    : _searching
-                    ? () => choose(_last)
-                    : _grow,
-                semanticLabel: tab is _More ? tab.spoken : tab.label,
-                builder: (context, states, _) => Ring(
-                  shown: states.contains(WidgetState.focused),
-                  shape: const GlassShape.capsule(),
-                  child: Center(
-                    child: icon == null
-                        ? const SizedBox.shrink()
-                        // With search chosen, the tab chosen before keeps its place uncoloured.
-                        : bar._chosenIcon(
-                            context,
-                            widget.dark,
-                            icon,
-                            chosen: !_searchChosen,
-                            held: !_searchChosen && _heldIn(context, states),
-                          ),
+              child: LargeSigns.one(
+                icon: icon,
+                name: Text(tab.label),
+                child: RawButton(
+                  onPressed: choose == null
+                      ? null
+                      : _searching
+                      ? () => choose(_last)
+                      : _grow,
+                  semanticLabel: tab is _More ? tab.spoken : tab.label,
+                  builder: (context, states, _) => Ring(
+                    shown: states.contains(WidgetState.focused),
+                    shape: const GlassShape.capsule(),
+                    child: Center(
+                      child: icon == null
+                          ? const SizedBox.shrink()
+                          // With search chosen, the tab chosen before keeps its place uncoloured.
+                          : bar._chosenIcon(
+                              context,
+                              widget.dark,
+                              icon,
+                              chosen: !_searchChosen,
+                              held: !_searchChosen && _heldIn(context, states),
+                            ),
+                    ),
                   ),
                 ),
               ),
@@ -2640,21 +2659,25 @@ class _AlongState extends State<_Along> with TickerProviderStateMixin {
         brightness: bar.brightness,
         tint: bar.tint,
         touch: const GlassTouch.bar(),
-        child: RawButton(
-          onPressed: choose == null ? null : () => choose(bar.tabs.length),
-          semanticLabel: tab.label,
-          builder: (context, states, _) => Ring(
-            shown: states.contains(WidgetState.focused),
-            shape: const GlassShape.capsule(),
-            child: FadeTransition(
-              opacity: _circleSeen,
-              child: Center(
-                child: bar._chosenIcon(
-                  context,
-                  widget.dark,
-                  tab.icon!,
-                  chosen: _searchChosen,
-                  held: _heldIn(context, states),
+        child: LargeSigns.one(
+          icon: tab.icon,
+          name: Text(tab.label),
+          child: RawButton(
+            onPressed: choose == null ? null : () => choose(bar.tabs.length),
+            semanticLabel: tab.label,
+            builder: (context, states, _) => Ring(
+              shown: states.contains(WidgetState.focused),
+              shape: const GlassShape.capsule(),
+              child: FadeTransition(
+                opacity: _circleSeen,
+                child: Center(
+                  child: bar._chosenIcon(
+                    context,
+                    widget.dark,
+                    tab.icon!,
+                    chosen: _searchChosen,
+                    held: _heldIn(context, states),
+                  ),
                 ),
               ),
             ),

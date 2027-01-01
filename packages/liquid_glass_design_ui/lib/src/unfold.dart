@@ -34,6 +34,7 @@ import 'hover.dart';
 import 'keyboard_gate.dart';
 import 'laws.dart';
 import 'menu_press.dart';
+import 'large_sign.dart' show LargeSigns;
 import 'motion.dart';
 import 'near_tap.dart' show NearTap;
 import 'over_all.dart';
@@ -3183,14 +3184,19 @@ class ShowMenuIntent extends Intent {
 /// so from its press on, with either of its buttons.
 class UnfoldHold extends StatelessWidget {
   /// Creates it. [mouse] is off where a mouse gets another menu.
-  const UnfoldHold({super.key, this.mouse = true, required this.child})
-    : _asks = true,
-      _late = false,
-      _back = false;
+  const UnfoldHold({
+    super.key,
+    this.mouse = true,
+    this.finger = true,
+    required this.child,
+  }) : _asks = true,
+       _late = false,
+       _back = false;
 
   /// The same round a button that does something else when it is tapped: only a mouse's second button opens the menu.
   const UnfoldHold.second({super.key, this.mouse = true, required this.child})
-    : _asks = false,
+    : finger = true,
+      _asks = false,
       _late = false,
       _back = false;
 
@@ -3198,6 +3204,7 @@ class UnfoldHold extends StatelessWidget {
   /// a mouse's second button presses it.
   const UnfoldHold.late({super.key, required this.child})
     : mouse = true,
+      finger = true,
       _asks = false,
       _late = true,
       _back = false;
@@ -3205,12 +3212,16 @@ class UnfoldHold extends StatelessWidget {
   /// The same round a bar's Back: a little sooner, and a longer rest chooses the row that has come under the finger.
   const UnfoldHold.back({super.key, required this.child})
     : mouse = true,
+      finger = true,
       _asks = false,
       _late = true,
       _back = true;
 
   /// Whether a mouse's press opens it.
   final bool mouse;
+
+  /// Whether a finger that rests on it does. Without it the menu opens as the finger lifts.
+  final bool finger;
 
   final bool _asks, _late, _back;
 
@@ -3245,12 +3256,13 @@ class UnfoldHold extends StatelessWidget {
             LongPressGestureRecognizer: _restsLate(
               rest: _back ? _backRest : kLongPressTimeout,
               hold: (at) => GlassUnfold._asked(context, () {
+                LargeSigns.leave(context);
                 final state = unfold();
                 _back ? state?._holdBack(at) : state?._hold(at);
               }),
               unfold: unfold,
             )
-          else if (_asks)
+          else if (_asks && finger)
             LongPressGestureRecognizer:
                 GestureRecognizerFactoryWithHandlers<
                   LongPressGestureRecognizer
