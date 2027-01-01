@@ -205,11 +205,6 @@ class _AntCalendarState extends State<AntCalendar> {
   int get _firstWeekday =>
       widget.firstWeekday ?? RawWidgetsLocalizations.of(context).firstDayOfWeek;
 
-  bool _isSelected(DateTime day) {
-    final details = _controller.dayOf(day, inMonth: day);
-    return details.selected || details.inRange;
-  }
-
   RawCalendarController _make() => _SixWeeks(
     firstDate: widget.firstDate,
     lastDate: widget.lastDate,
@@ -236,7 +231,8 @@ class _AntCalendarState extends State<AntCalendar> {
     final moved = widget._range
         ? widget.selectedRange != old.selectedRange &&
               widget.selectedRange?.start != _controller.selectedRange?.start
-        : widget.selectedDate != null && !_isSelected(widget.selectedDate!);
+        : widget.selectedDate != null &&
+              !_controller.isSelected(widget.selectedDate!);
     if (rebuilt || moved) {
       _controller.dispose();
       _controller = _make();

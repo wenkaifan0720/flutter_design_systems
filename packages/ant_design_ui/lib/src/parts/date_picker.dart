@@ -608,16 +608,14 @@ class _AntDateRangePickerState extends State<AntDateRangePicker> {
     );
   }
 
-  String _rangeText(AntDateRange span) {
-    final (:start, :end) = (start: span.start, end: span.end);
-    return switch (widget.unit) {
-      RawCalendarUnit.day ||
-      RawCalendarUnit.week => '${_textOf(start)} – ${_textOf(end)}',
-      _ => RawPeriodWords.of(
-        context,
-      ).rangeLabel(RawDateRange(start, end), unit: widget.unit),
-    };
-  }
+  String _rangeText(AntDateRange span) => widget.unit == RawCalendarUnit.day
+      ? '${_textOf(span.start)} – ${_textOf(span.end)}'
+      : RawPeriodWords.of(context).rangeLabel(
+          RawDateRange(span.start, span.end),
+          unit: widget.unit,
+          firstWeekday: widget.firstWeekday,
+          numbersWeeks: widget.showWeekNumbers ?? true,
+        );
 
   Widget _calendar({
     required int months,
@@ -1057,8 +1055,6 @@ class AntTimeRangePicker extends StatefulWidget {
 }
 
 class _AntTimeRangePickerState extends State<AntTimeRangePicker> {
-  // What it shows, and what the app was given: of the same time twice, null.
-  late RawTimeRange? _shown = widget.value, _given = widget.value;
   // Whether the columns are for the end.
   bool _isEnd = false;
   bool _isOpen = false;
@@ -1073,12 +1069,6 @@ class _AntTimeRangePickerState extends State<AntTimeRangePicker> {
   );
 
   @override
-  void didUpdateWidget(AntTimeRangePicker old) {
-    super.didUpdateWidget(old);
-    if (widget.value != _given) _shown = _given = widget.value;
-  }
-
-  @override
   void dispose() {
     _start.dispose();
     _end.dispose();
@@ -1086,18 +1076,9 @@ class _AntTimeRangePickerState extends State<AntTimeRangePicker> {
     super.dispose();
   }
 
-  void _give(RawTimeRange? range) {
-    setState(() => _shown = range);
-    final next = range == null || range.isEmpty ? null : range;
-    if (next == _given) return;
-    _given = next;
-    widget.onChanged?.call(next);
-  }
-
-  void _choose(AntTimeOfDay time) {
-    final range = _shown ?? _usual;
-    _give(_isEnd ? RawTimeRange(range.start, time) : range.withStart(time));
-  }
+  // [range] with [time] in place of the end that the columns are for.
+  RawTimeRange _with(RawTimeRange range, AntTimeOfDay time) =>
+      _isEnd ? RawTimeRange(range.start, time) : range.withStart(time);
 
   // After the start comes the end, where the focus is: in the field or in the
   // columns.
@@ -1112,11 +1093,19 @@ class _AntTimeRangePickerState extends State<AntTimeRangePicker> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => RawTimeRangeDraft(
+    value: widget.value,
+    onChanged: widget.onChanged,
+    builder: _build,
+  );
+
+  Widget _build(
+    BuildContext context,
+    RawTimeRange? range,
+    ValueChanged<RawTimeRange?>? change,
+  ) {
     final words = RawWidgetsLocalizations.of(context);
     final periods = RawPeriodWords.of(context);
-    final change = widget.onChanged;
-    final range = _shown;
     final isWrong = range != null && range.isEmpty;
     final errorText =
         widget.errorText ?? (isWrong ? periods.sameTimesLabel : null);
@@ -1151,7 +1140,7 @@ class _AntTimeRangePickerState extends State<AntTimeRangePicker> {
                   ].join(' – ') +
                   (range.endsNextDay ? ' · ${periods.nextDayLabel}' : ''),
         hintText: widget.hintText ?? words.timePickerDialHelpText,
-        open: () => _wheels(words, periods, long),
+        open: () => _wheels(range ?? _usual, change!, words, periods, long),
       );
     }
     final quiet = AntTheme.of(context).textTheme.base
@@ -1190,7 +1179,7 @@ class _AntTimeRangePickerState extends State<AntTimeRangePicker> {
                   child: AntTimeColumns(
                     key: ValueKey(_isEnd),
                     value: _isEnd ? range?.end : range?.start,
-                    onChanged: _choose,
+                    onChanged: (time) => change!(_with(range ?? _usual, time)),
                     use24Hours: long,
                     minuteStep: widget.minuteStep,
                     autofocus: byKeyboard,
@@ -1216,7 +1205,7 @@ class _AntTimeRangePickerState extends State<AntTimeRangePicker> {
           children: [
             RawTimeRangeField(
               value: range,
-              onChanged: change == null ? null : _give,
+              onChanged: change,
               alwaysUse24HourFormat: long,
               // The label is read on its own.
               semanticLabel: widget.semanticLabel,
@@ -1241,6 +1230,8 @@ class _AntTimeRangePickerState extends State<AntTimeRangePicker> {
 
   // The hours and the minutes of both times.
   void _wheels(
+    RawTimeRange range,
+    ValueChanged<RawTimeRange?> onChanged,
     RawWidgetsLocalizations words,
     RawPeriodWords periods,
     bool long,
@@ -1251,7 +1242,6 @@ class _AntTimeRangePickerState extends State<AntTimeRangePicker> {
       minuteStep: widget.minuteStep,
     );
     final columns = clock.columns();
-    final range = _shown ?? _usual;
     final names = [periods.startTimeLabel, periods.endTimeLabel];
     RawTimeRange rangeOf(List<int> rows) => RawTimeRange(
       clock.timeOf(rows.sublist(0, columns.length)),
@@ -1280,7 +1270,7 @@ class _AntTimeRangePickerState extends State<AntTimeRangePicker> {
           // The line under the wheels says what is wrong.
           if (next.isEmpty) return;
           navigator.pop();
-          _give(next);
+          onChanged(next);
         },
       ),
     );

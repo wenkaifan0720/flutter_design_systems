@@ -437,12 +437,11 @@ class SpectrumDatePicker extends StatelessWidget {
             context,
             when == null
                 ? RawWidgetsLocalizations.of(context).datePickerHelpText
-                : _textOf(
-                    context,
+                : RawPeriodWords.of(context).dateLabel(
                     when,
-                    unit,
+                    unit: unit,
                     firstWeekday: firstWeekday,
-                    showWeekNumbers: showWeekNumbers,
+                    numbersWeeks: showWeekNumbers ?? true,
                   ),
           );
     return spectrumField(
@@ -826,23 +825,13 @@ class _SpectrumDateRangePickerState extends State<SpectrumDateRangePicker> {
     );
   }
 
-  String _rangeText(SpectrumDateRange span) {
-    if (widget.unit != RawCalendarUnit.week) {
-      return RawPeriodWords.of(context)
-          .rangeLabel(RawDateRange(span.start, span.end), unit: widget.unit);
-    }
-    // Two weeks, or the days from the first to the last.
-    final numbers = widget.showWeekNumbers ?? true;
-    return [
-      for (final day in [span.start, span.end])
-        _textOf(
-          context,
-          day,
-          numbers ? RawCalendarUnit.week : RawCalendarUnit.day,
-          firstWeekday: widget.firstWeekday,
-        ),
-    ].join(' – ');
-  }
+  String _rangeText(SpectrumDateRange span) =>
+      RawPeriodWords.of(context).rangeLabel(
+        RawDateRange(span.start, span.end),
+        unit: widget.unit,
+        firstWeekday: widget.firstWeekday,
+        numbersWeeks: widget.showWeekNumbers ?? true,
+      );
 }
 
 /// A text field for a range of times in a day, such as opening hours.
@@ -859,7 +848,7 @@ class _SpectrumDateRangePickerState extends State<SpectrumDateRangePicker> {
 /// ```
 ///
 /// {@category Inputs}
-class SpectrumTimeRangePicker extends StatefulWidget {
+class SpectrumTimeRangePicker extends StatelessWidget {
   /// A field for a range of times.
   const SpectrumTimeRangePicker({
     super.key,
@@ -911,8 +900,65 @@ class SpectrumTimeRangePicker extends StatefulWidget {
   final SpectrumStyle? style;
 
   @override
-  State<SpectrumTimeRangePicker> createState() =>
-      _SpectrumTimeRangePickerState();
+  Widget build(BuildContext context) =>
+      RawTimeRangeDraft(value: value, onChanged: onChanged, builder: _build);
+
+  Widget _build(
+    BuildContext context,
+    RawTimeRange? range,
+    ValueChanged<RawTimeRange?>? change,
+  ) {
+    final own = SpectrumFormScope.sizeOf(context, size);
+    final layers = [style, SpectrumTheme.of(context).textFieldStyle];
+    final enabled = change != null;
+    final look = _Look(layers, own, enabled);
+    final words = RawPeriodWords.of(context);
+    final isWrong = range != null && range.isEmpty;
+    final error = errorText ?? (isWrong ? words.sameTimesLabel : null);
+    return spectrumField(
+      size: own,
+      labelText: labelText,
+      helperText: helperText,
+      errorText: error,
+      required: required,
+      enabled: enabled,
+      child: SpectrumFieldShell(
+        layers: layers,
+        size: own,
+        enabled: enabled,
+        isError: error != null,
+        // On one line, or under one another where that is too long.
+        child: RawWrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          children: [
+            RawTimeRangeField(
+              value: range,
+              onChanged: change,
+              alwaysUse24HourFormat:
+                  alwaysUse24HourFormat ??
+                  MediaQuery.alwaysUse24HourFormatOf(context),
+              semanticLabel: semanticLabel ?? labelText,
+              literalBuilder: look.literal,
+              segmentBuilder: look.segment,
+              separatorBuilder: look.between,
+            ),
+            if (range != null && !isWrong)
+              // A screen reader hears it with the range.
+              ExcludeSemantics(
+                child: look.note(
+                  context,
+                  [
+                    words.durationLabel(range.duration),
+                    if (range.endsNextDay) words.nextDayLabel,
+                  ].join(' · '),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -937,97 +983,9 @@ class SpectrumTimeRangePicker extends StatefulWidget {
   }
 }
 
-class _SpectrumTimeRangePickerState extends State<SpectrumTimeRangePicker> {
-  // What it shows, and what the app was given: of the same time twice, null.
-  late RawTimeRange? _shown = widget.value, _given = widget.value;
-
-  @override
-  void didUpdateWidget(SpectrumTimeRangePicker old) {
-    super.didUpdateWidget(old);
-    if (widget.value != _given) _shown = _given = widget.value;
-  }
-
-  void _typed(RawTimeRange? range) {
-    setState(() => _shown = range);
-    final next = range == null || range.isEmpty ? null : range;
-    if (next == _given) return;
-    _given = next;
-    widget.onChanged?.call(next);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final own = SpectrumFormScope.sizeOf(context, widget.size);
-    final layers = [widget.style, SpectrumTheme.of(context).textFieldStyle];
-    final enabled = widget.onChanged != null;
-    final look = _Look(layers, own, enabled);
-    final words = RawPeriodWords.of(context);
-    final range = _shown;
-    final isWrong = range != null && range.isEmpty;
-    final errorText =
-        widget.errorText ?? (isWrong ? words.sameTimesLabel : null);
-    return spectrumField(
-      size: own,
-      labelText: widget.labelText,
-      helperText: widget.helperText,
-      errorText: errorText,
-      required: widget.required,
-      enabled: enabled,
-      child: SpectrumFieldShell(
-        layers: layers,
-        size: own,
-        enabled: enabled,
-        isError: errorText != null,
-        // On one line, or under one another where that is too long.
-        child: RawWrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 12,
-          children: [
-            RawTimeRangeField(
-              value: range,
-              onChanged: enabled ? _typed : null,
-              alwaysUse24HourFormat:
-                  widget.alwaysUse24HourFormat ??
-                  MediaQuery.alwaysUse24HourFormatOf(context),
-              semanticLabel: widget.semanticLabel ?? widget.labelText,
-              literalBuilder: look.literal,
-              segmentBuilder: look.segment,
-              separatorBuilder: look.between,
-            ),
-            if (range != null && !isWrong)
-              // A screen reader hears it with the range.
-              ExcludeSemantics(
-                child: look.note(
-                  context,
-                  [
-                    words.durationLabel(range.duration),
-                    if (range.endsNextDay) words.nextDayLabel,
-                  ].join(' · '),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 // Whether a [unit] is typed into the field, and not only chosen.
 bool _isTyped(RawCalendarUnit unit) =>
     unit == RawCalendarUnit.day || unit == RawCalendarUnit.month;
-
-String _textOf(
-  BuildContext context,
-  DateTime day,
-  RawCalendarUnit unit, {
-  required int? firstWeekday,
-  bool? showWeekNumbers,
-}) => RawPeriodWords.of(context).dateLabel(
-  day,
-  unit: unit,
-  firstWeekday: firstWeekday,
-  numbersWeeks: showWeekNumbers ?? true,
-);
 
 // The parts of a date or a time on one line.
 Widget _line(BuildContext context, Set<WidgetState> states, Widget segments) =>

@@ -38,8 +38,6 @@ class SpectrumDateRange {
   String toString() => 'SpectrumDateRange($start, $end)';
 }
 
-DateTime _dayOf(DateTime date) => DateTime(date.year, date.month, date.day);
-
 /// A calendar to choose a day, or with [SpectrumCalendar.range] a range of
 /// days. With [unit] it is for whole weeks, months, quarters or years.
 ///
@@ -234,7 +232,7 @@ class _SpectrumCalendarState extends State<SpectrumCalendar> {
         ? widget.selectedRange != old.selectedRange &&
               widget.selectedRange?.start != _controller.selectedRange?.start
         : widget.selectedDate != null &&
-              _dayOf(widget.selectedDate!) != _controller.selectedDate;
+              !_controller.isSelected(widget.selectedDate!);
     if (rebuilt || moved) {
       _controller.dispose();
       _controller = _make();
