@@ -45,6 +45,11 @@
   along behind it.
 - **On an iPad a place of a `GlassSidebar` goes faint while it is pressed**, at once, as in Apple's sidebars. Only the sidebar of a tab bar did so, and
   a little late.
+- **With a search that stays (`searchStays`) a `GlassNavigationBar` keeps the page's own colour**, as Apple's: over a grouped list it stays grey, and
+  black in dark mode, and what scrolls under it thins out behind the field. It turned white, with a line at its foot. Without such a search the
+  bar turns all but white over that grey, as Apple's does, and nothing changes there. A bar in a `GlassBarRoom` finds the page's colour by itself;
+  give it as `scrollEdgeColor` where a picture or a part of your own fills the page. A `scrollEdgeStyle` you give stays as you give it.
+- **While the search under a title is open, the page is veiled under the status bar alone**, as Apple's, and goes on as it is behind the field.
 
 ## 1.4.0
 
