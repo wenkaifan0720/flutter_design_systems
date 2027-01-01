@@ -1,3 +1,9 @@
+## 1.5.2
+
+- **A field that an on-screen keyboard would cover is scrolled over it**, in any list on a `GlassApp` or a `GlassHost`, as on an iPhone, and the
+  list's last row can be scrolled over the keyboard too. Both stayed behind the keyboard unless the app left room for it. Room that your app leaves
+  by itself counts, so nothing is left twice, and you can take yours out. A page that doesn't scroll stays as it is.
+
 ## 1.5.1
 
 - **With an iPad's sizes the second button of a mouse or a trackpad opens the menu of a button**, as on an iPad: of a `GlassMenu`, of a
