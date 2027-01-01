@@ -220,7 +220,7 @@ class CivicRulePainter extends CustomPainter {
   error: errorText ?? civicTextOf(error),
 );
 
-/// [parts] with widgets instead of the texts. The field says the words of an
+/// [parts] with widgets instead of the texts. The field says the text of an
 /// [error]; one without any (not a [Text], and no error text) is read itself.
 RawInputDecoratorDetails civicFieldSlots(
   BuildContext context,

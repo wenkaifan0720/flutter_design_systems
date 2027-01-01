@@ -27,7 +27,7 @@ import 'src/internal/opened.dart';
 /// reader, which then reads its name in the middle of a word.
 ///
 /// Each of [errorWidgets] is a field whose error is a widget of the app's. A screen reader has to find it once: the field says
-/// the words of a [Text], and any other widget is read itself as long as the field has no words for it.
+/// the text of a [Text], and any other widget is read itself as long as the field has no error text.
 ///
 /// [app] puts a home page in the design system's app. Each of [fields] builds a field with the error text it is given, or
 /// null for none, and each of [errorWidgets] the same with a widget.
