@@ -1,5 +1,9 @@
 ## 3.29.0
 
+### Fixed
+
+- While a mouse drags something, the widgets under it no longer light up, open tooltips or change the cursor. A wheel still scrolls them.
+
 ## 3.28.0
 
 New: a data grid, a schedule, a filter, forms in steps, panels that dock, document tabs, an image cropper, controls for a player,

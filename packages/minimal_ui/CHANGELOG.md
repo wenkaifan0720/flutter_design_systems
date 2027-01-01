@@ -1,5 +1,10 @@
 ## 5.14.0
 
+### Added
+
+- **`MinimalDraggable` and `MinimalDragTarget` let people drag things into places**, such as files into folders, by mouse, finger, keyboard and
+  screen reader. The selected ones go together. The page "Drag and drop" shows it, and how files from another app get there.
+
 ## 5.13.0
 
 ### Added
