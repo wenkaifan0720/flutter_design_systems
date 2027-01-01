@@ -17,6 +17,8 @@
   until it had faded.
 - A screen reader hears which page of a `NeumorphicPagination` is the current one. It heard of each page that it is not
   chosen.
+- Between two rows of a `NeumorphicReorderableListView` is one line, also when the rows are `NeumorphicListTile`s, and a
+  lifted row has none. Each tile drew a second one.
 
 ## 5.13.0
 
