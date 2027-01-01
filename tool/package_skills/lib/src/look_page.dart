@@ -15,6 +15,7 @@ class LookPage {
     this.drawing,
     this.component,
     this.form,
+    this.own,
     this._looks,
   );
 
@@ -40,6 +41,7 @@ class LookPage {
       split(drawing.readAsStringSync(), '## '),
       own('component'),
       own('form'),
+      OwnComponent.read(workspace, look),
       workspace.looks(look),
     );
   }
@@ -62,6 +64,10 @@ class LookPage {
   /// The sections of the look's page on a form; none where that page isn't
   /// written yet.
   final Map<String, String> form;
+
+  /// What the documentation says on a component of one's own, or null where
+  /// the look's page there doesn't.
+  final OwnComponent? own;
 
   /// Every look in site/looks.json.
   final Map<String, Map<String, Object?>> _looks;
@@ -159,6 +165,46 @@ class LookPage {
 
   /// The section titled [title], or nothing.
   String section(String title) => sections[title]?.trim() ?? '';
+}
+
+/// What a look's page on the documentation site, site/look_pages/, says on a
+/// component of one's own: with which press area and on which surface one is
+/// made, what else moves, and one whole.
+class OwnComponent {
+  /// The [text] with its example.
+  const OwnComponent(this.text);
+
+  /// Reads the section in [look]'s page.
+  static OwnComponent? read(Workspace workspace, String look) {
+    final page = File(p.join(workspace.root, 'site', 'look_pages', '$look.md'));
+    return switch (split(
+      page.readAsStringSync(),
+      '## ',
+    )['Make a component of your own']) {
+      final text? => OwnComponent(text),
+      null => null,
+    };
+  }
+
+  /// The whole section.
+  final String text;
+
+  /// What it is made with, in two or three sentences.
+  String get lead => text.split('\n\n').first;
+
+  /// The code of the example.
+  String get code =>
+      RegExp(r'```dart\n(.*?)\n```', dotAll: true).firstMatch(text)![1]!;
+
+  /// The classes and functions that the [lead] names.
+  List<String> get names => [
+    for (final match in RegExp(r'`(\w+)`').allMatches(lead)) match[1]!,
+  ];
+
+  /// How code reaches the look's motion, or null where the [lead] names none.
+  String? get motion =>
+      RegExp(r'`(theme\.motion|[A-Z]\w*Motion(?:\.of\(context\))?)`')
+          .firstMatch(lead)?[1];
 }
 
 /// The parts of [text] under each heading that begins with [mark].

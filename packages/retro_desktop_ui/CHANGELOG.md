@@ -4,6 +4,7 @@
 
 - `RetroDesktopPressable` comes with the main library: it makes any widget a button, with Retro Desktop's focus ring and
   room for a finger.
+- The skill `retro-desktop-ui-screens` has a page on making a component of your own, with a whole example.
 
 ## 5.13.0
 

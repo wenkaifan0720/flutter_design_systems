@@ -52,6 +52,57 @@ The panels of a page share one blur, so many cards cost little more than one. Pu
 
 For a panel of your own use a `FrostedSurface`. A browser blurs a `BackdropFilter` again in every frame.
 
+## Make a component of your own
+
+`FrostedPressable` makes any widget a button that gets a little smaller when pressed and clearer with the keyboard focus, as Frosted's components do. `FrostedSurface` draws the glass. For what else moves, `FrostedMotion.of(context)` has the durations and their curve.
+
+A seat to choose:
+
+```dart
+class SeatTile extends StatelessWidget {
+  const SeatTile({
+    super.key,
+    required this.seat,
+    required this.chosen,
+    this.onPressed,
+  });
+
+  final String seat;
+  final bool chosen;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.frostedTheme;
+    final ink = onPressed == null
+        ? theme.colorScheme.textTertiary
+        : theme.colorScheme.textPrimary;
+    return FrostedPressable(
+      onPressed: onPressed,
+      selected: chosen,
+      radius: 18,
+      child: FrostedSurface(
+        material: chosen ? FrostedMaterial.slab : FrostedMaterial.pane,
+        borderRadius: BorderRadius.circular(18),
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 6,
+          children: [
+            if (chosen)
+              IconTheme.merge(
+                data: IconThemeData(size: 16, color: ink),
+                child: const FrostedGlyph(RawGlyph.check),
+              ),
+            Text(seat, style: theme.textTheme.titleMedium.copyWith(color: ink)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+```
+
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.

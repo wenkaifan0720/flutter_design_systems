@@ -51,6 +51,69 @@ To change more, copy a component's source into your app. What it is drawn with i
 
 A component that shows an icon takes its `IconData` and draws it in pencil. `SketchIcons` has about a hundred. Icons from another package, such as lucide_icons_flutter, work too and are drawn as they are.
 
+## Make a component of your own
+
+`RawButton` is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. `SketchFrame` draws the box in pencil and changes by itself, and `SketchScribble` draws a zigzag line under the text that has the keyboard focus. For what else moves, `theme.motion` has Sketch's springs; `RawMotion.durationOf` and `RawMotion.curveOf` make a duration and a curve of one.
+
+A seat to choose:
+
+```dart
+class SeatTile extends StatelessWidget {
+  const SeatTile({
+    super.key,
+    required this.seat,
+    required this.chosen,
+    this.onPressed,
+  });
+
+  final String seat;
+  final bool chosen;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.sketchTheme, c = theme.colors;
+    return RawButton(
+      onPressed: onPressed,
+      semanticSelected: chosen,
+      builder: (context, states, _) {
+        final off = states.contains(WidgetState.disabled);
+        return SketchFrame(
+          seed: seat.hashCode,
+          decoration: SketchDecoration(
+            fill: c.surface,
+            edge: off
+                ? c.disabledLine
+                : chosen
+                ? c.accent
+                : c.pencil,
+            emphasis: chosen ? 1 : 0,
+            overlay: states.contains(WidgetState.pressed)
+                ? c.pressOverlay
+                : states.contains(WidgetState.hovered)
+                ? c.hoverOverlay
+                : null,
+            radii: BorderRadius.circular(12),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: SketchScribble(
+              shown: states.contains(WidgetState.focused),
+              child: Text(
+                seat,
+                style: theme.textTheme.label.copyWith(
+                  color: off ? c.disabledText : c.text,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+```
+
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.

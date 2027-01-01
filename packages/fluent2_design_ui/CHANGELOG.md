@@ -1,5 +1,9 @@
 ## 5.13.0
 
+### Added
+
+- The skill `fluent2-design-ui-screens` has a page on making a component of your own, with a whole example.
+
 ## 5.12.0
 
 ### Fixed

@@ -6,6 +6,7 @@
   reader.
 - `RawMotionMode` and `RawMotionScope` come with the package, to move a component of your own by the `motion` of the
   theme.
+- The skill `keycap-ui-screens` has a page on making a component of your own, with a whole example.
 
 ## 5.12.0
 

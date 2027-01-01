@@ -5,6 +5,7 @@
 - `LedgerSurface` and `LedgerSurfaceStyle` come with the main library: a control of your own fades from one style to the
   next, as Ledger's own do.
 - `RawMotion` and `RawMotionMode` come with the package, to move a component of your own by `LedgerMotion`.
+- The skill `ledger-ui-screens` has a page on making a component of your own, with a whole example.
 
 ## 5.11.0
 

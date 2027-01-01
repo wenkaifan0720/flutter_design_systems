@@ -1,5 +1,9 @@
 ## 5.12.0
 
+### Added
+
+- The skill `minimal-ui-screens` has a page on making a component of your own, with a whole example.
+
 ## 5.11.0
 
 ### Fixed

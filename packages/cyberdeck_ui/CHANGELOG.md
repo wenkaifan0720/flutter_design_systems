@@ -8,6 +8,7 @@
   component of your own.
 - `RawMotionMode` and `RawMotionScope` come with the package, to move a component of your own by the `motion` of the
   theme.
+- The skill `cyberdeck-ui-screens` has a page on making a component of your own, with a whole example.
 
 ## 5.14.0
 

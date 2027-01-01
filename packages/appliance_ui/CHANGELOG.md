@@ -6,6 +6,7 @@
   It works with a finger, a mouse, the keyboard and a screen reader, and gives its builder the states to draw.
 - `RawMotionMode` and `RawMotionScope` come with the package, to move a component of your own by the `motion` of the
   theme.
+- The skill `appliance-ui-screens` has a page on making a component of your own, with a whole example.
 
 ## 5.12.0
 

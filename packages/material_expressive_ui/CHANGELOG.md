@@ -1,5 +1,9 @@
 ## 5.10.0
 
+### Added
+
+- The skill `material-expressive-ui-screens` has a page on making a component of your own, with a whole example.
+
 ## 5.9.0
 
 ### Fixed

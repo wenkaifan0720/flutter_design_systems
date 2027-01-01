@@ -7,6 +7,7 @@
 - `OneMotion` has the springs, curves and durations of One UI's own parts, for a component of your own.
 - `RawMotion`, `RawMotionMode` and `RawMotionScope` come with the package, to move a component of your own by
   `OneMotion`.
+- The skill `one-design-ui-screens` has a page on making a component of your own, with a whole example.
 
 ## 1.3.0
 

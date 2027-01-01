@@ -45,6 +45,63 @@ To change more, copy a component's source into your app. What it is drawn with i
 
 Icons are characters too, such as `✓` or `›`, so no icon package is needed.
 
+## Make a component of your own
+
+`RawButton` is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. `TermPane` draws the frame, with a double line for the keyboard focus. Nothing in Terminal moves between two states.
+
+A seat to choose:
+
+```dart
+class SeatTile extends StatelessWidget {
+  const SeatTile({
+    super.key,
+    required this.seat,
+    required this.chosen,
+    this.onPressed,
+  });
+
+  final String seat;
+  final bool chosen;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.termTheme;
+    return RawButton(
+      onPressed: onPressed,
+      semanticSelected: chosen,
+      builder: (context, states, _) {
+        final off = states.contains(WidgetState.disabled);
+        final on = chosen && !off;
+        return TermPane(
+          focused: states.contains(WidgetState.focused),
+          style: TermStyle(
+            backgroundColor: WidgetStatePropertyAll(
+              on
+                  ? theme.accent
+                  : states.contains(WidgetState.hovered) ||
+                        states.contains(WidgetState.pressed)
+                  ? theme.rule
+                  : theme.background,
+            ),
+          ),
+          child: Text(
+            seat,
+            style: theme.boldStyle.copyWith(
+              color: off
+                  ? theme.rule
+                  : on
+                  ? theme.onAccent
+                  : theme.foreground,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+```
+
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. `RawWidgetsLocalizations` comes with the package.

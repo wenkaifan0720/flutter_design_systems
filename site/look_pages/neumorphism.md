@@ -70,6 +70,54 @@ NeumorphicButton(
 
 To change more, copy a component's source into your app. What it is drawn with is in `package:neumorphism_ui/neumorphism_parts.dart`.
 
+## Make a component of your own
+
+`NeumorphicTap` makes any widget a button that is pressed in under a finger and raised with the keyboard focus. `NeumorphicSurface` draws the surface, raised or pressed in. For what else moves, `NeumorphicMotion.of(context)` has the durations and curves.
+
+A seat to choose:
+
+```dart
+class SeatTile extends StatelessWidget {
+  const SeatTile({
+    super.key,
+    required this.seat,
+    required this.chosen,
+    this.onPressed,
+  });
+
+  final String seat;
+  final bool chosen;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.neumorphicTheme, c = theme.colors;
+    return NeumorphicTap(
+      onPressed: onPressed,
+      selected: chosen,
+      radius: theme.shapes.control,
+      child: NeumorphicSurface(
+        cast: chosen
+            ? NeumorphicSurfaceLevel.well
+            : NeumorphicSurfaceLevel.part,
+        radius: theme.shapes.control,
+        padding: const EdgeInsets.all(16),
+        child: Text(
+          seat,
+          style: theme.textTheme.title.copyWith(
+            color: onPressed == null
+                ? c.textTertiary
+                : chosen
+                ? c.accentText
+                : c.text,
+          ),
+        ),
+      ),
+    );
+  }
+}
+```
+
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.

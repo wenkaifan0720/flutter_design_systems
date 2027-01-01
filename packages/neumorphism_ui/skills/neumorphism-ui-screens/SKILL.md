@@ -233,6 +233,12 @@ shows, such as a tide or the plan of a garden. [references/drawing.md](reference
 like Neumorphism's own. A painting goes by that page, its distances and its fills too: the rules and the searches below are
 for all other code.
 
+**What can be pressed and is missing there** you make yourself. `NeumorphicTap` makes any widget a button that is
+pressed in under a finger and raised with the keyboard focus. `NeumorphicSurface` draws the surface, raised or pressed
+in. For what else moves, `NeumorphicMotion.of(context)` has the durations and curves.
+[references/parts/a-component-of-your-own.md](references/parts/a-component-of-your-own.md) shows one whole, and what
+each of these takes.
+
 ## On every screen
 
 - **Width.** On a wide window the content is at most 1200 wide and stands in the middle, a form at most 760.
@@ -247,8 +253,8 @@ for all other code.
   `formatMediumDate(…)` ("Nov 26, 2026"), `formatNarrowWeekday(…)` and `formatShortWeekday(…)` for the letters over a
   week, `relativeDayLabel(…)` ("Today") and `formatDecimal(…)`. A screen reader gets `formatFullDate(…)`, with the day of
   the week.
-- **The hand.** A mouse shows it over everything that can be pressed. The parts do so by themselves; over a press area
-  of your own set `SystemMouseCursors.click`.
+- **The hand.** A mouse shows it over everything that can be pressed. The parts do so by themselves, and so does a press
+  area of the package. Where you catch a tap yourself, set `SystemMouseCursors.click`.
 - **The app's own colours** (a brand's, a project's, a person's) stay as they are given: not tinted, not darkened.
 
 ## A text in other words

@@ -62,6 +62,76 @@ In a card a button leaves the ornament to the card. To draw it as on the page, p
 
 To change more, copy a component's source into your app. What it is drawn with is in `package:lacquer_ui/lacquer_parts.dart`.
 
+## Make a component of your own
+
+`RawButton` is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. `LacquerDecoBorder` is the shape with the stepped corners, for a `ShapeDecoration` in the theme's colours. For what else moves, `theme.motion` has Lacquer's springs; `RawMotion.durationOf` and `RawMotion.curveOf` make a duration and a curve of one.
+
+A seat to choose:
+
+```dart
+class SeatTile extends StatelessWidget {
+  const SeatTile({
+    super.key,
+    required this.seat,
+    required this.chosen,
+    this.onPressed,
+  });
+
+  final String seat;
+  final bool chosen;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = LacquerTheme.of(context), c = theme.colors;
+    return RawButton(
+      onPressed: onPressed,
+      semanticSelected: chosen,
+      builder: (context, states, _) {
+        final off = states.contains(WidgetState.disabled);
+        final focused = states.contains(WidgetState.focused);
+        return DecoratedBox(
+          decoration: ShapeDecoration(
+            color: off
+                ? c.sunk
+                : chosen
+                ? c.lacquer
+                : states.contains(WidgetState.hovered) ||
+                      states.contains(WidgetState.pressed)
+                ? c.raised
+                : c.surface,
+            shape: LacquerDecoBorder(
+              cut: 8,
+              side: BorderSide(
+                color: off
+                    ? c.line
+                    : focused
+                    ? c.accent
+                    : c.metal,
+                width: focused ? 2 : 1,
+              ),
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              seat,
+              style: theme.textTheme.heading.copyWith(
+                color: off
+                    ? c.textDisabled
+                    : chosen
+                    ? c.onLacquer
+                    : c.text,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+```
+
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.

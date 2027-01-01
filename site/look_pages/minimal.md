@@ -67,6 +67,54 @@ MinimalThemeData.standard().copyWith(
 
 To change more, copy a component's source into your app. What it is drawn with is in `package:minimal_ui/minimal_parts.dart`.
 
+## Make a component of your own
+
+`MinimalPressable` makes any widget a button that shows hover, press and the keyboard focus as Minimal's do. The theme has the colours and corners of the box. For what else moves, `MinimalMotion.of(context)` has the durations and their curve.
+
+A seat to choose:
+
+```dart
+class SeatTile extends StatelessWidget {
+  const SeatTile({
+    super.key,
+    required this.seat,
+    required this.chosen,
+    this.onPressed,
+  });
+
+  final String seat;
+  final bool chosen;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.minimalTheme, c = theme.colors;
+    return MinimalPressable(
+      onPressed: onPressed,
+      enabled: onPressed != null,
+      selected: chosen,
+      radius: theme.shapes.corners.medium,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: chosen ? c.primarySubtle : c.card,
+          border: Border.all(color: chosen ? c.primary : c.border),
+          borderRadius: BorderRadius.circular(theme.shapes.corners.medium),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            seat,
+            style: theme.text.label.copyWith(
+              color: onPressed == null ? c.textTertiary : c.foreground,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+```
+
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.

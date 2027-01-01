@@ -1,5 +1,9 @@
 ## 5.15.0
 
+### Added
+
+- The skill `frosted-ui-screens` has a page on making a component of your own, with a whole example.
+
 ## 5.14.0
 
 ### Added

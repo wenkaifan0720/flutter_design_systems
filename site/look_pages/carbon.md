@@ -67,6 +67,59 @@ CarbonThemeData.white().copyWith(
 
 To change more, copy a component's source into your app. What it is drawn with is in `package:carbon_ui/carbon_parts.dart`.
 
+## Make a component of your own
+
+`RawButton` is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. `CarbonFrame` draws the background and the lines and fades to new ones by itself, and `CarbonFocusBorder` draws the focus border. For what else moves, `theme.motion` has Carbon's springs; `RawMotion.durationOf` and `RawMotion.curveOf` make a duration and a curve of one.
+
+A seat to choose:
+
+```dart
+class SeatTile extends StatelessWidget {
+  const SeatTile({
+    super.key,
+    required this.seat,
+    required this.chosen,
+    this.onPressed,
+  });
+
+  final String seat;
+  final bool chosen;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CarbonTheme.of(context), c = theme.colors;
+    final layer = CarbonLayer.levelOf(context) + 1;
+    return RawButton(
+      onPressed: onPressed,
+      semanticSelected: chosen,
+      builder: (context, states, _) {
+        final off = states.contains(WidgetState.disabled);
+        final over = states.contains(WidgetState.hovered);
+        return CarbonFocusBorder(
+          shown: states.contains(WidgetState.focused),
+          child: CarbonFrame(
+            decoration: CarbonDecoration(
+              fill: over && !off ? c.layerHoverAt(layer) : c.layerAt(layer),
+              edge: chosen && !off ? c.borderInverse : null,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                seat,
+                style: theme.textTheme.bodyCompact02.copyWith(
+                  color: off ? c.textDisabled : c.textPrimary,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+```
+
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.

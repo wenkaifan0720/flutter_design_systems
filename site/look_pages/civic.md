@@ -85,6 +85,71 @@ CivicButton(
 
 To change more, copy a component's source into your app. What it is drawn with is in `package:civic_ui/civic_parts.dart`.
 
+## Make a component of your own
+
+`RawButton` is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. `CivicSurface` draws the surface of a button with its edge, pressed down, or yellow with the keyboard focus. For what else moves, `theme.motion` has Civic's springs; `RawMotion.durationOf` and `RawMotion.curveOf` make a duration and a curve of one.
+
+A seat to choose:
+
+```dart
+class SeatTile extends StatelessWidget {
+  const SeatTile({
+    super.key,
+    required this.seat,
+    required this.chosen,
+    this.onPressed,
+  });
+
+  final String seat;
+  final bool chosen;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CivicTheme.of(context);
+    return RawButton(
+      onPressed: onPressed,
+      semanticSelected: chosen,
+      builder: (context, states, _) {
+        final off = states.contains(WidgetState.disabled);
+        final focused = states.contains(WidgetState.focused);
+        return CivicSurface(
+          fill: off
+              ? theme.disabledFill
+              : chosen
+              ? theme.action
+              : theme.secondaryFill,
+          edgeColor: chosen ? theme.actionEdge : theme.secondaryEdge,
+          edgeHeight: off ? 0 : CivicMetrics.bar,
+          pressed: states.contains(WidgetState.pressed),
+          focused: focused,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              16,
+              16,
+              16,
+              16 + CivicMetrics.bar,
+            ),
+            child: Text(
+              seat,
+              style: theme.text.headingS.copyWith(
+                color: off
+                    ? theme.textDisabled
+                    : focused
+                    ? theme.onFocus
+                    : chosen
+                    ? theme.onAction
+                    : theme.onSecondary,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+```
+
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.

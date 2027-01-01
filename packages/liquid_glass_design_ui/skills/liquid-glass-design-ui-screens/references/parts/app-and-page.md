@@ -167,6 +167,7 @@ Marks a card, a picture or a row that a page or a sheet grows out of.
 
 `GlassSource(…)`
 
+- `required Key key`: Controls how one widget replaces another widget in the tree.
 - `GlassShape shape = const GlassShape.rounded(0)`: The outline of `child`, whose corners what grows out of it starts with.
 - `required Widget child`: What is marked.
 

@@ -4,6 +4,7 @@
 
 - `RawButton` comes with the package, and `RawButtonRole`: a press area that draws nothing, for a control of your own.
   It works with a finger, a mouse, the keyboard and a screen reader, and gives its builder the states to draw.
+- The skill `pixel-art-ui-screens` has a page on making a component of your own, with a whole example.
 
 ## 5.10.0
 
