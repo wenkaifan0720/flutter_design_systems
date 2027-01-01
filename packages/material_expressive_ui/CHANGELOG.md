@@ -11,6 +11,7 @@
 
 ### Fixed
 
+- An item of an `ExpressiveMenuBar` whose submenu opens has no check mark any more, and the menu stays as wide as it is.
 - The page of `ExpressivePagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which
   then showed another number.
 - A screen reader hears the error of an `ExpressiveFileUpload`, an `ExpressiveRadioGroup`, an `ExpressiveNumberField`,
