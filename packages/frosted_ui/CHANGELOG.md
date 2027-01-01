@@ -1,5 +1,19 @@
 ## 5.17.0
 
+### Added
+
+- `FrostedDateField`, `FrostedDateRangeField`, `FrostedDatePicker`, `showFrostedDatePicker`, `FrostedCalendar` and
+  `FrostedDateRangePicker` take whole weeks, months, quarters or years with `unit`, such as the month of an invoice or the
+  week of a timesheet. `firstWeekday` sets the first day of the week, and `showWeekNumbers` shows the number of each week.
+- `FrostedDateField` has `currentDate` for the day marked as today.
+- `FrostedTimeRangePicker` is a field to type a start and an end, such as opening hours, also over midnight. It shows the
+  length beside them.
+- `RawCalendarUnit` and `RawTimeRange` come with the package. All of this needs ui_core 3.29.0.
+
+### Changed
+
+- A press on the month's name over a calendar leads to the months, and one on the year to the years.
+
 ## 5.16.0
 
 ### Added
