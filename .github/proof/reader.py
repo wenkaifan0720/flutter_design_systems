@@ -38,7 +38,7 @@ STEPS = {
     'alert': ['tree', 'walk 1', 'key enter', 'wait 900', 'tree', 'walk 3', 'key escape', 'wait 700', 'tree'],
     'toasts': ['tree', 'do Save draft', 'wait 500', 'tree', 'wait 5500', 'tree', 'do Go offline', 'wait 500', 'tree', 'do Complete next file', 'do More', 'tree'],
     'sliders': ['tree', 'walk 5', 'click Volume', 'key right', 'key right', 'tree'],
-    'palette': ['tree', 'walk 1', 'key enter', 'wait 600', 'tree', 'type res', 'tree', 'key down', 'key enter', 'wait 500', 'tree'],
+    'palette': ['tree', 'walk 1', 'key enter', 'wait 600', 'tree', 'key down', 'key down', 'key up', 'type res', 'tree', 'key enter', 'wait 500', 'tree'],
     'dates': ['tree', 'walk 6', 'tree'],
     'bars': ['tree', 'walk 8', 'click Packing list', 'wait 400', 'tree', 'key escape', 'tree'],
     'off': ['tree', 'walk 6', 'do Guests', 'key right', 'key up', 'tree'],

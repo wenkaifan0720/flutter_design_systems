@@ -308,6 +308,44 @@ void main() {
     expect(_said(tester), ['Delete this photo?']);
   }, variant: desktops);
 
+  testWidgets('a page\'s name is read once where the keyboard goes into it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_page(const SizedBox()));
+    await _pass(tester);
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    final onWindows = defaultTargetPlatform == TargetPlatform.windows;
+    for (final hasButton in [true, false]) {
+      unawaited(
+        navigator.push(
+          RawModalDialogRoute<void>(
+            builder: (context, details) => Semantics(
+              container: true,
+              explicitChildNodes: true,
+              namesRoute: true,
+              label: 'Delivery note',
+              child: hasButton
+                  ? RawButton(
+                      autofocus: true,
+                      onPressed: details.close,
+                      builder: (context, states, _) => const Text('Done'),
+                    )
+                  : const Text('Ink, 12 bottles'),
+            ),
+          ),
+        ),
+      );
+      await _pass(tester);
+      if (hasButton) {
+        expect(_of(tester, 'Done').flagsCollection.isFocused, Tristate.isTrue);
+      }
+      // Windows reads the group of that name with the button.
+      expect(_said(tester), [if (!hasButton || !onWindows) 'Delivery note']);
+      navigator.pop();
+      await _pass(tester, 1000);
+    }
+  }, variant: desktops);
+
   testWidgets('a tab and a menu item are buttons, which can be pressed', (
     tester,
   ) async {
