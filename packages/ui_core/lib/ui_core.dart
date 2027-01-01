@@ -102,6 +102,7 @@ export 'src/paint.dart';
 export 'src/palette.dart';
 export 'src/period_words.dart';
 export 'src/platform.dart';
+export 'src/player.dart';
 export 'src/scrolling_body.dart';
 export 'src/status_bar.dart' show RawStatusBarScrollToTop;
 export 'src/system_settings.dart' show RawSystemSettings;

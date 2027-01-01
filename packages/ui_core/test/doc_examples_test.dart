@@ -2149,6 +2149,39 @@ final Map<String, DocExample> _examples = {
     extent: 16,
     child: Text('Review', style: TextStyle(fontSize: 12, height: 16 / 12)),
   ),
+  'RawPlayerControls': (context) => RawPlayerControls(
+    playback: playback,
+    onPlay: () {},
+    onPause: () {},
+    controlsBuilder: (context, details) => GestureDetector(
+      onTap: details.playOrPause,
+      child: Text(details.playback.isPlaying ? 'Pause' : 'Play'),
+    ),
+    child: const AspectRatio(aspectRatio: 16 / 9),
+  ),
+  'RawPlayerLine': (context) => RawPlayerControls(
+    playback: playback,
+    onPlay: () {},
+    onPause: () {},
+    onSeek: (position) {},
+    controlsBuilder: (context, details) => Align(
+      alignment: Alignment.bottomCenter,
+      child: RawPlayerLine(
+        details: details,
+        trackBuilder: (context, line) => Align(
+          alignment: Alignment.centerLeft,
+          widthFactor: 1,
+          child: FractionallySizedBox(
+            widthFactor: line.fraction,
+            child: const ColoredBox(
+              color: Color(0xFF2563EB),
+              child: SizedBox(width: double.infinity, height: 4),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
   'RawWizard': (context) => RawWizard(
     steps: const [
       RawWizardStep(id: 'name', title: 'Name', child: SizedBox()),
@@ -3299,6 +3332,14 @@ Widget get revenuePlot => const Placeholder();
 const press = RawMotion.spring(dampingRatio: 0.8, stiffness: 1400);
 const fade = RawMotion.timed(duration: Duration(milliseconds: 150));
 final fromFlutter = RawMotion.fromAnimationStyle(AnimationStyle.noAnimation);
+
+/// [RawPlayback]'s example: a song that plays.
+const playback = RawPlayback(
+  position: Duration(seconds: 12),
+  duration: Duration(minutes: 4),
+  loaded: Duration(seconds: 40),
+  isPlaying: true,
+);
 
 /// [RawStyleSlot]'s example: a look's own slot, set and read back.
 const relief = RawStyleSlot<double>('demo.relief');

@@ -150,6 +150,14 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   `firstVisible` and `lastVisible` are the rows in sight, for a button such as "3 new messages". In a `NestedScrollView` the head folds
   on the way.
 - `RawSliverList.builder` is a list by its number of rows, as `SliverList.builder` is. A `RawSliverList` can be reversed now, and run sideways.
+- **`RawPlayerControls`, for a player of video or sound.** Give it a `RawPlayback` of your player (`video_player`, `media_kit`, `just_audio` or
+  your own) and do in the callbacks what people ask for; what has no callback has no button and no key. Over a picture the controls go away
+  after three seconds and come back with a move of the mouse, a tap, a key or a screen reader; they stay while a menu is open or the
+  keyboard is on one of them. Two taps at a side go back or on, and the space bar, the arrows and J, K, L, M, C and F do what they do in a
+  browser. The picture fills the window without being built again. Only the line is built as the position moves.
+- `RawPlayerLine` is the line to move along, with what is loaded, the chapters and the time over the pointer. The player goes there once, when
+  people let go. A screen reader doesn't say every second.
+- `formatPlaybackTime`, `timeLeftLabel` and `secondCountLabel` write a time as a player does, in all languages.
 - **Rows from a server or a database in a `RawDataGrid`.** With `RawDataGridController.lazy` your app writes one function that answers a
   `RawDataGridRequest`: which rows, sorted and searched by what. The grid is as long as the first answer says, asks for the rows that
   people stop at and a screen further on, and uses no answer that comes after another search. A database on the device may answer in a
@@ -164,6 +172,7 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   `reorder.handle` there: Flutter's does nothing in this list any more.
 - `rawShortcutLabel` and `rawShortcutKeys` write a shortcut in the order of the system: "Ctrl+Alt+N" and "Ctrl+Shift+N" on Windows,
   "Shift+Ctrl+Alt+N" on Linux, as GNOME does. It was "Alt+Ctrl+N" on both. macOS and iOS stay as they were.
+- A recording of an hour or more has hours in `playbackPositionLabel`: "0:12 of 1:12:05". It was "0:12 of 72:05".
 - **A calendar of several months for a range shows today's month last** where more days can be selected before today than after it, as for a report.
   It showed the next month beside it, mostly without a day to choose. A range for a stay opens as before, and so does a calendar with `initialMonth`.
 

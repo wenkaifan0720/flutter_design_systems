@@ -116,6 +116,7 @@ value that is dragged or changed with the keyboard.
 | A mark for work: waiting, working, needs you, paused, done, failed | `RawWorkMark`, `RawWorkState` | (none) |
 | Lines of code: numbers, additions, removals, copying | `RawCodeBlock`, `RawCodeLine` | (none) |
 | A recording as bars, played or made | `RawSoundBars` | (none) |
+| The controls of a player of video or sound, and its line | `RawPlayerControls`, `RawPlayback`, `RawPlayerLine` | (none) |
 | A step that takes a slide or a hold | `RawSlideToConfirm`, `RawHoldToConfirm` | (none) |
 | Mentions and commands in a text field | `RawMentions`, `RawMentionsController` | (none) |
 | Enter sends a message, Shift+Enter starts a line | `RawEnterToSend` | (none) |

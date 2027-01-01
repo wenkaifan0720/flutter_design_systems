@@ -21,6 +21,7 @@ import 'internal/focus_visible.dart';
 import 'internal/held_key.dart';
 import 'internal/kept_clear.dart';
 import 'internal/menu_scope.dart';
+import 'internal/open_surfaces.dart';
 import 'internal/overlay_order.dart';
 import 'internal/placement.dart';
 import 'internal/flutter_portal.dart';
@@ -1406,6 +1407,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       ?..remove()
       ..dispose();
     _standIn = null;
+    _tellAround(false);
     _hearing.release();
     _leaveOuter();
     _hearEscape(false);
@@ -1480,9 +1482,19 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     _run(1, widget._token);
   }
 
+  // What round it waits for it to close, such as the controls of a player.
+  OpenSurfaces? _around;
+
+  void _tellAround(bool isOpen) {
+    if (isOpen) _around = OpenSurfaces.maybeOf(context);
+    _around?.onChanged(this, isOpen: isOpen);
+    if (!isOpen) _around = null;
+  }
+
   void _onOpen() {
     if (!_open) {
       _open = true;
+      _tellAround(true);
       widget.onOpenChanged?.call(true);
     }
     _joinOuter();
@@ -1549,6 +1561,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     setState(() => _closing = true);
     if (_open) {
       setState(() => _open = false);
+      _tellAround(false);
       widget.onOpenChanged?.call(false);
     }
     _leaveOuter();
@@ -1579,6 +1592,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     _presence.value = 0;
     if (_open) {
       _open = false;
+      _tellAround(false);
       widget.onOpenChanged?.call(false);
     }
     _syncStandIn();
