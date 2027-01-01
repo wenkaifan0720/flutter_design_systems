@@ -95,6 +95,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - No filter editor: only Minimal has it so far; chips above a list turn a few filters on and off.
 - [Rating](parts/rating.md), `RetroDesktopRating`: A rating gives a mark on a short scale, such as one to five stars. Use it for what people think of something, such as a guide or a stay. Needs `value`. Takes `max`, `onChanged`, `enabled`.
 - [File upload](parts/file-upload.md), `RetroDesktopFileUpload`: A file upload takes a file from someone’s device. Use it for a document or a picture that goes with a form. Takes `hint`, `onChoose`, `active`, `files`, `onRemove`, `errorText`.
+- No image cropper: only Minimal has it so far.
 - [Date picker](parts/date-picker.md), `RetroDesktopDatePicker`: A date picker takes one day, chosen from a calendar or typed. Use it for a due date, a birthday or another single day. Takes `value`, `onChanged`, `firstDate`, `lastDate`, `today`, `errorText`.
 - [Date range picker](parts/date-range-picker.md), `RetroDesktopDateRangePicker`: A date range picker takes a first and a last day. Use it for a stay, a holiday or any other days in a row. Needs `firstDate`, `lastDate`. Takes `value`, `onChanged`, `labelText`, `label`, `initialMonth`, `currentDate`, `namedRanges`, `errorText`.
 - No month picker: only Minimal has it so far; a select takes a month from a list.

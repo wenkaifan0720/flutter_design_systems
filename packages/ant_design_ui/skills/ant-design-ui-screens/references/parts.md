@@ -72,6 +72,7 @@ All in [people-and-agents.md](parts/people-and-agents.md).
 - No filter editor: only Minimal has it so far; chips above a list turn a few filters on and off.
 - [Rating](parts/rating.md), `AntRate`: A rating gives a mark on a short scale, such as one to five stars. Use it for what people think of something, such as a guide or a stay. Needs `value`, `onChanged`. Takes `count`, `allowHalf`, `size`, `icon`.
 - [File upload](parts/file-upload.md), `AntUploadZone`: A file upload takes a file from someone’s device. Use it for a document or a picture that goes with a form. Needs `title`, `onPressed`. Takes `hint`, `icon`, `isDropTarget`.
+- No image cropper: only Minimal has it so far.
 - [Date picker](parts/date-picker.md), `AntDatePicker`: A date picker takes one day, chosen from a calendar or typed. Use it for a due date, a birthday or another single day. Needs `value`, `onChanged`, `firstDate`, `lastDate`. Takes `showTime`, `alwaysUse24HourFormat`, `currentDate`, `selectableDayPredicate`, `labelText`, `hintText`, `helperText`, `errorText` and 4 more.
 - [Date range picker](parts/date-range-picker.md), `AntDateRangePicker`: A date range picker takes a first and a last day. Use it for a stay, a holiday or any other days in a row. Needs `value`, `onChanged`, `firstDate`, `lastDate`. Takes `currentDate`, `selectableDayPredicate`, `namedRanges`, `labelText`, `hintText`, `helperText`, `errorText`, `required` and 3 more.
 - No month picker: only Minimal has it so far; a select takes a month from a list.

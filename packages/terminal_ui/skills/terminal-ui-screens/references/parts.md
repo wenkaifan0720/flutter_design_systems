@@ -82,6 +82,7 @@ All in [drawing.md](parts/drawing.md).
 - No filter editor: only Minimal has it so far; chips above a list turn a few filters on and off.
 - [Rating](parts/rating.md), `TermRating`: A rating gives a mark on a short scale, such as one to five stars. Use it for what people think of something, such as a guide or a stay. Needs `value`, `onChanged`. Takes `max`, `showCount`.
 - [File upload](parts/file-upload.md), `TermFileField`: A file upload takes a file from someone’s device. Use it for a document or a picture that goes with a form. Needs `files`, `onBrowse`. Takes `onRemoved`, `labelText`, `hintText`, `helperText`, `label`, `hint`, `helper`, `errorText` and 1 more.
+- No image cropper: only Minimal has it so far.
 - [Date picker](parts/date-picker.md), `TermDatePicker`: A date picker takes one day, chosen from a calendar or typed. Use it for a due date, a birthday or another single day. Needs `value`, `onChanged`, `firstDate`, `lastDate`. Takes `labelText`, `hintText`, `helperText`, `errorText`, `label`, `helper`, `error`, `currentDate`.
 - [Date range picker](parts/date-range-picker.md), `TermDateRangePicker`: A date range picker takes a first and a last day. Use it for a stay, a holiday or any other days in a row. Needs `value`, `onChanged`, `firstDate`, `lastDate`. Takes `labelText`, `hintText`, `helperText`, `errorText`, `label`, `helper`, `error`, `currentDate` and 1 more.
 - No month picker: only Minimal has it so far; a select takes a month from a list.

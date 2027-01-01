@@ -114,6 +114,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - No filter editor: only Minimal has it so far; chips above a list turn a few filters on and off.
 - [Rating](parts/rating.md), `GlassRating`: A rating gives a mark on a short scale, such as one to five stars. Use it for what people think of something, such as a guide or a stay. Needs `value`, `onChanged`. Takes `count`, `allowHalf`, `readOnly`, `labels`, `size`, `color`, `brightness`, `onChangeStart` and 2 more.
 - [File upload](parts/file-upload.md), `GlassFileDrop`: A file upload takes a file from someone’s device. Use it for a document or a picture that goes with a form. Needs `onChoose`. Takes `dragging`, `label`, `buttonLabel`, `brightness`.
+- No image cropper: only Minimal has it so far.
 - [Date picker](parts/date-picker.md), `GlassDatePicker`: A date picker takes one day, chosen from a calendar or typed. Use it for a due date, a birthday or another single day. Needs `value`, `onChanged`, `firstDate`, `lastDate`. Takes `mode`, `currentDate`, `selectableDayPredicate`, `alwaysUse24HourFormat`, `fieldStyle`, `errorText`, `brightness`.
 - [Date range picker](parts/date-range-picker.md), `GlassCalendar.range`: A date range picker takes a first and a last day. Use it for a stay, a holiday or any other days in a row. Needs `range`, `onRangeChanged`, `firstDate`, `lastDate`. Takes `currentDate`, `selectableDayPredicate`, `namedRanges`, `brightness`.
 - No month picker: only Minimal has it so far; a select takes a month from a list.
