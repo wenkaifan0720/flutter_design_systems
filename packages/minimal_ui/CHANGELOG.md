@@ -12,6 +12,7 @@
 
 ### Changed
 
+- What scrolls in a sheet without buttons runs down to its edge. It was cut off a little above it.
 - While a button in a `MinimalInputGroup` or a `MinimalPasswordField` has the focus, only the button has a ring. The field around it had
   one too.
 - With a large text size, `MinimalStepProgress` names only the current step sooner, before the names are cut off.
