@@ -16,6 +16,7 @@ export 'src/frosted/components/icon-button/round_button.dart'
 export 'src/frosted/components/lights.dart';
 export 'src/frosted/components/pressable/pressable.dart';
 export 'src/frosted/components/structure/structure.dart';
+export 'src/frosted/device.dart';
 export 'src/frosted/editing.dart';
 export 'src/frosted/fonts.dart';
 export 'src/frosted/format.dart';

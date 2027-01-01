@@ -146,6 +146,8 @@ class _RoomsPageState extends State<RoomsPage> {
   no floating button.
 - Two to five main places: `FrostedAppShell` with a `FrostedScaffold` in each branch. It is the tab bar on a phone and
   the sidebar from 1024.
+- On a computer controls are 36 high; on a phone and a tablet they are 44 high. That comes by itself. Set `device: FrostedDevice.mobile` on `FrostedApp` only for a till
+  or a screen on a wall.
 - Another page: `Navigator.of(context).push(FrostedPageRoute<void>(builder: (context) => const RoomsPage()))`. The bar
   shows its way back by itself; draw no back button and no close.
 
