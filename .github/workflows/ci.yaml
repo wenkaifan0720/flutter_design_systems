@@ -124,9 +124,11 @@ jobs:
       - name: Test
         # The package's own tests and its example app's (its gallery and screens), in the parts that
         # tool/test_times.json deals out. A job named "short" leaves out the tests for a release, one named "some tests of"
-        # has only some files of a few packages, and does nothing else (tool/ci_pick.py).
+        # has only some files of a few packages, and does nothing else (tool/ci_pick.py). A machine has four cores; Liquid
+        # Glass's tests draw on several at once.
         run: >-
           dart tool/test_package.dart ${{ matrix.folders }}
+          --jobs ${{ matrix.package == 'liquid_glass_design_ui' && 2 || 3 }}
           --part $(( ${{ matrix.shard }} + 1 ))/${{ matrix.shards }} ${{ matrix.files }} ${{ matrix.tests }}
       - name: Test in a browser
         # The test files for a browser alone (@TestOn('browser')), which the step above leaves out. Red, too, if one of them
