@@ -336,7 +336,7 @@ Map<String, String> discoverStudies() {
 
 class Component {
   Component(this.slug, this.folder, Json data)
-    : order = data['order'] as int,
+    : order = data['order'] as num,
       group = data['group'] as String,
       title = data['title'] as String,
       previewHeight = data['previewHeight'] as int?,
@@ -371,7 +371,7 @@ class Component {
 
   final String slug;
   final Directory folder;
-  final int order;
+  final num order;
   final String group;
   final String title;
   final int? previewHeight;
@@ -446,7 +446,7 @@ class Component {
 Map<String, Component> discoverComponents() {
   final root = Directory.fromUri(libraries.uri.resolve('components/'));
   final entries = <Component>[];
-  final orders = <int>{};
+  final orders = <num>{};
   final slugPattern = RegExp(r'^[a-z][a-z0-9]*(-[a-z0-9]+)*$');
   for (final folder in root.listSync().whereType<Directory>()) {
     final slug = folder.uri.pathSegments.where((s) => s.isNotEmpty).last;

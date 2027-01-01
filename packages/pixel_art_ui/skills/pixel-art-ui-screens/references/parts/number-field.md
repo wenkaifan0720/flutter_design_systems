@@ -8,7 +8,6 @@ A number field takes a number, typed or changed in steps.
 
 - [`PixelSlider`](slider.md) when a rough value will do.
 - [`PixelRulerPicker`](ruler-picker.md) for a value people look for on a scale, such as a weight.
-- [`PixelTextField`](text-field.md) for digits that are not an amount, such as a phone number.
 
 ## How it is made
 

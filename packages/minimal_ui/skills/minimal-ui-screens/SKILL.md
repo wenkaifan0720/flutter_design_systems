@@ -193,6 +193,7 @@ class _IssuesPageState extends State<IssuesPage> {
 | A setting that takes effect at once | `MinimalSwitch` | `MinimalCheckbox` |
 | A yes or no that is sent with a form | `MinimalCheckbox` | `MinimalSwitch` |
 | A condition that narrows a list, on or off | `MinimalChip` | `MinimalTabBar`, `MinimalButton` |
+| Conditions that people put together, each a field, a comparison and a value | `MinimalFilterEditor` | a `MinimalDialog` with a field for every fact |
 | Items of one kind, one under the other | `MinimalListTile` in a `MinimalListSection` | a `MinimalCard` for each item |
 | One subject with its own content and acts | `MinimalCard` | cards inside cards |
 | The facts of one record | `MinimalDescriptionList` | `MinimalTable` |
