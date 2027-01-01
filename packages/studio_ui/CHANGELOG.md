@@ -17,6 +17,8 @@
 - Two toasts stand apart, and the first makes room for the second with a movement. They touched, and the first one
   jumped.
 - The mark of a `StudioPullToRefresh` grows with the pull and keeps its shape. As the pull began it was pressed flat.
+- A focused part whose surface comes or goes, such as a row of a `StudioTree` that Enter or an arrow key opens,
+  keeps its light round it or behind its words. For a moment it was orange all over.
 
 ## 5.11.0
 

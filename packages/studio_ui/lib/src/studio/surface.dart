@@ -1162,16 +1162,31 @@ void _paintFace(
   // The keyboard's light spills from the gap round a key or a recess, under
   // it: on what the part stands in, so it shows whatever the part's own
   // state (a fault's glow stays inside the recess).
-  if (whole && face.focus.a > 0) {
+  final layered = face.presence < 1;
+  final shown = face.presence.clamp(0.0, 1.0);
+  // While the part comes or goes, this light and the one behind the legend
+  // take turns.
+  final round = face.focus.withValues(alpha: face.focus.a * shown);
+  if (round.a > 0) {
+    if (layered) {
+      // It would shine through the part.
+      canvas.save();
+      canvas.clipPath(
+        Path()
+          ..fillType = PathFillType.evenOdd
+          ..addRect(rect.inflate(40))
+          ..addPath(body.path, Offset.zero),
+      );
+    }
     _gapLight(
       canvas,
       rest,
-      _focusColor(face.focus, light),
-      _seamLight(face.focus, light),
+      _focusColor(round, light),
+      _seamLight(round, light),
       socket: seat && !recess,
     );
+    if (layered) canvas.restore();
   }
-  final layered = face.presence < 1;
   if (whole) {
     if (layered) {
       canvas.saveLayer(
@@ -1184,22 +1199,21 @@ void _paintFace(
   } else {
     // A capless key's lit rim, with no cap round it.
     _paintRim(canvas, body, face.edge, light.stroke);
-    // With no body of its own, the keyboard's light is behind its legend.
-    if (face.focus.a > 0) {
-      _backLight(canvas, body, _seamLight(face.focus, light));
-    }
   }
+  // With no body of its own, the keyboard's light is behind its legend.
+  final behind = face.focus.withValues(alpha: face.focus.a * (1 - shown));
+  if (behind.a > 0) _backLight(canvas, body, _seamLight(behind, light));
   if (recess && whole) {
     // A recess glows from inside: its own light (a fault's), then the
     // keyboard's.
     if (face.recessGlow.a > 0) {
       _recessLight(canvas, body, face.recessGlow, reach: 11);
     }
-    if (face.focus.a > 0) {
+    if (round.a > 0) {
       _recessLight(
         canvas,
         body,
-        _focusColor(face.focus, light),
+        _focusColor(round, light),
         reach: 6,
         foot: true,
       );
