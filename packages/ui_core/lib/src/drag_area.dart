@@ -763,7 +763,7 @@ class _RawDraggableState<T extends Object> extends State<RawDraggable<T>>
 ///
 /// {@category Controls}
 class RawDragHandle extends StatelessWidget {
-  /// A grip that looks like [child].
+  /// A grip that [child] draws.
   const RawDragHandle({
     super.key,
     this.edge,
