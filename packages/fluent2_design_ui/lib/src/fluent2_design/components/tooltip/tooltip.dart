@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../parts/relief.dart';
+import '../../parts/mobile.dart';
 import '../../parts/sizes.dart';
 import '../../parts/arrow.dart';
 import '../../parts/corners.dart';
@@ -13,6 +14,13 @@ import 'arrow_placement.dart';
 
 /// The space around a tooltip's text.
 const EdgeInsets _bubbleInsets = EdgeInsets.fromLTRB(12, 5, 12, 7);
+
+// On a phone: TooltipTokenSet.swift and TooltipTokens.kt.
+const EdgeInsets _iosInsets = EdgeInsets.symmetric(horizontal: 12, vertical: 8);
+const EdgeInsets _androidInsets = EdgeInsets.symmetric(
+  horizontal: 8,
+  vertical: 12,
+);
 
 /// A tooltip's background.
 enum Fluent2TooltipAppearance {
@@ -71,7 +79,9 @@ class Fluent2TooltipBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.fluent2Theme;
-    final inverted = appearance == Fluent2TooltipAppearance.inverted;
+    final phone = fluent2OnMobile(t);
+    // A phone's tooltip is always the dark one.
+    final inverted = phone || appearance == Fluent2TooltipAppearance.inverted;
     final look = Fluent2StyleOf(
       [style, t.tooltipTheme],
       {if (inverted) WidgetState.selected},
@@ -97,15 +107,27 @@ class Fluent2TooltipBubble extends StatelessWidget {
           : fluent2FloatingLine(t, shadows),
     );
     final bubble = ConstrainedBox(
-      constraints: fluent2Constraints(look, maxWidth: 240),
+      constraints: fluent2Constraints(
+        look,
+        maxWidth: phone ? Fluent2Mobile.pick(t, 250, 300) : 240,
+      ),
       child: Fluent2Plate(
         fill: fill,
         side: side,
-        radius: BorderRadius.circular(t.radiusMedium),
-        shape: look.outline(t, RawCorner.small),
+        radius: Fluent2Mobile.menuRadius(t),
+        shape: look.outline(t, Fluent2Mobile.menuCorner(t)),
         shadows: shadows,
-        padding: look.padding(Directionality.of(context)) ?? _bubbleInsets,
-        child: Text(message, style: t.caption1.merge(look.textStyle).c(ink)),
+        padding:
+            look.padding(Directionality.of(context)) ??
+            (phone
+                ? Fluent2Mobile.pick(t, _iosInsets, _androidInsets)
+                : _bubbleInsets),
+        child: Text(
+          message,
+          style: (phone ? Fluent2Mobile.body2(t) : t.caption1)
+              .merge(look.textStyle)
+              .c(ink),
+        ),
       ),
     );
     if (p == null) return bubble;

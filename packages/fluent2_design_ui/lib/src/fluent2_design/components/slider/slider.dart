@@ -227,7 +227,7 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
     widget.onChangeEnd?.call(_last);
   }
 
-  /// The slider in the Windows flavor.
+  /// The slider on Windows.
   Widget _winRail(
     BuildContext context,
     Fluent2ThemeData t,

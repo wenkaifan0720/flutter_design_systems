@@ -1,17 +1,17 @@
-// On the desktop flavour an icon button is a square at its height, its
+// On Windows an icon button is a square at its height, its
 // glyph inside it: WinUI's content width never takes it to nothing.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 void main() {
-  for (final flavor in Fluent2Flavor.values) {
+  for (final device in Fluent2Device.values) {
     testWidgets(
-      'an icon button on ${flavor.name} is square, its glyph inside',
+      'an icon button on ${device.name} is square, its glyph inside',
       (t) async {
         await t.pumpWidget(
           Fluent2App(
             brightness: Brightness.light,
-            light: Fluent2ThemeData.lapis().copyWith(flavor: flavor),
+            light: Fluent2ThemeData.lapis().copyWith(device: device),
             home: Center(
               child: Fluent2IconButton(
                 const Fluent2Icon(Fluent2Icons.alert),

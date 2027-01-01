@@ -7,14 +7,14 @@ import 'package:ui_core/ui_core.dart';
 import '../chrome_metrics.dart';
 import '../localizations.dart';
 import '../parts/measure.dart';
-import '../parts/nav_faces.dart';
+import '../parts/mobile.dart';
+import '../parts/nav_rows.dart';
 import '../parts/windows.dart';
 import '../theme.dart';
 import 'acrylic.dart';
 import 'button/button.dart';
 import 'nav_bar.dart';
-import 'pressable/pressable.dart';
-import 'tooltip/tooltip.dart';
+import 'nav_pane.dart';
 import '../parts/words.dart';
 
 /// The frame of an app: its navigation and, beside or above it, the pages. The
@@ -27,22 +27,25 @@ import '../parts/words.dart';
 /// [body].
 ///
 /// [action] is the app's main action: a floating button on a phone, otherwise a
-/// button above the destinations.
+/// button above the destinations. For headings, badges and groups, give a
+/// [Fluent2NavDestination]: a shell with groups has a page for each destination
+/// in them, and none for a group.
 ///
 /// ```dart
 /// Fluent2AppShell.branches(destinations: const [Fluent2NavItem(Fluent2Icon(Fluent2Icons.home), 'Home'), Fluent2NavItem(Fluent2Icon(Fluent2Icons.settings), 'Settings')], selectedIndex: place, onDestinationSelected: (index) => setState(() => place = index), branches: [(context) => const HomePage(), (context) => const SettingsPage()])
 /// ```
-class Fluent2AppShell extends StatelessWidget {
+class Fluent2AppShell extends StatefulWidget {
   /// A shell around your own [body].
   const Fluent2AppShell({
     super.key,
     required this.destinations,
+    this.footer = const [],
     required this.selectedIndex,
     required this.onDestinationSelected,
     required Widget this.body,
     this.action,
     this.header,
-    this.sidebarWidth = defaultSidebarWidth,
+    this._sidebarWidth,
   }) : branches = null,
        navigatorKeys = null,
        backBehavior = RawBranchBackBehavior.firstDestination;
@@ -52,6 +55,7 @@ class Fluent2AppShell extends StatelessWidget {
   const Fluent2AppShell.branches({
     super.key,
     required this.destinations,
+    this.footer = const [],
     required this.selectedIndex,
     required this.onDestinationSelected,
     required List<WidgetBuilder> this.branches,
@@ -59,11 +63,15 @@ class Fluent2AppShell extends StatelessWidget {
     this.backBehavior = RawBranchBackBehavior.firstDestination,
     this.action,
     this.header,
-    this.sidebarWidth = defaultSidebarWidth,
+    this._sidebarWidth,
   }) : body = null;
 
   /// The destinations, in order.
   final List<Fluent2NavItem> destinations;
+
+  /// The destinations at the bottom of the rail and the pane, such as Settings. In the tab bar they come last. Their
+  /// indexes, and their [branches], follow those of [destinations].
+  final List<Fluent2NavItem> footer;
 
   /// The index of the current destination.
   final int selectedIndex;
@@ -92,8 +100,9 @@ class Fluent2AppShell extends StatelessWidget {
   /// rail don't show it.
   final Widget? header;
 
-  /// The width of the pane.
-  final double sidebarWidth;
+  /// The width of the pane. When not given, [defaultSidebarWidth], or 320 in the design for Windows.
+  double get sidebarWidth => _sidebarWidth ?? defaultSidebarWidth;
+  final double? _sidebarWidth;
 
   /// The default [sidebarWidth].
   static const double defaultSidebarWidth = Fluent2ChromeMetrics.paneWidth;
@@ -107,6 +116,106 @@ class Fluent2AppShell extends StatelessWidget {
       : RawNavigationMode.sidebar;
 
   @override
+  State<Fluent2AppShell> createState() => _Fluent2AppShellState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<Fluent2NavItem>('destinations', destinations))
+      ..add(
+        IterableProperty<Fluent2NavItem>(
+          'footer',
+          footer,
+          defaultValue: const <Fluent2NavItem>[],
+        ),
+      )
+      ..add(IntProperty('selectedIndex', selectedIndex))
+      ..add(
+        ObjectFlagProperty<ValueChanged<int>?>.has(
+          'onDestinationSelected',
+          onDestinationSelected,
+        ),
+      )
+      ..add(fluent2WidgetProperty('body', body, defaultValue: null))
+      ..add(
+        IterableProperty<WidgetBuilder>(
+          'branches',
+          branches,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        IterableProperty<GlobalKey<NavigatorState>>(
+          'navigatorKeys',
+          navigatorKeys,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        EnumProperty<RawBranchBackBehavior>(
+          'backBehavior',
+          backBehavior,
+          defaultValue: RawBranchBackBehavior.firstDestination,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Fluent2ShellAction>(
+          'action',
+          action,
+          defaultValue: null,
+        ),
+      )
+      ..add(fluent2WidgetProperty('header', header, defaultValue: null))
+      ..add(
+        DoubleProperty(
+          'sidebarWidth',
+          sidebarWidth,
+          defaultValue: defaultSidebarWidth,
+        ),
+      );
+  }
+}
+
+class _Fluent2AppShellState extends State<Fluent2AppShell> {
+  /// Keeps the open groups as the rail becomes the pane.
+  final GlobalKey _rows = GlobalKey(debugLabel: 'Fluent2AppShell navigation');
+
+  /// The keys of the branches' navigators, unless the app gave them.
+  final List<GlobalKey<NavigatorState>> _keys = [];
+
+  List<GlobalKey<NavigatorState>> _navigatorKeys(int count) {
+    while (_keys.length < count) {
+      _keys.add(
+        GlobalKey<NavigatorState>(debugLabel: 'destination ${_keys.length}'),
+      );
+    }
+    return widget.navigatorKeys ?? _keys.sublist(0, count);
+  }
+
+  /// Chooses the destination at [index]. The current one goes back to its first
+  /// page.
+  void _choose(int index) {
+    if (widget.branches case final branches?
+        when index == widget.selectedIndex) {
+      _navigatorKeys(
+        branches.length,
+      )[index].currentState?.popUntil((route) => route.isFirst);
+    }
+    widget.onDestinationSelected?.call(index);
+  }
+
+  /// The rows of the rail or the pane.
+  Widget _navigationRows({required bool collapsed}) => Fluent2NavRows(
+    key: _rows,
+    items: widget.destinations,
+    footer: widget.footer,
+    selectedIndex: widget.selectedIndex,
+    onSelected: widget.onDestinationSelected == null ? null : _choose,
+    collapsed: collapsed,
+  );
+
+  @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final t = context.fluent2Theme;
@@ -115,148 +224,93 @@ class Fluent2AppShell extends StatelessWidget {
           : MediaQuery.sizeOf(context).width;
       // Every tab's label whole, one size across the bar, as the standalone
       // bar sets them.
+      final tabs = [...widget.destinations, ...widget.footer];
       final scale = fluent2FitScale(
         context,
         [
-          for (final item in destinations)
+          for (final item in tabs)
             fluent2PlainText(item.labelWidget) ?? item.label,
         ],
-        t.caption1Strong,
-        width / math.max(1, destinations.length) -
+        Fluent2Mobile.tabLabel(t, selected: true),
+        width / math.max(1, tabs.length) -
             2 * Fluent2ChromeMetrics.tabLabelSide,
       );
       final places = [
-        for (final item in destinations)
+        for (final item in fluent2Destinations(tabs))
           RawNavigationDestination(
             label: item.label,
-            // ui_core draws no destination's icon of its own: the face
-            // draws the item's widget.
+            // The rows and the tabs draw the destinations.
             icon: const SizedBox.shrink(),
-            data: item,
           ),
       ];
       Widget destination(
         BuildContext context,
         RawNavigationDestination destination,
         RawDestinationDetails details,
-      ) => _destination(context, details, scale);
+      ) => const SizedBox.shrink();
       Widget navigation(BuildContext context, RawNavigationDetails details) =>
-          _navigation(context, details, scale);
-      final branches = this.branches;
+          switch (details.mode) {
+            // Fluent's widths never ask for a header of places; were one asked
+            // for, it would be the tab bar's row.
+            RawNavigationMode.bar ||
+            RawNavigationMode.top => _bar(context, tabs, scale),
+            RawNavigationMode.rail => _rail(context),
+            RawNavigationMode.sidebar => _pane(context),
+          };
+      final branches = widget.branches;
       final shell = branches == null
           ? RawAdaptiveShell(
               destinations: places,
-              selectedIndex: selectedIndex,
-              onDestinationSelected: onDestinationSelected,
+              selectedIndex: widget.selectedIndex,
+              onDestinationSelected: widget.onDestinationSelected,
               destinationBuilder: destination,
               navigationBuilder: navigation,
-              modeForWidth: modeFor,
-              body: _ActOverPage(child: body!),
+              modeForWidth: Fluent2AppShell.modeFor,
+              body: _ActOverPage(child: widget.body!),
             )
           : RawAdaptiveShell.branches(
               destinations: places,
-              selectedIndex: selectedIndex,
-              onDestinationSelected: onDestinationSelected,
+              selectedIndex: widget.selectedIndex,
+              onDestinationSelected: widget.onDestinationSelected,
               destinationBuilder: destination,
               navigationBuilder: navigation,
-              modeForWidth: modeFor,
+              modeForWidth: Fluent2AppShell.modeFor,
               branches: [
                 for (final first in branches)
                   (context) => _ActOverPage(child: first(context)),
               ],
-              navigatorKeys: navigatorKeys,
-              backBehavior: backBehavior,
+              navigatorKeys: _navigatorKeys(branches.length),
+              backBehavior: widget.backBehavior,
             );
-      return _ShellScope(mode: modeFor(width), action: action, child: shell);
+      return _ShellScope(
+        mode: Fluent2AppShell.modeFor(width),
+        action: widget.action,
+        child: shell,
+      );
     },
   );
 
-  Widget _destination(
-    BuildContext context,
-    RawDestinationDetails details,
-    double scale,
-  ) {
-    final item = destinations[details.index];
-    final states = details.states;
-    final selected = states.contains(WidgetState.selected);
-    final face = switch (details.mode) {
-      RawNavigationMode.bar || RawNavigationMode.top => Fluent2TabSurface(
-        icon: item.icon,
-        selectedIcon: item.selectedIcon,
-        content: item.labelWidget,
-        label: item.label,
-        selected: selected,
-        scale: scale,
-        states: states,
-      ),
-      // The rail's glyphs are named in a tooltip after them, as the
-      // standalone rail names them.
-      RawNavigationMode.rail => Fluent2Tooltip(
-        message: item.label,
-        position: Fluent2TooltipPosition.after,
-        child: Fluent2PaneItemSurface(
-          icon: item.icon,
-          selectedIcon: item.selectedIcon,
-          content: item.labelWidget,
-          label: item.label,
-          selected: selected,
-          collapsed: true,
-          states: states,
-        ),
-      ),
-      RawNavigationMode.sidebar => Fluent2PaneItemSurface(
-        icon: item.icon,
-        selectedIcon: item.selectedIcon,
-        content: item.labelWidget,
-        label: item.label,
-        selected: selected,
-        states: states,
-      ),
-    };
-    return KeyedSubtree(
-      key: item.key,
-      child: Fluent2PressTarget(states: states, padded: false, child: face),
-    );
-  }
-
-  Widget _navigation(
-    BuildContext context,
-    RawNavigationDetails details,
-    double scale,
-  ) => switch (details.mode) {
-    // Fluent's widths never ask for a header of places; were one asked
-    // for, it would be the tab bar's row.
-    RawNavigationMode.bar ||
-    RawNavigationMode.top => _bar(context, details, scale),
-    RawNavigationMode.rail => _rail(context, details),
-    RawNavigationMode.sidebar => _pane(context, details),
-  };
-
-  Widget _bar(
-    BuildContext context,
-    RawNavigationDetails details,
-    double scale,
-  ) {
+  Widget _bar(BuildContext context, List<Fluent2NavItem> tabs, double scale) {
     final t = context.fluent2Theme;
     final inset = MediaQuery.paddingOf(context).bottom;
-    final size = t.caption1.fontSize ?? 12;
+    final label = Fluent2Mobile.tabLabel(t, selected: true);
+    final size = label.fontSize ?? 12;
     // The bar grows by what the labels' line grows.
-    final grown = (scale - 1) * size * (t.caption1.height ?? 1);
+    final grown = (scale - 1) * size * (label.height ?? 1);
     return Fluent2Acrylic(
       child: DecoratedBox(
         decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: t.colors.neutralStroke2)),
+          border: Border(top: Fluent2Mobile.barLine(t)),
         ),
         child: Padding(
           padding: EdgeInsets.only(bottom: inset),
           child: SizedBox(
-            height: Fluent2ChromeMetrics.tabBarHeight + math.max(0, grown),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final place in details.destinations)
-                  Expanded(child: place),
-              ],
+            height: Fluent2Mobile.tabBar(t) + math.max(0, grown),
+            child: Fluent2NavTabs(
+              items: tabs,
+              selectedIndex: widget.selectedIndex,
+              onSelected: widget.onDestinationSelected == null ? null : _choose,
+              scale: scale,
             ),
           ),
         ),
@@ -264,10 +318,10 @@ class Fluent2AppShell extends StatelessWidget {
     );
   }
 
-  Widget _rail(BuildContext context, RawNavigationDetails details) {
+  Widget _rail(BuildContext context) {
     final t = context.fluent2Theme;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final act = action;
+    final act = widget.action;
     // Under a finger an item spans the rail (48, past the floor's 40).
     final touch = Fluent2Layout.padded(context);
     return Container(
@@ -298,17 +352,7 @@ class Fluent2AppShell extends StatelessWidget {
                   padding: EdgeInsets.only(bottom: t.spacing.s),
                   child: Center(child: _ActButton(action: act, compact: true)),
                 ),
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Fluent2PaneTrack(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: t.spacing.xxs,
-                      children: details.destinations,
-                    ),
-                  ),
-                ),
-              ),
+              Expanded(child: _navigationRows(collapsed: true)),
             ],
           ),
         ),
@@ -316,13 +360,15 @@ class Fluent2AppShell extends StatelessWidget {
     );
   }
 
-  Widget _pane(BuildContext context, RawNavigationDetails details) {
+  Widget _pane(BuildContext context) {
     final t = context.fluent2Theme;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final act = action;
-    final head = header;
+    final act = widget.action;
+    final head = widget.header;
     return Container(
-      width: sidebarWidth,
+      width:
+          widget._sidebarWidth ??
+          Fluent2NavigationDrawer.widthOf(collapsed: false, device: t.device),
       decoration: BoxDecoration(color: t.background),
       // On Windows the pane stands on the ground with no edge of its own:
       // the content layer's hairline parts them.
@@ -370,73 +416,12 @@ class Fluent2AppShell extends StatelessWidget {
                   child: _ActButton(action: act, compact: false),
                 ),
               SizedBox(height: t.spacing.xs),
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Fluent2PaneTrack(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: t.spacing.xxs,
-                      children: details.destinations,
-                    ),
-                  ),
-                ),
-              ),
+              Expanded(child: _navigationRows(collapsed: false)),
             ],
           ),
         ),
       ),
     );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(IterableProperty<Fluent2NavItem>('destinations', destinations))
-      ..add(IntProperty('selectedIndex', selectedIndex))
-      ..add(
-        ObjectFlagProperty<ValueChanged<int>?>.has(
-          'onDestinationSelected',
-          onDestinationSelected,
-        ),
-      )
-      ..add(fluent2WidgetProperty('body', body, defaultValue: null))
-      ..add(
-        IterableProperty<WidgetBuilder>(
-          'branches',
-          branches,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        IterableProperty<GlobalKey<NavigatorState>>(
-          'navigatorKeys',
-          navigatorKeys,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        EnumProperty<RawBranchBackBehavior>(
-          'backBehavior',
-          backBehavior,
-          defaultValue: RawBranchBackBehavior.firstDestination,
-        ),
-      )
-      ..add(
-        DiagnosticsProperty<Fluent2ShellAction>(
-          'action',
-          action,
-          defaultValue: null,
-        ),
-      )
-      ..add(fluent2WidgetProperty('header', header, defaultValue: null))
-      ..add(
-        DoubleProperty(
-          'sidebarWidth',
-          sidebarWidth,
-          defaultValue: defaultSidebarWidth,
-        ),
-      );
   }
 }
 

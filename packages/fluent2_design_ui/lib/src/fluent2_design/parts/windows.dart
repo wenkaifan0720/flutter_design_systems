@@ -1,6 +1,6 @@
 // Fluent 2 as Windows 11 draws it: WinUI 3's theme resources, read from
 // microsoft-ui-xaml (MIT) at 8b908ce2, the values the parts take in
-// the Windows flavour. Not exported.
+// the Windows version. Not exported.
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -14,7 +14,7 @@ import '../theme.dart';
 import 'high_contrast.dart';
 
 /// Whether [t] is the Windows version.
-bool fluent2OnWindows(Fluent2ThemeData t) => t.flavor == Fluent2Flavor.windows;
+bool fluent2OnWindows(Fluent2ThemeData t) => t.device == Fluent2Device.windows;
 
 /// The colours of WinUI, for the Windows version. Each has the name of its
 /// resource there.
@@ -505,8 +505,71 @@ abstract final class Fluent2WinMetrics {
   /// The height of a slider's track.
   static const double sliderTrack = 4;
 
+  /// The width of the navigation pane (`OpenPaneLength`).
+  static const double paneWidth = 320;
+
   /// The height of an item in the navigation pane.
   static const double paneItem = 36;
+
+  /// The space between an item's icon and its label, which starts 48 from the
+  /// pane's edge.
+  static const double paneItemGap = 14;
+
+  /// How far an item in a group is set in, for each group it is in.
+  static const double paneIndent = 31;
+
+  /// The height of a heading in the navigation pane.
+  static const double paneHeading = 40;
+
+  /// The space at the start of a heading, from the pane's edge.
+  static const double paneHeadingStart = 16;
+
+  /// The space around a line in the navigation pane.
+  static const EdgeInsets paneLineMargin = EdgeInsets.only(top: 3, bottom: 4);
+
+  /// The height of a title bar with no more than an icon and words.
+  static const double titleBar = 32;
+
+  /// The height of a title bar with controls in it.
+  static const double titleBarTall = 48;
+
+  /// The height of a line of words in a title bar.
+  static const double titleBarLine = 16;
+
+  /// The space at the start of a title bar and round its buttons.
+  static const double titleBarEdge = 2;
+
+  /// The space before the icon of a title bar.
+  static const double titleBarGap = 14;
+
+  /// The back button and the menu button of a title bar.
+  static const double titleBarButton = 40;
+
+  /// An icon in a title bar.
+  static const double titleBarGlyph = 16;
+
+  /// What stays empty in a title bar, to take hold of the window.
+  static const double titleBarHold = 48;
+
+  /// The widest that the middle of a title bar gets: the search field of
+  /// Microsoft's WinUI Gallery.
+  static const double titleBarContent = 580;
+
+  /// Below it a title bar with controls in the middle has no words.
+  static const double titleBarNarrow = 640;
+
+  /// The minimize, maximize and close buttons of a window, from Windows
+  /// Terminal (MIT), which draws its own.
+  static const double windowButton = 46;
+
+  /// The sign in a button of a window.
+  static const double windowGlyph = 10;
+
+  /// The close button of a window while hovered.
+  static const Color closeButton = Color(0xFFC42B1C);
+
+  /// The width of the arrow's column on a group in the navigation pane.
+  static const double paneChevron = 40;
 
   /// The space around an item in the navigation pane.
   static const EdgeInsets paneItemMargin = EdgeInsets.symmetric(
