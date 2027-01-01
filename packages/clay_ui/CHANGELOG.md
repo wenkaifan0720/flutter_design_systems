@@ -10,6 +10,7 @@
 
 ### Fixed
 
+- The mark of a `ClayPullToRefresh` grows with the pull and keeps its shape. As the pull began it was pressed flat.
 - The card of a `ClayTour` is gone with its dark ground. It stood there for a moment longer.
 - A radio button stays pale between its rim and its ball as it goes on or off. It was a dark disc for a moment, and then
   jumped.

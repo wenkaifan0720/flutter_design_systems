@@ -1664,34 +1664,44 @@ class ApplianceRefresh extends StatelessWidget {
         final turning =
             mode == RawRefreshIndicatorMode.refresh ||
             mode == RawRefreshIndicatorMode.done;
+        // It grows with the pull, whole: in less than its height it would be
+        // pressed flat.
         return Center(
-          child: SizedBox.square(
-            dimension: 40,
-            child: ApplianceSurface(
-              // Round, until a style gives the dial a shape.
-              decoration: look.on(
-                ApplianceSurfaceDecoration.key(c, circle: true),
-              ),
-              child: Center(
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    ApplianceProgressRing(
-                      value: turning ? null : details.progress.clamp(0.0, 1.0),
-                      size: 26,
-                      stroke: 3,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: const EdgeInsets.all(ApplianceSpacing.small),
+              child: SizedBox.square(
+                dimension: 40,
+                child: ApplianceSurface(
+                  // Round, until a style gives the dial a shape.
+                  decoration: look.on(
+                    ApplianceSurfaceDecoration.key(c, circle: true),
+                  ),
+                  child: Center(
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        ApplianceProgressRing(
+                          value: turning
+                              ? null
+                              : details.progress.clamp(0.0, 1.0),
+                          size: 26,
+                          stroke: 3,
+                        ),
+                        // A pill or a bar keeps within the ring.
+                        ApplianceLamp(
+                          lit: mode == RawRefreshIndicatorMode.armed || turning,
+                          size: applianceLampFit(
+                            theme.lamp.form,
+                            6,
+                            26 - 2 * 3 - 2 * ApplianceSpacing.tight,
+                          ),
+                          color: look.foregroundColor,
+                        ),
+                      ],
                     ),
-                    // A pill or a bar keeps within the ring.
-                    ApplianceLamp(
-                      lit: mode == RawRefreshIndicatorMode.armed || turning,
-                      size: applianceLampFit(
-                        theme.lamp.form,
-                        6,
-                        26 - 2 * 3 - 2 * ApplianceSpacing.tight,
-                      ),
-                      color: look.foregroundColor,
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),

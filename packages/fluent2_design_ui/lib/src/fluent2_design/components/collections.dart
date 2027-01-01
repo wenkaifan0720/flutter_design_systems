@@ -1109,18 +1109,23 @@ class Fluent2RefreshIndicator extends StatelessWidget {
             bottom: BorderSide(color: fluent2Step(t, t.colors.neutralStroke2)),
           ),
         ),
+        // It grows with the pull, whole: in less than its height it would be
+        // pressed flat.
         child: Center(
-          child: Opacity(
-            opacity: s.mode == RawRefreshIndicatorMode.inactive
-                ? 0
-                : s.progress.clamp(0.0, 1.0),
-            child: Fluent2Spinner(
-              size: Fluent2SpinnerSize.extraSmall,
-              value: switch (s.mode) {
-                RawRefreshIndicatorMode.refresh => null,
-                RawRefreshIndicatorMode.done => 1,
-                _ => s.progress.clamp(0.0, 1.0),
-              },
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Opacity(
+              opacity: s.mode == RawRefreshIndicatorMode.inactive
+                  ? 0
+                  : s.progress.clamp(0.0, 1.0),
+              child: Fluent2Spinner(
+                size: Fluent2SpinnerSize.extraSmall,
+                value: switch (s.mode) {
+                  RawRefreshIndicatorMode.refresh => null,
+                  RawRefreshIndicatorMode.done => 1,
+                  _ => s.progress.clamp(0.0, 1.0),
+                },
+              ),
             ),
           ),
         ),

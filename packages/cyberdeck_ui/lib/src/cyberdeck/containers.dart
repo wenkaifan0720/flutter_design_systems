@@ -1585,12 +1585,15 @@ class CyberdeckRefreshIndicator extends StatelessWidget {
     return RawRefreshIndicator(
       onRefresh: onRefresh,
       indicatorBuilder: (context, details) => Center(
-        child: details.extent > 4
-            ? cyberdeckSized(
-                RawStyleOf([spinner], const {}),
-                CyberdeckSpinner(size: size, style: spinner),
-              )
-            : const SizedBox.shrink(),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: details.extent > 4
+              ? cyberdeckSized(
+                  RawStyleOf([spinner], const {}),
+                  CyberdeckSpinner(size: size, style: spinner),
+                )
+              : const SizedBox.shrink(),
+        ),
       ),
       child: child,
     );

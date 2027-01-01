@@ -1431,36 +1431,45 @@ class ClayPullToRefresh extends StatelessWidget {
         return SizedBox(
           height: details.extent,
           child: ClipRect(
+            // It grows with the pull, whole: in less than its height it would be
+            // pressed flat.
             child: Center(
-              child: SizedBox.square(
-                dimension: side,
-                // The ball in the style's outline, line, depth and shadows.
-                child: AnimatedClaySurface(
-                  decoration: clayStyledDecoration(
-                    ClaySurfaceDecoration.raised(
-                      c,
-                      color: coral ? warm : null,
-                      radius: side / 2,
-                    ).copyWith(elevation: 0.7),
-                    theme,
-                    layered,
-                    RawCorner.full,
-                    alwaysRound: true,
-                  ),
-                  child: Center(
-                    child: turning
-                        ? const ClaySpinner(size: 24)
-                        : Transform.rotate(
-                            angle: done
-                                ? 0
-                                : math.pi * details.progress.clamp(0.0, 1.0),
-                            child: clayGlyph(
-                              context,
-                              done ? RawGlyph.check : ClayGlyph.pull,
-                              size: layered.iconSize ?? 20,
-                              color: ink,
-                            ),
-                          ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Padding(
+                  padding: const EdgeInsets.all(ClaySpacing.small),
+                  child: SizedBox.square(
+                    dimension: side,
+                    // The ball in the style's outline, line, depth and shadows.
+                    child: AnimatedClaySurface(
+                      decoration: clayStyledDecoration(
+                        ClaySurfaceDecoration.raised(
+                          c,
+                          color: coral ? warm : null,
+                          radius: side / 2,
+                        ).copyWith(elevation: 0.7),
+                        theme,
+                        layered,
+                        RawCorner.full,
+                        alwaysRound: true,
+                      ),
+                      child: Center(
+                        child: turning
+                            ? const ClaySpinner(size: 24)
+                            : Transform.rotate(
+                                angle: done
+                                    ? 0
+                                    : math.pi *
+                                          details.progress.clamp(0.0, 1.0),
+                                child: clayGlyph(
+                                  context,
+                                  done ? RawGlyph.check : ClayGlyph.pull,
+                                  size: layered.iconSize ?? 20,
+                                  color: ink,
+                                ),
+                              ),
+                      ),
+                    ),
                   ),
                 ),
               ),

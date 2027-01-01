@@ -10,6 +10,7 @@
 
 ### Fixed
 
+- The mark of a `StudioPullToRefresh` grows with the pull and keeps its shape. As the pull began it was pressed flat.
 - The list of a `StudioMentions` opens and closes with a movement, as that of a `StudioSelect` does. It was there and
   gone at once.
 - Escape while you drag a dial, a colour or the divider between two panes puts it back where the drag began. In a dialog it closed the

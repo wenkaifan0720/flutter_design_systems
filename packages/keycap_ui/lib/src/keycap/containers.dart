@@ -1604,18 +1604,26 @@ class KeycapRefresh extends StatelessWidget {
           theme.shapeScheme.corners,
         );
         final cap = keycapControlSize(layered, const Size.square(40));
+        // It grows with the pull, whole: in less than its height it would be
+        // pressed flat.
         return Center(
-          child: SizedBox.fromSize(
-            size: cap,
-            child: KeycapCap(
-              decoration: face,
-              walls: keycapWalls(theme, cap.height),
-              seated: false,
-              child: Center(
-                child: KeycapSpinner(
-                  size: 22,
-                  color: layered.foregroundColor,
-                  value: turning ? null : details.progress.clamp(0.0, 1.0),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: const EdgeInsets.all(KeycapSpacing.small),
+              child: SizedBox.fromSize(
+                size: cap,
+                child: KeycapCap(
+                  decoration: face,
+                  walls: keycapWalls(theme, cap.height),
+                  seated: false,
+                  child: Center(
+                    child: KeycapSpinner(
+                      size: 22,
+                      color: layered.foregroundColor,
+                      value: turning ? null : details.progress.clamp(0.0, 1.0),
+                    ),
+                  ),
                 ),
               ),
             ),

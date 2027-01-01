@@ -10,6 +10,7 @@
 
 ### Fixed
 
+- The mark of a `ApplianceRefresh` grows with the pull and keeps its shape. As the pull began it was pressed flat.
 - The words of an action in an `ApplianceSwipeActions` stay whole while the row slides away. They were broken letter by letter,
   and with large text also in an open row.
 - The list of an `ApplianceMentions` opens and closes with a movement, as that of an `ApplianceSelect` does. It was

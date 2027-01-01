@@ -10,6 +10,7 @@
 
 ### Fixed
 
+- The mark of a `KeycapRefresh` grows with the pull and keeps its shape. As the pull began it was pressed flat.
 - The card of a `KeycapTour` is gone with its dark ground. It stood there for a moment longer.
 - The words of an action in a `KeycapSwipeActions` stay whole while the row slides away. They were broken letter by letter,
   and with large text also in an open row.

@@ -1290,12 +1290,20 @@ class StudioPullToRefresh extends StatelessWidget {
         return SizedBox(
           height: details.extent,
           child: ClipRect(
+            // It grows with the pull, whole: in less than its height it would be
+            // pressed flat.
             child: Center(
-              child: SizedBox.square(
-                dimension: 40,
-                child: StudioSurface(
-                  decoration: c.readoutDecoration.copyWith(radius: 20),
-                  child: Center(child: mark),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Padding(
+                  padding: const EdgeInsets.all(StudioSpacing.small),
+                  child: SizedBox.square(
+                    dimension: 40,
+                    child: StudioSurface(
+                      decoration: c.readoutDecoration.copyWith(radius: 20),
+                      child: Center(child: mark),
+                    ),
+                  ),
                 ),
               ),
             ),
