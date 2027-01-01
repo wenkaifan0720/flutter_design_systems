@@ -1,0 +1,20 @@
+{
+  "widget": "MinimalSchedule",
+  "parameters": [
+    "events",
+    "slotOf",
+    "labelOf",
+    "eventBuilder",
+    "onEventPressed",
+    "onCreate",
+    "onDaysChanged",
+    "controller",
+    "views",
+    "view",
+    "workingHours",
+    "zone",
+    "zonesBeside",
+    "MinimalScheduleEvent.tone",
+    "MinimalScheduleEvent.color"
+  ]
+}

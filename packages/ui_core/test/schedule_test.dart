@@ -50,7 +50,8 @@ Widget _schedule({
   ValueChanged<Booking>? onEventPressed,
   ValueChanged<RawScheduleSlot>? onCreate,
   ValueChanged<DateTime>? onDayPressed,
-  void Function(BuildContext, List<Booking>)? onMorePressed,
+  void Function(BuildContext, List<RawScheduleEventDetails<Booking>>)?
+  onMorePressed,
   FutureOr<void> Function(RawDateRange)? onDaysChanged,
   bool hasHeader = true,
   DateTime? now,
@@ -340,7 +341,7 @@ void main() {
     testWidgets('many at the same time are together, and no narrower', (
       tester,
     ) async {
-      List<Booking>? opened;
+      List<RawScheduleEventDetails<Booking>>? opened;
       await _pump(
         tester,
         _schedule(
@@ -355,7 +356,13 @@ void main() {
       final shown = find.textContaining('Talk').evaluate().length;
       expect(shown, 2);
       await tester.tap(find.text('48 more'));
-      expect(opened, hasLength(48));
+      // In their own order, and with their times.
+      expect(
+        [for (final event in opened!) event.label],
+        [for (var i = 2; i < 50; i++) 'Talk $i'],
+      );
+      expect(_plain(opened!.first.timeLabel), '10:00 AM – 11:00 AM');
+      expect(_plain(opened!.first.startLabel), '10:00 AM');
     });
 
     testWidgets('lines of whole days open and close', (tester) async {
@@ -513,6 +520,38 @@ void main() {
       expect(find.text('Su 3'), findsOne);
     });
 
+    testWidgets('the title is the month with more of the days', (tester) async {
+      Future<void> shows(
+        String title,
+        RawScheduleView view,
+        DateTime date,
+      ) async {
+        await _pump(
+          tester,
+          _schedule(
+            key: ValueKey((view, date)),
+            view: view,
+            controller: _keep(RawScheduleController(date: date)),
+          ),
+        );
+        expect(find.text(title), findsOne, reason: '$view');
+      }
+
+      const week = RawScheduleView.week();
+      await shows('January 2027', week, _at(5));
+      // From 31 January to 6 February.
+      await shows('February 2027', week, _at(31));
+      // The head of a day says which it is.
+      await shows('January 2027', const RawScheduleView.day(), _at(5));
+      await shows(
+        'Tu, Jan 5, 2027',
+        const RawScheduleView.resources([
+          RawScheduleResource('ines', label: 'Inês Duarte'),
+        ]),
+        _at(5),
+      );
+    });
+
     testWidgets('events that come late move neither the hours nor the focus', (
       tester,
     ) async {
@@ -605,6 +644,42 @@ void main() {
       expect(_focused(), 'After');
       await _press(tester, _tab);
       expect(_focused(), 'Review, 11:00 AM to 12:30 PM');
+    });
+
+    testWidgets('Tab goes on from where the mouse pressed', (tester) async {
+      await _pump(
+        tester,
+        _schedule(
+          onEventPressed: _nothing,
+          onCreate: _nothing,
+          hasHeader: false,
+        ),
+      );
+      final lunch = tester.getCenter(_event('Lunch'));
+      await tester.tapAt(lunch, kind: PointerDeviceKind.mouse);
+      await _press(tester, _tab);
+      expect(_focused(), startsWith('Lunch'));
+      FocusManager.instance.primaryFocus!.unfocus();
+      await tester.tapAt(
+        lunch - const Offset(0, 48),
+        kind: PointerDeviceKind.mouse,
+      );
+      await _press(tester, _tab);
+      expect(_focused(), startsWith('Free, 9:00 AM to 12:00 PM'));
+    });
+
+    testWidgets('a day without events is free all day', (tester) async {
+      await _pump(
+        tester,
+        _schedule(
+          view: const RawScheduleView.day(),
+          controller: _keep(RawScheduleController(date: _at(9))),
+          onCreate: _nothing,
+          hasHeader: false,
+        ),
+      );
+      await _press(tester, _tab);
+      expect(_focused(), 'Free, All day');
     });
 
     testWidgets('left and right go to the next day at the same time', (
@@ -924,6 +999,25 @@ void main() {
       await _press(tester, _up, 2);
       expect(_focused(), startsWith('Friday, January 8'));
     });
+  });
+
+  testWidgets('a month without room for its list scrolls with it', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _schedule(
+        view: const RawScheduleView.month(),
+        onEventPressed: _nothing,
+        hasHeader: false,
+      ),
+      size: const Size(390, 300),
+    );
+    expect(tester.takeException(), isNull);
+    expect(_event('Workshop').hitTestable(), findsNothing);
+    await tester.drag(find.text('12'), const Offset(0, -300));
+    await tester.pump();
+    expect(_event('Workshop').hitTestable(), findsOne);
   });
 
   group('the list', () {

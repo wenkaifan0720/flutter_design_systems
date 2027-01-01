@@ -242,6 +242,7 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _valueWords = {
   'notStartedLabel': (l) => l.notStartedLabel,
   'missedLabel': (l) => l.missedLabel,
   'agendaLabel': (l) => l.agendaLabel,
+  'scheduleViewLabel': (l) => l.scheduleViewLabel,
   'weekLabel': (l) => l.weekLabel,
   'freeTimeLabel': (l) => l.freeTimeLabel,
   'allDayLabel': (l) => l.allDayLabel,
