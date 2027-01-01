@@ -27,6 +27,7 @@ import 'sizes.dart';
 import 'source.dart' show WordsSource;
 import 'tone.dart' show GlassStepFill, GlassWords, Toned;
 import 'tones.dart';
+import 'unmarked.dart';
 import 'whole.dart';
 
 /// How large a [GlassButton] is, at the usual size of text. The three here are a phone's and an iPad's, and smaller where the parts have a Mac's
@@ -1049,11 +1050,14 @@ class _GlassButtonState extends State<GlassButton>
             follow(states);
             again.follow(states);
           },
-    builder: (context, states, _) => widget._plain
-        ? _bare(context, states)
-        : widget._onPane
-        ? _lying(context, states)
-        : _face(context, states),
+    builder: (context, states, _) => unmarked(
+      context,
+      widget._plain
+          ? _bare(context, states)
+          : widget._onPane
+          ? _lying(context, states)
+          : _face(context, states),
+    ),
   );
 
   Widget _returns({required Widget child}) {

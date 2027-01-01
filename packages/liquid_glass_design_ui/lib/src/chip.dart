@@ -12,6 +12,7 @@ import 'run.dart';
 import 'shade.dart';
 import 'sizes.dart';
 import 'tones.dart';
+import 'unmarked.dart';
 
 /// A filter that is on or off. Off it lies plain on the page; chosen it becomes glass in its own place, dyed in [tint], so that what is on is
 /// seen at a glance. Nothing around it moves.
@@ -275,7 +276,7 @@ class _GlassChipState extends State<GlassChip>
           focusNode: widget.focusNode,
           autofocus: widget.autofocus,
           onStatesChanged: _changed,
-          builder: (context, states, _) => _face(context),
+          builder: (context, states, _) => unmarked(context, _face(context)),
         ),
       ),
     );

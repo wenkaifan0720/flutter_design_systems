@@ -229,6 +229,7 @@ export 'src/ruler.dart' show GlassRulerPicker;
 export 'src/scroll_edge.dart' show GlassScrollEdgeStyle;
 export 'src/search_tokens.dart' show GlassSearchToken;
 export 'src/segments.dart';
+export 'src/selection_area.dart' show GlassSelectionArea;
 export 'src/selection_frame.dart' show GlassSelectionFrame;
 export 'src/sheet.dart' show GlassSheet;
 export 'src/show_menu.dart' show showGlassMenu;

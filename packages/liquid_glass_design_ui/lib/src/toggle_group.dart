@@ -15,6 +15,7 @@ import 'ring.dart';
 import 'run.dart';
 import 'sizes.dart';
 import 'tones.dart';
+import 'unmarked.dart';
 import 'whole.dart';
 
 /// A few side by side, of which any number can be on, as a toolbar's bold, italic and underline: a press turns one on or off.
@@ -391,7 +392,10 @@ class _GlassToggleGroupState<T extends Object>
       },
     );
     return Reach(
-      child: Faint(off: change == null, child: mac ? tones : even(tones)),
+      child: unmarked(
+        context,
+        Faint(off: change == null, child: mac ? tones : even(tones)),
+      ),
     );
   }
 }

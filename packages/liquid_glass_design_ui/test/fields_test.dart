@@ -151,7 +151,7 @@ void main() {
     );
 
     for (final (accent, dot, whose) in [
-      (null, const Color(0xFF146FE1), 'the system\'s blue'),
+      (null, const Color(0xFF0088FF), 'the system\'s blue'),
       (
         GlassAccent.from(const Color(0xFFFF2D55)),
         const Color(0xFFFF2D55),
@@ -205,15 +205,17 @@ void main() {
           expect(
             t.renderObject(knobs.first),
             paints
-              ..circle(radius: 8, color: const Color(0x46000000))
               ..something((method, args) {
                 if (method != #drawRect) return false;
                 final r = args[0] as Rect;
                 return r.left == 7 &&
                     r.right == 9 &&
                     r.top == 8 &&
-                    (r.bottom - start.height).abs() < .01;
+                    (r.bottom - start.height).abs() < .01 &&
+                    (args[1] as Paint).color.toARGB32() == dot.toARGB32();
               })
+              // The dot's shadow lies on the bar too.
+              ..circle(x: 8, y: 10, radius: 8, color: const Color(0x4F000000))
               ..circle(x: 8, y: 8, radius: 8, color: dot),
           );
         },

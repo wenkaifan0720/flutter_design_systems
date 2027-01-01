@@ -22,6 +22,7 @@ import 'sizes.dart';
 import 'tones.dart';
 import 'tooltip.dart';
 import 'type.dart';
+import 'unmarked.dart';
 import 'whole.dart';
 
 /// One of a few, side by side in a trough. The chosen one rises into a clear lens when it is touched, and can be pulled along; a touch on another
@@ -408,7 +409,7 @@ class _GlassSegmentedControlState<T extends Object>
         ),
       ),
     );
-    if (kind != _Look.bar) return whole;
+    if (kind != _Look.bar) return unmarked(context, whole);
     // As high in every bar, where the buttons are lower too: it reaches over their line by as much above as below. The bars leave it the
     // room, so that a finger finds all of it.
     return OverflowBox(
