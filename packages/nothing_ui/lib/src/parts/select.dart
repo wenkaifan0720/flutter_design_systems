@@ -449,7 +449,11 @@ class NothingMenuRow extends StatelessWidget {
       EdgeInsets.symmetric(
         // With a tick before it a row is the same in every list.
         horizontal: chosen == null
-            ? NothingFieldRows.insetOf(context, menu: edge, field: 16)
+            ? NothingFieldRows.insetOf(
+                context,
+                menu: edge,
+                field: part.isCompact ? 14 : 16,
+              )
             : edge,
         vertical: 8,
       ),

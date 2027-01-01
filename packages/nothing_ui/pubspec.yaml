@@ -2,7 +2,7 @@ name: nothing_ui
 description: >-
   A design system for Flutter based on Nothing OS 5: black, white and grey, round buttons and numbers made of dots.
   Not affiliated with or endorsed by Nothing Technology.
-version: 1.5.0
+version: 1.6.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/nothing/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/nothing/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/nothing_ui

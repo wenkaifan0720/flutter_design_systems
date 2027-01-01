@@ -29,7 +29,8 @@ class NothingToaster extends StatelessWidget {
   @override
   Widget build(BuildContext context) => RawToaster(
     motion: nothingNoteMotion,
-    padding: NothingDensity.of(context) == NothingDensity.compact
+    padding:
+        NothingTheme.of(context).textTheme.density == NothingDensity.compact
         ? const EdgeInsets.fromLTRB(20, 20, 20, 32)
         : const EdgeInsets.all(20),
     constraints: const BoxConstraints(maxWidth: 440),
