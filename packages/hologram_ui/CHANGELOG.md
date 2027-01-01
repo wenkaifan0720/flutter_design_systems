@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- The frame that a `HologramTour` puts round a control follows its corners. It was nearly square round a rounder button. A
+  `HologramSurface` has its `radius` also when it has a `light` of its own.
 - The words of a `HologramSheet` in the middle of a wide window come once its panel is there and go before it, as in a dialog. They
   stood above the panel while it grew and shrank.
 - On the web the light of a row stays in its place as the list of a `HologramCombobox` or a `HologramTagInput` closes. It stood 6 to the

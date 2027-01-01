@@ -92,7 +92,7 @@ class HologramSurface extends StatefulWidget {
   /// Its effects, instead of the theme's.
   final HologramEffects? effects;
 
-  /// The corner radius; null uses that of [kind].
+  /// The corner radius; null uses that of [light], or of [kind].
   final double? radius;
 
   /// The light itself, instead of the one for [kind] and [states], for a
@@ -167,7 +167,7 @@ class _HologramSurfaceState extends State<HologramSurface>
 
   HologramLight _light(HologramThemeData theme) {
     final own = widget.light;
-    if (own != null) return own;
+    if (own != null) return own.copyWith(radius: widget.radius);
     final light = HologramLight.of(
       widget.kind,
       widget.states,
