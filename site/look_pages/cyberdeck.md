@@ -57,6 +57,19 @@ CyberdeckButton(
 
 To change more, copy a component's source into your app. What it is drawn with is in `package:cyberdeck_ui/cyberdeck_parts.dart`.
 
+## On a computer, a tablet and a phone
+
+On a computer buttons are 40 high and fields 36. On a phone and a tablet both are 44 high. That comes by itself. `device` sets one of the two for the whole app, here the larger one for a till or a screen on a wall, where a mouse gets the larger sizes too:
+
+```dart
+CyberdeckApp(
+  device: CyberdeckDevice.mobile,
+  home: const HomePage(),
+)
+```
+
+For a part of a page, set `device` in a theme around it. A `density` in the theme, such as `RawDensity.comfortable`, sets the sizes whatever the device is. A phone's browser is a phone, and a narrow window on a computer is still a computer's. Whether the main pages are in a bar or at the side depends on the width of the window alone.
+
 ## Make a component of your own
 
 `RawButton` is a press area that draws nothing: it works with a finger, a mouse, the keyboard and a screen reader, and gives your builder its states. `CyberdeckSurface` draws the box with its cut corners, and fades to new colours by itself. For what else moves, `theme.motion` has Cyberpunk's springs; `RawMotion.durationOf` and `RawMotion.curveOf` make a duration and a curve of one.
