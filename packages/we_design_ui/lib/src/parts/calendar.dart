@@ -41,11 +41,11 @@ class WeDateRange {
   String toString() => 'WeDateRange($start, $end)';
 }
 
-DateTime _dayOf(DateTime date) => DateTime(date.year, date.month, date.day);
-
-/// A calendar to choose a day, or with [WeCalendar.range] a range of days.
+/// A calendar to choose a day, or with [WeCalendar.range] a range of days. With [unit] it is for
+/// whole weeks, months, quarters or years.
 ///
-/// For a field that opens a calendar, use a [WeDatePicker].
+/// For a field that opens a calendar, use a [WeDatePicker]. With [unit]
+/// it is for whole weeks, months, quarters or years.
 ///
 /// ```dart
 /// WeCalendar(
@@ -65,8 +65,11 @@ class WeCalendar extends StatefulWidget {
     required this.lastDate,
     required this.onDateChanged,
     this.selectedDate,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.autofocus = false,
     this.style,
   }) : selectedRange = null,
@@ -83,8 +86,11 @@ class WeCalendar extends StatefulWidget {
     required this.lastDate,
     required this.onRangeChanged,
     this.selectedRange,
+    this.unit = RawCalendarUnit.day,
     this.currentDate,
     this.selectableDayPredicate,
+    this.firstWeekday,
+    this.showWeekNumbers,
     this.months = 1,
     this.namedRanges = const [],
     this.autofocus = false,
@@ -111,13 +117,26 @@ class WeCalendar extends StatefulWidget {
   /// Called with the range when both days are selected; null disables it.
   final ValueChanged<WeDateRange>? onRangeChanged;
 
+  /// What is chosen: days, or whole weeks, months, quarters or years.
+  final RawCalendarUnit unit;
+
   /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen; all can when null.
+  /// Whether a day can be chosen; all can when null. Of a month, a quarter or a
+  /// year it gets the first day.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// How many months are side by side.
+  /// The first day of a week, from [DateTime.monday] to [DateTime.sunday]; that of
+  /// the app's language when null.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it. Null shows the numbers where
+  /// weeks are chosen.
+  final bool? showWeekNumbers;
+
+  /// How many months are side by side; where months, quarters or years
+  /// are chosen, how many pages of them.
   final int months;
 
   /// Ranges to choose by name, such as "Last 7 days", beside or above the
@@ -157,6 +176,21 @@ class WeCalendar extends StatefulWidget {
           defaultValue: null,
         ),
       )
+      ..add(
+        EnumProperty<RawCalendarUnit>(
+          'unit',
+          unit,
+          defaultValue: RawCalendarUnit.day,
+        ),
+      )
+      ..add(IntProperty('firstWeekday', firstWeekday, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<bool>(
+          'showWeekNumbers',
+          showWeekNumbers,
+          defaultValue: null,
+        ),
+      )
       ..add(IntProperty('months', months, defaultValue: 1))
       ..add(
         IterableProperty<String>('namedRanges', [
@@ -178,6 +212,7 @@ class _WeCalendarState extends State<WeCalendar> {
     firstDate: widget.firstDate,
     lastDate: widget.lastDate,
     mode: widget._range ? RawCalendarMode.range : RawCalendarMode.single,
+    unit: widget.unit,
     selectedDate: widget.selectedDate,
     selectedRange: switch (widget.selectedRange) {
       final span? => RawDateRange(span.start, span.end),
@@ -194,12 +229,13 @@ class _WeCalendarState extends State<WeCalendar> {
     final rebuilt =
         old.firstDate != widget.firstDate ||
         old.lastDate != widget.lastDate ||
+        old.unit != widget.unit ||
         old._range != widget._range;
     final moved = widget._range
         ? widget.selectedRange != old.selectedRange &&
               widget.selectedRange?.start != _controller.selectedRange?.start
         : widget.selectedDate != null &&
-              _dayOf(widget.selectedDate!) != _controller.selectedDate;
+              !_controller.isSelected(widget.selectedDate!);
     if (rebuilt || moved) {
       _controller.dispose();
       _controller = _make();
@@ -227,9 +263,14 @@ class _WeCalendarState extends State<WeCalendar> {
 
   @override
   Widget build(BuildContext context) {
+    final numbers =
+        (widget.showWeekNumbers ?? widget.unit == RawCalendarUnit.week) &&
+        widget.unit.index <= RawCalendarUnit.week.index;
     final calendar = WeMonths(
       controller: _controller,
       months: widget.months,
+      firstWeekday: widget.firstWeekday,
+      showWeekNumbers: numbers,
       autofocus: widget.autofocus,
       onChanged: _changed,
       style: widget.style,
@@ -240,7 +281,11 @@ class _WeCalendarState extends State<WeCalendar> {
             controller: _controller,
             ranges: widget.namedRanges,
             months: widget.months,
-            width: WeMonths.widthOf(context, months: widget.months),
+            width: WeMonths.widthOf(
+              context,
+              months: widget.months,
+              showWeekNumbers: numbers,
+            ),
             onChanged: (range) => _changed(range.end!),
             calendar: calendar,
           );
@@ -267,6 +312,8 @@ class WeMonths extends StatelessWidget {
     super.key,
     required this.controller,
     this.months = 1,
+    this.firstWeekday,
+    this.showWeekNumbers = false,
     this.autofocus = false,
     this.onChanged,
     this.style,
@@ -277,6 +324,12 @@ class WeMonths extends StatelessWidget {
 
   /// How many months are side by side.
   final int months;
+
+  /// The first day of a week; that of the app's language when null.
+  final int? firstWeekday;
+
+  /// Whether the number of each week is beside it.
+  final bool showWeekNumbers;
 
   /// Whether a day takes the focus when it first appears.
   final bool autofocus;
@@ -290,8 +343,12 @@ class WeMonths extends StatelessWidget {
   static const double _gap = 32;
 
   /// The largest width of [months].
-  static double widthOf(BuildContext context, {int months = 1}) =>
-      months * dayOf(context) * 7 + (months - 1) * _gap;
+  static double widthOf(
+    BuildContext context, {
+    int months = 1,
+    bool showWeekNumbers = false,
+  }) =>
+      months * dayOf(context) * (showWeekNumbers ? 8 : 7) + (months - 1) * _gap;
 
   /// The width and the height of a day.
   static double dayOf(BuildContext context) =>
@@ -310,11 +367,6 @@ class WeMonths extends StatelessWidget {
     child: Builder(builder: _build),
   );
 
-  int _placeOf(DateTime month) {
-    final first = controller.month;
-    return (month.year - first.year) * 12 + month.month - first.month;
-  }
-
   Widget _build(BuildContext context) {
     final layers = [style, WeTheme.of(context).calendarStyle];
     final part = WePart(context, layers, const {});
@@ -326,24 +378,39 @@ class WeMonths extends StatelessWidget {
       constraints: BoxConstraints(
         maxWidth: WeSpread.of(context) || weIsPhone(context)
             ? double.infinity
-            : months * day * 7 + (months - 1) * _gap,
+            : widthOf(
+                context,
+                months: months,
+                showWeekNumbers: showWeekNumbers,
+              ),
       ),
       child: LayoutBuilder(
         builder: (context, box) {
           final reach = math.min(day, 44.0);
-          final seventh = (box.maxWidth - (months - 1) * _gap) / (7 * months);
+          final column =
+              (box.maxWidth - (months - 1) * _gap) /
+              ((showWeekNumbers ? 8 : 7) * months);
           // What a finger's room is wider than the day's own column.
-          final over = math.max(0.0, (reach - seventh) / 2);
+          final over = math.max(0.0, (reach - column) / 2);
+          final ground = Color.alphaBlend(c.fill, WeGround.colorOf(context));
           return RawCalendarDatePicker(
             controller: controller,
             months: months,
+            firstWeekday: firstWeekday,
+            showWeekNumbers: showWeekNumbers,
             autofocus: autofocus,
             onChanged: onChanged,
-            showOutsideDays: false,
+            // A week is chosen whole, also where it is in two months.
+            showOutsideDays: controller.unit == RawCalendarUnit.week,
             // Where seven days do not fit, a finger still finds each.
             minDayWidth: reach,
             headerBuilder: (context, header) {
-              final place = _placeOf(header.month);
+              final place = header.index;
+              final name = Text(
+                header.label,
+                textAlign: TextAlign.center,
+                style: part.text(text.title, part.ink(c.ink)),
+              );
               return ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
                 // Months side by side share one pair of arrows, each over the
@@ -357,18 +424,24 @@ class WeMonths extends StatelessWidget {
                           : Center(
                               child: WeFieldButton(
                                 icon: const WeIcon(WeIcons.chevronStart),
-                                semanticLabel: words.previousMonthTooltip,
+                                semanticLabel: header.previousLabel,
                                 onPressed: header.previous,
                               ),
                             ),
                     ),
                     Expanded(
                       flex: 5,
-                      child: Text(
-                        header.label,
-                        textAlign: TextAlign.center,
-                        style: part.text(text.title, part.ink(c.ink)),
-                      ),
+                      child: switch (header.zoomOut) {
+                        final zoomOut? => Center(
+                          heightFactor: 1,
+                          child: _NameButton(
+                            name: name,
+                            style: style,
+                            onPressed: zoomOut,
+                          ),
+                        ),
+                        null => name,
+                      },
                     ),
                     Expanded(
                       child: place < months - 1
@@ -376,7 +449,7 @@ class WeMonths extends StatelessWidget {
                           : Center(
                               child: WeFieldButton(
                                 icon: const WeIcon(WeIcons.arrow),
-                                semanticLabel: words.nextMonthTooltip,
+                                semanticLabel: header.nextLabel,
                                 onPressed: header.next,
                               ),
                             ),
@@ -394,22 +467,37 @@ class WeMonths extends StatelessWidget {
                 ),
               ),
             ),
+            weekNumberBuilder: (context, number, label) => SizedBox(
+              height: day + 4,
+              child: Center(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: text.caption.copyWith(color: c.inkMuted),
+                ),
+              ),
+            ),
+            weekBuilder: (context, week, states, days) =>
+                _week(WePart(context, layers, states), week, days, ground),
             monthsBuilder: (context, list) => Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: _gap,
               children: [for (final month in list) Expanded(child: month)],
             ),
-            dayBuilder: (context, details, states) => _day(
-              Color.alphaBlend(c.fill, WeGround.colorOf(context)),
-              words.firstDayOfWeek,
-              WePart(context, layers, {
+            dayBuilder: (context, details, states) {
+              final own = WePart(context, layers, {
                 ...states,
                 if (!details.enabled) WidgetState.disabled,
-              }),
-              details,
-              day,
-              over,
-            ),
+              });
+              return switch (details.unit) {
+                RawCalendarUnit.day => _day(ground, own, details, day, over),
+                RawCalendarUnit.week => SizedBox(
+                  height: day + 4,
+                  child: _figure(own, details, isChosen: details.isChosen),
+                ),
+                _ => _period(ground, own, details, day),
+              };
+            },
           );
         },
       ),
@@ -418,95 +506,193 @@ class WeMonths extends StatelessWidget {
 
   Widget _day(
     Color ground,
-    int firstWeekday,
     WePart part,
     RawCalendarDayDetails day,
     double size,
     double over,
-  ) {
-    final c = part.colors;
-    final chosen =
-        day.selected || day.isRangeStart || day.isRangeEnd || day.isPreviewEnd;
-    final whole = switch (controller.selectedRange) {
-      RawDateRange(:final start, :final end?) => start != end,
-      _ => false,
-    };
-    final spans = (day.inRange || day.inPreview) && (whole || day.inPreview);
-    // The span is a block of its own in each week.
-    final date = day.date;
-    final begins =
-        day.isRangeStart || date.day == 1 || date.weekday == firstWeekday;
-    final ends =
-        day.isRangeEnd ||
-        day.isPreviewEnd ||
-        date.day == DateTime(date.year, date.month + 1, 0).day ||
-        date.weekday % 7 + 1 == firstWeekday;
-    final ink = part.isDisabled
-        ? c.inkOff
-        : chosen
-        ? c.onAccent
-        : c.ink;
-    final figure = part.text(
-      part.type.body.copyWith(
-        fontWeight: chosen ? FontWeight.w500 : null,
-        fontFeatures: const [FontFeature.tabularFigures()],
-      ),
-      ink,
-    );
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: over, vertical: 2),
-      child: SizedBox(
-        height: size,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            if (spans)
-              Positioned.fill(
-                child: CustomPaint(
-                  painter: _BlockPainter(
-                    color: ground,
-                    radius: part.corners.control,
-                    left: part.direction == TextDirection.ltr ? begins : ends,
-                    right: part.direction == TextDirection.ltr ? ends : begins,
-                  ),
-                ),
-              ),
-            Positioned.fill(
-              child: WePressable(
-                minSize: Size.zero,
-                child: WeSurface(
-                  face: part.face(
-                    WeFace(
-                      fill: chosen ? c.accent : const Color(0x00000000),
-                      veil: chosen ? part.mask : part.veil,
-                      radius: part.corners.control,
-                      focusGap: chosen ? 2 : -2,
-                    ),
-                    rim: false,
-                  ),
-                  child: Center(child: Text(day.label, style: figure)),
-                ),
+  ) => Padding(
+    padding: EdgeInsets.symmetric(horizontal: over, vertical: 2),
+    child: SizedBox(
+      height: size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          if (day.inBand) Positioned.fill(child: _block(ground, part, day)),
+          Positioned.fill(
+            child: WePressable(
+              minSize: Size.zero,
+              child: _surface(
+                part,
+                isChosen: day.isChosen,
+                child: _figure(part, day, isChosen: day.isChosen),
               ),
             ),
-            // Today: a dot under its figure.
-            if (day.isToday)
-              Positioned(
-                bottom: 6,
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: ink.withValues(alpha: ink.a / 2),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const SizedBox.square(dimension: 4),
-                  ),
-                ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  // A month, a quarter or a year.
+  Widget _period(
+    Color ground,
+    WePart part,
+    RawCalendarDayDetails day,
+    double size,
+  ) => Center(
+    // Where the page is as high as that of the days, it keeps its own height.
+    heightFactor: 1,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          if (day.inBand) Positioned.fill(child: _block(ground, part, day)),
+          WePressable(
+            minSize: Size.zero,
+            child: _surface(
+              part,
+              isChosen: day.isChosen,
+              child: Container(
+                width: double.infinity,
+                height: size,
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: _figure(part, day, isChosen: day.isChosen),
               ),
-          ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  // The whole of a week, with its ground and for the pointer and the focus.
+  Widget _week(
+    WePart part,
+    RawCalendarDayDetails week,
+    Widget days,
+    Color ground,
+  ) => Stack(
+    children: [
+      Positioned.fill(
+        top: 2,
+        bottom: 2,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: week.inBand && !week.isChosen ? ground : null,
+            borderRadius: BorderRadius.circular(part.corners.control),
+          ),
+          child: _surface(part, isChosen: week.isChosen),
         ),
+      ),
+      days,
+    ],
+  );
+
+  static Widget _surface(
+    WePart part, {
+    required bool isChosen,
+    Widget? child,
+  }) => WeSurface(
+    face: part.face(
+      WeFace(
+        fill: isChosen ? part.colors.accent : const Color(0x00000000),
+        veil: isChosen ? part.mask : part.veil,
+        radius: part.corners.control,
+        focusGap: isChosen ? 2 : -2,
+      ),
+      rim: false,
+    ),
+    child: child,
+  );
+
+  // A cell's share of the block behind a span, which is one of its own in each
+  // row.
+  static Widget _block(Color ground, WePart part, RawCalendarDayDetails day) {
+    final begins = day.isRangeStart || day.isRowStart;
+    final ends = day.isRangeEnd || day.isPreviewEnd || day.isRowEnd;
+    return CustomPaint(
+      painter: _BlockPainter(
+        color: ground,
+        radius: part.corners.control,
+        left: part.direction == TextDirection.ltr ? begins : ends,
+        right: part.direction == TextDirection.ltr ? ends : begins,
       ),
     );
   }
+
+  // The number or the name of [day], with a dot under today's.
+  static Widget _figure(
+    WePart part,
+    RawCalendarDayDetails day, {
+    required bool isChosen,
+  }) {
+    final c = part.colors;
+    final ink = part.isDisabled
+        ? c.inkOff
+        : isChosen
+        ? c.onAccent
+        : day.inMonth
+        ? c.ink
+        : c.inkMuted;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        Text(
+          day.label,
+          maxLines: 1,
+          softWrap: false,
+          style: part.text(
+            part.type.body.copyWith(
+              fontWeight: isChosen ? FontWeight.w500 : null,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+            ink,
+          ),
+        ),
+        if (day.isToday)
+          Positioned(
+            bottom: 6,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: ink.withValues(alpha: ink.a / 2),
+                shape: BoxShape.circle,
+              ),
+              child: const SizedBox.square(dimension: 4),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+// The name of the month, which leads to the months, or of the year, which
+// leads to the years.
+class _NameButton extends StatelessWidget {
+  const _NameButton({
+    required this.name,
+    required this.style,
+    required this.onPressed,
+  });
+
+  final Widget name;
+  final WeStyle? style;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => RawButton(
+    onPressed: onPressed,
+    builder: (context, states, _) => WePressable(
+      child: WeMonths._surface(
+        WePart(context, [style, WeTheme.of(context).calendarStyle], states),
+        isChosen: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          child: name,
+        ),
+      ),
+    ),
+  );
 }
 
 // A day's share of the block behind a span of days. It reaches half a pixel

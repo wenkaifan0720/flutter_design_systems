@@ -13,6 +13,7 @@ export 'package:ui_core/ui_core.dart'
         DefaultRawWidgetsLocalizations,
         RawButton,
         RawButtonRole,
+        RawCalendarUnit,
         RawListController,
         RawNamedDateRange,
         RawNavigationMode,
@@ -22,6 +23,7 @@ export 'package:ui_core/ui_core.dart'
         RawSliverList,
         RawTapTargetScope,
         RawTapTargets,
+        RawTimeRange,
         RawToastController,
         RawWidgetsLocalizations;
 
@@ -60,7 +62,7 @@ export 'src/parts/command_palette.dart';
 export 'src/parts/confirm.dart';
 export 'src/parts/counter.dart';
 export 'src/parts/data_table.dart';
-export 'src/parts/date_field.dart' show WeDateField, WeTimeField, WeTimeOfDay;
+export 'src/parts/date_field.dart' show WeDateField, WeTimeField, WeTimeOfDay, WeTimeRangePicker;
 export 'src/parts/date_picker.dart';
 export 'src/parts/day_panel.dart' show showWeDatePicker;
 export 'src/parts/description_list.dart';

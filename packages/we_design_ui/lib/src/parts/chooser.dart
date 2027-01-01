@@ -17,6 +17,12 @@ typedef WeChooserFieldBuilder = Widget Function(
   required VoidCallback open,
 });
 
+/// Whether a [WeChooser] opens a sheet: on a phone that is held upright.
+bool weChoosesInSheet(BuildContext context) {
+  final window = MediaQuery.sizeOf(context);
+  return weInSheet(context) && window.height > window.width;
+}
+
 /// A field that opens something to choose from: a popover, or on a phone a
 /// sheet.
 class WeChooser extends StatefulWidget {
@@ -62,11 +68,6 @@ class _WeChooserState extends State<WeChooser> {
     matchAnchorWidth: false,
   );
 
-  static bool _onPhone(BuildContext context) {
-    final window = MediaQuery.sizeOf(context);
-    return weInSheet(context) && window.height > window.width;
-  }
-
   Future<void> _showSheet() async {
     setState(() => _sheet = true);
     final name = widget.semanticLabel ?? widget.title;
@@ -92,7 +93,7 @@ class _WeChooserState extends State<WeChooser> {
     anchorBuilder: (context, anchor) => widget.fieldBuilder(
       context,
       isOpen: _sheet || anchor.isOpen,
-      open: _onPhone(context) ? _showSheet : anchor.toggle,
+      open: weChoosesInSheet(context) ? _showSheet : anchor.toggle,
     ),
     overlayBuilder: (context, info) {
       final field = info.anchorRect.width;
