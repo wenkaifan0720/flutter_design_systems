@@ -8,7 +8,7 @@
   are shown while you hold Alt.
 - A `Fluent2Toolbar` can be the command bar of an app. `moreEntries` are always in the menu of its More button,
   `Fluent2ToolbarItem.menu` is a button with a menu, and `shortcut` and `tooltip` say more about a button or a toggle.
-- A `Fluent2MenuButton` can show only its icon; give it a `semanticLabel`.
+- `Fluent2MenuButton.iconOnly` is a menu button that shows only its icon.
 
 ### Changed
 

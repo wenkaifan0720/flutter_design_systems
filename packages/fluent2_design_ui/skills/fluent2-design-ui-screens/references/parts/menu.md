@@ -34,7 +34,7 @@ Fluent2Menu.show takes the context of the control that opens it (a Builder round
 
 `Fluent2MenuButton(…)`: A button with a chevron that opens a menu.
 
-- `Widget? child`: The label.
+- `required Widget child`: The label.
 - `required VoidCallback? onPressed`: Called when pressed; null disables it.
 - `Fluent2ButtonAppearance appearance = Fluent2ButtonAppearance.secondary`: How strongly it stands out.
 - `Fluent2ButtonSize size = Fluent2ButtonSize.medium`: The size.
@@ -43,7 +43,7 @@ Fluent2Menu.show takes the context of the control that opens it (a Builder round
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
-Has to be true: `child != null || (icon != null && semanticLabel != null)`.
+`Fluent2MenuButton.iconOnly(…)`: A menu button that shows only `icon`, named `semanticLabel`. Needs `semanticLabel`. Without `child`.
 
 `Fluent2MenuItem<T>(value, label, …)`: An entry of a `Fluent2Menu`.
 

@@ -530,6 +530,43 @@ void main() {
       expect(chevron.left, greaterThan(words.right));
     });
 
+    testWidgets('a menu button of only an icon is as large as one with a '
+        'label and has a name', (t) async {
+      final handle = t.ensureSemantics();
+      const icon = Fluent2Icon(Fluent2Icons.arrowSort);
+      await t.pumpWidget(
+        _host(
+          Column(
+            children: [
+              Fluent2MenuButton.iconOnly(
+                icon,
+                semanticLabel: 'Sort',
+                onPressed: () {},
+              ),
+              Fluent2MenuButton(
+                icon: icon,
+                onPressed: () {},
+                child: const Text('By date'),
+              ),
+            ],
+          ),
+        ),
+      );
+      final sort = find.byType(Fluent2MenuButton).first;
+      final labelled = find.byType(Fluent2MenuButton).last;
+      Size glyph(Finder button) =>
+          t.getSize(find.descendant(of: button, matching: find.byWidget(icon)));
+      expect(t.getSize(sort).height, t.getSize(labelled).height);
+      expect(glyph(sort), glyph(labelled));
+      final chevron = find.descendant(of: sort, matching: find.byType(Icon));
+      expect(
+        t.getRect(chevron.last).left,
+        t.getRect(find.byWidget(icon).first).right + Fluent2Spacing.xs,
+      );
+      expect(find.semantics.byLabel('Sort'), findsOne);
+      handle.dispose();
+    });
+
     testWidgets("a split button's two halves act apart; its menu runs a "
         'choice and closes', (t) async {
       var main = 0;
