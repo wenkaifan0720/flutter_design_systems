@@ -803,6 +803,33 @@ final Map<String, DocExample> _examples = {
     ),
     optionBuilder: (context, option, states) => Text(option),
   ),
+  'RawCombobox.onCreate': (context) {
+    var size = '12';
+    void setState(VoidCallback change) => change();
+    Widget buildField(BuildContext context, RawComboboxField field) =>
+        EditableText(
+          controller: field.controller,
+          focusNode: field.focusNode,
+          style: const TextStyle(),
+          cursorColor: const Color(0xFF000000),
+          backgroundCursorColor: const Color(0xFF808080),
+          onEditingComplete: field.submit,
+        );
+    Widget buildOption(
+      BuildContext context,
+      String option,
+      Set<WidgetState> states,
+    ) => Text(option);
+    return RawCombobox<String>(
+      options: const ['10', '12', '14'],
+      value: size,
+      requireSelection: true,
+      onSelected: (value) => setState(() => size = value),
+      onCreate: (text) => double.tryParse(text) == null ? null : text,
+      fieldBuilder: buildField,
+      optionBuilder: buildOption,
+    );
+  },
   'RawSelectKeys': (context) => RawPopover(
     arrowKeyNavigation: true,
     anchorBuilder: (context, anchor) => RawSelectKeys(

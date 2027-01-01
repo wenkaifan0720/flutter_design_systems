@@ -194,6 +194,9 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
   `totals` in any answer are the grid's last line. The sums are asked for again after people or `update()` have changed rows, and a row
   whose group has changed goes there when the keyboard leaves it.
 - `RawDataGridSummary.rowCount` says how many rows are in a group, also in one whose rows aren't loaded.
+- **A `RawCombobox` takes a text that is no option** with `onCreate`, which makes an option of it or refuses it. With `onSubmitted` it is a search
+  field with suggestions. In both, Enter is for what was typed until an arrow key goes to an option. In a `RawEscapeClears` Escape
+  closes the list first.
 
 ### Changed
 

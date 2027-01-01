@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -8,6 +9,7 @@ import '../../icons.dart';
 import '../../localizations.dart';
 import '../../parts/measure.dart';
 import '../../parts/mobile.dart';
+import '../../parts/search_states.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../field/field.dart';
@@ -33,6 +35,7 @@ class _Editor extends StatelessWidget {
     this.suggestion,
     this.onChanged,
     this.onSubmitted,
+    this.onEditingComplete,
     this.readOnly = false,
     this.obscureText = false,
     this.multiline = false,
@@ -58,6 +61,7 @@ class _Editor extends StatelessWidget {
   final String? suggestion;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
+  final VoidCallback? onEditingComplete;
   final bool readOnly;
   final bool obscureText;
   final bool multiline;
@@ -88,6 +92,7 @@ class _Editor extends StatelessWidget {
         autofocus: autofocus,
         onChanged: onChanged,
         onSubmitted: onSubmitted,
+        onEditingComplete: onEditingComplete,
         keyboardType:
             keyboardType ?? (multiline ? TextInputType.multiline : null),
         textInputAction: textInputAction,
@@ -657,8 +662,43 @@ class _Fluent2TextareaState extends State<Fluent2TextArea>
   }
 }
 
+/// A suggestion under a [Fluent2SearchBox].
+///
+/// ```dart
+/// Fluent2SearchSuggestion('Bluetooth', icon: const Fluent2Icon(Fluent2Icons.settings), secondary: 'Devices', onSelected: () => Navigator.of(context).pushNamed('/bluetooth'))
+/// ```
+@immutable
+class Fluent2SearchSuggestion {
+  /// A suggestion with [label].
+  const Fluent2SearchSuggestion(
+    this.label, {
+    this.labelWidget,
+    this.icon,
+    this.secondary,
+    this.onSelected,
+  });
+
+  /// The label, which the field shows once it is selected.
+  final String label;
+
+  /// Shown instead of [label], which still names it for a screen reader.
+  final Widget? labelWidget;
+
+  /// An icon before [label].
+  final Widget? icon;
+
+  /// A second, grey text at the end.
+  final String? secondary;
+
+  /// Called when it is selected; null calls [Fluent2SearchBox.onSubmitted] with [label].
+  final VoidCallback? onSelected;
+}
+
 /// A search field with a search icon and a button to clear it. With neither [onChanged] nor a [controller] it is
 /// disabled.
+///
+/// Set [suggestions] to show a list under it while the user types. Enter searches for the text, or selects the suggestion
+/// that an arrow key has gone to.
 ///
 /// ```dart
 /// Fluent2SearchBox(hintText: 'Search files', value: query, onChanged: (v) => setState(() => query = v))
@@ -670,6 +710,8 @@ class Fluent2SearchBox extends StatefulWidget {
     this.onChanged,
     this.onSubmitted,
     this.onClear,
+    this.suggestions,
+    this.debounceDuration,
     this.controller,
     this.focusNode,
     this.hintText,
@@ -701,6 +743,29 @@ class Fluent2SearchBox extends StatefulWidget {
 
   /// Called when the clear button is pressed, after [onChanged] with an empty text.
   final VoidCallback? onClear;
+
+  /// Finds the suggestions for the text: at once, or on a server. The list shows "Loading" while it runs, and "Try again"
+  /// when it fails.
+  ///
+  /// It is called with an empty text when the field gets the focus, for example to show what was searched for last. Return
+  /// an empty list to show none.
+  ///
+  /// ```dart
+  /// Fluent2SearchBox(
+  ///   onChanged: (text) {},
+  ///   onSubmitted: search,
+  ///   suggestions: (text) => [
+  ///     for (final name in names)
+  ///       if (text.isNotEmpty && name.toLowerCase().contains(text.toLowerCase()))
+  ///         Fluent2SearchSuggestion(name),
+  ///   ],
+  /// )
+  /// ```
+  final FutureOr<Iterable<Fluent2SearchSuggestion>> Function(String text)?
+  suggestions;
+
+  /// How long to wait after the last key before [suggestions] is called; null calls it on every change.
+  final Duration? debounceDuration;
 
   /// {@macro fluent2.textController}
   final TextEditingController? controller;
@@ -747,6 +812,18 @@ class Fluent2SearchBox extends StatefulWidget {
         ),
       )
       ..add(ObjectFlagProperty<VoidCallback?>.has('onClear', onClear))
+      ..add(
+        ObjectFlagProperty<
+          FutureOr<Iterable<Fluent2SearchSuggestion>> Function(String text)?
+        >.has('suggestions', suggestions),
+      )
+      ..add(
+        DiagnosticsProperty<Duration>(
+          'debounceDuration',
+          debounceDuration,
+          defaultValue: null,
+        ),
+      )
       ..add(
         DiagnosticsProperty<TextEditingController>(
           'controller',
@@ -800,94 +877,171 @@ class _Fluent2SearchBoxState extends State<Fluent2SearchBox>
     fieldFocus.requestFocus();
   }
 
+  void _select(Fluent2SearchSuggestion suggestion) {
+    widget.onChanged?.call(suggestion.label);
+    final onSelected = suggestion.onSelected;
+    onSelected == null
+        ? widget.onSubmitted?.call(suggestion.label)
+        : onSelected();
+    _hideKeyboard();
+  }
+
+  void _submit(String text) {
+    widget.onSubmitted?.call(text);
+    _hideKeyboard();
+  }
+
+  // The keyboard of a phone covers what was found.
+  void _hideKeyboard() {
+    switch (RawPlatformScope.of(context)) {
+      case TargetPlatform.android || TargetPlatform.iOS:
+        fieldFocus.unfocus();
+      case _:
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final suggestions = widget.suggestions;
+    return RawEscapeClears(
+      onClear: _clear,
+      child: suggestions == null
+          ? _box(context)
+          : RawCombobox<Fluent2SearchSuggestion>(
+              search: suggestions,
+              debounceDuration: widget.debounceDuration,
+              displayStringForOption: (suggestion) => suggestion.label,
+              onSelected: _select,
+              onSubmitted: _submit,
+              controller: fieldController,
+              focusNode: fieldFocus,
+              semanticLabel: widget.semanticLabel ?? _hint(context),
+              loadingBuilder: fluent2SearchLoading,
+              errorBuilder: fluent2SearchFailed,
+              emptyBuilder: fluent2NoMatches,
+              surfaceBuilder: fluent2OptionsSurface,
+              optionBuilder: (context, suggestion, states) => fluent2OptionRow(
+                context,
+                states,
+                label: suggestion.label,
+                labelWidget: suggestion.labelWidget,
+                icon: suggestion.icon,
+                secondary: suggestion.secondary,
+                columns: _columns(context),
+              ),
+              fieldBuilder: _box,
+            ),
+    );
+  }
+
+  String _hint(BuildContext context) =>
+      widget.hintText ??
+      fluent2PlainText(widget.hint) ??
+      RawWidgetsLocalizations.of(context).searchFieldLabel;
+
+  // The suggestions' icons stand under the magnifier and their labels under the
+  // text. The list has a padding of its own.
+  ({double icon, double label}) _columns(BuildContext context) {
+    final t = context.fluent2Theme;
+    final m = _metrics(t);
+    final icon = math.max(_side(t, m) - t.spacing.xs, t.spacing.xxs);
+    return (icon: icon, label: icon + math.max(m.glyph, 20) + _gap(t, m));
+  }
+
+  Fluent2FieldMetrics _metrics(Fluent2ThemeData t) => Fluent2FieldMetrics.of(
+    widget.size,
+    t,
+    fluent2BoxAppearance(t, widget.appearance),
+  );
+
+  // The space at both sides: 6, 8 and 10 in Fluent's SearchBox.
+  double _side(Fluent2ThemeData t, Fluent2FieldMetrics m) =>
+      switch (widget.size) {
+        _ when fluent2OnMobile(t) => m.combined,
+        Fluent2InputSize.small => t.spacing.sNudge,
+        Fluent2InputSize.medium => t.spacing.s,
+        Fluent2InputSize.large => t.spacing.mNudge,
+      };
+
+  // The space between the magnifier and the text.
+  double _gap(Fluent2ThemeData t, Fluent2FieldMetrics m) =>
+      fluent2OnMobile(t) ? m.gap : t.spacing.sNudge;
+
+  // The field, with its [list] when it has suggestions.
+  Widget _box(BuildContext context, [RawComboboxField? list]) {
     final t = context.fluent2Theme;
     final enabled = widget.onChanged != null || widget.controller != null;
     final appearance = fluent2BoxAppearance(t, widget.appearance);
-    final m = Fluent2FieldMetrics.of(widget.size, t, appearance);
+    final m = _metrics(t);
     final look = Fluent2StyleOf([widget.style, t.textFieldTheme], const {});
     final glyphSize = look.iconSize ?? m.glyph;
-    // SearchBox: the root 6, 8, 10 at the sides; the words 6 after the
-    // glyph; the dismiss 12 after the words.
-    final phone = fluent2OnMobile(t);
-    final side = switch (widget.size) {
-      _ when phone => m.combined,
-      Fluent2InputSize.small => t.spacing.sNudge,
-      Fluent2InputSize.medium => t.spacing.s,
-      Fluent2InputSize.large => t.spacing.mNudge,
-    };
+    final side = _side(t, m);
     final slot = enabled
         ? t.colors.neutralForeground3
         : t.colors.neutralForegroundDisabled;
     final filled = fieldController.text.isNotEmpty;
-    final hint =
-        widget.hintText ??
-        fluent2PlainText(widget.hint) ??
-        RawWidgetsLocalizations.of(context).searchFieldLabel;
-    final frame = RawEscapeClears(
-      onClear: _clear,
-      child: Fluent2FieldFrame(
-        appearance: appearance,
-        style: widget.style,
-        focused: fieldFocus.hasFocus,
-        enabled: enabled,
-        // In a field in error its stroke turns red, as a text field's does.
-        invalid: Fluent2FieldScope.maybeOf(context)?.invalid ?? false,
-        textNode: true,
-        minHeight: m.height,
-        padding: EdgeInsets.symmetric(horizontal: side),
-        child: Row(
-          children: [
-            Icon(Fluent2Icons.search, size: glyphSize, color: slot),
-            Expanded(
-              child: Padding(
-                padding: EdgeInsetsDirectional.only(
-                  start: phone ? m.gap : t.spacing.sNudge,
-                  end: filled ? 0 : side,
-                ),
-                child: _Editor(
-                  invalid: Fluent2FieldScope.maybeOf(context)?.invalid ?? false,
-                  appearance: appearance,
-                  controller: fieldController,
-                  focusNode: fieldFocus,
-                  style: Fluent2FieldMetrics.typeOf(
-                    t,
-                    widget.size,
-                  ).merge(look.textStyle),
-                  enabled: enabled,
-                  label: widget.semanticLabel ?? hint,
-                  placeholder: hint,
-                  placeholderWidget: widget.hint,
-                  onChanged: widget.onChanged,
-                  onSubmitted: widget.onSubmitted,
-                  textInputAction: TextInputAction.search,
-                  autofocus: widget.autofocus,
-                ),
+    final hint = _hint(context);
+    final frame = Fluent2FieldFrame(
+      appearance: appearance,
+      style: widget.style,
+      focused: fieldFocus.hasFocus,
+      enabled: enabled,
+      // In a field in error its stroke turns red, as a text field's does.
+      invalid: Fluent2FieldScope.maybeOf(context)?.invalid ?? false,
+      textNode: true,
+      minHeight: m.height,
+      padding: EdgeInsets.symmetric(horizontal: side),
+      child: Row(
+        children: [
+          Icon(Fluent2Icons.search, size: glyphSize, color: slot),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: _gap(t, m),
+                end: filled ? 0 : side,
+              ),
+              child: _Editor(
+                invalid: Fluent2FieldScope.maybeOf(context)?.invalid ?? false,
+                appearance: appearance,
+                controller: fieldController,
+                focusNode: fieldFocus,
+                style: Fluent2FieldMetrics.typeOf(
+                  t,
+                  widget.size,
+                ).merge(look.textStyle),
+                enabled: enabled,
+                label: widget.semanticLabel ?? hint,
+                placeholder: hint,
+                placeholderWidget: widget.hint,
+                onChanged: widget.onChanged,
+                onSubmitted: list == null ? widget.onSubmitted : null,
+                onEditingComplete: list?.submit,
+                textInputAction: TextInputAction.search,
+                autofocus: widget.autofocus,
               ),
             ),
-            if (filled)
-              Padding(
-                padding: EdgeInsetsDirectional.only(start: t.spacing.m),
-                child: Fluent2Pressable(
-                  onPressed: enabled ? _clear : null,
-                  semanticLabel: RawWidgetsLocalizations.of(context)
-                      .clearButtonTooltip,
-                  radius: t.radiusSmall,
-                  builder: (context, states) => Icon(
-                    Fluent2Icons.dismiss,
-                    size: glyphSize,
-                    color: states.press.pick(
-                      t.colors.neutralForeground3,
-                      t.colors.neutralForeground3Hover,
-                      t.colors.neutralForeground3Pressed,
-                      t.colors.neutralForegroundDisabled,
-                    ),
+          ),
+          if (filled)
+            Padding(
+              padding: EdgeInsetsDirectional.only(start: t.spacing.m),
+              child: Fluent2Pressable(
+                onPressed: enabled ? _clear : null,
+                semanticLabel: RawWidgetsLocalizations.of(context)
+                    .clearButtonTooltip,
+                radius: t.radiusSmall,
+                builder: (context, states) => Icon(
+                  Fluent2Icons.dismiss,
+                  size: glyphSize,
+                  color: states.press.pick(
+                    t.colors.neutralForeground3,
+                    t.colors.neutralForeground3Hover,
+                    t.colors.neutralForeground3Pressed,
+                    t.colors.neutralForegroundDisabled,
                   ),
                 ),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
     // Under a Fluent2FormField the frame leaves its node to the field; with

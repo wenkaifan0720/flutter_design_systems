@@ -3,7 +3,13 @@
   "group": "Inputs",
   "title": "Search field",
   "examples": {
-    "find-title": "Find a title"
+    "find-title": "Find a title",
+    "suggest-settings": "Suggest while people type"
+  },
+  "examplesIn": {
+    "suggest-settings": [
+      "fluent2"
+    ]
   },
   "phonePreviewHeight": 640
 }

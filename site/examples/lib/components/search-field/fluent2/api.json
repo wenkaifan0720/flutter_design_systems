@@ -2,6 +2,8 @@
   "widget": "Fluent2SearchBox",
   "parameters": [
     "hintText",
-    "onChanged"
+    "onChanged",
+    "onSubmitted",
+    "suggestions"
   ]
 }

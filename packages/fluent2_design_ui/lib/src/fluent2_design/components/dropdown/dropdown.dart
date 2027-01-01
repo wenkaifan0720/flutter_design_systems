@@ -539,7 +539,8 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
 
 /// A text field that filters its list of options while the user types. Only an
 /// option can be chosen: other text is replaced by the chosen label when the
-/// field loses the focus.
+/// field loses the focus. With [onCreate] the user can also enter a value that
+/// isn't in the list, such as a font size.
 ///
 /// Set [search] to find the options elsewhere, such as on a server.
 ///
@@ -552,6 +553,7 @@ class Fluent2Combobox<T> extends StatefulWidget {
     required this.options,
     required this.value,
     required this.onChanged,
+    this.onCreate,
     this.semanticLabel,
     this.hintText,
     this.hint,
@@ -582,6 +584,15 @@ class Fluent2Combobox<T> extends StatefulWidget {
   /// Called with the value of the chosen option; null disables it.
   final ValueChanged<T>? onChanged;
 
+  /// Makes a value of a text that is no option, or returns null to refuse it:
+  /// `onCreate: double.tryParse`. Null allows only the [options].
+  ///
+  /// It is called when the user presses Enter or leaves the field, and
+  /// [onChanged] gets the value. Enter takes what was typed, unless an arrow key
+  /// has gone to an option. A field that opens with such a value needs an option
+  /// for it, which has its label.
+  final T? Function(String text)? onCreate;
+
   /// The name for a screen reader; when null, the surrounding form field's
   /// label.
   final String? semanticLabel;
@@ -602,8 +613,8 @@ class Fluent2Combobox<T> extends StatefulWidget {
   /// {@macro fluent2.invalid}
   final bool invalid;
 
-  /// Shown when no option matches; "No matches" in the app's language when
-  /// null.
+  /// Shown when no option matches. When null, it is "No results" in the app's
+  /// language, and with [onCreate] nothing.
   final String? empty;
 
   /// {@macro fluent2.focusNode}
@@ -633,6 +644,9 @@ class Fluent2Combobox<T> extends StatefulWidget {
       ..add(IterableProperty<Fluent2Option<T>>('options', options))
       ..add(DiagnosticsProperty<T>('value', value, defaultValue: null))
       ..add(ObjectFlagProperty<ValueChanged<T>?>.has('onChanged', onChanged))
+      ..add(
+        ObjectFlagProperty<T? Function(String text)?>.has('onCreate', onCreate),
+      )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(fluent2WidgetProperty('hint', hint, defaultValue: null))
@@ -722,6 +736,14 @@ class _Fluent2ComboboxState<T> extends State<Fluent2Combobox<T>> {
     if (mounted) setState(() {});
   }
 
+  // The option of the value the app makes of [text].
+  Fluent2Option<T>? _create(String text) {
+    final value = widget.onCreate?.call(text);
+    if (value == null) return null;
+    return widget.options.where((o) => o.value == value).firstOrNull ??
+        Fluent2Option(value, text);
+  }
+
   void _take(Fluent2Option<T> o) {
     _taken = o;
     if (o.value != widget.value) widget.onChanged?.call(o.value);
@@ -762,6 +784,7 @@ class _Fluent2ComboboxState<T> extends State<Fluent2Combobox<T>> {
         options: widget.options,
         value: _chosen,
         onSelected: _take,
+        onCreate: widget.onCreate == null ? null : _create,
         isOptionEnabled: (o) => o.enabled,
         // Fluent paints the pointer's row (a neutral fill) and the keys' (the
         // focus ring) apart, and neither looks like the chosen option, so each
@@ -776,38 +799,19 @@ class _Fluent2ComboboxState<T> extends State<Fluent2Combobox<T>> {
         controller: _text,
         focusNode: _focus,
         semanticLabel: widget.semanticLabel ?? scope?.label,
-        emptyBuilder: (context) => Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: t.spacing.s,
-            vertical: t.spacing.sNudge,
-          ),
-          child: Text(
-            widget.empty ?? RawWidgetsLocalizations.of(context).noResultsLabel,
-            style: t.body1.c(t.textTertiary),
-          ),
-        ),
-        surfaceBuilder: (context, list) => Padding(
-          // On both sides: the list may open upwards.
-          padding: EdgeInsets.symmetric(vertical: t.spacing.xs),
-          child: Fluent2PopoverSurface(
-            padding: EdgeInsets.all(t.spacing.xs) - fluent2OptionGap(t),
-            child: list,
-          ),
-        ),
-        // The keys' ring shows after a key, as a select's option's does:
-        // a list a press opened marks its chosen option alone.
-        optionBuilder: (context, o, states) => Padding(
-          padding: fluent2OptionGap(t),
-          child: Fluent2OptionSurface(
-            content: o.labelWidget,
-            label: o.label,
-            icon: o.icon,
-            secondary: o.secondary,
-            selected: states.contains(WidgetState.selected),
-            highlighted:
-                states.contains(WidgetState.focused) && Fluent2KeysShown.shown,
-            states: states,
-          ),
+        // A text of the user's own isn't wrong, so nothing is said of it.
+        emptyBuilder: widget.onCreate != null && widget.empty == null
+            ? null
+            : (context) => fluent2NoMatches(context, widget.empty),
+        surfaceBuilder: fluent2OptionsSurface,
+        optionBuilder: (context, o, states) => fluent2OptionRow(
+          context,
+          states,
+          label: o.label,
+          labelWidget: o.labelWidget,
+          icon: o.icon,
+          secondary: o.secondary,
+          selected: states.contains(WidgetState.selected),
         ),
         fieldBuilder: (context, field) => Fluent2FieldFrame(
           appearance: widget.appearance,
