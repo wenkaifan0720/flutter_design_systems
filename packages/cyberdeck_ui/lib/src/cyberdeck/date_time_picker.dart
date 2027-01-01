@@ -1,18 +1,21 @@
-/// [CyberdeckDateTimePicker], a field for a day and a time.
+/// [CyberdeckDateTimePicker], a field for a day and a time, and
+/// [CyberdeckTimeRangePicker], one for a range of times.
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
+import 'choices.dart' show CyberdeckSegment, CyberdeckSegmentedButton;
 import 'cut.dart';
 import 'day_scroll.dart';
 import 'error_cap.dart';
 import 'field_inset.dart';
 import 'label.dart';
 import 'overlays.dart' show CyberdeckPopover;
-import 'pickers.dart' show CyberdeckCalendar;
+import 'pickers.dart' show CyberdeckCalendar, CyberdeckWheelPicker;
 import 'text_field.dart';
 import 'theme.dart';
 
@@ -194,38 +197,13 @@ class CyberdeckDateTimePicker extends StatelessWidget {
         ),
       ),
     );
-    final errorWords = errorText ?? cyberdeckSemanticLabelOf(error);
-    return RawInputDecorator(
-      errorText: errorWords,
-      isError: isError,
+    return _labelled(
+      label: shown,
+      helperText: helperText,
+      errorText: errorText,
+      error: error,
       enabled: enabled,
-      mergeSemantics: false,
-      builder: (context, parts) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (shown != null)
-            // The field says the label; the drawn one is silent.
-            ExcludeSemantics(
-              child: CyberdeckFieldLabel(
-                shown,
-                enabled: enabled,
-                isError: isError,
-              ),
-            ),
-          parts.control,
-          if (isError || helperText != null)
-            // The field says its words; an error without any is read itself.
-            ExcludeSemantics(
-              excluding: error == null || errorWords != null,
-              child: CyberdeckFieldMessage(
-                helperText: helperText,
-                errorText: parts.errorText,
-                error: error,
-              ),
-            ),
-        ],
-      ),
+      isError: isError,
       child: picker,
     );
   }
@@ -240,6 +218,407 @@ class CyberdeckDateTimePicker extends StatelessWidget {
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null));
   }
+}
+
+/// A field to type a start and an end into, such as opening hours, with a button
+/// that opens wheels for both. It shows how long the range is.
+///
+/// An end before the start is on the next day, as of a night shift, and the field
+/// says so.
+///
+/// ```dart
+/// CyberdeckTimeRangePicker(labelText: 'Doors', value: hours, onChanged: (next) => setState(() => hours = next))
+/// ```
+class CyberdeckTimeRangePicker extends StatelessWidget {
+  /// A field with [value].
+  const CyberdeckTimeRangePicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.label,
+    this.helper,
+    this.error,
+    this.minuteInterval = 5,
+    this.alwaysUse24HourFormat,
+  }) : assert(minuteInterval > 0 && 60 % minuteInterval == 0);
+
+  /// The range; null while it isn't complete.
+  final RawTimeRange? value;
+
+  /// Called with the range when both times are complete. Called with null when a
+  /// part is deleted, and when both times are the same: the field then shows that
+  /// as an error. Null disables it.
+  final ValueChanged<RawTimeRange?>? onChanged;
+
+  /// The label above it.
+  final String? labelText;
+
+  /// The help text under it.
+  final String? helperText;
+
+  /// The error text under it.
+  final String? errorText;
+
+  /// A label of your own, instead of [labelText].
+  final Widget? label;
+
+  /// A help text of your own, instead of [helperText].
+  final Widget? helper;
+
+  /// An error of your own, instead of [errorText].
+  final Widget? error;
+
+  /// The step between minutes on the wheels.
+  final int minuteInterval;
+
+  /// Whether times have 24 hours; null follows the device.
+  final bool? alwaysUse24HourFormat;
+
+  @override
+  Widget build(BuildContext context) =>
+      RawTimeRangeDraft(value: value, onChanged: onChanged, builder: _build);
+
+  Widget _build(
+    BuildContext context,
+    RawTimeRange? range,
+    ValueChanged<RawTimeRange?>? change,
+  ) {
+    final theme = CyberdeckTheme.of(context);
+    final c = theme.colors;
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    final enabled = change != null;
+    final isWrong = range != null && range.isEmpty;
+    final errorText =
+        this.errorText ?? (isWrong ? periods.sameTimesLabel : null);
+    final isError =
+        errorText != null ||
+        error != null ||
+        RawInputDecorator.isErrorOf(context);
+    return _labelled(
+      label: label ?? (labelText == null ? null : Text(labelText!)),
+      helperText: helperText,
+      helper: helper,
+      errorText: errorText,
+      error: error,
+      enabled: enabled,
+      isError: isError,
+      child: CyberdeckPopover(
+        // The panel is named for what it is: the field already says its label.
+        semanticLabel: words.timePickerDialHelpText,
+        placement: const RawPopoverPlacement(
+          matchAnchorWidth: false,
+          maxWidth: _panelWidth,
+          fit: RawPopoverFit.whole,
+        ),
+        anchorBuilder: (context, anchor) => RawTimeRangeField(
+          value: range,
+          onChanged: change,
+          alwaysUse24HourFormat: alwaysUse24HourFormat,
+          semanticLabel: labelText ?? cyberdeckSemanticLabelOf(label),
+          frameBuilder: (context, states, times) => _well(
+            context,
+            {...states, if (anchor.isOpen) WidgetState.focused},
+            // On one line, or under one another where that is too long.
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: CyberdeckSpacing.small,
+              children: [
+                times,
+                if (range != null && !isWrong)
+                  // A screen reader hears it with the range.
+                  ExcludeSemantics(
+                    child: Padding(
+                      // Where the figures begin, on a line of its own.
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: _figureRoom,
+                        vertical: CyberdeckSpacing.tight,
+                      ),
+                      child: Text(
+                        [
+                          periods.durationLabel(range.duration),
+                          if (range.endsNextDay) periods.nextDayLabel,
+                        ].join(' · '),
+                        style: theme.textTheme.mono.copyWith(
+                          fontSize: 11,
+                          color: enabled ? c.textMuted : c.textFaint,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            wrong: isError,
+            end: RawOpener(
+              isOpen: anchor.isOpen,
+              child: CyberdeckIconButton(
+                icon: cyberdeckGlyph(context, RawGlyph.clock, size: 16),
+                semanticLabel: words.timePickerDialHelpText,
+                isSelected: anchor.isOpen,
+                onPressed: enabled ? anchor.toggle : null,
+              ),
+            ),
+          ),
+          separatorBuilder: (context) => Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: CyberdeckSpacing.tight,
+            ),
+            child: _literal(context, '–'),
+          ),
+          literalBuilder: _literal,
+          segmentBuilder: _segment,
+        ),
+        overlayBuilder: (context, info) => _TimeRangeWheels(
+          value: range,
+          h24:
+              alwaysUse24HourFormat ??
+              MediaQuery.alwaysUse24HourFormatOf(context),
+          minuteInterval: minuteInterval,
+          onCancel: info.close,
+          onCommit: (next) {
+            info.close();
+            change?.call(next);
+          },
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<RawTimeRange>('value', value, defaultValue: null),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(IntProperty('minuteInterval', minuteInterval, defaultValue: 5));
+  }
+}
+
+// What a time range picker opens: one set of wheels for the start and the end.
+// They change a draft until OK.
+class _TimeRangeWheels extends StatefulWidget {
+  const _TimeRangeWheels({
+    required this.value,
+    required this.h24,
+    required this.minuteInterval,
+    required this.onCancel,
+    required this.onCommit,
+  });
+
+  final RawTimeRange? value;
+  final bool h24;
+  final int minuteInterval;
+  final VoidCallback onCancel;
+  final ValueChanged<RawTimeRange> onCommit;
+
+  @override
+  State<_TimeRangeWheels> createState() => _TimeRangeWheelsState();
+}
+
+class _TimeRangeWheelsState extends State<_TimeRangeWheels> {
+  late RawTimeRange _draft;
+  bool _isEnd = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Without a range the hour that comes.
+    final next = DateTime.now().hour + 1;
+    _draft =
+        widget.value ??
+        RawTimeRange(
+          RawTimeOfDay(hour: next % 24, minute: 0),
+          RawTimeOfDay(hour: (next + 1) % 24, minute: 0),
+        );
+  }
+
+  void _setTime(RawTimeOfDay time) => setState(
+    () => _draft = _isEnd
+        ? RawTimeRange(_draft.start, time)
+        : RawTimeRange(time, _draft.end),
+  );
+
+  Widget _wheel(
+    String name,
+    List<String> rows,
+    int chosen,
+    ValueChanged<int> onChanged,
+  ) => Expanded(
+    child: CyberdeckWheelPicker(
+      semanticLabel: name,
+      items: [for (final row in rows) Text(row)],
+      selectedIndex: chosen,
+      onChanged: onChanged,
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final h24 = widget.h24;
+    final step = widget.minuteInterval;
+    final time = _isEnd ? _draft.end : _draft.start;
+    final words = RawWidgetsLocalizations.of(context);
+    final periods = RawPeriodWords.of(context);
+    String named(String name, RawTimeOfDay time) =>
+        '$name ${words.formatTimeOfDay(time, alwaysUse24HourFormat: widget.h24)}';
+    String digits(int value) =>
+        '${value < 10 ? words.formatDecimal(0) : ''}'
+        '${words.formatDecimal(value)}';
+    final commit = _draft.isEmpty ? null : () => widget.onCommit(_draft);
+    return CallbackShortcuts(
+      bindings: {
+        if (commit != null) ...{
+          // Not as it repeats: Enter may still be down from opening the wheels.
+          const SingleActivator(
+            LogicalKeyboardKey.enter,
+            includeRepeats: false,
+          ): commit,
+          const SingleActivator(
+            LogicalKeyboardKey.numpadEnter,
+            includeRepeats: false,
+          ): commit,
+        },
+      },
+      child: CyberdeckDayScroll(
+        padding: EdgeInsets.zero,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: CyberdeckSpacing.regular,
+          children: [
+            CyberdeckSegmentedButton<bool>(
+              segments: [
+                CyberdeckSegment(
+                  value: false,
+                  label: Text(named(periods.startTimeLabel, _draft.start)),
+                ),
+                CyberdeckSegment(
+                  value: true,
+                  label: Text(named(periods.endTimeLabel, _draft.end)),
+                ),
+              ],
+              value: _isEnd,
+              onChanged: (isEnd) => setState(() => _isEnd = isEnd),
+            ),
+            // A clock reads its hours and then its minutes in every language.
+            Row(
+              key: ValueKey(_isEnd),
+              textDirection: TextDirection.ltr,
+              spacing: CyberdeckSpacing.small,
+              children: [
+                _wheel(
+                  words.timePickerHourLabel,
+                  [
+                    for (var i = 0; i < (h24 ? 24 : 12); i++)
+                      h24 ? digits(i) : words.formatDecimal(i == 0 ? 12 : i),
+                  ],
+                  h24 ? time.hour : time.hour % 12,
+                  (hour) => _setTime(
+                    RawTimeOfDay(
+                      hour: h24 ? hour : hour + (time.isPm ? 12 : 0),
+                      minute: time.minute,
+                    ),
+                  ),
+                ),
+                _wheel(
+                  words.timePickerMinuteLabel,
+                  [for (var i = 0; i < 60; i += step) digits(i)],
+                  time.minute ~/ step,
+                  (index) => _setTime(
+                    RawTimeOfDay(hour: time.hour, minute: index * step),
+                  ),
+                ),
+                if (!h24)
+                  _wheel(
+                    words.timeFieldDayPeriodLabel,
+                    [
+                      words.anteMeridiemAbbreviation,
+                      words.postMeridiemAbbreviation,
+                    ],
+                    time.isPm ? 1 : 0,
+                    (index) => _setTime(
+                      RawTimeOfDay(
+                        hour: time.hour % 12 + index * 12,
+                        minute: time.minute,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: CyberdeckSpacing.small,
+              runSpacing: CyberdeckSpacing.small,
+              children: [
+                CyberdeckButton(
+                  onPressed: widget.onCancel,
+                  child: Text(words.cancelButtonLabel),
+                ),
+                CyberdeckButton.primary(
+                  onPressed: commit,
+                  child: Text(words.okButtonLabel),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// A field with its label over it and its help or its error under it.
+Widget _labelled({
+  required Widget? label,
+  required String? helperText,
+  Widget? helper,
+  required String? errorText,
+  required Widget? error,
+  required bool enabled,
+  required bool isError,
+  required Widget child,
+}) {
+  final errorWords = errorText ?? cyberdeckSemanticLabelOf(error);
+  return RawInputDecorator(
+    errorText: errorWords,
+    isError: isError,
+    enabled: enabled,
+    mergeSemantics: false,
+    builder: (context, parts) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (label != null)
+          // The field says the label; the drawn one is silent.
+          ExcludeSemantics(
+            child: CyberdeckFieldLabel(
+              label,
+              enabled: enabled,
+              isError: isError,
+            ),
+          ),
+        parts.control,
+        if (isError || helperText != null || helper != null)
+          // The field says its words; an error without any is read itself.
+          ExcludeSemantics(
+            excluding: error == null || errorWords != null,
+            child: CyberdeckFieldMessage(
+              helperText: helperText,
+              helper: helper,
+              errorText: parts.errorText,
+              error: error,
+            ),
+          ),
+      ],
+    ),
+    child: child,
+  );
 }
 
 // The panel's month as wide as the date picker's, with the panel's padding

@@ -19,6 +19,12 @@ void main() => testErrorHeard(
       onChanged: (_) {},
       errorText: error,
     ),
+    'a time range picker': (error) => CyberdeckTimeRangePicker(
+      value: null,
+      onChanged: (_) {},
+      labelText: 'City',
+      errorText: error,
+    ),
     'a date and time picker': (error) => CyberdeckDateTimePicker(
       value: null,
       onChanged: (_) {},

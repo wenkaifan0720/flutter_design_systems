@@ -171,6 +171,11 @@ class _DateTime extends StatefulWidget {
 
 class _DateTimeState extends State<_DateTime> {
   DateTime? _when = DateTime(2026, 11, 26, 9, 30);
+  DateTime? _month = DateTime(2026, 10);
+  RawTimeRange? _watch = const RawTimeRange(
+    RawTimeOfDay(hour: 22, minute: 0),
+    RawTimeOfDay(hour: 6, minute: 0),
+  );
 
   @override
   Widget build(BuildContext context) => KitSection(
@@ -188,6 +193,26 @@ class _DateTimeState extends State<_DateTime> {
           lastDate: DateTime(2027, 12, 31),
           currentDate: DateTime(2026, 11, 19),
           onChanged: (when) => setState(() => _when = when),
+        ),
+      ),
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 400),
+        child: CyberdeckDatePicker(
+          labelText: 'Log of',
+          unit: RawCalendarUnit.month,
+          value: _month,
+          firstDate: DateTime(2024),
+          lastDate: DateTime(2027, 12, 31),
+          currentDate: DateTime(2026, 11, 19),
+          onChanged: (month) => setState(() => _month = month),
+        ),
+      ),
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 400),
+        child: CyberdeckTimeRangePicker(
+          labelText: 'On watch',
+          value: _watch,
+          onChanged: (watch) => setState(() => _watch = watch),
         ),
       ),
     ],
