@@ -2,13 +2,6 @@
 
 ### Added
 
-- `RawCalendarDayDetails.isChosen` and `inBand` say how to draw a day of a range, or of a whole week. `isRowStart` and
-  `isRowEnd` say where its row begins and ends, for a band with round ends.
-- `RawCalendarController.isSelected` tells whether a date is in what is selected, such as in the week or the month.
-- `RawTimeRangeDraft` keeps a range of times while the user is choosing it: with the same time twice the app gets null, and
-  both times stay to be seen.
-- `RawTimeRangeField.timeBuilder` builds what is round each of the two times, such as a line below the one that people
-  type in.
 - `RawCalendarDatePicker.periodColumns` is how many months or years stand in a row, such as four.
 - `RawPeriodWords.dateLabel` is the text of a field for a day or for a whole week, month, quarter or year, and `rangeLabel`
   that of a range of them, such as "October – November 2026".
@@ -19,17 +12,24 @@
 - **Check boxes that select rows in a `RawDataGrid`**: give it a `RawDataGridColumn.selection()`. The one in the heading selects all
   (`RawDataGridHeading.selection`, `onSelectAll`), Shift selects a range, and Space turns all the selected cells over. The column stays at the
   start, and is neither copied nor pasted over. `selectedKeys` of the controller also has the rows of a server that aren't loaded any more.
+- `RawContentsTitle` has "On this page" and the name of the section in one line, for the button of a `RawContentsMenu`.
+- `RawCalendarDayDetails.isChosen` and `inBand` say how to draw a day of a range, or of a whole week. `isRowStart` and
+  `isRowEnd` say where its row begins and ends, for a band with round ends.
+- `RawCalendarController.isSelected` tells whether a date is in what is selected, such as in the week or the month.
+- `RawTimeRangeDraft` keeps a range of times while the user is choosing it: with the same time twice the app gets null, and
+  both times stay to be seen.
+- `RawTimeRangeField.timeBuilder` builds what is round each of the two times, such as a line below the one that people
+  type in.
 
 ### Changed
 
 - What a pinned cell of a `RawDataGrid` draws beside itself, such as a shadow, lies over the columns that scroll away under it.
-- In a `RawDataGrid` too narrow for its pinned columns those at both ends scroll along, and not only those at the start.
+- The button and the list of a `RawContentsMenu` begin where the text of the page begins, also when a scaffold leaves the space beside the page.
 
 ### Fixed
 
 - While a mouse drags something, the widgets under it no longer light up, open tooltips or change the cursor. A wheel still scrolls them.
 - `selectedRows` of a table with very many rows comes at once. With 100,000 selected and some filtered out it took seconds.
-- `edgeBuilder` of a `RawDataGrid` draws the edge of a column pinned at the end at its own side.
 
 ## 3.28.0
 

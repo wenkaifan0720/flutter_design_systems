@@ -1179,9 +1179,14 @@ class SpectrumTheme extends StatelessWidget {
       data: data,
       child: SpectrumDefaults(data: data, child: child),
     );
-    return RawTapTargets.maybeOf(context) == null
-        ? RawTapTargetScope(targets: tapTargets, child: themed)
-        : themed;
+    final targets = RawTapTargets.maybeOf(context) ?? tapTargets;
+    return RawTapTargetScope(
+      // What is made for a finger is as large to press with a mouse.
+      targets: this.data.device == SpectrumDevice.mobile
+          ? targets.copyWith(pointer: targets.touch)
+          : targets,
+      child: themed,
+    );
   }
 
   @override

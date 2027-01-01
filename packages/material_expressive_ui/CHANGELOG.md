@@ -2,6 +2,8 @@
 
 ### Added
 
+- `ExpressiveContents` lists the headings of a long page beside it, marks the one that is read and goes to any of them. On a phone a button above
+  the page opens the list.
 - `ExpressiveDockedDatePicker`, `ExpressiveDatePicker`, `ExpressiveDateRangePicker`, their dialogs and `ExpressiveCalendar` take
   whole weeks, months, quarters or years with `unit`, such as the month of an invoice or the week of a timesheet.
   `showWeekNumbers` of the first and the last shows the number of each week.

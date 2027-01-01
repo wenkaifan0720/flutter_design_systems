@@ -53,6 +53,7 @@ export 'material_expressive/components/chips.dart';
 export 'material_expressive/components/choice.dart';
 export 'material_expressive/components/color_picker.dart';
 export 'material_expressive/components/content.dart';
+export 'material_expressive/components/contents.dart';
 export 'material_expressive/components/data_table.dart';
 export 'material_expressive/components/display.dart';
 export 'material_expressive/components/fab.dart';

@@ -367,6 +367,22 @@ final Map<String, Widget Function()> everyPart = {
       ),
     ],
   ),
+  'contents': () => SizedBox(
+    height: 300,
+    child: SpectrumContents(
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final title in const ['Account', 'Display', 'Billing']) ...[
+              SpectrumSectionHeader(title: Text(title)),
+              const SizedBox(height: 300),
+            ],
+          ],
+        ),
+      ),
+    ),
+  ),
   'breadcrumbs': () => const SpectrumBreadcrumbs(
     crumbs: [
       SpectrumCrumb(label: 'Projects', onPressed: none),

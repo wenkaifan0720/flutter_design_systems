@@ -19,7 +19,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawDateField, RawDateTimeField, RawTimeField;
+    show RawDateField, RawDateTimeField, RawTimeField, RawTimeRangeField;
 
 import 'checks.dart';
 
@@ -52,7 +52,7 @@ class DesignCheckGuideline extends AccessibilityGuideline {
 }
 
 /// Flutter's [MinimumTapTargetGuideline], for a screen with a [RawDateField], a
-/// [RawTimeField] or a [RawDateTimeField] too.
+/// [RawTimeField], a [RawDateTimeField] or a [RawTimeRangeField] too.
 ///
 /// In such a field, a day or an hour is narrower than [size], but the whole
 /// field is one tap target. So the field must have the [size], and the day or
@@ -85,8 +85,9 @@ class DesignTapTargetGuideline extends MinimumTapTargetGuideline {
       skipOffstage: false,
     )) {
       if (!_isTyped(element.widget)) continue;
-      // A day and a time in one frame are one field.
-      if (element.findAncestorWidgetOfExactType<RawDateTimeField>() != null) {
+      // A day and a time in one frame are one field, and so are two times.
+      if (element.findAncestorWidgetOfExactType<RawDateTimeField>() != null ||
+          element.findAncestorWidgetOfExactType<RawTimeRangeField>() != null) {
         continue;
       }
       final box = element.renderObject;
@@ -124,7 +125,8 @@ class DesignTapTargetGuideline extends MinimumTapTargetGuideline {
 bool _isTyped(Widget widget) =>
     widget is RawDateField ||
     widget is RawTimeField ||
-    widget is RawDateTimeField;
+    widget is RawDateTimeField ||
+    widget is RawTimeRangeField;
 
 // [of], with [parts] left out.
 class _Others extends MinimumTapTargetGuideline {

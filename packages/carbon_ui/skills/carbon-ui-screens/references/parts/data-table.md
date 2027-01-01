@@ -6,6 +6,7 @@ A data table is a table whose rows people can sort.
 
 **Use instead:**
 
+- [`CarbonDataGrid`](data-grid.md) for thousands of rows, or for cells to copy into a spreadsheet.
 - [`CarbonTable`](table.md) for figures people only read.
 - [`CarbonListTile`](list-row.md) for items people open one by one.
 

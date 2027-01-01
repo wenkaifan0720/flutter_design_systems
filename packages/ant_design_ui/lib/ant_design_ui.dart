@@ -43,6 +43,7 @@ export 'src/page_route.dart';
 export 'src/parts/action_bar.dart';
 export 'src/parts/action_sheet.dart';
 export 'src/parts/alert.dart';
+export 'src/parts/anchor.dart';
 export 'src/parts/animated_rows.dart';
 export 'src/parts/arriving_text.dart';
 export 'src/parts/auto_complete.dart';

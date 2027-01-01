@@ -27,6 +27,7 @@ Widget kitNavigationDemo(Brightness brightness) => kitScreen(
     kitSection('Pages of results', children: [kitSpecimenPagination()]),
     kitSection('Steps', children: [kitSpecimenStepProgress()]),
     kitSection('Page dots', children: [kitSpecimenPageDots()]),
+    kitSection('Contents of a page', children: [kitSpecimenContents()]),
   ],
 );
 
@@ -192,3 +193,47 @@ Widget kitSpecimenPageDots() {
     ),
   );
 }
+
+const _rules = [
+  (
+    'Opening hours',
+    'From nine to seven, and on Saturdays to one. The box by the door takes '
+        'books at night too.',
+  ),
+  (
+    'Loans',
+    'Eight books for four weeks. A film or a game is yours for one. You can '
+        'keep a book for longer as long as nobody waits for it.',
+  ),
+  (
+    'Late books',
+    'We write two days before a book is due. After that it is ten cents a day, '
+        'and never more than the price of the book.',
+  ),
+  (
+    'Rooms',
+    'The two rooms under the roof are free for groups of up to eight. Ask at '
+        'the desk, or book one from your account.',
+  ),
+];
+
+/// The house rules of a library with their contents.
+Widget kitSpecimenContents() => SizedBox(
+  height: 300,
+  child: Fluent2Contents(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          for (final (title, text) in _rules) ...[
+            Fluent2SectionHeader(Text(title)),
+            Text(text),
+            const SizedBox(height: 40),
+          ],
+        ],
+      ),
+    ),
+  ),
+);

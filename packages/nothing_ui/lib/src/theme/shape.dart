@@ -2,6 +2,7 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// The corners of Nothing OS's components.
 ///
@@ -110,7 +111,51 @@ class NothingCorners with Diagnosticable {
   }
 }
 
-/// How large components and their text are.
+/// The device that the components are made for. It sets their [density] and the
+/// least size that can be pressed, and nothing else.
+///
+/// ## Example
+///
+/// Each device shows its own:
+///
+/// ```dart
+/// class FilmsApp extends StatelessWidget {
+///   const FilmsApp({super.key});
+///
+///   @override
+///   Widget build(BuildContext context) => NothingApp(
+///     device: NothingDevice.adaptive(context),
+///     home: const Text('Films'),
+///   );
+/// }
+/// ```
+///
+/// {@category Theme}
+enum NothingDevice {
+  /// A computer: fields 44 high, rows 42.
+  desktop(NothingDensity.compact),
+
+  /// A phone or a tablet: fields and rows 56 high. On a computer that is used with
+  /// a finger, such as a till, a mouse gets the same room.
+  mobile(NothingDensity.standard);
+
+  const NothingDevice(this.density);
+
+  /// How large the components are.
+  final NothingDensity density;
+
+  /// The one for the device at [context]: [mobile] on a phone and a tablet, also
+  /// in their browsers, and [desktop] on a computer, however small the window
+  /// is.
+  ///
+  /// [context] is rebuilt when the answer changes.
+  static NothingDevice adaptive(BuildContext context) =>
+      RawInput.forPlatform(RawPlatformScope.of(context)) == RawInput.pointer
+      ? desktop
+      : mobile;
+}
+
+/// How large components and their text are. [NothingDevice] sets it.
 ///
 /// {@category Theme}
 enum NothingDensity {
@@ -120,13 +165,8 @@ enum NothingDensity {
   /// The sizes for a desktop, with rows 44 high.
   compact;
 
-  /// The density if a theme has none: [compact] on a desktop with a window at
-  /// least 900 wide, [standard] elsewhere.
-  static NothingDensity of(
-    BuildContext context,
-  ) => switch (defaultTargetPlatform) {
-    TargetPlatform.macOS || TargetPlatform.windows || TargetPlatform.linux =>
-      (MediaQuery.maybeSizeOf(context)?.width ?? 0) >= 900 ? compact : standard,
-    _ => standard,
-  };
+  /// The density if a theme has none and no device: [compact] on a computer,
+  /// [standard] on a phone and a tablet.
+  static NothingDensity of(BuildContext context) =>
+      NothingDevice.adaptive(context).density;
 }

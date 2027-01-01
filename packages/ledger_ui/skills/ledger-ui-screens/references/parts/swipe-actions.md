@@ -7,7 +7,7 @@ Swipe actions are commands that appear when a row is pulled aside.
 **Use instead:**
 
 - [`LedgerActionSheet.show`](action-sheet.md) for more commands, or longer names.
-- [`LedgerMenu`](menu.md) for commands behind a button people can see.
+- [`LedgerMenuAnchor`](menu.md) for commands behind a button people can see.
 
 ## How it is made
 

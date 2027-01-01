@@ -13,6 +13,7 @@ import 'package:ui_core_test/arrows_heard.dart';
 import 'package:ui_core_test/avatar_group.dart';
 import 'package:ui_core_test/click_focus.dart';
 import 'package:ui_core_test/closing.dart';
+import 'package:ui_core_test/contents.dart';
 import 'package:ui_core_test/data_grid.dart';
 import 'package:ui_core_test/drawn.dart';
 import 'package:ui_core_test/enter_in_field.dart';
@@ -933,6 +934,30 @@ void _statusBarTap() {
   );
 }
 
+/// A page with the list of its headings.
+class PlannerContents extends StatelessWidget {
+  /// A list.
+  const PlannerContents({super.key, required this.child});
+
+  /// The page.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+/// A title of a part of a page.
+class PlannerSectionTitle extends StatelessWidget {
+  /// A title.
+  const PlannerSectionTitle(this.title, {super.key});
+
+  /// What it says.
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Text(title);
+}
+
 /// A page over the app's tab bar.
 class PlannerShell extends StatelessWidget {
   /// A shell.
@@ -1248,6 +1273,16 @@ void _selectKeys() {
     app: (home) => PlannerApp(home: home),
     select: (options, value, onChanged) =>
         PlannerSelect(options: options, value: value, onChanged: onChanged),
+  );
+}
+
+/// The contents library's example.
+void _contents() {
+  testContents(
+    app: (home) => PlannerApp(home: home),
+    contents: (page) => PlannerContents(child: page),
+    heading: PlannerSectionTitle.new,
+    pagePadding: 16,
   );
 }
 
@@ -2581,6 +2616,7 @@ void main() {
     expect(_selectBesideCombobox, isNotNull);
     expect(_selectKeys, isNotNull);
     expect(_closing, isNotNull);
+    expect(_contents, isNotNull);
     expect(_clickFocus, isNotNull);
     expect(_enterInField, isNotNull);
     expect(_escape, isNotNull);

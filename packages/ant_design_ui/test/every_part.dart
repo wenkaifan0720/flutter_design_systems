@@ -434,6 +434,22 @@ final Map<String, Widget Function()> everyPart = {
     subtitle: Text('Everyone with the link can watch it.'),
     actions: [AntButton(onPressed: none, child: Text('Open it'))],
   ),
+  'anchor': () => SizedBox(
+    height: 300,
+    child: AntAnchor(
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final title in const ['Account', 'Display', 'Billing']) ...[
+              RawContentsHeading(label: title, child: Text(title)),
+              const SizedBox(height: 300),
+            ],
+          ],
+        ),
+      ),
+    ),
+  ),
   'breadcrumb': () => const AntBreadcrumb(
     items: [
       AntBreadcrumbItem(label: 'Projects', onPressed: none),

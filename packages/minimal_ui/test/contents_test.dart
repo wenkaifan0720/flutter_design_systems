@@ -9,6 +9,7 @@ import 'package:minimal_ui/minimal_ui.dart';
 Widget _rows(double height) => SizedBox(height: height);
 
 final _sections = SingleChildScrollView(
+  padding: const EdgeInsets.symmetric(horizontal: MinimalChromeMetrics.gutter),
   child: Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [

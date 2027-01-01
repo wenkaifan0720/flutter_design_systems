@@ -87,8 +87,7 @@ class MinimalContents extends StatelessWidget {
     minPageWidth: _page,
     maxPageWidth: maxPageWidth,
     sideBuilder: (context, contents) => _Side(contents: contents),
-    topBuilder: (context, contents) =>
-        _Top(contents: contents, maxPageWidth: maxPageWidth),
+    topBuilder: (context, contents) => _Top(contents: contents),
     child: child,
   );
 
@@ -172,65 +171,30 @@ class _Side extends StatelessWidget {
 }
 
 class _Top extends StatelessWidget {
-  const _Top({required this.contents, required this.maxPageWidth});
+  const _Top({required this.contents});
 
   final RawContentsDetails contents;
-  final double maxPageWidth;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      // The button goes from edge to edge, and begins and ends with the page,
-      // as its list does on a phone.
-      final page = math.min(box.maxWidth, maxPageWidth),
-          margin = (box.maxWidth - page) / 2 + MinimalChromeMetrics.gutter,
-          width = box.maxWidth - 2 * margin;
-      return RawPopover(
-        placement: const RawPopoverPlacement(
-          gap: MinimalSpacing.s4,
-          // Its own padding keeps it off the edges.
-          margin: 0,
-          matchAnchorWidth: false,
-        ),
-        semanticLabel: RawWidgetsLocalizations.of(context).contentsLabel,
-        anchorBuilder: (context, anchor) => _button(
-          context,
-          margin,
-          width,
-          anchor.toggle,
-          isOpen: anchor.isOpen,
-        ),
-        overlayBuilder: (context, info) => Padding(
-          padding: EdgeInsets.fromLTRB(margin, 0, margin, MinimalSpacing.s8),
-          child: minimalKitPresence(
-            context,
-            info,
-            MinimalKitPanel(
-              width: box.maxWidth < MinimalLayout.compact
-                  ? width
-                  : math.min(360, width),
-              maxHeight: info.maxSize.height - MinimalSpacing.s8,
-              child: _entries(context, info.close),
-            ),
-          ),
-        ),
-      );
-    },
+  Widget build(BuildContext context) => RawContentsMenu(
+    contents: contents,
+    pagePadding: MinimalChromeMetrics.gutter,
+    gap: MinimalSpacing.s4,
+    buttonBuilder: _button,
+    overlayBuilder: (context, info) => minimalKitPresence(
+      context,
+      info,
+      MinimalKitPanel(child: _entries(context, info.close)),
+    ),
   );
 
-  Widget _button(
-    BuildContext context,
-    double margin,
-    double width,
-    VoidCallback toggle, {
-    required bool isOpen,
-  }) {
+  Widget _button(BuildContext context, RawOverlayAnchor anchor, double margin) {
     final t = context.minimalTheme, motion = MinimalMotion.of(context);
     return DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(border: Border(bottom: t.rule)),
       child: MinimalPressable(
-        onPressed: toggle,
+        onPressed: anchor.toggle,
         radius: 0,
         child: Container(
           constraints: BoxConstraints(
@@ -241,32 +205,19 @@ class _Top extends StatelessWidget {
             vertical: MinimalSpacing.s8,
           ),
           child: Row(
+            spacing: MinimalSpacing.s8,
             children: [
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: width / 3),
-                child: minimalCapLabel(
-                  Text(
-                    RawWidgetsLocalizations.of(context).contentsLabel,
-                    style: t.caption.c(t.mutedForeground),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ),
-              const SizedBox(width: MinimalSpacing.s8),
               Expanded(
                 child: minimalCapLabel(
-                  Text(
-                    contents.current.label,
-                    style: t.caption.medium.c(t.foreground),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  RawContentsTitle(
+                    contents: contents,
+                    style: t.caption.c(t.mutedForeground),
+                    sectionStyle: t.caption.medium.c(t.foreground),
                   ),
                 ),
               ),
-              const SizedBox(width: MinimalSpacing.s8),
               AnimatedRotation(
-                turns: isOpen ? .5 : 0,
+                turns: anchor.isOpen ? .5 : 0,
                 duration: motion.fast,
                 curve: motion.curve,
                 child: MinimalGlyph(

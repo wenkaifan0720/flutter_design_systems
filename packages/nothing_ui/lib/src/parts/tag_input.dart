@@ -9,6 +9,7 @@ import '../icons/icons.dart';
 import '../surface/face.dart';
 import '../surface/surface.dart';
 import '../theme/style.dart';
+import '../theme/shape.dart' show NothingDensity;
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
@@ -163,6 +164,10 @@ class _NothingTagInputState<T extends Object>
     // Under a finger the line that is typed takes a press as high as the field,
     // and the tags keep their distance from the edge by themselves.
     final room = touch ? 1.0 : 6.0;
+    // As in a text field.
+    final side = theme.textTheme.density == NothingDensity.compact
+        ? 14.0
+        : 16.0;
     return nothingField(
       labelText: widget.labelText,
       helperText: widget.helperText,
@@ -236,9 +241,9 @@ class _NothingTagInputState<T extends Object>
             isError: widget.errorText != null,
             onTap: _focus.requestFocus,
             padding: EdgeInsetsDirectional.fromSTEB(
-              tags.isEmpty ? 16 : 10,
+              tags.isEmpty ? side : 10,
               room,
-              16,
+              side,
               room,
             ),
             child: Wrap(

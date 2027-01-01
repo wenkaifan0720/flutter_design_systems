@@ -1666,7 +1666,7 @@ class CarbonThemeData with Diagnosticable {
   /// The style of every [CarbonDisclosure].
   final CarbonStyle? disclosureStyle;
 
-  /// The style of every [CarbonTable].
+  /// The style of every [CarbonTable] and [CarbonDataGrid].
   final CarbonStyle? tableStyle;
 
   /// The style of every [CarbonDataTable].

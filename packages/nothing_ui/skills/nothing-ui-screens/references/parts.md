@@ -6,7 +6,7 @@ Find the part, then read its file: how it is made, what each parameter does and,
 
 All in [page.md](parts/page.md).
 
-- `NothingApp`: The whole app, with light and dark mode and toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 20 more.
+- `NothingApp`: The whole app, with light and dark mode and toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 21 more.
 - `NothingSliverAppBar`: The bar of a page that scrolls, with a large title that moves into it. Needs `title`. Takes `leading`, `actions`, `automaticallyImplyLeading`, `maxWidth`.
 - `NothingSliverPage`: The content below that bar: one column in the middle, at most 1200 wide. Needs `sliver`. Takes `maxWidth`, `padding`.
 - `NothingSliverListGroup`: A group of hundreds of rows in a page that scrolls. Needs `itemCount`, `itemBuilder`. Takes `findChildIndexCallback`.

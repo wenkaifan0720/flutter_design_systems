@@ -146,7 +146,12 @@ void main() {
       );
       for (final (i, size) in AntSize.values.indexed) {
         final button = find.widgetWithText(AntButton, size.name);
-        expect(tester.getSize(button).height, heights[i], reason: size.name);
+        // What is drawn: a finger has more room round a small one.
+        final box = find.descendant(
+          of: button,
+          matching: find.byType(AntSurface),
+        );
+        expect(tester.getSize(box.first).height, heights[i], reason: size.name);
         expect(
           tester
               .renderObject<RenderParagraph>(find.text(size.name))
