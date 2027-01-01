@@ -33,6 +33,8 @@
   presses one up to 15 points off; with a Mac's sizes nothing beside a button does. No layout changes, and a drag from there still scrolls. Something
   of your app's own that takes taps, close to a button, keeps those that land on it. A test that taps just beside a button and expects nothing now
   presses it.
+- **Arabic words are whole in a `GlassTabBar.strip` at large text sizes**, in an app with a font of its own: at twice the size the strip had 41 points
+  for a line of 44. In a `GlassSlideToConfirm` they stand in its middle; they were up to 6 points lower.
 
 ## 1.6.0
 

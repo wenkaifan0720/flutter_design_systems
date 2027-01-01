@@ -29,6 +29,7 @@ import 'glass.dart';
 import 'keyboard_gate.dart';
 import 'keyboard_ride.dart';
 import 'laws.dart';
+import 'line.dart';
 import 'lens.dart' show LensFeel, LensMotion, LensPane, LensPlaces, LensRoom;
 import 'motion.dart';
 import 'presence.dart';
@@ -659,14 +660,16 @@ class GlassTabBar extends StatelessWidget {
                     maintainState: true,
                     maintainAnimation: true,
                     maintainSize: true,
-                    child: Text(
-                      tab.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: name,
-                        fontWeight: _stripWeight,
-                        color: ink,
+                    child: SystemLine.own(
+                      child: Text(
+                        tab.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: name,
+                          fontWeight: _stripWeight,
+                          color: ink,
+                        ),
                       ),
                     ),
                   ),
@@ -679,14 +682,16 @@ class GlassTabBar extends StatelessWidget {
                                   place.maxWidth + .01
                               ? place.maxWidth
                               : double.infinity,
-                          child: Text(
-                            tab.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: name,
-                              fontWeight: FontWeight.w600,
-                              color: ink,
+                          child: SystemLine.own(
+                            child: Text(
+                              tab.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: name,
+                                fontWeight: FontWeight.w600,
+                                color: ink,
+                              ),
                             ),
                           ),
                         ),
