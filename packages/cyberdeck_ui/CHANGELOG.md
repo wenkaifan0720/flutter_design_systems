@@ -9,6 +9,8 @@
 - The page of `CyberdeckPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which
   then showed another number.
 - A screen reader reads the number of a page in `CyberdeckPagination` once. It read it twice.
+- A `CyberdeckTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
+  showed the new ones.
 
 ## 5.15.0
 

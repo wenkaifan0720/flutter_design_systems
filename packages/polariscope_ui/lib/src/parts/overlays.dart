@@ -136,23 +136,29 @@ class PolariscopeTooltip extends StatelessWidget {
           hoverDelay: const Duration(milliseconds: 500),
           positionDelegate: positionDelegate,
           ignorePointer: richMessage == null,
-          tooltipBuilder: (context, animation) => ExcludeSemantics(
-            excluding: message != null,
-            child: _Plate(
-              animation: animation,
-              above: true,
-              radius: theme.shapes.small,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              styles: [style, theme.tooltipStyle],
-              child: Builder(
-                builder: (context) {
-                  final own = PolariscopeTheme.of(context);
-                  return relieved(
-                    richMessage ?? Text(message!),
-                    own.textTheme.small.copyWith(color: own.colors.ink),
-                    maxLines: 4,
-                  );
-                },
+          tooltipBuilder: (context, animation) => RawTooltipContent(
+            animation: animation,
+            child: ExcludeSemantics(
+              excluding: message != null,
+              child: _Plate(
+                animation: animation,
+                above: true,
+                radius: theme.shapes.small,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                styles: [style, theme.tooltipStyle],
+                child: Builder(
+                  builder: (context) {
+                    final own = PolariscopeTheme.of(context);
+                    return relieved(
+                      richMessage ?? Text(message!),
+                      own.textTheme.small.copyWith(color: own.colors.ink),
+                      maxLines: 4,
+                    );
+                  },
+                ),
               ),
             ),
           ),

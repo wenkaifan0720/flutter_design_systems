@@ -74,7 +74,7 @@ value that is dragged or changed with the keyboard.
 | A menu that is a route of its own, which Tab leaves | `RawMenuRoute` | `PopupRoute` |
 | A row of a menu that a design system builds itself in a `RawPopover` | `RawMenuRow` | `MenuItemButton` |
 | A typed letter goes to a row of a menu or a list of your own | `RawTypeToFind`, `RawTypedLetters` | `DropdownMenu`'s |
-| Tooltip | `RawTooltipFocusTrigger`, `RawTooltipPlacement` and `RawTooltipSemantics`, round Flutter's `RawTooltip` | `Tooltip` |
+| Tooltip | `RawTooltipFocusTrigger`, `RawTooltipPlacement`, `RawTooltipContent` and `RawTooltipSemantics`, with Flutter's `RawTooltip` | `Tooltip` |
 | Shortcut label (in a menu row) | `rawShortcutLabel`, `rawShortcutKeys` | `MenuItemButton`'s |
 | Bottom sheet | `RawBottomSheetRoute`, `RawBottomSheetController`, `RawBottomSheetDragHandle` | `ModalBottomSheetRoute`, `DraggableScrollableSheet` |
 | Full-screen sheet | `RawSheetRoute` | `PageRoute` |

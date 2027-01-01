@@ -6,6 +6,8 @@
   when the dark background is under it, as in a `PolariscopeTabBar`. It became light at once, and for a moment you
   couldn't read it on the light plate.
 - The line round a `PolariscopeSwitch` fades as you turn it. It was gone in the first picture and back in the last.
+- A `PolariscopeTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin",
+  it showed the new ones.
 
 ## 5.12.0
 

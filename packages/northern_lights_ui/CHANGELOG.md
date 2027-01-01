@@ -3,6 +3,8 @@
 ### Fixed
 
 - An `AuroraBadge` with one figure is round in large text too. It was higher than it was wide.
+- An `AuroraTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
+  showed the new ones.
 
 ## 1.4.0
 

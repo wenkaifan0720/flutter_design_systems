@@ -28,6 +28,8 @@
 - Two texts in all languages: `skippedLabel` and `actionFailedMessage`.
 - `onChanged` of a `RawForm` is called when the value of a field changes, as Flutter's `Form` has it. `RawFormState.validate()` checks the
   fields and leaves the focus where it is, and `focusFirstError()` goes to the first field that is wrong, such as after a server's answer.
+- `RawTooltipContent` keeps what a tooltip shows as it was while the tooltip goes away. Put it round what the
+  `tooltipBuilder` of a `RawTooltip` builds.
 
 ### Fixed
 

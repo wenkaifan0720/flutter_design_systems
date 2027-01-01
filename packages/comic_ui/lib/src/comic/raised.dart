@@ -1858,25 +1858,28 @@ class ComicTooltip extends StatelessWidget {
           ),
           positionDelegate: positionDelegate,
           ignorePointer: true,
-          tooltipBuilder: (context, shown) => ExcludeSemantics(
-            child: _TipPresence(
-              shown: shown,
-              spring: spring,
-              builder: (context, presence) => AnimatedBuilder(
-                animation: presence,
-                // A short pop from .92, opaque from its first frame, and cut away at the end: nothing fades (law 6).
-                // Under Reduce Motion it stands at its size.
-                builder: (context, face) => presence.isDismissed
-                    ? const SizedBox.shrink()
-                    : Transform.scale(
-                        scale: rawReduceMotionOf(context)
-                            ? 1
-                            : .92 + .08 * presence.value.clamp(0, 1),
-                        child: face,
-                      ),
-                child: comicOnPage(
-                  ComicLettered.pageOf(context),
-                  ComicTooltipBox(message: message, style: style),
+          tooltipBuilder: (context, shown) => RawTooltipContent(
+            animation: shown,
+            child: ExcludeSemantics(
+              child: _TipPresence(
+                shown: shown,
+                spring: spring,
+                builder: (context, presence) => AnimatedBuilder(
+                  animation: presence,
+                  // A short pop from .92, opaque from its first frame, and cut away at the end: nothing fades (law 6).
+                  // Under Reduce Motion it stands at its size.
+                  builder: (context, face) => presence.isDismissed
+                      ? const SizedBox.shrink()
+                      : Transform.scale(
+                          scale: rawReduceMotionOf(context)
+                              ? 1
+                              : .92 + .08 * presence.value.clamp(0, 1),
+                          child: face,
+                        ),
+                  child: comicOnPage(
+                    ComicLettered.pageOf(context),
+                    ComicTooltipBox(message: message, style: style),
+                  ),
                 ),
               ),
             ),

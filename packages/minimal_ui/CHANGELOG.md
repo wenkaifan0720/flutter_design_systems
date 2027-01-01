@@ -14,6 +14,8 @@
 - The circles of a `MinimalStepProgress` with `onStepPressed` stay where they are when a step is done. On a phone they moved apart.
 - The page of `MinimalPagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which then
   showed another number.
+- A `MinimalTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin", it
+  showed the new ones.
 
 ## 5.12.0
 

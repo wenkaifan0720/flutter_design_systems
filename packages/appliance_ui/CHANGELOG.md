@@ -4,6 +4,8 @@
 
 - The page of `AppliancePagination` that Enter opens keeps the focus. The focus stayed on its place in the row, which
   then showed another number.
+- An `ApplianceTooltip` keeps its words while it goes away. After a press that changed them, as from "Pin" to "Unpin",
+  it showed the new ones.
 
 ## 5.13.0
 

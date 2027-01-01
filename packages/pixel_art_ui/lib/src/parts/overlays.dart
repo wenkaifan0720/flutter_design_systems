@@ -320,35 +320,38 @@ class PixelTooltip extends StatelessWidget {
           hoverDelay: const Duration(milliseconds: 500),
           positionDelegate: positionDelegate,
           ignorePointer: richMessage == null,
-          tooltipBuilder: (context, animation) => ExcludeSemantics(
-            excluding: message != null,
-            child: AnimatedBuilder(
-              animation: animation,
-              builder: (context, child) => PixelReveal(
-                fraction: pixelOpening(2, animation.value),
-                child: child,
-              ),
-              child: PixelPaint(
-                painter: (canvas) => canvas.shape(
-                  PixelShape.box(
-                    canvas.width,
-                    canvas.height,
-                    PixelCorners.small,
-                  ),
-                  plate,
+          tooltipBuilder: (context, animation) => RawTooltipContent(
+            animation: animation,
+            child: ExcludeSemantics(
+              excluding: message != null,
+              child: AnimatedBuilder(
+                animation: animation,
+                builder: (context, child) => PixelReveal(
+                  fraction: pixelOpening(2, animation.value),
+                  child: child,
                 ),
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    room.left * u,
-                    room.top * u,
-                    room.right * u,
-                    room.bottom * u,
+                child: PixelPaint(
+                  painter: (canvas) => canvas.shape(
+                    PixelShape.box(
+                      canvas.width,
+                      canvas.height,
+                      PixelCorners.small,
+                    ),
+                    plate,
                   ),
-                  child: pixelLabel(
-                    shown,
-                    style: look.text(theme.textTheme.caption),
-                    color: words,
-                    maxLines: null,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      room.left * u,
+                      room.top * u,
+                      room.right * u,
+                      room.bottom * u,
+                    ),
+                    child: pixelLabel(
+                      shown,
+                      style: look.text(theme.textTheme.caption),
+                      color: words,
+                      maxLines: null,
+                    ),
                   ),
                 ),
               ),

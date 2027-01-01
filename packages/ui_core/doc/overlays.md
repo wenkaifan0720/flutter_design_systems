@@ -12,7 +12,7 @@ keyboard, a screen reader and their motion, and paint nothing: your builders dra
 | A menu opened by a secondary click or a long press | `RawContextMenu` | `ContextMenuController` |
 | A select's options in a popover, a sheet or a wheel | `RawSelect`, `RawSelectPresentation` | `DropdownMenu` |
 | A searchable list of commands | `RawCommandPalette`, `showRawCommandPalette` | |
-| A tooltip opened by focus as well as hover, heard once with its control, that leaves the button under it its click | `RawTooltipFocusTrigger`, `RawTooltipPlacement`, `RawTooltipSemantics` round Flutter's `RawTooltip` | `Tooltip` |
+| A tooltip opened by focus as well as hover, heard once with its control, that leaves the button under it its click and keeps its words while it goes | `RawTooltipFocusTrigger`, `RawTooltipPlacement`, `RawTooltipContent`, `RawTooltipSemantics` with Flutter's `RawTooltip` | `Tooltip` |
 
 `RawPopover` takes an `anchorBuilder` for the widget it hangs from and an `overlayBuilder` for the surface;
 `trigger` says what opens it (a press on the anchor, or for a hover card a pointer resting on it, keyboard focus, a

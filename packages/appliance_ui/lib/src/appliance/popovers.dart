@@ -261,39 +261,44 @@ class ApplianceTooltip extends StatelessWidget {
           hoverDelay: const Duration(milliseconds: 500),
           positionDelegate: positionDelegate,
           ignorePointer: true,
-          tooltipBuilder: (context, animation) => ExcludeSemantics(
-            child: FadeTransition(
-              opacity: animation,
-              // The window's widest; the placement keeps it on the screen.
-              child: ConstrainedBox(
-                constraints: layered.boxOf(const BoxConstraints(maxWidth: 260)),
-                child: Container(
-                  padding:
-                      layered.padding(Directionality.of(context)) ??
-                      const EdgeInsets.symmetric(
-                        horizontal: ApplianceSpacing.small + 2,
-                        vertical: ApplianceSpacing.tight + 2,
-                      ),
-                  decoration: _tooltipGlass(
-                    c,
-                    layered.backgroundColor ?? c.display,
-                    theme.radiusSmallKey - 2,
-                    applianceOuterCorners(
-                      theme,
-                      layered,
-                      theme.radiusSmallKey - 2,
-                      Directionality.of(context),
-                    ),
-                    side: layered.side,
-                    shadows: layered.shadows,
+          tooltipBuilder: (context, animation) => RawTooltipContent(
+            animation: animation,
+            child: ExcludeSemantics(
+              child: FadeTransition(
+                opacity: animation,
+                // The window's widest; the placement keeps it on the screen.
+                child: ConstrainedBox(
+                  constraints: layered.boxOf(
+                    const BoxConstraints(maxWidth: 260),
                   ),
-                  child: applianceWindowFigures(
-                    theme,
-                    Text(
-                      message,
-                      style: layered.text(
-                        theme.textTheme.secondary.copyWith(
-                          color: layered.foregroundColor ?? c.onDisplay,
+                  child: Container(
+                    padding:
+                        layered.padding(Directionality.of(context)) ??
+                        const EdgeInsets.symmetric(
+                          horizontal: ApplianceSpacing.small + 2,
+                          vertical: ApplianceSpacing.tight + 2,
+                        ),
+                    decoration: _tooltipGlass(
+                      c,
+                      layered.backgroundColor ?? c.display,
+                      theme.radiusSmallKey - 2,
+                      applianceOuterCorners(
+                        theme,
+                        layered,
+                        theme.radiusSmallKey - 2,
+                        Directionality.of(context),
+                      ),
+                      side: layered.side,
+                      shadows: layered.shadows,
+                    ),
+                    child: applianceWindowFigures(
+                      theme,
+                      Text(
+                        message,
+                        style: layered.text(
+                          theme.textTheme.secondary.copyWith(
+                            color: layered.foregroundColor ?? c.onDisplay,
+                          ),
                         ),
                       ),
                     ),
