@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 
 import '../backdrop_blur.dart';
 import '../tap_target.dart';
+import 'entry_beside.dart';
 
 /// Whether a screen reader is told by a flag that a field is required. Only the
 /// web does this; on other platforms the label says it.
@@ -167,7 +168,9 @@ class RawFieldWordsEntry extends SingleChildRenderObjectWidget {
 
 /// The render object of [RawFieldWordsEntry]. Its tap target can be larger than
 /// its box ([reach]).
-class RenderFieldWordsEntry extends RenderProxyBox implements RawPaintsNothing {
+class RenderFieldWordsEntry extends RenderProxyBox
+    with EntryBeside
+    implements RawPaintsNothing {
   /// Creates it with a tap target of at least [floor].
   RenderFieldWordsEntry(
     this._isInField,

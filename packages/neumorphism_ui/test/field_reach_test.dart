@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:neumorphism_ui/src/neumorphism/helpers/reach.dart'
@@ -41,7 +42,10 @@ void main() {
                 scale: scale,
               );
               final input = find.byType(EditableText);
-              final semantics = tester.getSemantics(input);
+              final semantics = find.semantics
+                  .byFlag(SemanticsFlag.isTextField)
+                  .evaluate()
+                  .single;
               // ui_core's touch floor, 40 on every platform.
               expect(semantics.rect.height, greaterThanOrEqualTo(40 - .01));
               expect(

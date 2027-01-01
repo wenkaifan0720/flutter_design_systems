@@ -308,6 +308,9 @@ the edge, and `toJson` saves it all. A panel keeps what it has wherever it goes:
 - An empty `errorText` of a `RawInputDecorator` marks the field as wrong and says nothing to a screen reader. It was told an empty message, and the help
   text began with a full stop.
 - The `error` widget of a `RawErrorBelow` is read once. With an `errorText` beside it a screen reader read it a second time under the control.
+- **VoiceOver on a Mac comes to the buttons in a field**: the one that shows a password, clears a search or opens a list. A Mac's text field
+  passes on nothing that is in it, so there the text stands beside them, in a group without a name. Elsewhere all is as it was. A test that runs
+  as a Mac and reads a field with `getSemantics` gets that group: look for the flag `isTextField`.
 
 ## 3.27.0
 
