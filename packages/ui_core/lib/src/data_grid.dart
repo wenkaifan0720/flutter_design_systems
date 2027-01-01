@@ -527,6 +527,7 @@ class RawDataGridColumn<R extends Object> extends RawDataColumn<R> {
   RawTableColumn _placed(double grown, double selectionExtent) => selectsRows
       ? RawTableColumn(
           id: id,
+          label: '',
           width: selectionExtent,
           minWidth: selectionExtent,
           maxWidth: selectionExtent,
